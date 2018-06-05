@@ -1,8 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams } from 'ionic-angular';
-import { CategoryPage } from "../category/category";
-import { AboutPage } from "../about/about";
-import { CategoriesPage } from "../categories/categories";
+import { NavController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { CategoryProvider } from "../../providers/category/category";
 import { BookingOpeningPage } from "../bookingOpening/bookingOpening";

@@ -19,7 +19,6 @@ import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
 import { UserPage } from '../pages/user/user';
 import { SettingPage } from '../pages/setting/setting';
 //import { NewsPage } from '../pages/news/news';
-import { AboutPage } from '../pages/about/about';
 import { LoginPage } from '../pages/login/login';
 //import { ChatsPage } from '../pages/chats/chats';
 import { OrdersPage } from '../pages/orders/orders';

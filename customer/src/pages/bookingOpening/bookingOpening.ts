@@ -3,7 +3,6 @@ import { NavController,NavParams } from 'ionic-angular';
 
 import { CategoriesPage } from "../categories/categories";
 
-declare var google;
 /*
  Generated class for the LoginPage page.
 

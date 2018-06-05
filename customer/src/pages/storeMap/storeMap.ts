@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams } from 'ionic-angular';
 import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 
 
@@ -15,7 +14,6 @@ export class StoreMapPage {
   map: any;
 
   constructor(
-    private navCtrl: NavController,
     private geolocation: Geolocation
   ) {}
 
@@ -49,15 +47,6 @@ export class StoreMapPage {
     this.map = new google.maps.Map(mapEle, {
       center: myLatLng,
       zoom: 12
-    });
-
-    google.maps.event.addListenerOnce(this.map, 'idle', () => {
-      let marker = new google.maps.Marker({
-        position: myLatLng,
-        map: this.map,
-        title: 'Hello World!'
-      });
-      mapEle.classList.add('show-map');
     });
   }
 }

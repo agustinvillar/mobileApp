@@ -1,10 +1,8 @@
 import { Component } from '@angular/core';
 import { NavController,NavParams } from 'ionic-angular';
-import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 
 import { StoreMapPage } from "../storeMap/storeMap";
 
-declare var google;
 /*
  Generated class for the LoginPage page.
 
@@ -20,8 +18,7 @@ export class AboutPage {
   store: any;
   map: any;
 
-  constructor(public nav: NavController,public navParams: NavParams, private navCtrl: NavController,
-    private geolocation: Geolocation) {
+  constructor(public nav: NavController,public navParams: NavParams) {
     this.store = this.navParams.get('store');
     }
 
