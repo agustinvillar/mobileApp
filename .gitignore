@@ -1,2 +1,4 @@
 .idea
 admin/.sourcemaps/main.js.map
+customer/package-lock.json
+customer/package.json
