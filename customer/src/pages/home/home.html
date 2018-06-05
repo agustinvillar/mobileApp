@@ -1,0 +1,113 @@
+<!--
+  Generated template for the ProfilePage page.
+
+  See http://ionicframework.com/docs/v2/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar color="primary">
+    <button ion-button menuToggle>
+      <ion-icon name="menu"></ion-icon>
+    </button>
+    <ion-title>ComemosYa</ion-title>
+    <ion-buttons end>
+      <button ion-button>
+        <ion-icon name="md-more"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+<ion-content class=" common-bg rlt">
+  <!--slider-->
+  <ion-slides autoplay="400" loop="true" speed="3000">
+    <ion-slide *ngFor="let img of slides">
+      <img class="full-image" src="{{ img }}" alt=""/>
+    </ion-slide>
+  </ion-slides>
+
+   <ion-searchbar [(ngModel)]="searchTerm" (ionInput)="setFilteredItems()"></ion-searchbar>
+
+  <div class="card white-bg" *ngFor="let store of stores" margin-top >
+    <div class="common-bg rlt" >
+
+
+      <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">  
+      <div class="bg-overlay" padding>
+        <div>
+          <div class="pull-left">
+            <h3>{{ store.name}}</h3>
+            <span>{{ store.address }}, Montevideo</span>
+          </div>
+
+          <div class="pull-right" text-right>
+            <div class="rating">{{ store.rating }}</div>
+            <div>11 votos</div>
+          </div>
+
+          <div class="clear"></div>
+        </div>
+
+        <div margin-top>
+          <div>
+            2 Comentarios &bull;
+            3 Fotos
+          </div>
+        </div>
+
+        <div class="line" margin-top margin-bottom></div>
+
+
+        <div>
+          <div class="pull-left">
+            <div margin-bottom>
+              <a href="tel:099605593" class="btn-round">
+                <ion-icon name="call" color="favorite" ></ion-icon>
+              </a>
+            </div>
+          </div>
+
+          <div class="pull-right" text-right>
+            <div margin-bottom>
+              <button ion-button round (click)="seeDetails(store)">Ver Detalles</button>
+            </div>
+          </div>
+<!--
+          <div class="pull-right" text-right>
+            <div margin-bottom>
+              <button ion-button round (click)="viewRestaurant(store)">Ver Platos</button>
+            </div>
+          </div>
+-->
+          <div class="clear"></div>
+        </div>
+
+
+        </div>
+    </div>
+  </div>
+
+
+
+
+
+
+
+      <!--<strong>{{ store.name }}</strong>
+      <br>
+      <span ion-text color="dark">{{ store.address}}</span>
+    </div>
+    <ion-grid no-padding margin-top>
+      <ion-row>
+        <ion-col *ngFor="let cat of store.cats, let i = index" col-6 (click)="viewCategory(store, cat)">
+          <img src="{{ cat.thumbnail }}" alt="">
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+
+  -->
+  </div>
+</ion-content>

@@ -1,0 +1,206 @@
+import { Component } from '@angular/core';
+import { Platform, AlertController } from 'ionic-angular';
+import { ViewChild } from '@angular/core';
+import { StatusBar } from '@ionic-native/status-bar';
+import { SplashScreen } from '@ionic-native/splash-screen';
+import { AngularFireAuth } from "angularfire2/auth/auth";
+
+// import provider
+import { UserProvider } from "../providers/user/user";
+import { NotificationProvider } from "../providers/notification/notification";
+
+// import pages
+import { HomePage } from '../pages/home/home';
+// import {CategoriesPage} from '../pages/categories/categories';
+// import {FavoritePage} from '../pages/favorite/favorite';
+import { CartPage } from '../pages/cart/cart';
+import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
+// import {OfferPage} from '../pages/offer/offer';
+import { UserPage } from '../pages/user/user';
+import { SettingPage } from '../pages/setting/setting';
+//import { NewsPage } from '../pages/news/news';
+import { AboutPage } from '../pages/about/about';
+import { LoginPage } from '../pages/login/login';
+//import { ChatsPage } from '../pages/chats/chats';
+import { OrdersPage } from '../pages/orders/orders';
+// end import pages
+
+@Component({
+  templateUrl: 'app.html',
+  queries: {
+    nav: new ViewChild('content')
+  }
+})
+export class MyApp {
+  rootPage: any;
+  user: any;
+  nav: any;
+  notiSubcriber: any;
+
+  public pages = [
+    {
+      title: 'Inicio',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: HomePage
+    },
+
+    {
+     title: 'Mis Reservas',
+     icon: 'apps',
+     count: 0,
+     component: SelectBookingPage
+     },
+
+    /*
+     {
+     title: 'Categorias',
+     icon: 'apps',
+     count: 0,
+     component: CategoriesPage
+     },
+
+     {
+     title: 'Favoritos',
+     icon: 'star-outline',
+     count: 0,
+     component: FavoritePage
+     },
+     */
+    {
+      title: 'Pedido Actual',
+      icon: 'ios-cart-outline',
+      count: 0,
+      component: CartPage
+    },
+    {
+      title: 'Ordenes Realizadas',
+      icon: 'ios-time-outline',
+      count: 0,
+      component: OrdersPage
+    },
+    /*
+     {
+     title: 'Offer',
+     icon: 'ios-pricetag-outline',
+     count: 0,
+     component: OfferPage
+     },
+     */
+    {
+      title: 'Ajustes',
+      icon: 'ios-settings-outline',
+      count: 0,
+      component: SettingPage
+    },
+/*
+    {
+      title: 'Nosotros',
+      icon: 'ios-information-circle-outline',
+      count: 0,
+      component: AboutPage
+    },
+*/
+    // import menu
+  ];
+
+  constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen, public alertCtrl: AlertController,
+              public afAuth: AngularFireAuth, public userProvider: UserProvider,
+              public notificationProvider: NotificationProvider) {
+    platform.ready().then(() => {
+      // Okay, so the platform is ready and our plugins are available.
+      // Here you can do any higher level native things you might need.
+      statusBar.styleDefault();
+      splashScreen.hide();
+
+      // check for auth status
+      afAuth.authState.subscribe(authData => {
+        // if user logged in
+        if (authData) {
+          // set provider init data
+          this.userProvider.initProviders(authData);
+          this.userProvider.getCurrent().take(1).subscribe(user => {
+            if (user) {
+              // set current user
+              this.user = user;
+              this.nav.setRoot(HomePage);
+              this.subNoti();
+            } else {
+              this.logout();
+            }
+          });
+        } else { // no auth
+          this.user = null;
+          this.nav.setRoot(LoginPage);
+          this.unSubNoti();
+        }
+      });
+    });
+  }
+
+  openPage(page) {
+    // Reset the content nav to have just this page
+    // we wouldn't want the back button to show in this scenario
+    this.nav.setRoot(page.component);
+  }
+
+  viewAccount() {
+    this.nav.setRoot(UserPage);
+  }
+
+  // logout
+  logout() {
+    this.userProvider.logout().then(() => {
+      this.unSubNoti();
+    });
+  }
+
+  // subscribe for notifications
+  subNoti() {
+    let isShowing = false;
+    let notiCount = 0;
+    let alert;
+
+    // subscribe to notifications
+    this.notiSubcriber = this.notificationProvider.all().subscribe(records => {
+      console.log('notifications', records);
+      // Only listen for new notifcation
+      if (records.length > notiCount && !isShowing) {
+        isShowing = true;
+        // show the notifications
+
+        alert = this.alertCtrl.create({
+          title: 'Pedido Actualizado!',
+          subTitle:  records.length + ' ordenes han sido actualizadas.',
+          buttons: [
+            {
+              text: 'Ver',
+              handler: data => {
+                this.nav.setRoot(OrdersPage);
+                // remove this notifications
+                this.notificationProvider.removeAll(records);
+                isShowing = false;
+              }
+            },
+            {
+              text: 'Cerrar',
+              handler: data => {
+                this.notificationProvider.removeAll(records);
+                isShowing = false;
+              }
+            }
+          ]
+        });
+        alert.present();
+      }
+
+      notiCount = records.length;
+    });
+  }
+
+  unSubNoti() {
+    if (this.notiSubcriber) {
+      this.notiSubcriber.unsubscribe();
+    }
+  }
+}
