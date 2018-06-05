@@ -19,7 +19,6 @@ import { LoginPage } from "../pages/login/login";
 import { SettingPage } from '../pages/setting/setting';
 import { User } from "../models/user";
 // end import pages
-
 @Component({
   templateUrl: 'app.html',
   queries: {
@@ -33,7 +32,6 @@ export class MyApp {
   public notiSubcriber: any;
   public user: User;
   //public store: Store;
-
   public pages = [
     {
       title: 'Inicio',
@@ -43,6 +41,18 @@ export class MyApp {
     },
     {
       title: 'Admin. Platos',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: CategoriesPage
+    },
+    {
+      title: 'Admin. Reservas',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: CategoriesPage
+    },
+    {
+      title: 'Admin. Mesas',
       icon: 'ios-home-outline',
       count: 0,
       component: CategoriesPage
@@ -123,7 +133,6 @@ export class MyApp {
       if (records.length > notiCount && !isShowing) {
         isShowing = true;
         // show the notifications
-
         alert = this.alertCtrl.create({
           title: 'Nueva Orden!',
           subTitle: 'Hay ordenes que han sido creadas.',

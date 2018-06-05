@@ -1,9 +1,3 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
 <ion-header>
 
   <ion-navbar color="primary">
@@ -20,7 +14,6 @@
   <ion-list class="list-full-border">
     <ion-item class="item-divider">Ajustes de Restaurante</ion-item>
 
-    <ion-item>
       <ion-grid>
     <ion-row>
       <ion-col col-12 col-lg-6 class="col-thumb">
@@ -32,16 +25,33 @@
       <ion-col col-12 col-lg-6>
         <ion-list class="list-no-border list-form">
           <ion-item>
+            <ion-label stacked>Nombre de Restaurant</ion-label>
             <ion-input type="text" [(ngModel)]="restaurant.name" placeholder="Nombre"></ion-input>
           </ion-item>
           <ion-item>
+            <ion-label stacked>Direccion Restaurant</ion-label>
             <ion-input type="text" [(ngModel)]="restaurant.address" placeholder="Dirección"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Ciudad de Restaurant</ion-label>
+            <ion-input type="text" [(ngModel)]="restaurant.city" placeholder="Ciudad"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Especialidad de Restaurant</ion-label>
+            <ion-input type="text" [(ngModel)]="restaurant.speciality" placeholder="Especialidad"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Hora a la que Abre</ion-label>
+            <ion-input type="number" [(ngModel)]="restaurant.open" placeholder="Hora que Abre"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Hora de Cierre</ion-label>
+            <ion-input type="number" [(ngModel)]="restaurant.closes" placeholder="Hora que cierra"></ion-input>
           </ion-item>
         </ion-list>
       </ion-col>
     </ion-row>
   </ion-grid>
-    </ion-item>
   </ion-list>
   <button ion-button block color="primary" (click)="save()">
     GUARDAR
