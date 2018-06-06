@@ -13,6 +13,7 @@ import { StoreProvider } from "../providers/store/store";
 
 // import pages
 import { CategoriesPage } from '../pages/categories/categories';
+import { TablesPage } from '../pages/tables/tables';
 import { OrderPage } from '../pages/order/order';
 import { HomePage } from '../pages/home/home';
 import { LoginPage } from "../pages/login/login";
@@ -55,7 +56,7 @@ export class MyApp {
       title: 'Admin. Mesas',
       icon: 'ios-home-outline',
       count: 0,
-      component: CategoriesPage
+      component: TablesPage
     },
     {
       title: 'Ordenes',

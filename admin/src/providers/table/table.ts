@@ -1,0 +1,49 @@
+import { Injectable } from '@angular/core';
+import { Table } from "../../models/table";
+import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import { Observable } from "rxjs/Observable";
+
+/*
+  Generated class for the CategoryProvider provider.
+
+  See https://angular.io/guide/dependency-injection for more info on providers
+  and Angular DI.
+*/
+@Injectable()
+export class TableProvider {
+  private storeId: string;
+  private tableCollection: AngularFirestoreCollection<Table>;
+  tables: Observable<Table>;
+
+  constructor(public afs: AngularFirestore) {
+  }
+
+  // get all tables
+  all() {
+    return this.tableCollection.snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Table;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+
+  // add  table
+  add(table: Table) {
+    return this.tableCollection.add(table);
+  }
+
+  update(id, table: Table) {
+    return this.afs.doc('tables/' + id).update(table);
+  }
+
+  remove(id) {
+    return this.afs.doc('tables/' + id).delete();
+  }
+
+  init(storeId) {
+    this.storeId = storeId;
+    this.tableCollection = this.afs.collection<Table>('tables', ref => ref.where('storeId', '==', storeId));
+  }
+}
