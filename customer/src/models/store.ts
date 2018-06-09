@@ -9,6 +9,7 @@ export class Store {
   rating?: number;
   open?: number;
   closes?: number;
+  hasAvailability?: boolean;
 
   constructor() {
   }

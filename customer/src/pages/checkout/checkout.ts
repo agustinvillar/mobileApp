@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams } from 'ionic-angular';
 import { HomePage } from "../home/home";
+import { CheckoutLandingPage } from "../checkoutLanding/checkoutLanding";
 import { Cart } from "../../models/cart";
 import { OrderProvider } from "../../providers/order/order";
 
@@ -82,7 +83,7 @@ export class CheckoutPage {
             // clear cart
             // this.cartService.clearCart();
             // back to home page
-            this.nav.setRoot(HomePage);
+            this.nav.setRoot(CheckoutLandingPage);
           }
         }
       ]
