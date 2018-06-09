@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { NavController, NavParams,AlertController } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { CategoryProvider } from "../../providers/category/category";
 import { Category } from "../../models/category";
@@ -18,7 +18,7 @@ export class CategoriesPage {
   store: any;
   categories: Array<Category> = [];
 
-  constructor(public nav: NavController, public navParams: NavParams, public categoryProvider: CategoryProvider) {
+  constructor(public nav: NavController, public navParams: NavParams, public categoryProvider: CategoryProvider, public alertController: AlertController) {
     this.store = this.navParams.get('store');
     categoryProvider.all(this.store.id).subscribe(cats => this.categories = cats);
   }
@@ -29,5 +29,22 @@ export class CategoriesPage {
       store: this.store,
       category: category
     });
+  }
+
+  mozo(){
+    let prompt = this.alertController.create({
+      title: 'Solicitud Mozo',
+      message: "Enviarémos un mozo a su mesa!",
+      buttons: [
+        {
+          text: 'OK',
+          handler: data => {
+            console.log('OK clicked');
+          }
+        }
+      ]
+    });
+
+    prompt.present();
   }
 }
