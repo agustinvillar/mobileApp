@@ -16,6 +16,8 @@ ion-slides {
   .bg-overlay {
     background: rgba(0, 0, 0, 0.5);
     color: color($colors, light);
+    padding-bottom: 0px;
+
 
     .rating {
       font-size: 1.2em;
@@ -53,6 +55,10 @@ ion-slides {
     border-bottom: 1px solid color($colors, bgColor);
     margin-bottom: 5px;
     padding-bottom: 5px;
+  }
+
+  .availability{
+    font-size: 1.5em;
   }
 }
 

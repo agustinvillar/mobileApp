@@ -40,14 +40,14 @@
         </div>
 
         <div margin-top>
-        <ion-badge color="favorite"  [hidden]="!true">ABIERTO AHORA</ion-badge>
-        <ion-badge color="primary"  [hidden]="true">CERRADO AHORA</ion-badge>
-        {{ store.open }}h a {{ store.closes }}h
-        <div>
-          4 Comentarios &bull;
-          2 Fotos
+          <ion-badge color="favorite"  [hidden]="!true">ABIERTO AHORA</ion-badge>
+          <ion-badge color="primary"  [hidden]="true">CERRADO AHORA</ion-badge>
+          {{ store.open }}h a {{ store.closes }}h
+          <div>
+            4 Comentarios &bull;
+            2 Fotos
+          </div>
         </div>
-      </div>
 
         <div class="line" margin-top margin-bottom></div>
 
@@ -55,15 +55,13 @@
         <div>
           <div class="pull-left">
             <div margin-bottom>
-              <a href="tel:099605593" class="btn-round">
-                <ion-icon name="call" color="favorite" ></ion-icon>
-              </a>
+              <button ion-button round (click)="openTable(store)">Abrir Mesa</button>
             </div>
           </div>
           
           <div class="pull-right" text-right>
             <div margin-bottom>
-              <button ion-button round (click)="viewRestaurantMap()">Ver Ubicacion</button>
+              <button ion-button round (click)="viewRestaurantMap()">Reservar</button>
             </div>
           </div>
           <div class="clear"></div>
@@ -94,6 +92,11 @@
         <ion-icon name="checkmark-circle" color="favorite" > Atencion de Mozo</ion-icon>
         <ion-icon name="checkmark-circle" color="favorite" > Credito</ion-icon>
         <ion-icon name="checkmark-circle" color="favorite" > Debito</ion-icon>
+
+        <div class="strong" margin-top>Contacto</div>
+        <span ion-text color="primary" >099605593</span>
+        <span ion-text color="primary" >bar@gmail.com</span>
+
       </div>
 
       <div id="map"></div>

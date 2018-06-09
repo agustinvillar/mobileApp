@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController,NavParams } from 'ionic-angular';
+import { TableOpeningPage } from "../tableOpening/tableOpening";
 
 import { StoreMapPage } from "../storeMap/storeMap";
 
@@ -25,5 +26,10 @@ export class AboutPage {
   // shows resto details
   viewRestaurantMap() {
     this.nav.push(StoreMapPage);
+  }
+
+  // opens the table
+  openTable(store) {
+    this.nav.push(TableOpeningPage, {store: store});
   }
 }
