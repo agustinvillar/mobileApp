@@ -18,6 +18,7 @@ import { ChartsModule } from 'ng2-charts';
 import { UserProvider } from '../providers/user/user';
 import { ItemProvider } from '../providers/item/item';
 import { CategoryProvider } from '../providers/category/category';
+import { TableProvider } from '../providers/table/table';
 import { NotificationProvider } from '../providers/notification/notification';
 import { OrderProvider } from '../providers/order/order';
 import { ReportProvider } from '../providers/report/report';
@@ -31,6 +32,8 @@ import { ToastProvider } from '../providers/toast/toast';
 import { ItemsPage } from '../pages/items/items';
 import { ItemDetailPage } from '../pages/item-detail/item-detail';
 import { CategoriesPage } from '../pages/categories/categories';
+import { TablesPage } from '../pages/tables/tables';
+import { TablesDetailPage } from '../pages/tablesDetail/tablesDetail';
 import { OrderPage } from '../pages/order/order';
 import { HomePage } from '../pages/home/home';
 import { CategoryDetailPage } from '../pages/category-detail/category-detail';
@@ -58,6 +61,8 @@ export const firebaseConfig = {
     ItemsPage,
     ItemDetailPage,
     CategoriesPage,
+    TablesDetailPage,
+    TablesPage,
     OrderPage,
     HomePage,
     CategoryDetailPage,
@@ -82,6 +87,8 @@ export const firebaseConfig = {
     ItemsPage,
     ItemDetailPage,
     CategoriesPage,
+    TablesDetailPage,
+    TablesPage,
     OrderPage,
     HomePage,
     CategoryDetailPage,
@@ -97,6 +104,7 @@ export const firebaseConfig = {
     UserProvider,
     ItemProvider,
     CategoryProvider,
+    TableProvider,
     NotificationProvider,
     OrderProvider,
     ReportProvider,

@@ -5,4 +5,4 @@ export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
 export let ORDER_STATUS_DELIVERING = 'delivering';
 export let ORDER_STATUS_servido = 'servido';
 export let ORDER_STATUS_cancelado = 'cancelado';
-export let AUTH_ERROR_NO_PERMISSION = 'You don\'t have permission to access this app';
+export let AUTH_ERROR_NO_PERMISSION = 'Sin permiso. Consulta al admin';
