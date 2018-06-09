@@ -23,8 +23,8 @@ export class TablesDetailPage {
   isEditing = false;
   defaultTable: Table = {
     storeId: '',
-    numberId: 0,
-    capacity: 1,
+    numberId: 1,
+    capacity: 2,
     isBusy: 'N'
   };
 

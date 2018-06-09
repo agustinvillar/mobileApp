@@ -10,6 +10,7 @@ import { OrderProvider } from "../order/order";
 import { NotificationProvider } from "../notification/notification";
 import { ReportProvider } from "../report/report";
 import { CategoryProvider } from "../category/category";
+import { TableProvider } from "../table/table";
 
 import 'rxjs/add/operator/take';
 import * as firebase from 'firebase/app';
@@ -31,7 +32,7 @@ export class UserProvider {
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public storeProvider: StoreProvider,
               public itemProvider: ItemProvider, public orderProvider: OrderProvider,
               public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
-              public categoryProvider: CategoryProvider) {
+              public categoryProvider: CategoryProvider,public tableProvider: TableProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
   }
@@ -104,6 +105,7 @@ export class UserProvider {
         this.reportProvider.init(user.storeId);
         this.storeProvider.init(user.storeId);
         this.categoryProvider.init(user.storeId);
+        this.tableProvider.init(user.storeId);
         this.authenticated.next(user);
       } else {
         this.authenticated.next(AUTH_ERROR_NO_PERMISSION);
