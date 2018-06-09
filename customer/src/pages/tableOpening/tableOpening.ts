@@ -1,0 +1,29 @@
+import { Component } from '@angular/core';
+import { NavController,NavParams } from 'ionic-angular';
+
+import { CategoriesPage } from "../categories/categories";
+
+/*
+ Generated class for the LoginPage page.
+
+ See http://ionicframework.com/docs/v2/components/#navigation for more info on
+ Ionic pages and navigation.
+ */
+@Component({
+  selector: 'page-tableOpening',
+  templateUrl: 'tableOpening.html'
+})
+export class TableOpeningPage {
+  // working days
+  myDate: String = new Date().toISOString();
+  store: any;
+  constructor(public nav: NavController,public navParams: NavParams) {
+    this.store = this.navParams.get('store');
+    }
+
+  // shows resto details
+  openTable(store) {
+    this.nav.push(CategoriesPage, {store: store});
+  
+  }
+}

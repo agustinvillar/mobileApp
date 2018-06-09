@@ -10,7 +10,7 @@
     <button ion-button menuToggle>
       <ion-icon name="menu"></ion-icon>
     </button>
-    <ion-title>ComemosYa</ion-title>
+    <ion-title>Morfi</ion-title>
     <ion-buttons end>
       <button ion-button>
         <ion-icon name="md-more"></ion-icon>
@@ -30,7 +30,7 @@
 
    <ion-searchbar [(ngModel)]="searchTerm" (ionInput)="setFilteredItems()"></ion-searchbar>
 
-  <div class="card white-bg" *ngFor="let store of stores" margin-top >
+  <div class="card white-bg" *ngFor="let store of stores" margin-top (click)="seeDetails(store)">
     <div class="common-bg rlt" >
 
 
@@ -52,8 +52,8 @@
 
         <div margin-top>
           <div>
-            2 Comentarios &bull;
-            3 Fotos
+            4 Comentarios &bull;
+            2 Fotos
           </div>
         </div>
 
@@ -68,19 +68,18 @@
               </a>
             </div>
           </div>
-
+<!--
           <div class="pull-right" text-right>
             <div margin-bottom>
               <button ion-button round (click)="seeDetails(store)">Ver Detalles</button>
             </div>
           </div>
-<!--
-          <div class="pull-right" text-right>
-            <div margin-bottom>
-              <button ion-button round (click)="viewRestaurant(store)">Ver Platos</button>
-            </div>
-          </div>
 -->
+          <div class="pull-right availability" text-right >
+            <ion-badge color="#69BB7B"  [hidden]="!true">Tiene Disponibilidad</ion-badge>
+            <ion-badge color="primary"  [hidden]="true">Sin Disponibilidad</ion-badge>
+          </div>
+
           <div class="clear"></div>
         </div>
 

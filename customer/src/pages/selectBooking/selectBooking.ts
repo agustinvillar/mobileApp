@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { NavController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { CategoryProvider } from "../../providers/category/category";
-import { BookingOpeningPage } from "../bookingOpening/bookingOpening";
+import { TableOpeningPage } from "../tableOpening/tableOpening";
 
 
 /*
@@ -33,9 +33,9 @@ export class SelectBookingPage {
     });
   }
 
-  // view list categories of store
+  // opens the booking
   confirmBookingOpening(store) {
-    this.nav.push(BookingOpeningPage, {store: store});
+    this.nav.push(TableOpeningPage, {store: store});
   }
 
 
