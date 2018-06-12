@@ -23,7 +23,7 @@ export class TableOpeningPage {
 
   // shows resto details
   openTable(store) {
-    this.nav.push(CategoriesPage, {store: store});
+    this.nav.setRoot(CategoriesPage, {store: store});
   
   }
 }

@@ -1,8 +1,11 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams } from 'ionic-angular';
 import { HomePage } from "../home/home";
+import { CategoriesPage } from "../categories/categories";
+import { CloseTablePage } from "../closeTable/closeTable";
 import { Cart } from "../../models/cart";
 import { OrderProvider } from "../../providers/order/order";
+import { CartProvider } from "../../providers/cart/cart";
 
 /*
  Generated class for the LoginPage page.
@@ -18,35 +21,24 @@ export class CheckoutLandingPage {
   cart: Cart;
   isEditing = false;
   address: any;
+  store: any;
+  tableNumber: any;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public orderProvider: OrderProvider) {
+              public orderProvider: OrderProvider, public cartProvider: CartProvider) {
     this.cart = navParasm.get('cart');
     this.isEditing = true;
   }
 
-  // edit address
-  editAddress() {
+  mozo(){
     let prompt = this.alertController.create({
-      title: 'Address',
-      message: "",
-      inputs: [
-        {
-          name: 'address',
-          value: ''
-        },
-      ],
+      title: 'Solicitud Mozo',
+      message: "Enviarémos un mozo a su mesa!",
       buttons: [
         {
-          text: 'Cancel',
+          text: 'OK',
           handler: data => {
-            console.log('Cancel clicked');
-          }
-        },
-        {
-          text: 'Save',
-          handler: data => {
-            console.log('Saved clicked');
+            console.log('OK clicked');
           }
         }
       ]
@@ -55,44 +47,35 @@ export class CheckoutLandingPage {
     prompt.present();
   }
 
-  // place order button click
-  buy() {
-    // need to validate the address
-    if (!this.address || (this.address.length < 1)) {
-      // show alert
-      let alert = this.alertController.create({
-        title: 'Info',
-        subTitle: 'Ingrese la mesa utilizada',
-        buttons: ['OK']
-      });
-      alert.present();
-      return false;
-    }
+  editOrder(store){
+    console.log(this.store)
+    this.nav.push(CategoriesPage, {store: store});
+  }
 
-    this.orderProvider.add(this.cart.stores, this.address);
-
-    // show alert
+  closeTable(){
     let alert = this.alertController.create({
-      title: 'Listo',
-      subTitle: 'Tu pedido fue realizado!',
+      title: 'Cierre de Mesa',
+      subTitle: 'Seguro de cerrar tu mesa?',
       buttons: [
         {
-          text: 'OK',
+          text: 'Cancelar',
+          handler: data => {
+            console.log('Cancel clicked');
+          }
+        },
+        {
+          text: 'Cerrar',
           handler: data => {
             // clear cart
-            // this.cartService.clearCart();
+            //this.cartService.clearCart();
             // back to home page
-            this.nav.setRoot(HomePage);
+            this.cartProvider.clearCart();
+            this.nav.setRoot(CloseTablePage);
           }
         }
       ]
     });
 
     alert.present();
-  }
-
-  // enable editing info
-  enableEditing() {
-    this.isEditing = true;
   }
 }
