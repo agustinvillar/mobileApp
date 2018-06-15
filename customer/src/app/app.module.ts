@@ -31,6 +31,8 @@ import { CartPage } from '../pages/cart/cart';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
 import { BookingOpeningPage } from '../pages/bookingOpening/bookingOpening';
 import { TableOpeningPage } from '../pages/tableOpening/tableOpening';
+import { CheckoutLandingPage } from '../pages/checkoutLanding/checkoutLanding';
+import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { StoreMapPage } from '../pages/storeMap/storeMap';
 import { CategoriesPage } from '../pages/categories/categories';
 import { CategoryPage } from '../pages/category/category';
@@ -68,8 +70,10 @@ export const firebaseConfig = {
     SelectBookingPage,
     BookingOpeningPage,
     TableOpeningPage,
+    CloseTablePage,
     StoreMapPage,
     CategoriesPage,
+    CheckoutLandingPage,
     CategoryPage,
     ChatDetailPage,
     ChatsPage,
@@ -104,7 +108,9 @@ export const firebaseConfig = {
     TableOpeningPage,
     StoreMapPage,
     CategoriesPage,
+    CheckoutLandingPage,
     CategoryPage,
+    CloseTablePage,
     ChatDetailPage,
     ChatsPage,
     CheckoutPage,

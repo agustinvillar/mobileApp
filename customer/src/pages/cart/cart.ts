@@ -46,5 +46,9 @@ export class CartPage {
   buy() {
     this.nav.push(CheckoutPage, {cart: this.cart});
   }
+
+  purgeCart(){
+    this.cartProvider.clearCart();
+  }
 }
 
