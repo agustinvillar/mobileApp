@@ -19,9 +19,9 @@
 	<key>BUNDLE_ID</key>
 	<string>com.ionicframework.ionic2restaurant586329</string>
 	<key>PROJECT_ID</key>
-	<string>ionic-restaurant</string>
+	<string>comemosya</string>
 	<key>STORAGE_BUCKET</key>
-	<string>ionic-restaurant.appspot.com</string>
+	<string>comemosya.appspot.com</string>
 	<key>IS_ADS_ENABLED</key>
 	<true/>
 	<key>IS_ANALYTICS_ENABLED</key>
