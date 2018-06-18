@@ -22,8 +22,8 @@ export class BookingOpeningPage {
     }
 
   // shows resto details
-  openBooking(store) {
-    this.nav.push(CategoriesPage, {store: store});
+  openTable(store) {
+    this.nav.setRoot(CategoriesPage, {store: store});
   
   }
 }

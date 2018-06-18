@@ -19,9 +19,9 @@ import { CategoryProvider } from "../../providers/category/category";
 export class HomePage {
   // slides for slider
   public slides = [
-    "assets/img/categories/fruit.jpg",
-    "assets/img/categories/pizza.jpg",
-    "assets/img/categories/sushi.jpg"
+    "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/fruit2.jpg?alt=media&token=36247bfa-1c11-42db-a5fe-56765f6423f8",
+    "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/sushi2.jpg?alt=media&token=3a05fa87-5705-46e6-97c1-077af5d8f425",
+    "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/entree3.jpg?alt=media&token=744b5e35-5eb9-4af2-889a-fa236f51bb16"
   ];
 
   // list of restaurant

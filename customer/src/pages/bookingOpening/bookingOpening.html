@@ -35,20 +35,24 @@
             <span>{{ store.address }}, {{ store.city }}</span>
           </div>
 
+          <div class="pull-right" text-right>
+            <div class="rating">{{ store.rating }}</div>
+            <div>11 votos</div>
+          </div>
+
           <div class="clear"></div>
         </div>
 
-
         <div margin-top>
-          <h4>Detalle de Reserva</h4>
-            <div>
-              <span>2 Personas</span>
-              <br>
-              <span>21:30 hrs</span>
-              <br>
-              <span>Mesa nro 3</span>
-            </div>
+          <ion-badge color="favorite"  [hidden]="!true">ABIERTO AHORA</ion-badge>
+          <ion-badge color="primary"  [hidden]="true">CERRADO AHORA</ion-badge>
+          {{ store.open }}h a {{ store.closes }}h
+          <div>
+            4 Comentarios &bull;
+            2 Fotos
+          </div>
         </div>
+
     </div>
   </div>
   </div>
@@ -72,7 +76,7 @@
             </ion-item>
 
             <ion-item>
-              <ion-label stacked>Comentanos cualquier detalle sobre la reserva si lo consideras</ion-label>
+              <ion-label stacked>Comentanos cualquier detalle sobre la apertura de tu mesa!</ion-label>
               <ion-textarea type="number" ></ion-textarea>
             </ion-item>
 
@@ -87,7 +91,7 @@
     <ion-datetime displayFormat="HH:mm" pickerFormat="HH:mm" [(ngModel)]="myDate"></ion-datetime>
   </ion-title>
   <ion-buttons end>
-    <button ion-button (click)="openBooking(store)" color="primary">
+    <button ion-button (click)="openTable(store)" color="primary">
       ABRIR MESA!
     </button>
   </ion-buttons>

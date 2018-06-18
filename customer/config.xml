@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <widget id="com.ionicframework.ionic2restaurant586329" version="0.0.1" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
-    <name>ionic2_restaurant</name>
+    <name>Morfi</name>
     <description>An awesome Ionic/Cordova app.</description>
-    <author email="hi@ionicframework" href="http://ionicframework.com/">Ionic Framework Team</author>
+    <author email="hi@ionicframework" href="http://ionicframework.com/">Morfi</author>
     <content src="index.html" />
     <access origin="*" />
     <allow-intent href="http://*/*" />
@@ -41,4 +41,5 @@
     <engine name="android" spec="6.2.3" />
     <allow-navigation href="http://192.168.1.43:8100" />
     <plugin name="cordova-plugin-geolocation" spec="^2.4.3" />
+    <allow-navigation href="http://192.168.1.45:8100" />
 </widget>
