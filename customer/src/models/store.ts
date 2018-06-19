@@ -10,6 +10,8 @@ export class Store {
   open?: number;
   closes?: number;
   hasAvailability?: boolean;
+  lat?: number;
+  long?: number;
 
   constructor() {
   }

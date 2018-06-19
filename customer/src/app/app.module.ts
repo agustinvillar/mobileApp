@@ -40,6 +40,8 @@ import { ChatDetailPage } from '../pages/chat-detail/chat-detail';
 import { ChatsPage } from '../pages/chats/chats';
 import { CheckoutPage } from '../pages/checkout/checkout';
 import { FavoritePage } from '../pages/favorite/favorite';
+import { FiltersPage } from '../pages/filters/filters';
+import { MapPage } from '../pages/map/map';
 import { HomePage } from '../pages/home/home';
 import { ItemPage } from '../pages/item/item';
 import { LoginPage } from '../pages/login/login';
@@ -78,7 +80,9 @@ export const firebaseConfig = {
     ChatDetailPage,
     ChatsPage,
     CheckoutPage,
+    FiltersPage,
     FavoritePage,
+    MapPage,
     HomePage,
     ItemPage,
     LoginPage,
@@ -110,9 +114,11 @@ export const firebaseConfig = {
     CategoriesPage,
     CheckoutLandingPage,
     CategoryPage,
+    FiltersPage,
     CloseTablePage,
     ChatDetailPage,
     ChatsPage,
+    MapPage,
     CheckoutPage,
     FavoritePage,
     HomePage,

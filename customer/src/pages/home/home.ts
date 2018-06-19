@@ -1,10 +1,13 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { NavController, ModalController } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { AboutPage } from "../about/about";
 import { CategoriesPage } from "../categories/categories";
 import { StoreProvider } from "../../providers/store/store";
 import { CategoryProvider } from "../../providers/category/category";
+import { MapPage } from '../map/map';
+import { FiltersPage } from '../filters/filters';
+import firebase from 'firebase';
 
 /*
  Generated class for the LoginPage page.
@@ -26,20 +29,28 @@ export class HomePage {
 
   // list of restaurant
   stores: any;
+  searchTerm: String = '';
+  staticStoreProvider : any;
+  staticCategoryProvider: any;
 
   searchTerm: string = "";
     items: any;
 
-  constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider) {
-    storeProvider.all().subscribe(snapshot => {
-      this.stores = snapshot;
+  //to use search box
+  public storeList:Array<any>;
+  public loadedStoreList:Array<any>;
+  public storeRef:firebase.database.Reference;
 
-      // convert children categories to array
-      this.stores.forEach((value, key) => {
-        // TODO limit by 6 cats
-        categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
-      });
-    });
+  constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider, public modalCtrl: ModalController) {
+    this.staticStoreProvider = storeProvider;
+    this.staticCategoryProvider = categoryProvider;
+    this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider);  
+  }
+
+  initializeItems(): void {
+    console.log('inicializa items');
+    this.stores = this.loadedStoreList;
+    console.log(this.stores);
   }
 
   // view a category
@@ -60,6 +71,11 @@ export class HomePage {
     this.nav.push(AboutPage, {store: store});
   }
 
+  // go to map
+  goToMap() {
+    this.nav.push(MapPage);
+  }
+
   ionViewDidLoad() {
  
         this.setFilteredItems();
@@ -70,5 +86,43 @@ export class HomePage {
  
         this.items = this.storeProvider.filterItems(this.searchTerm);
  
+    }
+
+    showFilters() {
+      let filterModal = this.modalCtrl.create(FiltersPage);
+      filterModal.present();
+  }
+
+  initializeItems(storeProvider, categoryProvider) {
+        storeProvider.all().subscribe(snapshot => {
+        this.stores = snapshot;
+
+        // convert children categories to array
+        this.stores.forEach((value, key) => {
+          // TODO limit by 6 cats
+          categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
+        });
+      });
+     } 
+
+  triggerInput( ev: any ) {
+        // Reset items back to all of the items
+        //this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
+        // set val to the value of the searchbar
+        let val = ev.target.value;
+        // if the value is an empty string don't filter the items
+        if (val && val.trim() != '') {
+            console.log('controla el stores', this.stores);
+            this.stores = this.stores.filter((store) => {
+            return (store.name.toLowerCase().indexOf(val.toLowerCase()) > -1);
+          })
+        }  
+        if (!val || val.trim() == ''){
+          this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
+        }
+    }
+
+    onCancelSearch( ev:any){
+      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
     }
 }
