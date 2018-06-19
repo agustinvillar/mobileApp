@@ -1,10 +1,12 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { NavController, ModalController } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { AboutPage } from "../about/about";
 import { CategoriesPage } from "../categories/categories";
 import { StoreProvider } from "../../providers/store/store";
 import { CategoryProvider } from "../../providers/category/category";
+import { MapPage } from '../map/map';
+import { FiltersPage } from '../filters/filters';
 
 /*
  Generated class for the LoginPage page.
@@ -30,7 +32,7 @@ export class HomePage {
   searchTerm: string = "";
     items: any;
 
-  constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider) {
+  constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider, public modalCtrl: ModalController) {
     storeProvider.all().subscribe(snapshot => {
       this.stores = snapshot;
 
@@ -60,6 +62,11 @@ export class HomePage {
     this.nav.push(AboutPage, {store: store});
   }
 
+  // go to map
+  goToMap() {
+    this.nav.push(MapPage);
+  }
+
   ionViewDidLoad() {
  
         this.setFilteredItems();
@@ -71,4 +78,9 @@ export class HomePage {
         this.items = this.storeProvider.filterItems(this.searchTerm);
  
     }
+
+    showFilters() {
+      let filterModal = this.modalCtrl.create(FiltersPage);
+      filterModal.present();
+  }
 }

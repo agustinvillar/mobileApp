@@ -40,6 +40,6 @@
     <allow-navigation href="http://192.168.56.1:8100" />
     <engine name="android" spec="6.2.3" />
     <allow-navigation href="http://192.168.1.43:8100" />
-    <plugin name="cordova-plugin-geolocation" spec="^2.4.3" />
     <allow-navigation href="http://192.168.1.45:8100" />
+    <plugin name="cordova-plugin-geolocation" spec="^2.4.3" />
 </widget>

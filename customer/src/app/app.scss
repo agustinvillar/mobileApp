@@ -286,6 +286,11 @@ ion-slides[pager] {
   background: color($colors, light)
 }
 
+// map style
+#map_canvas {
+  height: 100%;
+}
+
 // place style
 .rating {
   display: inline-block;

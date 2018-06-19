@@ -93,14 +93,23 @@
         <ion-icon name="checkmark-circle" color="favorite" > Credito</ion-icon>
         <ion-icon name="checkmark-circle" color="favorite" > Debito</ion-icon>
 
+        
+
         <div class="strong" margin-top>Contacto</div>
-        <span ion-text color="primary" >099605593</span>
+        <span>{{ store.address }}, {{ store.city }}</span>
+        <br>
         <span ion-text color="primary" >bar@gmail.com</span>
+        
 
       </div>
 
       <div id="map"></div>
+      <div class="block-footer" padding text-right (click)="goToMap(store)">
+          <span ion-text color="primary" >Ver Ubicación del Restaurant</span>
+          <ion-icon color="primary"  name="arrow-forward"></ion-icon>
+        </div>
 
+      <br>
       <ion-list class="list-full-border">
         <ion-item>
           <ion-icon name="logo-facebook" item-left></ion-icon>
