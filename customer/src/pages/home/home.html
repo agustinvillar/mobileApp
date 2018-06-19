@@ -28,7 +28,12 @@
     </ion-slide>
   </ion-slides>
 
-   <ion-searchbar [(ngModel)]="searchTerm" (ionInput)="setFilteredItems()"></ion-searchbar>
+   <ion-searchbar placeholder="Buscar por nombre" style="padding-bottom: 0px;"
+    [(ngModel)]="searchTerm" 
+    (ionInput)="triggerInput($event)"
+    (ionClear)="onCancelSearch($event)" >
+      
+   </ion-searchbar>
 
   <div class="card white-bg" *ngFor="let store of stores" margin-top (click)="seeDetails(store)">
     <div class="common-bg rlt" >

@@ -38,9 +38,9 @@ export class FiltersPage {
       sortAsc: true
     }, 
     {
-      id: 3,
+      id: 4,
       icon: "md-heart-outline",
-      name: "Calificación",
+      name: "Favorito",
       active: "",
       sortDirection: false,
       sortAsc: false
