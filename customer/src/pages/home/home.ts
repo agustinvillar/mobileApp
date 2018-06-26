@@ -32,25 +32,12 @@ export class HomePage {
   searchTerm: String = '';
   staticStoreProvider : any;
   staticCategoryProvider: any;
-
-  searchTerm: string = "";
-    items: any;
-
-  //to use search box
-  public storeList:Array<any>;
-  public loadedStoreList:Array<any>;
-  public storeRef:firebase.database.Reference;
+  items: any;
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider, public modalCtrl: ModalController) {
     this.staticStoreProvider = storeProvider;
     this.staticCategoryProvider = categoryProvider;
     this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider);  
-  }
-
-  initializeItems(): void {
-    console.log('inicializa items');
-    this.stores = this.loadedStoreList;
-    console.log(this.stores);
   }
 
   // view a category

@@ -41,7 +41,7 @@ export class RegisterPage {
       return alert.present();
     }
 
-    this.loadingProvider.present('Please wait...');
+    this.loadingProvider.present('Cargando...');
 
     this.userProvider.register(this.email, this.password).subscribe(authData => {
       this.loadingProvider.dismiss();

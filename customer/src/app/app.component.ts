@@ -46,7 +46,7 @@ export class MyApp {
 
     {
      title: 'Mis Reservas',
-     icon: 'apps',
+     icon: 'ios-calendar-outline',
      count: 0,
      component: SelectBookingPage
      },
@@ -68,7 +68,7 @@ export class MyApp {
      */
     {
       title: 'Pedido Actual',
-      icon: 'ios-cart-outline',
+      icon: 'ios-restaurant-outline',
       count: 0,
       component: CartPage
     },
@@ -88,7 +88,7 @@ export class MyApp {
      */
     {
       title: 'Ajustes',
-      icon: 'ios-settings-outline',
+      icon: 'ios-construct-outline',
       count: 0,
       component: SettingPage
     },
