@@ -8,6 +8,7 @@ import { CategoryProvider } from "../../providers/category/category";
 import { MapPage } from '../map/map';
 import { FiltersPage } from '../filters/filters';
 import firebase from 'firebase';
+import moment from 'moment';
 
 /*
  Generated class for the LoginPage page.
@@ -19,6 +20,8 @@ import firebase from 'firebase';
   selector: 'page-home',
   templateUrl: 'home.html'
 })
+
+
 export class HomePage {
   // slides for slider
   public slides = [
@@ -34,10 +37,14 @@ export class HomePage {
   staticCategoryProvider: any;
   items: any;
 
+  //lisf of filters applied
+  isOpenFilter: boolean = false;
+  hasAvailabilityFilter: boolean = false;
+
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider, public modalCtrl: ModalController) {
     this.staticStoreProvider = storeProvider;
     this.staticCategoryProvider = categoryProvider;
-    this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider);  
+    this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider);
   }
 
   // view a category
@@ -64,21 +71,79 @@ export class HomePage {
   }
 
   ionViewDidLoad() {
- 
         this.setFilteredItems();
- 
     }
- 
+
     setFilteredItems() {
- 
         this.items = this.storeProvider.filterItems(this.searchTerm);
- 
+    }
+
+    storeIsOpen(open, close) {
+      let now = moment();
+      let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+      let beginningTime = moment(open,"HH:mm");
+      let endTime = moment(close,"HH:mm");
+      let currentTime = moment(currentTimeString,"HH:mm");
+
+      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
     }
 
     showFilters() {
-      let filterModal = this.modalCtrl.create(FiltersPage);
+      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
+
+      let filterModal = this.modalCtrl.create(FiltersPage, {hasAvailabilityFilter: this.hasAvailabilityFilter,
+        isOpenFilter: this.isOpenFilter}  );
+      filterModal.onDidDismiss(data => {
+         console.log(data);
+
+         if (data != null)
+         {
+           if (data.availability){
+             this.hasAvailabilityFilter = true;
+             if (data.open){
+               this.isOpenFilter = true;
+               this.stores = this.stores.filter((store) => {
+               return (store.hasAvailability == data.availability && this.storeIsOpen(store.open,store.closes));
+               })
+             }else
+             {
+               this.isOpenFilter = false;
+             }
+
+             this.stores = this.stores.filter((store) => {
+             return (store.hasAvailability == data.availability);
+             })
+           }
+           else{
+             this.hasAvailabilityFilter = false;
+             if (data.open){
+               this.isOpenFilter = data.open;
+               this.stores = this.stores.filter((store) => {
+               return (this.storeIsOpen(store.open,store.closes));
+               })
+             }
+
+           }
+           // this.stores = this.stores.filter((store) => {
+           // return (store.hasAvailability == data.availability && this.storeIsOpen(store.open,store.closes));
+         //})
+
+         }
+
+         if (data == null)
+         {
+           this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
+           this.isOpenFilter = false;
+           this.hasAvailabilityFilter = false;
+         }
+
+         console.log(this.isOpenFilter );
+         console.log(this.hasAvailabilityFilter );
+      });
       filterModal.present();
   }
+
+
 
   initializeItems(storeProvider, categoryProvider) {
         storeProvider.all().subscribe(snapshot => {
@@ -90,7 +155,7 @@ export class HomePage {
           categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
         });
       });
-     } 
+     }
 
   triggerInput( ev: any ) {
         // Reset items back to all of the items
@@ -101,9 +166,9 @@ export class HomePage {
         if (val && val.trim() != '') {
             console.log('controla el stores', this.stores);
             this.stores = this.stores.filter((store) => {
-            return (store.name.toLowerCase().indexOf(val.toLowerCase()) > -1);
+            return (store.name.toLowerCase().indexOf(val.toLowerCase()) > -1 );
           })
-        }  
+        }
         if (!val || val.trim() == ''){
           this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
         }

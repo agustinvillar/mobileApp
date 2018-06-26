@@ -28,6 +28,10 @@
   background-color: color($colors, light);
 }
 
+.common-bg {
+  background: color($colors, bgColor);
+}
+
 .white-bg {
   background-color: color($colors, white);
 }

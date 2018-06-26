@@ -7,8 +7,8 @@ export class Store {
   itemCount?: number;
   rateCount?: number;
   rating?: number;
-  open?: number;
-  closes?: number;
+  open: string;
+  closes: string;
   hasAvailability?: boolean;
   lat?: number;
   long?: number;

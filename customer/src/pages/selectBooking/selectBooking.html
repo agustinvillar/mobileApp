@@ -10,7 +10,7 @@
     <button ion-button menuToggle>
       <ion-icon name="menu"></ion-icon>
     </button>
-    <ion-title>Mis Reserva</ion-title>
+    <ion-title>Mis Reservas</ion-title>
     <ion-buttons end>
       <button ion-button>
         <ion-icon name="md-more"></ion-icon>
@@ -27,12 +27,20 @@
     <div class="common-bg rlt" >
 
 
-      <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">  
+      <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">
       <div class="bg-overlay" padding>
         <div>
           <div class="pull-left">
             <h3>{{ store.name}}</h3>
             <span>{{ store.address }}, {{ store.city }}</span>
+          </div>
+          <div class="pull-right" text-right>
+            <a class="btn-round" text-left (click)="goToMap(store)">
+              <ion-icon name="ios-pin-outline" color="favorite" ></ion-icon>
+            </a>
+            <a href="tel:099605593" class="btn-round">
+              <ion-icon name="call" color="favorite" ></ion-icon>
+            </a>
           </div>
 
           <div class="clear"></div>
@@ -42,11 +50,11 @@
         <div margin-top>
           <h4>Detalle de Reserva</h4>
             <div>
-              <span>2 Personas</span>
+              <span>&nbsp;&nbsp;2 Personas</span>
               <br>
-              <span>21:30 hrs</span>
+              <span>&nbsp;&nbsp;21:30 hrs</span>
               <br>
-              <span>Mesa nro 3</span>
+              <span>&nbsp;&nbsp;Mesa nro 3</span>
             </div>
         </div>
 
@@ -54,11 +62,9 @@
 
 
         <div>
-          <div class="pull-left">
+          <div class="pull-left" text-right>
             <div margin-bottom>
-              <a href="tel:099605593" class="btn-round">
-                <ion-icon name="call" color="favorite" ></ion-icon>
-              </a>
+              <button ion-button round (click)="confirmBookingOpening(store)">Cancelar</button>
             </div>
           </div>
 

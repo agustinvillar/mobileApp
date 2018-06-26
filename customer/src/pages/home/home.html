@@ -29,17 +29,17 @@
   </ion-slides>
 
    <ion-searchbar placeholder="Buscar por nombre" style="padding-bottom: 0px;"
-    [(ngModel)]="searchTerm" 
+    [(ngModel)]="searchTerm"
     (ionInput)="triggerInput($event)"
     (ionClear)="onCancelSearch($event)" >
-      
+
    </ion-searchbar>
 
   <div class="card white-bg" *ngFor="let store of stores" margin-top (click)="seeDetails(store)">
     <div class="common-bg rlt" >
 
 
-      <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">  
+      <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">
       <div class="bg-overlay" padding>
         <div>
           <div class="pull-left">
@@ -81,8 +81,11 @@
           </div>
 -->
           <div class="pull-right availability" text-right >
-            <ion-badge color="#69BB7B" style = "margin-top: 8%; font-weight: normal;"  [hidden]="!true">Tiene Disponibilidad</ion-badge>
-            <ion-badge color="primary" style = "margin-top: 8%; font-weight: normal;"  [hidden]="true">Sin Disponibilidad</ion-badge>
+            <!-- <div margin-bottom>
+              <button ion-button round (click)="viewRestaurantMap()">Reservar</button>
+            </div> -->
+            <ion-badge *ngIf="store.hasAvailability == true" color="#69BB7B" style = "margin-top: 8%; font-weight: normal;" >Tiene Disponibilidad</ion-badge>
+            <ion-badge *ngIf="store.hasAvailability == false" color="red" style = "margin-top: 8%; font-weight: normal;"  >Sin Disponibilidad</ion-badge>
           </div>
 
           <div class="clear"></div>

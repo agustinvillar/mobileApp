@@ -23,7 +23,7 @@
 
 <ion-content class=" common-bg rlt">
 
-  <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">  
+  <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">
       <div class="bg-overlay" padding>
         <div>
           <div class="pull-left">
@@ -40,9 +40,9 @@
         </div>
 
         <div margin-top>
-          <ion-badge color="favorite"  [hidden]="!true">ABIERTO AHORA</ion-badge>
-          <ion-badge color="primary"  [hidden]="true">CERRADO AHORA</ion-badge>
-          {{ store.open }}h a {{ store.closes }}h
+          <ion-badge *ngIf="isOpen == true" color="favorite" >ABIERTO AHORA</ion-badge>
+          <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
+          &nbsp;{{ store.open }}h a {{ store.closes }}h
           <div>
             4 Comentarios &bull;
             2 Fotos
@@ -58,7 +58,7 @@
               <button ion-button round (click)="openTable(store)">Abrir Mesa</button>
             </div>
           </div>
-          
+
           <div class="pull-right" text-right>
             <div margin-bottom>
               <button ion-button round (click)="viewRestaurantMap()">Reservar</button>
@@ -76,8 +76,8 @@
 
       <div padding class="light-bg margin-top-20">
         <span class="strong">Horario</span>
-        <ion-badge color="favorite"  [hidden]="!true">ABIERTO AHORA</ion-badge>
-        <ion-badge color="primary"  [hidden]="true">CERRADO AHORA</ion-badge>
+        <ion-badge *ngIf="isOpen == true" color="favorite" >ABIERTO AHORA</ion-badge>
+        <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
         <div class="strong">
           {{ store.open }}h a {{ store.closes }}h
         </div>
@@ -93,21 +93,21 @@
         <ion-icon name="checkmark-circle" color="favorite" > Credito</ion-icon>
         <ion-icon name="checkmark-circle" color="favorite" > Debito</ion-icon>
 
-        
+
 
         <div class="strong" margin-top>Contacto</div>
         <span>{{ store.address }}, {{ store.city }}</span>
         <br>
         <span ion-text color="primary" >bar@gmail.com</span>
-        
+
 
       </div>
 
       <div id="map"></div>
       <div class="block-footer" padding text-right (click)="goToMap(store)">
-          <span ion-text color="primary" >Ubicación de {{ store.name}</span>
+          <span ion-text color="primary" >Ubicación de {{ store.name}} &nbsp; </span>
           <ion-icon color="primary"  name="ios-map-outline"></ion-icon>
-        </div>
+      </div>
 
       <br>
       <ion-list class="list-full-border">

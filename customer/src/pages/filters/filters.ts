@@ -1,5 +1,5 @@
 import {Component} from '@angular/core';
-import {NavController, ViewController} from 'ionic-angular';
+import {NavController, NavParams, ViewController} from 'ionic-angular';
 
 /*
  Generated class for the LoginPage page.
@@ -36,7 +36,7 @@ export class FiltersPage {
       active: "",
       sortDirection: true,
       sortAsc: true
-    }, 
+    },
     {
       id: 4,
       icon: "md-heart-outline",
@@ -47,7 +47,16 @@ export class FiltersPage {
     }
   ];
 
-  constructor(public nav: NavController, public viewCtrl: ViewController) {}
+  isOpen :any;
+  hasAvailability : any;
+
+
+  constructor(public nav: NavController, public viewCtrl: ViewController, params: NavParams) {
+    console.log(params.get('isOpenFilter'));
+    console.log(params.get('hasAvailabilityFilter'));
+    this.isOpen = params.get('isOpenFilter');
+    this.hasAvailability = params.get('hasAvailabilityFilter');
+  }
 
   // choose sort by...
   chooseSort(sort) {
@@ -66,8 +75,24 @@ export class FiltersPage {
     }
   }
 
+  openChanged(e:any){
+    this.isOpen = e.checked;
+  }
+
+  availabilityChanged(e:any){
+      this.hasAvailability = e.checked;
+  }
+
   // hide modal
   dismiss() {
     this.viewCtrl.dismiss();
   }
+
+  // apply and hide modal
+  applyFilter() {
+    let data = {  'availability': this.hasAvailability, 'open': this.isOpen, 'calification':'4'};
+    this.viewCtrl.dismiss(data);
+  }
+
+
 }
