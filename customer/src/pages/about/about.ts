@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { NavController,NavParams } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { MapPage } from '../map/map';
-
+import moment from 'moment';
 import { StoreMapPage } from "../storeMap/storeMap";
 
 /*
@@ -19,9 +19,22 @@ export class AboutPage {
   // working days
   store: any;
   map: any;
+  isOpen : boolean = true;
 
   constructor(public nav: NavController,public navParams: NavParams) {
     this.store = this.navParams.get('store');
+    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+    console.log(this.isOpen );
+    }
+
+    storeIsOpen(open, close) {
+      let now = moment();
+      let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+      let beginningTime = moment(open,"HH:mm");
+      let endTime = moment(close,"HH:mm");
+      let currentTime = moment(currentTimeString,"HH:mm");
+
+      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
     }
 
   // shows resto details

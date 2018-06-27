@@ -3,6 +3,7 @@ import { NavController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { CategoryProvider } from "../../providers/category/category";
 import { TableOpeningPage } from "../tableOpening/tableOpening";
+import { MapPage } from '../map/map';
 
 
 /*
@@ -38,5 +39,8 @@ export class SelectBookingPage {
     this.nav.push(TableOpeningPage, {store: store});
   }
 
+  goToMap(store) {
+    this.nav.push(MapPage, {store: store});
+  }
 
 }
