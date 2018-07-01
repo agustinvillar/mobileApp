@@ -17,13 +17,25 @@ export class BookingOpeningPage {
   // working days
   myDate: String = new Date().toISOString();
   store: any;
+  isOpen : boolean = true;
   constructor(public nav: NavController,public navParams: NavParams) {
     this.store = this.navParams.get('store');
+    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
     }
 
   // shows resto details
   openTable(store) {
     this.nav.setRoot(CategoriesPage, {store: store});
-  
+
+  }
+
+  storeIsOpen(open, close) {
+    let now = moment();
+    let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    let beginningTime = moment(open,"HH:mm");
+    let endTime = moment(close,"HH:mm");
+    let currentTime = moment(currentTimeString,"HH:mm");
+
+    return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
   }
 }
