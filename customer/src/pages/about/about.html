@@ -34,6 +34,10 @@
           <div class="pull-right" text-right>
             <div class="rating">{{ store.rating }}</div>
             <div>11 votos</div>
+            <div>
+              4 Comentarios &bull;
+              2 Fotos
+            </div>
           </div>
 
           <div class="clear"></div>
@@ -43,10 +47,10 @@
           <ion-badge *ngIf="isOpen == true" color="favorite" >ABIERTO AHORA</ion-badge>
           <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
           &nbsp;{{ store.open }}h a {{ store.closes }}h
-          <div>
-            4 Comentarios &bull;
-            2 Fotos
-          </div>
+          <br><br>
+          <ion-badge *ngIf="store.hasAvailability == true" color="#69BB7B"  >Tiene Disponibilidad</ion-badge>
+          <ion-badge *ngIf="store.hasAvailability == false" color="red"  >Sin Disponibilidad de Momento</ion-badge>
+
         </div>
 
         <div class="line" margin-top margin-bottom></div>
@@ -55,7 +59,7 @@
         <div>
           <div class="pull-left">
             <div margin-bottom>
-              <button ion-button round (click)="openTable(store)">Abrir Mesa</button>
+              <button ion-button round (click)="openTable(store)" [disabled]="isOpen == false || store.hasAvailability == false" >Abrir Mesa</button>
             </div>
           </div>
 

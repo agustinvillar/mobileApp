@@ -27,7 +27,7 @@
     <div class="common-bg rlt" >
 
 
-      <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">  
+      <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">
       <div class="bg-overlay" padding>
         <div>
           <div class="pull-left">
@@ -44,8 +44,8 @@
         </div>
 
         <div margin-top>
-          <ion-badge color="favorite"  [hidden]="!true">ABIERTO AHORA</ion-badge>
-          <ion-badge color="primary"  [hidden]="true">CERRADO AHORA</ion-badge>
+          <ion-badge *ngIf="isOpen == true" color="favorite" >ABIERTO AHORA</ion-badge>
+          <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
           {{ store.open }}h a {{ store.closes }}h
           <div>
             4 Comentarios &bull;
@@ -60,7 +60,7 @@
 
     <div class="common-bg rlt" >
         <div margin>
-          
+
         </div>
         <div class="card light-bg" margin-left margin-right padding>
           <ion-list class="list-form list-no-border">
