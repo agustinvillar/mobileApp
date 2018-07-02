@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController,NavParams } from 'ionic-angular';
-
+import moment from 'moment';
 import { CategoriesPage } from "../categories/categories";
 
 /*
@@ -36,6 +36,22 @@ export class BookingOpeningPage {
     let endTime = moment(close,"HH:mm");
     let currentTime = moment(currentTimeString,"HH:mm");
 
-    return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+    let splittedCurrentTime = currentTimeString.split(':')[0];
+    let splitedEndTime = close.split(':')[0];
+
+    if (Number(splitedEndTime) < 6 ){
+      if (Number(splittedCurrentTime)>6)
+      {
+        return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+      }
+      else
+      {
+        return currentTime.isBefore(endTime);
+      }
+    }
+    else
+    {
+      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+    }
   }
 }
