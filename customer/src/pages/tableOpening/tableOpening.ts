@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams } from 'ionic-angular';
+import { NavController,NavParams,AlertController } from 'ionic-angular';
 
 import { CategoriesPage } from "../categories/categories";
 import moment from 'moment';
@@ -15,12 +15,15 @@ import moment from 'moment';
   templateUrl: 'tableOpening.html'
 })
 export class TableOpeningPage {
+
+  tableNumber : any;
+  customerNumber : any;
   // working days
   myDate: any;
   store: any;
   isOpen : boolean = true;
 
-  constructor(public nav: NavController,public navParams: NavParams) {
+  constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController) {
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
@@ -30,6 +33,14 @@ export class TableOpeningPage {
 
   // shows resto details
   openTable(store) {
+    if (!this.tableNumber || !this.customerNumber) {
+      let alert = this.alertCtrl.create({
+        title: 'Atención',
+        message: 'Ingresa su mesa y cantidad de personas',
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
     this.nav.setRoot(CategoriesPage, {store: store});
 
   }
@@ -41,6 +52,22 @@ export class TableOpeningPage {
     let endTime = moment(close,"HH:mm");
     let currentTime = moment(currentTimeString,"HH:mm");
 
-    return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+    let splittedCurrentTime = currentTimeString.split(':')[0];
+    let splitedEndTime = close.split(':')[0];
+
+    if (Number(splitedEndTime) < 6 ){
+      if (Number(splittedCurrentTime)>6)
+      {
+        return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+      }
+      else
+      {
+        return currentTime.isBefore(endTime);
+      }
+    }
+    else
+    {
+      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+    }
   }
 }
