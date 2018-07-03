@@ -1,0 +1,41 @@
+<!--
+  Generated template for the ProfilePage page.
+
+  See http://ionicframework.com/docs/v2/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar color="primary">
+    <button ion-button menuToggle>
+      <ion-icon name="menu"></ion-icon>
+    </button>
+    <ion-title>Reserva Creada</ion-title>
+    <ion-buttons end>
+      <button ion-button>
+        <ion-icon name="md-more"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content>
+  <div class="list-items">
+
+      <img src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/bookingLanding.jpg?alt=media&token=56cec075-fd8e-478b-8711-ee8a6f69f720" align="middle"/>
+  </div>
+  <div class="landing-message">
+  	<p style="text-align: center;"><strong>Tu reserva ha sido creada y esta a la espera de confirmaci&oacute;n del restaurante!</strong></p>
+		<p style="text-align: center;">Podras ver las reservas realizadas, asi como si fue aceptada o cancelada, en la seccion "Mis Reservas". De todas formas, te enviaremos una notificación cuando la reserva sea actualizada.&nbsp;</p>
+		<p style="text-align: center;">Recuerda que, dependiendo del restaurante, el mismo podria cobrarte costos extras si no cancelas la reserva a tiempo</p>
+  </div>
+  <div class="card-footer" padding>
+
+      <!-- Go to order review page -->
+      <button ion-button block (click)="mozo()" disabled = true>Reservar Orden</button>
+      <br>
+      <button ion-button block (click)="homePage()">Volver al Inicio</button>
+    </div>
+</ion-content>
