@@ -30,6 +30,8 @@ import { AddressPage } from '../pages/address/address';
 import { CartPage } from '../pages/cart/cart';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
 import { BookingOpeningPage } from '../pages/bookingOpening/bookingOpening';
+import { BookingCreationPage } from '../pages/bookingCreation/bookingCreation';
+import { BookingCreationLandingPage } from '../pages/bookingCreationLanding/bookingCreationLanding';
 import { TableOpeningPage } from '../pages/tableOpening/tableOpening';
 import { CheckoutLandingPage } from '../pages/checkoutLanding/checkoutLanding';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
@@ -71,6 +73,8 @@ export const firebaseConfig = {
     CartPage,
     SelectBookingPage,
     BookingOpeningPage,
+    BookingCreationPage,
+    BookingCreationLandingPage,
     TableOpeningPage,
     CloseTablePage,
     StoreMapPage,
@@ -109,6 +113,8 @@ export const firebaseConfig = {
     CartPage,
     SelectBookingPage,
     BookingOpeningPage,
+    BookingCreationPage,
+    BookingCreationLandingPage,
     TableOpeningPage,
     StoreMapPage,
     CategoriesPage,

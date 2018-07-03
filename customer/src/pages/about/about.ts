@@ -3,7 +3,7 @@ import { NavController,NavParams } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { MapPage } from '../map/map';
 import moment from 'moment';
-import { StoreMapPage } from "../storeMap/storeMap";
+import { BookingCreationPage } from "../bookingCreation/bookingCreation";
 
 /*
  Generated class for the LoginPage page.
@@ -40,7 +40,7 @@ export class AboutPage {
       if (Number(splitedEndTime) < 6 ){
         if (Number(splittedCurrentTime)>6)
         {
-          return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+          return (beginningTime.isBefore(currentTime));
         }
         else
         {
@@ -54,8 +54,8 @@ export class AboutPage {
     }
 
   // shows resto details
-  viewRestaurantMap() {
-    this.nav.push(StoreMapPage);
+  createBooking(store) {
+    this.nav.push(BookingCreationPage, {store: store});
   }
 
   // opens the table

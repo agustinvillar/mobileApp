@@ -58,7 +58,7 @@ export class TableOpeningPage {
     if (Number(splitedEndTime) < 6 ){
       if (Number(splittedCurrentTime)>6)
       {
-        return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+        return (beginningTime.isBefore(currentTime));
       }
       else
       {

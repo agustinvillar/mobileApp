@@ -42,4 +42,5 @@
     <allow-navigation href="http://192.168.1.43:8100" />
     <allow-navigation href="http://192.168.1.45:8100" />
     <plugin name="cordova-plugin-geolocation" spec="^2.4.3" />
+    <plugin name="cordova-plugin-datepicker" spec="^0.9.3" />
 </widget>
