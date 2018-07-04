@@ -23,19 +23,19 @@
 <ion-content class=" common-bg rlt">
 
 
-  <div class="card white-bg" *ngFor="let store of stores" margin-top >
+  <div class="card white-bg" *ngFor="let booking of bookings" margin-top >
     <div class="common-bg rlt" >
 
 
-      <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">
+      <div class="bg-image" [ngStyle]="{'background-image': 'url(' + booking.store.photo + ')'}">
       <div class="bg-overlay" padding>
         <div>
           <div class="pull-left">
-            <h3>{{ store.name}}</h3>
-            <span>{{ store.address }}, {{ store.city }}</span>
+            <h3>{{ booking.store.name}}</h3>
+            <span>{{ booking.store.address }}, {{ booking.store.city }}</span>
           </div>
           <div class="pull-right" text-right>
-            <a class="btn-round" text-left (click)="goToMap(store)">
+            <a class="btn-round" text-left (click)="goToMap(booking.store)">
               <ion-icon name="ios-pin-outline" color="favorite" ></ion-icon>
             </a>
             <a href="tel:099605593" class="btn-round">
@@ -50,11 +50,14 @@
         <div margin-top>
           <h4>Detalle de Reserva</h4>
             <div>
-              <span>&nbsp;&nbsp;2 Personas</span>
+              <span>&nbsp;&nbsp;Día: {{ booking.bookingDate }}, {{ booking.bookingHour }} hrs</span>
               <br>
-              <span>&nbsp;&nbsp;21:30 hrs</span>
+              <span>&nbsp;&nbsp;Mesa para {{ booking.guestQuantity }} Personas</span>
               <br>
-              <span>&nbsp;&nbsp;Mesa nro 3</span>
+              <span>&nbsp;&nbsp;Estado: </span>
+              <ion-badge *ngIf="booking.bookingState == 'creada'" color="pendiente"  >Creada</ion-badge>
+              <ion-badge *ngIf="booking.bookingState == 'aceptada'" color="primary"  >Aceptada</ion-badge>
+              <ion-badge *ngIf="booking.bookingState == 'cancelada'" color="red"  >Cancelada</ion-badge>
             </div>
         </div>
 
@@ -64,13 +67,15 @@
         <div>
           <div class="pull-left" text-right>
             <div margin-bottom>
-              <button ion-button round (click)="confirmBookingOpening(store)">Cancelar</button>
+              <button ion-button round [disabled]="booking.bookingState == 'cancelada'"
+              (click)="cancelBookingOpening(booking.id)" >Cancelar</button>
             </div>
           </div>
 
           <div class="pull-right" text-right>
             <div margin-bottom>
-              <button ion-button round (click)="confirmBookingOpening(store)">Abrir Mesa</button>
+              <button ion-button round [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'"
+              (click)="confirmBookingOpening(booking.store)">Abrir Mesa</button>
             </div>
           </div>
 
@@ -81,26 +86,5 @@
         </div>
     </div>
   </div>
-
-
-
-
-
-
-
-      <!--<strong>{{ store.name }}</strong>
-      <br>
-      <span ion-text color="dark">{{ store.address}}</span>
-    </div>
-    <ion-grid no-padding margin-top>
-      <ion-row>
-        <ion-col *ngFor="let cat of store.cats, let i = index" col-6 (click)="viewCategory(store, cat)">
-          <img src="{{ cat.thumbnail }}" alt="">
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  </div>
-
-  -->
   </div>
 </ion-content>

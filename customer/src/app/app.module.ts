@@ -16,6 +16,7 @@ import { AngularFirestoreModule } from "angularfire2/firestore"
 import { CategoryProvider } from '../providers/category/category';
 import { ItemProvider } from '../providers/item/item';
 import { OrderProvider } from '../providers/order/order';
+import { BookingProvider } from '../providers/booking/booking';
 import { StoreProvider } from '../providers/store/store';
 import { CartProvider } from '../providers/cart/cart';
 import { UserProvider } from '../providers/user/user';
@@ -143,6 +144,7 @@ export const firebaseConfig = {
     CategoryProvider,
     ItemProvider,
     OrderProvider,
+    BookingProvider,
     StoreProvider,
     CartProvider,
     UserProvider,

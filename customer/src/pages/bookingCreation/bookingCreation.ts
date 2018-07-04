@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController,NavParams,AlertController } from 'ionic-angular';
-
+import { BookingProvider } from "../../providers/booking/booking";
 import { CategoriesPage } from "../categories/categories";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import moment from 'moment';
@@ -27,21 +27,21 @@ export class BookingCreationPage {
   selectedDate : any;
   selectedTime : any;
   selectedCustomers: any;
-  bookingObservations: any;
+  bookingObservations: string = "";
   openedHours : number[];
 
-  constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController) {
+  constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
+      public bookingsProvider: BookingProvider) {
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
-    //this.setOpenHours(19,23);
     this.selectedDate = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY");
   }
 
   checkBeforeSaveBooking(){
-    console.log(this.seletedCustomers);
+    console.log(this.selectedCustomers);
     //control personas
     if (!this.selectedDate || !this.selectedTime || !this.selectedCustomers)
     {
@@ -76,24 +76,15 @@ export class BookingCreationPage {
         {
           text: 'Crear',
           handler: data => {
+            //This part should create the booking, save it using the provider and the notificacion provider to notify
+            this.bookingsProvider.add(this.store,this.selectedDate,this.selectedTime,this.selectedCustomers,
+              this.bookingObservations);
             this.nav.setRoot(BookingCreationLandingPage);
           }
         }
       ]
     });
     alert.present();
-  }
-
-  dateSelection(){
-    console.log("muestra picker");
-    DatePicker.show({
-      date: new Date(),
-      mode: 'date',
-      androidTheme: this.datePicker.ANDROID_THEMES.THEME_HOLO_DARK
-    }).then(
-      date => console.log('Got date: ', date),
-      err => console.log('Error occurred while getting date: ', err)
-    );
   }
 
   setOpenHours(open,close)
