@@ -6,6 +6,7 @@ import { User } from "../../models/user";
 import { DEFAULT_AVATAR } from "../constants";
 import { CartProvider } from '../cart/cart';
 import { OrderProvider } from "../order/order";
+import { BookingProvider } from "../booking/booking";
 import { NotificationProvider } from "../notification/notification";
 
 import * as firebase from 'firebase/app';
@@ -24,7 +25,8 @@ export class UserProvider {
   users: Observable<User[]>;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
-              public orderProvider: OrderProvider, public notificationProvider: NotificationProvider) {
+              public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
+              public notificationProvider: NotificationProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
   }
@@ -82,6 +84,7 @@ export class UserProvider {
 
     this.cartProvider.init(authData.uid);
     this.orderProvider.init(authData.uid);
+    this.bookingProvider.init(authData.uid);
     this.notificationProvider.init(authData.uid);
   }
 

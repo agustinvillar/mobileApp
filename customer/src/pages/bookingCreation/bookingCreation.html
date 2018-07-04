@@ -58,12 +58,20 @@
 
             <ion-item>
               <ion-label stacked>Selecciona el dia ...</ion-label>
-              <ion-datetime displayFormat="DD-MM-YYYY" pickerFormat="DDDD DD-MM-YYYY" [(ngModel)]="selectedDate" required></ion-datetime>
+              <ion-datetime displayFormat="DDDD DD-MM-YYYY" pickerFormat="DDDD DD MMM YYYY"
+              [(ngModel)]="selectedDate"
+              monthShortNames="Ene, Feb, Mar, Abr, May, Jun, Jul, Ago, Set, Oct, Nov, Dic"
+              dayNames="Domingo, Lunes, Martes, Miércoles, Jueves, Viernes, Sábado"
+              doneText ="Aceptar"
+              cancelText ="Cancelar" required></ion-datetime>
             </ion-item>
 
             <ion-item>
               <ion-label stacked>Selecciona el horario ...</ion-label>
-              <ion-datetime displayFormat="HH:mm" [(ngModel)]="selectedTime" required></ion-datetime>
+              <ion-datetime displayFormat="HH:mm"
+              [(ngModel)]="selectedTime"
+              doneText ="Aceptar"
+              cancelText ="Cancelar" required></ion-datetime>
             </ion-item>
 
             <ion-item>

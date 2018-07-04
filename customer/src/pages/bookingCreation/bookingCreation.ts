@@ -41,7 +41,7 @@ export class BookingCreationPage {
   }
 
   checkBeforeSaveBooking(){
-    console.log(this.seletedCustomers);
+    console.log(this.selectedCustomers);
     //control personas
     if (!this.selectedDate || !this.selectedTime || !this.selectedCustomers)
     {
@@ -84,17 +84,17 @@ export class BookingCreationPage {
     alert.present();
   }
 
-  dateSelection(){
-    console.log("muestra picker");
-    DatePicker.show({
-      date: new Date(),
-      mode: 'date',
-      androidTheme: this.datePicker.ANDROID_THEMES.THEME_HOLO_DARK
-    }).then(
-      date => console.log('Got date: ', date),
-      err => console.log('Error occurred while getting date: ', err)
-    );
-  }
+  // dateSelection(){
+  //   console.log("muestra picker");
+  //   DatePicker.show({
+  //     date: new Date(),
+  //     mode: 'date',
+  //     androidTheme: this.datePicker.ANDROID_THEMES.THEME_HOLO_DARK
+  //   }).then(
+  //     date => console.log('Got date: ', date),
+  //     err => console.log('Error occurred while getting date: ', err)
+  //   );
+  // }
 
   setOpenHours(open,close)
   {

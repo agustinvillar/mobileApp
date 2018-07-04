@@ -1,16 +1,17 @@
-import { CartItem } from "./cart-item";
-import { CartStore } from "./cart-store";
+import { Store } from "./store";
 
-export class Order {
+export class Bookings {
   id?: string;
   userId: string;
-  total?: number;
-  address: string;
-  status?: string;
-  orderNumber?: string;
+  storeId: string;
+  table?: number;
+  guestQuantity: number;
+  bookingDate: string;
+  bookingHour: string;
+  bookingObservations?:string
+  bookingNumber?: string;
+  bookingState?: string;
   createdAt?: number;
   updatedAt?: number;
-  store: CartStore;
-  items: Array<CartItem>;
-  isReviewed?: boolean;
+  store: Store;
 }

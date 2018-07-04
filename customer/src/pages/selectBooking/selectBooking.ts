@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
 import { NavController } from 'ionic-angular';
-import { StoreProvider } from "../../providers/store/store";
+import { BookingProvider } from "../../providers/booking/booking";
 import { CategoryProvider } from "../../providers/category/category";
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { MapPage } from '../map/map';
+import { Bookings } from "../../models/bookings";
 
 
 /*
@@ -17,21 +18,14 @@ import { MapPage } from '../map/map';
   templateUrl: 'selectBooking.html'
 })
 export class SelectBookingPage {
-  // working days
+  public bookings: Array<Bookings>;
 
   // list of restaurant
   stores: any;
 
-  constructor(public nav: NavController, public storeProvider: StoreProvider,public categoryProvider: CategoryProvider) {
-    storeProvider.all().subscribe(snapshot => {
-      this.stores = snapshot;
-
-      // convert children categories to array
-      this.stores.forEach((value, key) => {
-        // TODO limit by 6 cats
-        categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
-      });
-    });
+  constructor(public nav: NavController, public bookingsProvider: BookingProvider) {
+    // get list bookings from firebase
+    bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
   }
 
   // opens the booking
@@ -41,6 +35,11 @@ export class SelectBookingPage {
 
   goToMap(store) {
     this.nav.push(MapPage, {store: store});
+  }
+
+  cancelBookingOpening(store)
+  {
+    
   }
 
 }
