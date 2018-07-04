@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { NavController,AlertController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { CategoryProvider } from "../../providers/category/category";
 import { TableOpeningPage } from "../tableOpening/tableOpening";
@@ -23,7 +23,7 @@ export class SelectBookingPage {
   // list of restaurant
   stores: any;
 
-  constructor(public nav: NavController, public bookingsProvider: BookingProvider) {
+  constructor(public nav: NavController, public bookingsProvider: BookingProvider,public alertController: AlertController) {
     // get list bookings from firebase
     bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
   }
@@ -37,9 +37,27 @@ export class SelectBookingPage {
     this.nav.push(MapPage, {store: store});
   }
 
-  cancelBookingOpening(store)
+  cancelBookingOpening(bookingId)
   {
-    
+    let alert = this.alertController.create({
+      title: 'Cancelar Reserva',
+      subTitle: 'Estás seguro de cancelar ésta reserva?',
+      message: 'Recuerda que algunos restaurantes podrían cobrar costos por cancelar reservas aceptadas',
+      buttons: [
+        {
+          text: 'No',
+          handler: data => {
+            console.log('Cancel clicked');
+          }
+        },
+        {
+          text: 'Si',
+          handler: data => {
+            this.bookingsProvider.cancelBooking(bookingId);
+          }
+        }
+      ]
+    });
+    alert.present();
   }
-
 }

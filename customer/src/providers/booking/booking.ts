@@ -25,7 +25,11 @@ export class BookingProvider {
 
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
       ref => ref.where('userId', '==', this.userId).orderBy('createdAt', 'desc'));
-    console.log("se esta creando la coleccion");
+  }
+
+  // mark order as reviewed
+  cancelBooking(bookingId) {
+    return this.afs.doc('bookings/' + bookingId).update({'bookingState': 'cancelada'});
   }
 
   // create new order

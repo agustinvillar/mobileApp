@@ -52,7 +52,7 @@
             <div>
               <span>&nbsp;&nbsp;Día: {{ booking.bookingDate }}, {{ booking.bookingHour }} hrs</span>
               <br>
-              <span>&nbsp;&nbsp;Mesa Para: {{ booking.guestQuantity }} Personas</span>
+              <span>&nbsp;&nbsp;Mesa para {{ booking.guestQuantity }} Personas</span>
               <br>
               <span>&nbsp;&nbsp;Estado: </span>
               <ion-badge *ngIf="booking.bookingState == 'creada'" color="pendiente"  >Creada</ion-badge>
@@ -68,7 +68,7 @@
           <div class="pull-left" text-right>
             <div margin-bottom>
               <button ion-button round [disabled]="booking.bookingState == 'cancelada'"
-              (click)="cancelBookingOpening(booking.store)" >Cancelar</button>
+              (click)="cancelBookingOpening(booking.id)" >Cancelar</button>
             </div>
           </div>
 
