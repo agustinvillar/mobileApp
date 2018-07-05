@@ -3,6 +3,7 @@ import { NavController,NavParams,AlertController } from 'ionic-angular';
 import moment from 'moment';
 import { CategoriesPage } from "../categories/categories";
 import { BookingProvider } from "../../providers/booking/booking";
+import { TableProvider } from "../../providers/table/table";
 
 /*
  Generated class for the LoginPage page.
@@ -17,6 +18,7 @@ import { BookingProvider } from "../../providers/booking/booking";
 export class BookingOpeningPage {
   tableNumber : any;
   customerNumber : any;
+  customberObservations: string = "";
   // working days
   myDate: any;
   store: any;
@@ -24,7 +26,7 @@ export class BookingOpeningPage {
   isOpen : boolean = true;
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
-      public bookingsProvider: BookingProvider) {
+      public bookingsProvider: BookingProvider,public tableProvider: TableProvider) {
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
     let now = moment();
@@ -43,6 +45,8 @@ export class BookingOpeningPage {
       });
       return alert.present();
     }
+    this.tableProvider.registerTableOpening(store.id, this.booking.id, this.tableNumber, this.customerNumber,
+      this.customberObservations);
     this.bookingsProvider.deleteBooking(this.booking.id);
     this.nav.setRoot(CategoriesPage, {store: store});
 
