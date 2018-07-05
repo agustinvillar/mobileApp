@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Bookings } from "../../models/bookings";
 import { CartStore } from '../../models/cart-store';
+import { Store } from '../../models/store';
+import moment from 'moment';
 
 /*
  Generated class for the OrderProvider provider.
@@ -25,30 +27,48 @@ export class BookingProvider {
 
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
       ref => ref.where('userId', '==', this.userId).orderBy('createdAt', 'desc'));
-    console.log("se esta creando la coleccion");
   }
 
-  // create new order
-  // add(stores: Array<CartStore>, address: string) {
-  //   for (let i in stores) {
-  //     if (stores[i] && stores[i].items && stores[i].items.length) {
-  //       this.afs.collection<Bookings>('bookings').add({
-  //         userId: this.userId,
-  //         address: address,
-  //         items: stores[i].items,
-  //         store: {
-  //           id: stores[i].id,
-  //           name: stores[i].name
-  //         }
-  //       });
-  //     }
-  //   }
-  // }
+  randomise(min, max) {
+        return Math.floor(Math.random() * (max - min)) + min;
+    }
 
   // mark order as reviewed
-  // review(orderId) {
-  //   return this.afs.doc('orders/' + orderId).update({'isReviewed': true});
-  // }
+  cancelBooking(bookingId) {
+    return this.afs.doc('bookings/' + bookingId).update({'bookingState': 'cancelada'});
+  }
+
+  //create new booking
+  add(store: Store, bookingDate: string, bookingHour: string, guestQuantity: number, observations: string) {
+    console.log("Empieza a agregar booking");
+    let now = moment();
+    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+        this.afs.collection<Bookings>('bookings').add({
+          userId: this.userId,
+          bookingDate: bookingDate,
+          bookingHour: bookingHour,
+          bookingNumber: this.randomise(10000, 99999),
+          guestQuantity: Number(guestQuantity),
+          bookingObservations: observations,
+          bookingState: 'creada',
+          createdAt : createdAt,
+          store: {
+            id: store.id,
+            name: store.name,
+            city: store.city,
+            address: store.address,
+            closes: store.closes,
+            hasAvailability : store.hasAvailability,
+            lat: store.lat,
+            long: store.long,
+            open: store.open,
+            photo: store.photo,
+            rating: store.rating
+          }
+        });
+      console.log("termina de agregar booking");
+  }
+
 
   all() {
     return this.bookingCollection.snapshotChanges().map(actions => {

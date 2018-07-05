@@ -81,7 +81,8 @@
 
             <ion-item>
               <ion-label stacked>Ingresa tu preferencia para la mesa</ion-label>
-              <ion-textarea placeholder="Por ej. Cerca de ventana, En el segundo piso, Sobre la barra"></ion-textarea>
+              <ion-textarea [(ngModel)]="bookingObservations" 
+              placeholder="Por ej. Cerca de ventana, En el segundo piso, Sobre la barra"></ion-textarea>
             </ion-item>
 
           </ion-list>
