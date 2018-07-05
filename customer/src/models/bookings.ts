@@ -3,7 +3,6 @@ import { Store } from "./store";
 export class Bookings {
   id?: string;
   userId: string;
-  storeId: string;
   table?: number;
   guestQuantity: number;
   bookingDate: string;
@@ -11,7 +10,7 @@ export class Bookings {
   bookingObservations?:string
   bookingNumber?: string;
   bookingState?: string;
-  createdAt?: number;
-  updatedAt?: number;
+  createdAt?: string;
+  updatedAt?: string;
   store: Store;
 }

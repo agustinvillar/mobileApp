@@ -68,14 +68,14 @@
           <div class="pull-left" text-right>
             <div margin-bottom>
               <button ion-button round [disabled]="booking.bookingState == 'cancelada'"
-              (click)="cancelBookingOpening(booking.id)" >Cancelar</button>
+              (click)="cancelBooking(booking.id)" >Cancelar</button>
             </div>
           </div>
 
           <div class="pull-right" text-right>
             <div margin-bottom>
               <button ion-button round [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'"
-              (click)="confirmBookingOpening(booking.store)">Abrir Mesa</button>
+              (click)="confirmBooking(booking.store, booking)">Abrir Mesa</button>
             </div>
           </div>
 

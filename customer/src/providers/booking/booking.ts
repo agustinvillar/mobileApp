@@ -27,6 +27,7 @@ export class BookingProvider {
 
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
       ref => ref.where('userId', '==', this.userId).orderBy('createdAt', 'desc'));
+
   }
 
   randomise(min, max) {
@@ -36,6 +37,11 @@ export class BookingProvider {
   // mark order as reviewed
   cancelBooking(bookingId) {
     return this.afs.doc('bookings/' + bookingId).update({'bookingState': 'cancelada'});
+  }
+  
+//TODO:: Esto no puede ser asi... tiene que ser un estado "eliminada", que filtre por eso... se ve luego
+  deleteBooking(bookingId) {
+    return this.afs.doc('bookings/' + bookingId).delete();
   }
 
   //create new booking
@@ -69,10 +75,9 @@ export class BookingProvider {
       console.log("termina de agregar booking");
   }
 
-
   all() {
     return this.bookingCollection.snapshotChanges().map(actions => {
-      return actions.map(a => {
+      return actions.map(a =>  {
         const data = a.payload.doc.data() as Bookings;
         const id = a.payload.doc.id;
         return {id, ...data};

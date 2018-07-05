@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams } from 'ionic-angular';
+import { NavController,NavParams,AlertController } from 'ionic-angular';
 import moment from 'moment';
 import { CategoriesPage } from "../categories/categories";
+import { BookingProvider } from "../../providers/booking/booking";
 
 /*
  Generated class for the LoginPage page.
@@ -14,17 +15,35 @@ import { CategoriesPage } from "../categories/categories";
   templateUrl: 'bookingOpening.html'
 })
 export class BookingOpeningPage {
+  tableNumber : any;
+  customerNumber : any;
   // working days
-  myDate: String = new Date().toISOString();
+  myDate: any;
   store: any;
+  booking: any;
   isOpen : boolean = true;
-  constructor(public nav: NavController,public navParams: NavParams) {
+
+  constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
+      public bookingsProvider: BookingProvider) {
     this.store = this.navParams.get('store');
+    this.booking = this.navParams.get('booking');
+    let now = moment();
+    let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    this.myDate = currentTime;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
-    }
+  }
 
   // shows resto details
   openTable(store) {
+    if (!this.tableNumber || !this.customerNumber) {
+      let alert = this.alertCtrl.create({
+        title: 'Atención',
+        message: 'Ingresa su mesa y cantidad de personas',
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
+    this.bookingsProvider.deleteBooking(this.booking.id);
     this.nav.setRoot(CategoriesPage, {store: store});
 
   }
