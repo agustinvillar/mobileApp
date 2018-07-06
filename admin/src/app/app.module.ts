@@ -19,6 +19,7 @@ import { UserProvider } from '../providers/user/user';
 import { ItemProvider } from '../providers/item/item';
 import { CategoryProvider } from '../providers/category/category';
 import { TableProvider } from '../providers/table/table';
+import { BookingProvider } from '../providers/booking/booking';
 import { NotificationProvider } from '../providers/notification/notification';
 import { OrderProvider } from '../providers/order/order';
 import { ReportProvider } from '../providers/report/report';
@@ -28,13 +29,15 @@ import { StoreProvider } from '../providers/store/store';
 import { LoadingProvider } from '../providers/loading/loading';
 import { ToastProvider } from '../providers/toast/toast';
 
-// import pages
+// import pages ModalBookingPage
 import { ItemsPage } from '../pages/items/items';
 import { ItemDetailPage } from '../pages/item-detail/item-detail';
 import { CategoriesPage } from '../pages/categories/categories';
+import { ModalBookingPage } from '../pages/modalBooking/modalBooking';
 import { TablesPage } from '../pages/tables/tables';
 import { TablesDetailPage } from '../pages/tablesDetail/tablesDetail';
 import { OrderPage } from '../pages/order/order';
+import { BookingPage } from '../pages/booking/booking';
 import { HomePage } from '../pages/home/home';
 import { CategoryDetailPage } from '../pages/category-detail/category-detail';
 import { KeysPipe } from "../pipes/keys";
@@ -61,6 +64,8 @@ export const firebaseConfig = {
     ItemsPage,
     ItemDetailPage,
     CategoriesPage,
+    ModalBookingPage,
+    BookingPage,
     TablesDetailPage,
     TablesPage,
     OrderPage,
@@ -89,6 +94,8 @@ export const firebaseConfig = {
     CategoriesPage,
     TablesDetailPage,
     TablesPage,
+    ModalBookingPage,
+    BookingPage,
     OrderPage,
     HomePage,
     CategoryDetailPage,
@@ -106,6 +113,7 @@ export const firebaseConfig = {
     CategoryProvider,
     TableProvider,
     NotificationProvider,
+    BookingProvider,
     OrderProvider,
     ReportProvider,
     SettingProvider,

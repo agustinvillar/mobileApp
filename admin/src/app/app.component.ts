@@ -15,6 +15,7 @@ import { StoreProvider } from "../providers/store/store";
 import { CategoriesPage } from '../pages/categories/categories';
 import { TablesPage } from '../pages/tables/tables';
 import { OrderPage } from '../pages/order/order';
+import { BookingPage } from '../pages/booking/booking';
 import { HomePage } from '../pages/home/home';
 import { LoginPage } from "../pages/login/login";
 import { SettingPage } from '../pages/setting/setting';
@@ -50,7 +51,7 @@ export class MyApp {
       title: 'Admin. Reservas',
       icon: 'ios-home-outline',
       count: 0,
-      component: CategoriesPage
+      component: BookingPage
     },
     {
       title: 'Admin. Mesas',

@@ -7,6 +7,7 @@ import { User } from "../../models/user";
 import { AUTH_ERROR_NO_PERMISSION, DEFAULT_AVATAR } from "../constants";
 import { ItemProvider } from "../item/item";
 import { OrderProvider } from "../order/order";
+import { BookingProvider } from "../booking/booking";
 import { NotificationProvider } from "../notification/notification";
 import { ReportProvider } from "../report/report";
 import { CategoryProvider } from "../category/category";
@@ -32,7 +33,7 @@ export class UserProvider {
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public storeProvider: StoreProvider,
               public itemProvider: ItemProvider, public orderProvider: OrderProvider,
               public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
-              public categoryProvider: CategoryProvider,public tableProvider: TableProvider) {
+              public categoryProvider: CategoryProvider,public tableProvider: TableProvider,public bookingProvider: BookingProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
   }
@@ -100,6 +101,7 @@ export class UserProvider {
     this.getCurrent().take(1).subscribe(user => {
       if (user) {
         this.itemProvider.init(user.storeId);
+        this.bookingProvider.init(user.storeId);
         this.orderProvider.init(user.storeId);
         this.notiProvider.init(user.storeId);
         this.reportProvider.init(user.storeId);
