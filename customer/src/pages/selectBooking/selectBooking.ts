@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { NavController,AlertController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { CategoryProvider } from "../../providers/category/category";
-import { TableOpeningPage } from "../tableOpening/tableOpening";
+import { BookingOpeningPage } from "../bookingOpening/bookingOpening";
 import { MapPage } from '../map/map';
 import { Bookings } from "../../models/bookings";
 
@@ -18,27 +18,49 @@ import { Bookings } from "../../models/bookings";
   templateUrl: 'selectBooking.html'
 })
 export class SelectBookingPage {
-  public bookings: Array<Bookings>;
-
+  bookings: Array<Bookings>;
+  filteredBookings: Array<Bookings>;
   // list of restaurant
   stores: any;
 
   constructor(public nav: NavController, public bookingsProvider: BookingProvider,public alertController: AlertController) {
     // get list bookings from firebase
-    bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
+    // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
+    let bookingsPromise =  this.getBookings();
+    setTimeout(function(){
+      console.log(this.bookings);
+    }, 2000);
+
+  }
+
+  async getBookings() : Promise<void>{
+    await this.bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
+  }
+
+  filterDeteledBookings(){
+    console.log(this.bookings);
+    if (this.bookings != null){
+      this.bookings.forEach(function(booking) {
+        if (booking.bookingState != "eliminada"){
+          this.filteredBookings.push(booking);
+        }
+      });
+      console.log(this.filteredBookings);
+    }
   }
 
   // opens the booking
-  confirmBookingOpening(store) {
-    this.nav.push(TableOpeningPage, {store: store});
+  confirmBooking(store, booking) {
+    this.nav.push(BookingOpeningPage, {store: store, booking: booking});
   }
 
   goToMap(store) {
     this.nav.push(MapPage, {store: store});
   }
 
-  cancelBookingOpening(bookingId)
+  cancelBooking(bookingId)
   {
+    console.log(this.bookings);
     let alert = this.alertController.create({
       title: 'Cancelar Reserva',
       subTitle: 'Estás seguro de cancelar ésta reserva?',

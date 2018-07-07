@@ -76,7 +76,7 @@
     </div>
 
     <div padding class="light-bg">
-      <p ion-text color="dark">Una descripcion chota que se ponga por el administrador</p>
+      <p ion-text color="dark">{{ store.description }}</p>
 
       <div padding class="light-bg margin-top-20">
         <span class="strong">Horario</span>
@@ -84,25 +84,22 @@
         <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
         <div class="strong">
           {{ store.open }}h a {{ store.closes }}h
-        </div>
+        </div> 
         <span ion-text color="primary" >Ver los días</span>
 
         <div class="strong" margin-top>Especialidad</div>
         <div>{{ store.speciality }}</div>
 
 
-        <div class="strong" margin-top>Servicios</div>
-        <ion-icon name="checkmark-circle" color="favorite" > Wifi</ion-icon>
-        <ion-icon name="checkmark-circle" color="favorite" > Atencion de Mozo</ion-icon>
-        <ion-icon name="checkmark-circle" color="favorite" > Credito</ion-icon>
-        <ion-icon name="checkmark-circle" color="favorite" > Debito</ion-icon>
+        <div class="strong" margin-top>Tipos de Comida</div>
+        <div>{{ store.foodType }}</div>
 
 
 
         <div class="strong" margin-top>Contacto</div>
         <span>{{ store.address }}, {{ store.city }}</span>
         <br>
-        <span ion-text color="primary" >bar@gmail.com</span>
+        <span ion-text color="primary" >{{ store.phone }}</span>
 
 
       </div>

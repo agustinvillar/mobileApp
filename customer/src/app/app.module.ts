@@ -17,6 +17,7 @@ import { CategoryProvider } from '../providers/category/category';
 import { ItemProvider } from '../providers/item/item';
 import { OrderProvider } from '../providers/order/order';
 import { BookingProvider } from '../providers/booking/booking';
+import { TableProvider } from "../providers/table/table";
 import { StoreProvider } from '../providers/store/store';
 import { CartProvider } from '../providers/cart/cart';
 import { UserProvider } from '../providers/user/user';
@@ -145,6 +146,7 @@ export const firebaseConfig = {
     ItemProvider,
     OrderProvider,
     BookingProvider,
+    TableProvider,
     StoreProvider,
     CartProvider,
     UserProvider,
