@@ -349,3 +349,33 @@ var updateItemCount = function (storeId) {
   });
 
 }
+
+// listen for new booking created and notify
+exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').onCreate(function (event) {
+  // Grab the current value of what was written to the Realtime Database
+  const original = event.data.data();
+
+  // log record detail
+  console.log('Received booking', event.params.bookingId);
+  console.log('Order data', original);
+
+  // set order number
+  var bookingSettingDocRef = admin.firestore().collection('settings').doc('booking');
+  bookingSettingDocRef.get().then(doc => {
+    let val = 2018000001;
+    if (doc.exists) {
+      val = doc.data().bookingNumber + 1;
+      bookingSettingDocRef.update({bookingNumber: val});
+    } else {
+      bookingSettingDocRef.set({bookingNumber: val});
+    }
+    event.data.ref.set({bookingNumber: val}, {merge: true});
+  });
+
+
+  // send notifications to store
+  // admin.firestore().collection('notifications').doc(original.store.id).collection('orders').add({
+  //   orderId: event.params.orderId
+  // });
+
+});

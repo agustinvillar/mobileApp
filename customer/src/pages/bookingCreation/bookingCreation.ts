@@ -20,7 +20,7 @@ export class BookingCreationPage {
 
   tableNumber : any;
   customerNumber : any;
-  // working days
+  bookingNumber: any;
   myDate: any;
   store: any;
   isOpen : boolean = true;
@@ -41,7 +41,7 @@ export class BookingCreationPage {
   }
 
   checkBeforeSaveBooking(){
-    console.log(this.selectedCustomers);
+
     //control personas
     if (!this.selectedDate || !this.selectedTime || !this.selectedCustomers)
     {
