@@ -79,13 +79,33 @@ export class HomePage {
     }
 
     storeIsOpen(open, close) {
+      if (open == null || close == null ){
+        return false;
+      }
+
       let now = moment();
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
       let beginningTime = moment(open,"HH:mm");
       let endTime = moment(close,"HH:mm");
       let currentTime = moment(currentTimeString,"HH:mm");
 
-      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+      let splittedCurrentTime = currentTimeString.split(':')[0];
+      let splitedEndTime = close.split(':')[0];
+
+      if (Number(splitedEndTime) < 6 ){
+        if (Number(splittedCurrentTime)>6)
+        {
+          return (beginningTime.isBefore(currentTime));
+        }
+        else
+        {
+          return currentTime.isBefore(endTime);
+        }
+      }
+      else
+      {
+        return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+      }
     }
 
     showFilters() {
@@ -95,13 +115,14 @@ export class HomePage {
         isOpenFilter: this.isOpenFilter}  );
       filterModal.onDidDismiss(data => {
          console.log(data);
-
+         console.log(this.stores);
          if (data != null)
          {
            if (data.availability){
              this.hasAvailabilityFilter = true;
              if (data.open){
                this.isOpenFilter = true;
+               console.log(this.stores);
                this.stores = this.stores.filter((store) => {
                return (store.hasAvailability == data.availability && this.storeIsOpen(store.open,store.closes));
                })
