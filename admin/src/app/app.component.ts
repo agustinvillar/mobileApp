@@ -33,6 +33,7 @@ export class MyApp {
   public nav: any;
   public notiSubcriber: any;
   public user: User;
+  public resto: any;
   //public store: Store;
   public pages = [
     {
@@ -109,10 +110,6 @@ export class MyApp {
         } else if (user) {
           this.user = user;
 
-          //busco el nombre de resto
-          //storeProvider.init(this.user.storeId);
-          //this.store = storeProvider.getCurrent();
-          //console.log(this.store.name);
           this.subNoti();
           this.nav.setRoot(HomePage);
         } else if (user === false) {

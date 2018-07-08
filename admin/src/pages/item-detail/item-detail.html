@@ -15,7 +15,7 @@
         <ion-icon name="md-checkmark"></ion-icon>
       </button>
     </ion-buttons>
-    <ion-title>{{ isEditing ? 'Item detail' : 'Add item'}}</ion-title>
+    <ion-title>{{ isEditing ? 'Detalle de Plato' : 'Agregar Plato'}}</ion-title>
   </ion-navbar>
 
 </ion-header>
@@ -25,8 +25,11 @@
   <ion-grid>
     <ion-row>
 
-      <ion-col col-12 col-lg-6>
+      <ion-col col-12 col-lg-6 class="col-thumb">
         <img class="item-thumb" src="{{ item.thumbnail }}" (click)="chooseFile()" alt="Thumbnail">
+        <div class="middle">
+          <div class="text">Click para cambiar imagen</div>
+        </div>
         <form ngNoForm>
           <input id="item-thumb" name="file" type="file" (change)="upload()">
         </form>
@@ -36,22 +39,22 @@
         <form [formGroup]="itemForm">
           <ion-list class="list-no-border list-form">
             <ion-item>
-              <ion-input type="text" formControlName="name" [(ngModel)]="item.name" placeholder="Name"></ion-input>
+              <ion-input type="text" formControlName="name" [(ngModel)]="item.name" placeholder="Nombre para Mostrar"></ion-input>
             </ion-item>
             <ion-item *ngIf="!itemForm.controls.name.valid  && (itemForm.controls.name.dirty || submitAttempt)">
-              <p>Please enter a valid name.</p>
+              <p>Ingresa un Nombre</p>
             </ion-item>
             <ion-item>
-              <ion-input type="text" formControlName="sku" [(ngModel)]="item.sku" placeholder="SKU"></ion-input>
+              <ion-input type="text" formControlName="sku" [(ngModel)]="item.sku" placeholder="Identificador"></ion-input>
             </ion-item>
             <ion-item *ngIf="!itemForm.controls.sku.valid  && (itemForm.controls.sku.dirty || submitAttempt)">
-              <p>Please enter a valid SKU.</p>
+              <p>Ingresa un Identificador</p>
             </ion-item>
             <ion-item>
-              <ion-input type="number" formControlName="price" [(ngModel)]="item.price" placeholder="Price"></ion-input>
+              <ion-input type="number" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"></ion-input>
             </ion-item>
             <ion-item *ngIf="!itemForm.controls.price.valid  && (itemForm.controls.price.dirty || submitAttempt)">
-              <p>Please enter a valid price.</p>
+              <p>Ingresa un Precio</p>
             </ion-item>
           </ion-list>
         </form>
@@ -60,9 +63,9 @@
 
     <ion-row>
       <ion-col col-lg-6 col-12>
-        <ion-list class="list-no-border list-form">
+        <ion-list class="list-no-border list-form" *ngIf="item.sizes != null">
           <ion-list-header>
-            Sizes
+            Tamaño
           </ion-list-header>
 
           <ion-item *ngFor="let size of item.sizes, let i = index">
@@ -93,9 +96,9 @@
       </ion-col>
 
       <ion-col col-lg-6 col-12>
-        <ion-list class="list-no-border list-form">
+        <ion-list class="list-no-border list-form" >
           <ion-list-header>
-            Options
+            Extras
           </ion-list-header>
 
           <ion-item *ngFor="let variation of item.variations, let i = index">

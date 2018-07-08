@@ -10,6 +10,9 @@ export class Store {
   feedbackCount?: number;
   rating?: number;
   photo?: string;
+  hasAvailability: boolean;
+  lat: number;
+  long: number;
 
   constructor() {
   }

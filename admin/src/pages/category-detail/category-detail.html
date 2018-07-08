@@ -26,14 +26,18 @@
     <ion-row>
       <ion-col col-12 col-lg-6 class="col-thumb">
         <img class="cat-thumb" src="{{ category.thumbnail }}" (click)="chooseFile()" alt="Thumbnail">
+        <div class="middle">
+          <div class="text">Click para cambiar imagen</div>
+        </div>
         <form ngNoForm>
-          <input id="file" name="file" type="file" (change)="upload()">
+          <input id="file" name="file" type="file" placeholder="Click para subir foto" (change)="upload()">
         </form>
       </ion-col>
       <ion-col col-12 col-lg-6>
         <ion-list class="list-no-border list-form">
           <ion-item>
-            <ion-input type="text" [(ngModel)]="category.name" placeholder="Name"></ion-input>
+            <ion-label stacked>Nombre</ion-label>
+            <ion-input type="text" [(ngModel)]="category.name" placeholder="Nombre Categoría"></ion-input>
           </ion-item>
         </ion-list>
       </ion-col>
@@ -41,7 +45,7 @@
   </ion-grid>
 
   <!-- list of category item-->
-  <div class="padding-xs">Platos</div>
+  <div class="padding-xs" *ngIf="items != null">Platos</div>
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let item of items"

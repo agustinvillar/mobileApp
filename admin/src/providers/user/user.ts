@@ -61,14 +61,19 @@ export class UserProvider {
         // setup default data for store
         this.storeProvider.add({
           name: storeName,
-          address: ''
+          address: '',
+          hasAvailability: true,
+          lat: -34.894064,
+          long: -56.1684877,
+          rating: 5
         }).then(store => {
           // add user to users collection
           this.add(authData.uid, {
             email: authData.email,
             name: authData.email,
             photoUrl: DEFAULT_AVATAR,
-            storeId: store.id
+            storeId: store.id,
+            storeName: storeName
           });
 
           this.initProviders(authData);

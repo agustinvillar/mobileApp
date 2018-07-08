@@ -30,7 +30,8 @@ export class RegisterPage {
   register() {
     if (!this.storeName || !this.email || !this.password) {
       let alert = this.alertCtrl.create({
-        message: 'Please provide restaurant\'s name, email and password',
+        title: 'Atención',
+        message: 'Por favor completa todos los datos',
         buttons: ['OK']
       });
       return alert.present();
@@ -38,13 +39,14 @@ export class RegisterPage {
 
     if (this.password != this.confirmPassword) {
       let alert = this.alertCtrl.create({
-        message: 'Confirm password does not match',
+        title: 'Atención',
+        message: 'Las contraseñas no coinciden',
         buttons: ['OK']
       });
       return alert.present();
     }
 
-    this.loadingProvider.present('Please wait...');
+    this.loadingProvider.present('Cargando...');
 
     this.userProvider.register(this.email, this.password, this.storeName).subscribe(authData => {
       this.loadingProvider.dismiss();

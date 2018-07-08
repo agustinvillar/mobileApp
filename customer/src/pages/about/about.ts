@@ -24,10 +24,13 @@ export class AboutPage {
   constructor(public nav: NavController,public navParams: NavParams) {
     this.store = this.navParams.get('store');
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
-    console.log(this.isOpen );
-    }
+  }
 
     storeIsOpen(open, close) {
+      if (this.store.open == null || this.store.closes == null ){
+        return false;
+      }
+      
       let now = moment();
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
       let beginningTime = moment(open,"HH:mm");
