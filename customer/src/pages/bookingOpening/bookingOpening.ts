@@ -24,6 +24,7 @@ export class BookingOpeningPage {
   store: any;
   booking: any;
   isOpen : boolean = true;
+  bookingOnDate : boolean = false;
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
       public bookingsProvider: BookingProvider,public tableProvider: TableProvider) {
@@ -33,10 +34,24 @@ export class BookingOpeningPage {
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+    if (this.bookingOnHour() == false || this.bookingOnDay() == false)
+    {
+      this.bookingOnDate = false;
+      let alert = this.alertCtrl.create({
+        title: 'Atención',
+        message: 'No estas en hora para abrir la reserva',
+        buttons: ['OK']
+      });
+       alert.present();
+    }
+    else{
+      this.bookingOnDate = true;
+    }
   }
 
   // shows resto details
   openTable(store) {
+  //controlar bookingOnHour() == false
     if (!this.tableNumber || !this.customerNumber) {
       let alert = this.alertCtrl.create({
         title: 'Atención',
@@ -51,6 +66,21 @@ export class BookingOpeningPage {
     this.nav.setRoot(CategoriesPage, {store: store});
 
   }
+
+  bookingOnHour(){
+    let now = moment();
+    let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    let currentTime = moment(currentTimeString,"HH:mm");
+    let bookingHourAdded = moment(this.booking.bookingHour, 'HH:mm').add(15, 'minutes');
+    let bookingHourSubstracted = moment(this.booking.bookingHour, 'HH:mm').subtract(15, 'minutes');
+    return (bookingHourSubstracted.isBefore(currentTime) && currentTime.isBefore(bookingHourAdded));
+  }
+
+  bookingOnDay(){
+    let now = moment().format("YYYY-MM-DD");
+    return(this.booking.bookingDate == now);
+  }
+
 
   storeIsOpen(open, close) {
     let now = moment();
