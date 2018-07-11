@@ -39,8 +39,13 @@ export class BookingProvider {
     return this.afs.doc('bookings/' + bookingId).update({'bookingState': 'cancelada'});
   }
 
+  caduceBooking(bookingId){
+    return this.afs.doc('bookings/' + bookingId).update({'bookingState': 'caducada'});
+  }
+
 //TODO:: Esto no puede ser asi... tiene que ser un estado "eliminada", que filtre por eso... se ve luego
   deleteBooking(bookingId) {
+  console.log("va a eliminar booking",bookingId);
     return this.afs.doc('bookings/' + bookingId).delete();
   }
 

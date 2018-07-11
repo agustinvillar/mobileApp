@@ -54,12 +54,35 @@ export class SelectBookingPage {
     this.nav.push(BookingOpeningPage, {store: store, booking: booking});
   }
 
+  deleteBooking(booking) {
+    let alert = this.alertController.create({
+      title: 'Cancelar Reserva',
+      subTitle: 'Estás seguro de cancelar ésta reserva?',
+      message: 'Recuerda que algunos restaurantes podrían cobrar costos por cancelar reservas aceptadas',
+      buttons: [
+        {
+          text: 'No',
+          handler: data => {
+            console.log('Cancel clicked');
+          }
+        },
+        {
+          text: 'Si',
+          handler: data => {
+            this.bookingsProvider.deleteBooking(booking.id);
+          }
+        }
+      ]
+    });
+    alert.present();
+  }
+
+
   goToMap(store) {
     this.nav.push(MapPage, {store: store});
   }
 
-  cancelBooking(bookingId)
-  {
+  cancelBooking(bookingId){
     console.log(this.bookings);
     let alert = this.alertController.create({
       title: 'Cancelar Reserva',

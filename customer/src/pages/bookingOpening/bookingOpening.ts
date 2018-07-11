@@ -43,11 +43,25 @@ export class BookingOpeningPage {
         buttons: ['OK']
       });
        alert.present();
+       this.checkForBookingCaduced();
     }
     else{
       this.bookingOnDate = true;
     }
   }
+
+  //se fija si la reserva se paso de hora, si es asi, la caduca
+  checkForBookingCaduced(){
+  let now = moment();
+  let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+  let currentTime = moment(currentTimeString,"HH:mm");
+  let bookingHourAdded = moment(this.booking.bookingHour, 'HH:mm').add(15, 'minutes');
+
+  if (!currentTime.isBefore(bookingHourAdded) || !this.bookingOnDay()){
+    //se paso la hora, enotnces caduca
+    this.bookingsProvider.caduceBooking(this.booking.id);
+  }
+}
 
   // shows resto details
   openTable(store) {
