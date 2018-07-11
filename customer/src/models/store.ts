@@ -12,6 +12,7 @@ export class Store {
   hasAvailability?: boolean;
   lat?: number;
   long?: number;
+  phone?: number;
   photo?: string;
 
   constructor() {

@@ -33,6 +33,7 @@ import { ToastProvider } from '../providers/toast/toast';
 import { ItemsPage } from '../pages/items/items';
 import { ItemDetailPage } from '../pages/item-detail/item-detail';
 import { CategoriesPage } from '../pages/categories/categories';
+import { AdminCategoriesPage } from '../pages/adminCategories/adminCategories';
 import { ModalBookingPage } from '../pages/modalBooking/modalBooking';
 import { TablesPage } from '../pages/tables/tables';
 import { TablesDetailPage } from '../pages/tablesDetail/tablesDetail';
@@ -64,6 +65,7 @@ export const firebaseConfig = {
     ItemsPage,
     ItemDetailPage,
     CategoriesPage,
+    AdminCategoriesPage,
     ModalBookingPage,
     BookingPage,
     TablesDetailPage,
@@ -92,6 +94,7 @@ export const firebaseConfig = {
     ItemsPage,
     ItemDetailPage,
     CategoriesPage,
+    AdminCategoriesPage,
     TablesDetailPage,
     TablesPage,
     ModalBookingPage,
