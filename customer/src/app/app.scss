@@ -156,7 +156,8 @@ img.profile-picture {
 .auth-bg {
   background: url("../assets/img/bg.jpg") no-repeat center;
   background-size: 100% 100%;
-  position: fixed;
+  //position: static;
+  background-attachment:fixed;
 
   .scroll-content {
     justify-content: center;
@@ -191,11 +192,11 @@ img.profile-picture {
 
           ion-label {
             font-size: 1em;
-            color: color($colors, light);
+            color: color($colors, primary);
           }
 
           input {
-            color: color($colors, light);
+            color: color($colors, primary);
           }
         }
       }
@@ -216,7 +217,7 @@ img.profile-picture {
 
     .overlay {
       bottom: 0;
-      padding: 10px;
+      // padding: 10px;
       position: absolute;
       width: 100%;
       font-size: 1.5em;

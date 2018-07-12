@@ -7,6 +7,7 @@ import { StoreProvider } from "../../providers/store/store";
 import { CategoryProvider } from "../../providers/category/category";
 import { MapPage } from '../map/map';
 import { FiltersPage } from '../filters/filters';
+import { SplashScreen } from '@ionic-native/splash-screen';
 import firebase from 'firebase';
 import moment from 'moment';
 
@@ -41,7 +42,8 @@ export class HomePage {
   isOpenFilter: boolean = false;
   hasAvailabilityFilter: boolean = false;
 
-  constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider, public modalCtrl: ModalController) {
+  constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
+    public modalCtrl: ModalController,private splashScreen: SplashScreen) {
     this.staticStoreProvider = storeProvider;
     this.staticCategoryProvider = categoryProvider;
     this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider);

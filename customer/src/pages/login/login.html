@@ -20,15 +20,15 @@
       <br><br>
     </div>
     <!-- Login form -->
-    <ion-list class="list-form" padding>
+    <ion-list class="list-form" color="primary" padding>
 
-      <ion-item>
-        <ion-label stacked>Email</ion-label>
+      <ion-item color="primary">
+        <ion-label color="primary" stacked>Email</ion-label>
         <ion-input type="email" [(ngModel)]="email"></ion-input>
       </ion-item>
 
       <ion-item>
-        <ion-label stacked>Contraseña</ion-label>
+        <ion-label color="primary" stacked>Contraseña</ion-label>
         <ion-input type="password" [(ngModel)]="password"></ion-input>
       </ion-item>
 
@@ -39,7 +39,7 @@
         Iniciar Sesión
       </button>
 
-      <p text-center ion-text color="light">O</p>
+      <p text-center ion-text color="primary">O</p>
 
       <button ion-button block color="fb-color" (click)="loginWithFacebook()">
         <span>Ingresar con Facebook</span>
@@ -49,12 +49,12 @@
       </button>
     </div>
 
-    <p text-right ion-text color="light">Olvide la Contraseña</p>
+    <p text-right ion-text color="primary">Olvide la Contraseña</p>
 
 
     <!-- Other links -->
     <div text-center margin-top>
-      <span ion-text color="light" (click)="register()">Nuevo? Registrate!</span>
+      <span ion-text color="primary" (click)="register()">Nuevo? Registrate!</span>
     </div>
 
   </div>

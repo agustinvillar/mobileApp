@@ -51,7 +51,6 @@
               <ion-badge *ngIf="booking.bookingState == 'caducada'" color="caducada"  >Caducada</ion-badge>
             </div>
         </div>
-
         <div class="line" margin-top margin-bottom></div>
         <div>
           <div class="pull-left" text-right>
@@ -60,7 +59,6 @@
               (click)="cancelBooking(booking.id)" >Cancelar</button>
             </div>
           </div>
-
           <div class="pull-right" text-right>
             <div margin-bottom>
               <button ion-button round [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
@@ -68,11 +66,8 @@
               (click)="confirmBooking(booking.store, booking)">Abrir Mesa</button>
             </div>
           </div>
-
           <div class="clear"></div>
         </div>
-
-
         </div>
     </div>
   </div>

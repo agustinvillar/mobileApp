@@ -121,8 +121,9 @@ export class MyApp {
           this.userProvider.getCurrent().take(1).subscribe(user => {
             if (user) {
               // set current user
-              this.user = user;
+              this.user = user;//BookingCreationPage, {store: store}
               this.nav.setRoot(HomePage);
+              // this.nav.setRoot(InitPagePage,{logged : true});
               this.subNoti();
             } else {
               this.logout();
@@ -131,6 +132,7 @@ export class MyApp {
         } else { // no auth
           this.user = null;
           this.nav.setRoot(LoginPage);
+          // this.nav.setRoot(InitPagePage,{logged : false});
           this.unSubNoti();
         }
       });
