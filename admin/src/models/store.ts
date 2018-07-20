@@ -4,8 +4,11 @@ export class Store {
   address: string;
   city?: string;
   speciality?: string;
-  open?: number;
-  closes?: number;
+  openDay?: number;
+  closesDay?: number;
+  openNight?: number;
+  closesNight?: number;
+  closedDay?: string;
   itemCount?: number;
   feedbackCount?: number;
   rating?: number;

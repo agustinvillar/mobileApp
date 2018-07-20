@@ -18,6 +18,8 @@ import { ChartsModule } from 'ng2-charts';
 import { UserProvider } from '../providers/user/user';
 import { ItemProvider } from '../providers/item/item';
 import { CategoryProvider } from '../providers/category/category';
+import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore';
+import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { TableProvider } from '../providers/table/table';
 import { BookingProvider } from '../providers/booking/booking';
 import { NotificationProvider } from '../providers/notification/notification';
@@ -114,6 +116,8 @@ export const firebaseConfig = {
     UserProvider,
     ItemProvider,
     CategoryProvider,
+    CategoryStoreProvider,
+    NewCategoryProvider,
     TableProvider,
     NotificationProvider,
     BookingProvider,

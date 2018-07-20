@@ -3,7 +3,7 @@ export class Table {
   storeId: string;
   numberId: number;
   capacity: number;
-  isBusy?: string;
+  isBusy?: boolean;
 
   constructor() {
   }
