@@ -17,12 +17,19 @@ import { TablesDetailPage } from "../tablesDetail/tablesDetail";
 })
 export class TablesPage {
   tables: Array<Table>;
+  tablesCount:any;
+  // myCallbackFunction = function(_params) {
+  //   return new Promise((resolve, reject) => {
+  //           resolve();
+  //       });
+  //     };
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
               public tableProvider: TableProvider, public itemProvider: ItemProvider) {
     tableProvider.all().subscribe(cats => {
       this.tables = cats;
     });
+    console.log("entro a las mesas");
   }
 
   // view table detail
@@ -32,8 +39,10 @@ export class TablesPage {
 
   // go to add table page
   addCat() {
-    this.nav.push(TablesDetailPage);
+    this.nav.push(TablesDetailPage, {tablesCunt: this.tables.length});
   }
+
+
 
   // show options
   showOptions(table) {

@@ -22,7 +22,7 @@ export class TableProvider {
   init(storeId) {
     this.storeId = storeId;
     console.log(storeId);
-    this.tableCollection = this.afs.collection<Table>('tables', ref => ref.where('storeId', '==', storeId));
+    this.tableCollection = this.afs.collection<Table>('tables', ref => ref.where('storeId', '==', storeId).orderBy('numberId', 'asc'));
     console.log('Grabo la table collection' + this.tableCollection);
   }
 
@@ -37,6 +37,10 @@ export class TableProvider {
     });
   }
 
+  getNewTableNumber(){
+    // let count = this.tableCollection.length;
+    //  console.log("mesas", this.all());
+  }
 
   // add  table
   add(table: Table) {
@@ -51,5 +55,5 @@ export class TableProvider {
     return this.afs.doc('tables/' + id).delete();
   }
 
-  
+
 }
