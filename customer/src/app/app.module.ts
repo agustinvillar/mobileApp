@@ -6,6 +6,7 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Geolocation } from '@ionic-native/geolocation';
+// import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -55,6 +56,7 @@ import { RegisterPage } from '../pages/register/register';
 import { SettingPage } from '../pages/setting/setting';
 import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
+import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 // end import pages
 
 // AF2 Settings
@@ -67,6 +69,24 @@ export const firebaseConfig = {
     messagingSenderId: "713407117701"
 };
 
+// const cloudSettings: CloudSettings = {
+//   core: {
+//     app_id: '3e4fcc38'
+//   },
+//   push: {
+//     sender_id: '713407117701',
+//     pluginConfig: {
+//       ios: {
+//         badge: true,
+//         sound: true
+//       },
+//       android: {
+//         iconColor: '#343434',
+//         forceShow: true
+//       }
+//     }
+//   }
+// };
 @NgModule({
   declarations: [
     MyApp,
@@ -98,6 +118,7 @@ export const firebaseConfig = {
     SettingPage,
     UserPage,
     OrdersPage,
+    OrderEditPage,
   ],
   imports: [
     BrowserModule,
@@ -106,6 +127,7 @@ export const firebaseConfig = {
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireAuthModule,
     IonicStorageModule.forRoot()
+    // CloudModule.forRoot(cloudSettings)
   ],
   bootstrap: [IonicApp],
   entryComponents: [
@@ -136,6 +158,7 @@ export const firebaseConfig = {
     OfferPage,
     RegisterPage,
     SettingPage,
+    OrderEditPage,
     UserPage,
     OrdersPage,
   ],

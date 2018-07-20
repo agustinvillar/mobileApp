@@ -4,6 +4,7 @@ import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { AngularFireAuth } from "angularfire2/auth/auth";
+// import { Push,  PushToken} from '@ionic/cloud-angular';
 
 // import provider
 import { UserProvider } from "../providers/user/user";
@@ -111,6 +112,8 @@ export class MyApp {
       // Here you can do any higher level native things you might need.
       statusBar.styleDefault();
       splashScreen.hide();
+      // this.registerToken();
+      // this.getNotifications();
 
       // check for auth status
       afAuth.authState.subscribe(authData => {
@@ -138,6 +141,23 @@ export class MyApp {
       });
     });
   }
+
+  // private registerToken(){
+  //   this.push.register().then((t: PushToken) => {
+  //     return this.push.saveToken(t,{
+  //       ignore_user: true
+  //     });
+  //   }).then((t: PushToken) => {
+  //     console.log('Token saved:', t.token);
+  //   });
+  // }
+  //
+  // private getNotifications(){
+  //   this.push.rx.notification()
+  //   .subscribe((msg) => {
+  //     alert(msg.title + ': ' + msg.text);
+  //   });
+  // }
 
   openPage(page) {
     // Reset the content nav to have just this page

@@ -154,15 +154,18 @@ img.profile-picture {
 
 // style for auth pages
 .auth-bg {
-  background: url("../assets/img/bg.jpg") no-repeat center;
-  background-size: 100% 100%;
-  //position: static;
-  background-attachment:fixed;
+  // background: url("../assets/img/bg.jpg") no-repeat center;
+  // background-size: 100% 100%;
+  // //position: static;
+  //  background-attachment:fixed;
+  // -webkit-background-size: 100% auto;
 
   .scroll-content {
-    justify-content: center;
+    // justify-content: center;
 
     .login-content {
+      background: url("../assets/img/bg.jpg") no-repeat center center fixed;
+      background-size: cover;
       width: 86%;
       margin-left: 7%;
 
