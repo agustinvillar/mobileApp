@@ -2,7 +2,8 @@ import { Component } from '@angular/core';
 import { NavController, NavParams,AlertController } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { CategoryProvider } from "../../providers/category/category";
-import { Category } from "../../models/category";
+import { CategoryStoreProvider } from "../../providers/categoryStore/categoryStore";
+import { CategoryStore } from "../../models/categoryStore";
 
 /*
  Generated class for the LoginPage page.
@@ -16,11 +17,12 @@ import { Category } from "../../models/category";
 })
 export class CategoriesPage {
   store: any;
-  categories: Array<Category> = [];
+  categories: Array<CategoryStore> = [];
 
-  constructor(public nav: NavController, public navParams: NavParams, public categoryProvider: CategoryProvider, public alertController: AlertController) {
+  constructor(public nav: NavController, public navParams: NavParams, public categoryStoreProvider: CategoryStoreProvider,
+    public alertController: AlertController) {
     this.store = this.navParams.get('store');
-    categoryProvider.all(this.store.id).subscribe(cats => this.categories = cats);
+    categoryStoreProvider.all(this.store.id).subscribe(cats => this.categories = cats);
   }
 
   // view a category

@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { NavController, NavParams, AlertController } from 'ionic-angular';
 import { ItemPage } from "../item/item";
 import { Item } from "../../models/item";
-import { Category } from "../../models/category";
+import { CategoryStore } from "../../models/categoryStore";
 import { Store } from "../../models/store";
 import { ItemProvider } from "../../providers/item/item";
 
@@ -18,7 +18,7 @@ import { ItemProvider } from "../../providers/item/item";
 })
 export class CategoryPage {
   items: Array<Item>;
-  category: Category;
+  category: CategoryStore;
   store: Store;
 
   constructor(public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider, public alertController: AlertController) {
