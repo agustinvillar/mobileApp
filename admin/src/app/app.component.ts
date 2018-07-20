@@ -109,7 +109,24 @@ export class MyApp {
           this.userProvider.logout();
         } else if (user) {
           this.user = user;
+          if(user.firstLogin){
+            let alert = this.alertCtrl.create({
+              title: 'Completar Registro',
+              subTitle: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!',
+              buttons: [
+                {
+                  text: 'OK',
+                  handler: data => {
+                    this.subNoti();
+                    this.nav.setRoot(SettingPage);
+                    this.userProvider.setNotFirstLogin(user);
+                  }
+                }
+              ]
+            });
+            alert.present();
 
+          }
           this.subNoti();
           this.nav.setRoot(HomePage);
         } else if (user === false) {

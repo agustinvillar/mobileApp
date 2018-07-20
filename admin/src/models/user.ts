@@ -4,6 +4,7 @@ export class User {
   photoUrl: string;
   storeId: string;
   storeName: string;
+  firstLogin: boolean;
 
   constructor() {
   }
