@@ -54,13 +54,16 @@ export class TablesDetailPage {
       });
       return alert.present();
     }
-
+console.log("Va a chequear");
     if (this.isEditing) {
       this.tableProvider.update(this.table.id, this.table);
-      // if (this.checkAvailability){
-      //   //va a chequear la disponibilidad
-      //   // this.checkRestoAvailability();
-      // }
+      console.log("Va al provider");
+      this.tableProvider.checkStoreAvailability(this.table.storeId);
+      
+      if (this.checkAvailability){
+        //va a chequear la disponibilidad
+
+      }
     } else {
       this.tableProvider.add(this.table);
     }
@@ -68,6 +71,6 @@ export class TablesDetailPage {
   }
 
   public verifyRestoAvailability() {
-    // checkAvailability = this.table.isBusy;
+    this.checkAvailability = this.table.isBusy;
   }
 }

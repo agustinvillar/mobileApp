@@ -37,6 +37,12 @@ export class StoreProvider {
     return this.afs.doc('stores/' + store.id).update(store);
   }
 
+  setStoreAvailability(store: Store, available: boolean) {
+    store.hasAvailability = available
+    return this.afs.doc('stores/' + store.id).update(store);
+  }
+
+
   setCurrent(store: Store) {
     this.currentStore = store;
   }
