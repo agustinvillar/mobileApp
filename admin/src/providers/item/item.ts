@@ -49,6 +49,7 @@ export class ItemProvider {
 
   add(item: Item) {
     item.storeId = this.storeId;
+    console.log("ItemProvider, el categoryId es: ", item.categoryId);
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
     return this.itemCollection.add(item);
@@ -99,6 +100,22 @@ export class ItemProvider {
     });
   }
 
+  createNewDefaultItem(){
+    let defaultItem: Item = {
+      storeId: '',
+      categoryId: '',
+      category: '',
+      description: '',
+      name: '',
+      price: null,
+      stock: null,
+      thumbnail: DEFAULT_ITEM_THUMB,
+      images: [],
+      variations: [],
+      sizes: []
+    };
+    return defaultItem;
+  }
   // covert item price to string
   convertPrice(item: Item) {
     var i;

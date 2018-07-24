@@ -28,34 +28,22 @@ export class CategoriesPage {
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
               public categoryProvider: CategoryProvider, public newCategoryProvider: NewCategoryProvider,
               public itemProvider: ItemProvider, public categoryStoreProvider: CategoryStoreProvider) {
-    categoryProvider.all().subscribe(cats => {
-      this.categories = cats;
-    });
+    // categoryProvider.all().subscribe(cats => {
+    //   this.categories = cats;
+    // });
     newCategoryProvider.all().subscribe(cats => {
       this.categorys = cats;
     });
     categoryStoreProvider.all().subscribe(cats => {
       this.categoryStore = cats;
+      console.log("aca va a traer las categorias",this.categoryStore);
     });
-    console.log(this.categoryStore);
+
   }
-
-  // view item detail
-  // viewCat(cat) {
-  //   this.nav.push(CategoryDetailPage, {category: cat});
-  // }
-
   viewCat(cat) {
     this.nav.push(CategoryDetailPage, {category: cat});
   }
 
-  // go to add category page
-  // addCat() {
-  //   this.nav.push(CategoryDetailPage);
-  // }
-
-  // go to add category page. NOTE: NOT ANymore
-  //now it goes to item-detail, passing a newcategory array
   addCat() {
   console.log(this.categorys);
     this.nav.push(ItemDetailPage, {categorys: this.categorys});

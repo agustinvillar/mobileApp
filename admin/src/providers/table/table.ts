@@ -69,9 +69,6 @@ export class TableProvider {
       }
       let store = this.storeProvider.getCurrent();
       this.storeProvider.setStoreAvailability(store,hasAvailability );
-      // return hasAvailability;
-
-        // console.log('esta la categoria, id: ', snapshot)
     });
   }
 

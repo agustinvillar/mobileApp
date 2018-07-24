@@ -62,7 +62,7 @@ export class CategoryDetailPage {
     if (this.isEditing) {
       this.categoryStoreProvider.update(this.categoryStore.id, this.categoryStore);
     } else {
-      this.categoryStoreProvider.add(this.categoryStore);
+      // this.categoryStoreProvider.add(this.categoryStore);
     }
     this.nav.pop();
   }

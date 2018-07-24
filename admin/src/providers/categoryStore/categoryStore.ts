@@ -14,6 +14,7 @@ import { DEFAULT_ITEM_THUMB } from "../constants";
 */
 @Injectable()
 export class CategoryStoreProvider {
+  public newCategoryIdCreated : string;
   private storeId: string;
   private categoryId: string;
   private categoryCollection: AngularFirestoreCollection<CategoryStore>;
@@ -41,26 +42,22 @@ export class CategoryStoreProvider {
   }
 
   addItem(category: CategoryStore, item: Item){
-    this.categoryCollection = this.afs.collection('categoryStore', ref => ref.where('name', '==', category.name));
+    let isCategory = false;
+    this.categoryCollection = this.afs.collection('categoryStore', ref => ref
+    .where('storeId', '==', this.storeId)
+    .where('name', '==', category.name));
     this.categories = this.all();
     this.categories.subscribe(snapshot => {
-      if(snapshot.length == 0) {
-        category.storeId = this.storeId;
-        return this.categoryCollection.add(category)
-        .then(function(docRef) {
-            console.log("Document written with ID: ", docRef.id);
-            item.categoryId = docRef.id;
-            this.itemProvider.add(item);
-        })
-        .catch(function(error) {
-            console.error("Error adding document: ", error);
-        });
+      if (snapshot.length > 0){
+        if (snapshot[0].id != undefined){
+          item.categoryId = snapshot[0].id;
+          this.itemProvider.add(item);
+        }
       }
-      else
-      {
-        console.log('esta la categoria, id: ', snapshot[0].id)
-        item.categoryId = snapshot[0].id;
-        this.itemProvider.add(item);
+      else{
+        category.storeId = this.storeId;
+        let categoryIdPrivided = "";
+            return this.categoryCollection.add(category);
       }
     });
   }
@@ -80,7 +77,6 @@ export class CategoryStoreProvider {
 
   getCategoryStoreByName(categoryStoreName: string)  {
     let catCollection = this.afs.collection<CategoryStore>('categoryStore', ref => ref.where('name', '==', categoryStoreName));
-    console.log("getCategoryStoreByName",catCollection);
     return catCollection.snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as CategoryStore;

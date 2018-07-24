@@ -55,23 +55,19 @@ export class ItemDetailPage {
         this.item.variations = [];
       }
     } else {
-      console.log("por aca");
-      this.item = itemProvider.defaultItem;
+      this.item = itemProvider.createNewDefaultItem();
       if (navParams.get('category')){
         this.categoryStore =navParams.get('category');
         this.isFromCategoryCreated = true;
         this.item.category = this.categoryStore.name;
-        console.log(this.item);
       }
       else
       {
         this.categoryStore = categoryStoreProvider.defaultCat;
       }
 
-      console.log("va a agarrar el param");
       this.totalCategories = navParams.get('categorys');
     }
-    console.log(this.totalCategories);
   }
 
   // choose file for upload
@@ -98,7 +94,6 @@ export class ItemDetailPage {
   // submit form
   submit() {
     this.submitAttempt = true;
-
     if (this.itemForm.valid) {
       // update current item
       if (this.isEditing) {
@@ -106,7 +101,6 @@ export class ItemDetailPage {
       } else {
         if (!this.isFromCategoryCreated){
           let catAux = this.getCategoryPhotoByName(this.item.category);
-          console.log(this.item.category);
           this.categoryStore.name = this.item.category;
           this.categoryStore.itemCount = 1;
           this.categoryStore.categoryId  = catAux.id;
@@ -120,31 +114,7 @@ export class ItemDetailPage {
           this.item.categoryId = this.categoryStore.id;
           this.itemProvider.add(this.item);
         }
-
-
-        //Le seteo al item el nuevo tipo de categoria (CategoryStore)
-        //this.item.categoryId = this.categoryStore.categoryId;
-
-
-        // console.log("va a entrar a al promise ");
-        // promise.then((res) => {
-        //   console.log("resolve ", res);
-        //   this.item.categoryId = categoryId;
-        //   this.itemProvider.add(this.item);
-        //   console.log("Item se guarda con id de categoria : ", categoryId);
-        // });
-
-        // let proResuelta = Promise.this.categoryStoreProvider.add(this.categoryStore);
-        // let varProm = proResuelta.then(function(error) {
-        //   this.item.categoryId = categoryId;
-        //   this.itemProvider.add(this.item);
-        //   console.log("Item se guarda con id de categoria : ", categoryId);
-        // });
-
-
-        //this.itemProvider.add(this.item);
       }
-
       this.nav.pop();
     }
   }
@@ -186,9 +156,7 @@ export class ItemDetailPage {
   getCategoryPhotoByName(catName){
     let resultAux = this.totalCategories[0];
     this.totalCategories.forEach(function (value) {
-      console.log("verifico si esta la categoria ya");
       if(value.name == catName){
-        console.log("se encontro category ", value);
         resultAux = value;
       }
     });
