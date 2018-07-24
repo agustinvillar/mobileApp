@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController,NavParams,AlertController } from 'ionic-angular';
-
+import { TableProvider } from "../../providers/table/table";
 import { CategoriesPage } from "../categories/categories";
 import moment from 'moment';
 
@@ -13,6 +13,7 @@ import moment from 'moment';
 @Component({
   selector: 'page-tableOpening',
   templateUrl: 'tableOpening.html'
+  
 })
 export class TableOpeningPage {
 
@@ -22,8 +23,9 @@ export class TableOpeningPage {
   myDate: any;
   store: any;
   isOpen : boolean = true;
+  customberObservations: string = "";
 
-  constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController) {
+  constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider) {
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
@@ -41,6 +43,9 @@ export class TableOpeningPage {
       });
       return alert.present();
     }
+
+    this.tableProvider.registerTableOpening(store, '', this.tableNumber, this.customerNumber, this.customberObservations);
+    this.tableProvider.setTableinUse(store,this.tableNumber);
     this.nav.setRoot(CategoriesPage, {store: store});
 
   }

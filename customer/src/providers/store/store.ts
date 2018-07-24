@@ -28,12 +28,17 @@ export class StoreProvider {
     });
   }
 
+  setStoreAvailability(storeId: string, available: boolean) {
+    return this.afs.doc('stores/' + storeId).update({'hasAvailability': available});
+  }
+
+
   filterItems(searchTerm){
- 
+
         return this.items.filter((item) => {
             return item.title.toLowerCase().indexOf(searchTerm.toLowerCase()) > -1;
-        });    
- 
+        });
+
     }
 
   get(id: string) {

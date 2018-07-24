@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController, ModalController } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
+import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
 import { CategoriesPage } from "../categories/categories";
 import { StoreProvider } from "../../providers/store/store";
@@ -166,7 +167,9 @@ export class HomePage {
       filterModal.present();
   }
 
-
+  showStoresByCategories(){
+    this.nav.push(StoreByCategoryPage);
+  }
 
   initializeItems(storeProvider, categoryProvider) {
         storeProvider.all().subscribe(snapshot => {

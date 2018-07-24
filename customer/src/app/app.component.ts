@@ -104,14 +104,14 @@ export class MyApp {
     // import menu
   ];
 
-  constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen, public alertCtrl: AlertController,
+  constructor(platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
               public notificationProvider: NotificationProvider) {
     platform.ready().then(() => {
       // Okay, so the platform is ready and our plugins are available.
       // Here you can do any higher level native things you might need.
+
       statusBar.styleDefault();
-      splashScreen.hide();
       // this.registerToken();
       // this.getNotifications();
 
@@ -124,9 +124,7 @@ export class MyApp {
           this.userProvider.getCurrent().take(1).subscribe(user => {
             if (user) {
               // set current user
-              this.user = user;//BookingCreationPage, {store: store}
               this.nav.setRoot(HomePage);
-              // this.nav.setRoot(InitPagePage,{logged : true});
               this.subNoti();
             } else {
               this.logout();
@@ -135,7 +133,6 @@ export class MyApp {
         } else { // no auth
           this.user = null;
           this.nav.setRoot(LoginPage);
-          // this.nav.setRoot(InitPagePage,{logged : false});
           this.unSubNoti();
         }
       });

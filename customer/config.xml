@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.ionicframework.ionic2restaurant586329" version="0.0.1" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget id="com.ionicframework.morfiCustomer0ce86dae" version="0.0.1" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>Morfi</name>
     <description>An awesome Ionic/Cordova app.</description>
     <author email="hi@ionicframework" href="http://ionicframework.com/">Morfi</author>
@@ -25,7 +25,13 @@
         <allow-intent href="itms-apps:*" />
     </platform>
     <platform name="browser">
-        <preference name="SplashScreen" value="assets/splash.png" />
+      <preference name="SplashScreen" value="resources/icon.png" /> <!-- defaults to "/img/logo.png" -->
+      <preference name="AutoHideSplashScreen" value="true" /> <!-- defaults to "true" -->
+      <preference name="SplashScreenDelay" value="3000" /> <!-- defaults to "3000" -->
+      <preference name="SplashScreenBackgroundColor" value="0xFFFFFFFF" /> <!-- defaults to "#464646" -->
+      <preference name="ShowSplashScreen" value="true" /> <!-- defaults to "true" -->
+      <preference name="SplashScreenWidth" value="600" /> <!-- defaults to "170" -->
+      <preference name="SplashScreenHeight" value="300" /> <!-- defaults to "200" -->
     </platform>
     <preference name="webviewbounce" value="false" />
     <preference name="UIWebViewBounce" value="false" />
@@ -53,7 +59,11 @@
     <plugin name="cordova-plugin-datepicker" spec="^0.9.3" />
     <preference name="SplashScreen" value="screen" />
     <preference name="SplashShowOnlyFirstTime" value="false" />
-    <plugin name="cordova-plugin-splashscreen" spec="^4.0.3" />
     <allow-navigation href="http://192.168.1.42:8100" />
+    <plugin name="phonegap-plugin-push" spec="^2.1.3">
+        <variable name="SENDER_ID" value="713407117701" />
+        <variable name="FCM_VERSION" value="11.6.2" />
+    </plugin>
     <engine name="android" spec="7.0.0" />
+    <plugin name="cordova-plugin-splashscreen" spec="^4.0.3" />
 </widget>

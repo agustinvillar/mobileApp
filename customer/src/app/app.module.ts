@@ -27,6 +27,7 @@ import { LoadingProvider } from '../providers/loading/loading';
 import { NotificationProvider } from "../providers/notification/notification";
 import { PostProvider } from '../providers/post/post';
 import { ChatProvider } from '../providers/chat/chat';
+import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
@@ -57,6 +58,7 @@ import { RegisterPage } from '../pages/register/register';
 import { SettingPage } from '../pages/setting/setting';
 import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
+import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
 import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 // end import pages
 
@@ -120,6 +122,7 @@ export const firebaseConfig = {
     UserPage,
     OrdersPage,
     OrderEditPage,
+    StoreByCategoryPage,
   ],
   imports: [
     BrowserModule,
@@ -162,10 +165,12 @@ export const firebaseConfig = {
     OrderEditPage,
     UserPage,
     OrdersPage,
+    StoreByCategoryPage,
   ],
   providers: [
     StatusBar,
     SplashScreen,
+    NewCategoryProvider,
     CategoryProvider,
     CategoryStoreProvider,
     ItemProvider,

@@ -8,6 +8,7 @@ import { CartProvider } from '../cart/cart';
 import { OrderProvider } from "../order/order";
 import { BookingProvider } from "../booking/booking";
 import { TableProvider } from "../table/table";
+import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
 
 import * as firebase from 'firebase/app';
@@ -27,7 +28,8 @@ export class UserProvider {
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
-              public tableProvider: TableProvider, public notificationProvider: NotificationProvider) {
+              public tableProvider: TableProvider, public notificationProvider: NotificationProvider,
+              public newCategoryProvider: NewCategoryProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
   }
@@ -82,7 +84,7 @@ export class UserProvider {
   initProviders(authData: firebase.User) {
     // set current user
     this.authUser = authData;
-
+    this.newCategoryProvider.init();
     this.cartProvider.init(authData.uid);
     this.orderProvider.init(authData.uid);
     this.tableProvider.init(authData.uid);
