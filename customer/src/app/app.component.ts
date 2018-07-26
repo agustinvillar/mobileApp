@@ -110,8 +110,8 @@ export class MyApp {
     platform.ready().then(() => {
       // Okay, so the platform is ready and our plugins are available.
       // Here you can do any higher level native things you might need.
-
       statusBar.styleDefault();
+      splashScreen.hide();
       // this.registerToken();
       // this.getNotifications();
 
@@ -124,6 +124,7 @@ export class MyApp {
           this.userProvider.getCurrent().take(1).subscribe(user => {
             if (user) {
               // set current user
+              this.user = user;
               this.nav.setRoot(HomePage);
               this.subNoti();
             } else {

@@ -56,7 +56,8 @@ export class UserProvider {
         this.add(authData.uid, {
           email: authData.email,
           name: authData.email,
-          photoUrl: DEFAULT_AVATAR
+          photoUrl: DEFAULT_AVATAR,
+          firstLogin: true
         });
 
         observer.next();
@@ -99,7 +100,8 @@ export class UserProvider {
       this.createUserIfNotExist(result.user.uid, {
         email: result.user.email,
         name: result.user.displayName,
-        photoUrl: result.user.photoURL
+        photoUrl: result.user.photoURL,
+        firstLogin: true
       });
     }).catch((error: any) => {
       console.log(error);
@@ -113,7 +115,8 @@ export class UserProvider {
       this.createUserIfNotExist(result.user.uid, {
         email: result.user.email,
         name: result.user.displayName,
-        photoUrl: result.user.photoURL
+        photoUrl: result.user.photoURL,
+        firstLogin: true
       });
     }).catch((error: any) => {
       console.log(error);
