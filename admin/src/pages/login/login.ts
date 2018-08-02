@@ -3,7 +3,6 @@ import { NavController, AlertController } from 'ionic-angular';
 import { RegisterPage } from "../register/register";
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
-import { AdminCategoriesPage } from "../adminCategories/adminCategories";
 
 
 /*
@@ -51,11 +50,6 @@ export class LoginPage {
   // go to register page
   register() {
     this.nav.setRoot(RegisterPage);
-  }
-
-  // go to edit page
-  editCat() {
-    this.nav.push(AdminCategoriesPage);
   }
 
 }

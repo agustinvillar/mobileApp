@@ -1,3 +1,7 @@
+
+import { Table } from "./table";
+import { CategoryStore } from "./categoryStore";
+
 export class Store {
   id?: string;
   name: string;
@@ -16,6 +20,8 @@ export class Store {
   hasAvailability: boolean;
   lat: number;
   long: number;
+  categoryStore?: Array<CategoryStore>;
+  tables?: Array<Table>;
 
   constructor() {
   }

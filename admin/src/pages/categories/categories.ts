@@ -6,6 +6,7 @@ import { CategoryStoreProvider } from "../../providers/categoryStore/categorySto
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 import { ItemDetailPage } from "../item-detail/item-detail";
 import { ItemProvider } from "../../providers/item/item";
+import { StoreProvider } from "../../providers/store/store";
 import { Category } from "../../models/category";
 import { CategoryStore } from "../../models/categoryStore";
 import { NewCategory } from "../../models/newCategory";
@@ -27,17 +28,15 @@ export class CategoriesPage {
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
               public categoryProvider: CategoryProvider, public newCategoryProvider: NewCategoryProvider,
-              public itemProvider: ItemProvider, public categoryStoreProvider: CategoryStoreProvider) {
+              public itemProvider: ItemProvider, public categoryStoreProvider: CategoryStoreProvider,
+              public storeProvider: StoreProvider) {
     // categoryProvider.all().subscribe(cats => {
     //   this.categories = cats;
     // });
     newCategoryProvider.all().subscribe(cats => {
       this.categorys = cats;
     });
-    categoryStoreProvider.all().subscribe(cats => {
-      this.categoryStore = cats;
-      console.log("aca va a traer las categorias",this.categoryStore);
-    });
+    this.categoryStore = storeProvider.getCategories();
 
   }
   viewCat(cat) {
@@ -52,16 +51,16 @@ export class CategoriesPage {
   // show options
   showOptions(category) {
     let actionSheet = this.actionSheetCtrl.create({
-      title: 'Action',
+      title: 'Acciones',
       buttons: [
         {
           text: 'Eliminar',
           role: 'destructive',
           handler: () => {
             // remove category
-            this.categoryProvider.remove(category.id).then(() => {
-              this.itemProvider.removeByCategory(category.id);
-            });
+            this.storeProvider.removeCategory(category).then(() => {
+              this.itemProvider.removeByCategory(category.categoryId, category.storeId);
+             });
           }
         }, {
           text: 'Cancelar',

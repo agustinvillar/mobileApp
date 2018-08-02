@@ -2,7 +2,9 @@ import { Component } from '@angular/core';
 import { NavController, ActionSheetController } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { ItemProvider } from "../../providers/item/item";
+import { StoreProvider } from "../../providers/store/store";
 import { Table } from "../../models/table";
+import { Store } from "../../models/store";
 import { TablesDetailPage } from "../tablesDetail/tablesDetail";
 
 /*
@@ -16,20 +18,13 @@ import { TablesDetailPage } from "../tablesDetail/tablesDetail";
   templateUrl: 'tables.html',
 })
 export class TablesPage {
+  store: Store
   tables: Array<Table>;
   tablesCount:any;
-  // myCallbackFunction = function(_params) {
-  //   return new Promise((resolve, reject) => {
-  //           resolve();
-  //       });
-  //     };
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
-              public tableProvider: TableProvider, public itemProvider: ItemProvider) {
-    tableProvider.all().subscribe(cats => {
-      this.tables = cats;
-    });
-    console.log("entro a las mesas");
+              public tableProvider: TableProvider, public itemProvider: ItemProvider, public storeProvider: StoreProvider) {
+    this.tables = storeProvider.getTables();
   }
 
   // view table detail
@@ -42,8 +37,6 @@ export class TablesPage {
     this.nav.push(TablesDetailPage, {tablesCunt: this.tables.length});
   }
 
-
-
   // show options
   showOptions(table) {
     let actionSheet = this.actionSheetCtrl.create({
@@ -53,10 +46,8 @@ export class TablesPage {
           text: 'Eliminar',
           role: 'destructive',
           handler: () => {
-            // remove table
-            this.tableProvider.remove(table.id).then(() => {
-              this.itemProvider.removeByCategory(table.id);
-            });
+            this.storeProvider.removeTable(table);
+            this.tables = this.storeProvider.getTables();
           }
         }, {
           text: 'Cancelar',

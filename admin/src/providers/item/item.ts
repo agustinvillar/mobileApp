@@ -81,16 +81,18 @@ export class ItemProvider {
     return this.currentItem;
   }
 
-  removeByCategory(catId) {
-    this.findByCategory(catId).take(1).subscribe(items => {
+  removeByCategory(catId, storeId) {
+    this.findByCategory(catId,storeId).take(1).subscribe(items => {
       items.forEach(item => {
         this.remove(item.id);
       })
     });
   }
 
-  findByCategory(catId) {
-    return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', catId))
+  findByCategory(catId,storeId) {
+    console.log("el ´param que llega ", catId);
+    return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', catId)
+      .where('storeId', '==', storeId))
       .snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Item;

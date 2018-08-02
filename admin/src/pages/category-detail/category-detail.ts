@@ -31,6 +31,7 @@ export class CategoryDetailPage {
   };
   categoryStore : CategoryStore;
 
+
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
               public itemProvider: ItemProvider, public categoryStoreProvider: CategoryStoreProvider,
               public alertCtrl: AlertController, public storeProvider: StoreProvider) {
@@ -40,7 +41,8 @@ export class CategoryDetailPage {
       this.isEditing = true;
       // this.category = navParams.get('category');
       this.categoryStore = navParams.get('category');
-      itemProvider.findByCategory(this.categoryStore.id).subscribe(items => {
+      console.log("la categoryStore por param es ", this.categoryStore);
+      itemProvider.findByCategory(this.categoryStore.categoryId, storeProvider.getCurrent().id).subscribe(items => {
         this.items = items;
       });
     } else {
@@ -60,7 +62,7 @@ export class CategoryDetailPage {
     }
 
     if (this.isEditing) {
-      this.categoryStoreProvider.update(this.categoryStore.id, this.categoryStore);
+      //this.categoryStoreProvider.update(this.categoryStore.id, this.categoryStore);
     } else {
       // this.categoryStoreProvider.add(this.categoryStore);
     }

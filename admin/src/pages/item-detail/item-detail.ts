@@ -3,6 +3,7 @@ import { NavController, NavParams } from 'ionic-angular';
 import { FormBuilder, Validators } from "@angular/forms";
 import { ItemProvider } from "../../providers/item/item";
 import { CategoryStoreProvider } from "../../providers/categoryStore/categoryStore";
+import { StoreProvider } from "../../providers/store/store";
 import { Item } from "../../models/item";
 import { NewCategory } from "../../models/newCategory";
 import { CategoryStore } from "../../models/categoryStore";
@@ -32,7 +33,8 @@ export class ItemDetailPage {
   totalCategories: Array<NewCategory>;
 
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
-              public itemProvider: ItemProvider, public categoryStoreProvider: CategoryStoreProvider) {
+              public itemProvider: ItemProvider, public categoryStoreProvider: CategoryStoreProvider,
+              public storeProvider: StoreProvider) {
     // define form validator
     this.itemForm = formBuilder.group({
       name: ['', Validators.compose([Validators.required])],
@@ -107,11 +109,12 @@ export class ItemDetailPage {
           this.categoryStore.thumbnail  = catAux.photo;
 
           let promise = new Promise((resolve, reject) => {
-            this.categoryStoreProvider.addItem(this.categoryStore,this.item);
+            //this.storeProvider.addCategoryStore(this.categoryStore);
+            this.storeProvider.addItem(this.categoryStore,this.item);
           });
         }
         else{
-          this.item.categoryId = this.categoryStore.id;
+          this.item.categoryId = this.categoryStore.categoryId;
           this.itemProvider.add(this.item);
         }
       }

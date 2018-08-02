@@ -41,26 +41,26 @@ export class CategoryStoreProvider {
     });
   }
 
-  addItem(category: CategoryStore, item: Item){
-    let isCategory = false;
-    this.categoryCollection = this.afs.collection('categoryStore', ref => ref
-    .where('storeId', '==', this.storeId)
-    .where('name', '==', category.name));
-    this.categories = this.all();
-    this.categories.subscribe(snapshot => {
-      if (snapshot.length > 0){
-        if (snapshot[0].id != undefined){
-          item.categoryId = snapshot[0].id;
-          this.itemProvider.add(item);
-        }
-      }
-      else{
-        category.storeId = this.storeId;
-        let categoryIdPrivided = "";
-            return this.categoryCollection.add(category);
-      }
-    });
-  }
+  // addItem(category: CategoryStore, item: Item){
+  //   let isCategory = false;
+  //   this.categoryCollection = this.afs.collection('categoryStore', ref => ref
+  //   .where('storeId', '==', this.storeId)
+  //   .where('name', '==', category.name));
+  //   this.categories = this.all();
+  //   this.categories.subscribe(snapshot => {
+  //     if (snapshot.length > 0){
+  //       if (snapshot[0].id != undefined){
+  //         item.categoryId = snapshot[0].id;
+  //         this.itemProvider.add(item);
+  //       }
+  //     }
+  //     else{
+  //       category.storeId = this.storeId;
+  //       let categoryIdPrivided = "";
+  //           return this.categoryCollection.add(category);
+  //     }
+  //   });
+  // }
 
   update(id, category: CategoryStore) {
     return this.afs.doc('categoryStore/' + id).update(category);

@@ -54,18 +54,16 @@ export class TablesDetailPage {
       });
       return alert.present();
     }
-console.log("Va a chequear");
     if (this.isEditing) {
-      this.tableProvider.update(this.table.id, this.table);
-      console.log("Va al provider");
-      this.tableProvider.checkStoreAvailability(this.table.storeId);
-      
+      this.storeProvider.updateTable(this.table);
+      this.storeProvider.checkStoreAvailability();
+
       if (this.checkAvailability){
         //va a chequear la disponibilidad
 
       }
     } else {
-      this.tableProvider.add(this.table);
+      this.storeProvider.addTable(this.table);
     }
     this.nav.pop();
   }
