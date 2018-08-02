@@ -12,9 +12,6 @@
     </button>
     <ion-title>Morfi</ion-title>
     <ion-buttons end>
-      <button  ion-button (click)="showStoresByCategories()">
-        <ion-icon name="restaurant"></ion-icon>
-      </button>
       <button  ion-button (click)="showFilters()">
         <ion-icon name="options"></ion-icon>
       </button>
@@ -24,6 +21,15 @@
 </ion-header>
 
 <ion-content class=" common-bg rlt">
+  <ion-refresher (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-fab bottom center >
+    <button ion-fab (click)="showCategoriesFilters()">
+        <ion-icon name="restaurant" ></ion-icon>
+    </button>
+  </ion-fab>
   <!--slider-->
   <ion-slides autoplay="800" loop="true" speed="6500">
     <ion-slide *ngFor="let img of slides">
@@ -35,13 +41,14 @@
     [(ngModel)]="searchTerm"
     (ionInput)="triggerInput($event)"
     (ionClear)="onCancelSearch($event)" >
-
    </ion-searchbar>
 
   <div class="card white-bg" *ngFor="let store of stores" margin-top (click)="seeDetails(store)">
+    <ion-refresher (ionRefresh)="doRefresh($event)">
+      <ion-refresher-content></ion-refresher-content>
+    </ion-refresher>
+    
     <div class="common-bg rlt" >
-
-
       <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">
       <div class="bg-overlay" padding>
         <div>
@@ -66,8 +73,6 @@
         </div>
 
         <div class="line" margin-top margin-bottom></div>
-
-
         <div>
           <div class="pull-left">
             <div margin-bottom>
@@ -76,48 +81,15 @@
               </a>
             </div>
           </div>
-<!--
-          <div class="pull-right" text-right>
-            <div margin-bottom>
-              <button ion-button round (click)="seeDetails(store)">Ver Detalles</button>
-            </div>
-          </div>
--->
           <div class="pull-right availability" text-right >
-            <!-- <div margin-bottom>
-              <button ion-button round (click)="viewRestaurantMap()">Reservar</button>
-            </div> -->
             <ion-badge *ngIf="store.hasAvailability == true" color="#69BB7B" style = "margin-top: 8%; font-weight: normal;" >Tiene Disponibilidad</ion-badge>
             <ion-badge *ngIf="store.hasAvailability == false" color="red" style = "margin-top: 8%; font-weight: normal;"  >Sin Disponibilidad</ion-badge>
           </div>
 
           <div class="clear"></div>
         </div>
-
-
-        </div>
+      </div>
     </div>
   </div>
-
-
-
-
-
-
-
-      <!--<strong>{{ store.name }}</strong>
-      <br>
-      <span ion-text color="dark">{{ store.address}}</span>
-    </div>
-    <ion-grid no-padding margin-top>
-      <ion-row>
-        <ion-col *ngFor="let cat of store.cats, let i = index" col-6 (click)="viewCategory(store, cat)">
-          <img src="{{ cat.thumbnail }}" alt="">
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  </div>
-
-  -->
   </div>
 </ion-content>

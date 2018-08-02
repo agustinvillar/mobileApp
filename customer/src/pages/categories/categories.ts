@@ -22,7 +22,8 @@ export class CategoriesPage {
   constructor(public nav: NavController, public navParams: NavParams, public categoryStoreProvider: CategoryStoreProvider,
     public alertController: AlertController) {
     this.store = this.navParams.get('store');
-    categoryStoreProvider.all(this.store.id).subscribe(cats => this.categories = cats);
+    this.categories = this.store.categoryStore;
+    //categoryStoreProvider.all(this.store.id).subscribe(cats => this.categories = cats);
   }
 
   // view a category

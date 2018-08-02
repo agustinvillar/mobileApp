@@ -11,37 +11,21 @@
       <ion-icon name="menu"></ion-icon>
     </button>
     <ion-title>{{ category.name }}</ion-title>
-    <ion-buttons end>
-      <button ion-button>
-        <ion-icon name="md-more"></ion-icon>
-      </button>
-    </ion-buttons>
   </ion-navbar>
 
 </ion-header>
-
-<ion-content>
-  <div class="list-items">
-    <div class="item-menu" *ngFor="let item of items" (click)="viewItem(item)">
-
-      <img src="{{ item.thumbnail }}" alt="{{ item.name }}"/>
-
-      <div class="overlay">
-
-        <span class="pull-left" ion-text color="light">
-          {{ item.name }}
-        </span>
-
-        <span class="pull-right" ion-text color="light">
-          ${{ item.price }}
-        </span>
-      </div>
-    </div>
-  </div>
-
+  <ion-content class="foodCategory">
+    <ion-row class = "foodRow">
+      <ion-col col-6 *ngFor="let item of items">
+      <ion-item class="margin-top" [ngStyle]="{'background-image': 'url(' + item.thumbnail + ')'}" (click)="viewItem(item)">
+        <div class="item-info">
+          <h3 color="white" text-left >{{ item.name }}</h3>
+          <h3 color="white" text-right >${{ item.price }}</h3>
+        </div>
+      </ion-item>
+    </ion-col>
+  </ion-row>
   <div class="card-footer" padding>
-
-      <!-- Go to order review page -->
       <button ion-button block (click)="mozo()">Solicitar Mozo</button>
     </div>
 </ion-content>

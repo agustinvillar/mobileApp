@@ -13,7 +13,7 @@ import moment from 'moment';
 @Component({
   selector: 'page-tableOpening',
   templateUrl: 'tableOpening.html'
-  
+
 })
 export class TableOpeningPage {
 

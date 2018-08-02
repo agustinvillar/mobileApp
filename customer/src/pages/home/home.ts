@@ -27,9 +27,9 @@ import moment from 'moment';
 export class HomePage {
   // slides for slider
   public slides = [
-    "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/fruit2.jpg?alt=media&token=36247bfa-1c11-42db-a5fe-56765f6423f8",
-    "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/sushi2.jpg?alt=media&token=3a05fa87-5705-46e6-97c1-077af5d8f425",
-    "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/entree3.jpg?alt=media&token=744b5e35-5eb9-4af2-889a-fa236f51bb16"
+    "assets/img/slider/fruit2.jpg",
+    "assets/img/slider/sushi2.jpg",
+    "assets/img/slider/entree3.jpg"
   ];
 
   // list of restaurant
@@ -78,6 +78,8 @@ export class HomePage {
     }
 
     setFilteredItems() {
+      console.log("items ,",this.items);
+      console.log("filter ,",this.searchTerm);
         this.items = this.storeProvider.filterItems(this.searchTerm);
     }
 
@@ -111,8 +113,27 @@ export class HomePage {
       }
     }
 
-    showFilters() {
+    showCategoriesFilters(){
+
+      let filterModal = this.modalCtrl.create(StoreByCategoryPage);
+      filterModal.onDidDismiss(data => {
+        if (data != null){
+          console.log("la categoria selecionada es ", data);
+          this.stores = this.stores.filter((store) => {
+            return ( store.categoryStore.find(e => e.categoryId === data));
+          });
+        }
+        else{
+          this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
+        }
+      });
+
+      filterModal.present();
       this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
+    }
+
+    showFilters() {
+
 
       let filterModal = this.modalCtrl.create(FiltersPage, {hasAvailabilityFilter: this.hasAvailabilityFilter,
         isOpenFilter: this.isOpenFilter}  );
@@ -148,10 +169,6 @@ export class HomePage {
              }
 
            }
-           // this.stores = this.stores.filter((store) => {
-           // return (store.hasAvailability == data.availability && this.storeIsOpen(store.open,store.closes));
-         //})
-
          }
 
          if (data == null)
@@ -160,11 +177,10 @@ export class HomePage {
            this.isOpenFilter = false;
            this.hasAvailabilityFilter = false;
          }
-
-         console.log(this.isOpenFilter );
-         console.log(this.hasAvailabilityFilter );
       });
+
       filterModal.present();
+      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
   }
 
   showStoresByCategories(){
@@ -203,4 +219,11 @@ export class HomePage {
     onCancelSearch( ev:any){
       this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
     }
+
+    doRefresh(refresher) {
+      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
+      setTimeout(() => {
+        refresher.complete();
+      }, 500);
+  }
 }

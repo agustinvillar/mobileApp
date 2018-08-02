@@ -44,4 +44,5 @@ export class StoreProvider {
   get(id: string) {
     return this.afs.doc('stores/' + id).valueChanges();
   }
+
 }

@@ -23,8 +23,9 @@ export class CategoryPage {
 
   constructor(public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider, public alertController: AlertController) {
     this.category = navParams.get('category');
+    console.log("la category es ", this.category);
     this.store = navParams.get('store');
-    itemProvider.findByCategoryId(this.category.id, 'name', 'asc').subscribe(items => this.items = items);
+    itemProvider.findByCategoryId(this.category.categoryId, this.store.id, 'name', 'asc').subscribe(items => this.items = items);
   }
 
   // view item detail
