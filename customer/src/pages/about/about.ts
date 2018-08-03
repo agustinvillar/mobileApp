@@ -30,7 +30,7 @@ export class AboutPage {
       if (this.store.open == null || this.store.closes == null ){
         return false;
       }
-      
+
       let now = moment();
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
       let beginningTime = moment(open,"HH:mm");
