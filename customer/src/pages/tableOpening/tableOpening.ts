@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController,NavParams,AlertController } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
+import { StoreProvider } from "../../providers/store/store";
 import { CategoriesPage } from "../categories/categories";
 import moment from 'moment';
 
@@ -39,6 +40,15 @@ export class TableOpeningPage {
       let alert = this.alertCtrl.create({
         title: 'Atención',
         message: 'Ingresa su mesa y cantidad de personas',
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
+
+    if (this.tableNumber <= 0 || this.tableNumber > this.store.tables.length) {
+      let alert = this.alertCtrl.create({
+        title: 'Mesa Inválida',
+        message: 'Su numero de mesa es inválido. Verifique el numero indicado en la mesa.',
         buttons: ['OK']
       });
       return alert.present();

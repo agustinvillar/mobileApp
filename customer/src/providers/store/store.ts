@@ -32,6 +32,17 @@ export class StoreProvider {
     return this.afs.doc('stores/' + storeId).update({'hasAvailability': available});
   }
 
+  setStoreAvailabilityFromTable(store: Store) {
+    let hasAvailability = false;
+     for (let i = 0; i < store.tables.length; i++)
+     {
+       if (!store.tables[i].isBusy){
+         hasAvailability = true;
+       }
+     }
+    return this.afs.doc('stores/' + store.id).update({'hasAvailability': hasAvailability});
+  }
+
 
   filterItems(searchTerm){
 
