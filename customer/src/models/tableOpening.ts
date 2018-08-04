@@ -7,4 +7,5 @@ export class TableOpening {
   guestQuantity?: number;
   bookingObservations?:string
   openedAt?: string;
+  closed?: boolean;
 }

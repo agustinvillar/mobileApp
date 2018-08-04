@@ -2,9 +2,14 @@ import { Component } from '@angular/core';
 import { NavController,AlertController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { CategoryProvider } from "../../providers/category/category";
+import { StoreProvider } from "../../providers/store/store";
+import { TableProvider } from "../../providers/table/table";
 import { BookingOpeningPage } from "../bookingOpening/bookingOpening";
-import { MapPage } from '../map/map';
+import { MapPage } from "../map/map";
+import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
+import { TableOpening } from "../../models/tableOpening";
 import { Bookings } from "../../models/bookings";
+import { UserProvider } from "../../providers/user/user";
 
 
 /*
@@ -22,8 +27,24 @@ export class SelectBookingPage {
   filteredBookings: Array<Bookings>;
   // list of restaurant
   stores: any;
+  user: any;
+  tablesOpened: Array<TableOpening>;
 
-  constructor(public nav: NavController, public bookingsProvider: BookingProvider,public alertController: AlertController) {
+  constructor(public nav: NavController, public bookingsProvider: BookingProvider,public alertController: AlertController,
+    public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider) {
+      this.user = userProvider.getCurrentUser();
+      if (this.user.hasTableOpened){
+        tableProdiver.allTheOpenings().subscribe(snapshot => {
+          this.tablesOpened = snapshot;
+          let openedTable = this.tablesOpened.find(e => e.closed === false);
+          if (openedTable != undefined && openedTable != null){
+            this.storeProvider.getStore(openedTable.storeId);
+            console.log("mesa abierta ,",openedTable);
+            this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
+          }
+
+          });
+      }
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
     let bookingsPromise =  this.getBookings();

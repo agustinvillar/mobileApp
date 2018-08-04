@@ -8,6 +8,7 @@ import { CartProvider } from '../cart/cart';
 import { OrderProvider } from "../order/order";
 import { BookingProvider } from "../booking/booking";
 import { TableProvider } from "../table/table";
+//import { TableMovementsProvider } from "../tableMovements/tableMovements";
 import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
 
@@ -24,6 +25,7 @@ import 'rxjs/add/operator/take';
 export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
+  private currentUser: User;
   users: Observable<User[]>;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
@@ -47,6 +49,14 @@ export class UserProvider {
 
   logout() {
     return this.afAuth.auth.signOut();
+  }
+
+  getCurrentUser(){
+    return this.currentUser;
+  }
+
+  setCurrentUser(user: User){
+    this.currentUser = user;
   }
 
   // register user
@@ -84,11 +94,14 @@ export class UserProvider {
   // init other service providers with userId
   initProviders(authData: firebase.User) {
     // set current user
+
     this.authUser = authData;
+
     this.newCategoryProvider.init();
     this.cartProvider.init(authData.uid);
     this.orderProvider.init(authData.uid);
     this.tableProvider.init(authData.uid);
+    //this.tableMovementsProvider.init(authData.uid);
     this.bookingProvider.init(authData.uid);
     this.notificationProvider.init(authData.uid);
   }

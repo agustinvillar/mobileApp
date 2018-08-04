@@ -167,6 +167,8 @@ export class CartProvider {
   init(userId) {
     this.userId = userId;
     this.cart.userId = userId;
+
+    //con esto saco el store
     this.afs.doc<Cart>('carts/' + userId).valueChanges().take(1).subscribe(cart => {
       if (cart && cart.stores) {
         this.cart = cart;

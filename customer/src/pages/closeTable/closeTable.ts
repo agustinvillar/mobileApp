@@ -1,9 +1,12 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams } from 'ionic-angular';
 import { HomePage } from "../home/home";
+import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
-import { OrderProvider } from "../../providers/order/order";
+import { UserProvider } from "../../providers/user/user";
+import { TableProvider } from "../../providers/table/table";
 import { CartPage } from '../cart/cart';
+
 
 /*
  Generated class for the LoginPage page.
@@ -16,15 +19,22 @@ import { CartPage } from '../cart/cart';
   templateUrl: 'closeTable.html'
 })
 export class CloseTablePage {
-  cart: Cart;
   isEditing = false;
   address: any;
   store: any;
-  tableNumber: any;
+  table: any;
+  user: User;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public orderProvider: OrderProvider) {
+              public userProvider: UserProvider) {
+              // this.store = this.navParasm.get('store');
+              // this.table = this.navParasm.get('table');
+              this.user = userProvider.getCurrentUser();
+              this.user.hasTableOpened = false;
+              userProvider.update(this.user);
   }
+
+
 
   backToStart(){
     this.nav.setRoot(HomePage);

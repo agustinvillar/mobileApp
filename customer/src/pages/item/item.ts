@@ -39,7 +39,8 @@ export class ItemPage {
       inputs: [
         {
           name: 'quantity',
-          value: '1'
+          value: '1',
+          type: 'number'
         },
       ],
       buttons: [

@@ -1,13 +1,18 @@
 import { Component } from '@angular/core';
-import { NavController, ModalController } from 'ionic-angular';
+import { NavController,NavParams, ModalController } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
 import { CategoriesPage } from "../categories/categories";
 import { StoreProvider } from "../../providers/store/store";
+import { UserProvider } from "../../providers/user/user";
+import { TableProvider } from "../../providers/table/table";
 import { CategoryProvider } from "../../providers/category/category";
 import { MapPage } from '../map/map';
+import { User } from "../../models/user";
+import { TableOpening } from "../../models/tableOpening";
 import { FiltersPage } from '../filters/filters';
+import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import firebase from 'firebase';
 import moment from 'moment';
@@ -33,18 +38,35 @@ export class HomePage {
   ];
 
   // list of restaurant
+  user: User;
   stores: any;
   searchTerm: String = '';
   staticStoreProvider : any;
   staticCategoryProvider: any;
   items: any;
+  tablesOpened: Array<TableOpening>;
 
   //lisf of filters applied
   isOpenFilter: boolean = false;
   hasAvailabilityFilter: boolean = false;
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
-    public modalCtrl: ModalController,private splashScreen: SplashScreen) {
+    public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
+    public tableProdiver: TableProvider) {
+    this.user = userProvider.getCurrentUser();
+    if (this.user.hasTableOpened){
+      //Agarrar el table openingn y despues mandar al langing page
+      tableProdiver.allTheOpenings().subscribe(snapshot => {
+        this.tablesOpened = snapshot;
+        let openedTable = this.tablesOpened.find(e => e.closed === false);
+        if (openedTable != undefined && openedTable != null){
+          this.storeProvider.getStore(openedTable.storeId);
+          console.log("mesa abierta ,",openedTable);
+          this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
+        }
+
+        });
+    }
     this.staticStoreProvider = storeProvider;
     this.staticCategoryProvider = categoryProvider;
     this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider);

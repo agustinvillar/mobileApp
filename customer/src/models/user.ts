@@ -4,6 +4,7 @@ export class User {
   name: string;
   photoUrl: string;
   firstLogin?: boolean;
+  hasTableOpened?: boolean;
 
   constructor() {
   }

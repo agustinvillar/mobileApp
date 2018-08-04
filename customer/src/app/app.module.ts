@@ -33,6 +33,7 @@ import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { AboutPage } from '../pages/about/about';
 import { AddressPage } from '../pages/address/address';
 import { CartPage } from '../pages/cart/cart';
+import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
 import { BookingOpeningPage } from '../pages/bookingOpening/bookingOpening';
 import { BookingCreationPage } from '../pages/bookingCreation/bookingCreation';
@@ -123,6 +124,7 @@ export const firebaseConfig = {
     OrdersPage,
     OrderEditPage,
     StoreByCategoryPage,
+    TableOpeningLandingPage,
   ],
   imports: [
     BrowserModule,
@@ -166,6 +168,7 @@ export const firebaseConfig = {
     UserPage,
     OrdersPage,
     StoreByCategoryPage,
+    TableOpeningLandingPage,
   ],
   providers: [
     StatusBar,

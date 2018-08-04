@@ -57,8 +57,14 @@
           <ion-list class="list-form list-no-border">
 
             <ion-item>
-              <ion-label stacked>Ingresa la mesa en la que te ubicas</ion-label>
-              <ion-input type="number" [(ngModel)]="tableNumber" required></ion-input>
+              <ion-label stacked>Ingrese la mesa a utilizar</ion-label>
+              <!-- <ion-input type="number" [(ngModel)]="tableNumber" required></ion-input> -->
+              <ion-select title= "Mesas libres" [(ngModel)]="tableNumber" multiple="false"
+                okText="Ok" cancelText="Cancelar">
+                <ion-option title= "Mesas libres" *ngFor="let table of freeTables" [value] = "table">
+                  Mesa Nro {{ table }}
+                </ion-option>
+              </ion-select>
             </ion-item>
 
             <ion-item>
@@ -67,7 +73,7 @@
             </ion-item>
 
             <ion-item>
-              <ion-label stacked>Comentanos cualquier detalle sobre la apertura de tu mesa!</ion-label>
+              <ion-label stacked>Comentanos cualquier detalle!</ion-label>
               <ion-textarea type="text" [(ngModel)]="customberObservations" ></ion-textarea>
             </ion-item>
 

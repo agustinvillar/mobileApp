@@ -12,6 +12,7 @@ import { NotificationProvider } from "../providers/notification/notification";
 
 // import pages
 import { HomePage } from '../pages/home/home';
+import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 // import {CategoriesPage} from '../pages/categories/categories';
 // import {FavoritePage} from '../pages/favorite/favorite';
 import { CartPage } from '../pages/cart/cart';
@@ -125,6 +126,14 @@ export class MyApp {
             if (user) {
               // set current user
               this.user = user;
+              this.userProvider.setCurrentUser(user);
+              // if (this.user.hasTableOpened){
+              //   this.nav.setRoot(TableOpeningLandingPage);
+              //   this.subNoti();
+              // }
+              // else{
+              //
+              // }
               this.nav.setRoot(HomePage);
               this.subNoti();
             } else {

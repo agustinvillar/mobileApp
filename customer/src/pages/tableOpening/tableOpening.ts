@@ -3,6 +3,8 @@ import { NavController,NavParams,AlertController } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { CategoriesPage } from "../categories/categories";
+import { TableOpening } from "../../models/tableOpening";
+import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import moment from 'moment';
 
 /*
@@ -25,13 +27,17 @@ export class TableOpeningPage {
   store: any;
   isOpen : boolean = true;
   customberObservations: string = "";
+  freeTables : any;
+  tableOpening: TableOpening;
 
-  constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider) {
+  constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
+  public storeProvider: StoreProvider) {
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+    this.freeTables = storeProvider.getFreeTables(this.store);
   }
 
   // shows resto details
@@ -53,10 +59,12 @@ export class TableOpeningPage {
       });
       return alert.present();
     }
-
-    this.tableProvider.registerTableOpening(store, '', this.tableNumber, this.customerNumber, this.customberObservations);
+    console.log("va a grabar el opening...");
+    let opening = this.tableProvider.registerTableOpening(store, '', this.tableNumber, this.customerNumber, this.customberObservations);
     this.tableProvider.setTableinUse(store,this.tableNumber);
-    this.nav.setRoot(CategoriesPage, {store: store});
+  //  this.nav.setRoot(TableOpeningLandingPage, {store: store, table: this.tableNumber});
+    this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: opening});
+    //this.nav.setRoot(CategoriesPage, {store: store});
 
   }
 

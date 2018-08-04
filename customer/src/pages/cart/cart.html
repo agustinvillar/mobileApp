@@ -44,14 +44,14 @@
           </div>
           <div>
             <div class="input-qty">
-            <span class="btn" (click)="minusQty(item)">
-              <ion-icon name="ios-remove"></ion-icon>
-            </span>
-              <input type="text" [(ngModel)]="item.quantity">
-              <span class="btn" (click)="addQty(item)">
-              <ion-icon name="ios-add"></ion-icon>
-            </span>
-              <div class="clear"></div>
+              <span class="btn" (click)="minusQty(item)">
+                <ion-icon name="ios-remove"></ion-icon>
+              </span>
+                <input type="text" [(ngModel)]="item.quantity">
+                <span class="btn" (click)="addQty(item)">
+                <ion-icon name="ios-add"></ion-icon>
+              </span>
+                <div class="clear"></div>
             </div>
             <div class="pull-right bottom-info text-lg trash-btn">
               <ion-icon name="trash" color="danger" class="pull-right" (click)="remove(item)"></ion-icon>
