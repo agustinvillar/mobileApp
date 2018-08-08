@@ -62,6 +62,7 @@ export class HomePage {
         if (openedTable != undefined && openedTable != null){
           this.storeProvider.getStore(openedTable.storeId);
           console.log("mesa abierta ,",openedTable);
+          tableProdiver.setCurrentTableOpening(openedTable);
           this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
         }
 

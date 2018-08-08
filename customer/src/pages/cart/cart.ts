@@ -4,6 +4,8 @@ import { CheckoutPage } from "../checkout/checkout";
 import { Storage } from '@ionic/storage';
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
+import { TableOpening } from "../../models/tableOpening";
+import { TableProvider } from "../../providers/table/table";
 
 /*
  Generated class for the LoginPage page.
@@ -18,9 +20,11 @@ import { CartProvider } from "../../providers/cart/cart";
 export class CartPage {
   // cart data
   cart: Cart;
+  currentTableOpening : TableOpening;
 
-  constructor(public nav: NavController, public storage: Storage, public cartProvider: CartProvider) {
+  constructor(public nav: NavController, public storage: Storage, public cartProvider: CartProvider, public tableProvider: TableProvider) {
     this.cart = this.cartProvider.get();
+    this.currentTableOpening = tableProvider.getCurrentTableOpening();
   }
 
   // plus quantity
@@ -44,11 +48,11 @@ export class CartPage {
 
   // click buy button
   buy() {
-    this.nav.push(CheckoutPage, {cart: this.cart});
+  console.log("el table Opening en el carrito es", this.currentTableOpening);
+    this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening});
   }
 
   purgeCart(){
     this.cartProvider.clearCart();
   }
 }
-

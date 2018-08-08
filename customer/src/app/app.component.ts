@@ -127,6 +127,7 @@ export class MyApp {
               // set current user
               this.user = user;
               this.userProvider.setCurrentUser(user);
+              console.log("paso anterior a setear home");
               // if (this.user.hasTableOpened){
               //   this.nav.setRoot(TableOpeningLandingPage);
               //   this.subNoti();
@@ -142,6 +143,7 @@ export class MyApp {
           });
         } else { // no auth
           this.user = null;
+          console.log("no hay auth");
           this.nav.setRoot(LoginPage);
           this.unSubNoti();
         }

@@ -6,6 +6,7 @@ import { CloseTablePage } from "../closeTable/closeTable";
 import { Cart } from "../../models/cart";
 import { OrderProvider } from "../../providers/order/order";
 import { CartProvider } from "../../providers/cart/cart";
+import { StoreProvider } from "../../providers/store/store";
 
 /*
  Generated class for the LoginPage page.
@@ -25,7 +26,7 @@ export class CheckoutLandingPage {
   tableNumber: any;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public orderProvider: OrderProvider, public cartProvider: CartProvider) {
+              public orderProvider: OrderProvider, public cartProvider: CartProvider, public storeProvider: StoreProvider) {
     this.cart = navParasm.get('cart');
     this.isEditing = true;
   }
@@ -48,8 +49,11 @@ export class CheckoutLandingPage {
   }
 
   editOrder(store){
-    console.log(this.store)
-    this.nav.push(CategoriesPage, {store: store});
+    if (this.store == undefined || this.store == null)
+    {
+      this.store = this.storeProvider.getStoreInUse();
+    }
+    this.nav.push(CategoriesPage, {store: this.store});
   }
 
   closeTable(){

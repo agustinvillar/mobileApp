@@ -108,7 +108,7 @@ export class UserProvider {
 
   // login with facebook
   loginWithFacebook() {
-    this.afAuth.auth.signInWithPopup(new firebase.auth.FacebookAuthProvider()).then(result => {
+    return this.afAuth.auth.signInWithPopup(new firebase.auth.FacebookAuthProvider()).then(result => {
       console.log(result.user);
       this.createUserIfNotExist(result.user.uid, {
         email: result.user.email,
@@ -118,6 +118,15 @@ export class UserProvider {
       });
     }).catch((error: any) => {
       console.log(error);
+      if (error.code == 'auth/account-exists-with-different-credential') {
+       // Save Facebook credential.
+       let facebookCred = error.credential;
+       // If you already know there is an existing Google account.
+       return this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
+       // Link Facebook credential to Google account.
+                   return result.user.linkWithCredential(facebookCred);
+       });
+        }
     });
   }
 

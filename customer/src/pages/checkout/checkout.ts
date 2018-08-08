@@ -3,7 +3,10 @@ import { NavController, AlertController, NavParams } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CheckoutLandingPage } from "../checkoutLanding/checkoutLanding";
 import { Cart } from "../../models/cart";
+import { TableOpening } from "../../models/tableOpening";
+import { TableProvider } from "../../providers/table/table";
 import { OrderProvider } from "../../providers/order/order";
+import { CartProvider } from "../../providers/cart/cart";
 
 /*
  Generated class for the LoginPage page.
@@ -19,10 +22,12 @@ export class CheckoutPage {
   cart: Cart;
   isEditing = false;
   address: any;
+  tableOpening: TableOpening;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public orderProvider: OrderProvider) {
+              public orderProvider: OrderProvider, public tableProvider: TableProvider,public cartProvider:CartProvider) {
     this.cart = navParasm.get('cart');
+    this.tableOpening = navParasm.get('tableOpening');
     this.isEditing = true;
   }
 
@@ -69,8 +74,8 @@ export class CheckoutPage {
       alert.present();
       return false;
     }
-
-    this.orderProvider.add(this.cart.stores, this.address);
+    this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening);
+    this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id);
 
     // show alert
     let alert = this.alertController.create({
@@ -81,7 +86,7 @@ export class CheckoutPage {
           text: 'OK',
           handler: data => {
             // clear cart
-            // this.cartService.clearCart();
+             this.cartProvider.clearCart();
             // back to home page
             this.nav.setRoot(CheckoutLandingPage, {cart: this.cart});
           }

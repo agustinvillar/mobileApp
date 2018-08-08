@@ -17,16 +17,20 @@
 <ion-content >
   <ion-list *ngFor="let item of items">
   <ion-item (click)="viewItem(item)">
-    <h2>{{ item.name }}</h2>
-    <span class="pull-left" ion-text ion-text color="tunned-gray" style ="padding-left: 5px;">
-      {{ item.description }}
-    </span>
-
-    <span class="pull-right price" ion-text >
+    <h2 class="pull-left" >{{ item.name }}</h2>
+    <span class="pull-right price" ion-text color="primary" style ="font-size: 1.1em;">
       ${{ item.price }}
     </span>
+      <span class="pull-left" ion-text color="tunned-gray" style ="padding-left: 5px; font-style: italic;">
+        {{ item.description }}
+      </span>
+
+
+
     <!-- <h3 text-align: right>Don't Know What To Do!</h3>
     <p>This is just a simple description...</p> -->
+    <ion-item-divider>
+  </ion-item-divider>
   </ion-item>
 </ion-list>
     <!-- <ion-row class = "foodRow">

@@ -1,4 +1,23 @@
 page-category,
 .category {
+  ion-item {
+    padding: 0;
+    border-radius: 10px;
 
+    .item-inner {
+
+      h2 {
+        text-align: left;
+        font-size: 1.1em;
+        word-wrap: break-word;
+      }
+    }
+  }
+  .price{
+    color: primary;
+    text-align: right;
+  }
+  .description{
+    font-style: italic;
+  }
 }

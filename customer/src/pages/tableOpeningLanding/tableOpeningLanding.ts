@@ -46,7 +46,11 @@ export class TableOpeningLandingPage {
                 {
                   this.store = storeProvider.getStoreInUse();
                 }
-                console.log("la mesa abierta por param es  ", this.tableOpened);
+                if (this.tableOpened == undefined || this.tableOpened == null)
+                {
+                  tableProvider.setCurrentTableOpening(this.tableOpened);
+                }
+
      //this.cart = navParasm.get('cart');
     // this.isEditing = true;
   }

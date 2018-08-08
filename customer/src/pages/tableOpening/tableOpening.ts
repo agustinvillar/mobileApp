@@ -64,7 +64,6 @@ export class TableOpeningPage {
     this.tableProvider.setTableinUse(store,this.tableNumber);
   //  this.nav.setRoot(TableOpeningLandingPage, {store: store, table: this.tableNumber});
     this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: opening});
-    //this.nav.setRoot(CategoriesPage, {store: store});
 
   }
 

@@ -3,6 +3,7 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { TableOpening } from "../../models/tableOpening";
 import { Table } from "../../models/table";
 import { Store } from '../../models/store';
+import { CartStore } from '../../models/cart-store';
 import { StoreProvider } from "../store/store";
 import { Observable } from "rxjs/Observable";
 import moment from 'moment';
@@ -18,6 +19,7 @@ export class TableProvider {
   private tableCollection: AngularFirestoreCollection<Table>;
   tables: Observable<Table>;
   tablesOpening: Observable<TableOpening>;
+  currentTableOpening : TableOpening;
 
   constructor(public afs: AngularFirestore,public storeProvider: StoreProvider) {
 
@@ -31,9 +33,13 @@ export class TableProvider {
   }
 
   // getCurrentTableOpening(){
-  //   return this.allTheOpenings().subscribe(tablesOpening => this.tablesOpening = tablesOpening);
-  //   // return this.tableOpeningCollection.find(e => e.closed = false);
+  //    this.allTheOpenings().subscribe(tablesOpening => this.tablesOpening = tablesOpening);
+  //    return this.tableOpeningCollection.find(e => e.closed = false);
   // }
+
+  setCurrentTableOpening(tableOpening: TableOpening){
+    this.currentTableOpening = tableOpening;
+  }
 
 //TODO: ESTO HAY QUE CORREGIRLO URGENTE. HAY QUE NOTIFICAR A LA APP ADMIN Y MANDARLE EL NUMERO DE MESA A ABRIR!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   setTableinUse(store: Store, tableNumber: number){
@@ -44,8 +50,9 @@ export class TableProvider {
   }
 
   getCurrentTableOpening(){
-    console.log("las aperturas son ", this.tablesOpening);
-    return this.tablesOpening[0];
+    // console.log("las aperturas son ", this.tableOpeningCollection);
+    // return this.tableOpeningCollection[0];
+    return this.currentTableOpening;
   }
 
   setTableFree(store: Store, tableNumber: number){
@@ -55,36 +62,41 @@ export class TableProvider {
       then((x) => this.storeProvider.setStoreAvailabilityFromTable(store));
   }
 
-  // setTableOpeningClosed()
 
   //create new booking
   registerTableOpening(store: Store, bookingId: string, tableNumber : number, guestQuantity: number, observations: string) {
     let now = moment();
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-    let tableOpening = {
-      userId: this.userId,
-      storeId: store.id,
-      bookingId: bookingId,
-      tableNumber: tableNumber,
-      guestQuantity: guestQuantity,
-      bookingObservations: observations,
-      closed: false,
-      openedAt: createdAt
-    };
+    let tableOpening = new TableOpening();
+      tableOpening.userId= this.userId;
+      tableOpening.storeId= store.id;
+      tableOpening.bookingId= bookingId;
+      tableOpening.tableNumber= tableNumber;
+      tableOpening.guestQuantity= guestQuantity;
+      tableOpening.bookingObservations= observations;
+      tableOpening.closed= false;
+      tableOpening.openedAt= createdAt;
+      tableOpening.orders= [];
+    let data = JSON.parse(JSON.stringify(tableOpening));
     console.log("creo el opening ", tableOpening);
 
-    this.afs.collection<TableOpening>('tableOpenings').add(tableOpening)
+    this.afs.collection<TableOpening>('tableOpenings').add(data)
     .then(docRef => {
     console.log("Document written with ID: ", docRef.id);
     tableOpening.id = docRef.id;
-
+    this.currentTableOpening = tableOpening;
+    data = JSON.parse(JSON.stringify(tableOpening));
+    this.afs.doc('tableOpenings/' + docRef.id).update(data);
     });
+
     return tableOpening;
   }
 
   closeTableOpening(tableOpening: TableOpening){
-    console.log("cierro el opening ", tableOpening);
+    let now = moment();
+    let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     tableOpening.closed = true;
+    tableOpening.closedAt = closedAt;
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(tableOpening);
   }
 
@@ -106,6 +118,24 @@ export class TableProvider {
         return {id, ...data};
       });
     });
+  }
+
+  // create new order
+  addOrderToTableOpening(stores: Array<CartStore>, tableOpening: TableOpening) {
+    for (let i in stores) {
+      if (stores[i] && stores[i].items && stores[i].items.length) {
+        tableOpening.orders.push({
+          userId: this.userId,
+          address: 'Null',
+          items: stores[i].items,
+          store: {
+            id: stores[i].id,
+            name: stores[i].name
+          }
+        });
+      }
+    }
+    return this.afs.doc('tableOpenings/' + tableOpening.id).update(tableOpening);
   }
 
 }
