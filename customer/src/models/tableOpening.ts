@@ -11,4 +11,5 @@ export class TableOpening {
   closedAt?: string;
   closed?: boolean;
   orders?: Array<Order>;
+  totalToPay?: Number;
 }

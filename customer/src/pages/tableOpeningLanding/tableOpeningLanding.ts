@@ -12,6 +12,7 @@ import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
 import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
+import { Order } from "../../models/order";
 
 /*
  Generated class for the LoginPage page.
@@ -31,6 +32,7 @@ export class TableOpeningLandingPage {
   store: any;
   tableNumber: any;
   tableOpened : TableOpening;
+  ordersToPay: Array<Order>;
 
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
@@ -46,13 +48,17 @@ export class TableOpeningLandingPage {
                 {
                   this.store = storeProvider.getStoreInUse();
                 }
+                console.log('la apertura de mesa por parametro ', this.tableOpened);
                 if (this.tableOpened == undefined || this.tableOpened == null)
                 {
                   tableProvider.setCurrentTableOpening(this.tableOpened);
                 }
-
-     //this.cart = navParasm.get('cart');
-    // this.isEditing = true;
+                if (this.tableOpened.id == undefined || this.tableOpened == null){
+                  this.ordersToPay = [];
+                }
+                else{
+                  orderProvider.getServedOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.ordersToPay = ordersToPay);
+                }
   }
 
   mozo(){
@@ -73,7 +79,7 @@ export class TableOpeningLandingPage {
   }
 
   editOrder(store){
-    console.log(this.store);
+
     if (this.store == undefined || this.store == null)
     {
       this.store = this.storeProvider.getStoreInUse();
@@ -86,6 +92,11 @@ export class TableOpeningLandingPage {
     if (this.store == undefined || this.store == null)
     {
       this.store = this.storeProvider.getStoreInUse();
+      if (this.store == undefined || this.store == null)
+      {
+        this.store = this.tableOpened.storeId;
+      }
+
     }
     let alert = this.alertController.create({
       title: 'Cierre de Mesa',
@@ -100,17 +111,11 @@ export class TableOpeningLandingPage {
         {
           text: 'Cerrar',
           handler: data => {
-            // clear cart
-            //this.cartService.clearCart();
-            // back to home pagel
-            // let opening = this.tableProvider.getCurrentTableOpening();
-            // console.log("por liberar mesa ", opening);
-            // console.log("por liberar mesa opening sin id ", this.tableOpened);
               this.tableProvider.setTableFree(this.store,this.tableOpened.tableNumber);
               this.cartProvider.clearCart();
               console.log('voy a cerrar el opening');
               this.tableProvider.closeTableOpening(this.tableOpened);
-              this.nav.setRoot(CloseTablePage, {store: this.store, table: this.tableOpened.tableNumber});
+              this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpened});
 
           }
         }

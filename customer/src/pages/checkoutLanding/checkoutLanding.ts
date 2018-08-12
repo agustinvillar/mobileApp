@@ -4,9 +4,12 @@ import { HomePage } from "../home/home";
 import { CategoriesPage } from "../categories/categories";
 import { CloseTablePage } from "../closeTable/closeTable";
 import { Cart } from "../../models/cart";
+import { Order } from "../../models/order";
 import { OrderProvider } from "../../providers/order/order";
 import { CartProvider } from "../../providers/cart/cart";
 import { StoreProvider } from "../../providers/store/store";
+import { TableOpening } from "../../models/tableOpening";
+import { TableProvider } from "../../providers/table/table";
 
 /*
  Generated class for the LoginPage page.
@@ -24,11 +27,18 @@ export class CheckoutLandingPage {
   address: any;
   store: any;
   tableNumber: any;
+  tableOpening: TableOpening;
+  ordersToPay: Array<Order>;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public orderProvider: OrderProvider, public cartProvider: CartProvider, public storeProvider: StoreProvider) {
+              public orderProvider: OrderProvider, public cartProvider: CartProvider, public storeProvider: StoreProvider,
+              public tableProvider: TableProvider) {
     this.cart = navParasm.get('cart');
+    this.store =  storeProvider.getStoreInUse();
+    this.tableOpening = navParasm.get('tableOpening');
+    console.log('el opening por parametro es en checkout', this.tableOpening);
     this.isEditing = true;
+    orderProvider.getServedOrdersForTable(this.tableOpening).subscribe(ordersToPay => this.ordersToPay = ordersToPay);
   }
 
   mozo(){
@@ -70,11 +80,12 @@ export class CheckoutLandingPage {
         {
           text: 'Cerrar',
           handler: data => {
-            // clear cart
-            //this.cartService.clearCart();
-            // back to home page
+            this.tableProvider.setTableFree(this.store,this.tableOpening.tableNumber);
+            this.tableOpening.orders = this.ordersToPay;
+            console.log('las ordenes a pagar son ', this.tableOpening.orders);
             this.cartProvider.clearCart();
-            this.nav.setRoot(CloseTablePage);
+            this.tableProvider.closeTableOpening(this.tableOpening);
+            this.nav.setRoot(CloseTablePage, {tableOpening : this.tableOpening});
           }
         }
       ]

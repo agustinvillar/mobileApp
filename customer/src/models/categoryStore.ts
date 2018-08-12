@@ -3,6 +3,7 @@ export class CategoryStore {
   storeId: string;
   name: string;
   thumbnail?: string;
+  photoThumb?: string;
   itemCount?: number;
 
   constructor() {

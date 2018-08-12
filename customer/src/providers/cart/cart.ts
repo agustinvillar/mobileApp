@@ -31,6 +31,10 @@ export class CartProvider {
     };
   }
 
+  getCartUserId(){
+    return this.userId;
+  }
+
   // add item to cart
   addItem(item: Item, quantity: number, store: Store, size: Size, variations: Array<Variation>) {
     let itemFound = false;

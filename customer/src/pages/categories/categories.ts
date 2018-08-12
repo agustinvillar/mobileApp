@@ -30,7 +30,8 @@ export class CategoriesPage {
   viewCategory(category) {
     this.nav.push(CategoryPage, {
       store: this.store,
-      category: category
+      category: category,
+      categoryPicture: category.thumbnail
     });
   }
 

@@ -1,9 +1,11 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams } from 'ionic-angular';
 import { CartPage } from "../cart/cart";
+import { CategoryPage } from "../category/category";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
 import { CartProvider } from "../../providers/cart/cart";
+
 
 /*
  Generated class for the LoginPage page.
@@ -19,11 +21,14 @@ export class ItemPage {
   item: Item;
   size: number;
   store: Store;
+  categoryPicture: any;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
               public cartProvider: CartProvider) {
     this.item = navParams.get('item');
     this.store = navParams.get('store');
+    this.categoryPicture = navParams.get('categoryPicture');
+    console.log(this.categoryPicture);
   }
 
   // toggle favorite
@@ -75,7 +80,10 @@ export class ItemPage {
                   }
                 },
                 {
-                  text: 'OK'
+                  text: 'OK',
+                  handler: data => {
+                    this.nav.pop();
+                  }
                 }
               ]
             });

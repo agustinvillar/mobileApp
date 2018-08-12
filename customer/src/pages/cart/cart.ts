@@ -24,6 +24,11 @@ export class CartPage {
 
   constructor(public nav: NavController, public storage: Storage, public cartProvider: CartProvider, public tableProvider: TableProvider) {
     this.cart = this.cartProvider.get();
+    // this.cart = {
+    //   stores: [],
+    //   total: 0,
+    //   userId: cartProvider.getCartUserId()
+    // };
     this.currentTableOpening = tableProvider.getCurrentTableOpening();
   }
 

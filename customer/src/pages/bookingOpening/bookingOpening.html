@@ -39,7 +39,7 @@
           <ion-list class="list-form list-no-border">
             <ion-item>
               <ion-label stacked>Ingresa la mesa en la que te ubicas</ion-label>
-              <ion-input type="number" [(ngModel)]="tableNumber" required></ion-input>
+              <ion-input type="number" [(ngModel)]="tableNumber" [readonly] = true  required></ion-input>
             </ion-item>
             <ion-item>
               <ion-label stacked>Ingresa la cantidad de personas en la mesa</ion-label>

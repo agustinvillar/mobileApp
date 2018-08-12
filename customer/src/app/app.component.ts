@@ -60,14 +60,13 @@ export class MyApp {
      count: 0,
      component: CategoriesPage
      },
-
-     {
-     title: 'Favoritos',
-     icon: 'star-outline',
-     count: 0,
-     component: FavoritePage
-     },
-     */
+*/
+     // {
+     // title: 'Favoritos',
+     // icon: 'star-outline',
+     // count: 0,
+     // component: FavoritePage
+     // },
     {
       title: 'Pedido Actual',
       icon: 'ios-restaurant-outline',

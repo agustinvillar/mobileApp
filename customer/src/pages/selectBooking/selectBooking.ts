@@ -72,6 +72,9 @@ export class SelectBookingPage {
 
   // opens the booking
   confirmBooking(store, booking) {
+  console.log("seteo store usado ",store);
+    this.storeProvider.getStore(store.id);
+    console.log("mando store usado ",store);
     this.nav.push(BookingOpeningPage, {store: store, booking: booking});
   }
 

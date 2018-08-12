@@ -54,11 +54,11 @@
               <p>Ingresa un Nombre</p>
             </ion-item>
             <ion-item>
-              <ion-input type="text" formControlName="sku" [(ngModel)]="item.sku" placeholder="Identificador"></ion-input>
+              <ion-textarea type="text" formControlName="description" [(ngModel)]="item.description" placeholder="Descripción"></ion-textarea>
             </ion-item>
-            <ion-item *ngIf="!itemForm.controls.sku.valid  && (itemForm.controls.sku.dirty || submitAttempt)">
-              <p>Ingresa un Identificador</p>
-            </ion-item>
+            <!-- <ion-item *ngIf="!itemForm.controls.description.valid  && (itemForm.controls.description.dirty || submitAttempt)">
+              <p>Ingresa una Descripción	</p>
+            </ion-item> -->
             <ion-item>
               <ion-input type="number" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"></ion-input>
             </ion-item>

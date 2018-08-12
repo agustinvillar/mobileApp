@@ -38,7 +38,7 @@ export class ItemDetailPage {
     // define form validator
     this.itemForm = formBuilder.group({
       name: ['', Validators.compose([Validators.required])],
-      sku: ['', Validators.compose([Validators.required])],
+      description: ['', Validators.compose([Validators.required])],
       price: ['', Validators.compose([Validators.required])],
       category: ['', Validators.compose([Validators.required])],
     });

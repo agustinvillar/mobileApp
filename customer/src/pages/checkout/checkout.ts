@@ -88,7 +88,7 @@ export class CheckoutPage {
             // clear cart
              this.cartProvider.clearCart();
             // back to home page
-            this.nav.setRoot(CheckoutLandingPage, {cart: this.cart});
+            this.nav.setRoot(CheckoutLandingPage, {cart: this.cart, tableOpening: this.tableOpening});
           }
         }
       ]

@@ -45,6 +45,7 @@ export class OrderProvider {
   }
 
   getServedOrdersForTable(tableOpening: TableOpening){
+    console.log("la orden me llega asi ", tableOpening);
     return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpening.id)
       .where('userId', '==', tableOpening.userId))
       .snapshotChanges().map(actions => {

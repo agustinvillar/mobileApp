@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavController,NavParams,AlertController } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
+import { UserProvider } from "../../providers/user/user";
 import { CategoriesPage } from "../categories/categories";
 import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
@@ -19,7 +20,7 @@ import moment from 'moment';
 
 })
 export class TableOpeningPage {
-
+  userId: string;
   tableNumber : any;
   customerNumber : any;
   // working days
@@ -31,7 +32,9 @@ export class TableOpeningPage {
   tableOpening: TableOpening;
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
-  public storeProvider: StoreProvider) {
+  public storeProvider: StoreProvider, public userProvider: UserProvider) {
+    this.userId = tableProvider.getUserId();
+    console.log("el user id...", this.userId);
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
@@ -60,10 +63,25 @@ export class TableOpeningPage {
       return alert.present();
     }
     console.log("va a grabar el opening...");
-    let opening = this.tableProvider.registerTableOpening(store, '', this.tableNumber, this.customerNumber, this.customberObservations);
+    let now = moment();
+    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    let tableOpening = new TableOpening();
+      tableOpening.userId= this.userId;
+      tableOpening.storeId= store.id;
+      tableOpening.bookingId= '';
+      tableOpening.tableNumber= this.tableNumber;
+      tableOpening.guestQuantity= this.customerNumber;
+      tableOpening.bookingObservations= this.customberObservations;
+      tableOpening.closed= false;
+      tableOpening.openedAt= createdAt;
+      tableOpening.orders= [];
+    //let opening = this.tableProvider.registerTableOpening(store, '', this.tableNumber, this.customerNumber, this.customberObservations);
     this.tableProvider.setTableinUse(store,this.tableNumber);
   //  this.nav.setRoot(TableOpeningLandingPage, {store: store, table: this.tableNumber});
-    this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: opening});
+    this.tableProvider.registerTableOpening(store, tableOpening);
+    //  .subscribe(tableOpening => this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening}));
+    console.log("este es el store que mando...", store);
+    this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening});
 
   }
 

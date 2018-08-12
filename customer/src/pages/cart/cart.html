@@ -15,9 +15,9 @@
 
 </ion-header>
 
-<ion-content class="cart gray-bg">
+<ion-content *ngIf="cart.stores.length > 0" class="cart gray-bg">
 
-  <div class="card" margin-top *ngFor="let store of cart.stores; let storeIndex = index"
+  <div  class="card" margin-top *ngFor="let store of cart.stores; let storeIndex = index"
        [hidden]="!store.items.length">
     <div class="card-header" padding>
       Restaurante: {{ store.name }}
@@ -63,7 +63,7 @@
     </ion-list>
 
 
-    <div class="card-footer" padding>
+    <div *ngIf="cart.stores.length > 0"  class="card-footer" padding>
       <!--
      <div>
        <span class="pull-left" ion-text color="light-dark">Subtotal</span>
@@ -93,7 +93,7 @@
     <span class="bold" ion-text color="danger">${{ cart.total }}</span>
   </ion-title>
   <ion-buttons end>
-    <button ion-button (click)="buy()" color="primary">
+    <button ion-button (click)="buy()" color="primary" [disabled]="!cart.stores.length > 0">
       HACER EL PEDIDO
     </button>
   </ion-buttons>

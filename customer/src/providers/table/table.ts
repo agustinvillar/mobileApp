@@ -32,10 +32,9 @@ export class TableProvider {
       ref => ref.where('userId', '==', this.userId));
   }
 
-  // getCurrentTableOpening(){
-  //    this.allTheOpenings().subscribe(tablesOpening => this.tablesOpening = tablesOpening);
-  //    return this.tableOpeningCollection.find(e => e.closed = false);
-  // }
+  getUserId(){
+    return this.userId;
+  }
 
   setCurrentTableOpening(tableOpening: TableOpening){
     this.currentTableOpening = tableOpening;
@@ -50,8 +49,6 @@ export class TableProvider {
   }
 
   getCurrentTableOpening(){
-    // console.log("las aperturas son ", this.tableOpeningCollection);
-    // return this.tableOpeningCollection[0];
     return this.currentTableOpening;
   }
 
@@ -62,21 +59,8 @@ export class TableProvider {
       then((x) => this.storeProvider.setStoreAvailabilityFromTable(store));
   }
 
-
   //create new booking
-  registerTableOpening(store: Store, bookingId: string, tableNumber : number, guestQuantity: number, observations: string) {
-    let now = moment();
-    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-    let tableOpening = new TableOpening();
-      tableOpening.userId= this.userId;
-      tableOpening.storeId= store.id;
-      tableOpening.bookingId= bookingId;
-      tableOpening.tableNumber= tableNumber;
-      tableOpening.guestQuantity= guestQuantity;
-      tableOpening.bookingObservations= observations;
-      tableOpening.closed= false;
-      tableOpening.openedAt= createdAt;
-      tableOpening.orders= [];
+  registerTableOpening(store: Store, tableOpening: TableOpening) {
     let data = JSON.parse(JSON.stringify(tableOpening));
     console.log("creo el opening ", tableOpening);
 
@@ -97,7 +81,8 @@ export class TableProvider {
     let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     tableOpening.closed = true;
     tableOpening.closedAt = closedAt;
-    return this.afs.doc('tableOpenings/' + tableOpening.id).update(tableOpening);
+    let data = JSON.parse(JSON.stringify(tableOpening));
+    return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
 
   allTheOpenings(){
@@ -135,7 +120,14 @@ export class TableProvider {
         });
       }
     }
-    return this.afs.doc('tableOpenings/' + tableOpening.id).update(tableOpening);
+    let data = JSON.parse(JSON.stringify(tableOpening));
+    return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
+  }
+
+  setTableOpeningTotalToPay(tableOpening: TableOpening, totalToPay: number){
+    tableOpening.totalToPay = totalToPay;
+    let data = JSON.parse(JSON.stringify(tableOpening));
+    return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
 
 }

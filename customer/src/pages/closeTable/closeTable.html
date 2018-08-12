@@ -20,16 +20,56 @@
 
 </ion-header>
 
-
-<ion-content>
+<ion-content class=" common-bg rlt">
   <div class="list-items">
-
       <img src="assets/img/headers/closedTable1.jpg" align="middle"/>
   </div>
   <div class="landing-message">
   		<p style="text-align: center;"><strong>En minutos te llevaremos la cuenta a la mesa!</strong></p>
   </div>
+
+      <div class="card light-bg" margin-left margin-right padding>
+        <ion-list class="list-form list-no-border">
+          <ion-item>
+            <div class="pull-left total">
+              <h3 style = " font-weight: bold; ">El Resto</h3>
+            </div>
+            <br>
+            <div style = " font-weight: lighter;">
+              <h5>{{ tableOpening.openedAt}} &bull; Mesa nro {{ tableOpening.tableNumber}}</h5>
+              <h5 *ngIf="tableOpening.bookingId.length > 0" style = " font-weight: lighter; font-style: italic;" >Con Reserva</h5>
+              <h5 *ngIf="tableOpening.bookingId.length == 0"  style = " font-weight: lighter; font-style: italic;"  >Sin Reserva</h5>
+            </div>
+          </ion-item>
+          <ion-item>
+            <div *ngFor="let order of tableOpening.orders" >
+              <div *ngFor="let item of order.items" >
+                <div class="pull-left">
+                  <p style="text-align: left;">{{ item.name}} &bull; {{ item.quantity}} Unidades</p>
+                </div>
+                <div class="pull-right" text-right>
+                  <p style="text-align: left;">$ {{ item.subTotal}}</p>
+                </div>
+                <br>
+              </div>
+            </div>
+          </ion-item>
+          <ion-item>
+            <div class="clear"></div>
+            <div class = "total">
+              <div class="pull-left">
+                <h3 style = " font-weight: bold; ">TOTAL</h3>
+              </div>
+              <div class="pull-right" text-right>
+                <h3 style = " font-weight: bold; ">$ {{totalToPay}}</h3>
+              </div>
+            </div>
+          </ion-item>
+        </ion-list>
+      </div>
   <div class="card-footer" padding>
+      <button ion-button block (click)="feedback()">Calificar Restaurante</button>
+      <br>
       <button ion-button block (click)="backToStart()">Volver a Inicio</button>
     </div>
 </ion-content>

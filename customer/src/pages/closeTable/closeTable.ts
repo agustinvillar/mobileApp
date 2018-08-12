@@ -6,14 +6,9 @@ import { Cart } from "../../models/cart";
 import { UserProvider } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CartPage } from '../cart/cart';
+import { TableOpening } from "../../models/tableOpening";
+import moment from 'moment';
 
-
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-closeTable',
   templateUrl: 'closeTable.html'
@@ -24,17 +19,28 @@ export class CloseTablePage {
   store: any;
   table: any;
   user: User;
+  tableOpening: TableOpening;
+  totalToPay = 0;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public userProvider: UserProvider) {
-              // this.store = this.navParasm.get('store');
-              // this.table = this.navParasm.get('table');
+              public userProvider: UserProvider, public tableProvider: TableProvider) {
+              this.tableOpening = this.navParasm.get('tableOpening');
+
               this.user = userProvider.getCurrentUser();
               this.user.hasTableOpened = false;
+              this.calculateTotalToPay();
+
               userProvider.update(this.user);
+              tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
   }
 
-
+  calculateTotalToPay(){
+    let totalToPay = 0;
+    for(let i = 0; i < this.tableOpening.orders.length; i++){
+      totalToPay= totalToPay + this.tableOpening.orders[i].items[0].subTotal;
+    }
+    return this.totalToPay = totalToPay;
+  }
 
   backToStart(){
     this.nav.setRoot(HomePage);
