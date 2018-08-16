@@ -28,6 +28,7 @@ import { NotificationProvider } from "../providers/notification/notification";
 import { PostProvider } from '../providers/post/post';
 import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
+import { Push } from '@ionic-native/push';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
@@ -53,9 +54,11 @@ import { MapPage } from '../pages/map/map';
 import { HomePage } from '../pages/home/home';
 import { ItemPage } from '../pages/item/item';
 import { LoginPage } from '../pages/login/login';
+import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
 import { NewsPage } from '../pages/news/news';
 import { OfferPage } from '../pages/offer/offer';
 import { RegisterPage } from '../pages/register/register';
+import { ReviewStorePage } from '../pages/reviewStore/reviewStore';
 import { SettingPage } from '../pages/setting/setting';
 import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
@@ -116,9 +119,11 @@ export const firebaseConfig = {
     HomePage,
     ItemPage,
     LoginPage,
+    LoginWithMailPage,
     NewsPage,
     OfferPage,
     RegisterPage,
+    ReviewStorePage,
     SettingPage,
     UserPage,
     OrdersPage,
@@ -160,9 +165,11 @@ export const firebaseConfig = {
     HomePage,
     ItemPage,
     LoginPage,
+    LoginWithMailPage,
     NewsPage,
     OfferPage,
     RegisterPage,
+    ReviewStorePage,
     SettingPage,
     OrderEditPage,
     UserPage,
@@ -188,7 +195,8 @@ export const firebaseConfig = {
     NotificationProvider,
     PostProvider,
     ChatProvider,
-    Geolocation
+    Geolocation,
+    Push
     /* import services */
   ]
 })

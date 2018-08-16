@@ -4,6 +4,7 @@ import { CategoryPage } from "../category/category";
 import { CategoryProvider } from "../../providers/category/category";
 import { CategoryStoreProvider } from "../../providers/categoryStore/categoryStore";
 import { CategoryStore } from "../../models/categoryStore";
+import { CartPage } from "../cart/cart";
 
 /*
  Generated class for the LoginPage page.
@@ -33,6 +34,10 @@ export class CategoriesPage {
       category: category,
       categoryPicture: category.thumbnail
     });
+  }
+
+  goToCart(){
+    this.nav.setRoot(CartPage);
   }
 
   mozo(){

@@ -35,7 +35,14 @@
   </ion-item>
 </ion-list>
 </div>
-  <div class="card-footer" padding>
-      <button ion-button block (click)="mozo()">Solicitar Mozo</button>
-    </div>
 </ion-content>
+
+<ion-footer class="cart-footer" padding>
+  <div class="pull-left">
+    <button class="pull-left" ion-button block (click)="mozo()">Solicitar Mozo</button>
+  </div>
+
+  <div class="pull-right" text-right>
+    <button class="pull-right" ion-button block (click)="goToCart()">Hacer Pedido</button>
+  </div>
+</ion-footer>

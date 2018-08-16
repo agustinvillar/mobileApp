@@ -47,7 +47,7 @@
     <ion-refresher (ionRefresh)="doRefresh($event)">
       <ion-refresher-content></ion-refresher-content>
     </ion-refresher>
-    
+
     <div class="common-bg rlt" >
       <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">
       <div class="bg-overlay" padding>
@@ -59,7 +59,7 @@
 
           <div class="pull-right" text-right>
             <div class="rating">{{ store.rating }}</div>
-            <div>11 votos</div>
+            <div>{{ store.feedbackCount }} Votos</div>
           </div>
 
           <div class="clear"></div>
@@ -67,7 +67,7 @@
 
         <div margin-top>
           <div>
-            4 Comentarios &bull;
+            {{ store.commentNumber }} Comentarios &bull;
             2 Fotos
           </div>
         </div>

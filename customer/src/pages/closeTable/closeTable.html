@@ -32,7 +32,7 @@
         <ion-list class="list-form list-no-border">
           <ion-item>
             <div class="pull-left total">
-              <h3 style = " font-weight: bold; ">El Resto</h3>
+              <h3 style = " font-weight: bold; ">{{ store.name}}</h3>
             </div>
             <br>
             <div style = " font-weight: lighter;">
@@ -68,7 +68,7 @@
         </ion-list>
       </div>
   <div class="card-footer" padding>
-      <button ion-button block (click)="feedback()">Calificar Restaurante</button>
+      <button ion-button block (click)="feedback(store)">Calificar Restaurante</button>
       <br>
       <button ion-button block (click)="backToStart()">Volver a Inicio</button>
     </div>

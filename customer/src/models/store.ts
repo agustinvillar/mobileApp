@@ -1,6 +1,6 @@
 
 import { CategoryStore } from "./categoryStore";
-
+import { StoreFeedback } from "./StoreFeedback";
 import { Table } from "./table";
 
 export class Store {
@@ -17,14 +17,17 @@ export class Store {
   closesNight?: number;
   closedDay?: string;
   itemCount?: number;
-  feedbackCount?: number;
-  rating?: number;
   photo?: string;
   hasAvailability: boolean;
   lat: number;
   long: number;
+  price?: number;
+  commentNumber?: number;
+  feedbackCount?: number;
+  rating?: number;
   categoryStore?: Array<CategoryStore>;
   tables?: Array<Table>;
+  storeFeedbacks?: Array<StoreFeedback>;
   constructor() {
   }
 }

@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, AlertController } from 'ionic-angular';
 import { ItemPage } from "../item/item";
+import { CartPage } from "../cart/cart";
 import { Item } from "../../models/item";
 import { CategoryStore } from "../../models/categoryStore";
 import { Store } from "../../models/store";
@@ -37,6 +38,10 @@ export class CategoryPage {
       store: this.store,
       categoryPicture: this.categoryPicture
     })
+  }
+
+  goToCart(){
+    this.nav.setRoot(CartPage);
   }
 
   mozo(){

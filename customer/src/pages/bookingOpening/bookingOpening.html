@@ -16,7 +16,7 @@
           </div>
           <div class="pull-right" text-right>
             <div class="rating">{{ store.rating }}</div>
-            <div>11 votos</div>
+            <div>{{ store.feedbackCount }} Votos</div>
           </div>
           <div class="clear"></div>
         </div>
@@ -25,7 +25,7 @@
           <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
           {{ store.open }}h a {{ store.closes }}h
           <div>
-            4 Comentarios &bull;
+            {{ store.commentCount }} Comentarios &bull;
             2 Fotos
           </div>
         </div>

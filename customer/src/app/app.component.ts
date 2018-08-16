@@ -24,10 +24,11 @@ import { SettingPage } from '../pages/setting/setting';
 import { LoginPage } from '../pages/login/login';
 //import { ChatsPage } from '../pages/chats/chats';
 import { OrdersPage } from '../pages/orders/orders';
+import { Push, PushObject, PushOptions} from '@ionic-native/push';
 // end import pages
 
 @Component({
-  templateUrl: 'app.html',
+  templateUrl: './app.html',
   queries: {
     nav: new ViewChild('content')
   }
@@ -106,11 +107,13 @@ export class MyApp {
 
   constructor(platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
-              public notificationProvider: NotificationProvider) {
+              public notificationProvider: NotificationProvider, public push: Push) {
     platform.ready().then(() => {
       // Okay, so the platform is ready and our plugins are available.
       // Here you can do any higher level native things you might need.
+      console.log("no hay auth");
       statusBar.styleDefault();
+      this.pushsetup();
       splashScreen.hide();
       // this.registerToken();
       // this.getNotifications();
@@ -149,6 +152,38 @@ export class MyApp {
       });
     });
   }
+
+  pushsetup() {
+    const options: PushOptions = {
+     android: {
+         senderID: 'here you SENDER IR from FCM'
+     },
+     ios: {
+         alert: 'true',
+         badge: true,
+         sound: 'false'
+     },
+     windows: {}
+  };
+
+  const pushObject: PushObject = this.push.init(options);
+
+    pushObject.on('notification').subscribe((notification: any) => {
+      if (notification.additionalData.foreground) {
+        let youralert = this.alertCtrl.create({
+          title: 'New Push notification',
+          message: notification.message
+        });
+        youralert.present();
+      }
+    });
+
+    pushObject.on('registration').subscribe((registration: any) => {
+       //do whatever you want with the registration ID
+    });
+
+    pushObject.on('error').subscribe(error => alert('Error with Push plugin' + error));
+    }
 
   // private registerToken(){
   //   this.push.register().then((t: PushToken) => {

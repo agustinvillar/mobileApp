@@ -91,5 +91,8 @@ export class StoreProvider {
       return this.storeInUse;
     }
 
+    update(store: Store) {
+      return this.afs.doc('stores/' + store.id).update(store);
+    }
 
 }

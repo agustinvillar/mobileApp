@@ -6,6 +6,7 @@ import { Cart } from "../../models/cart";
 import { UserProvider } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CartPage } from '../cart/cart';
+import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 
@@ -25,7 +26,7 @@ export class CloseTablePage {
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider) {
               this.tableOpening = this.navParasm.get('tableOpening');
-
+              this.store = this.navParasm.get('store');
               this.user = userProvider.getCurrentUser();
               this.user.hasTableOpened = false;
               this.calculateTotalToPay();
@@ -40,6 +41,10 @@ export class CloseTablePage {
       totalToPay= totalToPay + this.tableOpening.orders[i].items[0].subTotal;
     }
     return this.totalToPay = totalToPay;
+  }
+
+  feedback(store){
+    this.nav.setRoot(ReviewStorePage, {store: store});
   }
 
   backToStart(){

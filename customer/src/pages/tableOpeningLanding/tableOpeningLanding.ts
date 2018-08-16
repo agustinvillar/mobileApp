@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams } from 'ionic-angular';
 import { HomePage } from "../home/home";
+import { CartPage } from "../cart/cart";
 import { CategoriesPage } from "../categories/categories";
 import { CloseTablePage } from "../closeTable/closeTable";
 import { OrderProvider } from "../../providers/order/order";
@@ -59,6 +60,10 @@ export class TableOpeningLandingPage {
                 else{
                   orderProvider.getServedOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.ordersToPay = ordersToPay);
                 }
+  }
+
+  goToCart(){
+    this.nav.setRoot(CartPage);
   }
 
   mozo(){
