@@ -12,6 +12,9 @@
     </button>
     <ion-title>Morfi</ion-title>
     <ion-buttons end>
+      <button  ion-button (click)="filterByFav()">
+        <ion-icon name="heart"></ion-icon>
+      </button>
       <button  ion-button (click)="showFilters()">
         <ion-icon name="options"></ion-icon>
       </button>
@@ -43,7 +46,7 @@
     (ionClear)="onCancelSearch($event)" >
    </ion-searchbar>
 
-  <div class="card white-bg" *ngFor="let store of stores" margin-top (click)="seeDetails(store)">
+  <div class="card white-bg" *ngFor="let store of stores" margin-top >
     <ion-refresher (ionRefresh)="doRefresh($event)">
       <ion-refresher-content></ion-refresher-content>
     </ion-refresher>
@@ -51,7 +54,9 @@
     <div class="common-bg rlt" >
       <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">
       <div class="bg-overlay" padding>
+        <div (click)="seeDetails(store)">
         <div>
+
           <div class="pull-left">
             <h3>{{ store.name}}</h3>
             <span>{{ store.address }}, Montevideo</span>
@@ -71,7 +76,7 @@
             2 Fotos
           </div>
         </div>
-
+      </div>
         <div class="line" margin-top margin-bottom></div>
         <div>
           <div class="pull-left">
@@ -79,6 +84,10 @@
               <a href="tel:099605593" class="btn-round">
                 <ion-icon name="call" color="favorite" ></ion-icon>
               </a>
+              <div class="btn-round" (click)="bookmark(store)" style = "padding-left: 11px;">
+                <ion-icon name="heart" color="favorite"  [hidden]="!store.isFav"></ion-icon>
+                <ion-icon name="heart" [hidden]="store.isFav"></ion-icon>
+              </div>
             </div>
           </div>
           <div class="pull-right availability" text-right >

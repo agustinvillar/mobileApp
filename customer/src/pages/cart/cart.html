@@ -16,7 +16,11 @@
 </ion-header>
 
 <ion-content *ngIf="cart.stores.length > 0" class="cart gray-bg">
-
+  <div class="pull-center text-1xPrimary" text-center margin-top >
+    <span class="pull-center text-1xPrimary" (click)="emptyCart()">
+      <ion-icon name="close"></ion-icon>&nbsp; Limpiar Carrito
+    </span>
+  </div>
   <div  class="card" margin-top *ngFor="let store of cart.stores; let storeIndex = index"
        [hidden]="!store.items.length">
     <div class="card-header" padding>
@@ -87,6 +91,7 @@
 
 <!--Footer button-->
 <ion-footer class="cart-footer" padding>
+
   <ion-title>
     <span ion-text color="dark">Total</span>
     <br/>

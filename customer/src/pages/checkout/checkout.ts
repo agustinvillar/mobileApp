@@ -23,6 +23,7 @@ export class CheckoutPage {
   isEditing = false;
   address: any;
   tableOpening: TableOpening;
+  guestComment: any;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public tableProvider: TableProvider,public cartProvider:CartProvider) {
@@ -64,7 +65,7 @@ export class CheckoutPage {
   // place order button click
   buy() {
     // need to validate the address
-    if (!this.address || (this.address.length < 1)) {
+    if (this.tableOpening.tableNumber < 0|| this.tableOpening.tableNumber == null) {
       // show alert
       let alert = this.alertController.create({
         title: 'Info',
@@ -74,7 +75,10 @@ export class CheckoutPage {
       alert.present();
       return false;
     }
+    console.log('Agrego la order a la apertura de mesa');
     this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening);
+    console.log('Agrego la order');
+    this.address = ""+this.tableOpening.tableNumber;
     this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id);
 
     // show alert
@@ -86,8 +90,10 @@ export class CheckoutPage {
           text: 'OK',
           handler: data => {
             // clear cart
-             this.cartProvider.clearCart();
+            console.log('Limpio el carrito');
+             this.cartProvider.emptyCart();
             // back to home page
+            console.log('redirijo al landing');
             this.nav.setRoot(CheckoutLandingPage, {cart: this.cart, tableOpening: this.tableOpening});
           }
         }

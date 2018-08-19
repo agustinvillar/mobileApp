@@ -89,8 +89,34 @@
   font-size: 1em;
 }
 
+.text-1xPrimary {
+  font-size: 1em;
+  color: color($colors, primary);
+}
+
+.text-08Gray {
+  font-size: 0.9em;
+  color: color($colors, tunned-gray);
+}
+
+.text-08 {
+  font-size: 0.8em;
+  color: color($colors, primary);
+}
+
 .text-sm {
   font-size: 1.2em;
+}
+
+.text-orderSm {
+  font-size: 0.8em;
+  padding-left: 10px;
+
+}
+
+.text-about {
+  padding-left: 25px;
+  color: color($colors, primary);
 }
 
 // profile picture style

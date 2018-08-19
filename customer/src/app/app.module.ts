@@ -42,6 +42,7 @@ import { BookingCreationLandingPage } from '../pages/bookingCreationLanding/book
 import { TableOpeningPage } from '../pages/tableOpening/tableOpening';
 import { CheckoutLandingPage } from '../pages/checkoutLanding/checkoutLanding';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
+import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
 import { StoreMapPage } from '../pages/storeMap/storeMap';
 import { CategoriesPage } from '../pages/categories/categories';
 import { CategoryPage } from '../pages/category/category';
@@ -106,6 +107,7 @@ export const firebaseConfig = {
     BookingCreationLandingPage,
     TableOpeningPage,
     CloseTablePage,
+    CloseTableCheckoutPage,
     StoreMapPage,
     CategoriesPage,
     CheckoutLandingPage,
@@ -157,6 +159,7 @@ export const firebaseConfig = {
     CategoryPage,
     FiltersPage,
     CloseTablePage,
+    CloseTableCheckoutPage,
     ChatDetailPage,
     ChatsPage,
     MapPage,

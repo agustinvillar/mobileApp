@@ -4,6 +4,7 @@ import { HomePage } from "../home/home";
 import { CartPage } from "../cart/cart";
 import { CategoriesPage } from "../categories/categories";
 import { CloseTablePage } from "../closeTable/closeTable";
+import { CloseTableCheckoutPage } from "../closeTableCheckout/closeTableCheckout";
 import { OrderProvider } from "../../providers/order/order";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
@@ -49,7 +50,7 @@ export class TableOpeningLandingPage {
                 {
                   this.store = storeProvider.getStoreInUse();
                 }
-                console.log('la apertura de mesa por parametro ', this.tableOpened);
+                console.log('Estoy volviendo a abrir la pagina ');
                 if (this.tableOpened == undefined || this.tableOpened == null)
                 {
                   tableProvider.setCurrentTableOpening(this.tableOpened);
@@ -116,11 +117,7 @@ export class TableOpeningLandingPage {
         {
           text: 'Cerrar',
           handler: data => {
-              this.tableProvider.setTableFree(this.store,this.tableOpened.tableNumber);
-              this.cartProvider.clearCart();
-              console.log('voy a cerrar el opening');
-              this.tableProvider.closeTableOpening(this.tableOpened);
-              this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpened});
+              this.nav.push(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened});
 
           }
         }

@@ -5,7 +5,7 @@ export class User {
   photoUrl: string;
   firstLogin?: boolean;
   hasTableOpened?: boolean;
-
+  favorites?: Array<string>;
   constructor() {
   }
 }

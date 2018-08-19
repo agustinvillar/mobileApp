@@ -68,24 +68,24 @@
       <p ion-text color="dark">{{ store.description }}</p>
 
       <div padding class="light-bg margin-top-20">
-        <span class="strong">Horario</span>
-        <ion-badge *ngIf="isOpen == true" color="favorite" >ABIERTO AHORA</ion-badge>
+        <span class="strong"><ion-icon name="clock">  </ion-icon>&nbsp;  Horario</span>
+        <ion-badge *ngIf="isOpen == true" color="favorite">ABIERTO AHORA</ion-badge>
         <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
-        <div class="strong">
+        <div class="strong" style="padding-left: 25px;">
           {{ store.open }}h a {{ store.closes }}h
         </div>
-        <span ion-text color="primary" >Ver los días</span>
+        <span ion-text color="primary" style="padding-left: 25px;">Ver los días</span>
 
-        <div class="strong" margin-top>Especialidad</div>
-        <div>{{ store.speciality }}</div>
+        <div class="strong" margin-top><ion-icon name="ribbon">  </ion-icon>&nbsp;  Especialidad</div>
+        <div class="text-about">{{ store.speciality }}</div>
 
-        <div class="strong" margin-top>Tipos de Comida</div>
-        <div *ngFor="let cat of store.categoryStore">{{ cat.name }}</div>
+        <div class="strong" margin-top><ion-icon name="restaurant">  </ion-icon>&nbsp; Tipos de Comida</div>
+        <div class="text-about" *ngFor="let cat of store.categoryStore">{{ cat.name }}</div>
 
-        <div class="strong" margin-top>Contacto</div>
-        <span>{{ store.address }}, {{ store.city }}</span>
+        <div class="strong" margin-top><ion-icon name="contact">  </ion-icon>&nbsp;  Contacto</div>
+        <span class="text-about">{{ store.address }}, {{ store.city }}</span>
         <br>
-        <span ion-text color="primary" >{{ store.phone }}</span>
+        <span class="text-about" ion-text color="primary" >{{ store.phone }}</span>
       </div>
 
       <div id="map"></div>

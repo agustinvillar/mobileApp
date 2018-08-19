@@ -114,7 +114,8 @@ export class UserProvider {
         email: result.user.email,
         name: result.user.displayName,
         photoUrl: result.user.photoURL,
-        firstLogin: true
+        firstLogin: true,
+        favorites: []
       });
     }).catch((error: any) => {
       console.log(error);

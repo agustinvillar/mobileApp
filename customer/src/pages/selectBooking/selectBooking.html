@@ -18,34 +18,33 @@
     <div *ngFor="let booking of bookings">
     <ion-item-sliding style ="padding-left: 0px;padding-right: 0px;">
       <ion-item style ="padding-left: 0px;padding-right: 0px;">
-        <div class="card white-bg" style ="padding-left: 0px;padding-right: 0px;">
+        <div class="card white-bg" style ="padding-left: 0px;padding-right: 0px;margin-left: 8px;">
           <div class="common-bg rlt" >
             <div class="bg-image" [ngStyle]="{'background-image': 'url(' + booking.store.photo + ')'}">
             <div class="bg-overlay" padding>
               <div>
-                <div class="pull-left">
-                  <h3>{{ booking.store.name}}</h3>
-                  <span>{{ booking.store.address }}, {{ booking.store.city }}</span>
+                <div>
+                  <div class="pull-left" >
+                    <h3 class="strong">{{ booking.store.name}}</h3>
+                    <span class="text-orderSm">{{ booking.store.address }}, {{ booking.store.city }}</span>
+                  </div>
                 </div>
                 <div class="pull-right" text-right>
                   <a class="btn-round" text-left (click)="goToMap(booking.store)">
                     <ion-icon name="ios-pin-outline" color="favorite" ></ion-icon>
-                  </a>
-                  <a href="tel:099605593" text-left class="btn-round">
-                    <ion-icon name="call" color="favorite" ></ion-icon>
                   </a>
                 </div>
 
                 <div class="clear"></div>
               </div>
               <div margin-top>
-                <h4>Detalle de Reserva</h4>
+                <h4 class="strong">Detalle de Reserva</h4>
                   <div>
-                    <span>&nbsp;&nbsp;Día: {{ booking.bookingDate }}, {{ booking.bookingHour }} hrs</span>
+                    <span class="text-orderSm">&nbsp;&nbsp;Día: {{ booking.bookingDate }}, {{ booking.bookingHour }} hrs</span>
                     <br>
-                    <span>&nbsp;&nbsp;Mesa para {{ booking.guestQuantity }} Personas</span>
+                    <span class="text-orderSm">&nbsp;&nbsp;Mesa para {{ booking.guestQuantity }} Personas</span>
                     <br>
-                    <span>&nbsp;&nbsp;Estado: </span>
+                    <span class="text-orderSm">&nbsp;&nbsp;Estado: </span>
                     <ion-badge *ngIf="booking.bookingState == 'creada'" color="pendiente"  >Creada</ion-badge>
                     <ion-badge *ngIf="booking.bookingState == 'aceptada'" color="primary"  >Aceptada</ion-badge>
                     <ion-badge *ngIf="booking.bookingState == 'cancelada'" color="red"  >Cancelada</ion-badge>

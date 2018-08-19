@@ -59,7 +59,7 @@
             <ion-item>
               <ion-label stacked>Ingrese la mesa a utilizar</ion-label>
               <!-- <ion-input type="number" [(ngModel)]="tableNumber" required></ion-input> -->
-              <ion-select title= "Mesas libres" [(ngModel)]="tableNumber" multiple="false"
+              <ion-select class="pull-right text-1xPrimary" title= "Mesas libres" [(ngModel)]="tableNumber" multiple="false"
                 okText="Ok" cancelText="Cancelar">
                 <ion-option title= "Mesas libres" *ngFor="let table of freeTables" [value] = "table">
                   Mesa Nro {{ table }}
@@ -69,7 +69,7 @@
 
             <ion-item>
               <ion-label stacked>Ingresa la cantidad de personas en la mesa</ion-label>
-              <ion-input type="number" [(ngModel)]="customerNumber" required></ion-input>
+              <ion-input class="pull-right text-1xPrimary" type="number" [(ngModel)]="customerNumber" required></ion-input>
             </ion-item>
 
             <ion-item>

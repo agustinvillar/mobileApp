@@ -2,13 +2,15 @@ import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CategoriesPage } from "../categories/categories";
-import { CloseTablePage } from "../closeTable/closeTable";
+import { CloseTableCheckoutPage } from "../closeTableCheckout/closeTableCheckout";
+import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { Cart } from "../../models/cart";
 import { Order } from "../../models/order";
 import { OrderProvider } from "../../providers/order/order";
 import { CartProvider } from "../../providers/cart/cart";
 import { StoreProvider } from "../../providers/store/store";
 import { TableOpening } from "../../models/tableOpening";
+
 import { TableProvider } from "../../providers/table/table";
 
 /*
@@ -37,6 +39,7 @@ export class CheckoutLandingPage {
     this.store =  storeProvider.getStoreInUse();
     this.tableOpening = navParasm.get('tableOpening');
     console.log('el opening por parametro es en checkout', this.tableOpening);
+    storeProvider.getStore(this.tableOpening.storeId);
     this.isEditing = true;
     orderProvider.getServedOrdersForTable(this.tableOpening).subscribe(ordersToPay => this.ordersToPay = ordersToPay);
   }
@@ -67,30 +70,27 @@ export class CheckoutLandingPage {
   }
 
   closeTable(){
-    let alert = this.alertController.create({
-      title: 'Cierre de Mesa',
-      subTitle: 'Seguro de cerrar tu mesa?',
-      buttons: [
-        {
-          text: 'Cancelar',
-          handler: data => {
-            console.log('Cancel clicked');
-          }
-        },
-        {
-          text: 'Cerrar',
-          handler: data => {
-            this.tableProvider.setTableFree(this.store,this.tableOpening.tableNumber);
-            this.tableOpening.orders = this.ordersToPay;
-            console.log('las ordenes a pagar son ', this.tableOpening.orders);
-            this.cartProvider.clearCart();
-            this.tableProvider.closeTableOpening(this.tableOpening);
-            this.nav.setRoot(CloseTablePage, {tableOpening : this.tableOpening});
-          }
-        }
-      ]
-    });
-
-    alert.present();
+    this.nav.setRoot(TableOpeningLandingPage, {store: this.store, tableOpening: this.tableOpening});
   }
+  //   let alert = this.alertController.create({
+  //     title: 'Cierre de Mesa',
+  //     subTitle: 'Seguro de cerrar tu mesa?',
+  //     buttons: [
+  //       {
+  //         text: 'Cancelar',
+  //         handler: data => {
+  //           console.log('Cancel clicked');
+  //         }
+  //       },
+  //       {
+  //         text: 'Cerrar',
+  //         handler: data => {
+  //           this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening});
+  //         }
+  //       }
+  //     ]
+  //   });
+  //
+  //   alert.present();
+  // }
 }

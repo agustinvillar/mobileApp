@@ -190,4 +190,12 @@ export class CartProvider {
     console.log(JSON.stringify(x), JSON.stringify(y));
     return x == y || JSON.stringify(x) == JSON.stringify(y);
   }
+
+  emptyCart(){
+    for (let i in this.cart.stores) {
+      this.cart.stores[i].items = [];
+    }
+    this.calculateCart();
+    this.save();
+  }
 }

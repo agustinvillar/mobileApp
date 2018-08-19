@@ -60,4 +60,12 @@ export class CartPage {
   purgeCart(){
     this.cartProvider.clearCart();
   }
+
+  emptyCart(){
+    this.cartProvider.emptyCart();
+    for  (let i = 0; i < this.cart.stores.length ; i++){
+      this.cart.stores[i].subTotal = 0;
+    }
+    console.log("el carrito es ", this.cart);
+  }
 }

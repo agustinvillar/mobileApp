@@ -27,12 +27,12 @@ export class CloseTablePage {
               public userProvider: UserProvider, public tableProvider: TableProvider) {
               this.tableOpening = this.navParasm.get('tableOpening');
               this.store = this.navParasm.get('store');
-              this.user = userProvider.getCurrentUser();
-              this.user.hasTableOpened = false;
-              this.calculateTotalToPay();
-
-              userProvider.update(this.user);
-              tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
+              // this.user = userProvider.getCurrentUser();
+              // this.user.hasTableOpened = false;
+              // this.calculateTotalToPay();
+              //
+              // userProvider.update(this.user);
+              // tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
   }
 
   calculateTotalToPay(){

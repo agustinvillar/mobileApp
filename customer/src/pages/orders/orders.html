@@ -34,11 +34,11 @@
         <!--item's information-->
         <div>
           <div text-wrap>{{ item.name }}</div>
-          <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-            <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-            <span ion-text color="light-dark">{{ variation.name }}</span>
-          </span>
-          <div class="text-sm" *ngIf="item.size">
+          <div class="text-orderSm" *ngFor="let variation of item.variations, let i = index">
+            <div ion-text color="light-dark" *ngIf="i > 0">,</div>
+            <div ion-text color="light-dark">{{ variation.name }}</div>
+          </div>
+          <div class="text-orderSm" *ngIf="item.size">
             <span ion-text color="light-dark">{{ item.size.name }}</span>
           </div>
           <div padding-bottom>
@@ -58,7 +58,6 @@
       </div>
 
       <!-- Go to order review page -->
-      <button ion-button block (click)="review(order)" *ngIf="order.status == 'servido' && !order.isReviewed">Calificar</button>
     </div>
   </div>
 </ion-content>

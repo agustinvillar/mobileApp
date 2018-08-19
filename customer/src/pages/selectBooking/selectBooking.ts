@@ -6,6 +6,7 @@ import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
 import { BookingOpeningPage } from "../bookingOpening/bookingOpening";
 import { MapPage } from "../map/map";
+import { AboutPage } from "../about/about";
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { TableOpening } from "../../models/tableOpening";
 import { Bookings } from "../../models/bookings";
@@ -68,6 +69,10 @@ export class SelectBookingPage {
       });
       console.log(this.filteredBookings);
     }
+  }
+
+  seeDetails(store) {
+    this.nav.push(AboutPage, {store: store});
   }
 
   // opens the booking

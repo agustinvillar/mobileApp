@@ -61,8 +61,8 @@ export class HomePage {
         let openedTable = this.tablesOpened.find(e => e.closed === false);
         if (openedTable != undefined && openedTable != null){
           this.storeProvider.getStore(openedTable.storeId);
-          console.log("mesa abierta ,",openedTable);
           tableProdiver.setCurrentTableOpening(openedTable);
+          console.log("Redirigiendo al landingPage desde Home",openedTable);
           this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
         }
 
@@ -136,12 +136,16 @@ export class HomePage {
       }
     }
 
-    showCategoriesFilters(){
+    filterByFav(){
+      this.stores = this.stores.filter((store) => {
+      return (store.isFav == true);
+    });
+    }
 
+    showCategoriesFilters(){
       let filterModal = this.modalCtrl.create(StoreByCategoryPage);
       filterModal.onDidDismiss(data => {
         if (data != null){
-          console.log("la categoria selecionada es ", data);
           this.stores = this.stores.filter((store) => {
             return ( store.categoryStore.find(e => e.categoryId === data));
           });
@@ -213,10 +217,13 @@ export class HomePage {
   initializeItems(storeProvider, categoryProvider) {
         storeProvider.all().subscribe(snapshot => {
         this.stores = snapshot;
-
         // convert children categories to array
         this.stores.forEach((value, key) => {
           // TODO limit by 6 cats
+
+          if (this.user.favorites.length > 0){
+          this.stores[key].isFav = this.user.favorites.includes(value.id);
+          }
           categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
         });
       });
@@ -229,7 +236,6 @@ export class HomePage {
         let val = ev.target.value;
         // if the value is an empty string don't filter the items
         if (val && val.trim() != '') {
-            console.log('controla el stores', this.stores);
             this.stores = this.stores.filter((store) => {
             return (store.name.toLowerCase().indexOf(val.toLowerCase()) > -1 );
           })
@@ -248,5 +254,19 @@ export class HomePage {
       setTimeout(() => {
         refresher.complete();
       }, 500);
-  }
+    }
+
+    bookmark(store){
+      if (store.isFav){
+        //remove
+        let newFav = this.user.favorites.filter(e => e !== store.id);
+        this.user.favorites = newFav;
+      }
+      else{
+        //add
+        this.user.favorites.push(store.id);
+      }
+      store.isFav = !store.isFav;
+      this.userProvider.update(this.user);
+    }
 }
