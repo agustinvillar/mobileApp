@@ -19,10 +19,13 @@ import { CartPage } from "../cart/cart";
 export class CategoriesPage {
   store: any;
   categories: Array<CategoryStore> = [];
+  isTakeAway: boolean = false;
 
   constructor(public nav: NavController, public navParams: NavParams, public categoryStoreProvider: CategoryStoreProvider,
     public alertController: AlertController) {
     this.store = this.navParams.get('store');
+    this.isTakeAway = this.navParams.get('isTakeAway');
+    console.log('is take away ', this.isTakeAway);
     this.categories = this.store.categoryStore;
     //categoryStoreProvider.all(this.store.id).subscribe(cats => this.categories = cats);
   }
@@ -37,7 +40,13 @@ export class CategoriesPage {
   }
 
   goToCart(){
-    this.nav.setRoot(CartPage);
+    if (this.isTakeAway){
+      this.nav.push(CartPage,{isTakeAway: this.isTakeAway, storeName: this.store.name});
+    }
+    else{
+      this.nav.setRoot(CartPage,{isTakeAway: this.isTakeAway});
+    }
+
   }
 
   mozo(){

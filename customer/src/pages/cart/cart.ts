@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { NavController, NavParams } from 'ionic-angular';
 import { CheckoutPage } from "../checkout/checkout";
+import { CheckoutTAPage } from "../checkoutTA/checkoutTA";
 import { Storage } from '@ionic/storage';
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
@@ -21,15 +22,24 @@ export class CartPage {
   // cart data
   cart: Cart;
   currentTableOpening : TableOpening;
+  isTakeAway: boolean = false;
+  storeName: any;
 
-  constructor(public nav: NavController, public storage: Storage, public cartProvider: CartProvider, public tableProvider: TableProvider) {
+  constructor(public nav: NavController, public storage: Storage, public cartProvider: CartProvider, public tableProvider: TableProvider,
+    public navParams: NavParams) {
     this.cart = this.cartProvider.get();
+    this.isTakeAway = this.navParams.get('isTakeAway');
+    this.storeName = this.navParams.get('storeName');
+    console.log("es take away ", this.isTakeAway);
     // this.cart = {
     //   stores: [],
     //   total: 0,
     //   userId: cartProvider.getCartUserId()
     // };
-    this.currentTableOpening = tableProvider.getCurrentTableOpening();
+    if (!this.isTakeAway){
+      this.currentTableOpening = tableProvider.getCurrentTableOpening();
+    }
+
   }
 
   // plus quantity
@@ -53,8 +63,13 @@ export class CartPage {
 
   // click buy button
   buy() {
-  console.log("el table Opening en el carrito es", this.currentTableOpening);
-    this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening});
+    if (!this.isTakeAway){
+      console.log("el table Opening en el carrito es", this.currentTableOpening);
+        this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening});
+    }else{
+      this.nav.push(CheckoutTAPage, {cart: this.cart, storeName: this.storeName});
+    }
+
   }
 
   purgeCart(){

@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavController } from 'ionic-angular';
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
+import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
 
 
 /*
@@ -21,5 +22,9 @@ export class SettingPage {
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
     })
+  }
+
+  addCreditCard(){
+    this.nav.push(CreditCardAddPage);
   }
 }

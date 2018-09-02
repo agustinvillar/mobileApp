@@ -1,8 +1,10 @@
 import { Component } from '@angular/core';
 import { NavController,NavParams, ModalController } from 'ionic-angular';
+import { LoadingController } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
+import { AboutTAPage } from "../aboutTA/aboutTA";
 import { CategoriesPage } from "../categories/categories";
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
@@ -14,6 +16,7 @@ import { TableOpening } from "../../models/tableOpening";
 import { FiltersPage } from '../filters/filters';
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { SplashScreen } from '@ionic-native/splash-screen';
+import { Geolocation } from '@ionic-native/geolocation';
 import firebase from 'firebase';
 import moment from 'moment';
 
@@ -40,23 +43,34 @@ export class HomePage {
   // list of restaurant
   user: User;
   stores: any;
+  storesWithType: any;
   searchTerm: String = '';
   staticStoreProvider : any;
   staticCategoryProvider: any;
   items: any;
   tablesOpened: Array<TableOpening>;
+  userPosition: any;
+  storeType: string = 'resto';
 
   //lisf of filters applied
   isOpenFilter: boolean = false;
   hasAvailabilityFilter: boolean = false;
+  orderFilter: string = "Nombre";
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
-    public tableProdiver: TableProvider) {
+    public tableProdiver: TableProvider,private geolocation: Geolocation, public loadingCtrl: LoadingController) {
+      let loading = this.loadingCtrl.create({
+        content: 'Cargando Restaurantes...'
+      });
+
+      loading.present();
+
     this.user = userProvider.getCurrentUser();
     if (this.user.hasTableOpened){
+      loading.dismiss();
       //Agarrar el table openingn y despues mandar al langing page
-      tableProdiver.allTheOpenings().subscribe(snapshot => {
+      tableProdiver.allTheOpenings().take(1).subscribe(snapshot => {
         this.tablesOpened = snapshot;
         let openedTable = this.tablesOpened.find(e => e.closed === false);
         if (openedTable != undefined && openedTable != null){
@@ -70,7 +84,13 @@ export class HomePage {
     }
     this.staticStoreProvider = storeProvider;
     this.staticCategoryProvider = categoryProvider;
-    this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider);
+
+    this.geolocation.getCurrentPosition().then((resp) => {
+      this.user.lat = resp.coords.latitude;
+      this.user.long = resp.coords.longitude;
+      this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, loading);
+    });
+    // loading.dismiss();
   }
 
   // view a category
@@ -83,12 +103,17 @@ export class HomePage {
 
   // view list categories of store
   viewRestaurant(store) {
-    this.nav.push(CategoriesPage, {store: store});
+    this.nav.push(CategoriesPage, {store: store, isTakeAway: false});
   }
 
   // shows resto details
   seeDetails(store) {
-    this.nav.push(AboutPage, {store: store});
+    if (this.storeType == 'resto'){
+      this.nav.push(AboutPage, {store: store});
+    }
+    else{
+      this.nav.push(AboutTAPage, {store: store});
+    }
   }
 
   // go to map
@@ -151,22 +176,24 @@ export class HomePage {
           });
         }
         else{
-          this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
+
+          this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
         }
       });
 
       filterModal.present();
-      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
+      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
     }
 
     showFilters() {
 
 
       let filterModal = this.modalCtrl.create(FiltersPage, {hasAvailabilityFilter: this.hasAvailabilityFilter,
-        isOpenFilter: this.isOpenFilter}  );
+        isOpenFilter: this.isOpenFilter, orderFilter: this.orderFilter} );
       filterModal.onDidDismiss(data => {
          console.log(data);
          console.log(this.stores);
+
          if (data != null)
          {
            if (data.availability){
@@ -196,38 +223,127 @@ export class HomePage {
              }
 
            }
+
+           //order
+          if (data.sort == 'Nombre'){
+           this.orderByName();
+          }
+
+          if (data.sort == 'Distancia'){
+            this.orderByDistance();
+          }
+
+          if (data.sort == 'Puntaje'){
+           this.orderByScore();
+          }
+
+          if (data.sort == 'Precios'){
+            this.orderByPrice();
+          }
+          this.orderFilter = data.sort;
          }
+
 
          if (data == null)
          {
-           this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
+           this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider, undefined);
            this.isOpenFilter = false;
            this.hasAvailabilityFilter = false;
          }
       });
 
       filterModal.present();
-      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
+      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider, undefined);
+  }
+
+  filterStoresByType(){
+    let newStoreArray = [];
+    if (this.storeType == 'resto'){
+       newStoreArray = this.stores.filter(e => e.isResto);
+    }
+    else{
+      newStoreArray = this.stores.filter(e => !e.isResto && e.isTakeAway);
+    }
+    return newStoreArray;
   }
 
   showStoresByCategories(){
     this.nav.push(StoreByCategoryPage);
   }
 
-  initializeItems(storeProvider, categoryProvider) {
-        storeProvider.all().subscribe(snapshot => {
-        this.stores = snapshot;
-        // convert children categories to array
-        this.stores.forEach((value, key) => {
-          // TODO limit by 6 cats
+  initializeItems(storeProvider, categoryProvider, loading) {
 
-          if (this.user.favorites.length > 0){
-          this.stores[key].isFav = this.user.favorites.includes(value.id);
-          }
-          categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
-        });
+        storeProvider.all().subscribe(snapshot => {
+
+          this.stores = snapshot;
+          // let userLatLng = {lat: this.user.lat, lng: this.user.long};
+          // convert children categories to array
+          this.stores = this.filterStoresByType();
+          this.stores.forEach((value, key) => {
+            // TODO limit by 6 cats
+            //calculate distance from user
+            let distanceCalulated = this.distance(this.user.lat, this.user.long, this.stores[key].lat, this.stores[key].long);
+            this.stores[key].distanceFromUser = this.financial(distanceCalulated);
+            // let storeLatLng = {lat: this.stores[key].lat, lng: this.stores[key].long};
+            //bring favorites
+
+            if (this.user.favorites.length > 0){
+            this.stores[key].isFav = this.user.favorites.includes(value.id);
+            }
+            categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
+          });
       });
+      if (loading != undefined){
+        loading.dismiss();
+      }
      }
+
+  distance(lat1, lon1, lat2, lon2) {
+     let p = 0.017453292519943295;    // Math.PI / 180
+     let c = Math.cos;
+     let a = 0.5 - c((lat2 - lat1) * p)/2 +
+             c(lat1 * p) * c(lat2 * p) *
+             (1 - c((lon2 - lon1) * p))/2;
+
+     return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
+   }
+
+  financial(x){
+     return Number.parseFloat(x).toFixed(2);
+  }
+
+  orderByName(){
+    // sort by name
+    this.stores.sort(function(a, b) {
+      let nameA = a.name.toUpperCase(); // ignore upper and lowercase
+      let nameB = b.name.toUpperCase(); // ignore upper and lowercase
+      if (nameA < nameB) {
+        return -1;
+      }
+      if (nameA > nameB) {
+        return 1;
+      }
+      return 0;
+    });
+  }
+
+  orderByDistance(){
+    this.stores.sort(function(a, b) {
+      return a.distanceFromUser - b.distanceFromUser;
+    });
+  }
+
+  orderByScore(){
+    this.stores.sort(function(a, b) {
+      return b.rating - a.rating;
+    });
+  }
+
+  orderByPrice(){
+    this.stores.sort(function(a, b) {
+      return a.price - b.price;
+    });
+  }
 
   triggerInput( ev: any ) {
         // Reset items back to all of the items
@@ -238,19 +354,26 @@ export class HomePage {
         if (val && val.trim() != '') {
             this.stores = this.stores.filter((store) => {
             return (store.name.toLowerCase().indexOf(val.toLowerCase()) > -1 );
-          })
+          });
         }
-        if (!val || val.trim() == ''){
-          this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
-        }
+          this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
+
     }
 
     onCancelSearch( ev:any){
-      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
+      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
     }
 
     doRefresh(refresher) {
-      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
+      // let loading = this.loadingCtrl.create({
+      //   content: 'Actualizando Restaurantes...'
+      // });
+      // loading.present();
+      this.geolocation.getCurrentPosition().then((resp) => {
+        this.user.lat = resp.coords.latitude;
+        this.user.long = resp.coords.longitude;
+        this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, undefined);
+      });
       setTimeout(() => {
         refresher.complete();
       }, 500);
@@ -269,4 +392,13 @@ export class HomePage {
       store.isFav = !store.isFav;
       this.userProvider.update(this.user);
     }
+
+  // storeTypeChanged(ev: any ){
+  //   let loading = this.loadingCtrl.create({
+  //     content: 'Cargando Restaurantes...'
+  //   });
+  //
+  //   loading.present();
+  //   this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, loading);
+  // }
 }

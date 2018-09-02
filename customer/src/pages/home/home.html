@@ -15,6 +15,9 @@
       <button  ion-button (click)="filterByFav()">
         <ion-icon name="heart"></ion-icon>
       </button>
+      <button  ion-button (click)="filterByFav()">
+        <ion-icon name="search"></ion-icon>
+      </button>
       <button  ion-button (click)="showFilters()">
         <ion-icon name="options"></ion-icon>
       </button>
@@ -40,6 +43,15 @@
     </ion-slide>
   </ion-slides>
 
+  <!-- <ion-segment [(ngModel)]="storeType" color="primary" (ionChange)="storeTypeChanged($event)">
+    <ion-segment-button value="resto">
+      Restaurante
+    </ion-segment-button>
+    <ion-segment-button value="TA">
+      Take Away
+    </ion-segment-button>
+  </ion-segment> -->
+
    <ion-searchbar placeholder="Buscar por nombre" style="padding-bottom: 0px;"
     [(ngModel)]="searchTerm"
     (ionInput)="triggerInput($event)"
@@ -63,8 +75,10 @@
           </div>
 
           <div class="pull-right" text-right>
-            <div class="rating">{{ store.rating }}</div>
-            <div>{{ store.feedbackCount }} Votos</div>
+            <div *ngIf="store.rating > 3.5" class="ratingGreen round">{{ store.rating }}</div>
+            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">{{ store.rating }}</div>
+            <div *ngIf="store.rating <= 2"  class="ratingRed round">{{ store.rating }}</div>
+            <div>a {{ store.distanceFromUser }} km</div>
           </div>
 
           <div class="clear"></div>
@@ -73,7 +87,7 @@
         <div margin-top>
           <div>
             {{ store.commentNumber }} Comentarios &bull;
-            2 Fotos
+            {{ store.feedbackCount }} Votos
           </div>
         </div>
       </div>

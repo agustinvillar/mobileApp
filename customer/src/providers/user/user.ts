@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { AngularFireAuth } from 'angularfire2/auth';
+import { AlertController } from 'ionic-angular';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { User } from "../../models/user";
 import { DEFAULT_AVATAR } from "../constants";
@@ -31,7 +32,7 @@ export class UserProvider {
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
               public tableProvider: TableProvider, public notificationProvider: NotificationProvider,
-              public newCategoryProvider: NewCategoryProvider) {
+              public newCategoryProvider: NewCategoryProvider, public alertController: AlertController) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
   }
@@ -119,6 +120,13 @@ export class UserProvider {
       });
     }).catch((error: any) => {
       console.log(error);
+      let alert = this.alertController.create({
+        title: 'Error',
+        subTitle: error,
+        buttons: ['OK']
+      });
+      alert.present();
+
       if (error.code == 'auth/account-exists-with-different-credential') {
        // Save Facebook credential.
        let facebookCred = error.credential;
@@ -142,6 +150,12 @@ export class UserProvider {
         firstLogin: true
       });
     }).catch((error: any) => {
+      console.log(error);
+      let alert = this.alertController.create({
+        title: 'Error',
+        subTitle: error,
+        buttons: ['OK']
+      });
       console.log(error);
     });
   }

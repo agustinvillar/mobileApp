@@ -32,7 +32,7 @@ export class MapPage {
     let latitude = this.store.lat;
     let longitude = this.store.long;
     console.log(latitude, longitude);
-    
+
     // create a new map by passing HTMLElement
     let mapEle: HTMLElement = document.getElementById('map_canvas');
 
@@ -50,10 +50,11 @@ export class MapPage {
       let marker = new google.maps.Marker({
         position: myLatLng,
         map: this.map,
-        title: 'Hello World!'
+        label: this.store.name,
+        title: this.store.name
       });
       mapEle.classList.add('show-map');
     });
   }
-    
+
 }

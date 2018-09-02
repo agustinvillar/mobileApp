@@ -28,8 +28,11 @@
           </div>
 
           <div class="pull-right" text-right>
-            <div class="rating">{{ store.rating }}</div>
-            <div>{{ store.feedbackCount }} Votos</div>
+            <div *ngIf="store.rating > 3.5" class="ratingGreen round">{{ store.rating }}</div>
+            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">{{ store.rating }}</div>
+            <div *ngIf="store.rating <= 2"  class="ratingRed round">{{ store.rating }}</div>
+            <div>a {{ store.distanceFromUser }} km</div>
+
           </div>
 
           <div class="clear"></div>
@@ -41,7 +44,7 @@
           {{ store.open }}h a {{ store.closes }}h
           <div>
             {{ store.commentCount }} Comentarios &bull;
-            2 Fotos
+            {{ store.feedbackCount }} Votos
           </div>
         </div>
 
@@ -69,7 +72,12 @@
 
             <ion-item>
               <ion-label stacked>Ingresa la cantidad de personas en la mesa</ion-label>
-              <ion-input class="pull-right text-1xPrimary" type="number" [(ngModel)]="customerNumber" required></ion-input>
+              <ion-multi-picker class="pull-right text-1xPrimary"
+              item-content [(ngModel)] = "customerNumber"
+              [multiPickerColumns]="simpleColumns"
+              doneText ="Aceptar"
+              cancelText ="Cancelar" required></ion-multi-picker>
+              <!-- <ion-input class="pull-right text-1xPrimary" type="number" [(ngModel)]="customerNumber" required></ion-input> -->
             </ion-item>
 
             <ion-item>

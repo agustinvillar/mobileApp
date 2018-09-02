@@ -11,7 +11,15 @@
 
 $text-color: #000;
 $background-color: #fff;
-
+$small-screen: 476px;
+$grey: #111;
+$blue: #5db6e8;
+$darkBlue: #282c37;
+$red: #E53A40;
+$green: #8CD790;
+$white: #fff;
+$radius: 4px;
+$bouncy: cubic-bezier(.20, 1.3, .7, 1);
 // Named Color Variables
 // --------------------------------------------------
 // Named colors makes it easy to reuse colors on various components.
@@ -42,6 +50,7 @@ $colors: (
   cancelado: #A1002A,
   bgColor: #F7F7F7,
   caducada: #5c1f36,
+
 );
 
 // $fab-md-background-color:(transprent);

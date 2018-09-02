@@ -3,7 +3,7 @@
     <name>Morfi</name>
     <description>An awesome Ionic/Cordova app.</description>
     <author email="hi@ionicframework" href="http://ionicframework.com/">Morfi</author>
-    <content original-src="index.html" src="http://192.168.1.43:8100" />
+    <content src="index.html" />
     <access origin="*" />
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
@@ -13,12 +13,13 @@
     <allow-intent href="geo:*" />
     <platform name="android">
         <allow-intent href="market:*" />
-        <icon qualifier="ldpi" src="resources/android/icon/drawable-ldpi-icon.png" />
-        <icon qualifier="mdpi" src="resources/android/icon/drawable-mdpi-icon.png" />
-        <icon qualifier="hdpi" src="resources/android/icon/drawable-hdpi-icon.png" />
-        <icon qualifier="xhdpi" src="resources/android/icon/drawable-xhdpi-icon.png" />
-        <icon qualifier="xxhdpi" src="resources/android/icon/drawable-xxhdpi-icon.png" />
-        <icon qualifier="xxxhdpi" src="resources/android/icon/drawable-xxxhdpi-icon.png" />
+        <preference name="SplashScreen" value="resources/icon.png" />
+        <preference name="AutoHideSplashScreen" value="true" />
+        <preference name="SplashScreenDelay" value="3000" />
+        <preference name="SplashScreenBackgroundColor" value="0xFFFFFFFF" />
+        <preference name="ShowSplashScreen" value="true" />
+        <preference name="SplashScreenWidth" value="600" />
+        <preference name="SplashScreenHeight" value="300" />
     </platform>
     <platform name="ios">
         <allow-intent href="itms:*" />
@@ -65,6 +66,14 @@
         <variable name="SENDER_ID" value="713407117701" />
         <variable name="FCM_VERSION" value="11.6.2" />
     </plugin>
+    <plugin name="cordova-wheel-selector-plugin" spec="^1.1.1" />
+    <universal-links>
+        <host name="DYNAMIC_LINK_DOMAIN" scheme="https://morficustomer0ce86dae.page.link" />
+        <host name="AUTH_DOMAIN" scheme="comemosya.firebaseapp.com">
+            <path url="/__/auth/callback" />
+        </host>
+    </universal-links>
+    <allow-navigation href="http://192.168.1.47:8100" />
     <engine name="android" spec="7.0.0" />
     <engine name="browser" spec="5.0.3" />
 </widget>

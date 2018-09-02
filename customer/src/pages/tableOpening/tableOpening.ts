@@ -8,6 +8,7 @@ import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import moment from 'moment';
 
+
 /*
  Generated class for the LoginPage page.
 
@@ -30,6 +31,7 @@ export class TableOpeningPage {
   customberObservations: string = "";
   freeTables : any;
   tableOpening: TableOpening;
+  simpleColumns : any;
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
   public storeProvider: StoreProvider, public userProvider: UserProvider) {
@@ -41,6 +43,22 @@ export class TableOpeningPage {
     this.myDate = currentTime;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
     this.freeTables = storeProvider.getFreeTables(this.store);
+    this.simpleColumns = [
+    {
+      name: 'col1',
+      options: [
+        { text: '1', value: '1' },
+        { text: '2', value: '2' },
+        { text: '3', value: '3' },
+        { text: '4', value: '4' },
+        { text: '5', value: '5' },
+        { text: '6', value: '6' },
+        { text: '7', value: '7' },
+        { text: '8', value: '8' },
+        { text: '9', value: '9' },
+        { text: '10', value: '10' }
+      ]
+    }];
   }
 
   // shows resto details

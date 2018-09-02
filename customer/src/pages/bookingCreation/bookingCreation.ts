@@ -19,7 +19,7 @@ import { DatePicker } from '@ionic-native/date-picker';
 export class BookingCreationPage {
 
   tableNumber : any;
-  customerNumber : any;
+  customerNumber : number = 2;
   bookingNumber: any;
   myDate: any;
   store: any;
@@ -38,6 +38,14 @@ export class BookingCreationPage {
     this.myDate = currentTime;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
     this.selectedDate = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY");
+  }
+
+  decrement(){
+    this.customerNumber--;
+  }
+
+  increment(){
+    this.customerNumber++;
   }
 
   checkBeforeSaveBooking(){

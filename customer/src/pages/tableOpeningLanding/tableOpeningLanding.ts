@@ -91,7 +91,7 @@ export class TableOpeningLandingPage {
       this.store = this.storeProvider.getStoreInUse();
     }
     console.log(this.store)
-    this.nav.push(CategoriesPage, {store: this.store});
+    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: false});
   }
 
   closeTable(){

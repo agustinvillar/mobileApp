@@ -6,12 +6,16 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Geolocation } from '@ionic-native/geolocation';
+import { CardModule } from 'ngx-card/ngx-card';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
 import { AngularFireAuthModule } from 'angularfire2/auth';
 import { AngularFirestoreModule } from "angularfire2/firestore"
+import { MultiPickerModule } from 'ion-multi-picker';
+import { WheelSelector } from '@ionic-native/wheel-selector';
+
 
 // import providers
 import { CategoryProvider } from '../providers/category/category';
@@ -32,6 +36,7 @@ import { Push } from '@ionic-native/push';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
+import { AboutTAPage } from '../pages/aboutTA/aboutTA';
 import { AddressPage } from '../pages/address/address';
 import { CartPage } from '../pages/cart/cart';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
@@ -41,14 +46,17 @@ import { BookingCreationPage } from '../pages/bookingCreation/bookingCreation';
 import { BookingCreationLandingPage } from '../pages/bookingCreationLanding/bookingCreationLanding';
 import { TableOpeningPage } from '../pages/tableOpening/tableOpening';
 import { CheckoutLandingPage } from '../pages/checkoutLanding/checkoutLanding';
+import { PayTACheckoutPage } from '../pages/payTACheckout/payTACheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
+import { CreditCardAddPage } from '../pages/creditCardAdd/creditCardAdd';
 import { StoreMapPage } from '../pages/storeMap/storeMap';
 import { CategoriesPage } from '../pages/categories/categories';
 import { CategoryPage } from '../pages/category/category';
 import { ChatDetailPage } from '../pages/chat-detail/chat-detail';
 import { ChatsPage } from '../pages/chats/chats';
 import { CheckoutPage } from '../pages/checkout/checkout';
+import { CheckoutTAPage } from '../pages/checkoutTA/checkoutTA';
 import { FavoritePage } from '../pages/favorite/favorite';
 import { FiltersPage } from '../pages/filters/filters';
 import { MapPage } from '../pages/map/map';
@@ -99,6 +107,7 @@ export const firebaseConfig = {
   declarations: [
     MyApp,
     AboutPage,
+    AboutTAPage,
     AddressPage,
     CartPage,
     SelectBookingPage,
@@ -111,10 +120,13 @@ export const firebaseConfig = {
     StoreMapPage,
     CategoriesPage,
     CheckoutLandingPage,
+    PayTACheckoutPage,
     CategoryPage,
     ChatDetailPage,
     ChatsPage,
     CheckoutPage,
+    CheckoutTAPage,
+    CreditCardAddPage,
     FiltersPage,
     FavoritePage,
     MapPage,
@@ -139,6 +151,9 @@ export const firebaseConfig = {
     AngularFireModule.initializeApp(firebaseConfig),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireAuthModule,
+    MultiPickerModule ,
+
+    // CardModule,
     IonicStorageModule.forRoot()
     // CloudModule.forRoot(cloudSettings)
   ],
@@ -146,6 +161,7 @@ export const firebaseConfig = {
   entryComponents: [
     MyApp,
     AboutPage,
+    AboutTAPage,
     AddressPage,
     CartPage,
     SelectBookingPage,
@@ -156,7 +172,9 @@ export const firebaseConfig = {
     StoreMapPage,
     CategoriesPage,
     CheckoutLandingPage,
+    PayTACheckoutPage,
     CategoryPage,
+    CreditCardAddPage,
     FiltersPage,
     CloseTablePage,
     CloseTableCheckoutPage,
@@ -164,6 +182,7 @@ export const firebaseConfig = {
     ChatsPage,
     MapPage,
     CheckoutPage,
+    CheckoutTAPage,
     FavoritePage,
     HomePage,
     ItemPage,
@@ -199,6 +218,7 @@ export const firebaseConfig = {
     PostProvider,
     ChatProvider,
     Geolocation,
+    WheelSelector,
     Push
     /* import services */
   ]

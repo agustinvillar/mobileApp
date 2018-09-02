@@ -66,7 +66,7 @@ export class CheckoutLandingPage {
     {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.nav.push(CategoriesPage, {store: this.store});
+    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: false});
   }
 
   closeTable(){

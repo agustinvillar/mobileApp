@@ -5,6 +5,7 @@ import { CategoryPage } from "../category/category";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
 import { CartProvider } from "../../providers/cart/cart";
+import { WheelSelector } from '@ionic-native/wheel-selector';
 
 
 /*
@@ -23,13 +24,30 @@ export class ItemPage {
   store: Store;
   categoryPicture: any;
 
+  jsonData = {
+    numbers: [
+     { description: "1" },
+      { description: "2" },
+      { description: "3" },
+      { description: "4" },
+      { description: "5" },
+      { description: "6" },
+      { description: "7" },
+      { description: "8" },
+      { description: "9" },
+      { description: "10" }
+    ]
+  };
+
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-              public cartProvider: CartProvider) {
+              public cartProvider: CartProvider,private selector: WheelSelector) {
     this.item = navParams.get('item');
     this.store = navParams.get('store');
     this.categoryPicture = navParams.get('categoryPicture');
     console.log(this.categoryPicture);
   }
+
+
 
   // toggle favorite
   toggleFav(item) {
@@ -95,5 +113,50 @@ export class ItemPage {
     });
 
     prompt.present();
+  }
+
+  newAddCart() {
+    this.selector.show({
+     title: "How Many?",
+     items: [
+       this.jsonData.numbers
+     ],
+   }).then(
+     result => {
+       //console.log(result[0].description + ' at index: ' + result[0].index);
+       let variations = [];
+       let size = this.size == undefined ? null : this.item.sizes[this.size];
+
+       this.item.variations.forEach(vr => {
+         if (vr.checked) {
+           variations.push(vr);
+         }
+       });
+       // add item to cart
+       this.cartProvider.addItem(this.item, parseInt(result[0].description), this.store, size, variations);
+       // then alert to user
+       let alert = this.alertController.create({
+         title: 'Listo',
+         message: 'Plato agregado al pedido',
+         buttons: [
+           {
+             text: 'Pedido',
+             handler: data => {
+               this.nav.push(CartPage);
+             }
+           },
+           {
+             text: 'OK',
+             handler: data => {
+               this.nav.pop();
+             }
+           }
+         ]
+       });
+
+       alert.present();
+     },
+     err => console.log('Error: ', err)
+     );
   }
 }

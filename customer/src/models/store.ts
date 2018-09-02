@@ -8,6 +8,7 @@ export class Store {
   name: string;
   address: string;
   city?: string;
+  neighborhood?: string;
   speciality?: string;
   closes?: string;
   open?: string;
@@ -18,6 +19,7 @@ export class Store {
   closedDay?: string;
   itemCount?: number;
   photo?: string;
+  phone?: string;
   hasAvailability: boolean;
   lat: number;
   long: number;
@@ -29,6 +31,10 @@ export class Store {
   categoryStore?: Array<CategoryStore>;
   tables?: Array<Table>;
   storeFeedbacks?: Array<StoreFeedback>;
+  distanceFromUser?: number;
+  isActive?:boolean;
+  isResto?:boolean;
+  isTakeAway?:boolean;
   constructor() {
   }
 }

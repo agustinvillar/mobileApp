@@ -6,6 +6,8 @@ export class User {
   firstLogin?: boolean;
   hasTableOpened?: boolean;
   favorites?: Array<string>;
+  lat?: number;
+  long?: number;
   constructor() {
   }
 }

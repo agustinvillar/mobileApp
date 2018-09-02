@@ -11,6 +11,8 @@ import { CloseTablePage } from '../closeTable/closeTable';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
+import { LoadingController } from 'ionic-angular';
+import { ToastController } from 'ionic-angular';
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -26,11 +28,12 @@ export class CloseTableCheckoutPage {
   totalToPay = 0;
   hideDetail = true;
   payMethod='';
-  propina=1;
+  propina=10;
   totalToPayWithPropina=0;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider) {
+              public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
+              public loadingCtrl: LoadingController, public toastCtrl: ToastController) {
               this.tableOpening = this.navParasm.get('tableOpening');
 
               this.store = this.navParasm.get('store');
@@ -79,17 +82,39 @@ export class CloseTableCheckoutPage {
       alert.present();
       return false;
     }
+    this.presentLoadingText();
     this.user.hasTableOpened = false;
 
     this.tableProvider.setTableFree(this.store,this.tableOpening.tableNumber);
     this.cartProvider.clearCart();
     console.log('voy a cerrar el opening');
     this.tableProvider.closeTableOpening(this.tableOpening);
+    this.presentPaymentConfirmation();
     this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
     //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
   }
 
   backToStart(){
     this.nav.setRoot(HomePage);
+  }
+
+  presentPaymentConfirmation(){
+    let toast = this.toastCtrl.create({
+    message: "Tu pago ha sido confirmado!",
+    duration: 2000,
+    closeButtonText: "X"
+  });
+  toast.present();
+  }
+
+  presentLoadingText() {
+    let loading = this.loadingCtrl.create({
+      content: 'Cerrando Mesa...'
+    });
+
+    loading.present();
+    setTimeout(() => {
+      loading.dismiss();
+    }, 3000);
   }
 }
