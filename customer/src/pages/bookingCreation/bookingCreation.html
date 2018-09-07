@@ -51,7 +51,6 @@
         <div margin>
 
         </div>
-        <div class="card light-bg" margin-left margin-right padding>
           <ion-list class="list-form list-no-border">
 
             <ion-item>
@@ -61,23 +60,15 @@
                 monthShortNames="Ene, Feb, Mar, Abr, May, Jun, Jul, Ago, Set, Oct, Nov, Dic"
                 dayNames="Domingo, Lunes, Martes, Miércoles, Jueves, Viernes, Sábado"
                 doneText ="Aceptar"
-                cancelText ="Cancelar" required></ion-datetime>
-              
-
+                cancelText ="Cancelar" required
+                (ngModelChange)="setDisplayedDate()">
+              </ion-datetime>
             </ion-item>
-
-            <!-- <ion-item>
-              <ion-label stacked>Selecciona el horario ...</ion-label>
-              <ion-datetime displayFormat="HH:mm"
-              [(ngModel)]="selectedTime"
-              doneText ="Aceptar"
-              cancelText ="Cancelar" required></ion-datetime>
-            </ion-item> -->
 
             <ion-item>
               <div class="pull-left">
-                <h4 class = "text-1xPrimary">Cantidad de Personas</h4>
-                <h6 class = "text-08Gray">{{ customerNumber }} huéspedes</h6>
+                <h4 class = "text-1.1xPrimary">Mesa Para</h4>
+                <h6 class = "text-08Gray">{{ customerNumber }} personas</h6>
               </div>
 
               <div class="pull-right" text-right>
@@ -85,21 +76,30 @@
                 <ion-icon class ="text-2x" name="ios-add-circle-outline" color="favorite" (click)="increment()"></ion-icon>
               </div>
             </ion-item>
-
             <ion-item>
-              <ion-label stacked>Ingresa tu preferencia para la mesa</ion-label>
-              <ion-textarea [(ngModel)]="bookingObservations"
-              placeholder="Por ej. Cerca de ventana, En el segundo piso, Sobre la barra"></ion-textarea>
-            </ion-item>
-
+              <ion-row class = "foodRow">
+                <ion-col col-4 *ngFor="let hour of bookingHours">
+                  <button ion-button color="primary">{{ hour }} hrs</button>
+                <!-- <ion-item class="margin-top">
+                  <button ion-button color="primary">{{ hour }} hrs</button>
+                </ion-item> -->
+              </ion-col>
+            </ion-row>
+          </ion-item>
           </ion-list>
-        </div>
     </div>
 </ion-content>
 
-<ion-footer class="cart-footer" padding>
-  <button ion-button block (click)="checkBeforeSaveBooking()" color="primary">
-    ¡CREAR LA RESERVA!
-  </button>
 
+
+<ion-footer class="cart-footer" padding>
+    <div  class="pull-left">
+      <h4 class = "text-1xPrimary">Mesa Para {{ customerNumber }} personas</h4>
+      <h4 class = "text-1xPrimary">{{ displayedDate }}, {{ selectedHour }} hrs</h4>
+    </div>
+    <div  class="pull-right">
+      <button ion-button block (click)="checkBeforeSaveBooking()" color="primary">
+        ¡CREAR RESERVA!
+      </button>
+    </div>
 </ion-footer>

@@ -101,6 +101,11 @@
   color: color($colors, primary);
 }
 
+.text-1.1xPrimary {
+  font-size: 1.1em;
+  color: color($colors, primary);
+}
+
 .text-08Gray {
   font-size: 0.9em;
   color: color($colors, tunned-gray);
@@ -122,8 +127,15 @@
 }
 
 .text-about {
+  font-size: 0.9em;
   padding-left: 25px;
   color: color($colors, primary);
+}
+
+.descriptionContainer{
+  position: relative;
+  height: auto;
+  overflow: hidden;
 }
 
 // profile picture style

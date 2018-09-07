@@ -35,7 +35,8 @@ export class CategoriesPage {
     this.nav.push(CategoryPage, {
       store: this.store,
       category: category,
-      categoryPicture: category.thumbnail
+      categoryPicture: category.thumbnail,
+      isTakeAway: this.isTakeAway
     });
   }
 

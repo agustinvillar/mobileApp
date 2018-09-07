@@ -7,6 +7,7 @@ import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Geolocation } from '@ionic-native/geolocation';
 import { CardModule } from 'ngx-card/ngx-card';
+import { FCM } from '@ionic-native/fcm';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 
 // Import the AF2 Module
@@ -15,6 +16,7 @@ import { AngularFireAuthModule } from 'angularfire2/auth';
 import { AngularFirestoreModule } from "angularfire2/firestore"
 import { MultiPickerModule } from 'ion-multi-picker';
 import { WheelSelector } from '@ionic-native/wheel-selector';
+import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 
 
 // import providers
@@ -27,6 +29,7 @@ import { TableProvider } from "../providers/table/table";
 import { StoreProvider } from '../providers/store/store';
 import { CartProvider } from '../providers/cart/cart';
 import { UserProvider } from '../providers/user/user';
+import { OfferCuponProvider } from '../providers/offerCupon/offerCupon';
 import { LoadingProvider } from '../providers/loading/loading';
 import { NotificationProvider } from "../providers/notification/notification";
 import { PostProvider } from '../providers/post/post';
@@ -149,6 +152,7 @@ export const firebaseConfig = {
     BrowserModule,
     IonicModule.forRoot(MyApp),
     AngularFireModule.initializeApp(firebaseConfig),
+    SweetAlert2Module.forRoot(),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireAuthModule,
     MultiPickerModule ,
@@ -208,6 +212,7 @@ export const firebaseConfig = {
     ItemProvider,
     OrderProvider,
     BookingProvider,
+    OfferCuponProvider,
     TableProvider,
     StoreProvider,
     CartProvider,
@@ -219,7 +224,8 @@ export const firebaseConfig = {
     ChatProvider,
     Geolocation,
     WheelSelector,
-    Push
+    Push,
+    FCM
     /* import services */
   ]
 })

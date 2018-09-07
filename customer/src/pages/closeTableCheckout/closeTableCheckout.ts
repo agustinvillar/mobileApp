@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams } from 'ionic-angular';
+import { NavController, AlertController, NavParams,ModalController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
@@ -13,6 +13,7 @@ import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { LoadingController } from 'ionic-angular';
 import { ToastController } from 'ionic-angular';
+import { OfferPage } from "../offer/offer";
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -28,15 +29,17 @@ export class CloseTableCheckoutPage {
   totalToPay = 0;
   hideDetail = true;
   payMethod='';
-  propina=10;
+  propina: any;
   totalToPayWithPropina=0;
+  promotionalCode:any;
+  discountAmmount: number = 0;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
-              public loadingCtrl: LoadingController, public toastCtrl: ToastController) {
+              public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController) {
               this.tableOpening = this.navParasm.get('tableOpening');
-
               this.store = this.navParasm.get('store');
+              this.propina = 10;
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
               this.totalToPayWithPropina = this.totalToPay;
@@ -72,6 +75,17 @@ export class CloseTableCheckoutPage {
   }
 
   closeTable(){
+    this.segmentChanged();
+    if (this.propina.length == 0|| this.propina == undefined) {
+      // show alert
+      let alert = this.alertController.create({
+        title: 'Atención',
+        subTitle: 'Seleccione propina por favor',
+        buttons: ['OK']
+      });
+      alert.present();
+      return false;
+    }
     if (this.payMethod.length == 0|| this.payMethod == undefined) {
       // show alert
       let alert = this.alertController.create({
@@ -90,6 +104,9 @@ export class CloseTableCheckoutPage {
     console.log('voy a cerrar el opening');
     this.tableProvider.closeTableOpening(this.tableOpening);
     this.presentPaymentConfirmation();
+    if (this.promotionalCode != undefined){
+      this.removePromotionalCode();
+    }
     this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
     //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
   }
@@ -116,5 +133,50 @@ export class CloseTableCheckoutPage {
     setTimeout(() => {
       loading.dismiss();
     }, 3000);
+  }
+
+  public saveCode(email: string): void {
+    console.log('codigo valido', email);
+    if (email =="123") {
+      console.log('codigo valido', email);
+    }
+    else{
+      console.log('codigo no valido, no guardo');
+    }
+  }
+
+  public handleRefusalToSetEmail(dismissMethod: string): void {
+    // dismissMethod can be 'cancel', 'overlay', 'close', and 'timer'
+    // ... do something
+  }
+
+  setPromotionalCode(){
+    let filterModal = this.modalCtrl.create(OfferPage,{fromCheckout: true});
+    filterModal.onDidDismiss(data => {
+      if (data != null){
+        this.promotionalCode = data;
+        console.log('codigo ', this.promotionalCode);
+        if (this.promotionalCode.discountNumber != 0){
+          this.discountAmmount = this.promotionalCode.discountNumber;
+          this.totalToPay = this.totalToPay-this.promotionalCode.discountNumber;
+        }
+        if (this.promotionalCode.discountPercent != 0){
+          this.discountAmmount = ((this.totalToPay*this.promotionalCode.discountPercent)/100);
+          this.totalToPay = this.totalToPay-this.discountAmmount;
+        }
+        this.segmentChanged();
+      }
+    });
+    filterModal.present();
+  }
+
+  removePromotionalCode(){
+    if (this.promotionalCode != undefined){
+      console.log('codigo ', this.promotionalCode);
+      let newCuponArray = this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);
+      console.log('cupones ', newCuponArray);
+      this.user.offerCupons = newCuponArray;
+    }
+
   }
 }

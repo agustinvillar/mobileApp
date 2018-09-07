@@ -131,7 +131,7 @@ export class AboutPage {
           let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
           this.store.distanceFromUser = this.financial(distanceCalulated);
 
-          if (this.store.distanceFromUser <= 0.05){
+          if (this.store.distanceFromUser <= 5){ //0.03
             let alert3 = this.alertCtrl.create({
               title: 'Abrir Resto',
               subTitle: 'Te encuentras cerca del restaurante. Abrir mesa o Take Away?',
@@ -145,7 +145,7 @@ export class AboutPage {
                 {
                   text: 'Abrir Mesa',
                   handler: data => {
-                    this.nav.push(TableOpeningPage, {store: store});
+                    this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
                   }
                 }
               ]
@@ -155,7 +155,7 @@ export class AboutPage {
           else{
               this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
           }
-        });        
+        });
       }
     }
   }

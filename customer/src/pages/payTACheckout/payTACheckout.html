@@ -10,7 +10,7 @@
     <button ion-button menuToggle>
       <ion-icon name="menu"></ion-icon>
     </button>
-    <ion-title>Cierre de Mesa</ion-title>
+    <ion-title>Pago Take Away</ion-title>
   </ion-navbar>
 
 </ion-header>
@@ -66,13 +66,13 @@
               <!-- <ion-label stacked>Cupón:</ion-label> -->
               <h5 style="text-align: left;">Cupón:</h5>
             </div>
-            <div class="pull-right text-08Gray" text-right>
-              <span class="pull-right text-08Gray" >Ingresar Código &nbsp;<ion-icon name="ios-arrow-forward"></ion-icon></span>
+            <div class="pull-right text-08Gray" text-right text-right (click)="setPromotionalCode()">
+              <span *ngIf="promotionalCode==undefined" class="pull-right text-08Gray" >Seleccionar Código &nbsp;<ion-icon name="ios-arrow-forward"></ion-icon></span>
+              <span *ngIf="promotionalCode!=undefined" class="pull-center text-1xPrimary" >{{promotionalCode.code}}  &nbsp;<ion-icon name="ios-arrow-forward"></ion-icon></span>
             </div>
           </ion-item>
-          <ion-item>
+          <!-- <ion-item>
             <div class="pull-left text-08Gray">
-              <!-- <ion-label stacked>Propina:</ion-label> -->
               <h5 style="text-align: left;">Propina:</h5>
             </div>
             <ion-segment [(ngModel)]="propina" color="primary" (ionChange)="segmentChanged($event)">
@@ -86,15 +86,15 @@
                 10%
               </ion-segment-button>
             </ion-segment>
-          </ion-item>
+          </ion-item> -->
           <ion-item>
             <div class="pull-left text-08Gray ">
               <!-- <ion-label stacked>Detalle de Consumo:</ion-label> -->
               <h5 style="text-align: left;">Detalle de Consumo:</h5>
             </div>
             <div class="pull-right text-08Gray" text-right (click)="showDetail()">
-              <span *ngIf="hideDetail"class="pull-right text-08Gray" >Mostrar &nbsp;<ion-icon name="ios-arrow-down"></ion-icon></span>
-              <span *ngIf="!hideDetail"class="pull-right text-08Gray" >Mostrar &nbsp;<ion-icon name="ios-arrow-up"></ion-icon></span>
+              <span *ngIf="hideDetail" class="pull-right text-08Gray" >Mostrar &nbsp;<ion-icon name="ios-arrow-down"></ion-icon></span>
+              <span *ngIf="!hideDetail" class="pull-right text-08Gray" >Mostrar &nbsp;<ion-icon name="ios-arrow-up"></ion-icon></span>
             </div>
               <ion-list class="list-form list-no-border" [hidden]="hideDetail">
                 <ion-item>

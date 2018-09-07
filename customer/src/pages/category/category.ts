@@ -22,11 +22,14 @@ export class CategoryPage {
   category: CategoryStore;
   store: Store;
   categoryPicture: any;
+    isTakeAway: boolean = false;
 
   constructor(public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider, public alertController: AlertController) {
     this.category = navParams.get('category');
     console.log("la category es ", this.category);
     this.store = navParams.get('store');
+    this.isTakeAway = this.navParams.get('isTakeAway');
+    console.log('is take away ', this.isTakeAway);
     this.categoryPicture = navParams.get('categoryPicture');
     itemProvider.findByCategoryId(this.category.categoryId, this.store.id, 'name', 'asc').subscribe(items => this.items = items);
   }
@@ -36,12 +39,19 @@ export class CategoryPage {
     this.nav.push(ItemPage, {
       item: item,
       store: this.store,
-      categoryPicture: this.categoryPicture
+      categoryPicture: this.categoryPicture,
+      isTakeAway: this.isTakeAway
     })
   }
 
   goToCart(){
-    this.nav.setRoot(CartPage);
+    if (this.isTakeAway){
+      this.nav.push(CartPage,{isTakeAway: this.isTakeAway, storeName: this.store.name});
+    }
+    else{
+      this.nav.setRoot(CartPage,{isTakeAway: this.isTakeAway});
+    }
+
   }
 
   mozo(){

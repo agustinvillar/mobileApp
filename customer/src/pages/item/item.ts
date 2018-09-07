@@ -43,6 +43,8 @@ export class ItemPage {
               public cartProvider: CartProvider,private selector: WheelSelector) {
     this.item = navParams.get('item');
     this.store = navParams.get('store');
+    this.isTakeAway = this.navParams.get('isTakeAway');
+    console.log('is take away ', this.isTakeAway);
     this.categoryPicture = navParams.get('categoryPicture');
     console.log(this.categoryPicture);
   }
@@ -94,7 +96,7 @@ export class ItemPage {
                 {
                   text: 'Pedido',
                   handler: data => {
-                    this.nav.push(CartPage);
+                    this.nav.push(CartPage,{isTakeAway: this.isTakeAway, storeName: this.store.name});
                   }
                 },
                 {
@@ -142,7 +144,7 @@ export class ItemPage {
            {
              text: 'Pedido',
              handler: data => {
-               this.nav.push(CartPage);
+               this.nav.push(CartPage,{isTakeAway: this.isTakeAway, storeName: this.store.name});
              }
            },
            {

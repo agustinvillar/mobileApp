@@ -1,7 +1,11 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { NavController,AlertController,ViewController,NavParams } from 'ionic-angular';
 import { ItemPage } from "../item/item";
 import { ItemProvider } from "../../providers/item/item";
+import { User } from "../../models/user";
+import { OfferCupon } from "../../models/offerCupon";
+import { UserProvider } from "../../providers/user/user";
+import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
 
 /*
  Generated class for the LoginPage page.
@@ -15,20 +19,106 @@ import { ItemProvider } from "../../providers/item/item";
 })
 export class OfferPage {
   // items
-  public items: any;
+  user: User;
+  offerCupons: Array<OfferCupon>;
+  fromCheckout:boolean = false;
 
-  constructor(public nav: NavController, public itemProvider: ItemProvider) {
-    // get all items
-    this.items = itemProvider.all();
+  constructor(public nav: NavController, public itemProvider: ItemProvider, public userProvider: UserProvider,
+    public offerCuponProvider: OfferCuponProvider, private alertController: AlertController,public viewCtrl: ViewController,
+    public navParams: NavParams) {
+    offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
+    this.user = userProvider.getCurrentUser();
+    this.fromCheckout = this.navParams.get('fromCheckout');
   }
 
-  // view item detail
-  viewItem(id) {
-    this.nav.push(ItemPage, {id: id})
+  addCupon() {
+    let prompt = this.alertController.create({
+      title: 'Ingrese Código',
+      message: "",
+      inputs: [
+        {
+          name: 'code',
+          value: '',
+          type: 'string'
+        },
+      ],
+      buttons: [
+        {
+          text: 'Cancelar',
+          handler: data => {
+            console.log('Cancel clicked');
+          }
+        },
+        {
+          text: 'Confirmar',
+          handler: data => {
+            console.log('coleccion de cupones ', this.offerCupons);
+            let validCupon = this.offerCupons.find(e => e.code.toUpperCase() === data.code.toUpperCase());
+
+            console.log('cupon: ',validCupon);
+            if (validCupon == undefined){
+              let alert = this.alertController.create({
+                title: 'Error',
+                message: 'Cupón no valido',
+                buttons: [
+                  {
+                    text: 'OK',
+                    handler: data => {
+                    }
+                  }
+                ]
+              });
+
+              alert.present();
+            }
+            else{
+              let sameCupon = this.user.offerCupons.find(e => e.id === validCupon.id);
+              if (sameCupon == undefined){
+                this.user.offerCupons.push(validCupon);
+                this.userProvider.update(this.user);
+              }
+              else{
+                  let alert = this.alertController.create({
+                    title: 'Error',
+                    message: 'Cupón ya utilizado',
+                    buttons: [
+                      {
+                        text: 'OK',
+                        handler: data => {
+                        }
+                      }
+                    ]
+                  });
+
+                  alert.present();
+            }
+          }
+            // let variations = [];
+            // let size = this.size == undefined ? null : this.item.sizes[this.size];
+            //
+            // this.item.variations.forEach(vr => {
+            //   if (vr.checked) {
+            //     variations.push(vr);
+            //   }
+            // });
+
+          }
+        }
+      ]
+    });
+
+    prompt.present();
   }
 
-  // add cart
-  addCart() {
-    // add your code here
+  dismiss() {
+    this.viewCtrl.dismiss();
+  }
+
+  // apply and hide modal
+  selectCupon(cupon: OfferCupon) {
+    if(this.fromCheckout){
+      this.viewCtrl.dismiss(cupon);
+    }
+
   }
 }

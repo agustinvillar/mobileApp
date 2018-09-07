@@ -90,10 +90,10 @@ export class HomePage {
       this.user.long = resp.coords.longitude;
       this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, loading);
     });
-    // loading.dismiss();
+    
   }
 
-  // view a category
+
   viewCategory(store, category) {
     this.nav.push(CategoryPage, {
       store: store,
@@ -101,12 +101,12 @@ export class HomePage {
     });
   }
 
-  // view list categories of store
+
   viewRestaurant(store) {
     this.nav.push(CategoriesPage, {store: store, isTakeAway: false});
   }
 
-  // shows resto details
+
   seeDetails(store) {
     if (this.storeType == 'resto'){
       this.nav.push(AboutPage, {store: store});
@@ -116,7 +116,6 @@ export class HomePage {
     }
   }
 
-  // go to map
   goToMap() {
     this.nav.push(MapPage);
   }

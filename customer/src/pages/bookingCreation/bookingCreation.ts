@@ -18,6 +18,7 @@ import { DatePicker } from '@ionic-native/date-picker';
 })
 export class BookingCreationPage {
 
+  bookingHours: any;
   tableNumber : any;
   customerNumber : number = 2;
   bookingNumber: any;
@@ -25,10 +26,12 @@ export class BookingCreationPage {
   store: any;
   isOpen : boolean = true;
   selectedDate : any;
+  displayedDate : any;
   selectedTime : any;
   selectedCustomers: any;
   bookingObservations: string = "";
   openedHours : number[];
+  selectedHour : string = '21:45';
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
       public bookingsProvider: BookingProvider) {
@@ -37,7 +40,9 @@ export class BookingCreationPage {
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
-    this.selectedDate = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY");
+    this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
+    this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
+    this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
   }
 
   decrement(){
@@ -130,6 +135,10 @@ export class BookingCreationPage {
     {
       return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
     }
+  }
+
+  setDisplayedDate(){
+    this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
   }
 
   bookingHourisValid(open, close, selected)

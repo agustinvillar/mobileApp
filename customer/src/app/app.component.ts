@@ -4,6 +4,7 @@ import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { AngularFireAuth } from "angularfire2/auth/auth";
+import { FCM } from '@ionic-native/fcm';
 // import { Push,  PushToken} from '@ionic/cloud-angular';
 
 // import provider
@@ -17,7 +18,7 @@ import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeni
 // import {FavoritePage} from '../pages/favorite/favorite';
 import { CartPage } from '../pages/cart/cart';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
-// import {OfferPage} from '../pages/offer/offer';
+import {OfferPage} from '../pages/offer/offer';
 import { UserPage } from '../pages/user/user';
 import { SettingPage } from '../pages/setting/setting';
 //import { NewsPage } from '../pages/news/news';
@@ -80,14 +81,14 @@ export class MyApp {
       count: 0,
       component: OrdersPage
     },
-    /*
+
      {
-     title: 'Offer',
-     icon: 'ios-pricetag-outline',
+     title: 'Mis Cupones',
+     icon: 'ios-trophy-outline',
      count: 0,
      component: OfferPage
      },
-     */
+
     {
       title: 'Ajustes',
       icon: 'ios-construct-outline',
@@ -107,8 +108,28 @@ export class MyApp {
 
   constructor(platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
-              public notificationProvider: NotificationProvider, public push: Push) {
+              public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM) {
     platform.ready().then(() => {
+
+        // //FCM notification
+        // fcm.subscribeToTopic('all');
+        // fcm.getToken().then(token=>{
+        //     console.log(token);
+        // })
+        // fcm.onNotification().subscribe(data=>{
+        //   if(data.wasTapped){
+        //     console.log("Received in background");
+        //   } else {
+        //     console.log("Received in foreground");
+        //   };
+        // })
+        // fcm.onTokenRefresh().subscribe(token=>{
+        //   console.log(token);
+        // });
+        // //end notifications.
+
+
+
       // Okay, so the platform is ready and our plugins are available.
       // Here you can do any higher level native things you might need.
       console.log("no hay auth");
