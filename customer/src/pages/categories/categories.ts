@@ -25,7 +25,7 @@ export class CategoriesPage {
     public alertController: AlertController) {
     this.store = this.navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
-    console.log('is take away ', this.isTakeAway);
+    console.log('el store es', this.store);
     this.categories = this.store.categoryStore;
     //categoryStoreProvider.all(this.store.id).subscribe(cats => this.categories = cats);
   }
@@ -42,10 +42,11 @@ export class CategoriesPage {
 
   goToCart(){
     if (this.isTakeAway){
-      this.nav.push(CartPage,{isTakeAway: this.isTakeAway, storeName: this.store.name});
+      console.log('el store es', this.store);
+      this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
     }
     else{
-      this.nav.setRoot(CartPage,{isTakeAway: this.isTakeAway});
+      this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
     }
 
   }

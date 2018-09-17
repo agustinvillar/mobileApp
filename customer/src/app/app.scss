@@ -87,9 +87,21 @@
   border-bottom: 1px solid color($colors, border-color);
 }
 
+.vertical-align-content > *
+{
+     display: flex!important;
+     align-content: center!important;
+     align-items: center!important;
+}
+
+
 // text size
 .text-2x {
   font-size: 2em;
+}
+
+.text-3x {
+  font-size: 3em;
 }
 
 .text-1x {
@@ -100,6 +112,17 @@
   font-size: 1em;
   color: color($colors, primary);
 }
+
+.text-1xSec {
+  font-size: 1em;
+  color: color($colors, green);
+}
+
+.text-12xSec {
+  font-size: 1.2em;
+  color: color($colors, green);
+}
+
 
 .text-1.1xPrimary {
   font-size: 1.1em;
@@ -116,6 +139,16 @@
   color: color($colors, primary);
 }
 
+.text-offer06Primary {
+  font-size: 0.6em;
+  color: color($colors, primary);
+}
+
+.text-offer06Gray {
+  font-size: 0.6em;
+  color: color($colors, tunned-gray);
+}
+
 .text-sm {
   font-size: 1.2em;
 }
@@ -123,13 +156,22 @@
 .text-orderSm {
   font-size: 0.8em;
   padding-left: 10px;
+  color: color($colors, tunned-gray);
+
+}
+
+.text-offerIcon{
+  font-size: 1em;
+  padding-left: 10px;
+  padding-top: 10px;
+  color: color($colors, tunned-gray);
 
 }
 
 .text-about {
   font-size: 0.9em;
   padding-left: 25px;
-  color: color($colors, primary);
+  color: color($colors, light-dark);
 }
 
 .descriptionContainer{
@@ -359,21 +401,32 @@ ion-slides[pager] {
   padding: 3px 5px;
   border-radius: 5px 5px 5px 5px;
   color: color($colors, light);
-  background: color($colors, favorite);
+  border-style: solid;
+  border-width: thin;
+  border-color: color($colors, green);
+
+  background: transparent;
+
 }
 .ratingOrange {
   display: inline-block;
   padding: 3px 5px;
   border-radius: 5px 5px 5px 5px;
   color: color($colors, light);
-  background: color($colors, pendiente);
+  border-color: color($colors, yellow);
+  background: transparent;
+  border-style: solid;
+  border-width: thin;
 }
 .ratingRed {
   display: inline-block;
   padding: 3px 5px;
   border-radius: 5px 5px 5px 5px;
   color: color($colors, light);
-   background: color($colors, danger);
+   border-color: color($colors, red);
+   border-style: solid;
+   border-width: thin;
+   background: transparent;
 }
 
 .item-rating {

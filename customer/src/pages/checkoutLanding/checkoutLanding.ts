@@ -6,6 +6,7 @@ import { CloseTableCheckoutPage } from "../closeTableCheckout/closeTableCheckout
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { Cart } from "../../models/cart";
 import { Order } from "../../models/order";
+import { Store } from "../../models/store";
 import { OrderProvider } from "../../providers/order/order";
 import { CartProvider } from "../../providers/cart/cart";
 import { StoreProvider } from "../../providers/store/store";
@@ -27,7 +28,7 @@ export class CheckoutLandingPage {
   cart: Cart;
   isEditing = false;
   address: any;
-  store: any;
+  store: Store;
   tableNumber: any;
   tableOpening: TableOpening;
   ordersToPay: Array<Order>;
@@ -36,10 +37,10 @@ export class CheckoutLandingPage {
               public orderProvider: OrderProvider, public cartProvider: CartProvider, public storeProvider: StoreProvider,
               public tableProvider: TableProvider) {
     this.cart = navParasm.get('cart');
-    this.store =  storeProvider.getStoreInUse();
+    this.store =  navParasm.get('store');
     this.tableOpening = navParasm.get('tableOpening');
     console.log('el opening por parametro es en checkout', this.tableOpening);
-    storeProvider.getStore(this.tableOpening.storeId);
+    // storeProvider.getStore(this.tableOpening.storeId);
     this.isEditing = true;
     orderProvider.getServedOrdersForTable(this.tableOpening).subscribe(ordersToPay => this.ordersToPay = ordersToPay);
   }

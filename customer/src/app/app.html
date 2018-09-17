@@ -12,7 +12,7 @@
 
     <ion-list class="list-full-border">
       <button ion-item menuClose *ngFor="let page of pages" (click)="openPage(page)">
-        <ion-icon item-left name="{{ page.icon }}"></ion-icon>
+        <ion-icon item-left color="primary" name="{{ page.icon }}"></ion-icon>
         {{ page.title }}
         <ion-badge danger item-right *ngIf="page.count">{{ page.count }}</ion-badge>
       </button>

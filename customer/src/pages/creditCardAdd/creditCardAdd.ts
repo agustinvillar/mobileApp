@@ -23,6 +23,11 @@ export class CreditCardAddPage {
   user: User;
   tableOpening: TableOpening;
   totalToPay = 0;
+  cardNumber: number;
+  cardOwner: string;
+  cardExpires: string;
+  cardCCV: number;
+  isFrontSide: boolean = true;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider) {
@@ -50,5 +55,11 @@ export class CreditCardAddPage {
 
   backToStart(){
     this.nav.setRoot(HomePage);
+  }
+
+  changeSide(){
+
+    this.isFrontSide = !this.isFrontSide;
+    console.log(this.isFrontSide);
   }
 }

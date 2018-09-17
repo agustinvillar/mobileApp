@@ -16,9 +16,9 @@
 <ion-content class="foodCategory">
   <ion-row class = "foodRow">
     <ion-col col-6 *ngFor="let category of categories">
-    <ion-item class="margin-top" [ngStyle]="{'background-image': 'url(' + category.thumbnail + ')'}">
+    <ion-item class="margin-top" (click)="viewCategory(category)" [ngStyle]="{'background-image': 'url(' + category.thumbnail + ')'}">
       <div class="item-info">
-        <h3 color="white" text-center (click)="viewCategory(category)">{{ category.name }}</h3>
+        <h3 color="white" text-center >{{ category.name }}</h3>
       </div>
     </ion-item>
   </ion-col>
@@ -28,12 +28,12 @@
 
 <ion-footer class="cart-footer" padding>
   <div *ngIf="!isTakeAway" class="pull-left">
-    <button  class="pull-left" ion-button block (click)="mozo()">Solicitar Mozo</button>
+    <button  class="pull-left" ion-button block outline (click)="mozo()">Solicitar Mozo</button>
   </div>
 
   <div *ngIf="!isTakeAway" class="pull-right" text-right>
-    <button class="pull-right" ion-button block (click)="goToCart()">Hacer Pedido</button>
+    <button class="pull-right" ion-button block outline (click)="goToCart()">Hacer Pedido</button>
   </div>
 
-  <button *ngIf="isTakeAway" class="pull-right" ion-button block (click)="goToCart()">Hacer Pedido</button>
+  <button *ngIf="isTakeAway" class="pull-right" ion-button block outline (click)="goToCart()">Hacer Pedido</button>
 </ion-footer>

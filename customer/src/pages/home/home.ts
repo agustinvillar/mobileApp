@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams, ModalController } from 'ionic-angular';
-import { LoadingController } from 'ionic-angular';
+import { NavController,NavParams, ModalController,LoadingController } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -90,7 +89,7 @@ export class HomePage {
       this.user.long = resp.coords.longitude;
       this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, loading);
     });
-    
+
   }
 
 
@@ -291,6 +290,7 @@ export class HomePage {
             }
             categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
           });
+          console.log("stores ,",this.stores);
       });
       if (loading != undefined){
         loading.dismiss();
@@ -392,6 +392,7 @@ export class HomePage {
       this.userProvider.update(this.user);
     }
 
+  
   // storeTypeChanged(ev: any ){
   //   let loading = this.loadingCtrl.create({
   //     content: 'Cargando Restaurantes...'

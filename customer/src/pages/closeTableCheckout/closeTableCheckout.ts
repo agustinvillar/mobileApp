@@ -46,6 +46,7 @@ export class CloseTableCheckoutPage {
 
               tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
               this.propina = 10;
+              this.segmentChanged();
   }
 
   calculateTotalToPay(){
@@ -102,13 +103,23 @@ export class CloseTableCheckoutPage {
     this.tableProvider.setTableFree(this.store,this.tableOpening.tableNumber);
     this.cartProvider.clearCart();
     console.log('voy a cerrar el opening');
-    this.tableProvider.closeTableOpening(this.tableOpening);
+
     this.presentPaymentConfirmation();
     if (this.promotionalCode != undefined){
+      this.tableOpening.discountAmmount = this.discountAmmount;
+      this.tableOpening.propina = this.totalToPayWithPropina - this.totalToPay;
+      this.tableOpening.subTotal = this.totalToPay + this.discountAmmount;
+      this.tableOpening.offerCupon = this.promotionalCode;
       this.removePromotionalCode();
     }
+    else{
+      this.tableOpening.discountAmmount = 0;
+      this.tableOpening.propina = this.totalToPayWithPropina - this.totalToPay;
+      this.tableOpening.subTotal = this.totalToPay;
+    }
+    this.tableOpening.totalToPay = this.totalToPayWithPropina;
+    this.tableProvider.closeTableOpening(this.tableOpening);
     this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
-    //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
   }
 
   backToStart(){
@@ -154,17 +165,22 @@ export class CloseTableCheckoutPage {
     let filterModal = this.modalCtrl.create(OfferPage,{fromCheckout: true});
     filterModal.onDidDismiss(data => {
       if (data != null){
-        this.promotionalCode = data;
-        console.log('codigo ', this.promotionalCode);
-        if (this.promotionalCode.discountNumber != 0){
-          this.discountAmmount = this.promotionalCode.discountNumber;
-          this.totalToPay = this.totalToPay-this.promotionalCode.discountNumber;
+        if (this.promotionalCode == undefined){
+          this.promotionalCode = data;
+          console.log('codigo ', this.promotionalCode);
+          if (this.promotionalCode.discountNumber != 0){
+            this.discountAmmount = this.promotionalCode.discountNumber;
+            this.totalToPay = this.totalToPay-this.promotionalCode.discountNumber;
+          }
+          if (this.promotionalCode.discountPercent != 0){
+            this.discountAmmount = ((this.totalToPay*this.promotionalCode.discountPercent)/100);
+            this.totalToPay = this.totalToPay-this.discountAmmount;
+          }
+          if (this.totalToPay < 0){
+            this.totalToPay = 0;
+          }
+          this.segmentChanged();
         }
-        if (this.promotionalCode.discountPercent != 0){
-          this.discountAmmount = ((this.totalToPay*this.promotionalCode.discountPercent)/100);
-          this.totalToPay = this.totalToPay-this.discountAmmount;
-        }
-        this.segmentChanged();
       }
     });
     filterModal.present();

@@ -26,7 +26,7 @@
                 </div>
                 <div class="pull-right" text-right>
                   <a class="btn-round" text-left (click)="goToMap(booking.store)">
-                    <ion-icon name="ios-pin-outline" color="favorite" ></ion-icon>
+                    <ion-icon name="ios-pin-outline" color="primary" ></ion-icon>
                   </a>
                 </div>
 
@@ -50,13 +50,13 @@
               <div>
                 <div class="pull-left" text-right>
                   <div margin-bottom>
-                    <button ion-button round [disabled]="booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'"
+                    <button ion-button round outline [disabled]="booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'"
                     (click)="cancelBooking(booking.id)" >Cancelar</button>
                   </div>
                 </div>
                 <div class="pull-right" text-right>
                   <div margin-bottom>
-                    <button ion-button round [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
+                    <button ion-button round outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
                     || booking.bookingState == 'caducada'"
                     (click)="confirmBooking(booking.store, booking)">Abrir Mesa</button>
                   </div>
@@ -69,7 +69,7 @@
       </div>
       </ion-item>
       <ion-item-options>
-        <button ion-button color="danger" (click)="deleteBooking(booking)">Borrar</button>
+        <button ion-button color="danger"  (click)="deleteBooking(booking)">Borrar</button>
       </ion-item-options>
     </ion-item-sliding>
     </div>

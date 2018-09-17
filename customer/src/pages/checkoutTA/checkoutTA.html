@@ -18,7 +18,7 @@
 
 <ion-content class=" gray-bg">
   <div class="pull-center" color="primary" text-center margin>
-    <span class="pull-center bold text-sm " ion-text color="primary">Finalizar Pedido</span>
+    <span class="pull-center bold text-sm " ion-text color="primary">Detalle de Pedido</span>
     <!-- <h6 class="pull-center"color="favorite" >Finalizar Pedido</h6> -->
   </div>
   <!--shipping address-->
@@ -31,7 +31,7 @@
 
           <ion-item>
             <ion-label stacked><ion-icon name="eye">  </ion-icon>&nbsp; Selecciona el horario para retiro del pedido</ion-label>
-            <ion-datetime displayFormat="HH:mm"
+            <ion-datetime class="pull-right text-1xPrimary" displayFormat="HH:mm"
             [(ngModel)]="orderHour"
             doneText ="Aceptar"
             cancelText ="Cancelar" required></ion-datetime>
@@ -70,7 +70,7 @@
     <span class="bold" ion-text color="danger">${{ cart.total }}</span>
   </ion-title>
   <ion-buttons end>
-    <button ion-button (click)="buy()" color="primary">
+    <button ion-button outline (click)="buy()" color="primary">
       PAGAR PEDIDO
     </button>
   </ion-buttons>

@@ -4,10 +4,12 @@ import { HomePage } from "../home/home";
 import { PayTACheckoutPage } from "../payTACheckout/payTACheckout";
 import { CheckoutLandingPage } from "../checkoutLanding/checkoutLanding";
 import { Cart } from "../../models/cart";
-import { TableOpening } from "../../models/tableOpening";
-import { TableProvider } from "../../providers/table/table";
+import { TakeAwayOpening } from "../../models/takeAwayOpening";
+import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { OrderProvider } from "../../providers/order/order";
+import { UserProvider } from "../../providers/user/user";
 import { CartProvider } from "../../providers/cart/cart";
+import moment from 'moment';
 
 /*
  Generated class for the LoginPage page.
@@ -25,13 +27,19 @@ export class CheckoutTAPage {
   address: any;
   guestComment: any;
   orderHour: string;
-  storeName: any;
+  store: any;
+  userId: any;
+  takeAwayOpening: TakeAwayOpening;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public orderProvider: OrderProvider, public tableProvider: TableProvider,public cartProvider:CartProvider) {
+              public orderProvider: OrderProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider:CartProvider,
+              public userProvider: UserProvider) {
     this.cart = navParasm.get('cart');
-    this.storeName = navParasm.get('storeName');
+    this.store = navParasm.get('store');
     this.isEditing = true;
+    this.userId = this.userProvider.getCurrentUser().id;
+    let now = moment();
+    this.orderHour = moment(now.format(), moment.ISO_8601).format("HH:mm");
   }
 
   // edit address
@@ -77,6 +85,17 @@ export class CheckoutTAPage {
       alert.present();
       return false;
     }
+    console.log("va a grabar el TakeAwayopening...");
+    let takeAwayOpening = new TakeAwayOpening();
+      takeAwayOpening.userId= this.userId;
+      takeAwayOpening.storeId= this.store.id;
+      takeAwayOpening.observations= this.guestComment;
+      takeAwayOpening.takeAwayHour= this.orderHour;
+      takeAwayOpening.orders= [];
+
+    console.log('Agrego la order al takw away');
+    this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);
+
     //console.log('Agrego la order a la apertura de mesa');
     // this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening);
     // console.log('Agrego la order');
@@ -103,7 +122,7 @@ export class CheckoutTAPage {
     // });
     //
     // alert.present();
-    this.nav.push(PayTACheckoutPage, {storeName: this.storeName, takeAwayHour: this.orderHour});
+    this.nav.push(PayTACheckoutPage, {store: this.store, takeAwayOpening: this.takeAwayOpening, cart: this.cart});
   }
 
   // enable editing info

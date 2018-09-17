@@ -1,11 +1,16 @@
-import { Component } from '@angular/core';
-import { NavController,AlertController,ViewController,NavParams } from 'ionic-angular';
+import { Component,ViewChild  } from '@angular/core';
+import { NavController,AlertController,ViewController,NavParams,LoadingController } from 'ionic-angular';
 import { ItemPage } from "../item/item";
 import { ItemProvider } from "../../providers/item/item";
 import { User } from "../../models/user";
 import { OfferCupon } from "../../models/offerCupon";
 import { UserProvider } from "../../providers/user/user";
 import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
+import { mobiscroll } from '@mobiscroll/angular';
+
+mobiscroll.settings = {
+    theme: 'ios'
+};
 
 /*
  Generated class for the LoginPage page.
@@ -18,17 +23,35 @@ import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
   templateUrl: 'offer.html'
 })
 export class OfferPage {
+  @ViewChild('bubbleDemo')
+    myRef: any;
+
+
+
+  bubbleSettings: any = {
+        display: 'bubble',
+        anchor: '#show-bubble .mbsc-btn',
+        layout: 'liquid',
+        // buttons: [{
+        //         text: 'OK',
+        //     }
+        //
+        // ]
+    };
+
   // items
   user: User;
   offerCupons: Array<OfferCupon>;
   fromCheckout:boolean = false;
+  selectedCupon : OfferCupon;
 
   constructor(public nav: NavController, public itemProvider: ItemProvider, public userProvider: UserProvider,
     public offerCuponProvider: OfferCuponProvider, private alertController: AlertController,public viewCtrl: ViewController,
-    public navParams: NavParams) {
+    public navParams: NavParams, public loadingCtrl: LoadingController) {
     offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
     this.user = userProvider.getCurrentUser();
     this.fromCheckout = this.navParams.get('fromCheckout');
+    console.log('cupon seleccionado ', this.selectedCupon);
   }
 
   addCupon() {
@@ -112,6 +135,18 @@ export class OfferPage {
 
   dismiss() {
     this.viewCtrl.dismiss();
+  }
+
+  cuponInfo(cupon: OfferCupon){
+    let loading = this.loadingCtrl.create({
+      content: 'Cargando Cupón...'
+    });
+
+    loading.present();
+    this.selectedCupon = cupon;
+    console.log("Cupon seleccionado ", this.selectedCupon);
+    this.myRef.instance.show();
+    loading.dismiss();
   }
 
   // apply and hide modal

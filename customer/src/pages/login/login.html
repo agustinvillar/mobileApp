@@ -23,17 +23,17 @@
     </div>
 
     <div>
-      <button ion-button block color="fb-color" (click)="loginWithFacebook()">
-        <span>Ingresar con Facebook</span>
+      <button ion-button block color="fb-color"  (click)="loginWithFacebook()">
+        <span><ion-icon name="logo-facebook"></ion-icon> &nbsp;&nbsp;Facebook</span>
       </button>
-      <button ion-button block color="gg-color" (click)="loginWithGoogle()">
-        <span >Ingresar con Google</span>
+      <button ion-button block color="gg-color"  (click)="loginWithGoogle()">
+        <span ><ion-icon name="logo-google"></ion-icon> &nbsp;&nbsp;Google</span>
       </button>
 
       <p text-center ion-text color="primary">O</p>
 
-      <button ion-button block color="primary" (click)="loginWithMail()">
-        Iniciar Sesión con Usuario
+      <button ion-button block color="primary" outline (click)="loginWithMail()">
+        Iniciar Sesión con Mail
       </button>
     </div>
 

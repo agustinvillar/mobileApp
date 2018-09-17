@@ -1,4 +1,5 @@
 import { Order } from "./order";
+import { OfferCupon } from "./offerCupon";
 export class TableOpening {
   id?: string;
   userId: string;
@@ -11,5 +12,10 @@ export class TableOpening {
   closedAt?: string;
   closed?: boolean;
   orders?: Array<Order>;
-  totalToPay?: Number;
+  totalToPay?: number;
+  offerCupon?: OfferCupon;
+  propina?: number;
+  subTotal?: number;
+  discountAmmount?: number;
+
 }

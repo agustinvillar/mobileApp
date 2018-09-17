@@ -46,10 +46,10 @@ export class CategoryPage {
 
   goToCart(){
     if (this.isTakeAway){
-      this.nav.push(CartPage,{isTakeAway: this.isTakeAway, storeName: this.store.name});
+      this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
     }
     else{
-      this.nav.setRoot(CartPage,{isTakeAway: this.isTakeAway});
+      this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
     }
 
   }

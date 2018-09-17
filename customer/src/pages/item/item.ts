@@ -23,6 +23,7 @@ export class ItemPage {
   size: number;
   store: Store;
   categoryPicture: any;
+  isTakeAway:any;
 
   jsonData = {
     numbers: [
@@ -44,9 +45,13 @@ export class ItemPage {
     this.item = navParams.get('item');
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
-    console.log('is take away ', this.isTakeAway);
+    console.log('el item es ', this.item);
     this.categoryPicture = navParams.get('categoryPicture');
     console.log(this.categoryPicture);
+
+    if (this.item.images.length == 0){
+      this.item.thumbnail = this.categoryPicture;
+    }
   }
 
 
@@ -96,7 +101,7 @@ export class ItemPage {
                 {
                   text: 'Pedido',
                   handler: data => {
-                    this.nav.push(CartPage,{isTakeAway: this.isTakeAway, storeName: this.store.name});
+                    this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
                   }
                 },
                 {
@@ -144,7 +149,7 @@ export class ItemPage {
            {
              text: 'Pedido',
              handler: data => {
-               this.nav.push(CartPage,{isTakeAway: this.isTakeAway, storeName: this.store.name});
+               this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
              }
            },
            {

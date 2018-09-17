@@ -1,3 +1,5 @@
+import { FormsModule } from '@angular/forms';
+import { MbscModule } from '@mobiscroll/angular';
 import { NgModule } from '@angular/core';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
@@ -23,6 +25,7 @@ import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 import { CategoryProvider } from '../providers/category/category';
 import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore';
 import { ItemProvider } from '../providers/item/item';
+import { TakeAwayOpeningProvider } from '../providers/takeAway/takeAway';
 import { OrderProvider } from '../providers/order/order';
 import { BookingProvider } from '../providers/booking/booking';
 import { TableProvider } from "../providers/table/table";
@@ -148,7 +151,9 @@ export const firebaseConfig = {
     StoreByCategoryPage,
     TableOpeningLandingPage,
   ],
-  imports: [
+  imports: [ 
+    FormsModule, 
+    MbscModule,
     BrowserModule,
     IonicModule.forRoot(MyApp),
     AngularFireModule.initializeApp(firebaseConfig),
@@ -216,6 +221,7 @@ export const firebaseConfig = {
     TableProvider,
     StoreProvider,
     CartProvider,
+    TakeAwayOpeningProvider,
     UserProvider,
     LoadingProvider,
     CartProvider,

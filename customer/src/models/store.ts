@@ -36,6 +36,7 @@ export class Store {
   isActive?:boolean;
   isResto?:boolean;
   isTakeAway?:boolean;
+  logoImage?:string;
   constructor() {
   }
 }

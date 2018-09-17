@@ -24,7 +24,7 @@
           <img class="profile-picture circle" src="{{ user?.photoUrl }}">
         </ion-col>
         <ion-col width-66>
-          <h4 padding no-margin ion-text color="light">{{ user?.name }}</h4>
+          <h4 padding no-margin ion-text color="primary">{{ user?.name }}</h4>
 
         </ion-col>
       </ion-row>
@@ -40,24 +40,28 @@
     </ion-item>
 
     <ion-item>
-      <ion-label stacked color="primary">Tarjeta de Crédito #No</ion-label>
-      <ion-input type="text" value="XXXX XXXX XXXX 4678"></ion-input>
+      <ion-label stacked color="primary">Nombre</ion-label>
+      <ion-input type="text" value="Juan Lopez"></ion-input>
     </ion-item>
 
     <ion-item>
-      <ion-label stacked color="primary">Vencimiento</ion-label>
-      <ion-input type="text" value="08/16"></ion-input>
+      <ion-label stacked color="primary">Mail</ion-label>
+      <ion-input type="text" value="mail@mail.com"></ion-input>
     </ion-item>
 
     <ion-item>
-      <ion-label stacked color="primary">CVS</ion-label>
-      <ion-input type="text" value="3013"></ion-input>
+      <!-- <ion-label stacked color="primary">Métodos de Pagp</ion-label> -->
+      <div class="pull-center text-1xPrimary" text-left>
+        <h5 class="pull-center text-1xPrimary">Tus Tarjetas</h5>
+      </div>
+      <div *ngFor="let method of payMethod" >
+          <div class="pull-left">
+            <p style="text-align: left;"> Crédito &bull; {{ method}}</p>
+          </div>
+          <br>
+      </div>
     </ion-item>
 
-    <ion-item>
-      <ion-label stacked color="primary">Dirección</ion-label>
-      <ion-input type="text" value="Av Italia, Montevideo"></ion-input>
-    </ion-item>
 
   </ion-list>
 </ion-content>
@@ -67,12 +71,13 @@
   <ion-grid no-padding>
     <ion-row class="item-button-group" no-padding>
       <ion-col no-padding>
-        <button ion-button block color="gray" (click)="addCreditCard()">
+        <button ion-button block color="primary" outline (click)="addCreditCard()">
+          <ion-icon name="add"></ion-icon>&nbsp;
           Agregar Tarjeta
         </button>
       </ion-col>
       <ion-col no-padding>
-        <button ion-button block>
+        <button ion-button block  (click)="save()">
           Guardar
         </button>
       </ion-col>

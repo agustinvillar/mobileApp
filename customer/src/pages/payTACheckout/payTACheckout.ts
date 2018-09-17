@@ -3,13 +3,14 @@ import { NavController, AlertController, NavParams, ModalController } from 'ioni
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
+import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { UserProvider } from "../../providers/user/user";
-import { TableProvider } from "../../providers/table/table";
+import { OrderProvider } from "../../providers/order/order";
+import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { CartProvider } from "../../providers/cart/cart";
 import { CartPage } from '../cart/cart';
 import { CloseTablePage } from '../closeTable/closeTable';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
-import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { LoadingController } from 'ionic-angular';
 import { ToastController } from 'ionic-angular';
@@ -22,24 +23,27 @@ import { OfferPage } from "../offer/offer";
 export class PayTACheckoutPage {
   isEditing = false;
   address: any;
-  storeName: any;
+  store: any;
   table: any;
   user: User;
-  tableOpening: TableOpening;
+  cart: Cart;
+  takeAwayOpening: TakeAwayOpening;
   totalToPay = 0;
   hideDetail = true;
   payMethod='';
-  propina:any;
+  propina: any;
   totalToPayWithPropina=0;
-  takeAwayHour: string;
   promotionalCode:any;
+  discountAmmount: number = 0;
+
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
-              public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController) {
-
-              this.storeName = this.navParasm.get('storeName');
-              this.takeAwayHour = this.navParasm.get('takeAwayHour');
+              public userProvider: UserProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider: CartProvider,
+              public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
+              public orderProvider: OrderProvider) {
+             this.cart = navParasm.get('cart');
+              this.store = this.navParasm.get('store');
+              this.takeAwayOpening = this.navParasm.get('takeAwayOpening');
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
               this.totalToPayWithPropina = this.totalToPay;
@@ -49,11 +53,11 @@ export class PayTACheckoutPage {
   }
 
   calculateTotalToPay(){
-    return this.totalToPay = 0;
-    // for(let i = 0; i < this.tableOpening.orders.length; i++){
-    //   totalToPay= totalToPay + this.tableOpening.orders[i].items[0].subTotal;
-    // }
-    // return this.totalToPay = totalToPay;
+    let totalToPay = 0;
+    for(let i = 0; i < this.takeAwayOpening.orders.length; i++){
+      totalToPay= totalToPay + this.takeAwayOpening.orders[i].items[0].subTotal;
+    }
+    return this.totalToPay = totalToPay;
   }
 
   feedback(store){
@@ -74,7 +78,7 @@ export class PayTACheckoutPage {
     }
   }
 
-  closeTable(){
+  buy(){
     this.segmentChanged();
     if (this.propina.length == 0|| this.propina == undefined) {
       // show alert
@@ -97,19 +101,36 @@ export class PayTACheckoutPage {
       return false;
     }
     this.presentLoadingText();
-    this.user.hasTableOpened = false;
+    console.log('voy a grabar take away ', this.takeAwayOpening);
 
-    // this.tableProvider.setTableFree(this.store,this.tableOpening.tableNumber);
-    // this.cartProvider.clearCart();
-    // console.log('voy a cerrar el opening');
-    // this.tableProvider.closeTableOpening(this.tableOpening);
     if (this.promotionalCode != undefined){
-      this.removePromotionalCode();
+      this.takeAwayOpening.discountAmmount = this.discountAmmount;
+      this.takeAwayOpening.propina = this.totalToPayWithPropina - this.totalToPay;
+      this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
+      this.takeAwayOpening.offerCupon = this.promotionalCode;
+
     }
-     this.presentPaymentConfirmation();
-    // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
-    //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
-    this.nav.setRoot(HomePage);
+    else{
+      this.takeAwayOpening.discountAmmount = 0;
+      this.takeAwayOpening.propina = this.totalToPayWithPropina - this.totalToPay;
+      this.takeAwayOpening.subTotal = this.totalToPay;
+    }
+
+    // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
+    this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening).then((resp) => {
+
+      console.log('Agrego la order');
+      this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour);
+      this.cartProvider.clearCart();
+
+      this.removePromotionalCode();
+      this.presentPaymentConfirmation();
+     // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+     //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
+     this.nav.setRoot(HomePage);
+    });
+
+
   }
 
   backToStart(){
@@ -163,8 +184,22 @@ export class PayTACheckoutPage {
     let filterModal = this.modalCtrl.create(OfferPage,{fromCheckout: true});
     filterModal.onDidDismiss(data => {
       if (data != null){
-        this.promotionalCode = data;
-        console.log('codigo ', data);
+        if (this.promotionalCode == undefined){
+          this.promotionalCode = data;
+          console.log('codigo ', this.promotionalCode);
+          if (this.promotionalCode.discountNumber != 0){
+            this.discountAmmount = this.promotionalCode.discountNumber;
+            this.totalToPay = this.totalToPay-this.promotionalCode.discountNumber;
+          }
+          if (this.promotionalCode.discountPercent != 0){
+            this.discountAmmount = ((this.totalToPay*this.promotionalCode.discountPercent)/100);
+            this.totalToPay = this.totalToPay-this.discountAmmount;
+          }
+          if (this.totalToPay < 0){
+            this.totalToPay = 0;
+          }
+          this.segmentChanged();
+        }
       }
     });
     filterModal.present();

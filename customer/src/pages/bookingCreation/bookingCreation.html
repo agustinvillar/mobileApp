@@ -66,20 +66,22 @@
             </ion-item>
 
             <ion-item>
+
               <div class="pull-left">
-                <h4 class = "text-1.1xPrimary">Mesa Para</h4>
+
+                <span class = "text-1xPrimary">Mesa Para</span>
                 <h6 class = "text-08Gray">{{ customerNumber }} personas</h6>
               </div>
 
               <div class="pull-right" text-right>
-                <ion-icon class ="text-2x" name="ios-remove-circle-outline" color="favorite" (click)="decrement()"></ion-icon>&nbsp;
-                <ion-icon class ="text-2x" name="ios-add-circle-outline" color="favorite" (click)="increment()"></ion-icon>
+                <ion-icon class ="text-2x" name="ios-remove-circle-outline" color="primary" (click)="decrement()"></ion-icon>&nbsp;
+                <ion-icon class ="text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()"></ion-icon>
               </div>
             </ion-item>
             <ion-item>
               <ion-row class = "foodRow">
                 <ion-col col-4 *ngFor="let hour of bookingHours">
-                  <button ion-button color="primary">{{ hour }} hrs</button>
+                  <button ion-button outline color="primary" (click)="selectHour(hour)">{{ hour }} hrs</button>
                 <!-- <ion-item class="margin-top">
                   <button ion-button color="primary">{{ hour }} hrs</button>
                 </ion-item> -->
@@ -98,7 +100,7 @@
       <h4 class = "text-1xPrimary">{{ displayedDate }}, {{ selectedHour }} hrs</h4>
     </div>
     <div  class="pull-right">
-      <button ion-button block (click)="checkBeforeSaveBooking()" color="primary">
+      <button ion-button block outline (click)="checkBeforeSaveBooking()" color="primary">
         ¡CREAR RESERVA!
       </button>
     </div>

@@ -5,6 +5,10 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { AngularFireAuth } from "angularfire2/auth/auth";
 import { FCM } from '@ionic-native/fcm';
+import { mobiscroll } from '@mobiscroll/angular';
+mobiscroll.settings = {
+    theme: 'ios'
+};
 // import { Push,  PushToken} from '@ionic/cloud-angular';
 
 // import provider
@@ -95,14 +99,14 @@ export class MyApp {
       count: 0,
       component: SettingPage
     },
-/*
-    {
-      title: 'Nosotros',
-      icon: 'ios-information-circle-outline',
-      count: 0,
-      component: AboutPage
-    },
-*/
+
+    // {
+    //   title: 'Contacto',
+    //   icon: 'ios-information-circle-outline',
+    //   count: 0,
+    //   component: ContactPage
+    // }
+
     // import menu
   ];
 

@@ -23,14 +23,15 @@ export class CartPage {
   cart: Cart;
   currentTableOpening : TableOpening;
   isTakeAway: boolean = false;
-  storeName: any;
+  store: any;
 
   constructor(public nav: NavController, public storage: Storage, public cartProvider: CartProvider, public tableProvider: TableProvider,
     public navParams: NavParams) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
-    this.storeName = this.navParams.get('storeName');
-    console.log("es take away ", this.isTakeAway);
+    this.store = this.navParams.get('store');
+    console.log("el store es", this.store);
+    console.log("el carrito es ", this.cart);
     // this.cart = {
     //   stores: [],
     //   total: 0,
@@ -65,9 +66,9 @@ export class CartPage {
   buy() {
     if (!this.isTakeAway){
       console.log("el table Opening en el carrito es", this.currentTableOpening);
-        this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening});
+        this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening, store: this.store});
     }else{
-      this.nav.push(CheckoutTAPage, {cart: this.cart, storeName: this.storeName});
+      this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store});
     }
 
   }

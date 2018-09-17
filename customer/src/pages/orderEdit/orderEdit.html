@@ -58,7 +58,7 @@
       </div>
 
       <!-- Go to order review page -->
-      <button ion-button block (click)="review(order)" *ngIf="order.status == 'servido' && !order.isReviewed">Calificar</button>
+      <button ion-button block outline (click)="review(order)" *ngIf="order.status == 'servido' && !order.isReviewed">Calificar</button>
     </div>
   </div>
 </ion-content>

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams,AlertController } from 'ionic-angular';
+import { NavController,NavParams,AlertController,LoadingController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { CategoriesPage } from "../categories/categories";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
@@ -34,23 +34,29 @@ export class BookingCreationPage {
   selectedHour : string = '21:45';
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
-      public bookingsProvider: BookingProvider) {
+      public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController) {
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
-    this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
+    // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
+    this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
     this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
+    console.log(now);
+    console.log(moment(now.format(), moment.ISO_8601));
+    console.log(this.selectedDate);
   }
 
   decrement(){
     this.customerNumber--;
+    this.recalculateAvailableBookings();
   }
 
   increment(){
     this.customerNumber++;
+    this.recalculateAvailableBookings();
   }
 
   checkBeforeSaveBooking(){
@@ -139,6 +145,7 @@ export class BookingCreationPage {
 
   setDisplayedDate(){
     this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
+    this.recalculateAvailableBookings();
   }
 
   bookingHourisValid(open, close, selected)
@@ -164,5 +171,19 @@ export class BookingCreationPage {
     {
       return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
     }
+  }
+
+  selectHour(hour){
+    this.selectedHour = hour;
+  }
+
+  recalculateAvailableBookings(){
+    let loading = this.loadingCtrl.create({
+      content: 'Cargando Horarios...'
+    });
+    loading.present();
+
+
+    loading.dismiss();
   }
 }

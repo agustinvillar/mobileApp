@@ -3,6 +3,7 @@ import { NavController, AlertController, NavParams } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CheckoutLandingPage } from "../checkoutLanding/checkoutLanding";
 import { Cart } from "../../models/cart";
+import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import { TableProvider } from "../../providers/table/table";
 import { OrderProvider } from "../../providers/order/order";
@@ -24,10 +25,12 @@ export class CheckoutPage {
   address: any;
   tableOpening: TableOpening;
   guestComment: any;
+  store: Store;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public tableProvider: TableProvider,public cartProvider:CartProvider) {
     this.cart = navParasm.get('cart');
+    this.store = navParasm.get('store');
     this.tableOpening = navParasm.get('tableOpening');
     this.isEditing = true;
   }
@@ -79,7 +82,7 @@ export class CheckoutPage {
     this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening);
     console.log('Agrego la order');
     this.address = ""+this.tableOpening.tableNumber;
-    this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id);
+    this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined);
 
     // show alert
     let alert = this.alertController.create({
@@ -94,7 +97,7 @@ export class CheckoutPage {
              this.cartProvider.emptyCart();
             // back to home page
             console.log('redirijo al landing');
-            this.nav.setRoot(CheckoutLandingPage, {cart: this.cart, tableOpening: this.tableOpening});
+            this.nav.setRoot(CheckoutLandingPage, {cart: this.cart, store: this.store, tableOpening: this.tableOpening});
           }
         }
       ]

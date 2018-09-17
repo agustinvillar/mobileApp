@@ -3,6 +3,7 @@ import { NavController } from 'ionic-angular';
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
+import { HomePage } from "../home/home";
 
 
 /*
@@ -17,14 +18,23 @@ import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
 })
 export class SettingPage {
   user: User;
+  payMethod: Array<string>;
 
   constructor(public nav: NavController, public userProvider: UserProvider) {
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
+      this.payMethod = [];
+      this.payMethod.push('************2345');
+      this.payMethod.push('************2324');
+      console.log('met pago ', this.payMethod);
     })
   }
 
   addCreditCard(){
     this.nav.push(CreditCardAddPage);
+  }
+
+  save(){
+    this.nav.setRoot(HomePage);
   }
 }

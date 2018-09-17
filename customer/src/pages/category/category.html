@@ -39,12 +39,12 @@
 
 <ion-footer class="cart-footer" padding>
   <div *ngIf="!isTakeAway" class="pull-left">
-    <button  class="pull-left" ion-button block (click)="mozo()">Solicitar Mozo</button>
+    <button  class="pull-left" ion-button block outline (click)="mozo()">Solicitar Mozo</button>
   </div>
 
   <div *ngIf="!isTakeAway" class="pull-right" text-right>
-    <button class="pull-right" ion-button block (click)="goToCart()">Hacer Pedido</button>
+    <button class="pull-right" ion-button block outline (click)="goToCart()">Hacer Pedido</button>
   </div>
 
-  <button *ngIf="isTakeAway" class="pull-right" ion-button block (click)="goToCart()">Hacer Pedido</button>
+  <button *ngIf="isTakeAway" class="pull-right" ion-button block outline (click)="goToCart()">Hacer Pedido</button>
 </ion-footer>

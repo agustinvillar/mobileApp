@@ -32,7 +32,7 @@
   </ion-refresher>
 
   <ion-fab bottom center >
-    <button ion-fab (click)="showCategoriesFilters()">
+    <button ion-fab block outline (click)="showCategoriesFilters()">
         <ion-icon name="restaurant" ></ion-icon>
     </button>
   </ion-fab>
@@ -42,15 +42,6 @@
       <img class="full-image" src="{{ img }}" alt=""/>
     </ion-slide>
   </ion-slides>
-
-  <!-- <ion-segment [(ngModel)]="storeType" color="primary" (ionChange)="storeTypeChanged($event)">
-    <ion-segment-button value="resto">
-      Restaurante
-    </ion-segment-button>
-    <ion-segment-button value="TA">
-      Take Away
-    </ion-segment-button>
-  </ion-segment> -->
 
    <ion-searchbar placeholder="Buscar por nombre" style="padding-bottom: 0px;"
     [(ngModel)]="searchTerm"
@@ -85,10 +76,7 @@
         </div>
 
         <div margin-top>
-          <div>
-            {{ store.commentNumber }} Comentarios &bull;
-            {{ store.feedbackCount }} Votos
-          </div>
+            <div> {{ store.neighborhood }}  &bull; {{ store.speciality }} &bull; {{ store.costPerPersonSign }}</div>
         </div>
       </div>
         <div class="line" margin-top margin-bottom></div>
@@ -96,18 +84,18 @@
           <div class="pull-left">
             <div margin-bottom>
               <a href="tel:099605593" class="btn-round">
-                <ion-icon name="call" color="favorite" ></ion-icon>
+                <ion-icon name="ios-call-outline" color="primary" ></ion-icon>
               </a>
               <div class="btn-round" (click)="bookmark(store)" style = "padding-left: 11px;">
-                <ion-icon name="heart" color="favorite"  [hidden]="!store.isFav"></ion-icon>
-                <ion-icon name="heart" [hidden]="store.isFav"></ion-icon>
+                <ion-icon name="ios-heart" color="primary"  [hidden]="!store.isFav"></ion-icon>
+                <ion-icon name="ios-heart-outline" color="primary" [hidden]="store.isFav"></ion-icon>
               </div>
             </div>
           </div>
-          <div class="pull-right availability" text-right >
-            <ion-badge *ngIf="store.hasAvailability == true" color="#69BB7B" style = "margin-top: 8%; font-weight: normal;" >Tiene Disponibilidad</ion-badge>
+          <!-- <div class="pull-right availability" text-right >
+            <ion-badge *ngIf="store.hasAvailability == true" color="green" style = "margin-top: 8%; font-weight: normal;" >Tiene Disponibilidad</ion-badge>
             <ion-badge *ngIf="store.hasAvailability == false" color="red" style = "margin-top: 8%; font-weight: normal;"  >Sin Disponibilidad</ion-badge>
-          </div>
+          </div> -->
 
           <div class="clear"></div>
         </div>

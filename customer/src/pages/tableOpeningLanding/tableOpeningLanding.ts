@@ -64,7 +64,11 @@ export class TableOpeningLandingPage {
   }
 
   goToCart(){
-    this.nav.setRoot(CartPage);
+    if (this.store == undefined || this.store == null)
+    {
+      this.store = this.storeProvider.getStoreInUse();
+    }
+    this.nav.push(CartPage,{store: this.store, isTakeAway: false});
   }
 
   mozo(){
