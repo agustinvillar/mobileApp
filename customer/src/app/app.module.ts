@@ -1,5 +1,5 @@
-import { FormsModule } from '@angular/forms';
 import { MbscModule } from '@mobiscroll/angular';
+import { FormsModule } from '@angular/forms';
 import { NgModule } from '@angular/core';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
@@ -42,6 +42,7 @@ import { Push } from '@ionic-native/push';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
+import { AdminBookingCreatorPage } from '../pages/adminBookingCreator/adminBookingCreator';
 import { AboutTAPage } from '../pages/aboutTA/aboutTA';
 import { AddressPage } from '../pages/address/address';
 import { CartPage } from '../pages/cart/cart';
@@ -67,6 +68,8 @@ import { FavoritePage } from '../pages/favorite/favorite';
 import { FiltersPage } from '../pages/filters/filters';
 import { MapPage } from '../pages/map/map';
 import { HomePage } from '../pages/home/home';
+import { HelpPage } from '../pages/help/help';
+import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
 import { ItemPage } from '../pages/item/item';
 import { LoginPage } from '../pages/login/login';
 import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
@@ -75,6 +78,7 @@ import { OfferPage } from '../pages/offer/offer';
 import { RegisterPage } from '../pages/register/register';
 import { ReviewStorePage } from '../pages/reviewStore/reviewStore';
 import { SettingPage } from '../pages/setting/setting';
+import { ShareAppPage } from '../pages/shareApp/shareApp';
 import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
 import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
@@ -137,6 +141,8 @@ export const firebaseConfig = {
     FavoritePage,
     MapPage,
     HomePage,
+    HelpPage,
+    HomeSelectorPage,
     ItemPage,
     LoginPage,
     LoginWithMailPage,
@@ -145,15 +151,17 @@ export const firebaseConfig = {
     RegisterPage,
     ReviewStorePage,
     SettingPage,
+ShareAppPage,
     UserPage,
     OrdersPage,
     OrderEditPage,
     StoreByCategoryPage,
     TableOpeningLandingPage,
+    AdminBookingCreatorPage
   ],
-  imports: [ 
-    FormsModule, 
+  imports: [
     MbscModule,
+    FormsModule,
     BrowserModule,
     IonicModule.forRoot(MyApp),
     AngularFireModule.initializeApp(firebaseConfig),
@@ -190,10 +198,12 @@ export const firebaseConfig = {
     ChatDetailPage,
     ChatsPage,
     MapPage,
+    HelpPage,
     CheckoutPage,
     CheckoutTAPage,
     FavoritePage,
     HomePage,
+    HomeSelectorPage,
     ItemPage,
     LoginPage,
     LoginWithMailPage,
@@ -202,11 +212,13 @@ export const firebaseConfig = {
     RegisterPage,
     ReviewStorePage,
     SettingPage,
+ShareAppPage,
     OrderEditPage,
     UserPage,
     OrdersPage,
     StoreByCategoryPage,
     TableOpeningLandingPage,
+    AdminBookingCreatorPage
   ],
   providers: [
     StatusBar,

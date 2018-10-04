@@ -14,6 +14,8 @@ import { OfferCuponProvider } from "../offerCupon/offerCupon";
 //import { TableMovementsProvider } from "../tableMovements/tableMovements";
 import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
@@ -63,23 +65,56 @@ export class UserProvider {
     this.currentUser = user;
   }
 
+  removeFirstLogin(){
+    this.currentUser.firstLogin = false;
+    this.update(this.currentUser);
+  }
+
   // register user
-  register(email, password) {
+  register(name, phone, email, password) {
     return Observable.create(observer => {
       this.afAuth.auth.createUserWithEmailAndPassword(email, password).then(authData => {
         this.add(authData.uid, {
           email: authData.email,
-          name: authData.email,
+          name: name,
+          phone: phone,
           photoUrl: DEFAULT_AVATAR,
-          firstLogin: true
+          firstLogin: true,
+          favorites: [],
+          offerCupons: [],
+          notificationsEnabled : false,
+          mailSubscriptionEnabled : false,
+          emailVerified: false
         });
 
+        console.log('voy a enviar email de verificacion, usuario : ', authData);
+        authData.sendEmailVerification().then(function() {
+          console.log('email enviado');
+          Swal({
+            type: 'success',
+            title: 'Cuenta Creada',
+            text: 'Revisa tu dirección de correo para validar tu cuenta Morfi',
+            showConfirmButton: false,
+            timer: 1200
+          });
+        }).catch(function(error) {
+          console.log('error al enviar mail');
+        });
         observer.next();
+
       }).catch(error => {
         observer.error(error);
       });
     });
   }
+
+  isMailVerified(){
+console.log('auth user ', this.authUser);
+    this.authUser.reload();
+
+    return this.authUser.emailVerified;
+  }
+
 
   add(uid: string, user: User) {
     console.log('customers/' + uid, user);
@@ -100,7 +135,7 @@ export class UserProvider {
     // set current user
 
     this.authUser = authData;
-
+console.log('auth user ', this.authUser);
     this.newCategoryProvider.init();
     this.offerCuponProvider.init();
     this.cartProvider.init(authData.uid);

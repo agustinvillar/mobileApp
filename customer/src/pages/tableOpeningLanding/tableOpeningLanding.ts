@@ -15,6 +15,8 @@ import { Cart } from "../../models/cart";
 import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import { Order } from "../../models/order";
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 /*
  Generated class for the LoginPage page.
@@ -108,26 +110,40 @@ export class TableOpeningLandingPage {
       }
 
     }
-    let alert = this.alertController.create({
+    Swal({
+      type: 'question',
       title: 'Cierre de Mesa',
-      subTitle: 'Seguro de cerrar tu mesa?',
-      buttons: [
-        {
-          text: 'Cancelar',
-          handler: data => {
-            console.log('Cancel clicked');
-          }
-        },
-        {
-          text: 'Cerrar',
-          handler: data => {
-              this.nav.push(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened});
-
-          }
-        }
-      ]
+      html: 'Seguro de cerrar tu mesa?',
+      showCancelButton: true,
+      showConfirmButton: true,
+      reverseButtons: true,
+      cancelButtonText: 'Cancelar',
+      cancelButtonColor: '#f14c13',
+      confirmButtonColor: '#4abdac',
+      confirmButtonText: 'Cerrar Mesa',
+    }).then((result) => {
+      this.nav.push(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened});
     });
-
-    alert.present();
+    // let alert = this.alertController.create({
+    //   title: 'Cierre de Mesa',
+    //   subTitle: 'Seguro de cerrar tu mesa?',
+    //   buttons: [
+    //     {
+    //       text: 'Cancelar',
+    //       handler: data => {
+    //         console.log('Cancel clicked');
+    //       }
+    //     },
+    //     {
+    //       text: 'Cerrar',
+    //       handler: data => {
+    //           this.nav.push(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened});
+    //
+    //       }
+    //     }
+    //   ]
+    // });
+    //
+    // alert.present();
   }
 }

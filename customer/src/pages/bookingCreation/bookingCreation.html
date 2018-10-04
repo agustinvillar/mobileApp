@@ -95,11 +95,34 @@
 
 
 <ion-footer class="cart-footer" padding>
+
+  <!-- <p>
+    <div  class="pull-left">
+      <ion-icon class ="text-2x" name="ios-people-outline" color="primary" (click)="decrement()">
+    </div>
+    <div  class="pull-center">
+      <ion-icon class ="text-2x" name="ios-calendar-outline" color="primary" (click)="decrement()">
+    </div>
+    <div  class="pull-left">
+      <ion-icon class ="text-2x" name="ios-clock-outline" color="primary" (click)="decrement()">
+    </div>
+  </p>
+  <p>
+    <div  class="pull-left">
+      this.customerNumber
+    </div>
+    <div  class="pull-center">
+      this.displayedDate
+    </div>
+    <div  class="pull-left">
+      this.selectedHour
+    </div>
+  </p> -->
     <div  class="pull-left">
       <h4 class = "text-1xPrimary">Mesa Para {{ customerNumber }} personas</h4>
       <h4 class = "text-1xPrimary">{{ displayedDate }}, {{ selectedHour }} hrs</h4>
     </div>
-    <div  class="pull-right">
+    <div  class="pull-right" style ="width: 10em;">
       <button ion-button block outline (click)="checkBeforeSaveBooking()" color="primary">
         ¡CREAR RESERVA!
       </button>

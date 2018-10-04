@@ -17,13 +17,15 @@ import { NotificationProvider } from "../providers/notification/notification";
 
 // import pages
 import { HomePage } from '../pages/home/home';
+import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 // import {CategoriesPage} from '../pages/categories/categories';
-// import {FavoritePage} from '../pages/favorite/favorite';
+import {AdminBookingCreatorPage} from '../pages/adminBookingCreator/adminBookingCreator';
 import { CartPage } from '../pages/cart/cart';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
 import {OfferPage} from '../pages/offer/offer';
 import { UserPage } from '../pages/user/user';
+import { HelpPage } from '../pages/help/help';
 import { SettingPage } from '../pages/setting/setting';
 //import { NewsPage } from '../pages/news/news';
 import { LoginPage } from '../pages/login/login';
@@ -49,7 +51,7 @@ export class MyApp {
       title: 'Inicio',
       icon: 'ios-home-outline',
       count: 0,
-      component: HomePage
+      component: HomeSelectorPage
     },
 
     {
@@ -98,6 +100,12 @@ export class MyApp {
       icon: 'ios-construct-outline',
       count: 0,
       component: SettingPage
+    },
+    {
+      title: 'Ayuda?',
+      icon: 'ios-help-circle-outline',
+      count: 0,
+      component: HelpPage
     },
 
     // {
@@ -154,7 +162,7 @@ export class MyApp {
               // set current user
               this.user = user;
               this.userProvider.setCurrentUser(user);
-              console.log("paso anterior a setear home");
+              console.log("firstLogin ", this.user.firstLogin);
               // if (this.user.hasTableOpened){
               //   this.nav.setRoot(TableOpeningLandingPage);
               //   this.subNoti();
@@ -162,7 +170,12 @@ export class MyApp {
               // else{
               //
               // }
+              if (this.user.firstLogin){
+              this.nav.setRoot(HomeSelectorPage);
+            }
+            else{
               this.nav.setRoot(HomePage);
+            }
               this.subNoti();
             } else {
               this.logout();

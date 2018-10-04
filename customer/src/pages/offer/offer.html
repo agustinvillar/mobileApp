@@ -22,70 +22,56 @@
 
 <ion-content class=" gray-bg">
   <ion-list>
-  <ion-item-sliding *ngFor="let cupon of user.offerCupons" >
-    <ion-item *ngIf="fromCheckout"  (click)="selectCupon(cupon)">
-      <div class="pull-center text-12xSec" text-center>
-        <span class = "text-12xSec pull-center" text-center *ngIf="cupon.discountNumber != 0">$ {{cupon.discountNumber}}</span>
-        <span class = "text-12xSec pull-center" text-center *ngIf="cupon.discountPercent != 0">{{cupon.discountPercent}} %</span>
-      </div>
-      <div class="pull-center" text-center>
-        <div class="pull-left text-12xSec" text-left>
-          <div class = "text-offer06Primary" >Código</div>
-          <div class = "text-offer06Gray" >{{cupon.code}}</div>
+    <ion-item-sliding *ngFor="let cupon of user.offerCupons" (click)="cuponInfo(cupon)" >
+      <ion-item *ngIf="fromCheckout"  (click)="selectCupon(cupon)">
+        <div class="pull-center text-12xSec" text-center>
+          <span class = "text-12xSec pull-center" text-center *ngIf="cupon.discountNumber != 0">$ {{cupon.discountNumber}}</span>
+          <span class = "text-12xSec pull-center" text-center *ngIf="cupon.discountPercent != 0">{{cupon.discountPercent}} %</span>
+        </div>
+        <div class="pull-center" text-center>
+          <div class="pull-left text-12xSec" text-left>
+            <div class = "text-offer06Primary" >Código</div>
+            <div class = "text-offer06Gray" >{{cupon.code}}</div>
+          </div>
+
+
+          <div class="pull-right text-12xSec" text-right>
+            <div class = "text-offer06Primary"  >Vence</div>
+            <div class = "text-offer06Gray" >{{cupon.validUntil}}</div>
+          </div>
+        </div>
+      </ion-item>
+      <ion-item *ngIf="!fromCheckout" >
+        <div class="pull-center text-12xSec" text-center>
+          <span class = "text-12xSec pull-center" text-center *ngIf="cupon.discountNumber != 0">$ {{cupon.discountNumber}}</span>
+          <span class = "text-12xSec pull-center" text-center *ngIf="cupon.discountPercent != 0">{{cupon.discountPercent}} %</span>
         </div>
 
+        <div class="pull-center" text-center>
+          <div class="pull-left text-12xSec" text-left>
+            <div class = "text-offer06Primary" >Código</div>
+            <div class = "text-offer06Gray" >{{cupon.code}}</div>
+          </div>
 
-        <div class="pull-right text-12xSec" text-right>
-          <div class = "text-offer06Primary"  >Vence</div>
-          <div class = "text-offer06Gray" >{{cupon.validUntil}}</div>
+            <ion-icon text-center class ="text-offerIcon" name="ios-information-circle-outline"></ion-icon>
+          
+
+          <div class="pull-right text-12xSec" text-right>
+            <div class = "text-offer06Primary"  >Vence</div>
+            <div class = "text-offer06Gray" >{{cupon.validUntil}}</div>
+          </div>
         </div>
-      </div>
-    </ion-item>
-    <ion-item *ngIf="!fromCheckout" >
-      <div class="pull-center text-12xSec" text-center>
-        <span class = "text-12xSec pull-center" text-center *ngIf="cupon.discountNumber != 0">$ {{cupon.discountNumber}}</span>
-        <span class = "text-12xSec pull-center" text-center *ngIf="cupon.discountPercent != 0">{{cupon.discountPercent}} %</span>
-      </div>
 
-      <div class="pull-center" text-center>
-        <div class="pull-left text-12xSec" text-left>
-          <div class = "text-offer06Primary" >Código</div>
-          <div class = "text-offer06Gray" >{{cupon.code}}</div>
-        </div>
-        <mbsc-button flat  id="show-bubble" (click)="cuponInfo(cupon)" text-center >
-          <ion-icon text-center class ="text-offerIcon" name="ios-information-circle-outline"></ion-icon>
-        </mbsc-button>
+      </ion-item>
 
-        <div class="pull-right text-12xSec" text-right>
-          <div class = "text-offer06Primary"  >Vence</div>
-          <div class = "text-offer06Gray" >{{cupon.validUntil}}</div>
-        </div>
-      </div>
-
-    </ion-item>
-
-    <ion-item-options side="right">
-      <button ion-button outline color="danger">
-        <ion-icon name="text"></ion-icon>
-        Eliminar
-      </button>
-    </ion-item-options>
-  </ion-item-sliding>
-</ion-list>
-
-<mbsc-popup [options]="bubbleSettings" #bubbleDemo="mobiscroll">
-        <div class="mbsc-align-center mbsc-padding">
-            <ion-icon class = "text-3x" name="ios-cash-outline" color = "green" ></ion-icon>
-            <h4 class="text-1.1xPrimary" color ="primary">Tu cupón</h4>
-            <p *ngIf="selectedCupon != undefined">Código: {{selectedCupon.code}}</p>
-            <p *ngIf="selectedCupon != undefined">Descripción: {{selectedCupon.description}}</p>
-            <p *ngIf="selectedCupon != undefined">Descuento: $ {{selectedCupon.discountNumber}}</p>
-            <p *ngIf="selectedCupon != undefined">Vence: {{selectedCupon.validUntil}}</p>
-            <p *ngIf="selectedCupon != undefined && selectedCupon.active">Cupón Activo</p>
-            <p *ngIf="selectedCupon != undefined && !selectedCupon.active">Cupón Vencido</p>
-
-        </div>
-    </mbsc-popup>
+      <ion-item-options side="right">
+        <button ion-button outline color="danger" (click)="deleteCupon(cupon)" >
+          <ion-icon name="text"></ion-icon>
+          Eliminar
+        </button>
+      </ion-item-options>
+    </ion-item-sliding>
+  </ion-list>
 </ion-content>
 
 

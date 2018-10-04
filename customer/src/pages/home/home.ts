@@ -11,6 +11,8 @@ import { TableProvider } from "../../providers/table/table";
 import { CategoryProvider } from "../../providers/category/category";
 import { MapPage } from '../map/map';
 import { User } from "../../models/user";
+import { BookingInstance } from "../../models/BookingInstance";
+import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import { FiltersPage } from '../filters/filters';
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
@@ -55,10 +57,11 @@ export class HomePage {
   isOpenFilter: boolean = false;
   hasAvailabilityFilter: boolean = false;
   orderFilter: string = "Nombre";
+  favoritesFilter : boolean = false;
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
-    public tableProdiver: TableProvider,private geolocation: Geolocation, public loadingCtrl: LoadingController) {
+    public tableProdiver: TableProvider, private geolocation: Geolocation, public loadingCtrl: LoadingController) {
       let loading = this.loadingCtrl.create({
         content: 'Cargando Restaurantes...'
       });
@@ -81,6 +84,7 @@ export class HomePage {
 
         });
     }
+    console.log("verificado por mail : " , userProvider.isMailVerified());
     this.staticStoreProvider = storeProvider;
     this.staticCategoryProvider = categoryProvider;
 
@@ -160,9 +164,16 @@ export class HomePage {
     }
 
     filterByFav(){
-      this.stores = this.stores.filter((store) => {
-      return (store.isFav == true);
-    });
+      this.favoritesFilter = !this.favoritesFilter;
+      if (this.favoritesFilter){
+        this.stores = this.stores.filter((store) => {
+        return (store.isFav == true);
+      });
+    }
+    else{
+      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
+    }
+
     }
 
     showCategoriesFilters(){
@@ -284,8 +295,10 @@ export class HomePage {
             this.stores[key].distanceFromUser = this.financial(distanceCalulated);
             // let storeLatLng = {lat: this.stores[key].lat, lng: this.stores[key].long};
             //bring favorites
+            console.log("store ", this.stores[key]);
+            this.calculateBookingHours(this.stores[key]);
 
-            if (this.user.favorites.length > 0){
+            if (this.user.favorites != undefined && this.user.favorites.length > 0){
             this.stores[key].isFav = this.user.favorites.includes(value.id);
             }
             categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
@@ -295,7 +308,40 @@ export class HomePage {
       if (loading != undefined){
         loading.dismiss();
       }
-     }
+  }
+
+  saveBookingHours
+
+  calculateBookingHours(store: Store){
+    let timeIntervals = 0;
+    let hourDiference = moment.utc(moment(store.closes, "hh:mm").diff(moment(store.open, "hh:mm"))).format("HH:mm");
+    let hourDiferenceSplitted = hourDiference.split(":");
+    let myHash = {};
+    if (hourDiferenceSplitted[1] == "30"){
+      timeIntervals++;
+    }
+    timeIntervals = timeIntervals + Number(hourDiferenceSplitted[0]) * 2;
+
+    let tablesCapacity = [];
+    store.tables.forEach((value, key) => {
+      let foundedElements = tablesCapacity.find(e => e.tableCapacity === store.tables[key].capacity);
+      if (foundedElements != undefined){
+        foundedElements.quantity++;
+        let newArray = tablesCapacity.filter(e => e.quantity === store.tables[key].capacity);
+        newArray.push(foundedElements);
+        tablesCapacity = newArray;
+      }
+      else{
+        let element: BookingInstance = {
+            tableCapacity: store.tables[key].capacity,
+            quantity: 1
+        };
+        tablesCapacity.push(element);
+      }
+    });
+
+    console.log("capacidades ", tablesCapacity);
+  }
 
   distance(lat1, lon1, lat2, lon2) {
      let p = 0.017453292519943295;    // Math.PI / 180
@@ -392,7 +438,10 @@ export class HomePage {
       this.userProvider.update(this.user);
     }
 
-  
+    restauratsMap(){
+      this.nav.push(MapPage, {stores: this.stores});
+    }
+
   // storeTypeChanged(ev: any ){
   //   let loading = this.loadingCtrl.create({
   //     content: 'Cargando Restaurantes...'

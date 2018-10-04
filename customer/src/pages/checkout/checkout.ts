@@ -1,13 +1,15 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams } from 'ionic-angular';
 import { HomePage } from "../home/home";
-import { CheckoutLandingPage } from "../checkoutLanding/checkoutLanding";
+import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { Cart } from "../../models/cart";
 import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import { TableProvider } from "../../providers/table/table";
 import { OrderProvider } from "../../providers/order/order";
 import { CartProvider } from "../../providers/cart/cart";
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 /*
  Generated class for the LoginPage page.
@@ -84,26 +86,44 @@ export class CheckoutPage {
     this.address = ""+this.tableOpening.tableNumber;
     this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined);
 
-    // show alert
-    let alert = this.alertController.create({
-      title: 'Listo',
-      subTitle: 'Tu pedido fue realizado!',
-      buttons: [
-        {
-          text: 'OK',
-          handler: data => {
-            // clear cart
-            console.log('Limpio el carrito');
-             this.cartProvider.emptyCart();
-            // back to home page
-            console.log('redirijo al landing');
-            this.nav.setRoot(CheckoutLandingPage, {cart: this.cart, store: this.store, tableOpening: this.tableOpening});
-          }
-        }
-      ]
+    Swal({
+      type: 'success',
+      title: 'Tu pedido fue realizado!',
+      html: '<p style="text-align: center;"><strong>Tu pedido ha sido creado y esta a la espera de confirmaci&oacute;n del restaurante!</strong></p>'+
+		'<p style="text-align: center;">Podras ver los cambios de estado de tu pedido bajo la seccion de Tus Ordenenes. De todas formas, te enviaremos notificaciones cuando el estado sea actualizado.&nbsp;</p>'+
+		'<p style="text-align: center;">Recuerda que siempre puedes pedir asistencia de un mozo!</p>',
+      showConfirmButton: true,
+      confirmButtonColor: '#4abdac',
+      confirmButtonText: 'OK',
+    }).then((result) => {
+      console.log('Limpio el carrito');
+       this.cartProvider.emptyCart();
+      // back to home page
+      console.log('redirijo al landing');
+      this.nav.setRoot(TableOpeningLandingPage, {store: this.store, tableOpening: this.tableOpening});
+      // this.nav.setRoot(CheckoutLandingPage, {cart: this.cart, store: this.store, tableOpening: this.tableOpening});
     });
 
-    alert.present();
+    // show alert
+    // let alert = this.alertController.create({
+    //   title: 'Listo',
+    //   subTitle: 'Tu pedido fue realizado!',
+    //   buttons: [
+    //     {
+    //       text: 'OK',
+    //       handler: data => {
+    //         // clear cart
+    //         console.log('Limpio el carrito');
+    //          this.cartProvider.emptyCart();
+    //         // back to home page
+    //         console.log('redirijo al landing');
+    //         this.nav.setRoot(CheckoutLandingPage, {cart: this.cart, store: this.store, tableOpening: this.tableOpening});
+    //       }
+    //     }
+    //   ]
+    // });
+    //
+    // alert.present();
   }
 
   // enable editing info

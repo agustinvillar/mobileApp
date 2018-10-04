@@ -6,11 +6,9 @@ import { User } from "../../models/user";
 import { OfferCupon } from "../../models/offerCupon";
 import { UserProvider } from "../../providers/user/user";
 import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
-import { mobiscroll } from '@mobiscroll/angular';
+import Swal from 'sweetalert2'
+declare let swal: any;
 
-mobiscroll.settings = {
-    theme: 'ios'
-};
 
 /*
  Generated class for the LoginPage page.
@@ -23,21 +21,6 @@ mobiscroll.settings = {
   templateUrl: 'offer.html'
 })
 export class OfferPage {
-  @ViewChild('bubbleDemo')
-    myRef: any;
-
-
-
-  bubbleSettings: any = {
-        display: 'bubble',
-        anchor: '#show-bubble .mbsc-btn',
-        layout: 'liquid',
-        // buttons: [{
-        //         text: 'OK',
-        //     }
-        //
-        // ]
-    };
 
   // items
   user: User;
@@ -80,51 +63,34 @@ export class OfferPage {
 
             console.log('cupon: ',validCupon);
             if (validCupon == undefined){
-              let alert = this.alertController.create({
-                title: 'Error',
-                message: 'Cupón no valido',
-                buttons: [
-                  {
-                    text: 'OK',
-                    handler: data => {
-                    }
-                  }
-                ]
+              Swal({
+                type: 'error',
+                title: 'El cupón no es válido',
+                showConfirmButton: false,
+                timer: 1200
               });
-
-              alert.present();
             }
             else{
               let sameCupon = this.user.offerCupons.find(e => e.id === validCupon.id);
               if (sameCupon == undefined){
                 this.user.offerCupons.push(validCupon);
                 this.userProvider.update(this.user);
+                Swal({
+                  type: 'success',
+                  title: 'Disfruta tu descruento',
+                  showConfirmButton: false,
+                  timer: 1200
+                });
               }
               else{
-                  let alert = this.alertController.create({
-                    title: 'Error',
-                    message: 'Cupón ya utilizado',
-                    buttons: [
-                      {
-                        text: 'OK',
-                        handler: data => {
-                        }
-                      }
-                    ]
-                  });
-
-                  alert.present();
+                Swal({
+                  type: 'error',
+                  title: 'Cupón ya utilizado',
+                  showConfirmButton: false,
+                  timer: 1200
+                });
             }
           }
-            // let variations = [];
-            // let size = this.size == undefined ? null : this.item.sizes[this.size];
-            //
-            // this.item.variations.forEach(vr => {
-            //   if (vr.checked) {
-            //     variations.push(vr);
-            //   }
-            // });
-
           }
         }
       ]
@@ -138,15 +104,22 @@ export class OfferPage {
   }
 
   cuponInfo(cupon: OfferCupon){
-    let loading = this.loadingCtrl.create({
-      content: 'Cargando Cupón...'
-    });
-
-    loading.present();
     this.selectedCupon = cupon;
     console.log("Cupon seleccionado ", this.selectedCupon);
-    this.myRef.instance.show();
-    loading.dismiss();
+    Swal({
+    title:'<span style="color:#f14c13">Tu Cupón<span>',
+    type:'info',
+    html:
+      '<p> Código: '+ this.selectedCupon.code + ' </p>'+
+      '<p> Descripción: '+ this.selectedCupon.description  + ' </p>'+
+      '<p> Descuento: $'+ this.selectedCupon.discountNumber  + ' </p>'+
+      '<p> Vence: '+ this.selectedCupon.validUntil + ' </p>',
+      confirmButtonText:
+        '<i class="fa fa-thumbs-up"></i> Genial!',
+      confirmButtonColor: '#f14c13',
+  })
+    // this.myRef.instance.show();
+    // loading.dismiss();
   }
 
   // apply and hide modal
@@ -154,6 +127,13 @@ export class OfferPage {
     if(this.fromCheckout){
       this.viewCtrl.dismiss(cupon);
     }
+  }
 
+  deleteCupon(cupon: OfferCupon){
+    console.log('cupon recibido ', cupon);
+    let newCuponArray = this.user.offerCupons.filter(e => e.code !== cupon.code);
+    console.log('cupones ', newCuponArray);
+    this.user.offerCupons = newCuponArray;
+    this.userProvider.update(this.user);
   }
 }

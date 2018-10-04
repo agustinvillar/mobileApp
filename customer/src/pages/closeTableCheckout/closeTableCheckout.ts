@@ -14,6 +14,8 @@ import moment from 'moment';
 import { LoadingController } from 'ionic-angular';
 import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -79,22 +81,30 @@ export class CloseTableCheckoutPage {
     this.segmentChanged();
     if (this.propina.length == 0|| this.propina == undefined) {
       // show alert
-      let alert = this.alertController.create({
-        title: 'Atención',
-        subTitle: 'Seleccione propina por favor',
-        buttons: ['OK']
+        Swal({
+      title: '<strong>Propina</strong>',
+      type: 'warning',
+      html:
+        'Seleccione propina por favor.',
+      showCloseButton: true,
+      focusConfirm: false,
+      confirmButtonText:'OK',
+      confirmButtonColor: '#f14c13',
       });
-      alert.present();
       return false;
     }
     if (this.payMethod.length == 0|| this.payMethod == undefined) {
       // show alert
-      let alert = this.alertController.create({
-        title: 'Atención',
-        subTitle: 'Seleccione método de pago por favor',
-        buttons: ['OK']
+        Swal({
+      title: '<strong>Pago</strong>',
+      type: 'warning',
+      html:
+        'Seleccione método de pago por favor.',
+      showCloseButton: true,
+      focusConfirm: false,
+      confirmButtonText:'OK',
+      confirmButtonColor: '#f14c13',
       });
-      alert.present();
       return false;
     }
     this.presentLoadingText();
@@ -104,7 +114,7 @@ export class CloseTableCheckoutPage {
     this.cartProvider.clearCart();
     console.log('voy a cerrar el opening');
 
-    this.presentPaymentConfirmation();
+    //this.presentPaymentConfirmation();
     if (this.promotionalCode != undefined){
       this.tableOpening.discountAmmount = this.discountAmmount;
       this.tableOpening.propina = this.totalToPayWithPropina - this.totalToPay;
@@ -137,12 +147,19 @@ export class CloseTableCheckoutPage {
 
   presentLoadingText() {
     let loading = this.loadingCtrl.create({
-      content: 'Cerrando Mesa...'
+      content: 'Confirmando Pago...'
     });
 
     loading.present();
     setTimeout(() => {
       loading.dismiss();
+      Swal({
+        type: 'success',
+        title: 'Tu pago ha sido confirmado.',
+        showConfirmButton: false,
+        timer: 1200
+      });
+
     }, 3000);
   }
 

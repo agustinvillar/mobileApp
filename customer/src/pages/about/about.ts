@@ -7,6 +7,8 @@ import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
 import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 declare var google: any;
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 /*
  Generated class for the LoginPage page.
@@ -81,47 +83,33 @@ export class AboutPage {
   // opens the table
   openTable(store) {
     if (this.isOpen == false){
-      let alert1 = this.alertCtrl.create({
-        title: 'Resto Cerrado',
-        subTitle: 'El restaurante se encuentra cerrado. Deseas realizar el pedido igualmente?',
-        buttons: [
-          {
-            text: 'Cancelar',
-            handler: data => {
-              console.log('Cancel clicked');
-            }
-          },
-          {
-            text: 'Take Away',
-            handler: data => {
-              this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
-            }
-          }
-        ]
-      });
-      alert1.present();
+      Swal({
+        title: 'Cerrado!',
+        text: 'El restaurante se encuentra cerrado. Deseas realizar el pedido Take Away?',
+        type: 'warning',
+        showConfirmButton: true,
+        confirmButtonColor: '#f14c13',
+        confirmButtonText: 'OK'
+      }).then((result) => {
+        if (result.value) {
+          this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
+        }
+      })
     }
     else{
       if (this.store.hasAvailability == false){
-        let alert2 = this.alertCtrl.create({
-          title: 'Atención',
-          subTitle: 'El restaurante se encuentra repleto. Se continuara con Take Away',
-          buttons: [
-            {
-              text: 'Cancelar',
-              handler: data => {
-                console.log('Cancel clicked');
-              }
-            },
-            {
-              text: 'Take Away',
-              handler: data => {
-                this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
-              }
-            }
-          ]
-        });
-        alert2.present();
+        Swal({
+          title: 'Sin Disponibilidad',
+          text: 'El restaurante se encuentra repleto. Se continuara con Take Away.',
+          type: 'warning',
+          showConfirmButton: true,
+          confirmButtonColor: '#f14c13',
+          confirmButtonText: 'OK'
+        }).then((result) => {
+          if (result.value) {
+            this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
+          }
+        })
       }
       else{
         this.geolocation.getCurrentPosition().then((resp) => {
@@ -131,29 +119,42 @@ export class AboutPage {
           let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
           this.store.distanceFromUser = this.financial(distanceCalulated);
 
-          if (this.store.distanceFromUser <= 5){ //0.03
-            let alert3 = this.alertCtrl.create({
-              title: 'Abrir Resto',
-              subTitle: 'Te encuentras cerca del restaurante. Abrir mesa o Take Away?',
-              buttons: [
-                {
-                  text: 'Take Away',
-                  handler: data => {
-                    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
-                  }
-                },
-                {
-                  text: 'Abrir Mesa',
-                  handler: data => {
-                    this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
-                  }
+          if (this.store.distanceFromUser <= 500){ //0.03
+
+              Swal({
+                title: 'Abrir Resto',
+                text: "Te encuentras cerca del restaurante. Abrir mesa o Take Away?",
+                type: 'question',
+                showCancelButton: true,
+                showConfirmButton: true,
+                reverseButtons: true,
+                cancelButtonColor: '#f14c13',
+                confirmButtonColor: '#4abdac',
+                cancelButtonText: 'Take Away',
+                confirmButtonText: 'Abrir Mesa',
+                allowOutsideClick: false,
+              }).then((result) => {
+                if (result.value) {
+                  this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
                 }
-              ]
-            });
-            alert3.present();
+                else{
+                  this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
+                }
+              })
           }
           else{
-              this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
+            Swal({
+              title: 'Take Away',
+              text: "Continuar con Take Away?",
+              type: 'question',
+              showConfirmButton: true,
+              confirmButtonColor: '#f14c13',
+              confirmButtonText: 'OK'
+            }).then((result) => {
+              if (result.value) {
+                this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
+              }
+            })
           }
         });
       }
@@ -188,23 +189,6 @@ export class AboutPage {
       },
       mapTypeId: google.maps.MapTypeId.ROADMAP
   };
-
-  // var head = document.getElementsByTagName('head')[0];
-  //
-  // // Save the original method
-  // var insertBefore = head.insertBefore;
-  //
-  // // Replace it!
-  // head.insertBefore = function (newElement, referenceElement) {
-  //
-  //     if (newElement.href && newElement.href.indexOf('//fonts.googleapis.com/css?family=Roboto') > -1) {
-  //
-  //         console.info('Prevented Roboto from loading!');
-  //         return;
-  //     }
-  //
-  //     insertBefore.call(head, newElement, referenceElement);
-  // };
 
    this.map = new google.maps.Map(mapEle, myOptions);
 

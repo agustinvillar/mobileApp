@@ -29,6 +29,7 @@ export class CartProvider {
       total: 0,
       userId: null
     };
+    console.log("el carrito: ", this.cart);
   }
 
   getCartUserId(){
@@ -164,6 +165,8 @@ export class CartProvider {
   }
 
   save() {
+    console.log("el carrito, 168, : ",this.cart);
+    console.log("el user es, 169, : ",this.userId);
     this.afs.doc('carts/' + this.userId).set(this.cart);
   }
 

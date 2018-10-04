@@ -8,6 +8,8 @@ import { TableOpening } from "../../models/tableOpening";
 import { StoreFeedback } from "../../models/storeFeedback";
 import { HomePage } from "../home/home";
 import moment from 'moment';
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 /*
  Generated class for the LoginPage page.
@@ -75,6 +77,12 @@ export class ReviewStorePage {
     this.store.rating = this.calculateTotalStoreScore();
     this.store.price =  this.calculateTotalStorePrice();
     this.storeProvider.update(this.store);
+    Swal({
+      type: 'success',
+      title: 'Gracias por usar Morfi!',
+      showConfirmButton: false,
+      timer: 1200
+    });
     this.nav.setRoot(HomePage);
   }
 

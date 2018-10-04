@@ -37,19 +37,6 @@
           <div class="clear"></div>
         </div>
 
-        <div margin-top>
-          <ion-badge *ngIf="isOpen == true" color="favorite" >ABIERTO AHORA</ion-badge>
-          <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
-          {{ store.open }}h a {{ store.closes }}h
-          <div>
-            {{ store.commentNumber }} Comentarios &bull;
-            <div *ngIf="store.costPerPerson < 200"> $</div>
-            <div *ngIf="store.costPerPerson >= 200 && store.costPerPerson < 400"> $$</div>
-            <div *ngIf="store.costPerPerson >= 400 && store.costPerPerson < 700"> $$$</div>
-            <div *ngIf="store.costPerPerson >= 700 && store.costPerPerson < 1000"> $$$$</div>
-            <div *ngIf="store.costPerPerson >= 1000"> $$$$$</div>
-          </div>
-        </div>
 
     </div>
   </div>

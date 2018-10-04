@@ -18,6 +18,8 @@ export class RegisterPage {
   email: any;
   password: any;
   confirmPassword: any;
+  name: any;
+  phone: any;
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
               public loadingProvider: LoadingProvider) {
@@ -43,8 +45,13 @@ export class RegisterPage {
 
     this.loadingProvider.present('Cargando...');
 
-    this.userProvider.register(this.email, this.password).subscribe(authData => {
+    this.userProvider.register(this.name, this.phone, this.email, this.password).subscribe(authData => {
       this.loadingProvider.dismiss();
+//       firebase.auth().currentUser.sendEmailVerification().then(function() {
+// console.log("mail enviado");
+// }, function(error) {
+//  // An error happened.
+// });
       // this.navCtrl.setRoot(HomePage);
     }, error => {
       this.loadingProvider.dismiss();
@@ -52,8 +59,11 @@ export class RegisterPage {
         message: error.message,
         buttons: ['OK']
       });
+
       alert.present();
     });
+    // this.userProvider.sendVerificationMail();
+    this.loadingProvider.dismiss();
   }
 
   // go to login page
