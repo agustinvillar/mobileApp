@@ -37,6 +37,7 @@ export class HomeSelectorPage {
   // list of restaurant
   user: User;
   stores: any;
+  backgroundImage = 'assets/img/restaurantes-79.jpg';
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
