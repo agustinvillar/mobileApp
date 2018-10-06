@@ -16,6 +16,7 @@ import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import { FiltersPage } from '../filters/filters';
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
+import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
 import firebase from 'firebase';
@@ -58,6 +59,7 @@ export class HomePage {
   hasAvailabilityFilter: boolean = false;
   orderFilter: string = "Nombre";
   favoritesFilter : boolean = false;
+  storesToOpenTable = [];
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
@@ -283,7 +285,7 @@ export class HomePage {
   initializeItems(storeProvider, categoryProvider, loading) {
 
         storeProvider.all().subscribe(snapshot => {
-
+          this.storesToOpenTable = [];
           this.stores = snapshot;
           // let userLatLng = {lat: this.user.lat, lng: this.user.long};
           // convert children categories to array
@@ -302,8 +304,18 @@ export class HomePage {
             this.stores[key].isFav = this.user.favorites.includes(value.id);
             }
             categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
+
+            console.log("distancia ,",this.stores[key].distanceFromUser <= 0.1);
+
+            console.log("disponible ,",this.stores[key].hasAvailability == true);
+            if (this.stores[key].distanceFromUser <= 0.1  && this.stores[key].hasAvailability == true){
+              console.log("se guarda ,",this.stores[key]);
+              this.storesToOpenTable.push(this.stores[key]);
+            }
+
           });
-          console.log("stores ,",this.stores);
+
+          console.log("stores para abrir mesa ,",this.storesToOpenTable);
       });
       if (loading != undefined){
         loading.dismiss();
@@ -442,6 +454,9 @@ export class HomePage {
       this.nav.push(MapPage, {stores: this.stores});
     }
 
+    openTable(store) {
+    this.nav.push(TableOpeningPage, {store: store, isTakeAway: false});
+  }
   // storeTypeChanged(ev: any ){
   //   let loading = this.loadingCtrl.create({
   //     content: 'Cargando Restaurantes...'

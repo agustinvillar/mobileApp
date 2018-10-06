@@ -93,7 +93,7 @@
   <ion-datetime displayFormat="HH:mm" pickerFormat="HH:mm" [(ngModel)]="myDate"></ion-datetime>
 </ion-title>
 <ion-buttons end>
-  <button ion-button outline (click)="openTable(store)" color="primary">
+  <button ion-button outline (click)="openTable(store)" color="primary" [disabled]="isOpen == false">
     ABRIR MESA!
   </button>
 </ion-buttons>

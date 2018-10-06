@@ -80,85 +80,90 @@ export class AboutPage {
     this.nav.push(BookingCreationPage, {store: store});
   }
 
+  openTakeAway(store){
+    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
+  }
+
   // opens the table
   openTable(store) {
-    if (this.isOpen == false){
-      Swal({
-        title: 'Cerrado!',
-        text: 'El restaurante se encuentra cerrado. Deseas realizar el pedido Take Away?',
-        type: 'warning',
-        showConfirmButton: true,
-        confirmButtonColor: '#f14c13',
-        confirmButtonText: 'OK'
-      }).then((result) => {
-        if (result.value) {
-          this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
-        }
-      })
-    }
-    else{
-      if (this.store.hasAvailability == false){
-        Swal({
-          title: 'Sin Disponibilidad',
-          text: 'El restaurante se encuentra repleto. Se continuara con Take Away.',
-          type: 'warning',
-          showConfirmButton: true,
-          confirmButtonColor: '#f14c13',
-          confirmButtonText: 'OK'
-        }).then((result) => {
-          if (result.value) {
-            this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
-          }
-        })
-      }
-      else{
-        this.geolocation.getCurrentPosition().then((resp) => {
-          let lat = resp.coords.latitude;
-          let long = resp.coords.longitude;
-
-          let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
-          this.store.distanceFromUser = this.financial(distanceCalulated);
-
-          if (this.store.distanceFromUser <= 500){ //0.03
-
-              Swal({
-                title: 'Abrir Resto',
-                text: "Te encuentras cerca del restaurante. Abrir mesa o Take Away?",
-                type: 'question',
-                showCancelButton: true,
-                showConfirmButton: true,
-                reverseButtons: true,
-                cancelButtonColor: '#f14c13',
-                confirmButtonColor: '#4abdac',
-                cancelButtonText: 'Take Away',
-                confirmButtonText: 'Abrir Mesa',
-                allowOutsideClick: false,
-              }).then((result) => {
-                if (result.value) {
-                  this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
-                }
-                else{
-                  this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
-                }
-              })
-          }
-          else{
-            Swal({
-              title: 'Take Away',
-              text: "Continuar con Take Away?",
-              type: 'question',
-              showConfirmButton: true,
-              confirmButtonColor: '#f14c13',
-              confirmButtonText: 'OK'
-            }).then((result) => {
-              if (result.value) {
-                this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
-              }
-            })
-          }
-        });
-      }
-    }
+  this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
+    // if (this.isOpen == false){
+    //   Swal({
+    //     title: 'Cerrado!',
+    //     text: 'El restaurante se encuentra cerrado. Deseas realizar el pedido Take Away?',
+    //     type: 'warning',
+    //     showConfirmButton: true,
+    //     confirmButtonColor: '#f14c13',
+    //     confirmButtonText: 'OK'
+    //   }).then((result) => {
+    //     if (result.value) {
+    //       this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
+    //     }
+    //   })
+    // }
+    // else{
+    //   if (this.store.hasAvailability == false){
+    //     Swal({
+    //       title: 'Sin Disponibilidad',
+    //       text: 'El restaurante se encuentra repleto. Se continuara con Take Away.',
+    //       type: 'warning',
+    //       showConfirmButton: true,
+    //       confirmButtonColor: '#f14c13',
+    //       confirmButtonText: 'OK'
+    //     }).then((result) => {
+    //       if (result.value) {
+    //         this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
+    //       }
+    //     })
+    //   }
+    //   else{
+    //     this.geolocation.getCurrentPosition().then((resp) => {
+    //       let lat = resp.coords.latitude;
+    //       let long = resp.coords.longitude;
+    //
+    //       let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
+    //       this.store.distanceFromUser = this.financial(distanceCalulated);
+    //
+    //       if (this.store.distanceFromUser <= 500){ //0.03
+    //
+    //           Swal({
+    //             title: 'Abrir Resto',
+    //             text: "Te encuentras cerca del restaurante. Abrir mesa o Take Away?",
+    //             type: 'question',
+    //             showCancelButton: true,
+    //             showConfirmButton: true,
+    //             reverseButtons: true,
+    //             cancelButtonColor: '#f14c13',
+    //             confirmButtonColor: '#4abdac',
+    //             cancelButtonText: 'Take Away',
+    //             confirmButtonText: 'Abrir Mesa',
+    //             allowOutsideClick: false,
+    //           }).then((result) => {
+    //             if (result.value) {
+    //               this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
+    //             }
+    //             else{
+    //               this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
+    //             }
+    //           })
+    //       }
+    //       else{
+    //         Swal({
+    //           title: 'Take Away',
+    //           text: "Continuar con Take Away?",
+    //           type: 'question',
+    //           showConfirmButton: true,
+    //           confirmButtonColor: '#f14c13',
+    //           confirmButtonText: 'OK'
+    //         }).then((result) => {
+    //           if (result.value) {
+    //             this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
+    //           }
+    //         })
+    //       }
+    //     });
+    //   }
+    // }
   }
 
   goToMap(store) {

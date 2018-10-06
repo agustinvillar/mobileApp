@@ -7,6 +7,8 @@ import { CategoriesPage } from "../categories/categories";
 import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import moment from 'moment';
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 
 /*
@@ -59,6 +61,12 @@ export class TableOpeningPage {
         { text: '10', value: '10' }
       ]
     }];
+    if (this.isOpen == false){
+      Swal({
+        title: 'El restaurante se encuentra cerrado!',
+        type: 'warning'
+      });
+    }
   }
 
   // shows resto details

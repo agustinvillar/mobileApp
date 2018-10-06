@@ -26,10 +26,21 @@ export class MapPage {
   userLat: any;
   userLong: any;
   selectedStore: any;
+  fromBooking = false;
 
   constructor(public nav: NavController, public platform: Platform, public navParams: NavParams, private geolocation: Geolocation, public loadingCtrl: LoadingController) {
     this.stores = this.navParams.get('stores');
-    this.store = this.stores[0];
+    this.store = this.navParams.get('bookingStore');
+
+    if (this.stores != undefined){
+      this.store = this.stores[0];
+    }
+    else{
+      this.stores = [];
+      this.stores.push(this.store);
+      this.fromBooking = true;
+    }
+
     this.geolocation.getCurrentPosition().then((resp) => {
       this.userLat = resp.coords.latitude;
       this.userLong = resp.coords.longitude;
@@ -86,40 +97,32 @@ export class MapPage {
 
       marker.setMap(this.map);
 
-      google.maps.event.addListener(marker, 'click', () => {
-        this.selectedStore = this.stores[i];
-        Swal({
-        title:'<span style="color:#f14c13">'+this.selectedStore.name+'<span>',
-        imageUrl: this.selectedStore.photo,
-        imageWidth: 400,
-        imageHeight: 130,
-        html:
-          '<p>'+this.selectedStore.address+', ' + this.selectedStore.city+'</p>'+
-          '<p> Horario: '+ this.selectedStore.open +' A ' + this.selectedStore.closes + ' hrs </p>'+
-          '<p> Especialidad: '+ this.selectedStore.speciality  + ' </p>'+
-          '<p> Costo por Persona: $'+ this.selectedStore.costPerPerson  + ' </p>',
-        showCloseButton: true,
-        focusConfirm: false,
-        confirmButtonText:
-          'Ver Lugar',
-        confirmButtonAriaLabel: 'Thumbs up, great!',
-        confirmButtonColor: '#f14c13',
-      }).then((result) => {
-        if (result.value) {
-          this.nav.push(AboutPage, {store: this.selectedStore});
-        }
-      })
-        ;});
-      // google.maps.event.addListenerOnce(this.map, 'idle', () => {
-      //   let marker = new google.maps.Marker({
-      //     position: restoPosition,
-      //     map: this.map,
-      //     label: this.stores[i].name,
-      //     icon: "assets/icon/map-marker-2-48.ico",
-      //     animation:google.maps.Animation.DROP
-      //   });
-      //   mapEle.classList.add('show-map');
-      // });
+      if (!this.fromBooking){
+        google.maps.event.addListener(marker, 'click', () => {
+          this.selectedStore = this.stores[i];
+          Swal({
+          title:'<span style="color:#f14c13">'+this.selectedStore.name+'<span>',
+          imageUrl: this.selectedStore.photo,
+          imageWidth: 400,
+          imageHeight: 130,
+          html:
+            '<p>'+this.selectedStore.address+', ' + this.selectedStore.city+'</p>'+
+            '<p> Horario: '+ this.selectedStore.open +' A ' + this.selectedStore.closes + ' hrs </p>'+
+            '<p> Especialidad: '+ this.selectedStore.speciality  + ' </p>'+
+            '<p> Costo por Persona: $'+ this.selectedStore.costPerPerson  + ' </p>',
+          showCloseButton: true,
+          focusConfirm: false,
+          confirmButtonText:
+            'Ver Lugar',
+          confirmButtonAriaLabel: 'Thumbs up, great!',
+          confirmButtonColor: '#f14c13',
+        }).then((result) => {
+          if (result.value) {
+            this.nav.push(AboutPage, {store: this.selectedStore});
+          }
+        })
+          ;});
+      }
     }
   }
 

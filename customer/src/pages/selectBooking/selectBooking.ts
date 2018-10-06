@@ -108,7 +108,7 @@ export class SelectBookingPage {
 
 
   goToMap(store) {
-    this.nav.push(MapPage, {store: store});
+    this.nav.push(MapPage, {bookingStore: store});
   }
 
   cancelBooking(bookingId){
