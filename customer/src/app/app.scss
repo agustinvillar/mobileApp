@@ -129,9 +129,19 @@
   color: color($colors, primary);
 }
 
+.text-1.6xPrimary {
+  font-size: 2.2em;
+  color: color($colors, primary);
+}
+
+
 .text-1.1xGreen{
   font-size: 1.1em;
   color: color($colors, green);
+}
+
+.margin-homeCards{
+    margin-top: 0.3em;
 }
 
 .text-08Gray {
@@ -171,6 +181,11 @@
   padding-top: 10px;
   color: color($colors, tunned-gray);
 
+}
+
+.searchBox{
+  padding-bottom: 3px;
+  background-color: color($colors, primary);
 }
 
 .text-about {
@@ -460,6 +475,7 @@ ion-slides[pager] {
     color: #999999;
   }
 }
+
 
 // .jp-card-container {
 //

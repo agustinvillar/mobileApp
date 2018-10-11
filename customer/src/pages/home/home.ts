@@ -59,7 +59,18 @@ export class HomePage {
   hasAvailabilityFilter: boolean = false;
   orderFilter: string = "Nombre";
   favoritesFilter : boolean = false;
+  closeChipFilter : boolean = false;
+  starChipFilter : boolean = false;
+  takeAwayChipFilter: boolean = false;
   storesToOpenTable = [];
+  filtersArray = ['hola', 'manola'];
+
+  ClosefilterButtonColor : string = '#ffa07a';
+  ClosefilterButtonTextColor : string = '#ffffff';
+  StarfilterButtonColor : string = '#ffa07a';
+  StarfilterButtonTextColor : string = '#ffffff';
+  TAfilterButtonColor : string = '#ffa07a';
+  TAfilterButtonTextColor : string = '#ffffff';
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
@@ -170,11 +181,11 @@ export class HomePage {
       if (this.favoritesFilter){
         this.stores = this.stores.filter((store) => {
         return (store.isFav == true);
-      });
-    }
-    else{
-      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
-    }
+        });
+      }
+      else{
+        this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
+      }
 
     }
 
@@ -390,6 +401,7 @@ export class HomePage {
     });
   }
 
+
   orderByScore(){
     this.stores.sort(function(a, b) {
       return b.rating - a.rating;
@@ -457,6 +469,64 @@ export class HomePage {
     openTable(store) {
     this.nav.push(TableOpeningPage, {store: store, isTakeAway: false});
   }
+
+  orderByCloser(){
+    this.closeChipFilter = !this.closeChipFilter;
+    if (this.closeChipFilter){
+      this.resetChipFilters();
+      this.ClosefilterButtonColor = "#ffffff";
+      this.ClosefilterButtonTextColor  = "#ffa07a";
+      this.orderByDistance();
+    }
+    else{
+      this.ClosefilterButtonColor = "#ffa07a";
+      this.ClosefilterButtonTextColor = "#ffffff";
+      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
+    }
+  }
+
+  orderByRating(){
+    this.starChipFilter = !this.starChipFilter;
+    if (this.starChipFilter){
+      this.resetChipFilters();
+      this.StarfilterButtonColor = "#ffffff";
+      this.StarfilterButtonTextColor  = "#ffa07a";
+      this.orderByScore();
+    }
+    else{
+      this.StarfilterButtonColor = "#ffa07a";
+      this.StarfilterButtonTextColor = "#ffffff";
+      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
+    }
+  }
+
+  OnlyTakeAway(){
+    this.takeAwayChipFilter = !this.takeAwayChipFilter;
+    if (this.takeAwayChipFilter){
+      this.resetChipFilters();
+      this.TAfilterButtonColor = "#ffffff";
+      this.TAfilterButtonTextColor  = "#ffa07a";
+      this.stores = this.stores.filter((store) => {
+      return (store.isTakeAway == true);
+      });
+    }
+    else{
+      this.TAfilterButtonColor = "#ffa07a";
+      this.TAfilterButtonTextColor = "#ffffff";
+      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
+    }
+
+  }
+
+  resetChipFilters(){
+    this.ClosefilterButtonColor = '#ffa07a';
+    this.ClosefilterButtonTextColor= '#ffffff';
+    this.StarfilterButtonColor = '#ffa07a';
+    this.StarfilterButtonTextColor = '#ffffff';
+    this.TAfilterButtonColor= '#ffa07a';
+    this.TAfilterButtonTextColor = '#ffffff';
+  }
+
   // storeTypeChanged(ev: any ){
   //   let loading = this.loadingCtrl.create({
   //     content: 'Cargando Restaurantes...'

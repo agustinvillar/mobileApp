@@ -60,50 +60,22 @@ export class ShareAppPage {
      whatsappShare(){
     SocialSharing.shareViaWhatsApp(this.message, this.image, this.uri)
       .then(()=>{
-        alert("Success");
+        console.log('Shared via whazza´p');
       },
       ()=>{
-         alert("failed")
+         console.log('Shared via whazza´p');
       })
   }
 
      shareViaFacebook(){
          SocialSharing.shareViaFacebook(this.message, this.image, this.uri)
         .then(()=>{
-            alert("Success");
+            console.log('Shared via facebook');
           },
           ()=>{
-             alert("failed")
+             console.log('failed facebook');
           });
       }
-        // this.platform.ready()
-        // .then(() =>
-        // {
-        //    SocialSharing.canShareVia('com.apple.social.facebook', this.message, this.image, this.uri)
-        //    .then((data) =>
-        //    {
-        //
-        //       SocialSharing.shareViaFacebook(this.message, this.image, this.uri)
-        //       .then((data) =>
-        //       {
-        //          console.log('Shared via Facebook');
-        //       })
-        //       .catch((err) =>
-        //       {
-        //          console.log('Was not shared via Facebook');
-        //       });
-        //
-        //    })
-        //    .catch((err) =>
-        //    {
-        //       console.log('Not able to be shared via Facebook');
-        //    });
-        //
-        // });
-     // }
-
-
-
 
      shareViaInstagram()
      {

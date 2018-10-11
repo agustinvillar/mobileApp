@@ -235,4 +235,6 @@ export class AboutPage {
   financial(x){
      return Number.parseFloat(x).toFixed(2);
   }
+
+  
 }

@@ -35,6 +35,9 @@ export class BookingCreationPage {
   openedHours : number[];
   selectedHour : string = '21:45';
 
+  selectedHourColor : string = '#ffffff';
+  selectedHourText : string = '#ff8000';
+
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
       public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController) {
     this.store = this.navParams.get('store');
