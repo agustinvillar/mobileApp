@@ -139,11 +139,15 @@
               </ion-list>
           </ion-item>
         </ion-list>
-  <div class="card-footer" padding>
+  <!-- <div class="card-footer" padding>
     <form action="https://www.mercadopago.com/mlu/checkout/start?pref_id=351976687-dfe04050-030f-45e0-a777-dd5e6829ddda" >
       <button ion-button block outline (click)="closeTable()">Confirmar Cierre $ {{totalToPayWithPropina}}</button>
     </form>
 
-      <!-- <a mp-mode="dftl" href="https://www.mercadopago.com/mlu/checkout/start?pref_id=351976687-dfe04050-030f-45e0-a777-dd5e6829ddda" name="MP-payButton" class='orange-ar-m-ov-uyall'>Pagar</a> -->
-    </div>
+      
+    </div> -->
 </ion-content>
+
+<ion-footer class="cart-footer" padding>
+  <button ion-button block outline (click)="closeTable()">Confirmar Cierre $ {{totalToPayWithPropina}}</button>
+</ion-footer>

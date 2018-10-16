@@ -42,6 +42,8 @@ export class HomePage {
     "assets/img/slider/entree3.jpg"
   ];
 
+  photoUndefined = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/mesa-restaurante-porta.jpg?alt=media&token=17990de5-5b71-4b33-b861-87b5503a3577";
+
   // list of restaurant
   user: User;
   stores: any;
@@ -303,6 +305,11 @@ export class HomePage {
           this.stores = this.filterStoresByType();
           this.stores.forEach((value, key) => {
             // TODO limit by 6 cats
+
+            //check photo
+            if (this.stores[key].photo == undefined){
+              this.stores[key].photo = this.photoUndefined;
+          }
             //calculate distance from user
             let distanceCalulated = this.distance(this.user.lat, this.user.long, this.stores[key].lat, this.stores[key].long);
             this.stores[key].distanceFromUser = this.financial(distanceCalulated);

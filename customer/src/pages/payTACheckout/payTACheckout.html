@@ -57,7 +57,7 @@
               <span *ngIf="hideDetail" class="pull-right text-08Gray" >Mostrar &nbsp;<ion-icon name="ios-arrow-down"></ion-icon></span>
               <span *ngIf="!hideDetail" class="pull-right text-08Gray" >Mostrar &nbsp;<ion-icon name="ios-arrow-up"></ion-icon></span>
             </div>
-              <ion-list class="list-form list-no-border" [hidden]="hideDetail">
+              <ion-list  [hidden]="hideDetail">
                 <ion-item>
                   <div class="pull-left total">
                     <h3 style = " font-weight: bold; ">{{ store.name}}</h3>
@@ -96,7 +96,11 @@
               </ion-list>
           </ion-item>
         </ion-list>
-  <div class="card-footer" padding>
+  <!-- <div class="card-footer" padding>
       <button ion-button block outline (click)="buy()">Confirmar Pedido $ {{totalToPayWithPropina}}</button>
-    </div>
+    </div> -->
 </ion-content>
+
+<ion-footer class="cart-footer" padding>
+  <button ion-button block outline (click)="buy()">Confirmar Pedido $ {{totalToPayWithPropina}}</button>
+</ion-footer>

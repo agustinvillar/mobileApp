@@ -15,6 +15,8 @@ import moment from 'moment';
 import { LoadingController } from 'ionic-angular';
 import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 @Component({
   selector: 'page-payTACheckout',
@@ -127,7 +129,7 @@ export class PayTACheckoutPage {
       this.presentPaymentConfirmation();
      // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
      //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
-     this.nav.setRoot(HomePage);
+      this.nav.setRoot(HomePage);
     });
 
 
@@ -148,13 +150,20 @@ export class PayTACheckoutPage {
 
   presentLoadingText() {
     let loading = this.loadingCtrl.create({
-      content: 'Cerrando Mesa...'
+      content: 'Generando Pedido...'
     });
 
     loading.present();
     setTimeout(() => {
       loading.dismiss();
-    }, 3000);
+      Swal({
+        type: 'success',
+        title: 'Tu pedido ha sido creado!',
+        showConfirmButton: false,
+        timer: 1200
+      });
+
+    }, 2200);
   }
 
   public saveCode(email: string): void {
