@@ -61,6 +61,8 @@ export class TableProvider {
 
   //create new booking
   registerTableOpening(store: Store, tableOpening: TableOpening) {
+    tableOpening.totalToPay = 0;
+    tableOpening.waiterNeeded = false;
     let data = JSON.parse(JSON.stringify(tableOpening));
     console.log("creo el opening ", tableOpening);
 
@@ -106,9 +108,11 @@ export class TableProvider {
   }
 
   // create new order
-  addOrderToTableOpening(stores: Array<CartStore>, tableOpening: TableOpening) {
+  addOrderToTableOpening(stores: Array<CartStore>, tableOpening: TableOpening, orderTotal: number) {
+    console.log("voy a agregar nueva orden al tableopening ");
+    let actualTotalPrice = tableOpening.totalToPay + orderTotal;
+    tableOpening.totalToPay = actualTotalPrice;
     for (let i in stores) {
-      if (stores[i] && stores[i].items && stores[i].items.length) {
         tableOpening.orders.push({
           userId: this.userId,
           address: 'Null',
@@ -119,7 +123,7 @@ export class TableProvider {
           }
         });
       }
-    }
+
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }

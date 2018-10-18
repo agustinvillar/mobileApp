@@ -22,11 +22,18 @@ export class CloseTablePage {
   user: User;
   tableOpening: TableOpening;
   totalToPay = 0;
+  payMethod: any;
+  paymentIsCredit: boolean = true;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider) {
               this.tableOpening = this.navParasm.get('tableOpening');
               this.store = this.navParasm.get('store');
+
+              if (this.tableOpening.payMethod === 'efectivo'){
+                this.paymentIsCredit = false;
+              }
+
               // this.user = userProvider.getCurrentUser();
               // this.user.hasTableOpened = false;
               // this.calculateTotalToPay();

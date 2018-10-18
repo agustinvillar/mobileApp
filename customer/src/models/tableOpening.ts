@@ -8,6 +8,7 @@ export class TableOpening {
   tableNumber?: number;
   guestQuantity?: number;
   bookingObservations?:string
+  createdAt?: number;
   openedAt?: string;
   closedAt?: string;
   closed?: boolean;
@@ -17,5 +18,6 @@ export class TableOpening {
   propina?: number;
   subTotal?: number;
   discountAmmount?: number;
-
+  payMethod?: string;
+  waiterNeeded?: boolean;
 }

@@ -54,7 +54,10 @@ export class CloseTableCheckoutPage {
   calculateTotalToPay(){
     let totalToPay = 0;
     for(let i = 0; i < this.tableOpening.orders.length; i++){
-      totalToPay= totalToPay + this.tableOpening.orders[i].items[0].subTotal;
+      if (this.tableOpening.orders[i].items.length > 0){
+          totalToPay= totalToPay + this.tableOpening.orders[i].items[0].subTotal;
+      }
+
     }
     return this.totalToPay = totalToPay;
   }
@@ -106,6 +109,9 @@ export class CloseTableCheckoutPage {
       confirmButtonColor: '#f14c13',
       });
       return false;
+    }
+    else{
+      this.tableOpening.payMethod = this.payMethod;
     }
     this.presentLoadingText();
     this.user.hasTableOpened = false;

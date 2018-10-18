@@ -30,8 +30,8 @@
             <ion-label stacked>Método de Pago:</ion-label>
             <ion-select (click)="segmentChanged()" text-right class="pull-right text-1xPrimary"
               title= "Método de Pago" [(ngModel)]="payMethod" multiple="false" okText="Ok" cancelText="Cancelar">
-              <ion-option><ion-icon name="cash"></ion-icon>&nbsp; Efectivo</ion-option>
-              <ion-option><ion-icon name="card"></ion-icon>&nbsp; Crédito ***************2345</ion-option>
+              <ion-option value="efectivo"><ion-icon name="cash"></ion-icon>&nbsp; Efectivo</ion-option>
+              <ion-option value="credito"><ion-icon name="card"></ion-icon>&nbsp; Crédito ***************2345</ion-option>
             </ion-select>
              <!-- <div class="pull-left ">
               <h5 style="text-align: left;">Método de Pago:</h5>
@@ -144,7 +144,7 @@
       <button ion-button block outline (click)="closeTable()">Confirmar Cierre $ {{totalToPayWithPropina}}</button>
     </form>
 
-      
+
     </div> -->
 </ion-content>
 

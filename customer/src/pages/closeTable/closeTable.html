@@ -19,11 +19,11 @@
   <div class="list-items">
       <img src="assets/img/headers/closedTable1.jpg" align="middle"/>
   </div>
-  <div class="landing-message">
-    <p style="text-align: center;"><strong>En minutos te llevaremos la factura a la mesa, o podes pasar a retirarla por mostrador!</strong></p>
-  <p style="text-align: center;">Recorda calificar la estadía en el restaurante, y asi aportar a mejorar la comunidad Morfi!</p>
+  <div  class="landing-message" >
+    <p *ngIf "paymentIsCredit == false" style="text-align: center;"><strong>En minutos te llevaremos la factura a la mesa, o podes pasar a retirarla por mostrador!</strong>
+    <p *ngIf "paymentIsCredit" style="text-align: center;"><strong>Tu factura ha sido enviada a tu correo electrónico!</strong>
+    <p style="text-align: center;">Recorda calificar la estadía en el restaurante, y asi aportar a mejorar la comunidad Morfi!</p>
   </div>
-
   <div class="card-footer" padding>
       <button ion-button block outline (click)="feedback(store)">Calificar Restaurante</button>
       <br>

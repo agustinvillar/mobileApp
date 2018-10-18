@@ -28,11 +28,13 @@ export class CheckoutPage {
   tableOpening: TableOpening;
   guestComment: any;
   store: Store;
+  orderTotal : number;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public tableProvider: TableProvider,public cartProvider:CartProvider) {
     this.cart = navParasm.get('cart');
     this.store = navParasm.get('store');
+    this.orderTotal = navParasm.get('orderTotal');
     this.tableOpening = navParasm.get('tableOpening');
     this.isEditing = true;
   }
@@ -81,7 +83,7 @@ export class CheckoutPage {
       return false;
     }
     console.log('Agrego la order a la apertura de mesa');
-    this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening);
+    this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening, this.orderTotal);
     console.log('Agrego la order');
     this.address = ""+this.tableOpening.tableNumber;
     this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined);

@@ -379,3 +379,19 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
   // });
 
 });
+
+// listen for new order created then calculate order value
+exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpeningId}').onCreate(function (event) {
+  // Grab the current value of what was written to the Realtime Database
+  const original = event.data.data();
+
+  // log record detail
+  console.log('Nueva apertura de mesa ', event.params.tableOpeningId);
+  console.log('Nueva apertura de mesa ', original);
+
+  // set createdAt & updatedAt
+  event.data.ref.set({
+    createdAt: Date.now()
+  }, {merge: true});
+
+});

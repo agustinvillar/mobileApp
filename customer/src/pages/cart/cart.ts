@@ -66,7 +66,7 @@ export class CartPage {
   buy() {
     if (!this.isTakeAway){
       console.log("el table Opening en el carrito es", this.currentTableOpening);
-        this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening, store: this.store});
+        this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening, store: this.store, orderTotal: this.cart.total });
     }else{
       this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store});
     }
