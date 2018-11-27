@@ -1,0 +1,27 @@
+[debug] [2018-10-17T14:11:59.375Z] ----------------------------------------------------------------------
+[debug] [2018-10-17T14:11:59.378Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\agustin\AppData\Roaming\npm\node_modules\firebase-tools\bin\firebase deploy --only functions
+[debug] [2018-10-17T14:11:59.379Z] CLI Version:   4.0.3
+[debug] [2018-10-17T14:11:59.379Z] Platform:      win32
+[debug] [2018-10-17T14:11:59.379Z] Node Version:  v8.10.0
+[debug] [2018-10-17T14:11:59.380Z] Time:          Wed Oct 17 2018 11:11:59 GMT-0300 (Montevideo Standard Time)
+[debug] [2018-10-17T14:11:59.380Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2018-10-17T14:11:59.397Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2018-10-17T14:11:59.398Z] > authorizing via signed-in user
+[debug] [2018-10-17T14:11:59.400Z] > refreshing access token with scopes: ["email","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","openid"]
+[debug] [2018-10-17T14:11:59.401Z] >>> HTTP REQUEST POST https://www.googleapis.com/oauth2/v3/token  
+ { refresh_token: '1/VZqr4lyWUQJEZTp5C_8dJa6-nO_-_vJn9GcH8UGTyfc',
+  client_id: '563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com',
+  client_secret: 'j9iVZfS8kkCEFUPaAeJV0sAi',
+  grant_type: 'refresh_token',
+  scope: 'email https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/cloudplatformprojects.readonly https://www.googleapis.com/auth/firebase openid' } 
+ Wed Oct 17 2018 11:11:59 GMT-0300 (Montevideo Standard Time)
+[debug] [2018-10-17T14:11:59.632Z] <<< HTTP RESPONSE 200
+[debug] [2018-10-17T14:11:59.662Z] >>> HTTP REQUEST GET https://admin.firebase.com/v1/projects/comemosya  
+  
+ Wed Oct 17 2018 11:11:59 GMT-0300 (Montevideo Standard Time)
+[debug] [2018-10-17T14:12:00.951Z] <<< HTTP RESPONSE 200
+[debug] [2018-10-17T14:12:00.951Z] >>> HTTP REQUEST GET https://admin.firebase.com/v1/database/comemosya/tokens  
+  
+ Wed Oct 17 2018 11:12:00 GMT-0300 (Montevideo Standard Time)
+[debug] [2018-10-17T14:12:01.748Z] <<< HTTP RESPONSE 200

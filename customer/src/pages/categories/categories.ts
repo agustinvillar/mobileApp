@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavController, NavParams,AlertController } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { CategoryProvider } from "../../providers/category/category";
+import { TableProvider } from "../../providers/table/table";
 import { CategoryStoreProvider } from "../../providers/categoryStore/categoryStore";
 import { CategoryStore } from "../../models/categoryStore";
 import { CartPage } from "../cart/cart";
@@ -22,7 +23,7 @@ export class CategoriesPage {
   isTakeAway: boolean = false;
 
   constructor(public nav: NavController, public navParams: NavParams, public categoryStoreProvider: CategoryStoreProvider,
-    public alertController: AlertController) {
+    public alertController: AlertController, public tableProdiver: TableProvider) {
     this.store = this.navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
     console.log('el store es', this.store);

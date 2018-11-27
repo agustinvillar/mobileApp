@@ -112,7 +112,9 @@ export class TableProvider {
     console.log("voy a agregar nueva orden al tableopening ");
     let actualTotalPrice = tableOpening.totalToPay + orderTotal;
     tableOpening.totalToPay = actualTotalPrice;
+    console.log("estos son los stores: ", stores);
     for (let i in stores) {
+      if (stores[i].items.length > 0){
         tableOpening.orders.push({
           userId: this.userId,
           address: 'Null',
@@ -122,6 +124,8 @@ export class TableProvider {
             name: stores[i].name
           }
         });
+      }
+
       }
 
     let data = JSON.parse(JSON.stringify(tableOpening));
@@ -134,4 +138,9 @@ export class TableProvider {
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
 
+  askForWaiter(tableOpening: TableOpening){
+    tableOpening.waiterNeeded = true;
+    let data = JSON.parse(JSON.stringify(tableOpening));
+    return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
+  }
 }

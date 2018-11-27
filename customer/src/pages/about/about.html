@@ -17,7 +17,7 @@
   <ion-refresher (ionRefresh)="doRefresh($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
-  <ion-card *ngIf = "store.distanceFromUser <= 4 && isOpen && store.hasAvailability == true" style = "position: static;z-index: 2;background-color: rgba(0,0,0,0.5);"> 
+  <ion-card *ngIf = "store.distanceFromUser <= 4 && isOpen && store.hasAvailability == true" style = "position: static;z-index: 2;background-color: rgba(0,0,0,0.5);">
     <ion-fab right top>
     <button ion-fab mini outline (click)="openTable(store)" >
       Abrir
@@ -130,7 +130,14 @@
 
           <div class="strong" margin-top><ion-icon name="ios-restaurant-outline" color="primary">  </ion-icon>&nbsp; Tipos de Comida</div>
           <div class="text-about" *ngFor="let cat of store.categoryStore">{{ cat.name }}</div>
+
+          <div class="strong" margin-top><ion-icon name="ios-pizza-outline" color="primary">  </ion-icon>&nbsp;  Información Nutricional</div>
+          <a href="tel:099605593" class="text-about">
+            Ver detalles Nutricionales
+          </a>
         </ion-item>
+
+
       </ion-list>
       <br>
       <ion-list class="list-full-border">

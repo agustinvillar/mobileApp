@@ -432,7 +432,10 @@ export class HomePage {
             return (store.name.toLowerCase().indexOf(val.toLowerCase()) > -1 );
           });
         }
+        else{
           this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
+        }
+          //
 
     }
 

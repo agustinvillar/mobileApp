@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController,NavParams, ModalController,LoadingController,AlertController } from 'ionic-angular';
+import { Component,ViewChild  } from '@angular/core';
+import { NavController,NavParams, ModalController,LoadingController,AlertController,Slides  } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -35,6 +35,15 @@ declare let swal: any;
 
 export class HomeSelectorPage {
   // list of restaurant
+  public slidesImg = [
+    "assets/img/slider/abrir.jpg",
+    "assets/img/slider/TA.jpg",
+    "assets/img/slider/reservar.jpg",
+    "assets/img/slider/reservaPlato.jpg"
+  ];
+
+    @ViewChild('slides') slides: Slides;
+  slidesImgIndex = 0;
   user: User;
   stores: any;
   backgroundImage = 'assets/img/restaurantes-79.jpg';
@@ -65,6 +74,8 @@ export class HomeSelectorPage {
       confirmButtonAriaLabel: 'Thumbs up, great!',
       confirmButtonColor: '#f14c13',
     });
+
+
     // let prompt = this.alertController.create({
     //   title: 'Reserva?',
     //   message: "Tenés una mesa reservada?",
@@ -138,6 +149,18 @@ export class HomeSelectorPage {
     confirmButtonAriaLabel: 'Thumbs up, great!',
     confirmButtonColor: '#f14c13',
     });
+  }
+
+  next(){
+    
+    if (this.slides.isEnd()){
+      this.nav.setRoot(HomePage);
+    }
+    else{
+      this.slidesImgIndex++;
+      this.slides.slideNext();
+    }
+
   }
 
   goHome(){

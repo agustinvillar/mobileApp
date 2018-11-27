@@ -18,7 +18,8 @@
 
 <ion-content class="white-bg" padding>
   <div class="card light-bg" margin-top *ngFor="let order of orders; let orderIndex = index">
-    <div class="card-header" padding>
+    <div class="card-header text-1xPrimary" padding> {{ order.store.name }}
+      <!-- <span class="pull-left text-1xPrimary" ion-text >{{ order.store.name }} &nbsp;</span> -->
       <div>
         <span class="pull-left" ion-text color="light-dark">Orden Id: {{ order.orderNumber }} &nbsp;</span>
         <ion-badge color="{{ order.status }}">{{ order.status }}</ion-badge>

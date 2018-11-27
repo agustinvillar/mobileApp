@@ -123,7 +123,8 @@ export class PayTACheckoutPage {
 
       console.log('Agrego la order');
       this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour);
-      this.cartProvider.clearCart();
+      // this.cartProvider.clearCart();
+      this.cartProvider.emptyCart();
 
       this.removePromotionalCode();
       this.presentPaymentConfirmation();

@@ -74,6 +74,7 @@ export class TableOpeningLandingPage {
   }
 
   mozo(){
+    this.tableProvider.askForWaiter(this.tableOpened);
     let prompt = this.alertController.create({
       title: 'Solicitud Mozo',
       message: "Enviarémos un mozo a su mesa!",
