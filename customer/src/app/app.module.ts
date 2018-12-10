@@ -1,3 +1,5 @@
+import { MbscModule } from '@mobiscroll/angular';
+import { FormsModule } from '@angular/forms';
 import { NgModule } from '@angular/core';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
@@ -6,55 +8,81 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Geolocation } from '@ionic-native/geolocation';
+import { CardModule } from 'ngx-card/ngx-card';
+import { FCM } from '@ionic-native/fcm';
+// import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
 import { AngularFireAuthModule } from 'angularfire2/auth';
 import { AngularFirestoreModule } from "angularfire2/firestore"
+import { MultiPickerModule } from 'ion-multi-picker';
+import { WheelSelector } from '@ionic-native/wheel-selector';
+import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
+
 
 // import providers
 import { CategoryProvider } from '../providers/category/category';
+import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore';
 import { ItemProvider } from '../providers/item/item';
+import { TakeAwayOpeningProvider } from '../providers/takeAway/takeAway';
 import { OrderProvider } from '../providers/order/order';
 import { BookingProvider } from '../providers/booking/booking';
 import { TableProvider } from "../providers/table/table";
 import { StoreProvider } from '../providers/store/store';
 import { CartProvider } from '../providers/cart/cart';
 import { UserProvider } from '../providers/user/user';
+import { OfferCuponProvider } from '../providers/offerCupon/offerCupon';
 import { LoadingProvider } from '../providers/loading/loading';
 import { NotificationProvider } from "../providers/notification/notification";
 import { PostProvider } from '../providers/post/post';
 import { ChatProvider } from '../providers/chat/chat';
+import { NewCategoryProvider } from '../providers/newCategory/newCategory';
+import { Push } from '@ionic-native/push';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
+import { AdminBookingCreatorPage } from '../pages/adminBookingCreator/adminBookingCreator';
+import { AboutTAPage } from '../pages/aboutTA/aboutTA';
 import { AddressPage } from '../pages/address/address';
 import { CartPage } from '../pages/cart/cart';
+import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
 import { BookingOpeningPage } from '../pages/bookingOpening/bookingOpening';
 import { BookingCreationPage } from '../pages/bookingCreation/bookingCreation';
 import { BookingCreationLandingPage } from '../pages/bookingCreationLanding/bookingCreationLanding';
 import { TableOpeningPage } from '../pages/tableOpening/tableOpening';
 import { CheckoutLandingPage } from '../pages/checkoutLanding/checkoutLanding';
+import { PayTACheckoutPage } from '../pages/payTACheckout/payTACheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
+import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
+import { CreditCardAddPage } from '../pages/creditCardAdd/creditCardAdd';
 import { StoreMapPage } from '../pages/storeMap/storeMap';
 import { CategoriesPage } from '../pages/categories/categories';
 import { CategoryPage } from '../pages/category/category';
 import { ChatDetailPage } from '../pages/chat-detail/chat-detail';
 import { ChatsPage } from '../pages/chats/chats';
 import { CheckoutPage } from '../pages/checkout/checkout';
+import { CheckoutTAPage } from '../pages/checkoutTA/checkoutTA';
 import { FavoritePage } from '../pages/favorite/favorite';
 import { FiltersPage } from '../pages/filters/filters';
 import { MapPage } from '../pages/map/map';
 import { HomePage } from '../pages/home/home';
+import { HelpPage } from '../pages/help/help';
+import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
 import { ItemPage } from '../pages/item/item';
 import { LoginPage } from '../pages/login/login';
+import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
 import { NewsPage } from '../pages/news/news';
 import { OfferPage } from '../pages/offer/offer';
 import { RegisterPage } from '../pages/register/register';
+import { ReviewStorePage } from '../pages/reviewStore/reviewStore';
 import { SettingPage } from '../pages/setting/setting';
+import { ShareAppPage } from '../pages/shareApp/shareApp';
 import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
+import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
+import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 // end import pages
 
 // AF2 Settings
@@ -67,10 +95,29 @@ export const firebaseConfig = {
     messagingSenderId: "713407117701"
 };
 
+// const cloudSettings: CloudSettings = {
+//   core: {
+//     app_id: '3e4fcc38'
+//   },
+//   push: {
+//     sender_id: '713407117701',
+//     pluginConfig: {
+//       ios: {
+//         badge: true,
+//         sound: true
+//       },
+//       android: {
+//         iconColor: '#343434',
+//         forceShow: true
+//       }
+//     }
+//   }
+// };
 @NgModule({
   declarations: [
     MyApp,
     AboutPage,
+    AboutTAPage,
     AddressPage,
     CartPage,
     SelectBookingPage,
@@ -79,38 +126,63 @@ export const firebaseConfig = {
     BookingCreationLandingPage,
     TableOpeningPage,
     CloseTablePage,
+    CloseTableCheckoutPage,
     StoreMapPage,
     CategoriesPage,
     CheckoutLandingPage,
+    PayTACheckoutPage,
     CategoryPage,
     ChatDetailPage,
     ChatsPage,
     CheckoutPage,
+    CheckoutTAPage,
+    CreditCardAddPage,
     FiltersPage,
     FavoritePage,
     MapPage,
     HomePage,
+    HelpPage,
+    HomeSelectorPage,
     ItemPage,
     LoginPage,
+    LoginWithMailPage,
     NewsPage,
     OfferPage,
     RegisterPage,
+    ReviewStorePage,
     SettingPage,
+ShareAppPage,
     UserPage,
     OrdersPage,
+    OrderEditPage,
+    StoreByCategoryPage,
+    TableOpeningLandingPage,
+    AdminBookingCreatorPage
   ],
   imports: [
+    MbscModule,
+    FormsModule,
     BrowserModule,
-    IonicModule.forRoot(MyApp),
+    IonicModule.forRoot(MyApp, {
+      backButtonText: '',
+      backButtonIcon: 'ios-arrow-back',
+      iconMode: 'md'
+     }),
     AngularFireModule.initializeApp(firebaseConfig),
+    SweetAlert2Module.forRoot(),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireAuthModule,
+    MultiPickerModule ,
+
+    // CardModule,
     IonicStorageModule.forRoot()
+    // CloudModule.forRoot(cloudSettings)
   ],
   bootstrap: [IonicApp],
   entryComponents: [
     MyApp,
     AboutPage,
+    AboutTAPage,
     AddressPage,
     CartPage,
     SelectBookingPage,
@@ -121,41 +193,61 @@ export const firebaseConfig = {
     StoreMapPage,
     CategoriesPage,
     CheckoutLandingPage,
+    PayTACheckoutPage,
     CategoryPage,
+    CreditCardAddPage,
     FiltersPage,
     CloseTablePage,
+    CloseTableCheckoutPage,
     ChatDetailPage,
     ChatsPage,
     MapPage,
+    HelpPage,
     CheckoutPage,
+    CheckoutTAPage,
     FavoritePage,
     HomePage,
+    HomeSelectorPage,
     ItemPage,
     LoginPage,
+    LoginWithMailPage,
     NewsPage,
     OfferPage,
     RegisterPage,
+    ReviewStorePage,
     SettingPage,
+ShareAppPage,
+    OrderEditPage,
     UserPage,
     OrdersPage,
+    StoreByCategoryPage,
+    TableOpeningLandingPage,
+    AdminBookingCreatorPage
   ],
   providers: [
     StatusBar,
     SplashScreen,
+    NewCategoryProvider,
     CategoryProvider,
+    CategoryStoreProvider,
     ItemProvider,
     OrderProvider,
     BookingProvider,
+    OfferCuponProvider,
     TableProvider,
     StoreProvider,
     CartProvider,
+    TakeAwayOpeningProvider,
     UserProvider,
     LoadingProvider,
     CartProvider,
     NotificationProvider,
     PostProvider,
     ChatProvider,
-    Geolocation
+    Geolocation,
+    WheelSelector,
+    Push,
+    FCM
     /* import services */
   ]
 })

@@ -28,8 +28,11 @@
           </div>
 
           <div class="pull-right" text-right>
-            <div class="rating">{{ store.rating }}</div>
-            <div>11 votos</div>
+            <div *ngIf="store.rating > 3.5" class="ratingGreen round">{{ store.rating }}</div>
+            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">{{ store.rating }}</div>
+            <div *ngIf="store.rating <= 2"  class="ratingRed round">{{ store.rating }}</div>
+            <div>a {{ store.distanceFromUser }} km</div>
+
           </div>
 
           <div class="clear"></div>
@@ -39,10 +42,6 @@
           <ion-badge *ngIf="isOpen == true" color="favorite" >ABIERTO AHORA</ion-badge>
           <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
           {{ store.open }}h a {{ store.closes }}h
-          <div>
-            4 Comentarios &bull;
-            2 Fotos
-          </div>
         </div>
 
     </div>
@@ -50,6 +49,10 @@
   </div>
 
     <div class="common-bg rlt" >
+      <div class="pull-center" color="primary" text-center margin>
+        <span class="pull-center bold text-sm " ion-text color="primary">Hora de Apertura {{ myDate }}</span>
+        <!-- <h6 class="pull-center"color="favorite" >Finalizar Pedido</h6> -->
+      </div>
         <div margin>
 
         </div>
@@ -57,18 +60,29 @@
           <ion-list class="list-form list-no-border">
 
             <ion-item>
-              <ion-label stacked>Ingresa la mesa en la que te ubicas</ion-label>
-              <ion-input type="number" [(ngModel)]="tableNumber" required></ion-input>
+              <ion-label stacked>Ingrese la mesa a utilizar</ion-label>
+              <!-- <ion-input type="number" [(ngModel)]="tableNumber" required></ion-input> -->
+              <ion-select class="pull-right text-1xPrimary" title= "Mesas libres" [(ngModel)]="tableNumber" multiple="false"
+                okText="Ok" cancelText="Cancelar">
+                <ion-option title= "Mesas libres" *ngFor="let table of freeTables" [value] = "table">
+                  Mesa Nro {{ table }}
+                </ion-option>
+              </ion-select>
             </ion-item>
 
             <ion-item>
               <ion-label stacked>Ingresa la cantidad de personas en la mesa</ion-label>
-              <ion-input type="number" [(ngModel)]="customerNumber" required></ion-input>
+              <ion-multi-picker class="pull-right text-1xPrimary"
+              item-content [(ngModel)] = "customerNumber"
+              [multiPickerColumns]="simpleColumns"
+              doneText ="Aceptar"
+              cancelText ="Cancelar" required></ion-multi-picker>
+              <!-- <ion-input class="pull-right text-1xPrimary" type="number" [(ngModel)]="customerNumber" required></ion-input> -->
             </ion-item>
 
             <ion-item>
-              <ion-label stacked>Comentanos cualquier detalle sobre la apertura de tu mesa!</ion-label>
-              <ion-textarea type="number" ></ion-textarea>
+              <ion-label stacked>Comentanos cualquier detalle!</ion-label>
+              <ion-textarea type="text" [(ngModel)]="customberObservations" ></ion-textarea>
             </ion-item>
 
           </ion-list>
@@ -77,14 +91,5 @@
 </ion-content>
 
 <ion-footer class="cart-footer" padding>
-<ion-title>
-  <span ion-text color="dark">Hora de Apertura</span>
-  <br/>
-  <ion-datetime displayFormat="HH:mm" pickerFormat="HH:mm" [(ngModel)]="myDate"></ion-datetime>
-</ion-title>
-<ion-buttons end>
-  <button ion-button (click)="openTable(store)" color="primary">
-    ABRIR MESA!
-  </button>
-</ion-buttons>
+  <button ion-button block outline (click)="openTable(store)">Abrir Mesa! </button>
 </ion-footer>

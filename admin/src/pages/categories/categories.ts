@@ -2,8 +2,14 @@ import { Component } from '@angular/core';
 import { NavController, ActionSheetController } from 'ionic-angular';
 import { CategoryDetailPage } from "../category-detail/category-detail";
 import { CategoryProvider } from "../../providers/category/category";
+import { CategoryStoreProvider } from "../../providers/categoryStore/categoryStore";
+import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
+import { ItemDetailPage } from "../item-detail/item-detail";
 import { ItemProvider } from "../../providers/item/item";
+import { StoreProvider } from "../../providers/store/store";
 import { Category } from "../../models/category";
+import { CategoryStore } from "../../models/categoryStore";
+import { NewCategory } from "../../models/newCategory";
 
 /*
   Generated class for the LoginPage page.
@@ -17,37 +23,44 @@ import { Category } from "../../models/category";
 })
 export class CategoriesPage {
   categories: Array<Category>;
+  categoryStore: Array<CategoryStore>;
+  categorys: Array<NewCategory>;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
-              public categoryProvider: CategoryProvider, public itemProvider: ItemProvider) {
-    categoryProvider.all().subscribe(cats => {
-      this.categories = cats;
+              public categoryProvider: CategoryProvider, public newCategoryProvider: NewCategoryProvider,
+              public itemProvider: ItemProvider, public categoryStoreProvider: CategoryStoreProvider,
+              public storeProvider: StoreProvider) {
+    // categoryProvider.all().subscribe(cats => {
+    //   this.categories = cats;
+    // });
+    newCategoryProvider.all().subscribe(cats => {
+      this.categorys = cats;
     });
-  }
+    this.categoryStore = storeProvider.getCategories();
 
-  // view category detail
+  }
   viewCat(cat) {
     this.nav.push(CategoryDetailPage, {category: cat});
   }
 
-  // go to add category page
   addCat() {
-    this.nav.push(CategoryDetailPage);
+  console.log(this.categorys);
+    this.nav.push(ItemDetailPage, {categorys: this.categorys});
   }
 
   // show options
   showOptions(category) {
     let actionSheet = this.actionSheetCtrl.create({
-      title: 'Action',
+      title: 'Acciones',
       buttons: [
         {
           text: 'Eliminar',
           role: 'destructive',
           handler: () => {
             // remove category
-            this.categoryProvider.remove(category.id).then(() => {
-              this.itemProvider.removeByCategory(category.id);
-            });
+            this.storeProvider.removeCategory(category).then(() => {
+              this.itemProvider.removeByCategory(category.categoryId, category.storeId);
+             });
           }
         }, {
           text: 'Cancelar',

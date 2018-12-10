@@ -1,0 +1,11 @@
+export class CategoryStore {
+  categoryId: string;
+  storeId: string;
+  name: string;
+  thumbnail?: string;
+  photoThumb?: string;
+  itemCount?: number;
+
+  constructor() {
+  }
+}

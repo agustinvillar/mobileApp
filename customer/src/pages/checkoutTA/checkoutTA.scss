@@ -1,0 +1,13 @@
+page-checkoutTA,
+.checkout {
+
+  textarea {
+    min-height: 6em;
+    width: 100%;
+    border: none;
+  }
+
+}
+.datetime-md .datetime-placeholder {
+  color: color($colors, primary);
+}

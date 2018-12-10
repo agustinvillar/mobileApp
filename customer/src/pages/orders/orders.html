@@ -16,33 +16,35 @@
 </ion-header>
 
 
-<ion-content class="light-bg" padding>
+<ion-content class="white-bg" padding>
   <div class="card light-bg" margin-top *ngFor="let order of orders; let orderIndex = index">
-    <div class="card-header" padding>
+    <div class="card-header text-1xPrimary" padding> {{ order.store.name }}
+      <!-- <span class="pull-left text-1xPrimary" ion-text >{{ order.store.name }} &nbsp;</span> -->
       <div>
-        <span>Orden Id: {{ order.orderNumber }}</span>
+        <span class="pull-left" ion-text color="light-dark">Orden Id: {{ order.orderNumber }} &nbsp;</span>
         <ion-badge color="{{ order.status }}">{{ order.status }}</ion-badge>
       </div>
-      <div>Fecha Creada: {{ order.createdAt | date: 'y/MM/d H:mm'}}</div>
+      <span class="pull-left" ion-text color="light-dark" *ngIf="order.address != 'Take Away'">Fecha: {{ order.createdAt | date: 'y/MM/d H:mm'}}</span>
+      <span class="pull-left" ion-text color="light-dark" *ngIf="order.address == 'Take Away'">Take Away &bull; Retira: {{ order.takeAwayHour }}</span>
     </div>
 
-    <ion-list class="list-full-border" no-margin>
+    <ion-list class="list-full-border" margin-top>
       <ion-item class="product" *ngFor="let item of order.items; let i = index">
         <ion-thumbnail item-left>
-          <img src="{{ item.thumbnail }}">
+          <img class = "circle" src="{{ item.thumbnail }}">
         </ion-thumbnail>
         <!--item's information-->
         <div>
-          <div text-wrap>{{ item.name }}</div>
-          <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-            <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-            <span ion-text color="light-dark">{{ variation.name }}</span>
-          </span>
-          <div class="text-sm" *ngIf="item.size">
-            <span ion-text color="light-dark">{{ item.size.name }}</span>
+          <div text-wrap class="text-1xPrimary">{{ item.name }}</div>
+          <div class="text-orderSm" *ngFor="let variation of item.variations, let i = index">
+            <div ion-text color="light-dark" *ngIf="i > 0">,</div>
+            <span class="pull-left" ion-text color="light-dark">{{ variation.name }}</span>
+          </div>
+          <div class="text-orderSm" *ngIf="item.size">
+            <span class="pull-left" ion-text color="light-dark">{{ item.size.name }}</span>
           </div>
           <div padding-bottom>
-            <span class="pull-right">${{ item.price }} x {{ item.quantity }}</span>
+            <span class="pull-right text-08Gray">${{ item.price }} x {{ item.quantity }}</span>
             <div class="clear"></div>
           </div>
         </div>
@@ -50,15 +52,14 @@
       </ion-item>
     </ion-list>
 
-    <div class="card-footer" padding>
+    <div class="card-footer" padding style ="padding-top: 0px;">
       <div>
         <span class="pull-left" ion-text color="light-dark">Total</span>
-        <span class="pull-right bold" ion-text color="danger">${{ order.total }}</span>
+        <span class="pull-right text-1xPrimary" ion-text color="primary">${{ order.total }}</span>
         <div class="clear"></div>
       </div>
 
       <!-- Go to order review page -->
-      <button ion-button block (click)="review(order)" *ngIf="order.status == 'servido' && !order.isReviewed">Calificar</button>
     </div>
   </div>
 </ion-content>

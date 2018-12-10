@@ -42,8 +42,8 @@
 </ion-header>
 
 <ion-content class=" common-bg">
-  <div text-center margin-top margin-bottom class="secondary" hidden>ORDENAR POR</div>
-  <ion-grid class="white-bg" hidden>
+  <div text-center margin-top margin-bottom class="secondary" >ORDENAR POR</div>
+  <ion-grid class="white-bg" >
     <ion-row text-center>
       <ion-col col-3 *ngFor="let sort of sorts" [class]="sort.active" (click)="chooseSort(sort)">
         <ion-icon name="{{ sort.icon }}" class="text-lg"></ion-icon>
@@ -58,16 +58,16 @@
   <ion-grid class="white-bg">
     <ion-row text-center>
       <ion-col>
-        <ion-checkbox color="secondary"  checked="false" [(ngModel)]="isOpen" (ionChange)="openChanged($event)"></ion-checkbox>
-        <div>Abierto Ahora</div>
+        <ion-checkbox color="green"  checked="false" [(ngModel)]="isOpen" (ionChange)="openChanged($event)"></ion-checkbox>
+        <div>Abierto</div>
       </ion-col>
       <ion-col>
-        <ion-checkbox color="secondary"  disabled="true" checked="false"></ion-checkbox>
-        <div>Puntaje 3.5+</div>
+        <ion-checkbox color="green"  disabled="false" checked="false"></ion-checkbox>
+        <div>Take Away</div>
       </ion-col>
       <ion-col>
-        <ion-checkbox color="secondary"  checked="false" [(ngModel)]="hasAvailability" (ionChange)="availabilityChanged($event)"></ion-checkbox>
-        <div>Tiene Disponibilidad</div>
+        <ion-checkbox color="green"  checked="false" [(ngModel)]="hasAvailability" (ionChange)="availabilityChanged($event)"></ion-checkbox>
+        <div>Disponible</div>
       </ion-col>
     </ion-row>
   </ion-grid>
@@ -107,4 +107,25 @@
 
 
   </ion-list>
+
+  <!-- <div text-center margin-top margin-bottom class="secondary">ORDENAR POR</div>
+  <ion-list padding-bottom class="text-light">
+
+    <ion-item>
+      <ion-label>Distancial</ion-label>
+      <ion-checkbox color="secondary" disabled="true"  checked="false"></ion-checkbox>
+    </ion-item>
+
+    <ion-item>
+      <ion-label>A-Z</ion-label>
+      <ion-checkbox color="secondary" disabled="true"  checked="false"></ion-checkbox>
+    </ion-item>
+
+    <ion-item>
+      <ion-label>Precio</ion-label>
+      <ion-checkbox color="secondary" disabled="true"  checked="false"></ion-checkbox>
+    </ion-item>
+
+
+  </ion-list> -->
 </ion-content>

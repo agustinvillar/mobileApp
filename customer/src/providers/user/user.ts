@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { AngularFireAuth } from 'angularfire2/auth';
+import { AlertController } from 'ionic-angular';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { User } from "../../models/user";
 import { DEFAULT_AVATAR } from "../constants";
@@ -8,7 +9,13 @@ import { CartProvider } from '../cart/cart';
 import { OrderProvider } from "../order/order";
 import { BookingProvider } from "../booking/booking";
 import { TableProvider } from "../table/table";
+import { TakeAwayOpeningProvider } from "../takeAway/takeAway";
+import { OfferCuponProvider } from "../offerCupon/offerCupon";
+//import { TableMovementsProvider } from "../tableMovements/tableMovements";
+import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
@@ -23,11 +30,14 @@ import 'rxjs/add/operator/take';
 export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
+  private currentUser: User;
   users: Observable<User[]>;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
-              public tableProvider: TableProvider, public notificationProvider: NotificationProvider) {
+              public tableProvider: TableProvider, public notificationProvider: NotificationProvider,
+              public newCategoryProvider: NewCategoryProvider, public alertController: AlertController, public offerCuponProvider: OfferCuponProvider,
+              public takeAwayProvider: TakeAwayOpeningProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
   }
@@ -47,22 +57,64 @@ export class UserProvider {
     return this.afAuth.auth.signOut();
   }
 
+  getCurrentUser(){
+    return this.currentUser;
+  }
+
+  setCurrentUser(user: User){
+    this.currentUser = user;
+  }
+
+  removeFirstLogin(){
+    this.currentUser.firstLogin = false;
+    this.update(this.currentUser);
+  }
+
   // register user
-  register(email, password) {
+  register(name, phone, email, password) {
     return Observable.create(observer => {
       this.afAuth.auth.createUserWithEmailAndPassword(email, password).then(authData => {
         this.add(authData.uid, {
           email: authData.email,
-          name: authData.email,
-          photoUrl: DEFAULT_AVATAR
+          name: name,
+          phone: phone,
+          photoUrl: DEFAULT_AVATAR,
+          firstLogin: true,
+          favorites: [],
+          offerCupons: [],
+          notificationsEnabled : false,
+          mailSubscriptionEnabled : false,
+          emailVerified: false
         });
 
+        console.log('voy a enviar email de verificacion, usuario : ', authData);
+        authData.sendEmailVerification().then(function() {
+          console.log('email enviado');
+          Swal({
+            type: 'success',
+            title: 'Cuenta Creada',
+            text: 'Revisa tu dirección de correo para validar tu cuenta Morfi',
+            showConfirmButton: false,
+            timer: 1200
+          });
+        }).catch(function(error) {
+          console.log('error al enviar mail');
+        });
         observer.next();
+
       }).catch(error => {
         observer.error(error);
       });
     });
   }
+
+  isMailVerified(){
+console.log('auth user ', this.authUser);
+    this.authUser.reload();
+
+    return this.authUser.emailVerified;
+  }
+
 
   add(uid: string, user: User) {
     console.log('customers/' + uid, user);
@@ -81,26 +133,49 @@ export class UserProvider {
   // init other service providers with userId
   initProviders(authData: firebase.User) {
     // set current user
-    this.authUser = authData;
 
+    this.authUser = authData;
+console.log('auth user ', this.authUser);
+    this.newCategoryProvider.init();
+    this.offerCuponProvider.init();
     this.cartProvider.init(authData.uid);
     this.orderProvider.init(authData.uid);
     this.tableProvider.init(authData.uid);
+    this.takeAwayProvider.init(authData.uid);
+    //this.tableMovementsProvider.init(authData.uid);
     this.bookingProvider.init(authData.uid);
     this.notificationProvider.init(authData.uid);
   }
 
   // login with facebook
   loginWithFacebook() {
-    this.afAuth.auth.signInWithPopup(new firebase.auth.FacebookAuthProvider()).then(result => {
+    return this.afAuth.auth.signInWithPopup(new firebase.auth.FacebookAuthProvider()).then(result => {
       console.log(result.user);
       this.createUserIfNotExist(result.user.uid, {
         email: result.user.email,
         name: result.user.displayName,
-        photoUrl: result.user.photoURL
+        photoUrl: result.user.photoURL,
+        firstLogin: true,
+        favorites: []
       });
     }).catch((error: any) => {
       console.log(error);
+      let alert = this.alertController.create({
+        title: 'Error',
+        subTitle: error,
+        buttons: ['OK']
+      });
+      alert.present();
+
+      if (error.code == 'auth/account-exists-with-different-credential') {
+       // Save Facebook credential.
+       let facebookCred = error.credential;
+       // If you already know there is an existing Google account.
+       return this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
+       // Link Facebook credential to Google account.
+                   return result.user.linkWithCredential(facebookCred);
+       });
+        }
     });
   }
 
@@ -111,9 +186,16 @@ export class UserProvider {
       this.createUserIfNotExist(result.user.uid, {
         email: result.user.email,
         name: result.user.displayName,
-        photoUrl: result.user.photoURL
+        photoUrl: result.user.photoURL,
+        firstLogin: true
       });
     }).catch((error: any) => {
+      console.log(error);
+      let alert = this.alertController.create({
+        title: 'Error',
+        subTitle: error,
+        buttons: ['OK']
+      });
       console.log(error);
     });
   }

@@ -11,25 +11,31 @@
       <ion-icon name="menu"></ion-icon>
     </button>
     <ion-title>Cierre de Mesa</ion-title>
-    <ion-buttons end>
-      <button ion-button>
-        <ion-icon name="md-more"></ion-icon>
-      </button>
-    </ion-buttons>
   </ion-navbar>
 
 </ion-header>
 
-
-<ion-content>
+<ion-content >
   <div class="list-items">
-
-      <img src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/closedTable1.jpg?alt=media&token=c93968c8-a746-4ff6-9432-7305efb728ea" align="middle"/>
+      <img src="assets/img/headers/closedTable1.jpg" align="middle"/>
   </div>
   <div class="landing-message">
-  		<p style="text-align: center;"><strong>En minutos te llevaremos la cuenta a la mesa!</strong></p>
-  </div>
+    <p style="text-align: center;"><strong>En minutos te llevaremos la factura a la mesa, o podes pasar a retirarla por mostrador!</strong></p>
+    <p style="text-align: center;">Recorda calificar la estadía en el restaurante, y asi aportar a mejorar la comunidad Morfi!</p>
+</div>
+
+  <!-- <div  *ngIf "paymentIsCredit == false"  class="landing-message" >
+    <p style="text-align: center;"><strong>En minutos te llevaremos la factura a la mesa, o podes pasar a retirarla por mostrador!</strong></p>
+
+    <p style="text-align: center;">Recorda calificar la estadía en el restaurante, y asi aportar a mejorar la comunidad Morfi!</p>
+  </div> -->
+  <!-- <div  *ngIf "paymentIsCredit == true"  class="landing-message" >
+    <p style="text-align: center;"><strong>Tu factura ha sido enviada a tu correo electrónico!</strong></p>
+    <p style="text-align: center;">Recorda calificar la estadía en el restaurante, y asi aportar a mejorar la comunidad Morfi!
+  </div> -->
   <div class="card-footer" padding>
-      <button ion-button block (click)="backToStart()">Volver a Inicio</button>
+      <button ion-button block outline (click)="feedback(store)">Calificar Restaurante</button>
+      <br>
+      <button ion-button block outline (click)="backToStart()">Volver a Inicio</button>
     </div>
 </ion-content>

@@ -16,7 +16,7 @@ ion-slides {
   .strong {
   font-weight: bold;
   }
-  
+
   .bg-overlay {
     background: rgba(0, 0, 0, 0.5);
     color: color($colors, light);
@@ -29,7 +29,7 @@ ion-slides {
 
     .line {
       width: 100%;
-      border-top: 1px solid color($colors, secondary);
+      border-top: 1px solid color($colors, primary);
     }
 
     .btn-round {

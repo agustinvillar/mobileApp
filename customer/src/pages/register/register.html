@@ -9,16 +9,26 @@
 
     <!-- Logo -->
     <div padding text-center>
-      <div class="logo primary-bg">
-        <ion-icon name="md-restaurant" color="light"></ion-icon>
-      </div>
-      <h2 ion-text color="light">
-        ComemosYa
+      <h2 ion-text color="light" visible = "false">
+        <br>
       </h2>
+      <br>
+      <br><br><br>
+      <br>
+      <br><br>
     </div>
-
     <!-- Login form -->
     <ion-list class="list-form" padding>
+
+      <ion-item>
+        <ion-label stacked>Nombre y Apellido</ion-label>
+        <ion-input type="text" [(ngModel)]="name"></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label stacked>Teléfono</ion-label>
+        <ion-input type="string" [(ngModel)]="phone"></ion-input>
+      </ion-item>
 
       <ion-item>
         <ion-label stacked>Email</ion-label>
@@ -38,14 +48,14 @@
     </ion-list>
 
     <div margin-top>
-      <button ion-button block color="primary" (click)="register()">
+      <button ion-button block color="primary" outline (click)="register()">
         Iniciar Sesión
       </button>
     </div>
 
     <!-- Other links -->
     <div text-center margin-top>
-      <span ion-text color="light" (click)="login()">Tengo una cuenta</span>
+      <span ion-text color="primary" (click)="login()">Tengo una cuenta</span>
     </div>
 
   </div>

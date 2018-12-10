@@ -16,6 +16,7 @@ export class ItemProvider {
   public defaultItem: Item = {
     storeId: '',
     categoryId: '',
+    category: '',
     description: '',
     name: '',
     price: null,
@@ -48,6 +49,7 @@ export class ItemProvider {
 
   add(item: Item) {
     item.storeId = this.storeId;
+    console.log("ItemProvider, el categoryId es: ", item.categoryId);
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
     return this.itemCollection.add(item);
@@ -79,16 +81,18 @@ export class ItemProvider {
     return this.currentItem;
   }
 
-  removeByCategory(catId) {
-    this.findByCategory(catId).take(1).subscribe(items => {
+  removeByCategory(catId, storeId) {
+    this.findByCategory(catId,storeId).take(1).subscribe(items => {
       items.forEach(item => {
         this.remove(item.id);
       })
     });
   }
 
-  findByCategory(catId) {
-    return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', catId))
+  findByCategory(catId,storeId) {
+    console.log("el ´param que llega ", catId);
+    return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', catId)
+      .where('storeId', '==', storeId))
       .snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Item;
@@ -98,11 +102,27 @@ export class ItemProvider {
     });
   }
 
+  createNewDefaultItem(){
+    let defaultItem: Item = {
+      storeId: '',
+      categoryId: '',
+      category: '',
+      description: '',
+      name: '',
+      price: null,
+      stock: null,
+      thumbnail: DEFAULT_ITEM_THUMB,
+      images: [],
+      variations: [],
+      sizes: []
+    };
+    return defaultItem;
+  }
   // covert item price to string
   convertPrice(item: Item) {
     var i;
     item.price *= 1;
-    
+
     for (i = 0; i < item.variations.length; i++) {
       item.variations[i].price *= 1;
     }

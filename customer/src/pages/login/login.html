@@ -18,43 +18,30 @@
       <br><br><br>
       <br>
       <br><br>
+      <br><br>
+      <br><br>
     </div>
-    <!-- Login form -->
-    <ion-list class="list-form" padding>
-
-      <ion-item>
-        <ion-label stacked>Email</ion-label>
-        <ion-input type="email" [(ngModel)]="email"></ion-input>
-      </ion-item>
-
-      <ion-item>
-        <ion-label stacked>Contraseña</ion-label>
-        <ion-input type="password" [(ngModel)]="password"></ion-input>
-      </ion-item>
-
-    </ion-list>
 
     <div>
-      <button ion-button block color="primary" (click)="login()">
-        Iniciar Sesión
+      <button ion-button block color="fb-color"  (click)="loginWithFacebook()">
+        <span><ion-icon name="logo-facebook"></ion-icon> &nbsp;&nbsp;Facebook</span>
+      </button>
+      <button ion-button block color="gg-color"  (click)="loginWithGoogle()">
+        <span ><ion-icon name="logo-google"></ion-icon> &nbsp;&nbsp;Google</span>
       </button>
 
-      <p text-center ion-text color="light">O</p>
+      <p text-center ion-text color="primary">O</p>
 
-      <button ion-button block color="fb-color" (click)="loginWithFacebook()">
-        <span>Ingresar con Facebook</span>
-      </button>
-      <button ion-button block color="gg-color" (click)="loginWithGoogle()">
-        <span >Ingresar con Google</span>
+      <button ion-button block color="primary" outline (click)="loginWithMail()">
+        Iniciar Sesión con Mail
       </button>
     </div>
-
-    <p text-right ion-text color="light">Olvide la Contraseña</p>
 
 
     <!-- Other links -->
     <div text-center margin-top>
-      <span ion-text color="light" (click)="register()">Nuevo? Registrate!</span>
+      <br>
+      <span ion-text color="primary" (click)="register()">¿Nuevo? Registrate!</span>
     </div>
 
   </div>

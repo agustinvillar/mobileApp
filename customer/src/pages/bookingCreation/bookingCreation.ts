@@ -1,10 +1,12 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams,AlertController } from 'ionic-angular';
+import { NavController,NavParams,AlertController,LoadingController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { CategoriesPage } from "../categories/categories";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import moment from 'moment';
 import { DatePicker } from '@ionic-native/date-picker';
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 /*
  Generated class for the LoginPage page.
@@ -18,42 +20,64 @@ import { DatePicker } from '@ionic-native/date-picker';
 })
 export class BookingCreationPage {
 
+  bookingHours: any;
   tableNumber : any;
-  customerNumber : any;
-  // working days
+  customerNumber : number = 2;
+  bookingNumber: any;
   myDate: any;
   store: any;
   isOpen : boolean = true;
   selectedDate : any;
+  displayedDate : any;
   selectedTime : any;
   selectedCustomers: any;
   bookingObservations: string = "";
   openedHours : number[];
+  selectedHour : string = '21:45';
+
+  selectedHourColor : string = '#ffffff';
+  selectedHourText : string = '#ff8000';
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
-      public bookingsProvider: BookingProvider) {
+      public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController) {
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
-    this.selectedDate = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY");
+    // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
+    this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
+    this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
+    this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
+    console.log(now);
+    console.log(moment(now.format(), moment.ISO_8601));
+    console.log(this.selectedDate);
+  }
+
+  decrement(){
+    this.customerNumber--;
+    this.recalculateAvailableBookings();
+  }
+
+  increment(){
+    this.customerNumber++;
+    this.recalculateAvailableBookings();
   }
 
   checkBeforeSaveBooking(){
-    console.log(this.selectedCustomers);
-    //control personas
-    if (!this.selectedDate || !this.selectedTime || !this.selectedCustomers)
-    {
-      let alert = this.alertCtrl.create({
-        title: 'Atención',
-        message: 'Ingrese todos los datos',
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
+
+    // //control personas
+    // if (!this.selectedDate || !this.selectedTime || !this.customerNumber)
+    // {
+    //   let alert = this.alertCtrl.create({
+    //     title: 'Atención',
+    //     message: 'Ingrese todos los datos',
+    //     buttons: ['OK']
+    //   });
+    //   return alert.present();
+    // }
     //control horario
-    if (!this.bookingHourisValid(this.store.open, this.store.closes, this.selectedTime))
+    if (!this.bookingHourisValid(this.store.open, this.store.closes, this.selectedHour))
     {
       let alert = this.alertCtrl.create({
         title: 'Horario',
@@ -63,28 +87,66 @@ export class BookingCreationPage {
       return alert.present();
     }
 
-    let alert = this.alertCtrl.create({
-      title: 'Confirmar Reserva',
-      subTitle: 'Seguro de crear la reserva?',
-      buttons: [
-        {
-          text: 'Cancelar',
-          handler: data => {
-            console.log('Cancel clicked');
-          }
-        },
-        {
-          text: 'Crear',
-          handler: data => {
-            //This part should create the booking, save it using the provider and the notificacion provider to notify
-            this.bookingsProvider.add(this.store,this.selectedDate,this.selectedTime,this.selectedCustomers,
-              this.bookingObservations);
-            this.nav.setRoot(BookingCreationLandingPage);
-          }
-        }
-      ]
-    });
-    alert.present();
+    Swal({
+      title: 'Confirmar Reserva?',
+    //  html: "",
+      html: "<div style = 'display: block;padding-left: 5.5em;'> <p ><div  class='pull-left'><img src='assets/icon/icons8-restaurant-table-50.png'></div>"+
+          "<div class='pull-rigth'>"+
+          "<img src='assets/icon/icons8-schedule-50.png'></div></p>"+
+          "<p><div  class='pull-left'>" + this.customerNumber + " Personas</div>"+
+          "<div  class='pull-rigth'>" + this.displayedDate + ", " +this.selectedHour + " hrs</div></p></div>",
+      //text: 'Mesa Para '+ this.customerNumber +' personas, '+ this.displayedDate +', '+ this.selectedHour + 'hrs.',
+      type: 'question',
+      showCancelButton: true,
+      showConfirmButton: true,
+      reverseButtons: true,
+      cancelButtonText: 'Cancelar',
+      cancelButtonColor: '#f14c13',
+      confirmButtonColor: '#4abdac',
+      confirmButtonText: 'Crear Reserva',
+    }).then((result) => {
+      if (result.value) {
+        this.bookingsProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
+          '');
+          Swal({
+            type: 'success',
+            title: 'Tu reserva fue creada exitosamente.',
+            showConfirmButton: false,
+            timer: 1200
+          });
+        this.nav.setRoot(BookingCreationLandingPage);
+      }
+    })
+
+
+    // let alert = this.alertCtrl.create({
+    //   title: 'Confirmar Reserva',
+    //   subTitle: 'Seguro de crear la reserva?',
+    //   buttons: [
+    //     {
+    //       text: 'Cancelar',
+    //       handler: data => {
+    //         console.log('Cancel clicked');
+    //       }
+    //     },
+    //     {
+    //       text: 'Crear',
+    //       handler: data => {
+    //         //This part should create the booking, save it using the provider and the notificacion provider to notify
+    //         this.bookingsProvider.add(this.store,this.selectedDate,this.selectedTime,this.selectedCustomers,
+    //           this.bookingObservations);
+    //           Swal({
+    //             type: 'success',
+    //             title: 'Tu reserva fue creada exitosamente.',
+    //             showConfirmButton: false,
+    //             timer: 1200
+    //           });
+    //         this.nav.setRoot(BookingCreationLandingPage);
+    //       }
+    //     }
+    //   ]
+    // });
+    // alert.present();
   }
 
   setOpenHours(open,close)
@@ -124,6 +186,11 @@ export class BookingCreationPage {
     }
   }
 
+  setDisplayedDate(){
+    this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
+    this.recalculateAvailableBookings();
+  }
+
   bookingHourisValid(open, close, selected)
   {
     let beginningTime = moment(open,"HH:mm");
@@ -147,5 +214,19 @@ export class BookingCreationPage {
     {
       return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
     }
+  }
+
+  selectHour(hour){
+    this.selectedHour = hour;
+  }
+
+  recalculateAvailableBookings(){
+    let loading = this.loadingCtrl.create({
+      content: 'Cargando Horarios...'
+    });
+    loading.present();
+
+
+    loading.dismiss();
   }
 }

@@ -7,17 +7,18 @@
 	<key>AD_UNIT_ID_FOR_INTERSTITIAL_TEST</key>
 	<string>ca-app-pub-3940256099942544/4411468910</string>
 	<key>CLIENT_ID</key>
-	<string>341080880076-qq85da9vq5fhjrh845gdkhsah4716gr0.apps.googleusercontent.com</string>
+	<string>713407117701-mtjl0h940ovupcl6i889hl04adlrh8cr.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
 	<string>com.googleusercontent.apps.341080880076-qq85da9vq5fhjrh845gdkhsah4716gr0</string>
 	<key>API_KEY</key>
-	<string>AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo</string>
+	<!-- <string>AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo</string> -->
+	<string>AIzaSyDShVBrXW8NJaNVBGYuNgyzF2STAnATduM</string>
 	<key>GCM_SENDER_ID</key>
 	<string>341080880076</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.ionicframework.ionic2restaurant586329</string>
+	<string>com.ionicframework.morfiCustomer0ce86dae</string>
 	<key>PROJECT_ID</key>
 	<string>comemosya</string>
 	<key>STORAGE_BUCKET</key>
@@ -33,7 +34,7 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true/>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:341080880076:ios:f8b227732f794dd4</string>
+	<string>1:713407117701:android:a58a4cc44a74360f</string>
 	<key>DATABASE_URL</key>
 	<string>https://comemosya.firebaseio.com</string>
 </dict>

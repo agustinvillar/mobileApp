@@ -24,24 +24,21 @@
 <ion-content padding>
   <ion-grid>
     <ion-row>
-      <ion-col col-12 col-lg-6 class="col-thumb">
-        <img class="cat-thumb" src="{{ category.thumbnail }}" (click)="chooseFile()" alt="Thumbnail">
-        <form ngNoForm>
-          <input id="file" name="file" type="file" (change)="upload()">
-        </form>
-      </ion-col>
-      <ion-col col-12 col-lg-6>
-        <ion-list class="list-no-border list-form">
-          <ion-item>
-            <ion-input type="text" [(ngModel)]="category.name" placeholder="Name"></ion-input>
-          </ion-item>
-        </ion-list>
+      <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block"
+               [ngStyle]="{'background-image': 'url(' + categoryStore.thumbnail + ')'}" >
+        <div class="bg">
+          <div class="align-bottom">
+            <h6 ion-text color="white">{{ categoryStore.name }}</h6>
+            <span ion-text color="white">{{ categoryStore.itemCount }} items</span>
+          </div>
+        </div>
       </ion-col>
     </ion-row>
   </ion-grid>
 
   <!-- list of category item-->
-  <div class="padding-xs">Platos</div>
+  <div class="padding-xs" *ngIf="items != null">Platos</div>
+
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let item of items"
@@ -49,8 +46,13 @@
                (press)="showOptions(item)">
         <div class="bg">
           <div class="align-bottom">
-            <h6 ion-text class="pull-left" color="white">{{ item.name }}</h6>
-            <span ion-text color="white" class="price pull-right">${{ item.price }}</span>
+            <h6 ion-text  color="white">{{ item.name }}</h6>
+            <span ion-text color="white" class="pull-right" >${{ item.price }}</span>
+            <!-- <div class="light-bg padding-xs">
+              <span class="pull-left" color="white">Precio</span>
+              <strong  color="white">${{ item.price}}</strong>
+              <div class="clear"></div>
+            </div> -->
           </div>
         </div>
       </ion-col>

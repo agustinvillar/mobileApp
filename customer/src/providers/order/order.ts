@@ -2,8 +2,9 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Order } from "../../models/order";
 import { CartStore } from '../../models/cart-store';
+import { TableOpening } from "../../models/tableOpening";
 
-/*
+/*import { TableOpening } from "../../models/tableOpening";
  Generated class for the OrderProvider provider.
 
  See https://angular.io/guide/dependency-injection for more info on providers
@@ -26,13 +27,18 @@ export class OrderProvider {
   }
 
   // create new order
-  add(stores: Array<CartStore>, address: string) {
+  add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string) {
     for (let i in stores) {
       if (stores[i] && stores[i].items && stores[i].items.length) {
+        if (takeAwayHour == undefined){
+          takeAwayHour = "Resto";
+        }
         this.afs.collection<Order>('orders').add({
           userId: this.userId,
           address: address,
+          tableOpeningId: tableOpeningId,
           items: stores[i].items,
+          takeAwayHour: takeAwayHour,
           store: {
             id: stores[i].id,
             name: stores[i].name
@@ -40,6 +46,20 @@ export class OrderProvider {
         });
       }
     }
+  }
+
+  getServedOrdersForTable(tableOpening: TableOpening){
+    console.log("la orden me llega asi ", tableOpening);
+    return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpening.id)
+      .where('userId', '==', tableOpening.userId))
+      .snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as Order;
+          const id = a.payload.doc.id;
+          console.log(data);
+          return {id, ...data};
+        });
+      });
   }
 
   // mark order as reviewed

@@ -4,7 +4,7 @@
     <!-- User profile -->
     <div text-center padding-top padding-bottom class="primary-bg menu-left">
        <h2 ion-text color="light" style="margin-top: 0px; margin-bottom: 20px;">Morfi</h2>
-      <a menuClose *ngIf="user" (click)="viewAccount()">
+      <a menuClose *ngIf="user" >
         <img class="profile-picture" src="{{ user.photoUrl }}">
         <h4 ion-text color="light">{{ user.name }}</h4>
       </a>
@@ -12,7 +12,7 @@
 
     <ion-list class="list-full-border">
       <button ion-item menuClose *ngFor="let page of pages" (click)="openPage(page)">
-        <ion-icon item-left name="{{ page.icon }}"></ion-icon>
+        <ion-icon item-left color="primary" name="{{ page.icon }}"></ion-icon>
         {{ page.title }}
         <ion-badge danger item-right *ngIf="page.count">{{ page.count }}</ion-badge>
       </button>

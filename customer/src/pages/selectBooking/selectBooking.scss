@@ -2,6 +2,20 @@ page-selectBooking,
 
 .place-detail {
 
+ion-content{
+    background: rgb(229, 227, 223);
+    #map {
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 150ms ease-in;
+      display: block;
+      &.show-map{
+        opacity: 1;
+      }
+    }
+  }
+
 ion-slides {
     height: auto;
   }
@@ -13,10 +27,14 @@ ion-slides {
     }
   }
 
+
   .strong {
   font-weight: bold;
 	}
-  
+  .small {
+  font-weight: bold;
+	}
+
   .bg-overlay {
     background: rgba(0, 0, 0, 0.5);
     color: color($colors, light);
@@ -29,7 +47,7 @@ ion-slides {
 
     .line {
       width: 100%;
-      border-top: 1px solid color($colors, secondary);
+      border-top: 1px solid color($colors, primary);
     }
 
     .btn-round {
@@ -57,5 +75,9 @@ ion-slides {
     border-bottom: 1px solid color($colors, bgColor);
     margin-bottom: 5px;
     padding-bottom: 5px;
+  }
+
+  #map {
+    height: 100%;
   }
 }

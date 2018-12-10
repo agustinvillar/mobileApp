@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController } from 'ionic-angular';
 import { RegisterPage } from "../register/register";
+import { LoginWithMailPage } from "../loginWithMail/loginWithMail";
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
 
@@ -28,28 +29,8 @@ export class LoginPage {
   }
 
   // login and go to home page
-  login() {
-    if (!this.email || !this.password) {
-      let alert = this.alertCtrl.create({
-        message: 'Ingresa tu email y contraseña',
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
-
-    this.loadingProvider.present('Ingresando...');
-
-    this.userProvider.login(this.email, this.password).subscribe(authData => {
-      this.loadingProvider.dismiss();
-      // this.nav.setRoot(HomePage);
-    }, error => {
-      this.loadingProvider.dismiss();
-      let alert = this.alertCtrl.create({
-        message: error.message,
-        buttons: ['OK']
-      });
-      alert.present();
-    });
+  loginWithMail() {
+    this.nav.setRoot(LoginWithMailPage);
   }
 
   // login with facebook

@@ -3,6 +3,8 @@ export class User {
   name: string;
   photoUrl: string;
   storeId: string;
+  storeName: string;
+  firstLogin: boolean;
 
   constructor() {
   }

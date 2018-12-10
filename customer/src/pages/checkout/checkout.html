@@ -11,31 +11,48 @@
       <ion-icon name="menu"></ion-icon>
     </button>
     <ion-title>Confirmar Pedido</ion-title>
-    <ion-buttons end>
-      <button ion-button>
-        <ion-icon name="md-more"></ion-icon>
-      </button>
-    </ion-buttons>
   </ion-navbar>
 
 </ion-header>
 
 
 <ion-content class=" gray-bg">
-
-  <!--shipping address-->
-  <div margin>
-    <span>Ubicación</span>
-    <ion-icon name="md-create" class="pull-right" (click)="enableEditing()"></ion-icon>
+  <div class="pull-center" color="primary" text-center margin>
+    <span class="pull-center bold text-sm " ion-text color="primary">Finalizar Pedido</span>
+    <!-- <h6 class="pull-center"color="favorite" >Finalizar Pedido</h6> -->
   </div>
-  <div class="card light-bg" margin-left margin-right padding>
-    <ion-list class="list-form list-no-border">
+  <!--shipping address-->
+  <div class="common-bg rlt" >
+      <div margin>
 
-            <ion-item>
-              <ion-label stacked>Confirma la mesa en la que te ubicas</ion-label>
-              <ion-input [(ngModel)]="address" type="number" required></ion-input>
-            </ion-item>
-          </ion-list>
+      </div>
+      <div class="card light-bg" margin-left margin-right padding>
+        <ion-list class="list-form list-no-border">
+
+          <ion-item>
+
+            <ion-label stacked><ion-icon name="eye">  </ion-icon>&nbsp;   Confirma la mesa en la que te ubicas</ion-label>
+            <ion-input class="pull-right text-1xPrimary" color="favorite" type="number" [(ngModel)]="tableOpening.tableNumber" required></ion-input>
+          </ion-item>
+          <ion-item>
+
+            <ion-label stacked><ion-icon name="list">  </ion-icon>&nbsp;   Extras</ion-label>
+            <ion-select class="pull-right text-1xPrimary"  multiple="true" okText="Ok" cancelText="Cancelar">
+              <ion-option  [value] = "pan">Canasta de Pan</ion-option>
+              <ion-option  [value] = "sal">Sal</ion-option>
+              <ion-option  [value] = "condimentos">Condimentos</ion-option>
+              <ion-option  [value] = "cubiertos">Cubierto Extra</ion-option>
+              <ion-option  [value] = "servilleta">Servilleta</ion-option>
+            </ion-select>
+          </ion-item>
+          <ion-item>
+
+            <ion-label stacked><ion-icon name="clipboard">  </ion-icon>&nbsp;   Comentario</ion-label>
+            <ion-textarea class="pull-right text-1xPrimary" [(ngModel)]="guestComment" ></ion-textarea>
+          </ion-item>
+
+        </ion-list>
+      </div>
   </div>
 
 </ion-content>
@@ -48,7 +65,7 @@
     <span class="bold" ion-text color="danger">${{ cart.total }}</span>
   </ion-title>
   <ion-buttons end>
-    <button ion-button (click)="buy()" color="primary">
+    <button ion-button outline (click)="buy()" color="primary">
       CONFIRMAR EL PEDIDO
     </button>
   </ion-buttons>

@@ -25,8 +25,10 @@ export class TablesDetailPage {
     storeId: '',
     numberId: 1,
     capacity: 2,
-    isBusy: 'N'
+    isBusy: false
   };
+  checkAvailability = false;
+
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
               public itemProvider: ItemProvider, public tableProvider: TableProvider,
@@ -38,6 +40,7 @@ export class TablesDetailPage {
       this.table = navParams.get('table');
     } else {
       this.table = this.defaultTable;
+      this.table.numberId = navParams.get('tablesCunt') + 1;
       this.table.storeId = this.storeProvider.getCurrent().id;
     }
   }
@@ -51,13 +54,21 @@ export class TablesDetailPage {
       });
       return alert.present();
     }
-
     if (this.isEditing) {
-      this.tableProvider.update(this.table.id, this.table);
+      this.storeProvider.updateTable(this.table);
+      this.storeProvider.checkStoreAvailability();
+
+      if (this.checkAvailability){
+        //va a chequear la disponibilidad
+
+      }
     } else {
-      this.tableProvider.add(this.table);
+      this.storeProvider.addTable(this.table);
     }
     this.nav.pop();
   }
 
+  public verifyRestoAvailability() {
+    this.checkAvailability = this.table.isBusy;
+  }
 }

@@ -31,8 +31,10 @@ export class ItemProvider {
   }
 
   // get item by category id
-  findByCategoryId(categoryId, orderBy, orderDirection) {
-    return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', categoryId).orderBy(orderBy, orderDirection))
+  findByCategoryId(categoryId, storeId, orderBy, orderDirection) {
+    return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', categoryId)
+      .where('storeId', '==', storeId)
+      .orderBy(orderBy, orderDirection))
       .snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Item;

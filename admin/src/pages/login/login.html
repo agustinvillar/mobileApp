@@ -9,9 +9,10 @@
 
     <!-- Logo -->
     <div padding text-center>
-      <div class="logo primary-bg">
-        <ion-icon name="md-restaurant" color="light"></ion-icon>
-      </div>
+      <img class="full-image" src="assets/img/icon.png" alt=""/>
+      <!-- <div class="logo primary-bg">
+
+      </div> -->
     </div>
 
     <!-- Login form -->
@@ -24,7 +25,7 @@
 
       <ion-item>
         <ion-label stacked>Contraseña</ion-label>
-        <ion-input type="password" [(ngModel)]="password"></ion-input>
+        <ion-input type="password" [(ngModel)]="password" (keyup.enter)="login()"></ion-input>
       </ion-item>
 
     </ion-list>
@@ -42,4 +43,6 @@
       <span ion-text (click)="register()">Nuevo? Registrate aquí</span>
     </div>
   </div>
+
+
 </ion-content>

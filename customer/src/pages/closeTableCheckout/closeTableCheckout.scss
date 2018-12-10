@@ -1,0 +1,13 @@
+page-closeTableCheckout,
+.total{
+    font-weight: bold;
+    color: color($colors, primary);
+}
+.checkout {
+
+  textarea {
+    min-height: 6em;
+    width: 100%;
+    border: none;
+  }
+}

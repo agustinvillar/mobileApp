@@ -3,8 +3,9 @@ import { NavController, NavParams, ActionSheetController, AlertController } from
 import { ItemDetailPage } from "../item-detail/item-detail";
 import * as firebase from 'firebase';
 import { ItemProvider } from "../../providers/item/item";
-import { CategoryProvider } from "../../providers/category/category";
+import { CategoryStoreProvider } from "../../providers/categoryStore/categoryStore";
 import { Category } from "../../models/category";
+import { CategoryStore } from "../../models/categoryStore";
 import { StoreProvider } from "../../providers/store/store";
 import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
 
@@ -28,16 +29,20 @@ export class CategoryDetailPage {
     thumbnail: DEFAULT_ITEM_THUMB,
     itemCount: 0
   };
+  categoryStore : CategoryStore;
+
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
-              public itemProvider: ItemProvider, public categoryProvider: CategoryProvider,
+              public itemProvider: ItemProvider, public categoryStoreProvider: CategoryStoreProvider,
               public alertCtrl: AlertController, public storeProvider: StoreProvider) {
 
     // set current editing category
     if (navParams.get('category')) {
       this.isEditing = true;
-      this.category = navParams.get('category');
-      itemProvider.findByCategory(this.category.id).subscribe(items => {
+      // this.category = navParams.get('category');
+      this.categoryStore = navParams.get('category');
+      console.log("la categoryStore por param es ", this.categoryStore);
+      itemProvider.findByCategory(this.categoryStore.categoryId, storeProvider.getCurrent().id).subscribe(items => {
         this.items = items;
       });
     } else {
@@ -48,7 +53,7 @@ export class CategoryDetailPage {
 
   // handle form submit
   submit() {
-    if (!this.category.name) {
+    if (!this.categoryStore.name) {
       let alert = this.alertCtrl.create({
         message: 'Please enter category name',
         buttons: ['OK']
@@ -57,9 +62,9 @@ export class CategoryDetailPage {
     }
 
     if (this.isEditing) {
-      this.categoryProvider.update(this.category.id, this.category);
+      //this.categoryStoreProvider.update(this.categoryStore.id, this.categoryStore);
     } else {
-      this.categoryProvider.add(this.category);
+      // this.categoryStoreProvider.add(this.categoryStore);
     }
     this.nav.pop();
   }
@@ -86,7 +91,7 @@ export class CategoryDetailPage {
 
   // add new item to this category
   addItem() {
-    this.nav.push(ItemDetailPage, {category: this.category});
+    this.nav.push(ItemDetailPage, {category: this.categoryStore});
   }
 
   // view item detail

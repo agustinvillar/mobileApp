@@ -27,7 +27,7 @@ export class LoginPage {
   login() {
     if (!this.email || !this.password) {
       let alert = this.alertCtrl.create({
-        message: 'Please provide email and password',
+        message: 'Por favor ingresa usuario y contraseña',
         buttons: ['OK']
       });
       return alert.present();
@@ -51,4 +51,5 @@ export class LoginPage {
   register() {
     this.nav.setRoot(RegisterPage);
   }
+
 }

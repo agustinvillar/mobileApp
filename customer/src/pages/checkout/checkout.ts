@@ -1,9 +1,15 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams } from 'ionic-angular';
 import { HomePage } from "../home/home";
-import { CheckoutLandingPage } from "../checkoutLanding/checkoutLanding";
+import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { Cart } from "../../models/cart";
+import { Store } from "../../models/store";
+import { TableOpening } from "../../models/tableOpening";
+import { TableProvider } from "../../providers/table/table";
 import { OrderProvider } from "../../providers/order/order";
+import { CartProvider } from "../../providers/cart/cart";
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 /*
  Generated class for the LoginPage page.
@@ -19,10 +25,17 @@ export class CheckoutPage {
   cart: Cart;
   isEditing = false;
   address: any;
+  tableOpening: TableOpening;
+  guestComment: any;
+  store: Store;
+  orderTotal : number;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public orderProvider: OrderProvider) {
+              public orderProvider: OrderProvider, public tableProvider: TableProvider,public cartProvider:CartProvider) {
     this.cart = navParasm.get('cart');
+    this.store = navParasm.get('store');
+    this.orderTotal = navParasm.get('orderTotal');
+    this.tableOpening = navParasm.get('tableOpening');
     this.isEditing = true;
   }
 
@@ -59,7 +72,7 @@ export class CheckoutPage {
   // place order button click
   buy() {
     // need to validate the address
-    if (!this.address || (this.address.length < 1)) {
+    if (this.tableOpening.tableNumber < 0|| this.tableOpening.tableNumber == null) {
       // show alert
       let alert = this.alertController.create({
         title: 'Info',
@@ -69,27 +82,50 @@ export class CheckoutPage {
       alert.present();
       return false;
     }
+    console.log('Agrego la order a la apertura de mesa');
+    this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening, this.orderTotal);
+    console.log('Agrego la order');
+    this.address = ""+this.tableOpening.tableNumber;
+    this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined);
 
-    this.orderProvider.add(this.cart.stores, this.address);
-
-    // show alert
-    let alert = this.alertController.create({
-      title: 'Listo',
-      subTitle: 'Tu pedido fue realizado!',
-      buttons: [
-        {
-          text: 'OK',
-          handler: data => {
-            // clear cart
-            // this.cartService.clearCart();
-            // back to home page
-            this.nav.setRoot(CheckoutLandingPage, {cart: this.cart});
-          }
-        }
-      ]
+    Swal({
+      type: 'success',
+      title: 'Tu pedido fue realizado!',
+      html: '<p style="text-align: center;"><strong>Tu pedido ha sido creado y esta a la espera de confirmaci&oacute;n del restaurante!</strong></p>'+
+		'<p style="text-align: center;">Podras ver los cambios de estado de tu pedido bajo la seccion de Tus Ordenenes. De todas formas, te enviaremos notificaciones cuando el estado sea actualizado.&nbsp;</p>'+
+		'<p style="text-align: center;">Recuerda que siempre puedes pedir asistencia de un mozo!</p>',
+      showConfirmButton: true,
+      confirmButtonColor: '#4abdac',
+      confirmButtonText: 'OK',
+    }).then((result) => {
+      console.log('Limpio el carrito');
+       this.cartProvider.emptyCart();
+      // back to home page
+      console.log('redirijo al landing');
+      this.nav.setRoot(TableOpeningLandingPage, {store: this.store, tableOpening: this.tableOpening});
+      // this.nav.setRoot(CheckoutLandingPage, {cart: this.cart, store: this.store, tableOpening: this.tableOpening});
     });
 
-    alert.present();
+    // show alert
+    // let alert = this.alertController.create({
+    //   title: 'Listo',
+    //   subTitle: 'Tu pedido fue realizado!',
+    //   buttons: [
+    //     {
+    //       text: 'OK',
+    //       handler: data => {
+    //         // clear cart
+    //         console.log('Limpio el carrito');
+    //          this.cartProvider.emptyCart();
+    //         // back to home page
+    //         console.log('redirijo al landing');
+    //         this.nav.setRoot(CheckoutLandingPage, {cart: this.cart, store: this.store, tableOpening: this.tableOpening});
+    //       }
+    //     }
+    //   ]
+    // });
+    //
+    // alert.present();
   }
 
   // enable editing info

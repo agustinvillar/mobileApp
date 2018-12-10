@@ -1,6 +1,6 @@
 {
   "project_info": {
-    "project_number": "341080880076",
+    "project_number": "713407117701",
     "firebase_url": "https://comemosya.firebaseio.com",
     "project_id": "comemosya",
     "storage_bucket": "comemosya.appspot.com"
@@ -8,20 +8,28 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:341080880076:android:f8b227732f794dd4",
+        "mobilesdk_app_id": "1:713407117701:android:a58a4cc44a74360f",
         "android_client_info": {
-          "package_name": "com.ionicframework.ionic2restaurant586329"
+          "package_name": "com.ionicframework.morfiCustomer0ce86dae"
         }
       },
       "oauth_client": [
         {
-          "client_id": "341080880076-0uv5rlg80abpspngtgnkjca346l8rgcs.apps.googleusercontent.com",
+          "client_id": "713407117701-mtjl0h940ovupcl6i889hl04adlrh8cr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ionicframework.morfiCustomer0ce86dae",
+            "certificate_hash": "01da9f3afac0c5ec55940903ddf707051fc63b6a"
+          }
+        },
+        {
+          "client_id": "713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo"
+          "current_key": "AIzaSyDShVBrXW8NJaNVBGYuNgyzF2STAnATduM"
         }
       ],
       "services": {
@@ -29,8 +37,13 @@
           "status": 1
         },
         "appinvite_service": {
-          "status": 1,
-          "other_platform_oauth_client": []
+          "status": 2,
+          "other_platform_oauth_client": [
+            {
+              "client_id": "713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         },
         "ads_service": {
           "status": 2

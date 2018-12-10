@@ -15,32 +15,32 @@ export class FiltersPage {
   public sorts = [
     {
       id: 1,
-      icon: "ios-pin-outline",
-      name: "Distancia",
-      active: "active",
+      icon: "restaurant",
+      name: "Nombre",
+      active: "",
       sortDirection: false,
       sortAsc: false
     },
     {
       id: 2,
-      icon: "star-outline",
-      name: "Puntaje",
+      icon: "ios-pin-outline",
+      name: "Distancia",
       active: "",
-      sortDirection: true,
+      sortDirection: false,
       sortAsc: false
     },
     {
       id: 3,
-      icon: "logo-usd",
-      name: "Precios",
+      icon: "star-outline",
+      name: "Puntaje",
       active: "",
-      sortDirection: true,
-      sortAsc: true
+      sortDirection: false,
+      sortAsc: false
     },
     {
       id: 4,
-      icon: "md-heart-outline",
-      name: "Favorito",
+      icon: "logo-usd",
+      name: "Precios",
       active: "",
       sortDirection: false,
       sortAsc: false
@@ -49,15 +49,29 @@ export class FiltersPage {
 
   isOpen :any;
   hasAvailability : any;
+  sort: any;
 
 
   constructor(public nav: NavController, public viewCtrl: ViewController, params: NavParams) {
     console.log(params.get('isOpenFilter'));
     console.log(params.get('hasAvailabilityFilter'));
+    console.log(params.get('orderFilter'));
     this.isOpen = params.get('isOpenFilter');
     this.hasAvailability = params.get('hasAvailabilityFilter');
+    this.sort = params.get('orderFilter');
+    this.setSortActive(this.sort);
   }
 
+  setSortActive(sortName){
+    for (var i = 0; i < this.sorts.length; i++) {
+      if (this.sorts[i].name == sortName) {
+        this.sorts[i].active = 'active';
+        console.log('el ordenamiento activo ahora es ', this.sorts[i].name);
+      } else {
+        this.sorts[i].active = '';
+      }
+    }
+  }
   // choose sort by...
   chooseSort(sort) {
     // if this sort already active
@@ -68,6 +82,7 @@ export class FiltersPage {
       for (var i = 0; i < this.sorts.length; i++) {
         if (this.sorts[i].id == sort.id) {
           this.sorts[i].active = 'active';
+          this.sort = this.sorts[i].name;
         } else {
           this.sorts[i].active = '';
         }
@@ -90,7 +105,7 @@ export class FiltersPage {
 
   // apply and hide modal
   applyFilter() {
-    let data = {  'availability': this.hasAvailability, 'open': this.isOpen, 'calification':'4'};
+    let data = {  'availability': this.hasAvailability, 'open': this.isOpen, 'calification':'4', 'sort':this.sort};
     this.viewCtrl.dismiss(data);
   }
 

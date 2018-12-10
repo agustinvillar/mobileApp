@@ -29,6 +29,11 @@ export class CartProvider {
       total: 0,
       userId: null
     };
+    console.log("el carrito: ", this.cart);
+  }
+
+  getCartUserId(){
+    return this.userId;
   }
 
   // add item to cart
@@ -160,6 +165,8 @@ export class CartProvider {
   }
 
   save() {
+    console.log("el carrito, 168, : ",this.cart);
+    console.log("el user es, 169, : ",this.userId);
     this.afs.doc('carts/' + this.userId).set(this.cart);
   }
 
@@ -167,6 +174,8 @@ export class CartProvider {
   init(userId) {
     this.userId = userId;
     this.cart.userId = userId;
+
+    //con esto saco el store
     this.afs.doc<Cart>('carts/' + userId).valueChanges().take(1).subscribe(cart => {
       if (cart && cart.stores) {
         this.cart = cart;
@@ -183,5 +192,13 @@ export class CartProvider {
   isSame(x, y) {
     console.log(JSON.stringify(x), JSON.stringify(y));
     return x == y || JSON.stringify(x) == JSON.stringify(y);
+  }
+
+  emptyCart(){
+    for (let i in this.cart.stores) {
+      this.cart.stores[i].items = [];
+    }
+    this.calculateCart();
+    this.save();
   }
 }

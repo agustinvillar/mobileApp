@@ -13,4 +13,6 @@ export class Order {
   store: CartStore;
   items: Array<CartItem>;
   isReviewed?: boolean;
+  tableOpeningId?: string;
+  takeAwayHour?: string;
 }

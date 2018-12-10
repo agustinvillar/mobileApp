@@ -1,0 +1,34 @@
+<!--
+  Generated template for the ProfilePage page.
+
+  See http://ionicframework.com/docs/v2/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar color="primary">
+    <button ion-button menuToggle>
+      <ion-icon name="menu"></ion-icon>
+    </button>
+    <ion-title>Mesa Abierta</ion-title>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content>
+  <div class="list-items">
+      <img src="assets/img/headers/tableOpeningLanding.jpg" align="middle"/>
+  </div>
+  <div class="landing-message">
+  	<p style="text-align: center;"><strong>Tu mesa ha sido abierta en el restaurante!</strong></p>
+		<p style="text-align: center;">Desde aquí podras realizar el mpdido, consultar con un mozo o cerrar la mesa para generar tu factura o simplemente si la estadia en el restaurante no fue de tu agrado.&nbsp;</p>
+  </div>
+  <div class="card-footer" padding>
+      <button ion-button block outline (click)="editOrder()">Ver Comidas</button>
+      <button ion-button block outline (click)="goToCart()">Completar Pedido</button>
+      <br>
+      <button ion-button block outline (click)="mozo()">Solicitar Mozo</button>
+      <button ion-button block outline (click)="closeTable()">Cerrar Mesa</button>
+    </div>
+</ion-content>

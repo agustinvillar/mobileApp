@@ -29,6 +29,7 @@ ion-slides {
 
 
   .strong {
+    font-size: 0.98em;
   font-weight: bold;
 	}
 
@@ -44,7 +45,7 @@ ion-slides {
 
     .line {
       width: 100%;
-      border-top: 1px solid color($colors, secondary);
+      border-top: 1px solid color($colors, primary);
     }
 
     .btn-round {

@@ -36,7 +36,7 @@ export class BookingCreationLandingPage {
 
   editOrder(store){
     console.log(this.store)
-    this.nav.push(CategoriesPage, {store: store});
+    this.nav.push(CategoriesPage, {store: store, isTakeAway: false});
   }
 
   closeTable(){

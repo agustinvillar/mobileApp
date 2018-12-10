@@ -21,10 +21,14 @@
     <ion-grid>
       <ion-row>
         <ion-col col-4 text-center>
-          <img class="profile-picture circle" src="{{ user?.photoUrl }}">
+          <img class="profile-picture circle" src="{{ user?.photoUrl }}" (click)="chooseFile()">
+          <form ngNoForm>
+            <input id="avatar" name="file" type="file" (change)="upload()">
+          </form>
+          <span class = "text-orderSm" ion-text color="light">Click para cambiar imagen</span>
         </ion-col>
         <ion-col width-66>
-          <h4 padding no-margin ion-text color="light">{{ user?.name }}</h4>
+          <h4 padding no-margin ion-text color="green">Hola {{ user?.name }}!</h4>
 
         </ion-col>
       </ion-row>
@@ -38,26 +42,39 @@
       <ion-label color="primary">Notificaciones</ion-label>
       <ion-toggle checked="false"></ion-toggle>
     </ion-item>
-
     <ion-item>
-      <ion-label stacked color="primary">Tarjeta de Crédito #No</ion-label>
-      <ion-input type="text" value="XXXX XXXX XXXX 4678"></ion-input>
+      <ion-label color="primary">Noticias por Correo</ion-label>
+      <ion-toggle checked="false"></ion-toggle>
     </ion-item>
 
     <ion-item>
-      <ion-label stacked color="primary">Vencimiento</ion-label>
-      <ion-input type="text" value="08/16"></ion-input>
+      <ion-label stacked color="primary">Nombre</ion-label>
+      <ion-input *ngIf = "user != undefined" type="text" [(ngModel)]="user.name"></ion-input>
     </ion-item>
 
     <ion-item>
-      <ion-label stacked color="primary">CVS</ion-label>
-      <ion-input type="text" value="3013"></ion-input>
+      <ion-label stacked color="primary">Correo</ion-label>
+      <ion-input *ngIf = "user != undefined" type="text" [(ngModel)]="user.email"></ion-input>
     </ion-item>
 
     <ion-item>
-      <ion-label stacked color="primary">Dirección</ion-label>
-      <ion-input type="text" value="Av Italia, Montevideo"></ion-input>
+      <ion-label stacked color="primary">Teléfono</ion-label>
+      <ion-input *ngIf = "user != undefined" type="text" [(ngModel)]="user.phone"></ion-input>
     </ion-item>
+
+    <ion-item>
+      <!-- <ion-label stacked color="primary">Métodos de Pagp</ion-label> -->
+      <div class="pull-center text-1xPrimary" text-left>
+        <h5 class="pull-center text-1xPrimary">Tus Tarjetas</h5>
+      </div>
+      <div *ngFor="let method of payMethod" >
+          <div class="pull-left">
+            <p style="text-align: left;"> Crédito &bull; {{ method}}</p>
+          </div>
+          <br>
+      </div>
+    </ion-item>
+
 
   </ion-list>
 </ion-content>
@@ -67,12 +84,13 @@
   <ion-grid no-padding>
     <ion-row class="item-button-group" no-padding>
       <ion-col no-padding>
-        <button ion-button block color="gray">
-          Cancelar
+        <button ion-button block color="primary" outline (click)="addCreditCard()">
+          <ion-icon name="add"></ion-icon>&nbsp;
+          Agregar Tarjeta
         </button>
       </ion-col>
       <ion-col no-padding>
-        <button ion-button block>
+        <button ion-button block  (click)="save()">
           Guardar
         </button>
       </ion-col>

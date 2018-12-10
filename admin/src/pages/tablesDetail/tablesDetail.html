@@ -10,7 +10,8 @@
     <button ion-button menuToggle>
       <ion-icon name="menu"></ion-icon>
     </button>
-    <ion-title>Edición Mesas</ion-title>
+    <ion-title *ngIf="isEditing">Edición Mesas</ion-title>
+    <ion-title *ngIf="!isEditing">Crear Mesa</ion-title>
     <ion-buttons end>
       <button ion-button (click)="submit()">
         <ion-icon name="md-checkmark"></ion-icon>
@@ -34,11 +35,17 @@
             <ion-label stacked>Capacidad de Mesa</ion-label>
             <ion-input type="text" [(ngModel)]="table.capacity" placeholder="Capacidad"></ion-input>
           </ion-item>
-          <ion-item>
-            <ion-label stacked>Esta Ocupada?</ion-label>
-            <ion-input type="text" [(ngModel)]="table.isBusy" placeholder="Ingresa S o N"></ion-input>
-          </ion-item>
+          <!-- <ion-item>
+            <label stacked>Capacidad de Mesa</label>
+            <ion-toggle [(ngModel)]="table.isBusy" (ionChange)="notify()"></ion-toggle>
+          </ion-item> -->
         </ion-list>
+        <br>
+        <div class="light-bg padding-xs">
+          <h5 ion-text class="pull-left" color="primary">Está Ocupada?</h5>
+          <ion-toggle class="pull-right"[(ngModel)]="table.isBusy" (ionChange)="verifyRestoAvailability()"></ion-toggle>
+          <div class="clear"></div>
+        </div>
       </ion-col>
     </ion-row>
   </ion-grid>

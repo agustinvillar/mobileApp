@@ -11,6 +11,8 @@ import { BookingProvider } from "../booking/booking";
 import { NotificationProvider } from "../notification/notification";
 import { ReportProvider } from "../report/report";
 import { CategoryProvider } from "../category/category";
+import { CategoryStoreProvider } from "../categoryStore/categoryStore";
+import { NewCategoryProvider } from "../newCategory/newCategory";
 import { TableProvider } from "../table/table";
 
 import 'rxjs/add/operator/take';
@@ -33,7 +35,9 @@ export class UserProvider {
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public storeProvider: StoreProvider,
               public itemProvider: ItemProvider, public orderProvider: OrderProvider,
               public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
-              public categoryProvider: CategoryProvider,public tableProvider: TableProvider,public bookingProvider: BookingProvider) {
+              public categoryProvider: CategoryProvider,public tableProvider: TableProvider,
+              public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
+              public categoryStoreProvider: CategoryStoreProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
   }
@@ -61,14 +65,20 @@ export class UserProvider {
         // setup default data for store
         this.storeProvider.add({
           name: storeName,
-          address: ''
+          address: '',
+          hasAvailability: true,
+          lat: -34.894064,
+          long: -56.1684877,
+          rating: 5
         }).then(store => {
           // add user to users collection
           this.add(authData.uid, {
             email: authData.email,
             name: authData.email,
             photoUrl: DEFAULT_AVATAR,
-            storeId: store.id
+            storeId: store.id,
+            storeName: storeName,
+            firstLogin: true
           });
 
           this.initProviders(authData);
@@ -93,6 +103,11 @@ export class UserProvider {
     return this.afs.doc<User>('admins/' + this.authUser.uid).valueChanges();
   }
 
+  setNotFirstLogin(user: User){
+    user.firstLogin = false;
+    return this.afs.doc<User>('admins/' + this.authUser.uid).update(user);
+  }
+
   // init other service providers with user
   initProviders(authData: firebase.User) {
     // set current user
@@ -107,6 +122,8 @@ export class UserProvider {
         this.reportProvider.init(user.storeId);
         this.storeProvider.init(user.storeId);
         this.categoryProvider.init(user.storeId);
+        this.newCategoryProvider.init(user.storeId);
+        this.categoryStoreProvider.init(user.storeId);
         this.tableProvider.init(user.storeId);
         this.authenticated.next(user);
       } else {

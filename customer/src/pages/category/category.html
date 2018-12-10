@@ -11,37 +11,41 @@
       <ion-icon name="menu"></ion-icon>
     </button>
     <ion-title>{{ category.name }}</ion-title>
-    <ion-buttons end>
-      <button ion-button>
-        <ion-icon name="md-more"></ion-icon>
-      </button>
-    </ion-buttons>
   </ion-navbar>
 
 </ion-header>
-
-<ion-content>
-  <div class="list-items">
-    <div class="item-menu" *ngFor="let item of items" (click)="viewItem(item)">
-
-      <img src="{{ item.thumbnail }}" alt="{{ item.name }}"/>
-
-      <div class="overlay">
-
-        <span class="pull-left" ion-text color="light">
-          {{ item.name }}
+<ion-content class=" common-bg rlt">
+  <div class="card white-bg"  margin-top >
+  <ion-list >
+  <ion-item class="item item-text-wrap" *ngFor="let item of items" (click)="viewItem(item)">
+    <div>
+      <div class="pull-left">
+        <h3 style ="font-size: 1.1em;">{{ item.name }}</h3>
+        <span  color="tunned-gray" style ="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
+          {{ item.description }}
         </span>
+      </div>
 
-        <span class="pull-right" ion-text color="light">
+      <div class="pull-right" text-right>
+        <span class="pull-right price" ion-text color="primary" style ="font-size: 1.1em;">
           ${{ item.price }}
         </span>
       </div>
     </div>
+  </ion-item>
+</ion-list>
+</div>
+</ion-content>
+
+<ion-footer class="cart-footer" padding>
+  <div *ngIf="!isTakeAway" class="pull-left" style ="width: 10em;">
+    <button  class="pull-left" ion-button block outline (click)="mozo()">Solicitar Mozo</button>
   </div>
 
-  <div class="card-footer" padding>
+  <div *ngIf="!isTakeAway" class="pull-right" text-right style ="width: 10em;">
+    <button class="pull-right" ion-button block outline (click)="goToCart()">Hacer Pedido</button>
+  </div>
 
-      <!-- Go to order review page -->
-      <button ion-button block (click)="mozo()">Solicitar Mozo</button>
-    </div>
-</ion-content>
+
+  <button *ngIf="isTakeAway" class="pull-right" ion-button block outline (click)="goToCart()">Hacer Pedido</button>
+</ion-footer>

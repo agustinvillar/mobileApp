@@ -18,6 +18,8 @@ import { ChartsModule } from 'ng2-charts';
 import { UserProvider } from '../providers/user/user';
 import { ItemProvider } from '../providers/item/item';
 import { CategoryProvider } from '../providers/category/category';
+import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore';
+import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { TableProvider } from '../providers/table/table';
 import { BookingProvider } from '../providers/booking/booking';
 import { NotificationProvider } from '../providers/notification/notification';
@@ -49,13 +51,22 @@ import { SettingPage } from '../pages/setting/setting';
 
 // AF2 Settings
 export const firebaseConfig = {
-  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-    authDomain: "comemosya.firebaseapp.com",
-    databaseURL: "https://comemosya.firebaseio.com",
-    projectId: "comemosya",
-    storageBucket: "comemosya.appspot.com",
-    messagingSenderId: "713407117701"
+apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
+  authDomain: "comemosya.firebaseapp.com",
+  databaseURL: "https://comemosya.firebaseio.com",
+  projectId: "comemosya",
+  storageBucket: "comemosya.appspot.com",
+  messagingSenderId: "713407117701"
 };
+
+  // export const firebaseConfig = {
+  //   apiKey: "AIzaSyDz7dSiRZgK-L-O5KgkhvPZ7OY13mby3ew",
+  //   authDomain: "comemosyaadmin.firebaseapp.com",
+  //   databaseURL: "https://comemosya.firebaseio.com",
+  //   projectId: "comemosyaadmin",
+  //   storageBucket: "comemosyaadmin.appspot.com",
+  //   messagingSenderId: "78452276975"
+  // };
 
 @NgModule({
   declarations: [
@@ -111,6 +122,8 @@ export const firebaseConfig = {
     UserProvider,
     ItemProvider,
     CategoryProvider,
+    CategoryStoreProvider,
+    NewCategoryProvider,
     TableProvider,
     NotificationProvider,
     BookingProvider,

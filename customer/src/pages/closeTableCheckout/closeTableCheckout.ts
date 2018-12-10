@@ -1,0 +1,221 @@
+import { Component } from '@angular/core';
+import { NavController, AlertController, NavParams,ModalController } from 'ionic-angular';
+import { HomePage } from "../home/home";
+import { User } from "../../models/user";
+import { Cart } from "../../models/cart";
+import { UserProvider } from "../../providers/user/user";
+import { TableProvider } from "../../providers/table/table";
+import { CartProvider } from "../../providers/cart/cart";
+import { CartPage } from '../cart/cart';
+import { CloseTablePage } from '../closeTable/closeTable';
+import { ReviewStorePage } from '../reviewStore/reviewStore';
+import { TableOpening } from "../../models/tableOpening";
+import moment from 'moment';
+import { LoadingController } from 'ionic-angular';
+import { ToastController } from 'ionic-angular';
+import { OfferPage } from "../offer/offer";
+import Swal from 'sweetalert2'
+declare let swal: any;
+
+@Component({
+  selector: 'page-closeTableCheckout',
+  templateUrl: 'closeTableCheckout.html'
+})
+export class CloseTableCheckoutPage {
+  isEditing = false;
+  address: any;
+  store: any;
+  table: any;
+  user: User;
+  tableOpening: TableOpening;
+  totalToPay = 0;
+  hideDetail = true;
+  payMethod='';
+  propina: any;
+  totalToPayWithPropina=0;
+  promotionalCode:any;
+  discountAmmount: number = 0;
+
+  constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
+              public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
+              public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController) {
+              this.tableOpening = this.navParasm.get('tableOpening');
+              this.store = this.navParasm.get('store');
+              this.propina = 10;
+              this.user = userProvider.getCurrentUser();
+              this.calculateTotalToPay();
+              this.totalToPayWithPropina = this.totalToPay;
+
+              tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
+              this.propina = 10;
+              this.segmentChanged();
+  }
+
+  calculateTotalToPay(){
+    let totalToPay = 0;
+    for(let i = 0; i < this.tableOpening.orders.length; i++){
+      if (this.tableOpening.orders[i].items.length > 0){
+          totalToPay= totalToPay + this.tableOpening.orders[i].items[0].subTotal;
+      }
+
+    }
+    return this.totalToPay = totalToPay;
+  }
+
+  feedback(store){
+    this.nav.setRoot(ReviewStorePage, {store: store});
+  }
+
+  showDetail(){
+    this.hideDetail = !this.hideDetail;
+  }
+
+  segmentChanged(){
+    if (this.propina == 1){
+      this.totalToPayWithPropina = this.totalToPay;
+    }
+    else{
+      let auxNumb = (this.totalToPay * this.propina)/100;
+      this.totalToPayWithPropina = this.totalToPay + auxNumb;
+    }
+  }
+
+  closeTable(){
+    this.segmentChanged();
+    if (this.propina.length == 0|| this.propina == undefined) {
+      // show alert
+        Swal({
+      title: '<strong>Propina</strong>',
+      type: 'warning',
+      html:
+        'Seleccione propina por favor.',
+      showCloseButton: true,
+      focusConfirm: false,
+      confirmButtonText:'OK',
+      confirmButtonColor: '#f14c13',
+      });
+      return false;
+    }
+    if (this.payMethod.length == 0|| this.payMethod == undefined) {
+      // show alert
+        Swal({
+      title: '<strong>Pago</strong>',
+      type: 'warning',
+      html:
+        'Seleccione método de pago por favor.',
+      showCloseButton: true,
+      focusConfirm: false,
+      confirmButtonText:'OK',
+      confirmButtonColor: '#f14c13',
+      });
+      return false;
+    }
+    else{
+      this.tableOpening.payMethod = this.payMethod;
+    }
+    this.presentLoadingText();
+    this.user.hasTableOpened = false;
+
+    this.tableProvider.setTableFree(this.store,this.tableOpening.tableNumber);
+    this.cartProvider.clearCart();
+    console.log('voy a cerrar el opening');
+
+    //this.presentPaymentConfirmation();
+    if (this.promotionalCode != undefined){
+      this.tableOpening.discountAmmount = this.discountAmmount;
+      this.tableOpening.propina = this.totalToPayWithPropina - this.totalToPay;
+      this.tableOpening.subTotal = this.totalToPay + this.discountAmmount;
+      this.tableOpening.offerCupon = this.promotionalCode;
+      this.removePromotionalCode();
+    }
+    else{
+      this.tableOpening.discountAmmount = 0;
+      this.tableOpening.propina = this.totalToPayWithPropina - this.totalToPay;
+      this.tableOpening.subTotal = this.totalToPay;
+    }
+    this.tableOpening.totalToPay = this.totalToPayWithPropina;
+    this.tableProvider.closeTableOpening(this.tableOpening);
+    this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+  }
+
+  backToStart(){
+    this.nav.setRoot(HomePage);
+  }
+
+  presentPaymentConfirmation(){
+    let toast = this.toastCtrl.create({
+    message: "Tu pago ha sido confirmado!",
+    duration: 2000,
+    closeButtonText: "X"
+  });
+  toast.present();
+  }
+
+  presentLoadingText() {
+    let loading = this.loadingCtrl.create({
+      content: 'Confirmando Pago...'
+    });
+
+    loading.present();
+    setTimeout(() => {
+      loading.dismiss();
+      Swal({
+        type: 'success',
+        title: 'Tu pago ha sido confirmado.',
+        showConfirmButton: false,
+        timer: 1200
+      });
+
+    }, 3000);
+  }
+
+  public saveCode(email: string): void {
+    console.log('codigo valido', email);
+    if (email =="123") {
+      console.log('codigo valido', email);
+    }
+    else{
+      console.log('codigo no valido, no guardo');
+    }
+  }
+
+  public handleRefusalToSetEmail(dismissMethod: string): void {
+    // dismissMethod can be 'cancel', 'overlay', 'close', and 'timer'
+    // ... do something
+  }
+
+  setPromotionalCode(){
+    let filterModal = this.modalCtrl.create(OfferPage,{fromCheckout: true});
+    filterModal.onDidDismiss(data => {
+      if (data != null){
+        if (this.promotionalCode == undefined){
+          this.promotionalCode = data;
+          console.log('codigo ', this.promotionalCode);
+          if (this.promotionalCode.discountNumber != 0){
+            this.discountAmmount = this.promotionalCode.discountNumber;
+            this.totalToPay = this.totalToPay-this.promotionalCode.discountNumber;
+          }
+          if (this.promotionalCode.discountPercent != 0){
+            this.discountAmmount = ((this.totalToPay*this.promotionalCode.discountPercent)/100);
+            this.totalToPay = this.totalToPay-this.discountAmmount;
+          }
+          if (this.totalToPay < 0){
+            this.totalToPay = 0;
+          }
+          this.segmentChanged();
+        }
+      }
+    });
+    filterModal.present();
+  }
+
+  removePromotionalCode(){
+    if (this.promotionalCode != undefined){
+      console.log('codigo ', this.promotionalCode);
+      let newCuponArray = this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);
+      console.log('cupones ', newCuponArray);
+      this.user.offerCupons = newCuponArray;
+    }
+
+  }
+}

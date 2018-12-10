@@ -1,8 +1,15 @@
 import { Component } from '@angular/core';
 import { NavController,NavParams,AlertController } from 'ionic-angular';
-
+import { TableProvider } from "../../providers/table/table";
+import { StoreProvider } from "../../providers/store/store";
+import { UserProvider } from "../../providers/user/user";
 import { CategoriesPage } from "../categories/categories";
+import { TableOpening } from "../../models/tableOpening";
+import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import moment from 'moment';
+import Swal from 'sweetalert2'
+declare let swal: any;
+
 
 /*
  Generated class for the LoginPage page.
@@ -13,22 +20,53 @@ import moment from 'moment';
 @Component({
   selector: 'page-tableOpening',
   templateUrl: 'tableOpening.html'
+
 })
 export class TableOpeningPage {
-
+  userId: string;
   tableNumber : any;
   customerNumber : any;
   // working days
   myDate: any;
   store: any;
   isOpen : boolean = true;
+  customberObservations: string = "";
+  freeTables : any;
+  tableOpening: TableOpening;
+  simpleColumns : any;
 
-  constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController) {
+  constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
+  public storeProvider: StoreProvider, public userProvider: UserProvider) {
+    this.userId = tableProvider.getUserId();
+    console.log("el user id...", this.userId);
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+    this.freeTables = storeProvider.getFreeTables(this.store);
+    this.simpleColumns = [
+    {
+      name: 'col1',
+      options: [
+        { text: '1', value: '1' },
+        { text: '2', value: '2' },
+        { text: '3', value: '3' },
+        { text: '4', value: '4' },
+        { text: '5', value: '5' },
+        { text: '6', value: '6' },
+        { text: '7', value: '7' },
+        { text: '8', value: '8' },
+        { text: '9', value: '9' },
+        { text: '10', value: '10' }
+      ]
+    }];
+    if (this.isOpen == false){
+      Swal({
+        title: 'El restaurante se encuentra cerrado!',
+        type: 'warning'
+      });
+    }
   }
 
   // shows resto details
@@ -41,7 +79,35 @@ export class TableOpeningPage {
       });
       return alert.present();
     }
-    this.nav.setRoot(CategoriesPage, {store: store});
+
+    if (this.tableNumber <= 0 || this.tableNumber > this.store.tables.length) {
+      let alert = this.alertCtrl.create({
+        title: 'Mesa Inválida',
+        message: 'Su numero de mesa es inválido. Verifique el numero indicado en la mesa.',
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
+    console.log("va a grabar el opening...");
+    let now = moment();
+    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    let tableOpening = new TableOpening();
+      tableOpening.userId= this.userId;
+      tableOpening.storeId= store.id;
+      tableOpening.bookingId= '';
+      tableOpening.tableNumber= this.tableNumber;
+      tableOpening.guestQuantity= this.customerNumber;
+      tableOpening.bookingObservations= this.customberObservations;
+      tableOpening.closed= false;
+      tableOpening.openedAt= createdAt;
+      tableOpening.orders= [];
+    //let opening = this.tableProvider.registerTableOpening(store, '', this.tableNumber, this.customerNumber, this.customberObservations);
+    this.tableProvider.setTableinUse(store,this.tableNumber);
+  //  this.nav.setRoot(TableOpeningLandingPage, {store: store, table: this.tableNumber});
+    this.tableProvider.registerTableOpening(store, tableOpening);
+    //  .subscribe(tableOpening => this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening}));
+    console.log("este es el store que mando...", store);
+    this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening});
 
   }
 

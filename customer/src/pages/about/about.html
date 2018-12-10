@@ -5,25 +5,40 @@
   Ionic pages and navigation.
 -->
 <ion-header>
-
   <ion-navbar color="primary">
     <button ion-button menuToggle>
       <ion-icon name="menu"></ion-icon>
     </button>
     <ion-title>Detalles Restaurante</ion-title>
-    <ion-buttons end>
-      <button ion-button>
-        <ion-icon name="md-more"></ion-icon>
-      </button>
-    </ion-buttons>
   </ion-navbar>
-
 </ion-header>
 
-
 <ion-content class=" common-bg rlt">
+  <ion-refresher (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+  <ion-card *ngIf = "store.distanceFromUser <= 4 && isOpen && store.hasAvailability == true" style = "position: static;z-index: 2;background-color: rgba(0,0,0,0.5);">
+    <ion-fab right top>
+    <button ion-fab mini outline (click)="openTable(store)" >
+      Abrir
+    </button>
+  </ion-fab>
+    <ion-item>
+      <ion-avatar item-start>
+        <img class="full-image"  src="{{ store.logoImage }}">
+        <!-- <ion-icon class ="text-2x"  color="primary" name="ios-happy-outline"></ion-icon> -->
+      </ion-avatar>
+      <h3 color="primary" style = "color: orangered;">Próximo a {{ store.name}}</h3>
+      <!-- <button ion-button icon-start clear item-end>
 
-  <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">
+      Abrir
+    </button> -->
+      <p color="green" style = "color: mediumaquamarine;"> Deseas abrir una mesa?</p>
+    </ion-item>
+
+
+  </ion-card>
+  <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}" >
       <div class="bg-overlay" padding>
         <div>
           <div class="pull-left">
@@ -32,12 +47,10 @@
           </div>
 
           <div class="pull-right" text-right>
-            <div class="rating">{{ store.rating }}</div>
-            <div>11 votos</div>
-          <!--  <div>
-              4 Comentarios &bull;
-              2 Fotos
-            </div>-->
+            <div *ngIf="store.rating > 3.5" class="ratingGreen round">{{ store.rating }}</div>
+            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">{{ store.rating }}</div>
+            <div *ngIf="store.rating <= 2"  class="ratingRed round">{{ store.rating }}</div>
+            <div>a {{ store.distanceFromUser }} km</div>
           </div>
 
           <div class="clear"></div>
@@ -55,63 +68,83 @@
 
         <div class="line" margin-top margin-bottom></div>
 
-
         <div>
-          <div class="pull-left">
+          <div class="pull-left" style ="width: 10em;">
             <div margin-bottom>
-              <button ion-button round (click)="openTable(store)" [disabled]="isOpen == false || store.hasAvailability == false" >Abrir Mesa</button>
+              <!-- <button ion-button round (click)="openTable(store)" [disabled]="isOpen == false || store.hasAvailability == false" >Pedir Comida</button> -->
+              <button ion-button round block outline style ="background-color: rgba(0,0,0,.40);" (click)="openTakeAway(store)" >Take Away</button>
             </div>
           </div>
 
-          <div class="pull-right" text-right>
+          <div class="pull-right" text-right style ="width: 10em;">
             <div margin-bottom>
-              <button ion-button round (click)="createBooking(store)">Reservar</button>
+              <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="createBooking(store)">Reservar</button>
             </div>
           </div>
           <div class="clear"></div>
         </div>
-
-
         </div>
     </div>
 
-    <div padding class="light-bg">
-      <p ion-text color="dark">{{ store.description }}</p>
+    <div class="common-bg rlt">
+      <ion-list class ="list-form list-no-border">
+        <ion-item>
+          <div class="strong text-1xPrimary" margin-top>Sobre {{ store.name }}</div>
 
-      <div padding class="light-bg margin-top-20">
-        <span class="strong">Horario</span>
-        <ion-badge *ngIf="isOpen == true" color="favorite" >ABIERTO AHORA</ion-badge>
-        <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
-        <div class="strong">
-          {{ store.open }}h a {{ store.closes }}h
-        </div> 
-        <span ion-text color="primary" >Ver los días</span>
+          <p class="descriptionContainer" style="white-space: initial;margin-top: 3px;margin-left: 5px;">{{ store.description }}</p>
+          <ion-thumbnail item-left>
+            <img class = "profile-picture circle" src="{{ store.logoImage }}">
+          </ion-thumbnail>
+        </ion-item>
 
-        <div class="strong" margin-top>Especialidad</div>
-        <div>{{ store.speciality }}</div>
+        <ion-item>
+          <span class="strong"><ion-icon name="ios-clock-outline" color="primary">  </ion-icon>&nbsp;  Horario</span>
+          <ion-badge *ngIf="isOpen == true" color="favorite">ABIERTO AHORA</ion-badge>
+          <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
+          <div class="strong" style="padding-left: 25px;">
+            {{ store.open }}h a {{ store.closes }}h
+          </div>
+          <span ion-text color="light-dark" style="padding-left: 25px;">Ver los días</span>
+
+          <div class="strong" margin-top><ion-icon name="ios-ribbon-outline" color="primary">  </ion-icon>&nbsp;  Especialidad</div>
+          <div class="text-about">{{ store.speciality }}</div>
+
+          <div class="strong" margin-top><ion-icon name="logo-usd" color="primary">  </ion-icon>&nbsp;  Rango de Precios</div>
+          <div class="text-about">En el entorno de ${{ store.costPerPerson }} por persona</div>
+
+          <div class="strong" margin-top><ion-icon name="ios-call-outline" color="primary">  </ion-icon>&nbsp; Contacto</div>
+
+            <a href="tel:099605593" class="text-about">
+              {{ store.phone }}
+            </a>
+
+          <div class="strong" margin-top><ion-icon name="ios-pin-outline" color="primary">  </ion-icon>&nbsp;  Barrio</div>
+          <div class="text-about">{{ store.neighborhood }}</div>
+
+          <div class="strong" margin-top><ion-icon name="ios-home-outline" color="primary">  </ion-icon>&nbsp;  Dirección</div>
+          <div class="text-about">{{ store.address }}, {{ store.city }}</div>
+
+          <div class="block-footer" margin-top style = "height: 201px;">
+            <div id="map_canvas" class = "mapCanvas"></div>
+          </div>
+
+          <div class="strong" margin-top><ion-icon name="ios-restaurant-outline" color="primary">  </ion-icon>&nbsp; Tipos de Comida</div>
+          <div class="text-about" *ngFor="let cat of store.categoryStore">{{ cat.name }}</div>
+
+          <div class="strong" margin-top><ion-icon name="ios-pizza-outline" color="primary">  </ion-icon>&nbsp;  Información Nutricional</div>
+          <a href="tel:099605593" class="text-about">
+            Ver detalles Nutricionales
+          </a>
+        </ion-item>
 
 
-        <div class="strong" margin-top>Tipos de Comida</div>
-        <div>{{ store.foodType }}</div>
-
-
-
-        <div class="strong" margin-top>Contacto</div>
-        <span>{{ store.address }}, {{ store.city }}</span>
-        <br>
-        <span ion-text color="primary" >{{ store.phone }}</span>
-
-
-      </div>
-
-      <div id="map"></div>
-      <div class="block-footer" padding text-right (click)="goToMap(store)">
-          <span ion-text color="primary" >Ubicación de {{ store.name}} &nbsp; </span>
-          <ion-icon color="primary"  name="ios-map-outline"></ion-icon>
-      </div>
-
+      </ion-list>
       <br>
       <ion-list class="list-full-border">
+        <ion-item>
+          <ion-icon name="cloud" item-left></ion-icon>
+          Página Web
+        </ion-item>
         <ion-item>
           <ion-icon name="logo-facebook" item-left></ion-icon>
           Facebook

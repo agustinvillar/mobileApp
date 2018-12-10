@@ -10,12 +10,7 @@
     <button ion-button menuToggle>
       <ion-icon name="menu"></ion-icon>
     </button>
-    <ion-title>Platos</ion-title>
-    <ion-buttons end>
-      <button ion-button>
-        <ion-icon name="md-more"></ion-icon>
-      </button>
-    </ion-buttons>
+    <ion-title>{{ item.name }}</ion-title>
   </ion-navbar>
 
 </ion-header>
@@ -23,40 +18,31 @@
 <ion-content>
 
   <!-- Item cover -->
-  <div class="cover">
-    <ion-slides pager>
-      <ion-slide>
-        <img class="full-image" src="{{ item.thumbnail }}" alt=""/>
-      </ion-slide>
-      <ion-slide *ngFor="let img of item.images">
-        <img class="full-image" src="{{ img }}" alt=""/>
-      </ion-slide>
-    </ion-slides>
+  <div class="cover pull-center light-bg">
+    <div id="over" color="light" style="position:block; width:100%; height:100%; background-color: 'light'">
+      <img *ngIf="item.thumbnail != 'assets/img/default-thumbnail.jpg'" class="full-image" src="{{ item.thumbnail }}" alt=""/>
+      <img *ngIf="item.thumbnail == 'assets/img/default-thumbnail.jpg'" class="full-image center" src="{{ categoryPicture }}" alt=""/>
+      <div class="overlay" style ="padding-bottom: 30px;">
+        <span class="pull-left" ion-text color="light">
+          {{ item.description }}
+        </span>
 
-    <div class="overlay">
-      <span class="pull-left" ion-text color="light">
-        {{ item.description }}
-      </span>
-
-      <span class="pull-right price" ion-text color="light">
-        ${{ item.price }}
-      </span>
+        <span class="pull-right price" ion-text color="light">
+          ${{ item.price }}
+        </span>
+      </div>
     </div>
+
+
+
   </div>
 
   <!-- Buttons -->
   <ion-grid no-padding>
-    <ion-row class="item-button-group" no-padding>
+     <ion-row class="item-button-group" no-padding>
       <ion-col no-padding>
-        <button ion-button block (click)="toggleFav(item)" color="gray">
-          <ion-icon class="text-2x" name="ios-star" [hidden]="!item.faved"></ion-icon>
-          <ion-icon class="text-2x" name="ios-star-outline" [hidden]="item.faved"></ion-icon>
-          <span class="text-sm">AGREGAR A FAVORITOS</span>
-        </button>
-      </ion-col>
-      <ion-col no-padding>
-        <button ion-button block (click)="addCart()">
-          <ion-icon class="text-2x" name="ios-cart-outline"></ion-icon>
+        <button ion-button block outline (click)="addCart()">
+          <ion-icon class="text-2x" name="ios-cart-outline"></ion-icon>&nbsp;&nbsp;
           <span class="text-sm">AGREGAR AL PEDIDO</span>
         </button>
       </ion-col>
@@ -64,17 +50,17 @@
   </ion-grid>
 
   <ion-list class="list-full-border" no-margin radio-group [(ngModel)]="size">
-    <ion-item-divider>Tamaños</ion-item-divider>
-    <ion-item *ngFor="let size of item.sizes, let i = index">
-      <ion-label>{{ size.name }}: ${{ size.price }}</ion-label>
+    <ion-item-divider>Mas Tamaños</ion-item-divider>
+    <ion-item *ngFor="let size of item.sizes, let i = index" style ="padding-left: 26px;">
+      <ion-label>{{ size.name }}: ${{ size.price }} (Extra)</ion-label>
       <ion-radio value="{{ i }}"></ion-radio>
     </ion-item>
   </ion-list>
 
   <ion-list class="list-full-border" no-margin>
     <ion-item-divider>Opciones</ion-item-divider>
-    <ion-item *ngFor="let option of item.variations, let i = index">
-      <ion-label>{{ option.name }}: ${{ option.price }}</ion-label>
+    <ion-item *ngFor="let option of item.variations, let i = index" style ="padding-left: 26px;">
+      <ion-label>{{ option.name }}: ${{ option.price }} (Extra)</ion-label>
       <ion-checkbox color="primary" [(ngModel)]="option.checked"></ion-checkbox>
     </ion-item>
   </ion-list>
