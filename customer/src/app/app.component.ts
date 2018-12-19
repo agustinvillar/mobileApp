@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController } from 'ionic-angular';
+import { Platform, AlertController, ToastController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
+import { Firebase } from '@ionic-native/firebase';
 import { AngularFireAuth } from "angularfire2/auth/auth";
 import { FCM } from '@ionic-native/fcm';
 import { mobiscroll } from '@mobiscroll/angular';
@@ -14,6 +15,7 @@ mobiscroll.settings = {
 // import provider
 import { UserProvider } from "../providers/user/user";
 import { NotificationProvider } from "../providers/notification/notification";
+import { MessagingProvider } from "../providers/messagingProvider";
 
 // import pages
 import { HomePage } from '../pages/home/home';
@@ -123,16 +125,18 @@ export class MyApp {
     // import menu
   ];
 
-  constructor(platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
+  constructor(public platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
-              public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM) {
+              public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM, public firebase: Firebase,
+            public toastCtrl: ToastController, public msgService: MessagingProvider) {
     platform.ready().then(() => {
 
-        // //FCM notification
+        //FCM notification
         // fcm.subscribeToTopic('all');
         // fcm.getToken().then(token=>{
         //     console.log(token);
         // })
+        //
         // fcm.onNotification().subscribe(data=>{
         //   if(data.wasTapped){
         //     console.log("Received in background");
@@ -144,6 +148,11 @@ export class MyApp {
         //   console.log(token);
         // });
         // //end notifications.
+      //   try{
+      //   this.initializeFirebase();
+      // } catch (error) {
+      //   this.firebase.logError(error);
+      // }
 
 
 
@@ -151,7 +160,7 @@ export class MyApp {
       // Here you can do any higher level native things you might need.
       console.log("no hay auth");
       statusBar.styleDefault();
-      this.pushsetup();
+      //this.pushsetup();
       splashScreen.hide();
       // this.registerToken();
       // this.getNotifications();
@@ -165,6 +174,13 @@ export class MyApp {
           this.userProvider.getCurrent().take(1).subscribe(user => {
             if (user) {
               // set current user
+
+              try {
+            this.msgService.initializeFirebase(user.id);
+        } catch (error) {
+            console.log('fire push erro= ' + error);
+        }
+
               this.user = user;
               this.userProvider.setCurrentUser(user);
               console.log("firstLogin ", this.user.firstLogin);
@@ -193,6 +209,45 @@ export class MyApp {
           this.unSubNoti();
         }
       });
+    });
+  }
+
+  initializeFirebase() {
+    if(!this.platform.is("core")) {
+      this.firebase.subscribe("all");
+      this.platform.is('android') ? this.initializeFirebaseAndroid() : this.initializeFirebaseIOS();
+    }
+  }
+initializeFirebaseAndroid() {
+    this.firebase.getToken().then(token => {});
+    this.firebase.onTokenRefresh().subscribe(token => {})
+    this.subscribeToPushNotifications();
+  }
+initializeFirebaseIOS() {
+    this.firebase.grantPermission()
+    .then(() => {
+      this.firebase.getToken().then(token => {});
+      this.firebase.onTokenRefresh().subscribe(token => {})
+      this.subscribeToPushNotifications();
+    })
+    .catch((error) => {
+      this.firebase.logError(error);
+    });
+  }
+
+  subscribeToPushNotifications() {
+    this.firebase.onNotificationOpen().subscribe((response) => {
+      if(response.tap){
+        //Received while app in background (this should be the callback when a system notification is tapped)
+        //This is empty for our app since we just needed the notification to open the app
+      }else{
+        //received while app in foreground (show a toast)
+        let toast = this.toastCtrl.create({
+          message: response.body,
+          duration: 3000
+        });
+        toast.present();
+      }
     });
   }
 
