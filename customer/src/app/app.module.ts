@@ -8,6 +8,7 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Geolocation } from '@ionic-native/geolocation';
+import { Firebase } from '@ionic-native/firebase';
 import { CardModule } from 'ngx-card/ngx-card';
 import { FCM } from '@ionic-native/fcm';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
@@ -29,6 +30,7 @@ import { TakeAwayOpeningProvider } from '../providers/takeAway/takeAway';
 import { OrderProvider } from '../providers/order/order';
 import { BookingProvider } from '../providers/booking/booking';
 import { TableProvider } from "../providers/table/table";
+import { MessagingProvider } from "../providers/messagingProvider";
 import { StoreProvider } from '../providers/store/store';
 import { CartProvider } from '../providers/cart/cart';
 import { UserProvider } from '../providers/user/user';
@@ -235,6 +237,7 @@ ShareAppPage,
     BookingProvider,
     OfferCuponProvider,
     TableProvider,
+    MessagingProvider,
     StoreProvider,
     CartProvider,
     TakeAwayOpeningProvider,
@@ -247,7 +250,8 @@ ShareAppPage,
     Geolocation,
     WheelSelector,
     Push,
-    FCM
+    FCM,
+    Firebase
     /* import services */
   ]
 })
