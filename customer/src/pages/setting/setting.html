@@ -40,11 +40,11 @@
 
     <ion-item>
       <ion-label color="primary">Notificaciones</ion-label>
-      <ion-toggle checked="false"></ion-toggle>
+      <ion-toggle *ngIf = "user != undefined"  [(ngModel)]="user.notificationsEnabled"></ion-toggle>
     </ion-item>
     <ion-item>
       <ion-label color="primary">Noticias por Correo</ion-label>
-      <ion-toggle checked="false"></ion-toggle>
+      <ion-toggle *ngIf = "user != undefined"  [(ngModel)]="user.mailSubscriptionEnabled"></ion-toggle>
     </ion-item>
 
     <ion-item>

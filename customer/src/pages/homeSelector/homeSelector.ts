@@ -52,10 +52,14 @@ export class HomeSelectorPage {
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
     public alertController: AlertController) {
       this.user = userProvider.getCurrentUser();
-      if (this.user.firstLogin){
-        userProvider.removeFirstLogin();
-      }
-      else{
+      // if (this.user.firstLogin){
+      //   userProvider.removeFirstLogin();
+      // }
+      // else{
+      //   this.goHome();
+      // }
+      if (!this.user.firstLogin)
+      {
         this.goHome();
       }
 
@@ -75,26 +79,6 @@ export class HomeSelectorPage {
       confirmButtonColor: '#f14c13',
     });
 
-
-    // let prompt = this.alertController.create({
-    //   title: 'Reserva?',
-    //   message: "Tenés una mesa reservada?",
-    //   buttons: [
-    //     {
-    //       text: 'No',
-    //       handler: data => {
-    //         this.nav.setRoot(HomePage);
-    //       }
-    //     },
-    //     {
-    //       text: 'Si',
-    //       handler: data => {
-    //         this.nav.setRoot(SelectBookingPage);
-    //       }
-    //     }
-    //   ]
-    // });
-    // prompt.present();
   }
 
   goToTAHome(){
@@ -152,8 +136,9 @@ export class HomeSelectorPage {
   }
 
   next(){
-    
+
     if (this.slides.isEnd()){
+      this.userProvider.removeFirstLogin();
       this.nav.setRoot(HomePage);
     }
     else{

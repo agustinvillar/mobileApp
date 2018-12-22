@@ -168,7 +168,8 @@ ShareAppPage,
     IonicModule.forRoot(MyApp, {
       backButtonText: '',
       backButtonIcon: 'ios-arrow-back',
-      iconMode: 'md'
+      iconMode: 'md',
+      swipeBackEnabled: true
      }),
     AngularFireModule.initializeApp(firebaseConfig),
     SweetAlert2Module.forRoot(),

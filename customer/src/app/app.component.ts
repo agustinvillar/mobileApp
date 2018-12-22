@@ -193,10 +193,10 @@ export class MyApp {
               // }
               if (this.user.firstLogin){
               this.nav.setRoot(HomeSelectorPage);
-            }
-            else{
-              this.nav.setRoot(HomeSelectorPage);
-            }
+              }
+              else{
+                this.nav.setRoot(HomePage);
+              }
               this.subNoti();
             } else {
               this.logout();

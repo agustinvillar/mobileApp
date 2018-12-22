@@ -78,7 +78,8 @@
         "rxjs": "^5.4.2",
         "sw-toolbox": "3.6.0",
         "sweetalert2": "^7.28.4",
-        "zone.js": "0.8.18"
+        "zone.js": "0.8.18",
+        "cordova-universal-links-plugin": "~1.2.1"
     },
     "devDependencies": {
         "@ionic/app-scripts": "^3.1.11",
