@@ -61,3 +61,23 @@ ion-slides {
     font-size: 1.3em;
   }
 }
+
+ion-scroll{
+  height:200px;
+  width:100%;
+  background-color: color($colors, primary);
+}
+.myItemContainer{
+  width: 3020px;
+}
+.myItem{
+  background-color: #595959;
+  display: inline-block !important;
+  font-size: 0.8em;
+  height: 40px;
+  margin: 5px;
+  text-align: center;
+  text-decoration: none;
+  text-shadow: none;
+  width: 140px;
+}

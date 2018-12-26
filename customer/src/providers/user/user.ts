@@ -82,12 +82,11 @@ export class UserProvider {
           firstLogin: true,
           favorites: [],
           offerCupons: [],
-          notificationsEnabled : false,
+          notificationsEnabled : true,
           mailSubscriptionEnabled : false,
           emailVerified: false
         });
 
-        console.log('voy a enviar email de verificacion, usuario : ', authData);
         authData.sendEmailVerification().then(function() {
           console.log('email enviado');
           Swal({
@@ -98,7 +97,6 @@ export class UserProvider {
             timer: 1200
           });
         }).catch(function(error) {
-          console.log('error al enviar mail');
         });
         observer.next();
 
@@ -117,7 +115,6 @@ console.log('auth user ', this.authUser);
 
 
   add(uid: string, user: User) {
-    console.log('customers/' + uid, user);
     return this.afs.doc<User>('customers/' + uid).set(user);
   }
 
@@ -126,7 +123,6 @@ console.log('auth user ', this.authUser);
   }
 
   getCurrent() {
-    console.log('customers/' + this.authUser.uid);
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges();
   }
 
@@ -135,7 +131,6 @@ console.log('auth user ', this.authUser);
     // set current user
 
     this.authUser = authData;
-console.log('auth user ', this.authUser);
     this.newCategoryProvider.init();
     this.offerCuponProvider.init();
     this.cartProvider.init(authData.uid);
@@ -156,7 +151,8 @@ console.log('auth user ', this.authUser);
   // You can use it to access the Google API.
   var token = result.credential.accessToken;
   // The signed-in user info.
-  this.createUserIfNotExist(result.user.uid, {
+  console.log('este es el resultado de oauth facebook ',result);
+  this.createUserIfNotExist(result.user.id, {
         email: result.user.email,
         name: result.user.displayName,
         photoUrl: result.user.photoURL,
@@ -193,7 +189,7 @@ console.log('auth user ', this.authUser);
   // You can use it to access the Google API.
   var token = result.credential.accessToken;
   // The signed-in user info.
-  this.createUserIfNotExist(result.user.uid, {
+  this.createUserIfNotExist(result.user.id, {
         email: result.user.email,
         name: result.user.displayName,
         photoUrl: result.user.photoURL,
@@ -227,6 +223,8 @@ console.log('auth user ', this.authUser);
 
   // create new user if not exist
   createUserIfNotExist(uid, user: User) {
+    console.log('esta es la uid ', uid);
+    console.log('este es el user ', user);
     return this.afs.doc<User>('customers/' + uid).valueChanges().take(1).subscribe(snapshot => {
       console.log(snapshot);
       // check if user does not exist
