@@ -11,7 +11,7 @@
 <ion-content class="cart gray-bg">
   <ion-list class="list-full-border" no-margin>
     <div class="no-bookings" *ngIf="bookings?.length == 0">
-      <p>No hay Reservas</p>
+      <p class='text-08gray'>No hay Reservas</p>
     </div>
     <div *ngFor="let booking of bookings">
     <ion-item-sliding style ="padding-left: 0px;padding-right: 0px;">
