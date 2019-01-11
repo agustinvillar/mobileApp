@@ -8,5 +8,5 @@ import { NavController, NavParams, Platform, LoadingController } from 'ionic-ang
 
 export class HelpBooking {
   Constructor(public nav: NavController, public navParams: NavParams,
-    public loadingCtrl: LoadingController, public platform: Platform) {}
+    public loadingCtrl: LoadingController, public platform: Platform)
 }
