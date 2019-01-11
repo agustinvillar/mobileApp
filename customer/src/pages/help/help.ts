@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams } from 'ionic-angular';
 import { CartPage } from "../cart/cart";
 import { ShareAppPage } from "../shareApp/shareApp";
+import { HelpBooking } from "../helpBooking/helpBooking";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
 import { CartProvider } from "../../providers/cart/cart";
@@ -31,6 +32,10 @@ export class HelpPage {
 
   goToShare(){
     this.nav.push(ShareAppPage);
+  }
+
+  goToHelpBooking(){
+    this.nav.push(HelpBooking);
   }
 
 }
