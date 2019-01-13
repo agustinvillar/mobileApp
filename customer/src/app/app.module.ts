@@ -37,7 +37,6 @@ import { UserProvider } from '../providers/user/user';
 import { OfferCuponProvider } from '../providers/offerCupon/offerCupon';
 import { LoadingProvider } from '../providers/loading/loading';
 import { NotificationProvider } from "../providers/notification/notification";
-import { PostProvider } from '../providers/post/post';
 import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { Push } from '@ionic-native/push';
@@ -97,24 +96,6 @@ export const firebaseConfig = {
     messagingSenderId: "713407117701"
 };
 
-// const cloudSettings: CloudSettings = {
-//   core: {
-//     app_id: '3e4fcc38'
-//   },
-//   push: {
-//     sender_id: '713407117701',
-//     pluginConfig: {
-//       ios: {
-//         badge: true,
-//         sound: true
-//       },
-//       android: {
-//         iconColor: '#343434',
-//         forceShow: true
-//       }
-//     }
-//   }
-// };
 @NgModule({
   declarations: [
     MyApp,
@@ -246,7 +227,6 @@ ShareAppPage,
     LoadingProvider,
     CartProvider,
     NotificationProvider,
-    PostProvider,
     ChatProvider,
     Geolocation,
     WheelSelector,
