@@ -131,9 +131,11 @@ Or run it in your device with:
 ionic cordova run android
 ```
 ### Run the app on diferent platforms
-
+```
 ionic cordova run android
+```
 ionic cordova run ios
+```
 ionic cordova run browser
 
 
