@@ -487,3 +487,8 @@ ion-slides[pager] {
     color: #999999;
   }
 }
+
+::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+}
