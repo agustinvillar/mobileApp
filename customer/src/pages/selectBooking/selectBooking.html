@@ -11,6 +11,7 @@
 <ion-content class="cart gray-bg">
   <ion-list class="list-full-border" no-margin>
     <div class="no-bookings" *ngIf="bookings?.length == 0">
+      <ion-icon name="restaurant"></ion-icon>
       <p class='text-08gray'>No hay Reservas</p>
     </div>
     <div *ngFor="let booking of bookings">
