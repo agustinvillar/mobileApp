@@ -54,7 +54,7 @@
           </div>
 
             <ion-icon text-center class ="text-offerIcon" name="ios-information-circle-outline"></ion-icon>
-          
+
 
           <div class="pull-right text-12xSec" text-right>
             <div class = "text-offer06Primary"  >Vence</div>
@@ -72,6 +72,17 @@
       </ion-item-options>
     </ion-item-sliding>
   </ion-list>
+  <ion-grid *ngIf="user.offerCupons.length == 0" style="height: 100%">
+    <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
+        <ion-icon text-center class ="text-offerIcon" name="ios-information-circle-outline"></ion-icon>
+      <br>
+    </ion-row>
+    <ion-row justify-content-center align-items-center style="height: 50%, padding-bottom: 30%;">
+      <div class="text-08Gray" >
+        No tienes cupones
+      </div>
+    </ion-row>
+  </ion-grid>
 </ion-content>
 
 
