@@ -19,6 +19,7 @@
   </ion-navbar>
 
 </ion-header>
+
 <ion-content class=" gray-bg">
   <ion-list>
     <ion-item-sliding *ngFor="let cupon of user.offerCupons" (click)="cuponInfo(cupon)" >
@@ -32,6 +33,7 @@
             <div class = "text-offer06Primary" >Código</div>
             <div class = "text-offer06Gray" >{{cupon.code}}</div>
           </div>
+
 
           <div class="pull-right text-12xSec" text-right>
             <div class = "text-offer06Primary"  >Vence</div>
@@ -50,7 +52,10 @@
             <div class = "text-offer06Primary" >Código</div>
             <div class = "text-offer06Gray" >{{cupon.code}}</div>
           </div>
+
             <ion-icon text-center class ="text-offerIcon" name="ios-information-circle-outline"></ion-icon>
+          
+
           <div class="pull-right text-12xSec" text-right>
             <div class = "text-offer06Primary"  >Vence</div>
             <div class = "text-offer06Gray" >{{cupon.validUntil}}</div>
@@ -58,26 +63,15 @@
         </div>
 
       </ion-item>
+
       <ion-item-options side="right">
         <button ion-button outline color="danger" (click)="deleteCupon(cupon)" >
           <ion-icon name="text"></ion-icon>
           Eliminar
         </button>
       </ion-item-options>
-
     </ion-item-sliding>
   </ion-list>
-  <ion-grid *ngIf="user.offerCupons.length == 0" style="height: 100%">
-    <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
-        <ion-icon text-center class ="text-offerIcon" name="ios-information-circle-outline"></ion-icon>
-      <br>
-    </ion-row>
-    <ion-row justify-content-center align-items-center style="height: 50%, padding-bottom: 30%;">
-      <div class="text-08Gray" >
-        No tienes cupones
-      </div>
-    </ion-row>
-  </ion-grid>
 </ion-content>
 
 
