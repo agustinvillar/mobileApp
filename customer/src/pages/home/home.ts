@@ -64,6 +64,10 @@ export class HomePage {
   closeChipFilter : boolean = false;
   starChipFilter : boolean = false;
   takeAwayChipFilter: boolean = false;
+  celiacChipFilter: boolean = false;
+  diabeticChipFilter: boolean = false;
+  hypertenseChipFilter: boolean = false;
+  restaurantChipFilter: boolean = false;
   storesToOpenTable = [];
   filtersArray = ['hola', 'manola'];
 
@@ -73,6 +77,14 @@ export class HomePage {
   StarfilterButtonTextColor : string = '#ffffff';
   TAfilterButtonColor : string = '#ffa07a';
   TAfilterButtonTextColor : string = '#ffffff';
+  celiacfilterButtonColor : string = '#ffa07a';
+  celiacfilterButtonTextColor : string = '#ffffff';
+  diabeticfilterButtonColor : string = '#ffa07a';
+  diabeticfilterButtonTextColor : string = '#ffffff';
+  hypertensefilterButtonColor : string = '#ffa07a';
+  hypertensefilterButtonTextColor : string = '#ffffff';
+  restaurantfilterButtonColor : string = '#ffa07a';
+  restaurantfilterButtonTextColor : string = '#ffffff';
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
@@ -123,7 +135,6 @@ export class HomePage {
   viewRestaurant(store) {
     this.nav.push(CategoriesPage, {store: store, isTakeAway: false});
   }
-
 
   seeDetails(store) {
     if (this.storeType == 'resto'){
@@ -481,51 +492,58 @@ export class HomePage {
   }
 
   orderByCloser(){
-    this.closeChipFilter = !this.closeChipFilter;
-    if (this.closeChipFilter){
       this.resetChipFilters();
       this.ClosefilterButtonColor = "#ffffff";
       this.ClosefilterButtonTextColor  = "#ffa07a";
       this.orderByDistance();
-    }
-    else{
-      this.ClosefilterButtonColor = "#ffa07a";
-      this.ClosefilterButtonTextColor = "#ffffff";
       this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
     }
-  }
+
 
   orderByRating(){
-    this.starChipFilter = !this.starChipFilter;
-    if (this.starChipFilter){
       this.resetChipFilters();
       this.StarfilterButtonColor = "#ffffff";
       this.StarfilterButtonTextColor  = "#ffa07a";
       this.orderByScore();
-    }
-    else{
-      this.StarfilterButtonColor = "#ffa07a";
-      this.StarfilterButtonTextColor = "#ffffff";
       this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
-    }
   }
 
   OnlyTakeAway(){
-    this.takeAwayChipFilter = !this.takeAwayChipFilter;
-    if (this.takeAwayChipFilter){
       this.resetChipFilters();
       this.TAfilterButtonColor = "#ffffff";
       this.TAfilterButtonTextColor  = "#ffa07a";
       this.stores = this.stores.filter((store) => {
       return (store.isTakeAway == true);
       });
-    }
-    else{
-      this.TAfilterButtonColor = "#ffa07a";
-      this.TAfilterButtonTextColor = "#ffffff";
       this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
-    }
+  }
 
+    OrderByCeliac(){
+        this.resetChipFilters();
+        this.celiacfilterButtonColor = "#ffffff";
+        this.celiacfilterButtonTextColor  = "#ffa07a";
+        this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
+  }
+
+    OrderByHypertense(){
+        this.resetChipFilters();
+        this.hypertensefilterButtonColor = "#ffffff";
+        this.hypertensefilterButtonTextColor  = "#ffa07a";
+        this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
+  }
+
+    OrderByDiabetic(){
+        this.resetChipFilters();
+        this.diabeticfilterButtonColor = "#ffffff";
+        this.diabeticfilterButtonTextColor  = "#ffa07a";
+        this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
+}
+
+  OnlyRestaurants(){
+      this.resetChipFilters();
+      this.restaurantfilterButtonColor = "#ffffff";
+      this.restaurantfilterButtonTextColor  = "#ffa07a";
+      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
   }
 
   resetChipFilters(){
@@ -535,6 +553,22 @@ export class HomePage {
     this.StarfilterButtonTextColor = '#ffffff';
     this.TAfilterButtonColor= '#ffa07a';
     this.TAfilterButtonTextColor = '#ffffff';
+    this.celiacfilterButtonColor = '#ffa07a';
+    this.celiacfilterButtonTextColor = '#ffffff';
+    this.diabeticfilterButtonColor  = '#ffa07a';
+    this.diabeticfilterButtonTextColor= '#ffffff';
+    this.hypertensefilterButtonColor  = '#ffa07a';
+    this.hypertensefilterButtonTextColor  = '#ffffff';
+    this.restaurantfilterButtonColor  = '#ffa07a';
+    this.restaurantfilterButtonTextColor = '#ffffff';
+    this.favoritesFilter = false;
+    this.closeChipFilter = false;
+    this.starChipFilter = false;
+    this.takeAwayChipFilter= false;
+    this.celiacChipFilter= false;
+    this.diabeticChipFilter= false;
+    this.hypertenseChipFilter= false;
+    this.restaurantChipFilter= false;
   }
 
   // storeTypeChanged(ev: any ){

@@ -34,7 +34,6 @@
         <ion-icon name="ios-locate-outline" [ngStyle]="{'background-color': ClosefilterButtonColor, 'color' : ClosefilterButtonTextColor}"></ion-icon>
         <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : ClosefilterButtonTextColor}">Cercanos</ion-label>
       </ion-chip>
-
       <ion-chip [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}" (click)="orderByRating()">
         <ion-icon name="ios-star-outline" [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}"></ion-icon>
         <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : StarfilterButtonTextColor}">Destacados</ion-label>
@@ -43,21 +42,21 @@
       <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : TAfilterButtonTextColor}" >Take Away</ion-label>
     </ion-chip>
-    <ion-chip [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}" (click)="OnlyTakeAway()">
-      <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}"></ion-icon>
-      <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : TAfilterButtonTextColor}" >Ceíacos</ion-label>
+    <ion-chip [ngStyle]="{'background-color': celiacfilterButtonColor, 'color' : celiacfilterButtonTextColor}" (click)="OrderByCeliac()">
+      <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': celiacfilterButtonColor, 'color' : celiacfilterButtonTextColor}"></ion-icon>
+      <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : celiacfilterButtonTextColor}" >Celíacos</ion-label>
     </ion-chip>
-    <ion-chip [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}" (click)="OnlyTakeAway()">
-      <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}"></ion-icon>
-      <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : TAfilterButtonTextColor}" >Diabéticos</ion-label>
+    <ion-chip [ngStyle]="{'background-color': diabeticfilterButtonColor, 'color' : diabeticfilterButtonTextColor}" (click)="OrderByDiabetic()">
+      <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': diabeticfilterButtonColor, 'color' : diabeticfilterButtonTextColor}"></ion-icon>
+      <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : diabeticfilterButtonTextColor}" >Diabéticos</ion-label>
     </ion-chip>
-    <ion-chip [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}" (click)="OnlyTakeAway()">
-      <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}"></ion-icon>
-      <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : TAfilterButtonTextColor}" >Hipertenso</ion-label>
+    <ion-chip [ngStyle]="{'background-color': hypertensefilterButtonColor, 'color' : hypertensefilterButtonTextColor}" (click)="OrderByHypertense()">
+      <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': hypertensefilterButtonColor, 'color' : hypertensefilterButtonTextColor}"></ion-icon>
+      <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : hypertensefilterButtonTextColor}" >Hipertenso</ion-label>
     </ion-chip>
-    <ion-chip [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}" (click)="OnlyTakeAway()">
-      <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}"></ion-icon>
-      <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : TAfilterButtonTextColor}" >Restaurantes</ion-label>
+    <ion-chip [ngStyle]="{'background-color': restaurantfilterButtonColor, 'color' : restaurantfilterButtonTextColor}" (click)="OnlyRestaurants()">
+      <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': restaurantfilterButtonColor, 'color' : restaurantfilterButtonTextColor}"></ion-icon>
+      <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : restaurantfilterButtonTextColor}" >Restaurantes</ion-label>
     </ion-chip>
     </div>
         </ion-scroll>
