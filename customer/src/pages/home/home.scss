@@ -66,9 +66,21 @@ ion-scroll{
   height:200px;
   width:100%;
   background-color: color($colors, primary);
+  div {
+    div {
+      height: 100%;
+    }
+  }
 }
+
 .myItemContainer{
-  width: 3020px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  //margin-top: 4px;
+  ion-chip {
+    margin: 0px 5px 0px 5px;
+  }
 }
 .myItem{
   background-color: #595959;
