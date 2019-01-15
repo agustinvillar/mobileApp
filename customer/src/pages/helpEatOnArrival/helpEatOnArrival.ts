@@ -6,4 +6,4 @@ import { Component } from '@angular/core';
   templateUrl: 'helpEatOnArrival.html'
 })
 
-export class helpEatOnArrival { }
+export class HelpEatOnArrival { }

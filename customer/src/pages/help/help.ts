@@ -7,6 +7,7 @@ import { Item } from "../../models/item";
 import { Store } from "../../models/store";
 import { CartProvider } from "../../providers/cart/cart";
 import { WheelSelector } from '@ionic-native/wheel-selector';
+import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
 import Swal from 'sweetalert2'
 declare let swal: any;
 
