@@ -233,6 +233,9 @@ export class HomePage {
          if (data != null)
          {
            this.resetChipFilters();
+           if(data.dismiss){
+             this.orderByName;
+           }else{
            if (data.availability){
              this.hasAvailabilityFilter = true;
              if (data.open){
@@ -261,6 +264,7 @@ export class HomePage {
                 this.onlyTakeAway();
                 return;
              }
+           }
            }
 
            //order
