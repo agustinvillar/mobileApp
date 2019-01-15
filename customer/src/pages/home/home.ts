@@ -589,13 +589,6 @@ export class HomePage {
         });
       }
 
-  OnlyRestaurants(){
-      this.resetChipFilters();
-      this.storesInList = this.stores;
-      this.restaurantfilterButtonColor = "#ffffff";
-      this.restaurantfilterButtonTextColor  = "#ffa07a";
-      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
-  }
 
   resetChipFilters(){
 
