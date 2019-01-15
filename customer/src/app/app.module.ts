@@ -70,6 +70,7 @@ import { FiltersPage } from '../pages/filters/filters';
 import { MapPage } from '../pages/map/map';
 import { HomePage } from '../pages/home/home';
 import { HelpPage } from '../pages/help/help';
+import { HelpTakeAwayPage } from '../pages/helpTakeAway/helpTakeAway';
 import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
 import { ItemPage } from '../pages/item/item';
 import { LoginPage } from '../pages/login/login';
@@ -126,6 +127,7 @@ export const firebaseConfig = {
     MapPage,
     HomePage,
     HelpPage,
+    HelpTakeAwayPage,
     HomeSelectorPage,
     ItemPage,
     LoginPage,
@@ -189,6 +191,7 @@ export const firebaseConfig = {
     ChatsPage,
     MapPage,
     HelpPage,
+    HelpTakeAwayPage,
     CheckoutPage,
     CheckoutTAPage,
     FavoritePage,
