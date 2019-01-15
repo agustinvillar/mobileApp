@@ -85,6 +85,7 @@ import { OrdersPage } from '../pages/orders/orders';
 import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
 import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 import { HelpBooking } from '../pages/helpBooking/helpBooking';
+import { HelpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
 // end import pages
 
 // AF2 Settings
@@ -137,6 +138,7 @@ export const firebaseConfig = {
     SettingPage,
     ShareAppPage,
     HelpBooking,
+    HelpEatOnArrival,
     UserPage,
     OrdersPage,
     OrderEditPage,
@@ -204,6 +206,7 @@ export const firebaseConfig = {
     SettingPage,
     ShareAppPage,
     HelpBooking,
+    HelpEatOnArrival,
     OrderEditPage,
     UserPage,
     OrdersPage,
