@@ -409,6 +409,19 @@ export class HomePage {
   }
 
 
+
+  orderByFavoriteFirst(){
+    this.stores.sort(function(a, b) {
+      if(a.isFav && !b.isFav){
+        return -1;
+      }
+      if(!a.isFav && b.isFav ){
+        return 1;
+      }
+      return b.rating - a.rating;
+    });
+  }
+
   orderByScore(){
     this.stores.sort(function(a, b) {
       return b.rating - a.rating;
@@ -501,7 +514,7 @@ export class HomePage {
       this.resetChipFilters();
       this.StarfilterButtonColor = "#ffffff";
       this.StarfilterButtonTextColor  = "#ffa07a";
-      this.orderByScore();
+      this.orderByFavoriteFirst();
     }
     else{
       this.StarfilterButtonColor = "#ffa07a";
