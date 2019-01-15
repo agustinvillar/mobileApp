@@ -30,27 +30,27 @@
 
   <ion-scroll scrollX="true" style="height: 40px;">
     <div class="myItemContainer">
-      <ion-chip [ngStyle]="{'background-color': ClosefilterButtonColor, 'color' : ClosefilterButtonTextColor}" (click)="orderByCloser()">
+      <ion-chip [ngStyle]="{'background-color': ClosefilterButtonColor, 'color' : ClosefilterButtonTextColor}" (click)="orderByCloserQuick()">
         <ion-icon name="ios-locate-outline" [ngStyle]="{'background-color': ClosefilterButtonColor, 'color' : ClosefilterButtonTextColor}"></ion-icon>
         <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : ClosefilterButtonTextColor}">Cercanos</ion-label>
       </ion-chip>
-      <ion-chip [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}" (click)="orderByRating()">
+      <ion-chip [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}" (click)="orderByRatingQuick()">
         <ion-icon name="ios-star-outline" [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}"></ion-icon>
         <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : StarfilterButtonTextColor}">Destacados</ion-label>
       </ion-chip>
-    <ion-chip [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}" (click)="OnlyTakeAway()">
+    <ion-chip [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}" (click)="onlyTakeAwayQuick()">
       <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : TAfilterButtonTextColor}" >Take Away</ion-label>
     </ion-chip>
-    <ion-chip [ngStyle]="{'background-color': celiacfilterButtonColor, 'color' : celiacfilterButtonTextColor}" (click)="OrderByCeliac()">
+    <ion-chip [ngStyle]="{'background-color': celiacfilterButtonColor, 'color' : celiacfilterButtonTextColor}" (click)="OrderByCeliacQuick()">
       <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': celiacfilterButtonColor, 'color' : celiacfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : celiacfilterButtonTextColor}" >Celíacos</ion-label>
     </ion-chip>
-    <ion-chip [ngStyle]="{'background-color': diabeticfilterButtonColor, 'color' : diabeticfilterButtonTextColor}" (click)="OrderByDiabetic()">
+    <ion-chip [ngStyle]="{'background-color': diabeticfilterButtonColor, 'color' : diabeticfilterButtonTextColor}" (click)="OrderByDiabeticQuick()">
       <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': diabeticfilterButtonColor, 'color' : diabeticfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : diabeticfilterButtonTextColor}" >Diabéticos</ion-label>
     </ion-chip>
-    <ion-chip [ngStyle]="{'background-color': hypertensefilterButtonColor, 'color' : hypertensefilterButtonTextColor}" (click)="OrderByHypertense()">
+    <ion-chip [ngStyle]="{'background-color': hypertensefilterButtonColor, 'color' : hypertensefilterButtonTextColor}" (click)="OrderByHypertenseQuick()">
       <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': hypertensefilterButtonColor, 'color' : hypertensefilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : hypertensefilterButtonTextColor}" >Hipertenso</ion-label>
     </ion-chip>

@@ -49,6 +49,7 @@ export class FiltersPage {
 
   isOpen :any;
   hasAvailability : any;
+  fTakeAway: any;
   sort: any;
 
 
@@ -98,6 +99,11 @@ export class FiltersPage {
       this.hasAvailability = e.checked;
   }
 
+  takeAwayChanged(e:any){
+    this.fTakeAway = e.checked;
+  }
+
+
   // hide modal
   dismiss() {
     this.viewCtrl.dismiss();
@@ -105,7 +111,7 @@ export class FiltersPage {
 
   // apply and hide modal
   applyFilter() {
-    let data = {  'availability': this.hasAvailability, 'open': this.isOpen, 'calification':'4', 'sort':this.sort};
+    let data = {  'availability': this.hasAvailability, 'open': this.isOpen, 'calification':'4', 'sort':this.sort, 'takeAway': this.fTakeAway};
     this.viewCtrl.dismiss(data);
   }
 

@@ -232,6 +232,7 @@ export class HomePage {
 
          if (data != null)
          {
+           this.resetChipFilters();
            if (data.availability){
              this.hasAvailabilityFilter = true;
              if (data.open){
@@ -256,8 +257,10 @@ export class HomePage {
                this.storesInList = this.stores.filter((store) => {
                return (this.storeIsOpen(store.open,store.closes));
                })
+             }else if(data.takeAway){
+                this.onlyTakeAway();
+                return;
              }
-
            }
 
            //order
@@ -266,7 +269,7 @@ export class HomePage {
           }
 
           if (data.sort == 'Distancia'){
-            this.orderByDistance();
+            this.orderByCloser();
           }
 
           if (data.sort == 'Puntaje'){
@@ -504,13 +507,22 @@ export class HomePage {
     this.nav.push(TableOpeningPage, {store: store, isTakeAway: false});
   }
 
-  orderByCloser(){
+  orderByCloserQuick(){
+    this.storesInList = this.stores;
+    this.orderByCloser();
+  }
 
+
+  orderByCloser(){
       this.resetChipFilters();
       this.ClosefilterButtonColor = "#ffffff";
       this.ClosefilterButtonTextColor  = "#ffa07a";
       this.orderByDistance();
 
+  }
+  orderByRatingQuick(){
+   this.storesInList = this.stores;
+   this.orderByRating();
   }
 
   orderByRating(){
@@ -522,8 +534,13 @@ export class HomePage {
 
   }
 
-  OnlyTakeAway(){
 
+  onlyTakeAwayQuick(){
+    this.storesInList = this.stores;
+    this.onlyTakeAway();
+  }
+
+  onlyTakeAway(){
       this.resetChipFilters();
       this.TAfilterButtonColor = "#ffffff";
       this.TAfilterButtonTextColor  = "#ffa07a";
@@ -533,16 +550,23 @@ export class HomePage {
     }
 
 
-
+      OrderByCeliacQuick(){
+          this.storesInList = this.stores;
+          this.OrderByCeliac();
+      }
     OrderByCeliac(){
         this.resetChipFilters();
+
         this.celiacfilterButtonColor = "#ffffff";
         this.celiacfilterButtonTextColor  = "#ffa07a";
         this.storesInList = this.stores.filter((store) => {
         return (store.isCeliac);
         });
   }
-
+    OrderByHypertenseQuick(){
+      this.storesInList = this.stores;
+      this.OrderByHypertense();
+    }
     OrderByHypertense(){
         this.resetChipFilters();
         this.hypertensefilterButtonColor = "#ffffff";
@@ -552,7 +576,10 @@ export class HomePage {
         });
 
   }
-
+    OrderByDiabeticQuick(){
+      this.storesInList = this.stores;
+      this.OrderByDiabetic()
+    }
     OrderByDiabetic(){
         this.resetChipFilters();
         this.diabeticfilterButtonColor = "#ffffff";
@@ -564,13 +591,14 @@ export class HomePage {
 
   OnlyRestaurants(){
       this.resetChipFilters();
+      this.storesInList = this.stores;
       this.restaurantfilterButtonColor = "#ffffff";
       this.restaurantfilterButtonTextColor  = "#ffa07a";
       this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
   }
 
   resetChipFilters(){
-    this.storesInList = this.stores;
+
     this.ClosefilterButtonColor = '#ffa07a';
     this.ClosefilterButtonTextColor= '#ffffff';
     this.StarfilterButtonColor = '#ffa07a';
