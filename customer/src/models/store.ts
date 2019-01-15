@@ -35,6 +35,9 @@ export class Store {
   distanceFromUser?: number;
   isActive?:boolean;
   isResto?:boolean;
+  isCeliac?:boolean;
+  isHyperTense?:boolean;
+  isDiabetic?:boolean;
   isTakeAway?:boolean;
   logoImage?:string;
   constructor() {

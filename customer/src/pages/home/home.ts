@@ -522,6 +522,9 @@ export class HomePage {
         this.resetChipFilters();
         this.celiacfilterButtonColor = "#ffffff";
         this.celiacfilterButtonTextColor  = "#ffa07a";
+        this.stores = this.stores.filter((store) => {
+        return (store.isCeliac == true);
+        });
         this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
   }
 
@@ -529,6 +532,9 @@ export class HomePage {
         this.resetChipFilters();
         this.hypertensefilterButtonColor = "#ffffff";
         this.hypertensefilterButtonTextColor  = "#ffa07a";
+        this.stores = this.stores.filter((store) => {
+        return (store.isHyperTense == true);
+        });
         this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
   }
 
@@ -536,6 +542,9 @@ export class HomePage {
         this.resetChipFilters();
         this.diabeticfilterButtonColor = "#ffffff";
         this.diabeticfilterButtonTextColor  = "#ffa07a";
+        this.stores = this.stores.filter((store) => {
+        return (store.isDiabetic== true);
+        });
         this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
 }
 
