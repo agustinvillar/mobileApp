@@ -105,7 +105,7 @@
    (ionClear)="onCancelSearch($event)" >
   </ion-searchbar>
 
-  <div class="card white-bg margin-homeCards" *ngFor="let store of stores" style = "z-index: -1;">
+  <div class="card white-bg margin-homeCards" *ngFor="let store of storesInList" style = "z-index: -1;">
     <ion-refresher (ionRefresh)="doRefresh($event)">
       <ion-refresher-content></ion-refresher-content>
     </ion-refresher>
