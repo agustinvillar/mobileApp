@@ -38,4 +38,8 @@ export class HelpPage {
     this.nav.push(HelpBooking);
   }
 
+  goToHelpEOArrival(){
+    this.nav.push(HelpEatOnArrival);
+  }
+
 }

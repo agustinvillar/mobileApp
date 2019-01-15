@@ -85,6 +85,7 @@ import { OrdersPage } from '../pages/orders/orders';
 import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
 import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 import { HelpBooking } from '../pages/helpBooking/helpBooking';
+import { helpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
 // end import pages
 
 // AF2 Settings
