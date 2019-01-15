@@ -17,6 +17,17 @@
 
 
 <ion-content class="white-bg" padding>
+  <ion-grid *ngIf="orders?.length == 0" style="height: 100%">
+    <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
+      <ion-icon class = "text-3x" name="ios-clock-outline" color = "green" ></ion-icon>
+      <br>
+    </ion-row>
+    <ion-row justify-content-center align-items-center style="height: 50%, padding-bottom: 30%;">
+      <div class="text-08Gray" >
+        No tienes ordenes realizadas.
+      </div>
+    </ion-row>
+  </ion-grid>
   <div class="card light-bg" margin-top *ngFor="let order of orders; let orderIndex = index">
     <div class="card-header text-1xPrimary" padding> {{ order.store.name }}
       <!-- <span class="pull-left text-1xPrimary" ion-text >{{ order.store.name }} &nbsp;</span> -->
