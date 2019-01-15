@@ -18,14 +18,14 @@
 <ion-content>
 
   <!-- Item cover -->
-  <div class="cover pull-center light-bg">
+  <div class="cover pull-center light-bg" style="position:relative;">
     <div id="over" color="light" style="position:block; width:100%; height:100%; background-color: 'light'">
       <img *ngIf="item.thumbnail != 'assets/img/default-thumbnail.jpg'" class="full-image" src="{{ item.thumbnail }}" alt=""/>
       <img *ngIf="item.thumbnail == 'assets/img/default-thumbnail.jpg'" class="full-image center" src="{{ categoryPicture }}" alt=""/>
-      <div class="overlay" style ="padding-bottom: 30px;">
-        <span class="pull-left" ion-text color="light">
+      <div class="overlay" style ="position: absolute;">
+        <div class="pull-left" ion-text color="light">
           {{ item.description }}
-        </span>
+        </div>
 
         <span class="pull-right price" ion-text color="light">
           ${{ item.price }}
