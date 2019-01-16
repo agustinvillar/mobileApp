@@ -68,15 +68,23 @@
 
         <div class="line" margin-top margin-bottom></div>
 
-        <div>
-          <div class="pull-left" style ="width: 10em;">
+        <div *ngIf="store.isTakeAway">
+          <div class="pull-left" style ="width: 10em;" >
             <div margin-bottom>
               <!-- <button ion-button round (click)="openTable(store)" [disabled]="isOpen == false || store.hasAvailability == false" >Pedir Comida</button> -->
-              <button ion-button round block outline style ="background-color: rgba(0,0,0,.40);" *ngIf="store.isTakeAway" (click)="openTakeAway(store)" >Take Away</button>
+              <button ion-button round block outline style ="background-color: rgba(0,0,0,.40);" (click)="openTakeAway(store)" >Take Away</button>
             </div>
           </div>
 
           <div class="pull-right" text-right style ="width: 10em;">
+            <div margin-bottom>
+              <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="createBooking(store)">Reservar</button>
+            </div>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div *ngIf="!store.isTakeAway">
+          <div class="center" text-center style ="width: 100%;">
             <div margin-bottom>
               <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="createBooking(store)">Reservar</button>
             </div>
