@@ -72,4 +72,8 @@ export class CreditCardAddPage {
     }
   }
 
+  handleSubmit(){
+    console.log('submit not implemented');
+  }
+
 }

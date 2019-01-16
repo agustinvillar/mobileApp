@@ -75,28 +75,28 @@
       </div>
     </div>
   </div>
-  <div id="form" class="card light-bg" margin-left margin-right padding style ="margin-top: 230px;">
-    <ion-list class="list-form list-no-border">
+      <form class="form" (ngSubmit)="handleSubmit()">
       <ion-item>
         <ion-label stacked>Numero</ion-label>
-        <ion-input (ionFocus)="handleFrontFocus()" class ="text-08" type="number" [(ngModel)]="cardNumber" required></ion-input>
+        <ion-input (ionFocus)="handleFrontFocus()" class ="text-08" type="number" name="card number" [(ngModel)]="cardNumber" required></ion-input>
       </ion-item>
       <ion-item>
         <ion-label stacked>Nombre de Titular</ion-label>
-        <ion-input (ionFocus)="handleFrontFocus()" class ="text-08" type="string" [(ngModel)]="cardOwner" required></ion-input>
+        <ion-input (ionFocus)="handleFrontFocus()" class ="text-08" type="string" name="owner name" [(ngModel)]="cardOwner" required></ion-input>
       </ion-item>
       <ion-item>
         <ion-label stacked>Vencimiento</ion-label>
-        <ion-input (ionFocus)="handleFrontFocus()" class ="text-08" type="string" [(ngModel)]="cardExpires"></ion-input>
+        <ion-input (ionFocus)="handleFrontFocus()" class ="text-08" type="string" name="card expiration" [(ngModel)]="cardExpires" required></ion-input>
       </ion-item>
       <ion-item>
         <ion-label stacked>CCV</ion-label>
-        <ion-input (ionFocus)="handleBackFocus()" class ="text-08" type="number" [(ngModel)]="cardCCV"></ion-input>
+        <ion-input (ionFocus)="handleBackFocus()" class ="text-08" type="number" name="card ccv" [(ngModel)]="cardCCV" required></ion-input>
       </ion-item>
-    </ion-list>
-    <button ion-button block outline color="primary">
-      <ion-icon name="add"></ion-icon>&nbsp;
-      Agregar Tarjeta
-    </button>
-  </div>
+  </form>
+  <ion-footer>
+  <button (click)="handleSubmit()" class="submit-btn" ion-button block outline color="primary">
+    <ion-icon name="add"></ion-icon>&nbsp;
+    Agregar Tarjeta
+  </button>
+  </ion-footer>
 </ion-content>
