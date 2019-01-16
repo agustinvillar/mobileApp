@@ -194,6 +194,7 @@ Credit Card
 --------------------*/
 .credit-card-box {
   perspective: 1000;
+  top: 40px;
   width: 300;
   height: 200px;
   position: absolute;
@@ -205,17 +206,23 @@ Credit Card
     transform: rotateY(180deg);
   }
 
+  .back {
+    position: absolute;
+  }
+  .front {
+    position: relative;
+  }
+
   .back,
   .front {
+    top: 0px;
     width: 300px;
     height: 200px;
     border-radius: 15px;
     backface-visibility: hidden;
     background: linear-gradient(135deg, #bd6772, #53223f);
-    position: relative;
     color: #fff;
     font-family: Inconsolata;
-    top: 20px;
     text-align: center;
 
     text-shadow: 0 1px 1px hsla(0, 0, 0, 0.3);
@@ -240,6 +247,12 @@ Credit Card
     position: relative;
   }
 
+  .flipped {
+    transition: 0.6s;
+    transform-style: preserve-3d;
+    position: relative;
+  }
+
   .logo {
     position: absolute;
     top: 9px;
@@ -255,7 +268,6 @@ Credit Card
 
   .front {
     z-index: 2;
-    transform: rotateY(0deg);
   }
 
   .back {
@@ -362,5 +374,5 @@ Credit Card
   position: absolute;
   bottom: 0;
   margin: 0px;
-  width: 100%;  
+  width: 100%;
 }

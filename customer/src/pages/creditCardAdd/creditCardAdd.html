@@ -11,7 +11,7 @@
 
 <ion-content >
   <div class="credit-card-box" >
-    <div class="flip">
+    <div [ngClass]="isFlipped ? 'flip' : 'flipped'">
       <div class="front" (click)="changeSide()">
         <div class="chip"></div>
         <div class="logo">
