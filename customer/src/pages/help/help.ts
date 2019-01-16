@@ -2,14 +2,11 @@ import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams } from 'ionic-angular';
 import { CartPage } from "../cart/cart";
 import { ShareAppPage } from "../shareApp/shareApp";
-import { HelpBooking } from "../helpBooking/helpBooking";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
 import { CartProvider } from "../../providers/cart/cart";
 import { WheelSelector } from '@ionic-native/wheel-selector';
-
-import { HelpOpenTable } from '../helpOpenTable/helpOpenTable'
-
+import {HelpTakeAwayPage} from '../helpTakeAway/helpTakeAway';
 import Swal from 'sweetalert2'
 declare let swal: any;
 
@@ -37,8 +34,8 @@ export class HelpPage {
     this.nav.push(ShareAppPage);
   }
 
-  goToHelpBooking(){
-    this.nav.push(HelpBooking);
+  goToHelpTakeAway(){
+    this.nav.push(HelpTakeAwayPage);
   }
 
   goToHelpOpenTable(){
