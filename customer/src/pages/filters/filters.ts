@@ -106,7 +106,7 @@ export class FiltersPage {
 
   // hide modal
   dismiss() {
-    this.viewCtrl.dismiss('dismiss':true);
+    this.viewCtrl.dismiss('dismiss');
   }
 
   // apply and hide modal
