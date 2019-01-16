@@ -201,10 +201,10 @@ Credit Card
   left: 50%;
   transform: translateX(-50%);
 
-  &:hover .flip,
-  &.hover .flip {
-    transform: rotateY(180deg);
-  }
+  // &:hover .flip,
+  // &.hover .flip {
+  //   transform: rotateY(180deg);
+  // }
 
   .back {
     position: absolute;
@@ -251,6 +251,7 @@ Credit Card
     transition: 0.6s;
     transform-style: preserve-3d;
     position: relative;
+    transform: rotateY(180deg);
   }
 
   .logo {

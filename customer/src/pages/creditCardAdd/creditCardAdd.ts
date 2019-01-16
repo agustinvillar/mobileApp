@@ -61,8 +61,15 @@ export class CreditCardAddPage {
     this.isFlipped = !this.isFlipped;
   }
 
-  // ionViewDidLoad() {
-  //   changeSide();
-  // }
+  handleBackFocus(){
+    if (!this.isFlipped) {
+      this.changeSide();
+    }   }
+
+  handleFrontFocus(){
+    if (this.isFlipped) {
+      this.changeSide();
+    }
+  }
 
 }

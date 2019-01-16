@@ -11,7 +11,7 @@
 
 <ion-content >
   <div class="credit-card-box" >
-    <div [ngClass]="isFlipped ? 'flip' : 'flipped'">
+    <div [ngClass]="isFlipped ? 'flipped' : 'flip'">
       <div class="front" (click)="changeSide()">
         <div class="chip"></div>
         <div class="logo">
@@ -69,6 +69,7 @@
         </div>
         <div class="ccv">
           <label>CCV</label>
+          <div style="font-size: 0.7em;">{{ cardCCV }}</div>
           <div></div>
         </div>
       </div>
@@ -78,15 +79,19 @@
     <ion-list class="list-form list-no-border">
       <ion-item>
         <ion-label stacked>Numero</ion-label>
-        <ion-input class ="text-08" type="number" [(ngModel)]="cardNumber" required></ion-input>
+        <ion-input (ionFocus)="handleFrontFocus()" class ="text-08" type="number" [(ngModel)]="cardNumber" required></ion-input>
       </ion-item>
       <ion-item>
         <ion-label stacked>Nombre de Titular</ion-label>
-        <ion-input class ="text-08" type="string" [(ngModel)]="cardOwner" required></ion-input>
+        <ion-input (ionFocus)="handleFrontFocus()" class ="text-08" type="string" [(ngModel)]="cardOwner" required></ion-input>
       </ion-item>
       <ion-item>
         <ion-label stacked>Vencimiento</ion-label>
-        <ion-input class ="text-08" type="string" [(ngModel)]="cardExpires"></ion-input>
+        <ion-input (ionFocus)="handleFrontFocus()" class ="text-08" type="string" [(ngModel)]="cardExpires"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label stacked>CCV</ion-label>
+        <ion-input (ionFocus)="handleBackFocus()" class ="text-08" type="number" [(ngModel)]="cardCCV"></ion-input>
       </ion-item>
     </ion-list>
     <button ion-button block outline color="primary">
