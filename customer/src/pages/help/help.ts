@@ -38,4 +38,9 @@ export class HelpPage {
     this.nav.push(HelpTakeAwayPage);
   }
 
+  goToHelpOpenTable(){
+    this.nav.push(HelpOpenTable)
+
+  }
+
 }
