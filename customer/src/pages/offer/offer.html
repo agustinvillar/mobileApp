@@ -72,13 +72,13 @@
       </ion-item-options>
     </ion-item-sliding>
   </ion-list>
-  <ion-grid  *ngIf="user.offerCupons.length == 0" style="height: 100%"  >
+  <ion-grid  *ngIf="user.offerCupons.length == 0" style="height: 100%">
     <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
-        <ion-icon text-center class = "text-3x" name="ios-sad-outline"></ion-icon>
+        <ion-icon text-center class = "text-3x" name="ios-sad-outline" color = "green"></ion-icon>
       <br>
     </ion-row>
     <ion-row justify-content-center align-items-center style="height: 50%, padding-bottom: 30%;">
-      <div>
+      <div class="text-08Gray">
         No tienes cupones
       </div>
     </ion-row>
