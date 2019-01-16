@@ -236,5 +236,10 @@ export class AboutPage {
      return Number.parseFloat(x).toFixed(2);
   }
 
-  
+  redirectFacebook(){
+       window.open(this.store.facebook, '_system', 'location=no');
+  }
+
+
+
 }
