@@ -4,6 +4,7 @@ import { HomePage } from "../home/home";
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { Cart } from "../../models/cart";
 import { Store } from "../../models/store";
+import { Extra } from "../../models/extra";
 import { TableOpening } from "../../models/tableOpening";
 import { TableProvider } from "../../providers/table/table";
 import { OrderProvider } from "../../providers/order/order";
