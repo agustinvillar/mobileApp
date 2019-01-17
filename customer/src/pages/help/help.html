@@ -51,13 +51,21 @@
       Reservas
       <ion-icon name="ios-arrow-forward-outline"  item-end></ion-icon>
   </ion-item>
-  <ion-item>
+  <ion-item (click)="goToHelpTakeAway()">
+    
     <ion-icon name="ios-walk-outline" color="primary" item-start></ion-icon>
       Take Away
       <ion-icon name="ios-arrow-forward-outline"  item-end></ion-icon>
   </ion-item>
-  <ion-item>
+
+  <ion-item (click)="goToHelpOpenTable()">
     <ion-icon name="ios-restaurant-outline" color="primary" item-start></ion-icon>
+    Abrir una Mesa
+    <ion-icon name="ios-arrow-forward-outline" item-end></ion-icon>
+  </ion-item>
+  <ion-item>
+
+    <ion-icon name="ios-clock-outline" color="primary" item-start></ion-icon>
       Comer al Llegar
       <ion-icon name="ios-arrow-forward-outline"  item-end></ion-icon>
   </ion-item>

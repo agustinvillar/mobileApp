@@ -6,6 +6,7 @@ import { Item } from "../../models/item";
 import { Store } from "../../models/store";
 import { CartProvider } from "../../providers/cart/cart";
 import { WheelSelector } from '@ionic-native/wheel-selector';
+import {HelpTakeAwayPage} from '../helpTakeAway/helpTakeAway';
 import Swal from 'sweetalert2'
 declare let swal: any;
 
@@ -31,6 +32,15 @@ export class HelpPage {
 
   goToShare(){
     this.nav.push(ShareAppPage);
+  }
+
+  goToHelpTakeAway(){
+    this.nav.push(HelpTakeAwayPage);
+  }
+
+  goToHelpOpenTable(){
+    this.nav.push(HelpOpenTable)
+
   }
 
 }
