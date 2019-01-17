@@ -78,6 +78,8 @@ export class HomePage {
   diabeticfilterButtonTextColor : string = '#ffffff';
   hypertensefilterButtonColor : string = '#ffa07a';
   hypertensefilterButtonTextColor : string = '#ffffff';
+  restaurantfilterButtonColor : string = '#ffa07a';
+  restaurantfilterButtonTextColor : string = '#ffffff';
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
