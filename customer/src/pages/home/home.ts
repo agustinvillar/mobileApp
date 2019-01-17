@@ -638,8 +638,6 @@ export class HomePage {
         this.diabeticfilterButtonTextColor= '#ffffff';
         this.hypertensefilterButtonColor  = '#ffa07a';
         this.hypertensefilterButtonTextColor  = '#ffffff';
-        this.restaurantfilterButtonColor  = '#ffa07a';
-        this.restaurantfilterButtonTextColor = '#ffffff';
 
       }
 
