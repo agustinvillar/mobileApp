@@ -10,7 +10,7 @@
 </ion-header>
 <ion-content class="cart gray-bg">
   <ion-list class="list-full-border" no-margin>
-    <ion-grid *ngIf="store == undefined || bookings.length == 0" style="height: 100%">
+    <ion-grid *ngIf="bookings?.length == 0" style="height: 100%">
       <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
         <ion-icon class = "text-3x" name="ios-calendar-outline" color = "green" ></ion-icon>
         <br>
