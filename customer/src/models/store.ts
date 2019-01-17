@@ -33,10 +33,10 @@ export class Store {
   tables?: Array<Table>;
   storeFeedbacks?: Array<StoreFeedback>;
   distanceFromUser?: number;
-  extras?: Array<Extra>;
   isActive?:boolean;
   isResto?:boolean;
   isTakeAway?:boolean;
+  extras?: Array<Extra>;
   logoImage?:string;
   constructor() {
   }

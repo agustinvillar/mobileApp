@@ -1,10 +1,8 @@
 
 
 export class Extra{
-  number: string;
-  storeId: string;
+  id: string;
   name: string;
-  price?: number;
 
 
   constructor() {

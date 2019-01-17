@@ -1,5 +1,7 @@
 import { Order } from "./order";
 import { OfferCupon } from "./offerCupon";
+import { Extra } from "./extra";
+
 export class TakeAwayOpening {
   id?: string;
   userId: string;
@@ -12,5 +14,6 @@ export class TakeAwayOpening {
   offerCupon?: OfferCupon;
   propina?: number;
   subTotal?: number;
+  extras?: Array<Extra>;
   discountAmmount?: number;
 }
