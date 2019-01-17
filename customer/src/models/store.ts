@@ -33,11 +33,9 @@ export class Store {
   tables?: Array<Table>;
   storeFeedbacks?: Array<StoreFeedback>;
   distanceFromUser?: number;
+  extras?: Array<Extra>;
   isActive?:boolean;
   isResto?:boolean;
-  isCeliac?:boolean;
-  isHyperTense?:boolean;
-  isDiabetic?:boolean;
   isTakeAway?:boolean;
   logoImage?:string;
   constructor() {
