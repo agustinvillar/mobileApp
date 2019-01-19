@@ -8,6 +8,8 @@ import { CartProvider } from "../../providers/cart/cart";
 import { WheelSelector } from '@ionic-native/wheel-selector';
 import {HelpTakeAwayPage} from '../helpTakeAway/helpTakeAway';
 import { HelpOpenTable } from '../helpOpenTable/helpOpenTable';
+import { HelpBooking } from '../helpBooking/helpBooking';
+import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
 import Swal from 'sweetalert2'
 declare let swal: any;
 
@@ -40,8 +42,15 @@ export class HelpPage {
   }
 
   goToHelpOpenTable(){
-    this.nav.push(HelpOpenTable)
+    this.nav.push(HelpOpenTable);
+  }
 
+  goToHelpBooking(){
+    this.nav.push(HelpBooking);
+  }
+
+  goToHelpEatOnArrival(){
+    this.nav.push(HelpEatOnArrival);
   }
 
 }
