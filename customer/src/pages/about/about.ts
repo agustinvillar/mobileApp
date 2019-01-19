@@ -1,7 +1,11 @@
 import { Component } from '@angular/core';
+import { ViewChild } from '@angular/core';
+import { Navbar } from 'ionic-angular';
 import { NavController,NavParams, AlertController } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
+import { Cart } from "../../models/cart";
+import { CartProvider } from "../../providers/cart/cart";
 import { MapPage } from '../map/map';
 import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
@@ -21,13 +25,17 @@ declare let swal: any;
   templateUrl: 'about.html'
 })
 export class AboutPage {
+  @ViewChild(Navbar) navBar: Navbar;
   // working days
   store: any;
+  cart: Cart;
   isOpen : boolean = true;
   public map: any;
 
-  constructor(public nav: NavController,public navParams: NavParams,public alertCtrl: AlertController, private geolocation: Geolocation) {
+  constructor(public nav: NavController,public navParams: NavParams,public alertCtrl: AlertController,
+    private geolocation: Geolocation, public cartProvider: CartProvider) {
     this.store = this.navParams.get('store');
+    this.cart = this.cartProvider.get();
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
     this.geolocation.getCurrentPosition().then((resp) => {
       let lat = resp.coords.latitude;
@@ -43,6 +51,32 @@ export class AboutPage {
     // init map
     // console.log('inicializo mapa');
     this.initializeMap();
+    this.navBar.backButtonClick = (e:UIEvent)=>{
+      if (this.cart.total > 0)
+      {
+        console.log('el carrito es :', this.cart);
+        let alert = this.alertCtrl.create({
+          title: 'Atención',
+          message: 'Si sale del restaurante los pedidos realizados se eliminaran.',
+          buttons: [
+            {
+              text: 'Cancel',
+              handler: data => {
+                console.log('Cancel clicked');
+              }
+            },
+            {
+              text: 'Salir',
+              handler: data => {
+                this.nav.pop();
+              }
+            }
+          ]
+        });
+        return alert.present();
+      }
+      this.nav.pop();
+   }
   }
 
     storeIsOpen(open, close) {
@@ -236,5 +270,5 @@ export class AboutPage {
      return Number.parseFloat(x).toFixed(2);
   }
 
-  
+
 }
