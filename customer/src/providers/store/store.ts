@@ -71,23 +71,20 @@ export class StoreProvider {
     this.afs.collection("stores")
             .doc(id)
             .ref
-            .get().then((x) => this.storeInUse = x.data());
-            //.get().then((x) => console.log("este es el store", this , x.data()));
+             .get().then((x) => this.storeInUse = x.data());
+            // .get().then((x) => console.log("este es el store", this , x.data()));
             // (function(doc) {
             //     if (doc.exists) {
-            //         //console.log("store data:", doc.data());
+            //         console.log("la data para retornar del restaurante es", doc.data());
             //         this.storeInUse =  doc.data();
             //     } else {
-            //         //console.log("No such store!");
+            //         console.log("No such store!");
             //         return null;
             //     }
-            // }).catch(function(error) {
-            //     console.log("Error getting store:", error);
             // });
     }
 
     getStoreInUse(){
-      console.log("este es el storeeeeeeeeeeeee ", this.storeInUse);
       return this.storeInUse;
     }
 
