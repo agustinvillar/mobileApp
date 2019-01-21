@@ -44,8 +44,8 @@ export class CloseTableCheckoutPage {
               this.propina = 10;
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
+              this.totalToPay += this.tableOpening.extrasTotal;
               this.totalToPayWithPropina = this.totalToPay;
-
               tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
               this.propina = 10;
               this.segmentChanged();

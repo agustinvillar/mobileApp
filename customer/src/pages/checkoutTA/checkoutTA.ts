@@ -30,6 +30,8 @@ export class CheckoutTAPage {
   orderHour: string;
   store: any;
   userId: any;
+  showCurrentTotal:number;
+  extrasTotal: number;
   extrasSeleccionados?:Array<Extra>;
   takeAwayOpening: TakeAwayOpening;
 
@@ -43,6 +45,8 @@ export class CheckoutTAPage {
     this.extrasSeleccionados = [];
     let now = moment();
     this.orderHour = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    this.extrasTotal = 0;
+    this.showCurrentTotal = this.cart.total;
 
   }
 
@@ -99,8 +103,11 @@ export class CheckoutTAPage {
       takeAwayOpening.extras= this.extrasSeleccionados;
       takeAwayOpening.orders= [];
 
-    console.log('Agrego la order al takw away');
+    console.log('Agrego la order al takw away'+this.extrasTotal);
+
     this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);
+    this.takeAwayOpening.extrasTotal = this.extrasTotal;
+
 
     //console.log('Agrego la order a la apertura de mesa');
     // this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening);
@@ -129,6 +136,13 @@ export class CheckoutTAPage {
     //
     // alert.present();
     this.nav.push(PayTACheckoutPage, {store: this.store, takeAwayOpening: this.takeAwayOpening, cart: this.cart});
+  }
+  seleccioneExtras(){
+    this.extrasTotal = 0;
+    for(let extra of this.extrasSeleccionados){
+      this.extrasTotal += Number(extra.price);
+    }
+    this.showCurrentTotal = this.cart.total+this.extrasTotal;
   }
 
 

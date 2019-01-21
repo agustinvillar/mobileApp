@@ -30,6 +30,8 @@ export class CheckoutPage {
   guestComment: any;
   store: Store;
   orderTotal : number;
+  showCurrentTotal:number;
+  extrasTotal: number;
   extrasSeleccionados?:Array<Extra>;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
@@ -39,6 +41,8 @@ export class CheckoutPage {
     this.orderTotal = navParasm.get('orderTotal');
     this.tableOpening = navParasm.get('tableOpening');
     this.isEditing = true;
+
+    this.showCurrentTotal = this.cart.total;
   }
 
   // edit address
@@ -89,8 +93,12 @@ export class CheckoutPage {
     this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening, this.orderTotal);
     console.log('Agrego la order');
     this.address = ""+this.tableOpening.tableNumber;
+    if(this.tableOpening.extrasTotal){
+      this.tableOpening.extrasTotal = this.tableOpening.extrasTotal + this.extrasTotal;
+    }else{
+      this.tableOpening.extrasTotal = this.extrasTotal;
+    }
     this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined);
-
     Swal({
       type: 'success',
       title: 'Tu pedido fue realizado!',
@@ -129,6 +137,14 @@ export class CheckoutPage {
     // });
     //
     // alert.present();
+  }
+
+  seleccioneExtras(){
+    this.extrasTotal = 0;
+    for(let extra of this.extrasSeleccionados){
+      this.extrasTotal += Number(extra.price);
+    }
+    this.showCurrentTotal = this.cart.total+this.extrasTotal;
   }
 
   // enable editing info

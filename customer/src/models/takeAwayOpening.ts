@@ -14,6 +14,7 @@ export class TakeAwayOpening {
   offerCupon?: OfferCupon;
   propina?: number;
   subTotal?: number;
+  extrasTotal?:number;
   extras?: Array<Extra>;
   discountAmmount?: number;
 }

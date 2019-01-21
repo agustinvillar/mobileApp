@@ -21,6 +21,7 @@ export class TableOpening {
   subTotal?: number;
   discountAmmount?: number;
   extras?: Array<Extra>;
+  extrasTotal?:number;
   payMethod?: string;
   waiterNeeded?: boolean;
 }
