@@ -49,6 +49,23 @@
             </div>
           </ion-item>
           <ion-item>
+            <div class="pull-left text-08Gray">
+              <!-- <ion-label stacked>Propina:</ion-label> -->
+              <h5 style="text-align: left;">Propina:</h5>
+            </div>
+            <ion-segment [(ngModel)]="propina" color="primary" (ionChange)="segmentChanged($event)">
+              <ion-segment-button value="1">
+                $0
+              </ion-segment-button>
+              <ion-segment-button value="5">
+                5%
+              </ion-segment-button>
+              <ion-segment-button value="10">
+                10%
+              </ion-segment-button>
+            </ion-segment>
+          </ion-item>
+          <ion-item>
             <div class="pull-left text-08Gray ">
               <!-- <ion-label stacked>Detalle de Consumo:</ion-label> -->
               <h5 style="text-align: left;">Detalle de Consumo:</h5>
