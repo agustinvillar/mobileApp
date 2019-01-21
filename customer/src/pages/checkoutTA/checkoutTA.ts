@@ -4,6 +4,7 @@ import { HomePage } from "../home/home";
 import { PayTACheckoutPage } from "../payTACheckout/payTACheckout";
 import { CheckoutLandingPage } from "../checkoutLanding/checkoutLanding";
 import { Cart } from "../../models/cart";
+import { Extra } from "../../models/extra";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { OrderProvider } from "../../providers/order/order";
@@ -29,6 +30,7 @@ export class CheckoutTAPage {
   orderHour: string;
   store: any;
   userId: any;
+  extrasSeleccionados?:Array<Extra>;
   takeAwayOpening: TakeAwayOpening;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
@@ -38,8 +40,10 @@ export class CheckoutTAPage {
     this.store = navParasm.get('store');
     this.isEditing = true;
     this.userId = this.userProvider.getCurrentUser().id;
+    this.extrasSeleccionados = [];
     let now = moment();
     this.orderHour = moment(now.format(), moment.ISO_8601).format("HH:mm");
+
   }
 
   // edit address
@@ -72,6 +76,7 @@ export class CheckoutTAPage {
     prompt.present();
   }
 
+
   // place order button click
   buy() {
     // need to validate the address
@@ -91,6 +96,7 @@ export class CheckoutTAPage {
       takeAwayOpening.storeId= this.store.id;
       takeAwayOpening.observations= this.guestComment;
       takeAwayOpening.takeAwayHour= this.orderHour;
+      takeAwayOpening.extras= this.extrasSeleccionados;
       takeAwayOpening.orders= [];
 
     console.log('Agrego la order al takw away');
@@ -124,6 +130,8 @@ export class CheckoutTAPage {
     // alert.present();
     this.nav.push(PayTACheckoutPage, {store: this.store, takeAwayOpening: this.takeAwayOpening, cart: this.cart});
   }
+
+
 
   // enable editing info
   enableEditing() {

@@ -2,6 +2,7 @@
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
 import { Table } from "./table";
+import { Extra } from "./extra";
 
 export class Store {
   id?: string;
@@ -35,10 +36,8 @@ export class Store {
   distanceFromUser?: number;
   isActive?:boolean;
   isResto?:boolean;
-  isCeliac?:boolean;
-  isHyperTense?:boolean;
-  isDiabetic?:boolean;
   isTakeAway?:boolean;
+  extras?: Array<Extra>;
   logoImage?:string;
   constructor() {
   }
