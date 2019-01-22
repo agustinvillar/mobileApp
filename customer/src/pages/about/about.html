@@ -150,7 +150,7 @@
       </ion-list>
       <br>
       <ion-list class="list-full-border">
-        <ion-item>
+        <ion-item *ngIf='store.webPageLink' (click)="redirectWebPage()">
           <ion-icon name="cloud" item-left></ion-icon>
           Página Web
         </ion-item>
