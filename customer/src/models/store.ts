@@ -37,6 +37,7 @@ export class Store {
   isResto?:boolean;
   isTakeAway?:boolean;
   facebook?:string;
+  facebookId?:number;
   logoImage?:string;
   constructor() {
   }

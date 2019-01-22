@@ -142,14 +142,12 @@
         <br>
         <ion-list class="list-full-border">
           <ion-item>
-            <ion-icon name="cloud" item-left></ion-icon>
+            <ion-icon name="cloud" item-left ></ion-icon>
             Página Web
           </ion-item>
-          <ion-item *ngIf='store.facebook'>
-            <button ion-button icon-start (click)="redirectFacebook()">
+          <ion-item *ngIf='store.facebook' (click)="redirectFacebook()">
                 <ion-icon name="logo-facebook" item-left></ion-icon>
               Facebook
-            </button>
           </ion-item>
           <ion-item>
             <ion-icon name="logo-instagram" item-left></ion-icon>
