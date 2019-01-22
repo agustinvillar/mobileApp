@@ -39,6 +39,7 @@ export class Store {
   isTakeAway?:boolean;
   extras?: Array<Extra>;
   logoImage?:string;
+  instagram?:string;
   constructor() {
   }
 }
