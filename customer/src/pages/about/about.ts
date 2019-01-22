@@ -236,5 +236,7 @@ export class AboutPage {
      return Number.parseFloat(x).toFixed(2);
   }
 
-  
+  redirectTwitter(){
+      window.open(this.store.twitter, '_system', 'location=no');
+  }
 }
