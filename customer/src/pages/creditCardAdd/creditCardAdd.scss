@@ -24,12 +24,14 @@ body {
 body {
   background: linear-gradient(50deg, #f3c680, hsla(179,54%,76%,1));
 }
-
-.scroll-content {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+page-creditCardAdd {
+  .scroll-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
 }
+
 
 
 /*--------------------
