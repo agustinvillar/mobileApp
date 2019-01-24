@@ -7,6 +7,7 @@ import { Firebase } from '@ionic-native/firebase';
 import { AngularFireAuth } from "angularfire2/auth/auth";
 import { FCM } from '@ionic-native/fcm';
 import { mobiscroll } from '@mobiscroll/angular';
+import { TranslateService } from '@ngx-translate/core';
 mobiscroll.settings = {
     theme: 'ios'
 };
@@ -100,9 +101,15 @@ export class MyApp {
   constructor(public platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
               public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM, public firebase: Firebase,
-            public toastCtrl: ToastController, public msgService: MessagingProvider) {
+            public toastCtrl: ToastController, public msgService: MessagingProvider, private translate: TranslateService) {
     platform.ready().then(() => {
+      translate.addLangs(["en","es","pt"]);
+      translate.setDefaultLang('es');
 
+
+      let browserLang = translate.getBrowserLang();
+      alert(browserLang);
+      translate.use(browserLang.match(/es|en|pt/) ? browserLang : 'en');
       statusBar.styleDefault();
       //this.pushsetup();
       splashScreen.hide();
