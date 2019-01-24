@@ -80,3 +80,17 @@ textarea {
     border: none;
   }
   }
+
+  .swal2-actions{
+    display: block;
+  }
+
+  .swal2-actions button{
+    float:left;
+    height:5%;
+    width:80%;
+    margin-bottom:6%;
+  }
+  .swal2-popup .swal2-styled{
+    margin-bottom:6%;
+  }
