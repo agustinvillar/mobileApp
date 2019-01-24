@@ -63,6 +63,11 @@ export class TableOpeningLandingPage {
                 else{
                   orderProvider.getServedOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.ordersToPay = ordersToPay);
                 }
+                this.cart = this.cartProvider.get();
+                cartProvider.emptyCart();
+                for  (let i = 0; i < this.cart.stores.length ; i++){
+                  this.cart.stores[i].subTotal = 0;
+                }
   }
 
   goToCart(){
