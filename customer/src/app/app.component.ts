@@ -10,6 +10,8 @@ import { mobiscroll } from '@mobiscroll/angular';
 mobiscroll.settings = {
     theme: 'ios'
 };
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 // import provider
 import { UserProvider } from "../providers/user/user";
@@ -123,15 +125,27 @@ export class MyApp {
         } catch (error) {
             console.log('fire push erro= ' + error);
         }
-              this.user = user;
-              this.userProvider.setCurrentUser(user);
-              if (this.user.firstLogin){
-                this.nav.setRoot(HomeSelectorPage);
+              if(this.userProvider.isMailVerified()){
+                this.user = user;
+                user.emailVerified= true;
+                this.userProvider.update(user);
+                this.userProvider.setCurrentUser(user);
+                if (this.user.firstLogin){
+                  this.nav.setRoot(HomeSelectorPage);
+                }
+                else{
+                  this.nav.setRoot(HomePage);
+                }
+                this.subNoti();
+              }else{
+                let alert = this.alertCtrl.create({
+                  message: 'Su usuario no ha sido verificado, por favor revise su mail.',
+                  buttons: ['OK']
+                });
+                this.logout();
+
+                return alert.present();
               }
-              else{
-                this.nav.setRoot(HomePage);
-              }
-              this.subNoti();
             } else {
               this.logout();
             }
