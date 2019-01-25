@@ -215,13 +215,5 @@ export class PayTACheckoutPage {
     filterModal.present();
   }
 
-  segmentChanged(){
-    if (this.propina == 1){
-      this.totalToPayWithPropina = this.totalToPay;
-    }
-    else{
-      let auxNumb = (this.totalToPay * this.propina)/100;
-      this.totalToPayWithPropina = this.totalToPay + auxNumb;
-    }
-  }
+
 }
