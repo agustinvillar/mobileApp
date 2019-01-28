@@ -109,7 +109,7 @@ export class MyApp {
 
       let browserLang = translate.getBrowserLang();
       alert(browserLang);
-      translate.use(browserLang.match(/es|en|pt/) ? browserLang : 'en');
+      translate.use(browserLang.match(/es|en|pt/) ? browserLang : 'es');
       statusBar.styleDefault();
       //this.pushsetup();
       splashScreen.hide();
