@@ -188,7 +188,7 @@ export class CloseTableCheckoutPage {
     let filterModal = this.modalCtrl.create(OfferPage,{fromCheckout: true});
     filterModal.onDidDismiss(data => {
       if (data != null){
-        if (this.promotionalCode == undefined){
+        if (this.promotionalCode == undefined && this.promotionalCode.active){
           this.promotionalCode = data;
           console.log('codigo ', this.promotionalCode);
           if (this.promotionalCode.discountNumber != 0){
@@ -211,11 +211,9 @@ export class CloseTableCheckoutPage {
 
   removePromotionalCode(){
     if (this.promotionalCode != undefined){
-      console.log('codigo ', this.promotionalCode);
-      let newCuponArray = this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);
-      console.log('cupones ', newCuponArray);
-      this.user.offerCupons = newCuponArray;
+      this.promotionalCode.active = false;
+      this.user.offerCupons.push(this.promotionalCode);
+      this.userProvider.update(this.user);
     }
-
   }
 }

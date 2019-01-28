@@ -184,17 +184,17 @@ export class PayTACheckoutPage {
 
   removePromotionalCode(){
     if (this.promotionalCode != undefined){
-      let newCuponArray = this.user.offerCupons.filter(e => e.code != this.promotionalCode.code);
-      this.user.offerCupons = newCuponArray;
+      this.promotionalCode.active = false;
+      this.user.offerCupons.push(this.promotionalCode);
+      this.userProvider.update(this.user);
     }
-
   }
 
   setPromotionalCode(){
     let filterModal = this.modalCtrl.create(OfferPage,{fromCheckout: true});
     filterModal.onDidDismiss(data => {
       if (data != null){
-        if (this.promotionalCode == undefined){
+        if (this.promotionalCode == undefined && this.promotionalCode.active){
           this.promotionalCode = data;
           console.log('codigo ', this.promotionalCode);
           if (this.promotionalCode.discountNumber != 0){

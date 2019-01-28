@@ -34,6 +34,7 @@ export class OfferPage {
     offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
     this.user = userProvider.getCurrentUser();
     this.fromCheckout = this.navParams.get('fromCheckout');
+    this.offerCupon = this.user.offerCupons.filter(e => e.active !== false);
     console.log('cupon seleccionado ', this.selectedCupon);
   }
 
@@ -72,6 +73,7 @@ export class OfferPage {
             }
             else{
               let sameCupon = this.user.offerCupons.find(e => e.id === validCupon.id);
+              console.log('CUPON ID '+validCupon.id+'CUPON ID '+sameCupon);
               if (sameCupon == undefined){
                 this.user.offerCupons.push(validCupon);
                 this.userProvider.update(this.user);
@@ -131,9 +133,8 @@ export class OfferPage {
 
   deleteCupon(cupon: OfferCupon){
     console.log('cupon recibido ', cupon);
-    let newCuponArray = this.user.offerCupons.filter(e => e.code !== cupon.code);
-    console.log('cupones ', newCuponArray);
-    this.user.offerCupons = newCuponArray;
+    let updateCupon = this.offerCupons.find(e => e.code.toUpperCase() === cupon.code.toUpperCase());
+    updateCupon.active = false;
     this.userProvider.update(this.user);
   }
 }
