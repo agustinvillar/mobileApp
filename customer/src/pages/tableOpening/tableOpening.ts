@@ -76,7 +76,7 @@ export class TableOpeningPage {
     this.cart = this.cartProvider.get();
 
   }
-
+  //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store){
     if(this.cart.stores.length>0){
       Swal({
@@ -87,7 +87,7 @@ export class TableOpeningPage {
           confirmButtonClass: "btn-danger",
           confirmButtonText: "Continuar",
           cancelButtonText: "Cancelar",
-          closeOnCancel: false
+          closeOnCancel: false,
         }
 
       ).then(isConfirm =>  {
