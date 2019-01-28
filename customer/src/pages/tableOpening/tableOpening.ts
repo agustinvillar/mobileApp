@@ -3,12 +3,17 @@ import { NavController,NavParams,AlertController } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
+import { CartProvider } from "../../providers/cart/cart";
+import { Cart } from "../../models/cart";
+import { Store } from "../../models/store";
 import { CategoriesPage } from "../categories/categories";
+import { CartPage } from "../cart/cart";
 import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
-import moment from 'moment';
 import Swal from 'sweetalert2'
 declare let swal: any;
+import moment from 'moment';
+
 
 
 /*
@@ -26,6 +31,7 @@ export class TableOpeningPage {
   userId: string;
   tableNumber : any;
   customerNumber : any;
+  cart: Cart;
   // working days
   myDate: any;
   store: any;
@@ -36,7 +42,7 @@ export class TableOpeningPage {
   simpleColumns : any;
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
-  public storeProvider: StoreProvider, public userProvider: UserProvider) {
+  public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider) {
     this.userId = tableProvider.getUserId();
     console.log("el user id...", this.userId);
     this.store = this.navParams.get('store');
@@ -67,48 +73,77 @@ export class TableOpeningPage {
         type: 'warning'
       });
     }
+    this.cart = this.cartProvider.get();
+
   }
 
+  checkCart(store){
+    if(this.cart.stores.length>0){
+      Swal({
+          title: "Abrir Mesa?",
+          text: "Tiene pedidos sin hacer en su carrito, si continua seran eliminados!",
+          type: "warning",
+          showCancelButton: true,
+          confirmButtonClass: "btn-danger",
+          confirmButtonText: "Continuar",
+          cancelButtonText: "Cancelar",
+          closeOnCancel: false
+        }
+
+      ).then(isConfirm =>  {
+        if(isConfirm.value){
+          this.cartProvider.emptyCart();
+          for  (let i = 0; i < this.cart.stores.length ; i++){
+            this.cart.stores[i].subTotal = 0;
+          }
+          this.openTable(store);
+        }else{
+          this.nav.setRoot(CartPage);
+        }
+      });
+    }else{
+      this.openTable(store);
+    }
+}
   // shows resto details
   openTable(store) {
-    if (!this.tableNumber || !this.customerNumber) {
-      let alert = this.alertCtrl.create({
-        title: 'Atención',
-        message: 'Ingresa su mesa y cantidad de personas',
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
+      if (!this.tableNumber || !this.customerNumber) {
+        let alert = this.alertCtrl.create({
+          title: 'Atención',
+          message: 'Ingresa su mesa y cantidad de personas',
+          buttons: ['OK']
+        });
+        return alert.present();
+      }
 
-    if (this.tableNumber <= 0 || this.tableNumber > this.store.tables.length) {
-      let alert = this.alertCtrl.create({
-        title: 'Mesa Inválida',
-        message: 'Su numero de mesa es inválido. Verifique el numero indicado en la mesa.',
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
-    console.log("va a grabar el opening...");
-    let now = moment();
-    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-    let tableOpening = new TableOpening();
-      tableOpening.userId= this.userId;
-      tableOpening.storeId= store.id;
-      tableOpening.bookingId= '';
-      tableOpening.tableNumber= this.tableNumber;
-      tableOpening.guestQuantity= this.customerNumber;
-      tableOpening.bookingObservations= this.customberObservations;
-      tableOpening.closed= false;
-      tableOpening.openedAt= createdAt;
-      tableOpening.orders= [];
-    //let opening = this.tableProvider.registerTableOpening(store, '', this.tableNumber, this.customerNumber, this.customberObservations);
-    this.tableProvider.setTableinUse(store,this.tableNumber);
-  //  this.nav.setRoot(TableOpeningLandingPage, {store: store, table: this.tableNumber});
-    this.tableProvider.registerTableOpening(store, tableOpening);
-    //  .subscribe(tableOpening => this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening}));
-    console.log("este es el store que mando...", store);
-    this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening});
-
+      if (this.tableNumber <= 0 || this.tableNumber > this.store.tables.length) {
+        let alert = this.alertCtrl.create({
+          title: 'Mesa Inválida',
+          message: 'Su numero de mesa es inválido. Verifique el numero indicado en la mesa.',
+          buttons: ['OK']
+        });
+        return alert.present();
+      }
+      console.log("va a grabar el opening...");
+      let now = moment();
+      let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+      let tableOpening = new TableOpening();
+        tableOpening.userId= this.userId;
+        tableOpening.storeId= store.id;
+        tableOpening.bookingId= '';
+        tableOpening.tableNumber= this.tableNumber;
+        tableOpening.guestQuantity= this.customerNumber;
+        tableOpening.bookingObservations= this.customberObservations;
+        tableOpening.closed= false;
+        tableOpening.openedAt= createdAt;
+        tableOpening.orders= [];
+      //let opening = this.tableProvider.registerTableOpening(store, '', this.tableNumber, this.customerNumber, this.customberObservations);
+      this.tableProvider.setTableinUse(store,this.tableNumber);
+    //  this.nav.setRoot(TableOpeningLandingPage, {store: store, table: this.tableNumber});
+      this.tableProvider.registerTableOpening(store, tableOpening);
+      //  .subscribe(tableOpening => this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening}));
+      console.log("este es el store que mando...", store);
+      this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening});
   }
 
   storeIsOpen(open, close) {

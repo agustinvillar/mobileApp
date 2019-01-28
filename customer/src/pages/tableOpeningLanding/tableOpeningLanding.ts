@@ -18,6 +18,7 @@ import { Order } from "../../models/order";
 import Swal from 'sweetalert2'
 declare let swal: any;
 
+
 /*
  Generated class for the LoginPage page.
 
@@ -64,10 +65,6 @@ export class TableOpeningLandingPage {
                   orderProvider.getServedOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.ordersToPay = ordersToPay);
                 }
                 this.cart = this.cartProvider.get();
-                cartProvider.emptyCart();
-                for  (let i = 0; i < this.cart.stores.length ; i++){
-                  this.cart.stores[i].subTotal = 0;
-                }
   }
 
   goToCart(){
