@@ -185,7 +185,6 @@ export class PayTACheckoutPage {
   removePromotionalCode(){
     if (this.promotionalCode != undefined){
       this.promotionalCode.active = false;
-      this.user.offerCupons.push(this.promotionalCode);
       this.userProvider.update(this.user);
     }
   }
@@ -194,7 +193,7 @@ export class PayTACheckoutPage {
     let filterModal = this.modalCtrl.create(OfferPage,{fromCheckout: true});
     filterModal.onDidDismiss(data => {
       if (data != null){
-        if (this.promotionalCode == undefined && this.promotionalCode.active){
+        if (this.promotionalCode == undefined){
           this.promotionalCode = data;
           console.log('codigo ', this.promotionalCode);
           if (this.promotionalCode.discountNumber != 0){
