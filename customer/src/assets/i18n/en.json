@@ -1,4 +1,7 @@
 {
-       "HomeFiltersClose": "close by",
-       "HomeFiltersStar": "rating"
+       "HomeFiltersClose": "Close by",
+       "HomeFiltersStar": "Rating",
+       "HomeFiltersCeliacs": "Celiac",
+       "HomeFiltersDiabetic": "Diabetic",
+       "HomeFiltersHypertense": "Hypertense"
 }

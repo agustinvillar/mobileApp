@@ -1,5 +1,7 @@
 {
-       "HomeFiltersClose": "cercanos",
+       "HomeFiltersClose": "Cercanos",
        "HomeFiltersStar": "Destacados",
-       "HomeFiltersCeliacs": "Celiacos"
+       "HomeFiltersCeliacs": "Celiacos",
+       "HomeFiltersDiabetic": "Diabeticos",
+       "HomeFiltersHypertense": "Hipertensos"
 }
