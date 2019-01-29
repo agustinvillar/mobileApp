@@ -115,7 +115,8 @@ export class MyApp {
         if (authData) {
           // set provider init data
           this.userProvider.initProviders(authData);
-          this.userProvider.getCurrent().take(1).subscribe(user => {
+          this.userProvider.getCurrent().subscribe(user => {
+
             if (user) {
               // set current user
               try {
@@ -123,6 +124,7 @@ export class MyApp {
         } catch (error) {
             console.log('fire push erro= ' + error);
         }
+
               this.user = user;
               this.userProvider.setCurrentUser(user);
               if (this.user.firstLogin){
@@ -131,7 +133,23 @@ export class MyApp {
               else{
                 this.nav.setRoot(HomePage);
               }
-              this.subNoti();
+              console.log(' ME ACTUALIZO '+user.notificationsEnabled);
+              if(user.notificationsEnabled){
+                console.log(' ME SUBSCRIBO ');
+                  this.subNoti();
+                }else{
+                  console.log(' ME DESUBSCRIBO ');
+                  this.unSubNoti();
+                }
+
+              // this.userProvider.getNotificationEnabled().subscribe(enabled => {
+              //   console.log('ENTRO ');
+              //   if(enabled){
+              //     this.subNoti();
+              //   }else{
+              //     this.unSubNoti();
+              //   }
+              // });
             } else {
               this.logout();
             }
