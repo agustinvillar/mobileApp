@@ -211,10 +211,8 @@ export class CloseTableCheckoutPage {
 
   removePromotionalCode(){
     if (this.promotionalCode != undefined){
-      console.log('codigo ', this.promotionalCode);
-      let newCuponArray = this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);
-      console.log('cupones ', newCuponArray);
-      this.user.offerCupons = newCuponArray;
+      this.promotionalCode.active = false;
+     let newCuponArray = this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);	      this.userProvider.update(this.user);
     }
 
   }

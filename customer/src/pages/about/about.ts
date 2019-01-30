@@ -240,5 +240,9 @@ export class AboutPage {
       window.open(this.store.instagram, '_system', 'location=no');
 
   }
+  redirectWebPage(){
 
+      window.open(this.store.webPageLink);
+
+  }
 }
