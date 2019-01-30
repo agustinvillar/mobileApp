@@ -236,15 +236,13 @@ export class AboutPage {
      return Number.parseFloat(x).toFixed(2);
   }
   redirectInstagram(){
+
       window.open(this.store.instagram, '_system', 'location=no');
+
   }
-  
-   redirectTwitter(){
-      window.open(this.store.twitter, '_system', 'location=no');
-   }
-  
   redirectWebPage(){
+
       window.open(this.store.webPageLink);
+
   }
-  
 }

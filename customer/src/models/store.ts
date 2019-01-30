@@ -39,7 +39,6 @@ export class Store {
   isTakeAway?:boolean;
   extras?: Array<Extra>;
   logoImage?:string;
-  twitter?:string;
   instagram?:string;
   webPageLink?:string;
   
