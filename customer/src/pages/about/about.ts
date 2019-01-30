@@ -235,8 +235,16 @@ export class AboutPage {
   financial(x){
      return Number.parseFloat(x).toFixed(2);
   }
-
-  redirectTwitter(){
-      window.open(this.store.twitter, '_system', 'location=no');
+  redirectInstagram(){
+      window.open(this.store.instagram, '_system', 'location=no');
   }
+  
+   redirectTwitter(){
+      window.open(this.store.twitter, '_system', 'location=no');
+   }
+  
+  redirectWebPage(){
+      window.open(this.store.webPageLink);
+  }
+  
 }

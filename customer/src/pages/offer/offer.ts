@@ -25,6 +25,7 @@ export class OfferPage {
   // items
   user: User;
   offerCupons: Array<OfferCupon>;
+   userCupons:Array<OfferCupon>;
   fromCheckout:boolean = false;
   selectedCupon : OfferCupon;
 
@@ -33,6 +34,10 @@ export class OfferPage {
     public navParams: NavParams, public loadingCtrl: LoadingController) {
     offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
     this.user = userProvider.getCurrentUser();
+    this.userCupons = this.user.offerCupons;
+    if(this.userCupons){
+      this.userCupons = this.user.offerCupons.filter(e => e.active !== false);
+    }
     this.fromCheckout = this.navParams.get('fromCheckout');
     console.log('cupon seleccionado ', this.selectedCupon);
   }
@@ -130,10 +135,7 @@ export class OfferPage {
   }
 
   deleteCupon(cupon: OfferCupon){
-    console.log('cupon recibido ', cupon);
-    let newCuponArray = this.user.offerCupons.filter(e => e.code !== cupon.code);
-    console.log('cupones ', newCuponArray);
-    this.user.offerCupons = newCuponArray;
+   cupon.active = false;
     this.userProvider.update(this.user);
   }
 }

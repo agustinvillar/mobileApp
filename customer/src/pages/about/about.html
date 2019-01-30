@@ -151,7 +151,7 @@
       <br>
 
       <ion-list class="list-full-border">
-        <ion-item>
+        <ion-item *ngIf='store.webPageLink' (click)="redirectWebPage()">
           <ion-icon name="cloud" item-left></ion-icon>
           Página Web
         </ion-item>
@@ -159,7 +159,7 @@
           <ion-icon name="logo-facebook" item-left></ion-icon>
           Facebook
         </ion-item>
-        <ion-item>
+        <ion-item *ngIf='store.instagram' (click)="redirectInstagram()">
           <ion-icon name="logo-instagram" item-left></ion-icon>
           Instagram
         </ion-item>

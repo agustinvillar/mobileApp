@@ -40,6 +40,9 @@ export class Store {
   extras?: Array<Extra>;
   logoImage?:string;
   twitter?:string;
+  instagram?:string;
+  webPageLink?:string;
+  
   constructor() {
   }
 }
