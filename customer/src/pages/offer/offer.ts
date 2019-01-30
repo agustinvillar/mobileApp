@@ -25,7 +25,7 @@ export class OfferPage {
   // items
   user: User;
   offerCupons: Array<OfferCupon>;
-   userCupons:Array<OfferCupon>;
+  userCupons:Array<OfferCupon>;
   fromCheckout:boolean = false;
   selectedCupon : OfferCupon;
 
@@ -76,7 +76,13 @@ export class OfferPage {
               });
             }
             else{
-              let sameCupon = this.user.offerCupons.find(e => e.id === validCupon.id);
+              let sameCupon;
+              if(this.user.offerCupons){
+                 sameCupon = this.user.offerCupons.find(e => e.id === validCupon.id);
+              }else{
+                this.user.offerCupons = new Array<OfferCupon>();
+                this.userProvider.update(this.user);
+              }
               if (sameCupon == undefined){
                 this.user.offerCupons.push(validCupon);
                 this.userCupons.push(validCupon);
