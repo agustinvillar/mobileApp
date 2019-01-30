@@ -111,18 +111,22 @@ export class OfferPage {
   cuponInfo(cupon: OfferCupon){
     this.selectedCupon = cupon;
     console.log("Cupon seleccionado ", this.selectedCupon);
-    Swal({
-    title:'<span style="color:#f14c13">Tu Cupón<span>',
-    type:'info',
-    html:
-      '<p> Código: '+ this.selectedCupon.code + ' </p>'+
-      '<p> Descripción: '+ this.selectedCupon.description  + ' </p>'+
-      '<p> Descuento: $'+ this.selectedCupon.discountNumber  + ' </p>'+
-      '<p> Vence: '+ this.selectedCupon.validUntil + ' </p>',
-      confirmButtonText:
-        '<i class="fa fa-thumbs-up"></i> Genial!',
-      confirmButtonColor: '#f14c13',
+    console.log("viene de checkout ", this.fromCheckout);
+    if(!this.fromCheckout){
+      Swal({
+      title:'<span style="color:#f14c13">Tu Cupón<span>',
+      type:'info',
+      html:
+        '<p> Código: '+ this.selectedCupon.code + ' </p>'+
+        '<p> Descripción: '+ this.selectedCupon.description  + ' </p>'+
+        '<p> Descuento: $'+ this.selectedCupon.discountNumber  + ' </p>'+
+        '<p> Vence: '+ this.selectedCupon.validUntil + ' </p>',
+        confirmButtonText:
+          '<i class="fa fa-thumbs-up"></i> Genial!',
+        confirmButtonColor: '#f14c13',
+
   })
+  }
     // this.myRef.instance.show();
     // loading.dismiss();
   }
