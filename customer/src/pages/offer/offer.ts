@@ -79,6 +79,7 @@ export class OfferPage {
               let sameCupon = this.user.offerCupons.find(e => e.id === validCupon.id);
               if (sameCupon == undefined){
                 this.user.offerCupons.push(validCupon);
+                this.userCupons.push(validCupon);
                 this.userProvider.update(this.user);
                 Swal({
                   type: 'success',
