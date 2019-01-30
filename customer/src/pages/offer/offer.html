@@ -72,7 +72,7 @@
       </ion-item-options>
     </ion-item-sliding>
   </ion-list>
-  <ion-grid  *ngIf="userCupon?.length == 0" style="height: 100%">
+  <ion-grid  *ngIf="userCupons==undefined || userCupons.length==0" style="height: 100%">
     <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
       <ion-icon class = "text-3x" name="ios-sad-outline" color = "green" ></ion-icon>
       <br>
@@ -88,5 +88,5 @@
 
 <ion-footer class="cart-footer" padding>
 
-  <button ion-button color="primary" block outline (click)="addCupon()">Agregar Cupón</button>
+  <button ion-button color="primary" [disabled]="offerCupons == undefined" block outline (click)="addCupon()">Agregar Cupón</button>
 </ion-footer>
