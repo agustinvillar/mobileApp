@@ -33,8 +33,6 @@ export class PayTACheckoutPage {
   totalToPay = 0;
   hideDetail = true;
   payMethod='';
-  propina: any;
-  totalToPayWithPropina=0;
   promotionalCode:any;
   discountAmmount: number = 0;
 
@@ -48,10 +46,8 @@ export class PayTACheckoutPage {
               this.takeAwayOpening = this.navParasm.get('takeAwayOpening');
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
-              this.totalToPayWithPropina = this.totalToPay;
 
-              // tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
-              this.propina = 10;
+
   }
 
   calculateTotalToPay(){
@@ -70,28 +66,11 @@ export class PayTACheckoutPage {
     this.hideDetail = !this.hideDetail;
   }
 
-  segmentChanged(){
-    if (this.propina == 1){
-      this.totalToPayWithPropina = this.totalToPay;
-    }
-    else{
-      let auxNumb = (this.totalToPay * this.propina)/100;
-      this.totalToPayWithPropina = this.totalToPay + auxNumb;
-    }
-  }
+
 
   buy(){
-    this.segmentChanged();
-    if (this.propina.length == 0|| this.propina == undefined) {
-      // show alert
-      let alert = this.alertController.create({
-        title: 'Atención',
-        subTitle: 'Seleccione propina por favor',
-        buttons: ['OK']
-      });
-      alert.present();
-      return false;
-    }
+
+
     if (this.payMethod.length == 0|| this.payMethod == undefined) {
       // show alert
       let alert = this.alertController.create({
@@ -107,14 +86,12 @@ export class PayTACheckoutPage {
 
     if (this.promotionalCode != undefined){
       this.takeAwayOpening.discountAmmount = this.discountAmmount;
-      this.takeAwayOpening.propina = this.totalToPayWithPropina - this.totalToPay;
       this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
       this.takeAwayOpening.offerCupon = this.promotionalCode;
 
     }
     else{
       this.takeAwayOpening.discountAmmount = 0;
-      this.takeAwayOpening.propina = this.totalToPayWithPropina - this.totalToPay;
       this.takeAwayOpening.subTotal = this.totalToPay;
     }
 
@@ -208,7 +185,6 @@ export class PayTACheckoutPage {
           if (this.totalToPay < 0){
             this.totalToPay = 0;
           }
-          this.segmentChanged();
         }
       }
     });
