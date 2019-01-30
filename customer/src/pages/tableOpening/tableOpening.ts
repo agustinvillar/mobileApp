@@ -87,7 +87,6 @@ export class TableOpeningPage {
           confirmButtonClass: "btn-danger",
           confirmButtonText: "Continuar",
           cancelButtonText: "Cancelar",
-          closeOnCancel: false,
         }
 
       ).then(isConfirm =>  {
