@@ -37,6 +37,8 @@ export class Store {
   isActive?:boolean;
   isResto?:boolean;
   isTakeAway?:boolean;
+  facebook?:string;
+  facebookId?:number;
   extras?: Array<Extra>;
   logoImage?:string;
   twitter?:string;
