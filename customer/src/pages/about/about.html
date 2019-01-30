@@ -154,15 +154,15 @@
           <ion-icon name="cloud" item-left></ion-icon>
           Página Web
         </ion-item>
-        <ion-item>
-          <ion-icon name="logo-facebook" item-left></ion-icon>
-          Facebook
+         <ion-item *ngIf='store.facebook' (click)="redirectFacebook()">
+            <ion-icon name="logo-facebook" item-left></ion-icon>
+            Facebook
         </ion-item>
         <ion-item *ngIf='store.instagram' (click)="redirectInstagram()">
           <ion-icon name="logo-instagram" item-left></ion-icon>
           Instagram
         </ion-item>
-        <ion-item>
+        <ion-item *ngIf='store.twitter' (click)="redirectTwitter()">
           <ion-icon name="logo-twitter" item-left></ion-icon>
           Twitter
         </ion-item>
