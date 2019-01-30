@@ -125,7 +125,9 @@ export class TableOpeningLandingPage {
       confirmButtonColor: '#4abdac',
       confirmButtonText: 'Cerrar Mesa',
     }).then((result) => {
-      this.nav.push(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened});
+      if(result.value){
+        this.nav.push(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened});
+      }
     });
     // let alert = this.alertController.create({
     //   title: 'Cierre de Mesa',
