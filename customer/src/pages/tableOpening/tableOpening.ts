@@ -87,6 +87,8 @@ export class TableOpeningPage {
           confirmButtonClass: "btn-danger",
           confirmButtonText: "Continuar",
           cancelButtonText: "Cancelar",
+          cancelButtonColor: '#f14c13',
+          confirmButtonColor: '#4abdac',
         }
 
       ).then(isConfirm =>  {
