@@ -133,12 +133,9 @@ export class MyApp {
               else{
                 this.nav.setRoot(HomePage);
               }
-              console.log(' ME ACTUALIZO '+user.notificationsEnabled);
               if(user.notificationsEnabled){
-                console.log(' ME SUBSCRIBO ');
                   this.subNoti();
                 }else{
-                  console.log(' ME DESUBSCRIBO ');
                   this.unSubNoti();
                 }
 
