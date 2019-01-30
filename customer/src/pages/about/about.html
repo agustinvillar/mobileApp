@@ -46,12 +46,13 @@
               <span>{{ store.address }}, {{ store.city }}</span>
             </div>
 
-            <div class="pull-right" text-right>
-              <div *ngIf="store.rating > 3.5" class="ratingGreen round">{{ store.rating }}</div>
-              <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">{{ store.rating }}</div>
-              <div *ngIf="store.rating <= 2"  class="ratingRed round">{{ store.rating }}</div>
-              <div>a {{ store.distanceFromUser }} km</div>
-            </div>
+          <div class="pull-right" text-right>
+            <div *ngIf="store.rating > 3.5" class="ratingGreen round">{{ store.rating }}</div>
+            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">{{ store.rating }}</div>
+            <div *ngIf="store.rating <= 2  && store.rating > 0"  class="ratingRed round">{{ store.rating }}</div>
+            <div *ngIf="store.rating == 0"  class="ratingNew round">Nuevo</div>
+            <div>a {{ store.distanceFromUser }} km</div>
+          </div>
 
             <div class="clear"></div>
           </div>
@@ -68,12 +69,12 @@
 
           <div class="line" margin-top margin-bottom></div>
 
-          <div>
-            <div class="pull-left" style ="width: 10em;">
-              <div margin-bottom>
-                <!-- <button ion-button round (click)="openTable(store)" [disabled]="isOpen == false || store.hasAvailability == false" >Pedir Comida</button> -->
-                <button ion-button round block outline style ="background-color: rgba(0,0,0,.40);" (click)="openTakeAway(store)" >Take Away</button>
-              </div>
+        <div *ngIf="store.isTakeAway">
+          <div class="pull-left" style ="width: 10em;" >
+            <div margin-bottom>
+              <!-- <button ion-button round (click)="openTable(store)" [disabled]="isOpen == false || store.hasAvailability == false" >Pedir Comida</button> -->
+              <button ion-button round block outline style ="background-color: rgba(0,0,0,.40);" (click)="openTakeAway(store)" >Take Away</button>
+
             </div>
 
             <div class="pull-right" text-right style ="width: 10em;">
@@ -83,6 +84,36 @@
             </div>
             <div class="clear"></div>
           </div>
+          <div class="clear"></div>
+        </div>
+        <div *ngIf="!store.isTakeAway">
+          <div class="center" text-center style ="width: 100%;">
+            <div margin-bottom>
+              <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="createBooking(store)">Reservar</button>
+            </div>
+          </div>
+          <div class="clear"></div>
+        </div>
+        </div>
+    </div>
+
+    <div class="common-bg rlt">
+      <ion-list class ="list-form list-no-border">
+        <ion-item>
+          <div class="strong text-1xPrimary" margin-top>Sobre {{ store.name }}</div>
+
+          <p class="descriptionContainer" style="white-space: initial;margin-top: 3px;margin-left: 5px;">{{ store.description }}</p>
+          <ion-thumbnail item-left>
+            <img class = "profile-picture circle" src="{{ store.logoImage }}">
+          </ion-thumbnail>
+        </ion-item>
+
+        <ion-item>
+          <span class="strong"><ion-icon name="ios-clock-outline" color="primary">  </ion-icon>&nbsp;  Horario</span>
+          <ion-badge *ngIf="isOpen == true" color="favorite">ABIERTO AHORA</ion-badge>
+          <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
+          <div class="strong" style="padding-left: 25px;">
+            {{ store.open }}h a {{ store.closes }}h
           </div>
       </div>
 
@@ -128,35 +159,37 @@
               <div id="map_canvas" class = "mapCanvas"></div>
             </div>
 
-            <div class="strong" margin-top><ion-icon name="ios-restaurant-outline" color="primary">  </ion-icon>&nbsp; Tipos de Comida</div>
-            <div class="text-about" *ngFor="let cat of store.categoryStore">{{ cat.name }}</div>
+          <div class="strong" margin-top><ion-icon name="ios-restaurant-outline" color="primary">  </ion-icon>&nbsp; Tipos de Comida</div>
+          <div class="text-about" *ngFor="let cat of store.categoryStore">{{ cat.name }}</div>
 
-            <div class="strong" margin-top><ion-icon name="ios-pizza-outline" color="primary">  </ion-icon>&nbsp;  Información Nutricional</div>
-            <a href="tel:099605593" class="text-about">
-              Ver detalles Nutricionales
-            </a>
-          </ion-item>
+          <div class="strong" margin-top><ion-icon name="ios-pizza-outline" color="primary">  </ion-icon>&nbsp;  Información Nutricional</div>
+          <a href="tel:099605593" class="text-about">
+            Ver detalles Nutricionales
+          </a>
+        </ion-item>
 
 
-        </ion-list>
-        <br>
-        <ion-list class="list-full-border">
-          <ion-item>
-            <ion-icon name="cloud" item-left ></ion-icon>
-            Página Web
-          </ion-item>
-          <ion-item *ngIf='store.facebook' (click)="redirectFacebook()">
+      </ion-list>
+      <br>
+
+      <ion-list class="list-full-border">
+        <ion-item *ngIf='store.webPageLink' (click)="redirectWebPage()">
+          <ion-icon name="cloud" item-left></ion-icon>
+          Página Web
+        </ion-item>
+         <ion-item *ngIf='store.facebook' (click)="redirectFacebook()">
                 <ion-icon name="logo-facebook" item-left></ion-icon>
               Facebook
           </ion-item>
-          <ion-item>
-            <ion-icon name="logo-instagram" item-left></ion-icon>
-            Instagram
-          </ion-item>
-          <ion-item>
-            <ion-icon name="logo-twitter" item-left></ion-icon>
-            Twitter
-          </ion-item>
-        </ion-list>
-      </div>
-  </ion-content>
+        <ion-item *ngIf='store.instagram' (click)="redirectInstagram()">
+          <ion-icon name="logo-instagram" item-left></ion-icon>
+          Instagram
+        </ion-item>
+        <ion-item *ngIf='store.twitter' (click)="redirectTwitter()">
+          <ion-icon name="logo-twitter" item-left></ion-icon>
+          Twitter
+        </ion-item>
+      </ion-list>
+    </div>
+</ion-content>
+

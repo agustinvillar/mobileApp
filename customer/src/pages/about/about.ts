@@ -236,6 +236,7 @@ export class AboutPage {
      return Number.parseFloat(x).toFixed(2);
   }
 
+
   redirectFacebook(){
     if(this.platform.is('android')){
       window.open('fb://facewebmodal/f?href='+this.store.facebook, '_system', 'location=no');
@@ -245,4 +246,18 @@ export class AboutPage {
       window.open(this.store.facebook, '_system', 'location=no');
     }
   }
+
+  redirectInstagram(){
+      window.open(this.store.instagram, '_system', 'location=no');
+  }
+  
+   redirectTwitter(){
+      window.open(this.store.twitter, '_system', 'location=no');
+   }
+  
+  redirectWebPage(){
+      window.open(this.store.webPageLink);
+  }
+  
+
 }

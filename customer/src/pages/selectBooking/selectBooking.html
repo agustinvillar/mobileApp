@@ -9,19 +9,19 @@
 
 </ion-header>
 <ion-content class="cart gray-bg">
-  <ion-list class="list-full-border" no-margin>
-    <ion-grid *ngIf="store == undefined || bookings.length == 0" style="height: 100%">
-      <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
-        <ion-icon class = "text-3x" name="ios-calendar-outline" color = "green" ></ion-icon>
-        <br>
-      </ion-row>
-      <ion-row justify-content-center align-items-center style="height: 50%, padding-bottom: 30%;">
-        <div class="text-08Gray" >
-          No tienes reservas aún.
-        </div>
-      </ion-row>
-    </ion-grid>
-    <div *ngFor="let booking of bookings">
+  <ion-grid *ngIf="bookings?.length == 0" style="height: 100%">
+    <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
+      <ion-icon class = "text-3x" name="ios-calendar-outline" color = "green" ></ion-icon>
+      <br>
+    </ion-row>
+    <ion-row justify-content-center align-items-center style="height: 50%, padding-bottom: 30%;">
+      <div class="text-08Gray" >
+        No tienes reservas aún.
+      </div>
+    </ion-row>
+  </ion-grid>
+  <ion-list class="list-full-border" *ngIf="bookings?.length !== 0" no-margin>
+    <div  *ngFor="let booking of bookings">
     <ion-item-sliding style ="padding-left: 0px;padding-right: 0px;">
       <ion-item style ="padding-left: 0px;padding-right: 0px;">
         <div class="card white-bg" style ="padding-left: 0px;padding-right: 0px;margin-left: 8px;">

@@ -4,6 +4,7 @@ import { HomePage } from "../home/home";
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { Cart } from "../../models/cart";
 import { Store } from "../../models/store";
+import { Extra } from "../../models/extra";
 import { TableOpening } from "../../models/tableOpening";
 import { TableProvider } from "../../providers/table/table";
 import { OrderProvider } from "../../providers/order/order";
@@ -29,6 +30,7 @@ export class CheckoutPage {
   guestComment: any;
   store: Store;
   orderTotal : number;
+  extrasSeleccionados?:Array<Extra>;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public tableProvider: TableProvider,public cartProvider:CartProvider) {
@@ -83,6 +85,7 @@ export class CheckoutPage {
       return false;
     }
     console.log('Agrego la order a la apertura de mesa');
+    this.tableOpening.extras = this.extrasSeleccionados;
     this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening, this.orderTotal);
     console.log('Agrego la order');
     this.address = ""+this.tableOpening.tableNumber;

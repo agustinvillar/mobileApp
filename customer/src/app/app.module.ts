@@ -70,6 +70,7 @@ import { FiltersPage } from '../pages/filters/filters';
 import { MapPage } from '../pages/map/map';
 import { HomePage } from '../pages/home/home';
 import { HelpPage } from '../pages/help/help';
+import { HelpTakeAwayPage } from '../pages/helpTakeAway/helpTakeAway';
 import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
 import { ItemPage } from '../pages/item/item';
 import { LoginPage } from '../pages/login/login';
@@ -85,6 +86,10 @@ import { OrdersPage } from '../pages/orders/orders';
 import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
 import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 import { HelpBooking } from '../pages/helpBooking/helpBooking';
+import { HelpOpenTable } from '../pages/helpOpenTable/helpOpenTable';
+import { HelpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
+
+
 // end import pages
 
 // AF2 Settings
@@ -126,6 +131,8 @@ export const firebaseConfig = {
     MapPage,
     HomePage,
     HelpPage,
+    HelpTakeAwayPage,
+    HelpEatOnArrival,
     HomeSelectorPage,
     ItemPage,
     LoginPage,
@@ -137,6 +144,9 @@ export const firebaseConfig = {
     SettingPage,
     ShareAppPage,
     HelpBooking,
+
+    HelpOpenTable,
+
     UserPage,
     OrdersPage,
     OrderEditPage,
@@ -189,6 +199,7 @@ export const firebaseConfig = {
     ChatsPage,
     MapPage,
     HelpPage,
+    HelpTakeAwayPage,
     CheckoutPage,
     CheckoutTAPage,
     FavoritePage,
@@ -204,6 +215,8 @@ export const firebaseConfig = {
     SettingPage,
     ShareAppPage,
     HelpBooking,
+    HelpEatOnArrival,
+    HelpOpenTable,
     OrderEditPage,
     UserPage,
     OrdersPage,

@@ -2,6 +2,7 @@
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
 import { Table } from "./table";
+import { Extra } from "./extra";
 
 export class Store {
   id?: string;
@@ -38,7 +39,12 @@ export class Store {
   isTakeAway?:boolean;
   facebook?:string;
   facebookId?:number;
+  extras?: Array<Extra>;
   logoImage?:string;
+  twitter?:string;
+  instagram?:string;
+  webPageLink?:string;
+  
   constructor() {
   }
 }

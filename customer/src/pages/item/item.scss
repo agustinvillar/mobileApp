@@ -15,6 +15,12 @@ page-item,
     font-size: 1.2em;
   }
 }
+
+#over {
+  display: flex;
+  flex-direction: column;
+}
+
 #over img {
 	margin-left: auto;
 	margin-right: auto;
@@ -73,4 +79,18 @@ page-item,
       }
     }
   }
+}
+
+.swal2-actions{
+  display: block;
+}
+
+.swal2-actions button{
+  float:left;
+  height:5%;
+  width:80%;
+  margin-bottom:6%!important;
+}
+.swal2-popup .swal2-styled{
+  padding: .925em 2em!important;
 }
