@@ -72,7 +72,7 @@
       </ion-item-options>
     </ion-item-sliding>
   </ion-list>
-  <ion-grid  *ngIf="userCupon?.length == 0" style="height: 100%">
+  <ion-grid  *ngIf="userCupon==undefined || userCupon?.length == 0" style="height: 100%">
     <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
       <ion-icon class = "text-3x" name="ios-sad-outline" color = "green" ></ion-icon>
       <br>
