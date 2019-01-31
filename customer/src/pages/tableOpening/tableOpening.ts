@@ -78,7 +78,7 @@ export class TableOpeningPage {
   }
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store){
-    if(this.cart.stores.length>0){
+    if(this.cartProvider.calculateItemsCount()>0){
       Swal({
           title: "Abrir Mesa?",
           text: "Tiene pedidos sin hacer en su carrito, si continua seran eliminados!",
