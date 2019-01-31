@@ -41,7 +41,9 @@ export class CheckoutPage {
     this.orderTotal = navParasm.get('orderTotal');
     this.tableOpening = navParasm.get('tableOpening');
     this.isEditing = true;
-
+    if(!this.tableOpening.extras){
+      this.tableOpening.extras = new Array<Extra>();
+    }
     this.showCurrentTotal = this.cart.total;
   }
 
@@ -89,7 +91,9 @@ export class CheckoutPage {
       return false;
     }
     console.log('Agrego la order a la apertura de mesa');
-    this.tableOpening.extras = this.extrasSeleccionados;
+    for(let extra of this.extrasSeleccionados){
+      this.tableOpening.extras.push(extra);
+    }
     this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening, this.orderTotal);
     console.log('Agrego la order');
     this.address = ""+this.tableOpening.tableNumber;

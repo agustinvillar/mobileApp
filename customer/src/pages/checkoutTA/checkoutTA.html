@@ -45,11 +45,13 @@
            <ion-item *ngIf="store.extras">
             <ion-label stacked><ion-icon name="list">  </ion-icon>&nbsp;   Extras</ion-label>
             <ion-select class="pull-right text-1xPrimary" [(ngModel)]="extrasSeleccionados"  multiple="true" okText="Ok" cancelText="Cancelar" (ionChange)="seleccioneExtras()">
-               <ion-option *ngFor="let extra of store.extras" [value] = "{id: extra.id, name: extra.name, price: extra.price}" >{{extra.name+" - $"+extra.price}}</ion-option>
+               <ion-option *ngFor="let extra of store.extras" [value] = "{id: extra.id, name: extra.name, price: extra.price}" selected-text="extra.name">
+                <p *ngIf="extra.price>0"> {{extra.name+" - $"+extra.price}}</p>
+                <p *ngIf="!extra.price || extra.price==0"> {{extra.name}}</p>
+               </ion-option>
             </ion-select>
           </ion-item>
           <ion-item>
-
             <ion-label stacked><ion-icon name="clipboard">  </ion-icon>&nbsp;   Comentario</ion-label>
             <ion-textarea class="pull-right text-1xPrimary" [(ngModel)]="guestComment" ></ion-textarea>
           </ion-item>

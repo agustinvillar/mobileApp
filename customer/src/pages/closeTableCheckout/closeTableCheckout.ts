@@ -44,7 +44,6 @@ export class CloseTableCheckoutPage {
               this.propina = 10;
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
-              this.totalToPay += this.tableOpening.extrasTotal;
               this.totalToPayWithPropina = this.totalToPay;
               tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
               this.propina = 10;
@@ -72,11 +71,11 @@ export class CloseTableCheckoutPage {
 
   segmentChanged(){
     if (this.propina == 1){
-      this.totalToPayWithPropina = this.totalToPay;
+      this.totalToPayWithPropina = this.totalToPay + this.tableOpening.extrasTotal;
     }
     else{
       let auxNumb = (this.totalToPay * this.propina)/100;
-      this.totalToPayWithPropina = this.totalToPay + auxNumb;
+      this.totalToPayWithPropina = this.totalToPay + auxNumb + this.tableOpening.extrasTotal;;
     }
   }
 

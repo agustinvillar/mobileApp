@@ -123,6 +123,25 @@
                     </div>
                   </div>
                 </ion-item>
+                <ion-item *ngIf="tableOpening.extras">
+                  <div *ngFor="let extra of tableOpening.extras" >
+                    <div class="pull-left" *ngIf="(extra.price>0)">
+                      <p style="text-align: left;">{{ extra.name}} &bull;</p>
+                    </div>
+                    <div class="pull-right" text-right *ngIf="(extra.price>0)">
+                      <p style="text-align: left;">$ {{ extra.price}}</p>
+                    </div>
+                    <br>
+                  </div>
+                </ion-item>
+                <ion-item *ngIf="propina">
+                  <div class="pull-left">
+                    <p style="text-align: left;">propina &bull;</p>
+                  </div>
+                  <div class="pull-right">
+                    <p style="text-align: left;">$ {{propina}}</p>
+                  </div>
+                </ion-item>
                 <ion-item>
                   <div class="clear"></div>
                   <div class = "total">
@@ -132,7 +151,7 @@
                     </div>
                     <div class="pull-right" text-right>
                       <h3 *ngIf="promotionalCode!=undefined">$ - {{discountAmmount}}</h3>
-                      <h3 style = " font-weight: bold; ">$ {{totalToPay}}</h3>
+                      <h3 style = " font-weight: bold; ">$ {{totalToPayWithPropina}}</h3>
                     </div>
                   </div>
                 </ion-item>

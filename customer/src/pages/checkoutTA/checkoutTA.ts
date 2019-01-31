@@ -100,7 +100,10 @@ export class CheckoutTAPage {
       takeAwayOpening.storeId= this.store.id;
       takeAwayOpening.observations= this.guestComment;
       takeAwayOpening.takeAwayHour= this.orderHour;
-      takeAwayOpening.extras= this.extrasSeleccionados;
+      takeAwayOpening.extras= [];
+      for(let extra of this.extrasSeleccionados){
+        takeAwayOpening.extras.push(extra);
+      }
       takeAwayOpening.orders= [];
 
     console.log('Agrego la order al takw away'+this.extrasTotal);
@@ -144,8 +147,6 @@ export class CheckoutTAPage {
     }
     this.showCurrentTotal = this.cart.total+this.extrasTotal;
   }
-
-
 
   // enable editing info
   enableEditing() {
