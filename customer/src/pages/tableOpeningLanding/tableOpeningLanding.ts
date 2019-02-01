@@ -77,20 +77,15 @@ export class TableOpeningLandingPage {
 
   mozo(){
     this.tableProvider.askForWaiter(this.tableOpened);
-    let prompt = this.alertController.create({
-      title: 'Solicitud Mozo',
-      message: "Enviarémos un mozo a su mesa!",
-      buttons: [
-        {
-          text: 'OK',
-          handler: data => {
-            console.log('OK clicked');
-          }
-        }
-      ]
-    });
-
-    prompt.present();
+    Swal({
+    title: 'Solicitud Mozo',
+    type: 'info',
+    html:"Enviarémos un mozo a su mesa!",
+    showCloseButton: true,
+    focusConfirm: false,
+    confirmButtonText:'OK',
+    confirmButtonColor: '#f14c13',
+  });
   }
 
   editOrder(store){
