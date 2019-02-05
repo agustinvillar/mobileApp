@@ -99,11 +99,6 @@ export class CheckoutPage {
     this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening, this.orderTotal);
     console.log('Agrego la order');
     this.address = ""+this.tableOpening.tableNumber;
-    if(this.tableOpening.extrasTotal){
-      this.tableOpening.extrasTotal = this.tableOpening.extrasTotal + this.extrasTotal;
-    }else{
-      this.tableOpening.extrasTotal = this.extrasTotal;
-    }
     this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined);
     Swal({
       type: 'success',

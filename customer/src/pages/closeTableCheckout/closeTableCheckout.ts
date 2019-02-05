@@ -52,7 +52,7 @@ export class CloseTableCheckoutPage {
               this.propina = 10;
               if(this.tableOpening.extras){
                 for(let extra of this.tableOpening.extras){
-                this.extrasTotal += parseInt(extra.price);
+                this.extrasTotal +=  Number(extra.price);
                 }
               }
               this.segmentChanged();

@@ -48,12 +48,9 @@ export class PayTACheckoutPage {
               this.calculateTotalToPay();
               if(this.takeAwayOpening.extras){
                 for(let extra of this.takeAwayOpening.extras){
-                    this.totalToPay += parseInt(extra.price);
+                    this.totalToPay +=  Number(extra.price);
                 }
               }
-
-              // tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
-              this.propina = 10;
   }
 
   calculateTotalToPay(){
