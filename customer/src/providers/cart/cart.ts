@@ -35,6 +35,15 @@ export class CartProvider {
   getCartUserId(){
     return this.userId;
   }
+  //calculate amount of items in carts
+  calculateItemsCount() {
+    let itemCount = 0;
+    // group item by store
+    for (let i in this.cart.stores) {
+      itemCount += this.cart.stores[i].items.length;
+    }
+    return itemCount;
+  }
 
   // add item to cart
   addItem(item: Item, quantity: number, store: Store, size: Size, variations: Array<Variation>) {
