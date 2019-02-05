@@ -81,16 +81,16 @@
                       <br>
                     </div>
                   </div>
-                </ion-item>
-                <ion-item *ngIf="takeAwayOpening.extras">
-                  <div *ngFor="let extra of takeAwayOpening.extras" >
-                    <div class="pull-left" *ngIf="(extra.price>0)">
-                      <p style="text-align: left;">{{ extra.name}} &bull;</p>
+                  <div *ngIf="takeAwayOpening.extras">
+                    <div *ngFor="let extra of takeAwayOpening.extras" >
+                      <div class="pull-left" *ngIf="(extra.price>0)">
+                        <p style="text-align: left;">{{ extra.name}}</p>
+                      </div>
+                      <div class="pull-right" text-right *ngIf="(extra.price>0)">
+                        <p style="text-align: left;">$ {{ extra.price}}</p>
+                      </div>
+                      <br>
                     </div>
-                    <div class="pull-right" text-right *ngIf="(extra.price>0)">
-                      <p style="text-align: left;">$ {{ extra.price}}</p>
-                    </div>
-                    <br>
                   </div>
                 </ion-item>
                 <ion-item>
@@ -113,5 +113,5 @@
 </ion-content>
 
 <ion-footer class="cart-footer" padding>
-  <button ion-button block outline (click)="buy()">Confirmar Pedido $ {{totalToPayWithPropina}}</button>
+  <button ion-button block outline (click)="buy()">Confirmar Pedido $ {{totalToPay}}</button>
 </ion-footer>

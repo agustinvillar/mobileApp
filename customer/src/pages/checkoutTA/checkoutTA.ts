@@ -109,7 +109,6 @@ export class CheckoutTAPage {
     console.log('Agrego la order al takw away'+this.extrasTotal);
 
     this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);
-    this.takeAwayOpening.extrasTotal = this.extrasTotal;
 
 
     //console.log('Agrego la order a la apertura de mesa');

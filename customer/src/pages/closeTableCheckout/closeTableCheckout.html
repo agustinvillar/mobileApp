@@ -122,24 +122,23 @@
                       <br>
                     </div>
                   </div>
-                </ion-item>
-                <ion-item *ngIf="tableOpening.extras">
+                <div *ngIf="tableOpening.extras">
+
                   <div *ngFor="let extra of tableOpening.extras" >
                     <div class="pull-left" *ngIf="(extra.price>0)">
-                      <p style="text-align: left;">{{ extra.name}} &bull;</p>
+                      <p style="text-align: left;">{{ extra.name}}</p>
                     </div>
                     <div class="pull-right" text-right *ngIf="(extra.price>0)">
                       <p style="text-align: left;">$ {{ extra.price}}</p>
                     </div>
                     <br>
                   </div>
-                </ion-item>
-                <ion-item *ngIf="propina">
-                  <div class="pull-left">
-                    <p style="text-align: left;">propina &bull;</p>
+                </div>
+                  <div class="pull-left" *ngIf="(propinaCalcuada>0)">
+                    <p style="text-align: left;">propina</p>
                   </div>
-                  <div class="pull-right">
-                    <p style="text-align: left;">$ {{propina}}</p>
+                  <div class="pull-right" *ngIf="(propinaCalcuada>0)">
+                    <p style="text-align: left;">$ {{propinaCalcuada}}</p>
                   </div>
                 </ion-item>
                 <ion-item>
