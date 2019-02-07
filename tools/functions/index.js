@@ -25,6 +25,17 @@ const spawn = require('child-process-promise').spawn;
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
+const nodemailer = require('nodemailer');
+const gmailEmail = functions.config().gmail.email;
+const gmailPassword = functions.config().gmail.password;
+const mailTransport = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: gmailEmail,
+    pass: gmailPassword,
+  },
+});
+const APP_NAME = 'Morfi';
 
 // Thumbnail size
 const THUMB_MAX_HEIGHT = 256; // Max height and width of the thumbnail in pixels.
@@ -50,7 +61,8 @@ exports.generateThumbnail = functions.storage.object().onChange(event => {
   const thumbFilePath = path.normalize(path.join(fileDir, `${THUMB_PREFIX}${fileName}`));
   const tempLocalFile = path.join(os.tmpdir(), filePath);
   const tempLocalDir = path.dirname(tempLocalFile);
-  const tempLocalThumbFile = path.join(os.tmpdir(), thumbFilePath);
+  const tempLocalThumbFile = path.join(os.tmpdir(), thumbFilePath);}
+
 
   // Exit if this is triggered on a file that is not an image.
   if (!contentType.startsWith('image/')) {
@@ -395,3 +407,26 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
   }, {merge: true});
 
 });
+exports.sendWelcomeEmail = functions.auth.user().onCreate((user) => {
+// [END onCreateTrigger]
+  // [START eventAttributes]
+  const email = user.email; // The email of the user.
+  const displayName = user.displayName; // The display name of the user.
+  // [END eventAttributes]
+
+  return sendWelcomeEmail(email, displayName);
+});
+
+function  sendWelcomeEmail(email, displayName) {
+  const mailOptions = {
+    from: `${APP_NAME} <noreply@firebase.com>`,
+    to: email,
+  };
+
+  // The user unsubscribed to the newsletter.
+  mailOptions.subject = `Hi!`;
+  mailOptions.text = `Hey ${displayName || ''}!, Welcome to your ${APP_NAME} account.`;
+  return mailTransport.sendMail(mailOptions).then(() => {
+    return console.log('Account deletion confirmation email sent to:', email);
+  });
+}
