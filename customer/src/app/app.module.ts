@@ -88,6 +88,7 @@ import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 import { HelpBooking } from '../pages/helpBooking/helpBooking';
 import { HelpOpenTable } from '../pages/helpOpenTable/helpOpenTable';
 import { HelpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
+import { FcmProvider } from '../providers/fcm/fcm';
 
 
 // end import pages
@@ -248,7 +249,8 @@ export const firebaseConfig = {
     WheelSelector,
     Push,
     FCM,
-    Firebase
+    Firebase,
+    FcmProvider
     /* import services */
   ]
 })
