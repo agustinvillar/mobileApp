@@ -1,7 +1,11 @@
 import { Component } from '@angular/core';
+import { ViewChild } from '@angular/core';
+import { Navbar } from 'ionic-angular';
 import { NavController,NavParams, AlertController, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
+import { Cart } from "../../models/cart";
+import { CartProvider } from "../../providers/cart/cart";
 import { MapPage } from '../map/map';
 import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
@@ -10,24 +14,22 @@ declare var google: any;
 import Swal from 'sweetalert2'
 declare let swal: any;
 
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-about',
   templateUrl: 'about.html'
 })
+
 export class AboutPage {
-  // working days
+  @ViewChild(Navbar) navBar: Navbar;
   store: any;
+  cart: Cart;
   isOpen : boolean = true;
   public map: any;
 
-  constructor(public platform: Platform,public nav: NavController,public navParams: NavParams,public alertCtrl: AlertController, private geolocation: Geolocation) {
+  constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,public alertCtrl: AlertController, 
+              private geolocation: Geolocation, public cartProvider: CartProvider) {
     this.store = this.navParams.get('store');
+    this.cart = this.cartProvider.get();
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
     this.geolocation.getCurrentPosition().then((resp) => {
       let lat = resp.coords.latitude;
@@ -41,8 +43,34 @@ export class AboutPage {
 
   ionViewDidLoad() {
     // init map
-    // console.log('inicializo mapa');
     this.initializeMap();
+    this.navBar.backButtonClick = (e:UIEvent)=>{
+      if (this.cart.total > 0)
+      {
+        console.log('el carrito es :', this.cart);
+        let alert = this.alertCtrl.create({
+          title: 'Atención',
+          message: 'Si sale del restaurante los pedidos realizados se eliminaran.',
+          buttons: [
+            {
+              text: 'Cancel',
+              handler: data => {
+                console.log('Cancel clicked');
+              }
+            },
+            {
+              text: 'Salir',
+              handler: data => {
+                this.cartProvider.emptyCart();
+                this.nav.pop();
+              }
+            }
+          ]
+        });
+        return alert.present();
+      }
+      this.nav.pop();
+   }
   }
 
     storeIsOpen(open, close) {
@@ -75,7 +103,6 @@ export class AboutPage {
       }
     }
 
-  // shows resto details
   createBooking(store) {
     this.nav.push(BookingCreationPage, {store: store});
   }
@@ -84,86 +111,8 @@ export class AboutPage {
     this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
   }
 
-  // opens the table
   openTable(store) {
   this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
-    // if (this.isOpen == false){
-    //   Swal({
-    //     title: 'Cerrado!',
-    //     text: 'El restaurante se encuentra cerrado. Deseas realizar el pedido Take Away?',
-    //     type: 'warning',
-    //     showConfirmButton: true,
-    //     confirmButtonColor: '#f14c13',
-    //     confirmButtonText: 'OK'
-    //   }).then((result) => {
-    //     if (result.value) {
-    //       this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
-    //     }
-    //   })
-    // }
-    // else{
-    //   if (this.store.hasAvailability == false){
-    //     Swal({
-    //       title: 'Sin Disponibilidad',
-    //       text: 'El restaurante se encuentra repleto. Se continuara con Take Away.',
-    //       type: 'warning',
-    //       showConfirmButton: true,
-    //       confirmButtonColor: '#f14c13',
-    //       confirmButtonText: 'OK'
-    //     }).then((result) => {
-    //       if (result.value) {
-    //         this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
-    //       }
-    //     })
-    //   }
-    //   else{
-    //     this.geolocation.getCurrentPosition().then((resp) => {
-    //       let lat = resp.coords.latitude;
-    //       let long = resp.coords.longitude;
-    //
-    //       let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
-    //       this.store.distanceFromUser = this.financial(distanceCalulated);
-    //
-    //       if (this.store.distanceFromUser <= 500){ //0.03
-    //
-    //           Swal({
-    //             title: 'Abrir Resto',
-    //             text: "Te encuentras cerca del restaurante. Abrir mesa o Take Away?",
-    //             type: 'question',
-    //             showCancelButton: true,
-    //             showConfirmButton: true,
-    //             reverseButtons: true,
-    //             cancelButtonColor: '#f14c13',
-    //             confirmButtonColor: '#4abdac',
-    //             cancelButtonText: 'Take Away',
-    //             confirmButtonText: 'Abrir Mesa',
-    //             allowOutsideClick: false,
-    //           }).then((result) => {
-    //             if (result.value) {
-    //               this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
-    //             }
-    //             else{
-    //               this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
-    //             }
-    //           })
-    //       }
-    //       else{
-    //         Swal({
-    //           title: 'Take Away',
-    //           text: "Continuar con Take Away?",
-    //           type: 'question',
-    //           showConfirmButton: true,
-    //           confirmButtonColor: '#f14c13',
-    //           confirmButtonText: 'OK'
-    //         }).then((result) => {
-    //           if (result.value) {
-    //             this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
-    //           }
-    //         })
-    //       }
-    //     });
-    //   }
-    // }
   }
 
   goToMap(store) {
@@ -212,7 +161,6 @@ export class AboutPage {
     this.geolocation.getCurrentPosition().then((resp) => {
       let lat = resp.coords.latitude;
       let long = resp.coords.longitude;
-
       let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
       this.store.distanceFromUser = this.financial(distanceCalulated);
 
@@ -235,11 +183,13 @@ export class AboutPage {
   financial(x){
      return Number.parseFloat(x).toFixed(2);
   }
+  
   redirectInstagram(){
 
       window.open(this.store.instagram, '_system', 'location=no');
 
   }
+  
   redirectWebPage(){
 
       window.open(this.store.webPageLink);
@@ -259,6 +209,4 @@ export class AboutPage {
     redirectTwitter(){
          window.open(this.store.twitter, '_system', 'location=no');
       }
-
-
 }
