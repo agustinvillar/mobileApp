@@ -1,9 +1,13 @@
-page-tableOpeningLanding,
-.checkout {
+.swal2-actions{
+  display: block;
+}
 
-  textarea {
-    min-height: 6em;
-    width: 100%;
-    border: none;
-  }
+.swal2-actions button{
+  float:left;
+  height:5%;
+  width:100%;
+  margin-bottom:6%!important;
+}
+.swal2-popup .swal2-styled{
+  padding: .925em 2em!important;
 }

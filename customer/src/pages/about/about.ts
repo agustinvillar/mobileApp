@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
 import { Navbar } from 'ionic-angular';
-import { NavController,NavParams, AlertController } from 'ionic-angular';
+import { NavController,NavParams, AlertController, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
 import { Cart } from "../../models/cart";
@@ -26,8 +26,8 @@ export class AboutPage {
   isOpen : boolean = true;
   public map: any;
 
-  constructor(public nav: NavController,public navParams: NavParams,public alertCtrl: AlertController,
-    private geolocation: Geolocation, public cartProvider: CartProvider) {
+  constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,public alertCtrl: AlertController, 
+              private geolocation: Geolocation, public cartProvider: CartProvider) {
     this.store = this.navParams.get('store');
     this.cart = this.cartProvider.get();
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
@@ -183,4 +183,30 @@ export class AboutPage {
   financial(x){
      return Number.parseFloat(x).toFixed(2);
   }
+  
+  redirectInstagram(){
+
+      window.open(this.store.instagram, '_system', 'location=no');
+
+  }
+  
+  redirectWebPage(){
+
+      window.open(this.store.webPageLink);
+
+  }
+
+  redirectFacebook(){
+      if(this.platform.is('android')){
+        window.open('fb://facewebmodal/f?href='+this.store.facebook, '_system', 'location=no');
+      }else if(this.platform.is('iOS')){
+        window.open('fb://page/'+this.store.facebookId, '_system', 'location=no');
+      }else{
+        window.open(this.store.facebook, '_system', 'location=no');
+      }
+    }
+
+    redirectTwitter(){
+         window.open(this.store.twitter, '_system', 'location=no');
+      }
 }

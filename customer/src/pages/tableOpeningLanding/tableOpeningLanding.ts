@@ -15,8 +15,10 @@ import { Cart } from "../../models/cart";
 import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import { Order } from "../../models/order";
+import { ToastController } from 'ionic-angular';
 import Swal from 'sweetalert2'
 declare let swal: any;
+
 
 /*
  Generated class for the LoginPage page.
@@ -41,7 +43,7 @@ export class TableOpeningLandingPage {
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
-              public tableProvider: TableProvider, public storeProvider: StoreProvider) {
+              public tableProvider: TableProvider, public storeProvider: StoreProvider, public toastCtrl: ToastController) {
                 this.store = this.navParasm.get('store');
                 this.tableNumber = this.navParasm.get('table');
                 this.tableOpened = this.navParasm.get('tableOpening');
@@ -63,6 +65,7 @@ export class TableOpeningLandingPage {
                 else{
                   orderProvider.getServedOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.ordersToPay = ordersToPay);
                 }
+                this.cart = this.cartProvider.get();
   }
 
   goToCart(){
@@ -75,20 +78,15 @@ export class TableOpeningLandingPage {
 
   mozo(){
     this.tableProvider.askForWaiter(this.tableOpened);
-    let prompt = this.alertController.create({
-      title: 'Solicitud Mozo',
-      message: "Enviarémos un mozo a su mesa!",
-      buttons: [
-        {
-          text: 'OK',
-          handler: data => {
-            console.log('OK clicked');
-          }
-        }
-      ]
-    });
-
-    prompt.present();
+    Swal({
+    title: 'Solicitud Mozo',
+    type: 'info',
+    html:"Enviarémos un mozo a su mesa!",
+    showCloseButton: true,
+    focusConfirm: false,
+    confirmButtonText:'OK',
+    confirmButtonColor: '#f14c13',
+  });
   }
 
   editOrder(store){
@@ -109,42 +107,58 @@ export class TableOpeningLandingPage {
       {
         this.store = this.tableOpened.storeId;
       }
-
     }
-    Swal({
-      type: 'question',
-      title: 'Cierre de Mesa',
-      html: 'Seguro de cerrar tu mesa?',
-      showCancelButton: true,
-      showConfirmButton: true,
-      reverseButtons: true,
-      cancelButtonText: 'Cancelar',
-      cancelButtonColor: '#f14c13',
-      confirmButtonColor: '#4abdac',
-      confirmButtonText: 'Cerrar Mesa',
-    }).then((result) => {
-      this.nav.push(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened});
+    if(this.tableOpened.orders.length){
+      Swal({
+        type: 'question',
+        title: 'Cierre de Mesa',
+        html: 'Seguro de cerrar tu mesa?',
+        showCancelButton: true,
+        showConfirmButton: true,
+        reverseButtons: true,
+        cancelButtonText: 'Cancelar',
+        cancelButtonColor: '#f14c13',
+        confirmButtonColor: '#4abdac',
+        confirmButtonText: 'Cerrar Mesa',
+      }).then((result) => {
+        if(result.value){
+          this.nav.push(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened});
+        }
+      });
+    }else{
+      Swal({
+        type: 'question',
+        title: 'Cierre de Mesa',
+        html: 'No se ha consumido nada, la mesa se cerrará automaticamente',
+        showCancelButton: true,
+        showConfirmButton: true,
+        reverseButtons: true,
+        cancelButtonText: 'Cancelar',
+        cancelButtonColor: '#f14c13',
+        confirmButtonColor: '#4abdac',
+        confirmButtonText: 'Cerrar Mesa',
+      }).then((result) => {
+        if(result.value){
+          this.closeTableWithOutOrders();
+          this.presentCloseTableConfirmation();
+          this.nav.push(HomePage);
+        }
+      });
+    }
+  }
+    presentCloseTableConfirmation(){
+      let toast = this.toastCtrl.create({
+      message: "La mesa ha sido cerrada!",
+      duration: 2000,
+      closeButtonText: "X"
     });
-    // let alert = this.alertController.create({
-    //   title: 'Cierre de Mesa',
-    //   subTitle: 'Seguro de cerrar tu mesa?',
-    //   buttons: [
-    //     {
-    //       text: 'Cancelar',
-    //       handler: data => {
-    //         console.log('Cancel clicked');
-    //       }
-    //     },
-    //     {
-    //       text: 'Cerrar',
-    //       handler: data => {
-    //           this.nav.push(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened});
-    //
-    //       }
-    //     }
-    //   ]
-    // });
-    //
-    // alert.present();
+    toast.present();
+    }
+
+    closeTableWithOutOrders(){
+    this.user.hasTableOpened = false;
+    this.tableProvider.setTableFree(this.store,this.tableOpened.tableNumber);
+    this.cartProvider.clearCart();
+    this.tableProvider.closeTableOpening(this.tableOpened);
   }
 }

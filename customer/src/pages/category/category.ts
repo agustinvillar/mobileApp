@@ -6,6 +6,7 @@ import { Item } from "../../models/item";
 import { CategoryStore } from "../../models/categoryStore";
 import { Store } from "../../models/store";
 import { ItemProvider } from "../../providers/item/item";
+import Swal from 'sweetalert2'
 
 /*
  Generated class for the LoginPage page.
@@ -55,19 +56,14 @@ export class CategoryPage {
   }
 
   mozo(){
-    let prompt = this.alertController.create({
-      title: 'Solicitud Mozo',
-      message: "Enviarémos un mozo a su mesa!",
-      buttons: [
-        {
-          text: 'OK',
-          handler: data => {
-            console.log('OK clicked');
-          }
-        }
-      ]
-    });
-
-    prompt.present();
-  }
+    Swal({
+    title: 'Solicitud Mozo',
+    type: 'info',
+    html:"Enviarémos un mozo a su mesa!",
+    showCloseButton: true,
+    focusConfirm: false,
+    confirmButtonText:'OK',
+    confirmButtonColor: '#f14c13',
+  });
+}
 }

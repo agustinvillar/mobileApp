@@ -42,12 +42,10 @@
             <ion-input class="pull-right text-1xPrimary" color="favorite" type="number" [(ngModel)]="orderHour" required></ion-input>
           </ion-item>
            -->
-           <ion-item>
+           <ion-item *ngIf="store.extras">
             <ion-label stacked><ion-icon name="list">  </ion-icon>&nbsp;   Extras</ion-label>
-            <ion-select class="pull-right text-1xPrimary"  multiple="true" okText="Ok" cancelText="Cancelar">
-              <ion-option  [value] = "sal">Sal</ion-option>
-              <ion-option  [value] = "condimentos">Condimentos</ion-option>
-              <ion-option  [value] = "servilleta">Servilleta</ion-option>
+            <ion-select class="pull-right text-1xPrimary" [(ngModel)]="extrasSeleccionados"  multiple="true" okText="Ok" cancelText="Cancelar">
+               <ion-option *ngFor="let extra of store.extras" [value] = "{id: extra.id, name: extra.name}" >{{extra.name}}</ion-option>
             </ion-select>
           </ion-item>
           <ion-item>

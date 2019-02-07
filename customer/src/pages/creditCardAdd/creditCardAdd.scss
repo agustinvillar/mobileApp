@@ -24,6 +24,14 @@ body {
 body {
   background: linear-gradient(50deg, #f3c680, hsla(179,54%,76%,1));
 }
+page-creditCardAdd {
+  .scroll-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+}
+
 
 
 /*--------------------
@@ -177,15 +185,13 @@ Form
 // }
 
 .form {
-  position: absolute;
-  bottom: 10%;
-  width: 90%;
-  left: 5%;
+margin: 20px;
 }
 
 .submit-btn {
   width: 100%;
   margin: 0px;
+  margin-top: 20px;
 }
 /*--------------------
 Checkout
@@ -205,12 +211,9 @@ Credit Card
 --------------------*/
 .credit-card-box {
   perspective: 1000;
-  top: 4%;
   width: 300;
   height: 200px;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  margin: 20px;
 
   // &:hover .flip,
   // &.hover .flip {
@@ -256,12 +259,18 @@ Credit Card
     transition: 0.6s;
     transform-style: preserve-3d;
     position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
   .flipped {
     transition: 0.6s;
     transform-style: preserve-3d;
     position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     transform: rotateY(180deg);
   }
 
