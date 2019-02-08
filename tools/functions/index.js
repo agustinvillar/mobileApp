@@ -36,7 +36,6 @@ const mailTransport = nodemailer.createTransport({
   },
 });
 const APP_NAME = 'Morfi';
-
 // Thumbnail size
 const THUMB_MAX_HEIGHT = 256; // Max height and width of the thumbnail in pixels.
 const THUMB_MAX_WIDTH = 512;
@@ -61,7 +60,7 @@ exports.generateThumbnail = functions.storage.object().onChange(event => {
   const thumbFilePath = path.normalize(path.join(fileDir, `${THUMB_PREFIX}${fileName}`));
   const tempLocalFile = path.join(os.tmpdir(), filePath);
   const tempLocalDir = path.dirname(tempLocalFile);
-  const tempLocalThumbFile = path.join(os.tmpdir(), thumbFilePath);}
+  const tempLocalThumbFile = path.join(os.tmpdir(), thumbFilePath);});
 
 
   // Exit if this is triggered on a file that is not an image.
@@ -407,7 +406,7 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
   }, {merge: true});
 
 });
-exports.sendWelcomeEmail = functions.auth.user().onCreate((user) => {
+exports.sendWelcomeEmail = functions.auth.user().onCreate(function(user) {
 // [END onCreateTrigger]
   // [START eventAttributes]
   const email = user.email; // The email of the user.
@@ -419,14 +418,12 @@ exports.sendWelcomeEmail = functions.auth.user().onCreate((user) => {
 
 function  sendWelcomeEmail(email, displayName) {
   const mailOptions = {
-    from: `${APP_NAME} <noreply@firebase.com>`,
+    from:' ${APP_NAME} <noreply@firebase.com>',
     to: email,
   };
 
   // The user unsubscribed to the newsletter.
-  mailOptions.subject = `Hi!`;
-  mailOptions.text = `Hey ${displayName || ''}!, Welcome to your ${APP_NAME} account.`;
-  return mailTransport.sendMail(mailOptions).then(() => {
-    return console.log('Account deletion confirmation email sent to:', email);
-  });
+  mailOptions.subject = 'Hi!';
+  mailOptions.text = 'Hey Welcome to your ${APP_NAME} account';
+  return mailTransport.sendMail(mailOptions);
 }
