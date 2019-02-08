@@ -31,8 +31,8 @@ const gmailPassword = functions.config().gmail.password;
 const mailTransport = nodemailer.createTransport({
   service: 'gmail',
   auth: {
-    user: gmailEmail,
-    pass: gmailPassword,
+    user: 'morfinotifications@gmail.com',
+    pass: '"M0rfiNoti'
   },
 });
 const APP_NAME = 'Morfi';
@@ -411,7 +411,7 @@ exports.sendWelcomeEmail = functions.auth.user().onCreate((user) => {
 // [END onCreateTrigger]
   // [START eventAttributes]
   const email = user.email; // The email of the user.
-  const displayName = user.displayName; // The display name of the user.
+  const displayName = user.name; // The display name of the user.
   // [END eventAttributes]
 
   return sendWelcomeEmail(email, displayName);
