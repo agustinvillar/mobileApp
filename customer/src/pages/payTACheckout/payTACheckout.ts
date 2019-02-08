@@ -46,8 +46,10 @@ export class PayTACheckoutPage {
               this.takeAwayOpening = this.navParasm.get('takeAwayOpening');
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
-
-
+              if(this.takeAwayOpening.extras){
+                for(let extra of this.takeAwayOpening.extras){
+                    this.totalToPay +=  Number(extra.price);
+                }
   }
 
   calculateTotalToPay(){
@@ -66,11 +68,7 @@ export class PayTACheckoutPage {
     this.hideDetail = !this.hideDetail;
   }
 
-
-
   buy(){
-
-
     if (this.payMethod.length == 0|| this.payMethod == undefined) {
       // show alert
       let alert = this.alertController.create({
@@ -86,7 +84,9 @@ export class PayTACheckoutPage {
 
     if (this.promotionalCode != undefined){
       this.takeAwayOpening.discountAmmount = this.discountAmmount;
+      
       this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
+
       this.takeAwayOpening.offerCupon = this.promotionalCode;
 
     }
@@ -94,6 +94,7 @@ export class PayTACheckoutPage {
       this.takeAwayOpening.discountAmmount = 0;
       this.takeAwayOpening.subTotal = this.totalToPay;
     }
+
 
     // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
     this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening).then((resp) => {
