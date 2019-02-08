@@ -27,7 +27,7 @@ export class CreditCardAddPage {
   cardOwner: string;
   cardExpires: string;
   cardCCV: number;
-  isFrontSide: boolean = true;
+  isFlipped: boolean = false;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider) {
@@ -58,8 +58,22 @@ export class CreditCardAddPage {
   }
 
   changeSide(){
-
-    this.isFrontSide = !this.isFrontSide;
-    console.log(this.isFrontSide);
+    this.isFlipped = !this.isFlipped;
   }
+
+  handleBackFocus(){
+    if (!this.isFlipped) {
+      this.changeSide();
+    }   }
+
+  handleFrontFocus(){
+    if (this.isFlipped) {
+      this.changeSide();
+    }
+  }
+
+  handleSubmit(){
+    console.log('submit not implemented');
+  }
+
 }

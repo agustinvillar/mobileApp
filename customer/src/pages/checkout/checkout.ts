@@ -96,8 +96,8 @@ export class CheckoutPage {
         this.tableOpening.extras.push(extra);
       }
     }
-    this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening, this.orderTotal);
-    console.log('Agrego la order');
+    // this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening, this.orderTotal);
+    // console.log('Agrego la order');
     this.address = ""+this.tableOpening.tableNumber;
     this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined);
     Swal({

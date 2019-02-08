@@ -86,8 +86,9 @@ import { OrdersPage } from '../pages/orders/orders';
 import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
 import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 import { HelpBooking } from '../pages/helpBooking/helpBooking';
-
 import { HelpOpenTable } from '../pages/helpOpenTable/helpOpenTable';
+import { HelpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
+
 
 // end import pages
 
@@ -131,6 +132,7 @@ export const firebaseConfig = {
     HomePage,
     HelpPage,
     HelpTakeAwayPage,
+    HelpEatOnArrival,
     HomeSelectorPage,
     ItemPage,
     LoginPage,
@@ -213,9 +215,8 @@ export const firebaseConfig = {
     SettingPage,
     ShareAppPage,
     HelpBooking,
-
+    HelpEatOnArrival,
     HelpOpenTable,
-
     OrderEditPage,
     UserPage,
     OrdersPage,

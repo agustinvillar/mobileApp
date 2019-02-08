@@ -25,6 +25,7 @@ export class OfferPage {
   // items
   user: User;
   offerCupons: Array<OfferCupon>;
+  userCupons:Array<OfferCupon>;
   fromCheckout:boolean = false;
   selectedCupon : OfferCupon;
 
@@ -33,6 +34,10 @@ export class OfferPage {
     public navParams: NavParams, public loadingCtrl: LoadingController) {
     offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
     this.user = userProvider.getCurrentUser();
+    this.userCupons = this.user.offerCupons;
+    if(this.userCupons){
+      this.userCupons = this.user.offerCupons.filter(e => e.active);
+    }
     this.fromCheckout = this.navParams.get('fromCheckout');
     console.log('cupon seleccionado ', this.selectedCupon);
   }
@@ -71,9 +76,16 @@ export class OfferPage {
               });
             }
             else{
-              let sameCupon = this.user.offerCupons.find(e => e.id === validCupon.id);
+              let sameCupon;
+              if(this.user.offerCupons){
+                 sameCupon = this.user.offerCupons.find(e => e.id === validCupon.id);
+              }else{
+                this.user.offerCupons = new Array<OfferCupon>();
+                this.userProvider.update(this.user);
+              }
               if (sameCupon == undefined){
                 this.user.offerCupons.push(validCupon);
+                this.userCupons = this.user.offerCupons.filter(e => e.active);
                 this.userProvider.update(this.user);
                 Swal({
                   type: 'success',
@@ -106,18 +118,22 @@ export class OfferPage {
   cuponInfo(cupon: OfferCupon){
     this.selectedCupon = cupon;
     console.log("Cupon seleccionado ", this.selectedCupon);
-    Swal({
-    title:'<span style="color:#f14c13">Tu Cupón<span>',
-    type:'info',
-    html:
-      '<p> Código: '+ this.selectedCupon.code + ' </p>'+
-      '<p> Descripción: '+ this.selectedCupon.description  + ' </p>'+
-      '<p> Descuento: $'+ this.selectedCupon.discountNumber  + ' </p>'+
-      '<p> Vence: '+ this.selectedCupon.validUntil + ' </p>',
-      confirmButtonText:
-        '<i class="fa fa-thumbs-up"></i> Genial!',
-      confirmButtonColor: '#f14c13',
+    console.log("viene de checkout ", this.fromCheckout);
+    if(!this.fromCheckout){
+      Swal({
+      title:'<span style="color:#f14c13">Tu Cupón<span>',
+      type:'info',
+      html:
+        '<p> Código: '+ this.selectedCupon.code + ' </p>'+
+        '<p> Descripción: '+ this.selectedCupon.description  + ' </p>'+
+        '<p> Descuento: $'+ this.selectedCupon.discountNumber  + ' </p>'+
+        '<p> Vence: '+ this.selectedCupon.validUntil + ' </p>',
+        confirmButtonText:
+          '<i class="fa fa-thumbs-up"></i> Genial!',
+        confirmButtonColor: '#f14c13',
+
   })
+  }
     // this.myRef.instance.show();
     // loading.dismiss();
   }
@@ -130,10 +146,7 @@ export class OfferPage {
   }
 
   deleteCupon(cupon: OfferCupon){
-    console.log('cupon recibido ', cupon);
-    let newCuponArray = this.user.offerCupons.filter(e => e.code !== cupon.code);
-    console.log('cupones ', newCuponArray);
-    this.user.offerCupons = newCuponArray;
+   cupon.active = false;
     this.userProvider.update(this.user);
   }
 }

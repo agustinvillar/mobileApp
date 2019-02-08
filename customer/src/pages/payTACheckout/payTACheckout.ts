@@ -50,7 +50,6 @@ export class PayTACheckoutPage {
                 for(let extra of this.takeAwayOpening.extras){
                     this.totalToPay +=  Number(extra.price);
                 }
-              }
   }
 
   calculateTotalToPay(){
@@ -69,7 +68,6 @@ export class PayTACheckoutPage {
     this.hideDetail = !this.hideDetail;
   }
 
-
   buy(){
     if (this.payMethod.length == 0|| this.payMethod == undefined) {
       // show alert
@@ -86,6 +84,9 @@ export class PayTACheckoutPage {
 
     if (this.promotionalCode != undefined){
       this.takeAwayOpening.discountAmmount = this.discountAmmount;
+      
+      this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
+
       this.takeAwayOpening.offerCupon = this.promotionalCode;
 
     }
@@ -161,8 +162,8 @@ export class PayTACheckoutPage {
 
   removePromotionalCode(){
     if (this.promotionalCode != undefined){
-      let newCuponArray = this.user.offerCupons.filter(e => e.code != this.promotionalCode.code);
-      this.user.offerCupons = newCuponArray;
+     this.promotionalCode.active = false;
+      this.userProvider.update(this.user);
     }
 
   }

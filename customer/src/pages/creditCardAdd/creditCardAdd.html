@@ -11,7 +11,7 @@
 
 <ion-content >
   <div class="credit-card-box" >
-    <div class="flip">
+    <div [ngClass]="isFlipped ? 'flipped' : 'flip'">
       <div class="front" (click)="changeSide()">
         <div class="chip"></div>
         <div class="logo">
@@ -44,7 +44,7 @@
           <div style="font-size: 0.7em;">{{ cardExpires}}</div>
         </div>
       </div>
-      <!-- <div class="back" (click)="changeSide()">
+      <div class="back" (click)="changeSide()">
         <div class="strip"></div>
         <div class="logo">
           <svg version="1.1" id="visa" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
@@ -69,29 +69,35 @@
         </div>
         <div class="ccv">
           <label>CCV</label>
+          <div style="font-size: 0.7em;">{{ cardCCV }}</div>
           <div></div>
         </div>
-      </div> -->
+      </div>
     </div>
   </div>
-  <div class="card light-bg" margin-left margin-right padding style ="margin-top: 230px;">
-    <ion-list class="list-form list-no-border">
-      <ion-item>
+      <form class="form" (ngSubmit)="handleSubmit()">
+      <ion-item style="position: relative;">
         <ion-label stacked>Numero</ion-label>
-        <ion-input class ="text-08" type="number" [(ngModel)]="cardNumber" required></ion-input>
+        <ion-input (ionFocus)="handleFrontFocus()" class ="text-08" type="number" name="card number" [(ngModel)]="cardNumber" required></ion-input>
       </ion-item>
       <ion-item>
         <ion-label stacked>Nombre de Titular</ion-label>
-        <ion-input class ="text-08" type="string" [(ngModel)]="cardOwner" required></ion-input>
+        <ion-input (ionFocus)="handleFrontFocus()" class ="text-08" type="string" name="owner name" [(ngModel)]="cardOwner" required></ion-input>
       </ion-item>
       <ion-item>
         <ion-label stacked>Vencimiento</ion-label>
-        <ion-input class ="text-08" type="string" [(ngModel)]="cardExpires"></ion-input>
+        <ion-input (ionFocus)="handleFrontFocus()" class ="text-08" type="string" name="card expiration" [(ngModel)]="cardExpires" required></ion-input>
       </ion-item>
-    </ion-list>
-    <button ion-button block outline color="primary">
-      <ion-icon name="add"></ion-icon>&nbsp;
-      Agregar Tarjeta
-    </button>
-  </div>
+      <ion-item>
+        <ion-label stacked>CCV</ion-label>
+        <ion-input (ionFocus)="handleBackFocus()" class ="text-08" type="number" name="card ccv" [(ngModel)]="cardCCV" required></ion-input>
+      </ion-item>
+      <button class="submit-btn" type="submit" ion-button block outline color="primary">
+        <ion-icon name="add"></ion-icon>&nbsp;
+        Agregar Tarjeta
+      </button>
+  </form>
+  <ion-footer>
+
+  </ion-footer>
 </ion-content>
