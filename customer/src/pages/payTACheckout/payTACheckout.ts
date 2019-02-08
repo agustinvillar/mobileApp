@@ -51,6 +51,7 @@ export class PayTACheckoutPage {
                     this.totalToPay +=  Number(extra.price);
                 }
   }
+}
 
   calculateTotalToPay(){
     let totalToPay = 0;
@@ -84,7 +85,7 @@ export class PayTACheckoutPage {
 
     if (this.promotionalCode != undefined){
       this.takeAwayOpening.discountAmmount = this.discountAmmount;
-      
+
       this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
 
       this.takeAwayOpening.offerCupon = this.promotionalCode;
