@@ -86,8 +86,8 @@ export class CheckoutPage {
     }
     console.log('Agrego la order a la apertura de mesa');
     this.tableOpening.extras = this.extrasSeleccionados;
-    this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening, this.orderTotal);
-    console.log('Agrego la order');
+    // this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening, this.orderTotal);
+    // console.log('Agrego la order');
     this.address = ""+this.tableOpening.tableNumber;
     this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined);
 
