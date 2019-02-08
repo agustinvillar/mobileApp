@@ -133,6 +133,13 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   console.log('Received order', event.params.orderId);
   console.log('Order data', original);
 
+  let orderToUpdate = original;
+  let orderTableOpening = original.tableOpeningId;
+  let orderNewNumber;
+  let orderCreationDate;
+  orderToUpdate.id = event.params.orderId;
+  orderToUpdate.createdAt = Date.now();
+
   // set status to pending
   event.data.ref.set({status: STATUS_PENDING}, {merge: true});
 
@@ -146,10 +153,10 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
     } else {
       orderSettingDocRef.set({orderNumber: val});
     }
+    orderToUpdate.orderNumber = val;
     event.data.ref.set({orderNumber: val}, {merge: true});
   });
 
-  // set createdAt & updatedAt
   event.data.ref.set({
     createdAt: Date.now(),
     updatedAt: Date.now(),
@@ -158,7 +165,20 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   // calculate order data
   let total = 0;
   let itemDocRef;
+  let tableOpeningRef;
   let soldCount = 0;
+  let tableOpening;
+
+  //update tableOpenings
+  tableOpeningRef = admin.firestore().collection('tableOpenings').doc(original.tableOpeningId);
+
+  tableOpeningRef.get().then(function (snapshot) {
+    if (snapshot.exists) {
+      tableOpening = snapshot.data();
+      tableOpening.orders.push(orderToUpdate);
+      tableOpeningRef.update({orders: tableOpening.orders});
+    }
+  });
 
   original.items.map(item => {
     total += item.subTotal;
