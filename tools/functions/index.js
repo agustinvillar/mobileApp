@@ -41,7 +41,7 @@ const STATUS_COMPLETE = 'servido';
  * After the thumbnail has been generated and uploaded to Cloud Storage,
  * we write the public URL to the Firebase Realtime Database.
  */
-exports.generateThumbnail = functions.storage.object().onChange(event => {
+exports.generateThumbnail = functions.storage.object().onFinalize(event => {
   // File and directory paths.
   const filePath = event.data.name;
   const contentType = event.data.contentType; // This is the image Mimme type
@@ -139,6 +139,7 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   let orderCreationDate;
   orderToUpdate.id = event.params.orderId;
   orderToUpdate.createdAt = Date.now();
+  orderToUpdate.status= STATUS_PENDING;
 
   // set status to pending
   event.data.ref.set({status: STATUS_PENDING}, {merge: true});
@@ -289,6 +290,10 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(fu
           };
         }
       }
+      tableOpeningRef = admin.firestore().collection('tableOpenings').doc(newValue.tableOpeningId).collection('orders').where('orderNumber', '==', orderId).get().then(function () {
+
+        return tableOpeningRef.update({status: newValue.status});
+      });
 
       console.log('report', reportData);
       return reportDocRef.set(reportData);
