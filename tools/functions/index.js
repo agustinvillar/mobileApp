@@ -41,88 +41,88 @@ const STATUS_COMPLETE = 'servido';
  * After the thumbnail has been generated and uploaded to Cloud Storage,
  * we write the public URL to the Firebase Realtime Database.
  */
-exports.generateThumbnail = functions.storage.object().onChange(event => {
-  // File and directory paths.
-  const filePath = event.data.name;
-  const contentType = event.data.contentType; // This is the image Mimme type
-  const fileDir = path.dirname(filePath);
-  const fileName = path.basename(filePath);
-  const thumbFilePath = path.normalize(path.join(fileDir, `${THUMB_PREFIX}${fileName}`));
-  const tempLocalFile = path.join(os.tmpdir(), filePath);
-  const tempLocalDir = path.dirname(tempLocalFile);
-  const tempLocalThumbFile = path.join(os.tmpdir(), thumbFilePath);
-
-  // Exit if this is triggered on a file that is not an image.
-  if (!contentType.startsWith('image/')) {
-    console.log('This is not an image.');
-    return null;
-  }
-
-  // Exit if the image is already a thumbnail.
-  if (fileName.startsWith(THUMB_PREFIX)) {
-    console.log('Already a Thumbnail.');
-    return null;
-  }
-
-  // Exit if this is a move or deletion event.
-  if (event.data.resourceState === 'not_exists') {
-    console.log('This is a deletion event.');
-    return null;
-  }
-
-  // Cloud Storage files.
-  const bucket = gcs.bucket(event.data.bucket);
-  const file = bucket.file(filePath);
-  const thumbFile = bucket.file(thumbFilePath);
-  const metadata = {contentType: contentType};
-
-  // Create the temp directory where the storage file will be downloaded.
-  return mkdirp(tempLocalDir).then(() => {
-    // Download file from bucket.
-    return file.download({destination: tempLocalFile});
-  }).then(() => {
-    console.log('The file has been downloaded to', tempLocalFile);
-    // Generate a thumbnail using ImageMagick.
-    return spawn('convert', [
-        tempLocalFile,
-        '-thumbnail',
-        `${THUMB_MAX_WIDTH}x${THUMB_MAX_HEIGHT}^`,
-        '-gravity',
-        'center',
-        '-crop',
-        `${THUMB_MAX_WIDTH}x${THUMB_MAX_HEIGHT}+0+0`,
-        tempLocalThumbFile
-      ], {capture: ['stdout', 'stderr']}
-    );
-
-  }).then(() => {
-    console.log('Thumbnail created at', tempLocalThumbFile);
-    // Uploading the Thumbnail.
-    return bucket.upload(tempLocalThumbFile, {destination: thumbFilePath, metadata: metadata});
-  }).then(() => {
-    console.log('Thumbnail uploaded to Storage at', thumbFilePath);
-    // Once the image has been uploaded delete the local files to free up disk space.
-    fs.unlinkSync(tempLocalFile);
-    fs.unlinkSync(tempLocalThumbFile);
-    // Get the Signed URLs for the thumbnail and original image.
-    const config = {
-      action: 'read',
-      expires: '03-01-2500'
-    };
-    return Promise.all([
-      thumbFile.getSignedUrl(config),
-      file.getSignedUrl(config)
-    ]);
-  }).then(results => {
-    console.log('Got Signed URLs.');
-    const thumbResult = results[0];
-    const originalResult = results[1];
-    const thumbFileUrl = thumbResult[0];
-    const fileUrl = originalResult[0];
-    // Add the URLs to the Database
-    return admin.database().ref('images').push({path: fileUrl, thumbnail: thumbFileUrl});
-  }).then(() => console.log('Thumbnail URLs saved to database.'));
-});
+// exports.generateThumbnail = functions.storage.object().onChange(event => {
+//   // File and directory paths.
+//   const filePath = event.data.name;
+//   const contentType = event.data.contentType; // This is the image Mimme type
+//   const fileDir = path.dirname(filePath);
+//   const fileName = path.basename(filePath);
+//   const thumbFilePath = path.normalize(path.join(fileDir, `${THUMB_PREFIX}${fileName}`));
+//   const tempLocalFile = path.join(os.tmpdir(), filePath);
+//   const tempLocalDir = path.dirname(tempLocalFile);
+//   const tempLocalThumbFile = path.join(os.tmpdir(), thumbFilePath);
+//
+//   // Exit if this is triggered on a file that is not an image.
+//   if (!contentType.startsWith('image/')) {
+//     console.log('This is not an image.');
+//     return null;
+//   }
+//
+//   // Exit if the image is already a thumbnail.
+//   if (fileName.startsWith(THUMB_PREFIX)) {
+//     console.log('Already a Thumbnail.');
+//     return null;
+//   }
+//
+//   // Exit if this is a move or deletion event.
+//   if (event.data.resourceState === 'not_exists') {
+//     console.log('This is a deletion event.');
+//     return null;
+//   }
+//
+//   // Cloud Storage files.
+//   const bucket = gcs.bucket(event.data.bucket);
+//   const file = bucket.file(filePath);
+//   const thumbFile = bucket.file(thumbFilePath);
+//   const metadata = {contentType: contentType};
+//
+//   // Create the temp directory where the storage file will be downloaded.
+//   return mkdirp(tempLocalDir).then(() => {
+//     // Download file from bucket.
+//     return file.download({destination: tempLocalFile});
+//   }).then(() => {
+//     console.log('The file has been downloaded to', tempLocalFile);
+//     // Generate a thumbnail using ImageMagick.
+//     return spawn('convert', [
+//         tempLocalFile,
+//         '-thumbnail',
+//         `${THUMB_MAX_WIDTH}x${THUMB_MAX_HEIGHT}^`,
+//         '-gravity',
+//         'center',
+//         '-crop',
+//         `${THUMB_MAX_WIDTH}x${THUMB_MAX_HEIGHT}+0+0`,
+//         tempLocalThumbFile
+//       ], {capture: ['stdout', 'stderr']}
+//     );
+//
+//   }).then(() => {
+//     console.log('Thumbnail created at', tempLocalThumbFile);
+//     // Uploading the Thumbnail.
+//     return bucket.upload(tempLocalThumbFile, {destination: thumbFilePath, metadata: metadata});
+//   }).then(() => {
+//     console.log('Thumbnail uploaded to Storage at', thumbFilePath);
+//     // Once the image has been uploaded delete the local files to free up disk space.
+//     fs.unlinkSync(tempLocalFile);
+//     fs.unlinkSync(tempLocalThumbFile);
+//     // Get the Signed URLs for the thumbnail and original image.
+//     const config = {
+//       action: 'read',
+//       expires: '03-01-2500'
+//     };
+//     return Promise.all([
+//       thumbFile.getSignedUrl(config),
+//       file.getSignedUrl(config)
+//     ]);
+//   }).then(results => {
+//     console.log('Got Signed URLs.');
+//     const thumbResult = results[0];
+//     const originalResult = results[1];
+//     const thumbFileUrl = thumbResult[0];
+//     const fileUrl = originalResult[0];
+//     // Add the URLs to the Database
+//     return admin.database().ref('images').push({path: fileUrl, thumbnail: thumbFileUrl});
+//   }).then(() => console.log('Thumbnail URLs saved to database.'));
+// });
 
 // listen for new order created then calculate order value
 exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(function (event) {
@@ -377,7 +377,6 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
 
   // log record detail
   console.log('Received booking', event.params.bookingId);
-  console.log('Order data', original);
 
   // set order number
   var bookingSettingDocRef = admin.firestore().collection('settings').doc('booking');
@@ -413,5 +412,26 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
   event.data.ref.set({
     createdAt: Date.now()
   }, {merge: true});
+
+});
+
+exports.orderUpdate = functions.firestore.document('orders/{orderId}').onUpdate(function (event) {
+  // Grab the current value of what was written to the Realtime Database
+  const original = event.data.data();
+  let orderToUse = original;
+  orderToUse.updatedAt = Date.now();
+
+  let tableOpeningRef = admin.firestore().collection('tableOpenings').doc(orderToUse.tableOpeningId);
+
+  tableOpeningRef.get().then(function (snapshot) {
+    if (snapshot.exists) {
+      let tableOpening = snapshot.data();
+      //delete order WITHOUT changes
+      let newOrders = tableOpening.orders.filter(e => e.orderNumber !== orderToUse.orderNumber);
+      //push order updated with new status and total
+      newOrders.push(orderToUse);
+      tableOpeningRef.update({orders: newOrders});
+    }
+  });
 
 });
