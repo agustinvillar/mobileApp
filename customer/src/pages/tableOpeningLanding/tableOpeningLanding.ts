@@ -47,6 +47,7 @@ export class TableOpeningLandingPage {
                 this.store = this.navParasm.get('store');
                 this.tableNumber = this.navParasm.get('table');
                 this.tableOpened = this.navParasm.get('tableOpening');
+                tableProvider.getCurrentTableOpeningFireBase(this.tableOpened).subscribe(result=> this.tableOpened = result);
                 this.user = userProvider.getCurrentUser();
                 this.user.hasTableOpened = true;
                 userProvider.update(this.user);
@@ -142,12 +143,10 @@ export class TableOpeningLandingPage {
   checkIfPendingOrders(){
     var count = 0;
     for(let i = 0; i < this.tableOpened.orders.length; i++){
-
       if(this.tableOpened.orders[i].status!="servido"){
         count++;
       }
     }
-          console.log(count);
       return count;
   }
 
