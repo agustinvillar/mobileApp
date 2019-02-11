@@ -138,13 +138,14 @@ export class MyApp {
                 }
                 this.subNoti();
               }else{
-                let alert = this.alertCtrl.create({
-                  message: 'Su usuario no ha sido verificado, por favor revise su mail.',
-                  buttons: ['OK']
+                Swal({
+                  type: 'error',
+                  title: 'Su usuario no ha sido verificado, por favor revise su mail.',
+                  showConfirmButton: true,
+                  confirmButtonColor: '#4abdac',
+                  confirmButtonText: 'Ok',
                 });
                 this.logout();
-
-                return alert.present();
               }
             } else {
               this.logout();
