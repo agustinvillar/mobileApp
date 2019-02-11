@@ -395,3 +395,38 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
   }, {merge: true});
 
 });
+
+// listens for a new order created then sends a notification to the restoraunt
+
+exports.newTableOpeningNotification = functions.firestore
+  .document()
+  .onCreate( async event => {
+    const data = event.after.data();
+    const restoId = data.storeID;
+    const tableId = data.id;
+
+    // notification content
+    const payload = {
+      notification: {
+        title: 'Se ha abierto una mesa'
+      }
+    }
+
+    // ref to store
+    const db = admin.firestore()
+    const storesRef = db.collection('stores').where('id', '==', restoId);
+
+    // get the store's token and send notifications
+
+    const store = await storesRef.get();
+    const tokens = [];
+
+    store.forEach(result => {
+      const token = result.data().token;
+
+      tokens.push( token )
+    })
+
+    return admin.messaging().sendToDevice(tokens, payload)
+    
+  })
