@@ -108,43 +108,87 @@ export class TableOpeningLandingPage {
         this.store = this.tableOpened.storeId;
       }
     }
-    if(this.tableOpened.orders.length){
+    var notServedAmount = this.checkIfPendingOrders();
+    var ordersLength = this.tableOpened.orders.length;
+    console.log(notServedAmount);
+    if(notServedAmount>0){
       Swal({
-        type: 'question',
-        title: 'Cierre de Mesa',
-        html: 'Seguro de cerrar tu mesa?',
+        type: 'warning',
+        title: 'Alguno de sus pedidos no ha sido servido aun',
         showCancelButton: true,
         showConfirmButton: true,
         reverseButtons: true,
         cancelButtonText: 'Cancelar',
         cancelButtonColor: '#f14c13',
         confirmButtonColor: '#4abdac',
-        confirmButtonText: 'Cerrar Mesa',
+        confirmButtonText: 'Continuar',
       }).then((result) => {
         if(result.value){
-          this.nav.push(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened});
+          if(ordersLength && ordersLength!=notServedAmount){
+           this.presentCloseTableQuestionSwal();
+          }else{
+           this.presentNoConsumptionSwal();
+          }
         }
       });
     }else{
-      Swal({
-        type: 'question',
-        title: 'Cierre de Mesa',
-        html: 'No se ha consumido nada, la mesa se cerrará automaticamente',
-        showCancelButton: true,
-        showConfirmButton: true,
-        reverseButtons: true,
-        cancelButtonText: 'Cancelar',
-        cancelButtonColor: '#f14c13',
-        confirmButtonColor: '#4abdac',
-        confirmButtonText: 'Cerrar Mesa',
-      }).then((result) => {
-        if(result.value){
-          this.closeTableWithOutOrders();
-          this.presentCloseTableConfirmation();
-          this.nav.push(HomePage);
-        }
-      });
+      if(ordersLength){
+       this.presentCloseTableQuestionSwal();
+      }else{
+       this.presentNoConsumptionSwal();
+      }
     }
+  }
+  checkIfPendingOrders(){
+    var count = 0;
+    console.log("my orders ",  this.tableOpened.orders);
+    for(let order of this.tableOpened.orders){
+      console.log("entro ");
+      if(order.status!="servido"){
+        count++;
+      }
+      return count;
+    }
+  }
+
+  presentCloseTableQuestionSwal(){
+    Swal({
+      type: 'question',
+      title: 'Cierre de Mesa',
+      html: 'Seguro de cerrar tu mesa?',
+      showCancelButton: true,
+      showConfirmButton: true,
+      reverseButtons: true,
+      cancelButtonText: 'Cancelar',
+      cancelButtonColor: '#f14c13',
+      confirmButtonColor: '#4abdac',
+      confirmButtonText: 'Cerrar Mesa',
+    }).then((result) => {
+      if(result.value){
+        this.nav.push(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened});
+      }
+    });
+  }
+
+  presentNoConsumptionSwal(){
+    Swal({
+      type: 'question',
+      title: 'Cierre de Mesa',
+      html: 'No se ha consumido nada, la mesa se cerrará automaticamente',
+      showCancelButton: true,
+      showConfirmButton: true,
+      reverseButtons: true,
+      cancelButtonText: 'Cancelar',
+      cancelButtonColor: '#f14c13',
+      confirmButtonColor: '#4abdac',
+      confirmButtonText: 'Cerrar Mesa',
+    }).then((result) => {
+      if(result.value){
+        this.closeTableWithOutOrders();
+        this.presentCloseTableConfirmation();
+        this.nav.push(HomePage);
+      }
+    });
   }
     presentCloseTableConfirmation(){
       let toast = this.toastCtrl.create({

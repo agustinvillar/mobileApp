@@ -61,7 +61,7 @@ export class CloseTableCheckoutPage {
   calculateTotalToPay(){
     let totalToPay = 0;
     for(let i = 0; i < this.tableOpening.orders.length; i++){
-      if (this.tableOpening.orders[i].items.length > 0){
+      if (this.tableOpening.orders[i].items.length > 0 && this.tableOpening.orders[i].status=="servido"){
           totalToPay= totalToPay + this.tableOpening.orders[i].items[0].subTotal;
       }
 
