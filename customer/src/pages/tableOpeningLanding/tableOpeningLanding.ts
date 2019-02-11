@@ -141,14 +141,14 @@ export class TableOpeningLandingPage {
   }
   checkIfPendingOrders(){
     var count = 0;
-    console.log("my orders ",  this.tableOpened.orders);
-    for(let order of this.tableOpened.orders){
-      console.log("entro ");
-      if(order.status!="servido"){
+    for(let i = 0; i < this.tableOpened.orders.length; i++){
+
+      if(this.tableOpened.orders[i].status!="servido"){
         count++;
       }
-      return count;
     }
+          console.log(count);
+      return count;
   }
 
   presentCloseTableQuestionSwal(){
