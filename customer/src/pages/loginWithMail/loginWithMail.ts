@@ -34,16 +34,13 @@ export class LoginWithMailPage {
       let flag = false;
       this.userProvider.isEmailUsed(this.email).then(() => {
         Swal({
-          title: 'Olvido su contraseña?',
-        //  html: "",
-          html: "desea solicitar una nueva?",
-          //text: 'Mesa Para '+ this.customerNumber +' personas, '+ this.displayedDate +', '+ this.selectedHour + 'hrs.',
+          title: '¿Solicitar cambio de contraseña?',
           type: 'question',
           showConfirmButton: true,
           showCancelButton: true,
           reverseButtons: true,
           confirmButtonColor: '#4abdac',
-          confirmButtonText: 'ok',
+          confirmButtonText: 'Ok',
           cancelButtonText: 'Cancelar',
           cancelButtonColor: '#f14c13',
         }).then((result) => {
@@ -61,7 +58,7 @@ export class LoginWithMailPage {
       }).catch(() =>  {
         Swal({
           title: 'El email no esta registrado',
-          html: "Desea crear una cuenta nueva?",
+          html: "¿Desea crear una cuenta nueva?",
           type: 'warning',
           showConfirmButton: true,
           showCancelButton: true,
@@ -79,13 +76,13 @@ export class LoginWithMailPage {
 
     }else{
       Swal({
-        title: 'Ingrese su correo por favor!',
+        title: 'Ingrese su correo por favor.',
         type: 'warning',
         showConfirmButton: true,
         reverseButtons: true,
         cancelButtonColor: '#f14c13',
         confirmButtonColor: '#4abdac',
-        confirmButtonText: 'ok',
+        confirmButtonText: 'Ok',
       });
     }
   }
