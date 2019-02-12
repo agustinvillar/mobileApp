@@ -92,6 +92,6 @@
 
 <ion-footer class="cart-footer" padding>
   <button ion-button block outline
-  [disabled]="!isOpen || !store.hasAvailability" 
-  (click)="openTable(store)">Abrir Mesa! </button>
+  [disabled]="!isOpen || !store.hasAvailability"
+  (click)="checkCart(store)">Abrir Mesa! </button>
 </ion-footer>

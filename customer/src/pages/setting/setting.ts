@@ -41,7 +41,7 @@ export class SettingPage {
     let toast = this.toastCtrl.create({
       message: 'Usuario Actualizado',
       duration: 2000,
-      position: 'middle'
+      position: 'bottom'
     });
     toast.present();
   }

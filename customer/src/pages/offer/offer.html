@@ -22,7 +22,7 @@
 
 <ion-content class=" gray-bg">
   <ion-list>
-    <ion-item-sliding *ngFor="let cupon of user.offerCupons" (click)="cuponInfo(cupon)" >
+    <ion-item-sliding *ngFor="let cupon of userCupons" (click)="cuponInfo(cupon)" >
       <ion-item *ngIf="fromCheckout"  (click)="selectCupon(cupon)">
         <div class="pull-center text-12xSec" text-center>
           <span class = "text-12xSec pull-center" text-center *ngIf="cupon.discountNumber != 0">$ {{cupon.discountNumber}}</span>
@@ -72,7 +72,7 @@
       </ion-item-options>
     </ion-item-sliding>
   </ion-list>
-  <ion-grid  *ngIf="user.offerCupons?.length == 0" style="height: 100%">
+  <ion-grid  *ngIf="userCupons==undefined || userCupons.length==0" style="height: 100%">
     <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
       <ion-icon class = "text-3x" name="ios-sad-outline" color = "green" ></ion-icon>
       <br>
@@ -88,5 +88,5 @@
 
 <ion-footer class="cart-footer" padding>
 
-  <button ion-button color="primary" block outline (click)="addCupon()">Agregar Cupón</button>
+  <button ion-button color="primary" [disabled]="offerCupons == undefined" block outline (click)="addCupon()">Agregar Cupón</button>
 </ion-footer>

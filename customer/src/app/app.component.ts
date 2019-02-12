@@ -117,7 +117,8 @@ export class MyApp {
         if (authData) {
           // set provider init data
           this.userProvider.initProviders(authData);
-          this.userProvider.getCurrent().take(1).subscribe(user => {
+          this.userProvider.getCurrent().subscribe(user => {
+
             if (user) {
               // set current user
               try {
@@ -146,6 +147,11 @@ export class MyApp {
                   confirmButtonText: 'Ok',
                 });
                 this.logout();
+              }
+              if(user.notificationsEnabled){
+                  this.subNoti();
+                }else{
+                  this.unSubNoti();
               }
             } else {
               this.logout();

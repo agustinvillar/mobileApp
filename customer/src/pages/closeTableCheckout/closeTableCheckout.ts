@@ -32,6 +32,8 @@ export class CloseTableCheckoutPage {
   hideDetail = true;
   payMethod='';
   propina: any;
+  extrasTotal: number = 0;
+  propinaCalcuada: any;
   totalToPayWithPropina=0;
   promotionalCode:any;
   discountAmmount: number = 0;
@@ -45,9 +47,14 @@ export class CloseTableCheckoutPage {
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
               this.totalToPayWithPropina = this.totalToPay;
-
+              this.propinaCalcuada = 0;
               tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
               this.propina = 10;
+              if(this.tableOpening.extras){
+                for(let extra of this.tableOpening.extras){
+                this.extrasTotal +=  Number(extra.price);
+                }
+              }
               this.segmentChanged();
   }
 
@@ -72,11 +79,13 @@ export class CloseTableCheckoutPage {
 
   segmentChanged(){
     if (this.propina == 1){
-      this.totalToPayWithPropina = this.totalToPay;
+      this.totalToPayWithPropina = this.totalToPay + this.extrasTotal;
+      this.propinaCalcuada = 0;
     }
     else{
       let auxNumb = (this.totalToPay * this.propina)/100;
-      this.totalToPayWithPropina = this.totalToPay + auxNumb;
+      this.propinaCalcuada = auxNumb;
+      this.totalToPayWithPropina = this.totalToPay + auxNumb + this.extrasTotal;
     }
   }
 
@@ -211,10 +220,8 @@ export class CloseTableCheckoutPage {
 
   removePromotionalCode(){
     if (this.promotionalCode != undefined){
-      console.log('codigo ', this.promotionalCode);
-      let newCuponArray = this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);
-      console.log('cupones ', newCuponArray);
-      this.user.offerCupons = newCuponArray;
+      this.promotionalCode.active = false;
+     let newCuponArray = this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);	      this.userProvider.update(this.user);
     }
 
   }
