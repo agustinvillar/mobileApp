@@ -6,6 +6,7 @@ import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
+import { StoreProvider } from "../../providers/store/store";
 import { MapPage } from '../map/map';
 import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
@@ -24,21 +25,33 @@ export class AboutPage {
   store: any;
   cart: Cart;
   isOpen : boolean = true;
+  canIopen: boolean = false;
   public map: any;
 
-  constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,public alertCtrl: AlertController, 
-              private geolocation: Geolocation, public cartProvider: CartProvider) {
-    this.store = this.navParams.get('store');
-    this.cart = this.cartProvider.get();
-    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
-    this.geolocation.getCurrentPosition().then((resp) => {
-      let lat = resp.coords.latitude;
-      let long = resp.coords.longitude;
+  constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,public alertCtrl: AlertController,
+    private geolocation: Geolocation, public cartProvider: CartProvider, storeProvider: StoreProvider) {
+      this.store = this.navParams.get('store');
+      this.cart = this.cartProvider.get();
+      storeProvider.getCurrentStoreFireBase(this.store).subscribe(result=> {
+        this.store = result;
+        this.canIopen = this.checkifCurrentTimeIsBeforeRestaurantMarginTime();
+      });
+      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+      this.geolocation.getCurrentPosition().then((resp) => {
+        let lat = resp.coords.latitude;
+        let long = resp.coords.longitude;
+        let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
+        this.store.distanceFromUser = this.financial(distanceCalulated);
+      });
+    }
 
-      let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
-      this.store.distanceFromUser = this.financial(distanceCalulated);
-
-    });
+  checkifCurrentTimeIsBeforeRestaurantMarginTime(){
+    var rightNow = moment();
+    var rightNow = moment(rightNow, "HH:mm");
+    var endTime = moment(this.store.closes, "hh:mm");
+    var maxTime = endTime.subtract(this.store.openTableMargin, 'minutes');
+    var result = maxTime.diff(rightNow, 'minutes', true);
+    return result>0;
   }
 
   ionViewDidLoad() {
@@ -112,7 +125,7 @@ export class AboutPage {
   }
 
   openTable(store) {
-  this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
+      this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
   }
 
   goToMap(store) {
@@ -183,13 +196,13 @@ export class AboutPage {
   financial(x){
      return Number.parseFloat(x).toFixed(2);
   }
-  
+
   redirectInstagram(){
 
       window.open(this.store.instagram, '_system', 'location=no');
 
   }
-  
+
   redirectWebPage(){
 
       window.open(this.store.webPageLink);

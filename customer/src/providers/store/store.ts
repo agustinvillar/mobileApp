@@ -85,7 +85,9 @@ export class StoreProvider {
             //     console.log("Error getting store:", error);
             // });
     }
-
+    getCurrentStoreFireBase(store: Store){
+         return this.afs.doc<Store>('stores/' + store.id).valueChanges();
+     }
     getStoreInUse(){
       console.log("este es el storeeeeeeeeeeeee ", this.storeInUse);
       return this.storeInUse;

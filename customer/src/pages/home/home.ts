@@ -340,7 +340,8 @@ export class HomePage {
             console.log("distancia ,",this.stores[key].distanceFromUser <= 0.1);
 
             console.log("disponible ,",this.stores[key].hasAvailability == true);
-            if (this.stores[key].distanceFromUser <= 0.1  && this.stores[key].hasAvailability == true){
+            let canIopen = this.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.stores[key]);
+            if (this.stores[key].distanceFromUser <= 0.1  && this.stores[key].hasAvailability == true && canIopen){
               console.log("se guarda ,",this.stores[key]);
               this.storesToOpenTable.push(this.stores[key]);
             }
@@ -353,7 +354,17 @@ export class HomePage {
           loading.dismiss();
         }
       }
-
+      checkifCurrentTimeIsBeforeRestaurantMarginTime(store: Store){
+        var rightNow = moment();
+        var rightNow = moment(rightNow, "HH:mm");
+        var endTime = moment(store.closes, "hh:mm");
+        if(!store.openTableMargin){
+          store.openTableMargin = 60;
+        }
+        var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
+        var result = maxTime.diff(rightNow, 'minutes', true);
+        return result>0;
+      }
 
       calculateBookingHours(store: Store){
         let timeIntervals = 0;
