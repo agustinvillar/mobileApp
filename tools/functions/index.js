@@ -207,6 +207,7 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
 exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(function (event) {
   // Grab the current value of what was written to the Realtime Database
   const newValue = event.data.data();
+  let orderToUse = original;
   // Grab previous value for comparison
   const previousValue = event.data.previous.data();
   // order total value
@@ -292,6 +293,19 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(fu
 
       console.log('report', reportData);
       return reportDocRef.set(reportData);
+    });
+
+    let tableOpeningRef = admin.firestore().collection('tableOpenings').doc(orderToUse.tableOpeningId);
+
+    tableOpeningRef.get().then(function (snapshot) {
+      if (snapshot.exists) {
+        let tableOpening = snapshot.data();
+        //delete order WITHOUT changes
+        let newOrders = tableOpening.orders.filter(e => e.orderNumber !== orderToUse.orderNumber);
+        //push order updated with new status and total
+        newOrders.push(orderToUse);
+        tableOpeningRef.update({orders: newOrders});
+      }
     });
   }
 });
@@ -415,23 +429,23 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
 
 });
 
-exports.orderUpdate = functions.firestore.document('orders/{orderId}').onUpdate(function (event) {
-  // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
-  let orderToUse = original;
-  orderToUse.updatedAt = Date.now();
-
-  let tableOpeningRef = admin.firestore().collection('tableOpenings').doc(orderToUse.tableOpeningId);
-
-  tableOpeningRef.get().then(function (snapshot) {
-    if (snapshot.exists) {
-      let tableOpening = snapshot.data();
-      //delete order WITHOUT changes
-      let newOrders = tableOpening.orders.filter(e => e.orderNumber !== orderToUse.orderNumber);
-      //push order updated with new status and total
-      newOrders.push(orderToUse);
-      tableOpeningRef.update({orders: newOrders});
-    }
-  });
-
-});
+// exports.orderUpdate = functions.firestore.document('orders/{orderId}').onUpdate(function (event) {
+//   // Grab the current value of what was written to the Realtime Database
+//   const original = event.data.data();
+//   let orderToUse = original;
+//   orderToUse.updatedAt = Date.now();
+//
+//   let tableOpeningRef = admin.firestore().collection('tableOpenings').doc(orderToUse.tableOpeningId);
+//
+//   tableOpeningRef.get().then(function (snapshot) {
+//     if (snapshot.exists) {
+//       let tableOpening = snapshot.data();
+//       //delete order WITHOUT changes
+//       let newOrders = tableOpening.orders.filter(e => e.orderNumber !== orderToUse.orderNumber);
+//       //push order updated with new status and total
+//       newOrders.push(orderToUse);
+//       tableOpeningRef.update({orders: newOrders});
+//     }
+//   });
+//
+// });
