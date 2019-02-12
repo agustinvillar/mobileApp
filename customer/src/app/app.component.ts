@@ -10,6 +10,8 @@ import { mobiscroll } from '@mobiscroll/angular';
 mobiscroll.settings = {
     theme: 'ios'
 };
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 // import provider
 import { UserProvider } from "../providers/user/user";
@@ -124,29 +126,33 @@ export class MyApp {
         } catch (error) {
             console.log('fire push erro= ' + error);
         }
-
-              this.user = user;
-              this.userProvider.setCurrentUser(user);
-              if (this.user.firstLogin){
-                this.nav.setRoot(HomeSelectorPage);
-              }
-              else{
-                this.nav.setRoot(HomePage);
+              if(this.userProvider.isMailVerified()){
+                this.user = user;
+                user.emailVerified= true;
+                this.userProvider.update(user);
+                this.userProvider.setCurrentUser(user);
+                if (this.user.firstLogin){
+                  this.nav.setRoot(HomeSelectorPage);
+                }
+                else{
+                  this.nav.setRoot(HomePage);
+                }
+                this.subNoti();
+              }else{
+                Swal({
+                  type: 'error',
+                  title: 'Su usuario no ha sido verificado, por favor revise su mail.',
+                  showConfirmButton: true,
+                  confirmButtonColor: '#4abdac',
+                  confirmButtonText: 'Ok',
+                });
+                this.logout();
               }
               if(user.notificationsEnabled){
                   this.subNoti();
                 }else{
                   this.unSubNoti();
-                }
-
-              // this.userProvider.getNotificationEnabled().subscribe(enabled => {
-              //   console.log('ENTRO ');
-              //   if(enabled){
-              //     this.subNoti();
-              //   }else{
-              //     this.unSubNoti();
-              //   }
-              // });
+              }
             } else {
               this.logout();
             }
