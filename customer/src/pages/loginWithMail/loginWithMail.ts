@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController } from 'ionic-angular';
-import { RegisterPage } from "../register/register";
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
 import { LoginPage } from "../login/login";
+import { RegisterPage } from "../register/register";
+import Swal from 'sweetalert2'
 
 /*
  Generated class for the LoginPage page.
@@ -27,7 +28,64 @@ export class LoginWithMailPage {
   register() {
     this.nav.setRoot(RegisterPage);
   }
+  forgotPassword(){
 
+    if(this.email){
+      let flag = false;
+      this.userProvider.isEmailUsed(this.email).then(() => {
+        Swal({
+          title: '¿Solicitar cambio de contraseña?',
+          type: 'question',
+          showConfirmButton: true,
+          showCancelButton: true,
+          reverseButtons: true,
+          confirmButtonColor: '#4abdac',
+          confirmButtonText: 'Ok',
+          cancelButtonText: 'Cancelar',
+          cancelButtonColor: '#f14c13',
+        }).then((result) => {
+          if (result.value) {
+            this.userProvider.forgotPassword(this.email);
+              Swal({
+                type: 'success',
+                title: 'Por favor revise su mail.',
+                showConfirmButton: false,
+                timer: 1200
+              });
+            this.nav.setRoot(LoginPage);
+          }
+        });
+      }).catch(() =>  {
+        Swal({
+          title: 'El email no esta registrado',
+          html: "¿Desea crear una cuenta nueva?",
+          type: 'warning',
+          showConfirmButton: true,
+          showCancelButton: true,
+          reverseButtons: true,
+          confirmButtonColor: '#4abdac',
+          confirmButtonText: 'Crear cuenta',
+          cancelButtonText: 'Cancelar',
+          cancelButtonColor: '#f14c13',
+        }).then((result) => {
+          if (result.value) {
+            this.nav.setRoot(RegisterPage);
+          }
+        });
+      });
+
+    }else{
+      Swal({
+        title: 'Ingrese su correo por favor.',
+        type: 'warning',
+        showConfirmButton: true,
+        reverseButtons: true,
+        cancelButtonColor: '#f14c13',
+        confirmButtonColor: '#4abdac',
+        confirmButtonText: 'Ok',
+      });
+    }
+  }
   // login and go to home page
   login() {
     if (!this.email || !this.password) {

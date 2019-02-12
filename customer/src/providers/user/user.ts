@@ -53,6 +53,14 @@ export class UserProvider {
     });
   }
 
+  isEmailUsed(email){
+    return this.afAuth.auth.fetchSignInMethodsForEmail(email);
+  }
+
+  forgotPassword(email: any){
+    return this.afAuth.auth.sendPasswordResetEmail(email);
+  }
+
   logout() {
     return this.afAuth.auth.signOut();
   }
