@@ -169,12 +169,12 @@ console.log('auth user ', this.authUser);
 
 }).catch((error: any) => {
       console.log(error);
-      let alert = this.alertController.create({
-        title: 'Error',
-        subTitle: error,
-        buttons: ['OK']
-      });
-      alert.present();
+      // let alert = this.alertController.create({
+      //   title: 'Error',
+      //   subTitle: error,
+      //   buttons: ['OK']
+      // });
+      // alert.present();
 
       if (error.code == 'auth/account-exists-with-different-credential') {
        // Save Facebook credential.
