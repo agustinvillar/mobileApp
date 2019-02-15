@@ -47,7 +47,7 @@ export class TableOpeningLandingPage {
                 this.store = this.navParasm.get('store');
                 this.tableNumber = this.navParasm.get('table');
                 this.tableOpened = this.navParasm.get('tableOpening');
-                tableProvider.getCurrentTableOpeningFireBase(this.tableOpened).subscribe(result=> this.tableOpened = result);
+                // tableProvider.getCurrentTableOpeningFireBase(this.tableOpened).subscribe(result=> this.tableOpened = result);
                 this.user = userProvider.getCurrentUser();
                 this.user.hasTableOpened = true;
                 userProvider.update(this.user);
@@ -64,7 +64,7 @@ export class TableOpeningLandingPage {
                   this.ordersToPay = [];
                 }
                 else{
-                  orderProvider.getServedOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.ordersToPay = ordersToPay);
+                  orderProvider.getOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.tableOpened.orders= ordersToPay);
                 }
                 this.cart = this.cartProvider.get();
   }
