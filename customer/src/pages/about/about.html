@@ -169,16 +169,16 @@
             <div class="text-about">En el entorno de ${{ store.costPerPerson }} por persona</div>
 
             <div class="strong" margin-top><ion-icon name="logo-usd" color="primary">  </ion-icon>&nbsp;  Métodos de Pago</div>
-            <!-- <div class="text-about">En el entorno de ${{ store.costPerPerson }} por persona</div> -->
+            <div class="text-about" *ngFor="let pay of store.payMethods">{{ pay}}</div>
 
             <div class="strong" margin-top><ion-icon name="logo-usd" color="primary">  </ion-icon>&nbsp;  Tarjetas</div>
-            <!-- <div class="text-about">En el entorno de ${{ store.costPerPerson }} por persona</div> -->
+            <div class="text-about" *ngFor="let card of store.acceptedCards">{{ card }}</div>
 
             <div class="strong" margin-top><ion-icon name="logo-usd" color="primary">  </ion-icon>&nbsp;  Ambiente</div>
-            <!-- <div class="text-about">En el entorno de ${{ store.costPerPerson }} por persona</div> -->
+            <div class="text-about">{{ store.moodInPlace }} </div>
 
             <div class="strong" margin-top><ion-icon name="logo-usd" color="primary">  </ion-icon>&nbsp;  Público</div>
-            <!-- <div class="text-about">En el entorno de ${{ store.costPerPerson }} por persona</div> -->
+            <div class="text-about">{{ store.publicInPlace }} </div>
           </div>
         </ion-item>
       </ion-list>
