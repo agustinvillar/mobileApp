@@ -11,6 +11,7 @@ import { MapPage } from '../map/map';
 import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
 import { Geolocation, Geoposition } from '@ionic-native/geolocation';
+import {Observable} from 'rxjs';
 declare var google: any;
 import Swal from 'sweetalert2'
 declare let swal: any;
@@ -125,6 +126,12 @@ export class AboutPage {
     if(this.checkifCurrentTimeIsBeforeRestaurantMarginTime()){
         this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
     }else{
+      Swal({
+        type: 'info',
+        title: 'Lo sentimos',
+        text: 'El restaurante ya esta por cerrar',
+        showConfirmButton: true,
+      });
       this.isOpen =false;
     }
   }
