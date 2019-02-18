@@ -127,9 +127,9 @@ export class AboutPage {
         this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
     }else{
       Swal({
-        type: 'info',
-        title: 'Lo sentimos',
-        text: 'El restaurante ya esta por cerrar',
+        type: 'warning',
+        title: 'Cierra proximamente!',
+        text: 'El restaurante no acepta mas aperturas de mesa dado que está proximo a la hora de cierre',
         showConfirmButton: true,
       });
       this.isOpen =false;
