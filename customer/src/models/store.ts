@@ -36,6 +36,9 @@ export class Store {
   distanceFromUser?: number;
   isActive?:boolean;
   isResto?:boolean;
+  isCeliac?:boolean;
+  isHyperTense?:boolean;
+  isDiabetic?:boolean;
   isTakeAway?:boolean;
   extras?: Array<Extra>;
   logoImage?:string;
@@ -48,7 +51,7 @@ export class Store {
   payMethods?:Array<string>;
   publicInPlace?: string;
   moodInPlace?: string;
-  
+
   constructor() {
   }
 }
