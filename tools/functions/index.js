@@ -146,10 +146,10 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
     } else {
       orderSettingDocRef.set({orderNumber: val});
     }
-    orderToUpdate.orderNumber = val;
     event.data.ref.set({orderNumber: val}, {merge: true});
   });
 
+  // set createdAt & updatedAt
   event.data.ref.set({
     createdAt: Date.now(),
     updatedAt: Date.now(),
@@ -158,10 +158,7 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   // calculate order data
   let total = 0;
   let itemDocRef;
-  let tableOpeningRef;
   let soldCount = 0;
-  let tableOpening;
-
 
   original.items.map(item => {
     total += item.subTotal;
@@ -360,6 +357,7 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
 
   // log record detail
   console.log('Received booking', event.params.bookingId);
+  console.log('Order data', original);
 
   // set order number
   var bookingSettingDocRef = admin.firestore().collection('settings').doc('booking');
