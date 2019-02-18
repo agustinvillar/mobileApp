@@ -11,21 +11,13 @@ import { BookingProvider } from "../booking/booking";
 import { TableProvider } from "../table/table";
 import { TakeAwayOpeningProvider } from "../takeAway/takeAway";
 import { OfferCuponProvider } from "../offerCupon/offerCupon";
-//import { TableMovementsProvider } from "../tableMovements/tableMovements";
 import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
+import * as firebase from 'firebase/app';
+import 'rxjs/add/operator/take';
 import Swal from 'sweetalert2'
 declare let swal: any;
 
-import * as firebase from 'firebase/app';
-import 'rxjs/add/operator/take';
-
-/*
- Generated class for the UserProvider provider.
-
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
@@ -125,7 +117,6 @@ export class UserProvider {
     }
   }
 
-
   add(uid: string, user: User) {
       return this.afs.doc<User>('customers/' + user.id).set(user)
       .then((result) => {
@@ -209,48 +200,48 @@ export class UserProvider {
   loginWithGoogle() {
     return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function() {
   return firebase.auth().getRedirectResult();
-}).then(function(result) {
+}).then((result) => {
   // This gives you a Google Access Token.
   // You can use it to access the Google API.
   var token = result.credential.accessToken;
-  // The signed-in user info.
-  this.createUserIfNotExist({
-        email: result.user.email,
-        name: result.user.displayName,
-        photoUrl: result.user.photoURL,
-        firstLogin: true,
-        emailVerified:true
-      });
+  let userToSave = {
+    id: result.user.uid,
+    email: result.user.email,
+    name: result.user.displayName,
+    photoUrl: result.user.photoURL,
+    firstLogin: true,
+    favorites: [],
+    offerCupons: [],
+    notificationsEnabled : true,
+    mailSubscriptionEnabled : false,
+    emailVerified: true};
+
+  this.createUserIfNotExist(userToSave);
   // ...
-}).catch(function(error) {
-  // Handle Errors here.
-  var errorCode = error.code;
-  var errorMessage = error.message;
-});
+}).catch((error: any) => {
+      console.log("El error es, ", error.message);
+      let alert = this.alertController.create({
+        title: 'Error',
+        subTitle: error,
+        buttons: ['OK']
+      });
+      alert.present();
+
+      if (error.code == 'auth/account-exists-with-different-credential') {
+       // Save Facebook credential.
+       let facebookCred = error.credential;
+       // If you already know there is an existing Google account.
+       return this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
+       // Link Facebook credential to Google account.
+          return result.user.linkWithCredential(facebookCred);
+       });
+        }
+    });
 }
-  //   signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
-  //
-  //     this.createUserIfNotExist(result.user.uid, {
-  //       email: result.user.email,
-  //       name: result.user.displayName,
-  //       photoUrl: result.user.photoURL,
-  //       firstLogin: true
-  //     });
-  //   }).catch((error: any) => {
-  //     console.log(error);
-  //     let alert = this.alertController.create({
-  //       title: 'Error',
-  //       subTitle: error,
-  //       buttons: ['OK']
-  //     });
-  //     console.log(error);
-  //   });
-  // }
 
   // create new user if not exist
   createUserIfNotExist(user: User) {
     return this.afs.doc<User>('customers/' + user.id).valueChanges().take(1).subscribe(snapshot => {
-      // check if user does not exist
       if (!snapshot) {
           this.add(user.id, user);
       }
