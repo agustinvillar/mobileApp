@@ -24,9 +24,12 @@ export class AboutPage {
   store: any;
   cart: Cart;
   isOpen : boolean = true;
+  hideElLugar : boolean = true;
+  hideFoods: boolean = true;
+  hideServices: boolean = true;
   public map: any;
 
-  constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,public alertCtrl: AlertController, 
+  constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,public alertCtrl: AlertController,
               private geolocation: Geolocation, public cartProvider: CartProvider) {
     this.store = this.navParams.get('store');
     this.cart = this.cartProvider.get();
@@ -183,13 +186,13 @@ export class AboutPage {
   financial(x){
      return Number.parseFloat(x).toFixed(2);
   }
-  
+
   redirectInstagram(){
 
       window.open(this.store.instagram, '_system', 'location=no');
 
   }
-  
+
   redirectWebPage(){
 
       window.open(this.store.webPageLink);
@@ -208,5 +211,17 @@ export class AboutPage {
 
     redirectTwitter(){
          window.open(this.store.twitter, '_system', 'location=no');
+      }
+
+      showElLugar(){
+        this.hideElLugar= !this.hideElLugar;
+      }
+
+      showFoods(){
+        this.hideFoods = !this.hideFoods;
+      }
+
+      showServices(){
+        this.hideServices = !this.hideServices;
       }
 }

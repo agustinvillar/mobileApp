@@ -42,9 +42,13 @@ export class Store {
   instagram?:string;
   twitter?:string;
   facebook?:string;
- facebookId?:number;
+  facebookId?:number;
   webPageLink?:string;
-
+  acceptedCards?:Array<string>;
+  payMethods?:Array<string>;
+  publicInPlace?: string;
+  moodInPlace?: string;
+  
   constructor() {
   }
 }
