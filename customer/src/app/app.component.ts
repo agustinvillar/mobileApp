@@ -115,15 +115,12 @@ export class MyApp {
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
-          console.log('usuario logueado');
           // set provider init data
           this.userProvider.initProviders(authData);
           this.userProvider.getCurrent().subscribe(user => {
 
             if (user) {
               // set current user
-              console.log('el usuario es id, ' + user.id);
-              console.log('el usuario es, ' + user.name);
               try {
             this.msgService.initializeFirebase(user.id);
         } catch (error) {
@@ -134,7 +131,7 @@ export class MyApp {
                 user.emailVerified= true;
                 this.userProvider.update(user);
                 this.userProvider.setCurrentUser(user);
-                if (this.user.firstLogin){
+                if (user.firstLogin){
                   this.nav.setRoot(HomeSelectorPage);
                 }
                 else{
@@ -157,8 +154,7 @@ export class MyApp {
                   this.unSubNoti();
               }
             } else {
-              console.log("no hay usuario!!!!!!!!!!!");
-              this.logout();
+              //this.logout();
             }
           });
         } else {

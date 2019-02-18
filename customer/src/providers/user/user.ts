@@ -116,19 +116,24 @@ export class UserProvider {
   }
 
   isMailVerified(){
-console.log('auth user ', this.authUser);
     this.authUser.reload();
-
-    return this.authUser.emailVerified;
+    if (this.authUser.photoURL == DEFAULT_AVATAR){
+      return this.authUser.emailVerified;
+    }
+    else{
+      return true;
+    }
   }
 
 
   add(uid: string, user: User) {
-    try{
-      return this.afs.doc<User>('customers/' + uid).set(user);
-    }catch(error) {
-      console.log('Error al agregar customer!, ' + error.message);
-    }
+      return this.afs.doc<User>('customers/' + user.id).set(user)
+      .then((result) => {
+        this.setCurrentUser(user);
+      })
+      .catch((error: any) => {
+        console.error("Error ESCRIBIENDO AL CUSTOMER, ", error.message);
+      });
 
   }
 
@@ -156,9 +161,6 @@ console.log('auth user ', this.authUser);
     this.notificationProvider.init(authData.uid);
   }
 
-
-
-
   // login with facebook
   loginWithFacebook() {
     return this.afAuth.auth.signInWithRedirect(new firebase.auth.FacebookAuthProvider()).then(function() {
@@ -168,12 +170,6 @@ console.log('auth user ', this.authUser);
   // You can use it to access the Google API.
   var token = result.credential.accessToken;
   // The signed-in user info.
-  console.log('este es el resultado de oauth facebook ',result);
-  console.log('oauth facebook usuario, ',result.user);
-  console.log('oauth facebook user id, ',result.user.uid);
-  console.log('oauth facebook user email, ',result.user.email);
-  console.log('oauth facebook user displayName, ',result.user.displayName);
-  console.log('oauth facebook user photoURL, ',result.user.photoURL);
   let userToSave = {
     id: result.user.uid,
     email: result.user.email,
@@ -185,9 +181,8 @@ console.log('auth user ', this.authUser);
     notificationsEnabled : true,
     mailSubscriptionEnabled : false,
     emailVerified: true};
-  console.log("Se va a guardar el usuario, ", userToSave);
 
-  this.createUserIfNotExist(result.user.iud,userToSave);
+  this.createUserIfNotExist(userToSave);
 
 }).catch((error: any) => {
       console.log("El error es, ", error.message);
@@ -219,7 +214,7 @@ console.log('auth user ', this.authUser);
   // You can use it to access the Google API.
   var token = result.credential.accessToken;
   // The signed-in user info.
-  this.createUserIfNotExist(result.user.uid, {
+  this.createUserIfNotExist({
         email: result.user.email,
         name: result.user.displayName,
         photoUrl: result.user.photoURL,
@@ -253,16 +248,11 @@ console.log('auth user ', this.authUser);
   // }
 
   // create new user if not exist
-  createUserIfNotExist(uid, user: User) {
-    console.log('esta es la uid ', uid);
-    console.log('este es el user ', user);
-    return this.afs.doc<User>('customers/' + uid).valueChanges().take(1).subscribe(snapshot => {
-      console.log("El usuario es, ", snapshot);
-
+  createUserIfNotExist(user: User) {
+    return this.afs.doc<User>('customers/' + user.id).valueChanges().take(1).subscribe(snapshot => {
       // check if user does not exist
       if (!snapshot) {
-        console.log('no existe el customer, entonces lo creo, ', user);
-          this.add(uid, user);
+          this.add(user.id, user);
       }
     });
   }
