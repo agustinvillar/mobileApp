@@ -124,6 +124,8 @@ export class AboutPage {
   openTable(store) {
     if(this.checkifCurrentTimeIsBeforeRestaurantMarginTime()){
         this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
+    }else{
+      this.isOpen =false;
     }
   }
 
