@@ -32,19 +32,14 @@ export class AboutPage {
     private geolocation: Geolocation, public cartProvider: CartProvider, storeProvider: StoreProvider) {
       this.store = this.navParams.get('store');
       this.cart = this.cartProvider.get();
-      storeProvider.getCurrentStoreFireBase(this.store).subscribe(result=> {
-        this.store = result;
-        console.log("MI STORE ",result);
-        this.canIopen = this.checkifCurrentTimeIsBeforeRestaurantMarginTime();
-        this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
-        this.geolocation.getCurrentPosition().then((resp) => {
-          let lat = resp.coords.latitude;
-          let long = resp.coords.longitude;
-          let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
-          this.store.distanceFromUser = this.financial(distanceCalulated);
-        });
+      this.canIopen = this.checkifCurrentTimeIsBeforeRestaurantMarginTime();
+      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+      this.geolocation.getCurrentPosition().then((resp) => {
+        let lat = resp.coords.latitude;
+        let long = resp.coords.longitude;
+        let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
+        this.store.distanceFromUser = this.financial(distanceCalulated);
       });
-
     }
 
   checkifCurrentTimeIsBeforeRestaurantMarginTime(){
@@ -127,7 +122,9 @@ export class AboutPage {
   }
 
   openTable(store) {
-      this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
+    if(this.checkifCurrentTimeIsBeforeRestaurantMarginTime()){
+        this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
+    }
   }
 
   goToMap(store) {
