@@ -47,7 +47,11 @@ export class AboutPage {
     var rightNow = moment();
     var rightNow = moment(rightNow, "HH:mm");
     var endTime = moment(this.store.closes, "hh:mm");
+    if(this.store.closes<this.store.open){
+      endTime.add(1, 'day');
+    }
     var maxTime = endTime.subtract(this.store.openTableMargin, 'minutes');
+
     var result = maxTime.diff(rightNow, 'minutes', true);
     return result>0;
   }
