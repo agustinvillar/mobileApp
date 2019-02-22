@@ -198,45 +198,33 @@ export class UserProvider {
 
   // login with google
   loginWithGoogle() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function() {
-  return firebase.auth().getRedirectResult();
-}).then((result) => {
-  // This gives you a Google Access Token.
-  // You can use it to access the Google API.
-  var token = result.credential.accessToken;
-  let userToSave = {
-    id: result.user.uid,
-    email: result.user.email,
-    name: result.user.displayName,
-    photoUrl: result.user.photoURL,
-    firstLogin: true,
-    favorites: [],
-    offerCupons: [],
-    notificationsEnabled : true,
-    mailSubscriptionEnabled : false,
-    emailVerified: true};
+    const provider = new firebase.auth.GoogleAuthProvider();
 
-  this.createUserIfNotExist(userToSave);
-  // ...
-}).catch((error: any) => {
-      console.log("El error es, ", error.message);
-      let alert = this.alertController.create({
-        title: 'Error',
-        subTitle: error,
-        buttons: ['OK']
-      });
-      alert.present();
+  firebase.auth().signInWithRedirect(provider).then( () => {
+    firebase.auth().getRedirectResult().then( result => {
+      // This gives you a Google Access Token.
+      // You can use it to access the Google API.
+      var token = result.credential.accessToken;
+      // The signed-in user info.
+      let userToSave = {
+      id: result.user.uid,
+      email: result.user.email,
+      name: result.user.displayName,
+      photoUrl: result.user.photoURL,
+      firstLogin: true,
+      favorites: [],
+      offerCupons: [],
+      notificationsEnabled : true,
+      mailSubscriptionEnabled : false,
+      emailVerified: true};
 
-      if (error.code == 'auth/account-exists-with-different-credential') {
-       // Save Facebook credential.
-       let facebookCred = error.credential;
-       // If you already know there is an existing Google account.
-       return this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
-       // Link Facebook credential to Google account.
-          return result.user.linkWithCredential(facebookCred);
-       });
-        }
+    this.createUserIfNotExist(userToSave);
+      console.log(token, userToSave);
+    }).catch(function(error) {
+      // Handle Errors here.
+      console.log(error.message);
     });
+  });
 }
 
   // create new user if not exist
