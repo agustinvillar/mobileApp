@@ -43,7 +43,7 @@ export class CheckoutLandingPage {
     console.log('el opening por parametro es en checkout', this.tableOpening);
     // storeProvider.getStore(this.tableOpening.storeId);
     this.isEditing = true;
-    orderProvider.getServedOrdersForTable(this.tableOpening).subscribe(ordersToPay => this.ordersToPay = ordersToPay);
+    orderProvider.getOrdersForTable(this.tableOpening).subscribe(ordersToPay => this.ordersToPay = ordersToPay);
   }
 
   mozo(){

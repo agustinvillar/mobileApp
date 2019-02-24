@@ -112,6 +112,7 @@
                 </ion-item>
                 <ion-item>
                   <div *ngFor="let order of tableOpening.orders" >
+                    <div *ngIf="order.status=='servido'">
                     <div *ngFor="let item of order.items" >
                       <div class="pull-left">
                         <p style="text-align: left;">{{ item.name}} &bull; {{ item.quantity}} Unidades</p>
@@ -120,6 +121,7 @@
                         <p style="text-align: left;">$ {{ item.subTotal}}</p>
                       </div>
                       <br>
+                    </div>
                     </div>
                   </div>
                 <div *ngIf="tableOpening.extras">
