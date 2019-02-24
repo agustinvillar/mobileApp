@@ -143,4 +143,8 @@ export class TableProvider {
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
+
+  getCurrentTableOpeningFireBase(tableOpening){
+      return this.afs.doc<TableOpening>('tableOpenings/' + tableOpening.id).valueChanges();
+  }
 }
