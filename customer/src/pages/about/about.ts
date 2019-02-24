@@ -188,7 +188,6 @@ export class AboutPage {
   }
 
   redirectInstagram(){
-
       window.open(this.store.instagram, '_system', 'location=no');
 
   }
