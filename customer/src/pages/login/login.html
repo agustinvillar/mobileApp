@@ -23,10 +23,10 @@
     </div>
 
     <div>
-      <button ion-button block color="fb-color"  (click)="loginWithFacebook()">
+      <button *ngIf="isDevice" ion-button block color="fb-color"  (click)="loginWithFacebook()">
         <span><ion-icon name="logo-facebook"></ion-icon> &nbsp;&nbsp;Facebook</span>
       </button>
-      <button ion-button block color="gg-color"  (click)="loginWithGoogle()">
+      <button *ngIf="isDevice" ion-button block color="gg-color"  (click)="loginWithGoogle()">
         <span ><ion-icon name="logo-google"></ion-icon> &nbsp;&nbsp;Google</span>
       </button>
 
