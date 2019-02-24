@@ -6,6 +6,7 @@ import { Cart } from "../../models/cart";
 import { UserProvider } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CartProvider } from "../../providers/cart/cart";
+import { PaymentProvider } from "../../providers/payment/payment";
 import { CartPage } from '../cart/cart';
 import { CloseTablePage } from '../closeTable/closeTable';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
@@ -40,7 +41,8 @@ export class CloseTableCheckoutPage {
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
-              public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController) {
+              public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
+            public paymentProvider: PaymentProvider) {
               this.tableOpening = this.navParasm.get('tableOpening');
               this.store = this.navParasm.get('store');
               this.propina = 10;
@@ -144,6 +146,7 @@ export class CloseTableCheckoutPage {
     }
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     this.tableProvider.closeTableOpening(this.tableOpening);
+    this.paymentProvider.add(this.user, this.tableOpening);
     this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
   }
 
