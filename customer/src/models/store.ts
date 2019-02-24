@@ -36,14 +36,21 @@ export class Store {
   distanceFromUser?: number;
   isActive?:boolean;
   isResto?:boolean;
+  isCeliac?:boolean;
+  isHyperTense?:boolean;
+  isDiabetic?:boolean;
   isTakeAway?:boolean;
   extras?: Array<Extra>;
   logoImage?:string;
   instagram?:string;
   twitter?:string;
   facebook?:string;
- facebookId?:number;
+  facebookId?:number;
   webPageLink?:string;
+  acceptedCards?:Array<string>;
+  payMethods?:Array<string>;
+  publicInPlace?: string;
+  moodInPlace?: string;
 
   constructor() {
   }
