@@ -127,6 +127,7 @@ export class CloseTableCheckoutPage {
     this.presentLoadingText();
     this.user.hasTableOpened = false;
 
+    this.paymentProvider.add(this.user, this.tableOpening);
     this.tableProvider.setTableFree(this.store,this.tableOpening.tableNumber);
     this.cartProvider.clearCart();
     console.log('voy a cerrar el opening');
@@ -146,7 +147,6 @@ export class CloseTableCheckoutPage {
     }
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     this.tableProvider.closeTableOpening(this.tableOpening);
-    this.paymentProvider.add(this.user, this.tableOpening);
     this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
   }
 

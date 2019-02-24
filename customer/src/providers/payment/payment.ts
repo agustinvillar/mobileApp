@@ -20,6 +20,7 @@ export class PaymentProvider {
   }
 
   add(user: User, tableOpening: TableOpening) {
+    console.log('grabo el payment desde provider');
         this.afs.collection<Payment>('payments').add({
           userId : this.userId,
           user : user,
@@ -27,7 +28,8 @@ export class PaymentProvider {
           mailSended : false,
           status : "Confirmed",
           totalToPay : tableOpening.totalToPay,
-          payMethod : tableOpening.payMethod
+          payMethod : tableOpening.payMethod,
+          date: tableOpening.closedAt
         });
   }
 
