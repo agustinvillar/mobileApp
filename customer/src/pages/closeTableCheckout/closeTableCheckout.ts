@@ -45,16 +45,15 @@ export class CloseTableCheckoutPage {
               this.store = this.navParasm.get('store');
               this.propina = 10;
               this.user = userProvider.getCurrentUser();
-              this.calculateTotalToPay();
+              // this.calculateTotalToPay();
               this.totalToPayWithPropina = this.totalToPay;
               this.propinaCalcuada = 0;
               tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
-              this.propina = 10;
-              if(this.tableOpening.extras){
-                for(let extra of this.tableOpening.extras){
-                this.extrasTotal +=  Number(extra.price);
-                }
-              }
+              // if(this.tableOpening.extras){
+              //   for(let extra of this.tableOpening.extras){
+              //   this.extrasTotal +=  Number(extra.price);
+              //   }
+              // }
               this.segmentChanged();
   }
 
