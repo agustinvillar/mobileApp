@@ -124,14 +124,14 @@ export class MyApp {
               try {
             this.msgService.initializeFirebase(user.id);
         } catch (error) {
-            console.log('fire push erro= ' + error);
+            console.log('fire push erro= ' + error.message);
         }
               if(this.userProvider.isMailVerified()){
                 this.user = user;
                 user.emailVerified= true;
                 this.userProvider.update(user);
                 this.userProvider.setCurrentUser(user);
-                if (this.user.firstLogin){
+                if (user.firstLogin){
                   this.nav.setRoot(HomeSelectorPage);
                 }
                 else{
@@ -154,7 +154,7 @@ export class MyApp {
                   this.unSubNoti();
               }
             } else {
-              this.logout();
+              //this.logout();
             }
           });
         } else {

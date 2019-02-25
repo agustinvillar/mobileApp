@@ -94,7 +94,7 @@
     <preference name="SplashShowOnlyFirstTime" value="false" />
     <allow-navigation href="http://192.168.1.42:8100" />
     <universal-links>
-        <host name="DYNAMIC_LINK_DOMAIN" scheme="https://morficustomer0ce86dae.page.link" />
+        <host name="DYNAMIC_LINK_DOMAIN" scheme="https://morficustomer0ce86dae.page.link/d38h" />
         <host name="AUTH_DOMAIN" scheme="comemosya.firebaseapp.com">
             <path url="/__/auth/callback" />
         </host>
@@ -122,7 +122,11 @@
     <plugin name="cordova-universal-links-plugin" spec="~1.2.1" />
     <plugin name="cordova-plugin-browsertab" spec="0.2.0" />
     <plugin name="cordova-plugin-inappbrowser" spec="3.0.0" />
-    <engine name="browser" spec="5.0.3" />
+    <plugin name="cordova-plugin-googleplus" spec="~7.0.0">
+        <variable name="REVERSED_CLIENT_ID" value="713407117701-7tdbud2qlk2r4kgdud9h27ftablcmc6b" />
+        <variable name="WEB_APPLICATION_CLIENT_ID" value="713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com" />
+    </plugin>
+    <engine name="browser" spec="^5.0.4" />
     <engine name="ios" spec="4.5.5" />
     <engine name="android" spec="6.4.0" />
 </widget>

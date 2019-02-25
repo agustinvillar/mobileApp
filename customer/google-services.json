@@ -42,6 +42,13 @@
             {
               "client_id": "713407117701-er87gsirsc9qqem5ni7qh5lbgokg6b36.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "713407117701-7tdbud2qlk2r4kgdud9h27ftablcmc6b.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.ionicframework.morfiCustomer0ce86dae"
+              }
             }
           ]
         },
