@@ -3,6 +3,7 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { Payment } from "../../models/payment";
 import { User } from "../../models/user";
 import { TableOpening } from "../../models/tableOpening";
+import moment from 'moment';
 
 @Injectable()
 export class PaymentProvider {
@@ -21,6 +22,8 @@ export class PaymentProvider {
 
   add(user: User, tableOpening: TableOpening) {
     console.log('grabo el payment desde provider');
+    let now = moment();
+    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
         this.afs.collection<Payment>('payments').add({
           userId : this.userId,
           user : user,
@@ -28,7 +31,8 @@ export class PaymentProvider {
           mailSended : false,
           status : "Confirmed",
           totalToPay : tableOpening.totalToPay,
-          payMethod : tableOpening.payMethod
+          payMethod : tableOpening.payMethod,
+          paymentDate: createdAt
         });
   }
 
