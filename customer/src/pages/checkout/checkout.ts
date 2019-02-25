@@ -91,17 +91,16 @@ export class CheckoutPage {
       alert.present();
       return false;
     }
-    console.log('Agrego la order a la apertura de mesa');
     if(this.extrasSeleccionados){
       for(let extra of this.extrasSeleccionados){
         this.tableOpening.extras.push(extra);
         totalToPay +=  Number(extra.price);
       }
     }
+    this.address = ""+this.tableOpening.tableNumber;
+    this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined);
     totalToPay +=this.cart.total;
-      console.log("EL TOTAL DESPUES",  this.tableOpening.totalToPay);
     this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay);
-        console.log("EL TOTAL DESPUES",  this.tableOpening.totalToPay);
     Swal({
       type: 'success',
       title: 'Tu pedido fue realizado!',

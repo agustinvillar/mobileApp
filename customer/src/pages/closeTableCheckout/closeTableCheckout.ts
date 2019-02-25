@@ -45,15 +45,9 @@ export class CloseTableCheckoutPage {
               this.store = this.navParasm.get('store');
               this.propina = 10;
               this.user = userProvider.getCurrentUser();
-              // this.calculateTotalToPay();
+              this.calculateTotalToPay();
               this.totalToPayWithPropina = this.totalToPay;
               this.propinaCalcuada = 0;
-              tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
-              // if(this.tableOpening.extras){
-              //   for(let extra of this.tableOpening.extras){
-              //   this.extrasTotal +=  Number(extra.price);
-              //   }
-              // }
               this.segmentChanged();
   }
 
@@ -63,7 +57,6 @@ export class CloseTableCheckoutPage {
       if (this.tableOpening.orders[i].items.length > 0 && this.tableOpening.orders[i].status=="servido"){
           totalToPay= totalToPay + this.tableOpening.orders[i].items[0].subTotal;
       }
-
     }
     return this.totalToPay = totalToPay;
   }
