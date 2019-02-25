@@ -10,7 +10,7 @@ export class Payment {
   payMethod?: string;
   confirmationCode?: string;
   status?: string;
-  date?: string;
+  paymentDate?: string;
   mailSended?: boolean;
 
   constructor() {

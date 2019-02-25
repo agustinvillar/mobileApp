@@ -28,8 +28,7 @@ export class PaymentProvider {
           mailSended : false,
           status : "Confirmed",
           totalToPay : tableOpening.totalToPay,
-          payMethod : tableOpening.payMethod,
-          date: tableOpening.closedAt
+          payMethod : tableOpening.payMethod
         });
   }
 
