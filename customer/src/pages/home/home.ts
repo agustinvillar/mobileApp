@@ -103,7 +103,6 @@ export class HomePage {
             console.log("Redirigiendo al landingPage desde Home",openedTable);
             this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
           }
-
         });
       }
       console.log("verificado por mail : " , userProvider.isMailVerified());
@@ -360,6 +359,9 @@ export class HomePage {
         var endTime = moment(store.closes, "hh:mm");
         if(!store.openTableMargin){
           store.openTableMargin = 60;
+        }
+        if(store.closes<store.open){
+          endTime.add(1, 'day');
         }
         var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
         var result = maxTime.diff(rightNow, 'minutes', true);
