@@ -47,6 +47,7 @@ export class TableOpeningLandingPage {
                 this.store = this.navParasm.get('store');
                 this.tableNumber = this.navParasm.get('table');
                 this.tableOpened = this.navParasm.get('tableOpening');
+                // tableProvider.getCurrentTableOpeningFireBase(this.tableOpened).subscribe(result=> this.tableOpened = result);
                 this.user = userProvider.getCurrentUser();
                 this.user.hasTableOpened = true;
                 userProvider.update(this.user);
@@ -63,7 +64,7 @@ export class TableOpeningLandingPage {
                   this.ordersToPay = [];
                 }
                 else{
-                  orderProvider.getServedOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.ordersToPay = ordersToPay);
+                  orderProvider.getOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.tableOpened.orders= ordersToPay);
                 }
                 this.cart = this.cartProvider.get();
   }
@@ -108,43 +109,85 @@ export class TableOpeningLandingPage {
         this.store = this.tableOpened.storeId;
       }
     }
-    if(this.tableOpened.orders.length){
+    var notServedAmount = this.checkIfPendingOrders();
+    var ordersLength = this.tableOpened.orders.length;
+    console.log(notServedAmount);
+    if(notServedAmount>0){
       Swal({
-        type: 'question',
-        title: 'Cierre de Mesa',
-        html: 'Seguro de cerrar tu mesa?',
+        type: 'warning',
+        title: 'Alguno de sus pedidos no ha sido servido aun',
         showCancelButton: true,
         showConfirmButton: true,
         reverseButtons: true,
         cancelButtonText: 'Cancelar',
         cancelButtonColor: '#f14c13',
         confirmButtonColor: '#4abdac',
-        confirmButtonText: 'Cerrar Mesa',
+        confirmButtonText: 'Continuar',
       }).then((result) => {
         if(result.value){
-          this.nav.push(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened});
+          if(ordersLength && ordersLength!=notServedAmount){
+           this.presentCloseTableQuestionSwal();
+          }else{
+           this.presentNoConsumptionSwal();
+          }
         }
       });
     }else{
-      Swal({
-        type: 'question',
-        title: 'Cierre de Mesa',
-        html: 'No se ha consumido nada, la mesa se cerrará automaticamente',
-        showCancelButton: true,
-        showConfirmButton: true,
-        reverseButtons: true,
-        cancelButtonText: 'Cancelar',
-        cancelButtonColor: '#f14c13',
-        confirmButtonColor: '#4abdac',
-        confirmButtonText: 'Cerrar Mesa',
-      }).then((result) => {
-        if(result.value){
-          this.closeTableWithOutOrders();
-          this.presentCloseTableConfirmation();
-          this.nav.push(HomePage);
-        }
-      });
+      if(ordersLength){
+       this.presentCloseTableQuestionSwal();
+      }else{
+       this.presentNoConsumptionSwal();
+      }
     }
+  }
+  checkIfPendingOrders(){
+    var count = 0;
+    for(let i = 0; i < this.tableOpened.orders.length; i++){
+      if(this.tableOpened.orders[i].status!="servido"){
+        count++;
+      }
+    }
+      return count;
+  }
+
+  presentCloseTableQuestionSwal(){
+    Swal({
+      type: 'question',
+      title: 'Cierre de Mesa',
+      html: 'Seguro de cerrar tu mesa?',
+      showCancelButton: true,
+      showConfirmButton: true,
+      reverseButtons: true,
+      cancelButtonText: 'Cancelar',
+      cancelButtonColor: '#f14c13',
+      confirmButtonColor: '#4abdac',
+      confirmButtonText: 'Cerrar Mesa',
+    }).then((result) => {
+      if(result.value){
+        this.nav.push(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened});
+      }
+    });
+  }
+
+  presentNoConsumptionSwal(){
+    Swal({
+      type: 'question',
+      title: 'Cierre de Mesa',
+      html: 'No se ha consumido nada, la mesa se cerrará automaticamente',
+      showCancelButton: true,
+      showConfirmButton: true,
+      reverseButtons: true,
+      cancelButtonText: 'Cancelar',
+      cancelButtonColor: '#f14c13',
+      confirmButtonColor: '#4abdac',
+      confirmButtonText: 'Cerrar Mesa',
+    }).then((result) => {
+      if(result.value){
+        this.closeTableWithOutOrders();
+        this.presentCloseTableConfirmation();
+        this.nav.push(HomePage);
+      }
+    });
   }
     presentCloseTableConfirmation(){
       let toast = this.toastCtrl.create({

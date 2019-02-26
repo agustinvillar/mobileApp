@@ -138,6 +138,7 @@ export class TableOpeningPage {
         tableOpening.closed= false;
         tableOpening.openedAt= createdAt;
         tableOpening.orders= [];
+        tableOpening.totalToPay = 0;
       //let opening = this.tableProvider.registerTableOpening(store, '', this.tableNumber, this.customerNumber, this.customberObservations);
       this.tableProvider.setTableinUse(store,this.tableNumber);
     //  this.nav.setRoot(TableOpeningLandingPage, {store: store, table: this.tableNumber});

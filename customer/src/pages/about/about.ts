@@ -27,6 +27,9 @@ export class AboutPage {
   cart: Cart;
   isOpen : boolean = true;
   canIopen: boolean = false;
+  hideElLugar : boolean = true;
+  hideFoods: boolean = true;
+  hideServices: boolean = true;
   public map: any;
 
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,public alertCtrl: AlertController,
@@ -210,7 +213,6 @@ export class AboutPage {
   }
 
   redirectInstagram(){
-
       window.open(this.store.instagram, '_system', 'location=no');
 
   }
@@ -233,5 +235,17 @@ export class AboutPage {
 
     redirectTwitter(){
          window.open(this.store.twitter, '_system', 'location=no');
+      }
+
+      showElLugar(){
+        this.hideElLugar= !this.hideElLugar;
+      }
+
+      showFoods(){
+        this.hideFoods = !this.hideFoods;
+      }
+
+      showServices(){
+        this.hideServices = !this.hideServices;
       }
 }

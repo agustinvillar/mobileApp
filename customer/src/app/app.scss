@@ -123,6 +123,21 @@
   color: color($colors, green);
 }
 
+.text-12xGreenBold {
+  font-size: 1.2em;
+  font-weight: bold;
+  color: color($colors, green);
+}
+.text-12xYellowBold {
+  font-size: 1.2em;
+  font-weight: bold;
+  color: color($colors, yellow);
+}
+.text-12xRedBold {
+  font-size: 1.2em;
+  font-weight: bold;
+  color: color($colors, red);
+}
 
 .text-1.1xPrimary {
   font-size: 1.1em;
