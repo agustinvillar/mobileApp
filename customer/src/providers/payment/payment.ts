@@ -24,15 +24,19 @@ export class PaymentProvider {
     console.log('grabo el payment desde provider');
     let now = moment();
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    let topening = JSON.parse(JSON.stringify(tableOpening));
         this.afs.collection<Payment>('payments').add({
           userId : this.userId,
           user : user,
-          tableOpening : tableOpening,
+          tableOpening : topening,
           mailSended : false,
           status : "Confirmed",
           totalToPay : tableOpening.totalToPay,
           payMethod : tableOpening.payMethod,
           paymentDate: createdAt
+        })
+        .catch((err) => {
+            console.log(err.message); // something bad happened
         });
   }
 
