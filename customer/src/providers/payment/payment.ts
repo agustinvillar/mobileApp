@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Payment } from "../../models/payment";
 import { User } from "../../models/user";
+import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 
@@ -10,9 +11,7 @@ export class PaymentProvider {
   private userId: string;
   private paymentCollection: AngularFirestoreCollection<Payment>;
 
-  constructor(public afs: AngularFirestore) {
-
-  }
+  constructor(public afs: AngularFirestore) {}
 
   init(userId) {
     this.userId = userId;
@@ -21,7 +20,6 @@ export class PaymentProvider {
   }
 
   add(user: User, tableOpening: TableOpening) {
-    console.log('grabo el payment desde provider');
     let now = moment();
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     let topening = JSON.parse(JSON.stringify(tableOpening));
@@ -33,10 +31,31 @@ export class PaymentProvider {
           status : "Confirmed",
           totalToPay : tableOpening.totalToPay,
           payMethod : tableOpening.payMethod,
-          paymentDate: createdAt
+          paymentDate: createdAt,
+          type: "tableOpening"
         })
         .catch((err) => {
-            console.log(err.message); // something bad happened
+            console.log(err.message);
+        });
+  }
+
+  addTA(user: User, taOpening: TakeAwayOpening) {
+    let now = moment();
+    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    let topening = JSON.parse(JSON.stringify(taOpening));
+        this.afs.collection<Payment>('payments').add({
+          userId : this.userId,
+          user : user,
+          taOpening : topening,
+          mailSended : false,
+          status : "Confirmed",
+          totalToPay : taOpening.totalToPay,
+          payMethod : taOpening.payMethod,
+          paymentDate: createdAt,
+          type: "takeAway"
+        })
+        .catch((err) => {
+            console.log(err.message);
         });
   }
 
@@ -49,5 +68,4 @@ export class PaymentProvider {
       });
     });
   }
-
 }

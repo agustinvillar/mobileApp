@@ -31,7 +31,7 @@ export class CloseTableCheckoutPage {
   tableOpening: TableOpening;
   totalToPay = 0;
   hideDetail = true;
-  payMethod='';
+  payMethod ='';
   propina: any;
   extrasTotal: number = 0;
   propinaCalcuada: any;
