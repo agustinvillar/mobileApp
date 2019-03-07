@@ -462,22 +462,27 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const orders = original.tableOpening.orders;
   const restaurant = orders[0].store.name;
   const time = original.paymentDate;
-
-  var body = `<!DOCTYPE html><html><head> <meta charset="utf-8"> <meta http-equiv="x-ua-compatible" content="ie=edge"> <title>Email Receipt</title> <meta name="viewport" content="width=device-width, initial-scale=1"> <style type="text/css"> body, table, td, a { -ms-text-size-adjust: 100%; /* 1 */ -webkit-text-size-adjust: 100%; /* 2 */ } table, td { mso-table-rspace: 0pt; mso-table-lspace: 0pt; } img { -ms-interpolation-mode: bicubic; } a[x-apple-data-detectors] { font-family: inherit !important; font-size: inherit !important; font-weight: inherit !important; line-height: inherit !important; color: inherit !important; text-decoration: none !important; } div[style*="margin: 16px 0;"] { margin: 0 !important; } body { width: 100% !important; height: 100% !important; padding: 0 !important; margin: 0 !important; } table { border-collapse: collapse !important; } a { color: #1a82e2; } img { height: auto; line-height: 100%; text-decoration: none; border: 0; outline: none; } </style></head><body style="background-color: #f14c13;"> <div class="preheader" style="display: none; max-width: 0; max-height: 0; overflow: hidden; font-size: 1px; line-height: 1px; color: #fff; opacity: 0;"> </div> <table border="0" cellpadding="0" cellspacing="0" width="100%"> <tr> <td align="center" bgcolor="#f14c13"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="center" valign="top" style="padding: 36px 24px;"> <img src="../../customer/src/assets/img/ionic.png" alt="Logo" border="0" width="200" style="display: block; width: 200px; max-width: 200px; min-width: 48px;"> </td> </tr> </table> </td> </tr> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="left" bgcolor="#ffffff" style="padding: 36px 24px 0; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; border-top: 3px solid #d4dadf;"> <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -1px; line-height: 48px;">Hola ${displayName} Gracias por usar Morfi!</h1> </td> </tr> </table> </td> </tr> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="left" bgcolor="#ffffff" style="padding: 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"> <p style="margin: 0;">Su recibo para la orden realizada el: ${time} en ${restaurant}:</p> </td> </tr> <tr> <td align="left" bgcolor="#ffffff" style="padding: 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"> <table border="0" cellpadding="0" cellspacing="0" width="100%">`;
+  const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/morfiLogo.png?alt=media&token=ba2599a8-268b-467f-a233-85aa67bf9caf";
+  var header = `Hola ${displayName} Gracias por usar Morfi!`;
+  var detail = `Su recibo para la orden realizada el: ${time} en ${restaurant}:`;
+  var tableCol1 =  ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
+  var tableCol2 = `</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
+  var body = `<!DOCTYPE html><html><head> <meta charset="utf-8"> <meta http-equiv="x-ua-compatible" content="ie=edge"> <title>Email Receipt</title> <meta name="viewport" content="width=device-width, initial-scale=1"> <style type="text/css"> body, table, td, a { -ms-text-size-adjust: 100%; /* 1 */ -webkit-text-size-adjust: 100%; /* 2 */ } table, td { mso-table-rspace: 0pt; mso-table-lspace: 0pt; } img { -ms-interpolation-mode: bicubic; } a[x-apple-data-detectors] { font-family: inherit !important; font-size: inherit !important; font-weight: inherit !important; line-height: inherit !important; color: inherit !important; text-decoration: none !important; } div[style*="margin: 16px 0;"] { margin: 0 !important; } body { width: 100% !important; height: 100% !important; padding: 0 !important; margin: 0 !important; } table { border-collapse: collapse !important; } a { color: #1a82e2; } img { height: auto; line-height: 100%; text-decoration: none; border: 0; outline: none; } </style></head><body style="background-color: #f14c13;"> <div class="preheader" style="display: none; max-width: 0; max-height: 0; overflow: hidden; font-size: 1px; line-height: 1px; color: #fff; opacity: 0;"> </div> <table border="0" cellpadding="0" cellspacing="0" width="100%"> <tr> <td align="center" bgcolor="#f14c13"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="center" valign="top" style="padding: 36px 24px;"> <img src=${logo} alt="Logo" border="0" width="200" style="display: block; width: 200px; max-width: 200px; min-width: 48px;"> </td> </tr> </table> </td> </tr> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="left" bgcolor="#ffffff" style="padding: 36px 24px 0; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; border-top: 3px solid #d4dadf;"> <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -1px; line-height: 48px;">${header}</h1> </td> </tr> </table> </td> </tr> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="left" bgcolor="#ffffff" style="padding: 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"> <p style="margin: 0;">${detail}</p> </td> </tr> <tr> <td align="left" bgcolor="#ffffff" style="padding: 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"> <table border="0" cellpadding="0" cellspacing="0" width="100%">`;
 
   for (var i = 0; i < orders.length; i++) {
-    for (var j = 0; j < orders[i].items.length; j++) {
-
+    for (var j = 0; j < orders[i].items.length; j++){
+      if(orders[i].status=='servido'){
        if(orders[i].items[j].size!=null){
-          body+= ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`+ orders[i].items[j].name+` x`+orders[i].items[j].quantity+` <i>`+orders[i].items[j].size.name+`</i></td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">$`+orders[i].items[j].subTotal+`</td></tr>`;
+          body+= tableCol1 + orders[i].items[j].name+` x`+orders[i].items[j].quantity+` <i>`+orders[i].items[j].size.name+`</i>`+ tableCol2+`$`+orders[i].items[j].price*+orders[i].items[j].quantity+`</td></tr>`;
        }else{
-          body+= ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`+ orders[i].items[j].name+` x`+orders[i].items[j].quantity+`</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">$`+orders[i].items[j].subTotal+`</td></tr>`;
+          body+=  tableCol1 +  orders[i].items[j].name+` x`+orders[i].items[j].quantity+ tableCol2+`$`+orders[i].items[j].price*+orders[i].items[j].quantity+`</td></tr>`;
        }
        if(orders[i].items[j].variations!=null){
          for(var h = 0; h<orders[i].items[j].variations.length;h++){
-            body+= ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`+orders[i].items[j].variations[h].name+`</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">$`+orders[i].items[j].variations[h].price+`</td></tr>`;
+            body+=  tableCol1 + orders[i].items[j].variations[h].name+ tableCol2+`$`+orders[i].items[j].variations[h].price+`</td></tr>`;
          }
-       }
+        }
+      }
     }
   }
 
@@ -486,17 +491,17 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   if(extras!=null){
     for (var i = 0; i < extras.length; i++) {
           if(extras[i].price>0){
-            body+= ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`+extras[i].name+`</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">$`+extras[i].price+`</td></tr>`;
+            body+=  tableCol1 +extras[i].name+ tableCol2+`$`+extras[i].price+`</td></tr>`;
          }
       }
   }
   if(original.tableOpening.propina!=null && original.tableOpening.propina>0){
-      body+= ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">propina:</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">$`+original.tableOpening.propina+`</td></tr>`;
+      body+=  tableCol1 +` propina:` + tableCol2 +`$`+original.tableOpening.propina+`</td></tr>`;
   }
   if( original.tableOpening.offerCupon!=null){
-    body+= ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">DESCUENTO:`+original.tableOpening.offerCupon.code+`</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">-$`+original.tableOpening.discountAmmount+`</td></tr>`;
+    body+=  tableCol1 +`DESCUENTO:`+original.tableOpening.offerCupon.code+ tableCol2 +`-$`+original.tableOpening.discountAmmount+`</td></tr>`;
   }
-  body+= ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><b>TOTAL:</b></td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">$`+original.tableOpening.totalToPay+`</td></tr>`;
+  body+=  tableCol1 +`<b>TOTAL:</b>`+ tableCol2 +`$`+original.tableOpening.totalToPay+`</td></tr>`;
 
   const mailOptions = {
     from: `${APP_NAME} <noreply@firebase.com>`,
@@ -504,7 +509,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   };
   body +=  " </table> </td> </tr> </table></body></html>";
   // The user unsubscribed to the newsletter.
-  mailOptions.subject = 'Tu compra por Morfi!';
+  mailOptions.subject = 'Recibo de tu compra por Morfi!';
   mailOptions.html = body;
   return mailTransport.sendMail(mailOptions);
 

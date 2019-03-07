@@ -80,6 +80,7 @@ export class CheckoutPage {
   // place order button click
   buy() {
     // need to validate the address
+    let totalToPay = 0;
     if (this.tableOpening.tableNumber < 0|| this.tableOpening.tableNumber == null) {
       // show alert
       let alert = this.alertController.create({
@@ -90,14 +91,17 @@ export class CheckoutPage {
       alert.present();
       return false;
     }
-    console.log('Agrego la order a la apertura de mesa');
     if(this.extrasSeleccionados){
       for(let extra of this.extrasSeleccionados){
         this.tableOpening.extras.push(extra);
+        this.cart.total +=  Number(extra.price);
       }
     }
     this.address = ""+this.tableOpening.tableNumber;
+    totalToPay += Number(this.cart.total);
+    console.log("cart total 3",  totalToPay);
     this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined);
+    this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay);
     Swal({
       type: 'success',
       title: 'Tu pedido fue realizado!',

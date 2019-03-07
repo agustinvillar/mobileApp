@@ -3,6 +3,7 @@ import { NavController, AlertController, NavParams,ModalController } from 'ionic
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
+import { Extra } from "../../models/extra";
 import { UserProvider } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CartProvider } from "../../providers/cart/cart";
@@ -47,17 +48,12 @@ export class CloseTableCheckoutPage {
               this.tableOpening = this.navParasm.get('tableOpening');
               this.store = this.navParasm.get('store');
               this.propina = 10;
+              this.extrasTotal= 0;
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
+              console.log("cart total 3",  this.totalToPay);
               this.totalToPayWithPropina = this.totalToPay;
               this.propinaCalcuada = 0;
-              tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
-              this.propina = 10;
-              if(this.tableOpening.extras){
-                for(let extra of this.tableOpening.extras){
-                this.extrasTotal +=  Number(extra.price);
-                }
-              }
               this.segmentChanged();
               this.loading  = this.loadingCtrl.create({
                  content: 'Confirmando Pago...'
@@ -70,9 +66,13 @@ export class CloseTableCheckoutPage {
       if (this.tableOpening.orders[i].items.length > 0 && this.tableOpening.orders[i].status=="servido"){
           totalToPay= totalToPay + this.tableOpening.orders[i].items[0].subTotal;
       }
-
     }
-    return this.totalToPay = totalToPay;
+    if(this.tableOpening.extras){
+      for(let extra of this.tableOpening.extras){
+          this.extrasTotal+= Number(extra.price);
+      }
+    }
+    this.totalToPay = totalToPay;
   }
 
   feedback(store){
@@ -92,6 +92,7 @@ export class CloseTableCheckoutPage {
       let auxNumb = (this.totalToPay * this.propina)/100;
       this.propinaCalcuada = auxNumb;
       this.totalToPayWithPropina = this.totalToPay + auxNumb + this.extrasTotal;
+      this.propina = auxNumb;
     }
   }
 
@@ -136,16 +137,15 @@ export class CloseTableCheckoutPage {
     //this.presentPaymentConfirmation();
     if (this.promotionalCode != undefined){
       this.tableOpening.discountAmmount = this.discountAmmount;
-      this.tableOpening.propina = this.totalToPayWithPropina - this.totalToPay;
       this.tableOpening.subTotal = this.totalToPay + this.discountAmmount;
       this.tableOpening.offerCupon = this.promotionalCode;
       this.removePromotionalCode();
     }
     else{
       this.tableOpening.discountAmmount = 0;
-      this.tableOpening.propina = this.totalToPayWithPropina - this.totalToPay;
       this.tableOpening.subTotal = this.totalToPay;
     }
+    this.tableOpening.propina = this.propina;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     if (this.payMethod == "efectivo"){
       this.tableProvider.closeTableOpening(this.tableOpening)

@@ -137,6 +137,12 @@ export class TableProvider {
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
+  setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number){
+    console.log("cart total 4",  totalToPay);
+    tableOpening.totalToPay += totalToPay;
+    let data = JSON.parse(JSON.stringify(tableOpening));
+    return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
+  }
 
   askForWaiter(tableOpening: TableOpening){
     tableOpening.waiterNeeded = true;
