@@ -6,6 +6,9 @@ import { SplashScreen } from '@ionic-native/splash-screen';
 import { Firebase } from '@ionic-native/firebase';
 import { AngularFireAuth } from "angularfire2/auth/auth";
 import { FCM } from '@ionic-native/fcm';
+import { FcmProvider } from '../providers/fcm/fcm';
+import { Subject } from 'rxjs/Subject';
+import { tap } from 'rxjs/operators';
 import { mobiscroll } from '@mobiscroll/angular';
 mobiscroll.settings = {
     theme: 'ios'
@@ -100,14 +103,28 @@ export class MyApp {
   constructor(public platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
               public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM, public firebase: Firebase,
-            public toastCtrl: ToastController, public msgService: MessagingProvider) {
+              public toastCtrl: ToastController, public msgService: MessagingProvider, fcmProvider: FcmProvider) {
     platform.ready().then(() => {
+
+      fcmProvider.getToken();
 
       statusBar.styleDefault();
       //this.pushsetup();
       splashScreen.hide();
       // this.registerToken();
       // this.getNotifications();
+
+      fcmProvider.listenToNotifications().pipe(
+        tap(msg => {
+          // show a toast
+          const toast = this.toastCtrl.create({
+            message: msg.body,
+            duration: 3000
+          });
+          toast.present();
+        })
+      )
+      .subscribe()
 
       // check for auth status
       afAuth.authState.subscribe(authData => {
