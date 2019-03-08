@@ -92,7 +92,6 @@ export class CloseTableCheckoutPage {
       let auxNumb = (this.totalToPay * this.propina)/100;
       this.propinaCalcuada = auxNumb;
       this.totalToPayWithPropina = this.totalToPay + auxNumb + this.extrasTotal;
-      this.propina = auxNumb;
     }
   }
 
@@ -145,7 +144,7 @@ export class CloseTableCheckoutPage {
       this.tableOpening.discountAmmount = 0;
       this.tableOpening.subTotal = this.totalToPay;
     }
-    this.tableOpening.propina = this.propina;
+    this.tableOpening.propina = (this.totalToPay * this.propina)/100;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     if (this.payMethod == "efectivo"){
       this.tableProvider.closeTableOpening(this.tableOpening)
