@@ -11,6 +11,7 @@ import { BookingProvider } from "../booking/booking";
 import { TableProvider } from "../table/table";
 import { TakeAwayOpeningProvider } from "../takeAway/takeAway";
 import { OfferCuponProvider } from "../offerCupon/offerCupon";
+import { PaymentProvider } from "../payment/payment";
 //import { TableMovementsProvider } from "../tableMovements/tableMovements";
 import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
@@ -37,8 +38,8 @@ export class UserProvider {
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
               public tableProvider: TableProvider, public notificationProvider: NotificationProvider,
               public newCategoryProvider: NewCategoryProvider, public alertController: AlertController, public offerCuponProvider: OfferCuponProvider,
-              public takeAwayProvider: TakeAwayOpeningProvider) {
-    this.userCollection = this.afs.collection<User>('admins');
+              public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider) {
+    this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
   }
 
@@ -127,6 +128,7 @@ console.log('auth user ', this.authUser);
   }
 
   update(user: User) {
+    this.currentUser = user;
     return this.afs.doc<User>('customers/' + this.authUser.uid).update(user);
   }
 
@@ -145,6 +147,7 @@ console.log('auth user ', this.authUser);
     this.orderProvider.init(authData.uid);
     this.tableProvider.init(authData.uid);
     this.takeAwayProvider.init(authData.uid);
+    this.paymentProvider.init(authData.uid);
     //this.tableMovementsProvider.init(authData.uid);
     this.bookingProvider.init(authData.uid);
     this.notificationProvider.init(authData.uid);

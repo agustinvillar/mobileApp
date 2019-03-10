@@ -184,8 +184,6 @@ export class TableOpeningLandingPage {
     }).then((result) => {
       if(result.value){
         this.closeTableWithOutOrders();
-        this.presentCloseTableConfirmation();
-        this.nav.push(HomePage);
       }
     });
   }
@@ -200,8 +198,22 @@ export class TableOpeningLandingPage {
 
     closeTableWithOutOrders(){
     this.user.hasTableOpened = false;
-    this.tableProvider.setTableFree(this.store,this.tableOpened.tableNumber);
-    this.cartProvider.clearCart();
-    this.tableProvider.closeTableOpening(this.tableOpened);
+    this.tableProvider.setTableFree(this.store,this.tableOpened.tableNumber)
+    .then((res) => {
+          (this.userProvider.update(this.user));
+      })
+      .then((res) => {
+            this.cartProvider.clearCart();
+        })
+        .then((res) => {
+              this.tableProvider.closeTableOpening(this.tableOpened);
+          })
+          .then((res) => {
+                this.presentCloseTableConfirmation();
+                this.nav.push(HomePage);
+            })
+          .catch((err) => {
+                console.log(err.message); // something bad happened
+            });
   }
 }
