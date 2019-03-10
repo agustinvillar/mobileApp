@@ -39,7 +39,7 @@ export class UserProvider {
               public tableProvider: TableProvider, public notificationProvider: NotificationProvider,
               public newCategoryProvider: NewCategoryProvider, public alertController: AlertController, public offerCuponProvider: OfferCuponProvider,
               public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider) {
-    this.userCollection = this.afs.collection<User>('admins');
+    this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
   }
 
@@ -128,6 +128,7 @@ console.log('auth user ', this.authUser);
   }
 
   update(user: User) {
+    this.currentUser = user;
     return this.afs.doc<User>('customers/' + this.authUser.uid).update(user);
   }
 

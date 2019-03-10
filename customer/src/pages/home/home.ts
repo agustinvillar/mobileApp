@@ -92,11 +92,9 @@ export class HomePage {
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
       this.user = userProvider.getCurrentUser();
-      console.log("voy a cargar fijarme si tiene mesa abierta");
         if (this.user.hasTableOpened){
 
           loading.dismiss();
-          console.log("tiene mesa abierta");
           //Agarrar el table openingn y despues mandar al langing page
           tableProdiver.allTheOpenings().take(1).subscribe(snapshot => {
             this.tablesOpened = snapshot;
@@ -110,7 +108,6 @@ export class HomePage {
         }
         else
         {
-          console.log("voy a cargar la lista de restos");
           loading.dismiss();
           let loadingResto = this.loadingCtrl.create({
             content: 'Cargando Restaurantes...'
@@ -335,25 +332,18 @@ export class HomePage {
             this.stores[key].distanceFromUser = this.financial(distanceCalulated);
             // let storeLatLng = {lat: this.stores[key].lat, lng: this.stores[key].long};
             //bring favorites
-            console.log("store ", this.stores[key]);
             this.calculateBookingHours(this.stores[key]);
 
             if (this.user.favorites != undefined && this.user.favorites.length > 0){
               this.stores[key].isFav = this.user.favorites.includes(value.id);
             }
             categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
-
-            console.log("distancia ,",this.stores[key].distanceFromUser <= 0.1);
-
-            console.log("disponible ,",this.stores[key].hasAvailability == true);
             if (this.stores[key].distanceFromUser <= 0.1  && this.stores[key].hasAvailability == true){
-              console.log("se guarda ,",this.stores[key]);
               this.storesToOpenTable.push(this.stores[key]);
             }
 
           });
 
-          console.log("stores para abrir mesa ,",this.storesToOpenTable);
         });
         if (loading != undefined){
           loading.dismiss();
@@ -388,8 +378,6 @@ export class HomePage {
             tablesCapacity.push(element);
           }
         });
-
-        console.log("capacidades ", tablesCapacity);
       }
 
       distance(lat1, lon1, lat2, lon2) {
