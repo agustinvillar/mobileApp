@@ -271,38 +271,40 @@ initializeFirebaseIOS() {
     this.notiSubcriber = this.notificationProvider.all().subscribe(records => {
       console.log('notifications', records);
       // Only listen for new notifcation
-      if (records.length > notiCount && !this.isShowing) {
-        this.isShowing = true;
-        // show the notifications
+      if ( records != undefined && records.length > 0){
+        if (records.length > notiCount && !this.isShowing) {
+          this.isShowing = true;
+          // show the notifications
 
-        alert = this.alertCtrl.create({
-          title: 'Pedido Actualizado!',
-          subTitle:  records.length + ' ordenes han sido actualizadas.',
-          buttons: [
-            {
-              text: 'Ver',
-              handler: data => {
-                this.nav.setRoot(OrdersPage);
-                // remove this notifications
-                this.notificationProvider.removeAll(records);
-                this.isShowing = false;
+          alert = this.alertCtrl.create({
+            title: 'Pedido Actualizado!',
+            subTitle:  records.length + ' ordenes han sido actualizadas.',
+            buttons: [
+              {
+                text: 'Ver',
+                handler: data => {
+                  this.nav.setRoot(OrdersPage);
+                  // remove this notifications
+                  this.notificationProvider.removeAll(records);
+                  this.isShowing = false;
+                }
+              },
+              {
+                text: 'Cerrar',
+                handler: data => {
+                  this.notificationProvider.removeAll(records);
+                  this.isShowing = false;
+                }
               }
-            },
-            {
-              text: 'Cerrar',
-              handler: data => {
-                this.notificationProvider.removeAll(records);
-                this.isShowing = false;
-              }
-            }
-          ]
-        });
-        alert.present();
-      }else{
-      alert.data.subTitle =records.length + ' ordenes han sido actualizadas.';
+            ]
+          });
+          alert.present();
+        }else{
+        alert.data.subTitle =records.length + ' ordenes han sido actualizadas.';
+        }
+
+        notiCount = records.length;
       }
-
-      notiCount = records.length;
     });
   }
 
