@@ -38,6 +38,7 @@ export class TableProvider {
 
   setCurrentTableOpening(tableOpening: TableOpening){
     this.currentTableOpening = tableOpening;
+    return true;
   }
 
 //TODO: ESTO HAY QUE CORREGIRLO URGENTE. HAY QUE NOTIFICAR A LA APP ADMIN Y MANDARLE EL NUMERO DE MESA A ABRIR!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -66,7 +67,7 @@ export class TableProvider {
     let data = JSON.parse(JSON.stringify(tableOpening));
     console.log("creo el opening ", tableOpening);
 
-    this.afs.collection<TableOpening>('tableOpenings').add(data)
+    return this.afs.collection<TableOpening>('tableOpenings').add(data)
     .then(docRef => {
     console.log("Document written with ID: ", docRef.id);
     tableOpening.id = docRef.id;
@@ -75,7 +76,6 @@ export class TableProvider {
     this.afs.doc('tableOpenings/' + docRef.id).update(data);
     });
 
-    return tableOpening;
   }
 
   closeTableOpening(tableOpening: TableOpening){
@@ -134,6 +134,11 @@ export class TableProvider {
 
   setTableOpeningTotalToPay(tableOpening: TableOpening, totalToPay: number){
     tableOpening.totalToPay = totalToPay;
+    let data = JSON.parse(JSON.stringify(tableOpening));
+    return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
+  }
+  setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number){
+    tableOpening.totalToPay += totalToPay;
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }

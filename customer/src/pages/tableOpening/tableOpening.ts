@@ -138,13 +138,18 @@ export class TableOpeningPage {
         tableOpening.closed= false;
         tableOpening.openedAt= createdAt;
         tableOpening.orders= [];
-      //let opening = this.tableProvider.registerTableOpening(store, '', this.tableNumber, this.customerNumber, this.customberObservations);
-      this.tableProvider.setTableinUse(store,this.tableNumber);
-    //  this.nav.setRoot(TableOpeningLandingPage, {store: store, table: this.tableNumber});
-      this.tableProvider.registerTableOpening(store, tableOpening);
-      //  .subscribe(tableOpening => this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening}));
-      console.log("este es el store que mando...", store);
-      this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening});
+        tableOpening.totalToPay = 0;
+        
+      this.tableProvider.registerTableOpening(store, tableOpening)
+      .then((res) => {
+          this.tableProvider.setTableinUse(store,this.tableNumber);
+      })
+      .then((res) => {
+          this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening});
+      })
+      .catch((err) => {
+          console.log(err.message); // something bad happened
+      });
   }
 
   storeIsOpen(open, close) {

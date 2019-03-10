@@ -85,37 +85,43 @@ export class HomePage {
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
     public tableProdiver: TableProvider, private geolocation: Geolocation, public loadingCtrl: LoadingController) {
       let loading = this.loadingCtrl.create({
-        content: 'Cargando Restaurantes...'
+        content: 'Cargando usuario ...'
       });
 
       loading.present();
-
-      this.user = userProvider.getCurrentUser();
-      if (this.user.hasTableOpened){
-        loading.dismiss();
-        //Agarrar el table openingn y despues mandar al langing page
-        tableProdiver.allTheOpenings().take(1).subscribe(snapshot => {
-          this.tablesOpened = snapshot;
-          let openedTable = this.tablesOpened.find(e => e.closed === false);
-          if (openedTable != undefined && openedTable != null){
-            this.storeProvider.getStore(openedTable.storeId);
-            tableProdiver.setCurrentTableOpening(openedTable);
-            console.log("Redirigiendo al landingPage desde Home",openedTable);
-            this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
-          }
-
-        });
-      }
-      console.log("verificado por mail : " , userProvider.isMailVerified());
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
+      this.user = userProvider.getCurrentUser();
+      console.log("voy a cargar fijarme si tiene mesa abierta");
+        if (this.user.hasTableOpened){
 
-      this.geolocation.getCurrentPosition().then((resp) => {
-        this.user.lat = resp.coords.latitude;
-        this.user.long = resp.coords.longitude;
-        this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, loading);
-      });
-
+          loading.dismiss();
+          console.log("tiene mesa abierta");
+          //Agarrar el table openingn y despues mandar al langing page
+          tableProdiver.allTheOpenings().take(1).subscribe(snapshot => {
+            this.tablesOpened = snapshot;
+            let openedTable = this.tablesOpened.find(e => e.closed === false);
+            if (openedTable != undefined && openedTable != null){
+              this.storeProvider.getStore(openedTable.storeId);
+              this.tableProdiver.setCurrentTableOpening(openedTable);
+                this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
+            }
+          });
+        }
+        else
+        {
+          console.log("voy a cargar la lista de restos");
+          loading.dismiss();
+          let loadingResto = this.loadingCtrl.create({
+            content: 'Cargando Restaurantes...'
+          });
+          loadingResto.present();
+          this.geolocation.getCurrentPosition().then((resp) => {
+            this.user.lat = resp.coords.latitude;
+            this.user.long = resp.coords.longitude;
+            this.initializeItems(storeProvider, this.staticCategoryProvider, loadingResto);
+          });
+        }
     }
 
 
@@ -133,7 +139,7 @@ export class HomePage {
 
     seeDetails(store) {
       if (this.storeType == 'resto'){
-        this.nav.push(AboutPage, {store: store});
+        this.nav.push(AboutPage, {store: store, user: this.user});
       }
       else{
         this.nav.push(AboutTAPage, {store: store});
