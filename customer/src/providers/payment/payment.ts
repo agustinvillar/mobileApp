@@ -19,7 +19,7 @@ export class PaymentProvider {
       ref => ref.where('userId', '==', this.userId).orderBy('createdAt', 'desc'));
   }
 
-  add(user: User, tableOpening: TableOpening) {
+  add(user: User, tableOpening: TableOpening, rut: String) {
     let now = moment();
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     let topening = JSON.parse(JSON.stringify(tableOpening));
@@ -32,6 +32,7 @@ export class PaymentProvider {
           totalToPay : tableOpening.totalToPay,
           payMethod : tableOpening.payMethod,
           paymentDate: createdAt,
+          rut:rut,
           type: "tableOpening"
         })
         .catch((err) => {
@@ -52,6 +53,7 @@ export class PaymentProvider {
           totalToPay : taOpening.totalToPay,
           payMethod : taOpening.payMethod,
           paymentDate: createdAt,
+          rut:taOpening.rut,
           type: "takeAway"
         })
         .catch((err) => {

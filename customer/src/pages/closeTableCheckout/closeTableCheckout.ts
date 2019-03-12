@@ -39,12 +39,14 @@ export class CloseTableCheckoutPage {
   promotionalCode:any;
   discountAmmount: number = 0;
   loading : any;
+  rut: String;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
             public paymentProvider: PaymentProvider) {
               this.tableOpening = this.navParasm.get('tableOpening');
+              this.rut = "";
               this.store = this.navParasm.get('store');
               this.propina = 10;
               this.user = userProvider.getCurrentUser();
@@ -142,7 +144,7 @@ export class CloseTableCheckoutPage {
     if (this.payMethod == "efectivo"){
       this.tableProvider.closeTableOpening(this.tableOpening)
       .then((res) => {
-          (this.paymentProvider.add(this.user, this.tableOpening));
+          (this.paymentProvider.add(this.user, this.tableOpening, this.rut));
       })
       .then((res) => {
           (this.userProvider.update(this.user));
@@ -281,6 +283,36 @@ export class CloseTableCheckoutPage {
       this.promotionalCode.active = false;
      let newCuponArray = this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);	      this.userProvider.update(this.user);
     }
+  }
 
+  addRut(){
+    Swal({
+      title: 'Ingresar Rut',
+      // html: "¿Desea crear una cuenta nueva?",
+      input: 'text',
+      showConfirmButton: true,
+      showCancelButton: true,
+      reverseButtons: true,
+      confirmButtonColor: '#4abdac',
+      confirmButtonText: 'Ingresar',
+      cancelButtonText: 'Cancelar',
+      cancelButtonColor: '#f14c13'
+   }).then((data) => {
+     if(data.value!="" && Number(data.value)){
+       this.rut = data.value;
+    }else{
+      Swal({
+        type: 'warning',
+        title: 'El rut ingresado no es valido',
+        showCancelButton: true,
+        showConfirmButton: true,
+        reverseButtons: true,
+        cancelButtonText: 'Cancelar',
+        cancelButtonColor: '#f14c13',
+        confirmButtonColor: '#4abdac',
+        confirmButtonText: 'Continuar',
+      });
+    }
+    });
   }
 }
