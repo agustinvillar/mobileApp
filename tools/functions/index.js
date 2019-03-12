@@ -456,13 +456,14 @@ exports.orderUpdate = functions.firestore.document('orders/{orderId}').onUpdate(
 exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').onCreate(function (event) {
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();
-
+  //check if it's a tableOpening or a TakeAwayOpening
+  const taOrTo = (original.tableOpening) ? original.tableOpening : original.taOpening;
   const email = original.user.email; // The email of the user.
   const displayName = original.user.name; // The display name of the user.
-  const orders = original.tableOpening.orders;
+  const orders = taOrTo.orders;
   const restaurant = orders[0].store.name;
   const time = original.paymentDate;
-  const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/morfiLogo.png?alt=media&token=ba2599a8-268b-467f-a233-85aa67bf9caf";
+  const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/logo-morfi-1024x1024-01.png?alt=media&token=d976729a-b258-418f-9981-9fd544cb94bc";
   var header = `Hola ${displayName} Gracias por usar Morfi!`;
   var detail = `Su recibo para la orden realizada el: ${time} en ${restaurant}:`;
   var tableCol1 =  ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
@@ -476,6 +477,9 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   for (var i = 0; i < orders.length; i++) {
     if(orders[i].status=='servido'){
       flag = true;
+      if(original.rut){
+          body+= tableCol1 +`Rut: `+ tableCol2+`$`+original.rut+`</td></tr>`;
+      }
       for (var j = 0; j < orders[i].items.length; j++){
         item = orders[i].items[j];
         itemPrice = item.subTotal;
@@ -498,7 +502,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     }
   }
   if(flag){
-    const extras = original.tableOpening.extras;
+    const extras = taOrTo.extras;
     console.log(extras);
     if(extras!=null){
       for (var i = 0; i < extras.length; i++) {
@@ -507,13 +511,13 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
            }
         }
     }
-    if(original.tableOpening.propina!=null && original.tableOpening.propina>0){
+    if(original.tableOpening.propina && original.tableOpening.propina>0){
         body+=  tableCol1 +` propina:` + tableCol2 +`$`+original.tableOpening.propina+`</td></tr>`;
     }
-    if( original.tableOpening.offerCupon!=null){
-      body+=  tableCol1 +`DESCUENTO:`+original.tableOpening.offerCupon.code+ tableCol2 +`-$`+original.tableOpening.discountAmmount+`</td></tr>`;
+    if(taOrTo.offerCupon!=null){
+      body+=  tableCol1 +`DESCUENTO:`+taOrTo.offerCupon.code+ tableCol2 +`-$`+taOrTo.discountAmmount+`</td></tr>`;
     }
-    body+=  tableCol1 +`<b>TOTAL:</b>`+ tableCol2 +`$`+original.tableOpening.totalToPay+`</td></tr>`;
+    body+=  tableCol1 +`<b>TOTAL:</b>`+ tableCol2 +`$`+taOrTo.totalToPay+`</td></tr>`;
 
     const mailOptions = {
       from: `${APP_NAME} <noreply@firebase.com>`,
