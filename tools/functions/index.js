@@ -457,7 +457,12 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();
   //check if it's a tableOpening or a TakeAwayOpening
-  const taOrTo = (original.tableOpening) ? original.tableOpening : original.taOpening;
+  var taOrTo = "";
+  if(original.tableOpening!=undefined){
+    taOrTo =original.tableOpening;
+  }else{
+    taOrTo = original.taOpening;
+  }
   const email = original.user.email; // The email of the user.
   const displayName = original.user.name; // The display name of the user.
   const orders = taOrTo.orders;
@@ -474,12 +479,12 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   var item;
   var itemPrice = 0;
   var variations = "";
+  if(original.rut!=undefined && original.rut!=""){
+      body+= tableCol1 +`Rut: `+ tableCol2+ original.rut+`</td></tr>`;
+  }
   for (var i = 0; i < orders.length; i++) {
-    if(orders[i].status=='servido'){
+    if(orders[i].status=='servido' || original.taOpening!=undefined){
       flag = true;
-      if(original.rut){
-          body+= tableCol1 +`Rut: `+ tableCol2+`$`+original.rut+`</td></tr>`;
-      }
       for (var j = 0; j < orders[i].items.length; j++){
         item = orders[i].items[j];
         itemPrice = item.subTotal;
@@ -503,15 +508,14 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   }
   if(flag){
     const extras = taOrTo.extras;
-    console.log(extras);
-    if(extras!=null){
+    if(extras!=undefined){
       for (var i = 0; i < extras.length; i++) {
             if(extras[i].price>0){
               body+=  tableCol1 +extras[i].name+ tableCol2+`$`+extras[i].price+`</td></tr>`;
            }
         }
     }
-    if(original.tableOpening.propina && original.tableOpening.propina>0){
+    if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
         body+=  tableCol1 +` propina:` + tableCol2 +`$`+original.tableOpening.propina+`</td></tr>`;
     }
     if(taOrTo.offerCupon!=null){
@@ -530,4 +534,5 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     mailOptions.html = body;
     return mailTransport.sendMail(mailOptions);
   }
+  return null;
 });
