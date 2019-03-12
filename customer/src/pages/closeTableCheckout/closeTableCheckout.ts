@@ -39,7 +39,7 @@ export class CloseTableCheckoutPage {
   promotionalCode:any;
   discountAmmount: number = 0;
   loading : any;
-  rut: String;
+  rut: string;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
