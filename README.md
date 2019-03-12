@@ -30,6 +30,10 @@ Please follow these step
 
 2. Run ```npm install``` to install libraries
 
+2.1 If it fails, try to run this.
+ - Run ```npm install grpc --build-from-source``` to install grpc library
+ - Run ```npm install``` to install libraries again.
+
 3. Run ```ionic serve```, your browser will automatically open the customer app
 
 If you want to run both of these apps at the same time, please specific the port like this:
