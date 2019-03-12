@@ -162,7 +162,7 @@ export class CloseTableCheckoutPage {
           (this.tableProvider.closeTableOpening(this.tableOpening));
       })
       .then((res) => {
-          (this.paymentProvider.add(this.user, this.tableOpening));
+          (this.paymentProvider.add(this.user, this.tableOpening, this.rut));
       })
       .then((res) => {
           (this.userProvider.update(this.user));
