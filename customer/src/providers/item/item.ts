@@ -42,7 +42,7 @@ export class ItemProvider {
           console.log(data);
           return {id, ...data};
         });
-      });
+      }).take(1);
   }
 
   // add review to item

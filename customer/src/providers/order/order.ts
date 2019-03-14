@@ -58,7 +58,7 @@ export class OrderProvider {
           console.log(data);
           return {id, ...data};
         });
-      });
+      }).take(1);;
   }
 
   // mark order as reviewed
