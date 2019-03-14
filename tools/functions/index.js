@@ -188,13 +188,13 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   //update tableOpenings
   tableOpeningRef = admin.firestore().collection('tableOpenings').doc(original.tableOpeningId);
 
-  tableOpeningRef.get().then(function (snapshot) {
-    if (snapshot.exists) {
-      tableOpening = snapshot.data();
-      tableOpening.orders.push(orderToUpdate);
-      tableOpeningRef.update({orders: tableOpening.orders});
-    }
-  });
+  // tableOpeningRef.get().then(function (snapshot) {
+  //   if (snapshot.exists) {
+  //     tableOpening = snapshot.data();
+  //     tableOpening.orders.push(orderToUpdate);
+  //     tableOpeningRef.update({orders: tableOpening.orders});
+  //   }
+  // });
 
   original.items.map(item => {
     total += item.subTotal;
@@ -428,27 +428,6 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
   event.data.ref.set({
     createdAt: Date.now()
   }, {merge: true});
-
-});
-
-exports.orderUpdate = functions.firestore.document('orders/{orderId}').onUpdate(function (event) {
-  // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
-  let orderToUse = original;
-  orderToUse.updatedAt = Date.now();
-
-  let tableOpeningRef = admin.firestore().collection('tableOpenings').doc(orderToUse.tableOpeningId);
-
-  tableOpeningRef.get().then(function (snapshot) {
-    if (snapshot.exists) {
-      let tableOpening = snapshot.data();
-      //delete order WITHOUT changes
-      let newOrders = tableOpening.orders.filter(e => e.orderNumber !== orderToUse.orderNumber);
-      //push order updated with new status and total
-      newOrders.push(orderToUse);
-      tableOpeningRef.update({orders: newOrders});
-    }
-  });
 
 });
 
