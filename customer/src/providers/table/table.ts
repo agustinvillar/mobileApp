@@ -144,6 +144,6 @@ export class TableProvider {
   }
 
   getCurrentTableOpeningFireBase(tableOpening){
-      return this.afs.doc<TableOpening>('tableOpenings/' + tableOpening.id).valueChanges();
+      return this.afs.doc<TableOpening>('tableOpenings/' + tableOpening.id).valueChanges().take(1);;
   }
 }
