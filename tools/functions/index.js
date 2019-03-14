@@ -35,8 +35,8 @@ const mailTransport = nodemailer.createTransport({
   port: 587,
   secure: true,
   auth: {
-    user: 'morfinotifications@gmail.com',
-    pass: 'M0rfiNoti'
+    user: gmailEmail,
+    pass: gmailPassword
   },
 });
 const APP_NAME = 'Morfi';
