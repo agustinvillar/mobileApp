@@ -133,13 +133,6 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   console.log('Received order', event.params.orderId);
   console.log('Order data', original);
 
-  let orderToUpdate = original;
-  let orderTableOpening = original.tableOpeningId;
-  let orderNewNumber;
-  let orderCreationDate;
-  orderToUpdate.id = event.params.orderId;
-  orderToUpdate.createdAt = Date.now();
-
   // set status to pending
   event.data.ref.set({status: STATUS_PENDING}, {merge: true});
 
@@ -153,10 +146,10 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
     } else {
       orderSettingDocRef.set({orderNumber: val});
     }
-    orderToUpdate.orderNumber = val;
     event.data.ref.set({orderNumber: val}, {merge: true});
   });
 
+  // set createdAt & updatedAt
   event.data.ref.set({
     createdAt: Date.now(),
     updatedAt: Date.now(),
@@ -165,20 +158,7 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   // calculate order data
   let total = 0;
   let itemDocRef;
-  let tableOpeningRef;
   let soldCount = 0;
-  let tableOpening;
-
-  //update tableOpenings
-  tableOpeningRef = admin.firestore().collection('tableOpenings').doc(original.tableOpeningId);
-
-  tableOpeningRef.get().then(function (snapshot) {
-    if (snapshot.exists) {
-      tableOpening = snapshot.data();
-      tableOpening.orders.push(orderToUpdate);
-      tableOpeningRef.update({orders: tableOpening.orders});
-    }
-  });
 
   original.items.map(item => {
     total += item.subTotal;
@@ -377,6 +357,7 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
 
   // log record detail
   console.log('Received booking', event.params.bookingId);
+  console.log('Order data', original);
 
   // set order number
   var bookingSettingDocRef = admin.firestore().collection('settings').doc('booking');
@@ -412,26 +393,5 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
   event.data.ref.set({
     createdAt: Date.now()
   }, {merge: true});
-
-});
-
-exports.orderUpdate = functions.firestore.document('orders/{orderId}').onUpdate(function (event) {
-  // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
-  let orderToUse = original;
-  orderToUse.updatedAt = Date.now();
-
-  let tableOpeningRef = admin.firestore().collection('tableOpenings').doc(orderToUse.tableOpeningId);
-
-  tableOpeningRef.get().then(function (snapshot) {
-    if (snapshot.exists) {
-      let tableOpening = snapshot.data();
-      //delete order WITHOUT changes
-      let newOrders = tableOpening.orders.filter(e => e.orderNumber !== orderToUse.orderNumber);
-      //push order updated with new status and total
-      newOrders.push(orderToUse);
-      tableOpeningRef.update({orders: newOrders});
-    }
-  });
 
 });
