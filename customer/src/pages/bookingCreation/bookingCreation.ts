@@ -114,7 +114,7 @@ export class BookingCreationPage {
             showConfirmButton: false,
             timer: 1200
           });
-        this.nav.setRoot(BookingCreationLandingPage);
+        this.nav.setRoot(BookingCreationLandingPage, {store: this.store});
       }
     })
 

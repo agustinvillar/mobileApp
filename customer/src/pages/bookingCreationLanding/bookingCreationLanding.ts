@@ -24,10 +24,12 @@ export class BookingCreationLandingPage {
   store: any;
   tableNumber: any;
 
-  constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
+  constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
               public orderProvider: OrderProvider, public cartProvider: CartProvider) {
-    this.cart = navParasm.get('cart');
+    this.cart = navParams.get('cart');
     this.isEditing = true;
+    this.store = this.navParams.get('store');
+    console.log(this.store);
   }
 
   homePage(){
@@ -35,8 +37,7 @@ export class BookingCreationLandingPage {
   }
 
   editOrder(store){
-    console.log(this.store)
-    this.nav.push(CategoriesPage, {store: store, isTakeAway: false});
+    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
   }
 
   closeTable(){
