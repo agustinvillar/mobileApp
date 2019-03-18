@@ -49,7 +49,7 @@ export class CategoriesPage {
     if (this.isTakeAway){
       console.log('el store es', this.store);
       if (this.isBooking) {
-        this.nav.push(CartPage,{isTakeAway: true, isBooking:true; store:this.store});
+        this.nav.push(CartPage,{isTakeAway: true, isBooking:true, store:this.store});
       } else {
         this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
       }
