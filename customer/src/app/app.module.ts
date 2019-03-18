@@ -23,6 +23,7 @@ import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 
 
 // import providers
+import { PaymentProvider } from "../providers/payment/payment";
 import { CategoryProvider } from '../providers/category/category';
 import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore';
 import { ItemProvider } from '../providers/item/item';
@@ -243,6 +244,7 @@ export const firebaseConfig = {
     LoadingProvider,
     CartProvider,
     NotificationProvider,
+    PaymentProvider,
     ChatProvider,
     Geolocation,
     WheelSelector,

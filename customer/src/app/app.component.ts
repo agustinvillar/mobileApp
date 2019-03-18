@@ -45,6 +45,7 @@ export class MyApp {
   user: any;
   nav: any;
   notiSubcriber: any;
+  isShowing:boolean;
 
   public pages = [
     {
@@ -112,8 +113,10 @@ export class MyApp {
       // this.getNotifications();
 
       // check for auth status
+      this.isShowing = false;
       afAuth.authState.subscribe(authData => {
         // if user logged in
+
         if (authData) {
           // set provider init data
           this.userProvider.initProviders(authData);
@@ -137,7 +140,6 @@ export class MyApp {
                 else{
                   this.nav.setRoot(HomePage);
                 }
-                this.subNoti();
               }else{
                 Swal({
                   type: 'error',
@@ -150,6 +152,7 @@ export class MyApp {
               }
               if(user.notificationsEnabled){
                   this.subNoti();
+                  console.log("entro noti 2");
                 }else{
                   this.unSubNoti();
               }
@@ -260,7 +263,7 @@ initializeFirebaseIOS() {
 
   // subscribe for notifications
   subNoti() {
-    let isShowing = false;
+    console.log("Me subscribo");
     let notiCount = 0;
     let alert;
 
@@ -268,36 +271,40 @@ initializeFirebaseIOS() {
     this.notiSubcriber = this.notificationProvider.all().subscribe(records => {
       console.log('notifications', records);
       // Only listen for new notifcation
-      if (records.length > notiCount && !isShowing) {
-        isShowing = true;
-        // show the notifications
+      if ( records != undefined && records.length > 0){
+        if (records.length > notiCount && !this.isShowing) {
+          this.isShowing = true;
+          // show the notifications
 
-        alert = this.alertCtrl.create({
-          title: 'Pedido Actualizado!',
-          subTitle:  records.length + ' ordenes han sido actualizadas.',
-          buttons: [
-            {
-              text: 'Ver',
-              handler: data => {
-                this.nav.setRoot(OrdersPage);
-                // remove this notifications
-                this.notificationProvider.removeAll(records);
-                isShowing = false;
+          alert = this.alertCtrl.create({
+            title: 'Pedido Actualizado!',
+            subTitle:  records.length + ' ordenes han sido actualizadas.',
+            buttons: [
+              {
+                text: 'Ver',
+                handler: data => {
+                  this.nav.setRoot(OrdersPage);
+                  // remove this notifications
+                  this.notificationProvider.removeAll(records);
+                  this.isShowing = false;
+                }
+              },
+              {
+                text: 'Cerrar',
+                handler: data => {
+                  this.notificationProvider.removeAll(records);
+                  this.isShowing = false;
+                }
               }
-            },
-            {
-              text: 'Cerrar',
-              handler: data => {
-                this.notificationProvider.removeAll(records);
-                isShowing = false;
-              }
-            }
-          ]
-        });
-        alert.present();
+            ]
+          });
+          alert.present();
+        }else{
+        alert.data.subTitle =records.length + ' ordenes han sido actualizadas.';
+        }
+
+        notiCount = records.length;
       }
-
-      notiCount = records.length;
     });
   }
 

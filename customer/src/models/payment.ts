@@ -1,0 +1,21 @@
+import { User } from "./user";
+import { TableOpening } from "./tableOpening";
+import { TakeAwayOpening } from "./takeAwayOpening";
+
+export class Payment {
+  id?: string;
+  userId?: string;
+  user?: User;
+  tableOpening?: TableOpening;
+  taOpening?: TakeAwayOpening;
+  totalToPay?: number;
+  payMethod?: string;
+  confirmationCode?: string;
+  status?: string;
+  paymentDate?: string;
+  mailSended?: boolean;
+  type?: string;
+
+  constructor() {
+  }
+}

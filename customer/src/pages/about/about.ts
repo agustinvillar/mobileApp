@@ -23,6 +23,7 @@ declare let swal: any;
 
 export class AboutPage {
   @ViewChild(Navbar) navBar: Navbar;
+  user: any;
   store: any;
   cart: Cart;
   isOpen : boolean = true;
@@ -33,6 +34,7 @@ export class AboutPage {
   public map: any;
 
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,public alertCtrl: AlertController,
+
     private geolocation: Geolocation, public cartProvider: CartProvider, storeProvider: StoreProvider) {
       this.store = this.navParams.get('store');
       this.cart = this.cartProvider.get();

@@ -7,6 +7,7 @@ import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { UserProvider } from "../../providers/user/user";
 import { OrderProvider } from "../../providers/order/order";
 import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
+import { PaymentProvider } from "../../providers/payment/payment";
 import { CartProvider } from "../../providers/cart/cart";
 import { CartPage } from '../cart/cart';
 import { CloseTablePage } from '../closeTable/closeTable';
@@ -40,7 +41,7 @@ export class PayTACheckoutPage {
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public userProvider: UserProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider: CartProvider,
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
-              public orderProvider: OrderProvider) {
+              public orderProvider: OrderProvider, public paymentProvider: PaymentProvider) {
              this.cart = navParasm.get('cart');
               this.store = this.navParasm.get('store');
               this.takeAwayOpening = this.navParasm.get('takeAwayOpening');
@@ -87,32 +88,38 @@ export class PayTACheckoutPage {
       this.takeAwayOpening.discountAmmount = this.discountAmmount;
 
       this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
-
+      this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
       this.takeAwayOpening.offerCupon = this.promotionalCode;
 
     }
     else{
       this.takeAwayOpening.discountAmmount = 0;
       this.takeAwayOpening.subTotal = this.totalToPay;
+      this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
     }
 
+    this.takeAwayOpening.payMethod = this.payMethod;
 
     // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
-    this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening).then((resp) => {
+    this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening)
+    .then((resp) => {
 
       console.log('Agrego la order');
       this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour);
-      // this.cartProvider.clearCart();
-      this.cartProvider.emptyCart();
-
+    })
+    .then((res) => {
+        this.cartProvider.emptyCart();
+    })
+    .then((res) => {
+        (this.paymentProvider.addTA(this.user, this.takeAwayOpening));
+    })
+    .then((res) => {
       this.removePromotionalCode();
       this.presentPaymentConfirmation();
      // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
      //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
       this.nav.setRoot(HomePage);
     });
-
-
   }
 
   backToStart(){
