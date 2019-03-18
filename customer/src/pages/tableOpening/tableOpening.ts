@@ -152,16 +152,13 @@ export class TableOpeningPage {
       });
   }
   checkAvaliableTabelSize(customerNumber){
-    console.log("mi array ordenado", this.freeTables);
-
     this.freeTables = this.storeProvider.getFreeTables(this.store);
-     this.freeTables.sort((n1,n2) =>  {
-       if(n2.capacity<this.customerNumber && n1.capacity>=this.customerNumber){return -1;}
-       if(n2.capacity>=this.customerNumber && n1.capacity<this.customerNumber){return 1;}
-       return  Math.abs(this.customerNumber-n1.capacity) - Math.abs(this.customerNumber-n2.capacity);
-  });
-    console.log("mi array ordenado", this.freeTables);
-    }
+    this.freeTables.sort((n1,n2) =>  {
+      if(n2.capacity<this.customerNumber && n1.capacity>=this.customerNumber){return -1;}
+      if(n2.capacity>=this.customerNumber && n1.capacity<this.customerNumber){return 1;}
+      return  Math.abs(this.customerNumber-n1.capacity) - Math.abs(this.customerNumber-n2.capacity);
+    });
+  }
 
   storeIsOpen(open, close) {
     let now = moment();
