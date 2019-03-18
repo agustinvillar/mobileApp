@@ -66,7 +66,7 @@ export class BookingProvider {
     console.log("Empieza a agregar booking");
     let now = moment();
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-        this.afs.collection<Bookings>('bookings').add({
+        return this.afs.collection<Bookings>('bookings').add({
           userId: this.userId,
           bookingDate: bookingDate,
           bookingHour: bookingHour,
@@ -89,8 +89,7 @@ export class BookingProvider {
             rating: store.rating
           }
         });
-      console.log("termina de agregar booking");
-  }
+    }
 
   all() {
     return this.bookingCollection.snapshotChanges().map(actions => {

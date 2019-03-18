@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavController,NavParams,AlertController,LoadingController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { CategoriesPage } from "../categories/categories";
+import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import moment from 'moment';
 import { DatePicker } from '@ionic-native/date-picker';
@@ -107,13 +108,21 @@ export class BookingCreationPage {
     }).then((result) => {
       if (result.value) {
         this.bookingsProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
-          '');
+          '').then((x)=> {
           Swal({
             type: 'success',
             title: 'Tu reserva fue creada exitosamente.',
             showConfirmButton: false,
             timer: 1200
           });
+        } , ()=> {
+          Swal({
+            type: 'error',
+            title: 'Hubo un problema con tu reserva',
+            showConfirmButton: false,
+            timer:1200
+          });
+        });
         this.nav.setRoot(BookingCreationLandingPage, {store: this.store});
       }
     })
