@@ -57,7 +57,7 @@ constructor(public nav: NavController, public alertController: AlertController, 
     let time = now.add(1, 'hour');
     this.orderHour = time.format();
     let currentDay =  now.date();
-    this.daysToPick = moment().date()+","+(moment().date()+1);
+    this.daysToPick = currentDay+","+(currentDay+1);
     console.log("Days",  this.daysToPick);
     this.extrasTotal = 0;
     this.showCurrentTotal = this.cart.total;
@@ -111,7 +111,7 @@ constructor(public nav: NavController, public alertController: AlertController, 
       return false;
     }
 
-    if(this.checkIfTimeCorrect(this.orderHour)){
+    if(this.checkIfTimeCorrect()){
       console.log("va a grabar el TakeAwayopening...");
       let takeAwayOpening = new TakeAwayOpening();
       takeAwayOpening.userId= this.userId;
@@ -178,30 +178,29 @@ constructor(public nav: NavController, public alertController: AlertController, 
     }
     this.showCurrentTotal = this.cart.total+this.extrasTotal;
   }
-  checkIfTimeCorrect(orderHour){
+  checkIfTimeCorrect(){
     var rightNow = moment();
     var rightNow = moment(rightNow, "DD HH:mm");
     var midnight = moment("24:00:00", "hh:mm:ss").format();
-
-    if(this.store.closes > midnight){
-      this.closesTime =  moment(this.store.open, "HH:mm").add(1, 'day');
-    }else{
-      this.closesTime =  moment(this.store.open, "HH:mm");
+    this.closesTime =  moment(this.store.closes, "HH:mm");
+    this.openTime =  moment(this.store.open, "HH:mm");
+    console.log("midnight",midnight);
+    if(this.closesTime.diff(midnight, 'minutes', true)>0){
+      this.closesTime =  moment(this.store.closes, "HH:mm").add(1, 'day');
     }
-    if(this.store.open > midnight){
+    if(this.openTime.diff(midnight, 'minutes', true)>0){
       this.openTime =  moment(this.store.open, "HH:mm").add(1, 'day');
-    }else{
-        this.openTime =  moment(this.store.open, "HH:mm");
     }
     var result3 = rightNow.diff(this.openTime, 'minutes', true);
-    if( result3 <= 0 ){
+    if( result3 > 0 ){
       this.minTime = rightNow;
     }else{
       this.minTime = this.openTime;
     }
 
 
-    var orderHourMoment= moment(orderHour, "DD HH:mm");
+
+    var orderHourMoment= moment(this.orderHour)
 
 
     if(this.store.takeAwayMargin){
@@ -209,10 +208,16 @@ constructor(public nav: NavController, public alertController: AlertController, 
     }else{
         this.minTime.add(30, 'minute');
     }
-
+    console.log("minTime",this.minTime);
+    console.log("maxTime",this.maxTime);
+    console.log("this.openTime",this.openTime);
+    console.log("closesTime",this.closesTime);
     this.maxTime = this.closesTime.subtract(30, 'minute');
+    console.log("orderHourMoment",orderHourMoment);
     var result1 = this.maxTime.diff(orderHourMoment, 'minutes', true);
+    console.log("result1 ",result1 );
     var result2 = orderHourMoment.diff(this.minTime, 'minutes', true);
+    console.log("result2 ",result2 );
     return (result1>0 && result2>0);
 
   }
