@@ -139,7 +139,7 @@ export class TableOpeningPage {
         tableOpening.openedAt= createdAt;
         tableOpening.orders= [];
         tableOpening.totalToPay = 0;
-        
+
       this.tableProvider.registerTableOpening(store, tableOpening)
       .then((res) => {
           this.tableProvider.setTableinUse(store,this.tableNumber);
@@ -151,6 +151,17 @@ export class TableOpeningPage {
           console.log(err.message); // something bad happened
       });
   }
+  checkAvaliableTabelSize(customerNumber){
+    console.log("mi array ordenado", this.freeTables);
+
+    this.freeTables = this.storeProvider.getFreeTables(this.store);
+     this.freeTables.sort((n1,n2) =>  {
+       if(n2.capacity<this.customerNumber && n1.capacity>=this.customerNumber){return -1;}
+       if(n2.capacity>=this.customerNumber && n1.capacity<this.customerNumber){return 1;}
+       return  Math.abs(this.customerNumber-n1.capacity) - Math.abs(this.customerNumber-n2.capacity);
+  });
+    console.log("mi array ordenado", this.freeTables);
+    }
 
   storeIsOpen(open, close) {
     let now = moment();
