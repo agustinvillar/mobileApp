@@ -100,8 +100,19 @@ Ionic pages and navigation.
   (ionInput)="triggerInput($event)"
   (ionClear)="onCancelSearch($event)" >
 </ion-searchbar>
-
+<div  class="card white-bg margin-homeCards" *ngIf="storesInList==undefined || storesInList.length==0" style="height: 100%">
+  <ion-row justify-content-center align-items-center style="height: 25%; top: 5%;">
+    <ion-icon class = "text-3x" name="ios-sad-outline" color = "green" ></ion-icon>
+    <br>
+  </ion-row>
+  <ion-row justify-content-center align-items-center style="height: 25%, top: 5%;">
+    <div class="text-08Gray" >
+      ¡Lo sentimos! No hay restuarantes para su busqueda.
+    </div>
+  </ion-row>
+</div>
 <div class="card white-bg margin-homeCards" *ngFor="let store of storesInList" style = "z-index: -1;">
+
   <ion-refresher (ionRefresh)="doRefresh($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
