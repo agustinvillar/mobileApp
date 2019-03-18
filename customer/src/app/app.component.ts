@@ -7,6 +7,7 @@ import { Firebase } from '@ionic-native/firebase';
 import { AngularFireAuth } from "angularfire2/auth/auth";
 import { FCM } from '@ionic-native/fcm';
 import { mobiscroll } from '@mobiscroll/angular';
+import { TranslateService } from '@ngx-translate/core';
 mobiscroll.settings = {
     theme: 'ios'
 };
@@ -49,51 +50,51 @@ export class MyApp {
 
   public pages = [
     {
-      title: 'Inicio',
+      title: 'Home',
       icon: 'ios-home-outline',
       count: 0,
       component: HomeSelectorPage
     },
 
     {
-     title: 'Mis Reservas',
+     title: 'BOOKINGS',
      icon: 'ios-calendar-outline',
      count: 0,
      component: SelectBookingPage
      },
     {
-      title: 'Pedido Actual',
+      title: 'CART',
       icon: 'ios-restaurant-outline',
       count: 0,
       component: CartPage
     },
     {
-      title: 'Ordenes Realizadas',
+      title: 'ORDERS',
       icon: 'ios-time-outline',
       count: 0,
       component: OrdersPage
     },
     {
-      title: 'Información Nutricional',
+      title: 'NUTRITION',
       icon: 'ios-help-outline',
       count: 0,
       component: OrdersPage
     },
      {
-     title: 'Mis Cupones',
+     title: 'CUPONS',
      icon: 'ios-trophy-outline',
      count: 0,
      component: OfferPage
      },
 
     {
-      title: 'Ajustes',
+      title: 'SETTINGS',
       icon: 'ios-construct-outline',
       count: 0,
       component: SettingPage
     },
     {
-      title: 'Ayuda?',
+      title: 'HELP',
       icon: 'ios-help-circle-outline',
       count: 0,
       component: HelpPage
@@ -103,9 +104,14 @@ export class MyApp {
   constructor(public platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
               public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM, public firebase: Firebase,
-            public toastCtrl: ToastController, public msgService: MessagingProvider) {
+            public toastCtrl: ToastController, public msgService: MessagingProvider, private translate: TranslateService) {
     platform.ready().then(() => {
+      translate.addLangs(["en","es","pt"]);
+      translate.setDefaultLang('es');
 
+
+      let browserLang = translate.getBrowserLang();
+      translate.use(browserLang.match(/en|es/) ? browserLang : 'es');
       statusBar.styleDefault();
       //this.pushsetup();
       splashScreen.hide();

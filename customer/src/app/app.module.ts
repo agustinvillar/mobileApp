@@ -11,6 +11,9 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
 import { CardModule } from 'ngx-card/ngx-card';
 import { FCM } from '@ionic-native/fcm';
+import { TranslateModule, TranslateLoader } from "@ngx-translate/core";
+import { TranslateHttpLoader } from "@ngx-translate/http-loader";
+import { HttpClient, HttpClientModule } from "@angular/common/http";
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 
 // Import the AF2 Module
@@ -102,6 +105,11 @@ export const firebaseConfig = {
     storageBucket: "comemosya.appspot.com",
     messagingSenderId: "713407117701"
 };
+// AoT requires an exported function for factories
+export function HttpLoaderFactory(httpClient: HttpClient) {
+    return new TranslateHttpLoader(httpClient, "./assets/i18n/", ".json");
+}
+
 
 @NgModule({
   declarations: [
@@ -172,8 +180,16 @@ export const firebaseConfig = {
     MultiPickerModule ,
 
     // CardModule,
-    IonicStorageModule.forRoot()
+    IonicStorageModule.forRoot(),
     // CloudModule.forRoot(cloudSettings)
+    HttpClientModule,
+        TranslateModule.forRoot({
+            loader: {
+                provide: TranslateLoader,
+                useFactory: HttpLoaderFactory,
+                deps: [HttpClient]
+            }
+        })
   ],
   bootstrap: [IonicApp],
   entryComponents: [

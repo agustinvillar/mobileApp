@@ -1,0 +1,21 @@
+{
+       "HomeFiltersClose": "Close by",
+       "HomeFiltersStar": "Rating",
+       "HomeFiltersCeliacs": "Celiac",
+       "HomeFiltersDiabetic": "Diabetic",
+       "HomeFiltersHypertense": "Hypertense",
+
+
+
+
+       "HOME": "Home",
+       "BOOKINGS": "My Bookings",
+       "CART": "My Cart",
+       "ORDERS": "My Orders",
+       "NUTRITION": "Nutritional facts",
+       "CUPONS": "My Coupons",
+       "SETTINGS": "Settings",
+       "HELP": "Help?",
+       "MenuExit":"Log out"
+
+}

@@ -1,0 +1,17 @@
+{
+       "HomeFiltersClose": "Cercanos",
+       "HomeFiltersStar": "Destacados",
+       "HomeFiltersCeliacs": "Celiacos",
+       "HomeFiltersDiabetic": "Diabeticos",
+       "HomeFiltersHypertense": "Hipertensos",
+
+       "HOME": "Inicio",
+       "BOOKINGS": "Mis Reservas",
+       "CART": "Pedido Actual",
+       "ORDERS": "Ordenes Realizadas",
+       "NUTRITION": "Información Nutricional",
+       "CUPONS": "Mis Cupones",
+       "SETTINGS": "Ajustes",
+       "HELP": "Ayuda?",
+       "MenuExit":"Salir"
+}
