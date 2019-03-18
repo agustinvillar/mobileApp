@@ -37,7 +37,7 @@ export class BookingCreationLandingPage {
   }
 
   editOrder(store){
-    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
+    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true, isBooking: true});
   }
 
   closeTable(){
