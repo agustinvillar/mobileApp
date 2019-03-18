@@ -30,13 +30,18 @@ cart: Cart;
 isEditing = false;
 address: any;
 guestComment: any;
-orderHour: string;
-store: any;
+orderHour: any;
+store: any
 userId: any;
 showCurrentTotal:number;
 extrasTotal: number;
+daysToPick: string;
 extrasSeleccionados?:Array<Extra>;
 takeAwayOpening: TakeAwayOpening;
+openTime: any;
+closesTime: any;
+minTime: any;
+maxTime: any;
 
 constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
   public orderProvider: OrderProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider:CartProvider,
@@ -46,9 +51,14 @@ constructor(public nav: NavController, public alertController: AlertController, 
     this.isEditing = true;
     this.userId = this.userProvider.getCurrentUser().id;
     this.extrasSeleccionados = [];
+    var lang =navigator.language;
+    moment.locale(lang);
     let now = moment();
     let time = now.add(1, 'hour');
-    this.orderHour = moment(time.format(), moment.ISO_8601).format("HH:mm");
+    this.orderHour = time.format();
+    let currentDay =  now.date();
+    this.daysToPick = moment().date()+","+(moment().date()+1);
+    console.log("Days",  this.daysToPick);
     this.extrasTotal = 0;
     this.showCurrentTotal = this.cart.total;
   }
@@ -148,20 +158,12 @@ constructor(public nav: NavController, public alertController: AlertController, 
       this.nav.push(PayTACheckoutPage, {store: this.store, takeAwayOpening: this.takeAwayOpening, cart: this.cart});
       //if the time is not valid notify user
     }else{
-      var rightNow = moment();
-      var rightNow = moment(rightNow, "HH:mm");
-      var endTime = moment(this.store.closes, "hh:mm");
-      if(this.store.closes<this.store.open){
-        endTime.add(1, 'day');
-      }
-      var maxTakeOutTime = rightNow.add(this.store.takeAwayMargin, 'minute');
 
-      var maxTime = endTime.subtract(30, 'minute');
       // show alert
         Swal({
         title: 'Atención',
         type: 'error',
-        html:"El horario que ingreso no permitido.<p>El horario para Take Away debe ser entre: "+maxTakeOutTime.format("DD-MM HH:mm")+" y "+maxTime.format("DD-MM HH:mm")+"</p>",
+        html:"El horario que ingreso no permitido.<p>El horario para Take Away debe ser entre: "+this.minTime.format("DD-MM HH:mm")+" y "+this.maxTime.format("DD-MM HH:mm")+"</p>",
         showCloseButton: true,
         focusConfirm: false,
         confirmButtonText:'OK',
@@ -178,24 +180,41 @@ constructor(public nav: NavController, public alertController: AlertController, 
   }
   checkIfTimeCorrect(orderHour){
     var rightNow = moment();
-    var rightNow = moment(rightNow, "HH:mm");
-    var orderHourMoment= moment(orderHour, "HH:mm");
-    var endTime = moment(this.store.closes, "hh:mm");
-    if(this.store.closes<this.store.open){
-      endTime.add(1, 'day');
-    }
-    if(this.store.takeAwayMargin){
-        var maxTakeOutTime = rightNow.add(this.store.takeAwayMargin, 'minute');
+    var rightNow = moment(rightNow, "DD HH:mm");
+    var midnight = moment("24:00:00", "hh:mm:ss").format();
+
+    if(this.store.closes > midnight){
+      this.closesTime =  moment(this.store.open, "HH:mm").add(1, 'day');
     }else{
-        var maxTakeOutTime = rightNow.add(30, 'minute');
+      this.closesTime =  moment(this.store.open, "HH:mm");
     }
-    var maxTakeOutTime = rightNow.add(this.store.takeAwayMargin, 'minute');
-    var maxTime = endTime.subtract(30, 'minute');
-    var result = maxTime.diff(orderHourMoment, 'minutes', true);
-    if(result>=0){
-      result = orderHourMoment.diff(maxTakeOutTime, 'minutes', true);
+    if(this.store.open > midnight){
+      this.openTime =  moment(this.store.open, "HH:mm").add(1, 'day');
+    }else{
+        this.openTime =  moment(this.store.open, "HH:mm");
     }
-    return result>0;
+    var result3 = rightNow.diff(this.openTime, 'minutes', true);
+    if( result3 <= 0 ){
+      this.minTime = rightNow;
+    }else{
+      this.minTime = this.openTime;
+    }
+
+
+    var orderHourMoment= moment(orderHour, "DD HH:mm");
+
+
+    if(this.store.takeAwayMargin){
+        this.minTime.add(this.store.takeAwayMargin, 'minute');
+    }else{
+        this.minTime.add(30, 'minute');
+    }
+
+    this.maxTime = this.closesTime.subtract(30, 'minute');
+    var result1 = this.maxTime.diff(orderHourMoment, 'minutes', true);
+    var result2 = orderHourMoment.diff(this.minTime, 'minutes', true);
+    return (result1>0 && result2>0);
+
   }
 
   // enable editing info
