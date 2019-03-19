@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams } from 'ionic-angular';
+import { NavController, AlertController, NavParams, Navbar } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CategoriesPage } from "../categories/categories";
 import { CloseTablePage } from "../closeTable/closeTable";
@@ -29,7 +29,7 @@ export class BookingCreationLandingPage {
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
               public orderProvider: OrderProvider, public cartProvider: CartProvider) {
-    this.cart = navParams.get('cart');
+    this.cart = this.cartProvider.get();
     this.isEditing = true;
     this.store = this.navParams.get('store');
     this.bookingRef = this.navParams.get('bookingRef').id;
@@ -37,8 +37,31 @@ export class BookingCreationLandingPage {
   }
 
   homePage(){
-    this.nav.setRoot(HomePage);
-  }
+        if (this.cart.total > 0)
+        {
+          console.log('el carrito es :', this.cart);
+          let alert = this.alertController.create({
+            title: 'Atención',
+            message: 'Si sale del restaurante los items en el pedido se eliminaran.',
+            buttons: [
+              {
+                text: 'Cancel',
+                handler: data => {
+                }
+              },
+              {
+                text: 'Salir',
+                handler: data => {
+                  this.cartProvider.emptyCart();
+                  this.nav.setRoot(HomePage);
+                }
+              }
+            ]
+          });
+          return alert.present();
+        }
+        this.nav.setRoot(HomePage);
+     }
 
   editOrder(store){
     this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef});
@@ -61,7 +84,7 @@ export class BookingCreationLandingPage {
             // clear cart
             //this.cartService.clearCart();
             // back to home page
-            this.cartProvider.clearCart();
+            this.cartProvider.emptyCart();
             this.nav.setRoot(CloseTablePage);
           }
         }
