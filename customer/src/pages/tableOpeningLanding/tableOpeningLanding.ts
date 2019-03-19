@@ -46,7 +46,7 @@ export class TableOpeningLandingPage {
               public tableProvider: TableProvider, public storeProvider: StoreProvider, public toastCtrl: ToastController) {
                 this.store = this.navParasm.get('store');
                 this.tableOpened = this.navParasm.get('tableOpening');
-                this.tableNumber = this.navParasm.get('tableOpening').tableNumber;
+                console.log("mi mesa",this.tableOpened);
                 // tableProvider.getCurrentTableOpeningFireBase(this.tableOpened).subscribe(result=> this.tableOpened = result);
                 this.user = userProvider.getCurrentUser();
                 this.user.hasTableOpened = true;
@@ -198,7 +198,8 @@ export class TableOpeningLandingPage {
 
     closeTableWithOutOrders(){
     this.user.hasTableOpened = false;
-    this.tableProvider.setTableFree(this.store,this.tableNumber.numberId)
+    console.log("mi mesa",this.tableOpened);
+    this.tableProvider.setTableFree(this.store,this.tableOpened.tableNumber)
     .then((res) => {
           (this.userProvider.update(this.user));
       })

@@ -29,7 +29,7 @@ import moment from 'moment';
 })
 export class TableOpeningPage {
   userId: string;
-  tableNumber : any;
+  currentTable : any;
   customerNumber : any;
   cart: Cart;
   // working days
@@ -50,7 +50,8 @@ export class TableOpeningPage {
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
-    this.freeTables = storeProvider.getFreeTables(this.store);
+    this.freeTables = storeProvider.getFreeTablesComplete(this.store);
+    console.log(this.freeTables);
     this.simpleColumns = [
     {
       name: 'col1',
@@ -108,7 +109,8 @@ export class TableOpeningPage {
 }
   // shows resto details
   openTable(store) {
-      if (!this.tableNumber.numberId || !this.customerNumber) {
+    console.log(this.currentTable);
+      if (!this.currentTable.numberId || !this.customerNumber) {
         let alert = this.alertCtrl.create({
           title: 'Atención',
           message: 'Ingresa su mesa y cantidad de personas',
@@ -117,7 +119,7 @@ export class TableOpeningPage {
         return alert.present();
       }
 
-      if (this.tableNumber.numberId <= 0 || this.tableNumber.numberId > this.store.tables.length) {
+      if (this.currentTable.numberId <= 0 || this.currentTable.numberId > this.store.tables.length) {
         let alert = this.alertCtrl.create({
           title: 'Mesa Inválida',
           message: 'Su numero de mesa es inválido. Verifique el numero indicado en la mesa.',
@@ -132,7 +134,7 @@ export class TableOpeningPage {
         tableOpening.userId= this.userId;
         tableOpening.storeId= store.id;
         tableOpening.bookingId= '';
-        tableOpening.tableNumber= this.tableNumber.numberId;
+        tableOpening.tableNumber= this.currentTable.numberId;
         tableOpening.guestQuantity= this.customerNumber;
         tableOpening.bookingObservations= this.customberObservations;
         tableOpening.closed= false;
@@ -142,7 +144,7 @@ export class TableOpeningPage {
 
       this.tableProvider.registerTableOpening(store, tableOpening)
       .then((res) => {
-          this.tableProvider.setTableinUse(store,this.tableNumber.numberId);
+          this.tableProvider.setTableinUse(store,this.currentTable.numberId);
       })
       .then((res) => {
           this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening});
@@ -152,7 +154,7 @@ export class TableOpeningPage {
       });
   }
   checkAvaliableTabelSize(customerNumber){
-    this.freeTables = this.storeProvider.getFreeTables(this.store);
+    this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
     this.freeTables.sort((n1,n2) =>  {
       if(n2.capacity<this.customerNumber && n1.capacity>=this.customerNumber){return -1;}
       if(n2.capacity>=this.customerNumber && n1.capacity<this.customerNumber){return 1;}
