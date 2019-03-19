@@ -261,9 +261,7 @@ initializeFirebaseIOS() {
 
   // logout
   logout() {
-    this.user.isLoggedIn = false;
     this.userProvider.logout().then(() => {
-      this.userProvider.update(this.user);
       this.unSubNoti();
     });
   }
