@@ -23,15 +23,19 @@ export class CategoryPage {
   category: CategoryStore;
   store: Store;
   categoryPicture: any;
-    isTakeAway: boolean = false;
+  isTakeAway: boolean = false;
+  isBooking: boolean = false;
+  bookingRef: any;
 
   constructor(public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider, public alertController: AlertController) {
     this.category = navParams.get('category');
-    console.log("la category es ", this.category);
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
-    console.log('is take away ', this.isTakeAway);
     this.categoryPicture = navParams.get('categoryPicture');
+    this.isBooking = this.navParams.get('isBooking');
+    this.bookingRef = this.navParams.get('BookingRef');
+    console.log(this.bookingRef);
+    console.log(this.isBooking);
     itemProvider.findByCategoryId(this.category.categoryId, this.store.id, 'name', 'asc').subscribe(items => this.items = items);
   }
 
@@ -47,6 +51,9 @@ export class CategoryPage {
 
   goToCart(){
     if (this.isTakeAway){
+      if (this.isBooking) {
+        this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store, isBooking: this.isBooking, bookingRef: this.bookingRef});
+      }
       this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
     }
     else{

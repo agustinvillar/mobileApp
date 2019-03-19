@@ -115,10 +115,8 @@ export class BookingCreationPage {
             showConfirmButton: false,
             timer: 1200
           });
-          this.nav.setRoot(BookingCreationLandingPage, {store: this.store});
+          this.nav.setRoot(BookingCreationLandingPage, {store: this.store, bookingRef: x});
         } , (x) => {
-          console.log(x);
-          console.log("hola");
           Swal({
             type: 'error',
             title: 'Hubo un problema con tu reserva',

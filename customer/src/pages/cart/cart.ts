@@ -7,6 +7,8 @@ import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { TableOpening } from "../../models/tableOpening";
 import { TableProvider } from "../../providers/table/table";
+import { DocumentReference } from '@firebase/firestore-types';
+import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 
 /*
  Generated class for the LoginPage page.
@@ -24,23 +26,18 @@ export class CartPage {
   currentTableOpening : TableOpening;
   isTakeAway: boolean = false;
   store: any;
+  bookingRef: DocumentReference;
 
   constructor(public nav: NavController, public storage: Storage, public cartProvider: CartProvider, public tableProvider: TableProvider,
     public navParams: NavParams) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.store = this.navParams.get('store');
-    console.log("el store es", this.store);
-    console.log("el carrito es ", this.cart);
-    // this.cart = {
-    //   stores: [],
-    //   total: 0,
-    //   userId: cartProvider.getCartUserId()
-    // };
+    this.bookingRef = this.navParams.get('bookingRef');
+    console.log(this.bookingRef);
     if (!this.isTakeAway){
       this.currentTableOpening = tableProvider.getCurrentTableOpening();
     }
-
   }
 
   // plus quantity

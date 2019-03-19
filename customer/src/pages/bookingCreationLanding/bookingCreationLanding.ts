@@ -6,6 +6,8 @@ import { CloseTablePage } from "../closeTable/closeTable";
 import { Cart } from "../../models/cart";
 import { OrderProvider } from "../../providers/order/order";
 import { CartProvider } from "../../providers/cart/cart";
+import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import { DocumentReference } from '@firebase/firestore-types';
 
 /*
  Generated class for the LoginPage page.
@@ -23,12 +25,14 @@ export class BookingCreationLandingPage {
   address: any;
   store: any;
   tableNumber: any;
+  bookingRef: DocumentReference;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
               public orderProvider: OrderProvider, public cartProvider: CartProvider) {
     this.cart = navParams.get('cart');
     this.isEditing = true;
     this.store = this.navParams.get('store');
+    this.bookingRef = this.navParams.get('bookingRef')
     console.log(this.store);
   }
 
@@ -37,7 +41,7 @@ export class BookingCreationLandingPage {
   }
 
   editOrder(store){
-    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true, isBooking: true});
+    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef});
   }
 
   closeTable(){
