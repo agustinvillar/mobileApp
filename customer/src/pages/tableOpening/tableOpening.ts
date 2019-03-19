@@ -108,7 +108,7 @@ export class TableOpeningPage {
 }
   // shows resto details
   openTable(store) {
-      if (!this.tableNumber || !this.customerNumber) {
+      if (!this.tableNumber.numberId || !this.customerNumber) {
         let alert = this.alertCtrl.create({
           title: 'Atención',
           message: 'Ingresa su mesa y cantidad de personas',
@@ -117,7 +117,7 @@ export class TableOpeningPage {
         return alert.present();
       }
 
-      if (this.tableNumber <= 0 || this.tableNumber > this.store.tables.length) {
+      if (this.tableNumber.numberId <= 0 || this.tableNumber.numberId > this.store.tables.length) {
         let alert = this.alertCtrl.create({
           title: 'Mesa Inválida',
           message: 'Su numero de mesa es inválido. Verifique el numero indicado en la mesa.',
@@ -132,7 +132,7 @@ export class TableOpeningPage {
         tableOpening.userId= this.userId;
         tableOpening.storeId= store.id;
         tableOpening.bookingId= '';
-        tableOpening.tableNumber= this.tableNumber;
+        tableOpening.tableNumber= this.tableNumber.numberId;
         tableOpening.guestQuantity= this.customerNumber;
         tableOpening.bookingObservations= this.customberObservations;
         tableOpening.closed= false;
@@ -142,7 +142,7 @@ export class TableOpeningPage {
 
       this.tableProvider.registerTableOpening(store, tableOpening)
       .then((res) => {
-          this.tableProvider.setTableinUse(store,this.tableNumber);
+          this.tableProvider.setTableinUse(store,this.tableNumber.numberId);
       })
       .then((res) => {
           this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening});

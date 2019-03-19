@@ -45,8 +45,8 @@ export class TableOpeningLandingPage {
               public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
               public tableProvider: TableProvider, public storeProvider: StoreProvider, public toastCtrl: ToastController) {
                 this.store = this.navParasm.get('store');
-                this.tableNumber = this.navParasm.get('table');
                 this.tableOpened = this.navParasm.get('tableOpening');
+                this.tableNumber = this.navParasm.get('tableOpening').tableNumber;
                 // tableProvider.getCurrentTableOpeningFireBase(this.tableOpened).subscribe(result=> this.tableOpened = result);
                 this.user = userProvider.getCurrentUser();
                 this.user.hasTableOpened = true;
@@ -198,7 +198,7 @@ export class TableOpeningLandingPage {
 
     closeTableWithOutOrders(){
     this.user.hasTableOpened = false;
-    this.tableProvider.setTableFree(this.store,this.tableOpened.tableNumber)
+    this.tableProvider.setTableFree(this.store,this.tableNumber.numberId)
     .then((res) => {
           (this.userProvider.update(this.user));
       })
