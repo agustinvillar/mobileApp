@@ -10,7 +10,11 @@ import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { OrderProvider } from "../../providers/order/order";
 import { UserProvider } from "../../providers/user/user";
 import { CartProvider } from "../../providers/cart/cart";
+import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+
 import moment from 'moment';
+import { firestore } from 'firebase';
+import { Firebase } from 'ionic-native';
 
 /*
  Generated class for the LoginPage page.
@@ -34,20 +38,38 @@ export class CheckoutTAPage {
   extrasTotal: number;
   extrasSeleccionados?:Array<Extra>;
   takeAwayOpening: TakeAwayOpening;
+  isBooking: boolean = true;
+  bookingRef: string;
 
-  constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
+  constructor(public nav: NavController, public alertController: AlertController, public NavParams: NavParams,
               public orderProvider: OrderProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider:CartProvider,
-              public userProvider: UserProvider) {
-    this.cart = navParasm.get('cart');
-    this.store = navParasm.get('store');
+              public userProvider: UserProvider, public afs: AngularFirestore) {
+    this.cart = NavParams.get('cart');
+    this.isBooking = this.NavParams.get('isBooking') ? this.NavParams.get('cart') : false;
+    this.bookingRef = this.isBooking ? this.NavParams.get('bookingRef') : false;
+    this.store = NavParams.get('store');
     this.isEditing = true;
     this.userId = this.userProvider.getCurrentUser().id;
     this.extrasSeleccionados = [];
-    let now = moment();
-    this.orderHour = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    if (this.isBooking) {
+      this.getHour(this.bookingRef);
+    } else {
+      let now = moment();
+      this.orderHour = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    }
     this.extrasTotal = 0;
     this.showCurrentTotal = this.cart.total;
+  }
 
+  getHour(id: string) {
+    var booking = this.afs.collection('bookings').doc(id).ref;
+    booking.get().then(doc => {
+      this.orderHour = doc.data().bookingHour;
+      console.log(this.orderHour);
+      console.log(doc.data().bookingHour);
+    }, error =>  {
+      console.log('error con firebase')
+    })
   }
 
   // edit address
@@ -94,7 +116,6 @@ export class CheckoutTAPage {
       alert.present();
       return false;
     }
-    console.log("va a grabar el TakeAwayopening...");
     let takeAwayOpening = new TakeAwayOpening();
       takeAwayOpening.userId= this.userId;
       takeAwayOpening.storeId= this.store.id;
@@ -109,35 +130,12 @@ export class CheckoutTAPage {
     console.log('Agrego la order al takw away'+this.extrasTotal);
 
     this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);
-
-
-    //console.log('Agrego la order a la apertura de mesa');
-    // this.tableProvider.addOrderToTableOpening(this.cart.stores, this.tableOpening);
-    // console.log('Agrego la order');
-    // this.address = ""+this.tableOpening.tableNumber;
-    // this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id);
-
-    // show alert
-    // let alert = this.alertController.create({
-    //   title: 'Listo',
-    //   subTitle: 'Tu pedido fue realizado!',
-    //   buttons: [
-    //     {
-    //       text: 'OK',
-    //       handler: data => {
-    //         // clear cart
-    //         console.log('Limpio el carrito');
-    //          this.cartProvider.emptyCart();
-    //         // back to home page
-    //         console.log('redirijo al landing');
-    //
-    //       }
-    //     }
-    //   ]
-    // });
-    //
-    // alert.present();
-    this.nav.push(PayTACheckoutPage, {store: this.store, takeAwayOpening: this.takeAwayOpening, cart: this.cart});
+    this.nav.push(PayTACheckoutPage, {
+      store: this.store,
+      takeAwayOpening: this.takeAwayOpening,
+      cart: this.cart,
+      isBooking: this.isBooking
+    });
   }
   seleccioneExtras(){
     this.extrasTotal = 0;

@@ -33,9 +33,7 @@ export class CategoryPage {
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.categoryPicture = navParams.get('categoryPicture');
     this.isBooking = this.navParams.get('isBooking');
-    this.bookingRef = this.navParams.get('BookingRef');
-    console.log(this.bookingRef);
-    console.log(this.isBooking);
+    this.bookingRef = this.navParams.get('bookingRef');
     itemProvider.findByCategoryId(this.category.categoryId, this.store.id, 'name', 'asc').subscribe(items => this.items = items);
   }
 
@@ -45,16 +43,23 @@ export class CategoryPage {
       item: item,
       store: this.store,
       categoryPicture: this.categoryPicture,
-      isTakeAway: this.isTakeAway
+      isTakeAway: this.isTakeAway,
+      bookingRef: this.bookingRef,
+      isBooking: this.isBooking
     })
   }
 
   goToCart(){
     if (this.isTakeAway){
       if (this.isBooking) {
-        this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store, isBooking: this.isBooking, bookingRef: this.bookingRef});
-      }
+        this.nav.push(CartPage,{ 
+          isTakeAway: this.isTakeAway,
+          store: this.store,
+          isBooking: this.isBooking,
+          bookingRef: this.bookingRef });
+      } else {
       this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
+      }
     }
     else{
       this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});

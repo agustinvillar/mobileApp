@@ -26,7 +26,8 @@ export class CartPage {
   currentTableOpening : TableOpening;
   isTakeAway: boolean = false;
   store: any;
-  bookingRef: DocumentReference;
+  isBooking: boolean;
+  bookingRef: string;
 
   constructor(public nav: NavController, public storage: Storage, public cartProvider: CartProvider, public tableProvider: TableProvider,
     public navParams: NavParams) {
@@ -34,7 +35,10 @@ export class CartPage {
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.store = this.navParams.get('store');
     this.bookingRef = this.navParams.get('bookingRef');
+    this.isBooking = this.navParams.get('isBooking');
     console.log(this.bookingRef);
+    console.log(this.isBooking);
+    console.log(this.isTakeAway);
     if (!this.isTakeAway){
       this.currentTableOpening = tableProvider.getCurrentTableOpening();
     }
@@ -62,9 +66,12 @@ export class CartPage {
   // click buy button
   buy() {
     if (!this.isTakeAway){
-      console.log("el table Opening en el carrito es", this.currentTableOpening);
-        this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening, store: this.store, orderTotal: this.cart.total });
-    }else{
+      this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening, store: this.store, orderTotal: this.cart.total });
+      }
+    if (this.isBooking) {
+      this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store, isBooking: this.isBooking, bookingRef: this.bookingRef})
+    }
+    if (this.isTakeAway && !this.isBooking) {
       this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store});
     }
 

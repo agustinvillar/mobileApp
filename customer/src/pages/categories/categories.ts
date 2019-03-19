@@ -51,7 +51,7 @@ export class CategoriesPage {
   goToCart(){
     if (this.isTakeAway) {
       if (this.isBooking) {
-        this.nav.push(CartPage,{isTakeAway: this.isTakeAway, isBooking:true, store:this.store, bookingRef: this.bookingRef});
+        this.nav.push(CartPage,{isTakeAway: this.isTakeAway, isBooking: true, store:this.store, bookingRef: this.bookingRef});
       } else {
         this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
       }

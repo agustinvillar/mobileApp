@@ -36,17 +36,19 @@ export class PayTACheckoutPage {
   payMethod='';
   promotionalCode:any;
   discountAmmount: number = 0;
+  isBooking : boolean;
 
 
-  constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
+  constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
               public userProvider: UserProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider: CartProvider,
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
               public orderProvider: OrderProvider, public paymentProvider: PaymentProvider) {
-             this.cart = navParasm.get('cart');
-              this.store = this.navParasm.get('store');
-              this.takeAwayOpening = this.navParasm.get('takeAwayOpening');
+             this.cart = navParams.get('cart');
+              this.store = this.navParams.get('store');
+              this.takeAwayOpening = this.navParams.get('takeAwayOpening');
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
+              this.isBooking = this.navParams.get('isBooking');
               if(this.takeAwayOpening.extras){
                 for(let extra of this.takeAwayOpening.extras){
                     this.totalToPay +=  Number(extra.price);
