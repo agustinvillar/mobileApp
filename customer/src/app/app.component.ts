@@ -135,7 +135,6 @@ export class MyApp {
                 if(this.userProvider.isMailVerified()){
                   this.user = user;
                   user.emailVerified= true;
-                  user.isLoggedIn = true;
                   this.userProvider.update(user);
                   this.userProvider.setCurrentUser(user);
                   if (this.user.firstLogin){
