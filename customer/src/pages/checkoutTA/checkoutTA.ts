@@ -41,6 +41,7 @@ openTime: any;
 closesTime: any;
 minTime: any;
 maxTime: any;
+midnight: any;
 
 constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
   public orderProvider: OrderProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider:CartProvider,
@@ -55,9 +56,6 @@ constructor(public nav: NavController, public alertController: AlertController, 
     let now = moment();
     let time = now.add(1, 'hour');
     this.orderHour = time.format();
-    let currentDay =  now.date();
-    this.daysToPick = currentDay+","+(currentDay+1);
-    console.log("Days",  this.daysToPick);
     this.extrasTotal = 0;
     this.showCurrentTotal = this.cart.total;
   }
@@ -229,8 +227,8 @@ constructor(public nav: NavController, public alertController: AlertController, 
   checkIfTimeCorrect(){
     var rightNow = moment();
     rightNow = moment(rightNow, "DD HH:mm");
-    var midnight = moment("24:00:00", "hh:mm:ss").format();
-    midnight = moment(midnight).subtract(30, 'minute');
+    this.midnight = moment("24:00:00", "hh:mm:ss").format();
+    this.midnight = moment(this.midnight).subtract(30, 'minute');
 
 
     this.openTime =  moment(this.store.open, "HH:mm");
@@ -239,7 +237,7 @@ constructor(public nav: NavController, public alertController: AlertController, 
       this.closesTime =  moment(this.store.closes, "HH:mm").add(1, 'day');
     }
 
-    var closesTonight = moment(midnight).diff(this.closesTime, 'minutes', true);
+    var closesTonight = moment(this.midnight).diff(this.closesTime, 'minutes', true);
     var beforeClose = this.closesTime.diff(rightNow, 'minutes', true);
     var afterOpen =  rightNow.diff(this.openTime, 'minutes', true);
 
@@ -265,7 +263,7 @@ constructor(public nav: NavController, public alertController: AlertController, 
       return -1;
      //si no cierra esta noche setear 23:30
    }else if(closesTonight <= 0){
-     this.maxTime =  midnight;
+     this.maxTime =  this.midnight;
     }
 
     //     console.log("maxTime",this.maxTime);
