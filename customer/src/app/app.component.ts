@@ -46,7 +46,7 @@ export class MyApp {
   nav: any;
   notiSubcriber: any;
   isShowing:boolean;
-  isLoggedId: boolean;
+  isLoggedIn: boolean;
 
   public pages = [
     {
