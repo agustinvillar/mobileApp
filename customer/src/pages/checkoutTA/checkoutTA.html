@@ -31,10 +31,9 @@
 
           <ion-item>
             <ion-label stacked><ion-icon name="eye">  </ion-icon>&nbsp; Selecciona el horario para retiro del pedido</ion-label>
-            <ion-datetime class="pull-right text-1xPrimary" displayFormat="DDDD HH:mm"
+            <ion-datetime class="pull-right text-1xPrimary" displayFormat="HH:mm"
             [(ngModel)]="orderHour"
             doneText ="Aceptar"
-            [dayValues]="daysToPick"
             cancelText ="Cancelar" (ionChange)="checkIfTimeCorrect(orderHour)" required></ion-datetime>
           </ion-item>
           <!-- <ion-item>

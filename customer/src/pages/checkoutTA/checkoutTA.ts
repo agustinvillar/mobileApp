@@ -35,7 +35,6 @@ store: any
 userId: any;
 showCurrentTotal:number;
 extrasTotal: number;
-daysToPick: string;
 extrasSeleccionados?:Array<Extra>;
 takeAwayOpening: TakeAwayOpening;
 openTime: any;
@@ -178,29 +177,73 @@ constructor(public nav: NavController, public alertController: AlertController, 
     }
     this.showCurrentTotal = this.cart.total+this.extrasTotal;
   }
+  // checkIfTimeCorrect(){
+  //   var rightNow = moment();
+  //   var rightNow = moment(rightNow, "DD HH:mm");
+  //   var midnight = moment("24:00:00", "hh:mm:ss").format();
+  //   var isTomorrow = moment(midnight).diff(rightNow, 'minutes', true);
+  //   this.openTime =  moment(this.store.open, "HH:mm");
+  //   this.closesTime =  moment(this.store.closes, "HH:mm");
+  //   if(this.closesTime < this.openTime){
+  //     this.closesTime =  moment(this.store.closes, "HH:mm").add(1, 'day');
+  //   }
+  //   var beforeClose = this.closesTime.diff(rightNow, 'minutes', true);
+  //   var afterOpen =  rightNow.diff(this.openTime, 'minutes', true);
+  //   var isToday = beforeClose > 0 && afterOpen >0;
+  //   var openTime = this.closesTime.diff(this.openTime, 'minutes', true);
+  //
+  //   if(openTime>=1400 && !isToday && isTomorrow>0 && Number(this.store.open.slice(0,2))< 6 && Number(this.store.closes.slice(0,2))){
+  //     this.openTime =  moment(this.store.open, "HH:mm").add(1, 'day');
+  //     this.closesTime =  moment(this.store.closes, "HH:mm").add(1, 'day');
+  //   }
+  //
+  //   var result3 = rightNow.diff(this.openTime, 'minutes', true);
+  //   var result4 = rightNow.diff(this.closesTime, 'minutes', true);
+  //   if( result3 > 0 && result4<0){
+  //     this.minTime = rightNow;
+  //   }else{
+  //     this.minTime = this.openTime;
+  //   }
+  //
+  //   var orderHourMoment= moment(this.orderHour)
+  //
+  //   if(this.store.takeAwayMargin){
+  //       this.minTime.add(this.store.takeAwayMargin, 'minute');
+  //   }else{
+  //       this.minTime.add(30, 'minute');
+  //   }
+  //   // console.log("minTime",this.minTime);
+  //   //
+  //   // console.log("this.openTime",this.openTime);
+  //   // console.log("closesTime",this.closesTime);
+  //   this.maxTime = this.closesTime.subtract(30, 'minute');
+  //   //     console.log("maxTime",this.maxTime);
+  //   // console.log("orderHourMoment",orderHourMoment);
+  //   var result1 = this.maxTime.diff(orderHourMoment, 'minutes', true);
+  //   // console.log("result1 ",result1 );
+  //   var result2 = orderHourMoment.diff(this.minTime, 'minutes', true);
+  //   // console.log("result2 ",result2 );
+  //   return (result1>0 && result2>0);
+  // }
+
   checkIfTimeCorrect(){
     var rightNow = moment();
-    var rightNow = moment(rightNow, "DD HH:mm");
+    rightNow = moment(rightNow, "DD HH:mm");
     var midnight = moment("24:00:00", "hh:mm:ss").format();
-    var isTomorrow = moment(midnight).diff(rightNow, 'minutes', true);
+    midnight = moment(midnight).subtract(30, 'minute');
+
+
     this.openTime =  moment(this.store.open, "HH:mm");
     this.closesTime =  moment(this.store.closes, "HH:mm");
     if(this.closesTime < this.openTime){
       this.closesTime =  moment(this.store.closes, "HH:mm").add(1, 'day');
     }
+
+    var closesTonight = moment(midnight).diff(this.closesTime, 'minutes', true);
     var beforeClose = this.closesTime.diff(rightNow, 'minutes', true);
     var afterOpen =  rightNow.diff(this.openTime, 'minutes', true);
-    var isToday = beforeClose > 0 && afterOpen >0;
-    var openTime = this.closesTime.diff(this.openTime, 'minutes', true);
 
-    if(openTime>=1400 && !isToday && isTomorrow>0 && Number(this.store.open.slice(0,2))< 6 && Number(this.store.closes.slice(0,2))){
-      this.openTime =  moment(this.store.open, "HH:mm").add(1, 'day');
-      this.closesTime =  moment(this.store.closes, "HH:mm").add(1, 'day');
-    }
-
-    var result3 = rightNow.diff(this.openTime, 'minutes', true);
-    var result4 = rightNow.diff(this.closesTime, 'minutes', true);
-    if( result3 > 0 && result4<0){
+    if( afterOpen> 0 && beforeClose>0){
       this.minTime = rightNow;
     }else{
       this.minTime = this.openTime;
@@ -213,11 +256,18 @@ constructor(public nav: NavController, public alertController: AlertController, 
     }else{
         this.minTime.add(30, 'minute');
     }
-    // console.log("minTime",this.minTime);
-    //
-    // console.log("this.openTime",this.openTime);
-    // console.log("closesTime",this.closesTime);
     this.maxTime = this.closesTime.subtract(30, 'minute');
+
+    var canIorderBeforeClose = this.maxTime.diff(rightNow, 'minutes', true);
+
+    //si cierra denoche pero ya paso la hora.... no permitir
+    if(closesTonight>0 && canIorderBeforeClose<0){
+      return -1;
+     //si no cierra esta noche setear 23:30
+   }else if(closesTonight <= 0){
+     this.maxTime =  midnight;
+    }
+
     //     console.log("maxTime",this.maxTime);
     // console.log("orderHourMoment",orderHourMoment);
     var result1 = this.maxTime.diff(orderHourMoment, 'minutes', true);
