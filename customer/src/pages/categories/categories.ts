@@ -33,7 +33,9 @@ export class CategoriesPage {
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.isBooking = this.navParams.get('isBooking') ? this.navParams.get('isBooking') : false;
     this.categories = this.store.categoryStore;
-    this.bookingRef = this.navParams.get('bookingRef'); 
+    this.bookingRef = this.navParams.get('bookingRef');
+    console.log(this.store);
+    console.log(this.categories);
   }
 
   // view a category
