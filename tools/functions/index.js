@@ -26,6 +26,22 @@ const path = require('path');
 const os = require('os');
 const fs = require('fs');
 
+const nodemailer = require('nodemailer');
+const gmailEmail = functions.config().gmail.email;
+const gmailPassword = functions.config().gmail.password;
+const mailTransport = nodemailer.createTransport({
+  service: 'gmail',
+  host: 'smtp.gmail.com',
+  port: 587,
+  secure: true,
+  auth: {
+    user: gmailEmail,
+    pass: gmailPassword
+  },
+});
+const APP_NAME = 'Morfi';
+
+
 // Thumbnail size
 const THUMB_MAX_HEIGHT = 256; // Max height and width of the thumbnail in pixels.
 const THUMB_MAX_WIDTH = 512;
@@ -172,13 +188,13 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   //update tableOpenings
   tableOpeningRef = admin.firestore().collection('tableOpenings').doc(original.tableOpeningId);
 
-  tableOpeningRef.get().then(function (snapshot) {
-    if (snapshot.exists) {
-      tableOpening = snapshot.data();
-      tableOpening.orders.push(orderToUpdate);
-      tableOpeningRef.update({orders: tableOpening.orders});
-    }
-  });
+  // tableOpeningRef.get().then(function (snapshot) {
+  //   if (snapshot.exists) {
+  //     tableOpening = snapshot.data();
+  //     tableOpening.orders.push(orderToUpdate);
+  //     tableOpeningRef.update({orders: tableOpening.orders});
+  //   }
+  // });
 
   original.items.map(item => {
     total += item.subTotal;
@@ -198,10 +214,26 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
     orderId: event.params.orderId
   });
 
+  var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.store.id);
+
+  notificationBadgesDocRef.get().then(doc => {
+    let val = 1;
+    let val2 = 1;
+    if (doc.exists) {
+      val = doc.data().orders + 1;
+      val2 = doc.data().tableActivity+ 1;
+      console.log("val2",val2);
+      notificationBadgesDocRef.update({orders: val,tableActivity:val2});
+    } else {
+    notificationBadgesDocRef.set({orders: val, bookings: 0,tableActivity:val2});
+    }
+    event.data.ref.set({orders: val,tableActivity:val2}, {merge: true});
+  });
   // write total to firebase
   // should convert total to float
   return event.data.ref.set({total: total.toFixed(2) / 1}, {merge: true});
 });
+
 
 // listen to order update
 exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(function (event) {
@@ -390,6 +422,36 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
     }
     event.data.ref.set({bookingNumber: val}, {merge: true});
   });
+  var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.store.id);
+
+  notificationBadgesDocRef.get().then(doc => {
+    let val = 1;
+    if (doc.exists) {
+      val = doc.data().bookings + 1;
+      console.log("val2",val2);
+      notificationBadgesDocRef.update({bookings: val});
+    } else {
+    notificationBadgesDocRef.set({orders: 0, bookings: val,tableActivity:0});
+    }
+    event.data.ref.set({bookings: val}, {merge: true});
+  });
+});
+
+exports.bookingDelete = functions.firestore.document('bookings/{bookingId}').onDelete(function (event) {
+  const original = event.data.data();
+  var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.store.id);
+
+  notificationBadgesDocRef.get().then(doc => {
+    let val = 1;
+    if (doc.exists) {
+      val = doc.data().bookings + 1;
+      notificationBadgesDocRef.update({bookings: val});
+    } else {
+    notificationBadgesDocRef.set({orders: 0, bookings: val,tableActivity:0});
+    }
+    event.data.ref.set({bookings: val}, {merge: true});
+  });
+});
 
 
   // send notifications to store
@@ -397,17 +459,26 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
   //   orderId: event.params.orderId
   // });
 
-});
 
 // listen for new order created then calculate order value
 exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpeningId}').onCreate(function (event) {
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();
+  var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.storeId);
 
-  // log record detail
-  console.log('Nueva apertura de mesa ', event.params.tableOpeningId);
-  console.log('Nueva apertura de mesa ', original);
-
+  notificationBadgesDocRef.get().then(doc => {
+    console.log("ok so far");
+    let val = 1;
+    if (doc.exists) {
+      console.log("ok so far 2");
+      val = doc.data().tableActivity + 1;
+      notificationBadgesDocRef.update({tableActivity: val});
+    } else {
+    console.log("not ok so far");
+    notificationBadgesDocRef.set({orders: 0, bookings: 0,tableActivity:val});
+    }
+    event.data.ref.set({tableActivity: val}, {merge: true});
+  });
   // set createdAt & updatedAt
   event.data.ref.set({
     createdAt: Date.now()
@@ -415,23 +486,88 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
 
 });
 
-exports.orderUpdate = functions.firestore.document('orders/{orderId}').onUpdate(function (event) {
+exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').onCreate(function (event) {
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();
-  let orderToUse = original;
-  orderToUse.updatedAt = Date.now();
-
-  let tableOpeningRef = admin.firestore().collection('tableOpenings').doc(orderToUse.tableOpeningId);
-
-  tableOpeningRef.get().then(function (snapshot) {
-    if (snapshot.exists) {
-      let tableOpening = snapshot.data();
-      //delete order WITHOUT changes
-      let newOrders = tableOpening.orders.filter(e => e.orderNumber !== orderToUse.orderNumber);
-      //push order updated with new status and total
-      newOrders.push(orderToUse);
-      tableOpeningRef.update({orders: newOrders});
+  //check if it's a tableOpening or a TakeAwayOpening
+  var taOrTo = "";
+  if(original.tableOpening!=undefined){
+    taOrTo =original.tableOpening;
+  }else{
+    taOrTo = original.taOpening;
+  }
+  const email = original.user.email; // The email of the user.
+  const displayName = original.user.name; // The display name of the user.
+  const orders = taOrTo.orders;
+  const restaurant = orders[0].store.name;
+  const time = original.paymentDate;
+  const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/logo-morfi-1024x1024-01.png?alt=media&token=d976729a-b258-418f-9981-9fd544cb94bc";
+  const logoLink = "https://www.morfi.com.uy/"
+  const color ="#E94F1D";
+  var header = `Hola ${displayName} Gracias por usar Morfi!`;
+  var detail = `Su recibo para la orden realizada el: ${time} en ${restaurant}:`;
+  var tableCol1 =  ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
+  var tableCol12 =  ` <tr> <td left="5px" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 24px;">`;
+  var tableCol2 = `</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
+  var body = `<!DOCTYPE html><html><head> <meta charset="utf-8"> <meta http-equiv="x-ua-compatible" content="ie=edge"> <title>Email Receipt</title> <meta name="viewport" content="width=device-width, initial-scale=1"> <style type="text/css"> body, table, td, a { -ms-text-size-adjust: 100%; /* 1 */ -webkit-text-size-adjust: 100%; /* 2 */ } table, td { mso-table-rspace: 0pt; mso-table-lspace: 0pt; } img { -ms-interpolation-mode: bicubic; } a[x-apple-data-detectors] { font-family: inherit !important; font-size: inherit !important; font-weight: inherit !important; line-height: inherit !important; color: inherit !important; text-decoration: none !important; } div[style*="margin: 16px 0;"] { margin: 0 !important; } body { width: 100% !important; height: 100% !important; padding: 0 !important; margin: 0 !important; } table { border-collapse: collapse !important; } a { color: #1a82e2; } img { height: auto; line-height: 100%; text-decoration: none; border: 0; outline: none; } </style></head><body style="background-color: ${color};"> <div class="preheader" style="display: none; max-width: 0; max-height: 0; overflow: hidden; font-size: 1px; line-height: 1px; color: #fff; opacity: 0;"> </div> <table border="0" cellpadding="0" cellspacing="0" width="100%"> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: ${color};"> <tr> <td align="center" valign="top" style="padding: 36px 24px;"><a href=${logoLink}> <img src=${logo} alt="Logo" border="0" width="200" style="display: block; width: 200px; max-width: 200px; min-width: 48px;"></a> </td> </tr> </table> </td> </tr> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="left" bgcolor="#ffffff" style="padding: 36px 24px 0; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; border-top: 3px solid #d4dadf;"> <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -1px; line-height: 48px;">${header}</h1> </td> </tr> </table> </td> </tr> <tr> <td align="center" bgcolor="#D2C7BA"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="left" bgcolor="#ffffff" style="padding: 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"> <p style="margin: 0;">${detail}</p> </td> </tr> <tr> <td align="left" bgcolor="#ffffff" style="padding: 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"> <table border="0" cellpadding="0" cellspacing="0" width="100%">`;
+  var flag = false;
+  var item;
+  var itemPrice = 0;
+  var variations = "";
+  if(original.rut!=undefined && original.rut!=""){
+      body+= tableCol1 +`Rut: `+ tableCol2+ original.rut+`</td></tr>`;
+  }
+  for (var i = 0; i < orders.length; i++) {
+    if(orders[i].status=='servido' || original.taOpening!=undefined){
+      flag = true;
+      for (var j = 0; j < orders[i].items.length; j++){
+        item = orders[i].items[j];
+        itemPrice = item.subTotal;
+        //check the variations of the order.item, if there is any, set the html string to var to add to body later (to keep hierarchy in the table).
+        //this is done first because I need to discount the price from the subtotal, since its already added beforehand and I need the original number.
+        if(orders[i].items[j].variations!=null){
+          for(var h = 0; h< item.variations.length;h++){
+            variations+=  tableCol12 +` -`+ item.variations[h].name+ tableCol2+`$`+ item.variations[h].price+`</td></tr>`;
+            itemPrice -= item.variations[h].price;
+          }
+        }
+        //check the sizes, adds the rows to body, now with the price updated!
+        if(orders[i].items[j].size!=null){
+          body+= tableCol1 + item.name+` x`+item.quantity+` <i>`+item.size.name+`</i>`+ tableCol2+`$`+itemPrice+`</td></tr>`;
+        }else{
+          body+=  tableCol1 +  item.name+` x`+item.quantity+ tableCol2+`$`+itemPrice+`</td></tr>`;
+        }
+        body+= variations;
+      }
     }
-  });
+  }
+  if(flag){
+    const extras = taOrTo.extras;
+    if(extras!=undefined){
+      for (var i = 0; i < extras.length; i++) {
+            if(extras[i].price>0){
+              body+=  tableCol1 +extras[i].name+ tableCol2+`$`+extras[i].price+`</td></tr>`;
+           }
+        }
+    }
+    if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
+        body+=  tableCol1 +` propina:` + tableCol2 +`$`+original.tableOpening.propina+`</td></tr>`;
+    }
+    if(taOrTo.offerCupon!=null){
+      body+=  tableCol1 +`DESCUENTO:`+taOrTo.offerCupon.code+ tableCol2 +`-$`+taOrTo.discountAmmount+`</td></tr>`;
+    }
+    body+=  tableCol1 +`<b>TOTAL:</b>`+ tableCol2 +`$`+taOrTo.totalToPay+`</td></tr>`;
 
+    const mailOptions = {
+      from: `${APP_NAME} <noreply@firebase.com>`,
+      to: email,
+    };
+    var footerText = "";
+    body += `</table> </td> </tr><tr> <td align="center" bgcolor=${color} style="padding: 24px;"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"> <p style="margin: 0;">Este correo es autogenerado, no responder. Por cualquier consulta, reclamo, por favor contacte soporte tecnico en mail, o telefono</p> </td> </tr> <tr> <td align="center" bgcolor="#f14c13" style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"><p style="margin: 0;">Para mas informacion <a href="https://www.morfi.com.uy/" target="_blank">visitanos!</a></p> <p style="margin: 0;">Telefono 1111111, Direccion 11234</p> </td> </tr> </table> </td> </tr> </table></body>`;
+    console.log(body);
+    mailOptions.subject = 'Recibo de tu compra por Morfi!';
+    mailOptions.html = body;
+    return mailTransport.sendMail(mailOptions);
+  }
+  return null;
 });
