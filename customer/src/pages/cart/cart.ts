@@ -74,7 +74,6 @@ export class CartPage {
     if (this.isTakeAway && !this.isBooking) {
       this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store});
     }
-
   }
 
   purgeCart(){

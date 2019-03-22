@@ -50,9 +50,6 @@ export class BookingCreationPage {
     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
     this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
-    console.log(now);
-    console.log(moment(now.format(), moment.ISO_8601));
-    console.log(this.selectedDate);
   }
 
   decrement(){
@@ -66,18 +63,6 @@ export class BookingCreationPage {
   }
 
   checkBeforeSaveBooking(){
-
-    // //control personas
-    // if (!this.selectedDate || !this.selectedTime || !this.customerNumber)
-    // {
-    //   let alert = this.alertCtrl.create({
-    //     title: 'Atención',
-    //     message: 'Ingrese todos los datos',
-    //     buttons: ['OK']
-    //   });
-    //   return alert.present();
-    // }
-    //control horario
     if (!this.bookingHourisValid(this.store.open, this.store.closes, this.selectedHour))
     {
       let alert = this.alertCtrl.create({

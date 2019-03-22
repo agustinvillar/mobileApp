@@ -11,6 +11,7 @@ import { OrderProvider } from "../../providers/order/order";
 import { UserProvider } from "../../providers/user/user";
 import { CartProvider } from "../../providers/cart/cart";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import { BookingProvider } from "../../providers/booking/booking"
 
 import moment from 'moment';
 import { firestore } from 'firebase';
@@ -42,7 +43,7 @@ export class CheckoutTAPage {
   bookingRef: string;
 
   constructor(public nav: NavController, public alertController: AlertController, public NavParams: NavParams,
-              public orderProvider: OrderProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider:CartProvider,
+              public orderProvider: OrderProvider, public bookingProvider: BookingProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider:CartProvider,
               public userProvider: UserProvider, public afs: AngularFirestore) {
     this.cart = NavParams.get('cart');
     this.isBooking = this.NavParams.get('isBooking') ? this.NavParams.get('cart') : false;
@@ -67,8 +68,8 @@ export class CheckoutTAPage {
       this.orderHour = doc.data().bookingHour;
       console.log(this.orderHour);
       console.log(doc.data().bookingHour);
-    }, error =>  {
-      console.log('error con firebase')
+    }, e =>  {
+      console.log('error con firebase', e)
     })
   }
 
@@ -102,6 +103,9 @@ export class CheckoutTAPage {
     prompt.present();
   }
 
+  buyBooking() {
+    
+  }
 
   // place order button click
   buy() {
@@ -129,14 +133,25 @@ export class CheckoutTAPage {
 
     console.log('Agrego la order al takw away'+this.extrasTotal);
 
-    this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);
-    this.nav.push(PayTACheckoutPage, {
-      store: this.store,
-      takeAwayOpening: this.takeAwayOpening,
-      cart: this.cart,
-      isBooking: this.isBooking
-    });
+    if (this.isBooking) {
+      this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
+      this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);
+      this.nav.push(PayTACheckoutPage, {
+        store: this.store,
+        takeAwayOpening: this.takeAwayOpening,
+        cart: this.cart,
+        isBooking: this.isBooking
+      });
+    } else {
+      this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);
+      this.nav.push(PayTACheckoutPage, {
+        store: this.store,
+        takeAwayOpening: this.takeAwayOpening,
+        cart: this.cart,
+      });
+    }
   }
+  
   seleccioneExtras(){
     this.extrasTotal = 0;
     for(let extra of this.extrasSeleccionados){

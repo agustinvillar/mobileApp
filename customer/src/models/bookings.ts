@@ -13,4 +13,5 @@ export class Bookings {
   createdAt?: string;
   updatedAt?: string;
   store: Store;
+  orders: any;
 }
