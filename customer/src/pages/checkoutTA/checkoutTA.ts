@@ -160,7 +160,7 @@ constructor(public nav: NavController, public alertController: AlertController, 
         Swal({
         title: 'Atención',
         type: 'error',
-        html:"El horario que ingreso no permitido.<p>El horario para Take Away debe ser entre: "+this.minTime.format("DD-MM HH:mm")+" y "+this.maxTime.format("DD-MM HH:mm")+"</p>",
+        html:"El horario que ingreso no permitido.<p>El horario para Take Away debe ser entre: "+this.minTime.format("HH:mm")+" y "+this.maxTime.format("HH:mm")+"</p>",
         showCloseButton: true,
         focusConfirm: false,
         confirmButtonText:'OK',
