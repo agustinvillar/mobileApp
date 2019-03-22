@@ -560,7 +560,6 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
         }
         //check the sizes, adds the rows to body, now with the price updated!
         if(orders[i].items[j].size!=null){
-
           body+= tableCol1 + item.name+` x`+item.quantity+` <i>`+item.size.name+`</i>`+tableCol2+` $U`+itemPrice+`</td></tr>`;
         }else{
           body+=  tableCol1 +  item.name+` x`+item.quantity+tableCol2+` $U`+itemPrice+`</td></tr>`;
@@ -579,26 +578,26 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       if(extrasString!=""){
         body+= tableCol1 + `<b>Extras:</b></td></tr>` +extrasString;
       }
-
-      if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
-          body+=  tableCol1 +`<b>servicio:</b>`+tableCol2+`<b>$U`+original.tableOpening.propina+`</b></td></tr>`;
-      }
-      body+=`<hr color="#C8C1BF" align="left" width="100%" size="2">`+ tableCol1 +` <b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U`+taOrTo.totalToPay+`</b></span></td></tr></tr>`;
-      var payMethodText = "";
-      if(payMethod == "credito"){
-        payMethodText = "Total pagado con tarjeta de crédito";
-      }else if(payMethod == "debito"){
-        payMethodText = "Total pagado con tarjeta de débito";
-      }else if(payMethod == "efectivo"){
-        payMethodText = "Total pagado en efectivo";
-      }
-      if(payMethodText!=""){
-        body+=`</tr><tr> <td align="left" bgcolor="#ffffff" style="padding: 10%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 3%;"><table border="0" cellpadding="0" cellspacing="0" width="100%">`;
-        body+=tableCol1 +"<b>"+payMethodText+tableCol2+`</b><span style="color:#F55330;"><b> $U`+original.totalToPay+`</b></span></td></tr></tr>`;
-      }
     }
   }
+
   if(flag){
+    if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
+        body+=  tableCol1 +`<b>servicio: </b>`+tableCol2+`<b> $U`+original.tableOpening.propina+`</b></td></tr>`;
+    }
+    body+=`<hr color="#C8C1BF" align="left" width="100%" size="2">`+ tableCol1 +` <b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U`+taOrTo.totalToPay+`</b></span></td></tr></tr>`;
+    var payMethodText = "";
+    if(payMethod == "credito"){
+      payMethodText = "Total pagado con tarjeta de crédito";
+    }else if(payMethod == "debito"){
+      payMethodText = "Total pagado con tarjeta de débito";
+    }else if(payMethod == "efectivo"){
+      payMethodText = "Total pagado en efectivo";
+    }
+    if(payMethodText!=""){
+      body+=`</tr><tr> <td align="left" bgcolor="#ffffff" style="padding: 10%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 3%;"><table border="0" cellpadding="0" cellspacing="0" width="100%">`;
+      body+=tableCol1 +"<b>"+payMethodText+tableCol2+`</b><span style="color:#F55330;"><b> $U`+original.totalToPay+`</b></span></td></tr></tr>`;
+    }
 
     const mailOptions = {
       from: `${APP_NAME} <noreply@firebase.com>`,
