@@ -46,6 +46,7 @@ export class MyApp {
   nav: any;
   notiSubcriber: any;
   isShowing:boolean;
+  isLoggedIn: boolean;
 
   public pages = [
     {
@@ -105,7 +106,7 @@ export class MyApp {
               public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM, public firebase: Firebase,
             public toastCtrl: ToastController, public msgService: MessagingProvider) {
     platform.ready().then(() => {
-
+      this.isLoggedIn = false;
       statusBar.styleDefault();
       //this.pushsetup();
       splashScreen.hide();
@@ -123,38 +124,41 @@ export class MyApp {
           this.userProvider.getCurrent().subscribe(user => {
 
             if (user) {
-              // set current user
-              try {
-            this.msgService.initializeFirebase(user.id);
-        } catch (error) {
-            console.log('fire push erro= ' + error);
-        }
-              if(this.userProvider.isMailVerified()){
-                this.user = user;
-                user.emailVerified= true;
-                this.userProvider.update(user);
-                this.userProvider.setCurrentUser(user);
-                if (this.user.firstLogin){
-                  this.nav.setRoot(HomeSelectorPage);
-                }
-                else{
-                  this.nav.setRoot(HomePage);
-                }
-              }else{
-                Swal({
-                  type: 'error',
-                  title: 'Su usuario no ha sido verificado, por favor revise su mail.',
-                  showConfirmButton: true,
-                  confirmButtonColor: '#4abdac',
-                  confirmButtonText: 'Ok',
-                });
-                this.logout();
-              }
-              if(user.notificationsEnabled){
-                  this.subNoti();
-                  console.log("entro noti 2");
+                if (this.isLoggedIn == false){
+                // set current user
+                this.isLoggedIn = true;
+                try {
+              this.msgService.initializeFirebase(user.id);
+          } catch (error) {
+              console.log('fire push erro= ' + error);
+          }
+                if(this.userProvider.isMailVerified()){
+                  this.user = user;
+                  user.emailVerified= true;
+                  this.userProvider.update(user);
+                  this.userProvider.setCurrentUser(user);
+                  if (this.user.firstLogin){
+                    this.nav.setRoot(HomeSelectorPage);
+                  }
+                  else{
+                    this.nav.setRoot(HomePage);
+                  }
                 }else{
-                  this.unSubNoti();
+                  Swal({
+                    type: 'error',
+                    title: 'Su usuario no ha sido verificado, por favor revise su mail.',
+                    showConfirmButton: true,
+                    confirmButtonColor: '#4abdac',
+                    confirmButtonText: 'Ok',
+                  });
+                  this.logout();
+                }
+                if(user.notificationsEnabled){
+                    this.subNoti();
+                    console.log("entro noti 2");
+                  }else{
+                    this.unSubNoti();
+                }
               }
             } else {
               this.logout();
