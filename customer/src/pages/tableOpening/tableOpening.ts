@@ -44,14 +44,12 @@ export class TableOpeningPage {
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
   public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider) {
     this.userId = tableProvider.getUserId();
-    console.log("el user id...", this.userId);
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
     this.freeTables = storeProvider.getFreeTablesComplete(this.store);
-    console.log(this.freeTables);
     this.simpleColumns = [
     {
       name: 'col1',
@@ -109,7 +107,6 @@ export class TableOpeningPage {
 }
   // shows resto details
   openTable(store) {
-    console.log(this.currentTable);
       if (!this.currentTable.numberId || !this.customerNumber) {
         let alert = this.alertCtrl.create({
           title: 'Atención',
@@ -127,7 +124,6 @@ export class TableOpeningPage {
         });
         return alert.present();
       }
-      console.log("va a grabar el opening...");
       let now = moment();
       let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
       let tableOpening = new TableOpening();
@@ -155,6 +151,10 @@ export class TableOpeningPage {
   }
   checkAvaliableTabelSize(customerNumber){
     this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
+    this.sortTables();
+  }
+
+  sortTables(){
     this.freeTables.sort((n1,n2) =>  {
       if(n2.capacity<this.customerNumber && n1.capacity>=this.customerNumber){return -1;}
       if(n2.capacity>=this.customerNumber && n1.capacity<this.customerNumber){return 1;}
