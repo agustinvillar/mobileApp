@@ -486,10 +486,28 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
 
 });
 
+exports.storeAddNotificationBadges = functions.firestore.document('stores/{storeId}').onCreate(function (event) {
+  // Grab the current value of what was written to the Realtime Database
+  const original = event.data.data();
+  var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.Id);
+
+  notificationBadgesDocRef.get().then(doc => {
+
+    notificationBadgesDocRef.set({orders: 0, bookings: 0,tableActivity:0});
+
+    event.data.ref.set({orders: 0, bookings: 0,tableActivity:0}, {merge: true});
+  });
+  // set createdAt & updatedAt
+  event.data.ref.set({
+    createdAt: Date.now()
+  }, {merge: true});
+
+});
+
 exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').onCreate(function (event) {
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();
-  const payMethod = origina.payMethod;
+  const payMethod = original.payMethod;
   //check if it's a tableOpening or a TakeAwayOpening
   var taOrTo = "";
   if(original.tableOpening!=undefined){
@@ -519,11 +537,13 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   // }
   body+= `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$U`+ taOrTo.totalToPay+`</strong><br><br></td> </tr>`;
   if(taOrTo.offerCupon!=null){
-    body+=  tableCol1 +`Descuentos:<span style="color:#F55330;">`+taOrTo.discountAmmount+`</span></td></tr>`;
+    body+=  tableCol1 +`Descuentos:<span style="color:#F55330;"> $U`+taOrTo.discountAmmount+`</span></td></tr>`;
     body+=  tableCol1 +`Codigo de descuento:`+taOrTo.offerCupon.code+`</td></tr>`;
   }
-  body+=`</tr><tr> <td align="left" bgcolor="#ffffff" style="padding: 10%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 3%;"><h3>DETALLE</h3> <table border="0" cellpadding="0" cellspacing="0" width="100%">`;
+  body+=`</tr><tr> <td align="left" bgcolor="#ffffff" style="padding: 8%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 4%;"><h3>DETALLE</h3> <table border="0" cellpadding="0" cellspacing="0" width="100%">`;
+
   for (var i = 0; i < orders.length; i++) {
+
     if(orders[i].status=='servido' || original.taOpening!=undefined){
       flag = true;
       for (var j = 0; j < orders[i].items.length; j++){
@@ -533,44 +553,46 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
         //this is done first because I need to discount the price from the subtotal, since its already added beforehand and I need the original number.
         if(orders[i].items[j].variations!=null){
           for(var h = 0; h< item.variations.length;h++){
-            variations+=  tableCol12 +` -`+ item.variations[h].name+` $`+ item.variations[h].price+`</td></tr>`;
+            variations+=  tableCol12 +` -`+ item.variations[h].name+` $U`+ item.variations[h].price+`</td></tr>`;
             itemPrice -= item.variations[h].price;
           }
         }
         //check the sizes, adds the rows to body, now with the price updated!
         if(orders[i].items[j].size!=null){
-          body+= tableCol1 + item.name+` x`+item.quantity+` <i>`+item.size.name+`</i>`+` $`+itemPrice+`</td></tr>`;
+          body+= tableCol1 + item.name+` x`+item.quantity+` <i>`+item.size.name+`</i>`+tableCol12+` $U`+itemPrice+`</td></tr>`;
         }else{
-          body+=  tableCol1 +  item.name+` x`+item.quantity+ ` $`+itemPrice+`</td></tr>`;
+          body+=  tableCol1 +  item.name+` x`+item.quantity+tableCol12+` $U`+itemPrice+`</td></tr>`;
         }
         body+= variations;
+      }
+      const extras = taOrTo.extras;
+      var extrasString = "";
+      if(extras!=undefined){
+        for (var i = 0; i < extras.length; i++) {
+              if(extras[i].price>0){
+                extrasString+=  tableCol1 +extras[i].name+tableCol12+` $U`+extras[i].price+`</td></tr>`;
+             }
+          }
+      }
+      if(extrasString!=""){
+        body+= tableCol1 + `<b>Extras:</b></td></tr>` +extrasString;
+      }
 
-        const extras = taOrTo.extras;
-        if(extras!=undefined){
-          for (var i = 0; i < extras.length; i++) {
-                if(extras[i].price>0){
-                  body+=  tableCol1 +extras[i].name+` $`+extras[i].price+`</td></tr>`;
-               }
-            }
-        }
-
-        if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
-            body+=  tableCol1 +` servicio: $`+original.tableOpening.propina+`</td></tr>`;
-        }
-        body+= tableCol1 +` <b>TOTAL: $:</b><span style="color:#F55330;"><b>`+taOrTo.totalToPay+`</b></span></td></tr></tr>`;
-        var payMethodText = "";
-        if(paymethod == "credito"){
-          payMethodText = "Total pagado con tarjeta de crédito";
-        }else if(paymethod == "debito"){
-          payMethodText = "Total pagado con tarjeta de débito";
-        }else if(paymethod == "efectivo"){
-          payMethodText = "Total pagado en efectivo";
-        }
-        if(payMethodText!=""){
-          body+=`</tr><tr> <td align="left" bgcolor="#ffffff" style="padding: 10%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 3%;"><h3>DETALLE</h3> <table border="0" cellpadding="0" cellspacing="0" width="100%">`;
-          body+=tableCol1 +"<b>"+payMethodText+`</b><span style="color:#F55330;"><b> $:`+original.totalToPay+`</b></span></td></tr></tr>`;
-        }
-
+      if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
+          body+=  tableCol1 +`<b>servicio: $</b>`+original.tableOpening.propina+`</td></tr>`;
+      }
+      body+=`<hr color="#C8C1BF" align="left" width="100%" size="2">`+ tableCol1 +` <b>TOTAL:</b><span style="color:#F55330;"><b> $U`+taOrTo.totalToPay+`</b></span></td></tr></tr>`;
+      var payMethodText = "";
+      if(payMethod == "credito"){
+        payMethodText = "Total pagado con tarjeta de crédito";
+      }else if(payMethod == "debito"){
+        payMethodText = "Total pagado con tarjeta de débito";
+      }else if(payMethod == "efectivo"){
+        payMethodText = "Total pagado en efectivo";
+      }
+      if(payMethodText!=""){
+        body+=`</tr><tr> <td align="left" bgcolor="#ffffff" style="padding: 10%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 3%;"><table border="0" cellpadding="0" cellspacing="0" width="100%">`;
+        body+=tableCol1 +"<b>"+payMethodText+`</b><span style="color:#F55330;"><b> $U`+original.totalToPay+`</b></span></td></tr></tr>`;
       }
     }
   }
