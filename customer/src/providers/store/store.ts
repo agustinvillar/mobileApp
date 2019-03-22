@@ -85,7 +85,6 @@ export class StoreProvider {
             //     console.log("Error getting store:", error);
             // });
     }
-
     getStoreInUse(){
       console.log("este es el storeeeeeeeeeeeee ", this.storeInUse);
       return this.storeInUse;

@@ -6,10 +6,12 @@ import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
+import { StoreProvider } from "../../providers/store/store";
 import { MapPage } from '../map/map';
 import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
 import { Geolocation, Geoposition } from '@ionic-native/geolocation';
+import {Observable} from 'rxjs';
 declare var google: any;
 import Swal from 'sweetalert2'
 declare let swal: any;
@@ -25,25 +27,38 @@ export class AboutPage {
   store: any;
   cart: Cart;
   isOpen : boolean = true;
+  canIopen: boolean = false;
   hideElLugar : boolean = true;
   hideFoods: boolean = true;
   hideServices: boolean = true;
   public map: any;
 
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,public alertCtrl: AlertController,
-              private geolocation: Geolocation, public cartProvider: CartProvider) {
-    this.store = this.navParams.get('store');
-    this.user = this.navParams.get('user');
-    this.cart = this.cartProvider.get();
-    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
-    this.geolocation.getCurrentPosition().then((resp) => {
-      let lat = resp.coords.latitude;
-      let long = resp.coords.longitude;
 
-      let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
-      this.store.distanceFromUser = this.financial(distanceCalulated);
+    private geolocation: Geolocation, public cartProvider: CartProvider, storeProvider: StoreProvider) {
+      this.store = this.navParams.get('store');
+      this.cart = this.cartProvider.get();
+      this.canIopen = this.checkifCurrentTimeIsBeforeRestaurantMarginTime();
+      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+      this.geolocation.getCurrentPosition().then((resp) => {
+        let lat = resp.coords.latitude;
+        let long = resp.coords.longitude;
+        let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
+        this.store.distanceFromUser = this.financial(distanceCalulated);
+      });
+    }
 
-    });
+  checkifCurrentTimeIsBeforeRestaurantMarginTime(){
+    var rightNow = moment();
+    var rightNow = moment(rightNow, "HH:mm");
+    var endTime = moment(this.store.closes, "hh:mm");
+    if(this.store.closes<this.store.open){
+      endTime.add(1, 'day');
+    }
+    var maxTime = endTime.subtract(this.store.openTableMargin, 'minutes');
+
+    var result = maxTime.diff(rightNow, 'minutes', true);
+    return result>0;
   }
 
   ionViewDidLoad() {
@@ -117,7 +132,17 @@ export class AboutPage {
   }
 
   openTable(store) {
-  this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false, user: this.user});
+    if(this.checkifCurrentTimeIsBeforeRestaurantMarginTime()){
+        this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
+    }else{
+      Swal({
+        type: 'warning',
+        title: 'Cierra proximamente!',
+        text: 'El restaurante no acepta mas aperturas de mesa dado que está proximo a la hora de cierre',
+        showConfirmButton: true,
+      });
+      this.isOpen =false;
+    }
   }
 
   goToMap(store) {

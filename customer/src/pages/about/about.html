@@ -9,7 +9,12 @@
 </ion-header>
 
 <ion-content class=" common-bg rlt">
-  <ion-card *ngIf = "store.distanceFromUser <= 4 && isOpen && store.hasAvailability == true" style = "position: static;z-index: 2;background-color: rgba(0,0,0,0.5);">
+
+  <!-- <ion-refresher (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher> -->
+  <ion-card *ngIf = "store.distanceFromUser <= 4 && isOpen && store.hasAvailability == true && canIopen" style = "position: static;z-index: 2;background-color: rgba(0,0,0,0.5);">
+
     <ion-fab right top>
     <button ion-fab mini outline (click)="openTable(store)" >
       Abrir
@@ -27,7 +32,6 @@
     </button> -->
       <p color="green" style = "color: mediumaquamarine;"> Deseas abrir una mesa?</p>
     </ion-item>
-
 
   </ion-card>
   <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}" >

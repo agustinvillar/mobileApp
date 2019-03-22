@@ -89,6 +89,24 @@ export class HomePage {
       });
 
       loading.present();
+
+      this.user = userProvider.getCurrentUser();
+      if (this.user.hasTableOpened){
+        loading.dismiss();
+        //Agarrar el table openingn y despues mandar al langing page
+        tableProdiver.allTheOpenings().take(1).subscribe(snapshot => {
+          this.tablesOpened = snapshot;
+          let openedTable = this.tablesOpened.find(e => e.closed === false);
+          if (openedTable != undefined && openedTable != null){
+            this.storeProvider.getStore(openedTable.storeId);
+            tableProdiver.setCurrentTableOpening(openedTable);
+            console.log("Redirigiendo al landingPage desde Home",openedTable);
+            this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
+          }
+        });
+      }
+      console.log("verificado por mail : " , userProvider.isMailVerified());
+    
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
       this.user = userProvider.getCurrentUser();
@@ -338,7 +356,13 @@ export class HomePage {
               this.stores[key].isFav = this.user.favorites.includes(value.id);
             }
             categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
-            if (this.stores[key].distanceFromUser <= 0.1  && this.stores[key].hasAvailability == true){
+
+            console.log("distancia ,",this.stores[key].distanceFromUser <= 0.1);
+
+            console.log("disponible ,",this.stores[key].hasAvailability == true);
+            let canIopen = this.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.stores[key]);
+            if (this.stores[key].distanceFromUser <= 0.1  && this.stores[key].hasAvailability == true && canIopen){
+              console.log("se guarda ,",this.stores[key]);
               this.storesToOpenTable.push(this.stores[key]);
             }
 
@@ -349,7 +373,20 @@ export class HomePage {
           loading.dismiss();
         }
       }
-
+      checkifCurrentTimeIsBeforeRestaurantMarginTime(store: Store){
+        var rightNow = moment();
+        var rightNow = moment(rightNow, "HH:mm");
+        var endTime = moment(store.closes, "hh:mm");
+        if(!store.openTableMargin){
+          store.openTableMargin = 60;
+        }
+        if(store.closes<store.open){
+          endTime.add(1, 'day');
+        }
+        var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
+        var result = maxTime.diff(rightNow, 'minutes', true);
+        return result>0;
+      }
 
       calculateBookingHours(store: Store){
         let timeIntervals = 0;
