@@ -1,4 +1,5 @@
 import { Store } from "./store";
+import { Order } from "./order";
 
 export class Bookings {
   id?: string;
@@ -13,5 +14,5 @@ export class Bookings {
   createdAt?: string;
   updatedAt?: string;
   store: Store;
-  orders: any;
+  orders: Array<Order>;
 }

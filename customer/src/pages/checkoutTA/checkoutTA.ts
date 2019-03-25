@@ -66,8 +66,6 @@ export class CheckoutTAPage {
     var booking = this.afs.collection('bookings').doc(id).ref;
     booking.get().then(doc => {
       this.orderHour = doc.data().bookingHour;
-      console.log(this.orderHour);
-      console.log(doc.data().bookingHour);
     }, e =>  {
       console.log('error con firebase', e)
     })
@@ -102,11 +100,6 @@ export class CheckoutTAPage {
 
     prompt.present();
   }
-
-  buyBooking() {
-    
-  }
-
   // place order button click
   buy() {
     // need to validate the address

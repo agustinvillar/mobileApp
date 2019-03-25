@@ -42,7 +42,7 @@ export class BookingCreationLandingPage {
           console.log('el carrito es :', this.cart);
           let alert = this.alertController.create({
             title: 'Atención',
-            message: 'Si sale del restaurante los items en el pedido se eliminaran.',
+            message: 'Al salir del restaurante los items de su pedido se eliminarán',
             buttons: [
               {
                 text: 'Cancel',
@@ -81,9 +81,6 @@ export class BookingCreationLandingPage {
         {
           text: 'Cerrar',
           handler: data => {
-            // clear cart
-            //this.cartService.clearCart();
-            // back to home page
             this.cartProvider.emptyCart();
             this.nav.setRoot(CloseTablePage);
           }

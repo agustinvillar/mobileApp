@@ -104,7 +104,7 @@ export class BookingCreationPage {
         } , (x) => {
           Swal({
             type: 'error',
-            title: 'Hubo un problema con tu reserva',
+            title: 'Ocurrio un problema con tu reserva',
             showConfirmButton: false,
             timer:1200
           });

@@ -44,12 +44,6 @@
             cancelText ="Cancelar" required
             disabled></ion-datetime>
           </ion-item>
-          <!-- <ion-item>
-
-            <ion-label stacked><ion-icon name="eye">  </ion-icon>&nbsp;   Confirma el horario a retirar pedido</ion-label>
-            <ion-input class="pull-right text-1xPrimary" color="favorite" type="number" [(ngModel)]="orderHour" required></ion-input>
-          </ion-item>
-           -->
            <ion-item *ngIf="store.extras">
             <ion-label stacked><ion-icon name="list">  </ion-icon>&nbsp;   Extras</ion-label>
             <ion-select class="pull-right text-1xPrimary" [(ngModel)]="extrasSeleccionados"  multiple="true" okText="Ok" cancelText="Cancelar" (ionChange)="seleccioneExtras()">
