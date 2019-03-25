@@ -541,7 +541,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     body+=  tableCol1 +`Descuentos:<span style="color:#F55330;"> $U`+taOrTo.discountAmmount+`</span></td></tr>`;
     body+=  tableCol1 +`Codigo de descuento:`+taOrTo.offerCupon.code+`</td></tr>`;
   }
-  body+=`</tr><tr> <td align="left" bgcolor="#ffffff" style="padding: 8%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 4%;"><h3>DETALLE</h3> <table border="0" cellpadding="0" cellspacing="0" width="100%">`;
+  body+=`</tr><tr> <td align="left" bgcolor="#ffffff" style="padding: 10%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 4%;"><h3>DETALLE</h3> <table border="0" cellpadding="0" cellspacing="0" width="100%">`;
 
   for (var i = 0; i < orders.length; i++) {
 
@@ -557,6 +557,8 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
             variations+=  tableCol12 +` -`+ item.variations[h].name+tableCol2+` $U`+ item.variations[h].price+`</td></tr>`;
             itemPrice -= item.variations[h].price;
           }
+        }else{
+          variations="";
         }
         //check the sizes, adds the rows to body, now with the price updated!
         if(orders[i].items[j].size!=null){
@@ -566,19 +568,19 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
         }
         body+= variations;
       }
-      const extras = taOrTo.extras;
-      var extrasString = "";
-      if(extras!=undefined){
-        for (var i = 0; i < extras.length; i++) {
-              if(extras[i].price>0){
-                extrasString+=  tableCol1 +extras[i].name+tableCol12+` $U`+extras[i].price+`</td></tr>`;
-             }
-          }
-      }
-      if(extrasString!=""){
-        body+= tableCol1 + `<b>Extras:</b></td></tr>` +extrasString;
-      }
     }
+  }
+  const extras = taOrTo.extras;
+  var extrasString = "";
+  if(extras!=undefined){
+    for (var i = 0; i < extras.length; i++) {
+          if(extras[i].price>0){
+            extrasString+=  tableCol1 +extras[i].name+tableCol12+` $U`+extras[i].price+`</td></tr>`;
+         }
+      }
+  }
+  if(extrasString!=""){
+    body+= tableCol1 + `<b>Extras:</b></td></tr>` +extrasString;
   }
 
   if(flag){
