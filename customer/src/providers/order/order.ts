@@ -27,18 +27,20 @@ export class OrderProvider {
   }
 
   // create new order
-  add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string) {
+  add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string, isBooking?: boolean) {
     for (let i in stores) {
       if (stores[i] && stores[i].items && stores[i].items.length) {
         if (takeAwayHour == undefined){
           takeAwayHour = "Resto";
         }
+        console.log(isBooking);
         this.afs.collection<Order>('orders').add({
           userId: this.userId,
           address: address,
           tableOpeningId: tableOpeningId,
           items: stores[i].items,
           takeAwayHour: takeAwayHour,
+          isBooking: isBooking,
           store: {
             id: stores[i].id,
             name: stores[i].name

@@ -46,7 +46,7 @@ export class CheckoutTAPage {
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider:CartProvider,
               public userProvider: UserProvider, public afs: AngularFirestore) {
     this.cart = NavParams.get('cart');
-    this.isBooking = this.NavParams.get('isBooking') ? this.NavParams.get('cart') : false;
+    this.isBooking = this.NavParams.get('isBooking') ? this.NavParams.get('isBooking') : false;
     this.bookingRef = this.isBooking ? this.NavParams.get('bookingRef') : false;
     this.store = NavParams.get('store');
     this.isEditing = true;
@@ -129,6 +129,7 @@ export class CheckoutTAPage {
     if (this.isBooking) {
       this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
       this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);
+      console.log('checkoutTA',this.isBooking);
       this.nav.push(PayTACheckoutPage, {
         store: this.store,
         takeAwayOpening: this.takeAwayOpening,
