@@ -130,7 +130,25 @@ export class AboutPage {
   openTakeAway(store){
     this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
   }
-
+giveOptions(store){
+  Swal({
+    type: 'info',
+    title: 'Próximo a '+store.name,
+    text: 'Deseas abrir una mesa ahora?',
+    showConfirmButton: true,
+    showCancelButton: true,
+    confirmButtonColor: '#4abdac',
+    confirmButtonText: 'Abrir ahora',
+    cancelButtonText: 'Reservar',
+    cancelButtonColor: '#f14c13',
+  }).then((result) => {
+    if (result.value) {
+      this.openTable(store);
+    }else{
+      this.createBooking(store);
+    }
+  });
+}
   openTable(store) {
     if(this.checkifCurrentTimeIsBeforeRestaurantMarginTime()){
         this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});

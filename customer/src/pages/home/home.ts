@@ -63,7 +63,6 @@ export class HomePage {
   orderFilter: string = "Nombre";
   favoritesFilter : boolean = false;
   activeChipFilter:string = "";
-  storesToOpenTable = [];
   filtersArray = ['hola', 'manola'];
 
   ClosefilterButtonColor : string = '#ffa07a';
@@ -106,7 +105,7 @@ export class HomePage {
         });
       }
       console.log("verificado por mail : " , userProvider.isMailVerified());
-    
+
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
       this.user = userProvider.getCurrentUser();
@@ -332,7 +331,6 @@ export class HomePage {
       initializeItems(storeProvider, categoryProvider, loading) {
 
         storeProvider.all().subscribe(snapshot => {
-          this.storesToOpenTable = [];
           this.stores = snapshot;
           this.storesInList = this.stores;
           // let userLatLng = {lat: this.user.lat, lng: this.user.long};
@@ -360,11 +358,6 @@ export class HomePage {
             console.log("distancia ,",this.stores[key].distanceFromUser <= 0.1);
 
             console.log("disponible ,",this.stores[key].hasAvailability == true);
-            let canIopen = this.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.stores[key]);
-            if (this.stores[key].distanceFromUser <= 0.1  && this.stores[key].hasAvailability == true && canIopen){
-              console.log("se guarda ,",this.stores[key]);
-              this.storesToOpenTable.push(this.stores[key]);
-            }
 
           });
 
@@ -372,20 +365,6 @@ export class HomePage {
         if (loading != undefined){
           loading.dismiss();
         }
-      }
-      checkifCurrentTimeIsBeforeRestaurantMarginTime(store: Store){
-        var rightNow = moment();
-        var rightNow = moment(rightNow, "HH:mm");
-        var endTime = moment(store.closes, "hh:mm");
-        if(!store.openTableMargin){
-          store.openTableMargin = 60;
-        }
-        if(store.closes<store.open){
-          endTime.add(1, 'day');
-        }
-        var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
-        var result = maxTime.diff(rightNow, 'minutes', true);
-        return result>0;
       }
 
       calculateBookingHours(store: Store){
@@ -532,9 +511,6 @@ export class HomePage {
         this.nav.push(MapPage, {stores: this.stores});
       }
 
-      openTable(store) {
-        this.nav.push(TableOpeningPage, {store: store, isTakeAway: false});
-      }
 
       orderByCloserQuick(){
         this.storesInList = this.stores;

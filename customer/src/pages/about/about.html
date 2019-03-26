@@ -13,27 +13,7 @@
   <!-- <ion-refresher (ionRefresh)="doRefresh($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher> -->
-  <ion-card *ngIf = "store.distanceFromUser <= 4 && isOpen && store.hasAvailability == true && canIopen" style = "position: static;z-index: 2;background-color: rgba(0,0,0,0.5);">
 
-    <ion-fab right top>
-    <button ion-fab mini outline (click)="openTable(store)" >
-      Abrir
-    </button>
-  </ion-fab>
-    <ion-item>
-      <ion-avatar item-start>
-        <img class="full-image"  src="{{ store.logoImage }}">
-        <!-- <ion-icon class ="text-2x"  color="primary" name="ios-happy-outline"></ion-icon> -->
-      </ion-avatar>
-      <h3 color="primary" style = "color: orangered;">Próximo a {{ store.name}}</h3>
-      <!-- <button ion-button icon-start clear item-end>
-
-      Abrir
-    </button> -->
-      <p color="green" style = "color: mediumaquamarine;"> Deseas abrir una mesa?</p>
-    </ion-item>
-
-  </ion-card>
   <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}" >
       <div class="bg-overlay" padding>
         <div>
@@ -74,8 +54,11 @@
           </div>
 
           <div class="pull-right" text-right style ="width: 10em;">
-            <div margin-bottom>
+            <div margin-bottom *ngIf = "store.distanceFromUser > 0.3">
               <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="createBooking(store)">Reservar</button>
+            </div>
+            <div margin-bottom  *ngIf = "store.distanceFromUser <= 0.3 && isOpen && store.hasAvailability == true && canIopen">
+              <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="giveOptions(store)">Reservar</button>
             </div>
           </div>
           <div class="clear"></div>
