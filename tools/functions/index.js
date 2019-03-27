@@ -594,7 +594,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       cultery = false;
     }
     if(cultery && culteryPrice>0){
-      body+=  tableCol1 +`precio por cubiertos:`+tableCol2+` $U`+culteryPrice+`</td></tr>`;
+      body+=  tableCol1 +`costo por cubiertos:`+tableCol2+` $U`+culteryPrice+`</td></tr>`;
     }
     if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
         body+=  tableCol1 +`servicio:`+tableCol2+` $U`+original.tableOpening.propina+`</td></tr>`;
