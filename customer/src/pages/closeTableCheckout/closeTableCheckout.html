@@ -121,6 +121,11 @@
                         <p style="text-align: left;">$ {{ item.subTotal}}</p>
                       </div>
                       <br>
+                      <div padding-left *ngIf="order.items.length > 0">
+                        <span class="text-sm" *ngFor="let variation of item.variations">
+                        <p style="text-align: left;font-style: italic;"> {{ variation.name }}</p>
+                      </span>
+                      </div>
                     </div>
                     </div>
                   </div>
@@ -136,6 +141,18 @@
                     <br>
                   </div>
                 </div>
+                <div class="pull-left"style="width:100%;">
+                  <div class="pull-left" *ngIf="(culteryPrice>0)">
+                    <br>
+                    <p style="text-align: left;">Costo por cubiertos</p>
+                  </div>
+                  <div class="pull-right" *ngIf="(culteryPrice>0)">
+                    <br>
+                    <p style="text-align: left;">$ {{culteryPrice}}</p>
+                  </div>
+                </div>
+                <br>
+                <div class="pull-left" style="width:100%;">
                   <div class="pull-left" *ngIf="(propinaCalcuada>0)">
                     <br>
                     <p style="text-align: left;">Servicio</p>
@@ -144,6 +161,8 @@
                     <br>
                     <p style="text-align: left;">$ {{propinaCalcuada}}</p>
                   </div>
+                </div>
+
                 </ion-item>
                 <ion-item>
                   <div class="clear"></div>

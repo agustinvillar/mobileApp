@@ -40,6 +40,7 @@ export class CloseTableCheckoutPage {
   promotionalCode:any;
   discountAmmount: number = 0;
   loading : any;
+  culteryPrice: number = 0;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
@@ -47,11 +48,16 @@ export class CloseTableCheckoutPage {
             public paymentProvider: PaymentProvider) {
               this.tableOpening = this.navParasm.get('tableOpening');
               this.store = this.navParasm.get('store');
+              if(this.store.cultery && this.store.culteryPrice>0){
+                this.culteryPrice = Number(this.store.culteryPrice);
+                this.tableOpening.culteryPricePerHead = this.culteryPrice;
+              }
+              console.log("cubiertos",this.culteryPrice );
+              console.log("cubiertos",this.store );
               this.propina = 10;
               this.extrasTotal= 0;
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
-              console.log("cart total 3",  this.totalToPay);
               this.totalToPayWithPropina = this.totalToPay;
               this.propinaCalcuada = 0;
               this.segmentChanged();
@@ -72,7 +78,7 @@ export class CloseTableCheckoutPage {
           this.extrasTotal+= Number(extra.price);
       }
     }
-    this.totalToPay = totalToPay;
+    this.totalToPay = totalToPay + this.culteryPrice;
   }
 
   feedback(store){
@@ -90,7 +96,7 @@ export class CloseTableCheckoutPage {
     }
     else{
       let auxNumb = (this.totalToPay * this.propina)/100;
-      auxNumb = auxNumb.toFixed(2);
+      auxNumb = Number(auxNumb.toFixed(2));
       this.propinaCalcuada = auxNumb;
       this.totalToPayWithPropina = this.totalToPay + auxNumb + this.extrasTotal;
     }

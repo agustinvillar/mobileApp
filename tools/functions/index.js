@@ -519,6 +519,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const displayName = original.user.name; // The display name of the user.
   const orders = taOrTo.orders;
   const restaurant = orders[0].store.name;
+
   const time = original.paymentDate;
   const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/logo-morfi-1024x1024-01.png?alt=media&token=d976729a-b258-418f-9981-9fd544cb94bc";
   const logoLink = "https://www.morfi.com.uy/"
@@ -584,6 +585,17 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   }
 
   if(flag){
+    var culteryPrice = taOrTo.culteryPricePerHead;
+    var cultery = culteryPrice!= null && culteryPrice > 0;
+    if(original.tableOpening!=undefined){
+      taOrTo =original.tableOpening;
+    }else{
+      taOrTo = original.taOpening;
+      cultery = false;
+    }
+    if(cultery && culteryPrice>0){
+      body+=  tableCol1 +`precio por cubiertos:`+tableCol2+` $U`+culteryPrice+`</td></tr>`;
+    }
     if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
         body+=  tableCol1 +`servicio:`+tableCol2+` $U`+original.tableOpening.propina+`</td></tr>`;
     }
