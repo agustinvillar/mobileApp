@@ -1,0 +1,91 @@
+[debug] [2019-03-27T22:42:44.917Z] ----------------------------------------------------------------------
+[debug] [2019-03-27T22:42:44.920Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\Morfi02\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js deploy --only functions:sendEmailReceipt
+[debug] [2019-03-27T22:42:44.920Z] CLI Version:   6.3.1
+[debug] [2019-03-27T22:42:44.920Z] Platform:      win32
+[debug] [2019-03-27T22:42:44.920Z] Node Version:  v10.15.0
+[debug] [2019-03-27T22:42:44.922Z] Time:          Wed Mar 27 2019 19:42:44 GMT-0300 (GMT-03:00)
+[debug] [2019-03-27T22:42:44.922Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2019-03-27T22:42:44.942Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2019-03-27T22:42:44.943Z] > authorizing via signed-in user
+[debug] [2019-03-27T22:42:44.943Z] [iam] checking project comemosya for permissions ["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","firebase.projects.get"]
+[debug] [2019-03-27T22:42:44.949Z] >>> HTTP REQUEST POST https://cloudresourcemanager.googleapis.com/v1/projects/comemosya:testIamPermissions  
+
+[debug] [2019-03-27T22:42:46.215Z] <<< HTTP RESPONSE 200
+[warn] !  functions: package.json indicates an outdated version of firebase-functions.
+ Please upgrade using npm install --save firebase-functions@latest in your functions directory.
+[info] 
+[info] === Deploying to 'comemosya'...
+[info] 
+[info] i  deploying functions
+[debug] [2019-03-27T22:42:50.416Z] > [functions] package.json contents: {
+  "name": "functions",
+  "description": "Cloud Functions for Firebase",
+  "dependencies": {
+    "@google-cloud/storage": "^0.4.0",
+    "child-process-promise": "^2.2.0",
+    "firebase-admin": "^5.8.2",
+    "firebase-functions": "^0.8.1",
+    "mkdirp": "^0.5.1",
+    "mkdirp-promise": "^4.0.0",
+    "nodemailer": "^6.0.0"
+  },
+  "private": true
+}
+[info] i  functions: ensuring necessary APIs are enabled...
+[debug] [2019-03-27T22:42:50.418Z] >>> HTTP REQUEST GET https://servicemanagement.googleapis.com/v1/services/cloudfunctions.googleapis.com/projectSettings/comemosya?view=CONSUMER_VIEW  
+ 
+[debug] [2019-03-27T22:42:50.419Z] >>> HTTP REQUEST GET https://servicemanagement.googleapis.com/v1/services/runtimeconfig.googleapis.com/projectSettings/comemosya?view=CONSUMER_VIEW  
+ 
+[debug] [2019-03-27T22:42:52.328Z] <<< HTTP RESPONSE 200
+[debug] [2019-03-27T22:42:52.346Z] <<< HTTP RESPONSE 200
+[info] +  functions: all necessary APIs are enabled
+[debug] [2019-03-27T22:42:52.350Z] >>> HTTP REQUEST GET https://cloudresourcemanager.googleapis.com/v1/projects/comemosya  
+ 
+[debug] [2019-03-27T22:42:53.508Z] <<< HTTP RESPONSE 200
+[debug] [2019-03-27T22:42:53.509Z] >>> HTTP REQUEST GET https://mobilesdk-pa.googleapis.com/v1/projects/713407117701:getServerAppConfig  
+ 
+[debug] [2019-03-27T22:42:53.920Z] <<< HTTP RESPONSE 200
+[info] i  functions: preparing functions directory for uploading...
+[debug] [2019-03-27T22:42:53.925Z] >>> HTTP REQUEST GET https://runtimeconfig.googleapis.com/v1beta1/projects/comemosya/configs  
+ 
+[debug] [2019-03-27T22:42:54.271Z] <<< HTTP RESPONSE 200
+[debug] [2019-03-27T22:42:54.272Z] >>> HTTP REQUEST GET https://runtimeconfig.googleapis.com/v1beta1/projects/comemosya/configs/gmail/variables  
+ 
+[debug] [2019-03-27T22:42:54.524Z] <<< HTTP RESPONSE 200
+[debug] [2019-03-27T22:42:54.525Z] >>> HTTP REQUEST GET https://runtimeconfig.googleapis.com/v1beta1/projects/comemosya/configs/gmail/variables/email  
+ 
+[debug] [2019-03-27T22:42:54.525Z] >>> HTTP REQUEST GET https://runtimeconfig.googleapis.com/v1beta1/projects/comemosya/configs/gmail/variables/password  
+ 
+[debug] [2019-03-27T22:42:54.840Z] <<< HTTP RESPONSE 200
+[debug] [2019-03-27T22:42:54.847Z] <<< HTTP RESPONSE 200
+[info] i  functions: packaged functions (58.84 KB) for uploading
+[debug] [2019-03-27T22:42:55.987Z] >>> HTTP REQUEST POST https://cloudfunctions.googleapis.com/v1/projects/comemosya/locations/us-central1/functions:generateUploadUrl  
+ 
+[debug] [2019-03-27T22:42:57.274Z] <<< HTTP RESPONSE 200
+[debug] [2019-03-27T22:42:57.274Z] >>> HTTP REQUEST PUT https://storage.googleapis.com/gcf-upload-us-central1-ab82df2b-0688-4808-8bcb-af84023b1459/c6d7a098-972c-4103-b227-0ad35219a8ef.zip?GoogleAccessId=service-713407117701@gcf-admin-robot.iam.gserviceaccount.com&Expires=1553728377&Signature=8e%2Fydz47WHaqTptVzdleI8OnP70ykWVQO%2F%2BLI%2BceBhc6pFXchkbGrM0M1Oo6xFpRdFCd7KSWzH0%2BL%2FaNHhgmBvtqyuJkhBzkEr6mYkeTesvqcU%2BN1TP7z5JRrRTXg76vgDarrgbPH7Jx01Wvc2EqReL9CfQReELD0NNYw03hskp5LE%2BObIrU9n163ei7azyVKZSiSABKR%2FRCP8D22HAScujpDCADvPO8%2Beeld61jjtRfiS7tIIcGDkaA0UOOo22sElfEMTs7L7q0mr26hYNg5DPujYsZm6sy%2BIh7ZFZ4nFrfUbHTGglhD3a7t41lI7P2NrdFaWLhcsi4pNvdWVK3wA%3D%3D  
+
+[debug] [2019-03-27T22:42:57.863Z] <<< HTTP RESPONSE 200
+[info] +  functions: functions folder uploaded successfully
+[debug] [2019-03-27T22:42:57.866Z] >>> HTTP REQUEST GET https://cloudfunctions.googleapis.com/v1/projects/comemosya/locations/-/functions  
+ 
+[debug] [2019-03-27T22:42:59.236Z] <<< HTTP RESPONSE 200
+[debug] [2019-03-27T22:42:59.237Z] > [functions] filtering triggers to: [
+  "projects/comemosya/locations/us-central1/functions/sendEmailReceipt"
+]
+[info] i  functions: current functions in project: bookingCreation(us-central1), bookingDelete(us-central1), calOrder(us-central1), calRate(us-central1), calReport(us-central1), itemOnCreate(us-central1), itemOnDelete(us-central1), sendEmailReceipt(us-central1), storeAddNotificationBadges(us-central1), tableOpenings(us-central1)
+[info] i  functions: uploading functions in project: sendEmailReceipt(us-central1)
+[info] i  functions: updating Node.js 6 function sendEmailReceipt(us-central1)...
+[debug] [2019-03-27T22:42:59.244Z] Trigger is:  {"eventTrigger":{"resource":"projects/comemosya/databases/(default)/documents/payments/{paymentId}","eventType":"providers/cloud.firestore/eventTypes/document.create"}}
+[debug] [2019-03-27T22:42:59.246Z] >>> HTTP REQUEST PATCH https://cloudfunctions.googleapis.com/v1/projects/comemosya/locations/us-central1/functions/sendEmailReceipt {"updateMask":"sourceUploadUrl,name,labels,eventTrigger.resource,eventTrigger.eventType"} 
+
+[debug] [2019-03-27T22:43:00.714Z] <<< HTTP RESPONSE 200
+[debug] [2019-03-27T22:43:00.716Z] >>> HTTP REQUEST GET https://cloudfunctions.googleapis.com/v1/operations/Y29tZW1vc3lhL3VzLWNlbnRyYWwxL3NlbmRFbWFpbFJlY2VpcHQvVUt2OU45bXJZM1k  
+ 
+[debug] [2019-03-27T22:43:01.893Z] <<< HTTP RESPONSE 200
+[debug] [2019-03-27T22:43:03.894Z] >>> HTTP REQUEST GET https://cloudfunctions.googleapis.com/v1/operations/Y29tZW1vc3lhL3VzLWNlbnRyYWwxL3NlbmRFbWFpbFJlY2VpcHQvVUt2OU45bXJZM1k  
+ 
+[debug] [2019-03-27T22:43:05.134Z] <<< HTTP RESPONSE 200
+[debug] [2019-03-27T22:43:07.134Z] >>> HTTP REQUEST GET https://cloudfunctions.googleapis.com/v1/operations/Y29tZW1vc3lhL3VzLWNlbnRyYWwxL3NlbmRFbWFpbFJlY2VpcHQvVUt2OU45bXJZM1k  
+ 
+[debug] [2019-03-27T22:43:08.321Z] <<< HTTP RESPONSE 200

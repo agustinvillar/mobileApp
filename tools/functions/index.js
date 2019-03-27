@@ -524,7 +524,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const logoLink = "https://www.morfi.com.uy/"
   const color ="#E94F1D";
   var header = `¡${displayName}, gracias por utilizar Morfi!`;
-  var detail = `Aqui esta la factura generada por la orden en: ${restaurant}: el ${time}`;
+  var detail = `Aqui esta la factura generada por la orden en: ${restaurant} el ${time}`;
   var tableCol1 =  ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
   var tableCol12 =  ` <tr> <td left="5px" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 24px;">`;
   var tableCol2 = `</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
@@ -572,10 +572,10 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   }
   const extras = taOrTo.extras;
   var extrasString = "";
-  if(extras!=undefined){
+  if(extras!=null){
     for (var i = 0; i < extras.length; i++) {
           if(extras[i].price>0){
-            extrasString+=  tableCol1 +extras[i].name+tableCol12+` $U`+extras[i].price+`</td></tr>`;
+            extrasString+=  tableCol1 +extras[i].name+tableCol2+` $U`+extras[i].price+`</td></tr>`;
          }
       }
   }
@@ -585,7 +585,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
 
   if(flag){
     if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
-        body+=  tableCol1 +`<b>servicio: </b>`+tableCol2+`<b> $U`+original.tableOpening.propina+`</b></td></tr>`;
+        body+=  tableCol1 +`servicio:`+tableCol2+` $U`+original.tableOpening.propina+`</td></tr>`;
     }
     body+=`<hr color="#C8C1BF" align="left" width="100%" size="2">`+ tableCol1 +` <b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U`+taOrTo.totalToPay+`</b></span></td></tr></tr>`;
     var payMethodText = "";
