@@ -90,6 +90,7 @@ export class CloseTableCheckoutPage {
     }
     else{
       let auxNumb = (this.totalToPay * this.propina)/100;
+      auxNumb = auxNumb.toFixed(2);
       this.propinaCalcuada = auxNumb;
       this.totalToPayWithPropina = this.totalToPay + auxNumb + this.extrasTotal;
     }
