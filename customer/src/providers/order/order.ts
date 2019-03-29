@@ -33,7 +33,6 @@ export class OrderProvider {
         if (takeAwayHour == undefined){
           takeAwayHour = "Resto";
         }
-        console.log(isBooking);
         this.afs.collection<Order>('orders').add({
           userId: this.userId,
           address: address,

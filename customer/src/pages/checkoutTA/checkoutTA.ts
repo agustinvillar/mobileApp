@@ -129,7 +129,6 @@ export class CheckoutTAPage {
     if (this.isBooking) {
       this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
       this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);
-      console.log('checkoutTA',this.isBooking);
       this.nav.push(PayTACheckoutPage, {
         store: this.store,
         takeAwayOpening: this.takeAwayOpening,

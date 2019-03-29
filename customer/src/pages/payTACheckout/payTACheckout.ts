@@ -107,7 +107,6 @@ export class PayTACheckoutPage {
     .then((resp) => {
 
       console.log('Agrego la order');
-      console.log('this.isBooking = ', this.isBooking);
       this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour, this.isBooking);
     })
     .then((res) => {
