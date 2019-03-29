@@ -357,7 +357,7 @@ export class HomePage {
           this.stores = this.filterStoresByType();
           this.stores.forEach((value, key) => {
             // TODO limit by 6 cats
-            this.stores[key].costPerPerson = this.sign(this.stores[key].costPerPerson)
+            this.stores[key].costPerPersonSign = this.sign(this.stores[key].costPerPerson)
             //check photo
             if (this.stores[key].photo == undefined){
               this.stores[key].photo = this.photoUndefined;
