@@ -102,7 +102,7 @@ export class HomeSelectorPage {
     title: '<strong>Reservar una Mesa</strong>',
     type: 'info',
     html:
-      'Buscas reservar mesa en un restaurante? Seleccionalo en la lista, y simplemente seguí los pasos para reservar tu mesa.',
+      '¿Buscas reservar mesa en un restaurante? Seleccionalo en la lista, y simplemente seguí los pasos para reservar tu mesa.',
     showCloseButton: true,
     focusConfirm: false,
     confirmButtonText:
