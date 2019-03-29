@@ -74,7 +74,7 @@ export class HomeSelectorPage {
       showCloseButton: true,
       focusConfirm: false,
       confirmButtonText:
-        '<i class="fa fa-thumbs-up"></i> Genial!',
+        '<i class="fa fa-thumbs-up"></i> ¡Genial!',
       confirmButtonAriaLabel: 'Thumbs up, great!',
       confirmButtonColor: '#f14c13',
     });
@@ -86,11 +86,11 @@ export class HomeSelectorPage {
       title: '<strong>Take Away</strong>',
       type: 'info',
       html:
-        'Necesitas tener un pedido pronto y lo queres ir a buscar? Selecciona el restaurante el la lista, y hace el pedido!',
+        '¿Necesitas tener un pedido pronto y lo queres ir a buscar? Selecciona el restaurante el la lista, y hace el pedido!',
       showCloseButton: true,
       focusConfirm: false,
       confirmButtonText:
-        '<i class="fa fa-thumbs-up"></i> Genial!',
+        '<i class="fa fa-thumbs-up"></i> ¡Genial!',
       confirmButtonAriaLabel: 'Thumbs up, great!',
       confirmButtonColor: '#f14c13',
     });
@@ -106,7 +106,7 @@ export class HomeSelectorPage {
     showCloseButton: true,
     focusConfirm: false,
     confirmButtonText:
-      '<i class="fa fa-thumbs-up"></i> Genial!',
+      '<i class="fa fa-thumbs-up"></i> ¡Genial!',
     confirmButtonAriaLabel: 'Thumbs up, great!',
     confirmButtonColor: '#f14c13',
   });
@@ -129,7 +129,7 @@ export class HomeSelectorPage {
     showCloseButton: true,
     focusConfirm: false,
     confirmButtonText:
-      '<i class="fa fa-thumbs-up"></i> Genial!',
+      '<i class="fa fa-thumbs-up"></i> ¡Genial!',
     confirmButtonAriaLabel: 'Thumbs up, great!',
     confirmButtonColor: '#f14c13',
     });
