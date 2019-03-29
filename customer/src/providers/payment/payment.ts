@@ -16,7 +16,7 @@ export class PaymentProvider {
   init(userId) {
     this.userId = userId;
     this.paymentCollection = this.afs.collection<Payment>('payments',
-      ref => ref.where('userId', '==', this.userId).orderBy('createdAt', 'desc'));
+      ref => ref.where('userId', '==', this.userId).orderBy('paymentDate', 'desc'));
   }
 
   add(user: User, tableOpening: TableOpening) {

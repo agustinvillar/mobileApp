@@ -139,6 +139,7 @@ export class CloseTableCheckoutPage {
       this.tableOpening.subTotal = this.totalToPay;
     }
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
+    this.tableOpening.storeLogoImage = this.store.logoImage;
     if (this.payMethod == "efectivo"){
       this.tableProvider.closeTableOpening(this.tableOpening)
       .then((res) => {
@@ -155,6 +156,7 @@ export class CloseTableCheckoutPage {
       });
     }
     else{
+
       this.presentLoadingText()
       .then((res) => {
           (this.tableProvider.closeTableOpening(this.tableOpening));

@@ -89,6 +89,8 @@ import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 import { HelpBooking } from '../pages/helpBooking/helpBooking';
 import { HelpOpenTable } from '../pages/helpOpenTable/helpOpenTable';
 import { HelpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
+import { ModalReceiptsPage } from '../pages/modalReceipts/modalReceipts';
+import { ModalReceiptDetailsPage } from '../pages/modalReceiptDetails/modalReceiptDetails';
 
 
 // end import pages
@@ -147,7 +149,8 @@ export const firebaseConfig = {
     HelpBooking,
 
     HelpOpenTable,
-
+    ModalReceiptsPage,
+    ModalReceiptDetailsPage,
     UserPage,
     OrdersPage,
     OrderEditPage,
@@ -223,6 +226,8 @@ export const firebaseConfig = {
     OrdersPage,
     StoreByCategoryPage,
     TableOpeningLandingPage,
+    ModalReceiptsPage,
+    ModalReceiptDetailsPage,
     AdminBookingCreatorPage
   ],
   providers: [
