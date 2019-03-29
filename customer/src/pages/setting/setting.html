@@ -56,10 +56,13 @@
       <ion-label stacked color="primary">Correo</ion-label>
       <ion-input *ngIf = "user != undefined" type="text" [(ngModel)]="user.email"></ion-input>
     </ion-item>
-
     <ion-item>
       <ion-label stacked color="primary">Teléfono</ion-label>
       <ion-input *ngIf = "user != undefined" type="text" [(ngModel)]="user.phone"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label style=" text-align: left;" stacked color="primary">Mis Facturas</ion-label>
+      <ion-label style=" text-align: right;" stacked color="primary">Ver</ion-label>
     </ion-item>
 
     <ion-item>
