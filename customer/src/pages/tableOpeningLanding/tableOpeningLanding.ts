@@ -126,9 +126,13 @@ export class TableOpeningLandingPage {
       }).then((result) => {
         if(result.value){
           if(ordersLength && ordersLength!=notServedAmount){
-           this.presentCloseTableQuestionSwal();
+            console.log("A");
+            this.cancelPendingOrders();
+            this.presentCloseTableQuestionSwal();
           }else{
-           this.presentNoConsumptionSwal();
+            console.log("B");
+            this.cancelPendingOrders();
+            this.presentNoConsumptionSwal();
           }
         }
       });
@@ -167,6 +171,14 @@ export class TableOpeningLandingPage {
         this.nav.push(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened});
       }
     });
+  }
+
+  async cancelPendingOrders(){
+    for (let order of this.tableOpened.orders) {
+      if(order.status!="servido") {
+        await this.orderProvider.updateStatus(order.id, "cancelado");
+      }
+    }
   }
 
   presentNoConsumptionSwal(){

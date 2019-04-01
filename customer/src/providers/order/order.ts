@@ -66,6 +66,13 @@ export class OrderProvider {
     return this.afs.doc('orders/' + orderId).update({'isReviewed': true});
   }
 
+  //change order status
+  updateStatus(orderId: string, status: string) {
+    return this.afs.doc<Order>('orders/' + orderId).update({
+      status: status
+    });
+  }
+
   all() {
     return this.orderCollection.snapshotChanges().map(actions => {
       return actions.map(a => {
