@@ -21,7 +21,7 @@ export class PaymentProvider {
 
   add(user: User, tableOpening: TableOpening) {
     let now = moment();
-    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
     let topening = JSON.parse(JSON.stringify(tableOpening));
         this.afs.collection<Payment>('payments').add({
           userId : this.userId,
@@ -41,7 +41,7 @@ export class PaymentProvider {
 
   addTA(user: User, taOpening: TakeAwayOpening) {
     let now = moment();
-    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
     let topening = JSON.parse(JSON.stringify(taOpening));
         this.afs.collection<Payment>('payments').add({
           userId : this.userId,
