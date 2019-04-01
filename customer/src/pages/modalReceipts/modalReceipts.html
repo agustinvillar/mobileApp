@@ -58,4 +58,15 @@
             </ion-item>
         </ion-card>
   </div>
+  <ion-grid *ngIf="myPayments == undefined || myPayments.length == 0" style="height: 100%">
+    <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
+      <ion-icon class = "text-3x" name="ios-restaurant-outline" color = "green" ></ion-icon>
+      <br>
+    </ion-row>
+    <ion-row justify-content-center align-items-center style="height: 50%, padding-bottom: 30%;">
+      <div class="text-08Gray" >
+        Aún no tienes recibos!
+      </div>
+    </ion-row>
+  </ion-grid>
 </ion-content>
