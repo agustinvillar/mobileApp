@@ -126,11 +126,9 @@ export class TableOpeningLandingPage {
       }).then((result) => {
         if(result.value){
           if(ordersLength && ordersLength!=notServedAmount){
-            console.log("A");
             this.cancelPendingOrders();
             this.presentCloseTableQuestionSwal();
           }else{
-            console.log("B");
             this.cancelPendingOrders();
             this.presentNoConsumptionSwal();
           }
@@ -210,7 +208,6 @@ export class TableOpeningLandingPage {
 
     closeTableWithOutOrders(){
     this.user.hasTableOpened = false;
-    console.log("mi mesa",this.tableOpened);
     this.tableProvider.setTableFree(this.store,this.tableOpened.tableNumber)
     .then((res) => {
           (this.userProvider.update(this.user));
