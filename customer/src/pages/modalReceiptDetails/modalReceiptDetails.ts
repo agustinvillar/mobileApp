@@ -23,10 +23,12 @@ export class ModalReceiptDetailsPage {
   myPayment: Payment;
   opening: any;
   isTableOpening: boolean;
+  datePayment: string;
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController,public paymentProvider: PaymentProvider) {
                 this.myPayment = this.navParams.get('payment');
+
                 if(this.myPayment.tableOpening){
                   console.log(this.myPayment.tableOpening);
                   this.opening = this.myPayment.tableOpening;
@@ -35,6 +37,8 @@ export class ModalReceiptDetailsPage {
                     this.opening = this.myPayment.taOpening;
                     this.isTableOpening = false;
                 }
+                this.datePayment =  moment(this.myPayment.paymentDate,"YYYY-MM-DD HH:mm").format("DD-MM-YYYY HH:mm");
+                console.log(this.datePayment);
   }
 
   // dismiss modal
