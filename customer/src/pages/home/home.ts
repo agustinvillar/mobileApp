@@ -234,6 +234,23 @@ export class HomePage {
 
       filterModal.present();
       this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
+    };
+
+    sign(precio: number) {
+      precio = precio? precio : 0;
+      var sign : string;
+      if (precio <= 350) {
+        sign = "$";
+      } else if (precio <= 500) {
+        sign = "$$";
+      } else if (precio <= 750) {
+        sign = "$$$";
+      } else if (precio <= 1200) {
+        sign = "$$$$";
+      } else {
+        sign = "$$$$$";
+      }
+      return sign;
     }
 
     showFilters() {
@@ -340,7 +357,7 @@ export class HomePage {
           this.stores = this.filterStoresByType();
           this.stores.forEach((value, key) => {
             // TODO limit by 6 cats
-
+            this.stores[key].costPerPersonSign = this.sign(this.stores[key].costPerPerson)
             //check photo
             if (this.stores[key].photo == undefined){
               this.stores[key].photo = this.photoUndefined;
@@ -375,7 +392,7 @@ export class HomePage {
       }
       checkifCurrentTimeIsBeforeRestaurantMarginTime(store: Store){
         var rightNow = moment();
-        var rightNow = moment(rightNow, "HH:mm");
+        rightNow = moment(rightNow, "HH:mm");
         var endTime = moment(store.closes, "hh:mm");
         if(!store.openTableMargin){
           store.openTableMargin = 60;
