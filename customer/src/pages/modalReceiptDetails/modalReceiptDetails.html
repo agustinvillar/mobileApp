@@ -55,7 +55,7 @@
   </ion-item>
   <ion-item>
     <div *ngFor="let order of opening.orders" >
-      <div *ngIf="order.status=='servido'">
+      <div *ngIf="!isTableOpening || order.status=='servido'">
       <div *ngFor="let item of order.items" >
         <div class="pull-left">
           <p style="text-align: left;">{{ item.name}} &bull; {{ item.quantity}} Unidades</p>
