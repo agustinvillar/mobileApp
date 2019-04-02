@@ -307,8 +307,8 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(fu
           reportData.sale[year][month].total += orderTotal;
         } else {
           reportData.sale[year][month] = {
-            total: orderTotal;
-          }
+            total: orderTotal
+          };
         }
 
         const today = date.getDate();
@@ -316,8 +316,8 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(fu
           reportData.sale[year][month][today].total += orderTotal;
         } else {
           reportData.sale[year][month][today] = {
-            total: orderTotal;
-          }
+            total: orderTotal
+          };
         }
       }
 

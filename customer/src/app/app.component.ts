@@ -271,9 +271,10 @@ initializeFirebaseIOS() {
     let alert;
 
     // subscribe to notifications
-    this.notiSubcriber = this.notificationUserProvider.getCurrent().subscribe(order => {
+    this.notiSubcriber = this.notificationUserProvider.getCurrent().subscribe(n => {
       let msg = "";
-      console.log(order);
+      let order = n.order;
+      console.log("mi subscripcion",order);
       if (order != undefined && !this.isShowing && !this.firstLoad){
           this.isShowing = true;
           if(order.status == "servido"){

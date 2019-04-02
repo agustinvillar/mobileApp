@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestoreCollection, AngularFirestore } from "angularfire2/firestore";
-import { Order } from "../../models/order";
 import { NotificationUser } from "../../models/notificationUser";
 
 /*
@@ -11,7 +10,6 @@ import { NotificationUser } from "../../models/notificationUser";
  */
 @Injectable()
 export class NotificationUserProvider {
-  private order: Order;
   private noti: NotificationUser;
   private userId: string;
 
