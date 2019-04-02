@@ -104,7 +104,7 @@ export class LoginWithMailPage {
     }, error => {
       this.loadingProvider.dismiss();
       let alert = this.alertCtrl.create({
-        message: "La contraseña o email no son validos, o el usuario no existe",
+        message: "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.",
         buttons: ['OK']
       });
       alert.present();
