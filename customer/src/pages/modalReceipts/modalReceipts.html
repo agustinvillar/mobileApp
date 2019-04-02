@@ -39,7 +39,7 @@
                 <span class="pull-left" style="font-size:4vw;">{{ payment.tableOpening.orders[0].store.name}} </span >
                   <span class="pull-right" style="color: orangered; text-align:right;font-size:4vw;">$U {{ payment.totalToPay }}</span>
                   <br>
-                <span class="pull-left-receipt-text-details">{{ payment.paymentDate | date: 'dd/MM/yyyy H:mm' }}, En mesa </span>
+                <span class="pull-left-receipt-text-details">{{ this.formatDate(payment.paymentDate) }}, En mesa </span>
               </ion-item>
 
         </ion-card>
@@ -54,7 +54,7 @@
                 <span class="pull-left" style="font-size:4vw;">{{ payment.taOpening.orders[0].store.name}}</span>
                 <span class="pull-right" style="color: orangered; text-align:right;font-size:4vw;">$U {{ payment.totalToPay }}</span>
                 <br>
-                <span class="pull-left-receipt-text-details" >{{  payment.paymentDate | date: 'dd/MM/yyyy H:mm' }}, Take Away</span>
+                <span class="pull-left-receipt-text-details" >{{ this.formatDate(payment.paymentDate) }}, Take Away</span>
             </ion-item>
         </ion-card>
   </div>
