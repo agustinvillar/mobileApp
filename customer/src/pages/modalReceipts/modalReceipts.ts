@@ -32,9 +32,6 @@ export class ModalReceiptsPage {
 
   }
 
-  formatDate(date){
-    return moment(date,"YYYY-MM-DD HH:mm").format("DD-MM-YYYY HH:mm");
-  }
   seeReceipt(payment, opening){
     this.nav.push(ModalReceiptDetailsPage, {payment: payment});
   }
