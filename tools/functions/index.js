@@ -321,15 +321,14 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(fu
         }
       }
 
-      var notificationUserDocRef = admin.firestore().collection('notificationUser').doc(newValue.userId);
-      notificationUserDocRef.get().then(doc => {
-        notificationUserDocRef.set({order:newValue});
-        event.data.ref.set({order:newValue});
-      });
-
-      console.log('report', reportData);
-      return reportDocRef.set(reportData);
     });
+    var notificationUserDocRef = admin.firestore().collection('notificationUser').doc(newValue.userId);
+    notificationUserDocRef.get().then(doc => {
+      notificationUserDocRef.set({order:newValue});
+    });
+
+    console.log('report', reportData);
+    return reportDocRef.set(reportData);
   }
 });
 

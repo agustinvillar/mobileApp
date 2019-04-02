@@ -48,6 +48,7 @@ export class MyApp {
   notiSubcriber: any;
   isShowing:boolean;
   firstLoad: boolean;
+  lastOrder: Order;
 
   public pages = [
     {
@@ -117,6 +118,7 @@ export class MyApp {
       // check for auth status
       this.isShowing = false;
       this.firstLoad = true;
+      this.lastOrder = null;
       afAuth.authState.subscribe(authData => {
         // if user logged in
 
@@ -275,34 +277,38 @@ initializeFirebaseIOS() {
       let msg = "";
       let order = n.order;
       console.log("mi subscripcion",order);
+      console.log("mi subscripcion",!this.isShowing);
+      console.log("mi subscripcion",!this.firstLoad);
       if (order != undefined && !this.isShowing && !this.firstLoad){
           this.isShowing = true;
           if(order.status == "servido"){
               msg = "Tu pedido fue completado!"
-          }else{
+          }else if(order.status == "preparando"){
              msg = "Tu pedido esta siendo preparado!"
           }
           // show the notifications
-          Swal({
-            title: '<strong>'+msg+'</strong>',
-            type: 'info',
-            html:'Para ver mas detalles de tu pedido, ir a ordenes',
-            showCancelButton: true,
-            showConfirmButton: true,
-            reverseButtons: true,
-            cancelButtonText: 'Salir',
-            cancelButtonColor: '#f14c13',
-            confirmButtonColor: '#4abdac',
-            confirmButtonText: 'Ver mis ordenes',
-          }).then((result) => {
-            this.isShowing = false;
-            if(result.value){
-              this.nav.push(OrdersPage);
-            }
-          });
+          if(msg!=""){
+            Swal({
+              title: '<strong>'+msg+'</strong>',
+              type: 'info',
+              html:'Para ver mas detalles de tu pedido, ir a ordenes',
+              showCancelButton: true,
+              showConfirmButton: true,
+              reverseButtons: true,
+              cancelButtonText: 'Salir',
+              cancelButtonColor: '#f14c13',
+              confirmButtonColor: '#4abdac',
+              confirmButtonText: 'Ver mis ordenes',
+            }).then((result) => {
+              this.isShowing = false;
+              if(result.value){
+                this.nav.push(OrdersPage);
+              }
+            });
+          }
       }
+        this.firstLoad = false;
     });
-    this.firstLoad = true;
   }
 
   unSubNoti() {
