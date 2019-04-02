@@ -153,7 +153,7 @@ export class CloseTableCheckoutPage {
           (this.paymentProvider.add(this.user, this.tableOpening));
       })
       .then((res) => {
-          (this.userProvider.update);
+          (this.userProvider.update(this.user));
       })
       .then((res) => {
           (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
@@ -171,7 +171,7 @@ export class CloseTableCheckoutPage {
           (this.paymentProvider.add(this.user, this.tableOpening));
       })
       .then((res) => {
-          (this.userProvider.update);
+          (this.userProvider.update(this.user));
       })
       .then((res) => {
           (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));

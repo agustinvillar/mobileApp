@@ -95,12 +95,15 @@ export class CheckoutPage {
       for(let extra of this.extrasSeleccionados){
         this.tableOpening.extras.push(extra);
         this.cart.total +=  Number(extra.price);
+        totalToPay +=  Number(extra.price);
       }
     }
     this.address = ""+this.tableOpening.tableNumber;
     totalToPay += Number(this.cart.total);
     console.log("cart total 3",  totalToPay);
     this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined);
+
+    totalToPay +=this.cart.total;
     this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay);
     Swal({
       type: 'success',
