@@ -43,9 +43,9 @@
           </div>
 
           <div class="pull-right" text-right>
-            <div *ngIf="store.rating > 3.5" class="ratingGreen round">{{ store.rating }} &nbsp; <ion-icon name="ios-star" color="green"></ion-icon></div>
-            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">{{ store.rating }} &nbsp; <ion-icon name="ios-star" color="yellow"></ion-icon></div>
-            <div *ngIf="store.rating <= 2  && store.rating > 0"  class="ratingRed round">{{ store.rating }} &nbsp; <ion-icon name="ios-star" color="green"></ion-icon></div>
+            <div *ngIf="store.rating > 3.5" class="ratingGreen round">{{ store.rating | number:'1.1-1' }} &nbsp; <ion-icon name="ios-star" color="green"></ion-icon></div>
+            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">{{ store.rating | number:'1.1-1' }} &nbsp; <ion-icon name="ios-star" color="yellow"></ion-icon></div>
+            <div *ngIf="store.rating <= 2  && store.rating > 0"  class="ratingRed round">{{ store.rating | number:'1.1-1' }} &nbsp; <ion-icon name="ios-star" color="green"></ion-icon></div>
             <div *ngIf="store.rating == 0"  class="ratingNew round">Nuevo</div>
             <div>a {{ store.distanceFromUser }} km</div>
           </div>

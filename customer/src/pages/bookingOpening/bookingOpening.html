@@ -15,7 +15,9 @@
             <span>{{ store.address }}, {{ store.city }}</span>
           </div>
           <div class="pull-right" text-right>
-            <div class="rating">{{ store.rating }}</div>
+            <div *ngIf="store.rating > 3.5" class="ratingGreen round">{{ store.rating | number:'1.1-1' }}</div>
+            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">{{ store.rating | number:'1.1-1' }}</div>
+            <div *ngIf="store.rating <= 2"  class="ratingRed round">{{ store.rating | number:'1.1-1' }}</div>
             <div>{{ store.feedbackCount }} Votos</div>
           </div>
           <div class="clear"></div>
