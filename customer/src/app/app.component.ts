@@ -48,7 +48,6 @@ export class MyApp {
   notiSubcriber: any;
   isShowing:boolean;
   firstLoad: boolean;
-  lastOrder: any;
 
   public pages = [
     {
@@ -118,7 +117,6 @@ export class MyApp {
       // check for auth status
       this.isShowing = false;
       this.firstLoad = true;
-      this.lastOrder = null;
       afAuth.authState.subscribe(authData => {
         // if user logged in
 
@@ -280,7 +278,6 @@ initializeFirebaseIOS() {
       console.log("mi subscripcion",!this.isShowing);
       console.log("mi subscripcion",!this.firstLoad);
       if (order != undefined && !this.isShowing && !this.firstLoad){
-          this.isShowing = true;
           if(order.status == "servido"){
               msg = "Tu pedido fue completado!"
           }else if(order.status == "preparando"){
@@ -288,6 +285,7 @@ initializeFirebaseIOS() {
           }
           // show the notifications
           if(msg!=""){
+            this.isShowing = true;
             Swal({
               title: '<strong>'+msg+'</strong>',
               type: 'info',
