@@ -9,6 +9,8 @@ import { CartPage } from '../cart/cart';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
+import Swal from 'sweetalert2'
+
 
 @Component({
   selector: 'page-closeTable',
@@ -56,6 +58,12 @@ export class CloseTablePage {
   }
 
   backToStart(){
+    Swal({
+      type: 'success',
+      title: 'Gracias por usar Morfi!',
+      showConfirmButton: false,
+      timer: 1200
+    });
     this.nav.setRoot(HomePage);
   }
 }
