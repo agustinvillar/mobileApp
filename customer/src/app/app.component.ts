@@ -48,7 +48,7 @@ export class MyApp {
   notiSubcriber: any;
   isShowing:boolean;
   firstLoad: boolean;
-  lastOrder: Order;
+  lastOrder: any;
 
   public pages = [
     {
