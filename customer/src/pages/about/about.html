@@ -179,6 +179,9 @@
 
             <div class="strong" margin-top><ion-icon name="people" color="primary">  </ion-icon>&nbsp;  Público</div>
             <div class="text-about">{{ store.publicInPlace }} </div>
+
+            <div *ngIf="store.culteryPrice" class="strong" margin-top><ion-icon name="ios-restaurant-outline" color="primary">  </ion-icon>&nbsp;  Costo de cubierto</div>
+            <div *ngIf="store.culteryPrice" class="text-about">${{ store.culteryPrice }} </div>
           </div>
         </ion-item>
         <ion-item *ngIf='store.isCeliac || store.isHyperTense || store.isDiabetic'>
