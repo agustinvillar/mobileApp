@@ -63,7 +63,6 @@ export class HomePage {
   orderFilter: string = "Nombre";
   favoritesFilter : boolean = false;
   activeChipFilter:string = "";
-  storesToOpenTable = [];
   filtersArray = ['hola', 'manola'];
 
   ClosefilterButtonColor : string = '#ffa07a';
@@ -89,6 +88,24 @@ export class HomePage {
       });
 
       loading.present();
+
+      this.user = userProvider.getCurrentUser();
+      if (this.user.hasTableOpened){
+        loading.dismiss();
+        //Agarrar el table openingn y despues mandar al langing page
+        tableProdiver.allTheOpenings().take(1).subscribe(snapshot => {
+          this.tablesOpened = snapshot;
+          let openedTable = this.tablesOpened.find(e => e.closed === false);
+          if (openedTable != undefined && openedTable != null){
+            this.storeProvider.getStore(openedTable.storeId);
+            tableProdiver.setCurrentTableOpening(openedTable);
+            console.log("Redirigiendo al landingPage desde Home",openedTable);
+            this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
+          }
+        });
+      }
+      console.log("verificado por mail : " , userProvider.isMailVerified());
+
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
       this.user = userProvider.getCurrentUser();
@@ -216,6 +233,23 @@ export class HomePage {
 
       filterModal.present();
       this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
+    };
+
+    sign(precio: number) {
+      precio = precio? precio : 0;
+      var sign : string;
+      if (precio <= 350) {
+        sign = "$";
+      } else if (precio <= 500) {
+        sign = "$$";
+      } else if (precio <= 750) {
+        sign = "$$$";
+      } else if (precio <= 1200) {
+        sign = "$$$$";
+      } else {
+        sign = "$$$$$";
+      }
+      return sign;
     }
 
     showFilters() {
@@ -314,7 +348,6 @@ export class HomePage {
       initializeItems(storeProvider, categoryProvider, loading) {
 
         storeProvider.all().subscribe(snapshot => {
-          this.storesToOpenTable = [];
           this.stores = snapshot;
           this.storesInList = this.stores;
           // let userLatLng = {lat: this.user.lat, lng: this.user.long};
@@ -322,7 +355,7 @@ export class HomePage {
           this.stores = this.filterStoresByType();
           this.stores.forEach((value, key) => {
             // TODO limit by 6 cats
-
+            this.stores[key].costPerPersonSign = this.sign(this.stores[key].costPerPerson)
             //check photo
             if (this.stores[key].photo == undefined){
               this.stores[key].photo = this.photoUndefined;
@@ -338,9 +371,10 @@ export class HomePage {
               this.stores[key].isFav = this.user.favorites.includes(value.id);
             }
             categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
-            if (this.stores[key].distanceFromUser <= 0.1  && this.stores[key].hasAvailability == true){
-              this.storesToOpenTable.push(this.stores[key]);
-            }
+
+            console.log("distancia ,",this.stores[key].distanceFromUser <= 0.1);
+
+            console.log("disponible ,",this.stores[key].hasAvailability == true);
 
           });
 
@@ -350,6 +384,20 @@ export class HomePage {
         }
       }
 
+      checkifCurrentTimeIsBeforeRestaurantMarginTime(store: Store){
+        var rightNow = moment();
+        rightNow = moment(rightNow, "HH:mm");
+        var endTime = moment(store.closes, "hh:mm");
+        if(!store.openTableMargin){
+          store.openTableMargin = 60;
+        }
+        if(store.closes<store.open){
+          endTime.add(1, 'day');
+        }
+        var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
+        var result = maxTime.diff(rightNow, 'minutes', true);
+        return result>0;
+      }
 
       calculateBookingHours(store: Store){
         let timeIntervals = 0;
@@ -495,9 +543,6 @@ export class HomePage {
         this.nav.push(MapPage, {stores: this.stores});
       }
 
-      openTable(store) {
-        this.nav.push(TableOpeningPage, {store: store, isTakeAway: false});
-      }
 
       orderByCloserQuick(){
         this.storesInList = this.stores;

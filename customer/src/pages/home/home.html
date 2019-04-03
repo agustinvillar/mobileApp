@@ -65,27 +65,10 @@ Ionic pages and navigation.
 
   <ion-fab bottom center>
     <button ion-fab block outline (click)="showCategoriesFilters()">
-      <ion-icon name="restaurant" ></ion-icon>
+      <ion-icon name="ios-restaurant-outline" ></ion-icon>
     </button>
   </ion-fab>
 
-
-
-  <ion-card *ngIf = "storesToOpenTable.length == 1" style = "position: static;z-index: 2;">
-    <ion-fab right top style ="top: 10px;">
-      <button ion-fab mini outline (click)="openTable(storesToOpenTable[0])" >
-        Abrir
-      </button>
-    </ion-fab>
-    <ion-item>
-      <ion-avatar item-start>
-        <img class="full-image"  src="{{ storesToOpenTable[0].logoImage }}">
-        <!-- <ion-icon class ="text-2x"  color="primary" name="ios-happy-outline"></ion-icon> -->
-      </ion-avatar>
-      <h3 color="primary" style = "color: orangered;">Próximo a {{ storesToOpenTable[0].name}}</h3>
-      <p color="green" style = "color: mediumaquamarine;"> Deseas abrir una mesa?</p>
-    </ion-item>
-  </ion-card>
 
   <!--slider-->
   <ion-slides autoplay="800" loop="true" speed="6500" style = "z-index: -1;">
@@ -100,8 +83,19 @@ Ionic pages and navigation.
   (ionInput)="triggerInput($event)"
   (ionClear)="onCancelSearch($event)" >
 </ion-searchbar>
-
+<div  class="card white-bg margin-homeCards" *ngIf="storesInList==undefined || storesInList.length==0" style="height: 100%">
+  <ion-row justify-content-center align-items-center style="height: 25%; top: 5%;">
+    <ion-icon class = "text-3x" name="ios-sad-outline" color = "green" ></ion-icon>
+    <br>
+  </ion-row>
+  <ion-row justify-content-center align-items-center style="height: 25%; top: 5%;">
+    <div class="text-08Gray" >
+      ¡Lo sentimos! No hay restuarantes para su busqueda.
+    </div>
+  </ion-row>
+</div>
 <div class="card white-bg margin-homeCards" *ngFor="let store of storesInList" style = "z-index: -1;">
+
   <ion-refresher (ionRefresh)="doRefresh($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
@@ -118,9 +112,15 @@ Ionic pages and navigation.
             </div>
 
             <div class="pull-right" text-right style="max-width: 20%">
-              <div *ngIf="store.rating > 3.5" class="ratingGreen round">{{ store.rating }}</div>
-              <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">{{ store.rating }}</div>
-              <div *ngIf="store.rating <= 2 && store.rating > 0"  class="ratingRed round">{{ store.rating }}</div>
+              <div *ngIf="store.rating > 3.5" class="ratingGreen round">
+                {{ store.rating }} &nbsp; <ion-icon name="ios-star" color="green"></ion-icon>
+              </div>
+              <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">
+                {{ store.rating }} &nbsp; <ion-icon name="ios-star" color="yellow"></ion-icon>
+              </div>
+              <div *ngIf="store.rating <= 2 && store.rating > 0"  class="ratingRed round">
+                {{ store.rating }} &nbsp; <ion-icon name="ios-star" color="red"></ion-icon>
+              </div>
               <div *ngIf="store.rating == 0"  class="ratingNew round">Nuevo</div>
               <div>a {{ store.distanceFromUser }} km</div>
             </div>

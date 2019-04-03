@@ -30,6 +30,16 @@ export class StoreProvider {
     }
    return tables;
   }
+  getFreeTablesComplete(store: Store){
+    let tables = [];
+    for (let i = 0; i < store.tables.length; i++)
+    {
+      if (!store.tables[i].isBusy){
+        tables.push(store.tables[i]);
+      }
+    }
+   return tables;
+  }
 
   all() {
     return this.afs.collection<Store>('stores/').snapshotChanges().map(actions => {
@@ -73,8 +83,8 @@ export class StoreProvider {
             .ref
             .get().then((x) => this.storeInUse = x.data());
     }
-
-  getStoreInUse(){
+  
+    getStoreInUse(){
       return this.storeInUse;
     }
   

@@ -59,16 +59,6 @@
         <div class="card light-bg" margin-left margin-right padding>
           <ion-list class="list-form list-no-border">
 
-            <ion-item>
-              <ion-label stacked>Ingrese la mesa a utilizar</ion-label>
-              <!-- <ion-input type="number" [(ngModel)]="tableNumber" required></ion-input> -->
-              <ion-select class="pull-right text-1xPrimary" title= "Mesas libres" [(ngModel)]="tableNumber" multiple="false"
-                okText="Ok" cancelText="Cancelar">
-                <ion-option title= "Mesas libres" *ngFor="let table of freeTables" [value] = "table">
-                  Mesa Nro {{ table }}
-                </ion-option>
-              </ion-select>
-            </ion-item>
 
             <ion-item>
               <ion-label stacked>Ingresa la cantidad de personas en la mesa</ion-label>
@@ -76,11 +66,23 @@
               item-content [(ngModel)] = "customerNumber"
               [multiPickerColumns]="simpleColumns"
               doneText ="Aceptar"
-              cancelText ="Cancelar" required></ion-multi-picker>
+              cancelText ="Cancelar"
+              (ionChange)="checkAvaliableTabelSize(customerNumber)"
+              required></ion-multi-picker>
               <!-- <ion-input class="pull-right text-1xPrimary" type="number" [(ngModel)]="customerNumber" required></ion-input> -->
             </ion-item>
 
             <ion-item>
+              <ion-label stacked>Ingrese la mesa a utilizar</ion-label>
+              <!-- <ion-input type="number" [(ngModel)]="tableNumber" required></ion-input> -->
+              <ion-select class="pull-right text-1xPrimary" title= "Mesas libres" [(ngModel)]="currentTable" multiple="false"
+              okText="Ok" cancelText="Cancelar">
+              <ion-option title= "Mesas libres" *ngFor="let table of freeTables" [value] = "table">
+                Mesa Nro {{ table.numberId }} - {{ table.capacity }} persona/s
+              </ion-option>
+            </ion-select>
+          </ion-item>
+          <ion-item>
               <ion-label stacked>Comentanos cualquier detalle!</ion-label>
               <ion-textarea type="text" [(ngModel)]="customberObservations" ></ion-textarea>
             </ion-item>
