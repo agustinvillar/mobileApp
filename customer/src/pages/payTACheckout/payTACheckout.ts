@@ -17,6 +17,7 @@ import { LoadingController } from 'ionic-angular';
 import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
+import { BookingProvider } from '../../providers/booking/booking';
 declare let swal: any;
 
 @Component({
@@ -36,17 +37,23 @@ export class PayTACheckoutPage {
   payMethod='';
   promotionalCode:any;
   discountAmmount: number = 0;
+  isBooking : boolean;
+  booking : any;
+  bookingId : number;
 
 
-  constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
+  constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
               public userProvider: UserProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider: CartProvider,
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
-              public orderProvider: OrderProvider, public paymentProvider: PaymentProvider) {
-             this.cart = navParasm.get('cart');
-              this.store = this.navParasm.get('store');
-              this.takeAwayOpening = this.navParasm.get('takeAwayOpening');
+              public orderProvider: OrderProvider, public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider) {
+             this.cart = navParams.get('cart');
+              this.store = this.navParams.get('store');
+              this.takeAwayOpening = this.navParams.get('takeAwayOpening');
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
+              this.isBooking = this.navParams.get('isBooking');
+              this.bookingProvider.getBookingNumber(this.navParams.get('bookingRef')).then( e => this.bookingId = e);
+              console.log(this.bookingId);
               if(this.takeAwayOpening.extras){
                 for(let extra of this.takeAwayOpening.extras){
                     this.totalToPay +=  Number(extra.price);
@@ -104,8 +111,8 @@ export class PayTACheckoutPage {
     this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening)
     .then((resp) => {
 
-      console.log('Agrego la order');
-      this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour);
+      console.log(this.bookingId);
+      this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId);
     })
     .then((res) => {
         this.cartProvider.emptyCart();
