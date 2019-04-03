@@ -16,4 +16,5 @@ export class Order {
   tableOpeningId?: string;
   takeAwayHour?: string;
   isBooking?: boolean;
+  bookingId?: any;
 }

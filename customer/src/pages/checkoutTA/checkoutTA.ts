@@ -133,7 +133,8 @@ export class CheckoutTAPage {
         store: this.store,
         takeAwayOpening: this.takeAwayOpening,
         cart: this.cart,
-        isBooking: this.isBooking
+        isBooking: this.isBooking,
+        bookingRef: this.bookingRef
       });
     } else {
       this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);
@@ -141,6 +142,7 @@ export class CheckoutTAPage {
         store: this.store,
         takeAwayOpening: this.takeAwayOpening,
         cart: this.cart,
+        bookingRef: this.bookingRef,
       });
     }
   }

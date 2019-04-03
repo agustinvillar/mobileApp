@@ -106,6 +106,12 @@ export class BookingProvider {
       return booking.data();
     }
 
+    async getBookingNumber(bookingRef : string ) {
+      let booking = await this.afs.collection("bookings")
+      .doc(bookingRef).ref.get()
+      return booking.get("bookingNumber");
+    }
+
     async addOrderToBooking(stores: Array<CartStore>, bookingRef: string) {
       let booking = await this.getBooking(bookingRef);
       for (let i in stores) {

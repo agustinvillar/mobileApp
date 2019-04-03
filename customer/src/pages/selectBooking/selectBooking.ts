@@ -57,7 +57,7 @@ export class SelectBookingPage {
   }
 
   async getBookings() : Promise<void>{
-    await this.bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
+    await this.bookingsProvider.all().subscribe(bookings => this.bookings = bookings);   
   }
 
   filterDeteledBookings(){
