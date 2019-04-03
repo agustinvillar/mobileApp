@@ -20,6 +20,11 @@
 
 <ion-content padding>
 
+  <ion-card>
+    <div class="center-card-img" *ngIf="!opening.storeLogoImage">
+      <img src="assets/icon/logo-morfi-ISOTIPO-24x24-02.png">
+    </div>
+  </ion-card>
   <ion-item>
     <div class="pull-left total">
       <h3 style = " font-weight: bold; ">{{ opening.orders[0].store.name}}</h3>
