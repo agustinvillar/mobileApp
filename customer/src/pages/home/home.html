@@ -70,23 +70,6 @@ Ionic pages and navigation.
   </ion-fab>
 
 
-
-  <ion-card *ngIf = "storesToOpenTable.length == 1" style = "position: static;z-index: 2;">
-    <ion-fab right top style ="top: 10px;">
-      <button ion-fab mini outline (click)="openTable(storesToOpenTable[0])" >
-        Abrir
-      </button>
-    </ion-fab>
-    <ion-item>
-      <ion-avatar item-start>
-        <img class="full-image"  src="{{ storesToOpenTable[0].logoImage }}">
-        <!-- <ion-icon class ="text-2x"  color="primary" name="ios-happy-outline"></ion-icon> -->
-      </ion-avatar>
-      <h3 color="primary" style = "color: orangered;">Próximo a {{ storesToOpenTable[0].name}}</h3>
-      <p color="green" style = "color: mediumaquamarine;"> Deseas abrir una mesa?</p>
-    </ion-item>
-  </ion-card>
-
   <!--slider-->
   <ion-slides autoplay="800" loop="true" speed="6500" style = "z-index: -1;">
     <ion-slide *ngFor="let img of slides">
