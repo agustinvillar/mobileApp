@@ -48,6 +48,7 @@ export class MyApp {
   notiSubcriber: any;
   isShowing:boolean;
   firstLoad: boolean;
+  prevOrder: any;
 
   public pages = [
     {
@@ -277,15 +278,20 @@ initializeFirebaseIOS() {
       console.log("mi subscripcion",order);
       console.log("mi subscripcion",!this.isShowing);
       console.log("mi subscripcion",!this.firstLoad);
-      if (order != undefined && !this.isShowing && !this.firstLoad){
+      console.log("mi subscripcion",this.prevOrder);
+      console.log("mi subscripcion",n.order);
+      
+      console.log("mi subscripcion",this.prevOrder != n.order);
+      if (order != undefined && !this.firstLoad && !(this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status)){
           if(order.status == "servido"){
               msg = "Tu pedido fue completado!"
           }else if(order.status == "preparando"){
              msg = "Tu pedido esta siendo preparado!"
-          }
+          }else if(order.status == "cancelado"){
+            msg = "Tu pedido fue cancelado por el restaurante"
+         }
           // show the notifications
           if(msg!=""){
-            this.isShowing = true;
             Swal({
               title: '<strong>'+msg+'</strong>',
               type: 'info',
@@ -298,13 +304,13 @@ initializeFirebaseIOS() {
               confirmButtonColor: '#4abdac',
               confirmButtonText: 'Ver mis ordenes',
             }).then((result) => {
-              this.isShowing = false;
               if(result.value){
                 this.nav.push(OrdersPage);
               }
             });
           }
       }
+      this.prevOrder = order;
         this.firstLoad = false;
     });
   }
