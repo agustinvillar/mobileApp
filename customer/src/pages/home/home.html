@@ -104,12 +104,15 @@ Ionic pages and navigation.
       <ion-thumbnail item-start>
         <img src="{{ store.logoImage ? store.logoImage : '../assets/img/ionic.png' }}" style="border-radius: 15%">
       </ion-thumbnail>
-      <ion-label text-wrap>
+      <ion-label >
         <h2 style="margin:2% 0"><b>{{ store.name }}</b></h2>
         <p>{{ store.address }}</p>
-        <p *ngIf="!(store.distanceFromUser < 1)">{{store.city}} &bull; {{store.distanceFromUser | number:'1.1-1'}} km</p>
-        <p *ngIf="store.distanceFromUser < 1">{{store.city}} &bull; {{store.distanceFromUser * 1000}} m</p>
-        <p> {{ store.neighborhood }}  &bull; {{ store.speciality }} &bull; {{ store.costPerPersonSign }}</p>
+        <p *ngIf="!(store.distanceFromUser < 1)">{{ store.neighborhood ? store.neighborhood : store.city }} &bull; {{store.distanceFromUser | number:'1.1-1'}} km </p>
+        <p *ngIf="store.distanceFromUser < 1">{{ store.neighborhood ? store.neighborhood : store.city}} &bull; {{store.distanceFromUser * 1000}} m</p>
+        <p *ngIf="store.speciality">{{ store.speciality }} &bull; {{ store.costPerPersonSign }}</p>
+        <p *ngIf="!store.speciality">{{ store.costPerPersonSign }}</p>
+        <ion-badge *ngIf="this.storeIsOpen(store.open, store.closes)" color="favorite" >ABIERTO AHORA</ion-badge>
+        <ion-badge *ngIf="!this.storeIsOpen(store.open, store.closes)" color="red" >CERRADO AHORA</ion-badge>
       </ion-label>
       <ion-chip style="margin-bottom: 30%; background-color:transparent; border:1px solid #4abdac;" outline *ngIf="store.rating > 3.5" item-end>
         <ion-icon name="star" style="background-color: transparent; color:#4abdac;"></ion-icon>
