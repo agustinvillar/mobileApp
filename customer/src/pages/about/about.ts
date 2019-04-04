@@ -73,7 +73,7 @@ export class AboutPage {
           message: 'Si sale del restaurante los pedidos realizados se eliminaran.',
           buttons: [
             {
-              text: 'Cancel',
+              text: 'Cancelar',
               handler: data => {
                 console.log('Cancel clicked');
               }
