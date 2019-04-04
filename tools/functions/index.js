@@ -254,6 +254,7 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(fu
       admin.firestore().collection('notifications').doc(newValue.userId).collection('orders').add({
         orderId: event.params.orderId
       });
+      
     }
 
     // build report data
@@ -322,11 +323,13 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(fu
       }
 
     });
-    var notificationUserDocRef = admin.firestore().collection('notificationUser').doc(newValue.userId);
-    notificationUserDocRef.get().then(doc => {
-      notificationUserDocRef.set({order:newValue});
-    });
-
+    if(newValue.status== "preparando" || newValue.status== "servido"){
+      var notificationUserDocRef = admin.firestore().collection('notificationUser').doc(newValue.userId);
+      notificationUserDocRef.get().then(() => {
+        notificationUserDocRef.set({order:newValue});
+      });
+    }
+    
     console.log('report', reportData);
     return reportDocRef.set(reportData);
   }
