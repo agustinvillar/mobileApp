@@ -111,19 +111,18 @@ Ionic pages and navigation.
         <p *ngIf="store.distanceFromUser < 1">{{ store.neighborhood ? store.neighborhood : store.city}} &bull; {{store.distanceFromUser * 1000}} m</p>
         <p *ngIf="store.speciality">{{ store.speciality }} &bull; {{ store.costPerPersonSign }}</p>
         <p *ngIf="!store.speciality">{{ store.costPerPersonSign }}</p>
-        <ion-badge *ngIf="this.storeIsOpen(store.open, store.closes)" color="favorite" >ABIERTO AHORA</ion-badge>
         <ion-badge *ngIf="!this.storeIsOpen(store.open, store.closes)" color="red" >CERRADO AHORA</ion-badge>
       </ion-label>
       <ion-chip style="margin-bottom: 30%; background-color:transparent; border:1px solid #4abdac;" outline *ngIf="store.rating > 3.5" item-end>
-        <ion-icon name="star" style="background-color: transparent; color:#4abdac;"></ion-icon>
+        <ion-icon name="star" style="background-color: transparent; color:#4abdac; width:15px; margin-left:7px;"></ion-icon>
         <ion-label>{{ store.rating | number:'1.1-1' }}</ion-label>
       </ion-chip>
       <ion-chip style="margin-bottom: 30%; background-color:transparent; border:1px solid #f7b733;" outline *ngIf="store.rating <= 3.5 && store.rating > 2" item-end>
-        <ion-icon name="star" style="background-color: transparent; color:#f7b733;"></ion-icon>
+        <ion-icon name="star" style="background-color: transparent; color:#f7b733; width:15px; margin-left:7px;"></ion-icon>
         <ion-label>{{ store.rating | number:'1.1-1' }}</ion-label>
       </ion-chip>
       <ion-chip style="margin-bottom: 30%; background-color:transparent; border:1px solid #d7305f;" outline *ngIf="store.rating <= 2 && store.rating > 0"  item-end>
-        <ion-icon name="star" style="background-color: transparent; color:#d7305f;"></ion-icon>
+        <ion-icon name="star" style="background-color: transparent; color:#d7305f; width:15px; margin-left:7px;"></ion-icon>
         <ion-label>{{ store.rating | number:'1.1-1' }}</ion-label>
       </ion-chip>
       <ion-chip style="margin-bottom: 30%; background-color:transparent; border:1px solid orangered;" outline *ngIf="store.rating == 0"  item-end>
