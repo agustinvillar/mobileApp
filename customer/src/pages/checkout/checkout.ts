@@ -101,7 +101,7 @@ export class CheckoutPage {
     this.address = ""+this.tableOpening.tableNumber;
     totalToPay += Number(this.cart.total);
     console.log("cart total 3",  totalToPay);
-    this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined);
+    this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined, false, 0);
 
     totalToPay +=this.cart.total;
     this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay);

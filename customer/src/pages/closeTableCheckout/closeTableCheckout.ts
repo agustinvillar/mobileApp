@@ -16,7 +16,9 @@ import moment from 'moment';
 import { LoadingController } from 'ionic-angular';
 import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
-import Swal from 'sweetalert2'
+import Swal from 'sweetalert2';
+import { MercadoPago } from 'mercadopago-plugin';
+
 declare let swal: any;
 
 @Component({
@@ -291,4 +293,25 @@ export class CloseTableCheckoutPage {
     }
 
   }
+
+  mercadoPagoPayment(){
+    let publicKey = "TEST-ad365c37-8012-4014-84f5-6c895b3f8e0a";
+    let prefId = "176234066-fc6d5d5e-2671-4073-ab49-362a98b720b5";
+    // Espera los resultados del checkout
+      var success = function(payment) {
+        if (payment != null){
+            // Listo! El pago ya fue procesado por MP.
+            console.log(JSON.parse(payment).id);
+        } else {
+            alert ("El usuario no concretó el pago.");
+        }
+      };
+      var failure = function(error) {
+        // Error llamando a MercadoPago Plugin
+        console.log("Error MercadoPagoPlugin : " + error);
+      };
+    MercadoPago.startCheckout(publicKey, prefId, null, false, success, failure);
+  }
+
+
 }

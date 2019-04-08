@@ -1,5 +1,7 @@
 {
   "compilerOptions": {
+    "baseUrl": ".",
+    "paths": { "*": ["types/*"] },
     "skipLibCheck": true,
     "allowSyntheticDefaultImports": true,
     "declaration": false,
