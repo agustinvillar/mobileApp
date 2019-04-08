@@ -47,6 +47,7 @@ export class PayTACheckoutPage {
               this.store = this.navParasm.get('store');
               this.takeAwayOpening = this.navParasm.get('takeAwayOpening');
               this.hourTakeAway = moment(this.takeAwayOpening.takeAwayHour).format("HH:mm");
+              this.takeAwayOpening.takeAwayHour = this.hourTakeAway;
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
               if(this.takeAwayOpening.extras){
