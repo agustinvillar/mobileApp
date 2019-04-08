@@ -8,9 +8,8 @@ text-align:center;
 }
 
 .center-card-img img{
-    border-radius: 50%;
     width:70%;
-    margin-bottom:10%;
+    margin-bottom:2%;
 }
 
 .center-card-container{
@@ -19,6 +18,9 @@ text-align:center;
     padding:5%!important;
     min-width:80%;
     margin-bottom:10%;
+}
+.center-card-container hr {
+    border: 1px solid  #e84f1d;
 }
 .center-card-container h4{
     color: #121212!important;

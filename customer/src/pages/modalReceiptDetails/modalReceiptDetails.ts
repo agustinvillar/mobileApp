@@ -24,13 +24,15 @@ export class ModalReceiptDetailsPage {
   opening: any;
   isTableOpening: boolean;
   datePayment: string;
+  additionalCosts:number;
+  additionalCostsCount:number;
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController,public paymentProvider: PaymentProvider) {
                 this.myPayment = this.navParams.get('payment');
-
+                this.additionalCosts = 0;
+                this.additionalCostsCount = 0;
                 if(this.myPayment.tableOpening){
-                  console.log(this.myPayment.tableOpening);
                   this.opening = this.myPayment.tableOpening;
                   this.isTableOpening = true;
                 }else{
@@ -38,13 +40,27 @@ export class ModalReceiptDetailsPage {
                     this.isTableOpening = false;
                 }
                 this.datePayment =  moment(this.myPayment.paymentDate,"YYYY-MM-DD HH:mm").format("DD-MM-YYYY HH:mm");
-                console.log(this.datePayment);
+
+                if(this.opening.extras && this.opening.extras.length>0){
+                  for(let extra of this.opening.extras){
+                    this.additionalCosts += extra.price;
+                  }
+                  this.additionalCostsCount = this.opening.extras.length;
+                }
+               /*  if(this.opening.culterPrice){
+                  this.additionalCosts += this.opening.culterPrice;
+                  this.additionalCostsCount++;
+                } */
+                console.log("hello",this.opening.propina);
+                if(this.opening.propina){
+                  this.additionalCosts += this.opening.propina;
+                  this.additionalCostsCount++;
+                }
   }
 
   // dismiss modal
   dismiss() {
     this.viewCtrl.dismiss();
   }
-
-
+  
 }

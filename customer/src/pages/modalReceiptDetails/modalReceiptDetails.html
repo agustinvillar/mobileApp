@@ -22,7 +22,7 @@
 
 
     <div class="center-card-img">
-      <img src="assets/img/logo-morfi-SINBAJADA-1024x1024-01.png">
+      <img src="assets/img/logo-morfi-SINBAJADA-1024x1024-03.png">
     </div>
 
   <ion-card class="center-card-container">
@@ -103,10 +103,33 @@
                     </td>
               <br>
             </tr>
+            
             </div>
             </div>
           </div>
         </table>
+        <hr>
+        <table >
+            <tr>
+                <td class="card-item-logo">
+                  <p style="text-align: left;">SUBTOTAL:</p>
+                </td>
+                <td class="card-item-td">
+                </td>
+                <td class="card-item-td">
+                    <p style="text-align: right;">$ {{ opening.subTotal}}</p>
+                </td>
+            </tr>
+        </table>
+        
+        </ion-item>
+  </ion-card>
+
+  <ion-card  *ngIf="additionalCostsCount>0" class="center-card-container">
+
+      <ion-item>
+        <h4 style = " font-weight: bold; "> COSTOS ADICIONALES:</h4>
+        <br>
         <div *ngIf="opening.extras">
       
           <div *ngFor="let extra of opening.extras" >
@@ -127,7 +150,18 @@
             <br>
             <p style="text-align: left;">$ {{opening.propina}}</p>
           </div>
-        </ion-item>
+          <div *ngIf="additionalCostsCount>1">
+              <hr>
+              <div class="pull-left" *ngIf="(opening.propina>0)">
+                  <br>
+                  <p style="text-align: left;">SUBTOTAL</p>
+                </div>
+                <div class="pull-right" *ngIf="(opening.propina>0)">
+                  <br>
+                  <p style="text-align: left;">$ {{additionalCosts}}</p>
+                </div>
+          </div>
+      </ion-item>
   </ion-card>
   
 
