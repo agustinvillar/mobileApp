@@ -69,6 +69,13 @@ export class HomePage {
   ClosefilterButtonTextColor : string = '#ffffff';
   StarfilterButtonColor : string = '#ffa07a';
   StarfilterButtonTextColor : string = '#ffffff';
+  
+  OpenfilterButtonColor : string = '#ffa07a';
+  OpenfilterButtonTextColor : string = '#ffffff';
+
+  AvailablefilterButtonColor : string = '#ffa07a';
+  AvailablefilterButtonTextColor : string = '#ffffff';
+
   TAfilterButtonColor : string = '#ffa07a';
   TAfilterButtonTextColor : string = '#ffffff';
   celiacfilterButtonColor : string = '#ffa07a';
@@ -579,7 +586,45 @@ export class HomePage {
         this.orderByFavoriteFirst();
 
       }
+//
+      onlyOpenQuick(){
+        this.storesInList = this.stores;
+        if(this.activeChipFilter!="open"){
+          this.onlyOpen();
+          this.activeChipFilter = "open";
+        }else{
+          this.resetSortActive();
+        }
+      }
 
+      onlyOpen(){
+        this.resetChipFilters();
+        this.OpenfilterButtonColor = "#ffffff";
+        this.OpenfilterButtonTextColor  = "#ffa07a";
+        this.storesInList = this.stores.filter((store) => {
+          return this.storeIsOpen(store.open,store.closes);
+        });
+      }
+
+      onlyAvailableQuick(){
+        this.storesInList = this.stores;
+        if(this.activeChipFilter!="available"){
+          this.onlyAvailable();
+          this.activeChipFilter = "available";
+        }else{
+          this.resetSortActive();
+        }
+      }
+
+      onlyAvailable(){
+        this.resetChipFilters();
+        this.AvailablefilterButtonColor = "#ffffff";
+        this.AvailablefilterButtonTextColor  = "#ffa07a";
+        this.storesInList = this.stores.filter((store) => {
+          return (store.hasAvailability && this.storeIsOpen(store.open,store.closes));
+        });
+      }
+//
 
       onlyTakeAwayQuick(){
         this.storesInList = this.stores;
@@ -679,6 +724,10 @@ export class HomePage {
         this.hypertensefilterButtonTextColor  = '#ffffff';
         this.restaurantfilterButtonColor  = '#ffa07a';
         this.restaurantfilterButtonTextColor = '#ffffff';
+        this.OpenfilterButtonColor = "#ffa07a";
+        this.OpenfilterButtonTextColor  = "#ffffff";
+        this.AvailablefilterButtonColor = "#ffa07a";
+        this.AvailablefilterButtonTextColor  = "#ffffff";
 
       }
 
