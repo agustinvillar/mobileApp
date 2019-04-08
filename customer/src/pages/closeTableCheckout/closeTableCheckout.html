@@ -146,10 +146,14 @@
                     <br>
                     <p style="text-align: left;">Costo por cubiertos</p>
                   </div>
-                  <div class="pull-right" *ngIf="(culteryPrice>0)">
+                  <div class="pull-right" *ngIf="(culteryPrice>0)&&tableOpening.guestQuantity==1">
                     <br>
                     <p style="text-align: left;">$ {{culteryPrice}}</p>
                   </div>
+                  <div class="pull-right" *ngIf="(culteryPrice>0)&&tableOpening.guestQuantity>1">
+                      <br>
+                      <p style="text-align: left;">$ {{culteryPrice}} x {{tableOpening.guestQuantity}}</p>
+                    </div>
                 </div>
                 <br>
                 <div class="pull-left" style="width:100%;">

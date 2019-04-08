@@ -78,7 +78,7 @@ export class CloseTableCheckoutPage {
           this.extrasTotal+= Number(extra.price);
       }
     }
-    this.totalToPay = totalToPay + this.culteryPrice;
+    this.totalToPay = totalToPay + this.culteryPrice * Number(this.tableOpening.guestQuantity);
   }
 
   feedback(store){
@@ -171,16 +171,24 @@ export class CloseTableCheckoutPage {
     else{
       this.presentLoadingText()
       .then((res) => {
+        if(res!=null){
           (this.tableProvider.closeTableOpening(this.tableOpening));
+        }
       })
       .then((res) => {
+        if(res!=null){
           (this.paymentProvider.add(this.user, this.tableOpening));
+        }
       })
       .then((res) => {
+        if(res!=null){
           (this.userProvider.update);
+        }
       })
       .then((res) => {
-          (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+          if(res!=null){
+            (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+          }
       })
       .catch((err) => {
           console.log(err.message); // something bad happened
@@ -212,11 +220,13 @@ export class CloseTableCheckoutPage {
         confirmButtonText: "Confirmar Pago"
     })
     .then(isConfirm => {
-      this.loading.present();
-      if (!isConfirm) return;
-      //Cambiar por llamado a MercadoPago
-      return fetch('https://itunes.apple.com/search?term=$terminator&entity=movie');
-
+      if (!isConfirm){
+        return;
+      }else{
+        this.loading.present();
+        //Cambiar por llamado a MercadoPago
+        return fetch('https://itunes.apple.com/search?term=$terminator&entity=movie');
+      } 
     })
     .then(results => {
       return results.json();
