@@ -15,9 +15,10 @@
             <span>{{ store.address }}, {{ store.city }}</span>
           </div>
           <div class="pull-right" text-right>
-            <div *ngIf="store.rating > 3.5" class="ratingGreen round">{{ store.rating | number:'1.1-1' }}</div>
-            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">{{ store.rating | number:'1.1-1' }}</div>
-            <div *ngIf="store.rating <= 2"  class="ratingRed round">{{ store.rating | number:'1.1-1' }}</div>
+            <div *ngIf="store.rating > 3.5" class="ratingGreen round"><ion-icon name="ios-star" color="green"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }} </div>
+            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round"><ion-icon name="ios-star" color="yellow"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
+            <div *ngIf="store.rating <= 2  && store.rating > 0"  class="ratingRed round"><ion-icon name="ios-star" color="red"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
+            <div *ngIf="store.rating == 0"  class="ratingNew round">Nuevo</div>
             <div>{{ store.feedbackCount }} Votos</div>
           </div>
           <div class="clear"></div>
