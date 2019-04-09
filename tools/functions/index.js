@@ -596,7 +596,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     }
     if(cultery && culteryPrice>0){
       if(customerQuant>1){
-        body+=  tableCol1 +`costo por cubiertos:`+tableCol2+` $U`+culteryPrice+` x `+customerQuant+`</td></tr>`;
+        body+=  tableCol1 +`costo por cubiertos `+customerQuant+` unidades`+tableCol2+` $U`+(culteryPrice*customerQuant)+`</td></tr>`;
       }else{
         body+=  tableCol1 +`costo por cubiertos:`+tableCol2+` $U`+culteryPrice+`</td></tr>`;
       }
