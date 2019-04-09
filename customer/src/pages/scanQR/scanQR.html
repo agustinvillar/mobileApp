@@ -1,0 +1,18 @@
+<ion-header>
+    <ion-toolbar   color="haderColor">
+      <ion-title>
+        QR Tarayıcı
+      </ion-title>
+      <ion-buttons start>
+        <button ion-button (tap)="dismiss()">
+          <span ion-text color="white" showWhen="ios">Kapat</span>
+          <ion-icon name="md-close" showWhen="android, windows"></ion-icon>
+        </button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+  
+  
+    <ion-content class="content" scroll="true" overflow-scroll="true">
+      <button class="button" ion-button (click)="qrscanner()">qrscanner</button>
+    </ion-content> 

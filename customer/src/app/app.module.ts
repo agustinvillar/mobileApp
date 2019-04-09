@@ -20,6 +20,7 @@ import { AngularFirestoreModule } from "angularfire2/firestore"
 import { MultiPickerModule } from 'ion-multi-picker';
 import { WheelSelector } from '@ionic-native/wheel-selector';
 import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
+import { QRScanner} from '@ionic-native/qr-scanner/ngx';
 
 
 // import providers
@@ -84,6 +85,7 @@ import { SettingPage } from '../pages/setting/setting';
 import { ShareAppPage } from '../pages/shareApp/shareApp';
 import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
+import { scanQRPage } from '../pages/scanQR/scanQR';
 import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
 import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 import { HelpBooking } from '../pages/helpBooking/helpBooking';
@@ -147,13 +149,13 @@ export const firebaseConfig = {
     HelpBooking,
 
     HelpOpenTable,
-
     UserPage,
     OrdersPage,
     OrderEditPage,
     StoreByCategoryPage,
     TableOpeningLandingPage,
-    AdminBookingCreatorPage
+    AdminBookingCreatorPage,
+    scanQRPage
   ],
   imports: [
     MbscModule,
@@ -223,7 +225,8 @@ export const firebaseConfig = {
     OrdersPage,
     StoreByCategoryPage,
     TableOpeningLandingPage,
-    AdminBookingCreatorPage
+    AdminBookingCreatorPage,
+    scanQRPage
   ],
   providers: [
     StatusBar,
@@ -250,6 +253,7 @@ export const firebaseConfig = {
     WheelSelector,
     Push,
     FCM,
+    QRScanner,
     Firebase
     /* import services */
   ]
