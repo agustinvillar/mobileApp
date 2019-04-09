@@ -84,8 +84,18 @@ export class MapPage {
       mapTypeId: google.maps.MapTypeId.ROADMAP
     });
 
+        var centerControlDiv = document.createElement('div');
+        this.createCustomFindMyLocation(centerControlDiv, this.map, myLatLng);
+        this.map.controls[google.maps.ControlPosition.RIGHT_BOTTOM].push(centerControlDiv);
+
+     new google.maps.Marker({
+      position:  myLatLng,
+      map: this.map,
+      icon: "assets/icon/map-marker-2-482.ico",
+      animation:google.maps.Animation.DROP
+    });
+
     for(let i=0; i< this.stores.length; i++){
-      console.log("mapa de resto: ", this.stores[i].name);
       let restoPosition = {lat: this.stores[i].lat, lng: this.stores[i].long};
 
       let marker = new google.maps.Marker({
@@ -124,6 +134,39 @@ export class MapPage {
           ;});
       }
     }
+  }
+
+  createCustomFindMyLocation(controlDiv, map, myLatLng){
+    var controlUI = document.createElement('button');
+    controlUI.style.backgroundColor = '#fff';
+    controlUI.style.minWidth = '40px';
+    controlUI.style.minHeight = '40px';
+    controlUI.style.backgroundImage = ' url(assets/icon/my_location_black_192x192.png)';
+    controlUI.style.backgroundSize ='cover';
+    controlUI.style.border = '2px solid #fff';
+    controlUI.style.borderRadius = '50%';
+    controlUI.style.boxShadow = '0 2px 6px rgba(0,0,0,.3)';
+    controlUI.style.cursor = 'pointer';
+    controlUI.style.marginBottom = '22px';
+    controlUI.style.marginRight = '15px';
+    controlDiv.appendChild(controlUI);
+
+    // Set CSS for the control interior.
+/*     var controlText = document.createElement('div');
+    controlText.style.color = 'primary';
+    
+    controlText.style.fontFamily = 'Roboto,Arial,sans-serif';
+    controlText.style.fontSize = '16px';
+    controlText.style.lineHeight = '38px';
+    controlText.style.paddingLeft = '5px';
+    controlText.style.paddingRight = '5px';
+
+    controlUI.appendChild(controlText); */
+
+    // Setup the click event listeners: simply set the map to Chicago.
+    controlUI.addEventListener('click', function() {
+      map.setCenter(myLatLng);
+    });
   }
 
   // seeStore(store:Store){
