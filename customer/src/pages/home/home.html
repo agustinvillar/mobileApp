@@ -84,7 +84,7 @@ Ionic pages and navigation.
   (ionInput)="triggerInput($event)"
   (ionClear)="onCancelSearch($event)" >
 </ion-searchbar>
-<div  class="card white-bg margin-homeCards" *ngIf="storesInList==undefined || storesInList.length==0" style="height: 100%">
+<div  class="card white-bg margin-homeCards" *ngIf="noStoresInList" style="height: 100%">
   <ion-row justify-content-center align-items-center style="height: 25%; top: 5%;">
     <ion-icon class = "text-3x" name="ios-sad-outline" color = "green" ></ion-icon>
     <br>
