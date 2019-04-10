@@ -14,5 +14,20 @@
   
   
     <ion-content class="content" scroll="true" overflow-scroll="true">
-      <button class="button" ion-button (click)="qrscanner()">qrscanner</button>
+      <ion-item>
+        <ion-input [(ngModel)]="qrData"></ion-input>
+      </ion-item>
+      <button class="button" ion-button (click)="createCode()"> create code</button>
+      <button class="button" ion-button (click)="scanCode()">qrscanner</button>
+      <ion-card *ngIf="createdCode">
+        <ngx-qrcode [qrc-value]="createdCode">
+        <p>value: {{createdCode}}</p>
+        </ngx-qrcode>
+      </ion-card>
+      <ion-card *ngIf="scannedCode">
+        <ion-card-content>
+          Result from scan: {{scannedCode}}
+        </ion-card-content>
+
+      </ion-card>
     </ion-content> 
