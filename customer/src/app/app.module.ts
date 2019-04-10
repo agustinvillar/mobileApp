@@ -20,6 +20,8 @@ import { AngularFirestoreModule } from "angularfire2/firestore"
 import { MultiPickerModule } from 'ion-multi-picker';
 import { WheelSelector } from '@ionic-native/wheel-selector';
 import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
+import { BarcodeScanner } from '@ionic-native/barcode-scanner';
+import { NgxQRCodeModule } from 'ngx-qrcode3';
 
 
 // import providers
@@ -84,6 +86,7 @@ import { SettingPage } from '../pages/setting/setting';
 import { ShareAppPage } from '../pages/shareApp/shareApp';
 import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
+import { scanQRPage } from '../pages/scanQR/scanQR';
 import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
 import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 import { HelpBooking } from '../pages/helpBooking/helpBooking';
@@ -147,13 +150,13 @@ export const firebaseConfig = {
     HelpBooking,
 
     HelpOpenTable,
-
     UserPage,
     OrdersPage,
     OrderEditPage,
     StoreByCategoryPage,
     TableOpeningLandingPage,
-    AdminBookingCreatorPage
+    AdminBookingCreatorPage,
+    scanQRPage
   ],
   imports: [
     MbscModule,
@@ -169,6 +172,7 @@ export const firebaseConfig = {
     SweetAlert2Module.forRoot(),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireAuthModule,
+    NgxQRCodeModule,
     MultiPickerModule ,
 
     // CardModule,
@@ -223,7 +227,8 @@ export const firebaseConfig = {
     OrdersPage,
     StoreByCategoryPage,
     TableOpeningLandingPage,
-    AdminBookingCreatorPage
+    AdminBookingCreatorPage,
+    scanQRPage
   ],
   providers: [
     StatusBar,
@@ -250,6 +255,7 @@ export const firebaseConfig = {
     WheelSelector,
     Push,
     FCM,
+    BarcodeScanner,
     Firebase
     /* import services */
   ]

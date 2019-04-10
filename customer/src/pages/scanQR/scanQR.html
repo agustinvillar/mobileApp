@@ -1,0 +1,33 @@
+<ion-header>
+    <ion-toolbar   color="haderColor">
+      <ion-title>
+        QR Tarayıcı
+      </ion-title>
+      <ion-buttons start>
+        <button ion-button (tap)="dismiss()">
+          <span ion-text color="white" showWhen="ios">Kapat</span>
+          <ion-icon name="md-close" showWhen="android, windows"></ion-icon>
+        </button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+  
+  
+    <ion-content class="content" scroll="true" overflow-scroll="true">
+      <ion-item>
+        <ion-input [(ngModel)]="qrData"></ion-input>
+      </ion-item>
+      <button class="button" ion-button (click)="createCode()"> create code</button>
+      <button class="button" ion-button (click)="scanCode()">qrscanner</button>
+      <ion-card *ngIf="createdCode">
+        <ngx-qrcode [qrc-value]="createdCode">
+        <p>value: {{createdCode}}</p>
+        </ngx-qrcode>
+      </ion-card>
+      <ion-card *ngIf="scannedCode">
+        <ion-card-content>
+          Result from scan: {{scannedCode}}
+        </ion-card-content>
+
+      </ion-card>
+    </ion-content> 

@@ -5,6 +5,7 @@ import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
 import { AboutTAPage } from "../aboutTA/aboutTA";
 import { CategoriesPage } from "../categories/categories";
+import { scanQRPage } from '../scanQR/scanQR';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
@@ -745,13 +746,7 @@ export class HomePage {
         this.AvailablefilterButtonTextColor  = "#ffffff";
 
       }
-
-      // storeTypeChanged(ev: any ){
-      //   let loading = this.loadingCtrl.create({
-      //     content: 'Cargando Restaurantes...'
-      //   });
-      //
-      //   loading.present();
-      //   this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, loading);
-      // }
-    }
+      qrscanner(){
+        this.nav.push(scanQRPage);
+         }
+  }
