@@ -54,7 +54,9 @@ export class SettingPage {
   // upload thumb for item
   upload() {
     // Create a root reference
-    let storageRef = firebase.storage().ref();
+    let storageRef = firebase.storage().ref('/stores/').orderByChild('tables').equalTo(this.uID).once('value', (snapshot) => {
+      console.log(snapshot.val());
+  })
     let loading = this.loadingCtrl.create({
       content: 'Espera por favor...'
     });

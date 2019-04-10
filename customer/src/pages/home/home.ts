@@ -19,8 +19,11 @@ import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLand
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
+import { BarcodeScanner } from '@ionic-native/barcode-scanner';
+import { NgxQRCodeModule } from 'ngx-qrcode3';
 import firebase from 'firebase';
 import moment from 'moment';
+import { Table } from '../../models/table';
 
 /*
 Generated class for the LoginPage page.
@@ -56,6 +59,8 @@ export class HomePage {
   tablesOpened: Array<TableOpening>;
   userPosition: any;
   storeType: string = 'resto';
+  scannedCode = null;
+  tables: Array<Table>;
 
   //lisf of filters applied
   isOpenFilter: boolean = false;
@@ -88,9 +93,10 @@ export class HomePage {
   restaurantfilterButtonTextColor : string = '#ffffff';
   noStoresInList: boolean = false;
 
+
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
-    public tableProdiver: TableProvider, private geolocation: Geolocation, public loadingCtrl: LoadingController) {
+    public tableProdiver: TableProvider, private geolocation: Geolocation, public loadingCtrl: LoadingController, private barcodeScanner:BarcodeScanner) {
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
@@ -744,6 +750,17 @@ export class HomePage {
         this.AvailablefilterButtonColor = "#ffa07a";
         this.AvailablefilterButtonTextColor  = "#ffffff";
 
+      }
+
+      scanCode(){
+        this.barcodeScanner.scan().then(barcodeData => {
+          if(barcodeData.text){
+           this.storeProvider.getTableByQRCode(barcodeData.text).take(1).subscribe( res => {
+            this.tables = res;
+            console.log(res);
+           });
+          }
+        })
       }
 
       // storeTypeChanged(ev: any ){

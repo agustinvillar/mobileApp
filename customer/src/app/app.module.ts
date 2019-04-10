@@ -20,7 +20,8 @@ import { AngularFirestoreModule } from "angularfire2/firestore"
 import { MultiPickerModule } from 'ion-multi-picker';
 import { WheelSelector } from '@ionic-native/wheel-selector';
 import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
-
+import { BarcodeScanner } from '@ionic-native/barcode-scanner';
+import { NgxQRCodeModule } from 'ngx-qrcode3';
 
 // import providers
 import { PaymentProvider } from "../providers/payment/payment";
@@ -170,6 +171,7 @@ export const firebaseConfig = {
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireAuthModule,
     MultiPickerModule ,
+    NgxQRCodeModule,
 
     // CardModule,
     IonicStorageModule.forRoot()
@@ -250,6 +252,7 @@ export const firebaseConfig = {
     WheelSelector,
     Push,
     FCM,
+    BarcodeScanner,
     Firebase
     /* import services */
   ]
