@@ -21,7 +21,7 @@ Ionic pages and navigation.
       <!-- <button  ion-button (click)="filterByFav()">
       <ion-icon name="search"></ion-icon>
     </button> -->
-    <button  ion-button (click)="showFilters()">
+    <button ion-button (click)="showFilters()">
       <ion-icon name="options"></ion-icon>
     </button>
   </ion-buttons>
@@ -60,13 +60,12 @@ Ionic pages and navigation.
 
 <ion-content class=" common-bg rlt">
 
-    <ion-searchbar mode="ios" placeholder="Buscar por nombre" style="background: white;"
-    [(ngModel)]="searchTerm"
-    (ionInput)="triggerInput($event)"
-    (ionClear)="onCancelSearch($event)" >
-  </ion-searchbar>
-
 <ion-grid style="background-color: white">
+  <ion-row  (click)="showFilters()">
+      <ion-label style="margin: 11px 8px 0px 0px;">
+        <p style="color: orangered; margin: 0px 10px;">Mas Categorias</p>
+      </ion-label>
+  </ion-row>
   <ion-row>
       <ion-col>
         <div class="categoryButton" style="border-radius: 5%;">
@@ -99,14 +98,14 @@ Ionic pages and navigation.
       </div>
     </ion-col>
   </ion-row>
-  <ion-row>
-    <button ion-button size="small" color="light" style="height: 1.5em;" (click)="showCategoriesFilters()">
-      <ion-label>
-        <p>Mas Categorias</p>
-      </ion-label>
-    </button>
-  </ion-row>
 </ion-grid>
+
+<ion-searchbar mode="ios" placeholder="Buscar por nombre" style="background: white;"
+[(ngModel)]="searchTerm"
+(ionInput)="triggerInput($event)"
+(ionClear)="onCancelSearch($event)" >
+</ion-searchbar>
+
   <ion-fab bottom center>
     <button ion-fab block outline>
       <ion-icon name="ios-restaurant-outline" ></ion-icon>
