@@ -24,7 +24,6 @@
         "@angular/platform-browser": "5.0.0",
         "@angular/platform-browser-dynamic": "5.0.0",
         "@angular/tsc-wrapped": "^4.4.6",
-        "@ionic-native/barcode-scanner": "^4.20.0",
         "@ionic-native/core": "4.3.3",
         "@ionic-native/date-picker": "^4.9.0",
         "@ionic-native/fcm": "^4.12.2",
@@ -41,9 +40,9 @@
         "app-scripts": "0.0.0",
         "autoprefixer": "^7.1.6",
         "card": "^2.4.0",
-        "cordova": "^8.0.0",
         "cordova-android": "6.4.0",
         "cordova-browser": "^5.0.4",
+        "cordova-ios": "4.5.5",
         "cordova-plugin-browsertab": "0.2.0",
         "cordova-plugin-buildinfo": "2.0.2",
         "cordova-plugin-compat": "^1.2.0",
@@ -73,10 +72,8 @@
         "ionicons": "3.0.0",
         "moment": "^2.22.2",
         "ngx-card": "^0.2.4",
-        "ngx-qrcode3": "^0.3.0",
         "nodemailer": "^5.1.1",
         "npm": "^6.4.1",
-        "phonegap-plugin-barcodescanner": "8.0.1",
         "phonegap-plugin-push": "^2.2.3",
         "prod": "1.0.1",
         "promise-polyfill": "6.0.2",
@@ -125,13 +122,11 @@
             "cordova-plugin-customurlscheme": {
                 "URL_SCHEME": "com.ionicframework.morfiCustomer0ce86dae"
             },
-            "cordova-universal-links-plugin": {},
-            "phonegap-plugin-barcodescanner": {
-                "ANDROID_SUPPORT_V4_VERSION": "27.+"
-            }
+            "cordova-universal-links-plugin": {}
         },
         "platforms": [
             "browser",
+            "ios",
             "android"
         ]
     },
