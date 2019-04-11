@@ -16,7 +16,8 @@ Ionic pages and navigation.
         <ion-icon name="ios-map-outline"></ion-icon>
       </button>
       <button  ion-button (click)="filterByFav()">
-        <ion-icon name="heart"></ion-icon>
+        <ion-icon *ngIf="!this.favoritesFilter" name="heart-outline"></ion-icon>
+        <ion-icon *ngIf="this.favoritesFilter" name="heart"></ion-icon>
       </button>
       <!-- <button  ion-button (click)="filterByFav()">
       <ion-icon name="search"></ion-icon>
@@ -33,11 +34,22 @@ Ionic pages and navigation.
     <ion-chip [ngStyle]="{'background-color': ClosefilterButtonColor, 'color' : ClosefilterButtonTextColor}" (click)="orderByCloserQuick()">
       <ion-icon name="ios-locate-outline" [ngStyle]="{'background-color': ClosefilterButtonColor, 'color' : ClosefilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : ClosefilterButtonTextColor}">Cercanos</ion-label>
-    </ion-chip>
-    <ion-chip [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}" (click)="orderByRatingQuick()">
+  </ion-chip>
+     <ion-chip [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}" (click)="orderByRatingQuick()">
       <ion-icon name="ios-star-outline" [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : StarfilterButtonTextColor}">Destacados</ion-label>
     </ion-chip>
+
+    <ion-chip [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}" (click)="onlyOpenQuick()">
+      <ion-icon name="time" [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}"></ion-icon>
+      <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : OpenfilterButtonTextColor}" >Abiertos</ion-label>
+    </ion-chip>
+
+    <ion-chip [ngStyle]="{'background-color': AvailablefilterButtonColor, 'color' : AvailablefilterButtonTextColor}" (click)="onlyAvailableQuick()">
+      <ion-icon name="restaurant" [ngStyle]="{'background-color': AvailablefilterButtonColor, 'color' : AvailablefilterButtonTextColor}"></ion-icon>
+      <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : AvailablefilterButtonTextColor}" >Con disponibilidad</ion-label>
+    </ion-chip>
+
     <ion-chip [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}" (click)="onlyTakeAwayQuick()">
       <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : TAfilterButtonTextColor}" >Take Away</ion-label>
@@ -112,7 +124,12 @@ Ionic pages and navigation.
     </button>
   </ion-fab>
 
-<div  class="card white-bg margin-homeCards" *ngIf="storesInList==undefined || storesInList.length==0" style="height: 100%">
+  <ion-searchbar mode="ios" placeholder="Buscar por nombre" style="background: white;"
+  [(ngModel)]="searchTerm"
+  (ionInput)="triggerInput($event)"
+  (ionClear)="onCancelSearch($event)" >
+</ion-searchbar>
+<div  class="card white-bg margin-homeCards" *ngIf="noStoresInList" style="height: 100%">
   <ion-row justify-content-center align-items-center style="height: 25%; top: 5%;">
     <ion-icon class = "text-3x" name="ios-sad-outline" color = "green" ></ion-icon>
     <br>

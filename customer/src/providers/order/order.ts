@@ -29,6 +29,8 @@ export class OrderProvider {
 
   // create new order
   add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any) {
+    bookingId = bookingId ? bookingId : 0;
+    isBooking = isBooking ? isBooking : false;
     for (let i in stores) {
       if (stores[i] && stores[i].items && stores[i].items.length) {
         if (takeAwayHour == undefined){
