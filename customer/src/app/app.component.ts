@@ -110,10 +110,9 @@ export class MyApp {
     platform.ready().then(() => {
 
       statusBar.styleDefault();
-      //this.pushsetup();
+
       splashScreen.hide();
-      // this.registerToken();
-      // this.getNotifications();
+
 
       // check for auth status
       this.isShowing = false;
@@ -156,7 +155,6 @@ export class MyApp {
               }
               if(user.notificationsEnabled){
                   this.subNoti();
-                  console.log("entro noti 2");
                 }else{
                   this.unSubNoti();
               }
@@ -267,35 +265,25 @@ initializeFirebaseIOS() {
 
   // subscribe for notifications
   subNoti() {
-    console.log("Me subscribo");
-    let notiCount = 0;
-    let alert;
 
     // subscribe to notifications
     this.notiSubcriber = this.notificationUserProvider.getCurrent().subscribe(n => {
       let msg = "";
       let order = n.order;
-      console.log("mi subscripcion",order);
-      console.log("mi subscripcion",!this.isShowing);
-      console.log("mi subscripcion",!this.firstLoad);
-      console.log("mi subscripcion",this.prevOrder);
-      console.log("mi subscripcion",n.order);
-      
-      console.log("mi subscripcion",this.prevOrder != n.order);
       if (order != undefined && !this.firstLoad && !(this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status)){
           if(order.status == "servido"){
-              msg = "Tu pedido fue completado!"
+              msg = "¡Tu pedido está pronto!!"
           }else if(order.status == "preparando"){
-             msg = "Tu pedido esta siendo preparado!"
+             msg = "¡Tu pedido está siendo preparado!"
           }else if(order.status == "cancelado"){
-            msg = "Tu pedido fue cancelado por el restaurante"
+            msg = "Tu pedido ha sido cancelado por el restaurante"
          }
           // show the notifications
           if(msg!=""){
             Swal({
               title: '<strong>'+msg+'</strong>',
               type: 'info',
-              html:'Para ver mas detalles de tu pedido, ir a ordenes',
+              html:'Para ver mas detalles de tu pedido ve a ordenes',
               showCancelButton: true,
               showConfirmButton: true,
               reverseButtons: true,
