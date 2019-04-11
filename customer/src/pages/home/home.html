@@ -112,12 +112,6 @@ Ionic pages and navigation.
   </ion-row>
 </ion-grid>
 
-<ion-searchbar mode="ios" placeholder="Buscar por nombre" style="background: white;"
-[(ngModel)]="searchTerm"
-(ionInput)="triggerInput($event)"
-(ionClear)="onCancelSearch($event)" >
-</ion-searchbar>
-
   <ion-fab bottom center>
     <button ion-fab block outline class="buttonQR" (click)="qrscanner()">
     </button>
