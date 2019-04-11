@@ -25,13 +25,7 @@
       <img src="assets/img/logo-morfi-SINBAJADA-1024x1024-03.png">
     </div>
 
-  <ion-card class="center-card-container">
-      <ion-item class="center-card-total">
-          <h4 style = " font-weight: bold; ">TOTAL:</h4>
-          <h2 style = " font-weight: bold; ">$U{{opening.totalToPay}}</h2>
-      </ion-item>
-      
-  </ion-card>
+
 
   
   <ion-card class="center-card-container">
@@ -63,20 +57,6 @@
           </div>
           <div class="pull-right text-1xPrimary" text-right>
             <span class="pull-right text-1xPrimary">{{datePayment}}</span>
-          </div>
-        </ion-item>
-
-        <ion-item>
-          <div class="clear"></div>
-          <div class = "total">
-            <div class="pull-left">
-              <h3 *ngIf="opening.promotionalCode!=undefined" >Cupón {{opening.promotionalCode.code}}</h3>
-              <h3 style = " font-weight: bold; ">TOTAL</h3>
-            </div>
-            <div class="pull-right" text-right>
-              <h3 *ngIf="opening.promotionalCode!=undefined">$ - {{opening.discountAmmount}}</h3>
-              <h3 style = " font-weight: bold; ">$ {{opening.totalToPay}}</h3>
-            </div>
           </div>
         </ion-item>
 
@@ -149,19 +129,29 @@
           <div class="pull-right" *ngIf="(opening.propina>0)">
             <br>
             <p style="text-align: left;">$ {{opening.propina}}</p>
+
           </div>
-          <div *ngIf="additionalCostsCount>1">
-              <hr>
-              <div class="pull-left" *ngIf="(opening.propina>0)">
-                  <br>
-                  <p style="text-align: left;">SUBTOTAL</p>
-                </div>
-                <div class="pull-right" *ngIf="(opening.propina>0)">
-                  <br>
-                  <p style="text-align: left;">$ {{additionalCosts}}</p>
-                </div>
-          </div>
+          <br>
+          <br>
+          <div *ngIf="additionalCostsCount>1" > 
+          <hr>
+        </div>
+          <div class="pull-left" *ngIf="additionalCostsCount>1" > 
+
+              <p style="text-align: left;">SUBTOTAL</p>
+            </div>
+            <div class="pull-right" *ngIf="additionalCostsCount>1">
+              <br>
+              <p style="text-align: left;">$ {{additionalCosts}}</p>
+            </div>
       </ion-item>
+  </ion-card>
+  <ion-card class="center-card-container">
+      <ion-item class="center-card-total">
+          <h4 style = " font-weight: bold; ">TOTAL:</h4>
+          <h2 style = " font-weight: bold; ">$U{{opening.totalToPay}}</h2>
+      </ion-item>
+      
   </ion-card>
   
 

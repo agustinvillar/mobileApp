@@ -43,7 +43,7 @@ export class ModalReceiptDetailsPage {
 
                 if(this.opening.extras && this.opening.extras.length>0){
                   for(let extra of this.opening.extras){
-                    this.additionalCosts += extra.price;
+                    this.additionalCosts += Number(extra.price);
                   }
                   this.additionalCostsCount = this.opening.extras.length;
                 }
@@ -53,7 +53,7 @@ export class ModalReceiptDetailsPage {
                 } */
                 console.log("hello",this.opening.propina);
                 if(this.opening.propina){
-                  this.additionalCosts += this.opening.propina;
+                  this.additionalCosts += Number(this.opening.propina);
                   this.additionalCostsCount++;
                 }
   }
