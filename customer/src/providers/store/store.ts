@@ -3,7 +3,9 @@ import { AngularFirestore } from "angularfire2/firestore";
 import { Store } from "../../models/store";
 import { Table } from "../../models/table";
 import { Geolocation, Geoposition } from '@ionic-native/geolocation';
+import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
+
 
 /*
  Generated class for the StoreProvider provider.
@@ -16,7 +18,8 @@ export class StoreProvider {
   items: any;
   storeInUse: any;
   storeCollection:  Array<Store>;
-  constructor(public afs: AngularFirestore,private geolocation: Geolocation) {
+  currentStore: Store;
+  constructor(public afs: AngularFirestore,private geolocation: Geolocation,public events: Events) {
     this.items = [
             {title: 'Panta Rei'},
             {title: 'Bar Rodo'}
@@ -100,24 +103,7 @@ export class StoreProvider {
       .doc(id).ref.get()
     return store;
   }
- checkDistanceFromStore(){
-  this.geolocation.getCurrentPosition().then((resp) => {
-    let lat = resp.coords.latitude;
-    let long = resp.coords.longitude;
-    let distanceCalulated = 99999;
-    let currentStore: Store = null;
-   
-     console.log("mi colection",this.storeCollection);
-    for(let store of this.storeCollection){
-      if(distanceCalulated< this.distance(lat, long, store.lat, store.long) && distanceCalulated<0.5){
-        currentStore = store;
-      }
-      distanceCalulated = this.distance(lat, long, store.lat, store.long);
-    }
-   return currentStore;
-  });
-  return null;
- }
+
 
  distance(lat1, lon1, lat2, lon2) {
   let p = 0.017453292519943295;    // Math.PI / 180
@@ -129,20 +115,38 @@ export class StoreProvider {
   return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
 }
 
-  getTableByQRCode(code: string){
-    let store = this.checkDistanceFromStore();
-    console.log(store);
-    if(store!= null){
-      return this.afs.collection<Table>('stores/'+store.id+'tables',
-      ref => ref.where('qrCode', '==', code)).snapshotChanges().map(actions => {
-        return actions.map(a => {
-          const data = a.payload.doc.data() as Table;
-          const id = a.payload.doc.id;
-          return {id, ...data};
-        });
-      });
+  async getTableByQRCode(code: string){
+    await this.geolocation.getCurrentPosition().then( async (resp) => {
+      let lat = resp.coords.latitude;
+      let long = resp.coords.longitude;
+      let distanceCalulated = 99999;
+      this.currentStore = null;
+     if(this.storeCollection){
+      for(let store of this.storeCollection){
+
+
+        if(distanceCalulated > this.distance(lat, long, store.lat, store.long) && this.distance(lat, long, store.lat, store.long)<0.5){
+          this.currentStore = store;
+          distanceCalulated = this.distance(lat, long, store.lat, store.long);
+        }
       }
+      this.events.publish('foundTableToOpenQR', this.findQRcodeInStoreTables(this.currentStore, code));
+     }
+     });
     }
+
+    findQRcodeInStoreTables(store: Store, qrCode: string){
+      let tables = this.getFreeTablesComplete(store);
+      if(tables){
+        for(let table of tables){
+          if(table.qrCode==qrCode){
+            return table;
+          }
+        }
+      }
+      return null;
+    }
+
   
 
     update(store: Store) {

@@ -23,7 +23,10 @@ import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import firebase from 'firebase';
 import moment from 'moment';
+import { Events } from 'ionic-angular';
 import { Table } from '../../models/table';
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 /*
 Generated class for the LoginPage page.
@@ -96,7 +99,7 @@ export class HomePage {
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
-    public tableProdiver: TableProvider, private geolocation: Geolocation, public loadingCtrl: LoadingController, private barcodeScanner:BarcodeScanner) {
+    public tableProdiver: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController, private barcodeScanner:BarcodeScanner) {
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
@@ -119,6 +122,13 @@ export class HomePage {
           }
         });
       }
+      //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
+      events.subscribe('foundTableToOpenQR', (table) => {
+        if(table && table!=null){
+            this.openTable(table);
+        }
+      });
+
       console.log("verificado por mail : " , userProvider.isMailVerified());
 
       this.staticStoreProvider = storeProvider;
@@ -152,7 +162,26 @@ export class HomePage {
           });
         }
     }
-
+    
+    
+   openTable(table){
+      let store:any;
+      this.storeProvider.get(table.storeId).take(1).subscribe( store => {
+        console.log(store);
+        let result = this.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
+        console.log(result);
+          if(result){
+            this.nav.push(TableOpeningPage, {store: store, isTakeAway: false});
+        }else{
+          Swal({
+            type: 'warning',
+            title: 'Cierra proximamente!',
+            text: 'El restaurante no acepta mas aperturas de mesa dado que está proximo a la hora de cierre',
+            showConfirmButton: true,
+          });
+        }
+      });
+    }
 
     viewCategory(store, category) {
       this.nav.push(CategoryPage, {
@@ -752,13 +781,10 @@ export class HomePage {
 
       }
 
-      scanCode(){
+     scanCode(){
         this.barcodeScanner.scan().then(barcodeData => {
           if(barcodeData.text){
-           this.storeProvider.getTableByQRCode(barcodeData.text).take(1).subscribe( res => {
-            this.tables = res;
-            console.log(res);
-           });
+            this.storeProvider.getTableByQRCode(barcodeData.text);
           }
         })
       }
