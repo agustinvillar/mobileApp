@@ -7,6 +7,7 @@ import { CategoriesPage } from "../categories/categories";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { StoreProvider } from "../../providers/store/store";
+import { UserProvider } from "../../providers/user/user";
 import { MapPage } from '../map/map';
 import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
@@ -15,6 +16,7 @@ import {Observable} from 'rxjs';
 declare var google: any;
 import Swal from 'sweetalert2'
 declare let swal: any;
+
 
 @Component({
   selector: 'page-about',
@@ -35,8 +37,9 @@ export class AboutPage {
 
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,public alertCtrl: AlertController,
 
-    private geolocation: Geolocation, public cartProvider: CartProvider, storeProvider: StoreProvider) {
+    private geolocation: Geolocation, public cartProvider: CartProvider, storeProvider: StoreProvider, public userProvider: UserProvider,) {
       this.store = this.navParams.get('store');
+      this.user = userProvider.getCurrentUser();
       this.cart = this.cartProvider.get();
       this.canIopen = this.checkifCurrentTimeIsBeforeRestaurantMarginTime();
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
@@ -59,6 +62,20 @@ export class AboutPage {
 
     var result = maxTime.diff(rightNow, 'minutes', true);
     return result>0;
+  }
+
+  bookmark(){
+    if (this.store.isFav){
+      //remove
+      let newFav = this.user.favorites.filter(e => e !== this.store.id);
+      this.user.favorites = newFav;
+    }
+    else{
+      //add
+      this.user.favorites.push(this.store.id);
+    }
+    this.store.isFav = !this.store.isFav;
+    this.userProvider.update(this.user);
   }
 
   ionViewDidLoad() {

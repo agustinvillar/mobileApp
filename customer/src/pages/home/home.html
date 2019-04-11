@@ -148,13 +148,8 @@ Ionic pages and navigation.
       <ion-thumbnail item-start>
         <img src="{{ store.logoImage ? store.logoImage : '../assets/img/ionic.png' }}" style="border-radius: 15%">
       </ion-thumbnail>
-    
       <ion-label>        
-      
-        <h2 style="margin:2% 0"><b>{{ store.name }}
-            <ion-icon name="ios-heart" color="primary" class ="text-1.6xPrimary" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
-            <ion-icon name="ios-heart-outline" color="primary" class ="text-1.6xPrimary" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>      
-        </b></h2>
+        <h2 style="margin:2% 0"><b>{{ store.name }}</b></h2>
         <p>{{ store.address }}</p>
         <p *ngIf="!(store.distanceFromUser < 1)">{{ store.neighborhood ? store.neighborhood : store.city }} &bull; {{store.distanceFromUser | number:'1.1-1'}} km </p>
         <p *ngIf="store.distanceFromUser < 1">{{ store.neighborhood ? store.neighborhood : store.city}} &bull; {{store.distanceFromUser * 1000}} m</p>
