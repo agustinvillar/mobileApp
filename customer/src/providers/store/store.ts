@@ -15,17 +15,17 @@ import * as firebase from 'firebase';
 export class StoreProvider {
   items: any;
   storeInUse: any;
-  storeCollection:  AngularFirestoreCollection<Store>;
+  storeCollection:  Array<Store>;
   constructor(public afs: AngularFirestore,private geolocation: Geolocation) {
     this.items = [
             {title: 'Panta Rei'},
             {title: 'Bar Rodo'}
         ]
+        this.all().take(1).subscribe( res => {
+          this.storeCollection = res;
+        });
   }
-  init() {
-    this.storeCollection = this.afs.collection<Store>('stores',
-    ref => ref);
-  }
+  
 
   getFreeTables(store: Store){
     let tables = [];
@@ -106,7 +106,8 @@ export class StoreProvider {
     let long = resp.coords.longitude;
     let distanceCalulated = 99999;
     let currentStore: Store = null;
-
+   
+     console.log("mi colection",this.storeCollection);
     for(let store of this.storeCollection){
       if(distanceCalulated< this.distance(lat, long, store.lat, store.long) && distanceCalulated<0.5){
         currentStore = store;
@@ -130,9 +131,16 @@ export class StoreProvider {
 
   getTableByQRCode(code: string){
     let store = this.checkDistanceFromStore();
+    console.log(store);
     if(store!= null){
       return this.afs.collection<Table>('stores/'+store.id+'tables',
-      ref => ref.where('qrCode', '==', code));
+      ref => ref.where('qrCode', '==', code)).snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as Table;
+          const id = a.payload.doc.id;
+          return {id, ...data};
+        });
+      });
       }
     }
   
