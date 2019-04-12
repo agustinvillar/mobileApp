@@ -23,4 +23,5 @@ export class TableOpening {
   extras?: Array<Extra>;
   payMethod?: string;
   waiterNeeded?: boolean;
+  storeLogoImage: string;
 }
