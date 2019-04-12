@@ -13,6 +13,7 @@ import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLand
 import Swal from 'sweetalert2'
 declare let swal: any;
 import moment from 'moment';
+import { Table } from '../../models/table';
 
 
 
@@ -33,6 +34,7 @@ export class TableOpeningPage {
   customerNumber : any;
   cart: Cart;
   // working days
+  table: Table;
   myDate: any;
   store: any;
   isOpen : boolean = true;
@@ -45,6 +47,8 @@ export class TableOpeningPage {
   public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider) {
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
+    this.table = this.navParams.get('table');
+    this.currentTable = this.table;
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;

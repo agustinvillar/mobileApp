@@ -171,7 +171,7 @@ export class HomePage {
         let result = this.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
         console.log(result);
           if(result){
-            this.nav.push(TableOpeningPage, {store: store, isTakeAway: false});
+            this.nav.push(TableOpeningPage, {store: store, isTakeAway: false, table:table});
         }else{
           Swal({
             type: 'warning',

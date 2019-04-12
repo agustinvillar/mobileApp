@@ -151,7 +151,7 @@ giveOptions(store){
 }
   openTable(store) {
     if(this.checkifCurrentTimeIsBeforeRestaurantMarginTime()){
-        this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
+        this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false, table:null});
     }else{
       Swal({
         type: 'warning',

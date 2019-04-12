@@ -76,8 +76,10 @@
               required></ion-multi-picker>
               <!-- <ion-input class="pull-right text-1xPrimary" type="number" [(ngModel)]="customerNumber" required></ion-input> -->
             </ion-item>
-
-            <ion-item>
+            <ion-item *ngIf="table!=null">
+              <ion-label stacked>Mesa Nro {{ table.numberId }} - {{ table.capacity }} persona/s</ion-label>
+            </ion-item>
+            <ion-item *ngIf="table==null">
               <ion-label stacked>Ingrese la mesa a utilizar</ion-label>
               <!-- <ion-input type="number" [(ngModel)]="tableNumber" required></ion-input> -->
               <ion-select class="pull-right text-1xPrimary" title= "Mesas libres" [(ngModel)]="currentTable" multiple="false"
