@@ -164,7 +164,7 @@ export class TableOpeningLandingPage {
       confirmButtonText: 'Cerrar Mesa',
     }).then((result) => {
       if(result.value){
-        this.nav.push(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened});
+        this.nav.setRoot(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened});
       }
     });
   }
@@ -211,7 +211,7 @@ export class TableOpeningLandingPage {
           })
           .then((res) => {
                 this.presentCloseTableConfirmation();
-                this.nav.push(HomePage);
+                this.nav.setRoot(HomePage);
             })
           .catch((err) => {
                 console.log(err.message); // something bad happened

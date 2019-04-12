@@ -52,7 +52,7 @@ export class AboutPage {
     var rightNow = moment();
     var rightNow = moment(rightNow, "HH:mm");
     var endTime = moment(this.store.closes, "hh:mm");
-    if(this.store.closes<this.store.open){
+    if(this.store.closes<=this.store.open){
       endTime.add(1, 'day');
     }
     var maxTime = endTime.subtract(this.store.openTableMargin, 'minutes');
@@ -73,7 +73,7 @@ export class AboutPage {
           message: 'Si sale del restaurante los pedidos realizados se eliminaran.',
           buttons: [
             {
-              text: 'Cancel',
+              text: 'Cancelar',
               handler: data => {
                 console.log('Cancel clicked');
               }
@@ -130,7 +130,25 @@ export class AboutPage {
   openTakeAway(store){
     this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
   }
-
+giveOptions(store){
+  Swal({
+    type: 'info',
+    title: 'Próximo a '+store.name,
+    text: 'Deseas abrir una mesa ahora?',
+    showConfirmButton: true,
+    showCancelButton: true,
+    confirmButtonColor: '#4abdac',
+    confirmButtonText: 'Abrir ahora',
+    cancelButtonText: 'Reservar',
+    cancelButtonColor: '#f14c13',
+  }).then((result) => {
+    if (result.value) {
+      this.openTable(store);
+    }else{
+      this.createBooking(store);
+    }
+  });
+}
   openTable(store) {
     if(this.checkifCurrentTimeIsBeforeRestaurantMarginTime()){
         this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});

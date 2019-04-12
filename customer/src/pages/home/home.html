@@ -16,28 +16,40 @@ Ionic pages and navigation.
         <ion-icon name="ios-map-outline"></ion-icon>
       </button>
       <button  ion-button (click)="filterByFav()">
-        <ion-icon name="heart"></ion-icon>
+        <ion-icon *ngIf="!this.favoritesFilter" name="heart-outline"></ion-icon>
+        <ion-icon *ngIf="this.favoritesFilter" name="heart"></ion-icon>
       </button>
       <!-- <button  ion-button (click)="filterByFav()">
       <ion-icon name="search"></ion-icon>
     </button> -->
-    <button  ion-button (click)="showFilters()">
+    <button ion-button (click)="showFilters()">
       <ion-icon name="options"></ion-icon>
     </button>
   </ion-buttons>
 
 </ion-navbar>
 
-<ion-scroll scrollX="true" style="height: 40px;">
+<ion-scroll class="ion-scroll-chip" scrollX="true" style="height: 40px;">
   <div class="myItemContainer">
     <ion-chip [ngStyle]="{'background-color': ClosefilterButtonColor, 'color' : ClosefilterButtonTextColor}" (click)="orderByCloserQuick()">
       <ion-icon name="ios-locate-outline" [ngStyle]="{'background-color': ClosefilterButtonColor, 'color' : ClosefilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : ClosefilterButtonTextColor}">Cercanos</ion-label>
-    </ion-chip>
-    <ion-chip [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}" (click)="orderByRatingQuick()">
+  </ion-chip>
+     <ion-chip [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}" (click)="orderByRatingQuick()">
       <ion-icon name="ios-star-outline" [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : StarfilterButtonTextColor}">Destacados</ion-label>
     </ion-chip>
+
+    <ion-chip [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}" (click)="onlyOpenQuick()">
+      <ion-icon name="time" [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}"></ion-icon>
+      <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : OpenfilterButtonTextColor}" >Abiertos</ion-label>
+    </ion-chip>
+
+    <ion-chip [ngStyle]="{'background-color': AvailablefilterButtonColor, 'color' : AvailablefilterButtonTextColor}" (click)="onlyAvailableQuick()">
+      <ion-icon name="restaurant" [ngStyle]="{'background-color': AvailablefilterButtonColor, 'color' : AvailablefilterButtonTextColor}"></ion-icon>
+      <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : AvailablefilterButtonTextColor}" >Con disponibilidad</ion-label>
+    </ion-chip>
+
     <ion-chip [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}" (click)="onlyTakeAwayQuick()">
       <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : TAfilterButtonTextColor}" >Take Away</ion-label>
@@ -59,107 +71,109 @@ Ionic pages and navigation.
 </ion-header>
 
 <ion-content class=" common-bg rlt">
-  <ion-refresher (ionRefresh)="doRefresh($event)">
-    <ion-refresher-content></ion-refresher-content>
-  </ion-refresher>
+
+<ion-grid style="background-color: white">
+  <ion-row  (click)="showCategoriesFilters()">
+      <ion-label style="margin: 11px 8px 0px 0px;">
+        <p style="color: orangered; margin: 0px 10px;">Mas Categorias</p>
+      </ion-label>
+  </ion-row>
+  <ion-row>
+      <ion-col>
+        <div class="categoryButton" style="border-radius: 5%;">
+          <div  style="height: 100px; border-radius: 5%; width: 100px; background-image: url(assets/img/categories/Originals/pizza.jpeg);
+          background-size:     cover;
+          background-repeat:   no-repeat;
+          background-position: center center;">
+          </div>
+          <h6 color="white">Pizza</h6>
+        </div>
+      </ion-col>
+      <ion-col>
+      <div class="categoryButton" style="border-radius: 5%;">
+        <div  style="height: 100px; border-radius: 5%; width: 100px; background-image: url(assets/img/categories/Originals/sushi.jpg);
+        background-size:     cover;
+        background-repeat:   no-repeat;
+        background-position: center center;">
+        </div>
+        <h6 color="white">Sushi</h6>
+      </div>
+    </ion-col>
+    <ion-col>
+      <div class="categoryButton" style="border-radius: 5%;">
+      <div  style="height: 100px; border-radius: 5%; width: 100px; background-image: url(assets/img/categories/Originals/drink.jpg);
+        background-size:     cover;
+        background-repeat:   no-repeat;
+        background-position: center center;">
+      </div>
+        <h6 color="white">Bebida</h6>
+      </div>
+    </ion-col>
+  </ion-row>
+</ion-grid>
+
+<ion-searchbar mode="ios" placeholder="Buscar por nombre" style="background: white;"
+[(ngModel)]="searchTerm"
+(ionInput)="triggerInput($event)"
+(ionClear)="onCancelSearch($event)" >
+</ion-searchbar>
 
   <ion-fab bottom center>
-    <button ion-fab block outline (click)="showCategoriesFilters()">
+    <button ion-fab block outline>
       <ion-icon name="ios-restaurant-outline" ></ion-icon>
     </button>
   </ion-fab>
 
-
-
-  <ion-card *ngIf = "storesToOpenTable.length == 1" style = "position: static;z-index: 2;">
-    <ion-fab right top style ="top: 10px;">
-      <button ion-fab mini outline (click)="openTable(storesToOpenTable[0])" >
-        Abrir
-      </button>
-    </ion-fab>
-    <ion-item>
-      <ion-avatar item-start>
-        <img class="full-image"  src="{{ storesToOpenTable[0].logoImage }}">
-        <!-- <ion-icon class ="text-2x"  color="primary" name="ios-happy-outline"></ion-icon> -->
-      </ion-avatar>
-      <h3 color="primary" style = "color: orangered;">Próximo a {{ storesToOpenTable[0].name}}</h3>
-      <p color="green" style = "color: mediumaquamarine;"> Deseas abrir una mesa?</p>
-    </ion-item>
-  </ion-card>
-
-  <!--slider-->
-  <ion-slides autoplay="800" loop="true" speed="6500" style = "z-index: -1;">
-    <ion-slide *ngFor="let img of slides">
-      <img class="full-image" src="{{ img }}" alt=""/>
-    </ion-slide>
-  </ion-slides>
-
-
-  <ion-searchbar placeholder="Buscar por nombre"
+  <ion-searchbar mode="ios" placeholder="Buscar por nombre" style="background: white;"
   [(ngModel)]="searchTerm"
   (ionInput)="triggerInput($event)"
   (ionClear)="onCancelSearch($event)" >
 </ion-searchbar>
-<div  class="card white-bg margin-homeCards" *ngIf="storesInList==undefined || storesInList.length==0" style="height: 100%">
+<div  class="card white-bg margin-homeCards" *ngIf="noStoresInList" style="height: 100%">
   <ion-row justify-content-center align-items-center style="height: 25%; top: 5%;">
     <ion-icon class = "text-3x" name="ios-sad-outline" color = "green" ></ion-icon>
     <br>
   </ion-row>
-  <ion-row justify-content-center align-items-center style="height: 25%, top: 5%;">
+  <ion-row justify-content-center align-items-center style="height: 25%; top: 5%;">
     <div class="text-08Gray" >
       ¡Lo sentimos! No hay restuarantes para su busqueda.
     </div>
   </ion-row>
 </div>
-<div class="card white-bg margin-homeCards" *ngFor="let store of storesInList" style = "z-index: -1;">
 
-  <ion-refresher (ionRefresh)="doRefresh($event)">
-    <ion-refresher-content></ion-refresher-content>
-  </ion-refresher>
-
-  <div class="common-bg rlt" >
-    <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">
-      <div class="bg-overlay" padding>
-        <div >
-          <div (click)="seeDetails(store)">
-
-            <div class="pull-left" style="word-break: break-all;" style="max-width: 80%">
-              <h3>{{ store.name}}</h3>
-              <span>{{ store.address }}, {{ store.city }}</span>
-            </div>
-
-            <div class="pull-right" text-right style="max-width: 20%">
-            <div *ngIf="store.rating > 3.5" class="ratingGreen round"><ion-icon name="ios-star" color="green"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }} </div>
-            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round"><ion-icon name="ios-star" color="yellow"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
-            <div *ngIf="store.rating <= 2  && store.rating > 0"  class="ratingRed round"><ion-icon name="ios-star" color="red"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
-            <div *ngIf="store.rating == 0"  class="ratingNew round">Nuevo</div>
-            <div>a {{ store.distanceFromUser }} km</div>
-            </div>
-
-            <div class="clear"></div>
-          </div>
-
-
-
-          <div>
-            <div class="pull-left" margin-top>
-              <div> {{ store.neighborhood }}  &bull; {{ store.speciality }} &bull; {{ store.costPerPersonSign }}</div>
-            </div>
-
-            <div class="pull-right" margin-top>
-              <ion-icon name="ios-heart" color="primary" class ="text-1.6xPrimary" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
-              <ion-icon name="ios-heart-outline" color="primary" class ="text-1.6xPrimary" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
-            </div>
-
-
-          </div>
-        </div>
-        <div>
-
-          <div class="clear"></div>
-        </div>
-      </div>
-    </div>
+<ion-list>
+  <div *ngFor="let store of storesInList">    
+    <ion-item (click)="seeDetails(store)">
+      <!--<ion-ripple-effect></ion-ripple-effect>-->
+      <ion-thumbnail item-start>
+        <img src="{{ store.logoImage ? store.logoImage : '../assets/img/ionic.png' }}" style="border-radius: 15%">
+      </ion-thumbnail>
+      <ion-label >
+        <h2 style="margin:2% 0"><b>{{ store.name }}</b></h2>
+        <p>{{ store.address }}</p>
+        <p *ngIf="!(store.distanceFromUser < 1)">{{ store.neighborhood ? store.neighborhood : store.city }} &bull; {{store.distanceFromUser | number:'1.1-1'}} km </p>
+        <p *ngIf="store.distanceFromUser < 1">{{ store.neighborhood ? store.neighborhood : store.city}} &bull; {{store.distanceFromUser * 1000}} m</p>
+        <p *ngIf="store.speciality">{{ store.speciality }} &bull; {{ store.costPerPersonSign }}</p>
+        <p *ngIf="!store.speciality">{{ store.costPerPersonSign }}</p>
+        <ion-badge *ngIf="!this.storeIsOpen(store.open, store.closes)" color="red" >CERRADO AHORA</ion-badge>
+      </ion-label>
+      <ion-chip style="margin-bottom: 30%; background-color:transparent; border:1px solid #4abdac;" outline *ngIf="store.rating > 3.5" item-end>
+        <ion-icon name="star" style="background-color: transparent; color:#4abdac; width:15px; margin-left:7px;"></ion-icon>
+        <ion-label style="color:#4abdac;">{{ store.rating | number:'1.1-1' }}</ion-label>
+      </ion-chip>
+      <ion-chip style="margin-bottom: 30%; background-color:transparent; border:1px solid #f7b733;" outline *ngIf="store.rating <= 3.5 && store.rating > 2" item-end>
+        <ion-icon name="star" style="background-color: transparent; color:#f7b733; width:15px; margin-left:7px;"></ion-icon>
+        <ion-label style="color: #f7b733;">{{ store.rating | number:'1.1-1' }}</ion-label>
+      </ion-chip>
+      <ion-chip style="margin-bottom: 30%; background-color:transparent; border:1px solid #d7305f;" outline *ngIf="store.rating <= 2 && store.rating > 0"  item-end>
+        <ion-icon name="star" style="background-color: transparent; color:#d7305f; width:15px; margin-left:7px;"></ion-icon>
+        <ion-label style ="color:#d7305f;">{{ store.rating | number:'1.1-1' }}</ion-label>
+      </ion-chip>
+      <ion-chip style="margin-bottom: 30%; background-color:transparent; border:1px solid orangered;" outline *ngIf="store.rating == 0"  item-end>
+        <ion-label style="color:orangered">Nuevo</ion-label>
+      </ion-chip>
+    </ion-item>
   </div>
-</div>
+</ion-list>
+
 </ion-content>
