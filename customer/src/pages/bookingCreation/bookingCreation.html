@@ -81,7 +81,9 @@
             <ion-item>
               <ion-row class = "foodRow">
                 <ion-col col-4 *ngFor="let hour of bookingHours">
-                  <button ion-button outline color="primary" (click)="selectHour(hour)">{{ hour }} hrs</button>
+                  <button ion-button outline color="primary" *ngIf="hour!=selectedHour"(click)="selectHour(hour)">{{ hour }} hrs</button>
+                  <button ion-button solid color="primary" *ngIf="hour==selectedHour" (click)="selectHour(hour)">{{ hour }} hrs</button>
+                  
                 <!-- <ion-item class="margin-top">
                   <button ion-button color="primary">{{ hour }} hrs</button>
                 </ion-item> -->
@@ -120,7 +122,8 @@
   </p> -->
     <div  class="pull-left">
       <h4 class = "text-1xPrimary">Mesa Para {{ customerNumber }} personas</h4>
-      <h4 class = "text-1xPrimary">{{ displayedDate }}, {{ selectedHour }} hrs</h4>
+      <h4 class = "text-1xPrimary"*ngIf = "selectedHour" >{{ displayedDate }}, {{ selectedHour }} hrs</h4>
+      <h4 class = "text-1xPrimary" *ngIf = "!selectedHour">{{ displayedDate }}</h4>
     </div>
     <div  class="pull-right" style ="width: 10em;">
       <button ion-button block outline (click)="checkBeforeSaveBooking()" color="primary">
