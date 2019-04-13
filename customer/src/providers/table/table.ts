@@ -38,11 +38,11 @@ export class TableProvider {
 
   setCurrentTableOpening(tableOpening: TableOpening){
     this.currentTableOpening = tableOpening;
+    return true;
   }
 
 //TODO: ESTO HAY QUE CORREGIRLO URGENTE. HAY QUE NOTIFICAR A LA APP ADMIN Y MANDARLE EL NUMERO DE MESA A ABRIR!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   setTableinUse(store: Store, tableNumber: number){
-  console.log("voy a ocupar mesa ", store, tableNumber);
     store.tables[tableNumber-1].isBusy = true;
     this.afs.doc('stores/' + store.id).update(store).
       then((x) => this.storeProvider.setStoreAvailabilityFromTable(store));
@@ -53,9 +53,8 @@ export class TableProvider {
   }
 
   setTableFree(store: Store, tableNumber: number){
-    console.log("Liberar mesa ", store, tableNumber);
     store.tables[tableNumber-1].isBusy = false;
-    this.afs.doc('stores/' + store.id).update(store).
+    return this.afs.doc('stores/' + store.id).update(store).
       then((x) => this.storeProvider.setStoreAvailabilityFromTable(store));
   }
 
@@ -64,18 +63,15 @@ export class TableProvider {
     tableOpening.totalToPay = 0;
     tableOpening.waiterNeeded = false;
     let data = JSON.parse(JSON.stringify(tableOpening));
-    console.log("creo el opening ", tableOpening);
 
-    this.afs.collection<TableOpening>('tableOpenings').add(data)
+    return this.afs.collection<TableOpening>('tableOpenings').add(data)
     .then(docRef => {
-    console.log("Document written with ID: ", docRef.id);
     tableOpening.id = docRef.id;
     this.currentTableOpening = tableOpening;
     data = JSON.parse(JSON.stringify(tableOpening));
     this.afs.doc('tableOpenings/' + docRef.id).update(data);
     });
 
-    return tableOpening;
   }
 
   closeTableOpening(tableOpening: TableOpening){
@@ -109,10 +105,8 @@ export class TableProvider {
 
   // create new order
   addOrderToTableOpening(stores: Array<CartStore>, tableOpening: TableOpening, orderTotal: number) {
-    console.log("voy a agregar nueva orden al tableopening ");
     let actualTotalPrice = tableOpening.totalToPay + orderTotal;
     tableOpening.totalToPay = actualTotalPrice;
-    console.log("estos son los stores: ", stores);
     for (let i in stores) {
       if (stores[i].items.length > 0){
         tableOpening.orders.push({
@@ -137,8 +131,8 @@ export class TableProvider {
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
+  
   setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number){
-    console.log("cart total 4",  totalToPay);
     tableOpening.totalToPay += totalToPay;
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);

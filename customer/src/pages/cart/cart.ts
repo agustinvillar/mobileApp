@@ -7,6 +7,8 @@ import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { TableOpening } from "../../models/tableOpening";
 import { TableProvider } from "../../providers/table/table";
+import { DocumentReference } from '@firebase/firestore-types';
+import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 
 /*
  Generated class for the LoginPage page.
@@ -24,23 +26,22 @@ export class CartPage {
   currentTableOpening : TableOpening;
   isTakeAway: boolean = false;
   store: any;
+  isBooking: boolean;
+  bookingRef: string;
 
   constructor(public nav: NavController, public storage: Storage, public cartProvider: CartProvider, public tableProvider: TableProvider,
     public navParams: NavParams) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.store = this.navParams.get('store');
-    console.log("el store es", this.store);
-    console.log("el carrito es ", this.cart);
-    // this.cart = {
-    //   stores: [],
-    //   total: 0,
-    //   userId: cartProvider.getCartUserId()
-    // };
+    this.bookingRef = this.navParams.get('bookingRef');
+    this.isBooking = this.navParams.get('isBooking');
+    console.log(this.bookingRef);
+    console.log(this.isBooking);
+    console.log(this.isTakeAway);
     if (!this.isTakeAway){
       this.currentTableOpening = tableProvider.getCurrentTableOpening();
     }
-
   }
 
   // plus quantity
@@ -65,12 +66,14 @@ export class CartPage {
   // click buy button
   buy() {
     if (!this.isTakeAway){
-      console.log("el table Opening en el carrito es", this.currentTableOpening);
-        this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening, store: this.store, orderTotal: this.cart.total });
-    }else{
+      this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening, store: this.store, orderTotal: this.cart.total });
+      }
+    if (this.isBooking) {
+      this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store, isBooking: this.isBooking, bookingRef: this.bookingRef})
+    }
+    if (this.isTakeAway && !this.isBooking) {
       this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store});
     }
-
   }
 
   purgeCart(){

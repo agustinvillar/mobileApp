@@ -153,13 +153,14 @@ export class CloseTableCheckoutPage {
     }
     this.tableOpening.propina = (this.totalToPay * this.propina)/100;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
+    this.tableOpening.storeLogoImage = this.store.logoImage;
     if (this.payMethod == "efectivo"){
       this.tableProvider.closeTableOpening(this.tableOpening)
       .then((res) => {
           (this.paymentProvider.add(this.user, this.tableOpening));
       })
       .then((res) => {
-          (this.userProvider.update);
+          (this.userProvider.update(this.user));
       })
       .then((res) => {
           (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
@@ -169,6 +170,7 @@ export class CloseTableCheckoutPage {
       });
     }
     else{
+
       this.presentLoadingText()
       .then((res) => {
         if(res!=null){
@@ -181,9 +183,7 @@ export class CloseTableCheckoutPage {
         }
       })
       .then((res) => {
-        if(res!=null){
-          (this.userProvider.update);
-        }
+          (this.userProvider.update(this.user));
       })
       .then((res) => {
           if(res!=null){

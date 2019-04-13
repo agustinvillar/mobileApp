@@ -34,6 +34,7 @@ export class Store {
   tables?: Array<Table>;
   storeFeedbacks?: Array<StoreFeedback>;
   distanceFromUser?: number;
+  openTableMargin?: number;
   isActive?:boolean;
   isResto?:boolean;
   isCeliac?:boolean;

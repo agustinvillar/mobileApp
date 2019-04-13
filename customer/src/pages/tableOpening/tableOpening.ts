@@ -29,7 +29,7 @@ import moment from 'moment';
 })
 export class TableOpeningPage {
   userId: string;
-  tableNumber : any;
+  currentTable : any;
   customerNumber : any;
   cart: Cart;
   // working days
@@ -44,13 +44,12 @@ export class TableOpeningPage {
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
   public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider) {
     this.userId = tableProvider.getUserId();
-    console.log("el user id...", this.userId);
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
-    this.freeTables = storeProvider.getFreeTables(this.store);
+    this.freeTables = storeProvider.getFreeTablesComplete(this.store);
     this.simpleColumns = [
     {
       name: 'col1',
@@ -108,7 +107,7 @@ export class TableOpeningPage {
 }
   // shows resto details
   openTable(store) {
-      if (!this.tableNumber || !this.customerNumber) {
+      if (!this.currentTable.numberId || !this.customerNumber) {
         let alert = this.alertCtrl.create({
           title: 'Atención',
           message: 'Ingresa su mesa y cantidad de personas',
@@ -117,7 +116,7 @@ export class TableOpeningPage {
         return alert.present();
       }
 
-      if (this.tableNumber <= 0 || this.tableNumber > this.store.tables.length) {
+      if (this.currentTable.numberId <= 0 || this.currentTable.numberId > this.store.tables.length) {
         let alert = this.alertCtrl.create({
           title: 'Mesa Inválida',
           message: 'Su numero de mesa es inválido. Verifique el numero indicado en la mesa.',
@@ -125,27 +124,42 @@ export class TableOpeningPage {
         });
         return alert.present();
       }
-      console.log("va a grabar el opening...");
       let now = moment();
       let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
       let tableOpening = new TableOpening();
         tableOpening.userId= this.userId;
         tableOpening.storeId= store.id;
         tableOpening.bookingId= '';
-        tableOpening.tableNumber= this.tableNumber;
+        tableOpening.tableNumber= this.currentTable.numberId;
         tableOpening.guestQuantity= this.customerNumber;
         tableOpening.bookingObservations= this.customberObservations;
         tableOpening.closed= false;
         tableOpening.openedAt= createdAt;
         tableOpening.orders= [];
         tableOpening.totalToPay = 0;
-      //let opening = this.tableProvider.registerTableOpening(store, '', this.tableNumber, this.customerNumber, this.customberObservations);
-      this.tableProvider.setTableinUse(store,this.tableNumber);
-    //  this.nav.setRoot(TableOpeningLandingPage, {store: store, table: this.tableNumber});
-      this.tableProvider.registerTableOpening(store, tableOpening);
-      //  .subscribe(tableOpening => this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening}));
-      console.log("este es el store que mando...", store);
-      this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening});
+
+      this.tableProvider.registerTableOpening(store, tableOpening)
+      .then((res) => {
+          this.tableProvider.setTableinUse(store,this.currentTable.numberId);
+      })
+      .then((res) => {
+          this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening});
+      })
+      .catch((err) => {
+          console.log(err.message); // something bad happened
+      });
+  }
+  checkAvaliableTabelSize(customerNumber){
+    this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
+    this.sortTables();
+  }
+
+  sortTables(){
+    this.freeTables.sort((n1,n2) =>  {
+      if(n2.capacity<this.customerNumber && n1.capacity>=this.customerNumber){return -1;}
+      if(n2.capacity>=this.customerNumber && n1.capacity<this.customerNumber){return 1;}
+      return  Math.abs(this.customerNumber-n1.capacity) - Math.abs(this.customerNumber-n2.capacity);
+    });
   }
 
   storeIsOpen(open, close) {

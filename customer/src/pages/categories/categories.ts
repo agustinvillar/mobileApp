@@ -6,7 +6,9 @@ import { TableProvider } from "../../providers/table/table";
 import { CategoryStoreProvider } from "../../providers/categoryStore/categoryStore";
 import { CategoryStore } from "../../models/categoryStore";
 import { CartPage } from "../cart/cart";
+import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import Swal from 'sweetalert2'
+import { DocumentReference } from '@firebase/firestore-types';
 
 /*
  Generated class for the LoginPage page.
@@ -22,14 +24,16 @@ export class CategoriesPage {
   store: any;
   categories: Array<CategoryStore> = [];
   isTakeAway: boolean = false;
+  isBooking: boolean;
+  bookingRef: DocumentReference;
 
   constructor(public nav: NavController, public navParams: NavParams, public categoryStoreProvider: CategoryStoreProvider,
     public alertController: AlertController, public tableProdiver: TableProvider) {
     this.store = this.navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
-    console.log('el store es', this.store);
+    this.isBooking = this.navParams.get('isBooking') ? this.navParams.get('isBooking') : false;
     this.categories = this.store.categoryStore;
-    //categoryStoreProvider.all(this.store.id).subscribe(cats => this.categories = cats);
+    this.bookingRef = this.navParams.get('bookingRef');
   }
 
   // view a category
@@ -38,19 +42,22 @@ export class CategoriesPage {
       store: this.store,
       category: category,
       categoryPicture: category.thumbnail,
-      isTakeAway: this.isTakeAway
+      isTakeAway: this.isTakeAway,
+      isBooking: this.isBooking,
+      bookingRef: this.bookingRef
     });
   }
 
   goToCart(){
-    if (this.isTakeAway){
-      console.log('el store es', this.store);
+    if (this.isTakeAway) {
+      if (this.isBooking) {
+        this.nav.push(CartPage,{isTakeAway: this.isTakeAway, isBooking: true, store:this.store, bookingRef: this.bookingRef});
+      } else {
+        this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
+      }
+    } else {
       this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
     }
-    else{
-      this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
-    }
-
   }
 
   mozo(){

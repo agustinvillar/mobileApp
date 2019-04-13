@@ -30,6 +30,16 @@ export class StoreProvider {
     }
    return tables;
   }
+  getFreeTablesComplete(store: Store){
+    let tables = [];
+    for (let i = 0; i < store.tables.length; i++)
+    {
+      if (!store.tables[i].isBusy){
+        tables.push(store.tables[i]);
+      }
+    }
+   return tables;
+  }
 
   all() {
     return this.afs.collection<Store>('stores/').snapshotChanges().map(actions => {
@@ -72,24 +82,17 @@ export class StoreProvider {
             .doc(id)
             .ref
             .get().then((x) => this.storeInUse = x.data());
-            //.get().then((x) => console.log("este es el store", this , x.data()));
-            // (function(doc) {
-            //     if (doc.exists) {
-            //         //console.log("store data:", doc.data());
-            //         this.storeInUse =  doc.data();
-            //     } else {
-            //         //console.log("No such store!");
-            //         return null;
-            //     }
-            // }).catch(function(error) {
-            //     console.log("Error getting store:", error);
-            // });
     }
-
+  
     getStoreInUse(){
-      console.log("este es el storeeeeeeeeeeeee ", this.storeInUse);
       return this.storeInUse;
     }
+  
+  async getStoreAsync(id : string){
+    let store = await this.afs.collection("stores")
+      .doc(id).ref.get()
+    return store;
+  }
 
     update(store: Store) {
       return this.afs.doc('stores/' + store.id).update(store);

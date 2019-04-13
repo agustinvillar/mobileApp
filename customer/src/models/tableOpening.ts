@@ -24,4 +24,5 @@ export class TableOpening {
   payMethod?: string;
   waiterNeeded?: boolean;
   culteryPricePerHead?:number;
+  storeLogoImage: string;
 }
