@@ -585,6 +585,22 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   }
 
   if(flag){
+    var culteryPrice = taOrTo.culteryPricePerHead;
+    var cultery = culteryPrice!= null && culteryPrice > 0;
+    var customerQuant = taOrTo.guestQuantity;
+    if(original.tableOpening!=undefined){
+      taOrTo =original.tableOpening;
+    }else{
+      taOrTo = original.taOpening;
+      cultery = false;
+    }
+    if(cultery && culteryPrice>0){
+      if(customerQuant>1){
+        body+=  tableCol1 +`costo por cubiertos `+customerQuant+` unidades`+tableCol2+` $U`+(culteryPrice*customerQuant)+`</td></tr>`;
+      }else{
+        body+=  tableCol1 +`costo por cubiertos:`+tableCol2+` $U`+culteryPrice+`</td></tr>`;
+      }
+    }
     if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
         body+=  tableCol1 +`servicio:`+tableCol2+` $U`+original.tableOpening.propina+`</td></tr>`;
     }
