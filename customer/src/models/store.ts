@@ -49,7 +49,6 @@ export class Store {
   webPageLink?:string;
   acceptedCards?:Array<string>;
   payMethods?:Array<string>;
-  takeAwayMargin?: number;
   publicInPlace?: string;
   moodInPlace?: string;
 
