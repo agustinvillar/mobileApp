@@ -34,7 +34,7 @@
             <ion-datetime class="pull-right text-1xPrimary" displayFormat="HH:mm"
             [(ngModel)]="orderHour"
             doneText ="Aceptar"
-            cancelText ="Cancelar" required></ion-datetime>
+            cancelText ="Cancelar" (ionChange)="checkIfTimeCorrect(orderHour)" required></ion-datetime>
           </ion-item>
           <!-- <ion-item>
 
