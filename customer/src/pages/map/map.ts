@@ -91,7 +91,7 @@ export class MapPage {
      new google.maps.Marker({
       position:  myLatLng,
       map: this.map,
-      icon: "assets/icon/map-marker-2-482.ico",
+      icon: "assets/icon/icons8-toddler-30.png",
       animation:google.maps.Animation.DROP
     });
 
