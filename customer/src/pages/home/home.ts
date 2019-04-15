@@ -785,6 +785,13 @@ export class HomePage {
         this.barcodeScanner.scan().then(barcodeData => {
           if(barcodeData.text){
             this.storeProvider.getTableByQRCode(barcodeData.text);
+          }else{
+            Swal({
+              type: 'warning',
+              title: 'Codigo no valido',
+              text: 'Intenta nuevamente',
+              showConfirmButton: true,
+            });
           }
         })
       }
