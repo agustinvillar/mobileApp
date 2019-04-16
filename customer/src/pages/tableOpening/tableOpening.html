@@ -63,8 +63,9 @@
         </div>
         <div class="card light-bg" margin-left margin-right padding>
           <ion-list class="list-form list-no-border">
-
-
+            <ion-item *ngIf="table!=null">
+              <ion-label  class="pull-right text-1xPrimary" stacked> Mesa Nro {{ table.numberId }} - {{ table.capacity }} persona/s</ion-label>
+            </ion-item>
             <ion-item>
               <ion-label stacked>Ingresa la cantidad de personas en la mesa</ion-label>
               <ion-multi-picker class="pull-right text-1xPrimary"
@@ -75,9 +76,6 @@
               (ionChange)="checkAvaliableTabelSize(customerNumber)"
               required></ion-multi-picker>
               <!-- <ion-input class="pull-right text-1xPrimary" type="number" [(ngModel)]="customerNumber" required></ion-input> -->
-            </ion-item>
-            <ion-item *ngIf="table!=null">
-              <ion-label stacked>Mesa Nro {{ table.numberId }} - {{ table.capacity }} persona/s</ion-label>
             </ion-item>
             <ion-item *ngIf="table==null">
               <ion-label stacked>Ingrese la mesa a utilizar</ion-label>

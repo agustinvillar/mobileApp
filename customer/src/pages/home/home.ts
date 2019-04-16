@@ -117,7 +117,6 @@ export class HomePage {
           if (openedTable != undefined && openedTable != null){
             this.storeProvider.getStore(openedTable.storeId);
             tableProdiver.setCurrentTableOpening(openedTable);
-            console.log("Redirigiendo al landingPage desde Home",openedTable);
             this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
           }
         });
@@ -129,7 +128,6 @@ export class HomePage {
         }
       });
 
-      console.log("verificado por mail : " , userProvider.isMailVerified());
 
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
@@ -162,24 +160,34 @@ export class HomePage {
           });
         }
     }
+
     
-    
-   openTable(table){
+    openTable(table){
       let store:any;
       this.storeProvider.get(table.storeId).take(1).subscribe( store => {
-        console.log(store);
         let result = this.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
-        console.log(result);
-          if(result){
-            this.nav.push(TableOpeningPage, {store: store, isTakeAway: false, table:table});
-        }else{
-          Swal({
-            type: 'warning',
-            title: 'Cierra proximamente!',
-            text: 'El restaurante no acepta mas aperturas de mesa dado que está proximo a la hora de cierre',
-            showConfirmButton: true,
-          });
-        }
+        this.geolocation.getCurrentPosition().then((resp) => {
+          let lat = resp.coords.latitude;
+          let long = resp.coords.longitude;
+          store.distanceFromUser = this.distance(lat, long, store.lat, store.long);
+            if(result && store.distanceFromUser<=4 ){
+              this.nav.push(TableOpeningPage, {store: store, isTakeAway: false, table:table});
+          }else if(!result){
+            Swal({
+              type: 'warning',
+              title: 'Cierra proximamente!',
+              text: 'El restaurante no acepta mas aperturas de mesa dado que está proximo a la hora de cierre',
+              showConfirmButton: true,
+            });
+          }else if(store.distanceFromUser>=4){
+            Swal({
+              type: 'warning',
+              title: 'Muy lejos de la mesa!',
+              text: 'Para abrir una mesa mediante codigo QR debe encontrarse cerca del restaurante',
+              showConfirmButton: true,
+            });
+          }
+        });
       });
     }
 
