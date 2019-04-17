@@ -473,12 +473,11 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
 
     notificationBadgesDocRef.set({orders: 0, bookings: 0,tableActivity:val});}
     event.data.ref.set({tableActivity: val}, {merge: true});
-    
+  });
   // set createdAt & updatedAt
   event.data.ref.set({
     createdAt: Date.now()
   }, {merge: true});
-
 });
 
 exports.storeAddNotificationBadges = functions.firestore.document('stores/{storeId}').onCreate(function (event) {
