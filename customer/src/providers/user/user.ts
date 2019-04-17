@@ -13,6 +13,7 @@ import { TakeAwayOpeningProvider } from "../takeAway/takeAway";
 import { OfferCuponProvider } from "../offerCupon/offerCupon";
 import { PaymentProvider } from "../payment/payment";
 //import { TableMovementsProvider } from "../tableMovements/tableMovements";
+import { NotificationUserProvider } from '../notificationUser/notificationUser';
 import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
 import Swal from 'sweetalert2'
@@ -36,7 +37,7 @@ export class UserProvider {
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
-              public tableProvider: TableProvider, public notificationProvider: NotificationProvider,
+              public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
               public newCategoryProvider: NewCategoryProvider, public alertController: AlertController, public offerCuponProvider: OfferCuponProvider,
               public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider) {
     this.userCollection = this.afs.collection<User>('customers');
@@ -148,6 +149,7 @@ console.log('auth user ', this.authUser);
     this.tableProvider.init(authData.uid);
     this.takeAwayProvider.init(authData.uid);
     this.paymentProvider.init(authData.uid);
+    this.notificationUserProvider.init(authData.uid);
     //this.tableMovementsProvider.init(authData.uid);
     this.bookingProvider.init(authData.uid);
     this.notificationProvider.init(authData.uid);

@@ -188,14 +188,6 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   //update tableOpenings
   tableOpeningRef = admin.firestore().collection('tableOpenings').doc(original.tableOpeningId);
 
-  // tableOpeningRef.get().then(function (snapshot) {
-  //   if (snapshot.exists) {
-  //     tableOpening = snapshot.data();
-  //     tableOpening.orders.push(orderToUpdate);
-  //     tableOpeningRef.update({orders: tableOpening.orders});
-  //   }
-  // });
-
   original.items.map(item => {
     total += item.subTotal;
 
@@ -222,7 +214,6 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
     if (doc.exists) {
       val = doc.data().orders + 1;
       val2 = doc.data().tableActivity+ 1;
-      console.log("val2",val2);
       notificationBadgesDocRef.update({orders: val,tableActivity:val2});
     } else {
     notificationBadgesDocRef.set({orders: val, bookings: 0,tableActivity:val2});
@@ -255,6 +246,7 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(fu
       admin.firestore().collection('notifications').doc(newValue.userId).collection('orders').add({
         orderId: event.params.orderId
       });
+      
     }
 
     // build report data
@@ -322,9 +314,16 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(fu
         }
       }
 
-      console.log('report', reportData);
-      return reportDocRef.set(reportData);
     });
+    
+      var notificationUserDocRef = admin.firestore().collection('notificationUser').doc(newValue.userId);
+      notificationUserDocRef.get().then(() => {
+        notificationUserDocRef.set({order:newValue});
+      });
+    
+    
+    console.log('report', reportData);
+    return reportDocRef.set(reportData);
   }
 });
 
@@ -332,8 +331,6 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(fu
 exports.itemOnCreate = functions.firestore.document('items/{itemId}').onCreate(function (event) {
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();
-  console.log('item created: ', original);
-
   return updateItemCount(original.storeId);
 });
 
@@ -428,7 +425,6 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
     let val = 1;
     if (doc.exists) {
       val = doc.data().bookings + 1;
-      console.log("val2",val2);
       notificationBadgesDocRef.update({bookings: val});
     } else {
     notificationBadgesDocRef.set({orders: 0, bookings: val,tableActivity:0});
@@ -467,23 +463,21 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
   var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.storeId);
 
   notificationBadgesDocRef.get().then(doc => {
-    console.log("ok so far");
+    
     let val = 1;
     if (doc.exists) {
-      console.log("ok so far 2");
+
       val = doc.data().tableActivity + 1;
       notificationBadgesDocRef.update({tableActivity: val});
     } else {
-    console.log("not ok so far");
-    notificationBadgesDocRef.set({orders: 0, bookings: 0,tableActivity:val});
-    }
+
+    notificationBadgesDocRef.set({orders: 0, bookings: 0,tableActivity:val});}
     event.data.ref.set({tableActivity: val}, {merge: true});
   });
   // set createdAt & updatedAt
   event.data.ref.set({
     createdAt: Date.now()
   }, {merge: true});
-
 });
 
 exports.storeAddNotificationBadges = functions.firestore.document('stores/{storeId}').onCreate(function (event) {
@@ -503,6 +497,7 @@ exports.storeAddNotificationBadges = functions.firestore.document('stores/{store
   }, {merge: true});
 
 });
+
 
 exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').onCreate(function (event) {
   // Grab the current value of what was written to the Realtime Database
@@ -634,3 +629,4 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   }
   return null;
 });
+
