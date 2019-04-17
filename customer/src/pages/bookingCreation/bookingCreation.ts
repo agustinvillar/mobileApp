@@ -34,7 +34,7 @@ export class BookingCreationPage {
   selectedCustomers: any;
   bookingObservations: string = "";
   openedHours : number[];
-  selectedHour : string = '21:45';
+  selectedHour : string = '22:00';
 
   selectedHourColor : string = '#ffffff';
   selectedHourText : string = '#ff8000';
