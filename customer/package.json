@@ -40,7 +40,6 @@
         "app-scripts": "0.0.0",
         "autoprefixer": "^7.1.6",
         "card": "^2.4.0",
-        "cordova-android": "6.4.0",
         "cordova-browser": "^5.0.4",
         "cordova-ios": "4.5.5",
         "cordova-plugin-browsertab": "0.2.0",
@@ -73,7 +72,7 @@
         "moment": "^2.22.2",
         "ngx-card": "^0.2.4",
         "nodemailer": "^5.1.1",
-        "npm": "^6.4.1",
+        "npm": "^6.9.0",
         "phonegap-plugin-push": "^2.2.3",
         "prod": "1.0.1",
         "promise-polyfill": "6.0.2",
@@ -83,7 +82,7 @@
         "zone.js": "0.8.18"
     },
     "devDependencies": {
-        "@ionic/app-scripts": "^3.2.1",
+        "@ionic/app-scripts": "^3.2.3",
         "ionic": "3.20.0",
         "typescript": "2.4.2"
     },
@@ -122,12 +121,12 @@
             "cordova-plugin-customurlscheme": {
                 "URL_SCHEME": "com.ionicframework.morfiCustomer0ce86dae"
             },
-            "cordova-universal-links-plugin": {}
+            "cordova-universal-links-plugin": {},
+            "cordova-plugin-firebase": {}
         },
         "platforms": [
             "browser",
-            "ios",
-            "android"
+            "ios"
         ]
     },
     "config": {

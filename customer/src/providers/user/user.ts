@@ -232,6 +232,8 @@ console.log('auth user ', this.authUser);
   //   });
   // }
 
+
+
   // create new user if not exist
   createUserIfNotExist(uid, user: User) {
     console.log('esta es la uid ', uid);
