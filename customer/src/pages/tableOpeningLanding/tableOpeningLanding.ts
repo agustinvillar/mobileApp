@@ -17,6 +17,7 @@ import { TableOpening } from "../../models/tableOpening";
 import { Order } from "../../models/order";
 import { ToastController } from 'ionic-angular';
 import Swal from 'sweetalert2'
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 declare let swal: any;
 
 
@@ -39,6 +40,7 @@ export class TableOpeningLandingPage {
   tableNumber: any;
   tableOpened : TableOpening;
   ordersToPay: Array<Order>;
+  tableOpeningFamily: TableOpeningFamily;
 
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
@@ -46,11 +48,17 @@ export class TableOpeningLandingPage {
               public tableProvider: TableProvider, public storeProvider: StoreProvider, public toastCtrl: ToastController) {
                 this.store = this.navParasm.get('store');
                 this.tableOpened = this.navParasm.get('tableOpening');
+                let tableOpeningFamily  = this.navParasm.get('tableOpeningFamily');
+                this.tableOpeningFamily==null;
                 console.log("mi mesa",this.tableOpened);
                 // tableProvider.getCurrentTableOpeningFireBase(this.tableOpened).subscribe(result=> this.tableOpened = result);
                 this.user = userProvider.getCurrentUser();
                 this.user.hasTableOpened = true;
                 userProvider.update(this.user);
+
+                if(tableOpeningFamily.hostUserId == this.user.id){
+                  this.tableOpeningFamily==tableOpeningFamily;
+                }
                 if (this.store == undefined || this.store == null)
                 {
                   this.store = storeProvider.getStoreInUse();
@@ -67,6 +75,10 @@ export class TableOpeningLandingPage {
                   orderProvider.getOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.tableOpened.orders= ordersToPay);
                 }
                 this.cart = this.cartProvider.get();
+  }
+
+  shareTableQR(){
+
   }
 
   goToCart(){

@@ -21,6 +21,7 @@ export class TableProvider {
   tables: Observable<Table>;
   tablesOpening: Observable<TableOpening>;
   currentTableOpening : TableOpening;
+  currentTableFamily: TableOpeningFamily;
 
   constructor(public afs: AngularFirestore,public storeProvider: StoreProvider) {
 
@@ -75,7 +76,7 @@ export class TableProvider {
     this.afs.doc('tableOpenings/' + docRef.id).update(data);
     });
   }
-
+  
   async registerTableOpeningFamily(store: Store, tableOpening: TableOpening){
     tableOpening.totalToPay = 0;
     tableOpening.waiterNeeded = false;
@@ -90,6 +91,7 @@ export class TableProvider {
           if(tableFamiliArray.length==1){
               tableFamiliArray[0].tableOpenings[tableFamiliArray[0].tableOpenings.length] = 
               {tableOpeningId:this.currentTableOpening.id, closed:false, userId:tableOpening.userId};
+              this.currentTableFamily = tableFamiliArray[0];
               data = JSON.parse(JSON.stringify(tableFamiliArray[0]));
               return this.afs.doc('tableOpeningFamily/' + tableFamiliArray[0].id).update(data);
           }else{
@@ -103,6 +105,7 @@ export class TableProvider {
           storeId: store.id,
           closed: false,
           openedAt: tableOpening.openedAt,
+          hostUserId: tableOpening.userId,
           createdAt: Date.now(),
           tableNumberId: tableOpening.tableNumber,
           totalToPay:0,
@@ -111,12 +114,17 @@ export class TableProvider {
       }
     }
   }
+  
    getFields(input, field1, field2) {
     var output = [];
     for (var i=0; i < input.length ; ++i)
         output.push(input[i][field1]);
         output.push(input[i][field2]);
     return output;
+    }
+
+    getCurrentTableOpeningFamily(){
+      return this.currentTableFamily;
     }
 
 

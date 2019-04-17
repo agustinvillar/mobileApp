@@ -14,6 +14,7 @@ import Swal from 'sweetalert2'
 declare let swal: any;
 import moment from 'moment';
 import { Table } from '../../models/table';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 
 
@@ -148,7 +149,8 @@ export class TableOpeningPage {
           this.tableProvider.setTableinUse(store,this.currentTable.numberId);
       })
       .then((res) => {
-          this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening});
+           let tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+          this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening, tableOpeningFamily:TableOpeningFamily});
       })
       .catch((err) => {
           console.log(err.message); // something bad happened
