@@ -104,7 +104,6 @@ export class CheckoutPage {
     this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined);
 
     totalToPay +=this.cart.total;
-    debugger;
     this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay);
     Swal({
       type: 'success',

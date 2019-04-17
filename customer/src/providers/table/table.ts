@@ -87,7 +87,6 @@ export class TableProvider {
       if(table.isBusy){
        await this.getTableFamily(store.id,table.numberId).take(1).subscribe( res => {
           tableFamiliArray = res;
-          debugger;
           if(tableFamiliArray.length==1){
               tableFamiliArray[0].tableOpenings[tableFamiliArray[0].tableOpenings.length] = 
               {tableOpeningId:this.currentTableOpening.id, closed:false, userId:tableOpening.userId};
@@ -103,7 +102,10 @@ export class TableProvider {
         return this.afs.collection<TableOpeningFamily>('tableOpeningFamily').add({
           storeId: store.id,
           closed: false,
+          openedAt: tableOpening.openedAt,
+          createdAt: Date.now(),
           tableNumberId: tableOpening.tableNumber,
+          totalToPay:0,
           tableOpenings:data,
           });
       }
@@ -193,6 +195,7 @@ export class TableProvider {
   
   setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number){
     tableOpening.totalToPay += totalToPay;
+    this.updateTableFamilyWithTableOpening(tableOpening, null);
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
@@ -201,12 +204,18 @@ export class TableProvider {
     this.getTableFamily(tableOpening.storeId,tableOpening.tableNumber).take(1).subscribe( res => {
       let tableFamiliArray = res;
       let closed = true;
+      let totalToPay = 0;
       if(tableFamiliArray.length==1){
           for(let to of tableFamiliArray[0].tableOpenings){
+            if(to.userId == tableOpening.userId){
+              totalToPay += tableOpening.totalToPay;
+              to.closed = tableOpening.closed;
+            }
             closed = closed && to.closed;
           }
           tableFamiliArray[0].closed = closed;
-          if(closed){
+          tableFamiliArray[0].totalToPay = totalToPay;
+          if(closed && store!=null){
             this.setTableFree(store,tableOpening.tableNumber);
           }
           let data = JSON.parse(JSON.stringify(tableFamiliArray[0]));
