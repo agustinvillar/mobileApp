@@ -44,9 +44,7 @@ export class StoreProvider {
     let tables = [];
     for (let i = 0; i < store.tables.length; i++)
     {
-      if (!store.tables[i].isBusy){
         tables.push(store.tables[i]);
-      }
     }
    return tables;
   }

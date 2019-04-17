@@ -199,15 +199,14 @@ export class TableOpeningLandingPage {
     closeTableWithOutOrders(){
     this.user.hasTableOpened = false;
     console.log("mi mesa",this.tableOpened);
-    this.tableProvider.setTableFree(this.store,this.tableOpened.tableNumber)
-    .then((res) => {
-          (this.userProvider.update(this.user));
-      })
+
+          this.userProvider.update(this.user)
+
       .then((res) => {
             this.cartProvider.clearCart();
         })
         .then((res) => {
-              this.tableProvider.closeTableOpening(this.tableOpened);
+              this.tableProvider.closeTableOpening(this.tableOpened,this.store);
           })
           .then((res) => {
                 this.presentCloseTableConfirmation();

@@ -7,6 +7,7 @@ import { CartStore } from '../../models/cart-store';
 import { StoreProvider } from "../store/store";
 import { Observable } from "rxjs/Observable";
 import moment from 'moment';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 @Injectable()
 export class TableProvider {
@@ -73,16 +74,71 @@ export class TableProvider {
     data = JSON.parse(JSON.stringify(tableOpening));
     this.afs.doc('tableOpenings/' + docRef.id).update(data);
     });
-
   }
 
-  closeTableOpening(tableOpening: TableOpening){
+  async registerTableOpeningFamily(store: Store, tableOpening: TableOpening){
+    tableOpening.totalToPay = 0;
+    tableOpening.waiterNeeded = false;
+    let tableFamiliArray: Array<TableOpeningFamily>;
+    let data;
+    this.storeProvider.currentStore = store;
+    let table = this.storeProvider.findTableInStoreById(tableOpening.tableNumber);
+    if(table){
+      if(table.isBusy){
+       await this.getTableFamily(store.id,table.numberId).take(1).subscribe( res => {
+          tableFamiliArray = res;
+          debugger;
+          if(tableFamiliArray.length==1){
+              tableFamiliArray[0].tableOpenings[tableFamiliArray[0].tableOpenings.length] = 
+              {tableOpeningId:this.currentTableOpening.id, closed:false, userId:tableOpening.userId};
+              data = JSON.parse(JSON.stringify(tableFamiliArray[0]));
+              return this.afs.doc('tableOpeningFamily/' + tableFamiliArray[0].id).update(data);
+          }else{
+            return null;
+          }
+        });
+      }else{
+        let tableOpenings = [{tableOpeningId:this.currentTableOpening.id, closed:false, userId:tableOpening.userId}];
+        data = JSON.parse(JSON.stringify(tableOpenings));
+        return this.afs.collection<TableOpeningFamily>('tableOpeningFamily').add({
+          storeId: store.id,
+          closed: false,
+          tableNumberId: tableOpening.tableNumber,
+          tableOpenings:data,
+          });
+      }
+    }
+  }
+   getFields(input, field1, field2) {
+    var output = [];
+    for (var i=0; i < input.length ; ++i)
+        output.push(input[i][field1]);
+        output.push(input[i][field2]);
+    return output;
+    }
+
+
+
+  closeTableOpening(tableOpening: TableOpening, store:Store){
     let now = moment();
     let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     tableOpening.closed = true;
     tableOpening.closedAt = closedAt;
+    this.updateTableFamilyWithTableOpening(tableOpening, store);
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
+  }
+
+  getTableFamily(storeId:string, tableId:Number){
+       return this.afs.collection<TableOpeningFamily>('tableOpeningFamily', ref => ref.where('storeId', '==', storeId)
+      .where('tableNumberId', '==', tableId).where('closed', '==', false)).snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as TableOpeningFamily;
+          const id = a.payload.doc.id;
+          console.log(data);
+          return {id, ...data};
+        });
+      });
   }
 
   allTheOpenings(){
@@ -110,23 +166,24 @@ export class TableProvider {
     let actualTotalPrice = tableOpening.totalToPay + orderTotal;
     tableOpening.totalToPay = actualTotalPrice;
     for (let i in stores) {
-      if (stores[i].items.length > 0){
-        tableOpening.orders.push({
-          userId: this.userId,
-          address: 'Null',
-          items: stores[i].items,
-          store: {
-            id: stores[i].id,
-            name: stores[i].name
-          }
-        });
+        if (stores[i].items.length > 0){
+          tableOpening.orders.push({
+            userId: this.userId,
+            address: 'Null',
+            items: stores[i].items,
+            store: {
+              id: stores[i].id,
+              name: stores[i].name
+            }
+          });
+        }
       }
-
-      }
-
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
+
   }
+
+
 
   setTableOpeningTotalToPay(tableOpening: TableOpening, totalToPay: number){
     tableOpening.totalToPay = totalToPay;
@@ -138,6 +195,24 @@ export class TableProvider {
     tableOpening.totalToPay += totalToPay;
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
+  }
+
+  updateTableFamilyWithTableOpening(tableOpening: TableOpening, store:Store){
+    this.getTableFamily(tableOpening.storeId,tableOpening.tableNumber).take(1).subscribe( res => {
+      let tableFamiliArray = res;
+      let closed = true;
+      if(tableFamiliArray.length==1){
+          for(let to of tableFamiliArray[0].tableOpenings){
+            closed = closed && to.closed;
+          }
+          tableFamiliArray[0].closed = closed;
+          if(closed){
+            this.setTableFree(store,tableOpening.tableNumber);
+          }
+          let data = JSON.parse(JSON.stringify(tableFamiliArray[0]));
+          return this.afs.doc('tableOpeningFamily/' + tableFamiliArray[0].id).update(data);
+        }
+    });
   }
 
   askForWaiter(tableOpening: TableOpening){

@@ -141,9 +141,10 @@ export class TableOpeningPage {
         tableOpening.openedAt= createdAt;
         tableOpening.orders= [];
         tableOpening.totalToPay = 0;
-
-      this.tableProvider.registerTableOpening(store, tableOpening)
-      .then((res) => {
+        this.tableProvider.registerTableOpening(store, tableOpening).then((res)=>{
+        this.tableProvider.registerTableOpeningFamily(store, tableOpening);
+      }
+      ).then((res) => {
           this.tableProvider.setTableinUse(store,this.currentTable.numberId);
       })
       .then((res) => {
