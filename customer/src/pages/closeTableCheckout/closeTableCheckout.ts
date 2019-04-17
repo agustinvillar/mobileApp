@@ -3,6 +3,7 @@ import { NavController, AlertController, NavParams,ModalController } from 'ionic
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
+import { Extra } from "../../models/extra";
 import { UserProvider } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CartProvider } from "../../providers/cart/cart";
@@ -39,6 +40,7 @@ export class CloseTableCheckoutPage {
   promotionalCode:any;
   discountAmmount: number = 0;
   loading : any;
+  culteryPrice: number = 0;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
@@ -46,7 +48,14 @@ export class CloseTableCheckoutPage {
             public paymentProvider: PaymentProvider) {
               this.tableOpening = this.navParasm.get('tableOpening');
               this.store = this.navParasm.get('store');
+              if(this.store.cultery && this.store.culteryPrice>0){
+                this.culteryPrice = Number(this.store.culteryPrice);
+                this.tableOpening.culteryPricePerHead = this.culteryPrice;
+              }
+              console.log("cubiertos",this.culteryPrice );
+              console.log("cubiertos",this.store );
               this.propina = 10;
+              this.extrasTotal= 0;
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
               this.totalToPayWithPropina = this.totalToPay;
@@ -64,7 +73,12 @@ export class CloseTableCheckoutPage {
           totalToPay= totalToPay + this.tableOpening.orders[i].items[0].subTotal;
       }
     }
-    return this.totalToPay = totalToPay;
+    if(this.tableOpening.extras){
+      for(let extra of this.tableOpening.extras){
+          this.extrasTotal+= Number(extra.price);
+      }
+    }
+    this.totalToPay = totalToPay + this.culteryPrice * Number(this.tableOpening.guestQuantity);
   }
 
   feedback(store){
@@ -82,6 +96,7 @@ export class CloseTableCheckoutPage {
     }
     else{
       let auxNumb = (this.totalToPay * this.propina)/100;
+      auxNumb = Number(auxNumb.toFixed(2));
       this.propinaCalcuada = auxNumb;
       this.totalToPayWithPropina = this.totalToPay + auxNumb + this.extrasTotal;
     }
@@ -128,17 +143,17 @@ export class CloseTableCheckoutPage {
     //this.presentPaymentConfirmation();
     if (this.promotionalCode != undefined){
       this.tableOpening.discountAmmount = this.discountAmmount;
-      this.tableOpening.propina = this.totalToPayWithPropina - this.totalToPay;
       this.tableOpening.subTotal = this.totalToPay + this.discountAmmount;
       this.tableOpening.offerCupon = this.promotionalCode;
       this.removePromotionalCode();
     }
     else{
       this.tableOpening.discountAmmount = 0;
-      this.tableOpening.propina = this.totalToPayWithPropina - this.totalToPay;
       this.tableOpening.subTotal = this.totalToPay;
     }
+    this.tableOpening.propina = (this.totalToPay * this.propina)/100;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
+    this.tableOpening.storeLogoImage = this.store.logoImage;
     if (this.payMethod == "efectivo"){
       this.tableProvider.closeTableOpening(this.tableOpening)
       .then((res) => {
@@ -155,18 +170,25 @@ export class CloseTableCheckoutPage {
       });
     }
     else{
+
       this.presentLoadingText()
       .then((res) => {
+        if(res!=null){
           (this.tableProvider.closeTableOpening(this.tableOpening));
+        }
       })
       .then((res) => {
+        if(res!=null){
           (this.paymentProvider.add(this.user, this.tableOpening));
+        }
       })
       .then((res) => {
           (this.userProvider.update(this.user));
       })
       .then((res) => {
-          (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+          if(res!=null){
+            (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+          }
       })
       .catch((err) => {
           console.log(err.message); // something bad happened
@@ -198,11 +220,13 @@ export class CloseTableCheckoutPage {
         confirmButtonText: "Confirmar Pago"
     })
     .then(isConfirm => {
-      this.loading.present();
-      if (!isConfirm) return;
-      //Cambiar por llamado a MercadoPago
-      return fetch('https://itunes.apple.com/search?term=$terminator&entity=movie');
-
+      if (!isConfirm){
+        return;
+      }else{
+        this.loading.present();
+        //Cambiar por llamado a MercadoPago
+        return fetch('https://itunes.apple.com/search?term=$terminator&entity=movie');
+      } 
     })
     .then(results => {
       return results.json();

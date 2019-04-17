@@ -11,6 +11,7 @@ import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLand
 import { TableOpening } from "../../models/tableOpening";
 import { Bookings } from "../../models/bookings";
 import { UserProvider } from "../../providers/user/user";
+import { CategoriesPage } from '../categories/categories';
 
 
 /*
@@ -56,7 +57,7 @@ export class SelectBookingPage {
   }
 
   async getBookings() : Promise<void>{
-    await this.bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
+    await this.bookingsProvider.all().subscribe(bookings => this.bookings = bookings);   
   }
 
   filterDeteledBookings(){
@@ -111,27 +112,11 @@ export class SelectBookingPage {
     this.nav.push(MapPage, {bookingStore: store});
   }
 
-  cancelBooking(bookingId){
-    console.log(this.bookings);
-    let alert = this.alertController.create({
-      title: 'Cancelar Reserva',
-      subTitle: 'Estás seguro de cancelar ésta reserva?',
-      message: 'Recuerda que algunos restaurantes podrían cobrar costos por cancelar reservas aceptadas',
-      buttons: [
-        {
-          text: 'No',
-          handler: data => {
-            console.log('Cancel clicked');
-          }
-        },
-        {
-          text: 'Si',
-          handler: data => {
-            this.bookingsProvider.cancelBooking(bookingId);
-          }
-        }
-      ]
-    });
-    alert.present();
+  async addOrder(bookingId : string, store: any){
+    //Pasar del store guardado en bookings al Store guardado en stores. (El otro no guarda las categories)
+    var storeId = store.id;
+    store = await this.storeProvider.getStoreAsync(storeId);
+    store = await store.data();
+    this.nav.push(CategoriesPage, {store: store, isBooking: true, isTakeAway: true, bookingRef: bookingId });
   }
 }
