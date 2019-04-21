@@ -43,9 +43,9 @@ export class RegisterPage {
       return alert.present();
     }
 
-    this.loadingProvider.present('Cargando...');
+    this.loadingProvider.present('Creando Usuario ...');
 
-    this.userProvider.register(this.name, this.phone, this.email, this.password).subscribe(authData => {
+    this.userProvider.register(this.name, this.phone, this.email, this.password).then(authData => {
       this.loadingProvider.dismiss();
 //       firebase.auth().currentUser.sendEmailVerification().then(function() {
 // console.log("mail enviado");
@@ -53,17 +53,16 @@ export class RegisterPage {
 //  // An error happened.
 // });
       // this.navCtrl.setRoot(HomePage);
-    }, error => {
-      this.loadingProvider.dismiss();
-      let alert = this.alertCtrl.create({
-        message: error.message,
-        buttons: ['OK']
-      });
+    // }, error => {
+    //   this.loadingProvider.dismiss();
+    //   let alert = this.alertCtrl.create({
+    //     message: error.message,
+    //     buttons: ['OK']
+    //   });
 
-      alert.present();
+    //   alert.present();
     });
     // this.userProvider.sendVerificationMail();
-    this.loadingProvider.dismiss();
   }
 
   // go to login page

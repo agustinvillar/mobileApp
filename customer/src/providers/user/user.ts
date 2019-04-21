@@ -33,6 +33,7 @@ export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
   private currentUser: User;
+  private isAuthByTelephoneNumber : boolean;
   users: Observable<User[]>;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
@@ -42,6 +43,7 @@ export class UserProvider {
               public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
+    this.isAuthByTelephoneNumber = false;
   }
 
   // login by email and pw
@@ -51,6 +53,37 @@ export class UserProvider {
         observer.next();
       }).catch(error => {
         observer.error(error);
+      });
+    });
+  }
+
+  loginWithPhone(signInCredential, phone){
+    console.log("Entre en el provider en with pone, ahora doy la data....");
+    return Observable.create(observer => {
+      console.log("voy contra el metodo si tengo un overserver.... ");
+      this.isAuthByTelephoneNumber = true;
+      this.afAuth.auth.signInAndRetrieveDataWithCredential(signInCredential)
+      .then((success)=>{
+        let user = {id: success.user.uid,
+          email: "pepito@gmail.com",
+          name: "Usuario",
+          firstLogin: true,
+          hasTableOpened: false,
+          emailVerified: true,
+          mailSubscriptionEnabled: false,
+          phone: phone,
+          photoUrl: DEFAULT_AVATAR,
+          favorites: [],
+          offerCupons: [],
+          notificationsEnabled : true
+        };
+        console.log("se ingreso con usuario " + success.user.uid);
+        this.createUserIfNotExist(success.user.uid, user);
+      }).then((userSaved) => {
+          observer.next();
+      })
+      .catch(error => {
+        console.log(error.message);
       });
     });
   }
@@ -82,50 +115,60 @@ export class UserProvider {
 
   // register user
   register(name, phone, email, password) {
-    return Observable.create(observer => {
-      this.afAuth.auth.createUserWithEmailAndPassword(email, password).then(authData => {
-        this.add(authData.uid, {
+      console.log('creo el usuario en firebase...');
+       return this.afAuth.auth.createUserWithEmailAndPassword(email, password)
+      .then(authData => {
+        console.log('Guardo el usuario customer...');
+        let user = {id: authData.uid,
           email: authData.email,
-          name: name,
+          name: "villa",
           phone: phone,
+          hasTableOpened: false,
           photoUrl: DEFAULT_AVATAR,
           firstLogin: true,
           favorites: [],
           offerCupons: [],
           notificationsEnabled : true,
           mailSubscriptionEnabled : false,
-          emailVerified: false
-        });
-
-        authData.sendEmailVerification().then(function() {
-          console.log('email enviado');
+          emailVerified: false};
+          this.afs.doc<User>("customers/"+ authData.uid).update(user)
+          .then((user) => {
+          console.log('envio el correo....');
+          
+           authData.sendEmailVerification()
+        .then(function() {
+          console.log('email enviado y avanzo...');
           Swal({
             type: 'success',
             title: 'Cuenta Creada',
             text: 'Revisa tu dirección de correo para validar tu cuenta Morfi',
             showConfirmButton: false,
-            timer: 1200
+            timer: 10000
           });
-        }).catch(function(error) {
+        })
+        }).catch(error => {
+          console.log("ERROR : ", error.message)
         });
-        observer.next();
-
       }).catch(error => {
-        observer.error(error);
+        console.log("ERROR : ", error.message)
       });
-    });
   }
 
   isMailVerified(){
 console.log('auth user ', this.authUser);
     this.authUser.reload();
-
-    return this.authUser.emailVerified;
+    if (!this.isAuthByTelephoneNumber){
+      return this.authUser.emailVerified;
+    }
+    return true;
   }
 
 
   add(uid: string, user: User) {
-    return this.afs.doc<User>('customers/' + uid).set(user);
+    return this.afs.doc<User>('customers/' + uid).set(user)
+    .catch(error => {
+      console.log("ERROR : ", error.message)
+    });
   }
 
   update(user: User) {
@@ -215,34 +258,18 @@ console.log('auth user ', this.authUser);
   var errorMessage = error.message;
 });
 }
-  //   signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
-  //
-  //     this.createUserIfNotExist(result.user.uid, {
-  //       email: result.user.email,
-  //       name: result.user.displayName,
-  //       photoUrl: result.user.photoURL,
-  //       firstLogin: true
-  //     });
-  //   }).catch((error: any) => {
-  //     console.log(error);
-  //     let alert = this.alertController.create({
-  //       title: 'Error',
-  //       subTitle: error,
-  //       buttons: ['OK']
-  //     });
-  //     console.log(error);
-  //   });
-  // }
-
   // create new user if not exist
   createUserIfNotExist(uid, user: User) {
-    console.log('esta es la uid ', uid);
-    console.log('este es el user ', user);
     return this.afs.doc<User>('customers/' + uid).valueChanges().take(1).subscribe(snapshot => {
-      console.log(snapshot);
+      console.log("La snapshot es... ", snapshot);
       // check if user does not exist
       if (!snapshot) {
-        this.add(uid, user);
+        console.log("Se va a agregr el nuevo usuario... ", user);
+        this.userCollection.add( user)
+        .catch(function(error) {
+          // Handle Errors here.
+          console.log("Error al agregr el nuevo usuario... ", error.message);
+        });
       }
     });
   }

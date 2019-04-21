@@ -5,7 +5,6 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Firebase } from '@ionic-native/firebase';
 import { AngularFireAuth } from "angularfire2/auth/auth";
-import { FCM } from '@ionic-native/fcm';
 import { mobiscroll } from '@mobiscroll/angular';
 mobiscroll.settings = {
     theme: 'ios'
@@ -107,7 +106,7 @@ export class MyApp {
 
   constructor(public platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
               public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
-              public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM, public firebase: Firebase,
+              public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase,
             public toastCtrl: ToastController, public msgService: MessagingProvider) {
     platform.ready().then(() => {
       this.isLoggedIn = false;
@@ -121,6 +120,7 @@ export class MyApp {
       this.firstLoad = true;
       afAuth.authState.subscribe(authData => {
         // if user logged in
+        console.log("tiro la data de autenticacion!!! ,", authData);
 
         if (authData) {
           // set provider init data
@@ -180,11 +180,13 @@ export class MyApp {
 
               }
             } else {
+              console.log("sali por logout vacio....!!");
               this.logout();
             }
           });
         } else {
           // no auth
+          console.log("no hay autenticacion y voy de nuevo al login...");
           this.user = null;
           this.nav.setRoot(LoginPage);
           this.unSubNoti();
@@ -290,7 +292,8 @@ initializeFirebaseIOS() {
     // subscribe to notifications
     this.notiSubcriber = this.notificationUserProvider.getCurrent().subscribe(n => {
       let msg = "";
-      let order = n.order;
+      if (n != null){
+        let order = n.order;
       if (order != undefined && !this.firstLoad && !(this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status)){
           if(order.status == "servido"){
               msg = "¡Tu pedido está pronto!!"
@@ -321,6 +324,8 @@ initializeFirebaseIOS() {
       }
       this.prevOrder = order;
         this.firstLoad = false;
+      }
+      
     });
   }
 

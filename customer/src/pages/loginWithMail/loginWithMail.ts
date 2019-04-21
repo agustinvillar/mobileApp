@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
+import { HomePage } from "../home/home";
 import { LoadingProvider } from "../../providers/loading/loading";
 import { LoginPage } from "../login/login";
 import { RegisterPage } from "../register/register";
@@ -100,7 +101,7 @@ export class LoginWithMailPage {
 
     this.userProvider.login(this.email, this.password).subscribe(authData => {
       this.loadingProvider.dismiss();
-      // this.nav.setRoot(HomePage);
+       this.nav.setRoot(HomePage);
     }, error => {
       this.loadingProvider.dismiss();
       let alert = this.alertCtrl.create({
