@@ -20,7 +20,6 @@ export class NotificationProvider {
   // find notifications by userId
   init(userId) {
     this.userId = userId;
-    console.log('notifications/' + this.userId + '/orders');
     this.notiCollection = this.afs.collection<OrderNotification>('notifications/' + this.userId + '/orders');
   }
 

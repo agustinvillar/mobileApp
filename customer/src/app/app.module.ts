@@ -10,7 +10,6 @@ import { IonicStorageModule } from '@ionic/storage';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
 import { CardModule } from 'ngx-card/ngx-card';
-import { FCM } from '@ionic-native/fcm';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 
 // Import the AF2 Module
@@ -256,7 +255,6 @@ export const firebaseConfig = {
     Geolocation,
     WheelSelector,
     Push,
-    FCM,
     Firebase
     /* import services */
   ]

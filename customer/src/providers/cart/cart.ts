@@ -184,14 +184,14 @@ export class CartProvider {
     this.userId = userId;
     this.cart.userId = userId;
 
-    //con esto saco el store
-    this.afs.doc<Cart>('carts/' + userId).valueChanges().take(1).subscribe(cart => {
-      if (cart && cart.stores) {
-        this.cart = cart;
-      } else {
-        this.clearCart();
-      }
-    });
+    // //con esto saco el store
+    // this.afs.doc<Cart>('carts/' + userId).valueChanges().take(1).subscribe(cart => {
+    //   if (cart && cart.stores) {
+    //     this.cart = cart;
+    //   } else {
+    //     this.clearCart();
+    //   }
+    // });
   }
 
   get() {

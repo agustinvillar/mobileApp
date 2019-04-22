@@ -83,20 +83,8 @@ export class UserProvider {
   // register user
   register(name, phone, email, password) {
     return Observable.create(observer => {
-      this.afAuth.auth.createUserWithEmailAndPassword(email, password).then(authData => {
-        this.add(authData.uid, {
-          email: authData.email,
-          name: name,
-          phone: phone,
-          photoUrl: DEFAULT_AVATAR,
-          firstLogin: true,
-          favorites: [],
-          offerCupons: [],
-          notificationsEnabled : true,
-          mailSubscriptionEnabled : false,
-          emailVerified: false
-        });
-
+      this.afAuth.auth.createUserWithEmailAndPassword(email, password).
+      then(authData => {
         authData.sendEmailVerification().then(function() {
           console.log('email enviado');
           Swal({
@@ -106,10 +94,29 @@ export class UserProvider {
             showConfirmButton: false,
             timer: 1200
           });
-        }).catch(function(error) {
+        }).
+        then(x => {
+          console.log('voy a guardar usuario');
+          this.add(authData.uid, {
+            email: authData.email,
+            name: name,
+            phone: phone,
+            photoUrl: DEFAULT_AVATAR,
+            firstLogin: true,
+            favorites: [],
+            offerCupons: [],
+            notificationsEnabled : true,
+            mailSubscriptionEnabled : false,
+            emailVerified: false
+          }).then(x=>{
+            console.log('usuario guardado!!!!!!!!!! ', x);
+            observer.next();
+          }).catch(error => {
+            console.log('exploto el guardar usuario!!!!!!!!!!');
+          })
+        }).
+        catch(function(error) {
         });
-        observer.next();
-
       }).catch(error => {
         observer.error(error);
       });
@@ -118,14 +125,28 @@ export class UserProvider {
 
   isMailVerified(){
 console.log('auth user ', this.authUser);
-    this.authUser.reload();
+    //this.authUser.reload();
 
     return this.authUser.emailVerified;
   }
 
 
   add(uid: string, user: User) {
-    return this.afs.doc<User>('customers/' + uid).set(user);
+    console.log("Esto es lo que recibe el add : ", uid, user);
+    let data = JSON.parse(JSON.stringify(user));
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update(user)
+    .then(() => {
+      console.log("todo bien");
+    })
+    .catch((error) => {
+       console.log('Error updating user', error.message); // (document doe∫s not exists)
+      this.afs.collection<User>('customers').doc(uid).set({user})
+    });
+    // this.currentUser = user;
+    // return this.afs.doc<User>('customers/' + uid).set(user).catch(function(error) {
+    //   // Handle Errors here.
+    //   console.log("Error al agregar usuario: ", error.message);
+    // });
   }
 
   update(user: User) {
@@ -153,6 +174,7 @@ console.log('auth user ', this.authUser);
     //this.tableMovementsProvider.init(authData.uid);
     this.bookingProvider.init(authData.uid);
     this.notificationProvider.init(authData.uid);
+    console.log("termino de inicializar providers");
   }
 
   // login with facebook
