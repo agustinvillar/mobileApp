@@ -2,9 +2,10 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { Store } from "../../models/store";
 import { Table } from "../../models/table";
-import { Geolocation, Geoposition } from '@ionic-native/geolocation';
-import { Events } from 'ionic-angular';
+import { Geolocation} from '@ionic-native/geolocation';
+
 import * as firebase from 'firebase';
+
 
 
 /*
@@ -19,7 +20,7 @@ export class StoreProvider {
   storeInUse: any;
   storeCollection:  Array<Store>;
   currentStore: Store;
-  constructor(public afs: AngularFirestore,private geolocation: Geolocation,public events: Events) {
+  constructor(public afs: AngularFirestore,private geolocation: Geolocation) {
     this.items = [
             {title: 'Panta Rei'},
             {title: 'Bar Rodo'}
@@ -29,6 +30,9 @@ export class StoreProvider {
         });
   }
   
+  setCurrentStore(store:Store){
+    this.currentStore = store;
+  }
 
   getFreeTables(store: Store){
     let tables = [];
@@ -44,7 +48,9 @@ export class StoreProvider {
     let tables = [];
     for (let i = 0; i < store.tables.length; i++)
     {
+      if (!store.tables[i].isBusy){
         tables.push(store.tables[i]);
+      } 
     }
    return tables;
   }
@@ -102,14 +108,7 @@ export class StoreProvider {
     return store;
   }
 
-   getTableByQRCode(code: string){
-    let codeDecoded = atob(code);
-    let codeDecodedArray = codeDecoded.split("_");
-     this.get(codeDecodedArray[0]).take(1).subscribe( store => {
-      this.currentStore = store;
-      this.events.publish('foundTableToOpenQR',this.findTableInStoreById(Number(codeDecodedArray[1])));
-     });
-    }
+
 
     findTableInStoreById(id: Number){
       for(let table of this.currentStore.tables){
@@ -119,9 +118,6 @@ export class StoreProvider {
       }
       return null;
     }
-
-
-  
 
     update(store: Store) {
       return this.afs.doc('stores/' + store.id).update(store);

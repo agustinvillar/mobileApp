@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams, ModalController,LoadingController } from 'ionic-angular';
+import { NavController,NavParams, ModalController,LoadingController, AlertController } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -26,6 +26,7 @@ import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { Table } from '../../models/table';
 import Swal from 'sweetalert2'
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 declare let swal: any;
 
 /*
@@ -60,6 +61,7 @@ export class HomePage {
   staticCategoryProvider: any;
   items: any;
   tablesOpened: Array<TableOpening>;
+  tableOpeningFamily:TableOpeningFamily;
   userPosition: any;
   storeType: string = 'resto';
   scannedCode = null;
@@ -99,7 +101,8 @@ export class HomePage {
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
-    public tableProdiver: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController, private barcodeScanner:BarcodeScanner) {
+    public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
+     private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController) {
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
@@ -111,20 +114,33 @@ export class HomePage {
       if (this.user.hasTableOpened){
         loading.dismiss();
         //Agarrar el table openingn y despues mandar al langing page
-        tableProdiver.allTheOpenings().take(1).subscribe(snapshot => {
+        console.log(" mi user", this.user);
+        tableProvider.allTheOpenings().take(1).subscribe(async snapshot => {
           this.tablesOpened = snapshot;
           let openedTable = this.tablesOpened.find(e => e.closed === false);
           if (openedTable != undefined && openedTable != null){
             this.storeProvider.getStore(openedTable.storeId);
-            tableProdiver.setCurrentTableOpening(openedTable);
-            this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
+            tableProvider.setCurrentTableOpening(openedTable);
+            let openedTableFamily = tableProvider.getCurrentTableOpeningFamily();
+            console.log(" this is mi mesa baby", openedTableFamily);
+            this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable, tableOpeningFamily: openedTableFamily});
           }
         });
       }
       //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
       events.subscribe('foundTableToOpenQR', (table) => {
         if(table && table!=null){
+          this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+           if(table.isBusy && this.tableOpeningFamily==null){
+            Swal({
+              type: 'warning',
+              title: 'La mesa ya fue abierta!',
+              text: 'Si quieres unirte a la misma, pidele a la persona que la abrio que comparta la mesa',
+              showConfirmButton: true,
+            });
+           }else{
             this.openTable(table);
+           }
         }
       });
 
@@ -136,12 +152,12 @@ export class HomePage {
 
           loading.dismiss();
           //Agarrar el table openingn y despues mandar al langing page
-          tableProdiver.allTheOpenings().take(1).subscribe(snapshot => {
+          tableProvider.allTheOpenings().take(1).subscribe(snapshot => {
             this.tablesOpened = snapshot;
             let openedTable = this.tablesOpened.find(e => e.closed === false);
             if (openedTable != undefined && openedTable != null){
               this.storeProvider.getStore(openedTable.storeId);
-              this.tableProdiver.setCurrentTableOpening(openedTable);
+              this.tableProvider.setCurrentTableOpening(openedTable);
                 this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
             }
           });
@@ -161,7 +177,6 @@ export class HomePage {
         }
     }
 
-    
     openTable(table){
       let store:any;
       this.storeProvider.get(table.storeId).take(1).subscribe( store => {
@@ -171,7 +186,31 @@ export class HomePage {
           let long = resp.coords.longitude;
           store.distanceFromUser = this.distance(lat, long, store.lat, store.long);
             if(result && store.distanceFromUser<=4 ){
-              this.nav.push(TableOpeningPage, {store: store, isTakeAway: false, table:table});
+                if(this.tableOpeningFamily!=null){
+                  let now = moment();
+                  let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+                  let tableOpening = new TableOpening();
+                    tableOpening.userId=  this.tableProvider.getUserId();
+                    tableOpening.storeId= store.id;
+                    tableOpening.bookingId= '';
+                    tableOpening.tableNumber= this.tableOpeningFamily.tableNumberId;
+                    /* tableOpening.guestQuantity= this.tableOpeningFamily.customerNumber; */
+                    tableOpening.closed= false;
+                    tableOpening.openedAt= createdAt;
+                    tableOpening.orders= [];
+                    tableOpening.totalToPay = 0;
+                    this.tableProvider.registerTableOpening(store, tableOpening)
+                    .then((res)=>{
+                    this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
+                  }).then((res) => {
+                      this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily});
+                  })
+                  .catch((err) => {
+                      console.log(err.message); // something bad happened
+                  });
+                }else{
+                  this.nav.push(TableOpeningPage, {store: store, isTakeAway: false, table:table});
+                }
           }else if(!result){
             Swal({
               type: 'warning',
@@ -790,18 +829,58 @@ export class HomePage {
       }
 
      scanCode(){
-        this.barcodeScanner.scan().then(barcodeData => {
-          if(barcodeData.text){
-            this.storeProvider.getTableByQRCode(barcodeData.text);
-          }else{
-            Swal({
-              type: 'warning',
-              title: 'Codigo no valido',
-              text: 'Intenta nuevamente',
-              showConfirmButton: true,
+      Swal({
+        title: 'Unirme a una mesa!',
+        text: 'Escanea el codigo QR o ingresa el codigo debajo',
+        showConfirmButton: true,
+        showCancelButton: true,
+        confirmButtonColor: '#4abdac',
+        confirmButtonText: 'Escanear QR',
+        cancelButtonText: 'ingresar codigo',
+        cancelButtonColor: '#f14c13',
+      }).then((result) => {
+        if (result.value) {
+          this.barcodeScanner.scan().then(barcodeData => {
+            if(barcodeData.text){
+              this.tableProvider.getTableByQRCode(barcodeData.text);
+            }else{
+              Swal({
+                type: 'warning',
+                title: 'Codigo no valido',
+                text: 'Intenta nuevamente',
+                showConfirmButton: true,
+              });
+            }
+          });
+        }else{
+            let alert = this.alertCtrl.create({
+              title: 'Ingrese el Codigo',
+              inputs: [
+                {
+                  name: 'Codigo',
+                  placeholder: 'codigo'
+                }
+              ],
+              buttons: [
+                {
+                  text: 'Cancel',
+                  role: 'cancel',
+                  handler: data => {
+                   
+                  }
+                },
+                {
+                  text: 'Ingresar',
+                  handler: data => {
+                    this.tableProvider.getTableByShortCode(data);
+                  }
+                }
+              ]
             });
-          }
-        })
+            alert.present();
+          
+        }
+      });
       }
 
       // storeTypeChanged(ev: any ){

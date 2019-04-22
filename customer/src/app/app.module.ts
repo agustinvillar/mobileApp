@@ -83,6 +83,7 @@ import { RegisterPage } from '../pages/register/register';
 import { ReviewStorePage } from '../pages/reviewStore/reviewStore';
 import { SettingPage } from '../pages/setting/setting';
 import { ShareAppPage } from '../pages/shareApp/shareApp';
+import { ShareTablePage } from '../pages/shareTable/shareTable';
 import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
 import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
@@ -145,10 +146,9 @@ export const firebaseConfig = {
     ReviewStorePage,
     SettingPage,
     ShareAppPage,
+    ShareTablePage,
     HelpBooking,
-
     HelpOpenTable,
-
     UserPage,
     OrdersPage,
     OrderEditPage,
@@ -217,6 +217,7 @@ export const firebaseConfig = {
     ReviewStorePage,
     SettingPage,
     ShareAppPage,
+    ShareTablePage,
     HelpBooking,
     HelpEatOnArrival,
     HelpOpenTable,

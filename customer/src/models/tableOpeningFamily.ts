@@ -13,5 +13,7 @@ export class TableOpeningFamily {
   totalToPay?:number;
   tableNumberId?:number;
   waiterNeeded?:boolean;
+  qrCode?:string;
+  shortCode?:string;
   tableOpenings?:Array<TableOpeningRef>;
 }
