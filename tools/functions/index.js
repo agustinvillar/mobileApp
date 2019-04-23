@@ -630,3 +630,26 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   return null;
 });
 
+// listen for new order created then calculate order value
+exports.createUser  = functions.auth.user().onCreate(event => {
+
+  const collection = admin.firestore().collection("customers");
+  const uid  = event.data.uid;
+  collection.doc(uid).set({
+      name : "userFoo", // some another information for user you could save it here.
+      uid : uid,
+      email: event.data.email,
+            phone: "9898989",
+            firstLogin: true,
+            favorites: [],
+            offerCupons: [],
+            notificationsEnabled : true,
+            mailSubscriptionEnabled : false,
+            emailVerified: false
+  }).then(() => {
+      console.log("done")
+  })
+ 
+ 
+ });
+

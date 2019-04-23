@@ -105,13 +105,10 @@ export class MyApp {
   ];
 
   constructor(public platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
-<<<<<<< Updated upstream
+
               public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
-              public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM, public firebase: Firebase,
-=======
-              public afAuth: AngularFireAuth, public userProvider: UserProvider,
-              public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase,
->>>>>>> Stashed changes
+              public notificationProvider: NotificationProvider, public push: Push,public firebase: Firebase,
+
             public toastCtrl: ToastController, public msgService: MessagingProvider) {
     platform.ready().then(() => {
       this.isLoggedIn = false;
