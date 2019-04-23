@@ -132,10 +132,10 @@ export class MyApp {
                 // set current user
                 this.isLoggedIn = true;
                 try {
-              this.msgService.initializeFirebase(user.id);
-          } catch (error) {
-              console.log('fire push erro= ' + error);
-          }
+                  this.msgService.initializeFirebase(user.id);
+                } catch (error) {
+                    console.log('fire push erro= ' + error);
+                }
                 if(this.userProvider.isMailVerified()){
                   this.user = user;
                   user.emailVerified= true;
@@ -163,20 +163,6 @@ export class MyApp {
                   }else{
                     this.unSubNoti();
                 }
-              }else{
-                Swal({
-                  type: 'error',
-                  title: 'Su usuario no ha sido verificado, por favor revise su mail.',
-                  showConfirmButton: true,
-                  confirmButtonColor: '#4abdac',
-                  confirmButtonText: 'Ok',
-                });
-                this.logout();
-              }
-              if(user.notificationsEnabled){
-                  this.subNoti();
-                }else{
-                  this.unSubNoti();
 
               }
             } else {
