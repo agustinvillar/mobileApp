@@ -40,7 +40,6 @@
         "app-scripts": "0.0.0",
         "autoprefixer": "^7.1.6",
         "card": "^2.4.0",
-        "cordova-android": "6.4.0",
         "cordova-browser": "^5.0.4",
         "cordova-ios": "4.5.5",
         "cordova-plugin-browsertab": "0.2.0",
@@ -51,6 +50,7 @@
         "cordova-plugin-datepicker": "^0.9.3",
         "cordova-plugin-device": "^1.1.7",
         "cordova-plugin-fcm": "^2.1.2",
+        "cordova-plugin-fcm-with-dependecy-updated": "^2.4.0",
         "cordova-plugin-firebase": "2.0.5",
         "cordova-plugin-geolocation": "^2.4.3",
         "cordova-plugin-inappbrowser": "3.0.0",
@@ -126,8 +126,7 @@
         },
         "platforms": [
             "browser",
-            "ios",
-            "android"
+            "ios"
         ]
     },
     "config": {
