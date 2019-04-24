@@ -34,6 +34,8 @@ export class UserProvider {
   private authUser: firebase.User;
   private currentUser: User;
   users: Observable<User[]>;
+  private name: any;
+  private phoneNumber: any;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
@@ -128,6 +130,29 @@ console.log('auth user ', this.authUser);
     return this.authUser.emailVerified;
   }
 
+  register2(name, phone, email, password){
+    var user = null;
+    this.phoneNumber = phone;
+    this.name = name;
+                    //nullify empty arguments
+                    for (var i = 0; i < arguments.length; i++) {
+                        arguments[i] = arguments[i] ? arguments[i] : null;
+                    }
+                    
+                    return firebase.auth().createUserWithEmailAndPassword(email, password)
+                        .then(user =>  {
+                            user = firebase.auth().currentUser;
+                            this.authUser = user;
+                            user.sendEmailVerification();
+                        })
+                      .then(x =>{
+                        this.updateCustomerValues();
+                      })
+                        .catch(function(error) {
+                            console.log(error.message,7000);
+                        });
+  }
+
 
   add(uid: string, user: User) {
     // console.log("Esto es lo que recibe el add : ", uid, user);
@@ -143,6 +168,37 @@ console.log('auth user ', this.authUser);
     // this.currentUser = user;
     // return this.afs.collection<User>('customers').add(user);
     return true;
+  }
+
+  updateCustomerValues(){
+    console.log("Voy a actualizar el currentUser");
+    let user = {email: this.authUser .email,
+          name: this.name,
+          phone: this.phoneNumber,
+          photoUrl: DEFAULT_AVATAR,
+          firstLogin: true,
+          favorites: [],
+          offerCupons: [],
+          notificationsEnabled : true,
+          mailSubscriptionEnabled : false,
+          emailVerified: false}
+          this.setCurrentUser(user);
+          console.log("Y ahora el usuario es: ", user);
+          return this.afs.doc<User>('customers/' + this.authUser.uid).set(user).
+          catch(error => {
+            return this.afs.doc<User>('customers/' + this.authUser.uid).update(user)
+          })
+  }
+
+  updateProfile(displayName, photoURL, phone){
+    console.log("voy a actualizar el usuario con el cel y demas...");
+    console.log("El usuario auth es : ", this.authUser);
+    console.log("El currentUser es : ", this.currentUser);
+    this.authUser.updatePhoneNumber(phone);
+    this.authUser.photoURL = photoURL;
+    console.log("El usuario auth es : ", this.authUser);
+    console.log("El currentUser es : ", this.currentUser);
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update(this.currentUser);
   }
 
   update(user: User) {

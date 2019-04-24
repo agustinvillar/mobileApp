@@ -45,7 +45,7 @@ export class RegisterPage {
 
     this.loadingProvider.present('Cargando...');
 
-    this.userProvider.register(this.name, this.phone, this.email, this.password).subscribe(authData => {
+    this.userProvider.register2(this.name, this.phone, this.email, this.password).then(authData => {
       this.loadingProvider.dismiss();
 //       firebase.auth().currentUser.sendEmailVerification().then(function() {
 // console.log("mail enviado");
