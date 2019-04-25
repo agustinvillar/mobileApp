@@ -20,7 +20,6 @@ import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
-import { NgxQRCodeModule } from 'ngx-qrcode3';
 import firebase from 'firebase';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
@@ -111,59 +110,30 @@ export class HomePage {
       
 
       this.user = userProvider.getCurrentUser();
-      if (this.user.hasTableOpened){
-        loading.dismiss();
-        //Agarrar el table openingn y despues mandar al langing page
-        console.log(" mi user", this.user);
-        tableProvider.allTheOpenings().take(1).subscribe(async snapshot => {
-          this.tablesOpened = snapshot;
-          let openedTable = this.tablesOpened.find(e => e.closed === false);
-          if (openedTable != undefined && openedTable != null){
-            this.storeProvider.getStore(openedTable.storeId);
-            tableProvider.setCurrentTableOpening(openedTable);
-            let openedTableFamily = tableProvider.getCurrentTableOpeningFamily();
-            console.log(" this is mi mesa baby", openedTableFamily);
-            this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable, tableOpeningFamily: openedTableFamily});
-          }
-        });
-      }
+     
       //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
-      events.subscribe('foundTableToOpenQR', (table) => {
-        if(table && table!=null){
-          this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
-           if(table.isBusy && this.tableOpeningFamily==null){
-            Swal({
-              type: 'warning',
-              title: 'La mesa ya fue abierta!',
-              text: 'Si quieres unirte a la misma, pidele a la persona que la abrio que comparta la mesa',
-              showConfirmButton: true,
-            });
-           }else{
-            this.openTable(table);
-           }
-        }
-      });
+      
 
 
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
       this.user = userProvider.getCurrentUser();
         if (this.user.hasTableOpened){
-
-          loading.dismiss();
-          //Agarrar el table openingn y despues mandar al langing page
-          tableProvider.allTheOpenings().take(1).subscribe(snapshot => {
-            this.tablesOpened = snapshot;
-            let openedTable = this.tablesOpened.find(e => e.closed === false);
+        loading.dismiss();
+        //Agarrar el table openingn y despues mandar al langing page
+      
+          let openedTableFamily = tableProvider.getCurrentTableOpeningFamily();
+          console.log("mi tof",openedTableFamily);
+          if(openedTableFamily && openedTableFamily!=null){
+            let openedTable = tableProvider.getThisUsersTableOpeningInFamily();
             if (openedTable != undefined && openedTable != null){
               this.storeProvider.getStore(openedTable.storeId);
-              this.tableProvider.setCurrentTableOpening(openedTable);
-                this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
+              tableProvider.setCurrentTableOpening(openedTable);
+              this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable, tableOpeningFamily: openedTableFamily});
             }
-          });
+          }
         }
-        else
-        {
+
           loading.dismiss();
           let loadingResto = this.loadingCtrl.create({
             content: 'Cargando Restaurantes...'
@@ -174,10 +144,11 @@ export class HomePage {
             this.user.long = resp.coords.longitude;
             this.initializeItems(storeProvider, this.staticCategoryProvider, loadingResto);
           });
-        }
+        
     }
 
     openTable(table){
+      console.log("mi table es", table);
       let store:any;
       this.storeProvider.get(table.storeId).take(1).subscribe( store => {
         let result = this.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
@@ -462,11 +433,6 @@ export class HomePage {
               this.stores[key].isFav = this.user.favorites.includes(value.id);
             }
             categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
-
-            console.log("distancia ,",this.stores[key].distanceFromUser <= 0.1);
-
-            console.log("disponible ,",this.stores[key].hasAvailability == true);
-
           });
 
         });
@@ -829,6 +795,24 @@ export class HomePage {
       }
 
      scanCode(){
+       this.events.subscribe('foundTableToOpenQR', (table) => {
+        if(table && table!=null){
+          this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+           if(table.isBusy && this.tableOpeningFamily==null){
+            Swal({
+              type: 'warning',
+              title: 'La mesa ya fue abierta!',
+              text: 'Si quieres unirte a la misma, pidele a la persona que la abrio que comparta la mesa',
+              showConfirmButton: true,
+            });
+           }else{
+            console.log("estoy entrando a unirme a la mesa");
+            this.openTable(table);
+           }
+        }
+        this.events.unsubscribe('foundTableToOpenQR');
+      });
+
       Swal({
         title: 'Unirme a una mesa!',
         text: 'Escanea el codigo QR o ingresa el codigo debajo',
@@ -872,13 +856,12 @@ export class HomePage {
                 {
                   text: 'Ingresar',
                   handler: data => {
-                    this.tableProvider.getTableByShortCode(data);
+                    this.tableProvider.getTableByShortCode(data.Codigo);
                   }
                 }
               ]
             });
             alert.present();
-          
         }
       });
       }

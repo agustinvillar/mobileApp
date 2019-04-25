@@ -69,25 +69,4 @@ export class CheckoutLandingPage {
   closeTable(){
     this.nav.setRoot(TableOpeningLandingPage, {store: this.store, tableOpening: this.tableOpening});
   }
-  //   let alert = this.alertController.create({
-  //     title: 'Cierre de Mesa',
-  //     subTitle: 'Seguro de cerrar tu mesa?',
-  //     buttons: [
-  //       {
-  //         text: 'Cancelar',
-  //         handler: data => {
-  //           console.log('Cancel clicked');
-  //         }
-  //       },
-  //       {
-  //         text: 'Cerrar',
-  //         handler: data => {
-  //           this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening});
-  //         }
-  //       }
-  //     ]
-  //   });
-  //
-  //   alert.present();
-  // }
 }

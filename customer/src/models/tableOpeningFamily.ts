@@ -1,5 +1,6 @@
 
 import { TableOpeningRef } from "./tableOpeningRef";
+import { TableOpeningRefMemory } from "./tableOpeningFamilyRefMemory";
 
 export class TableOpeningFamily {
   id?:string;
@@ -16,4 +17,5 @@ export class TableOpeningFamily {
   qrCode?:string;
   shortCode?:string;
   tableOpenings?:Array<TableOpeningRef>;
+  tableOpeningsComplete?:Array<TableOpeningRefMemory>;
 }

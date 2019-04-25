@@ -17,6 +17,8 @@ import { LoadingController } from 'ionic-angular';
 import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { TableOpeningRefMemory } from '../../models/tableOpeningFamilyRefMemory';
 declare let swal: any;
 
 @Component({
@@ -30,6 +32,9 @@ export class CloseTableCheckoutPage {
   table: any;
   user: User;
   tableOpening: TableOpening;
+  tableFamily: TableOpeningFamily;
+  tableOpeningsHost: Array<TableOpening>;
+  host:boolean;
   totalToPay = 0;
   hideDetail = true;
   payMethod ='';
@@ -46,11 +51,21 @@ export class CloseTableCheckoutPage {
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
             public paymentProvider: PaymentProvider) {
               this.tableOpening = this.navParasm.get('tableOpening');
+              this.tableFamily = this.navParasm.get('tableFamily');
+              debugger;
+              console.log("mi table family", this.tableFamily);
+              if(this.tableFamily!= null && this.tableFamily.hostUserId == this.tableOpening.userId){
+                this.host = true;
+                this.tableOpeningsHost = this.navParasm.get('tableOpenings');
+                this.totalToPay = this.calculateTotalToPayHost();
+              }else{
+                this.host = false;
+                this.totalToPay = this.calculateTotalToPay(this.table);
+              }
               this.store = this.navParasm.get('store');
               this.propina = 10;
               this.extrasTotal= 0;
               this.user = userProvider.getCurrentUser();
-              this.calculateTotalToPay();
               console.log("cart total 3",  this.totalToPay);
               this.totalToPayWithPropina = this.totalToPay;
               this.propinaCalcuada = 0;
@@ -60,19 +75,27 @@ export class CloseTableCheckoutPage {
                });
   }
 
-  calculateTotalToPay(){
+  calculateTotalToPay(tableOpening){
     let totalToPay = 0;
-    for(let i = 0; i < this.tableOpening.orders.length; i++){
-      if (this.tableOpening.orders[i].items.length > 0 && this.tableOpening.orders[i].status=="servido"){
-          totalToPay= totalToPay + this.tableOpening.orders[i].items[0].subTotal;
+    for(let i = 0; i < tableOpening.orders.length; i++){
+      if (tableOpening.orders[i].items.length > 0 && tableOpening.orders[i].status=="servido"){
+          totalToPay= totalToPay + tableOpening.orders[i].items[0].subTotal;
       }
     }
-    if(this.tableOpening.extras){
-      for(let extra of this.tableOpening.extras){
+    if(tableOpening.extras){
+      for(let extra of tableOpening.extras){
           this.extrasTotal+= Number(extra.price);
       }
     }
-    this.totalToPay = totalToPay;
+    return totalToPay;
+  }
+
+  calculateTotalToPayHost(){
+    let totalToPay = 0;
+    for(let tableOpening of this.tableOpeningsHost){
+      totalToPay = this.calculateTotalToPay(tableOpening);
+    }
+    return totalToPay;
   }
 
   feedback(store){
@@ -129,7 +152,7 @@ export class CloseTableCheckoutPage {
     else{
       this.tableOpening.payMethod = this.payMethod;
     }
-    this.user.hasTableOpened = false;
+    
 
     
     this.cartProvider.clearCart();
@@ -147,38 +170,41 @@ export class CloseTableCheckoutPage {
     }
     this.tableOpening.propina = (this.totalToPay * this.propina)/100;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
-    if (this.payMethod == "efectivo"){
-      this.tableProvider.closeTableOpening(this.tableOpening, this.store)
-      .then((res) => {
-          (this.paymentProvider.add(this.user, this.tableOpening));
-      })
-      .then((res) => {
-          (this.userProvider.update(this.user));
-      })
-      .then((res) => {
-          (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
-      })
-      .catch((err) => {
-          console.log(err.message); // something bad happened
-      });
-    }
-    else{
-      this.presentLoadingText()
-      .then((res) => {
-          (this.tableProvider.closeTableOpening(this.tableOpening,this.store));
-      })
-      .then((res) => {
-          (this.paymentProvider.add(this.user, this.tableOpening));
-      })
-      .then((res) => {
-          (this.userProvider.update(this.user));
-      })
-      .then((res) => {
-          (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
-      })
-      .catch((err) => {
-          console.log(err.message); // something bad happened
-      });
+    try{
+      if (this.payMethod == "efectivo"){
+        this.tableProvider.closeTableOpening(this.tableOpening, this.store)
+        .then((res) => {
+            this.user.hasTableOpened = false;
+            (this.paymentProvider.add(this.user, this.tableOpening));
+        })
+        .then((res) => {
+            (this.userProvider.update(this.user));
+        })
+        .then((res) => {
+            (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+        })
+        .catch((err) => {
+            console.log(err.message); // something bad happened
+        });
+      }
+      else{
+        this.presentLoadingText()
+        .then((res) => {
+            (this.tableProvider.closeTableOpening(this.tableOpening,this.store));
+        })
+        .then((res) => {
+            this.user.hasTableOpened = false;
+            (this.paymentProvider.add(this.user, this.tableOpening));
+        })
+        .then((res) => {
+            (this.userProvider.update(this.user));
+        })
+        .then((res) => {
+            (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+        })
+      }
+    }catch(err ){
+      console.log(err);
     }
   }
 

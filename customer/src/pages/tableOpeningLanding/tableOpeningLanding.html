@@ -28,7 +28,7 @@
       <button ion-button block outline (click)="editOrder()">Ver Comidas</button>
       <button ion-button block outline (click)="goToCart()">Completar Pedido</button>
       <br>
-      <button *ngIf="tableOpeningFamily!=null" ion-button block outline (click)="shareTableQR()">Compartir la mesa</button>
+      <button *ngIf="host" ion-button block outline (click)="shareTableQR()">Compartir la mesa</button>
       <button ion-button block outline (click)="mozo()">Solicitar Mozo</button>
       <button ion-button block outline (click)="closeTable()">Cerrar Mesa</button>
     </div>
