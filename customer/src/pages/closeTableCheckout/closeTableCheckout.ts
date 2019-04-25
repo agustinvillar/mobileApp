@@ -172,9 +172,9 @@ export class CloseTableCheckoutPage {
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     try{
       if (this.payMethod == "efectivo"){
+        this.user.hasTableOpened = false;
         this.tableProvider.closeTableOpening(this.tableOpening, this.store)
         .then((res) => {
-            this.user.hasTableOpened = false;
             (this.paymentProvider.add(this.user, this.tableOpening));
         })
         .then((res) => {
@@ -188,12 +188,12 @@ export class CloseTableCheckoutPage {
         });
       }
       else{
+        this.user.hasTableOpened = false;
         this.presentLoadingText()
         .then((res) => {
             (this.tableProvider.closeTableOpening(this.tableOpening,this.store));
         })
         .then((res) => {
-            this.user.hasTableOpened = false;
             (this.paymentProvider.add(this.user, this.tableOpening));
         })
         .then((res) => {
@@ -201,7 +201,7 @@ export class CloseTableCheckoutPage {
         })
         .then((res) => {
             (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
-        })
+        });
       }
     }catch(err ){
       console.log(err);

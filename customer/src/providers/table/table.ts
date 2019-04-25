@@ -306,7 +306,7 @@ export class TableProvider {
         for (let to of tableFamiliArray[0].tableOpenings) {
           if (to.userId == tableOpening.userId) {
             totalToPay += tableOpening.totalToPay;
-            to.closed = tableOpening.closed;
+            to.closed = true;
           }
           if(changeHost){
               if(!to.closed){

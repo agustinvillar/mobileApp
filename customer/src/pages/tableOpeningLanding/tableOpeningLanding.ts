@@ -119,30 +119,14 @@ export class TableOpeningLandingPage {
    
   }
 
-  async closeTable(){
+  closeTable(){
     this.countNotServed = 0;
     this.countTotalOrders = 0;
     if (this.store == undefined || this.store == null)
     {
       this.store = this.storeProvider.getStoreInUse();
     }
-    if(this.tableProvider.istHost()){
-      this.tableOpeningsHost = await this.tableProvider.getAllTableOpeningsFromFamilyArray();
-      console.log(" my array ",this.tableOpeningsHost);
-      console.log(" my array length ",this.tableOpeningsHost.length);
-      console.log(" my array de pos 0 ",this.tableOpeningsHost[0]);
-      if(this.tableOpeningsHost && this.tableOpeningsHost!= null && this.tableOpeningsHost.length>0){
-        for(var i=0; i<this.tableOpeningsHost.length; i++){
-          console.log("do I enter now?");
-          this.checkIfPendingOrders(this.tableOpeningsHost[i]);
-        }
-      }
-      console.log("not served", this.countNotServed);
-      console.log("total", this.countTotalOrders);
-    }else{
-      this.tableOpeningsHost = null;
-      this.checkIfPendingOrders(this.tableOpened);
-    }
+    this.checkIfPendingOrders(this.tableOpened);
     if(this.countNotServed>0){
       Swal({
         type: 'warning',
