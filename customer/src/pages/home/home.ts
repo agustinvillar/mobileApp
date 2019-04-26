@@ -244,6 +244,14 @@ export class HomePage {
       this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
     };
 
+    filterByButton(data){
+      if (data != null){
+        this.storesInList = this.stores.filter((store) => {
+          return ( store.categoryStore.find(e => e.categoryId === data));
+        });
+      }
+    }
+
     sign(precio: number) {
       precio = precio? precio : 0;
       var sign : string;
