@@ -39,7 +39,10 @@ export class AboutPage {
 
     private geolocation: Geolocation, public cartProvider: CartProvider, storeProvider: StoreProvider, public userProvider: UserProvider,) {
       this.store = this.navParams.get('store');
+      this.user = this.navParams.get('user');
+      if (this.user == null || this.user == undefined){
       this.user = userProvider.getCurrentUser();
+      }
       this.cart = this.cartProvider.get();
       this.canIopen = this.checkifCurrentTimeIsBeforeRestaurantMarginTime();
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
