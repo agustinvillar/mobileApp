@@ -32,7 +32,7 @@
           <ion-item>
 
             <ion-label stacked><ion-icon name="eye">  </ion-icon>&nbsp;   Confirma la mesa en la que te ubicas</ion-label>
-            <ion-input class="pull-right text-1xPrimary" color="favorite" type="number" [(ngModel)]="tableOpening.tableNumber" required></ion-input>
+            <ion-input class="pull-right text-1xPrimary" color="favorite" type="number" [(ngModel)]="tableOpening.tableNumber" required readonly onmousedown="return false;"></ion-input>
           </ion-item>
           <ion-item *ngIf="store.extras">
 
