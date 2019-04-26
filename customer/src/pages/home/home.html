@@ -81,7 +81,7 @@ Ionic pages and navigation.
   <ion-row>
       <ion-col>
         <div class="categoryButton" style="border-radius: 5%;">
-          <div  style="height: 100px; border-radius: 5%; width: 100px; background-image: url(assets/img/categories/Originals/pizza.jpeg);
+          <div  style="height: 90px; border-radius: 5%; width: 90px; background-image: url(assets/img/categories/Originals/pizza.jpeg);
           background-size:     cover;
           background-repeat:   no-repeat;
           background-position: center center;">
@@ -91,7 +91,7 @@ Ionic pages and navigation.
       </ion-col>
       <ion-col>
       <div class="categoryButton" style="border-radius: 5%;">
-        <div  style="height: 100px; border-radius: 5%; width: 100px; background-image: url(assets/img/categories/Originals/sushi.jpg);
+        <div  style="height: 90px; border-radius: 5%; width: 90px; background-image: url(assets/img/categories/Originals/sushi.jpg);
         background-size:     cover;
         background-repeat:   no-repeat;
         background-position: center center;">
@@ -101,7 +101,7 @@ Ionic pages and navigation.
     </ion-col>
     <ion-col>
       <div class="categoryButton" style="border-radius: 5%;">
-      <div  style="height: 100px; border-radius: 5%; width: 100px; background-image: url(assets/img/categories/Originals/drink.jpg);
+      <div  style="height: 90px; border-radius: 5%; width: 90px; background-image: url(assets/img/categories/Originals/drink.jpg);
         background-size:     cover;
         background-repeat:   no-repeat;
         background-position: center center;">
@@ -124,11 +124,6 @@ Ionic pages and navigation.
     </button>
   </ion-fab>
 
-  <ion-searchbar mode="ios" placeholder="Buscar por nombre" style="background: white;"
-  [(ngModel)]="searchTerm"
-  (ionInput)="triggerInput($event)"
-  (ionClear)="onCancelSearch($event)" >
-</ion-searchbar>
 <div  class="card white-bg margin-homeCards" *ngIf="noStoresInList" style="height: 100%">
   <ion-row justify-content-center align-items-center style="height: 25%; top: 5%;">
     <ion-icon class = "text-3x" name="ios-sad-outline" color = "green" ></ion-icon>
