@@ -118,19 +118,22 @@ export class HomePage {
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
       this.user = userProvider.getCurrentUser();
-        if (this.user.hasTableOpened){
-        loading.dismiss();
+
+
         //Agarrar el table openingn y despues mandar al langing page
-      
           let openedTableFamily = tableProvider.getCurrentTableOpeningFamily();
-          console.log("mi tof",openedTableFamily);
-          if(openedTableFamily && openedTableFamily!=null){
-            let openedTable = tableProvider.getThisUsersTableOpeningInFamily();
-            if (openedTable != undefined && openedTable != null){
-              this.storeProvider.getStore(openedTable.storeId);
-              tableProvider.setCurrentTableOpening(openedTable);
-              this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable, tableOpeningFamily: openedTableFamily});
-            }
+
+        if (openedTableFamily){
+            loading.dismiss();
+          if(openedTableFamily!=null){
+            tableProvider.getThisUsersTableOpeningInFamily();
+              this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
+                if (openedTable != undefined && openedTable != null){
+                this.storeProvider.getStore(openedTable.storeId);
+                this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable, tableOpeningFamily: openedTableFamily});
+                }
+                this.events.unsubscribe('FoundCurrentTableOpening');
+              });
           }
         }
 

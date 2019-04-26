@@ -21,12 +21,12 @@ export class TableProvider {
   private tableOpeningCollection: AngularFirestoreCollection<TableOpening>;
   private tableFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   private tableFamilyArray: Array<TableOpening>;
-  private host: boolean;
   private tableCollection: AngularFirestoreCollection<Table>;
   tables: Observable<Table>;
   tablesOpening: Observable<TableOpening>;
   currentTableOpening: TableOpening;
   currentTableFamily: TableOpeningFamily;
+  
 
   constructor(public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events, public orderProvider: OrderProvider) {
 
@@ -38,7 +38,7 @@ export class TableProvider {
     this.userName = userName;
     this.tableOpeningCollection = this.afs.collection<TableOpening>('tableOpenings',
       ref => ref.where('userId', '==', this.userId));
-    this.getTableFamilyOpenFromUser(userId);
+    this.getTableFamilyOpenFromUser();
   }
 
   all() {
@@ -78,29 +78,24 @@ export class TableProvider {
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
 
-   async getAllTableOpeningsFromFamily(){
-    this.tableFamilyArray = [];
-    for(let tableOpening of this.currentTableFamily.tableOpenings){
-      await this.getCurrentTableOpeningById(tableOpening.tableOpeningId).take(1).subscribe(async res => {
-        await this.orderProvider.getOrdersForTable(res).subscribe(async ordersToPay => {
-          res.orders= ordersToPay;
-          await this.tableFamilyArray.push(res);
-        });
-      });
-    }
-  }
+
 
   getAllTableOpeningsFromFamilyArray(){
    return this.tableFamilyArray;
   }
 
   getThisUsersTableOpeningInFamily(){
-    for(let tableOpening of this.tableFamilyArray){
+    for(let tableOpening of this.currentTableFamily.tableOpenings){
       if(tableOpening.userId == this.userId){
-        return tableOpening;
+        this.getCurrentTableOpeningById(tableOpening.tableOpeningId).subscribe( tOpening => {
+          this.orderProvider.getOrdersForTable(tOpening).subscribe(ordersToPay => {
+            tOpening.orders= ordersToPay;
+            this.currentTableOpening = tOpening;
+            this.events.publish("FoundCurrentTableOpening", this.currentTableOpening);
+          });
+        });
       }
     }
-    return null;
   }
 
   getCurrentTableOpening() {
@@ -178,18 +173,32 @@ export class TableProvider {
     return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + id).valueChanges();
   }
 
-  getTableFamilyOpenFromUser(userId) {
+  getTableFamilyOpenFromUser() {
     this.returnAllOpenedTableFamily().take(1).subscribe(tablesFamily => {
       for (let table of tablesFamily) {
         for (let opening of table.tableOpenings) {
-          if (userId == opening.userId) {
+          if (this.userId == opening.userId) {
             this.setCurrentTableOpeningFamily(table);
-            this.getAllTableOpeningsFromFamily();
+            this.events.publish("FoundTableFamily", table);
+            return;
           }
         }
       }
     });
   }
+
+
+
+  
+
+  
+/*   sortTableOpeningFamilyByCreatedDate(){
+    this.arrayOfOpenFamilyOpenings.sort((n1,n2) =>  {
+      if(n2.createdAt<n1.createdAt){return -1;}
+      if(n2.createdAt>=n1.createdAt){return 1;}
+      return  Math.abs(n1.createdAt) - Math.abs(n2.createdAt);
+    });
+  } */
 
   getUserId() {
     return this.userId;
@@ -222,7 +231,7 @@ export class TableProvider {
     if (table) {
       if (tableOpeningFamily != null) {
         tableOpeningFamily.tableOpenings[tableOpeningFamily.tableOpenings.length] =
-          { tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, userName: this.userName};
+          { tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, userName: this.userName};        
         this.setCurrentTableOpeningFamily(tableOpeningFamily);
         this.updateTableOpeningFamily(tableOpeningFamily);
       } else {
@@ -242,9 +251,11 @@ export class TableProvider {
     }
   }
 
+
+
   private returnAllOpenedTableFamily() {
     this.tableFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
-      ref => ref.where('closed', '==', false));
+      ref => ref.where('closed', '==', false).orderBy('createdAt', 'desc'));
     return this.tableFamilyCollection.snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as TableOpeningFamily;
@@ -294,38 +305,33 @@ export class TableProvider {
   }
 
   updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store) {
-    this.getTableFamily(tableOpening.storeId, tableOpening.tableNumber).take(1).subscribe(res => {
-      let tableFamiliArray = res;
       let closed = true;
       let totalToPay = 0;
       let changeHost = false;
-      if (tableFamiliArray.length == 1) {
-        if(tableFamiliArray[0].hostUserId == tableOpening.userId && tableFamiliArray[0].tableOpenings.length>1){
+        if(this.currentTableFamily.hostUserId == tableOpening.userId &&this.currentTableFamily.tableOpenings.length>1){
           changeHost = true;
         }
-        for (let to of tableFamiliArray[0].tableOpenings) {
+        for (let to of this.currentTableFamily.tableOpenings) {
           if (to.userId == tableOpening.userId) {
             totalToPay += tableOpening.totalToPay;
-            to.closed = true;
+            to.closed = tableOpening.closed;
           }
           if(changeHost){
               if(!to.closed){
-                tableFamiliArray[0].hostUserId = to.userId;
+                this.currentTableFamily.hostUserId = to.userId;
               }
           }
           closed = closed && to.closed;
         }
-        
-        tableFamiliArray[0].closed = closed;
-        tableFamiliArray[0].totalToPay = totalToPay;
+        this.currentTableFamily.closed = closed;
+        this.currentTableFamily.totalToPay = totalToPay;
         if (closed && store != null) {
           this.setTableFree(store, tableOpening.tableNumber);
         }
-        let data = JSON.parse(JSON.stringify(tableFamiliArray[0]));
-        return this.afs.doc('tableOpeningFamily/' + tableFamiliArray[0].id).update(data);
-      }
-    });
+        let data = JSON.parse(JSON.stringify(this.currentTableFamily));
+        return this.afs.doc('tableOpeningFamily/' + this.currentTableFamily.id).update(data);
   }
+
   updateTableOpeningFamily(tableOpeningFamily: TableOpeningFamily) {
     let data = JSON.parse(JSON.stringify(tableOpeningFamily));
     return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);

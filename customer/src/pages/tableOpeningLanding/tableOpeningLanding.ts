@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams } from 'ionic-angular';
+import { NavController, AlertController, NavParams, Events } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CartPage } from "../cart/cart";
 import { CategoriesPage } from "../categories/categories";
@@ -49,34 +49,42 @@ export class TableOpeningLandingPage {
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
-              public tableProvider: TableProvider, public storeProvider: StoreProvider, public toastCtrl: ToastController) {
+              public tableProvider: TableProvider,public events: Events, public storeProvider: StoreProvider, public toastCtrl: ToastController) {
                 this.store = this.navParasm.get('store');             
                 this.tableOpened = this.navParasm.get('tableOpening');
-
                 console.log("mi mesa",this.tableOpened);
-                this.tableOpeningFamily=null;
-                this.host = false;
                 // tableProvider.getCurrentTableOpeningFireBase(this.tableOpened).subscribe(result=> this.tableOpened = result);
+                
                 this.user = userProvider.getCurrentUser();
                 this.user.hasTableOpened = true;
                 userProvider.update(this.user);
                 this.tableOpeningFamily=tableProvider.getCurrentTableOpeningFamily();
-                console.log("mi tof",this.tableOpeningFamily);
-                if(this.tableOpeningFamily){
-                  console.log("estoy entrando a mirar host",this.tableOpeningFamily.hostUserId);
-                  console.log("estoy entrando a mirar host",this.tableOpened.userId);
-                  if(this.tableOpeningFamily.hostUserId == this.tableOpened.userId){
-                    console.log("soy host!");
-                    this.host =true;
-                    tableProvider.subscribeToCurrentTableOpeningFamily().subscribe( res =>{
-                      if(res){
-                        this.tableOpeningFamily=res;
-                      }
-                    });
-                  }
+
+                if(this.tableOpeningFamily && this.tableOpeningFamily!=null){
+                  this.evaluateTableFamilyAndSubscribe();
                 }else{
-                  this.nav.setRoot(HomePage);
+                    tableProvider.getTableFamilyOpenFromUser();
+                    events.subscribe('FoundTableFamily', (tableFamily) => {
+                      if(tableFamily && tableFamily!=null){
+                        this.tableOpeningFamily = tableFamily;
+                        this.evaluateTableFamilyAndSubscribe();
+                        this.events.unsubscribe('FoundTableFamily');
+                      }else{
+                        this.nav.setRoot(HomePage);
+                      }
+                  });
                 }
+  }
+
+  evaluateTableFamilyAndSubscribe(){
+    if(this.tableOpeningFamily.hostUserId == this.tableOpened.userId){
+      this.host =true;
+      this.tableProvider.subscribeToCurrentTableOpeningFamily().subscribe( res =>{
+        if(res){
+          this.tableOpeningFamily=res;
+        }
+      });
+    }
   }
 
   shareTableQR(){
@@ -178,7 +186,7 @@ export class TableOpeningLandingPage {
       confirmButtonText: 'Cerrar Mesa',
     }).then((result) => {
       if(result.value){
-        this.nav.setRoot(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened, tableOpenings: this.tableOpeningsHost, tableFamily:this.tableOpeningFamily});
+        this.nav.setRoot(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened, tableFamily:this.tableOpeningFamily});
       }
     });
   }
