@@ -322,7 +322,12 @@ export class TableProvider {
           }
           closed = closed && to.closed;
         }
-        tableFamiliArray[0].closed = closed;
+        if(closed){
+          let now = moment();
+          let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+          tableFamiliArray[0].closedAt = closedAt;
+          tableFamiliArray[0].closed = closed;
+        }
         tableFamiliArray[0].totalToPay = totalToPay;
         if (closed && store != null) {
           this.setTableFree(store, tableOpening.tableNumber);
