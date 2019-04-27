@@ -29,11 +29,9 @@ export class CloseTableCheckoutPage {
   isEditing = false;
   address: any;
   store: any;
-  table: any;
   user: User;
   tableOpening: TableOpening;
   tableFamily: TableOpeningFamily;
-  tableOpeningsHost: Array<TableOpening>;
   host:boolean;
   totalToPay = 0;
   hideDetail = true;
@@ -52,16 +50,8 @@ export class CloseTableCheckoutPage {
             public paymentProvider: PaymentProvider) {
               this.tableOpening = this.navParasm.get('tableOpening');
               this.tableFamily = this.navParasm.get('tableFamily');
-              debugger;
               console.log("mi table family", this.tableFamily);
-              if(this.tableFamily!= null && this.tableFamily.hostUserId == this.tableOpening.userId){
-                this.host = true;
-                this.tableOpeningsHost = this.navParasm.get('tableOpenings');
-                this.totalToPay = this.calculateTotalToPayHost();
-              }else{
-                this.host = false;
-                this.totalToPay = this.calculateTotalToPay(this.table);
-              }
+              this.totalToPay = this.calculateTotalToPay(this.tableOpening);
               this.store = this.navParasm.get('store');
               this.propina = 10;
               this.extrasTotal= 0;
@@ -86,14 +76,6 @@ export class CloseTableCheckoutPage {
       for(let extra of tableOpening.extras){
           this.extrasTotal+= Number(extra.price);
       }
-    }
-    return totalToPay;
-  }
-
-  calculateTotalToPayHost(){
-    let totalToPay = 0;
-    for(let tableOpening of this.tableOpeningsHost){
-      totalToPay = this.calculateTotalToPay(tableOpening);
     }
     return totalToPay;
   }
@@ -170,7 +152,6 @@ export class CloseTableCheckoutPage {
     }
     this.tableOpening.propina = (this.totalToPay * this.propina)/100;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
-    try{
       if (this.payMethod == "efectivo"){
         this.user.hasTableOpened = false;
         this.tableProvider.closeTableOpening(this.tableOpening, this.store)
@@ -203,9 +184,6 @@ export class CloseTableCheckoutPage {
             (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
         });
       }
-    }catch(err ){
-      console.log(err);
-    }
   }
 
   backToStart(){

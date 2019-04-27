@@ -61,13 +61,13 @@ export class TableOpeningLandingPage {
                 this.tableOpeningFamily=tableProvider.getCurrentTableOpeningFamily();
 
                 if(this.tableOpeningFamily && this.tableOpeningFamily!=null){
-                  this.evaluateTableFamilyAndSubscribe();
+                  this.evaluateTableFamilyAndSubscribeOrders();
                 }else{
                     tableProvider.getTableFamilyOpenFromUser();
                     events.subscribe('FoundTableFamily', (tableFamily) => {
                       if(tableFamily && tableFamily!=null){
                         this.tableOpeningFamily = tableFamily;
-                        this.evaluateTableFamilyAndSubscribe();
+                        this.evaluateTableFamilyAndSubscribeOrders();
                         this.events.unsubscribe('FoundTableFamily');
                       }else{
                         this.nav.setRoot(HomePage);
@@ -76,15 +76,16 @@ export class TableOpeningLandingPage {
                 }
   }
 
-  evaluateTableFamilyAndSubscribe(){
-    if(this.tableOpeningFamily.hostUserId == this.tableOpened.userId){
-      this.host =true;
-      this.tableProvider.subscribeToCurrentTableOpeningFamily().subscribe( res =>{
-        if(res){
-          this.tableOpeningFamily=res;
+  evaluateTableFamilyAndSubscribeOrders(){
+    this.tableProvider.subscribeToCurrentTableOpeningFamily().subscribe( res =>{
+      if(res){
+        this.tableOpeningFamily=res;
+        if(this.tableOpeningFamily.hostUserId == this.tableOpened.userId){
+          this.host =true;
         }
-      });
-    }
+      }
+    });
+    this.orderProvider.getOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.tableOpened.orders= ordersToPay);
   }
 
   shareTableQR(){
@@ -220,7 +221,6 @@ export class TableOpeningLandingPage {
 
     closeTableWithOutOrders(){
     this.user.hasTableOpened = false;
-    console.log("mi mesa",this.tableOpened);
 
           this.userProvider.update(this.user)
 

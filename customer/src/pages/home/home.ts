@@ -112,17 +112,11 @@ export class HomePage {
       this.user = userProvider.getCurrentUser();
      
       //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
-      
-
-
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
       this.user = userProvider.getCurrentUser();
-
-
         //Agarrar el table openingn y despues mandar al langing page
           let openedTableFamily = tableProvider.getCurrentTableOpeningFamily();
-
         if (openedTableFamily){
             loading.dismiss();
           if(openedTableFamily!=null){

@@ -20,7 +20,6 @@ export class TableProvider {
   private userName: string;
   private tableOpeningCollection: AngularFirestoreCollection<TableOpening>;
   private tableFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
-  private tableFamilyArray: Array<TableOpening>;
   private tableCollection: AngularFirestoreCollection<Table>;
   tables: Observable<Table>;
   tablesOpening: Observable<TableOpening>;
@@ -75,13 +74,9 @@ export class TableProvider {
     tableOpening.closedAt = closedAt;
     this.updateTableFamilyWithTableOpening(tableOpening, store);
     let data = JSON.parse(JSON.stringify(tableOpening));
+    this.setCurrentTableOpeningFamily(null);
+    this.setCurrentTableOpening(null);
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
-  }
-
-
-
-  getAllTableOpeningsFromFamilyArray(){
-   return this.tableFamilyArray;
   }
 
   getThisUsersTableOpeningInFamily(){
@@ -177,7 +172,7 @@ export class TableProvider {
     this.returnAllOpenedTableFamily().take(1).subscribe(tablesFamily => {
       for (let table of tablesFamily) {
         for (let opening of table.tableOpenings) {
-          if (this.userId == opening.userId) {
+          if (this.userId == opening.userId && !opening.closed) {
             this.setCurrentTableOpeningFamily(table);
             this.events.publish("FoundTableFamily", table);
             return;
@@ -305,31 +300,37 @@ export class TableProvider {
   }
 
   updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store) {
+    this.getTableFamily(tableOpening.storeId, tableOpening.tableNumber).take(1).subscribe(res => {
+
+      let tableFamiliArray = res;
       let closed = true;
       let totalToPay = 0;
       let changeHost = false;
-        if(this.currentTableFamily.hostUserId == tableOpening.userId &&this.currentTableFamily.tableOpenings.length>1){
+      if (tableFamiliArray.length == 1) {
+        if(tableFamiliArray[0].hostUserId == tableOpening.userId && tableFamiliArray[0].tableOpenings.length>1){
           changeHost = true;
         }
-        for (let to of this.currentTableFamily.tableOpenings) {
+        for (let to of tableFamiliArray[0].tableOpenings) {
           if (to.userId == tableOpening.userId) {
             totalToPay += tableOpening.totalToPay;
             to.closed = tableOpening.closed;
           }
           if(changeHost){
               if(!to.closed){
-                this.currentTableFamily.hostUserId = to.userId;
+                tableFamiliArray[0].hostUserId = to.userId;
               }
           }
           closed = closed && to.closed;
         }
-        this.currentTableFamily.closed = closed;
-        this.currentTableFamily.totalToPay = totalToPay;
+        tableFamiliArray[0].closed = closed;
+        tableFamiliArray[0].totalToPay = totalToPay;
         if (closed && store != null) {
           this.setTableFree(store, tableOpening.tableNumber);
         }
-        let data = JSON.parse(JSON.stringify(this.currentTableFamily));
-        return this.afs.doc('tableOpeningFamily/' + this.currentTableFamily.id).update(data);
+        let data = JSON.parse(JSON.stringify(tableFamiliArray[0]));
+        return this.afs.doc('tableOpeningFamily/' + tableFamiliArray[0].id).update(data);
+      }
+    });
   }
 
   updateTableOpeningFamily(tableOpeningFamily: TableOpeningFamily) {
