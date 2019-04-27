@@ -145,7 +145,7 @@ export class MapPage {
     controlUI.style.backgroundColor = '#fff';
     controlUI.style.minWidth = '40px';
     controlUI.style.minHeight = '40px';
-    controlUI.style.backgroundImage = ' url(assets/icon/my_location_black_192x192.png)';
+    controlUI.style.backgroundImage = ' url(assets/icon/icons8-hunt-50.png)';
     controlUI.style.backgroundSize ='cover';
     controlUI.style.border = '2px solid #fff';
     controlUI.style.borderRadius = '50%';
