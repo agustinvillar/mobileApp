@@ -98,13 +98,10 @@ export class CheckoutPage {
         totalToPay +=  Number(extra.price);
       }
     }
-    
-    console.log("cart total 3",  totalToPay);
     try{ 
       this.address = ""+this.tableOpening.tableNumber;
       totalToPay += Number(this.cart.total);
       this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined);
-      totalToPay +=this.cart.total;
       this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay);
     }catch(err){
       console.log("mi error al agregar orden", err);

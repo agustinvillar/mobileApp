@@ -50,13 +50,11 @@ export class CloseTableCheckoutPage {
             public paymentProvider: PaymentProvider) {
               this.tableOpening = this.navParasm.get('tableOpening');
               this.tableFamily = this.navParasm.get('tableFamily');
-              console.log("mi table family", this.tableFamily);
               this.totalToPay = this.calculateTotalToPay(this.tableOpening);
               this.store = this.navParasm.get('store');
               this.propina = 10;
               this.extrasTotal= 0;
               this.user = userProvider.getCurrentUser();
-              console.log("cart total 3",  this.totalToPay);
               this.totalToPayWithPropina = this.totalToPay;
               this.propinaCalcuada = 0;
               this.segmentChanged();
@@ -269,7 +267,6 @@ export class CloseTableCheckoutPage {
       if (data != null){
         if (this.promotionalCode == undefined){
           this.promotionalCode = data;
-          console.log('codigo ', this.promotionalCode);
           if (this.promotionalCode.discountNumber != 0){
             this.discountAmmount = this.promotionalCode.discountNumber;
             this.totalToPay = this.totalToPay-this.promotionalCode.discountNumber;

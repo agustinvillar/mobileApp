@@ -72,7 +72,7 @@ export class TableProvider {
     let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     tableOpening.closed = true;
     tableOpening.closedAt = closedAt;
-    this.updateTableFamilyWithTableOpening(tableOpening, store);
+    this.updateTableFamilyWithTableOpening(tableOpening, store, 0);
     let data = JSON.parse(JSON.stringify(tableOpening));
     this.setCurrentTableOpeningFamily(null);
     this.setCurrentTableOpening(null);
@@ -140,14 +140,10 @@ export class TableProvider {
   }
 
   getTableByShortCode(code: string) {
-    console.log("le code entrar");
     this.returnAllOpenedTableFamily().take(1).subscribe(tablesFamily => {
       for (let table of tablesFamily) {
-        console.log("le code if", table.shortCode);
-        console.log("le code if", code);
         if(table.shortCode == code){
           this.getTableByCode(table.tableNumberId, table.storeId, table);  
-          console.log("le code");
         }
       }
     });
@@ -217,7 +213,6 @@ export class TableProvider {
   }
 
   registerTableOpeningFamily(store: Store, tableOpening: TableOpening, tableOpeningFamily: TableOpeningFamily) {
-    console.log("Im creating tof");
     tableOpening.totalToPay = 0;
     tableOpening.waiterNeeded = false;
     let data;
@@ -254,7 +249,6 @@ export class TableProvider {
     return this.tableFamilyCollection.snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as TableOpeningFamily;
-        console.log("mis tableOpeningFamily", data);
         const id = a.payload.doc.id;
         return { id, ...data };
       });
@@ -290,7 +284,7 @@ export class TableProvider {
 
   setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number) {
     tableOpening.totalToPay += totalToPay;
-    this.updateTableFamilyWithTableOpening(tableOpening, null);
+    this.updateTableFamilyWithTableOpening(tableOpening, null, totalToPay);
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
@@ -299,12 +293,11 @@ export class TableProvider {
       return this.getTableFamilyFromId(this.currentTableFamily.id);
   }
 
-  updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store) {
+  updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store, totalToPay: number) {
     this.getTableFamily(tableOpening.storeId, tableOpening.tableNumber).take(1).subscribe(res => {
 
       let tableFamiliArray = res;
       let closed = true;
-      let totalToPay = 0;
       let changeHost = false;
       if (tableFamiliArray.length == 1) {
         if(tableFamiliArray[0].hostUserId == tableOpening.userId && tableFamiliArray[0].tableOpenings.length>1){
@@ -312,7 +305,6 @@ export class TableProvider {
         }
         for (let to of tableFamiliArray[0].tableOpenings) {
           if (to.userId == tableOpening.userId) {
-            totalToPay += tableOpening.totalToPay;
             to.closed = tableOpening.closed;
           }
           if(changeHost){
@@ -328,10 +320,10 @@ export class TableProvider {
           tableFamiliArray[0].closedAt = closedAt;
           tableFamiliArray[0].closed = closed;
         }
-        tableFamiliArray[0].totalToPay = totalToPay;
         if (closed && store != null) {
           this.setTableFree(store, tableOpening.tableNumber);
         }
+        tableFamiliArray[0].totalToPay += totalToPay;
         let data = JSON.parse(JSON.stringify(tableFamiliArray[0]));
         return this.afs.doc('tableOpeningFamily/' + tableFamiliArray[0].id).update(data);
       }

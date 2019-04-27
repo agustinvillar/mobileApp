@@ -64,6 +64,8 @@ export class HomePage {
   userPosition: any;
   storeType: string = 'resto';
   scannedCode = null;
+  clickedScanCode = false;
+  clickedInputCode = false;
   tables: Array<Table>;
 
   //lisf of filters applied
@@ -145,7 +147,6 @@ export class HomePage {
     }
 
     openTable(table){
-      console.log("mi table es", table);
       let store:any;
       this.storeProvider.get(table.storeId).take(1).subscribe( store => {
         let result = this.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
@@ -228,8 +229,6 @@ export class HomePage {
     }
 
     setFilteredItems() {
-      console.log("items ,",this.items);
-      console.log("filter ,",this.searchTerm);
       this.items = this.storeProvider.filterItems(this.searchTerm);
     }
 
@@ -317,9 +316,6 @@ export class HomePage {
       let filterModal = this.modalCtrl.create(FiltersPage, {hasAvailabilityFilter: this.hasAvailabilityFilter,
         isOpenFilter: this.isOpenFilter, orderFilter: this.orderFilter} );
         filterModal.onDidDismiss(data => {
-          console.log(data);
-          console.log(this.stores);
-
           if (data != null)
           {
             this.resetChipFilters();
@@ -330,7 +326,6 @@ export class HomePage {
                 this.hasAvailabilityFilter = true;
                 if (data.open){
                   this.isOpenFilter = true;
-                  console.log(this.stores);
                   this.storesInList = this.stores.filter((store) => {
                     return (store.hasAvailability == data.availability && this.storeIsOpen(store.open,store.closes));
                   })
@@ -792,7 +787,7 @@ export class HomePage {
       }
 
      scanCode(){
-       this.events.subscribe('foundTableToOpenQR', (table) => {
+ this.events.subscribe('foundTableToOpenQR', (table) => {
         if(table && table!=null){
           this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
            if(table.isBusy && this.tableOpeningFamily==null){
@@ -803,10 +798,18 @@ export class HomePage {
               showConfirmButton: true,
             });
            }else{
-            console.log("estoy entrando a unirme a la mesa");
             this.openTable(table);
            }
+        }else{
+          Swal({
+            type: 'warning',
+            title: 'El codigo que ingresaste no es valido',
+            text: 'Vuelve a intentarlo y espera unos segundos',
+            showConfirmButton: true,
+          });
         }
+        this.clickedScanCode = false;
+        this.clickedInputCode = false;
         this.events.unsubscribe('foundTableToOpenQR');
       });
 
@@ -820,6 +823,8 @@ export class HomePage {
         cancelButtonText: 'ingresar codigo',
         cancelButtonColor: '#f14c13',
       }).then((result) => {
+        if(!this.clickedScanCode){
+          this.clickedScanCode = true;
         if (result.value) {
           this.barcodeScanner.scan().then(barcodeData => {
             if(barcodeData.text){
@@ -847,20 +852,27 @@ export class HomePage {
                   text: 'Cancel',
                   role: 'cancel',
                   handler: data => {
-                   
+                    this.clickedScanCode = false;
+                    this.clickedInputCode = false;
                   }
                 },
                 {
                   text: 'Ingresar',
                   handler: data => {
-                    this.tableProvider.getTableByShortCode(data.Codigo);
+                    if(!this.clickedInputCode){
+                      this.clickedInputCode = true;
+                      this.tableProvider.getTableByShortCode(data.Codigo);
+                    }
+                  
                   }
                 }
               ]
             });
             alert.present();
         }
+      }
       });
+       
       }
 
       // storeTypeChanged(ev: any ){

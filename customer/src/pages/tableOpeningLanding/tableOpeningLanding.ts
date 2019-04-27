@@ -52,14 +52,10 @@ export class TableOpeningLandingPage {
               public tableProvider: TableProvider,public events: Events, public storeProvider: StoreProvider, public toastCtrl: ToastController) {
                 this.store = this.navParasm.get('store');             
                 this.tableOpened = this.navParasm.get('tableOpening');
-                console.log("mi mesa",this.tableOpened);
-                // tableProvider.getCurrentTableOpeningFireBase(this.tableOpened).subscribe(result=> this.tableOpened = result);
-                
                 this.user = userProvider.getCurrentUser();
                 this.user.hasTableOpened = true;
                 userProvider.update(this.user);
                 this.tableOpeningFamily=tableProvider.getCurrentTableOpeningFamily();
-
                 if(this.tableOpeningFamily && this.tableOpeningFamily!=null){
                   this.evaluateTableFamilyAndSubscribeOrders();
                 }else{
@@ -68,6 +64,7 @@ export class TableOpeningLandingPage {
                       if(tableFamily && tableFamily!=null){
                         this.tableOpeningFamily = tableFamily;
                         this.evaluateTableFamilyAndSubscribeOrders();
+                        this.orderProvider.getOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.tableOpened.orders= ordersToPay);
                         this.events.unsubscribe('FoundTableFamily');
                       }else{
                         this.nav.setRoot(HomePage);
@@ -85,7 +82,6 @@ export class TableOpeningLandingPage {
         }
       }
     });
-    this.orderProvider.getOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.tableOpened.orders= ordersToPay);
   }
 
   shareTableQR(){
@@ -120,7 +116,6 @@ export class TableOpeningLandingPage {
     {
       this.store = this.storeProvider.getStoreInUse();
     }
-    console.log(this.store)
     this.nav.push(CategoriesPage, {store: this.store, isTakeAway: false});
   }
 
