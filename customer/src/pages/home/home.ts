@@ -56,6 +56,7 @@ export class HomePage {
   tablesOpened: Array<TableOpening>;
   userPosition: any;
   storeType: string = 'resto';
+  listWithFilter: any;
 
   //lisf of filters applied
   isOpenFilter: boolean = false;
@@ -506,15 +507,21 @@ export class HomePage {
         //this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
         // set val to the value of the searchbar
         let val = ev.target.value;
+        this.searchTerm = val;
+        console.log("my search term", this.searchTerm);
         // if the value is an empty string don't filter the items
         if (val && val.trim() != '') {
-          this.storesInList = this.stores.filter((store) => {
+          if( this.storesInList==undefined || this.storesInList.length==0){
+            this.storesInList = this.stores;
+          }
+          this.storesInList =  this.storesInList.filter((store) => {
            
             return (store.name.toLowerCase().indexOf(val.toLowerCase()) > -1 );
           });
         }
         else{
-          this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
+          this.applyFilterByActiveChip();
+          this.searchTerm = "";
         }
         //
         this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
@@ -522,7 +529,8 @@ export class HomePage {
       }
 
       onCancelSearch( ev:any){
-        this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
+        this.searchTerm = "";
+        this.applyFilterByActiveChip();
       }
 
       doRefresh(refresher) {
@@ -567,6 +575,7 @@ export class HomePage {
         }else{
           this.resetSortActive();
         }
+        this.searchOnFilter();
       }
 
 
@@ -586,7 +595,7 @@ export class HomePage {
         }else{
           this.resetSortActive();
         }
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
+        this.searchOnFilter();
       }
 
       orderByRating(){
@@ -606,6 +615,7 @@ export class HomePage {
         }else{
           this.resetSortActive();
         }
+        this.searchOnFilter();
       }
 
       onlyOpen(){
@@ -625,6 +635,7 @@ export class HomePage {
         }else{
           this.resetSortActive();
         }
+        this.searchOnFilter();
       }
 
       onlyAvailable(){
@@ -645,6 +656,7 @@ export class HomePage {
         }else{
           this.resetSortActive();
         }
+        this.searchOnFilter();
       }
 
       onlyTakeAway(){
@@ -665,6 +677,7 @@ export class HomePage {
         }else{
           this.resetSortActive();
         }
+        this.searchOnFilter();
       }
 
       OrderByCeliac(){
@@ -685,7 +698,7 @@ export class HomePage {
         }else{
           this.resetSortActive();
         }
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
+        this.searchOnFilter();
       }
 
       OrderByHypertense(){
@@ -706,6 +719,7 @@ export class HomePage {
         }else{
           this.resetSortActive();
         }
+        this.searchOnFilter();
       }
 
       OrderByDiabetic(){
@@ -716,6 +730,70 @@ export class HomePage {
           return (store.isDiabetic);
         });
         this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
+      }
+
+     searchOnFilter(){
+      if (this.searchTerm && this.searchTerm.trim() != '') {
+          this.storesInList =  this.storesInList.filter((store) => {
+            return (store.name.toLowerCase().indexOf(this.searchTerm.toLowerCase()) > -1 );
+          });
+        }
+      }
+     
+
+      applyFilterByActiveChip(){
+        
+        switch(this.activeChipFilter) { 
+          case "": { 
+            this.storesInList = this.stores;
+             break; 
+          } 
+          case "star": { 
+            this.activeChipFilter = ""; 
+            this.orderByRatingQuick();
+             break; 
+          } 
+          case "close": { 
+            this.activeChipFilter = ""; 
+            this.orderByCloserQuick();
+            break; 
+          } 
+          case "open": { 
+            this.activeChipFilter = ""; 
+            this.onlyOpenQuick();
+            break; 
+          } 
+          case "available": { 
+            this.activeChipFilter = ""; 
+            this.onlyAvailableQuick();
+            break; 
+          } 
+          case "ta": { 
+            this.activeChipFilter = "";
+            this.onlyTakeAwayQuick();
+            break; 
+          } 
+          case "celiac": { 
+            this.activeChipFilter = "";
+            this.OrderByCeliacQuick();
+            break; 
+          } 
+          case "diabetic": { 
+            this.activeChipFilter = "";
+            this.OrderByDiabeticQuick();
+            break; 
+          } 
+          case "hyper": { 
+            this.activeChipFilter = "";
+            this.OrderByHypertenseQuick();
+            break; 
+          } 
+          default: { 
+              this.storesInList = this.stores;
+             break; 
+          }
+       } 
+
       }
 
       resetSortActive(){
