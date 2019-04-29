@@ -64,6 +64,7 @@ export class UserProvider {
   }
 
   logout() {
+    this.destroyProviders();
     return this.afAuth.auth.signOut();
   }
 
@@ -153,6 +154,16 @@ console.log('auth user ', this.authUser);
     //this.tableMovementsProvider.init(authData.uid);
     this.bookingProvider.init(authData.uid);
     this.notificationProvider.init(authData.uid);
+  }
+
+  destroyProviders(){
+    this.cartProvider.clearCart();
+    this.orderProvider.destroy();
+    this.tableProvider.destroy();
+    this.takeAwayProvider.destroy();
+    this.paymentProvider.destroy();
+    this.notificationProvider.destroy();
+    this.bookingProvider.destroy();
   }
 
   // login with facebook

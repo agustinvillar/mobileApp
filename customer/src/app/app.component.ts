@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -108,7 +108,7 @@ export class MyApp {
   constructor(public platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
               public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
               public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM, public firebase: Firebase,
-            public toastCtrl: ToastController, public msgService: MessagingProvider) {
+            public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController) {
     platform.ready().then(() => {
       this.isLoggedIn = false;
       statusBar.styleDefault();
@@ -130,6 +130,7 @@ export class MyApp {
             if (user) {
                 if (this.isLoggedIn == false){
                 // set current user
+                this.menuCtrl.swipeEnable(true);
                 this.isLoggedIn = true;
                 try {
                   this.msgService.initializeFirebase(user.id);
@@ -266,6 +267,7 @@ initializeFirebaseIOS() {
   // logout
   logout() {
     this.userProvider.logout().then(() => {
+      this.user = null;
       this.unSubNoti();
     });
   }

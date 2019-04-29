@@ -18,7 +18,10 @@ export class PaymentProvider {
     this.paymentCollection = this.afs.collection<Payment>('payments',
       ref => ref.where('userId', '==', this.userId).orderBy('paymentDate', 'desc'));
   }
-
+  destroy(){
+    this.userId = "";
+    this.paymentCollection = null;
+  }
   add(user: User, tableOpening: TableOpening) {
     let now = moment();
     let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
