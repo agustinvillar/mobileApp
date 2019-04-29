@@ -40,9 +40,12 @@
           <br><br>
           <ion-badge *ngIf="store.hasAvailability == true" color="#69BB7B"  >Tiene Disponibilidad</ion-badge>
           <ion-badge *ngIf="store.hasAvailability == false" color="red"  >Sin Disponibilidad de Momento</ion-badge>
-
+          <div class="pull-right">
+            <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
+            <ion-icon name="ios-heart-outline" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
+          </div>
         </div>
-
+        <br>
         <div class="line" margin-top margin-bottom></div>
 
         <div *ngIf="store.isTakeAway">
