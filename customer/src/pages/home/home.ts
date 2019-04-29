@@ -109,12 +109,10 @@ export class HomePage {
           if (openedTable != undefined && openedTable != null){
             this.storeProvider.getStore(openedTable.storeId);
             tableProdiver.setCurrentTableOpening(openedTable);
-            console.log("Redirigiendo al landingPage desde Home",openedTable);
             this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
           }
         });
       }
-      console.log("verificado por mail : " , userProvider.isMailVerified());
 
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
@@ -179,8 +177,6 @@ export class HomePage {
     }
 
     setFilteredItems() {
-      console.log("items ,",this.items);
-      console.log("filter ,",this.searchTerm);
       this.items = this.storeProvider.filterItems(this.searchTerm);
     }
 
@@ -268,8 +264,6 @@ export class HomePage {
       let filterModal = this.modalCtrl.create(FiltersPage, {hasAvailabilityFilter: this.hasAvailabilityFilter,
         isOpenFilter: this.isOpenFilter, orderFilter: this.orderFilter} );
         filterModal.onDidDismiss(data => {
-          console.log(data);
-          console.log(this.stores);
 
           if (data != null)
           {
@@ -281,7 +275,6 @@ export class HomePage {
                 this.hasAvailabilityFilter = true;
                 if (data.open){
                   this.isOpenFilter = true;
-                  console.log(this.stores);
                   this.storesInList = this.stores.filter((store) => {
                     return (store.hasAvailability == data.availability && this.storeIsOpen(store.open,store.closes));
                   })
@@ -381,10 +374,6 @@ export class HomePage {
               this.stores[key].isFav = this.user.favorites.includes(value.id);
             }
             categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
-
-            console.log("distancia ,",this.stores[key].distanceFromUser <= 0.1);
-
-            console.log("disponible ,",this.stores[key].hasAvailability == true);
 
           });
 
@@ -508,7 +497,6 @@ export class HomePage {
         // set val to the value of the searchbar
         let val = ev.target.value;
         this.searchTerm = val;
-        console.log("my search term", this.searchTerm);
         // if the value is an empty string don't filter the items
         if (val && val.trim() != '') {
           if( this.storesInList==undefined || this.storesInList.length==0){
