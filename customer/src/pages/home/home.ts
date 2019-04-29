@@ -862,6 +862,7 @@ export class HomePage {
                     if(!this.clickedInputCode){
                       this.clickedInputCode = true;
                       this.tableProvider.getTableByShortCode(data.Codigo);
+                      this.clickedScanCode = false;
                     }
                   
                   }

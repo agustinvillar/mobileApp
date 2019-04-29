@@ -11,6 +11,7 @@ export class TableOpeningFamily {
   openedAt?: string;
   closedAt?: string;
   guestQuantity?: number;
+  activeGuestQuantity?: number;
   shareTableQr?:string;
   totalToPay?:number;
   tableNumberId?:number;
