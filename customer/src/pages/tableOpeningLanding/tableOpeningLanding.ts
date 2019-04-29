@@ -75,6 +75,7 @@ export class TableOpeningLandingPage {
   }
 
   evaluateTableFamilyAndSubscribeOrders(){
+   
     this.currentFamilyPeopleCount = this.tableOpeningFamily.tableOpenings.length;
     this.tableProvider.subscribeToCurrentTableOpeningFamily().subscribe( res =>{
       if(res){
@@ -94,7 +95,6 @@ export class TableOpeningLandingPage {
           });
           this.currentFamilyPeopleCount = lengthTableOpenings;
         }
-
       }
     });
   }
@@ -146,41 +146,50 @@ export class TableOpeningLandingPage {
       this.store = this.storeProvider.getStoreInUse();
     }
     this.checkIfPendingOrders(this.tableOpened);
-    if(this.countNotServed>0){
-      Swal({
-        type: 'warning',
-        title: 'Alguno de sus pedidos no ha sido servido aun',
-        showCancelButton: true,
-        showConfirmButton: true,
-        reverseButtons: true,
-        cancelButtonText: 'Cancelar',
-        cancelButtonColor: '#f14c13',
-        confirmButtonColor: '#4abdac',
-        confirmButtonText: 'Continuar',
-      }).then((result) => {
-        if(result.value){
-          if(this.countTotalOrders!=this.countNotServed){
-           this.presentCloseTableQuestionSwal();
-          }else{
-           this.presentNoConsumptionSwal();
+    this.events.subscribe("loadedOrdersReadyToClose", () => {
+      if(this.countNotServed>0){
+        Swal({
+          type: 'warning',
+          title: 'Alguno de sus pedidos no ha sido servido aun',
+          showCancelButton: true,
+          showConfirmButton: true,
+          reverseButtons: true,
+          cancelButtonText: 'Cancelar',
+          cancelButtonColor: '#f14c13',
+          confirmButtonColor: '#4abdac',
+          confirmButtonText: 'Continuar',
+        }).then((result) => {
+          if(result.value){
+            if(this.countTotalOrders!=this.countNotServed){
+             this.presentCloseTableQuestionSwal();
+            }else{
+             this.presentNoConsumptionSwal();
+            }
           }
-        }
-      });
-    }else{
-      if(this.countTotalOrders){
-       this.presentCloseTableQuestionSwal();
+        });
       }else{
-       this.presentNoConsumptionSwal();
+        if(this.countTotalOrders){
+         this.presentCloseTableQuestionSwal();
+        }else{
+         this.presentNoConsumptionSwal();
+        }
       }
-    }
+      this.events.unsubscribe("loadedOrdersReadyToClose");
+    });
   }
-  checkIfPendingOrders(tableOpening:TableOpening){
+checkIfPendingOrders(tableOpening:TableOpening){
+    this.orderProvider.getOrdersForTable(tableOpening).take(1).subscribe((orders)=> {
+      tableOpening.orders = orders;
       for(let i = 0; i < tableOpening.orders.length; i++){
         if(tableOpening.orders[i].status!="servido"){
           this.countNotServed++;
         }
         this.countTotalOrders++;
+        if(i ==tableOpening.orders.length-1){
+          this.events.publish("loadedOrdersReadyToClose");
+        }
       }
+    });
   }
 
   presentCloseTableQuestionSwal(){

@@ -72,7 +72,7 @@ export class TableProvider {
     let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     tableOpening.closed = true;
     tableOpening.closedAt = closedAt;
-    this.updateTableFamilyWithTableOpening(tableOpening, store, 0);
+    this.updateTableFamilyWithTableOpening(tableOpening, store, 0, false);
     let data = JSON.parse(JSON.stringify(tableOpening));
     this.setCurrentTableOpeningFamily(null);
     this.setCurrentTableOpening(null);
@@ -217,23 +217,28 @@ export class TableProvider {
     tableOpening.waiterNeeded = false;
     let data;
     this.storeProvider.currentStore = store;
+   
     let table = this.storeProvider.findTableInStoreById(tableOpening.tableNumber);
     if (table) {
       if (tableOpeningFamily != null) {
-        tableOpeningFamily.tableOpenings[tableOpeningFamily.tableOpenings.length] =
-          { tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, userName: this.userName};  
-        let alreadyInList = false;
-        for(let to of tableOpeningFamily.tableOpenings){
-          if(to.userId == tableOpening.userId){ alreadyInList = true;}
-        }
-        if(!alreadyInList && tableOpeningFamily.guestQuantity<tableOpeningFamily.tableOpenings.length){
-          tableOpeningFamily.guestQuantity = tableOpeningFamily.tableOpenings.length;
-        }  
-        tableOpeningFamily.activeGuestQuantity++;
-        this.setCurrentTableOpeningFamily(tableOpeningFamily);
-        this.updateTableOpeningFamily(tableOpeningFamily);
+        tableOpeningFamily =  this.getTableFamilyFromId(tableOpeningFamily.id).take(1).subscribe( res => {
+          tableOpeningFamily = res;
+          tableOpeningFamily.tableOpenings[tableOpeningFamily.tableOpenings.length] =
+          { tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, userName: this.userName, totalToPay: 0};  
+          let alreadyInList = false;
+          for(let to of tableOpeningFamily.tableOpenings){
+            if(to.userId == tableOpening.userId){ alreadyInList = true;}
+          }
+          if(!alreadyInList && tableOpeningFamily.guestQuantity<tableOpeningFamily.tableOpenings.length){
+            tableOpeningFamily.guestQuantity = tableOpeningFamily.tableOpenings.length;
+          }  
+          tableOpeningFamily.activeGuestQuantity++;
+          this.setCurrentTableOpeningFamily(tableOpeningFamily);
+          this.updateTableOpeningFamily(tableOpeningFamily);
+        });
+
       } else {
-        let tableOpenings = [{ tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId }];
+        let tableOpenings = [{ tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, totalToPay: 0}];
         data = JSON.parse(JSON.stringify(tableOpenings));
         return this.afs.collection<TableOpeningFamily>('tableOpeningFamily').add({
           storeId: store.id,
@@ -294,7 +299,7 @@ export class TableProvider {
 
   setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number) {
     tableOpening.totalToPay += totalToPay;
-    this.updateTableFamilyWithTableOpening(tableOpening, null, totalToPay);
+    this.updateTableFamilyWithTableOpening(tableOpening, null, totalToPay, false);
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
@@ -303,11 +308,12 @@ export class TableProvider {
       return this.getTableFamilyFromId(this.currentTableFamily.id);
   }
 
-  updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store, totalToPay: number) {
+  updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store, totalToPay: number, changeTotalToPay:boolean) {
     this.getTableFamily(tableOpening.storeId, tableOpening.tableNumber).take(1).subscribe(res => {
       let tableFamiliArray = res;
       let closed = true;
       let changeHost = false;
+      tableFamiliArray[0].totalToPay = 0;
       if (tableFamiliArray.length == 1) {
         if(tableFamiliArray[0].hostUserId == tableOpening.userId && tableFamiliArray[0].tableOpenings.length>1 
           && tableOpening.closed){
@@ -317,8 +323,15 @@ export class TableProvider {
           tableFamiliArray[0].activeGuestQuantity--;
         }
         for (let to of tableFamiliArray[0].tableOpenings) {
-          if (to.userId == tableOpening.userId && tableOpening.closed && !to.closed) {
-            to.closed = tableOpening.closed;
+          if (to.userId == tableOpening.userId) {
+            if(tableOpening.closed && !to.closed){
+              to.closed = tableOpening.closed;
+            }
+            if(changeTotalToPay){
+              to.totalToPay= totalToPay;
+            }else{
+              to.totalToPay += totalToPay;
+            }
           }
           if(changeHost){
               if(!to.closed){
@@ -326,18 +339,20 @@ export class TableProvider {
               }
           }
           closed = closed && to.closed;
+          tableFamiliArray[0].totalToPay += to.totalToPay;
         }
         if(closed){
           let now = moment();
           let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
           tableFamiliArray[0].closedAt = closedAt;
           tableFamiliArray[0].closed = closed;
+        }else{
+          this.setCurrentTableOpeningFamily(tableFamiliArray[0]);
         }
         if (closed && store != null) {
           this.setTableFree(store, tableOpening.tableNumber);
         }
-        console.log(tableFamiliArray[0].totalToPay);
-        tableFamiliArray[0].totalToPay += totalToPay;
+        
         let data = JSON.parse(JSON.stringify(tableFamiliArray[0]));
         return this.afs.doc('tableOpeningFamily/' + tableFamiliArray[0].id).update(data);
       }

@@ -5,4 +5,5 @@ export class TableOpeningRef {
   userName?:string;
   closed?:boolean; 
   userId?:string;
+  totalToPay?:number;
 }
