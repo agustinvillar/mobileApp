@@ -40,6 +40,7 @@ export class TableOpeningPage {
   freeTables : any;
   tableOpening: TableOpening;
   simpleColumns : any;
+  openTableClicked: boolean;
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
   public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider) {
@@ -48,6 +49,7 @@ export class TableOpeningPage {
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
+    this.openTableClicked = false;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
     this.freeTables = storeProvider.getFreeTablesComplete(this.store);
     this.simpleColumns = [
@@ -77,32 +79,35 @@ export class TableOpeningPage {
   }
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store){
-    if(this.cartProvider.calculateItemsCount()>0){
-      Swal({
-          title: "Abrir Mesa?",
-          text: "Tiene pedidos sin hacer en su carrito, si continua seran eliminados!",
-          type: "warning",
-          showCancelButton: true,
-          confirmButtonClass: "btn-danger",
-          confirmButtonText: "Continuar",
-          cancelButtonText: "Cancelar",
-          cancelButtonColor: '#f14c13',
-          confirmButtonColor: '#4abdac',
-        }
-
-      ).then(isConfirm =>  {
-        if(isConfirm.value){
-          this.cartProvider.emptyCart();
-          for  (let i = 0; i < this.cart.stores.length ; i++){
-            this.cart.stores[i].subTotal = 0;
+    if(!this.openTableClicked){
+      this.openTableClicked = true;
+      if(this.cartProvider.calculateItemsCount()>0){
+        Swal({
+            title: "Abrir Mesa?",
+            text: "Tiene pedidos sin hacer en su carrito, si continua seran eliminados!",
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonClass: "btn-danger",
+            confirmButtonText: "Continuar",
+            cancelButtonText: "Cancelar",
+            cancelButtonColor: '#f14c13',
+            confirmButtonColor: '#4abdac',
           }
-          this.openTable(store);
-        }else{
-          this.nav.setRoot(CartPage);
-        }
-      });
-    }else{
-      this.openTable(store);
+  
+        ).then(isConfirm =>  {
+          if(isConfirm.value){
+            this.cartProvider.emptyCart();
+            for  (let i = 0; i < this.cart.stores.length ; i++){
+              this.cart.stores[i].subTotal = 0;
+            }
+            this.openTable(store);
+          }else{
+            this.nav.setRoot(CartPage);
+          }
+        });
+      }else{
+        this.openTable(store);
+      }
     }
 }
   // shows resto details
