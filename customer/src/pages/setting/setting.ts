@@ -3,6 +3,7 @@ import { NavController,LoadingController, ToastController } from 'ionic-angular'
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
+import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import { HomePage } from "../home/home";
 import * as firebase from 'firebase';
 
@@ -49,6 +50,10 @@ export class SettingPage {
   // choose file for upload
   chooseFile() {
     document.getElementById('avatar').click();
+  }
+
+  seeMyReceipts(){
+   this.nav.push(ModalReceiptsPage);
   }
 
   // upload thumb for item

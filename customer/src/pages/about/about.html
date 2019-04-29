@@ -23,9 +23,9 @@
           </div>
 
           <div class="pull-right" text-right>
-            <div *ngIf="store.rating > 3.5" class="ratingGreen round">{{ store.rating }}</div>
-            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">{{ store.rating }}</div>
-            <div *ngIf="store.rating <= 2  && store.rating > 0"  class="ratingRed round">{{ store.rating }}</div>
+            <div *ngIf="store.rating > 3.5" class="ratingGreen round"><ion-icon name="ios-star" color="green"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }} </div>
+            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round"><ion-icon name="ios-star" color="yellow"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
+            <div *ngIf="store.rating <= 2  && store.rating > 0"  class="ratingRed round"><ion-icon name="ios-star" color="red"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
             <div *ngIf="store.rating == 0"  class="ratingNew round">Nuevo</div>
             <div>a {{ store.distanceFromUser }} km</div>
           </div>
@@ -40,12 +40,12 @@
           <br><br>
           <ion-badge *ngIf="store.hasAvailability == true" color="#69BB7B"  >Tiene Disponibilidad</ion-badge>
           <ion-badge *ngIf="store.hasAvailability == false" color="red"  >Sin Disponibilidad de Momento</ion-badge>
-          <div class="pull-right" margin-top>
-            <ion-icon name="ios-heart" color="primary" class ="text-1.6xPrimary" (click)="bookmark" [hidden]="!store.isFav"></ion-icon>
-            <ion-icon name="ios-heart-outline" color="primary" class ="text-1.6xPrimary" (click)="bookmark" [hidden]="store.isFav"></ion-icon>
+          <div class="pull-right">
+            <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
+            <ion-icon name="ios-heart-outline" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
           </div>
         </div>
-
+        <br>
         <div class="line" margin-top margin-bottom></div>
 
         <div *ngIf="store.isTakeAway">
@@ -161,6 +161,9 @@
 
             <div class="strong" margin-top><ion-icon name="people" color="primary">  </ion-icon>&nbsp;  Público</div>
             <div class="text-about">{{ store.publicInPlace }} </div>
+
+            <div *ngIf="store.culteryPrice" class="strong" margin-top><ion-icon name="ios-restaurant-outline" color="primary">  </ion-icon>&nbsp;  Costo de cubierto</div>
+            <div *ngIf="store.culteryPrice" class="text-about">${{ store.culteryPrice }} </div>
           </div>
         </ion-item>
         <ion-item *ngIf='store.isCeliac || store.isHyperTense || store.isDiabetic'>
@@ -175,13 +178,13 @@
           <br>
           <div class="strong" margin-top><ion-icon name="ios-star" color="primary">  </ion-icon>&nbsp;  Puntaje</div>
           <div *ngIf="store.rating > 3.5" class="text-about">
-            <span *ngIf="store.rating > 3.5" class="text-12xGreenBold pull-left" color="primary">{{ store.rating }}</span>&nbsp; de {{ store.feedbackCount }} votos
+            <span *ngIf="store.rating > 3.5" class="text-12xGreenBold pull-left" color="primary">{{ store.rating | number:'1.1-1' }}</span>&nbsp; de {{ store.feedbackCount }} votos
           </div>
           <div *ngIf="store.rating <= 3.5 && store.rating > 2"  class="text-about">
-            <span *ngIf="store.rating > 3.5" class="text-12xYellowBold pull-left" color="primary">{{ store.rating }}</span>&nbsp; de {{ store.feedbackCount }} votos
+            <span *ngIf="store.rating > 3.5" class="text-12xYellowBold pull-left" color="primary">{{ store.rating | number:'1.1-1' }}</span>&nbsp; de {{ store.feedbackCount }} votos
           </div>
           <div *ngIf="store.rating <= 2  && store.rating > 0"class="text-about">
-            <span *ngIf="store.rating > 3.5" class="text-12xRedBold pull-left" color="primary">{{ store.rating }}</span>&nbsp; de {{ store.feedbackCount }} votos
+            <span *ngIf="store.rating > 3.5" class="text-12xRedBold pull-left" color="primary">{{ store.rating | number:'1.1-1' }}</span>&nbsp; de {{ store.feedbackCount }} votos
           </div>
           <div *ngIf="store.rating == 0"  class="ratingNew round">Nuevo</div>
         </ion-item>

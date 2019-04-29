@@ -1,0 +1,72 @@
+<!--
+  Generated template for the ProfilePage page.
+
+  See http://ionicframework.com/docs/v2/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar color="primary">
+    <ion-title>Mis recibos</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+
+
+    <!-- <ion-fab right top style ="top: 10px;">
+      <button ion-fab mini outline (click)="openTable(storesToOpenTable[0])" >
+        Abrir
+      </button>
+    </ion-fab> -->
+<div *ngFor="let payment of myPayments">
+        <ion-card class="bg-image-receipt" *ngIf="payment.tableOpening" (click)="seeReceipt(payment)">
+
+              <div class="pull-left-receipt-img" *ngIf="payment.tableOpening.storeLogoImage">
+                <img src="{{payment.tableOpening.storeLogoImage}}">
+              </div>
+              <div class="pull-left-receipt-img" *ngIf="!payment.tableOpening.storeLogoImage">
+                <img src="assets/icon/logo-morfi-ISOTIPO-24x24-02.png">
+              </div>
+              <ion-item class="pull-left-receipt-text">
+                <span class="pull-left" style="font-size:5vw;">{{ payment.tableOpening.orders[0].store.name}} </span >
+                  <span class="pull-right" style="color: orangered; text-align:right;font-size:5vw;">$U {{ payment.totalToPay }}</span>
+                  <br>
+                <span class="pull-left-receipt-text-details">{{ this.formatDate(payment.paymentDate) }}, En mesa </span>
+              </ion-item>
+
+        </ion-card>
+        <ion-card class="bg-image-receipt" *ngIf="payment.taOpening" (click)="seeReceipt(payment)">
+              <div class="pull-left-receipt-img" *ngIf="payment.taOpening.storeLogoImage">
+                <img src="{{payment.taOpening.storeLogoImage}}">
+              </div>
+              <div class="pull-left-receipt-img" *ngIf="!payment.taOpening.storeLogoImage">
+                <img src="assets/icon/logo-morfi-ISOTIPO-24x24-02.png">
+              </div>
+              <ion-item class="pull-left-receipt-text">
+                <span class="pull-left" style="font-size:5vw;">{{ payment.taOpening.orders[0].store.name}}</span>
+                <span class="pull-right" style="color: orangered; text-align:right;font-size:5vw;">$U {{ payment.totalToPay }}</span>
+                <br>
+                <span  class="pull-left-receipt-text-details" >{{ this.formatDate(payment.paymentDate) }}, Take Away</span>
+            </ion-item>
+        </ion-card>
+  </div>
+  <ion-grid *ngIf="myPayments == undefined || myPayments.length == 0" style="height: 100%">
+    <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
+      <ion-icon class = "text-3x" name="ios-restaurant-outline" color = "green" ></ion-icon>
+      <br>
+    </ion-row>
+    <ion-row justify-content-center align-items-center style="height: 50%, padding-bottom: 30%;">
+      <div class="text-08Gray" >
+        Aún no tienes recibos!
+      </div>
+    </ion-row>
+  </ion-grid>
+</ion-content>

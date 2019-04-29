@@ -52,6 +52,7 @@ export class Store {
   payMethods?:Array<string>;
   publicInPlace?: string;
   moodInPlace?: string;
+  culteryPrice?:number;
 
   constructor() {
   }

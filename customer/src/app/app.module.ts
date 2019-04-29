@@ -40,6 +40,7 @@ import { LoadingProvider } from '../providers/loading/loading';
 import { NotificationProvider } from "../providers/notification/notification";
 import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
+import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
 import { Push } from '@ionic-native/push';
 
 // import pages
@@ -89,6 +90,8 @@ import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 import { HelpBooking } from '../pages/helpBooking/helpBooking';
 import { HelpOpenTable } from '../pages/helpOpenTable/helpOpenTable';
 import { HelpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
+import { ModalReceiptsPage } from '../pages/modalReceipts/modalReceipts';
+import { ModalReceiptDetailsPage } from '../pages/modalReceiptDetails/modalReceiptDetails';
 
 
 // end import pages
@@ -147,7 +150,8 @@ export const firebaseConfig = {
     HelpBooking,
 
     HelpOpenTable,
-
+    ModalReceiptsPage,
+    ModalReceiptDetailsPage,
     UserPage,
     OrdersPage,
     OrderEditPage,
@@ -223,6 +227,8 @@ export const firebaseConfig = {
     OrdersPage,
     StoreByCategoryPage,
     TableOpeningLandingPage,
+    ModalReceiptsPage,
+    ModalReceiptDetailsPage,
     AdminBookingCreatorPage
   ],
   providers: [
@@ -246,6 +252,7 @@ export const firebaseConfig = {
     NotificationProvider,
     PaymentProvider,
     ChatProvider,
+    NotificationUserProvider,
     Geolocation,
     WheelSelector,
     Push,

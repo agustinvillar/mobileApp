@@ -17,6 +17,7 @@ declare let swal: any;
 import { UserProvider } from "../providers/user/user";
 import { NotificationProvider } from "../providers/notification/notification";
 import { MessagingProvider } from "../providers/messagingProvider";
+import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
 
 // import pages
 import { HomePage } from '../pages/home/home';
@@ -46,7 +47,10 @@ export class MyApp {
   nav: any;
   notiSubcriber: any;
   isShowing:boolean;
+  firstLoad: boolean;
+  prevOrder: any;
   isLoggedIn: boolean;
+
 
   public pages = [
     {
@@ -102,19 +106,19 @@ export class MyApp {
   ];
 
   constructor(public platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
-              public afAuth: AngularFireAuth, public userProvider: UserProvider,
+              public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
               public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM, public firebase: Firebase,
             public toastCtrl: ToastController, public msgService: MessagingProvider) {
     platform.ready().then(() => {
       this.isLoggedIn = false;
       statusBar.styleDefault();
-      //this.pushsetup();
+
       splashScreen.hide();
-      // this.registerToken();
-      // this.getNotifications();
+
 
       // check for auth status
       this.isShowing = false;
+      this.firstLoad = true;
       afAuth.authState.subscribe(authData => {
         // if user logged in
 
@@ -128,10 +132,10 @@ export class MyApp {
                 // set current user
                 this.isLoggedIn = true;
                 try {
-              this.msgService.initializeFirebase(user.id);
-          } catch (error) {
-              console.log('fire push erro= ' + error);
-          }
+                  this.msgService.initializeFirebase(user.id);
+                } catch (error) {
+                    console.log('fire push erro= ' + error);
+                }
                 if(this.userProvider.isMailVerified()){
                   this.user = user;
                   user.emailVerified= true;
@@ -159,6 +163,7 @@ export class MyApp {
                   }else{
                     this.unSubNoti();
                 }
+
               }
             } else {
               this.logout();
@@ -267,48 +272,41 @@ initializeFirebaseIOS() {
 
   // subscribe for notifications
   subNoti() {
-    console.log("Me subscribo");
-    let notiCount = 0;
-    let alert;
 
     // subscribe to notifications
-    this.notiSubcriber = this.notificationProvider.all().subscribe(records => {
-      console.log('notifications', records);
-      // Only listen for new notifcation
-      if ( records != undefined && records.length > 0){
-        if (records.length > notiCount && !this.isShowing) {
-          this.isShowing = true;
+    this.notiSubcriber = this.notificationUserProvider.getCurrent().subscribe(n => {
+      let msg = "";
+      let order = n.order;
+      if (order != undefined && !this.firstLoad && !(this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status)){
+          if(order.status == "servido"){
+              msg = "¡Tu pedido está pronto!!"
+          }else if(order.status == "preparando"){
+             msg = "¡Tu pedido está siendo preparado!"
+          }else if(order.status == "cancelado"){
+            msg = "Tu pedido ha sido cancelado por el restaurante"
+         }
           // show the notifications
-
-          alert = this.alertCtrl.create({
-            title: 'Pedido Actualizado!',
-            subTitle:  records.length + ' ordenes han sido actualizadas.',
-            buttons: [
-              {
-                text: 'Ver',
-                handler: data => {
-                  this.nav.setRoot(OrdersPage);
-                  // remove this notifications
-                  this.notificationProvider.removeAll(records);
-                  this.isShowing = false;
-                }
-              },
-              {
-                text: 'Cerrar',
-                handler: data => {
-                  this.notificationProvider.removeAll(records);
-                  this.isShowing = false;
-                }
+          if(msg!=""){
+            Swal({
+              title: '<strong>'+msg+'</strong>',
+              type: 'info',
+              html:'Para ver mas detalles de tu pedido ve a ordenes',
+              showCancelButton: true,
+              showConfirmButton: true,
+              reverseButtons: true,
+              cancelButtonText: 'Salir',
+              cancelButtonColor: '#f14c13',
+              confirmButtonColor: '#4abdac',
+              confirmButtonText: 'Ver mis ordenes',
+            }).then((result) => {
+              if(result.value){
+                this.nav.push(OrdersPage);
               }
-            ]
-          });
-          alert.present();
-        }else{
-        alert.data.subTitle =records.length + ' ordenes han sido actualizadas.';
-        }
-
-        notiCount = records.length;
+            });
+          }
       }
+      this.prevOrder = order;
+        this.firstLoad = false;
     });
   }
 
