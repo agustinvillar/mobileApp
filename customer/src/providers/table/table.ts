@@ -221,7 +221,11 @@ export class TableProvider {
     if (table) {
       if (tableOpeningFamily != null) {
         tableOpeningFamily.tableOpenings[tableOpeningFamily.tableOpenings.length] =
-          { tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, userName: this.userName};        
+          { tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, userName: this.userName};   
+        
+        if(tableOpeningFamily.guestQuantity<tableOpeningFamily.tableOpenings.length){
+          tableOpeningFamily.guestQuantity = tableOpeningFamily.tableOpenings.length;
+        }  
         this.setCurrentTableOpeningFamily(tableOpeningFamily);
         this.updateTableOpeningFamily(tableOpeningFamily);
       } else {
@@ -236,6 +240,7 @@ export class TableProvider {
           tableNumberId: tableOpening.tableNumber,
           totalToPay: 0,
           tableOpenings: data,
+          guestQuantity:tableOpening.guestQuantity
         });
       }
     }
@@ -300,7 +305,8 @@ export class TableProvider {
       let closed = true;
       let changeHost = false;
       if (tableFamiliArray.length == 1) {
-        if(tableFamiliArray[0].hostUserId == tableOpening.userId && tableFamiliArray[0].tableOpenings.length>1){
+        if(tableFamiliArray[0].hostUserId == tableOpening.userId && tableFamiliArray[0].tableOpenings.length>1 
+          && tableFamiliArray[0].closed){
           changeHost = true;
         }
         for (let to of tableFamiliArray[0].tableOpenings) {

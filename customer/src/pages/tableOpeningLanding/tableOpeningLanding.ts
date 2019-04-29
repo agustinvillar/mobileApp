@@ -45,6 +45,7 @@ export class TableOpeningLandingPage {
   tableOpeningFamily: TableOpeningFamily;
   countNotServed:number;
   countTotalOrders:number;
+  currentFamilyPeopleCount:number;
 
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
@@ -63,6 +64,7 @@ export class TableOpeningLandingPage {
                     events.subscribe('FoundTableFamily', (tableFamily) => {
                       if(tableFamily && tableFamily!=null){
                         this.tableOpeningFamily = tableFamily;
+                        this.currentFamilyPeopleCount = this.tableOpeningFamily.tableOpenings.length;
                         this.evaluateTableFamilyAndSubscribeOrders();
                         this.orderProvider.getOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.tableOpened.orders= ordersToPay);
                         this.events.unsubscribe('FoundTableFamily');
@@ -76,6 +78,18 @@ export class TableOpeningLandingPage {
   evaluateTableFamilyAndSubscribeOrders(){
     this.tableProvider.subscribeToCurrentTableOpeningFamily().subscribe( res =>{
       if(res){
+        let lengthTableOpenings = res.tableOpenings.length;
+        if(lengthTableOpenings > this.currentFamilyPeopleCount){
+          Swal({
+            title: 'Se ha unido alguien a su mesa!',
+            type: 'info',
+            showCloseButton: true,
+            focusConfirm: false,
+            confirmButtonText:'OK',
+            confirmButtonColor: '#f14c13',
+          });
+          this.currentFamilyPeopleCount = lengthTableOpenings;
+        }
         this.tableOpeningFamily=res;
         if(this.tableOpeningFamily.hostUserId == this.tableOpened.userId){
           this.host =true;
