@@ -6,6 +6,7 @@ import { AboutPage } from "../about/about";
 import { mobiscroll } from '@mobiscroll/angular';
 declare var google: any;
 import Swal from 'sweetalert2'
+import { StoreProvider } from '../../providers/store/store';
 declare let swal: any;
 /*
  Generated class for the LoginPage page.
@@ -27,30 +28,31 @@ export class MapPage {
   userLong: any;
   selectedStore: any;
   fromBooking = false;
+  reload:boolean; 
 
-  constructor(public nav: NavController, public platform: Platform, public navParams: NavParams, private geolocation: Geolocation, public loadingCtrl: LoadingController) {
-    this.stores = this.navParams.get('stores');
-    this.store = this.navParams.get('bookingStore');
-
-    if (this.stores != undefined){
-      this.store = this.stores[0];
-    }
-    else{
-      this.stores = [];
-      this.stores.push(this.store);
-      this.fromBooking = true;
-    }
-
-    this.geolocation.getCurrentPosition().then((resp) => {
-      this.userLat = resp.coords.latitude;
-      this.userLong = resp.coords.longitude;
-      this.initializeMap();
-    });
+  constructor(public nav: NavController, public platform: Platform, public navParams: NavParams, private geolocation: Geolocation
+    , public loadingCtrl: LoadingController, public storeProvider: StoreProvider) {
+       
+      this.stores = this.navParams.get('stores');
+      this.store = this.navParams.get('bookingStore');
+      if (this.stores != undefined){
+        this.store = this.stores[0];
+      }
+      else{
+        this.stores = [];
+        this.stores.push(this.store);
+        this.fromBooking = true;
+      }
+      this.geolocation.getCurrentPosition().then((resp) => {
+        this.userLat = resp.coords.latitude;
+        this.userLong = resp.coords.longitude;
+        this.initializeMap();
+      });
+    
   }
 
   ionViewDidLoad() {
-    // init map
-    //this.initializeMap();
+    this.initializeMap();
   }
 
   initializeMap() {
@@ -84,15 +86,19 @@ export class MapPage {
       mapTypeId: google.maps.MapTypeId.ROADMAP
     });
 
+        var centerControlDiv = document.createElement('div');
+        this.createCustomFindMyLocation(centerControlDiv, this.map, myLatLng);
+        this.map.controls[google.maps.ControlPosition.RIGHT_BOTTOM].push(centerControlDiv);
+
     for(let i=0; i< this.stores.length; i++){
-      console.log("mapa de resto: ", this.stores[i].name);
       let restoPosition = {lat: this.stores[i].lat, lng: this.stores[i].long};
 
       let marker = new google.maps.Marker({
         position: restoPosition,
         map: this.map,
         icon: "assets/icon/map-marker-2-48.ico",
-        animation:google.maps.Animation.DROP
+        animation:google.maps.Animation.DROP,
+
       });
 
       marker.setMap(this.map);
@@ -124,6 +130,47 @@ export class MapPage {
           ;});
       }
     }
+    let marker = new google.maps.Marker({
+      position:  myLatLng,
+      map: this.map,
+      zIdex:-1,
+      icon: "assets/icon/icons8-toddler-60.png",
+      animation:google.maps.Animation.DROP
+    });
+    marker.setMap(this.map);
+  }
+
+  createCustomFindMyLocation(controlDiv, map, myLatLng){
+    var controlUI = document.createElement('button');
+    controlUI.style.backgroundColor = '#fff';
+    controlUI.style.minWidth = '40px';
+    controlUI.style.minHeight = '40px';
+    controlUI.style.backgroundImage = ' url(assets/icon/icons8-hunt-50.png)';
+    controlUI.style.backgroundSize ='cover';
+    controlUI.style.border = '2px solid #fff';
+    controlUI.style.borderRadius = '50%';
+    controlUI.style.boxShadow = '0 2px 6px rgba(0,0,0,.3)';
+    controlUI.style.cursor = 'pointer';
+    controlUI.style.marginBottom = '22px';
+    controlUI.style.marginRight = '15px';
+    controlDiv.appendChild(controlUI);
+
+    // Set CSS for the control interior.
+/*     var controlText = document.createElement('div');
+    controlText.style.color = 'primary';
+    
+    controlText.style.fontFamily = 'Roboto,Arial,sans-serif';
+    controlText.style.fontSize = '16px';
+    controlText.style.lineHeight = '38px';
+    controlText.style.paddingLeft = '5px';
+    controlText.style.paddingRight = '5px';
+
+    controlUI.appendChild(controlText); */
+
+    // Setup the click event listeners: simply set the map to Chicago.
+    controlUI.addEventListener('click', function() {
+      map.setCenter(myLatLng);
+    });
   }
 
   // seeStore(store:Store){
