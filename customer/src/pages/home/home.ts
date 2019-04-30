@@ -499,8 +499,8 @@ export class HomePage {
         this.searchTerm = val;
         // if the value is an empty string don't filter the items
         if (val && val.trim() != '') {
-          if( this.storesInList==undefined || this.storesInList.length==0){
-            this.storesInList = this.stores;
+          if( this.storesInList!=undefined || this.storesInList.length==0){
+            this.applyFilterByActiveChip();
           }
           this.storesInList =  this.storesInList.filter((store) => {
            
