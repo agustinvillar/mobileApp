@@ -117,7 +117,7 @@ export class TableOpeningPage {
         this.openTableClicked = false;
         let alert = this.alertCtrl.create({
           title: 'Atención',
-          message: 'Ingresa su mesa y cantidad de personas',
+          message: 'Ingrese su mesa y cantidad de personas',
           buttons: ['OK']
         });
         return alert.present();
@@ -136,7 +136,7 @@ export class TableOpeningPage {
       this.openTableClicked = false;
       let alert = this.alertCtrl.create({
         title: 'Atención',
-        message: 'Ingresa su mesa',
+        message: 'Ingrese su mesa y cantidad de personas',
         buttons: ['OK']
       });
       return alert.present();
