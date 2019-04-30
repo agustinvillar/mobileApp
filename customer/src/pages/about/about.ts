@@ -48,7 +48,7 @@ export class AboutPage {
       if(this.store.open24Hours){
         this.isOpen = true;
         this.canIopen = true;
-        this.openText = "Abierto 24 Horas";
+        this.openText = "24 horas";
       }else{
         this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
         this.openText = this.store.open +"h a "+ this.store.closes+"h";
