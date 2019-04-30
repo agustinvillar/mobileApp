@@ -49,7 +49,10 @@ export class CloseTableCheckoutPage {
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
             public paymentProvider: PaymentProvider) {
               this.tableOpening = this.navParasm.get('tableOpening');
+              console.log("table Opening", this.tableOpening);
+
               this.tableFamily = this.navParasm.get('tableFamily');
+              console.log("table Opening family", this.tableFamily);
               this.totalToPay = this.calculateTotalToPay(this.tableOpening);
               this.store = this.navParasm.get('store');
               this.propina = 10;

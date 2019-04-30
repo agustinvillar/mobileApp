@@ -804,7 +804,7 @@ export class HomePage {
           Swal({
             type: 'warning',
             title: 'El codigo que ingresaste no es valido',
-            text: 'Vuelve a intentarlo y espera unos segundos',
+            text: 'Vuelve a intentarlo o espera unos segundos',
             showConfirmButton: true,
           });
         }

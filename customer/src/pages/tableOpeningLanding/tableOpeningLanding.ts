@@ -159,6 +159,7 @@ export class TableOpeningLandingPage {
           confirmButtonColor: '#4abdac',
           confirmButtonText: 'Continuar',
         }).then((result) => {
+          console.log("hello Im here!", result);
           if(result.value){
             if(this.countTotalOrders!=this.countNotServed){
              this.presentCloseTableQuestionSwal();
@@ -180,14 +181,18 @@ export class TableOpeningLandingPage {
 checkIfPendingOrders(tableOpening:TableOpening){
     this.orderProvider.getOrdersForTable(tableOpening).take(1).subscribe((orders)=> {
       tableOpening.orders = orders;
-      for(let i = 0; i < tableOpening.orders.length; i++){
-        if(tableOpening.orders[i].status!="servido"){
-          this.countNotServed++;
+      if(orders && orders.length>0){
+        for(let i = 0; i < tableOpening.orders.length; i++){
+          if(tableOpening.orders[i].status!="servido"){
+            this.countNotServed++;
+          }
+          this.countTotalOrders++;
+          if(i ==tableOpening.orders.length-1){
+            this.events.publish("loadedOrdersReadyToClose");
+          }
         }
-        this.countTotalOrders++;
-        if(i ==tableOpening.orders.length-1){
-          this.events.publish("loadedOrdersReadyToClose");
-        }
+      }else{
+        this.events.publish("loadedOrdersReadyToClose");
       }
     });
   }

@@ -81,7 +81,7 @@ export class TableProvider {
 
   getThisUsersTableOpeningInFamily(){
     for(let tableOpening of this.currentTableFamily.tableOpenings){
-      if(tableOpening.userId == this.userId){
+      if(tableOpening.userId == this.userId && !tableOpening.closed){
         this.getCurrentTableOpeningById(tableOpening.tableOpeningId).subscribe( tOpening => {
           this.orderProvider.getOrdersForTable(tOpening).subscribe(ordersToPay => {
             tOpening.orders= ordersToPay;
@@ -140,12 +140,23 @@ export class TableProvider {
   }
 
   getTableByShortCode(code: string) {
+    let foundMyTable = false;
     this.returnAllOpenedTableFamily().take(1).subscribe(tablesFamily => {
-      for (let table of tablesFamily) {
-        if(table.shortCode == code){
-          this.getTableByCode(table.tableNumberId, table.storeId, table);  
+      let length = tablesFamily.length;
+      if(tablesFamily && tablesFamily!=null){
+        for (let i = 0; i<length; i++) {
+          if(tablesFamily[i].shortCode == code){
+            foundMyTable = true;
+            this.getTableByCode(tablesFamily[i].tableNumberId, tablesFamily[i].storeId,tablesFamily[i]);  
+          }
+          if(i==length-1 && !foundMyTable){
+            this.events.publish('foundTableToOpenQR',null);
+          }
         }
+      }else{
+        this.events.publish('foundTableToOpenQR',null);
       }
+     
     });
   }
 
@@ -325,7 +336,7 @@ export class TableProvider {
         for (let to of tableFamiliArray[0].tableOpenings) {
           if (to.userId == tableOpening.userId) {
             if(tableOpening.closed && !to.closed){
-              to.closed = tableOpening.closed;
+              to.closed = true;
             }
             if(changeTotalToPay){
               to.totalToPay= totalToPay;
