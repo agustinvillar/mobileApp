@@ -39,6 +39,7 @@ export class TableOpeningLandingPage {
   store: any;
   tableNumber: any;
   host:boolean;
+  firstLoad:boolean;
   tableOpened : TableOpening;
   tableOpeningsHost: Array<TableOpening>;
   ordersToPay: Array<Order>;
@@ -55,6 +56,7 @@ export class TableOpeningLandingPage {
                 this.tableOpened = this.navParasm.get('tableOpening');
                 this.user = userProvider.getCurrentUser();
                 this.user.hasTableOpened = true;
+                this.firstLoad = true;
                 userProvider.update(this.user);
                 this.tableOpeningFamily=tableProvider.getCurrentTableOpeningFamily();
                 if(this.tableOpeningFamily && this.tableOpeningFamily!=null){
@@ -84,7 +86,7 @@ export class TableOpeningLandingPage {
         if(this.tableOpeningFamily.hostUserId == this.tableOpened.userId){
           this.host =true;
         }
-        if(this.host && lengthTableOpenings > this.currentFamilyPeopleCount){
+        if(this.host && !this.firstLoad && lengthTableOpenings > this.currentFamilyPeopleCount){
           Swal({
             title: 'Se ha unido alguien a su mesa!',
             type: 'info',
@@ -96,6 +98,7 @@ export class TableOpeningLandingPage {
           this.currentFamilyPeopleCount = lengthTableOpenings;
         }
       }
+      this.firstLoad = false;
     });
   }
 

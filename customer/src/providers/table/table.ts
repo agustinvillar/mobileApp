@@ -334,7 +334,7 @@ export class TableProvider {
           tableFamiliArray[0].activeGuestQuantity--;
         }
         for (let to of tableFamiliArray[0].tableOpenings) {
-          if (to.userId == tableOpening.userId) {
+          if (to.tableOpeningId == tableOpening.id) {
             if(tableOpening.closed && !to.closed){
               to.closed = true;
             }
@@ -347,6 +347,7 @@ export class TableProvider {
           if(changeHost){
               if(!to.closed){
                 tableFamiliArray[0].hostUserId = to.userId;
+                changeHost = false;
               }
           }
           closed = closed && to.closed;
