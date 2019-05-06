@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController } from 'ionic-angular';
+import { NavController, AlertController,MenuController, Menu } from 'ionic-angular';
 import { RegisterPage } from "../register/register";
 import { LoginWithMailPage } from "../loginWithMail/loginWithMail";
 import { UserProvider } from "../../providers/user/user";
@@ -20,7 +20,8 @@ export class LoginPage {
   password: any;
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
-              public loadingProvider: LoadingProvider) {
+              public loadingProvider: LoadingProvider, private menuCtrl: MenuController) {
+                this.menuCtrl.swipeEnable(false);
   }
 
   // go to register page

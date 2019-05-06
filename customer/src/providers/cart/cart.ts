@@ -21,7 +21,7 @@ export class CartProvider {
   constructor(public afs: AngularFirestore) {
     this.clearCart();
   }
-
+  
   // clear cart item
   clearCart() {
     this.cart = {
@@ -31,6 +31,7 @@ export class CartProvider {
     };
     console.log("el carrito: ", this.cart);
   }
+
 
   getCartUserId(){
     return this.userId;

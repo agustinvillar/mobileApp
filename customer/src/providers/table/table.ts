@@ -32,6 +32,11 @@ export class TableProvider {
       ref => ref.where('userId', '==', this.userId));
   }
 
+  destroy(){
+    this.userId = "";
+    this.tableOpeningCollection = null;
+  }
+
   getUserId(){
     return this.userId;
   }

@@ -31,6 +31,12 @@ export class BookingProvider {
 
   }
 
+  destroy(){
+    this.userId = "";
+
+    this.bookingCollection = null;
+  }
+
   randomise(min, max) {
         return Math.floor(Math.random() * (max - min)) + min;
     }
