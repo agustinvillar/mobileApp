@@ -24,7 +24,8 @@
         <div>
           <div class="pull-left">
             <h3>{{ store.name}}</h3>
-            <span>{{ store.address }}, {{ store.city }}</span>
+            <span>{{ store.address }}</span> <br>
+            <span> {{ store.city }} </span>
           </div>
 
           <div class="pull-right" text-right>
@@ -87,12 +88,12 @@
     </div>
 </ion-content>
 
-<ion-footer class="cart-footer" padding>
-<ion-title>
+<ion-footer class="cart-footer" style="display: flex;" padding>
+<ion-label>
   <span ion-text color="dark">Calificación Asignada: </span>
   <br/>
   <span ion-text color="primary">{{ storeScore }}</span>
-</ion-title>
+</ion-label>
 <ion-buttons end>
   <button ion-button outline (click)="submit()" color="primary">
     Calificar!
