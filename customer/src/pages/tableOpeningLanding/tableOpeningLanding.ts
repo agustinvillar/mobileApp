@@ -83,6 +83,8 @@ export class TableOpeningLandingPage {
         this.tableOpeningFamily=res;
         this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
         if(this.host && this.tableOpeningFamily.newUser){
+          this.tableOpeningFamily.newUser = false;
+          this.tableProvider.updateTableOpeningFamily(this.tableOpeningFamily);
           Swal({
             title: 'Se ha unido alguien a su mesa!',
             type: 'info',
