@@ -849,7 +849,7 @@ export class HomePage {
               ],
               buttons: [
                 {
-                  text: 'Cancel',
+                  text: 'Cancelar',
                   role: 'cancel',
                   handler: data => {
                     this.clickedScanCode = false;
