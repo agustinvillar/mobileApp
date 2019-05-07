@@ -62,7 +62,7 @@
               <div>
                 <div class="pull-left" text-right>
                   <div margin-bottom>
-                    <button ion-button round outline [disabled]="booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'"
+                    <button style="padding: 0 1.em;" ion-button round outline [disabled]="booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'"
                     (click)="addOrder(booking.id, booking.store)" >Reservar</button>
                   </div>
                 </div>
