@@ -107,6 +107,7 @@ export class TableProvider {
   getCurrentTableOpeningFamily() {
     return this.currentTableFamily;
   }
+  
 
   getFields(input, field1, field2) {
     var output = [];
@@ -143,8 +144,10 @@ export class TableProvider {
     let foundMyTable = false;
     this.returnAllOpenedTableFamily().take(1).subscribe(tablesFamily => {
       let length = tablesFamily.length;
+      console.log(tablesFamily);
       if(tablesFamily && tablesFamily!=null){
         for (let i = 0; i<length; i++) {
+          console.log(tablesFamily[i]);
           if(tablesFamily[i].shortCode == code){
             foundMyTable = true;
             this.getTableByCode(tablesFamily[i].tableNumberId, tablesFamily[i].storeId,tablesFamily[i]);  
@@ -181,6 +184,7 @@ export class TableProvider {
         for (let opening of table.tableOpenings) {
           if (this.userId == opening.userId && !opening.closed) {
             this.setCurrentTableOpeningFamily(table);
+            console.log("mi current family es", table.id);
             this.events.publish("FoundTableFamily", table);
             return;
           }
@@ -243,6 +247,7 @@ export class TableProvider {
           if(!alreadyInList && tableOpeningFamily.guestQuantity<tableOpeningFamily.tableOpenings.length){
             tableOpeningFamily.guestQuantity = tableOpeningFamily.tableOpenings.length;
           }  
+          tableOpeningFamily.newUser = true;
           tableOpeningFamily.activeGuestQuantity++;
           this.setCurrentTableOpeningFamily(tableOpeningFamily);
           this.updateTableOpeningFamily(tableOpeningFamily);
@@ -337,6 +342,7 @@ export class TableProvider {
           if (to.tableOpeningId == tableOpening.id) {
             if(tableOpening.closed && !to.closed){
               to.closed = true;
+              tableFamiliArray[0].newUser = false;
             }
             if(changeTotalToPay){
               to.totalToPay= totalToPay;
@@ -344,7 +350,7 @@ export class TableProvider {
               to.totalToPay += totalToPay;
             }
           }
-          if(changeHost){
+          if(changeHost){       
               if(!to.closed){
                 tableFamiliArray[0].hostUserId = to.userId;
                 changeHost = false;

@@ -22,10 +22,10 @@
         <h1 color="primary"  style = "color: orangered;">Comparte tu mesa!</h1>
         <h2 color="primary">Las personas que escaneen este codigo con su celular prodran unirse a tu mesa!</h2>
     </ion-card>
-    <ion-card style="text-align:center;">
+    <ion-card style="text-align:center;" *ngIf="tableOpeningFamily">
         <h1 color="primary"  style = "color: orangered; padding:10%;">{{tableOpeningFamily.shortCode}}</h1>
     </ion-card>
-    <ion-card *ngIf="tableOpeningFamily.qrCode" style="text-align:center;">
+    <ion-card *ngIf="tableOpeningFamily && tableOpeningFamily.qrCode" style="text-align:center;">
             <ngx-qrcode [qrc-value]="tableOpeningFamily.qrCode" style="text-align:center;">
            
             </ngx-qrcode>

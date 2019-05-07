@@ -57,6 +57,7 @@ export class TableOpeningLandingPage {
                 this.user = userProvider.getCurrentUser();
                 this.user.hasTableOpened = true;
                 this.firstLoad = true;
+                this.host =false;
                 userProvider.update(this.user);
                 this.tableOpeningFamily=tableProvider.getCurrentTableOpeningFamily();
                 if(this.tableOpeningFamily && this.tableOpeningFamily!=null){
@@ -77,16 +78,11 @@ export class TableOpeningLandingPage {
   }
 
   evaluateTableFamilyAndSubscribeOrders(){
-   
-    this.currentFamilyPeopleCount = this.tableOpeningFamily.tableOpenings.length;
     this.tableProvider.subscribeToCurrentTableOpeningFamily().subscribe( res =>{
       if(res){
-        let lengthTableOpenings = res.tableOpenings.length;
         this.tableOpeningFamily=res;
-        if(this.tableOpeningFamily.hostUserId == this.tableOpened.userId){
-          this.host =true;
-        }
-        if(this.host && !this.firstLoad && lengthTableOpenings > this.currentFamilyPeopleCount){
+        this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
+        if(this.host && this.tableOpeningFamily.newUser){
           Swal({
             title: 'Se ha unido alguien a su mesa!',
             type: 'info',
@@ -95,7 +91,6 @@ export class TableOpeningLandingPage {
             confirmButtonText:'OK',
             confirmButtonColor: '#f14c13',
           });
-          this.currentFamilyPeopleCount = lengthTableOpenings;
         }
       }
       this.firstLoad = false;

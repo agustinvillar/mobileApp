@@ -18,6 +18,7 @@ export class TableOpeningFamily {
   waiterNeeded?:boolean;
   qrCode?:string;
   shortCode?:string;
+  newUser?:boolean;
   tableOpenings?:Array<TableOpeningRef>;
   tableOpeningsComplete?:Array<TableOpeningRefMemory>;
 }
