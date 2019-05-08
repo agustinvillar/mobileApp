@@ -126,8 +126,7 @@ export class TableProvider {
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
 
-  setTableOpeningTotalToPay(tableOpening: TableOpening, totalToPay: number){
-    tableOpening.totalToPay = totalToPay;
+  setTableOpeningTotalToPay(tableOpening: TableOpening){
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }

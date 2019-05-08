@@ -68,13 +68,12 @@ export class OrderProvider {
 
   //change order status
   async updateStatus(orderId: string, status: string) {
-    if (status == "cancelado")  
-    await this.afs.doc<Order>('orders/' + orderId).update({
-      total: 0
-    });
-    return this.afs.doc<Order>('orders/' + orderId).update({
-      status: status
-    });
+    if (status == "cancelado"){
+      await this.afs.doc<Order>('orders/' + orderId).update({
+        total: 0,
+        status: status
+      });
+    }  
   }
 
   all() {

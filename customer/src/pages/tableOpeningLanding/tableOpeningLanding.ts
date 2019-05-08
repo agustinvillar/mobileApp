@@ -174,9 +174,11 @@ export class TableOpeningLandingPage {
   async cancelPendingOrders(){
     for (let order of this.tableOpened.orders) {
       if(order.status!="servido") {
+        this.tableOpened.totalToPay -= order.total;
         await this.orderProvider.updateStatus(order.id, "cancelado");
       }
     }
+    this.tableProvider.setTableOpeningTotalToPay(this.tableOpened);
   }
 
   presentNoConsumptionSwal(){
