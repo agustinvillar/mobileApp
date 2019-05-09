@@ -62,7 +62,6 @@ export class AboutPage {
       endTime.add(1, 'day');
     }
     var maxTime = endTime.subtract(this.store.openTableMargin, 'minutes');
-    debugger;
 
     var result = maxTime.diff(rightNow, 'minutes', true);
     return result>0;
@@ -127,7 +126,6 @@ export class AboutPage {
       let dif;
       if(this.store.closedDays && this.store.closedDays.length != 0){
         for(let mom of this.store.closedDays){
-          mom = moment(mom, moment.ISO_8601);
           dif = now.diff(mom, 'hours');
           if(Math.abs(dif) < 24){
             return false;

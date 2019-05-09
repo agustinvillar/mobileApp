@@ -54,15 +54,12 @@
           <ion-list class="list-form list-no-border">
 
             <ion-item>
+
+              
                 <ion-label class = "text-1xPrimary" >Fecha</ion-label>
-                <ion-datetime class = "text-08Gray" displayFormat="DDDD DD de MMM" pickerFormat="DDDD DD MMM YYYY"
-                [(ngModel)]="selectedDate"
-                monthShortNames="Ene, Feb, Mar, Abr, May, Jun, Jul, Ago, Set, Oct, Nov, Dic"
-                dayNames="Domingo, Lunes, Martes, Miércoles, Jueves, Viernes, Sábado"
-                doneText ="Aceptar"
-                cancelText ="Cancelar" required
-                (ngModelChange)="setDisplayedDate()">
-              </ion-datetime>
+                <ion-label *ngIf=" displayedDate!=''" class = "text-1xPrimary" >{{displayedDate}}</ion-label>
+                <ion-label  class = "text-1xPrimary" style="right:0px; text-align:right;" (click)="openCalendar()" >Elegir día</ion-label>
+                
             </ion-item>
 
             <ion-item>

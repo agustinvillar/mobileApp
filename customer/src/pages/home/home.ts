@@ -196,7 +196,6 @@ export class HomePage {
       let dif;
       if(store.closedDays && store.closedDays.length != 0){
         for(let mom of store.closedDays){
-          mom = moment(mom, moment.ISO_8601);
           dif = now.diff(mom, 'hours');
           if(Math.abs(dif) < 24){
             return false;

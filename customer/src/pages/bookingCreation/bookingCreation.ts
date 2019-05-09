@@ -6,6 +6,8 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import moment from 'moment';
 import { DatePicker } from '@ionic-native/date-picker';
+import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
+import { ModalController } from 'ionic-angular';
 import Swal from 'sweetalert2'
 declare let swal: any;
 
@@ -38,18 +40,67 @@ export class BookingCreationPage {
 
   selectedHourColor : string = '#ffffff';
   selectedHourText : string = '#ff8000';
+  type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
+  date: string;
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
-      public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController) {
+      public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController, public modalCtrl: ModalController) {
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
-    this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
-    this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
+    this.displayedDate = "";
+    this.selectedDate = null;
+/*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
+    this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
+  }
+  openCalendar() {
+
+    if(this.store.closedDays){
+      let _daysConfig: DayConfig[] = [];
+       for(let day of this.store.closedDays){
+            _daysConfig.push({
+              date: new Date(day),
+              disable: true
+            })
+            console.log("mi dayconfig",_daysConfig);
+         }
+         if(!this.store.availability){
+          _daysConfig.push({
+            date: new Date(moment().format()),
+            disable: true
+          })
+         }
+        const options: CalendarModalOptions = {
+          monthFormat: 'MMM YYYY',
+          weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
+          weekStart: 1,
+          defaultDate: null,
+          daysConfig: _daysConfig,
+          title: "Elige el dia",
+          closeLabel:"Cancelar",
+          doneLabel:"Reservar"
+        };
+        
+        let myCalendar =  this.modalCtrl.create(CalendarModal, {
+          options: options
+        });
+        myCalendar.present();
+ 
+        myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
+          if(date){
+            this.selectedDate = date;
+            this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
+          }else{
+            this.selectedDate = null;
+            this.displayedDate = "";
+          }
+        
+        })
+     }
   }
 
   decrement(){
@@ -63,6 +114,14 @@ export class BookingCreationPage {
   }
 
   checkBeforeSaveBooking(){
+    if(this.selectedDate == null){
+      let alert = this.alertCtrl.create({
+      title: 'Dia',
+        message: 'Elija un dia por favor',
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
     if (!this.bookingHourisValid(this.store.open, this.store.closes, this.selectedHour))
     {
       let alert = this.alertCtrl.create({
