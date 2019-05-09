@@ -261,7 +261,7 @@ initializeFirebaseIOS() {
   }
 
   viewAccount() {
-    this.nav.setRoot(UserPage);
+    this.nav.setRoot(SettingPage);
   }
 
   // logout
