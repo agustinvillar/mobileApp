@@ -89,6 +89,7 @@ import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 import { HelpBooking } from '../pages/helpBooking/helpBooking';
 import { HelpOpenTable } from '../pages/helpOpenTable/helpOpenTable';
 import { HelpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
+import { MercadopagoProvider } from '../providers/mercadopago/mercadopago';
 
 
 // end import pages
@@ -250,7 +251,8 @@ export const firebaseConfig = {
     WheelSelector,
     Push,
     FCM,
-    Firebase
+    Firebase,
+    MercadopagoProvider
     /* import services */
   ]
 })
