@@ -62,6 +62,7 @@ export class AboutPage {
       endTime.add(1, 'day');
     }
     var maxTime = endTime.subtract(this.store.openTableMargin, 'minutes');
+    debugger;
 
     var result = maxTime.diff(rightNow, 'minutes', true);
     return result>0;
@@ -120,6 +121,20 @@ export class AboutPage {
 
       let now = moment();
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+      if(!this.store.availability){
+        return this.store.availability;
+      }
+      let dif;
+      if(this.store.closedDays && this.store.closedDays.length != 0){
+        for(let mom of this.store.closedDays){
+          mom = moment(mom, moment.ISO_8601);
+          dif = now.diff(mom, 'hours');
+          if(Math.abs(dif) < 24){
+            return false;
+          }
+        }
+      }
+     
       let beginningTime = moment(open,"HH:mm");
       let endTime = moment(close,"HH:mm");
       let currentTime = moment(currentTimeString,"HH:mm");

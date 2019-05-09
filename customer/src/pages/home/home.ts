@@ -180,13 +180,31 @@ export class HomePage {
       this.items = this.storeProvider.filterItems(this.searchTerm);
     }
 
-    storeIsOpen(open, close) {
+    storeIsOpen(store) {
+      let open = store.open;
+      let close = store.closes;
+       
       if (open == null || close == null ){
         return false;
       }
 
+      if(!store.availability){
+        return store.availability;
+      }
       let now = moment();
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+      let dif;
+      if(store.closedDays && store.closedDays.length != 0){
+        for(let mom of store.closedDays){
+          mom = moment(mom, moment.ISO_8601);
+          dif = now.diff(mom, 'hours');
+          if(Math.abs(dif) < 24){
+            return false;
+          }
+        }
+  
+      }
+     
       let beginningTime = moment(open,"HH:mm");
       let endTime = moment(close,"HH:mm");
       let currentTime = moment(currentTimeString,"HH:mm");
@@ -276,7 +294,7 @@ export class HomePage {
                 if (data.open){
                   this.isOpenFilter = true;
                   this.storesInList = this.stores.filter((store) => {
-                    return (store.hasAvailability == data.availability && this.storeIsOpen(store.open,store.closes));
+                    return (store.hasAvailability == data.availability && this.storeIsOpen(store));
                   })
                 }else
                 {
@@ -292,7 +310,7 @@ export class HomePage {
                 if (data.open){
                   this.isOpenFilter = data.open;
                   this.storesInList = this.stores.filter((store) => {
-                    return (this.storeIsOpen(store.open,store.closes));
+                    return (this.storeIsOpen(store));
                   })
                 }else if(data.takeAway){
                   this.onlyTakeAway();
@@ -611,7 +629,7 @@ export class HomePage {
         this.OpenfilterButtonColor = "#ffffff";
         this.OpenfilterButtonTextColor  = "#ffa07a";
         this.storesInList = this.stores.filter((store) => {
-          return this.storeIsOpen(store.open,store.closes);
+          return this.storeIsOpen(store);
         });
       }
 
@@ -631,7 +649,7 @@ export class HomePage {
         this.AvailablefilterButtonColor = "#ffffff";
         this.AvailablefilterButtonTextColor  = "#ffa07a";
         this.storesInList = this.stores.filter((store) => {
-          return (store.hasAvailability && this.storeIsOpen(store.open,store.closes));
+          return (store.hasAvailability && this.storeIsOpen(store));
         });
       }
 //
