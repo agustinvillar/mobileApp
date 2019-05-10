@@ -376,7 +376,6 @@ export class HomePage {
         this.storesInList.sort(function(a, b) {
           return a.distanceFromUser - b.distanceFromUser;
         });
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
       }
 
 
@@ -384,14 +383,12 @@ export class HomePage {
         this.storesInList.sort(function(a, b) {
           return b.rating - a.rating;
         });
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
       }
 
       orderByPrice(){
         this.storesInList.sort(function(a, b) {
           return a.price - b.price;
         });
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
       }
 
       triggerInput( ev: any ) {
@@ -466,7 +463,6 @@ export class HomePage {
         this.ClosefilterButtonColor = "#ffffff";
         this.ClosefilterButtonTextColor  = "#ffa07a";
         this.orderByDistance();
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
       }
 
       orderByRating(){
@@ -475,7 +471,6 @@ export class HomePage {
         this.storesInList.sort(function(a, b) {
           return b.rating - a.rating;
         });
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
 
       }
 
@@ -534,7 +529,6 @@ export class HomePage {
             return (store.name.toLowerCase().indexOf(this.searchTerm.toLowerCase()) > -1 );
           });
         }
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
       }
 
       evaluateFilters(filter){
@@ -548,6 +542,7 @@ export class HomePage {
         this.storesInList = this.stores;
         this.applyFilters();
         this.searchByWord();
+        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
       }
      
 
