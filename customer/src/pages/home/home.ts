@@ -61,7 +61,6 @@ export class HomePage {
   hasAvailabilityFilter: boolean = false;
   orderFilter: string = "Nombre";
   favoritesFilter : boolean = false;
-  activeChipFilter:string = "";
   filtersArray = ['hola', 'manola'];
 
   filterOpen:boolean = false;
@@ -72,6 +71,7 @@ export class HomePage {
   filterCeliac:boolean = false;
   filterDiabetic:boolean = false;
   filterHyper:boolean = false;
+  filterCount: number = 0;
 
 
 
@@ -537,12 +537,26 @@ export class HomePage {
       }
 
       resetFilters(){
+        this.filterCount = 0;
         this.resetChipFilters();
         this.orderByDistance();
         this.storesInList = this.stores;
         this.applyFilters();
         this.searchByWord();
         this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
+      }
+
+      deleteAllFilters(){
+        this.filterOpen = false;
+        this.filterClose = false;
+        this.filterStar = false;
+        this.filterTa = false;
+        this.filterAvailable = false;
+        this.filterCeliac = false;
+        this.filterDiabetic= false;
+        this.filterHyper= false;
+        this.favoritesFilter = false;
+        this. resetFilters();
       }
      
 
@@ -602,30 +616,39 @@ export class HomePage {
       applyFilters(){
         if(this.filterAvailable){
           this.onlyAvailable();
+          this.filterCount++;
         }
         if(this.favoritesFilter){
           this.filterByFav();
+          this.filterCount++;
         }
         if(this.filterCeliac){
           this.OrderByCeliac();
+          this.filterCount++;
         }
         if(this.filterClose){
           this.orderByCloser();
+          this.filterCount++;
         }
         if(this.filterDiabetic){
           this.OrderByDiabetic();
+          this.filterCount++;
         }
         if(this.filterHyper){
           this.OrderByHypertense();
+          this.filterCount++;
         }
         if(this.filterOpen){
           this.onlyOpen();
+          this.filterCount++;
         }
         if(this.filterStar){
           this.orderByRating();
+          this.filterCount++;
         }
         if(this.filterTa){
           this.onlyTakeAway();
+            this.filterCount++;
         }
       }
       
