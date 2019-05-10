@@ -34,6 +34,7 @@ export class MercadopagoProvider {
         card.setAttribute('name', 'token');
         card.setAttribute('type', 'hidden');
         card.setAttribute('value', response.id);
+        //response.id es el token
         form.appendChild(card);
         this.doSubmit = true;
         //este submit se puede hacer en el provider o en la pagina de pagar mismo.
