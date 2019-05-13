@@ -19,6 +19,7 @@ import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
 import firebase from 'firebase';
 import moment from 'moment';
+import { FiltersPage } from '../filters/filters';
 
 /*
 Generated class for the LoginPage page.
@@ -262,6 +263,81 @@ export class HomePage {
       showStoresByCategories(){
         this.nav.push(StoreByCategoryPage);
       }
+
+      showFilters() {
+        this.deleteAllFilters();
+
+        let filterModal = this.modalCtrl.create(FiltersPage, {hasAvailabilityFilter: this.hasAvailabilityFilter,
+          isOpenFilter: this.isOpenFilter, orderFilter: this.orderFilter} );
+          filterModal.onDidDismiss(data => {
+  
+            if (data != null)
+            {
+              this.resetChipFilters();
+              if(data.dismiss){
+                this.orderByName;
+              }else{
+                if (data.availability){
+                  this.hasAvailabilityFilter = true;
+                  if (data.open){
+                    this.isOpenFilter = true;
+                    this.storesInList = this.stores.filter((store) => {
+                      return (store.hasAvailability == data.availability && this.storeIsOpen(store.open,store.closes));
+                    })
+                  }else
+                  {
+                    this.isOpenFilter = false;
+                  }
+  
+                  this.storesInList = this.stores.filter((store) => {
+                    return (store.hasAvailability == data.availability);
+                  })
+                }
+                else{
+                  this.hasAvailabilityFilter = false;
+                  if (data.open){
+                    this.isOpenFilter = data.open;
+                    this.storesInList = this.stores.filter((store) => {
+                      return (this.storeIsOpen(store.open,store.closes));
+                    })
+                  }else if(data.takeAway){
+                    this.onlyTakeAway();
+                    return;
+                  }
+                }
+              }
+  
+              //order
+              if (data.sort == 'Nombre'){
+                this.orderByName();
+              }
+  
+              if (data.sort == 'Distancia'){
+                this.orderByCloser();
+              }
+  
+              if (data.sort == 'Puntaje'){
+                this.orderByScore();
+              }
+  
+              if (data.sort == 'Precios'){
+                this.orderByPrice();
+              }
+              this.orderFilter = data.sort;
+            }
+  
+  
+            if (data == null)
+            {
+              this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider, undefined);
+              this.isOpenFilter = false;
+              this.hasAvailabilityFilter = false;
+            }
+          });
+  
+          filterModal.present();
+          this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider, undefined);
+        }
 
       initializeItems(storeProvider, categoryProvider, loading) {
 
