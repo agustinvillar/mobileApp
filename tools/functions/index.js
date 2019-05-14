@@ -25,6 +25,7 @@ const spawn = require('child-process-promise').spawn;
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
+const mp = require('mercadopago')
 
 const nodemailer = require('nodemailer');
 const gmailEmail = functions.config().gmail.email;
