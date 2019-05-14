@@ -7,6 +7,7 @@ export class Order {
   total?: number;
   address: string;
   status?: string;
+  madeAt?: string;
   orderNumber?: string;
   createdAt?: number;
   updatedAt?: number;
