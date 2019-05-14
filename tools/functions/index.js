@@ -619,3 +619,37 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   }
   return null;
 });
+
+mercadopago.configure({
+  sandbox: true,
+  access_token: 'ACCESS_TOKEN'
+});
+
+//TODO: agregar un trigger en un post.
+function crearCliente(cardToken, customerEmail) {
+  customer_data = { "email" : customerEmail }
+  mercadopago.customers.create(customer_data).then(function (customer) {
+
+    card_data = {
+      "token": cardToken,
+      "customer": customer.id
+    }
+  
+    mercadopago.cards.create(card_data).then(function (card) {
+  
+    }).catch(function (error) {
+      switch (error) {
+        case 100: console.log("Las credenciales son requeridas.");
+        case 101: console.log("El cliente ya existe.")
+        // ...
+      }
+    });
+  
+  }).catch(function (error) {
+      switch(error) {
+        case 100: console.log("Las credenciales son requeridas.");
+        case 101: console.log("El cliente ya existe.")
+        // ...
+      }
+  });
+};
