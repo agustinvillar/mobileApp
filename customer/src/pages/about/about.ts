@@ -33,6 +33,8 @@ export class AboutPage {
   hideElLugar : boolean = true;
   hideFoods: boolean = true;
   hideServices: boolean = true;
+  isCloseDayCalendar:boolean = true;
+  isTakeAwayOpen:boolean = true;
   public map: any;
 
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,public alertCtrl: AlertController,
@@ -46,6 +48,8 @@ export class AboutPage {
       this.cart = this.cartProvider.get();
       this.canIopen = this.checkifCurrentTimeIsBeforeRestaurantMarginTime();
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+      this.isCloseDayCalendar = this.checkIfTodayIsClosedDayCalendar();
+      this.checkTakeAwayAvailability();
       this.geolocation.getCurrentPosition().then((resp) => {
         let lat = resp.coords.latitude;
         let long = resp.coords.longitude;
@@ -112,6 +116,23 @@ export class AboutPage {
       this.nav.pop();
    }
   }
+checkTakeAwayAvailability(){
+this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
+}
+
+  checkIfTodayIsClosedDayCalendar(){
+    let now = moment();
+    let dif;
+    if(this.store.closedDays && this.store.closedDays.length != 0){
+      for(let mom of this.store.closedDays){
+        dif = now.diff(mom, 'hours');
+        if(Math.abs(dif) < 24){
+          return false;
+        }
+      }
+    }
+    return true;
+  }
 
     storeIsOpen(open, close) {
       if (this.store.open == null || this.store.closes == null ){
@@ -120,19 +141,10 @@ export class AboutPage {
 
       let now = moment();
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-      if(!this.store.availability){
-        return this.store.availability;
+      if(!this.store.availability || !this.isCloseDayCalendar){
+        return false;
       }
-      let dif;
-      if(this.store.closedDays && this.store.closedDays.length != 0){
-        for(let mom of this.store.closedDays){
-          dif = now.diff(mom, 'hours');
-          if(Math.abs(dif) < 24){
-            return false;
-          }
-        }
-      }
-     
+
       let beginningTime = moment(open,"HH:mm");
       let endTime = moment(close,"HH:mm");
       let currentTime = moment(currentTimeString,"HH:mm");
@@ -161,7 +173,10 @@ export class AboutPage {
   }
 
   openTakeAway(store){
-    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
+    this.checkTakeAwayAvailability()
+    if(this.isTakeAwayOpen){
+      this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
+    }
   }
 giveOptions(store){
   Swal({
