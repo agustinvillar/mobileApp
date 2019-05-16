@@ -16,7 +16,7 @@ export class FiltersPage {
     {
       id: 1,
       icon: "restaurant",
-      name: "Nombre",
+      name: "name",
       active: "",
       sortDirection: false,
       sortAsc: false
@@ -24,7 +24,7 @@ export class FiltersPage {
     {
       id: 2,
       icon: "ios-pin-outline",
-      name: "Distancia",
+      name: "close",
       active: "",
       sortDirection: false,
       sortAsc: false
@@ -32,7 +32,7 @@ export class FiltersPage {
     {
       id: 3,
       icon: "star-outline",
-      name: "Puntaje",
+      name: "star",
       active: "",
       sortDirection: false,
       sortAsc: false
@@ -40,7 +40,7 @@ export class FiltersPage {
     {
       id: 4,
       icon: "logo-usd",
-      name: "Precios",
+      name: "price",
       active: "",
       sortDirection: false,
       sortAsc: false
@@ -60,10 +60,10 @@ export class FiltersPage {
     this.filterOpen = params.get('isOpenFilter');
     this.filterAvailable = params.get('hasAvailabilityFilter');
     this.filterTa = params.get('taFilter');
-/*     this.setSortActive(this.sort); */
+    this.setSortActive(this.sort);
   }
 
-/*   setSortActive(sortName){
+  setSortActive(sortName){
     for (var i = 0; i < this.sorts.length; i++) {
       if (this.sorts[i].name == sortName) {
         this.sorts[i].active = 'active';
@@ -72,9 +72,9 @@ export class FiltersPage {
         this.sorts[i].active = '';
       }
     }
-  } */
+  }
   // choose sort by...
-/*   chooseSort(sort) {
+  chooseSort(sort) {
     // if this sort already active
     if (sort.active === 'active') {
       // toggle sort direction
@@ -89,10 +89,10 @@ export class FiltersPage {
         }
       }
     }
-  } */
+  }
 
   openChanged(e:any){
-    this.filterOpen = e.checked;
+    this.filterTa = e.checked;
   }
 
   availabilityChanged(e:any){
@@ -111,7 +111,7 @@ export class FiltersPage {
 
   // apply and hide modal
   applyFilter() {
-    let data = {  'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'takeAway': this.filterTa};
+    let data = {  'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'sort':this.sort, 'takeAway': this.filterTa};
     this.viewCtrl.dismiss(data);
   }
 

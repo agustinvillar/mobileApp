@@ -66,6 +66,8 @@ export class HomePage {
 
   filterOpen:boolean = false;
   filterClose:boolean = false;
+  filterName:boolean = false;
+  filterPrice:boolean = false;
   filterStar:boolean = false;
   filterTa:boolean = false;
   filterAvailable:boolean = false;
@@ -278,6 +280,9 @@ export class HomePage {
                 this.filterAvailable = data.availability;
                 this.filterOpen = data.open;
                 this.filterTa = data.takeAway;
+                if(data.sort && data.sort !=''){
+                  this.setCurrentFilter(data.sort);
+                }
               }
             }
             this.resetFilters();
@@ -590,15 +595,33 @@ export class HomePage {
           case "fav": { 
             this.favoritesFilter = !this.favoritesFilter;
             break;
+          }
+          case "name": { 
+            this.filterName = ! this.filterName;
+            this.filterStar = false;
+            this.filterClose = false;
+            this.filterPrice = false;
+            break;
           } 
+          case "price": { 
+            this.filterPrice = ! this.filterPrice;
+            this.filterStar = false;
+            this.filterClose = false;
+            this.filterName = false;
+            break;
+          }   
           case "star": { 
           this.filterStar = !this.filterStar;
           this.filterClose = false;
+          this.filterPrice = false;
+          this.filterName = false;
              break; 
           } 
           case "close": { 
           this.filterClose = !this.filterClose;
           this.filterStar = false;
+          this.filterPrice = false;
+          this.filterName = false;
             break; 
           } 
           case "open": { 
@@ -641,6 +664,14 @@ export class HomePage {
       applyFilters(){
         if(this.filterAvailable){
           this.onlyAvailable();
+          this.filterCount++;
+        }
+        if(this.filterName){
+          this.orderByName();
+          this.filterCount++;
+        }
+        if(this.filterPrice){
+          this.orderByPrice();
           this.filterCount++;
         }
         if(this.favoritesFilter){
