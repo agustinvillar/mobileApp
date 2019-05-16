@@ -47,9 +47,9 @@ export class FiltersPage {
     }
   ];
 
-  isOpen :any;
-  hasAvailability : any;
-  fTakeAway: any;
+  filterOpen :any;
+  filterAvailable : any;
+  filterTa: boolean;
   sort: any;
 
 
@@ -57,13 +57,13 @@ export class FiltersPage {
     console.log(params.get('isOpenFilter'));
     console.log(params.get('hasAvailabilityFilter'));
     console.log(params.get('orderFilter'));
-    this.isOpen = params.get('isOpenFilter');
-    this.hasAvailability = params.get('hasAvailabilityFilter');
-    this.sort = params.get('orderFilter');
-    this.setSortActive(this.sort);
+    this.filterOpen = params.get('isOpenFilter');
+    this.filterAvailable = params.get('hasAvailabilityFilter');
+    this.filterTa = params.get('taFilter');
+/*     this.setSortActive(this.sort); */
   }
 
-  setSortActive(sortName){
+/*   setSortActive(sortName){
     for (var i = 0; i < this.sorts.length; i++) {
       if (this.sorts[i].name == sortName) {
         this.sorts[i].active = 'active';
@@ -72,9 +72,9 @@ export class FiltersPage {
         this.sorts[i].active = '';
       }
     }
-  }
+  } */
   // choose sort by...
-  chooseSort(sort) {
+/*   chooseSort(sort) {
     // if this sort already active
     if (sort.active === 'active') {
       // toggle sort direction
@@ -89,18 +89,18 @@ export class FiltersPage {
         }
       }
     }
-  }
+  } */
 
   openChanged(e:any){
-    this.isOpen = e.checked;
+    this.filterOpen = e.checked;
   }
 
   availabilityChanged(e:any){
-      this.hasAvailability = e.checked;
+      this.filterAvailable = e.checked;
   }
 
   takeAwayChanged(e:any){
-    this.fTakeAway = e.checked;
+    this.filterTa = e.checked;
   }
 
 
@@ -111,7 +111,7 @@ export class FiltersPage {
 
   // apply and hide modal
   applyFilter() {
-    let data = {  'availability': this.hasAvailability, 'open': this.isOpen, 'calification':'4', 'sort':this.sort, 'takeAway': this.fTakeAway};
+    let data = {  'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'takeAway': this.filterTa};
     this.viewCtrl.dismiss(data);
   }
 

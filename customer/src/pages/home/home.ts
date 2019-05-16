@@ -266,77 +266,26 @@ export class HomePage {
 
       showFilters() {
         this.deleteAllFilters();
-
-        let filterModal = this.modalCtrl.create(FiltersPage, {hasAvailabilityFilter: this.hasAvailabilityFilter,
-          isOpenFilter: this.isOpenFilter, orderFilter: this.orderFilter} );
+        let filterModal = this.modalCtrl.create(FiltersPage, {hasAvailabilityFilter: this.filterAvailable,
+          isOpenFilter: this.filterOpen} );
           filterModal.onDidDismiss(data => {
   
             if (data != null)
             {
-              this.resetChipFilters();
               if(data.dismiss){
-                this.orderByName;
-              }else{
-                if (data.availability){
-                  this.hasAvailabilityFilter = true;
-                  if (data.open){
-                    this.isOpenFilter = true;
-                    this.storesInList = this.stores.filter((store) => {
-                      return (store.hasAvailability == data.availability && this.storeIsOpen(store.open,store.closes));
-                    })
-                  }else
-                  {
-                    this.isOpenFilter = false;
-                  }
-  
-                  this.storesInList = this.stores.filter((store) => {
-                    return (store.hasAvailability == data.availability);
-                  })
-                }
-                else{
-                  this.hasAvailabilityFilter = false;
-                  if (data.open){
-                    this.isOpenFilter = data.open;
-                    this.storesInList = this.stores.filter((store) => {
-                      return (this.storeIsOpen(store.open,store.closes));
-                    })
-                  }else if(data.takeAway){
-                    this.onlyTakeAway();
-                    return;
-                  }
-                }
-              }
-  
-              //order
-              if (data.sort == 'Nombre'){
                 this.orderByName();
+              }else{
+                this.filterAvailable = data.availability;
+                this.filterOpen = data.open;
+                this.filterTa = data.takeAway;
               }
-  
-              if (data.sort == 'Distancia'){
-                this.orderByCloser();
-              }
-  
-              if (data.sort == 'Puntaje'){
-                this.orderByScore();
-              }
-  
-              if (data.sort == 'Precios'){
-                this.orderByPrice();
-              }
-              this.orderFilter = data.sort;
             }
-  
-  
-            if (data == null)
-            {
-              this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider, undefined);
-              this.isOpenFilter = false;
-              this.hasAvailabilityFilter = false;
-            }
+            this.resetFilters();
           });
   
           filterModal.present();
           this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider, undefined);
+          this.resetFilters();
         }
 
       initializeItems(storeProvider, categoryProvider, loading) {
