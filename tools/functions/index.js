@@ -217,6 +217,10 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
     if(original.address != "Take Away"){
       orderTo++;
     }else if(!original.isBooking && original.address == "Take Away"){
+     orderTa++;
+    }else{
+      orderBook++;
+    }
     if (doc.exists) {
       val = doc.data().orders + 1;
       val2 = doc.data().tableActivity+ 1;
