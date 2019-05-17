@@ -586,6 +586,8 @@ export class HomePage {
         this.filterDiabetic= false;
         this.filterHyper= false;
         this.favoritesFilter = false;
+        this.filterName = false;
+        this.filterPrice = false;
         this. resetFilters();
       }
      

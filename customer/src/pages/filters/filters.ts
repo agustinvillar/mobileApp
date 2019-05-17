@@ -92,7 +92,7 @@ export class FiltersPage {
   }
 
   openChanged(e:any){
-    this.filterTa = e.checked;
+    this.filterOpen = e.checked;
   }
 
   availabilityChanged(e:any){
