@@ -179,7 +179,18 @@ export class HomePage {
     setFilteredItems() {
       this.items = this.storeProvider.filterItems(this.searchTerm);
     }
-
+    checkIfTodayIsClosedDayCalendar(store){
+      let now = moment();
+      let dif;
+      if(store.closedDays && store.closedDays.length != 0){
+        for(let mom of store.closedDays){
+          if(now.isSame(mom, 'day')){
+            return false;
+          }
+        }
+      }
+      return true;
+    }
     storeIsOpen(store) {
       let open = store.open;
       let close = store.closes;
@@ -187,22 +198,11 @@ export class HomePage {
       if (open == null || close == null ){
         return false;
       }
-
-      if(!store.availability){
-        return store.availability;
+      if(!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)){
+        return false;
       }
       let now = moment();
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-      let dif;
-      if(store.closedDays && store.closedDays.length != 0){
-        for(let mom of store.closedDays){
-          dif = now.diff(mom, 'hours');
-          if(Math.abs(dif) < 24){
-            return false;
-          }
-        }
-  
-      }
      
       let beginningTime = moment(open,"HH:mm");
       let endTime = moment(close,"HH:mm");

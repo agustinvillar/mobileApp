@@ -126,7 +126,7 @@ this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
     if(this.store.closedDays && this.store.closedDays.length != 0){
       for(let mom of this.store.closedDays){
         dif = now.diff(mom, 'hours');
-        if(Math.abs(dif) < 24){
+        if(now.isSame(mom, 'day')){
           return false;
         }
       }
@@ -141,7 +141,7 @@ this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
 
       let now = moment();
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-      if(!this.store.availability || !this.isCloseDayCalendar){
+      if(!this.store.availability ||  !this.checkIfTodayIsClosedDayCalendar()){
         return false;
       }
 
