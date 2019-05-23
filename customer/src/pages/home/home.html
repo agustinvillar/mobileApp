@@ -12,14 +12,14 @@ Ionic pages and navigation.
     </button>
     <ion-title>Morfi</ion-title>
     <ion-buttons end>
-      <button  ion-button (click)="restauratsMap()">
+      <button testId = "mapaDeRestaurantes" ion-button (click)="restauratsMap()">
         <ion-icon name="ios-map-outline"></ion-icon>
       </button>
-      <button  ion-button (click)="filterByFav()">
+      <button testId = "botonDeFiltrosFavoritos" ion-button (click)="filterByFav()">
         <ion-icon *ngIf="!this.favoritesFilter" name="heart-outline"></ion-icon>
         <ion-icon *ngIf="this.favoritesFilter" name="heart"></ion-icon>
       </button>
-    <button ion-button (click)="showFilters()">
+    <button testId = "botonDeFiltros" ion-button (click)="showFilters()">
       <ion-icon name="options"></ion-icon>
     </button>
   </ion-buttons>
