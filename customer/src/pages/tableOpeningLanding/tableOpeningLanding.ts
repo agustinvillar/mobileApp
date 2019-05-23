@@ -173,19 +173,24 @@ export class TableOpeningLandingPage {
     Swal({
       type: 'question',
       title: 'Cierre de Mesa',
-      html: 'No se ha consumido nada, la mesa se cerrará automaticamente',
-      showCancelButton: true,
-      showConfirmButton: true,
-      reverseButtons: true,
+      html: 'No se ha consumido nada, la mesa se cerrará automaticamente '+
+      '<br><br><div class="swalButtonContainer"><button id="btnNoConsumptionCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+      '<button id="btnNoConsumptionOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Cerrar Mesa' + '</button><br></div>',
+      showCancelButton: false,
+      showConfirmButton: false,
       cancelButtonText: 'Cancelar',
       cancelButtonColor: '#f14c13',
       confirmButtonColor: '#4abdac',
       confirmButtonText: 'Cerrar Mesa',
-    }).then((result) => {
-      if(result.value){
-        this.closeTableWithOutOrders();
-      }
     });
+
+    let btn = document.getElementById("btnNoConsumptionOk");
+    btn.addEventListener("click", (e:Event) => {
+      Swal.close();
+      this.closeTableWithOutOrders();
+    });
+    let btn2 = document.getElementById("btnNoConsumptionCancel");
+    btn2.addEventListener("click", (e:Event) =>  Swal.close());
   }
     presentCloseTableConfirmation(){
       let toast = this.toastCtrl.create({

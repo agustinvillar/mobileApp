@@ -79,36 +79,34 @@ export class TableOpeningPage {
   }
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store){
-    if(!this.openTableClicked){
-      this.openTableClicked = true;
       if(this.cartProvider.calculateItemsCount()>0){
         Swal({
             title: "Abrir Mesa?",
-            text: "Tiene pedidos sin hacer en su carrito, si continua seran eliminados!",
             type: "warning",
-            showCancelButton: true,
-            confirmButtonClass: "btn-danger",
-            confirmButtonText: "Continuar",
-            cancelButtonText: "Cancelar",
-            cancelButtonColor: '#f14c13',
-            confirmButtonColor: '#4abdac',
-          }
-  
-        ).then(isConfirm =>  {
-          if(isConfirm.value){
-            this.cartProvider.emptyCart();
-            for  (let i = 0; i < this.cart.stores.length ; i++){
-              this.cart.stores[i].subTotal = 0;
-            }
-            this.openTable(store);
-          }else{
-            this.nav.setRoot(CartPage);
-          }
+            html:'Tiene pedidos sin hacer en su carrito, si continua seran eliminados!'+
+            '<br><br><div class="swalButtonContainer"><button id="btncheckCartCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+            '<button id="btncheckCartOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar' + '</button><br></div>',
+            showCancelButton: false,
+            showConfirmButton: false
         });
+        let btn = document.getElementById("btncheckCartOk");
+        btn.addEventListener("click", (e:Event) => {
+          Swal.close();
+          this.cartProvider.emptyCart();
+          for  (let i = 0; i < this.cart.stores.length ; i++){
+            this.cart.stores[i].subTotal = 0;
+          }
+          this.openTable(store);
+        });
+        let btn2 = document.getElementById("btncheckCartCancel");
+        btn2.addEventListener("click", (e:Event) =>  {
+          Swal.close();
+          this.nav.setRoot(CartPage);
+        });
+        
       }else{
         this.openTable(store);
       }
-    }
 }
   // shows resto details
   openTable(store) {

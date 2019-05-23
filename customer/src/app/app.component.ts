@@ -292,25 +292,26 @@ initializeFirebaseIOS() {
             Swal({
               title: '<strong>'+msg+'</strong>',
               type: 'info',
-              html:'Para ver mas detalles de tu pedido ve a ordenes',
-              showCancelButton: true,
-              showConfirmButton: true,
-              reverseButtons: true,
-              cancelButtonText: 'Salir',
-              cancelButtonColor: '#f14c13',
-              confirmButtonColor: '#4abdac',
-              confirmButtonText: 'Ver mis ordenes',
-            }).then((result) => {
-              if(result.value){
-                this.nav.push(OrdersPage);
-              }
+              html:'Para ver mas detalles de tu pedido ve a ordenes'+
+              '<br><br><div class="swalButtonContainer"><button id="btnSubNotiCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Salir' + '</button>' +
+              '<button id="btnSubNotiOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ver mis ordenes' + '</button><br></div>',
+              showCancelButton: false,
+              showConfirmButton: false,
             });
+            let btn = document.getElementById("btnSubNotiOk");
+            btn.addEventListener("click", (e:Event) => {
+              Swal.close();
+              this.nav.push(OrdersPage);
+            });
+            let btn2 = document.getElementById("btnSubNotiCancel");
+            btn2.addEventListener("click", (e:Event) =>  Swal.close());
           }
       }
       this.prevOrder = order;
         this.firstLoad = false;
     });
   }
+
 
   unSubNoti() {
     if (this.notiSubcriber) {
