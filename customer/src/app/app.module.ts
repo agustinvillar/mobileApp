@@ -92,6 +92,7 @@ import { HelpOpenTable } from '../pages/helpOpenTable/helpOpenTable';
 import { HelpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
 import { ModalReceiptsPage } from '../pages/modalReceipts/modalReceipts';
 import { ModalReceiptDetailsPage } from '../pages/modalReceiptDetails/modalReceiptDetails';
+import { HttpProvider } from '../providers/http/http';
 
 
 // end import pages
@@ -257,7 +258,8 @@ export const firebaseConfig = {
     WheelSelector,
     Push,
     FCM,
-    Firebase
+    Firebase,
+    HttpProvider
     /* import services */
   ]
 })
