@@ -163,7 +163,7 @@ export class CloseTableCheckoutPage {
           (this.userProvider.update(this.user));
       })
       .then((res) => {
-          (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+          (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening, consumption:true}));
       })
       .catch((err) => {
           console.log(err.message); // something bad happened
