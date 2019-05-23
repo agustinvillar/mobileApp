@@ -37,7 +37,7 @@ export class OrderProvider {
     bookingId = bookingId ? bookingId : 0;
     isBooking = isBooking ? isBooking : false;
     let now = moment();
-    let nowFormatted =  moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    let nowFormatted =   JSON.parse(JSON.stringify(now));
     for (let i in stores) {
       if (stores[i] && stores[i].items && stores[i].items.length) {
         if (takeAwayHour == undefined){
