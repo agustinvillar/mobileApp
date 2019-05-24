@@ -204,10 +204,8 @@ export class CloseTableCheckoutPage {
     })
     let btn = document.getElementById("btnConfirmPayOk");
     btn.addEventListener("click", (e:Event) => {
-      console.log("here I am!");
       Swal.close();
       this.callPaymentResources().then(results => {
-        console.log("here I am2!");
         return results.json();
         
       })
@@ -218,9 +216,7 @@ export class CloseTableCheckoutPage {
   
         const name = movie.trackName;
         const imageURL = movie.artworkUrl100;
-        console.log("here I am3!");
         this.tableProvider.closeTableOpening(this.tableOpening);
-          console.log("here I am4!");
           if(json!=null){
             (this.paymentProvider.add(this.user, this.tableOpening));
             (this.userProvider.update(this.user));
@@ -248,12 +244,9 @@ export class CloseTableCheckoutPage {
   }
 
   public saveCode(email: string): void {
-    console.log('codigo valido', email);
     if (email =="123") {
-      console.log('codigo valido', email);
     }
     else{
-      console.log('codigo no valido, no guardo');
     }
   }
 
