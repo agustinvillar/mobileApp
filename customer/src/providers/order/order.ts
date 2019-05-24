@@ -52,6 +52,7 @@ export class OrderProvider {
           isBooking: isBooking,
           bookingId: bookingId,
           madeAt: nowFormatted,
+          updatedAt:  Date.now(),
           store: {
             id: stores[i].id,
             name: stores[i].name
