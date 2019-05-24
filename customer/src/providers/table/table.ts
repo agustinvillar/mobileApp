@@ -67,12 +67,12 @@ export class TableProvider {
   }
 
 
-  closeTableOpening(tableOpening: TableOpening, store: Store) {
+ async closeTableOpening(tableOpening: TableOpening, store: Store) {
     let now = moment();
     let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     tableOpening.closed = true;
     tableOpening.closedAt = closedAt;
-    this.updateTableFamilyWithTableOpening(tableOpening, store, 0, false);
+    await this.updateTableFamilyWithTableOpening(tableOpening, store, 0, true);
     let data = JSON.parse(JSON.stringify(tableOpening));
     this.setCurrentTableOpeningFamily(null);
     this.setCurrentTableOpening(null);
@@ -328,6 +328,7 @@ export class TableProvider {
     this.getTableFamily(tableOpening.storeId, tableOpening.tableNumber).take(1).subscribe(res => {
       let tableFamiliArray = res;
       let closed = true;
+      debugger;
       let changeHost = false;
       tableFamiliArray[0].totalToPay = 0;
       if (tableFamiliArray.length == 1) {
