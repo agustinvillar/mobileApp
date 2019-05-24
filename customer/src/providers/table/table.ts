@@ -328,7 +328,6 @@ export class TableProvider {
     this.getTableFamily(tableOpening.storeId, tableOpening.tableNumber).take(1).subscribe(res => {
       let tableFamiliArray = res;
       let closed = true;
-      debugger;
       let changeHost = false;
       tableFamiliArray[0].totalToPay = 0;
       if (tableFamiliArray.length == 1) {
