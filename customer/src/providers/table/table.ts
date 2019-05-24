@@ -326,53 +326,55 @@ export class TableProvider {
 
   updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store, totalToPay: number, changeTotalToPay:boolean) {
     this.getTableFamily(tableOpening.storeId, tableOpening.tableNumber).take(1).subscribe(res => {
-      let tableFamiliArray = res;
-      let closed = true;
-      let changeHost = false;
-      tableFamiliArray[0].totalToPay = 0;
-      if (tableFamiliArray.length == 1) {
-        if(tableFamiliArray[0].hostUserId == tableOpening.userId && tableFamiliArray[0].tableOpenings.length>1 
-          && tableOpening.closed){
-          changeHost = true;
-        }
-        if(tableOpening.closed){
-          tableFamiliArray[0].activeGuestQuantity--;
-        }
-        for (let to of tableFamiliArray[0].tableOpenings) {
-          if (to.tableOpeningId == tableOpening.id) {
-            if(tableOpening.closed && !to.closed){
-              to.closed = true;
-              tableFamiliArray[0].newUser = false;
-            }
-            if(changeTotalToPay){
-              to.totalToPay= totalToPay;
-            }else{
-              to.totalToPay += totalToPay;
-            }
+      if(res != undefined || res!=null){
+        let tableFamiliArray = res;
+        let closed = true;
+        let changeHost = false;
+        tableFamiliArray[0].totalToPay = 0;
+        if (tableFamiliArray.length == 1) {
+          if(tableFamiliArray[0].hostUserId == tableOpening.userId && tableFamiliArray[0].tableOpenings.length>1 
+            && tableOpening.closed){
+            changeHost = true;
           }
-          if(changeHost){       
-              if(!to.closed){
-                tableFamiliArray[0].hostUserId = to.userId;
-                changeHost = false;
+          if(tableOpening.closed){
+            tableFamiliArray[0].activeGuestQuantity--;
+          }
+          for (let to of tableFamiliArray[0].tableOpenings) {
+            if (to.tableOpeningId == tableOpening.id) {
+              if(tableOpening.closed && !to.closed){
+                to.closed = true;
+                tableFamiliArray[0].newUser = false;
               }
+              if(changeTotalToPay){
+                to.totalToPay= totalToPay;
+              }else{
+                to.totalToPay += totalToPay;
+              }
+            }
+            if(changeHost){       
+                if(!to.closed){
+                  tableFamiliArray[0].hostUserId = to.userId;
+                  changeHost = false;
+                }
+            }
+            closed = closed && to.closed;
+            tableFamiliArray[0].totalToPay += to.totalToPay;
           }
-          closed = closed && to.closed;
-          tableFamiliArray[0].totalToPay += to.totalToPay;
+          if(closed){
+            let now = moment();
+            let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+            tableFamiliArray[0].closedAt = closedAt;
+            tableFamiliArray[0].closed = closed;
+          }else{
+            this.setCurrentTableOpeningFamily(tableFamiliArray[0]);
+          }
+          if (closed && store != null) {
+            this.setTableFree(store, tableOpening.tableNumber);
+          }
+          
+          let data = JSON.parse(JSON.stringify(tableFamiliArray[0]));
+          return this.afs.doc('tableOpeningFamily/' + tableFamiliArray[0].id).update(data);
         }
-        if(closed){
-          let now = moment();
-          let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-          tableFamiliArray[0].closedAt = closedAt;
-          tableFamiliArray[0].closed = closed;
-        }else{
-          this.setCurrentTableOpeningFamily(tableFamiliArray[0]);
-        }
-        if (closed && store != null) {
-          this.setTableFree(store, tableOpening.tableNumber);
-        }
-        
-        let data = JSON.parse(JSON.stringify(tableFamiliArray[0]));
-        return this.afs.doc('tableOpeningFamily/' + tableFamiliArray[0].id).update(data);
       }
     });
   }
