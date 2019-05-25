@@ -33,6 +33,7 @@ export class AboutPage {
   hideElLugar : boolean = true;
   hideFoods: boolean = true;
   hideServices: boolean = true;
+  openText: string;
   public map: any;
 
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,public alertCtrl: AlertController,
@@ -44,8 +45,15 @@ export class AboutPage {
       this.user = userProvider.getCurrentUser();
       }
       this.cart = this.cartProvider.get();
-      this.canIopen = this.checkifCurrentTimeIsBeforeRestaurantMarginTime();
-      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+      if(this.store.open24Hours){
+        this.isOpen = true;
+        this.canIopen = true;
+        this.openText = "24 horas";
+      }else{
+        this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+        this.openText = this.store.open +"h a "+ this.store.closes+"h";
+        this.canIopen = this.checkifCurrentTimeIsBeforeRestaurantMarginTime();
+      }
       this.geolocation.getCurrentPosition().then((resp) => {
         let lat = resp.coords.latitude;
         let long = resp.coords.longitude;
