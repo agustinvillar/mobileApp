@@ -15,7 +15,7 @@ Ionic pages and navigation.
       <button  ion-button (click)="restauratsMap()">
         <ion-icon name="ios-map-outline"></ion-icon>
       </button>
-      <button  ion-button (click)="filterByFav()">
+      <button  ion-button (click)="evaluateFilters('fav')">
         <ion-icon *ngIf="!this.favoritesFilter" name="heart-outline"></ion-icon>
         <ion-icon *ngIf="this.favoritesFilter" name="heart"></ion-icon>
       </button>
@@ -28,52 +28,59 @@ Ionic pages and navigation.
 
 <ion-scroll class="ion-scroll-chip" scrollX="true" style="height: 40px;">
   <div class="myItemContainer">
-    <ion-chip [ngStyle]="{'background-color': ClosefilterButtonColor, 'color' : ClosefilterButtonTextColor}" (click)="orderByCloserQuick()">
+    <ion-chip [ngStyle]="{'background-color': ClosefilterButtonColor, 'color' : ClosefilterButtonTextColor}" (click)="evaluateFilters('close')">
       <ion-icon name="ios-locate-outline" [ngStyle]="{'background-color': ClosefilterButtonColor, 'color' : ClosefilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : ClosefilterButtonTextColor}">Cercanos</ion-label>
   </ion-chip>
-     <ion-chip [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}" (click)="orderByRatingQuick()">
+     <ion-chip [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}" (click)="evaluateFilters('star')">
       <ion-icon name="ios-star-outline" [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : StarfilterButtonTextColor}">Destacados</ion-label>
     </ion-chip>
 
-    <ion-chip [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}" (click)="onlyOpenQuick()">
+    <ion-chip [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}" (click)="evaluateFilters('open')">
       <ion-icon name="time" [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : OpenfilterButtonTextColor}" >Abiertos</ion-label>
     </ion-chip>
 
-    <ion-chip [ngStyle]="{'background-color': AvailablefilterButtonColor, 'color' : AvailablefilterButtonTextColor}" (click)="onlyAvailableQuick()">
+    <ion-chip [ngStyle]="{'background-color': AvailablefilterButtonColor, 'color' : AvailablefilterButtonTextColor}" (click)="evaluateFilters('available')">
       <ion-icon name="restaurant" [ngStyle]="{'background-color': AvailablefilterButtonColor, 'color' : AvailablefilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : AvailablefilterButtonTextColor}" >Con disponibilidad</ion-label>
     </ion-chip>
 
-    <ion-chip [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}" (click)="onlyTakeAwayQuick()">
+    <ion-chip [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}" (click)="evaluateFilters('ta')">
       <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : TAfilterButtonTextColor}" >Take Away</ion-label>
     </ion-chip>
-    <ion-chip [ngStyle]="{'background-color': celiacfilterButtonColor, 'color' : celiacfilterButtonTextColor}" (click)="OrderByCeliacQuick()">
+    <ion-chip [ngStyle]="{'background-color': celiacfilterButtonColor, 'color' : celiacfilterButtonTextColor}" (click)="evaluateFilters('celiac')">
       <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': celiacfilterButtonColor, 'color' : celiacfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : celiacfilterButtonTextColor}" >Celíacos</ion-label>
     </ion-chip>
-    <ion-chip [ngStyle]="{'background-color': diabeticfilterButtonColor, 'color' : diabeticfilterButtonTextColor}" (click)="OrderByDiabeticQuick()">
+    <ion-chip [ngStyle]="{'background-color': diabeticfilterButtonColor, 'color' : diabeticfilterButtonTextColor}" (click)="evaluateFilters('diabetic')">
       <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': diabeticfilterButtonColor, 'color' : diabeticfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : diabeticfilterButtonTextColor}" >Diabéticos</ion-label>
     </ion-chip>
-    <ion-chip [ngStyle]="{'background-color': hypertensefilterButtonColor, 'color' : hypertensefilterButtonTextColor}" (click)="OrderByHypertenseQuick()">
+    <ion-chip [ngStyle]="{'background-color': hypertensefilterButtonColor, 'color' : hypertensefilterButtonTextColor}" (click)="evaluateFilters('hyper')">
       <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': hypertensefilterButtonColor, 'color' : hypertensefilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : hypertensefilterButtonTextColor}" >Hipertenso</ion-label>
     </ion-chip>
   </div>
 </ion-scroll>
+
 </ion-header>
 
 <ion-content class=" common-bg rlt">
+  
 
 <ion-grid style="background-color: white">
-  <ion-row  (click)="showCategoriesFilters()">
-      <ion-label style="margin: 11px 8px 0px 0px;">
+  <ion-row >
+      <ion-label style="margin: 11px 8px 0px 0px;"  (click)="showCategoriesFilters()">
         <p style="color: orangered; margin: 0px 10px;">Mas Categorias</p>
       </ion-label>
+      <ion-chip *ngIf="filterCount>0" style="right:0px;background-color:#ffffff; color:#e81717;">
+         
+          <ion-label style = "margin-left: 2px;" >&nbsp; Filtros activos: {{filterCount}}</ion-label>
+          <ion-icon name="close" style="background-color:#e81717; color:#ffffff;" (click)=deleteAllFilters()></ion-icon>
+      </ion-chip>
   </ion-row>
   <ion-row>
       <ion-col>
@@ -115,11 +122,7 @@ Ionic pages and navigation.
 (ionClear)="onCancelSearch($event)" >
 </ion-searchbar>
 
-  <ion-fab bottom center>
-    <button ion-fab block outline>
-      <ion-icon name="ios-restaurant-outline" ></ion-icon>
-    </button>
-  </ion-fab>
+
 
 <div  class="card white-bg margin-homeCards" *ngIf="noStoresInList" style="height: 100%">
   <ion-row justify-content-center align-items-center style="height: 25%; top: 5%;">
