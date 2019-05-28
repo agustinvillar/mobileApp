@@ -78,12 +78,6 @@ export class MyApp {
       count: 0,
       component: OrdersPage
     },
-    {
-      title: 'Información Nutricional',
-      icon: 'ios-help-outline',
-      count: 0,
-      component: OrdersPage
-    },
      {
      title: 'Mis Cupones',
      icon: 'ios-trophy-outline',
