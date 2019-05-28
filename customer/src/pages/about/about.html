@@ -34,12 +34,12 @@
         </div>
 
         <div margin-top>
-          <ion-badge *ngIf="isOpen == true" color="favorite" >ABIERTO AHORA</ion-badge>
-          <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
-          &nbsp;{{ openText }}
+          <ion-badge *ngIf="isOpen" color="favorite" >ABIERTO AHORA</ion-badge>
+          <ion-badge *ngIf="!isOpen" color="red" >CERRADO AHORA</ion-badge>
+          &nbsp;{{ store.open }}h a {{ store.closes }}h
           <br><br>
-          <ion-badge *ngIf="store.hasAvailability == true" color="#69BB7B"  >Tiene Disponibilidad</ion-badge>
-          <ion-badge *ngIf="store.hasAvailability == false" color="red"  >Sin Disponibilidad de Momento</ion-badge>
+          <ion-badge *ngIf="store.hasAvailability == true && isOpen" color="#69BB7B"  >Tiene Disponibilidad</ion-badge>
+          <ion-badge *ngIf="store.hasAvailability == false && isOpen" color="red"  >Sin Disponibilidad de Momento</ion-badge>
           <div class="pull-right">
             <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
             <ion-icon name="ios-heart-outline" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
