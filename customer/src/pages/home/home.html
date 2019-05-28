@@ -7,7 +7,7 @@ Ionic pages and navigation.
 <ion-header color="primary">
 
   <ion-navbar color="primary">
-    <button ion-button menuToggle>
+    <button testId = "botondelmenu"  ion-button menuToggle>
       <ion-icon name="menu"></ion-icon>
     </button>
     <ion-title>Morfi</ion-title>
@@ -30,7 +30,7 @@ Ionic pages and navigation.
   <div class="myItemContainer">
     <ion-chip [ngStyle]="{'background-color': ClosefilterButtonColor, 'color' : ClosefilterButtonTextColor}" (click)="orderByCloserQuick()">
       <ion-icon name="ios-locate-outline" [ngStyle]="{'background-color': ClosefilterButtonColor, 'color' : ClosefilterButtonTextColor}"></ion-icon>
-      <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : ClosefilterButtonTextColor}">Cercanos</ion-label>
+      <ion-label testId = "boton de cercanos" style = "margin-left: 2px;" [ngStyle]="{'color' : ClosefilterButtonTextColor}">Cercanos</ion-label>
   </ion-chip>
      <ion-chip [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}" (click)="orderByRatingQuick()">
       <ion-icon name="ios-star-outline" [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}"></ion-icon>
