@@ -177,14 +177,31 @@ export class HomePage {
     setFilteredItems() {
       this.items = this.storeProvider.filterItems(this.searchTerm);
     }
-
-    storeIsOpen(open, close) {
+    checkIfTodayIsClosedDayCalendar(store){
+      let now = moment();
+      let dif;
+      if(store.closedDays && store.closedDays.length != 0){
+        for(let mom of store.closedDays){
+          if(now.isSame(mom, 'day')){
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+    storeIsOpen(store) {
+      let open = store.open;
+      let close = store.closes;
+       
       if (open == null || close == null ){
         return false;
       }
-
+      if(!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)){
+        return false;
+      }
       let now = moment();
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+     
       let beginningTime = moment(open,"HH:mm");
       let endTime = moment(close,"HH:mm");
       let currentTime = moment(currentTimeString,"HH:mm");
@@ -250,7 +267,6 @@ export class HomePage {
       }
       return sign;
     }
-
       filterStoresByType(){
         let newStoreArray = [];
         if (this.storeType == 'resto'){
@@ -507,16 +523,17 @@ export class HomePage {
       onlyOpen(){
         this.OpenfilterButtonColor = "#ffffff";
         this.OpenfilterButtonTextColor  = "#ffa07a";
-        this.storesInList =this.storesInList.filter((store) => {
-          return this.storeIsOpen(store.open,store.closes);
+        this.storesInList = this.stores.filter((store) => {
+          return this.storeIsOpen(store);
+
         });
       }
 
       onlyAvailable(){
         this.AvailablefilterButtonColor = "#ffffff";
         this.AvailablefilterButtonTextColor  = "#ffa07a";
-        this.storesInList = this.storesInList.filter((store) => {
-          return (store.hasAvailability && this.storeIsOpen(store.open,store.closes));
+        this.storesInList = this.stores.filter((store) => {
+          return (store.hasAvailability && this.storeIsOpen(store));
         });
       }
 
