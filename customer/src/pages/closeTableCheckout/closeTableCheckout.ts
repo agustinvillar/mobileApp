@@ -287,7 +287,7 @@ export class CloseTableCheckoutPage {
 
   addRut(){
     Swal({
-      title: 'Ingresar Rut',
+      title: 'Ingresar RUT',
       // html: "¿Desea crear una cuenta nueva?",
       input: 'text',
       showConfirmButton: true,
@@ -303,7 +303,7 @@ export class CloseTableCheckoutPage {
     }else{
       Swal({
         type: 'warning',
-        title: 'El rut ingresado no es valido',
+        title: 'El RUT ingresado no es válido',
         showCancelButton: true,
         showConfirmButton: true,
         reverseButtons: true,
