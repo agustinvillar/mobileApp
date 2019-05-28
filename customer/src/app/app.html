@@ -1,6 +1,6 @@
-<ion-menu [content]="content">
+<ion-menu [content]="content" >
 
-  <ion-content class="menu-left">
+  <ion-content *ngIf="user && user!=null" class="menu-left">
     <!-- User profile -->
     <div text-center padding-top padding-bottom class="primary-bg menu-left">
        <h2 ion-text color="light" style="margin-top: 0px; margin-bottom: 20px;">Morfi</h2>

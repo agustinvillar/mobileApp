@@ -23,6 +23,10 @@ export class NotificationProvider {
     console.log('notifications/' + this.userId + '/orders');
     this.notiCollection = this.afs.collection<OrderNotification>('notifications/' + this.userId + '/orders');
   }
+  destroy(){
+    this.userId = "";
+    this.notiCollection = null;
+  }
 
   all() {
     return this.notiCollection.snapshotChanges().map(actions => {

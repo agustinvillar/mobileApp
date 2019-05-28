@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController } from 'ionic-angular';
+import { NavController, AlertController, MenuController } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
 import { LoginPage } from "../login/login";
@@ -21,7 +21,8 @@ export class LoginWithMailPage {
   password: any;
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
-              public loadingProvider: LoadingProvider) {
+              public loadingProvider: LoadingProvider, private menuCtrl: MenuController) {
+                this.menuCtrl.swipeEnable(false);
   }
 
   // go to register page
@@ -104,7 +105,7 @@ export class LoginWithMailPage {
     }, error => {
       this.loadingProvider.dismiss();
       let alert = this.alertCtrl.create({
-        message: error.message,
+        message: "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.",
         buttons: ['OK']
       });
       alert.present();

@@ -16,12 +16,18 @@ export class PaymentProvider {
   init(userId) {
     this.userId = userId;
     this.paymentCollection = this.afs.collection<Payment>('payments',
-      ref => ref.where('userId', '==', this.userId).orderBy('createdAt', 'desc'));
+      ref => ref.where('userId', '==', this.userId).orderBy('paymentDate', 'desc'));
+  }
+  destroy(){
+    this.userId = "";
+    this.paymentCollection = null;
   }
 
+
   add(user: User, tableOpening: TableOpening, rut: string) {
+
     let now = moment();
-    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
     let topening = JSON.parse(JSON.stringify(tableOpening));
         this.afs.collection<Payment>('payments').add({
           userId : this.userId,
@@ -42,7 +48,7 @@ export class PaymentProvider {
 
   addTA(user: User, taOpening: TakeAwayOpening) {
     let now = moment();
-    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
     let topening = JSON.parse(JSON.stringify(taOpening));
         this.afs.collection<Payment>('payments').add({
           userId : this.userId,

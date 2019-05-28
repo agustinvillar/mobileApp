@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavController,NavParams,AlertController,LoadingController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { CategoriesPage } from "../categories/categories";
+import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import moment from 'moment';
 import { DatePicker } from '@ionic-native/date-picker';
@@ -33,7 +34,7 @@ export class BookingCreationPage {
   selectedCustomers: any;
   bookingObservations: string = "";
   openedHours : number[];
-  selectedHour : string = '21:45';
+  selectedHour : string = '22:00';
 
   selectedHourColor : string = '#ffffff';
   selectedHourText : string = '#ff8000';
@@ -49,9 +50,6 @@ export class BookingCreationPage {
     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
     this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
-    console.log(now);
-    console.log(moment(now.format(), moment.ISO_8601));
-    console.log(this.selectedDate);
   }
 
   decrement(){
@@ -65,18 +63,6 @@ export class BookingCreationPage {
   }
 
   checkBeforeSaveBooking(){
-
-    // //control personas
-    // if (!this.selectedDate || !this.selectedTime || !this.customerNumber)
-    // {
-    //   let alert = this.alertCtrl.create({
-    //     title: 'Atención',
-    //     message: 'Ingrese todos los datos',
-    //     buttons: ['OK']
-    //   });
-    //   return alert.present();
-    // }
-    //control horario
     if (!this.bookingHourisValid(this.store.open, this.store.closes, this.selectedHour))
     {
       let alert = this.alertCtrl.create({
@@ -107,14 +93,22 @@ export class BookingCreationPage {
     }).then((result) => {
       if (result.value) {
         this.bookingsProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
-          '');
+          '').then((x)=> {
           Swal({
             type: 'success',
             title: 'Tu reserva fue creada exitosamente.',
             showConfirmButton: false,
             timer: 1200
           });
-        this.nav.setRoot(BookingCreationLandingPage);
+          this.nav.setRoot(BookingCreationLandingPage, {store: this.store, bookingRef: x});
+        } , (x) => {
+          Swal({
+            type: 'error',
+            title: 'Ocurrio un problema con tu reserva',
+            showConfirmButton: false,
+            timer:1200
+          });
+        });
       }
     })
 
@@ -217,7 +211,12 @@ export class BookingCreationPage {
   }
 
   selectHour(hour){
-    this.selectedHour = hour;
+    if( this.selectedHour==hour){
+      this.selectedHour = null;
+    }else{
+      this.selectedHour = hour;
+    }
+   
   }
 
   recalculateAvailableBookings(){

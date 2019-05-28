@@ -3,6 +3,7 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { Order } from "../../models/order";
 import { CartStore } from '../../models/cart-store';
 import { TableOpening } from "../../models/tableOpening";
+import { BookingProvider } from '../booking/booking';
 
 /*import { TableOpening } from "../../models/tableOpening";
  Generated class for the OrderProvider provider.
@@ -26,8 +27,15 @@ export class OrderProvider {
       ref => ref.where('userId', '==', this.userId).orderBy('createdAt', 'desc'));
   }
 
+  destroy(){
+    this.userId = "";
+    this.orderCollection = null;
+  }
+
   // create new order
-  add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string) {
+  add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any) {
+    bookingId = bookingId ? bookingId : 0;
+    isBooking = isBooking ? isBooking : false;
     for (let i in stores) {
       if (stores[i] && stores[i].items && stores[i].items.length) {
         if (takeAwayHour == undefined){
@@ -39,6 +47,8 @@ export class OrderProvider {
           tableOpeningId: tableOpeningId,
           items: stores[i].items,
           takeAwayHour: takeAwayHour,
+          isBooking: isBooking,
+          bookingId: bookingId,
           store: {
             id: stores[i].id,
             name: stores[i].name
