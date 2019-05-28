@@ -110,16 +110,19 @@ export class TableOpeningPage {
 }
   // shows resto details
   openTable(store) {
+     if(this.currentTable){
       if (!this.currentTable.numberId || !this.customerNumber) {
+        this.openTableClicked = false;
         let alert = this.alertCtrl.create({
           title: 'Atención',
-          message: 'Ingresa su mesa y cantidad de personas',
+          message: 'Ingrese su mesa y cantidad de personas',
           buttons: ['OK']
         });
         return alert.present();
       }
 
       if (this.currentTable.numberId <= 0 || this.currentTable.numberId > this.store.tables.length) {
+        this.openTableClicked = false;
         let alert = this.alertCtrl.create({
           title: 'Mesa Inválida',
           message: 'Su numero de mesa es inválido. Verifique el numero indicado en la mesa.',
@@ -127,6 +130,16 @@ export class TableOpeningPage {
         });
         return alert.present();
       }
+    }else{
+      this.openTableClicked = false;
+      let alert = this.alertCtrl.create({
+        title: 'Atención',
+        message: 'Ingrese su mesa y cantidad de personas',
+        buttons: ['OK']
+      });
+      return alert.present();
+
+    }
       let now = moment();
       let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
       let tableOpening = new TableOpening();

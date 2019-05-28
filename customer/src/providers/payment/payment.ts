@@ -22,7 +22,10 @@ export class PaymentProvider {
     this.userId = "";
     this.paymentCollection = null;
   }
-  add(user: User, tableOpening: TableOpening) {
+
+
+  add(user: User, tableOpening: TableOpening, rut: string) {
+
     let now = moment();
     let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
     let topening = JSON.parse(JSON.stringify(tableOpening));
@@ -35,6 +38,7 @@ export class PaymentProvider {
           totalToPay : tableOpening.totalToPay,
           payMethod : tableOpening.payMethod,
           paymentDate: createdAt,
+          rut:rut,
           type: "tableOpening"
         })
         .catch((err) => {
