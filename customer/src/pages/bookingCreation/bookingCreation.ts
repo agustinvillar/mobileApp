@@ -66,7 +66,6 @@ export class BookingCreationPage {
               date: new Date(day),
               disable: true
             })
-            console.log("mi dayconfig",_daysConfig);
          }
          if(!this.store.availability){
           _daysConfig.push({
@@ -116,8 +115,8 @@ export class BookingCreationPage {
   checkBeforeSaveBooking(){
     if(this.selectedDate == null){
       let alert = this.alertCtrl.create({
-      title: 'Dia',
-        message: 'Elija un dia por favor',
+      title: 'Día',
+        message: 'Elija un día por favor',
         buttons: ['OK']
       });
       return alert.present();
