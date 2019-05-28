@@ -14,13 +14,12 @@ import { User } from "../../models/user";
 import { BookingInstance } from "../../models/BookingInstance";
 import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
-import { FiltersPage } from '../filters/filters';
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
-import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
 import firebase from 'firebase';
 import moment from 'moment';
+import { FiltersPage } from '../filters/filters';
 
 /*
 Generated class for the LoginPage page.
@@ -63,8 +62,22 @@ export class HomePage {
   hasAvailabilityFilter: boolean = false;
   orderFilter: string = "Nombre";
   favoritesFilter : boolean = false;
-  activeChipFilter:string = "";
   filtersArray = ['hola', 'manola'];
+
+  filterOpen:boolean = false;
+  filterClose:boolean = false;
+  filterName:boolean = false;
+  filterPrice:boolean = false;
+  filterStar:boolean = false;
+  filterTa:boolean = false;
+  filterAvailable:boolean = false;
+  filterCeliac:boolean = false;
+  filterDiabetic:boolean = false;
+  filterHyper:boolean = false;
+  filterCount: number = 0;
+
+
+
 
   ClosefilterButtonColor : string = '#ffa07a';
   ClosefilterButtonTextColor : string = '#ffffff';
@@ -97,25 +110,10 @@ export class HomePage {
       });
 
       loading.present();
-      
-
-      this.user = userProvider.getCurrentUser();
-      if (this.user.hasTableOpened){
-        loading.dismiss();
-        //Agarrar el table openingn y despues mandar al langing page
-        tableProdiver.allTheOpenings().take(1).subscribe(snapshot => {
-          this.tablesOpened = snapshot;
-          let openedTable = this.tablesOpened.find(e => e.closed === false);
-          if (openedTable != undefined && openedTable != null){
-            this.storeProvider.getStore(openedTable.storeId);
-            tableProdiver.setCurrentTableOpening(openedTable);
-            this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
-          }
-        });
-      }
 
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
+     
       this.user = userProvider.getCurrentUser();
         if (this.user.hasTableOpened){
 
@@ -179,14 +177,31 @@ export class HomePage {
     setFilteredItems() {
       this.items = this.storeProvider.filterItems(this.searchTerm);
     }
-
-    storeIsOpen(open, close) {
+    checkIfTodayIsClosedDayCalendar(store){
+      let now = moment();
+      let dif;
+      if(store.closedDays && store.closedDays.length != 0){
+        for(let mom of store.closedDays){
+          if(now.isSame(mom, 'day')){
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+    storeIsOpen(store) {
+      let open = store.open;
+      let close = store.closes;
+       
       if (open == null || close == null ){
         return false;
       }
-
+      if(!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)){
+        return false;
+      }
       let now = moment();
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+     
       let beginningTime = moment(open,"HH:mm");
       let endTime = moment(close,"HH:mm");
       let currentTime = moment(currentTimeString,"HH:mm");
@@ -211,16 +226,11 @@ export class HomePage {
     }
 
     filterByFav(){
-      this.favoritesFilter = !this.favoritesFilter;
       if (this.favoritesFilter){
-        this.storesInList = this.stores.filter((store) => {
+        this.storesInList =  this.storesInList.filter((store) => {
           return (store.isFav == true);
         });
       }
-      else{
-        this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
-      }
-
     }
 
     showCategoriesFilters(){
@@ -257,82 +267,6 @@ export class HomePage {
       }
       return sign;
     }
-
-    showFilters() {
-
-
-      let filterModal = this.modalCtrl.create(FiltersPage, {hasAvailabilityFilter: this.hasAvailabilityFilter,
-        isOpenFilter: this.isOpenFilter, orderFilter: this.orderFilter} );
-        filterModal.onDidDismiss(data => {
-
-          if (data != null)
-          {
-            this.resetChipFilters();
-            if(data.dismiss){
-              this.orderByName;
-            }else{
-              if (data.availability){
-                this.hasAvailabilityFilter = true;
-                if (data.open){
-                  this.isOpenFilter = true;
-                  this.storesInList = this.stores.filter((store) => {
-                    return (store.hasAvailability == data.availability && this.storeIsOpen(store.open,store.closes));
-                  })
-                }else
-                {
-                  this.isOpenFilter = false;
-                }
-
-                this.storesInList = this.stores.filter((store) => {
-                  return (store.hasAvailability == data.availability);
-                })
-              }
-              else{
-                this.hasAvailabilityFilter = false;
-                if (data.open){
-                  this.isOpenFilter = data.open;
-                  this.storesInList = this.stores.filter((store) => {
-                    return (this.storeIsOpen(store.open,store.closes));
-                  })
-                }else if(data.takeAway){
-                  this.onlyTakeAway();
-                  return;
-                }
-              }
-            }
-
-            //order
-            if (data.sort == 'Nombre'){
-              this.orderByName();
-            }
-
-            if (data.sort == 'Distancia'){
-              this.orderByCloser();
-            }
-
-            if (data.sort == 'Puntaje'){
-              this.orderByScore();
-            }
-
-            if (data.sort == 'Precios'){
-              this.orderByPrice();
-            }
-            this.orderFilter = data.sort;
-          }
-
-
-          if (data == null)
-          {
-            this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider, undefined);
-            this.isOpenFilter = false;
-            this.hasAvailabilityFilter = false;
-          }
-        });
-
-        filterModal.present();
-        this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider, undefined);
-      }
-
       filterStoresByType(){
         let newStoreArray = [];
         if (this.storeType == 'resto'){
@@ -348,14 +282,42 @@ export class HomePage {
         this.nav.push(StoreByCategoryPage);
       }
 
+      showFilters() {
+        this.deleteAllFilters();
+        let filterModal = this.modalCtrl.create(FiltersPage, {hasAvailabilityFilter: this.filterAvailable,
+          isOpenFilter: this.filterOpen} );
+          filterModal.onDidDismiss(data => {
+  
+            if (data != null)
+            {
+              if(data.dismiss){
+                this.orderByName();
+              }else{
+                this.filterAvailable = data.availability;
+                this.filterOpen = data.open;
+                this.filterTa = data.takeAway;
+                if(data.sort && data.sort !=''){
+                  this.setCurrentFilter(data.sort);
+                }
+              }
+            }
+            this.resetFilters();
+          });
+  
+          filterModal.present();
+          this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider, undefined);
+          this.resetFilters();
+        }
+
       initializeItems(storeProvider, categoryProvider, loading) {
 
         storeProvider.all().subscribe(snapshot => {
           this.stores = snapshot;
           this.storesInList = this.stores;
+         
           // let userLatLng = {lat: this.user.lat, lng: this.user.long};
           // convert children categories to array
-          this.stores = this.filterStoresByType();
+       
           this.stores.forEach((value, key) => {
             // TODO limit by 6 cats
             this.stores[key].costPerPersonSign = this.sign(this.stores[key].costPerPerson)
@@ -374,9 +336,9 @@ export class HomePage {
               this.stores[key].isFav = this.user.favorites.includes(value.id);
             }
             categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
-
+         
           });
-
+          this.orderByDistance();
         });
         if (loading != undefined){
           loading.dismiss();
@@ -460,20 +422,6 @@ export class HomePage {
         this.storesInList.sort(function(a, b) {
           return a.distanceFromUser - b.distanceFromUser;
         });
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
-      }
-
-      orderByFavoriteFirst(){
-        this.storesInList.sort(function(a, b) {
-          if(a.isFav && !b.isFav){
-            return -1;
-          }
-          if(!a.isFav && b.isFav ){
-            return 1;
-          }
-          return b.rating - a.rating;
-        });
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
       }
 
 
@@ -481,14 +429,12 @@ export class HomePage {
         this.storesInList.sort(function(a, b) {
           return b.rating - a.rating;
         });
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
       }
 
       orderByPrice(){
         this.storesInList.sort(function(a, b) {
           return a.price - b.price;
         });
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
       }
 
       triggerInput( ev: any ) {
@@ -497,28 +443,20 @@ export class HomePage {
         // set val to the value of the searchbar
         let val = ev.target.value;
         this.searchTerm = val;
-        // if the value is an empty string don't filter the items
-        if (val && val.trim() != '') {
-          if( this.storesInList!=undefined || this.storesInList.length==0){
-            this.applyFilterByActiveChip();
-          }
+        this.resetFilters();
+      }
+
+      searchByWord(){
+        if (this.searchTerm && this.searchTerm.trim() != '') {
           this.storesInList =  this.storesInList.filter((store) => {
-           
-            return (store.name.toLowerCase().indexOf(val.toLowerCase()) > -1 );
+            return (store.name.toLowerCase().indexOf(this.searchTerm.toLowerCase()) > -1 );
           });
         }
-        else{
-          this.applyFilterByActiveChip();
-          this.searchTerm = "";
-        }
-        //
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
-
       }
 
       onCancelSearch( ev:any){
         this.searchTerm = "";
-        this.applyFilterByActiveChip();
+        this.resetFilters();
       }
 
       doRefresh(refresher) {
@@ -554,7 +492,7 @@ export class HomePage {
         this.nav.push(MapPage, {stores: this.stores});
       }
 
-
+/* 
       orderByCloserQuick(){
         this.storesInList = this.stores;
         if(this.activeChipFilter!="close"){
@@ -564,160 +502,72 @@ export class HomePage {
           this.resetSortActive();
         }
         this.searchOnFilter();
-      }
+      } */
 
 
       orderByCloser(){
-        this.resetChipFilters();
         this.ClosefilterButtonColor = "#ffffff";
         this.ClosefilterButtonTextColor  = "#ffa07a";
         this.orderByDistance();
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
-      }
-
-      orderByRatingQuick(){
-        this.storesInList = this.stores;
-        if(this.activeChipFilter!="star"){
-          this.orderByRating();
-          this.activeChipFilter = "star";
-        }else{
-          this.resetSortActive();
-        }
-        this.searchOnFilter();
       }
 
       orderByRating(){
-        this.resetChipFilters();
         this.StarfilterButtonColor = "#ffffff";
         this.StarfilterButtonTextColor  = "#ffa07a";
-        this.orderByFavoriteFirst();
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
+        this.storesInList.sort(function(a, b) {
+          return b.rating - a.rating;
+        });
 
-      }
-//
-      onlyOpenQuick(){
-        this.storesInList = this.stores;
-        if(this.activeChipFilter!="open"){
-          this.onlyOpen();
-          this.activeChipFilter = "open";
-        }else{
-          this.resetSortActive();
-        }
-        this.searchOnFilter();
       }
 
       onlyOpen(){
-        this.resetChipFilters();
         this.OpenfilterButtonColor = "#ffffff";
         this.OpenfilterButtonTextColor  = "#ffa07a";
         this.storesInList = this.stores.filter((store) => {
-          return this.storeIsOpen(store.open,store.closes);
-        });
-      }
+          return this.storeIsOpen(store);
 
-      onlyAvailableQuick(){
-        this.storesInList = this.stores;
-        if(this.activeChipFilter!="available"){
-          this.onlyAvailable();
-          this.activeChipFilter = "available";
-        }else{
-          this.resetSortActive();
-        }
-        this.searchOnFilter();
+        });
       }
 
       onlyAvailable(){
-        this.resetChipFilters();
         this.AvailablefilterButtonColor = "#ffffff";
         this.AvailablefilterButtonTextColor  = "#ffa07a";
         this.storesInList = this.stores.filter((store) => {
-          return (store.hasAvailability && this.storeIsOpen(store.open,store.closes));
+          return (store.hasAvailability && this.storeIsOpen(store));
         });
-      }
-//
-
-      onlyTakeAwayQuick(){
-        this.storesInList = this.stores;
-        if(this.activeChipFilter!="ta"){
-          this.onlyTakeAway();
-          this.activeChipFilter = "ta";
-        }else{
-          this.resetSortActive();
-        }
-        this.searchOnFilter();
       }
 
       onlyTakeAway(){
-        this.resetChipFilters();
         this.TAfilterButtonColor = "#ffffff";
         this.TAfilterButtonTextColor  = "#ffa07a";
-        this.storesInList = this.stores.filter((store) => {
+        this.storesInList = this.storesInList.filter((store) => {
           return (store.isTakeAway);
         });
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
-      }
-
-      OrderByCeliacQuick(){
-        this.storesInList = this.stores;
-        if(this.activeChipFilter!="celiac"){
-          this.OrderByCeliac();
-          this.activeChipFilter = "celiac";
-        }else{
-          this.resetSortActive();
-        }
-        this.searchOnFilter();
       }
 
       OrderByCeliac(){
-        this.resetChipFilters();
         this.celiacfilterButtonColor = "#ffffff";
         this.celiacfilterButtonTextColor  = "#ffa07a";
-        this.storesInList = this.stores.filter((store) => {
+        this.storesInList = this.storesInList.filter((store) => {
           return (store.isCeliac);
         });
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
-      }
-
-      OrderByHypertenseQuick(){
-        this.storesInList = this.stores;
-        if(this.activeChipFilter!="hyper"){
-          this.OrderByHypertense();
-          this.activeChipFilter = "hyper";
-        }else{
-          this.resetSortActive();
-        }
-        this.searchOnFilter();
       }
 
       OrderByHypertense(){
-        this.resetChipFilters();
         this.hypertensefilterButtonColor = "#ffffff";
         this.hypertensefilterButtonTextColor  = "#ffa07a";
-        this.storesInList = this.stores.filter((store) => {
+        this.storesInList = this.storesInList.filter((store) => {
           return (store.isHyperTense);
         });
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
       }
 
-      OrderByDiabeticQuick(){
-        this.storesInList = this.stores;
-        if(this.activeChipFilter!="diabetic"){
-          this.OrderByDiabetic();
-          this.activeChipFilter = "diabetic";
-        }else{
-          this.resetSortActive();
-        }
-        this.searchOnFilter();
-      }
 
       OrderByDiabetic(){
-        this.resetChipFilters();
         this.diabeticfilterButtonColor = "#ffffff";
         this.diabeticfilterButtonTextColor  = "#ffa07a";
-        this.storesInList = this.stores.filter((store) => {
+        this.storesInList = this.storesInList.filter((store) => {
           return (store.isDiabetic);
         });
-        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
       }
 
      searchOnFilter(){
@@ -727,53 +577,100 @@ export class HomePage {
           });
         }
       }
+
+      evaluateFilters(filter){
+        this.setCurrentFilter(filter);
+        this.resetFilters();
+      }
+
+      resetFilters(){
+        this.filterCount = 0;
+        this.resetChipFilters();
+        this.orderByDistance();
+        this.storesInList = this.stores;
+        this.applyFilters();
+        this.searchByWord();
+        this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
+      }
+
+      deleteAllFilters(){
+        this.filterOpen = false;
+        this.filterClose = false;
+        this.filterStar = false;
+        this.filterTa = false;
+        this.filterAvailable = false;
+        this.filterCeliac = false;
+        this.filterDiabetic= false;
+        this.filterHyper= false;
+        this.favoritesFilter = false;
+        this.filterName = false;
+        this.filterPrice = false;
+        this. resetFilters();
+      }
      
 
-      applyFilterByActiveChip(){
-        
-        switch(this.activeChipFilter) { 
-          case "": { 
-            this.storesInList = this.stores;
-             break; 
+      setCurrentFilter(filter){
+        switch(filter) { 
+          case "fav": { 
+            this.favoritesFilter = !this.favoritesFilter;
+            break;
+          }
+          case "name": { 
+            this.filterName = ! this.filterName;
+            this.filterStar = false;
+            this.filterClose = false;
+            this.filterPrice = false;
+            break;
           } 
+          case "price": { 
+            this.filterPrice = ! this.filterPrice;
+            this.filterStar = false;
+            this.filterClose = false;
+            this.filterName = false;
+            break;
+          }   
           case "star": { 
-            this.activeChipFilter = ""; 
-            this.orderByRatingQuick();
+          this.filterStar = !this.filterStar;
+          this.filterClose = false;
+          this.filterPrice = false;
+          this.filterName = false;
              break; 
           } 
           case "close": { 
-            this.activeChipFilter = ""; 
-            this.orderByCloserQuick();
+          this.filterClose = !this.filterClose;
+          this.filterStar = false;
+          this.filterPrice = false;
+          this.filterName = false;
             break; 
           } 
           case "open": { 
-            this.activeChipFilter = ""; 
-            this.onlyOpenQuick();
+          this.filterOpen = !this.filterOpen;
+       
             break; 
           } 
           case "available": { 
-            this.activeChipFilter = ""; 
-            this.onlyAvailableQuick();
+          this.filterAvailable = !this.filterAvailable;
+          
             break; 
           } 
           case "ta": { 
-            this.activeChipFilter = "";
-            this.onlyTakeAwayQuick();
+           this.filterTa =!this.filterTa;
+          
             break; 
           } 
           case "celiac": { 
-            this.activeChipFilter = "";
-            this.OrderByCeliacQuick();
+          this.filterCeliac = !this.filterCeliac;
+         
             break; 
           } 
           case "diabetic": { 
-            this.activeChipFilter = "";
-            this.OrderByDiabeticQuick();
+          this.filterDiabetic = !this.filterDiabetic;
+         
             break; 
           } 
           case "hyper": { 
-            this.activeChipFilter = "";
-            this.OrderByHypertenseQuick();
+           this.filterHyper = !this.filterHyper;
+          
             break; 
           } 
           default: { 
@@ -781,14 +678,57 @@ export class HomePage {
              break; 
           }
        } 
-
       }
 
-      resetSortActive(){
-        this.resetChipFilters();
-        this.orderByName();
-        this.activeChipFilter = "";
+      applyFilters(){
+        if(this.filterAvailable){
+          this.onlyAvailable();
+          this.filterCount++;
+        }
+        if(this.filterName){
+          this.orderByName();
+          this.filterCount++;
+        }
+        if(this.filterPrice){
+          this.orderByPrice();
+          this.filterCount++;
+        }
+        if(this.favoritesFilter){
+          this.filterByFav();
+          this.filterCount++;
+        }
+        if(this.filterCeliac){
+          this.OrderByCeliac();
+          this.filterCount++;
+        }
+        if(this.filterClose){
+          this.orderByCloser();
+          this.filterCount++;
+        }
+        if(this.filterDiabetic){
+          this.OrderByDiabetic();
+          this.filterCount++;
+        }
+        if(this.filterHyper){
+          this.OrderByHypertense();
+          this.filterCount++;
+        }
+        if(this.filterOpen){
+          this.onlyOpen();
+          this.filterCount++;
+        }
+        if(this.filterStar){
+          this.orderByRating();
+          this.filterCount++;
+        }
+        if(this.filterTa){
+          this.onlyTakeAway();
+            this.filterCount++;
+        }
       }
+      
+
+     
       resetChipFilters(){
 
         this.ClosefilterButtonColor = '#ffa07a';

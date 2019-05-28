@@ -50,7 +50,7 @@
 
         <div *ngIf="store.isTakeAway">
           <div class="pull-left" style ="width: 10em;" >
-            <div margin-bottom>
+            <div margin-bottom *ngIf="isTakeAwayOpen">
               <!-- <button ion-button round (click)="openTable(store)" [disabled]="isOpen == false || store.hasAvailability == false" >Pedir Comida</button> -->
               <button ion-button round block outline style ="background-color: rgba(0,0,0,.40);" (click)="openTakeAway(store)" >Take Away</button>
             </div>
