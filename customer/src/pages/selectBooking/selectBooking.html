@@ -14,7 +14,7 @@
       <ion-icon class = "text-3x" name="ios-calendar-outline" color = "green" ></ion-icon>
       <br>
     </ion-row>
-    <ion-row justify-content-center align-items-center style="height: 50%, padding-bottom: 30%;">
+    <ion-row justify-content-center align-items-center style="height: 50%; padding-bottom: 30%;">
       <div class="text-08Gray" >
         No tienes reservas aún.
       </div>
@@ -62,7 +62,7 @@
               <div>
                 <div class="pull-left" text-right>
                   <div margin-bottom>
-                    <button style="padding: 0 1.em;" ion-button round outline [disabled]="booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'"
+                    <button style="padding: 0 1 rem;" ion-button round outline [disabled]="booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'"
                     (click)="addOrder(booking.id, booking.store)" >Reservar</button>
                   </div>
                 </div>
