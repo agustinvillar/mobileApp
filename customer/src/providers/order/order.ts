@@ -27,6 +27,11 @@ export class OrderProvider {
       ref => ref.where('userId', '==', this.userId).orderBy('createdAt', 'desc'));
   }
 
+  destroy(){
+    this.userId = "";
+    this.orderCollection = null;
+  }
+
   // create new order
   add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any) {
     bookingId = bookingId ? bookingId : 0;

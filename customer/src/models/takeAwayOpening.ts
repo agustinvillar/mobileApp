@@ -16,4 +16,5 @@ export class TakeAwayOpening {
   subTotal?: number;
   extras?: Array<Extra>;
   discountAmmount?: number;
+  storeLogoImage?: string;
 }

@@ -42,6 +42,8 @@ export class TableOpeningPage {
   tableOpening: TableOpening;
   simpleColumns : any;
   tableOpenClicked: boolean;
+  openTableClicked: boolean;
+
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
   public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider) {
@@ -52,6 +54,7 @@ export class TableOpeningPage {
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
+    this.openTableClicked = false;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
     this.freeTables = storeProvider.getFreeTablesComplete(this.store);
     this.tableOpenClicked= false;
@@ -82,51 +85,50 @@ export class TableOpeningPage {
   }
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store){
-    if(!this.tableOpenClicked){
-      this.tableOpenClicked = !this.tableOpenClicked;
       if(this.cartProvider.calculateItemsCount()>0){
         Swal({
             title: "Abrir Mesa?",
-            text: "Tiene pedidos sin hacer en su carrito, si continua seran eliminados!",
             type: "warning",
-            showCancelButton: true,
-            confirmButtonClass: "btn-danger",
-            confirmButtonText: "Continuar",
-            cancelButtonText: "Cancelar",
-            cancelButtonColor: '#f14c13',
-            confirmButtonColor: '#4abdac',
-          }
-
-        ).then(isConfirm =>  {
-          if(isConfirm.value){
-            this.cartProvider.emptyCart();
-            for  (let i = 0; i < this.cart.stores.length ; i++){
-              this.cart.stores[i].subTotal = 0;
-            }
-            this.openTable(store);
-          }else{
-            this.nav.setRoot(CartPage);
-          }
+            html:'Tiene pedidos sin hacer en su carrito, si continua seran eliminados!'+
+            '<br><br><div class="swalButtonContainer"><button id="btncheckCartCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+            '<button id="btncheckCartOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar' + '</button><br></div>',
+            showCancelButton: false,
+            showConfirmButton: false
         });
+        let btn = document.getElementById("btncheckCartOk");
+        btn.addEventListener("click", (e:Event) => {
+          Swal.close();
+          this.cartProvider.emptyCart();
+          for  (let i = 0; i < this.cart.stores.length ; i++){
+            this.cart.stores[i].subTotal = 0;
+          }
+          this.openTable(store);
+        });
+        let btn2 = document.getElementById("btncheckCartCancel");
+        btn2.addEventListener("click", (e:Event) =>  {
+          Swal.close();
+          this.nav.setRoot(CartPage);
+        });
+        
       }else{
         this.openTable(store);
       }
- }
-
-    
 }
   // shows resto details
   openTable(store) {
+     if(this.currentTable){
       if (!this.currentTable.numberId || !this.customerNumber) {
+        this.openTableClicked = false;
         let alert = this.alertCtrl.create({
           title: 'Atención',
-          message: 'Ingresa su mesa y cantidad de personas',
+          message: 'Ingrese su mesa y cantidad de personas',
           buttons: ['OK']
         });
         return alert.present();
       }
 
       if (this.currentTable.numberId <= 0 || this.currentTable.numberId > this.store.tables.length) {
+        this.openTableClicked = false;
         let alert = this.alertCtrl.create({
           title: 'Mesa Inválida',
           message: 'Su numero de mesa es inválido. Verifique el numero indicado en la mesa.',
@@ -134,6 +136,16 @@ export class TableOpeningPage {
         });
         return alert.present();
       }
+    }else{
+      this.openTableClicked = false;
+      let alert = this.alertCtrl.create({
+        title: 'Atención',
+        message: 'Ingrese su mesa y cantidad de personas',
+        buttons: ['OK']
+      });
+      return alert.present();
+
+    }
       let now = moment();
       let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
       let tableOpening = new TableOpening();

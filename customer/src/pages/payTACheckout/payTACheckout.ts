@@ -106,7 +106,7 @@ export class PayTACheckoutPage {
     }
 
     this.takeAwayOpening.payMethod = this.payMethod;
-
+    this.takeAwayOpening.storeLogoImage = this.store.logoImage;
     // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
     this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening)
     .then((resp) => {

@@ -50,6 +50,15 @@ export class TableProvider {
     });
   }
 
+  destroy(){
+    this.userId = "";
+    this.tableOpeningCollection = null;
+  }
+
+  getUserId(){
+    return this.userId;
+  }
+
   allTheOpenings() {
     return this.tableOpeningCollection.snapshotChanges().map(actions => {
       return actions.map(a => {

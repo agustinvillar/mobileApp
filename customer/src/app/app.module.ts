@@ -22,6 +22,9 @@ import { WheelSelector } from '@ionic-native/wheel-selector';
 import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
+import { CalendarModule } from "ion2-calendar";
+
+
 
 // import providers
 import { PaymentProvider } from "../providers/payment/payment";
@@ -41,6 +44,7 @@ import { LoadingProvider } from '../providers/loading/loading';
 import { NotificationProvider } from "../providers/notification/notification";
 import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
+import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
 import { Push } from '@ionic-native/push';
 
 // import pages
@@ -91,6 +95,8 @@ import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 import { HelpBooking } from '../pages/helpBooking/helpBooking';
 import { HelpOpenTable } from '../pages/helpOpenTable/helpOpenTable';
 import { HelpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
+import { ModalReceiptsPage } from '../pages/modalReceipts/modalReceipts';
+import { ModalReceiptDetailsPage } from '../pages/modalReceiptDetails/modalReceiptDetails';
 
 
 // end import pages
@@ -149,6 +155,8 @@ export const firebaseConfig = {
     ShareTablePage,
     HelpBooking,
     HelpOpenTable,
+    ModalReceiptsPage,
+    ModalReceiptDetailsPage,
     UserPage,
     OrdersPage,
     OrderEditPage,
@@ -172,6 +180,8 @@ export const firebaseConfig = {
     AngularFireAuthModule,
     MultiPickerModule ,
     NgxQRCodeModule,
+    CalendarModule,
+
 
     // CardModule,
     IonicStorageModule.forRoot()
@@ -226,6 +236,8 @@ export const firebaseConfig = {
     OrdersPage,
     StoreByCategoryPage,
     TableOpeningLandingPage,
+    ModalReceiptsPage,
+    ModalReceiptDetailsPage,
     AdminBookingCreatorPage
   ],
   providers: [
@@ -249,6 +261,7 @@ export const firebaseConfig = {
     NotificationProvider,
     PaymentProvider,
     ChatProvider,
+    NotificationUserProvider,
     Geolocation,
     WheelSelector,
     Push,
