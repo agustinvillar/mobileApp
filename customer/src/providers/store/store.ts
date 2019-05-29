@@ -24,6 +24,10 @@ export class StoreProvider {
     });
   }
 
+  setStoresMemory(stores){
+    this.allStores = stores;
+  }
+
   addUpdateStoreToMemory(storeUpdate){
     this.allStores= this.allStores.filter((store) => {
       return store.id != storeUpdate.id;
