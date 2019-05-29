@@ -13,11 +13,26 @@ import { Table } from "../../models/table";
 export class StoreProvider {
   items: any;
   storeInUse: any;
+  allStores: Array<Store>;
   constructor(public afs: AngularFirestore) {
     this.items = [
             {title: 'Panta Rei'},
             {title: 'Bar Rodo'}
         ]
+     this.all().take(1).subscribe( res => {
+      this.allStores = res;
+    });
+  }
+
+  addUpdateStoreToMemory(storeUpdate){
+    this.allStores= this.allStores.filter((store) => {
+      return store.id != storeUpdate.id;
+    });
+    this.allStores.push(storeUpdate);
+  }
+
+  getStoresFromMemory(){
+    return this.allStores;
   }
 
   getFreeTables(store: Store){
@@ -43,6 +58,16 @@ export class StoreProvider {
 
   all() {
     return this.afs.collection<Store>('stores/').snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Store;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+
+  subscribeToLastUpdated(){
+    return this.afs.collection<Store>('stores', ref => ref.orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Store;
         const id = a.payload.doc.id;
