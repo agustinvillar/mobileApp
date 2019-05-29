@@ -173,29 +173,7 @@ export class CloseTableCheckoutPage {
       });
     }
     else{
-      this.presentLoadingText()
-      .then((res) => {
-        if(res!=null){
-          (this.tableProvider.closeTableOpening(this.tableOpening));
-        }
-      })
-      .then((res) => {
-        if(res!=null){
-          (this.paymentProvider.add(this.user, this.tableOpening));
-        }
-
-      })
-      .then((res) => {
-          (this.userProvider.update(this.user));
-      })
-      .then((res) => {
-          if(res!=null){
-            (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
-          }
-      })
-      .catch((err) => {
-          console.log(err.message); // something bad happened
-      });
+      this.presentLoadingText();
     }
   }
 
@@ -243,7 +221,7 @@ export class CloseTableCheckoutPage {
         const imageURL = movie.artworkUrl100;
         this.tableProvider.closeTableOpening(this.tableOpening);
           if(json!=null){
-            (this.paymentProvider.add(this.user, this.tableOpening));
+            (this.paymentProvider.add(this.user, this.tableOpening, this.rut));
             (this.userProvider.update(this.user));
 
             Swal({
