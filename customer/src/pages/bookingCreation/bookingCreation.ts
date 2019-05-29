@@ -138,67 +138,41 @@ export class BookingCreationPage {
           "<div class='pull-rigth'>"+
           "<img src='assets/icon/icons8-schedule-50.png'></div></p>"+
           "<p><div  class='pull-left'>" + this.customerNumber + " Personas</div>"+
-          "<div  class='pull-rigth'>" + this.displayedDate + ", " +this.selectedHour + " hrs</div></p></div>",
+          "<div  class='pull-rigth'>" + this.displayedDate + ", " +this.selectedHour + " hrs</div></p></div>"+
+          '<br><br><div class="swalButtonContainer"><button id="btnCreateBookingCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+          '<button id="btnCreateBookingOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear Reserva' + '</button><br></div>',
+
       //text: 'Mesa Para '+ this.customerNumber +' personas, '+ this.displayedDate +', '+ this.selectedHour + 'hrs.',
       type: 'question',
-      showCancelButton: true,
-      showConfirmButton: true,
-      reverseButtons: true,
-      cancelButtonText: 'Cancelar',
-      cancelButtonColor: '#f14c13',
-      confirmButtonColor: '#4abdac',
-      confirmButtonText: 'Crear Reserva',
-    }).then((result) => {
-      if (result.value) {
-        this.bookingsProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
-          '').then((x)=> {
-          Swal({
-            type: 'success',
-            title: 'Tu reserva fue creada exitosamente.',
-            showConfirmButton: false,
-            timer: 1200
-          });
-          this.nav.setRoot(BookingCreationLandingPage, {store: this.store, bookingRef: x});
-        } , (x) => {
-          Swal({
-            type: 'error',
-            title: 'Ocurrio un problema con tu reserva',
-            showConfirmButton: false,
-            timer:1200
-          });
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+
+    let btn = document.getElementById("btnCreateBookingOk");
+    btn.addEventListener("click", (e:Event) => {
+      Swal.close();
+      this.bookingsProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
+        '').then((x)=> {
+        Swal({
+          type: 'success',
+          title: 'Tu reserva fue creada exitosamente.',
+          showConfirmButton: false,
+          timer: 1200
         });
-      }
-    })
-
-
-    // let alert = this.alertCtrl.create({
-    //   title: 'Confirmar Reserva',
-    //   subTitle: 'Seguro de crear la reserva?',
-    //   buttons: [
-    //     {
-    //       text: 'Cancelar',
-    //       handler: data => {
-    //         console.log('Cancel clicked');
-    //       }
-    //     },
-    //     {
-    //       text: 'Crear',
-    //       handler: data => {
-    //         //This part should create the booking, save it using the provider and the notificacion provider to notify
-    //         this.bookingsProvider.add(this.store,this.selectedDate,this.selectedTime,this.selectedCustomers,
-    //           this.bookingObservations);
-    //           Swal({
-    //             type: 'success',
-    //             title: 'Tu reserva fue creada exitosamente.',
-    //             showConfirmButton: false,
-    //             timer: 1200
-    //           });
-    //         this.nav.setRoot(BookingCreationLandingPage);
-    //       }
-    //     }
-    //   ]
-    // });
-    // alert.present();
+        this.nav.setRoot(BookingCreationLandingPage, {store: this.store, bookingRef: x});
+      } , (x) => {
+        Swal({
+          type: 'error',
+          title: 'Ocurrio un problema con tu reserva',
+          showConfirmButton: false,
+          timer:1200
+        });
+      });
+    });
+    let btn2 = document.getElementById("btnCreateBookingCancel");
+    btn2.addEventListener("click", (e:Event) => {
+      Swal.close();
+    });
   }
 
   setOpenHours(open,close)

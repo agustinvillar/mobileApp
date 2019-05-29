@@ -193,21 +193,30 @@ giveOptions(store){
   Swal({
     type: 'info',
     title: 'Próximo a '+store.name,
-    text: 'Deseas abrir una mesa ahora?',
-    showConfirmButton: true,
-    showCancelButton: true,
-    confirmButtonColor: '#4abdac',
-    confirmButtonText: 'Abrir ahora',
-    cancelButtonText: 'Reservar',
-    cancelButtonColor: '#f14c13',
-  }).then((result) => {
-    if (result.value) {
-      this.openTable(store);
-    }else{
-      this.createBooking(store);
-    }
+    html: 'Deseas abrir una mesa ahora? '+
+    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Reservar' + '</button>' +
+    '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Abrir ahora' + '</button><br></div>',
+    showCancelButton: false,
+    showConfirmButton: false,
+  });
+  let btn = document.getElementById("btnGiveOptionsOk");
+  btn.addEventListener("click", (e:Event) => {
+    Swal.close();
+    this.openTable(store);
+  });
+  let btn2 = document.getElementById("btnGiveOptionsCancel");
+  btn2.addEventListener("click", (e:Event) => {
+    Swal.close();
+    this.createBooking(store);
   });
 }
+
+
+
+
+
+
+
   openTable(store) {
     if(this.checkifCurrentTimeIsBeforeRestaurantMarginTime()){
         this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});

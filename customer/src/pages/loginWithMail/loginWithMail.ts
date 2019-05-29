@@ -37,42 +37,44 @@ export class LoginWithMailPage {
         Swal({
           title: '¿Solicitar cambio de contraseña?',
           type: 'question',
-          showConfirmButton: true,
-          showCancelButton: true,
-          reverseButtons: true,
-          confirmButtonColor: '#4abdac',
-          confirmButtonText: 'Ok',
-          cancelButtonText: 'Cancelar',
-          cancelButtonColor: '#f14c13',
-        }).then((result) => {
-          if (result.value) {
-            this.userProvider.forgotPassword(this.email);
-              Swal({
-                type: 'success',
-                title: 'Por favor revise su mail.',
-                showConfirmButton: false,
-                timer: 1200
-              });
-            this.nav.setRoot(LoginPage);
-          }
+          html:'<br><br><div class="swalButtonContainer"><button id="btnforgotPasswordCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+          '<button id="btnforgotPasswordOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ok' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false,
         });
+        let btn = document.getElementById("btnforgotPasswordOk");
+        btn.addEventListener("click", (e:Event) => {
+          Swal.close();
+          this.userProvider.forgotPassword(this.email);
+          Swal({
+            type: 'success',
+            title: 'Por favor revise su mail.',
+            showConfirmButton: false,
+            timer: 1200
+          });
+        this.nav.setRoot(LoginPage);
+        });
+        let btn2 = document.getElementById("btnforgotPasswordCancel");
+        btn2.addEventListener("click", (e:Event) =>  Swal.close());
+
       }).catch(() =>  {
         Swal({
           title: 'El email no esta registrado',
-          html: "¿Desea crear una cuenta nueva?",
+          html: "¿Desea crear una cuenta nueva?"+
+          '<br><br><div class="swalButtonContainer"><button id="btnNewAccCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+          '<button id="btnNewAccOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear cuenta' + '</button><br></div>',
           type: 'warning',
-          showConfirmButton: true,
-          showCancelButton: true,
-          reverseButtons: true,
-          confirmButtonColor: '#4abdac',
-          confirmButtonText: 'Crear cuenta',
-          cancelButtonText: 'Cancelar',
-          cancelButtonColor: '#f14c13',
-        }).then((result) => {
-          if (result.value) {
-            this.nav.setRoot(RegisterPage);
-          }
+          showCancelButton: false,
+          showConfirmButton: false,
         });
+
+        let btn = document.getElementById("btnNewAccOk");
+        btn.addEventListener("click", (e:Event) => {
+          Swal.close();
+          this.nav.setRoot(RegisterPage);
+        });
+        let btn2 = document.getElementById("btnNewAccCancel");
+        btn2.addEventListener("click", (e:Event) =>  Swal.close());
       });
 
     }else{

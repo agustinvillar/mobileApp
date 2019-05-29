@@ -173,7 +173,6 @@ export class CloseTableCheckoutPage {
       });
     }
     else{
-
       this.presentLoadingText()
       .then((res) => {
         if(res!=null){
@@ -213,64 +212,66 @@ export class CloseTableCheckoutPage {
   toast.present();
   }
 
+  callPaymentResources(){
+    return fetch('https://itunes.apple.com/search?term=$terminator&entity=movie');
+  }
+
   presentLoadingText() {
     let mpResult;
-    return Swal({
+    Swal({
         title: "Confirmar Pago",
-        text: "Si continua se generara costos en el metodo selecionado",
         type: "question",
-        showCancelButton: true,
-        confirmButtonColor: '#f14c13',
-        confirmButtonText: "Confirmar Pago"
+        html: 'Si continua se generara costos en el metodo selecionado '+
+        '<br><br><div class="swalButtonContainer"><button id="btnConfirmPayCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+        '<button id="btnConfirmPayOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Confirmar Pago' + '</button><br></div>',
+        showCancelButton: false,
+        showConfirmButton: false,
     })
-    .then(isConfirm => {
-      if (!isConfirm){
-        return;
-      }else{
-        this.loading.present();
-        //Cambiar por llamado a MercadoPago
-        return fetch('https://itunes.apple.com/search?term=$terminator&entity=movie');
-      } 
-    })
-    .then(results => {
-      return results.json();
-    })
-    .then(json => {
-      //ESto es de prueba. Cambiar por el resultado del llamado a MercadoPago
-      mpResult = json.results[0];
-      const movie = json.results[0];
+    let btn = document.getElementById("btnConfirmPayOk");
+    btn.addEventListener("click", (e:Event) => {
+      Swal.close();
+      this.callPaymentResources().then(results => {
+        return results.json();
+        
+      })
+      .then(json => {
+        //ESto es de prueba. Cambiar por el resultado del llamado a MercadoPago
+        mpResult = json.results[0];
+        const movie = json.results[0];
+  
+        const name = movie.trackName;
+        const imageURL = movie.artworkUrl100;
+        this.tableProvider.closeTableOpening(this.tableOpening);
+          if(json!=null){
+            (this.paymentProvider.add(this.user, this.tableOpening));
+            (this.userProvider.update(this.user));
 
-      const name = movie.trackName;
-      const imageURL = movie.artworkUrl100;
-
-      Swal({
-        type: 'success',
-             title: 'Tu pago ha sido confirmado.',
-             showConfirmButton: false,
-             timer: 900
-      });
-      this.loading.dismiss();
-      return json;
-    })
-    .catch(err => {
-      if (err) {
-        Swal("Ups!", "No se ha podido realizar el pago", "error");
-        this.loading.dismiss();
-        return err;
-      } else {
-        this.loading.dismiss();
-        return err;
-      }
+            Swal({
+              type: 'success',
+                   title: 'Tu pago ha sido confirmado.',
+                   showConfirmButton: false,
+                   timer: 900
+            });
+            (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+            this.loading.dismiss();
+            return json;
+          }else{
+            Swal("Ups!", "No se ha podido realizar el pago", "error");
+            this.loading.dismiss();
+          }
+        })
+      })
+    let btn2 = document.getElementById("btnConfirmPayCancel");
+    btn2.addEventListener("click", (e:Event) => {
+      Swal.close();
+      return null;
     });
   }
 
   public saveCode(email: string): void {
-    console.log('codigo valido', email);
     if (email =="123") {
-      console.log('codigo valido', email);
     }
     else{
-      console.log('codigo no valido, no guardo');
     }
   }
 
