@@ -310,25 +310,19 @@ export class HomePage {
         }
 
       initializeItems(storeProvider, categoryProvider, loading) {
+        this.stores = storeProvider.getStoresFromMemory();
+        this.storesInList = this.stores;
 
-        storeProvider.all().take(1).subscribe(snapshot => {
-          this.stores = snapshot;
-          this.storesInList = this.stores;
-         
-          // let userLatLng = {lat: this.user.lat, lng: this.user.long};
-          // convert children categories to array
+        this.stores.forEach((value, key) => {
+          // TODO limit by 6 cats
+          this.loadValuesForStore(this.stores[key]);
+          if (this.user.favorites != undefined && this.user.favorites.length > 0){
+            this.stores[key].isFav = this.user.favorites.includes(value.id);
+          }
+          categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
        
-          this.stores.forEach((value, key) => {
-            // TODO limit by 6 cats
-            this.loadValuesForStore(this.stores[key]);
-            if (this.user.favorites != undefined && this.user.favorites.length > 0){
-              this.stores[key].isFav = this.user.favorites.includes(value.id);
-            }
-            categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
-         
-          });
-        
         });
+        
         storeProvider.subscribeToLastUpdated().subscribe(snapshot => {
           let restoToAdd = snapshot[0];
           console.log("mi resto to add",  this.stores);
