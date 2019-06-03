@@ -125,16 +125,7 @@ export class BookingCreationPage {
      }
   }
 
-  decrement(){
-    if (this.customerNumber > 0)
-    {
-    this.customerNumber--;
-    this.recalculateAvailableBookings();
-    }
-  }
-
-  increment(){
-    this.customerNumber++;
+  checkAvaliableTabelSize(){
     this.recalculateAvailableBookings();
   }
 
