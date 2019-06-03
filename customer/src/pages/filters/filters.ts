@@ -17,7 +17,7 @@ export class FiltersPage {
     {
       id: 1,
       icon: "restaurant",
-      name: "name",
+      name: "nombre",
       active: "",
       sortDirection: false,
       sortAsc: false
@@ -25,7 +25,7 @@ export class FiltersPage {
     {
       id: 2,
       icon: "ios-pin-outline",
-      name: "close",
+      name: "distancia",
       active: "",
       sortDirection: false,
       sortAsc: false
@@ -33,7 +33,7 @@ export class FiltersPage {
     {
       id: 3,
       icon: "star-outline",
-      name: "star",
+      name: "calificación",
       active: "",
       sortDirection: false,
       sortAsc: false
@@ -41,7 +41,7 @@ export class FiltersPage {
     {
       id: 4,
       icon: "logo-usd",
-      name: "price",
+      name: "precio",
       active: "",
       sortDirection: false,
       sortAsc: false
