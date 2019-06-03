@@ -1,5 +1,6 @@
 import {Component} from '@angular/core';
 import {NavController, NavParams, ViewController} from 'ionic-angular';
+import { Slider } from '@mobiscroll/angular/src/js/classes/slider';
 
 /*
  Generated class for the LoginPage page.
@@ -51,6 +52,12 @@ export class FiltersPage {
   filterAvailable : any;
   filterTa: boolean;
   sort: any;
+  dualValue2: any = {
+    upper:2500,
+    lower:100
+  }
+  
+
 
 
   constructor(public nav: NavController, public viewCtrl: ViewController, params: NavParams) {
@@ -61,8 +68,11 @@ export class FiltersPage {
     this.filterAvailable = params.get('hasAvailabilityFilter');
     this.filterTa = params.get('taFilter');
     this.setSortActive(this.sort);
-  }
 
+  }
+  changeRange(){
+    
+  }
   setSortActive(sortName){
     for (var i = 0; i < this.sorts.length; i++) {
       if (this.sorts[i].name == sortName) {
@@ -111,7 +121,7 @@ export class FiltersPage {
 
   // apply and hide modal
   applyFilter() {
-    let data = {  'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'sort':this.sort, 'takeAway': this.filterTa};
+    let data = {  'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'sort':this.sort, 'takeAway': this.filterTa, 'priceRange':this.dualValue2};
     this.viewCtrl.dismiss(data);
   }
 

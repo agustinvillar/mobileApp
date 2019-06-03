@@ -75,7 +75,11 @@ export class HomePage {
   filterDiabetic:boolean = false;
   filterHyper:boolean = false;
   filterCount: number = 0;
-
+  filterPriceRange: boolean = false;
+  priceRange: any = {
+    upper:2500,
+    lower:100
+  }
 
 
 
@@ -296,6 +300,8 @@ export class HomePage {
                 this.filterAvailable = data.availability;
                 this.filterOpen = data.open;
                 this.filterTa = data.takeAway;
+                this.priceRange = data.priceRange;
+                this.filterPriceRange = true;
                 if(data.sort && data.sort !=''){
                   this.setCurrentFilter(data.sort);
                 }
@@ -433,7 +439,7 @@ export class HomePage {
 
       orderByPrice(){
         this.storesInList.sort(function(a, b) {
-          return a.price - b.price;
+          return a.costPerPerson - b.costPerPerson;
         });
       }
 
@@ -523,7 +529,7 @@ export class HomePage {
       onlyOpen(){
         this.OpenfilterButtonColor = "#ffffff";
         this.OpenfilterButtonTextColor  = "#ffa07a";
-        this.storesInList = this.stores.filter((store) => {
+        this.storesInList =   this.storesInList.filter((store) => {
           return this.storeIsOpen(store);
 
         });
@@ -532,7 +538,7 @@ export class HomePage {
       onlyAvailable(){
         this.AvailablefilterButtonColor = "#ffffff";
         this.AvailablefilterButtonTextColor  = "#ffa07a";
-        this.storesInList = this.stores.filter((store) => {
+        this.storesInList =  this.storesInList.filter((store) => {
           return (store.hasAvailability && this.storeIsOpen(store));
         });
       }
@@ -561,6 +567,11 @@ export class HomePage {
         });
       }
 
+      filterByPriceRange(){
+        this.storesInList = this.storesInList.filter((store) => {
+          return store.costPerPerson <= this.priceRange.upper && store.costPerPerson >= this.priceRange.lower;
+        });
+      }
 
       OrderByDiabetic(){
         this.diabeticfilterButtonColor = "#ffffff";
@@ -594,6 +605,7 @@ export class HomePage {
       }
 
       deleteAllFilters(){
+        this.filterPriceRange = false;
         this.filterOpen = false;
         this.filterClose = false;
         this.filterStar = false;
@@ -681,6 +693,10 @@ export class HomePage {
       }
 
       applyFilters(){
+        if(this.filterPriceRange){
+          this.filterByPriceRange();
+          this.filterCount++;
+        }
         if(this.filterAvailable){
           this.onlyAvailable();
           this.filterCount++;
