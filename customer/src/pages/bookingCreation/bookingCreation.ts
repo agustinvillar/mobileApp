@@ -25,7 +25,7 @@ export class BookingCreationPage {
 
   bookingHours: any;
   tableNumber : any;
-  customerNumber : number = 2;
+  customerNumber : any;
   bookingNumber: any;
   myDate: any;
   store: any;
@@ -37,6 +37,7 @@ export class BookingCreationPage {
   bookingObservations: string = "";
   openedHours : number[];
   selectedHour : string = '22:00';
+  simpleColumns: any;
 
   selectedHourColor : string = '#ffffff';
   selectedHourText : string = '#ff8000';
@@ -56,6 +57,28 @@ export class BookingCreationPage {
 /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
     this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
+    this.simpleColumns = [
+      {
+        name: 'col1',
+        options: [
+          { text: '1', value: '1' },
+          { text: '2', value: '2' },
+          { text: '3', value: '3' },
+          { text: '4', value: '4' },
+          { text: '5', value: '5' },
+          { text: '6', value: '6' },
+          { text: '7', value: '7' },
+          { text: '8', value: '8' },
+          { text: '9', value: '9' },
+          { text: '10', value: '10' },
+          { text: '11', value: '11' },
+          { text: '12', value: '12' },
+          { text: '13', value: '13' },
+          { text: '14', value: '14' },
+          { text: '15', value: '15' },
+          { text: '16', value: '16' }
+        ]
+      }];
   }
   openCalendar() {
 
