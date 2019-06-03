@@ -31,6 +31,12 @@ export class BookingProvider {
 
   }
 
+  destroy(){
+    this.userId = "";
+
+    this.bookingCollection = null;
+  }
+
   randomise(min, max) {
         return Math.floor(Math.random() * (max - min)) + min;
     }
@@ -63,14 +69,14 @@ export class BookingProvider {
   }
 
   //create new booking
-  add(store: Store, bookingDate: string, bookingHour: string, guestQuantity: number, observations: string) {
-    console.log("Empieza a agregar booking");
+  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string) {
     let now = moment();
     let orders = [];
+    let bookingDateFormatted =  moment(bookingDate.dateObj, moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
         return this.afs.collection<Bookings>('bookings').add({
           userId: this.userId,
-          bookingDate: bookingDate,
+          bookingDate: bookingDateFormatted,
           bookingHour: bookingHour,
           bookingNumber: this.randomise(10000, 99999),
           guestQuantity: Number(guestQuantity),

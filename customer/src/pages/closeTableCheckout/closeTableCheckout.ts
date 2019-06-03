@@ -40,18 +40,27 @@ export class CloseTableCheckoutPage {
   promotionalCode:any;
   discountAmmount: number = 0;
   loading : any;
+  rut: string;
+  culteryPrice: number = 0;
+
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
             public paymentProvider: PaymentProvider) {
               this.tableOpening = this.navParasm.get('tableOpening');
+              this.rut = "";
               this.store = this.navParasm.get('store');
+              if(this.store.cultery && this.store.culteryPrice>0){
+                this.culteryPrice = Number(this.store.culteryPrice);
+                this.tableOpening.culteryPricePerHead = this.culteryPrice;
+              }
+              console.log("cubiertos",this.culteryPrice );
+              console.log("cubiertos",this.store );
               this.propina = 10;
               this.extrasTotal= 0;
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
-              console.log("cart total 3",  this.totalToPay);
               this.totalToPayWithPropina = this.totalToPay;
               this.propinaCalcuada = 0;
               this.segmentChanged();
@@ -72,7 +81,7 @@ export class CloseTableCheckoutPage {
           this.extrasTotal+= Number(extra.price);
       }
     }
-    this.totalToPay = totalToPay;
+    this.totalToPay = totalToPay + this.culteryPrice * Number(this.tableOpening.guestQuantity);
   }
 
   feedback(store){
@@ -147,10 +156,11 @@ export class CloseTableCheckoutPage {
     }
     this.tableOpening.propina = (this.totalToPay * this.propina)/100;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
+    this.tableOpening.storeLogoImage = this.store.logoImage;
     if (this.payMethod == "efectivo"){
       this.tableProvider.closeTableOpening(this.tableOpening)
       .then((res) => {
-          (this.paymentProvider.add(this.user, this.tableOpening));
+          (this.paymentProvider.add(this.user, this.tableOpening, this.rut));
       })
       .then((res) => {
           (this.userProvider.update(this.user));
@@ -163,22 +173,7 @@ export class CloseTableCheckoutPage {
       });
     }
     else{
-      this.presentLoadingText()
-      .then((res) => {
-          (this.tableProvider.closeTableOpening(this.tableOpening));
-      })
-      .then((res) => {
-          (this.paymentProvider.add(this.user, this.tableOpening));
-      })
-      .then((res) => {
-          (this.userProvider.update(this.user));
-      })
-      .then((res) => {
-          (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
-      })
-      .catch((err) => {
-          console.log(err.message); // something bad happened
-      });
+      this.presentLoadingText();
     }
   }
 
@@ -195,62 +190,66 @@ export class CloseTableCheckoutPage {
   toast.present();
   }
 
+  callPaymentResources(){
+    return fetch('https://itunes.apple.com/search?term=$terminator&entity=movie');
+  }
+
   presentLoadingText() {
     let mpResult;
-    return Swal({
+    Swal({
         title: "Confirmar Pago",
-        text: "Si continua se generara costos en el metodo selecionado",
         type: "question",
-        showCancelButton: true,
-        confirmButtonColor: '#f14c13',
-        confirmButtonText: "Confirmar Pago"
+        html: 'Si continua se generara costos en el metodo selecionado '+
+        '<br><br><div class="swalButtonContainer"><button id="btnConfirmPayCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+        '<button id="btnConfirmPayOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Confirmar Pago' + '</button><br></div>',
+        showCancelButton: false,
+        showConfirmButton: false,
     })
-    .then(isConfirm => {
-      this.loading.present();
-      if (!isConfirm) return;
-      //Cambiar por llamado a MercadoPago
-      return fetch('https://itunes.apple.com/search?term=$terminator&entity=movie');
+    let btn = document.getElementById("btnConfirmPayOk");
+    btn.addEventListener("click", (e:Event) => {
+      Swal.close();
+      this.callPaymentResources().then(results => {
+        return results.json();
+        
+      })
+      .then(json => {
+        //ESto es de prueba. Cambiar por el resultado del llamado a MercadoPago
+        mpResult = json.results[0];
+        const movie = json.results[0];
+  
+        const name = movie.trackName;
+        const imageURL = movie.artworkUrl100;
+        this.tableProvider.closeTableOpening(this.tableOpening);
+          if(json!=null){
+            (this.paymentProvider.add(this.user, this.tableOpening, this.rut));
+            (this.userProvider.update(this.user));
 
-    })
-    .then(results => {
-      return results.json();
-    })
-    .then(json => {
-      //ESto es de prueba. Cambiar por el resultado del llamado a MercadoPago
-      mpResult = json.results[0];
-      const movie = json.results[0];
-
-      const name = movie.trackName;
-      const imageURL = movie.artworkUrl100;
-
-      Swal({
-        type: 'success',
-             title: 'Tu pago ha sido confirmado.',
-             showConfirmButton: false,
-             timer: 900
-      });
-      this.loading.dismiss();
-      return json;
-    })
-    .catch(err => {
-      if (err) {
-        Swal("Ups!", "No se ha podido realizar el pago", "error");
-        this.loading.dismiss();
-        return err;
-      } else {
-        this.loading.dismiss();
-        return err;
-      }
+            Swal({
+              type: 'success',
+                   title: 'Tu pago ha sido confirmado.',
+                   showConfirmButton: false,
+                   timer: 900
+            });
+            (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+            this.loading.dismiss();
+            return json;
+          }else{
+            Swal("Ups!", "No se ha podido realizar el pago", "error");
+            this.loading.dismiss();
+          }
+        })
+      })
+    let btn2 = document.getElementById("btnConfirmPayCancel");
+    btn2.addEventListener("click", (e:Event) => {
+      Swal.close();
+      return null;
     });
   }
 
   public saveCode(email: string): void {
-    console.log('codigo valido', email);
     if (email =="123") {
-      console.log('codigo valido', email);
     }
     else{
-      console.log('codigo no valido, no guardo');
     }
   }
 
@@ -289,6 +288,36 @@ export class CloseTableCheckoutPage {
       this.promotionalCode.active = false;
      let newCuponArray = this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);	      this.userProvider.update(this.user);
     }
+  }
 
+  addRut(){
+    Swal({
+      title: 'Ingresar RUT',
+      // html: "¿Desea crear una cuenta nueva?",
+      input: 'text',
+      showConfirmButton: true,
+      showCancelButton: true,
+      reverseButtons: true,
+      confirmButtonColor: '#4abdac',
+      confirmButtonText: 'Ingresar',
+      cancelButtonText: 'Cancelar',
+      cancelButtonColor: '#f14c13'
+   }).then((data) => {
+     if(data.value!="" && Number(data.value)){
+       this.rut = data.value;
+    }else{
+      Swal({
+        type: 'warning',
+        title: 'El RUT ingresado no es válido',
+        showCancelButton: true,
+        showConfirmButton: true,
+        reverseButtons: true,
+        cancelButtonText: 'Cancelar',
+        cancelButtonColor: '#f14c13',
+        confirmButtonColor: '#4abdac',
+        confirmButtonText: 'Continuar',
+      });
+    }
+    });
   }
 }
