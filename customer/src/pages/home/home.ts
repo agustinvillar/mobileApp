@@ -294,7 +294,8 @@ export class HomePage {
   
             if (data != null)
             {
-              if(data.dismiss){
+             if(data == "dismiss"){
+                this.filterPriceRange = false;
                 this.orderByName();
               }else{
                 this.filterAvailable = data.availability;
@@ -617,6 +618,10 @@ export class HomePage {
         this.favoritesFilter = false;
         this.filterName = false;
         this.filterPrice = false;
+        this.priceRange = {
+          upper:2500,
+          lower:100
+        }
         this. resetFilters();
       }
      
