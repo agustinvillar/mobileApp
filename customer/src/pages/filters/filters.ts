@@ -18,6 +18,7 @@ export class FiltersPage {
       id: 1,
       icon: "restaurant",
       name: "nombre",
+      sortName: "name",
       active: "",
       sortDirection: false,
       sortAsc: false
@@ -26,6 +27,7 @@ export class FiltersPage {
       id: 2,
       icon: "ios-pin-outline",
       name: "distancia",
+      sortName: "close",
       active: "",
       sortDirection: false,
       sortAsc: false
@@ -34,6 +36,7 @@ export class FiltersPage {
       id: 3,
       icon: "star-outline",
       name: "calificación",
+      sortName: "star",
       active: "",
       sortDirection: false,
       sortAsc: false
@@ -42,6 +45,7 @@ export class FiltersPage {
       id: 4,
       icon: "logo-usd",
       name: "precio",
+      sortName: "price",
       active: "",
       sortDirection: false,
       sortAsc: false
@@ -51,6 +55,7 @@ export class FiltersPage {
   filterOpen :any;
   filterAvailable : any;
   filterTa: boolean;
+  filterPriceRange: boolean;
   sort: any;
   dualValue2: any = {
     upper:2500,
@@ -93,7 +98,7 @@ export class FiltersPage {
       for (var i = 0; i < this.sorts.length; i++) {
         if (this.sorts[i].id == sort.id) {
           this.sorts[i].active = 'active';
-          this.sort = this.sorts[i].name;
+          this.sort = this.sorts[i].sortName;
         } else {
           this.sorts[i].active = '';
         }
@@ -121,7 +126,7 @@ export class FiltersPage {
 
   // apply and hide modal
   applyFilter() {
-    let data = {  'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'sort':this.sort, 'takeAway': this.filterTa, 'priceRange':this.dualValue2};
+    let data = {  'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'sort':this.sort, 'takeAway': this.filterTa, "price":this.filterPriceRange, 'priceRange':this.dualValue2};
     this.viewCtrl.dismiss(data);
   }
 

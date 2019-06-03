@@ -291,18 +291,16 @@ export class HomePage {
         let filterModal = this.modalCtrl.create(FiltersPage, {hasAvailabilityFilter: this.filterAvailable,
           isOpenFilter: this.filterOpen} );
           filterModal.onDidDismiss(data => {
-  
             if (data != null)
             {
              if(data == "dismiss"){
-                this.filterPriceRange = false;
                 this.orderByName();
               }else{
                 this.filterAvailable = data.availability;
                 this.filterOpen = data.open;
                 this.filterTa = data.takeAway;
+                this.filterPriceRange = data.price;
                 this.priceRange = data.priceRange;
-                this.filterPriceRange = true;
                 if(data.sort && data.sort !=''){
                   this.setCurrentFilter(data.sort);
                 }

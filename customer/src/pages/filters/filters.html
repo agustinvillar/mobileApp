@@ -77,13 +77,17 @@
   <div text-center margin-top margin-bottom class="secondary">MÁS FILTROS</div>
   <ion-list padding-bottom class="text-light">
       <ion-item>
+          <ion-label>Rango de Precios</ion-label>
+          <ion-checkbox color="secondary" [(ngModel)]="filterPriceRange" checked="false"></ion-checkbox>
+        </ion-item>
+      <ion-item *ngIf="filterPriceRange">
           <ion-range dualKnobs="true" [(ngModel)]="dualValue2" min="100" max="2500" step="100" pin="true" (ionChange)="changeRange()">
               <ion-icon small range-left name="logo-usd"></ion-icon>
               <ion-icon range-right name="logo-usd"></ion-icon>
           </ion-range>
          
         </ion-item>
-        <ion-item>
+        <ion-item *ngIf="filterPriceRange">
             <ion-label color="primary">${{dualValue2.lower}} - ${{dualValue2.upper}}</ion-label>
         </ion-item>
     <ion-item>
