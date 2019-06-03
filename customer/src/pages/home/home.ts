@@ -311,7 +311,7 @@ export class HomePage {
 
       initializeItems(storeProvider, categoryProvider, loading) {
 
-        storeProvider.all().subscribe(snapshot => {
+        storeProvider.all().take(1).subscribe(snapshot => {
           this.stores = snapshot;
           this.storesInList = this.stores;
          
@@ -320,30 +320,52 @@ export class HomePage {
        
           this.stores.forEach((value, key) => {
             // TODO limit by 6 cats
-            this.stores[key].costPerPersonSign = this.sign(this.stores[key].costPerPerson)
-            //check photo
-            if (this.stores[key].photo == undefined){
-              this.stores[key].photo = this.photoUndefined;
-            }
-            //calculate distance from user
-            let distanceCalulated = this.distance(this.user.lat, this.user.long, this.stores[key].lat, this.stores[key].long);
-            this.stores[key].distanceFromUser = this.financial(distanceCalulated);
-            // let storeLatLng = {lat: this.stores[key].lat, lng: this.stores[key].long};
-            //bring favorites
-            this.calculateBookingHours(this.stores[key]);
-
+            this.loadValuesForStore(this.stores[key]);
             if (this.user.favorites != undefined && this.user.favorites.length > 0){
               this.stores[key].isFav = this.user.favorites.includes(value.id);
             }
             categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
          
           });
-          this.orderByDistance();
+
+          this.storeProvider.setStoresMemory(this.stores);
+        });
+        storeProvider.subscribeToLastUpdated().subscribe(snapshot => {
+          let restoToAdd = snapshot[0];
+          console.log("mi resto to add",  this.stores);
+
+          this.loadValuesForStore(restoToAdd);
+          if (this.user.favorites != undefined && this.user.favorites.length > 0){
+             restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);
+          }
+          categoryProvider.all(restoToAdd.id).subscribe(cats => restoToAdd.cats = cats);
+
+          storeProvider.addUpdateStoreToMemory(restoToAdd);
+          
+          this.stores = storeProvider.getStoresFromMemory();
+
+          this.applyFilters();
         });
         if (loading != undefined){
           loading.dismiss();
         }
       }
+
+      loadValuesForStore(store){
+        store.costPerPersonSign = this.sign(store.costPerPerson)
+        //check photo
+        if (store.photo == undefined){
+          store.photo = this.photoUndefined;
+        }
+        //calculate distance from user
+        let distanceCalulated = this.distance(this.user.lat, this.user.long, store.lat,store.long);
+        store.distanceFromUser = this.financial(distanceCalulated);
+        // let storeLatLng = {lat: this.stores[key].lat, lng: this.stores[key].long};
+        //bring favorites
+        this.calculateBookingHours(store);
+      }
+
+
 
       checkifCurrentTimeIsBeforeRestaurantMarginTime(store: Store){
         var rightNow = moment();
@@ -681,6 +703,7 @@ export class HomePage {
       }
 
       applyFilters(){
+        this.storesInList = this.stores;
         if(this.filterAvailable){
           this.onlyAvailable();
           this.filterCount++;
