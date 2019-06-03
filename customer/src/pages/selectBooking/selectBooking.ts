@@ -60,6 +60,13 @@ export class SelectBookingPage {
     await this.bookingsProvider.all().subscribe(bookings => this.bookings = bookings);   
   }
 
+  clearBookings(){
+    this.bookings.forEach((booking) => {
+      if (booking.bookingState == "cancelada")
+       this.bookingsProvider.deleteBooking(booking.id);
+    });
+  }
+
   filterDeteledBookings(){
     console.log(this.bookings);
     if (this.bookings != null){

@@ -1,10 +1,15 @@
 <ion-header>
 
   <ion-navbar color="primary">
-    <button ion-button menuToggle>
+    <button start ion-button menuToggle>
       <ion-icon name="menu"></ion-icon>
     </button>
     <ion-title>Mis Reservas</ion-title>
+    <ion-buttons start>
+      <button ion-button (click)="clearBookings()">
+        <ion-icon name="ios-trash"></ion-icon>
+      </button>
+    </ion-buttons>
   </ion-navbar>
 
 </ion-header>
