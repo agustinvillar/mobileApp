@@ -120,8 +120,7 @@ export class MyApp {
       this.isShowing = false;
       this.firstLoad = true;
       afAuth.authState.subscribe(authData => {
-        // if user logged in
-
+        // if user logged in 
         if (authData) {
           // set provider init data
           this.userProvider.initProviders(authData);
@@ -142,6 +141,8 @@ export class MyApp {
                   user.emailVerified= true;
                   this.userProvider.update(user);
                   this.userProvider.setCurrentUser(user);
+                  this.userProvider.registerCurrentSession();
+                  this.userProvider.logOutIfNewSession();
                   if (this.user.firstLogin){
                     this.nav.setRoot(HomeSelectorPage);
                   }
