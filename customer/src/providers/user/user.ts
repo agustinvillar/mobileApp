@@ -81,6 +81,22 @@ export class UserProvider {
     this.update(this.currentUser);
   }
 
+  registerCurrentSession(){
+    this.currentUser.currentSession = Date.now();
+    console.log("Mi current session es",  this.currentUser.currentSession);
+    this.update(this.currentUser);
+  }
+
+
+  logOutIfNewSession(){
+    this.getCurrent().subscribe(user => {
+      console.log("Mi current session cambio y es?",  user.currentSession);
+      if(this.currentUser.currentSession != user.currentSession){
+        this.logout();
+      }
+    });
+  }
+
   // register user
   register(name, phone, email, password) {
     return Observable.create(observer => {
