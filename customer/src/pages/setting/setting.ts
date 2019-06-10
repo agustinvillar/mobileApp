@@ -6,6 +6,9 @@ import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import { HomePage } from "../home/home";
 import * as firebase from 'firebase';
+import Swal from 'sweetalert2'
+import { HomeSelectorPage } from '../homeSelector/homeSelector';
+declare let swal: any;
 
 
 /*
@@ -37,16 +40,22 @@ export class SettingPage {
   }
 
   save(){
-    this.userProvider.update(this.user);
-
-    let toast = this.toastCtrl.create({
-      message: 'Usuario Actualizado',
-      duration: 2000,
-      position: 'bottom'
+    Swal({
+      title: '<strong>Guardado Aceptado</strong>',
+      type: 'info',
+      html:'Para ver mas detalles de tu pedido ve a ordenes'+
+      '<br><br><div class="swalButtonContainer"><button id="btnSubNotiOk" type="button" role="button"" class="customSwalBtnRed">' + 'Salir' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
     });
-    toast.present();
+    let btn = document.getElementById("btnSubNotiOk");
+    btn.addEventListener("click", (e:Event) => {
+      Swal.close();
+      this.userProvider.update(this.user).then(() => {
+        this.nav.setRoot(HomePage);
+      });
+    });
   }
-
   // choose file for upload
   chooseFile() {
     document.getElementById('avatar').click();
