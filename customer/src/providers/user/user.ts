@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { AngularFireAuth } from 'angularfire2/auth';
-import { AlertController } from 'ionic-angular';
+import { AlertController, Events } from 'ionic-angular';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { User } from "../../models/user";
 import { DEFAULT_AVATAR } from "../constants";
@@ -32,6 +32,7 @@ import 'rxjs/add/operator/take';
 export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
+  private uid: string;
   private currentUser: User;
   users: Observable<User[]>;
 
@@ -39,21 +40,80 @@ export class UserProvider {
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
               public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
               public newCategoryProvider: NewCategoryProvider, public alertController: AlertController, public offerCuponProvider: OfferCuponProvider,
-              public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider) {
+              public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider,public events: Events) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
-  }
 
-  // login by email and pw
-  login(email, password) {
-    return Observable.create(observer => {
-      this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
-        observer.next();
-      }).catch(error => {
-        observer.error(error);
+    this.events.subscribe('createPhoneNumberLogIn', res => {
+      
+      this.add(this.uid, res).then(result => {
+        
+        console.log("agregue result", result);
+        this.events.publish('loggedIn');
       });
     });
   }
+
+  // login by email and pw
+  login(phoneNumber, appVerifier) {
+    const phoneNumberString = "+" + phoneNumber;
+    
+      firebase.auth().signInWithPhoneNumber(phoneNumberString, appVerifier)
+      .then( confirmationResult => {
+        // SMS sent. Prompt user to type the code from the message, then sign the
+        // user in with confirmationResult.confirm(code).
+        let prompt = this.alertController.create({
+        title: 'Enter the Confirmation code',
+        inputs: [{ name: 'confirmationCode', placeholder: 'Confirmation Code' }],
+        buttons: [
+          { text: 'Cancel',
+            handler: data => { console.log('Cancel clicked'); }
+          },
+          { text: 'Send',
+            handler: data => {
+              confirmationResult.confirm(data.confirmationCode)
+              .then(result => {
+                
+                console.log('am I here with result', result);
+                this.uid = result.user.uid;
+                this.authUser = result.user;
+                setTimeout(() => {
+                  this.getCurrentWithId(result.user.uid).take(1).subscribe( res => {
+                    console.log('am I here', res);
+                    setTimeout(() => {
+                      if(!res){
+                        console.log("Am I inside here", res);
+                        let user =  {
+                          phone: phoneNumber,
+                          firstLogin: true,
+                          emailVerified: true
+                        };
+                        this.events.publish('createPhoneNumberLogIn',user);
+                      }else{
+                        this.setCurrentUser(res);
+                        this.events.publish('loggedIn');
+                      }       
+                     }, 500);
+                    
+                  });
+                 }, 500);
+                
+                // ...
+              }).catch(function (error) {
+                // User couldn't sign in (bad verification code?)
+                // ...
+              });
+            }
+          }
+        ]
+      });
+      prompt.present();
+    })
+    .catch(function (error) {
+      console.error("SMS not sent", error);
+    });
+  }
+
 
   isEmailUsed(email){
     return this.afAuth.auth.fetchSignInMethodsForEmail(email);
@@ -80,11 +140,17 @@ export class UserProvider {
     this.currentUser.firstLogin = false;
     this.update(this.currentUser);
   }
+ loginWithPhone(phoneNumberString, appVerifier){
+  
 
+  
+
+ }
   // register user
   register(name, phone, email, password) {
     return Observable.create(observer => {
       this.afAuth.auth.createUserWithEmailAndPassword(email, password).then(authData => {
+       
         this.add(authData.uid, {
           email: authData.email,
           name: name,
@@ -126,12 +192,19 @@ console.log('auth user ', this.authUser);
 
 
   add(uid: string, user: User) {
-    return this.afs.doc<User>('customers/' + uid).set(user);
+    console.log("me estoy registrando bitchhh", uid);
+    console.log("me estoy registrando bitchhh", user);
+    return this.afs.doc('customers/' + uid).ref.set(user);
   }
 
   update(user: User) {
     this.currentUser = user;
-    return this.afs.doc<User>('customers/' + this.authUser.uid).update(user);
+    return this.afs.doc<User>('customers/' + this.authUser.uid).set(user);
+  }
+
+
+  getCurrentWithId(id){
+    return this.afs.doc<User>('customers/' + id).valueChanges();
   }
 
   getCurrent() {
@@ -143,6 +216,7 @@ console.log('auth user ', this.authUser);
     // set current user
 
     this.authUser = authData;
+    console.log("mi auth data", authData);
     this.newCategoryProvider.init();
     this.offerCuponProvider.init();
     this.cartProvider.init(authData.uid);
@@ -247,6 +321,7 @@ console.log('auth user ', this.authUser);
 
   // create new user if not exist
   createUserIfNotExist(uid, user: User) {
+    debugger;
     console.log('esta es la uid ', uid);
     console.log('este es el user ', user);
     return this.afs.doc<User>('customers/' + uid).valueChanges().take(1).subscribe(snapshot => {

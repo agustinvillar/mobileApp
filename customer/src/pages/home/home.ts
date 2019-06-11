@@ -115,6 +115,7 @@ export class HomePage {
       this.staticCategoryProvider = categoryProvider;
      
       this.user = userProvider.getCurrentUser();
+      console.log("mi current user es", this.user);
         if (this.user.hasTableOpened){
 
           loading.dismiss();

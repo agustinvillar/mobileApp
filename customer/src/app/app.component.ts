@@ -112,7 +112,7 @@ export class MyApp {
     platform.ready().then(() => {
       this.isLoggedIn = false;
       statusBar.styleDefault();
-
+      console.log("ESTOY ENTRANDO AL APP COMPONENTS");
       splashScreen.hide();
 
 
@@ -124,10 +124,15 @@ export class MyApp {
 
         if (authData) {
           // set provider init data
+          
+          console.log("ESTOY ENTRANDO AL APP COMPONENTS", authData);
           this.userProvider.initProviders(authData);
+          
           this.userProvider.getCurrent().subscribe(user => {
-
+            user = null;
             if (user) {
+             
+               this.userProvider.setCurrentUser(user);
                 if (this.isLoggedIn == false){
                 // set current user
                 this.menuCtrl.swipeEnable(true);
@@ -137,27 +142,7 @@ export class MyApp {
                 } catch (error) {
                     console.log('fire push erro= ' + error);
                 }
-                if(this.userProvider.isMailVerified()){
-                  this.user = user;
-                  user.emailVerified= true;
-                  this.userProvider.update(user);
-                  this.userProvider.setCurrentUser(user);
-                  if (this.user.firstLogin){
-                    this.nav.setRoot(HomeSelectorPage);
-                  }
-                  else{
-                    this.nav.setRoot(HomePage);
-                  }
-                }else{
-                  Swal({
-                    type: 'error',
-                    title: 'Su usuario no ha sido verificado, por favor revise su mail.',
-                    showConfirmButton: true,
-                    confirmButtonColor: '#4abdac',
-                    confirmButtonText: 'Ok',
-                  });
-                  this.logout();
-                }
+
                 if(user.notificationsEnabled){
                     this.subNoti();
                     console.log("entro noti 2");
