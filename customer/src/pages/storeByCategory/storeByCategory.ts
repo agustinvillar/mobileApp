@@ -18,10 +18,15 @@ import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 export class StoreByCategoryPage {
   category: NewCategory;
   catetories: Array<NewCategory>;
+  catogoriesInList: Array<NewCategory>;
+  searchTerm: string = '';
 
   constructor(public nav: NavController, public alertController: AlertController, public newCategoryProvider: NewCategoryProvider,
     public viewCtrl: ViewController) {
-    newCategoryProvider.all().subscribe(catetories => this.catetories = catetories);
+      newCategoryProvider.all().subscribe(catetories => {
+        this.catetories = catetories;
+        this.catogoriesInList = this.catetories;
+      });
   }
 
   // enable editing info
@@ -36,5 +41,30 @@ export class StoreByCategoryPage {
   // apply and hide modal
   applyFilter(categoryId: string) {
     this.viewCtrl.dismiss(categoryId);
+  }
+
+  resetFilters() {
+    this.catogoriesInList = this.catetories;
+    this.searchByName();
+  }
+
+  searchByName() {
+    this.catogoriesInList = this.catetories.filter((store) => {
+      return (store.name
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
+        .toLowerCase()
+        .indexOf(this.searchTerm.toLowerCase().trim())) > -1;
+    });
+  }
+
+  triggerInput(ev: any) {
+    let val = ev.target.value;
+    this.searchTerm = val;
+    this.resetFilters()
+  }
+  onCancelSearch(ev: any) {
+    this.searchTerm = '';
+    this.resetFilters();
   }
 }
