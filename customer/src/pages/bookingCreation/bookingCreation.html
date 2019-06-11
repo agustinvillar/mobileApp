@@ -64,17 +64,15 @@
             </ion-item>
 
             <ion-item>
-
-              <div class="pull-left">
-
-                <span class = "text-1xPrimary">Mesa Para</span>
-                <h6 class = "text-08Gray">{{ customerNumber }} personas</h6>
-              </div>
-
-              <div class="pull-right" text-right>
-                <ion-icon class ="text-2x" name="ios-remove-circle-outline" color="primary" (click)="decrement()"></ion-icon>&nbsp;
-                <ion-icon class ="text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()"></ion-icon>
-              </div>
+              <ion-label stacked>Ingresa la cantidad de personas en la mesa</ion-label>
+              <ion-multi-picker class="pull-right text-1xPrimary"
+              item-content [(ngModel)] = "customerNumber"
+              [multiPickerColumns]="simpleColumns"
+              doneText ="Aceptar"
+              cancelText ="Cancelar"
+              (ionChange)="checkAvaliableTabelSize(customerNumber)"
+              required></ion-multi-picker>
+              <!-- <ion-input class="pull-right text-1xPrimary" type="number" [(ngModel)]="customerNumber" required></ion-input> -->
             </ion-item>
             <ion-item>
               <ion-row class = "foodRow">
