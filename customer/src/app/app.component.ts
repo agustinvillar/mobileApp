@@ -113,7 +113,9 @@ export class MyApp {
               public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM, public firebase: Firebase,
             public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public afs: AngularFirestore) {
     platform.ready().then(() => {
-      this.checkServerStatus();
+      console.log("Arranca appcomponent ");
+      let x = this.checkServerStatus();
+      console.log("Estado ", x);
       this.isLoggedIn = false;
       statusBar.styleDefault();
 
@@ -127,11 +129,13 @@ export class MyApp {
         // if user logged in
 
         if (authData) {
+          console.log("DATA DE AUTENTICACION ");
           // set provider init data
           this.userProvider.initProviders(authData);
           this.userProvider.getCurrent().subscribe(user => {
 
             if (user) {
+              console.log("USUARIO AUTENTICADO ");
                 if (this.isLoggedIn == false){
                 // set current user
                 this.menuCtrl.swipeEnable(true);
@@ -147,11 +151,8 @@ export class MyApp {
                   this.userProvider.update(user);
                   this.userProvider.setCurrentUser(user);
                   if (this.user.firstLogin){
-                    this.nav.setRoot(HomeSelectorPage);
-                  }
-                  else{
                     if(this.statusIsOn){
-                    this.nav.setRoot(HomePage);
+                    this.nav.setRoot(HomeSelectorPage);
                   }
                     else{
                       Swal({
@@ -167,6 +168,29 @@ export class MyApp {
                         Swal.close();
                       });
                     }
+                  }
+                  else{
+                    this.afs.collection('settings').doc('PlatformStatus').ref.get().then(doc => {
+                    let status = doc.data().statusMobileApp;
+                    if(status){
+                      this.nav.setRoot(HomePage);
+                      }
+                        else{
+                          Swal({
+                            type: 'info',
+                            title: 'Problema con Base de Datos' ,
+                            html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
+                            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                            showCancelButton: false,
+                            showConfirmButton: false,
+                          });
+                          let btn3 = document.getElementById("btnGiveOptionsAccept");
+                          btn3.addEventListener("click", (e:Event) => {
+                            Swal.close();
+                            this.nav.push(LoginPage);
+                          });
+                        }
+                      });
                   }
                 }else{
                   Swal({
@@ -201,9 +225,13 @@ export class MyApp {
   }
 
 checkServerStatus(){
+  console.log("entro  CHEQUEO");
   let serverStatusRef = this.afs.collection('settings').doc('PlatformStatus');
   serverStatusRef.ref.get().then(doc => {
-      this.statusIsOn = doc.data().statusMobileApp
+    console.log("entro EN DATA");
+      let status = doc.data().statusMobileApp;
+      console.log("status del server ", status);
+      return status;
     });
 }
 

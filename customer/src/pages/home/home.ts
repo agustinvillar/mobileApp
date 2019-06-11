@@ -108,11 +108,6 @@ export class HomePage {
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
-
-      if (firebase.database().ref('/settings/PlatformStatus/statusMobileApp').toString() == 'true')
-      {
-        this.platform.exitApp();
-      }
       loading.present();
 
       this.staticStoreProvider = storeProvider;
