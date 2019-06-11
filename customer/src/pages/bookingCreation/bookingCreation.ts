@@ -106,8 +106,8 @@ export class BookingCreationPage {
     if(this.customerNumber > 1)
     {
     this.customerNumber--;
-    }
     this.recalculateAvailableBookings();
+    }
   }
 
   increment(){
