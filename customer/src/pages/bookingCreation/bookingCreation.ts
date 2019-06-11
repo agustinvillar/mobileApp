@@ -80,7 +80,7 @@ export class BookingCreationPage {
           defaultDate: null,
           daysConfig: _daysConfig,
           title: "Elige el dia",
-          closeLabel:"Cancelar",
+          closeIcon:true,
           doneLabel:"Reservar"
         };
         
