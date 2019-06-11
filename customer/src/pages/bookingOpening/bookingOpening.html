@@ -12,7 +12,8 @@
         <div>
           <div class="pull-left">
             <h3>{{ store.name}}</h3>
-            <span>{{ store.address }}, {{ store.city }}</span>
+            <span>{{ store.address }}</span> <br>
+            <span>{{ store.city }}</span>
           </div>
           <div class="pull-right" text-right>
             <div style="border-radius: 30px; color: #4abdac; background-color: rgba(0,0,0,.40);" *ngIf="store.rating > 3.5" class="ratingGreen round"><ion-icon name="ios-star" color="green"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }} </div>

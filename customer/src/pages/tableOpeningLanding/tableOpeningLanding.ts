@@ -261,7 +261,7 @@ checkIfPendingOrders(tableOpening:TableOpening){
           })
           .then((res) => {
                 this.presentCloseTableConfirmation();
-                this.nav.setRoot(HomePage);
+                this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: null, consumption:false})
             })
           .catch((err) => {
                 console.log(err.message); // something bad happened

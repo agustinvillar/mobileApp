@@ -169,6 +169,7 @@ export class CloseTableCheckoutPage {
     this.tableOpening.propina = (this.totalToPay * this.propina)/100;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     this.tableOpening.storeLogoImage = this.store.logoImage;
+
       if (this.payMethod == "efectivo"){
         this.user.hasTableOpened = false;
         this.tableProvider.closeTableOpening(this.tableOpening, this.store)
@@ -185,22 +186,10 @@ export class CloseTableCheckoutPage {
             console.log(err.message); // something bad happened
         });
       }
-      else{
-        this.user.hasTableOpened = false;
-        this.presentLoadingText()
-        .then((res) => {
-            (this.tableProvider.closeTableOpening(this.tableOpening,this.store));
-        })
-        .then((res) => {
-            (this.paymentProvider.add(this.user, this.tableOpening));
-        })
-        .then((res) => {
-            (this.userProvider.update(this.user));
-        })
-        .then((res) => {
-            (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
-        });
-      }
+    else{
+      this.presentLoadingText();
+    }
+
   }
 
   backToStart(){
@@ -287,8 +276,18 @@ export class CloseTableCheckoutPage {
   setPromotionalCode(){
     let filterModal = this.modalCtrl.create(OfferPage,{fromCheckout: true});
     filterModal.onDidDismiss(data => {
+      console.log(data);
+      if (data == "quitar") {
+        let falsoCupon = {
+          discountNumber: 0,
+          discountPercent: 0
+        }
+        data = falsoCupon;
+        this.discountAmmount = 0;
+        this.calculateTotalToPay()
+      }
       if (data != null){
-        if (this.promotionalCode == undefined){
+          this.calculateTotalToPay()
           this.promotionalCode = data;
           if (this.promotionalCode.discountNumber != 0){
             this.discountAmmount = this.promotionalCode.discountNumber;
@@ -302,7 +301,6 @@ export class CloseTableCheckoutPage {
             this.totalToPay = 0;
           }
           this.segmentChanged();
-        }
       }
     });
     filterModal.present();
