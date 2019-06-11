@@ -43,6 +43,8 @@ export class HomePage {
 
   photoUndefined = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/mesa-restaurante-porta.jpg?alt=media&token=17990de5-5b71-4b33-b861-87b5503a3577";
 
+  filtered: string = "";
+  filteredName: string = "";
   // list of restaurant
   user: User;
   stores: any;
@@ -175,6 +177,8 @@ export class HomePage {
     }
 
     ionViewDidLoad() {
+      this.stores = this.storeProvider.getStoresFromMemory();
+      this.storesInList = this.stores;
       this.setFilteredItems();
     }
 
@@ -237,16 +241,21 @@ export class HomePage {
       }
     }
 
-    showCategoriesFilters(){
+    async showCategoriesFilters(){
       let filterModal = this.modalCtrl.create(StoreByCategoryPage);
       filterModal.onDidDismiss(data => {
-        if (data != null){
+        if (data == null) {
+          this.filtered = "";
+          this.filteredName = "";
+        }
+        if (data != this.filtered && data != null){
+          this.filtered = data;
+          this.categoryProvider.getCategoryName(data).then((name) => this.filteredName = name);
           this.storesInList = this.stores.filter((store) => {
             return ( store.categoryStore.find(e => e.categoryId === data));
           });
         }
-        else{
-
+        else {
           this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
         }
       });
@@ -254,6 +263,19 @@ export class HomePage {
       filterModal.present();
       this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
     };
+
+    async filterByButton(data){
+      if (data != this.filtered){
+        this.filtered = data;
+        await this.categoryProvider.getCategoryName(data).then((name) =>
+        {
+          this.filteredName = name;
+          this.storesInList = this.stores.filter((store) => {
+            return ( store.categoryStore.find(e => e.categoryId === data));
+          });
+        })
+      }
+    }
 
     sign(precio: number) {
       precio = precio? precio : 0;
@@ -315,40 +337,57 @@ export class HomePage {
         }
 
       initializeItems(storeProvider, categoryProvider, loading) {
-
-        storeProvider.all().subscribe(snapshot => {
-          this.stores = snapshot;
-          this.storesInList = this.stores;
-         
-          // let userLatLng = {lat: this.user.lat, lng: this.user.long};
-          // convert children categories to array
+        this.stores = storeProvider. getStoresFromMemory();
+        this.storesInList = this.stores;
        
-          this.stores.forEach((value, key) => {
-            // TODO limit by 6 cats
-            this.stores[key].costPerPersonSign = this.sign(this.stores[key].costPerPerson)
-            //check photo
-            if (this.stores[key].photo == undefined){
-              this.stores[key].photo = this.photoUndefined;
-            }
-            //calculate distance from user
-            let distanceCalulated = this.distance(this.user.lat, this.user.long, this.stores[key].lat, this.stores[key].long);
-            this.stores[key].distanceFromUser = this.financial(distanceCalulated);
-            // let storeLatLng = {lat: this.stores[key].lat, lng: this.stores[key].long};
-            //bring favorites
-            this.calculateBookingHours(this.stores[key]);
+        // let userLatLng = {lat: this.user.lat, lng: this.user.long};
+        // convert children categories to array
+     
+        this.stores.forEach((value, key) => {
+          // TODO limit by 6 cats
+          this.loadValuesForStore(this.stores[key]);
+          if (this.user.favorites != undefined && this.user.favorites.length > 0){
+            this.stores[key].isFav = this.user.favorites.includes(value.id);
+          }
+          categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
+       
+        });
+        storeProvider.subscribeToLastUpdated().subscribe(snapshot => {
+          let restoToAdd = snapshot[0];
+          console.log("mi resto to add",  this.stores);
 
-            if (this.user.favorites != undefined && this.user.favorites.length > 0){
-              this.stores[key].isFav = this.user.favorites.includes(value.id);
-            }
-            categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
-         
-          });
-          this.orderByDistance();
+          this.loadValuesForStore(restoToAdd);
+          if (this.user.favorites != undefined && this.user.favorites.length > 0){
+             restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);
+          }
+          categoryProvider.all(restoToAdd.id).subscribe(cats => restoToAdd.cats = cats);
+
+          storeProvider.addUpdateStoreToMemory(restoToAdd);
+          
+          this.stores = storeProvider.getStoresFromMemory();
+
+          this.applyFilters();
         });
         if (loading != undefined){
           loading.dismiss();
         }
       }
+
+      loadValuesForStore(store){
+        store.costPerPersonSign = this.sign(store.costPerPerson)
+        //check photo
+        if (store.photo == undefined){
+          store.photo = this.photoUndefined;
+        }
+        //calculate distance from user
+        let distanceCalulated = this.distance(this.user.lat, this.user.long, store.lat,store.long);
+        store.distanceFromUser = this.financial(distanceCalulated);
+        // let storeLatLng = {lat: this.stores[key].lat, lng: this.stores[key].long};
+        //bring favorites
+        this.calculateBookingHours(store);
+      }
+
+
 
       checkifCurrentTimeIsBeforeRestaurantMarginTime(store: Store){
         var rightNow = moment();
@@ -696,6 +735,7 @@ export class HomePage {
       }
 
       applyFilters(){
+        this.storesInList = this.stores;
         if(this.filterPriceRange){
           this.filterByPriceRange();
           this.filterCount++;

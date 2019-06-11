@@ -16,6 +16,11 @@
       <ion-icon name="menu"></ion-icon>
     </button>
     <ion-title>Mis Cupones</ion-title>
+    <ion-buttons *ngIf="fromCheckout" end>
+    <button *ngIf="fromCheckout" ion-button end (click)="removeCoupon()">
+      <ion-icon name="trash"></ion-icon>
+    </button>
+  </ion-buttons>
   </ion-navbar>
 
 </ion-header>
