@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams, ModalController,LoadingController } from 'ionic-angular';
+import { NavController,NavParams, ModalController,LoadingController, Platform } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -106,11 +106,10 @@ export class HomePage {
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
-    public tableProdiver: TableProvider, private geolocation: Geolocation, public loadingCtrl: LoadingController) {
+    public tableProdiver: TableProvider, private geolocation: Geolocation, public loadingCtrl: LoadingController, public platform:Platform) {
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
-
       loading.present();
 
       this.staticStoreProvider = storeProvider;
