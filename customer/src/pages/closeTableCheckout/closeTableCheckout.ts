@@ -261,8 +261,18 @@ export class CloseTableCheckoutPage {
   setPromotionalCode(){
     let filterModal = this.modalCtrl.create(OfferPage,{fromCheckout: true});
     filterModal.onDidDismiss(data => {
+      console.log(data);
+      if (data == "quitar") {
+        let falsoCupon = {
+          discountNumber: 0,
+          discountPercent: 0
+        }
+        data = falsoCupon;
+        this.discountAmmount = 0;
+        this.calculateTotalToPay()
+      }
       if (data != null){
-        if (this.promotionalCode == undefined){
+          this.calculateTotalToPay()
           this.promotionalCode = data;
           console.log('codigo ', this.promotionalCode);
           if (this.promotionalCode.discountNumber != 0){
@@ -277,7 +287,6 @@ export class CloseTableCheckoutPage {
             this.totalToPay = 0;
           }
           this.segmentChanged();
-        }
       }
     });
     filterModal.present();
