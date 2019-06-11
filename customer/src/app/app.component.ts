@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events, LoadingController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -108,7 +108,7 @@ export class MyApp {
   constructor(public platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
               public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
               public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM, public firebase: Firebase,
-            public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController) {
+            public toastCtrl: ToastController,public loadingCtrl: LoadingController, public msgService: MessagingProvider, private menuCtrl: MenuController,public events: Events) {
     platform.ready().then(() => {
       this.isLoggedIn = false;
       statusBar.styleDefault();
@@ -127,9 +127,47 @@ export class MyApp {
           
           console.log("ESTOY ENTRANDO AL APP COMPONENTS", authData);
           this.userProvider.initProviders(authData);
+            
+          
+          this.events.subscribe('loggedIn', res => {
+
+            let loading = this.loadingCtrl.create({
+              content: 'Espere mientras se registra el usuario (puede tardar unos minutos) ...'
+            });
+      
+            loading.present();
+            this.userProvider.getCurrent().subscribe(user => {
+              if (user) {
+                 this.userProvider.setCurrentUser(user);
+                  if (this.isLoggedIn == false){
+                  // set current user
+                  this.menuCtrl.swipeEnable(true);
+                  this.isLoggedIn = true;
+                  try {
+                    this.msgService.initializeFirebase(user.id);
+                  } catch (error) {
+                      console.log('fire push erro= ' + error);
+                  }
+  
+                  if(user.notificationsEnabled){
+                      this.subNoti();
+                      console.log("entro noti 2");
+                    }else{
+                      this.unSubNoti();
+                  }
+  
+                }
+                loading.dismiss();
+                this.nav.setRoot(HomePage);
+
+              }
+            });
+            this.events.unsubscribe('loggedIn');
+          });
+
           
           this.userProvider.getCurrent().subscribe(user => {
-            user = null;
+
             if (user) {
              
                this.userProvider.setCurrentUser(user);
@@ -151,6 +189,7 @@ export class MyApp {
                 }
 
               }
+              this.nav.setRoot(HomePage);
             } else {
               this.logout();
             }

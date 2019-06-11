@@ -39,14 +39,10 @@ export class LoginWithMailPage {
   }
 
   loginPhone(){
-    const appVerifier = this.recaptchaVerifier;
+    let appVerifier = this.recaptchaVerifier;
     
     this.userProvider.login(this.phone,appVerifier);
-      
-    this.events.subscribe('loggedIn', res => {
-      this.nav.setRoot(HomePage);
-      this.events.unsubscribe('loggedIn');
-    });
+    
     
   }
   

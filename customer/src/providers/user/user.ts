@@ -43,15 +43,6 @@ export class UserProvider {
               public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider,public events: Events) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
-
-    this.events.subscribe('createPhoneNumberLogIn', res => {
-      
-      this.add(this.uid, res).then(result => {
-        
-        console.log("agregue result", result);
-        this.events.publish('loggedIn');
-      });
-    });
   }
 
   // login by email and pw
@@ -73,31 +64,13 @@ export class UserProvider {
             handler: data => {
               confirmationResult.confirm(data.confirmationCode)
               .then(result => {
-                
-                console.log('am I here with result', result);
-                this.uid = result.user.uid;
-                this.authUser = result.user;
+
                 setTimeout(() => {
-                  this.getCurrentWithId(result.user.uid).take(1).subscribe( res => {
-                    console.log('am I here', res);
-                    setTimeout(() => {
-                      if(!res){
-                        console.log("Am I inside here", res);
-                        let user =  {
-                          phone: phoneNumber,
-                          firstLogin: true,
-                          emailVerified: true
-                        };
-                        this.events.publish('createPhoneNumberLogIn',user);
-                      }else{
-                        this.setCurrentUser(res);
-                        this.events.publish('loggedIn');
-                      }       
-                     }, 500);
-                    
-                  });
+                  this.authUser = result.user;
+                  this.uid = result.user.uid;
+                  this.events.publish('loggedIn');  
                  }, 500);
-                
+                           
                 // ...
               }).catch(function (error) {
                 // User couldn't sign in (bad verification code?)
@@ -194,12 +167,12 @@ console.log('auth user ', this.authUser);
   add(uid: string, user: User) {
     console.log("me estoy registrando bitchhh", uid);
     console.log("me estoy registrando bitchhh", user);
-    return this.afs.doc('customers/' + uid).ref.set(user);
+    return this.afs.doc('customers/' + uid).ref.update(user);
   }
 
   update(user: User) {
     this.currentUser = user;
-    return this.afs.doc<User>('customers/' + this.authUser.uid).set(user);
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update(user);
   }
 
 

@@ -498,6 +498,34 @@ exports.storeAddNotificationBadges = functions.firestore.document('stores/{store
 
 });
 
+exports.createUser = functions.auth.user().onCreate(function (event) {
+  // ...
+  const user = event.data;
+  console.log("mi user data event", event);
+  console.log("mi user data", user);
+  console.log("mi user uid", user.uid);
+  var userToCreateDocRef = admin.firestore().collection('customers').doc(user.uid);
+
+  userToCreateDocRef.get().then(doc => {
+    if (doc.exists) {
+    
+    } else {
+      userToCreateDocRef.set({phone: user.phoneNumber, firstLogin: true,
+        favorites: [],
+        offerCupons: [],
+        notificationsEnabled : true,
+        mailSubscriptionEnabled : false,});
+    }
+    event.data.ref.set({phone: user.phoneNumber, firstLogin: true,
+      favorites: [],
+      offerCupons: [],
+      notificationsEnabled : true,
+      mailSubscriptionEnabled : false} ,{merge: true});
+  });
+
+
+  
+});
 
 exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').onCreate(function (event) {
   // Grab the current value of what was written to the Realtime Database
