@@ -874,8 +874,8 @@ export class HomePage {
            if(table.isBusy && this.tableOpeningFamily==null){
             Swal({
               type: 'warning',
-              title: 'La mesa ya fue abierta!',
-              text: 'Si quieres unirte a la misma, pidele a la persona que la abrio que comparta la mesa',
+              title: 'Mesa Abierta',
+              text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
               showConfirmButton: true,
             });
            }else{
@@ -884,8 +884,8 @@ export class HomePage {
         }else{
           Swal({
             type: 'warning',
-            title: 'El codigo que ingresaste no es valido',
-            text: 'Vuelve a intentarlo o espera unos segundos',
+            title: 'Código Inválido',
+            text: 'Vuelve a intentarlo o espera unos segundos.',
             showConfirmButton: true,
           });
         }
@@ -895,13 +895,13 @@ export class HomePage {
       });
 
       Swal({
-        title: 'Unirme a una mesa!',
-        text: 'Escanea el codigo QR o ingresa el codigo debajo',
+        title: 'Unirme a una mesa',
+        text: 'Escanea el codigo QR o ingresa el código debajo.',
         showConfirmButton: true,
         showCancelButton: true,
         confirmButtonColor: '#4abdac',
         confirmButtonText: 'Escanear QR',
-        cancelButtonText: 'ingresar codigo',
+        cancelButtonText: 'Ingresar código',
         cancelButtonColor: '#f14c13',
       }).then((result) => {
         if(!this.clickedScanCode){
@@ -913,15 +913,15 @@ export class HomePage {
             }else{
               Swal({
                 type: 'warning',
-                title: 'Codigo no valido',
-                text: 'Intenta nuevamente',
+                title: '¡Código Inválido!',
+                text: 'Intenta nuevamente.',
                 showConfirmButton: true,
               });
             }
           });
         }else{
             let alert = this.alertCtrl.create({
-              title: 'Ingrese el Codigo',
+              title: 'Ingresa el Código',
               inputs: [
                 {
                   name: 'Codigo',
@@ -956,13 +956,4 @@ export class HomePage {
       });
        
       }
-
-      // storeTypeChanged(ev: any ){
-      //   let loading = this.loadingCtrl.create({
-      //     content: 'Cargando Restaurantes...'
-      //   });
-      //
-      //   loading.present();
-      //   this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, loading);
-      // }
     }
