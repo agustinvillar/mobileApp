@@ -113,15 +113,9 @@ export class MyApp {
               public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM, public firebase: Firebase,
             public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public afs: AngularFirestore) {
     platform.ready().then(() => {
-      console.log("Arranca appcomponent ");
-      let x = this.checkServerStatus();
-      console.log("Estado ", x);
       this.isLoggedIn = false;
       statusBar.styleDefault();
-
       splashScreen.hide();
-
-
       // check for auth status
       this.isShowing = false;
       this.firstLoad = true;
@@ -129,13 +123,11 @@ export class MyApp {
         // if user logged in
 
         if (authData) {
-          console.log("DATA DE AUTENTICACION ");
           // set provider init data
           this.userProvider.initProviders(authData);
           this.userProvider.getCurrent().subscribe(user => {
 
             if (user) {
-              console.log("USUARIO AUTENTICADO ");
                 if (this.isLoggedIn == false){
                 // set current user
                 this.menuCtrl.swipeEnable(true);
@@ -223,18 +215,6 @@ export class MyApp {
       });
     });
   }
-
-checkServerStatus(){
-  console.log("entro  CHEQUEO");
-  let serverStatusRef = this.afs.collection('settings').doc('PlatformStatus');
-  serverStatusRef.ref.get().then(doc => {
-    console.log("entro EN DATA");
-      let status = doc.data().statusMobileApp;
-      console.log("status del server ", status);
-      return status;
-    });
-}
-
 initializeFirebase() {
     if(!this.platform.is("core")) {
       this.firebase.subscribe("all");
