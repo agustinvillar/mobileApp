@@ -205,15 +205,15 @@ export class HomePage {
           }else if(!result){
             Swal({
               type: 'warning',
-              title: 'Cierra proximamente!',
-              text: 'El restaurante no acepta mas aperturas de mesa dado que está proximo a la hora de cierre',
+              title: '¡Cierra Pronto!',
+              text: 'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre.',
               showConfirmButton: true,
             });
           }else if(store.distanceFromUser>=4){
             Swal({
               type: 'warning',
-              title: 'Muy lejos de la mesa!',
-              text: 'Para abrir una mesa mediante codigo QR debe encontrarse cerca del restaurante',
+              title: '¿Fuera del Restaurante?',
+              text: 'Para abrir una mesa debe encontrarse dentro del restaurante.',
               showConfirmButton: true,
             });
           }
