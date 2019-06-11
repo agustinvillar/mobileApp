@@ -43,6 +43,8 @@ export class HomePage {
 
   photoUndefined = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/mesa-restaurante-porta.jpg?alt=media&token=17990de5-5b71-4b33-b861-87b5503a3577";
 
+  filtered: string = "";
+  filteredName: string = "";
   // list of restaurant
   user: User;
   stores: any;
@@ -235,16 +237,21 @@ export class HomePage {
       }
     }
 
-    showCategoriesFilters(){
+    async showCategoriesFilters(){
       let filterModal = this.modalCtrl.create(StoreByCategoryPage);
       filterModal.onDidDismiss(data => {
-        if (data != null){
+        if (data == null) {
+          this.filtered = "";
+          this.filteredName = "";
+        }
+        if (data != this.filtered && data != null){
+          this.filtered = data;
+          this.categoryProvider.getCategoryName(data).then((name) => this.filteredName = name);
           this.storesInList = this.stores.filter((store) => {
             return ( store.categoryStore.find(e => e.categoryId === data));
           });
         }
-        else{
-
+        else {
           this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
         }
       });
@@ -252,6 +259,19 @@ export class HomePage {
       filterModal.present();
       this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
     };
+
+    async filterByButton(data){
+      if (data != this.filtered){
+        this.filtered = data;
+        await this.categoryProvider.getCategoryName(data).then((name) =>
+        {
+          this.filteredName = name;
+          this.storesInList = this.stores.filter((store) => {
+            return ( store.categoryStore.find(e => e.categoryId === data));
+          });
+        })
+      }
+    }
 
     sign(precio: number) {
       precio = precio? precio : 0;
