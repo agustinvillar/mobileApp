@@ -150,7 +150,7 @@ export class MyApp {
                     this.nav.setRoot(HomeSelectorPage);
                   }
                   else{
-                    if(this.statusIsOn == true){
+                    if(this.statusIsOn){
                     this.nav.setRoot(HomePage);
                   }
                     else{
