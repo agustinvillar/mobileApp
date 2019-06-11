@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams, ModalController,LoadingController } from 'ionic-angular';
+import { NavController,NavParams, ModalController,LoadingController, AlertController } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -17,9 +17,16 @@ import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
+import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import firebase from 'firebase';
 import moment from 'moment';
+import { Events } from 'ionic-angular';
+import { Table } from '../../models/table';
+import Swal from 'sweetalert2'
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+declare let swal: any;
 import { FiltersPage } from '../filters/filters';
+
 
 /*
 Generated class for the LoginPage page.
@@ -55,9 +62,16 @@ export class HomePage {
   staticCategoryProvider: any;
   items: any;
   tablesOpened: Array<TableOpening>;
+  tableOpeningFamily:TableOpeningFamily;
   userPosition: any;
   storeType: string = 'resto';
+
+  scannedCode = null;
+  clickedScanCode = false;
+  clickedInputCode = false;
+  tables: Array<Table>;
   listWithFilter: any;
+
 
   //lisf of filters applied
   isOpenFilter: boolean = false;
@@ -108,35 +122,43 @@ export class HomePage {
   restaurantfilterButtonTextColor : string = '#ffffff';
   noStoresInList: boolean = false;
 
+
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
-    public tableProdiver: TableProvider, private geolocation: Geolocation, public loadingCtrl: LoadingController) {
+    public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
+     private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController) {
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
 
       loading.present();
 
+      
+
+      this.user = userProvider.getCurrentUser();
+     
+      //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
+
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
      
       this.user = userProvider.getCurrentUser();
-        if (this.user.hasTableOpened){
-
-          loading.dismiss();
-          //Agarrar el table openingn y despues mandar al langing page
-          tableProdiver.allTheOpenings().take(1).subscribe(snapshot => {
-            this.tablesOpened = snapshot;
-            let openedTable = this.tablesOpened.find(e => e.closed === false);
-            if (openedTable != undefined && openedTable != null){
-              this.storeProvider.getStore(openedTable.storeId);
-              this.tableProdiver.setCurrentTableOpening(openedTable);
-                this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
-            }
-          });
+        //Agarrar el table openingn y despues mandar al langing page
+          let openedTableFamily = tableProvider.getCurrentTableOpeningFamily();
+        if (openedTableFamily){
+            loading.dismiss();
+          if(openedTableFamily!=null){
+            tableProvider.getThisUsersTableOpeningInFamily();
+              this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
+                if (openedTable != undefined && openedTable != null){
+                this.storeProvider.getStore(openedTable.storeId);
+                this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable, tableOpeningFamily: openedTableFamily});
+                }
+                this.events.unsubscribe('FoundCurrentTableOpening');
+              });
+          }
         }
-        else
-        {
+
           loading.dismiss();
           let loadingResto = this.loadingCtrl.create({
             content: 'Cargando Restaurantes...'
@@ -147,9 +169,61 @@ export class HomePage {
             this.user.long = resp.coords.longitude;
             this.initializeItems(storeProvider, this.staticCategoryProvider, loadingResto);
           });
-        }
+        
     }
 
+    openTable(table){
+      let store:any;
+      this.storeProvider.get(table.storeId).take(1).subscribe( store => {
+        let result = this.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
+        this.geolocation.getCurrentPosition().then((resp) => {
+          let lat = resp.coords.latitude;
+          let long = resp.coords.longitude;
+          store.distanceFromUser = this.distance(lat, long, store.lat, store.long);
+            if(result && store.distanceFromUser<=4 ){
+                if(this.tableOpeningFamily!=null){
+                  let now = moment();
+                  let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+                  let tableOpening = new TableOpening();
+                    tableOpening.userId=  this.tableProvider.getUserId();
+                    tableOpening.storeId= store.id;
+                    tableOpening.bookingId= '';
+                    tableOpening.tableNumber= this.tableOpeningFamily.tableNumberId;
+                    /* tableOpening.guestQuantity= this.tableOpeningFamily.customerNumber; */
+                    tableOpening.closed= false;
+                    tableOpening.openedAt= createdAt;
+                    tableOpening.orders= [];
+                    tableOpening.totalToPay = 0;
+                    this.tableProvider.registerTableOpening(store, tableOpening)
+                    .then((res)=>{
+                    this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
+                  }).then((res) => {
+                      this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily});
+                  })
+                  .catch((err) => {
+                      console.log(err.message); // something bad happened
+                  });
+                }else{
+                  this.nav.push(TableOpeningPage, {store: store, isTakeAway: false, table:table});
+                }
+          }else if(!result){
+            Swal({
+              type: 'warning',
+              title: '¡Cierra Pronto!',
+              text: 'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre.',
+              showConfirmButton: true,
+            });
+          }else if(store.distanceFromUser>=4){
+            Swal({
+              type: 'warning',
+              title: '¿Fuera del Restaurante?',
+              text: 'Para abrir una mesa debe encontrarse dentro del restaurante.',
+              showConfirmButton: true,
+            });
+          }
+        });
+      });
+    }
 
     viewCategory(store, category) {
       this.nav.push(CategoryPage, {
@@ -293,6 +367,7 @@ export class HomePage {
       }
       return sign;
     }
+
       filterStoresByType(){
         let newStoreArray = [];
         if (this.storeType == 'resto'){
@@ -811,12 +886,93 @@ export class HomePage {
 
       }
 
-      // storeTypeChanged(ev: any ){
-      //   let loading = this.loadingCtrl.create({
-      //     content: 'Cargando Restaurantes...'
-      //   });
-      //
-      //   loading.present();
-      //   this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, loading);
-      // }
+     scanCode(){
+ this.events.subscribe('foundTableToOpenQR', (table) => {
+        if(table && table!=null){
+          this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+           if(table.isBusy && this.tableOpeningFamily==null){
+            Swal({
+              type: 'warning',
+              title: 'Mesa Abierta',
+              text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
+              showConfirmButton: true,
+            });
+           }else{
+            this.openTable(table);
+           }
+        }else{
+          Swal({
+            type: 'warning',
+            title: 'Código Inválido',
+            text: 'Vuelve a intentarlo o espera unos segundos.',
+            showConfirmButton: true,
+          });
+        }
+        this.clickedScanCode = false;
+        this.clickedInputCode = false;
+        this.events.unsubscribe('foundTableToOpenQR');
+      });
+
+      Swal({
+        title: 'Unirme a una mesa',
+        text: 'Escanea el codigo QR o ingresa el código debajo.',
+        showConfirmButton: true,
+        showCancelButton: true,
+        confirmButtonColor: '#4abdac',
+        confirmButtonText: 'Escanear QR',
+        cancelButtonText: 'Ingresar código',
+        cancelButtonColor: '#f14c13',
+      }).then((result) => {
+        if(!this.clickedScanCode){
+          this.clickedScanCode = true;
+        if (result.value) {
+          this.barcodeScanner.scan().then(barcodeData => {
+            if(barcodeData.text){
+              this.tableProvider.getTableByQRCode(barcodeData.text);
+            }else{
+              Swal({
+                type: 'warning',
+                title: '¡Código Inválido!',
+                text: 'Intenta nuevamente.',
+                showConfirmButton: true,
+              });
+            }
+          });
+        }else{
+            let alert = this.alertCtrl.create({
+              title: 'Ingresa el Código',
+              inputs: [
+                {
+                  name: 'Codigo',
+                  placeholder: 'codigo'
+                }
+              ],
+              buttons: [
+                {
+                  text: 'Cancelar',
+                  role: 'cancel',
+                  handler: data => {
+                    this.clickedScanCode = false;
+                    this.clickedInputCode = false;
+                  }
+                },
+                {
+                  text: 'Ingresar',
+                  handler: data => {
+                    if(!this.clickedInputCode){
+                      this.clickedInputCode = true;
+                      this.tableProvider.getTableByShortCode(data.Codigo);
+                      this.clickedScanCode = false;
+                    }
+                  
+                  }
+                }
+              ]
+            });
+            alert.present();
+        }
+      }
+      });
+       
+      }
     }

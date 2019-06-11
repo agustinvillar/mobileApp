@@ -461,6 +461,8 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();
   var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.storeId);
+  var storeTableOpeningDocRef = admin.firestore().collection('storeTableOpenings').doc(original.storeId);
+
 
   notificationBadgesDocRef.get().then(doc => {
     
@@ -473,6 +475,18 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
 
     notificationBadgesDocRef.set({orders: 0, bookings: 0,tableActivity:val});}
     event.data.ref.set({tableActivity: val}, {merge: true});
+  });
+
+  storeTableOpeningDocRef.get().then(doc => {
+    let array = [];
+      array = doc.data().tableOpenings;
+      array.push(original);
+    if (doc.exists) {
+      notificationBadgesDocRef.update({tableOpenings: array});
+    } else {
+    notificationBadgesDocRef.set({tableOpenings: array});
+    }
+    event.data.ref.set({tableOpenings: array});
   });
   // set createdAt & updatedAt
   event.data.ref.set({

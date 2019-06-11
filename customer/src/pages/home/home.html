@@ -71,6 +71,13 @@ Ionic pages and navigation.
 <ion-content class=" common-bg rlt">
   
 
+
+  <ion-fab bottom center>
+    <button ion-fab block outline (click)="scanCode()">
+      <img src="assets/icon/icons8-qr-code-32.png">
+    </button>
+  </ion-fab>
+
 <ion-grid style="background-color: white">
   <ion-row *ngIf="!this.filtered" (click)="showCategoriesFilters()">
       <ion-label style="margin: 11px 8px 0px 0px;">
@@ -120,6 +127,7 @@ Ionic pages and navigation.
     </ion-label>
 </ion-row>
 </ion-grid>
+
 
 <ion-searchbar mode="ios" placeholder="Buscar por nombre" style="background: white;"
 [(ngModel)]="searchTerm"
