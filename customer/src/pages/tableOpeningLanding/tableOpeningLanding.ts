@@ -86,7 +86,7 @@ export class TableOpeningLandingPage {
           this.tableOpeningFamily.newUser = false;
           this.tableProvider.updateTableOpeningFamily(this.tableOpeningFamily);
           Swal({
-            title: 'Se ha unido alguien a su mesa!',
+            title: '¡Nuevo invitado en tu mesa!',
             type: 'info',
             showCloseButton: true,
             focusConfirm: false,
@@ -115,9 +115,9 @@ export class TableOpeningLandingPage {
   mozo(){
     this.tableProvider.askForWaiter(this.tableOpened);
     Swal({
-    title: 'Solicitud Mozo',
+    title: 'Solicitud de Mozo',
     type: 'info',
-    html:"Enviarémos un mozo a su mesa!",
+    html:"¡Enviarémos un mozo a tu mesa!",
     showCloseButton: true,
     focusConfirm: false,
     confirmButtonText:'OK',
@@ -150,7 +150,7 @@ export class TableOpeningLandingPage {
       if(this.countNotServed>0){
         Swal({
           type: 'warning',
-          title: 'Alguno de sus pedidos no ha sido servido aun',
+          title: 'Alguno de sus pedidos no ha sido servidos aún.',
           showCancelButton: true,
           showConfirmButton: true,
           reverseButtons: true,
@@ -159,7 +159,6 @@ export class TableOpeningLandingPage {
           confirmButtonColor: '#4abdac',
           confirmButtonText: 'Continuar',
         }).then((result) => {
-          console.log("hello Im here!", result);
           if(result.value){
             if(this.countTotalOrders!=this.countNotServed){
              this.presentCloseTableQuestionSwal();
@@ -201,7 +200,7 @@ checkIfPendingOrders(tableOpening:TableOpening){
     Swal({
       type: 'question',
       title: 'Cierre de Mesa',
-      html: 'Seguro de cerrar tu mesa?',
+      html: '¿Seguro de cerrar tu mesa?',
       showCancelButton: true,
       showConfirmButton: true,
       reverseButtons: true,
@@ -241,7 +240,7 @@ checkIfPendingOrders(tableOpening:TableOpening){
   }
     presentCloseTableConfirmation(){
       let toast = this.toastCtrl.create({
-      message: "La mesa ha sido cerrada!",
+      message: "¡La mesa ha sido cerrada!",
       duration: 2000,
       closeButtonText: "X"
     });
