@@ -103,8 +103,11 @@ export class BookingCreationPage {
   }
 
   decrement(){
+    if(this.customerNumber > 1)
+    {
     this.customerNumber--;
     this.recalculateAvailableBookings();
+    }
   }
 
   increment(){
