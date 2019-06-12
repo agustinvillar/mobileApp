@@ -26,6 +26,7 @@ import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 declare let swal: any;
 import { FiltersPage } from '../filters/filters';
+import { TableOpeningPage } from '../tableOpening/tableOpening';
 
 
 /*
