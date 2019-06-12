@@ -43,18 +43,21 @@ export class SettingPage {
     Swal({
       title: '<strong>Guardado Aceptado</strong>',
       type: 'info',
-      html:'Para ver mas detalles de tu pedido ve a ordenes'+
-      '<br><br><div class="swalButtonContainer"><button id="btnSubNotiOk" type="button" role="button"" class="customSwalBtnRed">' + 'Salir' + '</button>',
+      html:''+
+      '<br><br><div class="swalButtonContainer"><button id="btnKeepChanging" type="button" role="button"" class="customSwalBtnRed">' + 'Seguir Modificando' + '</button>' +
+      '<br><br><div class="swalButtonContainer"><button id="btnAcceptChanges" type="button" role="button"" class="customSwalBtnRed">' + 'Salir al Menu' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
     });
-    let btn = document.getElementById("btnSubNotiOk");
+    this.userProvider.update(this.user).then(() => {
+    let btn = document.getElementById("btnAcceptChanges");
     btn.addEventListener("click", (e:Event) => {
       Swal.close();
-      this.userProvider.update(this.user).then(() => {
         this.nav.setRoot(HomePage);
-      });
     });
+    let btn2 = document.getElementById("btnKeepChanging");
+    btn2.addEventListener("click", (e:Event) => Swal.close());
+    })
   }
   // choose file for upload
   chooseFile() {
