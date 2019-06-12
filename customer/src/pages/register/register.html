@@ -37,38 +37,17 @@
       </ion-item>
 
       <ion-item>
-        <ion-label stacked>Teléfono</ion-label>
-        <ion-input type="string" [(ngModel)]="phone"></ion-input>
-      </ion-item>
-
-      <ion-item>
         <ion-label stacked>Email</ion-label>
         <ion-input type="email" [(ngModel)]="email"></ion-input>
-      </ion-item>
-
-      <ion-item>
-        <ion-label stacked>Contraseña</ion-label>
-        <ion-input type="password" [(ngModel)]="password"></ion-input>
-      </ion-item>
-
-      <ion-item>
-        <ion-label stacked>Confirmar Contraseña</ion-label>
-        <ion-input type="password" [(ngModel)]="confirmPassword"></ion-input>
       </ion-item>
 
     </ion-list>
 
     <div margin-top>
-      <button ion-button block color="primary" outline (click)="register()">
-        Iniciar Sesión
+      <button ion-button block color="primary" outline (click)="save()">
+        Guardar
       </button>
     </div>
-
-    <!-- Other links -->
-    <div text-center margin-top>
-      <span ion-text color="primary" (click)="login()">Tengo una cuenta</span>
-    </div>
-    <br>
 
   </div>
 </ion-content>

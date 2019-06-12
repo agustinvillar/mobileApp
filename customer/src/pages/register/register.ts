@@ -3,6 +3,7 @@ import { NavController, AlertController } from 'ionic-angular';
 import { LoginPage } from "../login/login";
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
+import { HomePage } from '../home/home';
 
 /*
  Generated class for the LoginPage page.
@@ -16,58 +17,32 @@ import { LoadingProvider } from "../../providers/loading/loading";
 })
 export class RegisterPage {
   email: any;
-  password: any;
-  confirmPassword: any;
   name: any;
-  phone: any;
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
               public loadingProvider: LoadingProvider) {
   }
 
   // register and go to home page
-  register() {
-    if (!this.email || !this.password) {
+  save() {
+    if (!this.email ) {
       let alert = this.alertCtrl.create({
-        message: 'Ingresa tu email y contraseña',
+        message: 'Ingresa tu email',
         buttons: ['OK']
       });
       return alert.present();
     }
 
-    if (this.password != this.confirmPassword) {
-      let alert = this.alertCtrl.create({
-        message: 'Las contraseñas no coinciden',
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
+  
 
     this.loadingProvider.present('Cargando...');
 
-    this.userProvider.register(this.name, this.phone, this.email, this.password).subscribe(authData => {
-      this.loadingProvider.dismiss();
-//       firebase.auth().currentUser.sendEmailVerification().then(function() {
-// console.log("mail enviado");
-// }, function(error) {
-//  // An error happened.
-// });
-      // this.navCtrl.setRoot(HomePage);
-    }, error => {
-      this.loadingProvider.dismiss();
-      let alert = this.alertCtrl.create({
-        message: error.message,
-        buttons: ['OK']
-      });
-
-      alert.present();
-    });
+    this.userProvider.update({email:this.email, name:this.name, firstLogin:false});
     // this.userProvider.sendVerificationMail();
     this.loadingProvider.dismiss();
+    this.nav.setRoot(HomePage);
   }
 
   // go to login page
-  login() {
-    this.nav.setRoot(LoginPage);
-  }
+
 }

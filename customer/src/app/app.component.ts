@@ -33,6 +33,7 @@ import { SettingPage } from '../pages/setting/setting';
 import { LoginPage } from '../pages/login/login';
 import { OrdersPage } from '../pages/orders/orders';
 import { Push, PushObject, PushOptions} from '@ionic-native/push';
+import { RegisterPage } from '../pages/register/register';
 // end import pages
 
 @Component({
@@ -117,27 +118,23 @@ export class MyApp {
 
 
       // check for auth status
+      let subscription;
       this.isShowing = false;
       this.firstLoad = true;
       afAuth.authState.subscribe(authData => {
         // if user logged in
+
 
         if (authData) {
           // set provider init data
           
           console.log("ESTOY ENTRANDO AL APP COMPONENTS", authData);
           this.userProvider.initProviders(authData);
-            
-          
-          this.events.subscribe('loggedIn', res => {
 
-            let loading = this.loadingCtrl.create({
-              content: 'Espere mientras se registra el usuario (puede tardar unos minutos) ...'
-            });
-      
-            loading.present();
-            this.userProvider.getCurrent().subscribe(user => {
+            subscription = this.userProvider.getCurrent().subscribe(user => {
+
               if (user) {
+               
                  this.userProvider.setCurrentUser(user);
                   if (this.isLoggedIn == false){
                   // set current user
@@ -157,43 +154,54 @@ export class MyApp {
                   }
   
                 }
-                loading.dismiss();
                 this.nav.setRoot(HomePage);
-
+              } else {
+                subscription.unsubscribe();
+                this.logout();
               }
             });
-            this.events.unsubscribe('loggedIn');
-          });
 
           
-          this.userProvider.getCurrent().subscribe(user => {
+          this.events.subscribe('firstLoggedIn', res => {
 
-            if (user) {
-             
-               this.userProvider.setCurrentUser(user);
-                if (this.isLoggedIn == false){
-                // set current user
-                this.menuCtrl.swipeEnable(true);
-                this.isLoggedIn = true;
-                try {
-                  this.msgService.initializeFirebase(user.id);
-                } catch (error) {
-                    console.log('fire push erro= ' + error);
+            let loading = this.loadingCtrl.create({
+              content: 'Espere mientras se registra el usuario (puede tardar unos minutos) ...'
+            });
+      
+            loading.present();
+            subscription = this.userProvider.getCurrent().subscribe(user => {
+              if (user) {
+                 this.userProvider.setCurrentUser(user);
+                  if (this.isLoggedIn == false){
+                  // set current user
+                  this.menuCtrl.swipeEnable(true);
+                  this.isLoggedIn = true;
+                  try {
+                    this.msgService.initializeFirebase(user.id);
+                  } catch (error) {
+                      console.log('fire push erro= ' + error);
+                  }
+  
+                  if(user.notificationsEnabled){
+                      this.subNoti();
+                    }else{
+                      this.unSubNoti();
+                  }
+  
                 }
-
-                if(user.notificationsEnabled){
-                    this.subNoti();
-                    console.log("entro noti 2");
-                  }else{
-                    this.unSubNoti();
+                loading.dismiss();
+                if(user.firstLogin){
+                  this.nav.setRoot(RegisterPage);
+                }else{
+                  this.nav.setRoot(HomePage);
                 }
-
+                subscription.unsubscribe();
               }
-              this.nav.setRoot(HomePage);
-            } else {
-              this.logout();
-            }
+            });
+            this.events.unsubscribe('firstLoggedIn');
           });
+
+
         } else {
           // no auth
           this.user = null;
@@ -298,41 +306,43 @@ initializeFirebaseIOS() {
 
   // subscribe for notifications
   subNoti() {
-
     // subscribe to notifications
     this.notiSubcriber = this.notificationUserProvider.getCurrent().subscribe(n => {
       let msg = "";
-      let order = n.order;
-      if (order != undefined && !this.firstLoad && !(this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status)){
-          if(order.status == "servido"){
-              msg = "¡Tu pedido está pronto!!"
-          }else if(order.status == "preparando"){
-             msg = "¡Tu pedido está siendo preparado!"
-          }else if(order.status == "cancelado"){
-            msg = "Tu pedido ha sido cancelado por el restaurante"
-         }
-          // show the notifications
-          if(msg!=""){
-            Swal({
-              title: '<strong>'+msg+'</strong>',
-              type: 'info',
-              html:'Para ver mas detalles de tu pedido ve a ordenes'+
-              '<br><br><div class="swalButtonContainer"><button id="btnSubNotiCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Salir' + '</button>' +
-              '<button id="btnSubNotiOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ver mis ordenes' + '</button><br></div>',
-              showCancelButton: false,
-              showConfirmButton: false,
-            });
-            let btn = document.getElementById("btnSubNotiOk");
-            btn.addEventListener("click", (e:Event) => {
-              Swal.close();
-              this.nav.push(OrdersPage);
-            });
-            let btn2 = document.getElementById("btnSubNotiCancel");
-            btn2.addEventListener("click", (e:Event) =>  Swal.close());
-          }
+      if(n){
+        let order = n.order;
+        if (order != undefined && !this.firstLoad && !(this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status)){
+            if(order.status == "servido"){
+                msg = "¡Tu pedido está pronto!!"
+            }else if(order.status == "preparando"){
+               msg = "¡Tu pedido está siendo preparado!"
+            }else if(order.status == "cancelado"){
+              msg = "Tu pedido ha sido cancelado por el restaurante"
+           }
+            // show the notifications
+            if(msg!=""){
+              Swal({
+                title: '<strong>'+msg+'</strong>',
+                type: 'info',
+                html:'Para ver mas detalles de tu pedido ve a ordenes'+
+                '<br><br><div class="swalButtonContainer"><button id="btnSubNotiCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Salir' + '</button>' +
+                '<button id="btnSubNotiOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ver mis ordenes' + '</button><br></div>',
+                showCancelButton: false,
+                showConfirmButton: false,
+              });
+              let btn = document.getElementById("btnSubNotiOk");
+              btn.addEventListener("click", (e:Event) => {
+                Swal.close();
+                this.nav.push(OrdersPage);
+              });
+              let btn2 = document.getElementById("btnSubNotiCancel");
+              btn2.addEventListener("click", (e:Event) =>  Swal.close());
+            }
+        }
+        this.prevOrder = order;
+          this.firstLoad = false;
       }
-      this.prevOrder = order;
-        this.firstLoad = false;
+
     });
   }
 

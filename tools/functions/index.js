@@ -513,12 +513,19 @@ exports.createUser = functions.auth.user().onCreate(function (event) {
       userToCreateDocRef.set({phone: user.phoneNumber, firstLogin: true,
         favorites: [],
         offerCupons: [],
+        hasTableOpened:false,
         notificationsEnabled : true,
         mailSubscriptionEnabled : false,});
+
+        var notificationUserDocRef = admin.firestore().collection('notificationUser').doc(user.uid);
+        notificationUserDocRef.get().then(() => {
+        notificationUserDocRef.set({order:0});
+      });
     }
     event.data.ref.set({phone: user.phoneNumber, firstLogin: true,
       favorites: [],
       offerCupons: [],
+      hasTableOpened:false,
       notificationsEnabled : true,
       mailSubscriptionEnabled : false} ,{merge: true});
   });

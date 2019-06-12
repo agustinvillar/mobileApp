@@ -47,6 +47,7 @@ export class UserProvider {
 
   // login by email and pw
   login(phoneNumber, appVerifier) {
+    
     const phoneNumberString = "+" + phoneNumber;
     
       firebase.auth().signInWithPhoneNumber(phoneNumberString, appVerifier)
@@ -64,11 +65,19 @@ export class UserProvider {
             handler: data => {
               confirmationResult.confirm(data.confirmationCode)
               .then(result => {
-
+               
                 setTimeout(() => {
                   this.authUser = result.user;
                   this.uid = result.user.uid;
-                  this.events.publish('loggedIn');  
+                  this.getCurrentWithId(this.uid).take(1).subscribe( res => {
+                    setTimeout(() => {
+                      if(res){
+                        this.events.publish('loggedIn');  
+                      }else{
+                        this.events.publish('firstLoggedIn');  
+                      }
+                     }, 500);
+                  });
                  }, 500);
                            
                 // ...
@@ -90,10 +99,6 @@ export class UserProvider {
 
   isEmailUsed(email){
     return this.afAuth.auth.fetchSignInMethodsForEmail(email);
-  }
-
-  forgotPassword(email: any){
-    return this.afAuth.auth.sendPasswordResetEmail(email);
   }
 
   logout() {
