@@ -55,9 +55,6 @@ export class TableProvider {
     this.tableOpeningCollection = null;
   }
 
-  getUserId(){
-    return this.userId;
-  }
 
   allTheOpenings() {
     return this.tableOpeningCollection.snapshotChanges().map(actions => {

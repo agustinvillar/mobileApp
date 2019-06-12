@@ -53,7 +53,6 @@ export class CloseTableCheckoutPage {
             public paymentProvider: PaymentProvider) {
               this.tableOpening = this.navParasm.get('tableOpening');
               this.tableFamily = this.navParasm.get('tableFamily');
-              this.totalToPay = this.calculateTotalToPay(this.tableOpening);
               this.rut = "";
               this.store = this.navParasm.get('store');
               if(this.store.cultery && this.store.culteryPrice>0){
@@ -63,7 +62,7 @@ export class CloseTableCheckoutPage {
               this.propina = 10;
               this.extrasTotal= 0;
               this.user = userProvider.getCurrentUser();
-              this.calculateTotalToPay();
+              this.calculateTotalToPay(this.tableOpening);
 
               this.totalToPayWithPropina = this.totalToPay;
               this.propinaCalcuada = 0;
@@ -226,7 +225,7 @@ export class CloseTableCheckoutPage {
   
         const name = movie.trackName;
         const imageURL = movie.artworkUrl100;
-        this.tableProvider.closeTableOpening(this.tableOpening);
+        this.tableProvider.closeTableOpening(this.tableOpening, this.store);
           if(json!=null){
             (this.paymentProvider.add(this.user, this.tableOpening, this.rut));
             (this.userProvider.update(this.user));
@@ -275,10 +274,10 @@ export class CloseTableCheckoutPage {
         }
         data = falsoCupon;
         this.discountAmmount = 0;
-        this.calculateTotalToPay()
+        this.calculateTotalToPay(this.tableOpening)
       }
       if (data != null){
-          this.calculateTotalToPay()
+          this.calculateTotalToPay(this.tableOpening)
           this.promotionalCode = data;
           if (this.promotionalCode.discountNumber != 0){
             this.discountAmmount = this.promotionalCode.discountNumber;

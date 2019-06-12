@@ -18,6 +18,7 @@ import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ShareTablePage } from '../shareTable/shareTable';
 import { TableOpeningRefMemory } from '../../models/tableOpeningFamilyRefMemory';
+import { CloseTablePage } from '../closeTable/closeTable';
 declare let swal: any;
 
 
