@@ -12,6 +12,9 @@ import { TableOpening } from "../../models/tableOpening";
 import { Bookings } from "../../models/bookings";
 import { UserProvider } from "../../providers/user/user";
 import { CategoriesPage } from '../categories/categories';
+import { parse } from 'querystring';
+import { BookingCreationLandingPage } from '../bookingCreationLanding/bookingCreationLanding';
+import { Title } from '@angular/platform-browser';
 
 
 /*
@@ -85,6 +88,7 @@ export class SelectBookingPage {
   }
 
   deleteBooking(booking) {
+    if(booking.bookingState != 'cancelada'){
     let alert = this.alertController.create({
       title: 'Cancelar Reserva',
       subTitle: 'Estás seguro de cancelar ésta reserva?',
@@ -106,8 +110,10 @@ export class SelectBookingPage {
     });
     alert.present();
   }
-
-
+  else{
+    this.bookingsProvider.deleteBooking(booking.id);
+  }
+}
   goToMap(store) {
     this.nav.push(MapPage, {bookingStore: store});
   }
