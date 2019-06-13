@@ -20,6 +20,10 @@ import { AngularFirestoreModule } from "angularfire2/firestore"
 import { MultiPickerModule } from 'ion-multi-picker';
 import { WheelSelector } from '@ionic-native/wheel-selector';
 import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
+import { BarcodeScanner } from '@ionic-native/barcode-scanner';
+import { NgxQRCodeModule } from 'ngx-qrcode3';
+import { CalendarModule } from "ion2-calendar";
+
 
 
 // import providers
@@ -83,6 +87,7 @@ import { RegisterPage } from '../pages/register/register';
 import { ReviewStorePage } from '../pages/reviewStore/reviewStore';
 import { SettingPage } from '../pages/setting/setting';
 import { ShareAppPage } from '../pages/shareApp/shareApp';
+import { ShareTablePage } from '../pages/shareTable/shareTable';
 import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
 import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
@@ -147,8 +152,8 @@ export const firebaseConfig = {
     ReviewStorePage,
     SettingPage,
     ShareAppPage,
+    ShareTablePage,
     HelpBooking,
-
     HelpOpenTable,
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
@@ -174,6 +179,9 @@ export const firebaseConfig = {
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireAuthModule,
     MultiPickerModule ,
+    NgxQRCodeModule,
+    CalendarModule,
+
 
     // CardModule,
     IonicStorageModule.forRoot()
@@ -219,6 +227,7 @@ export const firebaseConfig = {
     ReviewStorePage,
     SettingPage,
     ShareAppPage,
+    ShareTablePage,
     HelpBooking,
     HelpEatOnArrival,
     HelpOpenTable,
@@ -257,6 +266,7 @@ export const firebaseConfig = {
     WheelSelector,
     Push,
     FCM,
+    BarcodeScanner,
     Firebase
     /* import services */
   ]

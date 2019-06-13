@@ -42,6 +42,10 @@ export class OfferPage {
     console.log('cupon seleccionado ', this.selectedCupon);
   }
 
+  removeCoupon()
+  {
+    this.viewCtrl.dismiss("quitar");
+  }
   addCupon() {
     let prompt = this.alertController.create({
       title: 'Ingrese Código',

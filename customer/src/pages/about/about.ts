@@ -33,6 +33,12 @@ export class AboutPage {
   hideElLugar : boolean = true;
   hideFoods: boolean = true;
   hideServices: boolean = true;
+
+  isCloseDayCalendar:boolean = true;
+  isTakeAwayOpen:boolean = true;
+
+  openText: string;
+
   public map: any;
 
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,public alertCtrl: AlertController,
@@ -44,8 +50,12 @@ export class AboutPage {
       this.user = userProvider.getCurrentUser();
       }
       this.cart = this.cartProvider.get();
+
       this.canIopen = this.checkifCurrentTimeIsBeforeRestaurantMarginTime();
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+      this.isCloseDayCalendar = this.checkIfTodayIsClosedDayCalendar();
+      this.checkTakeAwayAvailability();
+
       this.geolocation.getCurrentPosition().then((resp) => {
         let lat = resp.coords.latitude;
         let long = resp.coords.longitude;
@@ -112,6 +122,23 @@ export class AboutPage {
       this.nav.pop();
    }
   }
+checkTakeAwayAvailability(){
+this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
+}
+
+  checkIfTodayIsClosedDayCalendar(){
+    let now = moment();
+    let dif;
+    if(this.store.closedDays && this.store.closedDays.length != 0){
+      for(let mom of this.store.closedDays){
+        dif = now.diff(mom, 'hours');
+        if(now.isSame(mom, 'day')){
+          return false;
+        }
+      }
+    }
+    return true;
+  }
 
     storeIsOpen(open, close) {
       if (this.store.open == null || this.store.closes == null ){
@@ -120,13 +147,22 @@ export class AboutPage {
 
       let now = moment();
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+      if(!this.store.availability ||  !this.checkIfTodayIsClosedDayCalendar()){
+        return false;
+      }else if(this.store.open24Hours){
+        this.isOpen = true;
+        this.canIopen = true;
+        this.openText = "24 horas";
+        return true;
+      }
+      this.openText = this.store.open +"h a "+ this.store.closes+"h";
       let beginningTime = moment(open,"HH:mm");
       let endTime = moment(close,"HH:mm");
       let currentTime = moment(currentTimeString,"HH:mm");
 
       let splittedCurrentTime = currentTimeString.split(':')[0];
       let splitedEndTime = close.split(':')[0];
-
+      
       if (Number(splitedEndTime) < 6 ){
         if (Number(splittedCurrentTime)>6)
         {
@@ -148,30 +184,42 @@ export class AboutPage {
   }
 
   openTakeAway(store){
-    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
+    this.checkTakeAwayAvailability()
+    if(this.isTakeAwayOpen){
+      this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
+    }
   }
 giveOptions(store){
   Swal({
     type: 'info',
     title: 'Próximo a '+store.name,
-    text: 'Deseas abrir una mesa ahora?',
-    showConfirmButton: true,
-    showCancelButton: true,
-    confirmButtonColor: '#4abdac',
-    confirmButtonText: 'Abrir ahora',
-    cancelButtonText: 'Reservar',
-    cancelButtonColor: '#f14c13',
-  }).then((result) => {
-    if (result.value) {
-      this.openTable(store);
-    }else{
-      this.createBooking(store);
-    }
+    html: 'Deseas abrir una mesa ahora? '+
+    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Reservar' + '</button>' +
+    '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Abrir ahora' + '</button><br></div>',
+    showCancelButton: false,
+    showConfirmButton: false,
+  });
+  let btn = document.getElementById("btnGiveOptionsOk");
+  btn.addEventListener("click", (e:Event) => {
+    Swal.close();
+    this.openTable(store);
+  });
+  let btn2 = document.getElementById("btnGiveOptionsCancel");
+  btn2.addEventListener("click", (e:Event) => {
+    Swal.close();
+    this.createBooking(store);
   });
 }
+
+
+
+
+
+
+
   openTable(store) {
     if(this.checkifCurrentTimeIsBeforeRestaurantMarginTime()){
-        this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false});
+        this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false, table:null});
     }else{
       Swal({
         type: 'warning',

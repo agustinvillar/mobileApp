@@ -14,6 +14,7 @@ export class Store {
   costPerPerson?: number;
   closes?: string;
   open?: string;
+  open24Hours?: boolean;
   openDay?: number;
   closesDay?: number;
   openNight?: number;
@@ -53,6 +54,8 @@ export class Store {
   publicInPlace?: string;
   moodInPlace?: string;
   culteryPrice?:number;
+  availability?:boolean;
+  closedDays?:string[];
 
   constructor() {
   }

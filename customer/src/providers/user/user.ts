@@ -147,7 +147,7 @@ console.log('auth user ', this.authUser);
     this.offerCuponProvider.init();
     this.cartProvider.init(authData.uid);
     this.orderProvider.init(authData.uid);
-    this.tableProvider.init(authData.uid);
+    this.tableProvider.init(authData.uid,authData.displayName);
     this.takeAwayProvider.init(authData.uid);
     this.paymentProvider.init(authData.uid);
     this.notificationUserProvider.init(authData.uid);

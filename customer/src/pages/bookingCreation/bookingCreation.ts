@@ -6,6 +6,8 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import moment from 'moment';
 import { DatePicker } from '@ionic-native/date-picker';
+import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
+import { ModalController } from 'ionic-angular';
 import Swal from 'sweetalert2'
 declare let swal: any;
 
@@ -38,23 +40,74 @@ export class BookingCreationPage {
 
   selectedHourColor : string = '#ffffff';
   selectedHourText : string = '#ff8000';
+  type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
+  date: string;
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
-      public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController) {
+      public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController, public modalCtrl: ModalController) {
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
-    this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
-    this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
+    this.displayedDate = "";
+    this.selectedDate = null;
+/*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
+    this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
+  }
+  openCalendar() {
+
+    if(this.store.closedDays){
+      let _daysConfig: DayConfig[] = [];
+       for(let day of this.store.closedDays){
+            _daysConfig.push({
+              date: new Date(day),
+              disable: true
+            })
+         }
+         if(!this.store.availability){
+          _daysConfig.push({
+            date: new Date(moment().format()),
+            disable: true
+          })
+         }
+        const options: CalendarModalOptions = {
+          monthFormat: 'MMM YYYY',
+          weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
+          weekStart: 1,
+          defaultDate: null,
+          daysConfig: _daysConfig,
+          title: "Elige el dia",
+          closeIcon:true,
+          doneLabel:"Reservar"
+        };
+        
+        let myCalendar =  this.modalCtrl.create(CalendarModal, {
+          options: options
+        });
+        myCalendar.present();
+ 
+        myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
+          if(date){
+            this.selectedDate = date;
+            this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
+          }else{
+            this.selectedDate = null;
+            this.displayedDate = "";
+          }
+        
+        })
+     }
   }
 
   decrement(){
+    if(this.customerNumber > 1)
+    {
     this.customerNumber--;
     this.recalculateAvailableBookings();
+    }
   }
 
   increment(){
@@ -63,6 +116,14 @@ export class BookingCreationPage {
   }
 
   checkBeforeSaveBooking(){
+    if(this.selectedDate == null){
+      let alert = this.alertCtrl.create({
+      title: 'Día',
+        message: 'Elija un día por favor',
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
     if (!this.bookingHourisValid(this.store.open, this.store.closes, this.selectedHour))
     {
       let alert = this.alertCtrl.create({
@@ -80,67 +141,41 @@ export class BookingCreationPage {
           "<div class='pull-rigth'>"+
           "<img src='assets/icon/icons8-schedule-50.png'></div></p>"+
           "<p><div  class='pull-left'>" + this.customerNumber + " Personas</div>"+
-          "<div  class='pull-rigth'>" + this.displayedDate + ", " +this.selectedHour + " hrs</div></p></div>",
+          "<div  class='pull-rigth'>" + this.displayedDate + ", " +this.selectedHour + " hrs</div></p></div>"+
+          '<br><br><div class="swalButtonContainer"><button id="btnCreateBookingCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+          '<button id="btnCreateBookingOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear Reserva' + '</button><br></div>',
+
       //text: 'Mesa Para '+ this.customerNumber +' personas, '+ this.displayedDate +', '+ this.selectedHour + 'hrs.',
       type: 'question',
-      showCancelButton: true,
-      showConfirmButton: true,
-      reverseButtons: true,
-      cancelButtonText: 'Cancelar',
-      cancelButtonColor: '#f14c13',
-      confirmButtonColor: '#4abdac',
-      confirmButtonText: 'Crear Reserva',
-    }).then((result) => {
-      if (result.value) {
-        this.bookingsProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
-          '').then((x)=> {
-          Swal({
-            type: 'success',
-            title: 'Tu reserva fue creada exitosamente.',
-            showConfirmButton: false,
-            timer: 1200
-          });
-          this.nav.setRoot(BookingCreationLandingPage, {store: this.store, bookingRef: x});
-        } , (x) => {
-          Swal({
-            type: 'error',
-            title: 'Ocurrio un problema con tu reserva',
-            showConfirmButton: false,
-            timer:1200
-          });
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+
+    let btn = document.getElementById("btnCreateBookingOk");
+    btn.addEventListener("click", (e:Event) => {
+      Swal.close();
+      this.bookingsProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
+        '').then((x)=> {
+        Swal({
+          type: 'success',
+          title: 'Tu reserva fue creada exitosamente.',
+          showConfirmButton: false,
+          timer: 1200
         });
-      }
-    })
-
-
-    // let alert = this.alertCtrl.create({
-    //   title: 'Confirmar Reserva',
-    //   subTitle: 'Seguro de crear la reserva?',
-    //   buttons: [
-    //     {
-    //       text: 'Cancelar',
-    //       handler: data => {
-    //         console.log('Cancel clicked');
-    //       }
-    //     },
-    //     {
-    //       text: 'Crear',
-    //       handler: data => {
-    //         //This part should create the booking, save it using the provider and the notificacion provider to notify
-    //         this.bookingsProvider.add(this.store,this.selectedDate,this.selectedTime,this.selectedCustomers,
-    //           this.bookingObservations);
-    //           Swal({
-    //             type: 'success',
-    //             title: 'Tu reserva fue creada exitosamente.',
-    //             showConfirmButton: false,
-    //             timer: 1200
-    //           });
-    //         this.nav.setRoot(BookingCreationLandingPage);
-    //       }
-    //     }
-    //   ]
-    // });
-    // alert.present();
+        this.nav.setRoot(BookingCreationLandingPage, {store: this.store, bookingRef: x});
+      } , (x) => {
+        Swal({
+          type: 'error',
+          title: 'Ocurrio un problema con tu reserva',
+          showConfirmButton: false,
+          timer:1200
+        });
+      });
+    });
+    let btn2 = document.getElementById("btnCreateBookingCancel");
+    btn2.addEventListener("click", (e:Event) => {
+      Swal.close();
+    });
   }
 
   setOpenHours(open,close)

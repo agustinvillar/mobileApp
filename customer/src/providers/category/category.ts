@@ -25,6 +25,14 @@ export class CategoryProvider {
     });
   }
 
+   async getCategoryName(value : string) : Promise<string> {
+     let name = "";
+    await this.afs.collection("category").doc(value).ref.get().then((docs) => {
+      name = docs.data().name;
+    })
+    return name;
+  }
+
   // find categories by parent category
   findParentId(parentId) {
     return this.afs.collection<Category>('categories', ref => ref.where('parentId', '==', parentId))

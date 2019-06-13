@@ -5,14 +5,14 @@ import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { CartProvider } from "../../providers/cart/cart";
 import { Cart } from "../../models/cart";
-import { Store } from "../../models/store";
-import { CategoriesPage } from "../categories/categories";
 import { CartPage } from "../cart/cart";
 import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import Swal from 'sweetalert2'
 declare let swal: any;
 import moment from 'moment';
+import { Table } from '../../models/table';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 
 
@@ -33,6 +33,7 @@ export class TableOpeningPage {
   customerNumber : any;
   cart: Cart;
   // working days
+  table: Table;
   myDate: any;
   store: any;
   isOpen : boolean = true;
@@ -40,18 +41,23 @@ export class TableOpeningPage {
   freeTables : any;
   tableOpening: TableOpening;
   simpleColumns : any;
+  tableOpenClicked: boolean;
   openTableClicked: boolean;
+
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
   public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider) {
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
+    this.table = this.navParams.get('table');
+    this.currentTable = this.table;
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
     this.openTableClicked = false;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
     this.freeTables = storeProvider.getFreeTablesComplete(this.store);
+    this.tableOpenClicked= false;
     this.simpleColumns = [
     {
       name: 'col1',
@@ -79,49 +85,50 @@ export class TableOpeningPage {
   }
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store){
-    if(!this.openTableClicked){
-      this.openTableClicked = true;
       if(this.cartProvider.calculateItemsCount()>0){
         Swal({
             title: "Abrir Mesa?",
-            text: "Tiene pedidos sin hacer en su carrito, si continua seran eliminados!",
             type: "warning",
-            showCancelButton: true,
-            confirmButtonClass: "btn-danger",
-            confirmButtonText: "Continuar",
-            cancelButtonText: "Cancelar",
-            cancelButtonColor: '#f14c13',
-            confirmButtonColor: '#4abdac',
-          }
-  
-        ).then(isConfirm =>  {
-          if(isConfirm.value){
-            this.cartProvider.emptyCart();
-            for  (let i = 0; i < this.cart.stores.length ; i++){
-              this.cart.stores[i].subTotal = 0;
-            }
-            this.openTable(store);
-          }else{
-            this.nav.setRoot(CartPage);
-          }
+            html:'Tiene pedidos sin hacer en su carrito, si continua seran eliminados!'+
+            '<br><br><div class="swalButtonContainer"><button id="btncheckCartCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+            '<button id="btncheckCartOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar' + '</button><br></div>',
+            showCancelButton: false,
+            showConfirmButton: false
         });
+        let btn = document.getElementById("btncheckCartOk");
+        btn.addEventListener("click", (e:Event) => {
+          Swal.close();
+          this.cartProvider.emptyCart();
+          for  (let i = 0; i < this.cart.stores.length ; i++){
+            this.cart.stores[i].subTotal = 0;
+          }
+          this.openTable(store);
+        });
+        let btn2 = document.getElementById("btncheckCartCancel");
+        btn2.addEventListener("click", (e:Event) =>  {
+          Swal.close();
+          this.nav.setRoot(CartPage);
+        });
+        
       }else{
         this.openTable(store);
       }
-    }
 }
   // shows resto details
   openTable(store) {
+     if(this.currentTable){
       if (!this.currentTable.numberId || !this.customerNumber) {
+        this.openTableClicked = false;
         let alert = this.alertCtrl.create({
           title: 'Atención',
-          message: 'Ingresa su mesa y cantidad de personas',
+          message: 'Ingrese su mesa y cantidad de personas',
           buttons: ['OK']
         });
         return alert.present();
       }
 
       if (this.currentTable.numberId <= 0 || this.currentTable.numberId > this.store.tables.length) {
+        this.openTableClicked = false;
         let alert = this.alertCtrl.create({
           title: 'Mesa Inválida',
           message: 'Su numero de mesa es inválido. Verifique el numero indicado en la mesa.',
@@ -129,6 +136,16 @@ export class TableOpeningPage {
         });
         return alert.present();
       }
+    }else{
+      this.openTableClicked = false;
+      let alert = this.alertCtrl.create({
+        title: 'Atención',
+        message: 'Ingrese su mesa y cantidad de personas',
+        buttons: ['OK']
+      });
+      return alert.present();
+
+    }
       let now = moment();
       let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
       let tableOpening = new TableOpening();
@@ -142,17 +159,24 @@ export class TableOpeningPage {
         tableOpening.openedAt= createdAt;
         tableOpening.orders= [];
         tableOpening.totalToPay = 0;
-
-      this.tableProvider.registerTableOpening(store, tableOpening)
-      .then((res) => {
-          this.tableProvider.setTableinUse(store,this.currentTable.numberId);
-      })
-      .then((res) => {
-          this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening});
-      })
-      .catch((err) => {
-          console.log(err.message); // something bad happened
-      });
+      try{
+        this.tableProvider.registerTableOpening(store, tableOpening).then((res)=>{
+          this.tableProvider.registerTableOpeningFamily(store, tableOpening, null);
+         })
+         .then((res) => {
+            this.tableProvider.setTableinUse(store,this.currentTable.numberId);
+        })
+        .then((res) => {
+            let tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+            this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening, tableOpeningFamily:tableOpeningFamily});
+        })
+        .catch((err) => {
+            console.log(err.message); // something bad happened
+        });
+      }catch(err){
+        console.log("error al intentar abrir mesa", err);
+      }
+      
   }
   checkAvaliableTabelSize(customerNumber){
     this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
