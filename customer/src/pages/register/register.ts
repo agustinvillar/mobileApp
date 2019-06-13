@@ -3,6 +3,7 @@ import { NavController, AlertController } from 'ionic-angular';
 import { LoginPage } from "../login/login";
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
+import { FormBuilder, Validators, FormControl, FormGroup, AbstractControl } from '@angular/forms';
 
 /*
  Generated class for the LoginPage page.
@@ -20,24 +21,68 @@ export class RegisterPage {
   confirmPassword: any;
   name: any;
   phone: any;
+  registerForm : FormGroup;
+  emailRexExp : RegExp;
+  nameRexExp : RegExp;
+  phoneRexExp : RegExp;
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
-              public loadingProvider: LoadingProvider) {
+              public loadingProvider: LoadingProvider, public formBuilder : FormBuilder) {
+              
+                this.emailRexExp = new RegExp(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/);
+                this.nameRexExp = new RegExp(/^(([a-zA-Z]+)([ ]+)?)+$/);
+                this.phoneRexExp = new RegExp(/^[0-9]+$/);
+
+                this.registerForm = formBuilder.group({
+                  'email' : new FormControl('', Validators.compose([Validators.pattern(this.emailRexExp), Validators.required])),
+                  'password' :  new FormControl('', Validators.required),
+                  'confirmPassword' : new FormControl('', Validators.required),
+                  'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(this.nameRexExp)])),
+                  'phone' :  new FormControl('',Validators.compose([Validators.required, Validators.pattern(this.phoneRexExp)]))
+                });
+  }
+
+  isControlOk(name : string, typeError : string){
+    let frmControl: AbstractControl = this.registerForm.get(name);
+    return !frmControl.hasError(typeError);
+  }
+  wasTouched(name : string){
+    let frmControl: AbstractControl = this.registerForm.get(name);
+    return frmControl.touched;
+  }
+  validateForm(){
+    let controls : any  = this.registerForm.controls;
+
+    if(this.registerForm.valid){
+      this.name = controls.name.value;
+      this.password = controls.password.value;
+      this.confirmPassword = controls.confirmPassword.value;
+      this.phone = controls.phone.value;
+      this.email = controls.email.value;
+
+      if (this.password != this.confirmPassword){
+        throw "Las contraseñas no coinciden";
+      }
+    }
+    else if(!controls.name.valid){
+      throw "Nombre es incorrecto";
+    }
+    else if(!controls.phone.valid){
+      throw "Telefono es incorrecto";
+    }
+    else if(!controls.email.valid){
+      throw "Email es incorrecto";
+    }
   }
 
   // register and go to home page
   register() {
-    if (!this.email || !this.password) {
-      let alert = this.alertCtrl.create({
-        message: 'Ingresa tu email y contraseña',
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
 
-    if (this.password != this.confirmPassword) {
+    try {
+      this.validateForm();
+    } catch (error) {
       let alert = this.alertCtrl.create({
-        message: 'Las contraseñas no coinciden',
+        message: error,
         buttons: ['OK']
       });
       return alert.present();

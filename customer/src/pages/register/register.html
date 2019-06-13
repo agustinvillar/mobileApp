@@ -20,31 +20,34 @@
         <ion-label floating>Nombre y Apellido</ion-label>
         <ion-input type="text" formControlName="name"></ion-input>
       </ion-item>
-      <ion-label style="font-size : 11px;color:grey" *ngIf="!registerForm.controls.name.valid && registerForm.controls.name.touched">Nombre es requerido</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'required') && wasTouched('name')">Nombre es requerido</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'minlength') && wasTouched('name')">Minimo 5 letras</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'maxlength') && wasTouched('name')">Maximo 50 letras</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'pattern') && wasTouched('name')">Ingrese un nombre válido</ion-label>
       
       <ion-item>
         <ion-label floating>Teléfono</ion-label>
         <ion-input type="string" formControlName="phone"></ion-input>
       </ion-item>
-      <ion-label style="font-size : 11px;color:grey" *ngIf="!registerForm.controls.phone.valid && registerForm.controls.phone.touched">Teléfono es requerido</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('phone', 'required') && wasTouched('phone')">Teléfono es requerido</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('phone', 'pattern') && wasTouched('phone')">Solamente números</ion-label>
       
       <ion-item>
         <ion-label floating>Email</ion-label>
         <ion-input type="email" formControlName="email"></ion-input>
       </ion-item>
-      <ion-label style="font-size : 11px;color:grey" *ngIf="!registerForm.controls.email.valid && registerForm.controls.email.touched">Email es requerido</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">Email es requerido</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un Email válido</ion-label>
       
       <ion-item>
         <ion-label floating>Contraseña</ion-label>
         <ion-input type="password" formControlName="password"></ion-input>
       </ion-item>
-      <ion-label style="font-size : 11px;color:grey" *ngIf="!registerForm.controls.password.valid && registerForm.controls.password.touched">Password es requerida</ion-label>
       
       <ion-item>
         <ion-label floating>Confirmar Contraseña</ion-label>
         <ion-input type="password" formControlName="confirmPassword"></ion-input>
       </ion-item>
-      <ion-label style="font-size : 11px;color:grey" *ngIf="!registerForm.controls.confirmPassword.valid && registerForm.controls.confirmPassword.touched">Confirmacion requerida</ion-label>
 
     </ion-list>
 
