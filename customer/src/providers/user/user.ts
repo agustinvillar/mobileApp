@@ -45,6 +45,9 @@ export class UserProvider {
     this.users = this.userCollection.valueChanges();
   }
 
+
+
+
   // login by email and pw
   login(phoneNumber, appVerifier) {
     
@@ -118,12 +121,19 @@ export class UserProvider {
     this.currentUser.firstLogin = false;
     this.update(this.currentUser);
   }
- loginWithPhone(phoneNumberString, appVerifier){
   
+ loginWithPhone(verificationId, code){
+  let signInCredential = firebase.auth.PhoneAuthProvider.credential(verificationId, code);
+  firebase.auth().signInWithCredential(signInCredential).then((info) => { 
+        console.log(info);
+      }, (error) => {
+    console.log(error);
+    });
+  }
 
   
 
- }
+ 
   // register user
   register(name, phone, email, password) {
     return Observable.create(observer => {
