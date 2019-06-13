@@ -1,3 +1,4 @@
+import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
 import { Component } from '@angular/core';
 import { NavController, AlertController, MenuController } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
@@ -5,6 +6,7 @@ import { LoadingProvider } from "../../providers/loading/loading";
 import { LoginPage } from "../login/login";
 import { RegisterPage } from "../register/register";
 import Swal from 'sweetalert2'
+import { HomePage } from '../home/home';
 
 /*
  Generated class for the LoginPage page.
@@ -19,10 +21,25 @@ import Swal from 'sweetalert2'
 export class LoginWithMailPage {
   email: any;
   password: any;
+  loginForm : FormGroup;
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
-              public loadingProvider: LoadingProvider, private menuCtrl: MenuController) {
+              public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder : FormBuilder) {
                 this.menuCtrl.swipeEnable(false);
+                let emailRexExp : RegExp = new RegExp(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/);
+                this.loginForm = formBuilder.group({
+                  'email' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(emailRexExp)])),
+                  'password' : new FormControl('', Validators.required)
+                });
+  }
+
+  isControlOk(name : string, typeError : string){
+    let frmControl: AbstractControl = this.loginForm.get(name);
+    return !frmControl.hasError(typeError);
+  }
+  wasTouched(name : string){
+    let frmControl: AbstractControl = this.loginForm.get(name);
+    return frmControl.touched;
   }
 
   // go to register page
@@ -89,11 +106,24 @@ export class LoginWithMailPage {
       });
     }
   }
+  validateForm(){
+    let controls = this.loginForm.controls;
+    if(this.loginForm.valid){
+      this.email = controls.email.value;
+      this.password = controls.password.value;
+    }else if(!controls.email.valid){
+      throw "El email no es válido";
+    }else if(!controls.password.valid){
+      throw "Ingrese su contraseña";
+    }
+  }
   // login and go to home page
   login() {
-    if (!this.email || !this.password) {
+    try {
+      this.validateForm();
+    } catch (error) {
       let alert = this.alertCtrl.create({
-        message: 'Ingresa tu email y contraseña',
+        message: error,
         buttons: ['OK']
       });
       return alert.present();
