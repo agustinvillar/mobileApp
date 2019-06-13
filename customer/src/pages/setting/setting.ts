@@ -6,6 +6,9 @@ import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import { HomePage } from "../home/home";
 import * as firebase from 'firebase';
+import Swal from 'sweetalert2'
+import { HomeSelectorPage } from '../homeSelector/homeSelector';
+declare let swal: any;
 
 
 /*
@@ -37,16 +40,25 @@ export class SettingPage {
   }
 
   save(){
-    this.userProvider.update(this.user);
-
-    let toast = this.toastCtrl.create({
-      message: 'Usuario Actualizado',
-      duration: 2000,
-      position: 'bottom'
+    Swal({
+      title: '<strong>Cambios Guardados</strong>',
+      type: 'info',
+      html:''+
+      '<br><br><div class="swalButtonContainer"><button id="btnKeepChanging" type="button" role="button"" class="customSwalBtnRed">' + 'OK' + '</button>' +
+      '<br><br><div class="swalButtonContainer"><button id="btnAcceptChanges" type="button" role="button"" class="customSwalBtnRed">' + 'Inicio' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
     });
-    toast.present();
+    this.userProvider.update(this.user).then(() => {
+    let btn = document.getElementById("btnAcceptChanges");
+    btn.addEventListener("click", (e:Event) => {
+      Swal.close();
+        this.nav.setRoot(HomePage);
+    });
+    let btn2 = document.getElementById("btnKeepChanging");
+    btn2.addEventListener("click", (e:Event) => Swal.close());
+    })
   }
-
   // choose file for upload
   chooseFile() {
     document.getElementById('avatar').click();
