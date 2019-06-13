@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController,MenuController, Menu } from 'ionic-angular';
+import { NavController, AlertController,MenuController, Menu, Platform } from 'ionic-angular';
 import { RegisterPage } from "../register/register";
 import { LoginWithMailPage } from "../loginWithMail/loginWithMail";
 import { UserProvider } from "../../providers/user/user";
@@ -23,7 +23,7 @@ export class LoginPage {
   public recaptchaVerifier:firebase.auth.RecaptchaVerifier;
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
-              public loadingProvider: LoadingProvider, private menuCtrl: MenuController,public alertController: AlertController) {
+              public loadingProvider: LoadingProvider,public platform: Platform, private menuCtrl: MenuController,public alertController: AlertController) {
                 this.menuCtrl.swipeEnable(false);
   }
 
@@ -39,11 +39,48 @@ export class LoginPage {
     
     
   }
+  login(){
+    if(this.platform.is('android')){
+      this.loginWithPhoneAndroid();
+    }else{
+      this.loginWithPhoneIos();
+    }
+  }
 
-
-  loginWithPhone(){
+  loginWithPhoneIos(){
+    // window.FirebasePlugin.grantPermission();
     let tell= "+" + this.phone;
-    (<any>window).FirebasePlugin.verifyPhoneNumber(tell, 60, function (credential) {
+    window.FirebasePlugin.getVerificationID(tell, (id) => {
+      console.log("verificationID: "+id);
+      let verificationId = id;
+      let prompt = this.alertController.create({
+        title: 'Enter the Confirmation code',
+        inputs: [{ name: 'confirmationCode', placeholder: 'Confirmation Code' }],
+        buttons: [
+          { text: 'Cancel',
+            handler: data => { console.log('Cancel clicked'); }
+          },
+          { text: 'Send',
+            handler: data => {
+              console.log("mi data");
+              var credential = firebase.auth.PhoneAuthProvider.credential(verificationId, data.confirmationCode);
+              firebase.auth().signInWithCredential(credential);
+            }
+          }
+        ]
+      });
+      prompt.present();
+      
+      
+    }, function(error) {             
+        console.error(error);
+    });
+
+  }
+
+  loginWithPhoneAndroid(){
+    let tell= "+" + this.phone;
+    (<any>window).FirebasePlugin.verifyPhoneNumber(tell, 60, (credential) => {
     let verificationId = credential.verificationId;
     //This is STEP 2 — passing verification ID to verify Page
     let prompt = this.alertController.create({
