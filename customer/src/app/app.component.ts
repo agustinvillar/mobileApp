@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, IonicApp } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, IonicApp, Events } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -111,8 +111,9 @@ export class MyApp {
   constructor(public platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
               public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
               public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM, public firebase: Firebase,
-            public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public afs: AngularFirestore) {
-    platform.ready().then(() => {
+              public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public afs: AngularFirestore) {
+      this.checkServerStatus();
+      platform.ready().then(() => {
       this.isLoggedIn = false;
       statusBar.styleDefault();
       splashScreen.hide();
@@ -143,46 +144,8 @@ export class MyApp {
                   this.userProvider.update(user);
                   this.userProvider.setCurrentUser(user);
                   if (this.user.firstLogin){
-                    if(this.statusIsOn){
+
                     this.nav.setRoot(HomeSelectorPage);
-                  }
-                    else{
-                      Swal({
-                        type: 'info',
-                        title: 'Problema con Base de Datos' ,
-                        html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
-                        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-                        showCancelButton: false,
-                        showConfirmButton: false,
-                      });
-                      let btn3 = document.getElementById("btnGiveOptionsAccept");
-                      btn3.addEventListener("click", (e:Event) => {
-                        Swal.close();
-                      });
-                    }
-                  }
-                  else{
-                    this.afs.collection('settings').doc('PlatformStatus').ref.get().then(doc => {
-                    let status = doc.data().statusMobileApp;
-                    if(status){
-                      this.nav.setRoot(HomePage);
-                      }
-                        else{
-                          Swal({
-                            type: 'info',
-                            title: 'Problema con Base de Datos' ,
-                            html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
-                            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-                            showCancelButton: false,
-                            showConfirmButton: false,
-                          });
-                          let btn3 = document.getElementById("btnGiveOptionsAccept");
-                          btn3.addEventListener("click", (e:Event) => {
-                            Swal.close();
-                            this.nav.push(LoginPage);
-                          });
-                        }
-                      });
                   }
                 }else{
                   Swal({
@@ -214,6 +177,7 @@ export class MyApp {
         }
       });
     });
+
   }
 initializeFirebase() {
     if(!this.platform.is("core")) {
@@ -353,4 +317,27 @@ initializeFirebaseIOS() {
       this.notiSubcriber.unsubscribe();
     }
   }
+    checkServerStatus() {
+    this.afs.collection('settings').doc('PlatformStatus').ref.get().then(doc => {
+      let status = doc.data().statusMobileApp;
+      if(status){
+        this.nav.setRoot(HomePage);
+        }
+          else{
+            Swal({
+              type: 'info',
+              title: 'Problema con Base de Datos' ,
+              html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+              showCancelButton: false,
+              showConfirmButton: false,
+            });
+            let btn3 = document.getElementById("btnGiveOptionsAccept");
+            btn3.addEventListener("click", (e:Event) => {
+              Swal.close();
+              this.nav.push(LoginPage);
+            });
+          }
+        });
+}
 }
