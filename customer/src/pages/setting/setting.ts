@@ -41,11 +41,11 @@ export class SettingPage {
 
   save(){
     Swal({
-      title: '<strong>Guardado Aceptado</strong>',
+      title: '<strong>Cambios Guardados</strong>',
       type: 'info',
       html:''+
-      '<br><br><div class="swalButtonContainer"><button id="btnKeepChanging" type="button" role="button"" class="customSwalBtnRed">' + 'Seguir Modificando' + '</button>' +
-      '<br><br><div class="swalButtonContainer"><button id="btnAcceptChanges" type="button" role="button"" class="customSwalBtnRed">' + 'Salir al Menu' + '</button>',
+      '<br><br><div class="swalButtonContainer"><button id="btnKeepChanging" type="button" role="button"" class="customSwalBtnRed">' + 'OK' + '</button>' +
+      '<br><br><div class="swalButtonContainer"><button id="btnAcceptChanges" type="button" role="button"" class="customSwalBtnRed">' + 'Inicio' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
     });
