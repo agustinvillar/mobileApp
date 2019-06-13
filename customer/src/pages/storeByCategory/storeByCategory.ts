@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController,ViewController } from 'ionic-angular';
+import { NavController, AlertController, ViewController, NavParams } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CheckoutLandingPage } from "../checkoutLanding/checkoutLanding";
 import { NewCategory } from "../../models/NewCategory";
@@ -20,13 +20,15 @@ export class StoreByCategoryPage {
   catetories: Array<NewCategory>;
   catogoriesInList: Array<NewCategory>;
   searchTerm: string = '';
+  filtered : string = '';
 
   constructor(public nav: NavController, public alertController: AlertController, public newCategoryProvider: NewCategoryProvider,
-    public viewCtrl: ViewController) {
+    public viewCtrl: ViewController, public navParams : NavParams) {
       newCategoryProvider.all().subscribe(catetories => {
         this.catetories = catetories;
         this.catogoriesInList = this.catetories;
       });
+      this.filtered = navParams.get('filter');
   }
 
   // enable editing info

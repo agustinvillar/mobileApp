@@ -238,7 +238,7 @@ export class HomePage {
     }
 
     async showCategoriesFilters(){
-      let filterModal = this.modalCtrl.create(StoreByCategoryPage);
+      let filterModal = this.modalCtrl.create(StoreByCategoryPage,{filter : this.filtered});
       filterModal.onDidDismiss(data => {
         if (data == null) {
           this.filtered = "";
