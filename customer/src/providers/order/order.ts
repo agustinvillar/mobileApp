@@ -4,7 +4,7 @@ import { Order } from "../../models/order";
 import { CartStore } from '../../models/cart-store';
 import { TableOpening } from "../../models/tableOpening";
 import { BookingProvider } from '../booking/booking';
-
+import moment from 'moment';
 /*import { TableOpening } from "../../models/tableOpening";
  Generated class for the OrderProvider provider.
 
@@ -36,6 +36,8 @@ export class OrderProvider {
   add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any) {
     bookingId = bookingId ? bookingId : 0;
     isBooking = isBooking ? isBooking : false;
+    let now = moment();
+    let nowFormatted =   JSON.parse(JSON.stringify(now));
     for (let i in stores) {
       if (stores[i] && stores[i].items && stores[i].items.length) {
         if (takeAwayHour == undefined){
@@ -49,6 +51,8 @@ export class OrderProvider {
           takeAwayHour: takeAwayHour,
           isBooking: isBooking,
           bookingId: bookingId,
+          madeAt: nowFormatted,
+          updatedAt:  Date.now(),
           store: {
             id: stores[i].id,
             name: stores[i].name
