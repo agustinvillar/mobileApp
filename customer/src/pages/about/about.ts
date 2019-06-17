@@ -53,6 +53,9 @@ export class AboutPage {
 
       this.canIopen = this.checkifCurrentTimeIsBeforeRestaurantMarginTime();
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+      if(this.store.secondShift){
+        this.isOpen =  this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses);
+      }
       this.isCloseDayCalendar = this.checkIfTodayIsClosedDayCalendar();
       this.checkTakeAwayAvailability();
 
@@ -66,15 +69,35 @@ export class AboutPage {
 
   checkifCurrentTimeIsBeforeRestaurantMarginTime(){
     var rightNow = moment();
-    var rightNow = moment(rightNow, "HH:mm");
+    rightNow = moment(rightNow, "HH:mm");
     var endTime = moment(this.store.closes, "hh:mm");
-    if(this.store.closes<=this.store.open){
+    var startTime = moment(this.store.open, "hh:mm");
+    if(!this.store.openTableMargin){
+      this.store.openTableMargin = 60;
+    }
+    var resultOpen2 = -1;
+    var resultEnd2 =-1;
+    if(this.store.secondShift){
+      var endTime2 = moment(this.store.secondCloses, "hh:mm");
+      var startTime2 = moment(this.store.secondOpen, "hh:mm");
+
+      var maxTime2 = endTime2.subtract(this.store.openTableMargin, 'minutes');
+      resultOpen2 = rightNow.diff(startTime2, 'minutes', true);
+      resultEnd2 = maxTime2.diff(rightNow, 'minutes', true);
+
+      if(this.store.secondCloses<this.store.secondOpen){
+        endTime2.add(1, 'day');
+      }
+    }
+    if(this.store.closes<this.store.open){
       endTime.add(1, 'day');
     }
+    
     var maxTime = endTime.subtract(this.store.openTableMargin, 'minutes');
-
-    var result = maxTime.diff(rightNow, 'minutes', true);
-    return result>0;
+    var resultOpen =  rightNow.diff(startTime, 'minutes', true);
+    var resultEnd = maxTime.diff(rightNow, 'minutes', true);
+    
+    return (resultOpen> 0 && resultEnd >0) || (resultOpen2 > 0 && resultEnd2 > 0);
   }
 
   bookmark(){
@@ -155,7 +178,13 @@ this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
         this.openText = "24 horas";
         return true;
       }
-      this.openText = this.store.open +"h a "+ this.store.closes+"h";
+      console.log("mi secondshift", this.store.secondShift);
+      if(this.store.secondShift){
+        this.openText = this.store.open +"h a "+ this.store.closes+"h y de "+this.store.secondOpen +"h a "+ this.store.secondCloses+"h";
+      }else{
+        this.openText = this.store.open +"h a "+ this.store.closes+"h";
+      }
+      console.log("mi open text", this.openText);
       let beginningTime = moment(open,"HH:mm");
       let endTime = moment(close,"HH:mm");
       let currentTime = moment(currentTimeString,"HH:mm");
