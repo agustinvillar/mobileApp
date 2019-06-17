@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -33,6 +33,7 @@ import { SettingPage } from '../pages/setting/setting';
 import { LoginPage } from '../pages/login/login';
 import { OrdersPage } from '../pages/orders/orders';
 import { Push, PushObject, PushOptions} from '@ionic-native/push';
+import { SettingsProvider } from '../providers/settings/settings';
 // end import pages
 
 @Component({
@@ -102,13 +103,31 @@ export class MyApp {
   constructor(public platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
               public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
               public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM, public firebase: Firebase,
-            public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController) {
-    platform.ready().then(() => {
+            public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
+            public settingsProvider: SettingsProvider) {
+              platform.ready().then(() => {
+                settingsProvider.serverStatus();
+                events.subscribe('status', (serverstatus) =>{
+                  console.log("Server Status: " + serverstatus);
+                  if(serverstatus == false){
+                    Swal({
+                      type: 'info',
+                      title: 'Problema con Base de Datos' ,
+                      html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
+                      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                      showCancelButton: false,
+                      showConfirmButton: false,
+                    });
+                    let btn3 = document.getElementById("btnGiveOptionsAccept");
+                    btn3.addEventListener("click", (e:Event) => {
+                      Swal.close();
+                      this.nav.push(LoginPage);
+                    });
+                }
+                });
       this.isLoggedIn = false;
       statusBar.styleDefault();
-
       splashScreen.hide();
-
 
       // check for auth status
       this.isShowing = false;
@@ -120,7 +139,6 @@ export class MyApp {
           // set provider init data
           this.userProvider.initProviders(authData);
           this.userProvider.getCurrent().subscribe(user => {
-
             if (user) {
                 if (this.isLoggedIn == false){
                 // set current user
@@ -136,7 +154,6 @@ export class MyApp {
                   user.emailVerified= true;
                   this.userProvider.update(user);
                   this.userProvider.setCurrentUser(user);
-                  if (this.user.firstLogin){
                     this.nav.setRoot(HomeSelectorPage);
                   }
                   else{
@@ -159,7 +176,6 @@ export class MyApp {
                     this.unSubNoti();
                 }
 
-              }
             } else {
               this.logout();
             }
