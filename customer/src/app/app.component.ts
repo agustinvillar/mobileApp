@@ -106,25 +106,6 @@ export class MyApp {
             public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
             public settingsProvider: SettingsProvider) {
               platform.ready().then(() => {
-                settingsProvider.serverStatus();
-                events.subscribe('status', (serverstatus) =>{
-                  console.log("Server Status: " + serverstatus);
-                  if(serverstatus == false){
-                    this.nav.push(LoginPage);
-                    Swal({
-                      type: 'info',
-                      title: 'Problema con Base de Datos' ,
-                      html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
-                      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-                      showCancelButton: false,
-                      showConfirmButton: false,
-                    });
-                    let btn3 = document.getElementById("btnGiveOptionsAccept");
-                    btn3.addEventListener("click", (e:Event) => {
-                      Swal.close();
-                    });
-                }
-                });
       this.isLoggedIn = false;
       statusBar.styleDefault();
       splashScreen.hide();
@@ -154,9 +135,45 @@ export class MyApp {
                   user.emailVerified= true;
                   this.userProvider.update(user);
                   this.userProvider.setCurrentUser(user);
+                  settingsProvider.serverStatus();
+                  events.subscribe('status', (serverstatus) =>{
+                    if(serverstatus == false){
+                      this.nav.push(LoginPage);
+                      Swal({
+                        type: 'info',
+                        title: 'Problema con Base de Datos' ,
+                        html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
+                        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                        showCancelButton: false,
+                        showConfirmButton: false,
+                      });
+                      let btn3 = document.getElementById("btnGiveOptionsAccept");
+                      btn3.addEventListener("click", (e:Event) => {
+                        Swal.close();
+                      });
+                  }
+                  });
                     this.nav.setRoot(HomeSelectorPage);
                   }
                   else{
+                    settingsProvider.serverStatus();
+                    events.subscribe('status', (serverstatus) =>{
+                      if(serverstatus == false){
+                        this.nav.push(LoginPage);
+                        Swal({
+                          type: 'info',
+                          title: 'Problema con Base de Datos' ,
+                          html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
+                          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                          showCancelButton: false,
+                          showConfirmButton: false,
+                        });
+                        let btn3 = document.getElementById("btnGiveOptionsAccept");
+                        btn3.addEventListener("click", (e:Event) => {
+                          Swal.close();
+                        });
+                    }
+                    });
                     this.nav.setRoot(HomePage);
                   }
                 }else{
