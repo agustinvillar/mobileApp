@@ -162,8 +162,10 @@ export class TableOpeningLandingPage {
         }).then((result) => {
           if(result.value){
             if(this.countTotalOrders!=this.countNotServed){
+             this.cancelPendingOrders();
              this.presentCloseTableQuestionSwal();
             }else{
+             this.cancelPendingOrders();
              this.presentNoConsumptionSwal();
             }
           }
@@ -216,6 +218,16 @@ checkIfPendingOrders(tableOpening:TableOpening){
     });
   }
 
+  async cancelPendingOrders(){
+    for (let order of this.tableOpened.orders) {
+      if(order.status!="servido") {
+        this.tableOpened.totalToPay -= order.total;
+        await this.orderProvider.updateStatus(order.id, "cancelado");
+      }
+    }
+    this.tableProvider.setTableOpeningTotalToPay(this.tableOpened);
+  }
+
   presentNoConsumptionSwal(){
     Swal({
       type: 'question',
@@ -250,9 +262,7 @@ checkIfPendingOrders(tableOpening:TableOpening){
 
     closeTableWithOutOrders(){
     this.user.hasTableOpened = false;
-
           this.userProvider.update(this.user)
-
       .then((res) => {
             this.cartProvider.clearCart();
         })

@@ -306,6 +306,7 @@ export class TableProvider {
       then((x) => this.storeProvider.setStoreAvailabilityFromTable(store));
   }
 
+
   //TODO: ESTO HAY QUE CORREGIRLO URGENTE. HAY QUE NOTIFICAR A LA APP ADMIN Y MANDARLE EL NUMERO DE MESA A ABRIR!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   setTableinUse(store: Store, tableNumber: number) {
     store.tables[tableNumber - 1].isBusy = true;

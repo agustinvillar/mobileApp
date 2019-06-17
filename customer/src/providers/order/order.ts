@@ -92,6 +92,16 @@ export class OrderProvider {
     return this.afs.doc('orders/' + orderId).update({'isReviewed': true});
   }
 
+  //change order status
+  async updateStatus(orderId: string, status: string) {
+    if (status == "cancelado"){
+      await this.afs.doc<Order>('orders/' + orderId).update({
+        total: 0,
+        status: status
+      });
+    }  
+  }
+
   all() {
     return this.orderCollection.snapshotChanges().map(actions => {
       return actions.map(a => {
