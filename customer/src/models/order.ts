@@ -7,6 +7,7 @@ export class Order {
   total?: number;
   address: string;
   status?: string;
+  madeAt?: string;
   orderNumber?: string;
   createdAt?: number;
   updatedAt?: number;
@@ -15,4 +16,6 @@ export class Order {
   isReviewed?: boolean;
   tableOpeningId?: string;
   takeAwayHour?: string;
+  isBooking?: boolean;
+  bookingId?: any;
 }

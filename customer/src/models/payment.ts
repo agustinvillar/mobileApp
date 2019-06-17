@@ -12,6 +12,7 @@ export class Payment {
   payMethod?: string;
   confirmationCode?: string;
   status?: string;
+  rut?: string;
   paymentDate?: string;
   mailSended?: boolean;
   type?: string;

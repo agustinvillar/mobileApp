@@ -1,0 +1,29 @@
+<ion-header>
+
+    <ion-navbar color="primary">
+      <button ion-button menuToggle>
+        <ion-icon name="menu"></ion-icon>
+      </button>
+      <ion-title>Compartir Mesa</ion-title>
+    </ion-navbar>
+  
+  </ion-header>
+  
+  <ion-content padding>
+
+  
+    <ion-card style="text-align:center; margin-top:2%;margin-bottom:10%; padding:5%;">
+        <h1 color="primary"  style = "color: orangered;">Comparte tu mesa</h1>
+        <h2 color="primary">Las personas que escaneen éste código QR con su celular o ingresen el siguiente código podrán ingresar a tu mesa</h2>
+    </ion-card>
+    <ion-card style="text-align:center;" *ngIf="tableOpeningFamily">
+        <h1 color="primary"  style = "color: orangered; padding:10%;">{{tableOpeningFamily.shortCode}}</h1>
+    </ion-card>
+    <ion-card *ngIf="tableOpeningFamily && tableOpeningFamily.qrCode" style="text-align:center;">
+            <ngx-qrcode [qrc-value]="tableOpeningFamily.qrCode" style="text-align:center;">
+           
+            </ngx-qrcode>
+    </ion-card>
+  
+  </ion-content>
+  

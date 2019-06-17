@@ -3,7 +3,8 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { Order } from "../../models/order";
 import { CartStore } from '../../models/cart-store';
 import { TableOpening } from "../../models/tableOpening";
-
+import { BookingProvider } from '../booking/booking';
+import moment from 'moment';
 /*import { TableOpening } from "../../models/tableOpening";
  Generated class for the OrderProvider provider.
 
@@ -26,8 +27,17 @@ export class OrderProvider {
       ref => ref.where('userId', '==', this.userId).orderBy('createdAt', 'desc'));
   }
 
+  destroy(){
+    this.userId = "";
+    this.orderCollection = null;
+  }
+
   // create new order
-  add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string) {
+  add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any) {
+    bookingId = bookingId ? bookingId : 0;
+    isBooking = isBooking ? isBooking : false;
+    let now = moment();
+    let nowFormatted =   JSON.parse(JSON.stringify(now));
     for (let i in stores) {
       if (stores[i] && stores[i].items && stores[i].items.length) {
         if (takeAwayHour == undefined){
@@ -39,6 +49,10 @@ export class OrderProvider {
           tableOpeningId: tableOpeningId,
           items: stores[i].items,
           takeAwayHour: takeAwayHour,
+          isBooking: isBooking,
+          bookingId: bookingId,
+          madeAt: nowFormatted,
+          updatedAt:  Date.now(),
           store: {
             id: stores[i].id,
             name: stores[i].name
@@ -51,6 +65,18 @@ export class OrderProvider {
   getOrdersForTable(tableOpening: TableOpening){
     console.log("la orden me llega asi ", tableOpening.id);
     return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpening.id))
+      .snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as Order;
+          const id = a.payload.doc.id;
+          console.log(data);
+          return {id, ...data};
+        });
+      });
+  }
+  getOrdersForTableById(id){
+    console.log("la orden me llega asi ", id);
+    return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', id))
       .snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Order;

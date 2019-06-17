@@ -2,6 +2,11 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { Store } from "../../models/store";
 import { Table } from "../../models/table";
+import { Geolocation} from '@ionic-native/geolocation';
+
+import * as firebase from 'firebase';
+
+
 
 /*
  Generated class for the StoreProvider provider.
@@ -13,11 +18,40 @@ import { Table } from "../../models/table";
 export class StoreProvider {
   items: any;
   storeInUse: any;
-  constructor(public afs: AngularFirestore) {
+
+  storeCollection:  Array<Store>;
+  currentStore: Store;
+  allStores: Array<Store>;
+  constructor(public afs: AngularFirestore,private geolocation: Geolocation) {
+
     this.items = [
             {title: 'Panta Rei'},
             {title: 'Bar Rodo'}
         ]
+    
+     this.all().take(1).subscribe( res => {
+      this.storeCollection = res;
+      this.allStores = res;
+    });
+  }
+  
+    setCurrentStore(store:Store){
+    this.currentStore = store;
+    }
+
+  setStoresMemory(stores){
+    this.allStores = stores;
+  }
+
+  addUpdateStoreToMemory(storeUpdate){
+    this.allStores= this.allStores.filter((store) => {
+      return store.id != storeUpdate.id;
+    });
+    this.allStores.push(storeUpdate);
+  }
+
+  getStoresFromMemory(){
+    return this.allStores;
   }
 
   getFreeTables(store: Store){
@@ -36,13 +70,23 @@ export class StoreProvider {
     {
       if (!store.tables[i].isBusy){
         tables.push(store.tables[i]);
-      }
+      } 
     }
    return tables;
   }
 
   all() {
     return this.afs.collection<Store>('stores/').snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Store;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+
+  subscribeToLastUpdated(){
+    return this.afs.collection<Store>('stores', ref => ref.orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Store;
         const id = a.payload.doc.id;
@@ -82,22 +126,27 @@ export class StoreProvider {
             .doc(id)
             .ref
             .get().then((x) => this.storeInUse = x.data());
-            //.get().then((x) => console.log("este es el store", this , x.data()));
-            // (function(doc) {
-            //     if (doc.exists) {
-            //         //console.log("store data:", doc.data());
-            //         this.storeInUse =  doc.data();
-            //     } else {
-            //         //console.log("No such store!");
-            //         return null;
-            //     }
-            // }).catch(function(error) {
-            //     console.log("Error getting store:", error);
-            // });
     }
+  
     getStoreInUse(){
-      console.log("este es el storeeeeeeeeeeeee ", this.storeInUse);
       return this.storeInUse;
+    }
+  
+  async getStoreAsync(id : string){
+    let store = await this.afs.collection("stores")
+      .doc(id).ref.get()
+    return store;
+  }
+
+
+
+    findTableInStoreById(id: Number){
+      for(let table of this.currentStore.tables){
+        if(table.numberId == id){
+          return table;
+        }
+      }
+      return null;
     }
 
     update(store: Store) {

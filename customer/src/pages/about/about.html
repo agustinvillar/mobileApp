@@ -13,40 +13,21 @@
   <!-- <ion-refresher (ionRefresh)="doRefresh($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher> -->
-  <ion-card *ngIf = "store.distanceFromUser <= 4 && isOpen && store.hasAvailability == true && canIopen" style = "position: static;z-index: 2;background-color: rgba(0,0,0,0.5);">
 
-    <ion-fab right top>
-    <button ion-fab mini outline (click)="openTable(store)" >
-      Abrir
-    </button>
-  </ion-fab>
-    <ion-item>
-      <ion-avatar item-start>
-        <img class="full-image"  src="{{ store.logoImage }}">
-        <!-- <ion-icon class ="text-2x"  color="primary" name="ios-happy-outline"></ion-icon> -->
-      </ion-avatar>
-      <h3 color="primary" style = "color: orangered;">Próximo a {{ store.name}}</h3>
-      <!-- <button ion-button icon-start clear item-end>
-
-      Abrir
-    </button> -->
-      <p color="green" style = "color: mediumaquamarine;"> Deseas abrir una mesa?</p>
-    </ion-item>
-
-  </ion-card>
   <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}" >
       <div class="bg-overlay" padding>
         <div>
           <div class="pull-left">
             <h3>{{ store.name}}</h3>
-            <span>{{ store.address }}, {{ store.city }}</span>
+            <span>{{ store.address }}</span> <br>
+            <span>{{ store.city }}</span>
           </div>
 
           <div class="pull-right" text-right>
-            <div *ngIf="store.rating > 3.5" class="ratingGreen round">{{ store.rating }}</div>
-            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">{{ store.rating }}</div>
-            <div *ngIf="store.rating <= 2  && store.rating > 0"  class="ratingRed round">{{ store.rating }}</div>
-            <div *ngIf="store.rating == 0"  class="ratingNew round">Nuevo</div>
+            <div style="border-radius: 30px; color: #4abdac; background-color: rgba(0,0,0,.40);" *ngIf="store.rating > 3.5" class="ratingGreen round"><ion-icon name="ios-star" color="green"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }} </div>
+            <div style="border-radius: 30px; color: #f7b733; background-color: rgba(0,0,0,.40);" *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round"><ion-icon name="ios-star" color="yellow"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
+            <div style="border-radius: 30px; color: #d7305f; background-color: rgba(0,0,0,.40);" *ngIf="store.rating <= 2  && store.rating > 0"  class="ratingRed round"><ion-icon name="ios-star" color="red"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
+            <div style="border-radius: 30px; color: orangered; border-color: orangered;" *ngIf="store.rating == 0"  class="ratingNew round">Nuevo</div>
             <div>a {{ store.distanceFromUser }} km</div>
           </div>
 
@@ -54,28 +35,34 @@
         </div>
 
         <div margin-top>
-          <ion-badge *ngIf="isOpen == true" color="favorite" >ABIERTO AHORA</ion-badge>
-          <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
+          <ion-badge *ngIf="isOpen" color="favorite" >ABIERTO AHORA</ion-badge>
+          <ion-badge *ngIf="!isOpen" color="red" >CERRADO AHORA</ion-badge>
           &nbsp;{{ store.open }}h a {{ store.closes }}h
           <br><br>
-          <ion-badge *ngIf="store.hasAvailability == true" color="#69BB7B"  >Tiene Disponibilidad</ion-badge>
-          <ion-badge *ngIf="store.hasAvailability == false" color="red"  >Sin Disponibilidad de Momento</ion-badge>
-
+          <ion-badge *ngIf="store.hasAvailability == true && isOpen" color="#69BB7B"  >Tiene Disponibilidad</ion-badge>
+          <ion-badge *ngIf="store.hasAvailability == false && isOpen" color="red"  >Sin Disponibilidad de Momento</ion-badge>
+          <div class="pull-right">
+            <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
+            <ion-icon name="ios-heart-outline" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
+          </div>
         </div>
-
+        <br>
         <div class="line" margin-top margin-bottom></div>
 
         <div *ngIf="store.isTakeAway">
           <div class="pull-left" style ="width: 10em;" >
-            <div margin-bottom>
+            <div margin-bottom *ngIf="isTakeAwayOpen">
               <!-- <button ion-button round (click)="openTable(store)" [disabled]="isOpen == false || store.hasAvailability == false" >Pedir Comida</button> -->
               <button ion-button round block outline style ="background-color: rgba(0,0,0,.40);" (click)="openTakeAway(store)" >Take Away</button>
             </div>
           </div>
 
           <div class="pull-right" text-right style ="width: 10em;">
-            <div margin-bottom>
+            <div margin-bottom *ngIf = "store.distanceFromUser > 4 || !isOpen">
               <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="createBooking(store)">Reservar</button>
+            </div>
+            <div margin-bottom  *ngIf = "store.distanceFromUser <= 4 && isOpen && store.hasAvailability == true && canIopen">
+              <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="giveOptions(store)">Reservar</button>
             </div>
           </div>
           <div class="clear"></div>
@@ -175,6 +162,9 @@
 
             <div class="strong" margin-top><ion-icon name="people" color="primary">  </ion-icon>&nbsp;  Público</div>
             <div class="text-about">{{ store.publicInPlace }} </div>
+
+            <div *ngIf="store.culteryPrice" class="strong" margin-top><ion-icon name="ios-restaurant-outline" color="primary">  </ion-icon>&nbsp;  Costo de cubierto</div>
+            <div *ngIf="store.culteryPrice" class="text-about">${{ store.culteryPrice }} </div>
           </div>
         </ion-item>
         <ion-item *ngIf='store.isCeliac || store.isHyperTense || store.isDiabetic'>
@@ -189,13 +179,13 @@
           <br>
           <div class="strong" margin-top><ion-icon name="ios-star" color="primary">  </ion-icon>&nbsp;  Puntaje</div>
           <div *ngIf="store.rating > 3.5" class="text-about">
-            <span *ngIf="store.rating > 3.5" class="text-12xGreenBold pull-left" color="primary">{{ store.rating }}</span>&nbsp; de {{ store.feedbackCount }} votos
+            <span *ngIf="store.rating > 3.5" class="text-12xGreenBold pull-left" color="primary">{{ store.rating | number:'1.1-1' }}</span>&nbsp; de {{ store.feedbackCount }} votos
           </div>
           <div *ngIf="store.rating <= 3.5 && store.rating > 2"  class="text-about">
-            <span *ngIf="store.rating > 3.5" class="text-12xYellowBold pull-left" color="primary">{{ store.rating }}</span>&nbsp; de {{ store.feedbackCount }} votos
+            <span *ngIf="store.rating > 3.5" class="text-12xYellowBold pull-left" color="primary">{{ store.rating | number:'1.1-1' }}</span>&nbsp; de {{ store.feedbackCount }} votos
           </div>
           <div *ngIf="store.rating <= 2  && store.rating > 0"class="text-about">
-            <span *ngIf="store.rating > 3.5" class="text-12xRedBold pull-left" color="primary">{{ store.rating }}</span>&nbsp; de {{ store.feedbackCount }} votos
+            <span *ngIf="store.rating > 3.5" class="text-12xRedBold pull-left" color="primary">{{ store.rating | number:'1.1-1' }}</span>&nbsp; de {{ store.feedbackCount }} votos
           </div>
           <div *ngIf="store.rating == 0"  class="ratingNew round">Nuevo</div>
         </ion-item>

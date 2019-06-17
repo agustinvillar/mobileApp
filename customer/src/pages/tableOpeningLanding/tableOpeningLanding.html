@@ -22,12 +22,16 @@
   </div>
   <div class="landing-message">
   	<p style="text-align: center;"><strong>Tu mesa ha sido abierta en el restaurante!</strong></p>
-		<p style="text-align: center;">Desde aquí podras realizar el mpdido, consultar con un mozo o cerrar la mesa para generar tu factura o simplemente si la estadia en el restaurante no fue de tu agrado.&nbsp;</p>
+		<p style="text-align: center;">Desde aquí podrás realizar el pedido, solicitar un mozo, compartir la mesa con otros usuarios Morfi, o cerrar la mesa para generar tu factura. &nbsp;</p>
   </div>
+  <div style="text-align: center; color:orangered;" >
+      <span  text-right style="text-align: center; font-size: 1em ; color:primary;" *ngIf="host">Administrador de la mesa</span>
+  </div >
   <div class="card-footer" padding>
       <button ion-button block outline (click)="editOrder()">Ver Comidas</button>
       <button ion-button block outline (click)="goToCart()">Completar Pedido</button>
       <br>
+      <button *ngIf="host" ion-button block outline (click)="shareTableQR()">Compartir la mesa</button>
       <button ion-button block outline (click)="mozo()">Solicitar Mozo</button>
       <button ion-button block outline (click)="closeTable()">Cerrar Mesa</button>
     </div>
