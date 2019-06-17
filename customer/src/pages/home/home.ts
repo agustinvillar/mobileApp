@@ -249,12 +249,8 @@ export class HomePage {
         { filter: this.filtered, categoriesFiltered: this.categoriesFiltered });
 
       filterModal.onDidDismiss(categories => {
-        // if (categories == null) {
-        //   this.filtered = "";
-        // }
         if (categories != null && categories.length > 0) {
           this.categoriesFiltered = categories;
-          // this.categoryProvider.getCategoryName(data).then((name) => this.filteredName = name);
           this.storesInList = this.stores.filter(
             //Cambiar esta funcion por los metodos que trae javascript.
             //para dejarlo mas prolijo
