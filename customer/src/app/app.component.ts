@@ -110,6 +110,7 @@ export class MyApp {
                 events.subscribe('status', (serverstatus) =>{
                   console.log("Server Status: " + serverstatus);
                   if(serverstatus == false){
+                    this.nav.push(LoginPage);
                     Swal({
                       type: 'info',
                       title: 'Problema con Base de Datos' ,
@@ -121,7 +122,6 @@ export class MyApp {
                     let btn3 = document.getElementById("btnGiveOptionsAccept");
                     btn3.addEventListener("click", (e:Event) => {
                       Swal.close();
-                      this.nav.push(LoginPage);
                     });
                 }
                 });
