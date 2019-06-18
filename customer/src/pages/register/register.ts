@@ -22,23 +22,20 @@ export class RegisterPage {
   name: any;
   phone: any;
   registerForm : FormGroup;
-  emailRexExp : RegExp;
-  nameRexExp : RegExp;
-  phoneRexExp : RegExp;
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
               public loadingProvider: LoadingProvider, public formBuilder : FormBuilder) {
               
-                this.emailRexExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-                this.nameRexExp = /^(([a-zA-Z]+)([ ]+)?)+$/;
-                this.phoneRexExp = /^[0-9]+$/;
+                let emailPattern : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+                let namePattern : RegExp = /^(([a-zA-Z]+)([ ]+)?)+$/;
+                let phonePattern : RegExp = /^[0-9]+$/;
 
                 this.registerForm = formBuilder.group({
-                  'email' : new FormControl('', Validators.compose([Validators.pattern(this.emailRexExp), Validators.required])),
+                  'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
                   'password' :  new FormControl('', Validators.required),
                   'confirmPassword' : new FormControl('', Validators.required),
-                  'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(this.nameRexExp)])),
-                  'phone' :  new FormControl('',Validators.compose([Validators.required, Validators.pattern(this.phoneRexExp)]))
+                  'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
+                  'phone' :  new FormControl('',Validators.compose([Validators.required, Validators.pattern(phonePattern)]))
                 });
   }
 
