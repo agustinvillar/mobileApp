@@ -18,6 +18,7 @@ import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
 import { BookingProvider } from '../../providers/booking/booking';
+import { CreditCardAddPage } from '../creditCardAdd/creditCardAdd';
 declare let swal: any;
 
 @Component({
@@ -205,5 +206,8 @@ export class PayTACheckoutPage {
       }
     });
     filterModal.present();
+  }
+  gotoCardPage(){
+    this.nav.push(CreditCardAddPage);
   }
 }
