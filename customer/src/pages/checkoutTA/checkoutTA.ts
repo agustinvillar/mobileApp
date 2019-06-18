@@ -67,11 +67,8 @@ export class CheckoutTAPage {
     var booking = this.afs.collection('bookings').doc(id).ref;
     booking.get().then(doc => {
       this.orderHour = doc.data().bookingHour;
-      console.log(doc.data().bookingDate);
       let date = moment(doc.data().bookingDate, "DD-MM-YYYY HH:mm:ss");
-      console.log(date);
       this.orderDate = date.format('YYYY-MM-DD');
-      console.log(this.orderDate);
     }, e =>  {
       console.log('error con firebase', e)
     })

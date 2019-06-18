@@ -207,14 +207,36 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   });
 
   var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.store.id);
+
   notificationBadgesDocRef.get().then(doc => {
     let val = 1;
     let val2 = 1;
-   
+    let orderTa = 0;
+    let orderTo = 0;
+    let orderBook = 0;
+    if(original.address != "Take Away"){
+      orderTo++;
+    }else if(!original.isBooking){
+     orderTa++;
+    }else{
+      if(original.orderDate == original.madeAt){
+        orderBook++;
+      }
+    }
     if (doc.exists) {
-      notificationBadgesDocRef.update({orders: val,tableActivity:val2});
+      val = doc.data().orders + 1;
+      val2 = doc.data().tableActivity+ 1;
+      if(doc.data().orderTa){
+        orderTa += doc.data().orderTa;
+      }
+      if( doc.data().orderTo){
+        orderTo +=  doc.data().orderTo;
+      }if(doc.data().orderBook){
+        orderBook +=  doc.data().orderBook;
+      }
+      notificationBadgesDocRef.update({orders: val,tableActivity:val2,orderTa:orderTa, orderBook:orderBook, orderTo:orderTo});
     } else {
-    notificationBadgesDocRef.set({orders: val, bookings: 0,tableActivity:val2});
+    notificationBadgesDocRef.set({orders: val, bookings: 0,tableActivity:val2,orderTa:orderTa, orderBook:orderBook, orderTo:orderTo});
     }
     event.data.ref.set({orders: val,tableActivity:val2}, {merge: true});
   });
