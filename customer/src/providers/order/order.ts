@@ -33,11 +33,20 @@ export class OrderProvider {
   }
 
   // create new order
-  add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any) {
+  add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?:any) {
     bookingId = bookingId ? bookingId : 0;
     isBooking = isBooking ? isBooking : false;
+    let orderDate;
+    
     let now = moment();
-    let nowFormatted =   JSON.parse(JSON.stringify(now));
+    let nowString = now.format("YYYY-MM-DD");
+    console.log("mi now string", nowString);
+    let nowFormatted = JSON.parse(JSON.stringify(nowString));
+    if(isBooking){
+      orderDate = bookingDate;
+    }else{
+      orderDate = nowFormatted;
+    }
     for (let i in stores) {
       if (stores[i] && stores[i].items && stores[i].items.length) {
         if (takeAwayHour == undefined){
@@ -53,6 +62,7 @@ export class OrderProvider {
           bookingId: bookingId,
           madeAt: nowFormatted,
           updatedAt:  Date.now(),
+          orderDate: orderDate,
           store: {
             id: stores[i].id,
             name: stores[i].name

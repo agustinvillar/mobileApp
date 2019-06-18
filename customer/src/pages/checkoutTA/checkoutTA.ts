@@ -33,6 +33,7 @@ export class CheckoutTAPage {
   address: any;
   guestComment: any;
   orderHour: string;
+  orderDate:string;
   store: any;
   userId: any;
   showCurrentTotal:number;
@@ -66,6 +67,11 @@ export class CheckoutTAPage {
     var booking = this.afs.collection('bookings').doc(id).ref;
     booking.get().then(doc => {
       this.orderHour = doc.data().bookingHour;
+      console.log(doc.data().bookingDate);
+      let date = moment(doc.data().bookingDate, "DD-MM-YYYY HH:mm:ss");
+      console.log(date);
+      this.orderDate = date.format('YYYY-MM-DD');
+      console.log(this.orderDate);
     }, e =>  {
       console.log('error con firebase', e)
     })
@@ -134,7 +140,8 @@ export class CheckoutTAPage {
         takeAwayOpening: this.takeAwayOpening,
         cart: this.cart,
         isBooking: this.isBooking,
-        bookingRef: this.bookingRef
+        bookingRef: this.bookingRef,
+        orderDate: this.orderDate,
       });
     } else {
       this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);
@@ -143,6 +150,7 @@ export class CheckoutTAPage {
         takeAwayOpening: this.takeAwayOpening,
         cart: this.cart,
         bookingRef: this.bookingRef,
+        orderDate: null,
       });
     }
   }
