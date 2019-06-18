@@ -29,9 +29,9 @@ export class RegisterPage {
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
               public loadingProvider: LoadingProvider, public formBuilder : FormBuilder) {
               
-                this.emailRexExp = new RegExp(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/);
-                this.nameRexExp = new RegExp(/^(([a-zA-Z]+)([ ]+)?)+$/);
-                this.phoneRexExp = new RegExp(/^[0-9]+$/);
+                this.emailRexExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+                this.nameRexExp = /^(([a-zA-Z]+)([ ]+)?)+$/;
+                this.phoneRexExp = /^[0-9]+$/;
 
                 this.registerForm = formBuilder.group({
                   'email' : new FormControl('', Validators.compose([Validators.pattern(this.emailRexExp), Validators.required])),
