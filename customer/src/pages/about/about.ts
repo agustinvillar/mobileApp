@@ -178,34 +178,17 @@ this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
         this.openText = "24 horas";
         return true;
       }
-      console.log("mi secondshift", this.store.secondShift);
+
       if(this.store.secondShift){
         this.openText = this.store.open +"h a "+ this.store.closes+"h y de "+this.store.secondOpen +"h a "+ this.store.secondCloses+"h";
       }else{
         this.openText = this.store.open +"h a "+ this.store.closes+"h";
       }
-      console.log("mi open text", this.openText);
       let beginningTime = moment(open,"HH:mm");
       let endTime = moment(close,"HH:mm");
       let currentTime = moment(currentTimeString,"HH:mm");
-
-      let splittedCurrentTime = currentTimeString.split(':')[0];
-      let splitedEndTime = close.split(':')[0];
+      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
       
-      if (Number(splitedEndTime) < 6 ){
-        if (Number(splittedCurrentTime)>6)
-        {
-          return (beginningTime.isBefore(currentTime));
-        }
-        else
-        {
-          return currentTime.isBefore(endTime);
-        }
-      }
-      else
-      {
-        return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
-      }
     }
 
   createBooking(store) {
