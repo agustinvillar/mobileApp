@@ -9,6 +9,8 @@ import { CartPage } from '../cart/cart';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
+import Swal from 'sweetalert2'
+
 
 @Component({
   selector: 'page-closeTable',
@@ -23,14 +25,15 @@ export class CloseTablePage {
   tableOpening: TableOpening;
   totalToPay = 0;
   payMethod: any;
+  consumption: boolean;
   paymentIsCredit: boolean = true;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider) {
               this.tableOpening = this.navParasm.get('tableOpening');
               this.store = this.navParasm.get('store');
-
-              if (this.tableOpening.payMethod === 'efectivo'){
+              this.consumption = this.navParasm.get('consumption');
+              if (this.consumption && this.tableOpening.payMethod === 'efectivo'){
                 this.paymentIsCredit = false;
               }
 
@@ -56,6 +59,12 @@ export class CloseTablePage {
   }
 
   backToStart(){
+    Swal({
+      type: 'success',
+      title: 'Gracias por usar Morfi!',
+      showConfirmButton: false,
+      timer: 1200
+    });
     this.nav.setRoot(HomePage);
   }
 }

@@ -24,15 +24,16 @@
         <div>
           <div class="pull-left">
             <h3>{{ store.name}}</h3>
-            <span>{{ store.address }}, {{ store.city }}</span>
+            <span>{{ store.address }}</span> <br>
+            <span> {{ store.city }}</span>
           </div>
 
           <div class="pull-right" text-right>
-            <div *ngIf="store.rating > 3.5" class="ratingGreen round">{{ store.rating }}</div>
-            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">{{ store.rating }}</div>
-            <div *ngIf="store.rating <= 2"  class="ratingRed round">{{ store.rating }}</div>
+            <div style="border-radius: 30px; color: #4abdac; background-color: rgba(0,0,0,.40);" *ngIf="store.rating > 3.5" class="ratingGreen round"><ion-icon name="ios-star" color="green"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }} </div>
+            <div style="border-radius: 30px; color: #f7b733; background-color: rgba(0,0,0,.40);" *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round"><ion-icon name="ios-star" color="yellow"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
+            <div style="border-radius: 30px; color: #d7305f; background-color: rgba(0,0,0,.40);" *ngIf="store.rating <= 2  && store.rating > 0"  class="ratingRed round"><ion-icon name="ios-star" color="red"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
+            <div style="border-radius: 30px; color: orangered; border-color: orangered; background-color: rgba(0,0,0,.40);" *ngIf="store.rating == 0"  class="ratingNew round">Nuevo</div>
             <div>a {{ store.distanceFromUser }} km</div>
-
           </div>
 
           <div class="clear"></div>
@@ -42,6 +43,11 @@
           <ion-badge *ngIf="isOpen == true" color="favorite" >ABIERTO AHORA</ion-badge>
           <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
           {{ store.open }}h a {{ store.closes }}h
+
+          <br><br>
+          <ion-badge *ngIf="store.hasAvailability == true" color="#69BB7B"  >Tiene Disponibilidad</ion-badge>
+          <ion-badge *ngIf="store.hasAvailability == false" color="red"  >Sin Disponibilidad de Momento</ion-badge>
+
         </div>
 
     </div>
@@ -58,29 +64,31 @@
         </div>
         <div class="card light-bg" margin-left margin-right padding>
           <ion-list class="list-form list-no-border">
-
-            <ion-item>
-              <ion-label stacked>Ingrese la mesa a utilizar</ion-label>
-              <!-- <ion-input type="number" [(ngModel)]="tableNumber" required></ion-input> -->
-              <ion-select class="pull-right text-1xPrimary" title= "Mesas libres" [(ngModel)]="tableNumber" multiple="false"
-                okText="Ok" cancelText="Cancelar">
-                <ion-option title= "Mesas libres" *ngFor="let table of freeTables" [value] = "table">
-                  Mesa Nro {{ table }}
-                </ion-option>
-              </ion-select>
+            <ion-item *ngIf="table!=null">
+              <ion-label  class="pull-right text-1xPrimary" stacked> Mesa Nro {{ table.numberId }} - {{ table.capacity }} persona/s</ion-label>
             </ion-item>
-
             <ion-item>
               <ion-label stacked>Ingresa la cantidad de personas en la mesa</ion-label>
               <ion-multi-picker class="pull-right text-1xPrimary"
               item-content [(ngModel)] = "customerNumber"
               [multiPickerColumns]="simpleColumns"
               doneText ="Aceptar"
-              cancelText ="Cancelar" required></ion-multi-picker>
+              cancelText ="Cancelar"
+              (ionChange)="checkAvaliableTabelSize(customerNumber)"
+              required></ion-multi-picker>
               <!-- <ion-input class="pull-right text-1xPrimary" type="number" [(ngModel)]="customerNumber" required></ion-input> -->
             </ion-item>
-
-            <ion-item>
+            <ion-item *ngIf="table==null">
+              <ion-label stacked>Ingrese la mesa a utilizar</ion-label>
+              <!-- <ion-input type="number" [(ngModel)]="tableNumber" required></ion-input> -->
+              <ion-select class="pull-right text-1xPrimary" title= "Mesas libres" [(ngModel)]="currentTable" multiple="false"
+              okText="Ok" cancelText="Cancelar">
+              <ion-option title= "Mesas libres" *ngFor="let table of freeTables" [value] = "table">
+                Mesa Nro {{ table.numberId }} - {{ table.capacity }} persona/s
+              </ion-option>
+            </ion-select>
+          </ion-item>
+          <ion-item>
               <ion-label stacked>Comentanos cualquier detalle!</ion-label>
               <ion-textarea type="text" [(ngModel)]="customberObservations" ></ion-textarea>
             </ion-item>

@@ -62,6 +62,17 @@
               <h5 class="pull-center text-1xPrimary">+ Agregar Nueva Tarjeta</h5>
             </div>
           </ion-item>
+          <ion-item (click)="addRut()">
+            <div class="pull-left text-1xPrimary" text-center>
+              <h5 class="pull-left text-1xPrimary">Factura con Rut</h5>
+            </div>
+            <div class="pull-left text-1xPrimary" text-left>
+              <h5 class="pull-left text-1xPrimary" style="margin-left:50%;" *ngIf="rut!=''" > Rut: {{rut}}</h5>
+            </div>
+            <div class="pull-right text-08Gray" text-right>
+              <span class="pull-right text-08Gray" >Ingresar &nbsp;<ion-icon name="ios-arrow-right"></ion-icon></span>
+            </div>
+          </ion-item>
           <ion-item>
             <div class="pull-left text-08Gray ">
               <!-- <ion-label stacked>Cupón:</ion-label> -->
@@ -121,6 +132,11 @@
                         <p style="text-align: left;">$ {{ item.subTotal}}</p>
                       </div>
                       <br>
+                      <div padding-left *ngIf="order.items.length > 0">
+                        <span class="text-sm" *ngFor="let variation of item.variations">
+                        <p style="text-align: left;font-style: italic;"> {{ variation.name }}</p>
+                      </span>
+                      </div>
                     </div>
                     </div>
                   </div>
@@ -136,6 +152,26 @@
                     <br>
                   </div>
                 </div>
+                <div class="pull-left"style="width:100%;">
+                  <div class="pull-left" *ngIf="(culteryPrice>0)&&tableOpening.guestQuantity==1">
+                    <br>
+                    <p style="text-align: left;">Costo por cubiertos</p>
+                  </div>
+                  <div class="pull-left" *ngIf="(culteryPrice>0)&&tableOpening.guestQuantity>1">
+                    <br>
+                    <p style="text-align: left;">Costo por cubiertos {{tableOpening.guestQuantity}} unidades</p>
+                  </div>
+                  <div class="pull-right" *ngIf="(culteryPrice>0)&&tableOpening.guestQuantity==1">
+                    <br>
+                    <p style="text-align: left;">$ {{culteryPrice}}</p>
+                  </div>
+                  <div class="pull-right" *ngIf="(culteryPrice>0)&&tableOpening.guestQuantity>1">
+                      <br>
+                      <p style="text-align: left;">$ {{culteryPrice * tableOpening.guestQuantity}}</p>
+                    </div>
+                </div>
+                <br>
+                <div class="pull-left" style="width:100%;">
                   <div class="pull-left" *ngIf="(propinaCalcuada>0)">
                     <br>
                     <p style="text-align: left;">Servicio</p>
@@ -144,16 +180,18 @@
                     <br>
                     <p style="text-align: left;">$ {{propinaCalcuada}}</p>
                   </div>
+                </div>
+
                 </ion-item>
                 <ion-item>
                   <div class="clear"></div>
                   <div class = "total">
                     <div class="pull-left">
-                      <h3 *ngIf="promotionalCode!=undefined" >Cupón {{promotionalCode.code}}</h3>
+                      <h3 *ngIf="promotionalCode!=undefined && promotionalCode.code != undefined" >Cupón {{promotionalCode.code}}</h3>
                       <h3 style = " font-weight: bold; ">TOTAL</h3>
                     </div>
                     <div class="pull-right" text-right>
-                      <h3 *ngIf="promotionalCode!=undefined">$ - {{discountAmmount}}</h3>
+                      <h3 *ngIf="promotionalCode!=undefined && promotionalCode.code != undefined">$ - {{discountAmmount}}</h3>
                       <h3 style = " font-weight: bold; ">$ {{totalToPayWithPropina}}</h3>
                     </div>
                   </div>

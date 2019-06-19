@@ -25,6 +25,8 @@ export class ItemPage {
   store: Store;
   categoryPicture: any;
   isTakeAway:any;
+  isBooking: any;
+  bookingRef: any;
 
   jsonData = {
     numbers: [
@@ -46,9 +48,9 @@ export class ItemPage {
     this.item = navParams.get('item');
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
-    console.log('el item es ', this.item);
     this.categoryPicture = navParams.get('categoryPicture');
-    console.log(this.categoryPicture);
+    this.isBooking = navParams.get('isBooking');
+    this.bookingRef = navParams.get('bookingRef');
 
     if (this.item.images.length == 0){
       this.item.thumbnail = this.categoryPicture;
@@ -161,7 +163,12 @@ export class ItemPage {
                 this.nav.pop();
               }
               else{
-                this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
+                this.nav.push(CartPage,{
+                  isTakeAway: this.isTakeAway,
+                  store: this.store,
+                  isBooking: this.isBooking,
+                  bookingRef: this.bookingRef
+                  });
               }
             });
           }
@@ -199,7 +206,12 @@ export class ItemPage {
            {
              text: 'Pedido',
              handler: data => {
-               this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
+               this.nav.push(CartPage,{
+                isTakeAway: this.isTakeAway,
+                store: this.store,
+                bookingRef: this.bookingRef,
+                isBooking: this.isBooking
+              });
              }
            },
            {

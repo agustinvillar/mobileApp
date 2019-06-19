@@ -4,6 +4,7 @@ import { Bookings } from "../../models/bookings";
 import { CartStore } from '../../models/cart-store';
 import { Store } from '../../models/store';
 import moment from 'moment';
+import { analyzeAndValidateNgModules } from '@angular/compiler';
 
 /*
  Generated class for the OrderProvider provider.
@@ -28,6 +29,12 @@ export class BookingProvider {
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
       ref => ref.where('userId', '==', this.userId).orderBy('createdAt', 'desc'));
 
+  }
+
+  destroy(){
+    this.userId = "";
+
+    this.bookingCollection = null;
   }
 
   randomise(min, max) {
@@ -62,13 +69,14 @@ export class BookingProvider {
   }
 
   //create new booking
-  add(store: Store, bookingDate: string, bookingHour: string, guestQuantity: number, observations: string) {
-    console.log("Empieza a agregar booking");
+  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string) {
     let now = moment();
+    let orders = [];
+    let bookingDateFormatted =  moment(bookingDate.dateObj, moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-        this.afs.collection<Bookings>('bookings').add({
+        return this.afs.collection<Bookings>('bookings').add({
           userId: this.userId,
-          bookingDate: bookingDate,
+          bookingDate: bookingDateFormatted,
           bookingHour: bookingHour,
           bookingNumber: this.randomise(10000, 99999),
           guestQuantity: Number(guestQuantity),
@@ -87,10 +95,47 @@ export class BookingProvider {
             open: store.open,
             photo: store.photo,
             rating: store.rating
-          }
+          },
+          orders: orders
         });
-      console.log("termina de agregar booking");
-  }
+    }
+
+    async getStoreAsync(id : string){
+      let store = await this.afs.collection("stores")
+        .doc(id).ref.get()
+      return store;
+    }
+
+    async getBooking(bookingRef : string) {
+      let booking = await this.afs.collection("bookings")
+        .doc(bookingRef).ref.get()
+      return booking.data();
+    }
+
+    async getBookingNumber(bookingRef : string ) {
+      let booking = await this.afs.collection("bookings")
+      .doc(bookingRef).ref.get()
+      return booking.get("bookingNumber");
+    }
+
+    async addOrderToBooking(stores: Array<CartStore>, bookingRef: string) {
+      let booking = await this.getBooking(bookingRef);
+      for (let i in stores) {
+        if (stores[i] && stores[i].items && stores[i].items.length) {
+          booking.orders.push({
+            userId: this.userId,
+            address: 'Null',
+            items: stores[i].items,
+            store: {
+              id: stores[i].id,
+              name: stores[i].name
+            }
+          });
+        }
+      }
+      this.afs.collection("bookings")
+        .doc(bookingRef).ref.update(booking);
+    }
 
   all() {
     return this.bookingCollection.snapshotChanges().map(actions => {

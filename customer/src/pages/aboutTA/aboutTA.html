@@ -23,9 +23,9 @@
           </div>
 
           <div class="pull-right" text-right>
-            <div *ngIf="store.rating > 3.5" class="ratingGreen round">{{ store.rating }}</div>
-            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">{{ store.rating }}</div>
-            <div *ngIf="store.rating <= 2"  class="ratingRed round">{{ store.rating }}</div>
+            <div *ngIf="store.rating > 3.5" class="ratingGreen round">{{ store.rating | number:'1.1-1' }}</div>
+            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round">{{ store.rating | number:'1.1-1'  }}</div>
+            <div *ngIf="store.rating <= 2"  class="ratingRed round">{{ store.rating | number:'1.1-1'  }}</div>
             <div>a {{ store.distanceFromUser }} km</div>
           </div>
 
@@ -48,7 +48,7 @@
 
           <div class="pull-center" text-right>
             <div margin-bottom>
-              <button ion-button round (click)="createBooking(store)">Hacer Pedido</button>
+              <button ion-button round (click)="createBooking(store)">Completar Pedido</button>
             </div>
           </div>
           <div class="clear"></div>

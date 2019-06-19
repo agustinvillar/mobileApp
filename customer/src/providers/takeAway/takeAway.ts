@@ -25,6 +25,10 @@ export class TakeAwayOpeningProvider {
     this.takeAwayOpeningCollection = this.afs.collection<TakeAwayOpening>('takeAwayOpenings',
       ref => ref.where('userId', '==', this.userId));
   }
+  destroy(){
+    this.userId = "";
+    this.takeAwayOpeningCollection = null;
+  }
 
   getUserId(){
     return this.userId;

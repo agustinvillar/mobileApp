@@ -14,6 +14,7 @@ export class Store {
   costPerPerson?: number;
   closes?: string;
   open?: string;
+  open24Hours?: boolean;
   openDay?: number;
   closesDay?: number;
   openNight?: number;
@@ -34,6 +35,7 @@ export class Store {
   tables?: Array<Table>;
   storeFeedbacks?: Array<StoreFeedback>;
   distanceFromUser?: number;
+  openTableMargin?: number;
   isActive?:boolean;
   isResto?:boolean;
   isCeliac?:boolean;
@@ -51,6 +53,9 @@ export class Store {
   payMethods?:Array<string>;
   publicInPlace?: string;
   moodInPlace?: string;
+  culteryPrice?:number;
+  availability?:boolean;
+  closedDays?:string[];
 
   constructor() {
   }
