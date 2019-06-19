@@ -135,22 +135,22 @@
   <form class="form" (ngSubmit)="handleSubmit()" [formGroup]="creditCardForm">
     <ion-item style="position: relative;">
       <ion-label stacked>Número</ion-label>
-      <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="string" name="card number"
+      <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" name="card number" inputmode="numeric"
         formControlName="cardNumber" maxlength="19"></ion-input>
     </ion-item>
     <ion-item>
       <ion-label stacked>Nombre de Titular</ion-label>
-      <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="string" name="owner name"
+      <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" name="owner name"
         formControlName="cardOwner" maxlength="26" minlength="2"></ion-input>
     </ion-item>
     <ion-item>
       <ion-label stacked>Vencimiento</ion-label>
-      <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="string" name="card expiration"
+      <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" inputmode="numeric" name="card expiration"
         formControlName="cardExpires" [brmasker]="{mask:'00/00'}" placeholder="MM/yyyy" maxlength="5"></ion-input>
     </ion-item>
     <ion-item>
       <ion-label stacked>CVV</ion-label>
-      <ion-input (ionFocus)="handleBackFocus()" class="text-08" type="string" name="card ccv" formControlName="cardCCV" maxlength="4">
+      <ion-input (ionFocus)="handleBackFocus()" class="text-08" type="text" inputmode="numeric" name="card ccv" formControlName="cardCCV" maxlength="4">
       </ion-input>
     </ion-item>
     <button class="submit-btn" type="submit" ion-button block outline color="primary">
