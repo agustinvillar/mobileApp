@@ -17,6 +17,7 @@ import { User } from "../../models/user";
 })
 export class UserPage {
   user: User;
+  subscribed: boolean;
 
   constructor(public nav: NavController, public toastCtrl: ToastController, public loadingCtrl: LoadingController,
               public userProvider: UserProvider) {
