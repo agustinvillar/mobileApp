@@ -66,10 +66,11 @@ export class TableProvider {
     });
   }
 
-  askForWaiter(tableOpening: TableOpening) {
-    tableOpening.waiterNeeded = true;
-    let data = JSON.parse(JSON.stringify(tableOpening));
-    return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
+  askForWaiter(tableOpeningFamily: TableOpeningFamily) {
+    tableOpeningFamily.waiterNeeded = true;
+    console.log("mi tableOpeningFamily",tableOpeningFamily.id)
+    let data = JSON.parse(JSON.stringify(tableOpeningFamily));
+    return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
   }
 
 

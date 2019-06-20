@@ -10,6 +10,7 @@ import { TableProvider } from "../../providers/table/table";
 import { OrderProvider } from "../../providers/order/order";
 import { CartProvider } from "../../providers/cart/cart";
 import Swal from 'sweetalert2'
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 declare let swal: any;
 
 /*
@@ -33,6 +34,7 @@ export class CheckoutPage {
   showCurrentTotal:number;
   extrasTotal: number;
   extrasSeleccionados?:Array<Extra>;
+  tableOpeningFamily: TableOpeningFamily;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public tableProvider: TableProvider,public cartProvider:CartProvider) {
@@ -40,6 +42,7 @@ export class CheckoutPage {
     this.store = navParasm.get('store');
     this.orderTotal = navParasm.get('orderTotal');
     this.tableOpening = navParasm.get('tableOpening');
+    this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
     this.isEditing = true;
     if(!this.tableOpening.extras){
       this.tableOpening.extras = new Array<Extra>();
@@ -120,7 +123,7 @@ export class CheckoutPage {
        this.cartProvider.emptyCart();
       // back to home page
       console.log('redirijo al landing');
-      this.nav.setRoot(TableOpeningLandingPage, {store: this.store, tableOpening: this.tableOpening});
+      this.nav.setRoot(TableOpeningLandingPage, {store: this.store, tableOpening: this.tableOpening, tableOpeningFamily:this.tableOpeningFamily});
       // this.nav.setRoot(CheckoutLandingPage, {cart: this.cart, store: this.store, tableOpening: this.tableOpening});
     });
 

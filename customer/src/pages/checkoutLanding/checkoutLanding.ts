@@ -14,6 +14,7 @@ import { TableOpening } from "../../models/tableOpening";
 
 import { TableProvider } from "../../providers/table/table";
 import Swal from 'sweetalert2'
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 /*
  Generated class for the LoginPage page.
@@ -32,6 +33,7 @@ export class CheckoutLandingPage {
   store: Store;
   tableNumber: any;
   tableOpening: TableOpening;
+  tableOpeningFamily:TableOpeningFamily;
   ordersToPay: Array<Order>;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
@@ -40,6 +42,7 @@ export class CheckoutLandingPage {
     this.cart = navParasm.get('cart');
     this.store =  navParasm.get('store');
     this.tableOpening = navParasm.get('tableOpening');
+    // this.tableOpeningFamily = navParasm.get('tableOpeningFamily');
     console.log('el opening por parametro es en checkout', this.tableOpening);
     // storeProvider.getStore(this.tableOpening.storeId);
     this.isEditing = true;
@@ -47,6 +50,7 @@ export class CheckoutLandingPage {
   }
 
   mozo(){
+    //  this.tableProvider.askForWaiter(this.tableOpeningFamily);
       Swal({
       title: 'Solicitud Mozo',
       type: 'info',

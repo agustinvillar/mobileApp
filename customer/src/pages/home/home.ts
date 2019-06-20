@@ -161,14 +161,11 @@ export class HomePage {
         }
 
           loading.dismiss();
-          let loadingResto = this.loadingCtrl.create({
-            content: 'Cargando Restaurantes...'
-          });
-          loadingResto.present();
+         
           this.geolocation.getCurrentPosition().then((resp) => {
             this.user.lat = resp.coords.latitude;
             this.user.long = resp.coords.longitude;
-            this.initializeItems(storeProvider, this.staticCategoryProvider, loadingResto);
+            this.initializeItems(storeProvider, this.staticCategoryProvider, undefined);
           });
         
     }
@@ -229,13 +226,9 @@ export class HomePage {
     viewCategory(store, category) {
       this.nav.push(CategoryPage, {
         store: store,
-        category: category
+        category: category,
+        tableOpeningFamily:this.tableOpeningFamily
       });
-    }
-
-
-    viewRestaurant(store) {
-      this.nav.push(CategoriesPage, {store: store, isTakeAway: false});
     }
 
     seeDetails(store) {

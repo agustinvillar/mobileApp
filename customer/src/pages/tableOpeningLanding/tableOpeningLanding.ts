@@ -114,7 +114,7 @@ export class TableOpeningLandingPage {
   }
 
   mozo(){
-    this.tableProvider.askForWaiter(this.tableOpened);
+    this.tableProvider.askForWaiter(this.tableOpeningFamily);
     Swal({
     title: 'Solicitud de Mozo',
     type: 'info',
