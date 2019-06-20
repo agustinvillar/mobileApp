@@ -225,7 +225,7 @@ checkIfPendingOrders(tableOpening:TableOpening){
         await this.orderProvider.updateStatus(order.id, "cancelado");
       }
     }
-    this.tableProvider.setTableOpeningTotalToPay(this.tableOpened,0);
+    this.tableProvider.setTableOpeningTotalToPay(this.tableOpened);
   }
 
   presentNoConsumptionSwal(){
