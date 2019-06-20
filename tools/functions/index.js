@@ -443,7 +443,7 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
   notificationBadgesDocRef.get().then(doc => {
     let val = 1;
     if (doc.exists) {
-      val += doc.data().bookings;
+      val = doc.data().bookings + 1;
       notificationBadgesDocRef.update({bookings: val});
     } else {
     notificationBadgesDocRef.set({orders: 0, bookings: val,tableActivity:0});
@@ -520,6 +520,8 @@ exports.tableFamilyUpdate = functions.firestore.document('tableOpeningFamily/{ta
   console.log("estoy entrando a updte family", previousValue.waiterNeeded);
   if(!previousValue.waiterNeeded && original.waiterNeeded){
     notificationBadgesDocRef.get().then(doc => {
+    
+      let val = 1;
       if (doc.exists) {
   
         val = doc.data().tableActivity + 1;
@@ -527,6 +529,8 @@ exports.tableFamilyUpdate = functions.firestore.document('tableOpeningFamily/{ta
         notificationBadgesDocRef.update({tableActivity: val});
       } else {
   
+      notificationBadgesDocRef.set({orders: 0, bookings: 0,tableActivity:val});}
+      event.data.ref.set({tableActivity: val}, {merge: true});
     });
   }
 
