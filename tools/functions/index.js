@@ -210,22 +210,21 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
 
   notificationBadgesDocRef.get().then(doc => {
     let val = 1;
-    let val2 = 1;
+    let val2 = 0;
     let orderTa = 0;
     let orderTo = 0;
     let orderBook = 0;
     if(original.address != "Take Away"){
       orderTo++;
-    }else if(!original.isBooking){
+      val2 = 1;
+    }else if(!original.isBooking && original.address == "Take Away"){
      orderTa++;
     }else{
-      if(original.orderDate == original.madeAt){
-        orderBook++;
-      }
+      orderBook++;
     }
     if (doc.exists) {
       val = doc.data().orders + 1;
-      val2 = doc.data().tableActivity+ 1;
+      val2 += doc.data().tableActivity;
       if(doc.data().orderTa){
         orderTa += doc.data().orderTa;
       }
@@ -444,7 +443,7 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
   notificationBadgesDocRef.get().then(doc => {
     let val = 1;
     if (doc.exists) {
-      val = doc.data().bookings + 1;
+      val += doc.data().bookings;
       notificationBadgesDocRef.update({bookings: val});
     } else {
     notificationBadgesDocRef.set({orders: 0, bookings: val,tableActivity:0});
