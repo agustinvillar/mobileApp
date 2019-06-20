@@ -114,7 +114,7 @@ export class TableOpeningLandingPage {
   }
 
   mozo(){
-    this.tableProvider.askForWaiter(this.tableOpened);
+    this.tableProvider.askForWaiter(this.tableOpeningFamily);
     Swal({
     title: 'Solicitud de Mozo',
     type: 'info',
@@ -132,7 +132,7 @@ export class TableOpeningLandingPage {
     {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: false});
+    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: false, tableOpeningFamily: this.tableOpeningFamily});
   }
 
   closeTableHost(){
