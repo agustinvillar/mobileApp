@@ -516,7 +516,8 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
 exports.tableFamilyUpdate = functions.firestore.document('tableOpeningFamily/{tableOpeningFamilyId}').onUpdate(function (event) {
   const original = event.data.data();
   const previousValue = event.data.previous.data();
-  console.log("estoy entrando a updte family", previousValue.waiterNeeded);
+  var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.storeId);
+
   if(!previousValue.waiterNeeded && original.waiterNeeded){
     notificationBadgesDocRef.get().then(doc => {
     

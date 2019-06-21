@@ -66,11 +66,11 @@ export class TableProvider {
     });
   }
 
-  askForWaiter(tableOpeningFamily: TableOpeningFamily) {
-    tableOpeningFamily.waiterNeeded = true;
-    console.log("mi tableOpeningFamily",tableOpeningFamily.id)
-    let data = JSON.parse(JSON.stringify(tableOpeningFamily));
-    return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
+  askForWaiter() {
+    this.currentTableFamily.waiterNeeded = true;
+    console.log("mi tableOpeningFamily",this.currentTableFamily.id)
+    let data = JSON.parse(JSON.stringify(this.currentTableFamily));
+    return this.afs.doc('tableOpeningFamily/' + this.currentTableFamily.id).update(data);
   }
 
 
@@ -222,7 +222,6 @@ export class TableProvider {
   //create new booking
   registerTableOpening(store: Store, tableOpening: TableOpening) {
     tableOpening.totalToPay = 0;
-    tableOpening.waiterNeeded = false;
     let data = JSON.parse(JSON.stringify(tableOpening));
 
     return this.afs.collection<TableOpening>('tableOpenings').add(data)
@@ -236,7 +235,7 @@ export class TableProvider {
 
   registerTableOpeningFamily(store: Store, tableOpening: TableOpening, tableOpeningFamily: TableOpeningFamily) {
     tableOpening.totalToPay = 0;
-    tableOpening.waiterNeeded = false;
+    tableOpeningFamily.waiterNeeded = false;
     let data;
     this.storeProvider.currentStore = store;
    
