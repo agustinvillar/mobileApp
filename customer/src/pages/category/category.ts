@@ -28,7 +28,6 @@ export class CategoryPage {
   isTakeAway: boolean = false;
   isBooking: boolean = false;
   bookingRef: any;
-  tableOpeningFamily: TableOpeningFamily;
 
   constructor(public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider, 
     public alertController: AlertController, public tableProvider: TableProvider) {
@@ -38,7 +37,6 @@ export class CategoryPage {
     this.categoryPicture = navParams.get('categoryPicture');
     this.isBooking = this.navParams.get('isBooking');
     this.bookingRef = this.navParams.get('bookingRef');
-    this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     itemProvider.findByCategoryId(this.category.categoryId, this.store.id, 'name', 'asc').subscribe(items => this.items = items);
   }
 
@@ -73,7 +71,7 @@ export class CategoryPage {
   }
 
   mozo(){
-    this.tableProvider.askForWaiter(this.tableOpeningFamily);
+    this.tableProvider.askForWaiter();
     Swal({
     title: 'Solicitud Mozo',
     type: 'info',

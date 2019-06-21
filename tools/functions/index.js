@@ -18,7 +18,7 @@
 const functions = require('firebase-functions');
 const mkdirp = require('mkdirp-promise');
 // Include a Service Account Key to use a Signed URL
-const gcs = require('@google-cloud/storage')({keyFilename: 'service-account-credentials.json'});
+// const gcs = require('@google-cloud/storage')({keyFilename: 'service-account-credentials.json'});
 const admin = require('firebase-admin');
 admin.initializeApp(functions.config().firebase);
 const spawn = require('child-process-promise').spawn;
@@ -141,9 +141,9 @@ const STATUS_COMPLETE = 'servido';
 // });
 
 // listen for new order created then calculate order value
-exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(function (event) {
+exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(function (snap, context) {
   // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
+  const original = snap.data();
 
   // log record detail
   console.log('Received order', event.params.orderId);
@@ -246,11 +246,11 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
 
 
 // listen to order update
-exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(function (event) {
+exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(function (change, context) {
   // Grab the current value of what was written to the Realtime Database
-  const newValue = event.data.data();
+  const newValue = change.after.data();
   // Grab previous value for comparison
-  const previousValue = event.data.previous.data();
+  const previousValue = change.previous.data();
   // order total value
   const orderTotal = parseFloat(newValue.total);
   const date = new Date();
@@ -347,24 +347,23 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(fu
 });
 
 // listen to item created
-exports.itemOnCreate = functions.firestore.document('items/{itemId}').onCreate(function (event) {
+exports.itemOnCreate = functions.firestore.document('items/{itemId}').onCreate(function (snap, context) {
   // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
+  const original = snap.data();
   return updateItemCount(original.storeId);
 });
 
 // listen to item deleted
-exports.itemOnDelete = functions.firestore.document('items/{itemId}').onDelete(function (event) {
+exports.itemOnDelete = functions.firestore.document('items/{itemId}').onDelete(function (snap, context) {
   // Grab the previous value of what was written to the Realtime Database
-  const original = event.data.previous.data();
-
+  const original = snap.previous.data();
   return updateItemCount(original.storeId);
 });
 
 // listen for item review then update item & store rating
-exports.calRate = functions.firestore.document('items/{itemId}/reviews/{reviewId}').onCreate(function (event) {
+exports.calRate = functions.firestore.document('items/{itemId}/reviews/{reviewId}').onCreate(function (snap, context) {
   // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
+  const original = snap.data();
   var itemDocRef = admin.firestore().collection('items').doc(event.params.itemId);
 
   // calculate avg rating for item
@@ -419,9 +418,9 @@ var updateItemCount = function (storeId) {
 }
 
 // listen for new booking created and notify
-exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').onCreate(function (event) {
+exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').onCreate(function (snap, context) {
   // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
+  const original = snap.data();
 
   // log record detail
   console.log('Received booking', event.params.bookingId);
@@ -452,8 +451,8 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
   });
 });
 
-exports.bookingDelete = functions.firestore.document('bookings/{bookingId}').onDelete(function (event) {
-  const original = event.data.data();
+exports.bookingDelete = functions.firestore.document('bookings/{bookingId}').onDelete(function (snap, context) {
+  const original = snap.data();
   var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.store.id);
 
   notificationBadgesDocRef.get().then(doc => {
@@ -476,9 +475,9 @@ exports.bookingDelete = functions.firestore.document('bookings/{bookingId}').onD
 
 
 // listen for new order created then calculate order value
-exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpeningId}').onCreate(function (event) {
+exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpeningId}').onCreate(function (snap, context) {
   // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
+  const original = snap.data();
   var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.storeId);
   var storeTableOpeningDocRef = admin.firestore().collection('storeTableOpenings').doc(original.storeId);
 
@@ -514,10 +513,13 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
   }, {merge: true});
 });
 
-exports.tableFamilyUpdate = functions.firestore.document('tableOpeningFamily/{tableOpeningFamilyId}').onUpdate(function (event) {
-  const original = event.data.data();
-  const previousValue = event.data.previous.data();
-  console.log("estoy entrando a updte family", previousValue.waiterNeeded);
+exports.tableFamilyUpdate = functions.firestore.document('tableOpeningFamily/{tableOpeningFamilyId}').onUpdate(function (change, context) {
+  var original = change.after.data();
+  var previousValue = change.before.data();
+  
+
+  var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.storeId);
+
   if(!previousValue.waiterNeeded && original.waiterNeeded){
     notificationBadgesDocRef.get().then(doc => {
     
@@ -533,13 +535,13 @@ exports.tableFamilyUpdate = functions.firestore.document('tableOpeningFamily/{ta
       event.data.ref.set({tableActivity: val}, {merge: true});
     });
   }
-
   
 
+
 });
-exports.storeAddNotificationBadges = functions.firestore.document('stores/{storeId}').onCreate(function (event) {
+exports.storeAddNotificationBadges = functions.firestore.document('stores/{storeId}').onCreate(function (snap, context) {
   // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
+  const original = snap.data();
   var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.Id);
 
   notificationBadgesDocRef.get().then(doc => {
@@ -556,9 +558,9 @@ exports.storeAddNotificationBadges = functions.firestore.document('stores/{store
 });
 
 
-exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').onCreate(function (event) {
+exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').onCreate(function (snap, context) {
   // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
+  const original = snap.data();
   const payMethod = original.payMethod;
   //check if it's a tableOpening or a TakeAwayOpening
   var taOrTo = "";
