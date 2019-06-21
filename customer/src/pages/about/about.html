@@ -58,7 +58,7 @@
           </div>
 
           <div class="pull-right" text-right style ="width: 10em;">
-            <div margin-bottom *ngIf = "store.distanceFromUser > 4 || !isOpen">
+            <div margin-bottom *ngIf = "store.distanceFromUser > 4 || !isOpen || !store.hasAvailability">
               <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="createBooking(store)">Reservar</button>
             </div>
             <div margin-bottom  *ngIf = "store.distanceFromUser <= 4 && isOpen && store.hasAvailability == true && canIopen">
