@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AngularFirestoreCollection, AngularFirestore } from "angularfire2/firestore";
+import { AngularFirestore } from "angularfire2/firestore";
 import { NotificationUser } from "../../models/notificationUser";
 
 /*
