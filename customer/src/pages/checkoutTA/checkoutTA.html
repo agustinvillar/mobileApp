@@ -32,13 +32,13 @@
           <ion-item>
             <ion-label *ngIf="!this.isBooking" stacked><ion-icon name="clock">  </ion-icon>&nbsp; Selecciona el horario para retiro del pedido</ion-label>
             <ion-label *ngIf="this.isBooking" stacked><ion-icon name="clock">  </ion-icon>&nbsp; Hora de la Reserva: </ion-label>
-            <ion-datetime class="pull-right text-1xPrimary" displayFormat="HH:mm"
+            <ion-datetime class="pull-right text-1xPrimary" displayFormat="HH:mm" [min]="getMinTime()" 
             *ngIf="!this.isBooking"
             [(ngModel)]="orderHour"
-            doneText ="Aceptar"
+            doneText ="Aceptar" 
             cancelText ="Cancelar" required
             ></ion-datetime>
-            <ion-datetime  *ngIf="this.isBooking" class="pull-right text-1xPrimary" displayFormat="HH:mm"
+            <ion-datetime  *ngIf="this.isBooking" class="pull-right text-1xPrimary" displayFormat="HH:mm" [min]="getMinTime()" 
             [(ngModel)]="orderHour"
             doneText ="Aceptar"
             cancelText ="Cancelar" required
