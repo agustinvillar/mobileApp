@@ -114,7 +114,7 @@ export class TableOpeningLandingPage {
   }
 
   mozo(){
-    this.tableProvider.askForWaiter(this.tableOpeningFamily);
+    this.tableProvider.askForWaiter();
     Swal({
     title: 'Solicitud de Mozo',
     type: 'info',
@@ -225,7 +225,7 @@ checkIfPendingOrders(tableOpening:TableOpening){
         await this.orderProvider.updateStatus(order.id, "cancelado");
       }
     }
-    this.tableProvider.setTableOpeningTotalToPay(this.tableOpened);
+    this.tableProvider.setTableOpeningTotalToPay(this.tableOpened,0);
   }
 
   presentNoConsumptionSwal(){

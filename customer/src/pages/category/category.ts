@@ -73,7 +73,7 @@ export class CategoryPage {
   }
 
   mozo(){
-    this.tableProvider.askForWaiter(this.tableOpeningFamily);
+    this.tableProvider.askForWaiter();
     Swal({
     title: 'Solicitud Mozo',
     type: 'info',
