@@ -176,7 +176,7 @@ giveOptions(store){
 
 
   openTable(store) {
-    if(this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime()){
+    if(this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store)){
         this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false, table:null});
     }else{
       Swal({
