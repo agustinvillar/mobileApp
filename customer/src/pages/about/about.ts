@@ -8,6 +8,7 @@ import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
+import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { MapPage } from '../map/map';
 import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
@@ -41,9 +42,10 @@ export class AboutPage {
 
   public map: any;
 
-  constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,public alertCtrl: AlertController,
-
-    private geolocation: Geolocation, public cartProvider: CartProvider, storeProvider: StoreProvider, public userProvider: UserProvider,) {
+  constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,
+    public alertCtrl: AlertController,private geolocation: Geolocation, 
+    public cartProvider: CartProvider, storeProvider: StoreProvider, public userProvider: UserProvider
+    ,public commonCodeProvider:CommonCodeProvider) {
       this.store = this.navParams.get('store');
       this.user = this.navParams.get('user');
       if (this.user == null || this.user == undefined){
@@ -51,12 +53,12 @@ export class AboutPage {
       }
       this.cart = this.cartProvider.get();
 
-      this.canIopen = this.checkifCurrentTimeIsBeforeRestaurantMarginTime();
-      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+      this.canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store);
+      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes) && this.canIopen;
       if(this.store.secondShift){
-        this.isOpen =  this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses);
+        this.isOpen =  (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses)) && this.canIopen;
       }
-      this.isCloseDayCalendar = this.checkIfTodayIsClosedDayCalendar();
+      this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
       this.checkTakeAwayAvailability();
 
       this.geolocation.getCurrentPosition().then((resp) => {
@@ -67,38 +69,7 @@ export class AboutPage {
       });
     }
 
-  checkifCurrentTimeIsBeforeRestaurantMarginTime(){
-    var rightNow = moment();
-    rightNow = moment(rightNow, "HH:mm");
-    var endTime = moment(this.store.closes, "hh:mm");
-    var startTime = moment(this.store.open, "hh:mm");
-    if(!this.store.openTableMargin){
-      this.store.openTableMargin = 60;
-    }
-    var resultOpen2 = -1;
-    var resultEnd2 =-1;
-    if(this.store.secondShift){
-      var endTime2 = moment(this.store.secondCloses, "hh:mm");
-      var startTime2 = moment(this.store.secondOpen, "hh:mm");
-
-      var maxTime2 = endTime2.subtract(this.store.openTableMargin, 'minutes');
-      resultOpen2 = rightNow.diff(startTime2, 'minutes', true);
-      resultEnd2 = maxTime2.diff(rightNow, 'minutes', true);
-
-      if(this.store.secondCloses<this.store.secondOpen){
-        endTime2.add(1, 'day');
-      }
-    }
-    if(this.store.closes<this.store.open){
-      endTime.add(1, 'day');
-    }
-    
-    var maxTime = endTime.subtract(this.store.openTableMargin, 'minutes');
-    var resultOpen =  rightNow.diff(startTime, 'minutes', true);
-    var resultEnd = maxTime.diff(rightNow, 'minutes', true);
-    
-    return (resultOpen> 0 && resultEnd >0) || (resultOpen2 > 0 && resultEnd2 > 0);
-  }
+  
 
   bookmark(){
     if (this.store.isFav){
@@ -149,30 +120,9 @@ checkTakeAwayAvailability(){
 this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
 }
 
-  checkIfTodayIsClosedDayCalendar(){
-    let now = moment();
-    let dif;
-    if(this.store.closedDays && this.store.closedDays.length != 0){
-      for(let mom of this.store.closedDays){
-        dif = now.diff(mom, 'hours');
-        if(now.isSame(mom, 'day')){
-          return false;
-        }
-      }
-    }
-    return true;
-  }
 
     storeIsOpen(open, close) {
-      if (this.store.open == null || this.store.closes == null ){
-        return false;
-      }
-
-      let now = moment();
-      let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-      if(!this.store.availability ||  !this.checkIfTodayIsClosedDayCalendar()){
-        return false;
-      }else if(this.store.open24Hours){
+      if(this.store.open24Hours){
         this.isOpen = true;
         this.canIopen = true;
         this.openText = "24 horas";
@@ -184,11 +134,7 @@ this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
       }else{
         this.openText = this.store.open +"h a "+ this.store.closes+"h";
       }
-      let beginningTime = moment(open,"HH:mm");
-      let endTime = moment(close,"HH:mm");
-      let currentTime = moment(currentTimeString,"HH:mm");
-      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
-      
+      return this.commonCodeProvider.storeIsOpen(open, close,this.store);
     }
 
   createBooking(store) {
@@ -230,7 +176,7 @@ giveOptions(store){
 
 
   openTable(store) {
-    if(this.checkifCurrentTimeIsBeforeRestaurantMarginTime()){
+    if(this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime()){
         this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false, table:null});
     }else{
       Swal({

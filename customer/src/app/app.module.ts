@@ -45,6 +45,7 @@ import { NotificationProvider } from "../providers/notification/notification";
 import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
+import {CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 
 // import pages
@@ -262,6 +263,7 @@ export const firebaseConfig = {
     PaymentProvider,
     ChatProvider,
     NotificationUserProvider,
+    CommonCodeProvider,
     Geolocation,
     WheelSelector,
     Push,

@@ -9,6 +9,7 @@ import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CategoryProvider } from "../../providers/category/category";
+import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { MapPage } from '../map/map';
 import { User } from "../../models/user";
 import { BookingInstance } from "../../models/BookingInstance";
@@ -127,7 +128,7 @@ export class HomePage {
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
     public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
-     private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController) {
+     private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,public commonCodeProvider:CommonCodeProvider) {
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
@@ -161,14 +162,11 @@ export class HomePage {
         }
 
           loading.dismiss();
-          let loadingResto = this.loadingCtrl.create({
-            content: 'Cargando Restaurantes...'
-          });
-          loadingResto.present();
+
           this.geolocation.getCurrentPosition().then((resp) => {
             this.user.lat = resp.coords.latitude;
             this.user.long = resp.coords.longitude;
-            this.initializeItems(storeProvider, this.staticCategoryProvider, loadingResto);
+            this.initializeItems(storeProvider, this.staticCategoryProvider, undefined);
           });
         
     }
@@ -177,7 +175,7 @@ export class HomePage {
       let store:any;
       this.storeProvider.get(table.storeId).take(1).subscribe( store => {
         if(this.getIfOpen(store)){
-        let result = this.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
+        let result = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
         this.geolocation.getCurrentPosition().then((resp) => {
           let lat = resp.coords.latitude;
           let long = resp.coords.longitude;
@@ -269,52 +267,10 @@ export class HomePage {
     setFilteredItems() {
       this.items = this.storeProvider.filterItems(this.searchTerm);
     }
-    checkIfTodayIsClosedDayCalendar(store){
-      let now = moment();
-      let dif;
-      if(store.closedDays && store.closedDays.length != 0){
-        for(let mom of store.closedDays){
-          if(now.isSame(mom, 'day')){
-            return false;
-          }
-        }
-      }
-      return true;
-    }
 
     storeIsOpen(open, close, store) {
-
-      if (open == null || close == null ){
-        return false;
-      }
-      if(!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)){
-        return false;
-      }
-      
-      let now = moment();
-      let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-     
-      let beginningTime = moment(open,"HH:mm");
-      let endTime = moment(close,"HH:mm");
-      let currentTime = moment(currentTimeString,"HH:mm");
-
-      let splittedCurrentTime = currentTimeString.split(':')[0];
-      let splitedEndTime = close.split(':')[0];
-
-      if (Number(splitedEndTime) < 6 ){
-        if (Number(splittedCurrentTime)>6)
-        {
-          return (beginningTime.isBefore(currentTime));
-        }
-        else
-        {
-          return currentTime.isBefore(endTime);
-        }
-      }
-      else
-      {
-        return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
-      }
+      return this.commonCodeProvider.storeIsOpen(open,close,store);
+    
     }
 
     filterByFav(){
@@ -470,42 +426,6 @@ export class HomePage {
         // let storeLatLng = {lat: this.stores[key].lat, lng: this.stores[key].long};
         //bring favorites
         this.calculateBookingHours(store);
-      }
-
-
-
-      checkifCurrentTimeIsBeforeRestaurantMarginTime(store: Store){
-        var rightNow = moment();
-        rightNow = moment(rightNow, "HH:mm");
-        var endTime = moment(store.closes, "hh:mm");
-        var startTime = moment(store.open, "hh:mm");
-        if(!store.openTableMargin){
-          store.openTableMargin = 60;
-        }
-        var resultOpen2 = -1;
-        var resultEnd2 =-1;
-        if(store.secondShift){
-          var endTime2 = moment(store.secondCloses, "hh:mm");
-          var startTime2 = moment(store.secondOpen, "hh:mm");
-
-          var maxTime2 = endTime2.subtract(store.openTableMargin, 'minutes');
-          resultOpen2 = rightNow.diff(startTime2, 'minutes', true);
-          resultEnd2 = maxTime2.diff(rightNow, 'minutes', true);
-
-          if(store.secondCloses<store.secondOpen){
-            endTime2.add(1, 'day');
-          }
-        }
-        if(store.closes<store.open){
-          endTime.add(1, 'day');
-        }
-        
-        
-        var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
-        var resultOpen =  rightNow.diff(startTime, 'minutes', true);
-        var resultEnd = maxTime.diff(rightNow, 'minutes', true);
-        
-        return (resultOpen> 0 && resultEnd >0) || (resultOpen2 > 0 && resultEnd2 > 0);
       }
 
       calculateBookingHours(store: Store){
@@ -681,10 +601,12 @@ export class HomePage {
           if(store.open24Hours){
             return true;
           }else{
+            let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
+            let firstShift =  this.storeIsOpen(store.open, store.close, store);
             if(store.secondShift){
-              return this.storeIsOpen(store.open, store.close, store) || this.storeIsOpen(store.secondOpen, store.secondCloses,store);
+              return canIopen && (this.storeIsOpen(store.open, store.closes, store) || this.storeIsOpen(store.secondOpen, store.secondCloses,store));
             }else{ 
-              return this.storeIsOpen(store.open, store.close, store);
+              return canIopen && this.storeIsOpen(store.open, store.closes, store);
             }
           }
       }
