@@ -164,15 +164,7 @@
             <div *ngIf="store.culteryPrice" class="text-about">${{ store.culteryPrice }}</div>
             <br>
             <div class="scrollist">
-                <ion-icon name="people" color="primary"> </ion-icon><a>Servicio 1</a>
-                <ion-icon name="cash" color="primary"> </ion-icon><a>Servicio 2</a>
-                <ion-icon name="happy" color="primary"> </ion-icon><a>Servicio 3</a>
-                <ion-icon name="logo-usd" color="primary"> </ion-icon><a>Servicio 4</a>
-                <ion-icon name="card" color="primary"> </ion-icon><a>Servicio 5</a>
-                <ion-icon name="ios-clock-outline" color="primary"> </ion-icon><a>Servicio 6</a>
-                <ion-icon name="ios-heart-outline" color="primary"> </ion-icon><a>Servicio 7</a>
-                <ion-icon name="ios-pizza-outline" color="primary"> </ion-icon><a>Servicio 8</a>
-                <ion-icon name="ios-restaurant-outline" color="primary"> </ion-icon><a>Servicio 9</a>
+              <a *ngFor="let serv of store.services"><ion-icon name="checkmark-circle-outline"></ion-icon>{{serv}}</a>
               </div>
             <!-- <div>
                 <ion-scroll class="myItemContainer3" scrollX="true" style="height: 40px; border-radius: 30px; color: orangered; border-color: orangered;">
