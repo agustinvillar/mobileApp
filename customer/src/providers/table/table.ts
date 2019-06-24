@@ -222,7 +222,6 @@ export class TableProvider {
   //create new booking
   registerTableOpening(store: Store, tableOpening: TableOpening) {
     tableOpening.totalToPay = 0;
-    tableOpening.waiterNeeded = false;
     let data = JSON.parse(JSON.stringify(tableOpening));
 
     return this.afs.collection<TableOpening>('tableOpenings').add(data)
@@ -236,7 +235,6 @@ export class TableProvider {
 
   registerTableOpeningFamily(store: Store, tableOpening: TableOpening, tableOpeningFamily: TableOpeningFamily) {
     tableOpening.totalToPay = 0;
-    tableOpening.waiterNeeded = false;
     let data;
     this.storeProvider.currentStore = store;
    
