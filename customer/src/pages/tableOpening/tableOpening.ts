@@ -44,6 +44,7 @@ export class TableOpeningPage {
   simpleColumns : any;
   tableOpenClicked: boolean;
   openTableClicked: boolean;
+  openText:string;
 
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
