@@ -89,6 +89,17 @@ ion-scroll {
   }
 }
 
+ion-scroll2{
+  height:200px;
+  width:100%;
+  background-color: black;
+  div {
+    div {
+      height: 100%;
+    }
+  }
+}
+
 .searchbar-input-container {
   border-bottom: 1px solid #f14c13;
 }
@@ -112,6 +123,21 @@ ion-scroll {
     width: 60px;
   }
 }
+.myItemContainer3{
+  height: 100%;
+  display: flex;
+  align-items: center;
+  //margin-top: 4px;
+  ion-chip {
+    margin: 0px 5px 0px 5px;
+  }
+  background-color: rgba(0, 0, 0, 0.4);
+  border: 1px solid;
+  border-color: orangered;
+  font-size: 2em;
+  color: orangered;
+}
+
 .myItem{
   background-color: #595959;
   display: inline-block !important;
