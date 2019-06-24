@@ -20,7 +20,7 @@ export class CommonCodeProvider {
     let dif;
     if(store.closedDays && store.closedDays.length != 0){
       for(let mom of store.closedDays){
-        if(now.isSame(mom.day, 'day')){
+        if(now.format("YYYY-MM-DD") == moment(mom).format("YYYY-MM-DD")){
           return false;
         }
       }

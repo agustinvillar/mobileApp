@@ -58,9 +58,9 @@ export class TableOpeningPage {
     this.myDate = currentTime;
     this.openTableClicked = false;
 
-    this.isOpen = this.commonCodeProvider.storeIsOpen(this.store.open, this.store.closes,this.store);
+    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
     if(this.store.secondShift){
-      this.isOpen =  (this.isOpen || this.commonCodeProvider.storeIsOpen(this.store.secondOpen, this.store.secondCloses,this.store));
+      this.isOpen =  (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses));
     }
     this.freeTables = storeProvider.getFreeTablesComplete(this.store);
     this.tableOpenClicked= false;
@@ -88,6 +88,22 @@ export class TableOpeningPage {
     }
     this.cart = this.cartProvider.get();
 
+  }
+
+
+  storeIsOpen(open, close) {
+    if(this.store.open24Hours){
+      this.isOpen = true;
+      this.openText = "24 horas";
+      return true;
+    }
+
+    if(this.store.secondShift){
+      this.openText = this.store.open +"h a "+ this.store.closes+"h y de "+this.store.secondOpen +"h a "+ this.store.secondCloses+"h";
+    }else{
+      this.openText = this.store.open +"h a "+ this.store.closes+"h";
+    }
+    return this.commonCodeProvider.storeIsOpen(open, close, this.store);
   }
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store){
@@ -120,6 +136,7 @@ export class TableOpeningPage {
         this.openTable(store);
       }
 }
+
   // shows resto details
   openTable(store) {
      if(this.currentTable){
