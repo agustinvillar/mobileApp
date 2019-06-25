@@ -235,7 +235,7 @@ export class TableProvider {
 
   registerTableOpeningFamily(store: Store, tableOpening: TableOpening, tableOpeningFamily: TableOpeningFamily) {
     tableOpening.totalToPay = 0;
-    tableOpeningFamily.waiterNeeded = false;
+
     let data;
     this.storeProvider.currentStore = store;
    
@@ -244,6 +244,7 @@ export class TableProvider {
       if (tableOpeningFamily != null) {
         tableOpeningFamily =  this.getTableFamilyFromId(tableOpeningFamily.id).take(1).subscribe( res => {
           tableOpeningFamily = res;
+          tableOpeningFamily.waiterNeeded = false;
           tableOpeningFamily.tableOpenings[tableOpeningFamily.tableOpenings.length] =
           { tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, userName: this.userName, totalToPay: 0};  
           let alreadyInList = false;
