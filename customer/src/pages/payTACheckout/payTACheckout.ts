@@ -88,47 +88,66 @@ export class PayTACheckoutPage {
       alert.present();
       return false;
     }
-    this.presentLoadingText();
-    console.log('voy a grabar take away ', this.takeAwayOpening);
-
-    if (this.promotionalCode != undefined){
-      this.takeAwayOpening.discountAmmount = this.discountAmmount;
-
-      this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
-      this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
-      this.takeAwayOpening.offerCupon = this.promotionalCode;
-
+    if(this.user.debt != 0){
+      Swal({
+        title: '<strong>Deuda Encontrada</strong>',
+        type: 'info',
+        html:'Usted cuenta con una deuda pendiente de ' + this.user.debt + '$. De continuar se le cobrará el cargo antes mencionado'+
+        '<br><br><div class="swalButtonContainer"><button id="btnCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+        '<button id="btnContinue" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar con el Pedido' + '</button><br></div>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn = document.getElementById("btnCancel");
+      btn.addEventListener("click", (e:Event) => {
+        Swal.close();
+        this.nav.push(HomePage);
+      });
+      let btn2 = document.getElementById("btnContinue");
+      btn2.addEventListener("click", (e:Event) =>{
+        Swal.close();
+        this.presentLoadingText();
+        console.log('voy a grabar take away ', this.takeAwayOpening);
+    
+        if (this.promotionalCode != undefined){
+          this.takeAwayOpening.discountAmmount = this.discountAmmount;
+    
+          this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
+          this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
+          this.takeAwayOpening.offerCupon = this.promotionalCode;
+    
+        }
+        else{
+          this.takeAwayOpening.discountAmmount = 0;
+          this.takeAwayOpening.subTotal = this.totalToPay;
+          this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
+        }
+    
+        this.takeAwayOpening.payMethod = this.payMethod;
+        this.takeAwayOpening.storeLogoImage = this.store.logoImage;
+        // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
+        this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening)
+        .then((resp) => {
+    
+          console.log(this.bookingId);
+          this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId);
+        })
+        .then((res) => {
+            this.cartProvider.emptyCart();
+        })
+        .then((res) => {
+            (this.paymentProvider.addTA(this.user, this.takeAwayOpening));
+        })
+        .then((res) => {
+            this.removePromotionalCode();
+            this.presentPaymentConfirmation();
+            this.nav.setRoot(HomePage);
+          });
+      });
     }
-    else{
-      this.takeAwayOpening.discountAmmount = 0;
-      this.takeAwayOpening.subTotal = this.totalToPay;
-      this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
-    }
-
-    this.takeAwayOpening.payMethod = this.payMethod;
-    this.takeAwayOpening.storeLogoImage = this.store.logoImage;
-    // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
-    this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening)
-    .then((resp) => {
-
-      console.log(this.bookingId);
-      this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId);
-    })
-    .then((res) => {
-        this.cartProvider.emptyCart();
-    })
-    .then((res) => {
-        (this.paymentProvider.addTA(this.user, this.takeAwayOpening));
-    })
-    .then((res) => {
-      this.removePromotionalCode();
-      this.presentPaymentConfirmation();
      // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
      //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
-      this.nav.setRoot(HomePage);
-    });
-  }
-
+}
   backToStart(){
     this.nav.setRoot(HomePage);
   }
