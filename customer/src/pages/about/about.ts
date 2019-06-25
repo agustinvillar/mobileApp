@@ -116,9 +116,9 @@ export class AboutPage {
       this.nav.pop();
    }
   }
-checkTakeAwayAvailability(){
-this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
-}
+      checkTakeAwayAvailability(){
+      this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
+      }
 
 
     storeIsOpen(open, close) {

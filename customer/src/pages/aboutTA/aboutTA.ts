@@ -22,13 +22,15 @@ export class AboutTAPage {
   // working days
   store: any;
   isOpen : boolean = true;
+  openText: string;
   public map: any;
 
   constructor(public nav: NavController,public navParams: NavParams,public commonCodeProvider:CommonCodeProvider) {
     this.store = this.navParams.get('store');
-    this.isOpen = commonCodeProvider.storeIsOpen(this.store.open, this.store.closes,this.store);
+
+    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes,this.store);
     if(this.store.secondShift){
-      this.isOpen =  this.isOpen ||commonCodeProvider.storeIsOpen(this.store.secondOpen, this.store.secondCloses,this.store);
+      this.isOpen =  this.isOpen ||this.storeIsOpen(this.store.secondOpen, this.store.secondCloses,this.store);
     }
     // this.initializeMap();
   }
@@ -38,7 +40,21 @@ export class AboutTAPage {
     // console.log('inicializo mapa');
     this.initializeMap();
   }
+ storeIsOpen(open, close) {
+      if(this.store.open24Hours){
+        this.isOpen = true;
+        this.canIopen = true;
+        this.openText = "24 horas";
+        return true;
+      }
 
+      if(this.store.secondShift){
+        this.openText = this.store.open +"h a "+ this.store.closes+"h y de "+this.store.secondOpen +"h a "+ this.store.secondCloses+"h";
+      }else{
+        this.openText = this.store.open +"h a "+ this.store.closes+"h";
+      }
+      return this.commonCodeProvider.storeIsOpen(open, close,this.store);
+    }
 
 
   // shows resto details
