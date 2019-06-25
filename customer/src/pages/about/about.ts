@@ -15,6 +15,7 @@ import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 import {Observable} from 'rxjs';
 declare var google: any;
 import Swal from 'sweetalert2'
+import { BookingOpeningPage } from '../bookingOpening/bookingOpening';
 declare let swal: any;
 
 
@@ -336,4 +337,36 @@ giveOptions(store){
       showServices(){
         this.hideServices = !this.hideServices;
       }
+    giveQueueOptions(){
+        Swal({
+          title: '<strong>Restaurante Lleno</strong>',
+          type: 'info',
+          html:'Lamentablemente actualmente el restaurante esta lleno, quiere que sea agregado a la cola o reservar a futuro?'+
+          '<br><br><div class="swalButtonContainer"><button id="btnQueue" type="button" role="button"" class="customSwalBtnRed">' + 'Ponerme en cola' + '</button>' +
+          '<button id="btnBook" type="button" role="button" class="customSwalBtnGreen" >' + 'Reservar' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn = document.getElementById('btnQueue');
+        btn.addEventListener("click", (e: Event) =>{
+          this.user.subscribed = true;
+          Swal({
+            title: "Agregado Correctamente a Lista de Espera",
+            type: "info",
+            html:'Recibirá una notificacion una vez que el restaurante tenga algun lugar libre!'+
+            '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+            showCancelButton: false,
+            showConfirmButton: false
+        });
+        let btn3 = document.getElementById("btnAccept");
+        btn3.addEventListener("click", (e:Event) =>{
+          Swal.close();
+        })
+        });
+        let btn2 = document.getElementById('btnBook');
+        btn2.addEventListener("click", (e: Event) =>{
+          this.nav.push(BookingCreationPage, {store: this.store});
+          Swal.close();
+        });
+    }
 }
