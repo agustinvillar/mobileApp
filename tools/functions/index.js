@@ -473,7 +473,7 @@ exports.bookingDelete = functions.firestore.document('bookings/{bookingId}').onD
 
 
 // listen for new order created then calculate order value
-exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpeningId}').onCreate(function (event) {
+exports.tableOpeningFamily = functions.firestore.document('tableOpeningFamily/{tableOpeningFamilyId}').onCreate(function (event) {
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();
   var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.storeId);
@@ -504,7 +504,7 @@ exports.tableFamilyUpdate = functions.firestore.document('tableOpeningFamily/{ta
   const previousValue = event.data.previous.data();
   var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.storeId);
 
-  if(!previousValue.waiterNeeded && original.waiterNeeded){
+  if(previousValue && !previousValue.waiterNeeded && original.waiterNeeded){
     notificationBadgesDocRef.get().then(doc => {
     
       let val = 1;
