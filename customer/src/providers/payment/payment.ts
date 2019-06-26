@@ -24,7 +24,7 @@ export class PaymentProvider {
   }
 
 
-  add(user: User, tableOpening: TableOpening, rut: string) {
+  add(user: User, tableOpening: TableOpening, rut: string, debt:number) {
 
     let now = moment();
     let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
@@ -39,7 +39,8 @@ export class PaymentProvider {
           payMethod : tableOpening.payMethod,
           paymentDate: createdAt,
           rut:rut,
-          type: "tableOpening"
+          type: "tableOpening",
+          debt: debt
         })
         .catch((err) => {
             console.log(err.message);

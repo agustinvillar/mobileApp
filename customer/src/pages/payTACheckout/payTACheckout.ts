@@ -120,7 +120,7 @@ export class PayTACheckoutPage {
         else{
           this.takeAwayOpening.discountAmmount = 0;
           this.takeAwayOpening.subTotal = this.totalToPay;
-          this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
+          this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal + this.user.debt;
         }
     
         this.takeAwayOpening.payMethod = this.payMethod;
@@ -141,9 +141,50 @@ export class PayTACheckoutPage {
         .then((res) => {
             this.removePromotionalCode();
             this.presentPaymentConfirmation();
+            this.user.debt=0;
+            this.userProvider.update(this.user);
             this.nav.setRoot(HomePage);
           });
       });
+    }
+    else{
+      this.presentLoadingText();
+      console.log('voy a grabar take away ', this.takeAwayOpening);
+  
+      if (this.promotionalCode != undefined){
+        this.takeAwayOpening.discountAmmount = this.discountAmmount;
+  
+        this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
+        this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
+        this.takeAwayOpening.offerCupon = this.promotionalCode;
+  
+      }
+      else{
+        this.takeAwayOpening.discountAmmount = 0;
+        this.takeAwayOpening.subTotal = this.totalToPay;
+        this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
+      }
+  
+      this.takeAwayOpening.payMethod = this.payMethod;
+      this.takeAwayOpening.storeLogoImage = this.store.logoImage;
+      // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
+      this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening)
+      .then((resp) => {
+  
+        console.log(this.bookingId);
+        this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId);
+      })
+      .then((res) => {
+          this.cartProvider.emptyCart();
+      })
+      .then((res) => {
+          (this.paymentProvider.addTA(this.user, this.takeAwayOpening));
+      })
+      .then((res) => {
+          this.removePromotionalCode();
+          this.presentPaymentConfirmation();
+          this.nav.setRoot(HomePage);
+        });
     }
      // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
      //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
