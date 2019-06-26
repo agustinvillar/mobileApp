@@ -28,9 +28,9 @@ export class AboutTAPage {
   constructor(public nav: NavController,public navParams: NavParams,public commonCodeProvider:CommonCodeProvider) {
     this.store = this.navParams.get('store');
 
-    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes,this.store);
+    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
     if(this.store.secondShift){
-      this.isOpen =  this.isOpen ||this.storeIsOpen(this.store.secondOpen, this.store.secondCloses,this.store);
+      this.isOpen =  this.isOpen ||this.storeIsOpen(this.store.secondOpen, this.store.secondCloses);
     }
     // this.initializeMap();
   }
@@ -43,7 +43,6 @@ export class AboutTAPage {
  storeIsOpen(open, close) {
       if(this.store.open24Hours){
         this.isOpen = true;
-        this.canIopen = true;
         this.openText = "24 horas";
         return true;
       }
