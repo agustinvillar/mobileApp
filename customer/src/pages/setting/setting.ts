@@ -8,6 +8,9 @@ import { HomePage } from "../home/home";
 import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
+import { Cart } from '../../models/cart';
+import { CartProvider } from '../../providers/cart/cart';
+import { CartPage } from '../cart/cart';
 declare let swal: any;
 
 
@@ -22,10 +25,12 @@ declare let swal: any;
   templateUrl: 'setting.html'
 })
 export class SettingPage {
+  cart: Cart;
   user: User;
   payMethod: Array<string>;
 
-  constructor(public nav: NavController, public userProvider: UserProvider,public loadingCtrl: LoadingController, public toastCtrl: ToastController) {
+  constructor(public nav: NavController, public userProvider: UserProvider,public loadingCtrl: LoadingController, public toastCtrl: ToastController,
+    public cartProvider: CartProvider) {
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
       this.payMethod = [];
@@ -33,6 +38,33 @@ export class SettingPage {
       this.payMethod.push('************2324');
       console.log('met pago ', this.payMethod);
     })
+    this.cart = this.cartProvider.get();
+    if(this.cart.total > 0){
+      Swal({
+        title: '<strong>Tiene ordenes pendientes</strong>',
+        type: 'info',
+        html:'Debe completar las ordenes antes de salir de la pagina'+
+        '<br><br><div class="swalButtonContainer"><button id="btnSubNotiCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Salir' + '</button>' +
+        '<button id="btnSubNotiOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ver mis ordenes' + '</button><br></div>',
+        showCancelButton: false,
+        showConfirmButton: false,
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+      });
+      let btn = document.getElementById("btnSubNotiOk");
+      btn.addEventListener("click", (e:Event) => {
+        this.nav.push(CartPage).then(cart =>{
+          this.cartProvider.get();
+        })
+        Swal.close();
+      });
+      let btn2 = document.getElementById("btnSubNotiCancel");
+      btn2.addEventListener("click", (e:Event) =>{
+        this.cartProvider.emptyCart();
+        this.nav.setRoot(HomePage);
+        Swal.close();
+      });
+    }
   }
 
   addCreditCard(){

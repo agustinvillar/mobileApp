@@ -12,6 +12,12 @@ import { TableOpening } from "../../models/tableOpening";
 import { Bookings } from "../../models/bookings";
 import { UserProvider } from "../../providers/user/user";
 import { CategoriesPage } from '../categories/categories';
+import { Cart } from '../../models/cart';
+import { HomePage } from '../home/home';
+import { CartPage } from '../cart/cart';
+import { CartProvider } from '../../providers/cart/cart';
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 
 /*
@@ -31,9 +37,12 @@ export class SelectBookingPage {
   stores: any;
   user: any;
   tablesOpened: Array<TableOpening>;
+  cart: Cart;
+  gotOut: boolean;
 
   constructor(public nav: NavController, public bookingsProvider: BookingProvider,public alertController: AlertController,
-    public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider) {
+    public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider,
+    public cartProvider: CartProvider) {
       this.user = userProvider.getCurrentUser();
       if (this.user.hasTableOpened){
         tableProdiver.allTheOpenings().subscribe(snapshot => {
@@ -53,6 +62,34 @@ export class SelectBookingPage {
     setTimeout(function(){
       console.log(this.bookings);
     }, 2000);
+    this.cart = this.cartProvider.get();
+    if(this.cart.total > 0){
+      this.gotOut=true;
+      Swal({
+        title: '<strong>Tiene ordenes pendientes</strong>',
+        type: 'info',
+        html:'Debe completar las ordenes antes de salir de la pagina'+
+        '<br><br><div class="swalButtonContainer"><button id="btnSubNotiCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Salir' + '</button>' +
+        '<button id="btnSubNotiOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ver mis ordenes' + '</button><br></div>',
+        showCancelButton: false,
+        showConfirmButton: false,
+        allowEscapeKey: false,
+        allowOutsideClick: false,
+      });
+      let btn = document.getElementById("btnSubNotiOk");
+      btn.addEventListener("click", (e:Event) => {
+        this.nav.push(CartPage).then(cart =>{
+          this.cartProvider.get();
+        })
+        Swal.close();
+      });
+      let btn2 = document.getElementById("btnSubNotiCancel");
+      btn2.addEventListener("click", (e:Event) =>{
+        this.cartProvider.emptyCart();
+        this.nav.setRoot(HomePage);
+        Swal.close();
+      });
+    }
 
   }
 

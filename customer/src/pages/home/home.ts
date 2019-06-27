@@ -27,6 +27,10 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 declare let swal: any;
 import { FiltersPage } from '../filters/filters';
 import { TableOpeningPage } from '../tableOpening/tableOpening';
+import { Cart } from '../../models/cart';
+import { CartProvider } from '../../providers/cart/cart';
+import { OrdersPage } from '../orders/orders';
+import { CartPage } from '../cart/cart';
 
 
 /*
@@ -51,6 +55,7 @@ export class HomePage {
 
   photoUndefined = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/mesa-restaurante-porta.jpg?alt=media&token=17990de5-5b71-4b33-b861-87b5503a3577";
 
+  cart: Cart;
   filtered: string = "";
   filteredName: string = "";
   // list of restaurant
@@ -122,22 +127,19 @@ export class HomePage {
   restaurantfilterButtonColor : string = '#ffa07a';
   restaurantfilterButtonTextColor : string = '#ffffff';
   noStoresInList: boolean = false;
+  store: any;
 
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
     public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
-     private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController) {
+     private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController, public cartProvider: CartProvider) {
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
-
+      this.nav.pop();
       loading.present();
-
-      
-
       this.user = userProvider.getCurrentUser();
-     
       //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
 
       this.staticStoreProvider = storeProvider;
@@ -169,10 +171,35 @@ export class HomePage {
             this.user.lat = resp.coords.latitude;
             this.user.long = resp.coords.longitude;
             this.initializeItems(storeProvider, this.staticCategoryProvider, loadingResto);
+          }).then(asd =>{
+            this.cart = this.cartProvider.get();
+            if(this.cart.total > 0){
+              Swal({
+                title: '<strong>Tiene ordenes pendientes</strong>',
+                type: 'info',
+                html:'Debe completar las ordenes antes de salir de la pagina'+
+                '<br><br><div class="swalButtonContainer"><button id="btnSubNotiCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Salir' + '</button>' +
+                '<button id="btnSubNotiOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ver mis ordenes' + '</button><br></div>',
+                showCancelButton: false,
+                showConfirmButton: false,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+              });
+              let btn = document.getElementById("btnSubNotiOk");
+              btn.addEventListener("click", (e:Event) => {
+                this.nav.push(CartPage);
+                Swal.close();
+              });
+              let btn2 = document.getElementById("btnSubNotiCancel");
+              btn2.addEventListener("click", (e:Event) =>{
+                this.cartProvider.emptyCart();
+                this.nav.setRoot(HomePage);
+                Swal.close();
+              });
+            }
           });
-        
-    }
 
+}
     openTable(table){
       let store:any;
       this.storeProvider.get(table.storeId).take(1).subscribe( store => {

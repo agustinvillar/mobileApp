@@ -7,6 +7,10 @@ import { OfferCupon } from "../../models/offerCupon";
 import { UserProvider } from "../../providers/user/user";
 import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
 import Swal from 'sweetalert2'
+import { Cart } from '../../models/cart';
+import { CartProvider } from '../../providers/cart/cart';
+import { CartPage } from '../cart/cart';
+import { HomePage } from '../home/home';
 declare let swal: any;
 
 
@@ -28,10 +32,11 @@ export class OfferPage {
   userCupons:Array<OfferCupon>;
   fromCheckout:boolean = false;
   selectedCupon : OfferCupon;
+  cart: Cart;
 
   constructor(public nav: NavController, public itemProvider: ItemProvider, public userProvider: UserProvider,
     public offerCuponProvider: OfferCuponProvider, private alertController: AlertController,public viewCtrl: ViewController,
-    public navParams: NavParams, public loadingCtrl: LoadingController) {
+    public navParams: NavParams, public loadingCtrl: LoadingController, public cartProvider: CartProvider) {
     offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
     this.user = userProvider.getCurrentUser();
     this.userCupons = this.user.offerCupons;
@@ -40,6 +45,33 @@ export class OfferPage {
     }
     this.fromCheckout = this.navParams.get('fromCheckout');
     console.log('cupon seleccionado ', this.selectedCupon);
+    this.cart = this.cartProvider.get();
+    if(this.cart.total > 0){
+      Swal({
+        title: '<strong>Tiene ordenes pendientes</strong>',
+        type: 'info',
+        html:'Debe completar las ordenes antes de salir de la pagina'+
+        '<br><br><div class="swalButtonContainer"><button id="btnSubNotiCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Salir' + '</button>' +
+        '<button id="btnSubNotiOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ver mis ordenes' + '</button><br></div>',
+        showCancelButton: false,
+        showConfirmButton: false,
+        allowEscapeKey: false,
+        allowOutsideClick: false,
+      });
+      let btn = document.getElementById("btnSubNotiOk");
+      btn.addEventListener("click", (e:Event) => {
+        this.nav.push(CartPage).then(cart =>{
+          this.cartProvider.get();
+        })
+        Swal.close();
+      });
+      let btn2 = document.getElementById("btnSubNotiCancel");
+      btn2.addEventListener("click", (e:Event) =>{
+        this.cartProvider.emptyCart();
+        this.nav.setRoot(HomePage);
+        Swal.close();
+      });
+    }
   }
 
   removeCoupon()

@@ -12,6 +12,8 @@ import { MapPage } from '../map/map';
 import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
 import { Geolocation, Geoposition } from '@ionic-native/geolocation';
+import { HomePage } from '../home/home';
+import { CartPage } from '../cart/cart';
 import {Observable} from 'rxjs';
 declare var google: any;
 import Swal from 'sweetalert2'
@@ -62,6 +64,33 @@ export class AboutPage {
         let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
         this.store.distanceFromUser = this.financial(distanceCalulated);
       });
+      this.cart = this.cartProvider.get();
+      if(this.cart.total > 0){
+        Swal({
+          title: '<strong>Tiene ordenes pendientes</strong>',
+          type: 'info',
+          html:'Debe completar las ordenes antes de salir de la pagina'+
+          '<br><br><div class="swalButtonContainer"><button id="btnSubNotiCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Salir' + '</button>' +
+          '<button id="btnSubNotiOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ver mis ordenes' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false,
+          allowEscapeKey: false,
+          allowOutsideClick: false,
+        });
+        let btn = document.getElementById("btnSubNotiOk");
+        btn.addEventListener("click", (e:Event) => {
+          this.nav.push(CartPage).then(cart =>{
+            this.cartProvider.get();
+          })
+          Swal.close();
+        });
+        let btn2 = document.getElementById("btnSubNotiCancel");
+        btn2.addEventListener("click", (e:Event) =>{
+          this.cartProvider.emptyCart();
+          this.nav.setRoot(HomePage);
+          Swal.close();
+        });
+      }
     }
 
   checkifCurrentTimeIsBeforeRestaurantMarginTime(){
