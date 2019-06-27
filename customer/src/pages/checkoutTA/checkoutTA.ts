@@ -33,7 +33,6 @@ export class CheckoutTAPage {
   address: any;
   guestComment: any;
   orderHour: string;
-  orderDate:string;
   store: any;
   userId: any;
   showCurrentTotal:number;
@@ -68,7 +67,6 @@ export class CheckoutTAPage {
     booking.get().then(doc => {
       this.orderHour = doc.data().bookingHour;
       let date = moment(doc.data().bookingDate, "DD-MM-YYYY HH:mm:ss");
-      this.orderDate = date.format('YYYY-MM-DD');
     }, e =>  {
       console.log('error con firebase', e)
     })
@@ -138,7 +136,6 @@ export class CheckoutTAPage {
         cart: this.cart,
         isBooking: this.isBooking,
         bookingRef: this.bookingRef,
-        orderDate: this.orderDate,
       });
     } else {
       this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);
@@ -147,7 +144,6 @@ export class CheckoutTAPage {
         takeAwayOpening: this.takeAwayOpening,
         cart: this.cart,
         bookingRef: this.bookingRef,
-        orderDate: null,
       });
     }
   }

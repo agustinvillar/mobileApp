@@ -61,6 +61,7 @@ export class CategoriesPage {
   }
 
   mozo(){
+    this.tableProdiver.askForWaiter();
       Swal({
       title: 'Solicitud Mozo',
       type: 'info',

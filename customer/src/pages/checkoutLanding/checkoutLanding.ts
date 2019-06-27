@@ -47,6 +47,7 @@ export class CheckoutLandingPage {
   }
 
   mozo(){
+    this.tableProvider.askForWaiter();
       Swal({
       title: 'Solicitud Mozo',
       type: 'info',

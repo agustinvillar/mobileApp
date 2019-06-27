@@ -66,10 +66,10 @@ export class TableProvider {
     });
   }
 
-  askForWaiter(tableOpening: TableOpening) {
-    tableOpening.waiterNeeded = true;
-    let data = JSON.parse(JSON.stringify(tableOpening));
-    return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
+  askForWaiter() {
+    this.currentTableFamily.waiterNeeded = true;
+    let data = JSON.parse(JSON.stringify(this.currentTableFamily));
+    return this.afs.doc('tableOpeningFamily/' + this.currentTableFamily.id).update(data);
   }
 
 
@@ -221,7 +221,6 @@ export class TableProvider {
   //create new booking
   registerTableOpening(store: Store, tableOpening: TableOpening) {
     tableOpening.totalToPay = 0;
-    tableOpening.waiterNeeded = false;
     let data = JSON.parse(JSON.stringify(tableOpening));
 
     return this.afs.collection<TableOpening>('tableOpenings').add(data)
@@ -235,7 +234,6 @@ export class TableProvider {
 
   registerTableOpeningFamily(store: Store, tableOpening: TableOpening, tableOpeningFamily: TableOpeningFamily) {
     tableOpening.totalToPay = 0;
-    tableOpening.waiterNeeded = false;
     let data;
     this.storeProvider.currentStore = store;
    
@@ -244,6 +242,7 @@ export class TableProvider {
       if (tableOpeningFamily != null) {
         tableOpeningFamily =  this.getTableFamilyFromId(tableOpeningFamily.id).take(1).subscribe( res => {
           tableOpeningFamily = res;
+          tableOpeningFamily.waiterNeeded = false;
           tableOpeningFamily.tableOpenings[tableOpeningFamily.tableOpenings.length] =
           { tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, userName: this.userName, totalToPay: 0};  
           let alreadyInList = false;

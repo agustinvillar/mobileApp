@@ -40,18 +40,21 @@ export class OrderProvider {
     
     let now = moment();
     let nowString = now.format("YYYY-MM-DD");
-    console.log("mi now string", nowString);
+    let nowStringHours = now.format("YYYY-MM-DD HH:mm");
     let nowFormatted = JSON.parse(JSON.stringify(nowString));
-    if(isBooking){
-      orderDate = bookingDate;
+    if(!isBooking && takeAwayHour== undefined){
+      takeAwayHour = "Resto";
+      orderDate = nowStringHours;
     }else{
-      orderDate = nowFormatted;
+      if(isBooking){
+        nowString = moment(bookingDate).format("YYYY-MM-DD");
+      }
+      let orderMoment = moment(nowString+" "+takeAwayHour,"YYYY-MM-DD HH:mm"); 
+      orderDate =  orderMoment.format("YYYY-MM-DD HH:mm");
     }
     for (let i in stores) {
       if (stores[i] && stores[i].items && stores[i].items.length) {
-        if (takeAwayHour == undefined){
-          takeAwayHour = "Resto";
-        }
+       
         this.afs.collection<Order>('orders').add({
           userId: this.userId,
           address: address,
