@@ -14,6 +14,7 @@ import { FCM } from '@ionic-native/fcm';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BrMaskerModule } from 'brmasker-ionic-3';
+import { HttpClientModule} from '@angular/common/http';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -185,7 +186,7 @@ export const firebaseConfig = {
     CalendarModule,
     ReactiveFormsModule,
     BrMaskerModule,
-
+    HttpClientModule,
     // CardModule,
     IonicStorageModule.forRoot()
     // CloudModule.forRoot(cloudSettings)

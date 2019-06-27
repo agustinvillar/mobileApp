@@ -14,6 +14,9 @@ import moment from 'moment';
 // import { CardModule } from 'ngx-card/ngx-card';
 import { Injectable } from '@angular/core';
 import { BrMaskerIonicServices3, BrMaskServicesModel } from 'brmasker-ionic-3';
+import { HttpClient } from '@angular/common/http';
+import { AbstractControlStatus } from '@angular/forms/src/directives/ng_control_status';
+declare var Mercadopago: any;
 
 @Component({
   selector: 'page-creditCardAdd',
@@ -34,32 +37,49 @@ export class CreditCardAddPage {
   cardCCV: number;
   isFlipped: boolean = false;
   creditCardForm: FormGroup;
+  ht: any;
+  documents: any;
+  payment_methods: any;
+  payment_method: any;
+  public_key: string = "TEST-4f5965c0-d208-478d-ba3d-8d2d858afecc";
+  month: number;
+  year: number;
+  docType: any;
+  docNumber: string;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
     public userProvider: UserProvider, public tableProvider: TableProvider, public formBuilder: FormBuilder,
-    public brMasker: BrMaskerIonicServices3, public alertCtrl : AlertController) {
+    public brMasker: BrMaskerIonicServices3, public alertCtrl: AlertController, public http: HttpClient) {
 
     this.tableOpening = this.navParasm.get('tableOpening');
     this.store = this.navParasm.get('store');
 
     let ccvPattern: RegExp = /^[0-9]{3,4}$/;
-    let cardNumberPattern : RegExp = /^[0-9]{1,19}$/;
-    let expiresPattern : RegExp = /^(0?[1-9]|1[012])\/[0-9]{2}$/;
-    let cardOwnerPattern :RegExp = /^[a-zA-Z ]+$/;
+    let cardNumberPattern: RegExp = /^[0-9]{1,19}$/;
+    let expiresPattern: RegExp = /^(0?[1-9]|1[012])\/[0-9]{2}$/;
+    let cardOwnerPattern: RegExp = /^[a-zA-Z ]+$/;
+    let onlyNumbers: RegExp = /^[0-9]+$/;
 
     this.creditCardForm = formBuilder.group({
       cardNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(cardNumberPattern), this.isCardNumberOk()])),
       cardOwner: new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(30), Validators.pattern(cardOwnerPattern)])),
       cardExpires: new FormControl('', Validators.compose([Validators.required, Validators.pattern(expiresPattern), this.isYearOfExpiredOk()])),
-      cardCCV: new FormControl('', Validators.compose([Validators.required, Validators.pattern(ccvPattern)]))
+      cardCCV: new FormControl('', Validators.compose([Validators.required, Validators.pattern(ccvPattern)])),
+      documentType: new FormControl('', Validators.compose([Validators.required])),
+      docNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(onlyNumbers)]))
 
     });
+    this.initializeItems();
     // this.user = userProvider.getCurrentUser();
     // this.user.hasTableOpened = false;
     // this.calculateTotalToPay();
     //
     // userProvider.update(this.user);
     // tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
+  }
+  initializeItems() {
+    this.getIdentificationsTypes();
+    this.payment_methods = [];
   }
   //algorith that checks if is a valid credit card.
   isLuhnAlgorithm(creditCard) {
@@ -150,9 +170,17 @@ export class CreditCardAddPage {
       this.cardOwner = controls.cardOwner.value;
       this.cardCCV = controls.cardCCV.value;
       this.cardExpires = controls.cardExpires.value;
+      this.month = parseInt(this.cardExpires.substr(0, 2));
+      this.year = parseInt(this.cardExpires.substr(3, 5)) + 2000;
+      this.docType = controls.documentType.value.id;
+      this.docNumber = controls.docNumber.value;
     }
     else if (!controls.cardNumber.valid)
       throw "Tarjeta de crédito no es válida";
+    else if (!controls.documentType.valid)
+      throw "Seleccione tipo de documento";
+    else if (!controls.docNumber.valid)
+      throw "Ingrese número de documento";
     else if (!controls.cardOwner.valid) {
       if (controls.cardOwner.hasError('required'))
         throw "Nombre es requerido.";
@@ -164,7 +192,7 @@ export class CreditCardAddPage {
         throw "Nombre debe tener solo letras.";
     }
     else if (!controls.cardExpires.valid)
-    throw "Fecha vencimiento no es válida";
+      throw "Fecha vencimiento no es válida";
     else if (!controls.cardCCV.valid)
       throw "Codigo de seguridad no es válido";
   }
@@ -201,6 +229,16 @@ export class CreditCardAddPage {
       this.changeSide();
     }
   }
+  getIdentificationsTypes() {
+    this.documents = [];
+    let url = ' https://api.mercadopago.com/v1/identification_types';
+    let queryParam = { public_key: this.public_key };
+
+    //Make the API call to get the documents type
+    this.http.get(url, { params: queryParam })
+      .subscribe(documents => { this.documents = documents },
+        error => console.log(error));
+  }
 
   handleSubmit() {
     try {
@@ -212,10 +250,41 @@ export class CreditCardAddPage {
       });
       return alert.present();
     }
+    let form = document.querySelector('#pay');
 
-    //At this point is all OK
+    Mercadopago.setPublishableKey(this.public_key);
 
-    console.log('submit not implemented');
+    setTimeout(function () {
+      Mercadopago.createToken(form, this.sdkResponseHandler);
+    }.bind(this), 1000);
+  }
+  //Callback receives the card token.
+  sdkResponseHandler(status, response) {
+    console.log(status);
+    console.log(response);
+  }
+  setPaymentMethodInfo(status, response) {
+    if (status >= 200 && status < 400)
+      this.payment_methods = response;
+    if (this.payment_methods && this.payment_methods.length == 1)
+      this.payment_method = this.payment_methods[0].id;
+  }
+  getPaymentMethod(bin) {
+    Mercadopago.setPublishableKey(this.public_key);
+    Mercadopago.getPaymentMethod({
+      "bin": bin
+    }, this.setPaymentMethodInfo.bind(this));
+  }
+  handleCardNumber() {
+    let cardNumber = this.creditCardForm.controls.cardNumber.value;
+    if (cardNumber.length == 6)
+      this.getPaymentMethod(cardNumber);
+    else if (cardNumber.length < 6)
+      this.payment_methods = [];
+  }
+  docTypeChange() {
+    let doctype = this.creditCardForm.controls.documentType.value.id;
+    document.getElementById('docType').innerHTML = `<option value='${doctype}' selected='selected'>${doctype}</option>`;;
   }
 
 }
