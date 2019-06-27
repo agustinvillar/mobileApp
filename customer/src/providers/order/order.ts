@@ -110,7 +110,8 @@ export class OrderProvider {
     if (status == "cancelado"){
       await this.afs.doc<Order>('orders/' + orderId).update({
         total: 0,
-        status: status
+        status: status,
+        updatedAt:  Date.now(),
       });
     }  
   }
