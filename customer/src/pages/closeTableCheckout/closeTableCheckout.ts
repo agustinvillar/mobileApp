@@ -157,6 +157,12 @@ export class CloseTableCheckoutPage {
       this.tableOpening.discountAmmount = 0;
       this.tableOpening.subTotal = this.totalToPay;
     }
+
+    this.loadingCtrl.create({
+      content: 'Cerrando Mesa...',
+      duration: 2000
+    });
+    this.loading.present();
     this.tableOpening.propina = (this.totalToPay * this.propina)/100;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     this.tableOpening.storeLogoImage = this.store.logoImage;
@@ -180,6 +186,7 @@ export class CloseTableCheckoutPage {
     else{
       this.presentLoadingText();
     }
+    this.loading.dismiss();
 
   }
 
