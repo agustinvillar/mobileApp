@@ -209,26 +209,26 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.store.id);
 
   notificationBadgesDocRef.get().then(doc => {
-    let val = 1;
+
     let orderTa = 0;
     let orderTo = 0;
     let orderBook = 0;
     if(original.address != "Take Away"){
       orderTo++;
-    }else if(!original.isBooking && original.address == "Take Away"){
+    }else if(!original.isBooking){
      orderTa++;
     }else{
       orderBook++;
     }
     if (doc.exists) {
-      val = doc.data().orders + 1;
-      if(doc.data().orderTa){
-        orderTa += doc.data().orderTa;
+      var data = doc.data();
+      if(data.orderTa){
+        orderTa += data.orderTa;
       }
-      if( doc.data().orderTo){
-        orderTo +=  doc.data().orderTo;
-      }if(doc.data().orderBook){
-        orderBook +=  doc.data().orderBook;
+      if( data.orderTo){
+        orderTo +=  data.orderTo;
+      }if(data.orderBook){
+        orderBook +=  data.orderBook;
       }
       notificationBadgesDocRef.update({orderTa:orderTa, orderBook:orderBook, orderTo:orderTo});
     } else {
