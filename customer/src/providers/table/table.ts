@@ -79,7 +79,8 @@ export class TableProvider {
     let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     tableOpening.closed = true;
     tableOpening.closedAt = closedAt;
-    await this.updateTableFamilyWithTableOpening(tableOpening, store, 0, true);
+    await this.updateTableFamilyWithTableOpening(tableOpening, store, 0);
+    console.log("mi tableopeningFamily", this.currentTableFamily);
     let data = JSON.parse(JSON.stringify(tableOpening));
     this.setCurrentTableOpeningFamily(null);
     this.setCurrentTableOpening(null);
@@ -321,7 +322,9 @@ export class TableProvider {
 
   setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number) {
     tableOpening.totalToPay += totalToPay;
-    this.updateTableFamilyWithTableOpening(tableOpening, null, totalToPay, false);
+    console.log("mi TableOpening", totalToPay);
+    console.log("mi TableOpening tot", tableOpening.totalToPay);
+    this.updateTableFamilyWithTableOpening(tableOpening, null, totalToPay);
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
@@ -330,7 +333,7 @@ export class TableProvider {
       return this.getTableFamilyFromId(this.currentTableFamily.id);
   }
 
-  updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store, totalToPay: number, changeTotalToPay:boolean) {
+  updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store, totalToPay: number) {
     this.getTableFamily(tableOpening.storeId, tableOpening.tableNumber).take(1).subscribe(res => {
       if(res != undefined || res!=null){
         let tableFamiliArray = res;
@@ -351,11 +354,7 @@ export class TableProvider {
                 to.closed = true;
                 tableFamiliArray[0].newUser = false;
               }
-              if(changeTotalToPay){
-                to.totalToPay= totalToPay;
-              }else{
                 to.totalToPay += totalToPay;
-              }
             }
             if(changeHost){       
                 if(!to.closed){
@@ -366,6 +365,7 @@ export class TableProvider {
             closed = closed && to.closed;
             tableFamiliArray[0].totalToPay += to.totalToPay;
           }
+          console.log("mi total To PAY",  tableFamiliArray[0].totalToPay);
           if(closed){
             let now = moment();
             let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
