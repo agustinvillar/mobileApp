@@ -163,46 +163,9 @@
             <div *ngIf="store.culteryPrice" class="strong" margin-top><ion-icon name="ios-restaurant-outline" color="primary">  </ion-icon>&nbsp;  Costo de cubierto</div>
             <div *ngIf="store.culteryPrice" class="text-about">${{ store.culteryPrice }}</div>
             <br>
-            <div class="scrollist">
+            <div class="scrollist" *ngIf='store.services != ""'>
               <a *ngFor="let serv of store.services"><ion-icon name="checkmark-circle-outline"></ion-icon>{{serv}}</a>
-              </div>
-            <!-- <div>
-                <ion-scroll class="myItemContainer3" scrollX="true" style="height: 40px; border-radius: 30px; color: orangered; border-color: orangered;">
-                    <div class="myItemContainer" style="border-color:orangered">
-                      <ion-chip>
-                        <ion-icon name="ios-clock-outline"></ion-icon>
-                        <ion-label style = "margin-left: 2px; color:orangered">Servicio 1</ion-label>
-                    </ion-chip>
-                       <ion-chip >
-                        <ion-icon name="logo-usd"></ion-icon>
-                        <ion-label style = "margin-left: 2px; color: orangered">Servicio 2</ion-label>
-                      </ion-chip>
-                  
-                      <ion-chip>
-                        <ion-icon name="cash"></ion-icon>
-                        <ion-label style = "margin-left: 2px; color: orangered">Servicio 3</ion-label>
-                      </ion-chip>
-                  
-                      <ion-chip>
-                        <ion-icon name="card"></ion-icon>
-                        <ion-label style = "margin-left: 2px; color: orangered; width: 4.5em">Servicio 4</ion-label>
-                      </ion-chip>
-                  
-                      <ion-chip>
-                        <ion-icon name="happy"></ion-icon>
-                        <ion-label style = "margin-left: 2px; color: orangered">Servicio 5</ion-label>
-                      </ion-chip>
-                      <ion-chip>
-                        <ion-icon name="people"></ion-icon>
-                        <ion-label style = "margin-left: 2px; color: orangered">Servicio 6</ion-label>
-                      </ion-chip>
-                      <ion-chip>
-                        <ion-icon name="ios-restaurant-outline"></ion-icon>
-                        <ion-label style = "margin-left: 2px; color: orangered">Servicio 7</ion-label>
-                      </ion-chip>
-                    </div>
-                  </ion-scroll>
-            </div> -->
+            </div>
           </div>
         </ion-item>
         <ion-item *ngIf='store.isCeliac || store.isHyperTense || store.isDiabetic'>
