@@ -295,7 +295,7 @@ export class CloseTableCheckoutPage {
         const imageURL = movie.artworkUrl100;
         this.tableProvider.closeTableOpening(this.tableOpening, this.store);
           if(json!=null){
-            (this.paymentProvider.add(this.user, this.tableOpening, this.rut));
+            (this.paymentProvider.add(this.user, this.tableOpening, this.rut, this.debt));
             (this.userProvider.update(this.user));
 
             Swal({
