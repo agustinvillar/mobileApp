@@ -1,5 +1,6 @@
 import {Component} from '@angular/core';
 import {NavController, NavParams, ViewController} from 'ionic-angular';
+import { Slider } from '@mobiscroll/angular/src/js/classes/slider';
 
 /*
  Generated class for the LoginPage page.
@@ -16,7 +17,8 @@ export class FiltersPage {
     {
       id: 1,
       icon: "restaurant",
-      name: "name",
+      name: "nombre",
+      sortName: "name",
       active: "",
       sortDirection: false,
       sortAsc: false
@@ -24,7 +26,8 @@ export class FiltersPage {
     {
       id: 2,
       icon: "ios-pin-outline",
-      name: "close",
+      name: "distancia",
+      sortName: "close",
       active: "",
       sortDirection: false,
       sortAsc: false
@@ -32,7 +35,8 @@ export class FiltersPage {
     {
       id: 3,
       icon: "star-outline",
-      name: "star",
+      name: "calificación",
+      sortName: "star",
       active: "",
       sortDirection: false,
       sortAsc: false
@@ -40,7 +44,8 @@ export class FiltersPage {
     {
       id: 4,
       icon: "logo-usd",
-      name: "price",
+      name: "precio",
+      sortName: "price",
       active: "",
       sortDirection: false,
       sortAsc: false
@@ -50,7 +55,14 @@ export class FiltersPage {
   filterOpen :any;
   filterAvailable : any;
   filterTa: boolean;
+  filterPriceRange: boolean;
   sort: any;
+  dualValue2: any = {
+    upper:2500,
+    lower:100
+  }
+  
+
 
 
   constructor(public nav: NavController, public viewCtrl: ViewController, params: NavParams) {
@@ -61,8 +73,11 @@ export class FiltersPage {
     this.filterAvailable = params.get('hasAvailabilityFilter');
     this.filterTa = params.get('taFilter');
     this.setSortActive(this.sort);
-  }
 
+  }
+  changeRange(){
+    
+  }
   setSortActive(sortName){
     for (var i = 0; i < this.sorts.length; i++) {
       if (this.sorts[i].name == sortName) {
@@ -83,7 +98,7 @@ export class FiltersPage {
       for (var i = 0; i < this.sorts.length; i++) {
         if (this.sorts[i].id == sort.id) {
           this.sorts[i].active = 'active';
-          this.sort = this.sorts[i].name;
+          this.sort = this.sorts[i].sortName;
         } else {
           this.sorts[i].active = '';
         }
@@ -111,7 +126,7 @@ export class FiltersPage {
 
   // apply and hide modal
   applyFilter() {
-    let data = {  'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'sort':this.sort, 'takeAway': this.filterTa};
+    let data = {  'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'sort':this.sort, 'takeAway': this.filterTa, "price":this.filterPriceRange, 'priceRange':this.dualValue2};
     this.viewCtrl.dismiss(data);
   }
 

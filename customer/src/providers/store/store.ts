@@ -2,6 +2,11 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { Store } from "../../models/store";
 import { Table } from "../../models/table";
+import { Geolocation} from '@ionic-native/geolocation';
+
+import * as firebase from 'firebase';
+
+
 
 /*
  Generated class for the StoreProvider provider.
@@ -13,16 +18,26 @@ import { Table } from "../../models/table";
 export class StoreProvider {
   items: any;
   storeInUse: any;
+
+  storeCollection:  Array<Store>;
+  currentStore: Store;
   allStores: Array<Store>;
-  constructor(public afs: AngularFirestore) {
+  constructor(public afs: AngularFirestore,private geolocation: Geolocation) {
+
     this.items = [
             {title: 'Panta Rei'},
             {title: 'Bar Rodo'}
         ]
+    
      this.all().take(1).subscribe( res => {
+      this.storeCollection = res;
       this.allStores = res;
     });
   }
+  
+    setCurrentStore(store:Store){
+    this.currentStore = store;
+    }
 
   setStoresMemory(stores){
     this.allStores = stores;
@@ -55,7 +70,7 @@ export class StoreProvider {
     {
       if (!store.tables[i].isBusy){
         tables.push(store.tables[i]);
-      }
+      } 
     }
    return tables;
   }
@@ -122,6 +137,17 @@ export class StoreProvider {
       .doc(id).ref.get()
     return store;
   }
+
+
+
+    findTableInStoreById(id: Number){
+      for(let table of this.currentStore.tables){
+        if(table.numberId == id){
+          return table;
+        }
+      }
+      return null;
+    }
 
     update(store: Store) {
       return this.afs.doc('stores/' + store.id).update(store);

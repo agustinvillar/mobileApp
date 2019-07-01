@@ -211,12 +211,30 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   notificationBadgesDocRef.get().then(doc => {
     let val = 1;
     let val2 = 1;
+    let orderTa = 0;
+    let orderTo = 0;
+    let orderBook = 0;
+    if(original.address != "Take Away"){
+      orderTo++;
+    }else if(!original.isBooking && original.address == "Take Away"){
+     orderTa++;
+    }else{
+      orderBook++;
+    }
     if (doc.exists) {
       val = doc.data().orders + 1;
       val2 = doc.data().tableActivity+ 1;
-      notificationBadgesDocRef.update({orders: val,tableActivity:val2});
+      if(doc.data().orderTa){
+        orderTa += doc.data().orderTa;
+      }
+      if( doc.data().orderTo){
+        orderTo +=  doc.data().orderTo;
+      }if(doc.data().orderBook){
+        orderBook +=  doc.data().orderBook;
+      }
+      notificationBadgesDocRef.update({orders: val,tableActivity:val2,orderTa:orderTa, orderBook:orderBook, orderTo:orderTo});
     } else {
-    notificationBadgesDocRef.set({orders: val, bookings: 0,tableActivity:val2});
+    notificationBadgesDocRef.set({orders: val, bookings: 0,tableActivity:val2,orderTa:orderTa, orderBook:orderBook, orderTo:orderTo});
     }
     event.data.ref.set({orders: val,tableActivity:val2}, {merge: true});
   });
@@ -461,6 +479,8 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();
   var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.storeId);
+  var storeTableOpeningDocRef = admin.firestore().collection('storeTableOpenings').doc(original.storeId);
+
 
   notificationBadgesDocRef.get().then(doc => {
     
@@ -468,11 +488,24 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
     if (doc.exists) {
 
       val = doc.data().tableActivity + 1;
+
       notificationBadgesDocRef.update({tableActivity: val});
     } else {
 
     notificationBadgesDocRef.set({orders: 0, bookings: 0,tableActivity:val});}
     event.data.ref.set({tableActivity: val}, {merge: true});
+  });
+
+  storeTableOpeningDocRef.get().then(doc => {
+    let array = [];
+      array = doc.data().tableOpenings;
+      array.push(original);
+    if (doc.exists) {
+      notificationBadgesDocRef.update({tableOpenings: array});
+    } else {
+    notificationBadgesDocRef.set({tableOpenings: array});
+    }
+    event.data.ref.set({tableOpenings: array});
   });
   // set createdAt & updatedAt
   event.data.ref.set({
@@ -480,6 +513,29 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
   }, {merge: true});
 });
 
+exports.tableFamilyUpdate = functions.firestore.document('tableOpeningFamily/{tableOpeningFamilyId}').onUpdate(function (event) {
+  const original = event.data.data();
+  const previousValue = event.data.previous.data();
+  console.log("estoy entrando a updte family", previousValue.waiterNeeded);
+  if(!previousValue.waiterNeeded && original.waiterNeeded){
+    notificationBadgesDocRef.get().then(doc => {
+    
+      let val = 1;
+      if (doc.exists) {
+  
+        val = doc.data().tableActivity + 1;
+  
+        notificationBadgesDocRef.update({tableActivity: val});
+      } else {
+  
+      notificationBadgesDocRef.set({orders: 0, bookings: 0,tableActivity:val});}
+      event.data.ref.set({tableActivity: val}, {merge: true});
+    });
+  }
+
+  
+
+});
 exports.storeAddNotificationBadges = functions.firestore.document('stores/{storeId}').onCreate(function (event) {
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();
@@ -487,9 +543,9 @@ exports.storeAddNotificationBadges = functions.firestore.document('stores/{store
 
   notificationBadgesDocRef.get().then(doc => {
 
-    notificationBadgesDocRef.set({orders: 0, bookings: 0,tableActivity:0});
+    notificationBadgesDocRef.set({orders: 0, bookings: 0,tableActivity:0,orderTa:0, orderBook:0, orderTo:0});
 
-    event.data.ref.set({orders: 0, bookings: 0,tableActivity:0}, {merge: true});
+    event.data.ref.set({orders: 0, bookings: 0,tableActivity:0, orderTa:0, orderBook:0, orderTo:0}, {merge: true});
   });
   // set createdAt & updatedAt
   event.data.ref.set({

@@ -9,6 +9,7 @@ import { CartPage } from "../cart/cart";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import Swal from 'sweetalert2'
 import { DocumentReference } from '@firebase/firestore-types';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 /*
  Generated class for the LoginPage page.
@@ -26,13 +27,15 @@ export class CategoriesPage {
   isTakeAway: boolean = false;
   isBooking: boolean;
   bookingRef: DocumentReference;
+  tableOpeningFamily: TableOpeningFamily;
 
   constructor(public nav: NavController, public navParams: NavParams, public categoryStoreProvider: CategoryStoreProvider,
-    public alertController: AlertController, public tableProdiver: TableProvider) {
+    public alertController: AlertController, public tableProvider: TableProvider) {
     this.store = this.navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.isBooking = this.navParams.get('isBooking') ? this.navParams.get('isBooking') : false;
     this.categories = this.store.categoryStore;
+    this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
     this.bookingRef = this.navParams.get('bookingRef');
   }
 
@@ -44,7 +47,8 @@ export class CategoriesPage {
       categoryPicture: category.thumbnail,
       isTakeAway: this.isTakeAway,
       isBooking: this.isBooking,
-      bookingRef: this.bookingRef
+      bookingRef: this.bookingRef,
+      tableOpeningFamily: this.tableOpeningFamily
     });
   }
 
@@ -61,6 +65,7 @@ export class CategoriesPage {
   }
 
   mozo(){
+     this.tableProvider.askForWaiter(this.tableOpeningFamily);
       Swal({
       title: 'Solicitud Mozo',
       type: 'info',

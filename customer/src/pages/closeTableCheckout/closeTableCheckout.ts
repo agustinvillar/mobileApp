@@ -17,6 +17,8 @@ import { LoadingController } from 'ionic-angular';
 import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { TableOpeningRefMemory } from '../../models/tableOpeningFamilyRefMemory';
 declare let swal: any;
 
 @Component({
@@ -27,9 +29,10 @@ export class CloseTableCheckoutPage {
   isEditing = false;
   address: any;
   store: any;
-  table: any;
   user: User;
   tableOpening: TableOpening;
+  tableFamily: TableOpeningFamily;
+  host:boolean;
   totalToPay = 0;
   hideDetail = true;
   payMethod ='';
@@ -49,18 +52,18 @@ export class CloseTableCheckoutPage {
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
             public paymentProvider: PaymentProvider) {
               this.tableOpening = this.navParasm.get('tableOpening');
+              this.tableFamily = this.navParasm.get('tableFamily');
               this.rut = "";
               this.store = this.navParasm.get('store');
               if(this.store.cultery && this.store.culteryPrice>0){
                 this.culteryPrice = Number(this.store.culteryPrice);
                 this.tableOpening.culteryPricePerHead = this.culteryPrice;
               }
-              console.log("cubiertos",this.culteryPrice );
-              console.log("cubiertos",this.store );
               this.propina = 10;
               this.extrasTotal= 0;
               this.user = userProvider.getCurrentUser();
-              this.calculateTotalToPay();
+              this.calculateTotalToPay(this.tableOpening);
+
               this.totalToPayWithPropina = this.totalToPay;
               this.propinaCalcuada = 0;
               this.segmentChanged();
@@ -69,15 +72,15 @@ export class CloseTableCheckoutPage {
                });
   }
 
-  calculateTotalToPay(){
+  calculateTotalToPay(tableOpening){
     let totalToPay = 0;
-    for(let i = 0; i < this.tableOpening.orders.length; i++){
-      if (this.tableOpening.orders[i].items.length > 0 && this.tableOpening.orders[i].status=="servido"){
-          totalToPay= totalToPay + this.tableOpening.orders[i].items[0].subTotal;
+    for(let i = 0; i < tableOpening.orders.length; i++){
+      if (tableOpening.orders[i].items.length > 0 && tableOpening.orders[i].status=="servido"){
+          totalToPay= totalToPay + tableOpening.orders[i].items[0].subTotal;
       }
     }
-    if(this.tableOpening.extras){
-      for(let extra of this.tableOpening.extras){
+    if(tableOpening.extras){
+      for(let extra of tableOpening.extras){
           this.extrasTotal+= Number(extra.price);
       }
     }
@@ -138,9 +141,9 @@ export class CloseTableCheckoutPage {
     else{
       this.tableOpening.payMethod = this.payMethod;
     }
-    this.user.hasTableOpened = false;
+    
 
-    this.tableProvider.setTableFree(this.store,this.tableOpening.tableNumber);
+    
     this.cartProvider.clearCart();
 
     //this.presentPaymentConfirmation();
@@ -157,24 +160,27 @@ export class CloseTableCheckoutPage {
     this.tableOpening.propina = (this.totalToPay * this.propina)/100;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     this.tableOpening.storeLogoImage = this.store.logoImage;
-    if (this.payMethod == "efectivo"){
-      this.tableProvider.closeTableOpening(this.tableOpening)
-      .then((res) => {
-          (this.paymentProvider.add(this.user, this.tableOpening, this.rut));
-      })
-      .then((res) => {
-          (this.userProvider.update(this.user));
-      })
-      .then((res) => {
-          (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening, consumption:true}));
-      })
-      .catch((err) => {
-          console.log(err.message); // something bad happened
-      });
-    }
+
+      if (this.payMethod == "efectivo"){
+        this.user.hasTableOpened = false;
+        this.tableProvider.closeTableOpening(this.tableOpening, this.store)
+        .then((res) => {
+            (this.paymentProvider.add(this.user, this.tableOpening, this.rut));
+        })
+        .then((res) => {
+            (this.userProvider.update(this.user));
+        })
+        .then((res) => {
+            (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+        })
+        .catch((err) => {
+            console.log(err.message); // something bad happened
+        });
+      }
     else{
       this.presentLoadingText();
     }
+
   }
 
   backToStart(){
@@ -219,7 +225,7 @@ export class CloseTableCheckoutPage {
   
         const name = movie.trackName;
         const imageURL = movie.artworkUrl100;
-        this.tableProvider.closeTableOpening(this.tableOpening);
+        this.tableProvider.closeTableOpening(this.tableOpening, this.store);
           if(json!=null){
             (this.paymentProvider.add(this.user, this.tableOpening, this.rut));
             (this.userProvider.update(this.user));
@@ -261,7 +267,6 @@ export class CloseTableCheckoutPage {
   setPromotionalCode(){
     let filterModal = this.modalCtrl.create(OfferPage,{fromCheckout: true});
     filterModal.onDidDismiss(data => {
-      console.log(data);
       if (data == "quitar") {
         let falsoCupon = {
           discountNumber: 0,
@@ -269,12 +274,11 @@ export class CloseTableCheckoutPage {
         }
         data = falsoCupon;
         this.discountAmmount = 0;
-        this.calculateTotalToPay()
+        this.calculateTotalToPay(this.tableOpening)
       }
       if (data != null){
-          this.calculateTotalToPay()
+          this.calculateTotalToPay(this.tableOpening)
           this.promotionalCode = data;
-          console.log('codigo ', this.promotionalCode);
           if (this.promotionalCode.discountNumber != 0){
             this.discountAmmount = this.promotionalCode.discountNumber;
             this.totalToPay = this.totalToPay-this.promotionalCode.discountNumber;

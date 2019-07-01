@@ -5,14 +5,14 @@ import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { CartProvider } from "../../providers/cart/cart";
 import { Cart } from "../../models/cart";
-import { Store } from "../../models/store";
-import { CategoriesPage } from "../categories/categories";
 import { CartPage } from "../cart/cart";
 import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import Swal from 'sweetalert2'
 declare let swal: any;
 import moment from 'moment';
+import { Table } from '../../models/table';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 
 
@@ -33,6 +33,7 @@ export class TableOpeningPage {
   customerNumber : any;
   cart: Cart;
   // working days
+  table: Table;
   myDate: any;
   store: any;
   isOpen : boolean = true;
@@ -40,18 +41,23 @@ export class TableOpeningPage {
   freeTables : any;
   tableOpening: TableOpening;
   simpleColumns : any;
+  tableOpenClicked: boolean;
   openTableClicked: boolean;
+
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
   public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider) {
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
+    this.table = this.navParams.get('table');
+    this.currentTable = this.table;
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
     this.openTableClicked = false;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
     this.freeTables = storeProvider.getFreeTablesComplete(this.store);
+    this.tableOpenClicked= false;
     this.simpleColumns = [
     {
       name: 'col1',
@@ -153,17 +159,24 @@ export class TableOpeningPage {
         tableOpening.openedAt= createdAt;
         tableOpening.orders= [];
         tableOpening.totalToPay = 0;
-
-      this.tableProvider.registerTableOpening(store, tableOpening)
-      .then((res) => {
-          this.tableProvider.setTableinUse(store,this.currentTable.numberId);
-      })
-      .then((res) => {
-          this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening});
-      })
-      .catch((err) => {
-          console.log(err.message); // something bad happened
-      });
+      try{
+        this.tableProvider.registerTableOpening(store, tableOpening).then((res)=>{
+          this.tableProvider.registerTableOpeningFamily(store, tableOpening, null);
+         })
+         .then((res) => {
+            this.tableProvider.setTableinUse(store,this.currentTable.numberId);
+        })
+        .then((res) => {
+            let tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+            this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening, tableOpeningFamily:tableOpeningFamily});
+        })
+        .catch((err) => {
+            console.log(err.message); // something bad happened
+        });
+      }catch(err){
+        console.log("error al intentar abrir mesa", err);
+      }
+      
   }
   checkAvaliableTabelSize(customerNumber){
     this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);

@@ -4,7 +4,7 @@ import { Order } from "../../models/order";
 import { CartStore } from '../../models/cart-store';
 import { TableOpening } from "../../models/tableOpening";
 import { BookingProvider } from '../booking/booking';
-
+import moment from 'moment';
 /*import { TableOpening } from "../../models/tableOpening";
  Generated class for the OrderProvider provider.
 
@@ -36,6 +36,8 @@ export class OrderProvider {
   add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any) {
     bookingId = bookingId ? bookingId : 0;
     isBooking = isBooking ? isBooking : false;
+    let now = moment();
+    let nowFormatted =   JSON.parse(JSON.stringify(now));
     for (let i in stores) {
       if (stores[i] && stores[i].items && stores[i].items.length) {
         if (takeAwayHour == undefined){
@@ -49,6 +51,8 @@ export class OrderProvider {
           takeAwayHour: takeAwayHour,
           isBooking: isBooking,
           bookingId: bookingId,
+          madeAt: nowFormatted,
+          updatedAt:  Date.now(),
           store: {
             id: stores[i].id,
             name: stores[i].name
@@ -70,10 +74,32 @@ export class OrderProvider {
         });
       });
   }
+  getOrdersForTableById(id){
+    console.log("la orden me llega asi ", id);
+    return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', id))
+      .snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as Order;
+          const id = a.payload.doc.id;
+          console.log(data);
+          return {id, ...data};
+        });
+      });
+  }
 
   // mark order as reviewed
   review(orderId) {
     return this.afs.doc('orders/' + orderId).update({'isReviewed': true});
+  }
+
+  //change order status
+  async updateStatus(orderId: string, status: string) {
+    if (status == "cancelado"){
+      await this.afs.doc<Order>('orders/' + orderId).update({
+        total: 0,
+        status: status
+      });
+    }  
   }
 
   all() {
