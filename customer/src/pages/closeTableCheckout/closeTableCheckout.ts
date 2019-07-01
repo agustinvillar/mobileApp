@@ -160,7 +160,7 @@ export class CloseTableCheckoutPage {
 
     this.loadingCtrl.create({
       content: 'Cerrando Mesa...',
-      duration: 2000
+      dismissOnPageChange: true,
     });
     this.loading.present();
     this.tableOpening.propina = (this.totalToPay * this.propina)/100;
