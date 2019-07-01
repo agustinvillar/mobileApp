@@ -1,6 +1,10 @@
 import { Component } from '@angular/core';
+import { HomePage } from '../home/home';
+import { ViewChild } from '@angular/core';
+import { Navbar, AlertController, LoadingController } from 'ionic-angular';
 import { NavController, NavParams } from 'ionic-angular';
 import { CheckoutPage } from "../checkout/checkout";
+import { SelectBookingPage } from '../selectBooking/selectBooking'; 
 import { CheckoutTAPage } from "../checkoutTA/checkoutTA";
 import { Storage } from '@ionic/storage';
 import { Cart } from "../../models/cart";
@@ -9,6 +13,11 @@ import { TableOpening } from "../../models/tableOpening";
 import { TableProvider } from "../../providers/table/table";
 import { DocumentReference } from '@firebase/firestore-types';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import { OfferPage } from '../offer/offer';
+import { SettingPage } from '../setting/setting';
+import { HelpPage } from '../help/help';
+import { StoreProvider } from '../../providers/store/store';
+import { Store } from '../../models/store';
 
 /*
  Generated class for the LoginPage page.
@@ -22,7 +31,9 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 })
 export class CartPage {
   // cart data
+  @ViewChild(Navbar) navBar: Navbar;
   cart: Cart;
+  loading: any;
   currentTableOpening : TableOpening;
   isTakeAway: boolean = false;
   store: any;
@@ -30,7 +41,7 @@ export class CartPage {
   bookingRef: string;
 
   constructor(public nav: NavController, public storage: Storage, public cartProvider: CartProvider, public tableProvider: TableProvider,
-    public navParams: NavParams) {
+    public navParams: NavParams, public alertCtrl: AlertController, public storeProvider: StoreProvider, public loadingCtrl: LoadingController) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.store = this.navParams.get('store');
@@ -65,6 +76,11 @@ export class CartPage {
 
   // click buy button
   buy() {
+   this.loading = this.loadingCtrl.create({
+      content: "Cargando...",
+      dismissOnPageChange: true,
+    })
+    this.loading.present();
     if (!this.isTakeAway){
       this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening, store: this.store, orderTotal: this.cart.total });
       }
@@ -74,12 +90,12 @@ export class CartPage {
     if (this.isTakeAway && !this.isBooking) {
       this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store});
     }
+
   }
 
   purgeCart(){
     this.cartProvider.clearCart();
   }
-
   emptyCart(){
     this.cartProvider.emptyCart();
     for  (let i = 0; i < this.cart.stores.length ; i++){

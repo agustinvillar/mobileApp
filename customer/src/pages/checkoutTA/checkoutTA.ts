@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams } from 'ionic-angular';
+import { NavController, AlertController, NavParams, LoadingController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { PayTACheckoutPage } from "../payTACheckout/payTACheckout";
 import { CheckoutLandingPage } from "../checkoutLanding/checkoutLanding";
@@ -34,6 +34,7 @@ export class CheckoutTAPage {
   guestComment: any;
   orderHour: string;
   store: any;
+  loading: any;
   userId: any;
   showCurrentTotal:number;
   extrasTotal: number;
@@ -44,7 +45,7 @@ export class CheckoutTAPage {
 
   constructor(public nav: NavController, public alertController: AlertController, public NavParams: NavParams,
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider:CartProvider,
-              public userProvider: UserProvider, public afs: AngularFirestore) {
+              public userProvider: UserProvider, public afs: AngularFirestore, public loadingCtrl: LoadingController) {
     this.cart = NavParams.get('cart');
     this.isBooking = this.NavParams.get('isBooking') ? this.NavParams.get('isBooking') : false;
     this.bookingRef = this.isBooking ? this.NavParams.get('bookingRef') : false;
@@ -103,6 +104,11 @@ export class CheckoutTAPage {
   // place order button click
   buy() {
     // need to validate the address
+    this.loading = this.loadingCtrl.create({
+      content: "Cargando...",
+      dismissOnPageChange: true,
+    })
+    this.loading.present();
     if (this.orderHour == undefined || this.orderHour == null) {
       // show alert
       let alert = this.alertController.create({
