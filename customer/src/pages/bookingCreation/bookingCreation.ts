@@ -104,6 +104,8 @@ export class BookingCreationPage {
           }else{
             this.selectedDate = null;
             this.displayedDate = "";
+            this.bookingListFlag = false;
+            this.hourText = "Seleccione un dia para ver horarios";
           }
         
         })
@@ -115,19 +117,35 @@ export class BookingCreationPage {
     let date = moment(this.selectedDate);
     let day = date.date();
     let month = date.month();
+    let today = moment();
+    let now =  moment(today, "HH:mm");
+    let todayDay = today.date();
+    let todayMonth = today.month()+1;
+    let flag = todayDay==day && todayMonth == month;
+    
     this.bookingsProvider.getBookingCalendarForDay(this.store.id, day, month,this.customerNumber).subscribe( res => {
       this.selectedCalendarRef= res[0];
        this.bookingHours = [];
        
       if(res && res.length > 0){
         this.bookingListFlag = true;
+
         for(let i=0; i<this.selectedCalendarRef.intervals.length;i++){
           if(this.selectedCalendarRef.intervals[i].qty>0){
-           
-            this.bookingHours.push({
-              index:i,
-              hour:this.selectedCalendarRef.intervals[i].time
-            });
+            if(flag){
+              let hour = moment(this.selectedCalendarRef.intervals[i].time, "HH:mm");
+              if(hour.diff(now,"minutes")>60){
+                this.bookingHours.push({
+                  index:i,
+                  hour:this.selectedCalendarRef.intervals[i].time
+                });
+              }
+            }else{
+              this.bookingHours.push({
+                index:i,
+                hour:this.selectedCalendarRef.intervals[i].time
+              });
+            }
           }
         }
         if(this.bookingHours.length==0){
