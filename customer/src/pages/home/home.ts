@@ -1,3 +1,4 @@
+import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
 import { NavController,ModalController,LoadingController, AlertController } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
@@ -23,9 +24,9 @@ import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 declare let swal: any;
 import { FiltersPage } from '../filters/filters';
+import { forEach } from '@firebase/util';
 import { TableOpeningPage } from '../tableOpening/tableOpening';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
-
 
 /*
 Generated class for the LoginPage page.
@@ -50,7 +51,7 @@ export class HomePage {
   photoUndefined = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/mesa-restaurante-porta.jpg?alt=media&token=17990de5-5b71-4b33-b861-87b5503a3577";
 
   filtered: string = "";
-  filteredName: string = "";
+  filteredNames: string = "";
   // list of restaurant
   user: User;
   stores: any;
@@ -122,12 +123,17 @@ export class HomePage {
   noStoresInList: boolean = false;
 
 
+  categoriesFiltered : Array<NewCategory>;
+
+
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController, public userProvider: UserProvider, public alertCtrl: AlertController, public barcodeScanner: BarcodeScanner,
     public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController) {
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
+
+    
 
       loading.present();
 
@@ -323,34 +329,47 @@ export class HomePage {
     }
 
     async showCategoriesFilters(){
-      let filterModal = this.modalCtrl.create(StoreByCategoryPage);
-      filterModal.onDidDismiss(data => {
-        if (data == null) {
-          this.filtered = "";
-          this.filteredName = "";
-        }
-        if (data != this.filtered && data != null){
-          this.filtered = data;
-          this.categoryProvider.getCategoryName(data).then((name) => this.filteredName = name);
-          this.storesInList = this.stores.filter((store) => {
-            return ( store.categoryStore.find(e => e.categoryId === data));
-          });
+      
+      let filterModal = this.modalCtrl.create(StoreByCategoryPage,
+        { filter: this.filtered, categoriesFiltered: this.categoriesFiltered });
+
+      filterModal.onDidDismiss(categories => {
+        if (categories != null && categories.length > 0) {
+          this.categoriesFiltered = categories;
+          this.storesInList = this.stores.filter(
+            //Cambiar esta funcion por los metodos que trae javascript.
+            //para dejarlo mas prolijo
+            function (store) {
+              for (let i = 0; i < store.categoryStore.length; i++) {
+                const categorieInStore = store.categoryStore[i];
+                for (let j = 0; j < categories.length; j++) {
+                  const category = categories[j];
+                  if (categorieInStore.categoryId === category.id)
+                    return true;
+                }
+              }
+              return false;
+            }
+          );
         }
         else {
-          this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
+          this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, undefined);
         }
       });
 
       filterModal.present();
       this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
     };
+    isFiltered(){
+     return this.categoriesFiltered && this.categoriesFiltered.length >0;
+    }
 
     async filterByButton(data){
       if (data != this.filtered){
         this.filtered = data;
         await this.categoryProvider.getCategoryName(data).then((name) =>
         {
-          this.filteredName = name;
+          this.filteredNames = name;
           this.storesInList = this.stores.filter((store) => {
             return ( store.categoryStore.find(e => e.categoryId === data));
           });
@@ -421,7 +440,7 @@ export class HomePage {
       initializeItems(storeProvider, categoryProvider, loading) {
         this.stores = storeProvider. getStoresFromMemory();
         this.storesInList = this.stores;
-       
+        this.categoriesFiltered = new Array<NewCategory>();
         // let userLatLng = {lat: this.user.lat, lng: this.user.long};
         // convert children categories to array
      
