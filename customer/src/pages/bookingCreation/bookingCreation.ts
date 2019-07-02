@@ -1,11 +1,8 @@
 import { Component } from '@angular/core';
 import { NavController,NavParams,AlertController,LoadingController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
-import { CategoriesPage } from "../categories/categories";
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import moment from 'moment';
-import { DatePicker } from '@ionic-native/date-picker';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
 import { ModalController } from 'ionic-angular';
 import Swal from 'sweetalert2'

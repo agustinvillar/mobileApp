@@ -1,11 +1,9 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
-import { Table } from "../../models/table";
 import { Store } from '../../models/store';
 import { CartStore } from '../../models/cart-store';
 import { StoreProvider } from "../store/store";
-import { Observable } from "rxjs/Observable";
 import moment from 'moment';
 
 @Injectable()

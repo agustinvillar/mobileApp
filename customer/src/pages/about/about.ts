@@ -6,13 +6,11 @@ import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
-import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { MapPage } from '../map/map';
 import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
-import { Geolocation, Geoposition } from '@ionic-native/geolocation';
-import {Observable} from 'rxjs';
+import { Geolocation} from '@ionic-native/geolocation';
 declare var google: any;
 import Swal from 'sweetalert2'
 declare let swal: any;
@@ -43,7 +41,7 @@ export class AboutPage {
 
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,public alertCtrl: AlertController,
 
-    private geolocation: Geolocation, public cartProvider: CartProvider, storeProvider: StoreProvider, public userProvider: UserProvider,) {
+    private geolocation: Geolocation, public cartProvider: CartProvider, public userProvider: UserProvider,) {
       this.store = this.navParams.get('store');
       this.user = this.navParams.get('user');
       if (this.user == null || this.user == undefined){

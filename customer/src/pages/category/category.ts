@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController } from 'ionic-angular';
+import { NavController, NavParams } from 'ionic-angular';
 import { ItemPage } from "../item/item";
 import { CartPage } from "../cart/cart";
 import { Item } from "../../models/item";
@@ -31,7 +31,7 @@ export class CategoryPage {
   tableOpeningFamily: TableOpeningFamily;
 
   constructor(public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider, 
-    public alertController: AlertController, public tableProvider: TableProvider) {
+              public tableProvider: TableProvider) {
     this.category = navParams.get('category');
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');

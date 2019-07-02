@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController,NavParams,AlertController } from 'ionic-angular';
 import moment from 'moment';
-import { CategoriesPage } from "../categories/categories";
 import { BookingProvider } from "../../providers/booking/booking";
 import { TableProvider } from "../../providers/table/table";
 import { TableOpening } from "../../models/tableOpening";

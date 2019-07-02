@@ -1,9 +1,8 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController,MenuController, Menu } from 'ionic-angular';
+import { NavController, MenuController } from 'ionic-angular';
 import { RegisterPage } from "../register/register";
 import { LoginWithMailPage } from "../loginWithMail/loginWithMail";
 import { UserProvider } from "../../providers/user/user";
-import { LoadingProvider } from "../../providers/loading/loading";
 
 /*
  Generated class for the LoginPage page.
@@ -19,8 +18,8 @@ export class LoginPage {
   email: any;
   password: any;
 
-  constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
-              public loadingProvider: LoadingProvider, private menuCtrl: MenuController) {
+  constructor(public nav: NavController, public userProvider: UserProvider,
+              private menuCtrl: MenuController) {
                 this.menuCtrl.swipeEnable(false);
   }
 

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams, ModalController,LoadingController, AlertController } from 'ionic-angular';
+import { NavController,ModalController,LoadingController, AlertController } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -15,10 +15,7 @@ import { BookingInstance } from "../../models/BookingInstance";
 import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
-import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
-import { BarcodeScanner } from '@ionic-native/barcode-scanner';
-import firebase from 'firebase';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { Table } from '../../models/table';
@@ -27,6 +24,7 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 declare let swal: any;
 import { FiltersPage } from '../filters/filters';
 import { TableOpeningPage } from '../tableOpening/tableOpening';
+import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 
 
 /*
@@ -125,9 +123,8 @@ export class HomePage {
 
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
-    public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
-    public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
-     private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController) {
+    public modalCtrl: ModalController, public userProvider: UserProvider, public alertCtrl: AlertController, public barcodeScanner: BarcodeScanner,
+    public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController) {
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
