@@ -173,6 +173,7 @@ export class HomePage {
     openTable(table){
       let store:any;
       this.storeProvider.get(table.storeId).take(1).subscribe( store => {
+        if(this.getIfOpen(store)){
         let result = this.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
         this.geolocation.getCurrentPosition().then((resp) => {
           let lat = resp.coords.latitude;
@@ -219,7 +220,15 @@ export class HomePage {
               showConfirmButton: true,
             });
           }
+          
+        });    
+      }else{
+        Swal({
+          type: 'warning',
+          title: '¡El resto esta cerrado!',
+          showConfirmButton: true,
         });
+      }
       });
     }
 
@@ -269,16 +278,16 @@ export class HomePage {
       }
       return true;
     }
-    storeIsOpen(store) {
-      let open = store.open;
-      let close = store.closes;
-       
+
+    storeIsOpen(open, close, store) {
+
       if (open == null || close == null ){
         return false;
       }
       if(!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)){
         return false;
       }
+      
       let now = moment();
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
      
@@ -466,15 +475,34 @@ export class HomePage {
         var rightNow = moment();
         rightNow = moment(rightNow, "HH:mm");
         var endTime = moment(store.closes, "hh:mm");
+        var startTime = moment(store.open, "hh:mm");
         if(!store.openTableMargin){
           store.openTableMargin = 60;
+        }
+        var resultOpen2 = -1;
+        var resultEnd2 =-1;
+        if(store.secondShift){
+          var endTime2 = moment(store.secondCloses, "hh:mm");
+          var startTime2 = moment(store.secondOpen, "hh:mm");
+
+          var maxTime2 = endTime2.subtract(store.openTableMargin, 'minutes');
+          resultOpen2 = rightNow.diff(startTime2, 'minutes', true);
+          resultEnd2 = maxTime2.diff(rightNow, 'minutes', true);
+
+          if(store.secondCloses<store.secondOpen){
+            endTime2.add(1, 'day');
+          }
         }
         if(store.closes<store.open){
           endTime.add(1, 'day');
         }
+        
+        
         var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
-        var result = maxTime.diff(rightNow, 'minutes', true);
-        return result>0;
+        var resultOpen =  rightNow.diff(startTime, 'minutes', true);
+        var resultEnd = maxTime.diff(rightNow, 'minutes', true);
+        
+        return (resultOpen> 0 && resultEnd >0) || (resultOpen2 > 0 && resultEnd2 > 0);
       }
 
       calculateBookingHours(store: Store){
@@ -640,17 +668,29 @@ export class HomePage {
       onlyOpen(){
         this.OpenfilterButtonColor = "#ffffff";
         this.OpenfilterButtonTextColor  = "#ffa07a";
-        this.storesInList =   this.storesInList.filter((store) => {
-          return this.storeIsOpen(store);
-
+        this.storesInList =  this.storesInList.filter((store) => {
+          return ( this.getIfOpen(store));
         });
+       
+      }
+
+      getIfOpen(store){
+          if(store.open24Hours){
+            return true;
+          }else{
+            if(store.secondShift){
+              return this.storeIsOpen(store.open, store.close, store) || this.storeIsOpen(store.secondOpen, store.secondCloses,store);
+            }else{ 
+              return this.storeIsOpen(store.open, store.close, store);
+            }
+          }
       }
 
       onlyAvailable(){
         this.AvailablefilterButtonColor = "#ffffff";
         this.AvailablefilterButtonTextColor  = "#ffa07a";
         this.storesInList =  this.storesInList.filter((store) => {
-          return (store.hasAvailability && this.storeIsOpen(store));
+          return (store.hasAvailability &&  this.getIfOpen(store));
         });
       }
 
