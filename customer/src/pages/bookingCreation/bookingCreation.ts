@@ -112,10 +112,8 @@ export class BookingCreationPage {
   getHoursFromDataBase(){
     let date = moment(this.selectedDate);
     let day = date.date();
-    console.log("mi day", day);
-    console.log("mi day", this.selectedDate);
+
     let month = date.month();
-    console.log("mi month", month);
     this.bookingsProvider.getBookingCalendarForDay(this.store.id, day, month,this.customerNumber).subscribe( res => {
       this.selectedCalendarRef= res[0];
       if(res && res.length > 0){
@@ -134,6 +132,8 @@ export class BookingCreationPage {
         if(this.bookingHours.length==0){
           this.hourText = "Lo sentimos, no quedan horarios disponibles para los parametros seleccionados"
         }
+      }else{
+        this.hourText = "Lo sentimos, el restaurante no tiene cupos para el dia y mesa"
       }
     });
   } 
