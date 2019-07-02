@@ -1,7 +1,8 @@
+import { SettingPage } from './../setting/setting';
 import { CreditCard } from './../../models/creditCard';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn, Validator } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams } from 'ionic-angular';
+import { NavController, AlertController, NavParams, LoadingController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
@@ -16,6 +17,7 @@ import { Injectable } from '@angular/core';
 import { BrMaskerIonicServices3, BrMaskServicesModel } from 'brmasker-ionic-3';
 import { HttpClient } from '@angular/common/http';
 import { AbstractControlStatus } from '@angular/forms/src/directives/ng_control_status';
+import { PaymentProvider } from '../../providers/payment/payment';
 declare var Mercadopago: any;
 
 @Component({
@@ -47,9 +49,10 @@ export class CreditCardAddPage {
   docType: any;
   docNumber: string;
 
-  constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-    public userProvider: UserProvider, public tableProvider: TableProvider, public formBuilder: FormBuilder,
-    public brMasker: BrMaskerIonicServices3, public alertCtrl: AlertController, public http: HttpClient) {
+  constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
+    public tableProvider: TableProvider, public formBuilder: FormBuilder,
+    public brMasker: BrMaskerIonicServices3, public alertCtrl: AlertController, public http: HttpClient,
+    public payment: PaymentProvider, public loadingCtrl: LoadingController) {
 
     this.tableOpening = this.navParasm.get('tableOpening');
     this.store = this.navParasm.get('store');
@@ -67,7 +70,6 @@ export class CreditCardAddPage {
       cardCCV: new FormControl('', Validators.compose([Validators.required, Validators.pattern(ccvPattern)])),
       documentType: new FormControl('', Validators.compose([Validators.required])),
       docNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(onlyNumbers)]))
-
     });
     this.initializeItems();
     // this.user = userProvider.getCurrentUser();
@@ -231,7 +233,7 @@ export class CreditCardAddPage {
   }
   getIdentificationsTypes() {
     this.documents = [];
-    let url = ' https://api.mercadopago.com/v1/identification_types';
+    let url = 'https://api.mercadopago.com/v1/identification_types';
     let queryParam = { public_key: this.public_key };
 
     //Make the API call to get the documents type
@@ -241,6 +243,10 @@ export class CreditCardAddPage {
   }
 
   handleSubmit() {
+    let loading = this.loadingCtrl.create({
+      content: 'Agregando tarjeta ...'
+    });
+    loading.present();
     try {
       this.validateForm();
     } catch (error) {
@@ -248,6 +254,7 @@ export class CreditCardAddPage {
         message: error,
         buttons: ['OK']
       });
+      loading.dismiss();
       return alert.present();
     }
     let form = document.querySelector('#pay');
@@ -255,13 +262,25 @@ export class CreditCardAddPage {
     Mercadopago.setPublishableKey(this.public_key);
 
     setTimeout(function () {
-      Mercadopago.createToken(form, this.sdkResponseHandler);
+      Mercadopago.createToken(form, function (status, response) {
+        this.payment.addCreditCard(status, response).then(function (status) {
+          loading.dismiss();
+          console.log(status);
+          let alert = this.alertCtrl.create({
+            header: status == 200 ? "OK" : "Opss",
+            message: status == 200 ? "Tarjeta creada correctamente" : "Ocurrió un error, intentalo nuevamente",
+            enableBackdropDismiss: false,
+            buttons: [{
+              text: "OK",
+              handler: () => {
+                this.nav.setRoot(SettingPage);
+              }
+            }]
+          });
+          alert.present();
+        }.bind(this));
+      }.bind(this));
     }.bind(this), 1000);
-  }
-  //Callback receives the card token.
-  sdkResponseHandler(status, response) {
-    console.log(status);
-    console.log(response);
   }
   setPaymentMethodInfo(status, response) {
     if (status >= 200 && status < 400)
