@@ -294,6 +294,7 @@ export class BookingCreationPage {
     let loading = this.loadingCtrl.create({
       content: 'Cargando Horarios...'
     });
+    this.getHoursFromDataBase();
     loading.present();
 
 
