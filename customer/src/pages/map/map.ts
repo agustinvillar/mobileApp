@@ -1,12 +1,9 @@
-import {Component,ViewChild} from '@angular/core';
-import {NavController, Platform, NavParams,LoadingController} from 'ionic-angular';
-import { Geolocation, Geoposition } from '@ionic-native/geolocation';
-import { Store } from "../../models/store";
+import { Component } from '@angular/core';
+import { NavController, NavParams } from 'ionic-angular';
+import { Geolocation } from '@ionic-native/geolocation';
 import { AboutPage } from "../about/about";
-import { mobiscroll } from '@mobiscroll/angular';
 declare var google: any;
 import Swal from 'sweetalert2'
-import { StoreProvider } from '../../providers/store/store';
 declare let swal: any;
 /*
  Generated class for the LoginPage page.
@@ -30,8 +27,7 @@ export class MapPage {
   fromBooking = false;
   reload:boolean; 
 
-  constructor(public nav: NavController, public platform: Platform, public navParams: NavParams, private geolocation: Geolocation
-    , public loadingCtrl: LoadingController, public storeProvider: StoreProvider) {
+  constructor(public nav: NavController, public navParams: NavParams, private geolocation: Geolocation) {
        
       this.stores = this.navParams.get('stores');
       this.store = this.navParams.get('bookingStore');

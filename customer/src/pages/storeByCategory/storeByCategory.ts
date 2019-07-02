@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController,ViewController } from 'ionic-angular';
+import { NavController, ViewController } from 'ionic-angular';
 import { HomePage } from "../home/home";
-import { CheckoutLandingPage } from "../checkoutLanding/checkoutLanding";
 import { NewCategory } from "../../models/NewCategory";
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 
@@ -19,7 +18,7 @@ export class StoreByCategoryPage {
   category: NewCategory;
   catetories: Array<NewCategory>;
 
-  constructor(public nav: NavController, public alertController: AlertController, public newCategoryProvider: NewCategoryProvider,
+  constructor(public nav: NavController, public newCategoryProvider: NewCategoryProvider,
     public viewCtrl: ViewController) {
     newCategoryProvider.all().subscribe(catetories => this.catetories = catetories);
   }

@@ -1,6 +1,5 @@
-import {Component} from '@angular/core';
-import {NavController, NavParams, ViewController} from 'ionic-angular';
-import { Slider } from '@mobiscroll/angular/src/js/classes/slider';
+import { Component } from '@angular/core';
+import { NavParams, ViewController } from 'ionic-angular';
 
 /*
  Generated class for the LoginPage page.
@@ -65,7 +64,7 @@ export class FiltersPage {
 
 
 
-  constructor(public nav: NavController, public viewCtrl: ViewController, params: NavParams) {
+  constructor(public viewCtrl: ViewController, params: NavParams) {
     console.log(params.get('isOpenFilter'));
     console.log(params.get('hasAvailabilityFilter'));
     console.log(params.get('orderFilter'));

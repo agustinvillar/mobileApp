@@ -1,14 +1,12 @@
 import { Component } from '@angular/core';
 import { NavController,NavParams,AlertController,LoadingController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
-import { CategoriesPage } from "../categories/categories";
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import moment from 'moment';
-import { DatePicker } from '@ionic-native/date-picker';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
 import { ModalController } from 'ionic-angular';
 import Swal from 'sweetalert2'
+import { Store } from '../../models/store';
 declare let swal: any;
 
 /*
@@ -42,6 +40,7 @@ export class BookingCreationPage {
   selectedHourText : string = '#ff8000';
   type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
   date: string;
+  openText: string;
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
       public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController, public modalCtrl: ModalController) {
@@ -50,6 +49,11 @@ export class BookingCreationPage {
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+    this.openText = this.store.open +"h a "+ this.store.closes+"h";
+    if(this.store.secondShift){
+      this.openText = this.store.open +"h a "+ this.store.closes+"h y de "+this.store.secondOpen +"h a "+ this.store.secondCloses+"h";
+      this.isOpen =  this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses);
+    }
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
     this.selectedDate = null;
@@ -190,29 +194,25 @@ export class BookingCreationPage {
   }
 
   storeIsOpen(open, close) {
+    if (this.store.open == null || this.store.closes == null ){
+      return false;
+    }
+
     let now = moment();
     let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    if(!this.store.availability){
+      return false;
+    }else if(this.store.open24Hours){
+      this.isOpen = true;
+      this.openText = "24 horas";
+      return true;
+    }
+
     let beginningTime = moment(open,"HH:mm");
     let endTime = moment(close,"HH:mm");
     let currentTime = moment(currentTimeString,"HH:mm");
-
-    let splittedCurrentTime = currentTimeString.split(':')[0];
-    let splitedEndTime = close.split(':')[0];
-
-    if (Number(splitedEndTime) < 6 ){
-      if (Number(splittedCurrentTime)>6)
-      {
-        return (beginningTime.isBefore(currentTime));
-      }
-      else
-      {
-        return currentTime.isBefore(endTime);
-      }
-    }
-    else
-    {
-      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
-    }
+    return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+    
   }
 
   setDisplayedDate(){

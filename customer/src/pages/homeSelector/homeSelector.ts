@@ -1,24 +1,8 @@
 import { Component,ViewChild  } from '@angular/core';
-import { NavController,NavParams, ModalController,LoadingController,AlertController,Slides  } from 'ionic-angular';
-import { CategoryPage } from "../category/category";
-import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
-import { AboutPage } from "../about/about";
-import { AboutTAPage } from "../aboutTA/aboutTA";
-import { SelectBookingPage } from '../selectBooking/selectBooking';
-import { StoreProvider } from "../../providers/store/store";
+import { NavController,Slides  } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
-import { TableProvider } from "../../providers/table/table";
-import { CategoryProvider } from "../../providers/category/category";
-import { MapPage } from '../map/map';
 import { HomePage } from '../home/home';
 import { User } from "../../models/user";
-import { BookingInstance } from "../../models/BookingInstance";
-import { Store } from "../../models/store";
-import { TableOpening } from "../../models/tableOpening";
-import { FiltersPage } from '../filters/filters';
-import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
-import { SplashScreen } from '@ionic-native/splash-screen';
-import firebase from 'firebase';
 import Swal from 'sweetalert2'
 declare let swal: any;
 /*
@@ -48,9 +32,7 @@ export class HomeSelectorPage {
   stores: any;
   backgroundImage = 'assets/img/restaurantes-79.jpg';
 
-  constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
-    public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
-    public alertController: AlertController) {
+  constructor(public nav: NavController,public userProvider: UserProvider) {
       this.user = userProvider.getCurrentUser();
       // if (this.user.firstLogin){
       //   userProvider.removeFirstLogin();
