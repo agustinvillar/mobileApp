@@ -239,7 +239,7 @@ export class CreditCardAddPage {
     //Make the API call to get the documents type
     this.http.get(url, { params: queryParam })
       .subscribe(documents => { this.documents = documents },
-        error => console.log(error));
+        error => { });
   }
 
   handleSubmit() {
@@ -265,7 +265,6 @@ export class CreditCardAddPage {
       Mercadopago.createToken(form, function (status, response) {
         this.payment.addCreditCard(status, response).then(function (status) {
           loading.dismiss();
-          console.log(status);
           let alert = this.alertCtrl.create({
             header: status == 200 ? "OK" : "Opss",
             message: status == 200 ? "Tarjeta creada correctamente" : "Ocurrió un error, intentalo nuevamente",
