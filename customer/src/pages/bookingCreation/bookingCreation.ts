@@ -11,6 +11,7 @@ import { ModalController } from 'ionic-angular';
 import Swal from 'sweetalert2'
 import { BookingsCalendar } from '../../models/bookingsCalendar';
 declare let swal: any;
+import * as firebase from 'firebase';
 
 /*
  Generated class for the LoginPage page.
@@ -46,7 +47,7 @@ export class BookingCreationPage {
   type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
   date: string;
 
-  constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
+  constructor(public afs: AngularFirestore,public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
       public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController, public modalCtrl: ModalController) {
     this.store = this.navParams.get('store');
     let now = moment();
@@ -194,23 +195,8 @@ export class BookingCreationPage {
     let btn = document.getElementById("btnCreateBookingOk");
     btn.addEventListener("click", (e:Event) => {
       Swal.close();
-      this.bookingsProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
-        '').then((x)=> {
-        Swal({
-          type: 'success',
-          title: 'Tu reserva fue creada exitosamente.',
-          showConfirmButton: false,
-          timer: 1200
-        });
-        this.nav.setRoot(BookingCreationLandingPage, {store: this.store, bookingRef: x});
-      } , (x) => {
-        Swal({
-          type: 'error',
-          title: 'Ocurrio un problema con tu reserva',
-          showConfirmButton: false,
-          timer:1200
-        });
-      });
+    
+      this.createBookingTransaction(this.selectedHour);
     });
     let btn2 = document.getElementById("btnCreateBookingCancel");
     btn2.addEventListener("click", (e:Event) => {
@@ -253,6 +239,68 @@ export class BookingCreationPage {
     {
       return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
     }
+  }
+
+    createBookingTransaction(time){
+     const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + this.selectedCalendarRef.id);
+
+        // running the transaction
+           firebase.firestore().runTransaction(t => {
+
+                          // returning the transaction function
+            return t.get(documentReference.ref)
+              .then(doc => {
+                 const calendar = doc.data();
+                 for(let interval of calendar.intervals){
+                   if(interval.time == time){
+                     if(interval.qty>0){
+                       interval.qty--;
+                       
+                       console.log("lo encontramos wiii", interval);
+                         t.update(documentReference.ref, {
+                            intervals: calendar.intervals
+                        });
+                        this.bookingsProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
+                        '').then((x)=> {
+                        Swal({
+                          type: 'success',
+                          title: 'Tu reserva fue creada exitosamente.',
+                          showConfirmButton: false,
+                          timer: 1200
+                        });
+                        this.nav.setRoot(BookingCreationLandingPage, {store: this.store, bookingRef: x});
+                      
+                        console.log("mi calendar", calendar.intervals)
+                      } , (x) => {
+                       
+                        Swal({
+                          type: 'error',
+                          title: 'Ocurrio un problema con tu reserva',
+                          showConfirmButton: false,
+                          timer:1200
+                        });
+                      });
+                     }else{
+                       throw "reservado";
+                     }
+                   }
+                    }   
+                  });                                              
+        }).then(res => {console.log('Transaction completed!');
+       
+        }, 
+        err => {
+        if(err == "reservado"){
+            Swal({
+                type: 'error',
+                 title: 'Lo sentimos el horario ya fue reservado',
+                 showConfirmButton: false,
+                 timer:1200
+               });              
+        }
+        console.error(err)}
+        );  
+                      
   }
 
   setDisplayedDate(){

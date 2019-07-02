@@ -49,7 +49,7 @@ export class BookingProvider {
     });
   }
 
-  
+
 
   randomise(min, max) {
         return Math.floor(Math.random() * (max - min)) + min;
@@ -67,7 +67,9 @@ export class BookingProvider {
 //TODO:: Esto no puede ser asi... tiene que ser un estado "eliminada", que filtre por eso... se ve luego
   deleteBooking(bookingId) {
   console.log("va a eliminar booking",bookingId);
-    return this.afs.doc('bookings/' + bookingId).delete();
+    return this.afs.doc('bookings/' + bookingId).update({
+      bookingState:"eliminada"
+    });
   }
 
   getNewBookingNumber(){
@@ -86,7 +88,7 @@ export class BookingProvider {
   add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string) {
     let now = moment();
     let orders = [];
-    let bookingDateFormatted =  moment(bookingDate.dateObj, moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    let bookingDateFormatted =  moment(bookingDate.dateObj, moment.ISO_8601).format("YYYY-MM-DD HH:mm");
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
         return this.afs.collection<Bookings>('bookings').add({
           userId: this.userId,
@@ -96,6 +98,7 @@ export class BookingProvider {
           guestQuantity: Number(guestQuantity),
           bookingObservations: observations,
           bookingState: 'creada',
+          updatedAt: Date.now(),
           createdAt : createdAt,
           store: {
             id: store.id,

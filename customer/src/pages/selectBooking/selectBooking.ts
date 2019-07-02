@@ -35,18 +35,7 @@ export class SelectBookingPage {
   constructor(public nav: NavController, public bookingsProvider: BookingProvider,public alertController: AlertController,
     public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider) {
       this.user = userProvider.getCurrentUser();
-      if (this.user.hasTableOpened){
-        tableProdiver.allTheOpenings().subscribe(snapshot => {
-          this.tablesOpened = snapshot;
-          let openedTable = this.tablesOpened.find(e => e.closed === false);
-          if (openedTable != undefined && openedTable != null){
-            this.storeProvider.getStore(openedTable.storeId);
-            console.log("mesa abierta ,",openedTable);
-            this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
-          }
-
-          });
-      }
+      
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
     let bookingsPromise =  this.getBookings();
@@ -61,14 +50,12 @@ export class SelectBookingPage {
   }
 
   filterDeteledBookings(){
-    console.log(this.bookings);
     if (this.bookings != null){
       this.bookings.forEach(function(booking) {
         if (booking.bookingState != "eliminada"){
           this.filteredBookings.push(booking);
         }
       });
-      console.log(this.filteredBookings);
     }
   }
 
