@@ -1,4 +1,3 @@
-
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
 import { Table } from "./table";
@@ -15,6 +14,9 @@ export class Store {
   closes?: string;
   open?: string;
   open24Hours?: boolean;
+  secondShift?:boolean;
+  secondOpen?:string;
+  secondCloses?:string;
   openDay?: number;
   closesDay?: number;
   openNight?: number;

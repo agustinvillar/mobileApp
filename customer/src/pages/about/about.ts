@@ -6,13 +6,11 @@ import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
-import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { MapPage } from '../map/map';
 import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
-import { Geolocation, Geoposition } from '@ionic-native/geolocation';
-import {Observable} from 'rxjs';
+import { Geolocation} from '@ionic-native/geolocation';
 declare var google: any;
 import Swal from 'sweetalert2'
 declare let swal: any;
@@ -43,7 +41,7 @@ export class AboutPage {
 
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,public alertCtrl: AlertController,
 
-    private geolocation: Geolocation, public cartProvider: CartProvider, storeProvider: StoreProvider, public userProvider: UserProvider,) {
+    private geolocation: Geolocation, public cartProvider: CartProvider, public userProvider: UserProvider,) {
       this.store = this.navParams.get('store');
       this.user = this.navParams.get('user');
       if (this.user == null || this.user == undefined){
@@ -53,6 +51,9 @@ export class AboutPage {
 
       this.canIopen = this.checkifCurrentTimeIsBeforeRestaurantMarginTime();
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+      if(this.store.secondShift){
+        this.isOpen =  this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses);
+      }
       this.isCloseDayCalendar = this.checkIfTodayIsClosedDayCalendar();
       this.checkTakeAwayAvailability();
 
@@ -66,15 +67,35 @@ export class AboutPage {
 
   checkifCurrentTimeIsBeforeRestaurantMarginTime(){
     var rightNow = moment();
-    var rightNow = moment(rightNow, "HH:mm");
+    rightNow = moment(rightNow, "HH:mm");
     var endTime = moment(this.store.closes, "hh:mm");
-    if(this.store.closes<=this.store.open){
+    var startTime = moment(this.store.open, "hh:mm");
+    if(!this.store.openTableMargin){
+      this.store.openTableMargin = 60;
+    }
+    var resultOpen2 = -1;
+    var resultEnd2 =-1;
+    if(this.store.secondShift){
+      var endTime2 = moment(this.store.secondCloses, "hh:mm");
+      var startTime2 = moment(this.store.secondOpen, "hh:mm");
+
+      var maxTime2 = endTime2.subtract(this.store.openTableMargin, 'minutes');
+      resultOpen2 = rightNow.diff(startTime2, 'minutes', true);
+      resultEnd2 = maxTime2.diff(rightNow, 'minutes', true);
+
+      if(this.store.secondCloses<this.store.secondOpen){
+        endTime2.add(1, 'day');
+      }
+    }
+    if(this.store.closes<this.store.open){
       endTime.add(1, 'day');
     }
+    
     var maxTime = endTime.subtract(this.store.openTableMargin, 'minutes');
-
-    var result = maxTime.diff(rightNow, 'minutes', true);
-    return result>0;
+    var resultOpen =  rightNow.diff(startTime, 'minutes', true);
+    var resultEnd = maxTime.diff(rightNow, 'minutes', true);
+    
+    return (resultOpen> 0 && resultEnd >0) || (resultOpen2 > 0 && resultEnd2 > 0);
   }
 
   bookmark(){
@@ -155,28 +176,17 @@ this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
         this.openText = "24 horas";
         return true;
       }
-      this.openText = this.store.open +"h a "+ this.store.closes+"h";
+
+      if(this.store.secondShift){
+        this.openText = this.store.open +"h a "+ this.store.closes+"h y de "+this.store.secondOpen +"h a "+ this.store.secondCloses+"h";
+      }else{
+        this.openText = this.store.open +"h a "+ this.store.closes+"h";
+      }
       let beginningTime = moment(open,"HH:mm");
       let endTime = moment(close,"HH:mm");
       let currentTime = moment(currentTimeString,"HH:mm");
-
-      let splittedCurrentTime = currentTimeString.split(':')[0];
-      let splitedEndTime = close.split(':')[0];
+      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
       
-      if (Number(splitedEndTime) < 6 ){
-        if (Number(splittedCurrentTime)>6)
-        {
-          return (beginningTime.isBefore(currentTime));
-        }
-        else
-        {
-          return currentTime.isBefore(endTime);
-        }
-      }
-      else
-      {
-        return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
-      }
     }
 
   createBooking(store) {

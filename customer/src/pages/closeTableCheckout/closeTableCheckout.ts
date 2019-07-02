@@ -1,24 +1,19 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams,ModalController } from 'ionic-angular';
+import { NavController, NavParams, ModalController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
-import { Cart } from "../../models/cart";
-import { Extra } from "../../models/extra";
 import { UserProvider } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CartProvider } from "../../providers/cart/cart";
 import { PaymentProvider } from "../../providers/payment/payment";
-import { CartPage } from '../cart/cart';
 import { CloseTablePage } from '../closeTable/closeTable';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
-import moment from 'moment';
 import { LoadingController } from 'ionic-angular';
 import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { TableOpeningRefMemory } from '../../models/tableOpeningFamilyRefMemory';
 declare let swal: any;
 
 @Component({
@@ -47,7 +42,7 @@ export class CloseTableCheckoutPage {
   culteryPrice: number = 0;
 
 
-  constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
+  constructor(public nav: NavController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
             public paymentProvider: PaymentProvider) {
