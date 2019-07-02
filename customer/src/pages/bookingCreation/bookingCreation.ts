@@ -110,16 +110,18 @@ export class BookingCreationPage {
 
 
   getHoursFromDataBase(){
+    console.log(this.selectedDate);
     let date = moment(this.selectedDate);
     let day = date.date();
 
     let month = date.month();
     this.bookingsProvider.getBookingCalendarForDay(this.store.id, day, month,this.customerNumber).subscribe( res => {
       this.selectedCalendarRef= res[0];
+      console.log("customs", res);
+       this.bookingHours = [];
+       
       if(res && res.length > 0){
         this.bookingListFlag = true;
-        this.bookingHours = [];
-        
         for(let i=0; i<this.selectedCalendarRef.intervals.length;i++){
           if(this.selectedCalendarRef.intervals[i].qty>0){
            
@@ -130,9 +132,11 @@ export class BookingCreationPage {
           }
         }
         if(this.bookingHours.length==0){
+          this.bookingListFlag = false;
           this.hourText = "Lo sentimos, no quedan horarios disponibles para los parametros seleccionados"
         }
       }else{
+        this.bookingListFlag = false;
         this.hourText = "Lo sentimos, el restaurante no tiene cupos para el dia y mesa"
       }
     });
