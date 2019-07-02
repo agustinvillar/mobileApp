@@ -1,9 +1,7 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams,AlertController } from 'ionic-angular';
+import { NavController,NavParams } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
-import { UserProvider } from "../../providers/user/user";
-import { CategoriesPage } from "../categories/categories";
 import { TableOpening } from "../../models/tableOpening";
 import { StoreFeedback } from "../../models/storeFeedback";
 import { HomePage } from "../home/home";
@@ -38,8 +36,8 @@ export class ReviewStorePage {
   freeTables : any;
   tableOpening: TableOpening;
 
-  constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
-  public storeProvider: StoreProvider, public userProvider: UserProvider) {
+  constructor(public nav: NavController,public navParams: NavParams, public tableProvider: TableProvider,
+  public storeProvider: StoreProvider) {
     this.userId = tableProvider.getUserId();
     console.log("el user id...", this.userId);
     this.store = this.navParams.get('store');

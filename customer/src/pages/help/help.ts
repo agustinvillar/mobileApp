@@ -1,17 +1,12 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams } from 'ionic-angular';
-import { CartPage } from "../cart/cart";
+import { NavController } from 'ionic-angular';
 import { ShareAppPage } from "../shareApp/shareApp";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
-import { CartProvider } from "../../providers/cart/cart";
-import { WheelSelector } from '@ionic-native/wheel-selector';
 import {HelpTakeAwayPage} from '../helpTakeAway/helpTakeAway';
 import { HelpOpenTable } from '../helpOpenTable/helpOpenTable';
 import { HelpBooking } from '../helpBooking/helpBooking';
 import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
-import Swal from 'sweetalert2'
-declare let swal: any;
 
 /*
  Generated class for the LoginPage page.
@@ -29,8 +24,7 @@ export class HelpPage {
   store: Store;
   categoryPicture: any;
   isTakeAway:any;
-  constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-              public cartProvider: CartProvider,private selector: WheelSelector) {
+  constructor(public nav: NavController) {
   }
 
   goToShare(){

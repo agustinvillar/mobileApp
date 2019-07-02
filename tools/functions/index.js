@@ -513,6 +513,29 @@ exports.tableOpenings = functions.firestore.document('tableOpenings/{tableOpenin
   }, {merge: true});
 });
 
+exports.tableFamilyUpdate = functions.firestore.document('tableOpeningFamily/{tableOpeningFamilyId}').onUpdate(function (event) {
+  const original = event.data.data();
+  const previousValue = event.data.previous.data();
+  console.log("estoy entrando a updte family", previousValue.waiterNeeded);
+  if(!previousValue.waiterNeeded && original.waiterNeeded){
+    notificationBadgesDocRef.get().then(doc => {
+    
+      let val = 1;
+      if (doc.exists) {
+  
+        val = doc.data().tableActivity + 1;
+  
+        notificationBadgesDocRef.update({tableActivity: val});
+      } else {
+  
+      notificationBadgesDocRef.set({orders: 0, bookings: 0,tableActivity:val});}
+      event.data.ref.set({tableActivity: val}, {merge: true});
+    });
+  }
+
+  
+
+});
 exports.storeAddNotificationBadges = functions.firestore.document('stores/{storeId}').onCreate(function (event) {
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();

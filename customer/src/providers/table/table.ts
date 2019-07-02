@@ -3,15 +3,11 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { TableOpening } from "../../models/tableOpening";
 import { Table } from "../../models/table";
 import { Store } from '../../models/store';
-import { CartStore } from '../../models/cart-store';
 import { StoreProvider } from "../store/store";
 import { Observable } from "rxjs/Observable";
 import { Events } from 'ionic-angular';
 import moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { User } from '../../models/user';
-import { TableOpeningRefMemory } from '../../models/tableOpeningFamilyRefMemory';
-import { resolveForwardRef } from '@angular/compiler/src/util';
 import { OrderProvider } from '../order/order';
 
 @Injectable()
@@ -66,10 +62,11 @@ export class TableProvider {
     });
   }
 
-  askForWaiter(tableOpening: TableOpening) {
-    tableOpening.waiterNeeded = true;
-    let data = JSON.parse(JSON.stringify(tableOpening));
-    return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
+  askForWaiter(tableOpeningFamily: TableOpeningFamily) {
+    tableOpeningFamily.waiterNeeded = true;
+    console.log("mi tableOpeningFamily",tableOpeningFamily.id)
+    let data = JSON.parse(JSON.stringify(tableOpeningFamily));
+    return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
   }
 
 
@@ -221,7 +218,6 @@ export class TableProvider {
   //create new booking
   registerTableOpening(store: Store, tableOpening: TableOpening) {
     tableOpening.totalToPay = 0;
-    tableOpening.waiterNeeded = false;
     let data = JSON.parse(JSON.stringify(tableOpening));
 
     return this.afs.collection<TableOpening>('tableOpenings').add(data)
@@ -235,7 +231,6 @@ export class TableProvider {
 
   registerTableOpeningFamily(store: Store, tableOpening: TableOpening, tableOpeningFamily: TableOpeningFamily) {
     tableOpening.totalToPay = 0;
-    tableOpening.waiterNeeded = false;
     let data;
     this.storeProvider.currentStore = store;
    

@@ -23,7 +23,7 @@
         <ion-col col-4 text-center>
           <img class="profile-picture circle" src="{{ user?.photoUrl }}" (click)="chooseFile()">
           <form ngNoForm>
-            <input id="avatar" name="file" type="file" (change)="upload()">
+            <input id="avatar" name="file" type="file" accept=".jpg, .png, .gif" (change)="upload()">
           </form>
           <span class = "text-orderSm" ion-text color="light">Click para cambiar imagen</span>
         </ion-col>
@@ -93,7 +93,7 @@
         </button>
       </ion-col>
       <ion-col no-padding>
-        <button ion-button block  (click)="save()">
+        <button ion-button block id="savechanges" (click)="save()">
           Guardar
         </button>
       </ion-col>
