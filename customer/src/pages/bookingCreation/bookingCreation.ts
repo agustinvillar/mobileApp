@@ -210,7 +210,6 @@ export class BookingCreationPage {
       auxArray.push(Number(i));
     }
     this.openedHours = auxArray;
-    console.log(this.openedHours);
   }
 
   storeIsOpen(open, close) {

@@ -63,7 +63,6 @@ export class SelectBookingPage {
      this.bookings = this.bookings.filter((book) => {
       return book.bookingState != "eliminada";
     });
-    console.log(this.bookings);
     }
   }
 
@@ -82,10 +81,6 @@ export class SelectBookingPage {
     let day = date.date();
 
     let month = date.month()+1;
-    console.log(day);
-    console.log(month);
-    console.log(date);
-    console.log(booking);
     let alert = this.alertController.create({
       title: 'Cancelar Reserva',
       subTitle: 'Estás seguro de cancelar ésta reserva?',
@@ -132,7 +127,6 @@ export class SelectBookingPage {
                          t.update(documentReference.ref, {
                             intervals: calendar.intervals
                         });
-                        console.log("aumento",calendar);
                         this.bookingsProvider.deleteBooking(booking.id);
                         this.filterDeteledBookings();
                         }
