@@ -79,9 +79,9 @@ export class SettingPage {
     else{
       loading.dismiss();
       Swal({
-        title: '<strong>Tipo de archivo Erroneo</strong>',
+        title: '<strong>Archivo no Permitido</strong>',
         type: 'error',
-        html:'El tipo de archivo que ha ingresado para foto de perfil no es el adecuado, por favor eliga un archivo de imagen'+
+        html:'El tipo de archivo seleccionado debe ser JPG o PNG'+
         '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
         showCancelButton: false,
         showConfirmButton: false,
