@@ -162,7 +162,7 @@ Ionic pages and navigation.
         <p *ngIf="store.distanceFromUser < 1">{{ store.neighborhood ? store.neighborhood : store.city}} &bull; {{store.distanceFromUser * 1000}} m</p>
         <p *ngIf="store.speciality">{{ store.speciality }} &bull; {{ store.costPerPersonSign }}</p>
         <p *ngIf="!store.speciality">{{ store.costPerPersonSign }}</p>
-        <ion-badge *ngIf="!this.storeIsOpen(store)" color="red" >CERRADO AHORA</ion-badge>
+        <ion-badge *ngIf="!getIfOpen(store)" color="red" >CERRADO AHORA</ion-badge>
       </ion-label>
       <ion-chip style="margin-bottom: 30%; background-color:transparent; border:1px solid #4abdac;" outline *ngIf="store.rating > 3.5" item-end>
         <ion-icon name="star" style="background-color: transparent; color:#4abdac; width:15px; margin-left:7px;"></ion-icon>

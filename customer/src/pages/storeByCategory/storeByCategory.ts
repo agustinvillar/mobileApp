@@ -2,7 +2,6 @@ import { CategoriesPage } from './../categories/categories';
 import { Component } from '@angular/core';
 import { NavController, AlertController, ViewController, NavParams, Refresher } from 'ionic-angular';
 import { HomePage } from "../home/home";
-import { CheckoutLandingPage } from "../checkoutLanding/checkoutLanding";
 import { NewCategory } from "../../models/NewCategory";
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 

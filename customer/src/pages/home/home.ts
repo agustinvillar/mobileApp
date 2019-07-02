@@ -1,6 +1,6 @@
 import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
-import { NavController,NavParams, ModalController,LoadingController, AlertController } from 'ionic-angular';
+import { NavController,ModalController,LoadingController, AlertController } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -16,10 +16,7 @@ import { BookingInstance } from "../../models/BookingInstance";
 import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
-import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
-import { BarcodeScanner } from '@ionic-native/barcode-scanner';
-import firebase from 'firebase';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { Table } from '../../models/table';
@@ -29,6 +26,7 @@ declare let swal: any;
 import { FiltersPage } from '../filters/filters';
 import { forEach } from '@firebase/util';
 import { TableOpeningPage } from '../tableOpening/tableOpening';
+import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 
 /*
 Generated class for the LoginPage page.
@@ -129,9 +127,8 @@ export class HomePage {
 
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
-    public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
-    public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
-     private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController) {
+    public modalCtrl: ModalController, public userProvider: UserProvider, public alertCtrl: AlertController, public barcodeScanner: BarcodeScanner,
+    public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController) {
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
@@ -182,6 +179,7 @@ export class HomePage {
     openTable(table){
       let store:any;
       this.storeProvider.get(table.storeId).take(1).subscribe( store => {
+        if(this.getIfOpen(store)){
         let result = this.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
         this.geolocation.getCurrentPosition().then((resp) => {
           let lat = resp.coords.latitude;
@@ -228,7 +226,15 @@ export class HomePage {
               showConfirmButton: true,
             });
           }
+          
+        });    
+      }else{
+        Swal({
+          type: 'warning',
+          title: '¡El resto esta cerrado!',
+          showConfirmButton: true,
         });
+      }
       });
     }
 
@@ -278,16 +284,16 @@ export class HomePage {
       }
       return true;
     }
-    storeIsOpen(store) {
-      let open = store.open;
-      let close = store.closes;
-       
+
+    storeIsOpen(open, close, store) {
+
       if (open == null || close == null ){
         return false;
       }
       if(!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)){
         return false;
       }
+      
       let now = moment();
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
      
@@ -488,15 +494,34 @@ export class HomePage {
         var rightNow = moment();
         rightNow = moment(rightNow, "HH:mm");
         var endTime = moment(store.closes, "hh:mm");
+        var startTime = moment(store.open, "hh:mm");
         if(!store.openTableMargin){
           store.openTableMargin = 60;
+        }
+        var resultOpen2 = -1;
+        var resultEnd2 =-1;
+        if(store.secondShift){
+          var endTime2 = moment(store.secondCloses, "hh:mm");
+          var startTime2 = moment(store.secondOpen, "hh:mm");
+
+          var maxTime2 = endTime2.subtract(store.openTableMargin, 'minutes');
+          resultOpen2 = rightNow.diff(startTime2, 'minutes', true);
+          resultEnd2 = maxTime2.diff(rightNow, 'minutes', true);
+
+          if(store.secondCloses<store.secondOpen){
+            endTime2.add(1, 'day');
+          }
         }
         if(store.closes<store.open){
           endTime.add(1, 'day');
         }
+        
+        
         var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
-        var result = maxTime.diff(rightNow, 'minutes', true);
-        return result>0;
+        var resultOpen =  rightNow.diff(startTime, 'minutes', true);
+        var resultEnd = maxTime.diff(rightNow, 'minutes', true);
+        
+        return (resultOpen> 0 && resultEnd >0) || (resultOpen2 > 0 && resultEnd2 > 0);
       }
 
       calculateBookingHours(store: Store){
@@ -662,17 +687,29 @@ export class HomePage {
       onlyOpen(){
         this.OpenfilterButtonColor = "#ffffff";
         this.OpenfilterButtonTextColor  = "#ffa07a";
-        this.storesInList =   this.storesInList.filter((store) => {
-          return this.storeIsOpen(store);
-
+        this.storesInList =  this.storesInList.filter((store) => {
+          return ( this.getIfOpen(store));
         });
+       
+      }
+
+      getIfOpen(store){
+          if(store.open24Hours){
+            return true;
+          }else{
+            if(store.secondShift){
+              return this.storeIsOpen(store.open, store.close, store) || this.storeIsOpen(store.secondOpen, store.secondCloses,store);
+            }else{ 
+              return this.storeIsOpen(store.open, store.close, store);
+            }
+          }
       }
 
       onlyAvailable(){
         this.AvailablefilterButtonColor = "#ffffff";
         this.AvailablefilterButtonTextColor  = "#ffa07a";
         this.storesInList =  this.storesInList.filter((store) => {
-          return (store.hasAvailability && this.storeIsOpen(store));
+          return (store.hasAvailability &&  this.getIfOpen(store));
         });
       }
 
