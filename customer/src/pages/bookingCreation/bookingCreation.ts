@@ -97,7 +97,8 @@ export class BookingCreationPage {
         myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
           if(date){
             this.selectedDate = date;
-            this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
+            let removeMonth = moment(this.selectedDate).subtract(1, 'months');
+            this.displayedDate = moment(removeMonth).format("DD [de] MMM");
             this.getHoursFromDataBase();
 
           }else{
@@ -111,14 +112,11 @@ export class BookingCreationPage {
 
 
   getHoursFromDataBase(){
-    console.log(this.selectedDate);
     let date = moment(this.selectedDate);
     let day = date.date();
-
     let month = date.month();
     this.bookingsProvider.getBookingCalendarForDay(this.store.id, day, month,this.customerNumber).subscribe( res => {
       this.selectedCalendarRef= res[0];
-      console.log("customs", res);
        this.bookingHours = [];
        
       if(res && res.length > 0){
@@ -243,10 +241,8 @@ export class BookingCreationPage {
 
     createBookingTransaction(time){
      const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + this.selectedCalendarRef.id);
-
         // running the transaction
            firebase.firestore().runTransaction(t => {
-
                           // returning the transaction function
             return t.get(documentReference.ref)
               .then(doc => {
@@ -255,8 +251,6 @@ export class BookingCreationPage {
                    if(interval.time == time){
                      if(interval.qty>0){
                        interval.qty--;
-                       
-                       console.log("lo encontramos wiii", interval);
                          t.update(documentReference.ref, {
                             intervals: calendar.intervals
                         });
@@ -269,8 +263,6 @@ export class BookingCreationPage {
                           timer: 1200
                         });
                         this.nav.setRoot(BookingCreationLandingPage, {store: this.store, bookingRef: x});
-                      
-                        console.log("mi calendar", calendar.intervals)
                       } , (x) => {
                        
                         Swal({
@@ -299,8 +291,7 @@ export class BookingCreationPage {
                });              
         }
         console.error(err)}
-        );  
-                      
+        );              
   }
 
   setDisplayedDate(){
