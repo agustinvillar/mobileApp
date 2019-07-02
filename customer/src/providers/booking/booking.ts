@@ -5,6 +5,7 @@ import { CartStore } from '../../models/cart-store';
 import { Store } from '../../models/store';
 import moment from 'moment';
 import { analyzeAndValidateNgModules } from '@angular/compiler';
+import { BookingsCalendar } from '../../models/bookingsCalendar';
 
 /*
  Generated class for the OrderProvider provider.
@@ -36,6 +37,19 @@ export class BookingProvider {
 
     this.bookingCollection = null;
   }
+
+  getBookingCalendarForDay(storeId,day,month,customerNumber){
+    return this.afs.collection<BookingsCalendar>('bookingsCalendar',
+    ref => ref.where('storeId', '==', storeId).where('day', '==', day).where('month', '==', month).where('guestQty', '==', customerNumber)).snapshotChanges().map(actions => {
+      return actions.map(a =>  {
+        const data = a.payload.doc.data() as BookingsCalendar;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+
+  
 
   randomise(min, max) {
         return Math.floor(Math.random() * (max - min)) + min;

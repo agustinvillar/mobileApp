@@ -9,6 +9,7 @@ import { DatePicker } from '@ionic-native/date-picker';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
 import { ModalController } from 'ionic-angular';
 import Swal from 'sweetalert2'
+import { BookingsCalendar } from '../../models/bookingsCalendar';
 declare let swal: any;
 
 /*
@@ -27,17 +28,19 @@ export class BookingCreationPage {
   tableNumber : any;
   customerNumber : number = 2;
   bookingNumber: any;
+  bookingListFlag:boolean;
   myDate: any;
   store: any;
   isOpen : boolean = true;
   selectedDate : any;
+  selectedCalendarRef:BookingsCalendar;
   displayedDate : any;
   selectedTime : any;
   selectedCustomers: any;
   bookingObservations: string = "";
   openedHours : number[];
   selectedHour : string = '22:00';
-
+  hourText: string = "Seleccione un dia para ver horarios";
   selectedHourColor : string = '#ffffff';
   selectedHourText : string = '#ff8000';
   type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
@@ -53,6 +56,7 @@ export class BookingCreationPage {
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
     this.selectedDate = null;
+    this.bookingListFlag = false;
 /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
     this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
@@ -93,6 +97,8 @@ export class BookingCreationPage {
           if(date){
             this.selectedDate = date;
             this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
+            this.getHoursFromDataBase();
+
           }else{
             this.selectedDate = null;
             this.displayedDate = "";
@@ -101,6 +107,36 @@ export class BookingCreationPage {
         })
      }
   }
+
+
+  getHoursFromDataBase(){
+    let date = moment(this.selectedDate);
+    let day = date.date();
+    console.log("mi day", day);
+    console.log("mi day", this.selectedDate);
+    let month = date.month();
+    console.log("mi month", month);
+    this.bookingsProvider.getBookingCalendarForDay(this.store.id, day, month,this.customerNumber).subscribe( res => {
+      this.selectedCalendarRef= res[0];
+      if(res && res.length > 0){
+        this.bookingListFlag = true;
+        this.bookingHours = [];
+        
+        for(let i=0; i<this.selectedCalendarRef.intervals.length;i++){
+          if(this.selectedCalendarRef.intervals[i].qty>0){
+           
+            this.bookingHours.push({
+              index:i,
+              hour:this.selectedCalendarRef.intervals[i].time
+            });
+          }
+        }
+        if(this.bookingHours.length==0){
+          this.hourText = "Lo sentimos, no quedan horarios disponibles para los parametros seleccionados"
+        }
+      }
+    });
+  } 
 
   decrement(){
     if(this.customerNumber > 1)
