@@ -4,7 +4,6 @@ import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Firebase } from '@ionic-native/firebase';
-import { AngularFireAuth } from "angularfire2/auth/auth";
 import { mobiscroll } from '@mobiscroll/angular';
 import { Storage } from '@ionic/storage';
 mobiscroll.settings = {
@@ -37,6 +36,7 @@ import { timeInterval } from 'rxjs/operator/timeInterval';
 import { FirebaseDatabase } from '@firebase/database-types';
 import { providerDef } from '@angular/core/src/view';
 import { FCM } from '@ionic-native/fcm';
+import { AngularFireAuth } from 'angularfire2/auth';
 // end import pages
 
 @Component({
