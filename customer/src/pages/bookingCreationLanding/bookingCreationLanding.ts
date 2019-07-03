@@ -1,12 +1,10 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Navbar } from 'ionic-angular';
+import { NavController, AlertController, NavParams } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CategoriesPage } from "../categories/categories";
 import { CloseTablePage } from "../closeTable/closeTable";
 import { Cart } from "../../models/cart";
-import { OrderProvider } from "../../providers/order/order";
 import { CartProvider } from "../../providers/cart/cart";
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { DocumentReference } from '@firebase/firestore-types';
 
 /*
@@ -28,7 +26,7 @@ export class BookingCreationLandingPage {
   bookingRef: DocumentReference;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-              public orderProvider: OrderProvider, public cartProvider: CartProvider) {
+              public cartProvider: CartProvider) {
     this.cart = this.cartProvider.get();
     this.isEditing = true;
     this.store = this.navParams.get('store');

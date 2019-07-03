@@ -1,5 +1,3 @@
-
-
 export class TableOpeningRef {
   tableOpeningId?:string;  
   userName?:string;

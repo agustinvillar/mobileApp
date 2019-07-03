@@ -42,7 +42,7 @@
         <div margin-top>
           <ion-badge *ngIf="isOpen == true" color="favorite" >ABIERTO AHORA</ion-badge>
           <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
-          {{ store.open }}h a {{ store.closes }}h
+          {{ openText }}
 
           <br><br>
           <ion-badge *ngIf="store.hasAvailability == true" color="#69BB7B"  >Tiene Disponibilidad</ion-badge>

@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController,AlertController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
-import { CategoryProvider } from "../../providers/category/category";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
 import { BookingOpeningPage } from "../bookingOpening/bookingOpening";
@@ -35,18 +34,7 @@ export class SelectBookingPage {
   constructor(public nav: NavController, public bookingsProvider: BookingProvider,public alertController: AlertController,
     public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider) {
       this.user = userProvider.getCurrentUser();
-      if (this.user.hasTableOpened){
-        tableProdiver.allTheOpenings().subscribe(snapshot => {
-          this.tablesOpened = snapshot;
-          let openedTable = this.tablesOpened.find(e => e.closed === false);
-          if (openedTable != undefined && openedTable != null){
-            this.storeProvider.getStore(openedTable.storeId);
-            console.log("mesa abierta ,",openedTable);
-            this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable});
-          }
-
-          });
-      }
+      
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
     let bookingsPromise =  this.getBookings();
@@ -57,18 +45,19 @@ export class SelectBookingPage {
   }
 
   async getBookings() : Promise<void>{
-    await this.bookingsProvider.all().subscribe(bookings => this.bookings = bookings);   
+    await this.bookingsProvider.all().subscribe(
+      bookings => this.bookings = bookings
+      );   
   }
 
   filterDeteledBookings(){
-    console.log(this.bookings);
+
     if (this.bookings != null){
       this.bookings.forEach(function(booking) {
         if (booking.bookingState != "eliminada"){
           this.filteredBookings.push(booking);
         }
       });
-      console.log(this.filteredBookings);
     }
   }
 
@@ -85,26 +74,30 @@ export class SelectBookingPage {
   }
 
   deleteBooking(booking) {
-    let alert = this.alertController.create({
-      title: 'Cancelar Reserva',
-      subTitle: 'Estás seguro de cancelar ésta reserva?',
-      message: 'Recuerda que algunos restaurantes podrían cobrar costos por cancelar reservas aceptadas',
-      buttons: [
-        {
-          text: 'No',
-          handler: data => {
-            console.log('Cancel clicked');
+    if(booking.bookingState == 'cancelada'){
+      this.bookingsProvider.deleteBooking(booking.id);
+    }else{
+      let alert = this.alertController.create({
+        title: 'Cancelar Reserva',
+        subTitle: 'Estás seguro de cancelar ésta reserva?',
+        message: 'Recuerda que algunos restaurantes podrían cobrar costos por cancelar reservas aceptadas',
+        buttons: [
+          {
+            text: 'No',
+            handler: data => {
+              console.log('Cancel clicked');
+            }
+          },
+          {
+            text: 'Si',
+            handler: data => {
+              this.bookingsProvider.deleteBooking(booking.id);
+            }
           }
-        },
-        {
-          text: 'Si',
-          handler: data => {
-            this.bookingsProvider.deleteBooking(booking.id);
-          }
-        }
-      ]
-    });
-    alert.present();
+        ]
+      });
+      alert.present();
+    }
   }
 
 

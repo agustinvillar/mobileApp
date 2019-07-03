@@ -5,8 +5,9 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Firebase } from '@ionic-native/firebase';
 import { AngularFireAuth } from "angularfire2/auth/auth";
-import { FCM } from '@ionic-native/fcm';
 import { mobiscroll } from '@mobiscroll/angular';
+import { Events } from 'ionic-angular';
+import { Storage } from '@ionic/storage';
 mobiscroll.settings = {
     theme: 'ios'
 };
@@ -15,24 +16,25 @@ declare let swal: any;
 
 // import provider
 import { UserProvider } from "../providers/user/user";
-import { NotificationProvider } from "../providers/notification/notification";
 import { MessagingProvider } from "../providers/messagingProvider";
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
 
 // import pages
 import { HomePage } from '../pages/home/home';
 import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
-import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
-import {AdminBookingCreatorPage} from '../pages/adminBookingCreator/adminBookingCreator';
 import { CartPage } from '../pages/cart/cart';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
 import {OfferPage} from '../pages/offer/offer';
-import { UserPage } from '../pages/user/user';
 import { HelpPage } from '../pages/help/help';
 import { SettingPage } from '../pages/setting/setting';
 import { LoginPage } from '../pages/login/login';
 import { OrdersPage } from '../pages/orders/orders';
 import { Push, PushObject, PushOptions} from '@ionic-native/push';
+import * as firebase from 'firebase';
+import { timeInterval } from 'rxjs/operator/timeInterval';
+import { FirebaseDatabase } from '@firebase/database-types';
+import { FCM } from '@ionic-native/fcm';
+import { NotificationProvider } from '../providers/notification/notification';
 // end import pages
 
 @Component({
@@ -50,7 +52,6 @@ export class MyApp {
   firstLoad: boolean;
   prevOrder: any;
   isLoggedIn: boolean;
-
 
   public pages = [
     {
@@ -102,7 +103,8 @@ export class MyApp {
   constructor(public platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
               public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
               public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM, public firebase: Firebase,
-            public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController) {
+            public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public storage: Storage) {
+
     platform.ready().then(() => {
       this.isLoggedIn = false;
       statusBar.styleDefault();
@@ -115,7 +117,6 @@ export class MyApp {
       this.firstLoad = true;
       afAuth.authState.subscribe(authData => {
         // if user logged in
-
         if (authData) {
           // set provider init data
           this.userProvider.initProviders(authData);
@@ -172,6 +173,9 @@ export class MyApp {
         }
       });
     });
+    events.subscribe('photo:Updated', (userphoto) =>  {
+      this.user = userphoto
+      });
   }
 
 initializeFirebase() {
@@ -313,3 +317,5 @@ initializeFirebaseIOS() {
     }
   }
 }
+
+
