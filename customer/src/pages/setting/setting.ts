@@ -5,7 +5,6 @@ import { UserProvider } from "../../providers/user/user";
 import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import { HomePage } from "../home/home";
-import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
 import { HomeSelectorPage } from '../homeSelector/homeSelector';

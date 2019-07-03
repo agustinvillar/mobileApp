@@ -6,7 +6,6 @@ import { SplashScreen } from '@ionic-native/splash-screen';
 import { Firebase } from '@ionic-native/firebase';
 import { AngularFireAuth } from "angularfire2/auth/auth";
 import { mobiscroll } from '@mobiscroll/angular';
-import { Events } from 'ionic-angular';
 import { Storage } from '@ionic/storage';
 mobiscroll.settings = {
     theme: 'ios'
@@ -31,10 +30,13 @@ import { LoginPage } from '../pages/login/login';
 import { OrdersPage } from '../pages/orders/orders';
 import { Push, PushObject, PushOptions} from '@ionic-native/push';
 import { SettingsProvider } from '../providers/settings/settings';
+import { NotificationProvider } from '../providers/notification/notification';
 
 import * as firebase from 'firebase';
 import { timeInterval } from 'rxjs/operator/timeInterval';
 import { FirebaseDatabase } from '@firebase/database-types';
+import { providerDef } from '@angular/core/src/view';
+import { FCM } from '@ionic-native/fcm';
 // end import pages
 
 @Component({
