@@ -37,6 +37,7 @@ import { timeInterval } from 'rxjs/operator/timeInterval';
 import { FirebaseDatabase } from '@firebase/database-types';
 import { providerDef } from '@angular/core/src/view';
 import { FCM } from '@ionic-native/fcm';
+import { NotificationProvider } from '../providers/notification/notification';
 // end import pages
 
 @Component({

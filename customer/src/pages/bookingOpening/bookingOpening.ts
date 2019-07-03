@@ -5,6 +5,7 @@ import { BookingProvider } from "../../providers/booking/booking";
 import { TableProvider } from "../../providers/table/table";
 import { TableOpening } from "../../models/tableOpening";
 import { StoreProvider } from "../../providers/store/store";
+import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 
 /*
@@ -30,14 +31,18 @@ export class BookingOpeningPage {
   bookingOnDate : boolean = false;
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
-      public bookingsProvider: BookingProvider,public tableProvider: TableProvider, public storeProvider: StoreProvider) {
+      public bookingsProvider: BookingProvider,public tableProvider: TableProvider, 
+      public storeProvider: StoreProvider,public commonCodeProvider:CommonCodeProvider) {
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
-    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+    this.isOpen = commonCodeProvider.storeIsOpen(this.store.open, this.store.closes,this.store);
+    if(this.store.secondShift){
+      this.isOpen =  this.isOpen ||commonCodeProvider.storeIsOpen(this.store.secondOpen, this.store.secondCloses,this.store);
+    }
     if (this.bookingOnHour() == false || this.bookingOnDay() == false)
     {
       this.bookingOnDate = false;
@@ -117,32 +122,5 @@ export class BookingOpeningPage {
   bookingOnDay(){
     let now = moment().format("YYYY-MM-DD");
     return !(this.booking.bookingDate > now);
-  }
-
-
-  storeIsOpen(open, close) {
-    let now = moment();
-    let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-    let beginningTime = moment(open,"HH:mm");
-    let endTime = moment(close,"HH:mm");
-    let currentTime = moment(currentTimeString,"HH:mm");
-
-    let splittedCurrentTime = currentTimeString.split(':')[0];
-    let splitedEndTime = close.split(':')[0];
-
-    if (Number(splitedEndTime) < 6 ){
-      if (Number(splittedCurrentTime)>6)
-      {
-        return (beginningTime.isBefore(currentTime));
-      }
-      else
-      {
-        return currentTime.isBefore(endTime);
-      }
-    }
-    else
-    {
-      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
-    }
   }
 }
