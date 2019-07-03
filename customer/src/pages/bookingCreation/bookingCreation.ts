@@ -41,7 +41,7 @@ export class BookingCreationPage {
   bookingObservations: string = "";
   openedHours : number[];
   selectedHour : string = '22:00';
-  hourText: string = "Seleccione un dia para ver horarios";
+  hourText: string = "Seleccione un día para ver horarios";
   selectedHourColor : string = '#ffffff';
   selectedHourText : string = '#ff8000';
   type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
@@ -84,7 +84,7 @@ export class BookingCreationPage {
           weekStart: 1,
           defaultDate: null,
           daysConfig: _daysConfig,
-          title: "Elige el dia",
+          title: "Elige el día",
           closeIcon:true,
           doneLabel:"Reservar"
         };
@@ -105,7 +105,7 @@ export class BookingCreationPage {
             this.selectedDate = null;
             this.displayedDate = "";
             this.bookingListFlag = false;
-            this.hourText = "Seleccione un dia para ver horarios";
+            this.hourText = "Seleccione un día para ver horarios";
           }
         
         })
@@ -150,11 +150,11 @@ export class BookingCreationPage {
         }
         if(this.bookingHours.length==0){
           this.bookingListFlag = false;
-          this.hourText = "Lo sentimos, no quedan horarios disponibles para los parametros seleccionados"
+          this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
         }
       }else{
         this.bookingListFlag = false;
-        this.hourText = "Lo sentimos, el restaurante no tiene cupos para el dia y mesa"
+        this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
       }
     });
   } 
@@ -284,7 +284,7 @@ export class BookingCreationPage {
                        
                         Swal({
                           type: 'error',
-                          title: 'Ocurrio un problema con tu reserva',
+                          title: 'Ocurrió un problema con tu reserva',
                           showConfirmButton: false,
                           timer:1200
                         });
@@ -302,7 +302,7 @@ export class BookingCreationPage {
         if(err == "reservado"){
             Swal({
                 type: 'error',
-                 title: 'Lo sentimos el horario ya fue reservado',
+                 title: 'Lo sentimos, el horario ya fue reservado',
                  showConfirmButton: false,
                  timer:1200
                });              
