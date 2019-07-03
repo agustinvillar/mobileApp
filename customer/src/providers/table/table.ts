@@ -68,7 +68,6 @@ export class TableProvider {
 
   askForWaiter(tableOpeningFamily: TableOpeningFamily) {
     tableOpeningFamily.waiterNeeded = true;
-    console.log("mi tableOpeningFamily",tableOpeningFamily.id)
     let data = JSON.parse(JSON.stringify(tableOpeningFamily));
     return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
   }
@@ -80,7 +79,6 @@ export class TableProvider {
     tableOpening.closed = true;
     tableOpening.closedAt = closedAt;
     await this.updateTableFamilyWithTableOpening(tableOpening, store, 0);
-    console.log("mi tableopeningFamily", this.currentTableFamily);
     let data = JSON.parse(JSON.stringify(tableOpening));
     this.setCurrentTableOpeningFamily(null);
     this.setCurrentTableOpening(null);
@@ -152,10 +150,8 @@ export class TableProvider {
     let foundMyTable = false;
     this.returnAllOpenedTableFamily().take(1).subscribe(tablesFamily => {
       let length = tablesFamily.length;
-      console.log(tablesFamily);
       if(tablesFamily && tablesFamily!=null){
         for (let i = 0; i<length; i++) {
-          console.log(tablesFamily[i]);
           if(tablesFamily[i].shortCode == code){
             foundMyTable = true;
             this.getTableByCode(tablesFamily[i].tableNumberId, tablesFamily[i].storeId,tablesFamily[i]);  
@@ -192,7 +188,6 @@ export class TableProvider {
         for (let opening of table.tableOpenings) {
           if (this.userId == opening.userId && !opening.closed) {
             this.setCurrentTableOpeningFamily(table);
-            console.log("mi current family es", table.id);
             this.events.publish("FoundTableFamily", table);
             return;
           }
@@ -322,8 +317,6 @@ export class TableProvider {
 
   setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number) {
     tableOpening.totalToPay += totalToPay;
-    console.log("mi TableOpening", totalToPay);
-    console.log("mi TableOpening tot", tableOpening.totalToPay);
     this.updateTableFamilyWithTableOpening(tableOpening, null, totalToPay);
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
@@ -365,7 +358,6 @@ export class TableProvider {
             closed = closed && to.closed;
             tableFamiliArray[0].totalToPay += to.totalToPay;
           }
-          console.log("mi total To PAY",  tableFamiliArray[0].totalToPay);
           if(closed){
             let now = moment();
             let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
