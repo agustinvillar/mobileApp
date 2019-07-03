@@ -1,4 +1,3 @@
-
 import { TableOpeningRef } from "./tableOpeningRef";
 import { TableOpeningRefMemory } from "./tableOpeningFamilyRefMemory";
 

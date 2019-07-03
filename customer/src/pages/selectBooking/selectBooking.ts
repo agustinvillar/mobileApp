@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController,AlertController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
-import { CategoryProvider } from "../../providers/category/category";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
 import { BookingOpeningPage } from "../bookingOpening/bookingOpening";

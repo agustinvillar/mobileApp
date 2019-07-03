@@ -23,7 +23,6 @@ export class TableOpening {
   discountAmmount?: number;
   extras?: Array<Extra>;
   payMethod?: string;
-  waiterNeeded?: boolean;
   culteryPricePerHead?:number;
   storeLogoImage: string;
 }

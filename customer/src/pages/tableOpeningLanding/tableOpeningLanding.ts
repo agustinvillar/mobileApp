@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Events } from 'ionic-angular';
+import { NavController, NavParams, Events } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CartPage } from "../cart/cart";
 import { CategoriesPage } from "../categories/categories";
@@ -7,7 +7,6 @@ import { CloseTableCheckoutPage } from "../closeTableCheckout/closeTableCheckout
 import { OrderProvider } from "../../providers/order/order";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
-import { CartProvider } from "../../providers/cart/cart";
 import { UserProvider } from "../../providers/user/user";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
@@ -17,8 +16,8 @@ import { ToastController } from 'ionic-angular';
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ShareTablePage } from '../shareTable/shareTable';
-import { TableOpeningRefMemory } from '../../models/tableOpeningFamilyRefMemory';
 import { CloseTablePage } from '../closeTable/closeTable';
+import { CartProvider } from '../../providers/cart/cart';
 declare let swal: any;
 
 
@@ -50,9 +49,10 @@ export class TableOpeningLandingPage {
   currentFamilyPeopleCount:number;
 
 
-  constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
-              public tableProvider: TableProvider,public events: Events, public storeProvider: StoreProvider, public toastCtrl: ToastController) {
+  constructor(public nav: NavController, public navParasm: NavParams,
+              public orderProvider: OrderProvider, public userProvider: UserProvider,
+              public tableProvider: TableProvider,public events: Events, public storeProvider: StoreProvider, public toastCtrl: ToastController,
+              public cartProvider: CartProvider) {
                 this.store = this.navParasm.get('store');             
                 this.tableOpened = this.navParasm.get('tableOpening');
                 this.user = userProvider.getCurrentUser();
@@ -114,7 +114,7 @@ export class TableOpeningLandingPage {
   }
 
   mozo(){
-    this.tableProvider.askForWaiter(this.tableOpened);
+    this.tableProvider.askForWaiter(this.tableOpeningFamily);
     Swal({
     title: 'Solicitud de Mozo',
     type: 'info',
@@ -132,7 +132,7 @@ export class TableOpeningLandingPage {
     {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: false});
+    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: false, tableOpeningFamily: this.tableOpeningFamily});
   }
 
   closeTableHost(){

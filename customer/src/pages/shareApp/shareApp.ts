@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, Platform,LoadingController  } from 'ionic-angular';
+import { Platform,LoadingController  } from 'ionic-angular';
 import { SocialSharing } from 'ionic-native';
 
 import Swal from 'sweetalert2'
@@ -21,7 +21,7 @@ export class ShareAppPage {
    public message  : string = 'Pensando en salir a comer? Reservar una mesa? O pedir comida para llevar? Usa Morfi!';
    public image    : string	= 'https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/9a74aede-e247-42de-ba78-8c45630d9db8.jpg?alt=media&token=6b9417aa-6827-4d9f-9b46-2d81ceb744c1';
    public uri      : string	= 'https://comemosya.firebaseapp.com.';
-  constructor(public navCtrl    : NavController, public loadingCtrl: LoadingController,
+  constructor(public loadingCtrl: LoadingController,
                 public platform   : Platform) {
   }
 

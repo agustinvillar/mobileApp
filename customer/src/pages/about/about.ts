@@ -11,8 +11,7 @@ import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { MapPage } from '../map/map';
 import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
-import { Geolocation, Geoposition } from '@ionic-native/geolocation';
-import {Observable} from 'rxjs';
+import { Geolocation} from '@ionic-native/geolocation';
 declare var google: any;
 import Swal from 'sweetalert2'
 declare let swal: any;
@@ -40,7 +39,7 @@ export class AboutPage {
   openText: string;
 
   public map: any;
-
+  
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,
     public alertCtrl: AlertController,private geolocation: Geolocation, 
     public cartProvider: CartProvider, public userProvider: UserProvider

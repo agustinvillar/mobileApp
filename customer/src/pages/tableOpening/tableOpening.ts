@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { NavController,NavParams,AlertController } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
-import { UserProvider } from "../../providers/user/user";
 import { CartProvider } from "../../providers/cart/cart";
 import { Cart } from "../../models/cart";
 import { CartPage } from "../cart/cart";
@@ -13,7 +12,6 @@ import Swal from 'sweetalert2'
 declare let swal: any;
 import moment from 'moment';
 import { Table } from '../../models/table';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 
 
@@ -50,6 +48,7 @@ export class TableOpeningPage {
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
   public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
   ,public commonCodeProvider:CommonCodeProvider) {
+
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
     this.table = this.navParams.get('table');

@@ -4,8 +4,10 @@ import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { MapPage } from '../map/map';
 import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
+
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { Geolocation, Geoposition } from '@ionic-native/geolocation';
+
 declare var google: any;
 
 /*
