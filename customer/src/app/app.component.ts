@@ -33,6 +33,8 @@ import { Push, PushObject, PushOptions} from '@ionic-native/push';
 import * as firebase from 'firebase';
 import { timeInterval } from 'rxjs/operator/timeInterval';
 import { FirebaseDatabase } from '@firebase/database-types';
+import { FCM } from '@ionic-native/fcm';
+import { NotificationProvider } from '../providers/notification/notification';
 // end import pages
 
 @Component({

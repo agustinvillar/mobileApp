@@ -7,10 +7,12 @@ import { Cart } from "../../models/cart";
 import { CartPage } from "../cart/cart";
 import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
+import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import Swal from 'sweetalert2'
 declare let swal: any;
 import moment from 'moment';
 import { Table } from '../../models/table';
+import { UserProvider } from '../../providers/user/user';
 
 
 
@@ -41,10 +43,13 @@ export class TableOpeningPage {
   simpleColumns : any;
   tableOpenClicked: boolean;
   openTableClicked: boolean;
+  openText:string;
 
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
-  public storeProvider: StoreProvider, public cartProvider: CartProvider) {
+  public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
+  ,public commonCodeProvider:CommonCodeProvider) {
+
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
     this.table = this.navParams.get('table');
@@ -53,7 +58,11 @@ export class TableOpeningPage {
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
     this.openTableClicked = false;
+
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+    if(this.store.secondShift){
+      this.isOpen =  (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses));
+    }
     this.freeTables = storeProvider.getFreeTablesComplete(this.store);
     this.tableOpenClicked= false;
     this.simpleColumns = [
@@ -80,6 +89,22 @@ export class TableOpeningPage {
     }
     this.cart = this.cartProvider.get();
 
+  }
+
+
+  storeIsOpen(open, close) {
+    if(this.store.open24Hours){
+      this.isOpen = true;
+      this.openText = "24 horas";
+      return true;
+    }
+
+    if(this.store.secondShift){
+      this.openText = this.store.open +"h a "+ this.store.closes+"h y de "+this.store.secondOpen +"h a "+ this.store.secondCloses+"h";
+    }else{
+      this.openText = this.store.open +"h a "+ this.store.closes+"h";
+    }
+    return this.commonCodeProvider.storeIsOpen(open, close, this.store);
   }
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store){
@@ -112,6 +137,7 @@ export class TableOpeningPage {
         this.openTable(store);
       }
 }
+
   // shows resto details
   openTable(store) {
      if(this.currentTable){
@@ -189,29 +215,5 @@ export class TableOpeningPage {
     });
   }
 
-  storeIsOpen(open, close) {
-    let now = moment();
-    let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-    let beginningTime = moment(open,"HH:mm");
-    let endTime = moment(close,"HH:mm");
-    let currentTime = moment(currentTimeString,"HH:mm");
-
-    let splittedCurrentTime = currentTimeString.split(':')[0];
-    let splitedEndTime = close.split(':')[0];
-
-    if (Number(splitedEndTime) < 6 ){
-      if (Number(splittedCurrentTime)>6)
-      {
-        return (beginningTime.isBefore(currentTime));
-      }
-      else
-      {
-        return currentTime.isBefore(endTime);
-      }
-    }
-    else
-    {
-      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
-    }
-  }
+  
 }
