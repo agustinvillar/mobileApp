@@ -5,7 +5,6 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Firebase } from '@ionic-native/firebase';
 import { AngularFireAuth } from "angularfire2/auth/auth";
-import { FCM } from '@ionic-native/fcm';
 import { mobiscroll } from '@mobiscroll/angular';
 mobiscroll.settings = {
     theme: 'ios'
@@ -15,7 +14,6 @@ declare let swal: any;
 
 // import provider
 import { UserProvider } from "../providers/user/user";
-import { NotificationProvider } from "../providers/notification/notification";
 import { MessagingProvider } from "../providers/messagingProvider";
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
 
@@ -101,7 +99,7 @@ export class MyApp {
 
   constructor(public platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,
               public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
-              public notificationProvider: NotificationProvider, public push: Push,private fcm: FCM, public firebase: Firebase,
+              public push: Push, public firebase: Firebase,
             public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController) {
     platform.ready().then(() => {
       this.isLoggedIn = false;

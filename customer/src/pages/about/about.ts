@@ -6,7 +6,6 @@ import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
-import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { MapPage } from '../map/map';
@@ -44,7 +43,7 @@ export class AboutPage {
 
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,
     public alertCtrl: AlertController,private geolocation: Geolocation, 
-    public cartProvider: CartProvider, storeProvider: StoreProvider, public userProvider: UserProvider
+    public cartProvider: CartProvider, public userProvider: UserProvider
     ,public commonCodeProvider:CommonCodeProvider) {
       this.store = this.navParams.get('store');
       this.user = this.navParams.get('user');
