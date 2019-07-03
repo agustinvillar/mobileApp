@@ -12,6 +12,7 @@ import Swal from 'sweetalert2'
 declare let swal: any;
 import moment from 'moment';
 import { Table } from '../../models/table';
+import { UserProvider } from '../../providers/user/user';
 
 
 

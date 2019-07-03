@@ -1,6 +1,6 @@
 import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
-import { NavController,ModalController,LoadingController, AlertController } from 'ionic-angular';
+import { NavController,ModalController,LoadingController, AlertController, NavParams } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -28,6 +28,7 @@ import { FiltersPage } from '../filters/filters';
 import { forEach } from '@firebase/util';
 import { TableOpeningPage } from '../tableOpening/tableOpening';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
+import { SplashScreen } from '@ionic-native/splash-screen';
 
 /*
 Generated class for the LoginPage page.
@@ -129,7 +130,7 @@ export class HomePage {
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
 
-    public modalCtrl: ModalController,public userProvider: UserProvider,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
+    public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
     public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
      private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,public commonCodeProvider:CommonCodeProvider) {
 
