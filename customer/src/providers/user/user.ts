@@ -19,6 +19,8 @@ declare let swal: any;
 
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
+import { take } from 'rxjs/operator/take';
+import { Events } from 'ionic-angular';
 
 /*
  Generated class for the UserProvider provider.
@@ -31,13 +33,15 @@ export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
   private currentUser: User;
+  public hasTakeAway: boolean;
+  public takeAway: boolean;
   users: Observable<User[]>;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
               public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
               public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
-              public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider) {
+              public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
   }
@@ -254,5 +258,11 @@ console.log('auth user ', this.authUser);
         this.add(uid, user);
       }
     });
+  }
+
+  getCurrentTakeAway(){
+      this.currentUser.didTakeAway = true;
+      this.takeAway = this.currentUser.didTakeAway;
+      this.events.publish('didTakeAway', this.takeAway)
   }
 }

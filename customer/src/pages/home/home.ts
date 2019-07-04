@@ -52,6 +52,8 @@ export class HomePage {
 
   photoUndefined = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/mesa-restaurante-porta.jpg?alt=media&token=17990de5-5b71-4b33-b861-87b5503a3577";
 
+  takeAway: boolean;
+  didTakeAway: boolean;
   filtered: string = "";
   filteredNames: string = "";
   // list of restaurant
@@ -143,9 +145,10 @@ export class HomePage {
       loading.present();
 
       
-
-      this.user = userProvider.getCurrentUser();
-     
+      events.subscribe('didTakeAway', (takeAway) =>{
+        this.didTakeAway = takeAway;
+      })
+      console.log("AAAAAAAAAAAAAAA" + this.didTakeAway);
       //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
 
       this.staticStoreProvider = storeProvider;

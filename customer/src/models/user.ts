@@ -8,6 +8,7 @@ export class User {
   photoUrl?: string;
   firstLogin?: boolean;
   hasTableOpened?: boolean;
+  didTakeAway?: boolean;
   favorites?: Array<string>;
   offerCupons?: Array<OfferCupon>;
   lat?: number;
