@@ -27,7 +27,7 @@ export class StoreProvider {
     
      this.all().take(1).subscribe( res => {
       this.storeCollection = res;
-      this.allStores = res;
+      this.allStores = res.filter(s=>!s.isBlocked);
     });
   }
   
