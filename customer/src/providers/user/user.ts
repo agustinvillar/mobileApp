@@ -33,7 +33,7 @@ export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
   private currentUser: User;
-  public hasTakeAway: boolean;
+  public hasTakeAwayOpened: boolean;
   public takeAway: boolean;
   users: Observable<User[]>;
 
@@ -260,9 +260,10 @@ console.log('auth user ', this.authUser);
     });
   }
 
-  getCurrentTakeAway(){
-      this.currentUser.didTakeAway = true;
-      this.takeAway = this.currentUser.didTakeAway;
-      this.events.publish('didTakeAway', this.takeAway)
+  getCurrentTakeAway(hasTakeAwayOpened){
+   this.afs.doc<User>('customers/' + hasTakeAwayOpened).valueChanges().subscribe(takeaway => {
+     console.log(hasTakeAwayOpened);
+     return hasTakeAwayOpened;
+   })
   }
 }
