@@ -56,7 +56,7 @@ export class Store {
   culteryPrice?:number;
   availability?:boolean;
   closedDays?:string[];
-
+  isEditing?:boolean;
   constructor() {
   }
 }

@@ -13,6 +13,7 @@ import { BookingsCalendar } from '../../models/bookingsCalendar';
 declare let swal: any;
 import * as firebase from 'firebase';
 import { StoreProvider } from '../../providers/store/store';
+import { HomePage } from '../home/home';
 
 /*
  Generated class for the LoginPage page.
@@ -52,6 +53,19 @@ export class BookingCreationPage {
       public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController, public modalCtrl: ModalController,
        public storeProvider:StoreProvider) {
     this.store = this.navParams.get('store');
+    this.storeProvider.get(this.store.id).subscribe(res =>{
+      this.store = res;
+      if(this.store.isEditing){
+        Swal({
+          type: 'error',
+          title: 'El restaurante esta en mantenimiento lo sentimos',
+          showConfirmButton: true,
+          confirmButtonColor: '#4abdac',
+          confirmButtonText: 'Ok',
+        });
+        this.nav.setRoot(HomePage);
+      }
+    })
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
