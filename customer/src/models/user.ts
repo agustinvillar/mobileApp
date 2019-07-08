@@ -15,6 +15,7 @@ export class User {
   mailSubscriptionEnabled?: boolean;
   notificationsEnabled?: boolean;
   emailVerified?: boolean;
+  debt?: number;
   constructor() {
   }
 }

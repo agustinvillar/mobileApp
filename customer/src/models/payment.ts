@@ -16,6 +16,7 @@ export class Payment {
   paymentDate?: string;
   mailSended?: boolean;
   type?: string;
+  debt?: number;
 
   constructor() {
   }

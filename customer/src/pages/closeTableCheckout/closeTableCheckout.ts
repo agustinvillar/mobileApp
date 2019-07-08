@@ -39,6 +39,7 @@ export class CloseTableCheckoutPage {
   discountAmmount: number = 0;
   loading : any;
   rut: string;
+  debt: number;
   culteryPrice: number = 0;
 
 
@@ -157,27 +158,94 @@ export class CloseTableCheckoutPage {
     this.tableOpening.storeLogoImage = this.store.logoImage;
 
       if (this.payMethod == "efectivo"){
-        this.user.hasTableOpened = false;
-        this.tableProvider.closeTableOpening(this.tableOpening, this.store)
-        .then((res) => {
-            (this.paymentProvider.add(this.user, this.tableOpening, this.rut));
-        })
-        .then((res) => {
-            (this.userProvider.update(this.user));
-        })
-        .then((res) => {
-            (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
-        })
-        .catch((err) => {
-            console.log(err.message); // something bad happened
-        });
+        if(this.user.debt!=0){
+          Swal({
+            title: '<strong>Deuda Encontrada</strong>',
+            type: 'info',
+            html:'Usted cuenta con una deuda pendiente de ' + this.user.debt + '$. De continuar se le cobrará el cargo antes mencionado'+
+            '<br><br><div class="swalButtonContainer"><button id="btnCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+            '<button id="btnContinue" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar con el Pedido' + '</button><br></div>',
+            showCancelButton: false,
+            showConfirmButton: false,
+          });
+          let btn = document.getElementById("btnCancel");
+          btn.addEventListener("click", (e:Event) => {
+          Swal.close();
+            this.user.hasTableOpened= false;
+            this.tableProvider.closeTableOpening(this.tableOpening, this.store).then((res) => {
+              this.userProvider.update(this.user).then((res) =>{
+                this.nav.setRoot(HomePage);
+              });
+            });
+          });
+          let btn2 =document.getElementById("btnContinue");
+          btn2.addEventListener("click", (e:Event) =>{
+            this.user.hasTableOpened = false;
+            this.user.debt=0;
+            this.tableProvider.closeTableOpening(this.tableOpening, this.store)
+            .then((res) => {
+                (this.paymentProvider.add(this.user, this.tableOpening, this.rut, this.debt));
+            })
+            .then((res) => {
+                (this.userProvider.update(this.user));
+            })
+            .then((res) => {
+                (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+            })
+            .catch((err) => {
+                console.log(err.message); // something bad happened
+            });
+          });
       }
+    else{
+      this.user.hasTableOpened = false;
+          this.tableProvider.closeTableOpening(this.tableOpening, this.store)
+          .then((res) => {
+              (this.paymentProvider.add(this.user, this.tableOpening, this.rut, this.debt));
+          })
+          .then((res) => {
+              (this.userProvider.update(this.user));
+          })
+          .then((res) => {
+              (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+          })
+          .catch((err) => {
+              console.log(err.message); // something bad happened
+          });
+    }
+  }
+    else{
+      if(this.user.debt!=0){
+        Swal({
+          title: '<strong>Deuda Encontrada</strong>',
+          type: 'info',
+          html:'Usted cuenta con una deuda pendiente de ' + this.user.debt + '$. De continuar se le cobrará el cargo antes mencionado'+
+          '<br><br><div class="swalButtonContainer"><button id="btnCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+          '<button id="btnContinue" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar con el Pedido' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn = document.getElementById("btnCancel");
+        btn.addEventListener("click", (e:Event) => {
+          this.user.hasTableOpened= false;
+          this.tableProvider.closeTableOpening(this.tableOpening, this.store).then((res) => {
+            this.userProvider.update(this.user).then((res) =>{
+              this.nav.push(HomePage);
+            });
+          });
+        });
+        let btn2 =document.getElementById("btnContinue");
+        btn2.addEventListener("click", (e:Event) =>{
+          Swal.close();
+      this.presentLoadingText();
+    });
+    }
     else{
       this.presentLoadingText();
     }
 
   }
-
+}
   backToStart(){
     this.nav.setRoot(HomePage);
   }
@@ -222,7 +290,7 @@ export class CloseTableCheckoutPage {
         const imageURL = movie.artworkUrl100;
         this.tableProvider.closeTableOpening(this.tableOpening, this.store);
           if(json!=null){
-            (this.paymentProvider.add(this.user, this.tableOpening, this.rut));
+            (this.paymentProvider.add(this.user, this.tableOpening, this.rut, this.debt));
             (this.userProvider.update(this.user));
 
             Swal({
