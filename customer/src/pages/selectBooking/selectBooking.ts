@@ -79,6 +79,10 @@ export class SelectBookingPage {
     if(booking.bookingState == 'cancelada'){
       this.bookingsProvider.deleteBooking(booking.id);
     }else{
+      let date = moment(booking.bookingDate);
+      let day = date.date();
+  
+       let month = date.month()+1;
       let alert = this.alertController.create({
         title: 'Cancelar Reserva',
         subTitle: 'Estás seguro de cancelar ésta reserva?',

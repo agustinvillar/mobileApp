@@ -13,6 +13,7 @@ declare let swal: any;
 import * as firebase from 'firebase';
 import { StoreProvider } from '../../providers/store/store';
 import { HomePage } from '../home/home';
+import { AngularFirestore } from 'angularfire2/firestore';
 
 /*
  Generated class for the LoginPage page.
