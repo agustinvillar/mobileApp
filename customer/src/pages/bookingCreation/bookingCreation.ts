@@ -12,6 +12,7 @@ import Swal from 'sweetalert2'
 import { BookingsCalendar } from '../../models/bookingsCalendar';
 declare let swal: any;
 import * as firebase from 'firebase';
+import { StoreProvider } from '../../providers/store/store';
 
 /*
  Generated class for the LoginPage page.
@@ -48,7 +49,8 @@ export class BookingCreationPage {
   date: string;
 
   constructor(public afs: AngularFirestore,public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
-      public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController, public modalCtrl: ModalController) {
+      public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController, public modalCtrl: ModalController,
+       public storeProvider:StoreProvider) {
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
@@ -68,7 +70,7 @@ export class BookingCreationPage {
       let _daysConfig: DayConfig[] = [];
        for(let day of this.store.closedDays){
             _daysConfig.push({
-              date: new Date(day),
+              date: new Date(day.day),
               disable: true
             })
          }
@@ -257,6 +259,7 @@ export class BookingCreationPage {
   }
 
     createBookingTransaction(time){
+      console.log("estoy haciendo la transaccion");
      const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + this.selectedCalendarRef.id);
         // running the transaction
            firebase.firestore().runTransaction(t => {

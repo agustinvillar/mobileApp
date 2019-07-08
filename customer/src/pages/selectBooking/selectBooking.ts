@@ -108,7 +108,6 @@ export class SelectBookingPage {
   
     cancelBookingTransaction(cal, booking){
 
-
      const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + cal.id);
 
         // running the transaction
