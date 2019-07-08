@@ -1,11 +1,9 @@
 import { Component } from '@angular/core';
 import { NavController,NavParams,AlertController,LoadingController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
-import { CategoriesPage } from "../categories/categories";
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
+import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import moment from 'moment';
-import { DatePicker } from '@ionic-native/date-picker';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
 import { ModalController } from 'ionic-angular';
 import Swal from 'sweetalert2'
@@ -31,6 +29,7 @@ export class BookingCreationPage {
   bookingNumber: any;
   bookingListFlag:boolean;
   myDate: any;
+  nextMonth:string;
   store: any;
   isOpen : boolean = true;
   selectedDate : any;
@@ -46,14 +45,20 @@ export class BookingCreationPage {
   selectedHourText : string = '#ff8000';
   type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
   date: string;
+  openText: string;
 
   constructor(public afs: AngularFirestore,public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
-      public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController, public modalCtrl: ModalController) {
+      public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController, public modalCtrl: ModalController,public commonCodeProvider:CommonCodeProvider) {
+
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
-    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+    let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store);
+    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes) && canIopen;
+    if(this.store.secondShift){
+      this.isOpen =  (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses)) && canIopen;
+    }
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
     this.selectedDate = null;
@@ -61,14 +66,42 @@ export class BookingCreationPage {
 /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
     this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
+
+
+    let _daysConfig: DayConfig[] = [];
+    let today = moment();;
+    let currentYear = today.year();
+    let currentMonth = today.month()+1;
+    let nextMonth = currentMonth+1;
+    let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
+    this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
+
   }
+
+
+  storeIsOpen(open, close) {
+    if(this.store.open24Hours){
+      this.isOpen = true;
+      this.openText = "24 horas";
+      return true;
+    }
+
+    if(this.store.secondShift){
+      this.openText = this.store.open +"h a "+ this.store.closes+"h y de "+this.store.secondOpen +"h a "+ this.store.secondCloses+"h";
+    }else{
+      this.openText = this.store.open +"h a "+ this.store.closes+"h";
+    }
+    return this.commonCodeProvider.storeIsOpen(open, close, this.store);
+  }
+
+
   openCalendar() {
 
     if(this.store.closedDays){
       let _daysConfig: DayConfig[] = [];
        for(let day of this.store.closedDays){
             _daysConfig.push({
-              date: new Date(day),
+              date: new Date(day.day),
               disable: true
             })
          }
@@ -82,6 +115,7 @@ export class BookingCreationPage {
           monthFormat: 'MMM YYYY',
           weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
           weekStart: 1,
+          to: new Date(this.nextMonth),
           defaultDate: null,
           daysConfig: _daysConfig,
           title: "Elige el día",
@@ -230,31 +264,6 @@ export class BookingCreationPage {
     this.openedHours = auxArray;
   }
 
-  storeIsOpen(open, close) {
-    let now = moment();
-    let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-    let beginningTime = moment(open,"HH:mm");
-    let endTime = moment(close,"HH:mm");
-    let currentTime = moment(currentTimeString,"HH:mm");
-
-    let splittedCurrentTime = currentTimeString.split(':')[0];
-    let splitedEndTime = close.split(':')[0];
-
-    if (Number(splitedEndTime) < 6 ){
-      if (Number(splittedCurrentTime)>6)
-      {
-        return (beginningTime.isBefore(currentTime));
-      }
-      else
-      {
-        return currentTime.isBefore(endTime);
-      }
-    }
-    else
-    {
-      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
-    }
-  }
 
     createBookingTransaction(time){
      const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + this.selectedCalendarRef.id);
@@ -360,4 +369,5 @@ export class BookingCreationPage {
 
     loading.dismiss();
   }
+
 }

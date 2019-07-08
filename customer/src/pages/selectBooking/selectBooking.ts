@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController,AlertController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
-import { CategoryProvider } from "../../providers/category/category";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
 import { BookingOpeningPage } from "../bookingOpening/bookingOpening";
@@ -76,34 +75,34 @@ export class SelectBookingPage {
   }
 
   deleteBooking(booking) {
-    let date = moment(booking.bookingDate);
-    let day = date.date();
-
-    let month = date.month()+1;
-    let alert = this.alertController.create({
-      title: 'Cancelar Reserva',
-      subTitle: 'Estás seguro de cancelar ésta reserva?',
-      message: 'Recuerda que algunos restaurantes podrían cobrar costos por cancelar reservas aceptadas',
-      buttons: [
-        {
-          text: 'No',
-          handler: data => {
-            console.log('Cancel clicked');
-          }
-        },
-        {
-          text: 'Si',
-          handler: data => {
-            this.bookingsProvider.getBookingCalendarForDay(booking.store.id, day, month,booking.guestQuantity).take(1).subscribe(res=>{
+    if(booking.bookingState == 'cancelada'){
+      this.bookingsProvider.deleteBooking(booking.id);
+    }else{
+      let alert = this.alertController.create({
+        title: 'Cancelar Reserva',
+        subTitle: 'Estás seguro de cancelar ésta reserva?',
+        message: 'Recuerda que algunos restaurantes podrían cobrar costos por cancelar reservas aceptadas',
+        buttons: [
+          {
+            text: 'No',
+            handler: data => {
+              console.log('Cancel clicked');
+            }
+          },
+          {
+            text: 'Si',
+            handler: data => {
+               this.bookingsProvider.getBookingCalendarForDay(booking.store.id, day, month,booking.guestQuantity).take(1).subscribe(res=>{
               if(res && res[0]){
                 this.cancelBookingTransaction(res[0],booking);
               }
             });
+            }
           }
-        }
-      ]
-    });
-    alert.present();
+        ]
+      });
+      alert.present();
+    }
   }
   
     cancelBookingTransaction(cal, booking){

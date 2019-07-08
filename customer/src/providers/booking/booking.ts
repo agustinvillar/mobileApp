@@ -7,6 +7,7 @@ import moment from 'moment';
 import { analyzeAndValidateNgModules } from '@angular/compiler';
 import { BookingsCalendar } from '../../models/bookingsCalendar';
 
+
 /*
  Generated class for the OrderProvider provider.
 
@@ -28,7 +29,7 @@ export class BookingProvider {
     this.userId = userId;
 
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
-      ref => ref.where('userId', '==', this.userId).orderBy('createdAt', 'desc'));
+      ref => ref.where('userId', '==', this.userId).orderBy('bookingDate', 'asc'));
 
   }
 
