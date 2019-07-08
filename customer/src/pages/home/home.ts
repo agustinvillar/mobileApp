@@ -415,16 +415,13 @@ export class HomePage {
         });
         storeProvider.subscribeToLastUpdated().subscribe(snapshot => {
           let restoToAdd = snapshot[0];
-
           this.loadValuesForStore(restoToAdd);
           if (this.user.favorites != undefined && this.user.favorites.length > 0){
              restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);
           }
           categoryProvider.all(restoToAdd.id).subscribe(cats => restoToAdd.cats = cats);
           storeProvider.addUpdateStoreToMemory(restoToAdd);
-          
           this.stores = storeProvider.getStoresFromMemory();
-
           this.applyFilters();
         });
         if (loading != undefined){
