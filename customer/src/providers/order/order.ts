@@ -4,14 +4,16 @@ import { Order } from "../../models/order";
 import { CartStore } from '../../models/cart-store';
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
+import { Events } from 'ionic-angular';
 
 
 @Injectable()
 export class OrderProvider {
   private userId: string;
+  currentOrder: any;
   private orderCollection: AngularFirestoreCollection<Order>;
 
-  constructor(public afs: AngularFirestore) {
+  constructor(public afs: AngularFirestore, public events: Events) {
 
   }
 
@@ -99,6 +101,17 @@ export class OrderProvider {
 
   all() {
     return this.orderCollection.snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Order;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+
+  getCurrentTA(userId){
+    return  this.afs.collection<Order>('orders',
+    ref => ref.where('userId', '==', userId).where('address', '==', 'Take Away')).snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Order;
         const id = a.payload.doc.id;

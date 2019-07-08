@@ -1,6 +1,7 @@
 import { OfferCupon } from "./offerCupon";
 
 export class User {
+  uid?: string;
   id?: string;
   email?: string;
   name?: string;

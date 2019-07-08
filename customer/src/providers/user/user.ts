@@ -259,11 +259,10 @@ console.log('auth user ', this.authUser);
       }
     });
   }
-
-  getCurrentTakeAway(hasTakeAwayOpened){
-   this.afs.doc<User>('customers/' + hasTakeAwayOpened).valueChanges().subscribe(takeaway => {
-     console.log(hasTakeAwayOpened);
-     return hasTakeAwayOpened;
-   })
-  }
+  
+  getCurrentTakeAway(userid){
+    return this.afs.doc<User>('customers/' + userid).valueChanges().subscribe(snapshot =>{
+      this.events.publish('takea', snapshot.didTakeAway);
+    })
+   }
 }

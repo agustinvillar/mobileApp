@@ -280,6 +280,7 @@ initializeFirebaseIOS() {
       if (order != undefined && !this.firstLoad && !(this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status)){
           if(order.status == "servido"){
               msg = "¡Tu pedido está pronto!!"
+              this.userProvider.update(this.user);
           }else if(order.status == "preparando"){
              msg = "¡Tu pedido está siendo preparado!"
           }else if(order.status == "cancelado"){

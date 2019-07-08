@@ -121,7 +121,8 @@ export class PayTACheckoutPage {
     .then((res) => {
       this.removePromotionalCode();
       this.presentPaymentConfirmation();
-      this.userProvider.getCurrentTakeAway(this.takeAway);
+      this.user.didTakeAway = true;
+      this.userProvider.update(this.user)
      // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
      //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
       this.nav.setRoot(HomePage);

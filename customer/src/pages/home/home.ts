@@ -18,7 +18,7 @@ import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { Geolocation } from '@ionic-native/geolocation';
-import moment from 'moment';
+import moment, { now } from 'moment';
 import { Events } from 'ionic-angular';
 import { Table } from '../../models/table';
 import Swal from 'sweetalert2'
@@ -29,6 +29,11 @@ import { forEach } from '@firebase/util';
 import { TableOpeningPage } from '../tableOpening/tableOpening';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { SplashScreen } from '@ionic-native/splash-screen';
+import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { OrderProvider } from '../../providers/order/order';
+import { Order } from '../../models/order';
+import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
 
 /*
 Generated class for the LoginPage page.
@@ -51,13 +56,20 @@ export class HomePage {
   ];
 
   photoUndefined = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/mesa-restaurante-porta.jpg?alt=media&token=17990de5-5b71-4b33-b861-87b5503a3577";
-
-  takeAway: boolean;
-  didTakeAway: boolean;
   filtered: string = "";
+  rest: Store;
   filteredNames: string = "";
   // list of restaurant
   user: User;
+  orders: Order;
+  currentTA: Array<Order>
+  totalHour: any;
+  store: Store;
+  storename: any;
+  time: any;
+  eating: any;
+  staturord: any;
+  tA: TakeAwayOpening;
   stores: any;
   storesInList: any;
   storesWithType: any;
@@ -69,7 +81,7 @@ export class HomePage {
   tableOpeningFamily:TableOpeningFamily;
   userPosition: any;
   storeType: string = 'resto';
-
+  didTakeAway: any;
   scannedCode = null;
   clickedScanCode = false;
   clickedInputCode = false;
@@ -134,27 +146,20 @@ export class HomePage {
 
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
     public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
-     private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,public commonCodeProvider:CommonCodeProvider) {
-
+     private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,public commonCodeProvider:CommonCodeProvider, public takeAwayProvider: TakeAwayOpeningProvider,
+     public orderProvider: OrderProvider, public afs: AngularFirestore) {
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
-
-    
-
       loading.present();
-
-      
-      events.subscribe('didTakeAway', (takeAway) =>{
-        this.didTakeAway = takeAway;
-      })
-      console.log("AAAAAAAAAAAAAAA" + this.didTakeAway);
+      this.userProvider.getCurrent();
       //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
-
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
-     
       this.user = userProvider.getCurrentUser();
+      this.userProvider.getCurrentTakeAway(this.user.uid);
+      this.getCurrentOrder2();
+      this.getTimeinHours();
         //Agarrar el table openingn y despues mandar al langing page
           let openedTableFamily = tableProvider.getCurrentTableOpeningFamily();
         if (openedTableFamily){
@@ -170,7 +175,6 @@ export class HomePage {
               });
           }
         }
-
           loading.dismiss();
 
           this.geolocation.getCurrentPosition().then((resp) => {
@@ -178,7 +182,9 @@ export class HomePage {
             this.user.long = resp.coords.longitude;
             this.initializeItems(storeProvider, this.staticCategoryProvider, undefined);
           });
-        
+          events.subscribe('takea', (didTakeAway) => {
+            this.didTakeAway = didTakeAway;
+          });
     }
 
     openTable(table){
@@ -961,4 +967,20 @@ export class HomePage {
       });
        
       }
-    }
+  getCurrentOrder2(){
+    this.orderProvider.getCurrentTA(this.user.uid).subscribe(snapshot =>{
+      console.log('Orden', snapshot);
+      this.currentTA = snapshot;
+    });
+  }
+
+  getTimeinHours(){
+    for(var i = 1; i<this.currentTA.length; i++){
+    let diff = moment(this.currentTA[i].takeAwayHour, 'HH:mm').diff(moment.now(), 'hours')
+    let d = moment.duration(diff);
+    let totaltime = Math.floor(d.asHours()) + moment.utc(diff).format("mm");
+    console.log("Tiempo Total" + totaltime);
+    return totaltime;
+  }
+  }
+}
