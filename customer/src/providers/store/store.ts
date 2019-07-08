@@ -1,10 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { Store } from "../../models/store";
-import { Table } from "../../models/table";
-import { Geolocation} from '@ionic-native/geolocation';
-
-import * as firebase from 'firebase';
 
 
 
@@ -22,7 +18,7 @@ export class StoreProvider {
   storeCollection:  Array<Store>;
   currentStore: Store;
   allStores: Array<Store>;
-  constructor(public afs: AngularFirestore,private geolocation: Geolocation) {
+  constructor(public afs: AngularFirestore) {
 
     this.items = [
             {title: 'Panta Rei'},

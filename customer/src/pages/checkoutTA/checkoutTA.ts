@@ -1,21 +1,15 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams } from 'ionic-angular';
-import { HomePage } from "../home/home";
 import { PayTACheckoutPage } from "../payTACheckout/payTACheckout";
-import { CheckoutLandingPage } from "../checkoutLanding/checkoutLanding";
 import { Cart } from "../../models/cart";
 import { Extra } from "../../models/extra";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
-import { OrderProvider } from "../../providers/order/order";
 import { UserProvider } from "../../providers/user/user";
-import { CartProvider } from "../../providers/cart/cart";
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import { AngularFirestore } from "angularfire2/firestore";
 import { BookingProvider } from "../../providers/booking/booking"
 
 import moment from 'moment';
-import { firestore } from 'firebase';
-import { Firebase } from 'ionic-native';
 
 /*
  Generated class for the LoginPage page.
@@ -43,7 +37,7 @@ export class CheckoutTAPage {
   bookingRef: string;
 
   constructor(public nav: NavController, public alertController: AlertController, public NavParams: NavParams,
-              public orderProvider: OrderProvider, public bookingProvider: BookingProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider:CartProvider,
+              public bookingProvider: BookingProvider, public takeAwayProvider: TakeAwayOpeningProvider,
               public userProvider: UserProvider, public afs: AngularFirestore) {
     this.cart = NavParams.get('cart');
     this.isBooking = this.NavParams.get('isBooking') ? this.NavParams.get('isBooking') : false;
