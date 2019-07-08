@@ -117,8 +117,9 @@ export class BookingCreationPage {
 
   openCalendar() {
 
-    if(this.store.closedDays){
+    
       let _daysConfig: DayConfig[] = [];
+      if(this.store.closedDays){
        for(let day of this.store.closedDays){
             _daysConfig.push({
               date: new Date(day.day),
@@ -131,6 +132,7 @@ export class BookingCreationPage {
             disable: true
           })
          }
+        }
         const options: CalendarModalOptions = {
           monthFormat: 'MMM YYYY',
           weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
@@ -163,7 +165,8 @@ export class BookingCreationPage {
           }
         
         })
-     }
+     
+
   }
 
 
@@ -267,7 +270,6 @@ export class BookingCreationPage {
     let btn = document.getElementById("btnCreateBookingOk");
     btn.addEventListener("click", (e:Event) => {
       Swal.close();
-    
       this.createBookingTransaction(this.selectedHour);
     });
     let btn2 = document.getElementById("btnCreateBookingCancel");
@@ -287,7 +289,6 @@ export class BookingCreationPage {
   }
 
     createBookingTransaction(time){
-      console.log("estoy haciendo la transaccion");
      const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + this.selectedCalendarRef.id);
         // running the transaction
            firebase.firestore().runTransaction(t => {
