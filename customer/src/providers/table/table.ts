@@ -62,6 +62,7 @@ export class TableProvider {
     });
   }
 
+
   askForWaiter(tableOpeningFamily: TableOpeningFamily) {
     tableOpeningFamily.waiterNeeded = true;
     let data = JSON.parse(JSON.stringify(tableOpeningFamily));
@@ -235,6 +236,7 @@ export class TableProvider {
       if (tableOpeningFamily != null) {
         tableOpeningFamily =  this.getTableFamilyFromId(tableOpeningFamily.id).take(1).subscribe( res => {
           tableOpeningFamily = res;
+          tableOpeningFamily.waiterNeeded = false;
           tableOpeningFamily.tableOpenings[tableOpeningFamily.tableOpenings.length] =
           { tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, userName: this.userName, totalToPay: 0};  
           let alreadyInList = false;

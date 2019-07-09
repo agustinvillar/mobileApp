@@ -6,6 +6,7 @@ import { Item } from "../../models/item";
 import { CategoryStore } from "../../models/categoryStore";
 import { Store } from "../../models/store";
 import { ItemProvider } from "../../providers/item/item";
+import { TableProvider } from "../../providers/table/table";
 import Swal from 'sweetalert2'
 import { TableProvider } from '../../providers/table/table';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -31,7 +32,8 @@ export class CategoryPage {
   tableOpeningFamily: TableOpeningFamily;
 
   constructor(public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider, 
-              public tableProvider: TableProvider) {
+    public alertController: AlertController, public tableProvider: TableProvider) {
+
     this.category = navParams.get('category');
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -74,6 +76,7 @@ export class CategoryPage {
 
   mozo(){
     this.tableProvider.askForWaiter(this.tableOpeningFamily);
+
     Swal({
     title: 'Solicitud Mozo',
     type: 'info',
