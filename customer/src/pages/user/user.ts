@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { LoadingController, NavController, ToastController } from 'ionic-angular';
+import { LoadingController, ToastController } from 'ionic-angular';
 import * as firebase from 'firebase';
 import { UserProvider } from "../../providers/user/user";
 import { User } from "../../models/user";
@@ -18,7 +18,7 @@ import { User } from "../../models/user";
 export class UserPage {
   user: User;
 
-  constructor(public nav: NavController, public toastCtrl: ToastController, public loadingCtrl: LoadingController,
+  constructor(public toastCtrl: ToastController, public loadingCtrl: LoadingController,
               public userProvider: UserProvider) {
     userProvider.getCurrent().subscribe(user => {
       this.user = user;

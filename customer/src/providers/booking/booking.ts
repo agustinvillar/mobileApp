@@ -4,7 +4,6 @@ import { Bookings } from "../../models/bookings";
 import { CartStore } from '../../models/cart-store';
 import { Store } from '../../models/store';
 import moment from 'moment';
-import { analyzeAndValidateNgModules } from '@angular/compiler';
 
 /*
  Generated class for the OrderProvider provider.
@@ -27,7 +26,7 @@ export class BookingProvider {
     this.userId = userId;
 
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
-      ref => ref.where('userId', '==', this.userId).orderBy('createdAt', 'desc'));
+      ref => ref.where('userId', '==', this.userId).orderBy('bookingDate', 'asc'));
 
   }
 
@@ -72,7 +71,7 @@ export class BookingProvider {
   add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string) {
     let now = moment();
     let orders = [];
-    let bookingDateFormatted =  moment(bookingDate.dateObj, moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    let bookingDateFormatted =  moment(bookingDate.dateObj, moment.ISO_8601).format("YYYY-MM-DD HH:mm");
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
         return this.afs.collection<Bookings>('bookings').add({
           userId: this.userId,
