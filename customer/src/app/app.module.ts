@@ -9,8 +9,9 @@ import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
-import { CardModule } from 'ngx-card/ngx-card';
 import { FCM } from '@ionic-native/fcm';
+import { HttpModule } from '@angular/http';
+import { HttpClientModule, HttpClient } from '@angular/common/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 
 // Import the AF2 Module
@@ -45,6 +46,7 @@ import { NotificationProvider } from "../providers/notification/notification";
 import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
+import {CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 
 // import pages
@@ -97,6 +99,7 @@ import { HelpOpenTable } from '../pages/helpOpenTable/helpOpenTable';
 import { HelpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
 import { ModalReceiptsPage } from '../pages/modalReceipts/modalReceipts';
 import { ModalReceiptDetailsPage } from '../pages/modalReceiptDetails/modalReceiptDetails';
+import { SettingsProvider } from '../providers/settings/settings';
 
 
 // end import pages
@@ -165,6 +168,8 @@ export const firebaseConfig = {
     AdminBookingCreatorPage
   ],
   imports: [
+    HttpModule,
+    HttpClientModule,
     MbscModule,
     FormsModule,
     BrowserModule,
@@ -262,12 +267,14 @@ export const firebaseConfig = {
     PaymentProvider,
     ChatProvider,
     NotificationUserProvider,
+    CommonCodeProvider,
     Geolocation,
     WheelSelector,
     Push,
     FCM,
     BarcodeScanner,
-    Firebase
+    Firebase,
+    SettingsProvider,
     /* import services */
   ]
 })

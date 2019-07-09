@@ -37,7 +37,7 @@
         <div margin-top>
           <ion-badge *ngIf="isOpen" color="favorite" >ABIERTO AHORA</ion-badge>
           <ion-badge *ngIf="!isOpen" color="red" >CERRADO AHORA</ion-badge>
-          &nbsp;{{ store.open }}h a {{ store.closes }}h
+          &nbsp; {{openText}}
           <br><br>
           <ion-badge *ngIf="store.hasAvailability == true && isOpen" color="#69BB7B"  >Tiene Disponibilidad</ion-badge>
           <ion-badge *ngIf="store.hasAvailability == false && isOpen" color="red"  >Sin Disponibilidad de Momento</ion-badge>
@@ -58,10 +58,10 @@
           </div>
 
           <div class="pull-right" text-right style ="width: 10em;">
-            <div margin-bottom *ngIf = "store.distanceFromUser > 4 || !isOpen">
+            <div margin-bottom *ngIf = "store.distanceFromUser > 4 || !isOpen || !store.hasAvailability">
               <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="createBooking(store)">Reservar</button>
             </div>
-            <div margin-bottom  *ngIf = "store.distanceFromUser <= 4 && isOpen && store.hasAvailability == true && canIopen">
+            <div margin-bottom  *ngIf = "store.distanceFromUser <= 4 && isOpen && store.hasAvailability == true">
               <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="giveOptions(store)">Reservar</button>
             </div>
           </div>
@@ -142,7 +142,7 @@
           <br>
           <div class="strong" margin-top><ion-icon name="ios-clock-outline" color="primary">  </ion-icon>&nbsp;  Horario</div>
           <div style="padding-left: 25px;">
-            {{ store.open }}h a {{ store.closes }}h
+            {{ openText }}
           </div>
           <span ion-text color="light-dark" style="padding-left: 25px;">Ver los días</span>
           <div [hidden]="hideServices">

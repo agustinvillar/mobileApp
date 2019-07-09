@@ -47,7 +47,7 @@
               <div margin-top>
                 <h4 class="strong">Detalle de Reserva</h4>
                   <div>
-                    <span class="text-orderSm">&nbsp;&nbsp;Día: {{ booking.bookingDate }}, {{ booking.bookingHour }} hrs</span>
+                    <span class="text-orderSm">&nbsp;&nbsp;Día: {{ booking.bookingDate | date: 'dd-MM-yyyy'}}, {{ booking.bookingHour }} hrs</span>
                     <br>
                     <span class="text-orderSm">&nbsp;&nbsp;Mesa para {{ booking.guestQuantity }} Personas</span>
                     <br>

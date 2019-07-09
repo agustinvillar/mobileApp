@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Events } from 'ionic-angular';
+import { NavController, AlertController, NavParams, Events, LoadingController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CartPage } from "../cart/cart";
 import { CategoriesPage } from "../categories/categories";
@@ -7,7 +7,6 @@ import { CloseTableCheckoutPage } from "../closeTableCheckout/closeTableCheckout
 import { OrderProvider } from "../../providers/order/order";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
-import { CartProvider } from "../../providers/cart/cart";
 import { UserProvider } from "../../providers/user/user";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
@@ -17,8 +16,8 @@ import { ToastController } from 'ionic-angular';
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ShareTablePage } from '../shareTable/shareTable';
-import { TableOpeningRefMemory } from '../../models/tableOpeningFamilyRefMemory';
 import { CloseTablePage } from '../closeTable/closeTable';
+import { CartProvider } from '../../providers/cart/cart';
 declare let swal: any;
 
 
@@ -48,11 +47,15 @@ export class TableOpeningLandingPage {
   countNotServed:number;
   countTotalOrders:number;
   currentFamilyPeopleCount:number;
+  loading:any;
 
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
-              public tableProvider: TableProvider,public events: Events, public storeProvider: StoreProvider, public toastCtrl: ToastController) {
+              public tableProvider: TableProvider,public events: Events, 
+              public storeProvider: StoreProvider, public toastCtrl: ToastController
+              ,public loadingCtrl: LoadingController) {
+
                 this.store = this.navParasm.get('store');             
                 this.tableOpened = this.navParasm.get('tableOpening');
                 this.user = userProvider.getCurrentUser();
@@ -60,6 +63,12 @@ export class TableOpeningLandingPage {
                 this.firstLoad = true;
                 this.host =false;
                 userProvider.update(this.user);
+                this.loading = this.loadingCtrl.create({
+                  content: 'Cargando Mesa...'
+                });
+                this.loading.present();
+            
+            
                 this.tableOpeningFamily=tableProvider.getCurrentTableOpeningFamily();
                 if(this.tableOpeningFamily && this.tableOpeningFamily!=null){
                   this.evaluateTableFamilyAndSubscribeOrders();
@@ -80,6 +89,10 @@ export class TableOpeningLandingPage {
 
   evaluateTableFamilyAndSubscribeOrders(){
     this.tableProvider.subscribeToCurrentTableOpeningFamily().subscribe( res =>{
+      if(this.loading !=null){
+        this.loading.dismiss();
+        this.loading = null;
+      }
       if(res){
         this.tableOpeningFamily=res;
         this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;

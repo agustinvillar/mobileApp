@@ -1,8 +1,8 @@
-
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
 import { Table } from "./table";
 import { Extra } from "./extra";
+import { ClosedDay} from "./closedDay";
 
 export class Store {
   id?: string;
@@ -15,6 +15,9 @@ export class Store {
   closes?: string;
   open?: string;
   open24Hours?: boolean;
+  secondShift?:boolean;
+  secondOpen?:string;
+  secondCloses?:string;
   openDay?: number;
   closesDay?: number;
   openNight?: number;
@@ -55,8 +58,8 @@ export class Store {
   moodInPlace?: string;
   culteryPrice?:number;
   availability?:boolean;
-  closedDays?:string[];
   services?: Array<string>;
+  closedDays?:Array<ClosedDay>;
 
   constructor() {
   }

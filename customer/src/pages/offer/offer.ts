@@ -1,7 +1,5 @@
-import { Component,ViewChild  } from '@angular/core';
-import { NavController,AlertController,ViewController,NavParams,LoadingController } from 'ionic-angular';
-import { ItemPage } from "../item/item";
-import { ItemProvider } from "../../providers/item/item";
+import { Component } from '@angular/core';
+import { AlertController,ViewController,NavParams } from 'ionic-angular';
 import { User } from "../../models/user";
 import { OfferCupon } from "../../models/offerCupon";
 import { UserProvider } from "../../providers/user/user";
@@ -29,9 +27,9 @@ export class OfferPage {
   fromCheckout:boolean = false;
   selectedCupon : OfferCupon;
 
-  constructor(public nav: NavController, public itemProvider: ItemProvider, public userProvider: UserProvider,
+  constructor(public userProvider: UserProvider,
     public offerCuponProvider: OfferCuponProvider, private alertController: AlertController,public viewCtrl: ViewController,
-    public navParams: NavParams, public loadingCtrl: LoadingController) {
+    public navParams: NavParams) {
     offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
     this.user = userProvider.getCurrentUser();
     this.userCupons = this.user.offerCupons;

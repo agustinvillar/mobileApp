@@ -3,14 +3,9 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { Order } from "../../models/order";
 import { CartStore } from '../../models/cart-store';
 import { TableOpening } from "../../models/tableOpening";
-import { BookingProvider } from '../booking/booking';
 import moment from 'moment';
-/*import { TableOpening } from "../../models/tableOpening";
- Generated class for the OrderProvider provider.
 
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
+
 @Injectable()
 export class OrderProvider {
   private userId: string;
@@ -33,16 +28,28 @@ export class OrderProvider {
   }
 
   // create new order
-  add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any) {
+  add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?:any) {
     bookingId = bookingId ? bookingId : 0;
     isBooking = isBooking ? isBooking : false;
+    let orderDate;
+    
     let now = moment();
-    let nowFormatted =   JSON.parse(JSON.stringify(now));
+    let nowString = now.format("YYYY-MM-DD");
+    let nowStringHours = now.format("YYYY-MM-DD HH:mm");
+    let nowFormatted = JSON.parse(JSON.stringify(nowString));
+    if(!isBooking && takeAwayHour== undefined){
+      takeAwayHour = "Resto";
+      orderDate = nowStringHours;
+    }else{
+      if(isBooking){
+        nowString = moment(bookingDate).format("YYYY-MM-DD");
+      }
+      let orderMoment = moment(nowString+" "+takeAwayHour,"YYYY-MM-DD HH:mm"); 
+      orderDate =  orderMoment.format("YYYY-MM-DD HH:mm");
+    }
     for (let i in stores) {
       if (stores[i] && stores[i].items && stores[i].items.length) {
-        if (takeAwayHour == undefined){
-          takeAwayHour = "Resto";
-        }
+       
         this.afs.collection<Order>('orders').add({
           userId: this.userId,
           address: address,
@@ -53,6 +60,7 @@ export class OrderProvider {
           bookingId: bookingId,
           madeAt: nowFormatted,
           updatedAt:  Date.now(),
+          orderDate: orderDate,
           store: {
             id: stores[i].id,
             name: stores[i].name
@@ -97,7 +105,8 @@ export class OrderProvider {
     if (status == "cancelado"){
       await this.afs.doc<Order>('orders/' + orderId).update({
         total: 0,
-        status: status
+        status: status,
+        updatedAt:  Date.now(),
       });
     }  
   }

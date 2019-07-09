@@ -9,10 +9,7 @@ import { OrderProvider } from "../../providers/order/order";
 import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { PaymentProvider } from "../../providers/payment/payment";
 import { CartProvider } from "../../providers/cart/cart";
-import { CartPage } from '../cart/cart';
-import { CloseTablePage } from '../closeTable/closeTable';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
-import moment from 'moment';
 import { LoadingController } from 'ionic-angular';
 import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
@@ -40,6 +37,7 @@ export class PayTACheckoutPage {
   isBooking : boolean;
   booking : any;
   bookingId : number;
+  bookingDate: string;
 
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
@@ -49,6 +47,7 @@ export class PayTACheckoutPage {
              this.cart = navParams.get('cart');
               this.store = this.navParams.get('store');
               this.takeAwayOpening = this.navParams.get('takeAwayOpening');
+              this.bookingDate = this.navParams.get('orderDate');
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
               this.isBooking = this.navParams.get('isBooking');
@@ -112,7 +111,7 @@ export class PayTACheckoutPage {
     .then((resp) => {
 
       console.log(this.bookingId);
-      this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId);
+      this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId, this.bookingDate);
     })
     .then((res) => {
         this.cartProvider.emptyCart();

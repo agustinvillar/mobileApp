@@ -1,21 +1,15 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams } from 'ionic-angular';
-import { HomePage } from "../home/home";
 import { PayTACheckoutPage } from "../payTACheckout/payTACheckout";
-import { CheckoutLandingPage } from "../checkoutLanding/checkoutLanding";
 import { Cart } from "../../models/cart";
 import { Extra } from "../../models/extra";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
-import { OrderProvider } from "../../providers/order/order";
 import { UserProvider } from "../../providers/user/user";
-import { CartProvider } from "../../providers/cart/cart";
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import { AngularFirestore } from "angularfire2/firestore";
 import { BookingProvider } from "../../providers/booking/booking"
 
 import moment from 'moment';
-import { firestore } from 'firebase';
-import { Firebase } from 'ionic-native';
 
 /*
  Generated class for the LoginPage page.
@@ -43,7 +37,7 @@ export class CheckoutTAPage {
   bookingRef: string;
 
   constructor(public nav: NavController, public alertController: AlertController, public NavParams: NavParams,
-              public orderProvider: OrderProvider, public bookingProvider: BookingProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider:CartProvider,
+              public bookingProvider: BookingProvider, public takeAwayProvider: TakeAwayOpeningProvider,
               public userProvider: UserProvider, public afs: AngularFirestore) {
     this.cart = NavParams.get('cart');
     this.isBooking = this.NavParams.get('isBooking') ? this.NavParams.get('isBooking') : false;
@@ -66,6 +60,7 @@ export class CheckoutTAPage {
     var booking = this.afs.collection('bookings').doc(id).ref;
     booking.get().then(doc => {
       this.orderHour = doc.data().bookingHour;
+      let date = moment(doc.data().bookingDate, "DD-MM-YYYY HH:mm:ss");
     }, e =>  {
       console.log('error con firebase', e)
     })
@@ -134,7 +129,7 @@ export class CheckoutTAPage {
         takeAwayOpening: this.takeAwayOpening,
         cart: this.cart,
         isBooking: this.isBooking,
-        bookingRef: this.bookingRef
+        bookingRef: this.bookingRef,
       });
     } else {
       this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);
