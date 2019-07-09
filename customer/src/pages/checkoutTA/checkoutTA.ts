@@ -39,7 +39,7 @@ export class CheckoutTAPage {
   bookingRef: string;
 
   constructor(public nav: NavController, public alertController: AlertController, public NavParams: NavParams,
-              public orderProvider: OrderProvider, public bookingProvider: BookingProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider:CartProvider,
+              public bookingProvider: BookingProvider, public takeAwayProvider: TakeAwayOpeningProvider,
               public userProvider: UserProvider, public afs: AngularFirestore, public loadingCtrl: LoadingController) {
 
     this.cart = NavParams.get('cart');
