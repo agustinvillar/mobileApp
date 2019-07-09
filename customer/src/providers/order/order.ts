@@ -3,14 +3,9 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { Order } from "../../models/order";
 import { CartStore } from '../../models/cart-store';
 import { TableOpening } from "../../models/tableOpening";
-import { BookingProvider } from '../booking/booking';
 import moment from 'moment';
-/*import { TableOpening } from "../../models/tableOpening";
- Generated class for the OrderProvider provider.
 
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
+
 @Injectable()
 export class OrderProvider {
   private userId: string;
@@ -90,6 +85,16 @@ export class OrderProvider {
   // mark order as reviewed
   review(orderId) {
     return this.afs.doc('orders/' + orderId).update({'isReviewed': true});
+  }
+
+  //change order status
+  async updateStatus(orderId: string, status: string) {
+    if (status == "cancelado"){
+      await this.afs.doc<Order>('orders/' + orderId).update({
+        total: 0,
+        status: status
+      });
+    }  
   }
 
   all() {
