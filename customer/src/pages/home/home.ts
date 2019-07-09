@@ -983,11 +983,12 @@ export class HomePage {
     for(var i = 1; i<this.currentTA.length; i++){
       this.daynow = moment(moment()).format('YYYY-MM-DD');
       this.tanow = moment(this.currentTA[i].madeAt).format('YYYY-MM-DD');
-        var timenow =moment(moment(), 'HH:mm:ss a');
-        var timeTA = moment(this.currentTA[i].madeAt, 'HH:mm:ss a');
+        var timenow =moment(moment());
+        var timeTA = moment(this.currentTA[i].madeAt);
         var duration = moment.duration(timeTA.diff(timenow));
         var hours = duration.asHours();
-        if(this.daynow == this.tanow){
+        console.log('QAAAAAA', hours);
+        if(this.daynow == this.tanow && hours > -0.50){
           this.arrayTakeAway.push(this.currentTA[i]);
         }
   }

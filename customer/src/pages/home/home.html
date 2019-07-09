@@ -128,21 +128,17 @@ Ionic pages and navigation.
     <span style="color: orangered; margin: 0px 10px;">Cambiar</span>
   </ion-row>
 </ion-grid>
-
-<div class="divblanco" *ngIf="didTakeAway" >
+<div class="divblanco" *ngIf="didTakeAway">
   <ion-scroll class="otherscroll" scrollX>
-    <div>
   <ion-card class="takeAway" *ngFor="let currentTA of arrayTakeAway">
     <ion-card-header>
       <ion-card-title class="tatitulo">TakeAway en Curso</ion-card-title>
       <hr>
-      <ion-card-title style="font-size: 0.8em; font-weight: 100; font-style: italic; padding-top: 0.01em">{{currentTA.store.name }} {{ currentTA.takeAwayHour }} </ion-card-title>
-      <ion-card-title style="font-size: 0.8em; font-weight: 100; font-style: italic; padding-top: 0.01em">{{ currentTA.total }}</ion-card-title>
-      <ion-card-title style="font-size: 0.8em; font-weight: 100; font-style: italic; padding-top: 0.01em">{{currentTA.status }}</ion-card-title>
+      <ion-card-title style="font-size: 0.8em; font-weight: 100; font-style: italic; padding-top: 0.01em">Restaurante: {{currentTA.store.name }}, Hora: {{ currentTA.takeAwayHour }} </ion-card-title>
+      <ion-card-title style="font-size: 0.8em; font-weight: 100; font-style: italic; padding-top: 0.01em">Total: ${{ currentTA.total }}</ion-card-title>
+      <ion-card-title style="font-size: 0.8em; font-weight: 100; font-style: italic; padding-top: 0.01em">Estado: {{currentTA.status }}</ion-card-title>
     </ion-card-header>
-
   </ion-card>
-</div>
 </ion-scroll>
 </div>
 <ion-searchbar mode="ios" placeholder="Buscar por nombre" style="background: white;"
