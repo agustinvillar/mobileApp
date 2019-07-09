@@ -1,13 +1,15 @@
 import { Component } from '@angular/core';
-import { NavController,LoadingController, ToastController } from 'ionic-angular';
+import { NavController,LoadingController, ToastController, Events } from 'ionic-angular';
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import { HomePage } from "../home/home";
-import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
+import { HomeSelectorPage } from '../homeSelector/homeSelector';
+import { AngularFirestore } from 'angularfire2/firestore';
+
 declare let swal: any;
 
 
@@ -25,8 +27,8 @@ export class SettingPage {
   user: User;
   payMethod: Array<string>;
 
-
-  constructor(public nav: NavController, public userProvider: UserProvider,public loadingCtrl: LoadingController, public toastCtrl: ToastController, public events: Events) {
+  constructor(public nav: NavController, public userProvider: UserProvider,public loadingCtrl: LoadingController, public toastCtrl: ToastController,
+    public afs: AngularFirestore, public events: Events) {
 
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
