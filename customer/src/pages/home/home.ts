@@ -80,9 +80,12 @@ export class HomePage {
   tablesOpened: Array<TableOpening>;
   tableOpeningFamily:TableOpeningFamily;
   userPosition: any;
+  daynow: string;
+  tanow: string;
   storeType: string = 'resto';
   didTakeAway: any;
   scannedCode = null;
+  moreHours = false;
   clickedScanCode = false;
   clickedInputCode = false;
   tables: Array<Table>;
@@ -140,6 +143,7 @@ export class HomePage {
 
 
   categoriesFiltered : Array<NewCategory>;
+  arrayTakeAway: any;
 
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
@@ -159,7 +163,6 @@ export class HomePage {
       this.user = userProvider.getCurrentUser();
       this.userProvider.getCurrentTakeAway(this.user.uid);
       this.getCurrentOrder2();
-      this.getTimeinHours();
         //Agarrar el table openingn y despues mandar al langing page
           let openedTableFamily = tableProvider.getCurrentTableOpeningFamily();
         if (openedTableFamily){
@@ -971,16 +974,23 @@ export class HomePage {
     this.orderProvider.getCurrentTA(this.user.uid).subscribe(snapshot =>{
       console.log('Orden', snapshot);
       this.currentTA = snapshot;
+      this.getTimeinHours();
     });
   }
 
   getTimeinHours(){
+    this.arrayTakeAway = [];
     for(var i = 1; i<this.currentTA.length; i++){
-    let diff = moment(this.currentTA[i].takeAwayHour, 'HH:mm').diff(moment.now(), 'hours')
-    let d = moment.duration(diff);
-    let totaltime = Math.floor(d.asHours()) + moment.utc(diff).format("mm");
-    console.log("Tiempo Total" + totaltime);
-    return totaltime;
+      this.daynow = moment(moment()).format('YYYY-MM-DD');
+      this.tanow = moment(this.currentTA[i].madeAt).format('YYYY-MM-DD');
+        var timenow =moment(moment(), 'HH:mm:ss a');
+        var timeTA = moment(this.currentTA[i].madeAt, 'HH:mm:ss a');
+        var duration = moment.duration(timeTA.diff(timenow));
+        var hours = duration.asHours();
+        if(this.daynow == this.tanow){
+          this.arrayTakeAway.push(this.currentTA[i]);
+        }
   }
+  console.log(this.arrayTakeAway);
   }
 }
