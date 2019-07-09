@@ -1,14 +1,14 @@
-import { CreditCard } from './../../models/creditCard';
-import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn, Validator } from '@angular/forms';
+import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { NavController, NavParams, AlertController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
-import moment from 'moment';
 import { Injectable } from '@angular/core';
-import { BrMaskerIonicServices3, BrMaskServicesModel } from 'brmasker-ionic-3';
+import { BrMaskerIonicServices3 } from 'brmasker-ionic-3';
+import { TableProvider } from '../../providers/table/table';
+import { UserProvider } from '../../providers/user/user';
 
 
 @Component({
