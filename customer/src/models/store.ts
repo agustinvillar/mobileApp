@@ -58,6 +58,7 @@ export class Store {
   moodInPlace?: string;
   culteryPrice?:number;
   availability?:boolean;
+  services?: Array<string>;
   closedDays?:Array<ClosedDay>;
 
   constructor() {

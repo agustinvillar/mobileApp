@@ -90,6 +90,7 @@ ion-slides {
     margin: 0px 5px 0px 5px;
   }
 }
+
 .myItemAbout{
   background: rgba(0, 0, 0, 0.1);
   display: inline-block !important;
@@ -101,3 +102,20 @@ ion-slides {
   text-shadow: none;
   width: 140px;
 }
+div.scrollist {
+  background-color: white;
+  overflow: auto;
+  white-space: nowrap;
+  border-radius: 25px;
+  border: 2px solid orangered;
+  padding: 0.5em;
+}
+
+div.scrollist a {
+  display: inline-block;
+  color: orangered;
+  text-align: center;
+  padding: 14px;
+  text-decoration: none;
+}
+

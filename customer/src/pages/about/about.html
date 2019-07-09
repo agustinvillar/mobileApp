@@ -133,7 +133,6 @@
             </a>
           </div>
         </ion-item>
-
         <ion-item>
           <div class="pull-left strong text-1xPrimary" margin-bottom>Servicios</div>
           <div class="pull-right text-08Gray" text-right (click)="showServices()">
@@ -147,7 +146,6 @@
           </div>
           <span ion-text color="light-dark" style="padding-left: 25px;">Ver los días</span>
           <div [hidden]="hideServices">
-
             <div class="strong" margin-top><ion-icon name="logo-usd" color="primary">  </ion-icon>&nbsp;  Rango de Precios</div>
             <div class="text-about">En el entorno de ${{ store.costPerPerson }} por persona</div>
 
@@ -162,10 +160,13 @@
 
             <div class="strong" margin-top><ion-icon name="people" color="primary">  </ion-icon>&nbsp;  Público</div>
             <div class="text-about">{{ store.publicInPlace }} </div>
-
             <div *ngIf="store.culteryPrice" class="strong" margin-top><ion-icon name="ios-restaurant-outline" color="primary">  </ion-icon>&nbsp;  Costo de cubierto</div>
-            <div *ngIf="store.culteryPrice" class="text-about">${{ store.culteryPrice }} </div>
-          </div> 
+            <div *ngIf="store.culteryPrice" class="text-about">${{ store.culteryPrice }}</div>
+            <br>
+            <div class="scrollist" *ngIf='store.services != ""'>
+              <a *ngFor="let serv of store.services"><ion-icon name="checkmark-circle-outline"></ion-icon>{{serv}}</a>
+            </div>
+          </div>
         </ion-item>
         <ion-item *ngIf='store.isCeliac || store.isHyperTense || store.isDiabetic'>
           <div  class="pull-left strong text-1xPrimary" margin-bottom>Servicio Especial</div>
