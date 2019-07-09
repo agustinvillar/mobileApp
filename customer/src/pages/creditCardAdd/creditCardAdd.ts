@@ -1,15 +1,9 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams } from 'ionic-angular';
+import { NavController, NavParams } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
-import { Cart } from "../../models/cart";
-import { UserProvider } from "../../providers/user/user";
-import { TableProvider } from "../../providers/table/table";
-import { CartPage } from '../cart/cart';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
-import moment from 'moment';
-// import { CardModule } from 'ngx-card/ngx-card';
 
 @Component({
   selector: 'page-creditCardAdd',
@@ -29,8 +23,7 @@ export class CreditCardAddPage {
   cardCCV: number;
   isFlipped: boolean = false;
 
-  constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public userProvider: UserProvider, public tableProvider: TableProvider) {
+  constructor(public nav: NavController, public navParasm: NavParams) {
               this.tableOpening = this.navParasm.get('tableOpening');
               this.store = this.navParasm.get('store');
               // this.user = userProvider.getCurrentUser();

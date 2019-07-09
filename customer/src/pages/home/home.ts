@@ -1,5 +1,6 @@
+import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
-import { NavController,NavParams, ModalController,LoadingController, AlertController } from 'ionic-angular';
+import { NavController,ModalController,LoadingController, AlertController, NavParams } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -9,16 +10,14 @@ import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CategoryProvider } from "../../providers/category/category";
+import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { MapPage } from '../map/map';
 import { User } from "../../models/user";
 import { BookingInstance } from "../../models/BookingInstance";
 import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
-import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
-import { BarcodeScanner } from '@ionic-native/barcode-scanner';
-import firebase from 'firebase';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { Table } from '../../models/table';
@@ -26,8 +25,10 @@ import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 declare let swal: any;
 import { FiltersPage } from '../filters/filters';
+import { forEach } from '@firebase/util';
 import { TableOpeningPage } from '../tableOpening/tableOpening';
-
+import { BarcodeScanner } from '@ionic-native/barcode-scanner';
+import { SplashScreen } from '@ionic-native/splash-screen';
 
 /*
 Generated class for the LoginPage page.
@@ -52,7 +53,7 @@ export class HomePage {
   photoUndefined = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/mesa-restaurante-porta.jpg?alt=media&token=17990de5-5b71-4b33-b861-87b5503a3577";
 
   filtered: string = "";
-  filteredName: string = "";
+  filteredNames: string = "";
   // list of restaurant
   user: User;
   stores: any;
@@ -124,13 +125,20 @@ export class HomePage {
   noStoresInList: boolean = false;
 
 
+  categoriesFiltered : Array<NewCategory>;
+
+
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
+
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
     public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
-     private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController) {
+     private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,public commonCodeProvider:CommonCodeProvider) {
+
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
+
+    
 
       loading.present();
 
@@ -166,6 +174,7 @@ export class HomePage {
             this.user.lat = resp.coords.latitude;
             this.user.long = resp.coords.longitude;
             this.initializeItems(storeProvider, this.staticCategoryProvider, null);
+
           });
         
     }
@@ -173,7 +182,8 @@ export class HomePage {
     openTable(table){
       let store:any;
       this.storeProvider.get(table.storeId).take(1).subscribe( store => {
-        let result = this.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
+        if(this.getIfOpen(store)){
+        let result = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
         this.geolocation.getCurrentPosition().then((resp) => {
           let lat = resp.coords.latitude;
           let long = resp.coords.longitude;
@@ -219,7 +229,15 @@ export class HomePage {
               showConfirmButton: true,
             });
           }
+          
+        });    
+      }else{
+        Swal({
+          type: 'warning',
+          title: '¡El resto esta cerrado!',
+          showConfirmButton: true,
         });
+      }
       });
     }
 
@@ -257,52 +275,10 @@ export class HomePage {
     setFilteredItems() {
       this.items = this.storeProvider.filterItems(this.searchTerm);
     }
-    checkIfTodayIsClosedDayCalendar(store){
-      let now = moment();
-      let dif;
-      if(store.closedDays && store.closedDays.length != 0){
-        for(let mom of store.closedDays){
-          if(now.isSame(mom, 'day')){
-            return false;
-          }
-        }
-      }
-      return true;
-    }
-    storeIsOpen(store) {
-      let open = store.open;
-      let close = store.closes;
-       
-      if (open == null || close == null ){
-        return false;
-      }
-      if(!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)){
-        return false;
-      }
-      let now = moment();
-      let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-     
-      let beginningTime = moment(open,"HH:mm");
-      let endTime = moment(close,"HH:mm");
-      let currentTime = moment(currentTimeString,"HH:mm");
 
-      let splittedCurrentTime = currentTimeString.split(':')[0];
-      let splitedEndTime = close.split(':')[0];
-
-      if (Number(splitedEndTime) < 6 ){
-        if (Number(splittedCurrentTime)>6)
-        {
-          return (beginningTime.isBefore(currentTime));
-        }
-        else
-        {
-          return currentTime.isBefore(endTime);
-        }
-      }
-      else
-      {
-        return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
-      }
+    storeIsOpen(open, close, store) {
+      return this.commonCodeProvider.storeIsOpen(open,close,store);
+    
     }
 
     filterByFav(){
@@ -314,34 +290,47 @@ export class HomePage {
     }
 
     async showCategoriesFilters(){
-      let filterModal = this.modalCtrl.create(StoreByCategoryPage);
-      filterModal.onDidDismiss(data => {
-        if (data == null) {
-          this.filtered = "";
-          this.filteredName = "";
-        }
-        if (data != this.filtered && data != null){
-          this.filtered = data;
-          this.categoryProvider.getCategoryName(data).then((name) => this.filteredName = name);
-          this.storesInList = this.stores.filter((store) => {
-            return ( store.categoryStore.find(e => e.categoryId === data));
-          });
+      
+      let filterModal = this.modalCtrl.create(StoreByCategoryPage,
+        { filter: this.filtered, categoriesFiltered: this.categoriesFiltered });
+
+      filterModal.onDidDismiss(categories => {
+        if (categories != null && categories.length > 0) {
+          this.categoriesFiltered = categories;
+          this.storesInList = this.stores.filter(
+            //Cambiar esta funcion por los metodos que trae javascript.
+            //para dejarlo mas prolijo
+            function (store) {
+              for (let i = 0; i < store.categoryStore.length; i++) {
+                const categorieInStore = store.categoryStore[i];
+                for (let j = 0; j < categories.length; j++) {
+                  const category = categories[j];
+                  if (categorieInStore.categoryId === category.id)
+                    return true;
+                }
+              }
+              return false;
+            }
+          );
         }
         else {
-          this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
+          this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, undefined);
         }
       });
 
       filterModal.present();
       this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
     };
+    isFiltered(){
+     return this.categoriesFiltered && this.categoriesFiltered.length >0;
+    }
 
     async filterByButton(data){
       if (data != this.filtered){
         this.filtered = data;
         await this.categoryProvider.getCategoryName(data).then((name) =>
         {
-          this.filteredName = name;
+          this.filteredNames = name;
           this.storesInList = this.stores.filter((store) => {
             return ( store.categoryStore.find(e => e.categoryId === data));
           });
@@ -412,7 +401,7 @@ export class HomePage {
       initializeItems(storeProvider, categoryProvider, loading) {
         this.stores = storeProvider. getStoresFromMemory();
         this.storesInList = this.stores;
-       
+        this.categoriesFiltered = new Array<NewCategory>();
         // let userLatLng = {lat: this.user.lat, lng: this.user.long};
         // convert children categories to array
      
@@ -458,23 +447,6 @@ export class HomePage {
         // let storeLatLng = {lat: this.stores[key].lat, lng: this.stores[key].long};
         //bring favorites
         this.calculateBookingHours(store);
-      }
-
-
-
-      checkifCurrentTimeIsBeforeRestaurantMarginTime(store: Store){
-        var rightNow = moment();
-        rightNow = moment(rightNow, "HH:mm");
-        var endTime = moment(store.closes, "hh:mm");
-        if(!store.openTableMargin){
-          store.openTableMargin = 60;
-        }
-        if(store.closes<store.open){
-          endTime.add(1, 'day');
-        }
-        var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
-        var result = maxTime.diff(rightNow, 'minutes', true);
-        return result>0;
       }
 
       calculateBookingHours(store: Store){
@@ -640,17 +612,31 @@ export class HomePage {
       onlyOpen(){
         this.OpenfilterButtonColor = "#ffffff";
         this.OpenfilterButtonTextColor  = "#ffa07a";
-        this.storesInList =   this.storesInList.filter((store) => {
-          return this.storeIsOpen(store);
-
+        this.storesInList =  this.storesInList.filter((store) => {
+          return ( this.getIfOpen(store));
         });
+       
+      }
+
+      getIfOpen(store){
+          if(store.open24Hours){
+            return true;
+          }else{
+            let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
+            let firstShift =  this.storeIsOpen(store.open, store.close, store);
+            if(store.secondShift){
+              return canIopen && (this.storeIsOpen(store.open, store.closes, store) || this.storeIsOpen(store.secondOpen, store.secondCloses,store));
+            }else{ 
+              return canIopen && this.storeIsOpen(store.open, store.closes, store);
+            }
+          }
       }
 
       onlyAvailable(){
         this.AvailablefilterButtonColor = "#ffffff";
         this.AvailablefilterButtonTextColor  = "#ffa07a";
         this.storesInList =  this.storesInList.filter((store) => {
-          return (store.hasAvailability && this.storeIsOpen(store));
+          return (store.hasAvailability &&  this.getIfOpen(store));
         });
       }
 

@@ -505,6 +505,7 @@ exports.tableFamilyUpdate = functions.firestore.document('tableOpeningFamily/{ta
   var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.storeId);
 
   if(previousValue && !previousValue.waiterNeeded && original.waiterNeeded){
+
     notificationBadgesDocRef.get().then(doc => {
     
       let val = 1;

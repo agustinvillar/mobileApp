@@ -3,14 +3,9 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { Order } from "../../models/order";
 import { CartStore } from '../../models/cart-store';
 import { TableOpening } from "../../models/tableOpening";
-import { BookingProvider } from '../booking/booking';
 import moment from 'moment';
-/*import { TableOpening } from "../../models/tableOpening";
- Generated class for the OrderProvider provider.
 
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
+
 @Injectable()
 export class OrderProvider {
   private userId: string;

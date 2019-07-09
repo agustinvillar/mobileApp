@@ -1,6 +1,4 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams } from 'ionic-angular';
-import { HomePage } from '../home/home';
 
 
 
@@ -12,7 +10,7 @@ import { HomePage } from '../home/home';
 
 export class HelpTakeAwayPage {
 
-  constructor(private navCtrl:NavController) {
+  constructor() {
   }
 
 }

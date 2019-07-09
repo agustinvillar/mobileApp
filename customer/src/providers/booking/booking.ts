@@ -5,6 +5,8 @@ import { CartStore } from '../../models/cart-store';
 import { Store } from '../../models/store';
 import moment from 'moment';
 import { analyzeAndValidateNgModules } from '@angular/compiler';
+import { BookingsCalendar } from '../../models/bookingsCalendar';
+
 
 /*
  Generated class for the OrderProvider provider.
@@ -27,7 +29,7 @@ export class BookingProvider {
     this.userId = userId;
 
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
-      ref => ref.where('userId', '==', this.userId).orderBy('createdAt', 'desc'));
+      ref => ref.where('userId', '==', this.userId).orderBy('bookingDate', 'asc'));
 
   }
 
@@ -36,6 +38,19 @@ export class BookingProvider {
 
     this.bookingCollection = null;
   }
+
+  getBookingCalendarForDay(storeId,day,month,customerNumber){
+    return this.afs.collection<BookingsCalendar>('bookingsCalendar',
+    ref => ref.where('storeId', '==', storeId).where('day', '==', day).where('month', '==', month).where('guestQty', '==', customerNumber)).snapshotChanges().map(actions => {
+      return actions.map(a =>  {
+        const data = a.payload.doc.data() as BookingsCalendar;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+
+
 
   randomise(min, max) {
         return Math.floor(Math.random() * (max - min)) + min;
@@ -52,8 +67,9 @@ export class BookingProvider {
 
 //TODO:: Esto no puede ser asi... tiene que ser un estado "eliminada", que filtre por eso... se ve luego
   deleteBooking(bookingId) {
-  console.log("va a eliminar booking",bookingId);
-    return this.afs.doc('bookings/' + bookingId).delete();
+    return this.afs.doc('bookings/' + bookingId).update({
+      bookingState:"eliminada"
+    });
   }
 
   getNewBookingNumber(){
@@ -72,7 +88,7 @@ export class BookingProvider {
   add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string) {
     let now = moment();
     let orders = [];
-    let bookingDateFormatted =  moment(bookingDate.dateObj, moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    let bookingDateFormatted =  moment(bookingDate.dateObj, moment.ISO_8601).format("YYYY-MM-DD HH:mm");
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
         return this.afs.collection<Bookings>('bookings').add({
           userId: this.userId,
@@ -82,6 +98,7 @@ export class BookingProvider {
           guestQuantity: Number(guestQuantity),
           bookingObservations: observations,
           bookingState: 'creada',
+          updatedAt: Date.now(),
           createdAt : createdAt,
           store: {
             id: store.id,

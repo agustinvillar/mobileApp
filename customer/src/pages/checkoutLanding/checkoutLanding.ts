@@ -1,19 +1,16 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams } from 'ionic-angular';
-import { HomePage } from "../home/home";
+import { NavController, NavParams } from 'ionic-angular';
 import { CategoriesPage } from "../categories/categories";
-import { CloseTableCheckoutPage } from "../closeTableCheckout/closeTableCheckout";
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { Cart } from "../../models/cart";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
 import { OrderProvider } from "../../providers/order/order";
-import { CartProvider } from "../../providers/cart/cart";
 import { StoreProvider } from "../../providers/store/store";
 import { TableOpening } from "../../models/tableOpening";
 
-import { TableProvider } from "../../providers/table/table";
 import Swal from 'sweetalert2'
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 /*
  Generated class for the LoginPage page.
@@ -32,14 +29,15 @@ export class CheckoutLandingPage {
   store: Store;
   tableNumber: any;
   tableOpening: TableOpening;
+  tableOpeningFamily:TableOpeningFamily;
   ordersToPay: Array<Order>;
 
-  constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public orderProvider: OrderProvider, public cartProvider: CartProvider, public storeProvider: StoreProvider,
-              public tableProvider: TableProvider) {
+  constructor(public nav: NavController, public navParasm: NavParams,
+              public orderProvider: OrderProvider, public storeProvider: StoreProvider) {
     this.cart = navParasm.get('cart');
     this.store =  navParasm.get('store');
     this.tableOpening = navParasm.get('tableOpening');
+    // this.tableOpeningFamily = navParasm.get('tableOpeningFamily');
     console.log('el opening por parametro es en checkout', this.tableOpening);
     // storeProvider.getStore(this.tableOpening.storeId);
     this.isEditing = true;
@@ -47,7 +45,7 @@ export class CheckoutLandingPage {
   }
 
   mozo(){
-    this.tableProvider.askForWaiter();
+    //  this.tableProvider.askForWaiter(this.tableOpeningFamily);
       Swal({
       title: 'Solicitud Mozo',
       type: 'info',
