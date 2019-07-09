@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { NavController, NavParams, AlertController } from 'ionic-angular';
 import { ItemPage } from "../item/item";
 import { CartPage } from "../cart/cart";
 import { Item } from "../../models/item";
@@ -8,7 +8,6 @@ import { Store } from "../../models/store";
 import { ItemProvider } from "../../providers/item/item";
 import { TableProvider } from "../../providers/table/table";
 import Swal from 'sweetalert2'
-import { TableProvider } from '../../providers/table/table';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 /*
