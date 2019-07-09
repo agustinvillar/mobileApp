@@ -6,9 +6,11 @@ import { UserProvider } from "../../providers/user/user";
 import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import { HomePage } from "../home/home";
-import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
+import { HomeSelectorPage } from '../homeSelector/homeSelector';
+import { AngularFirestore } from 'angularfire2/firestore';
+
 declare let swal: any;
 
 
@@ -26,6 +28,7 @@ export class SettingPage {
   user: User;
   payMethod: Array<string>;
   settingsForm : FormGroup;
+
 
   constructor(public nav: NavController, public userProvider: UserProvider, public loadingCtrl: LoadingController, public toastCtrl: ToastController,
     public formBuilder: FormBuilder,public alertCtrl : AlertController) {

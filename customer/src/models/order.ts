@@ -18,4 +18,5 @@ export class Order {
   takeAwayHour?: string;
   isBooking?: boolean;
   bookingId?: any;
+  orderDate?:string;
 }

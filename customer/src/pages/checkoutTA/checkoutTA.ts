@@ -60,6 +60,7 @@ export class CheckoutTAPage {
     var booking = this.afs.collection('bookings').doc(id).ref;
     booking.get().then(doc => {
       this.orderHour = doc.data().bookingHour;
+      let date = moment(doc.data().bookingDate, "DD-MM-YYYY HH:mm:ss");
     }, e =>  {
       console.log('error con firebase', e)
     })
@@ -150,7 +151,7 @@ export class CheckoutTAPage {
         takeAwayOpening: this.takeAwayOpening,
         cart: this.cart,
         isBooking: this.isBooking,
-        bookingRef: this.bookingRef
+        bookingRef: this.bookingRef,
       });
     } else {
       this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);
