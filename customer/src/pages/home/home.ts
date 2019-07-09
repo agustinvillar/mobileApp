@@ -169,7 +169,6 @@ export class HomePage {
         }
 
           loading.dismiss();
-
           this.geolocation.getCurrentPosition().then((resp) => {
             this.user.lat = resp.coords.latitude;
             this.user.long = resp.coords.longitude;
