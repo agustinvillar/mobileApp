@@ -32,6 +32,7 @@ export class StoreProvider {
       });
       this.allStores = this.storeCollection;
     });
+    
   }
   
     setCurrentStore(store:Store){

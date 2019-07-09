@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams,AlertController,LoadingController } from 'ionic-angular';
+import { NavController,NavParams,AlertController,LoadingController, Events } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
@@ -55,30 +55,19 @@ export class BookingCreationPage {
 
   constructor(public afs: AngularFirestore,public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
       public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController, public modalCtrl: ModalController,
-       public storeProvider:StoreProvider,public commonCodeProvider:CommonCodeProvider) {
+       public storeProvider:StoreProvider,public commonCodeProvider:CommonCodeProvider, private events:Events) {
 
     this.store = this.navParams.get('store');
-    this.storeProvider.get(this.store.id).subscribe(res =>{
-      this.store = res;
-      if(this.store.isEditing){
-        Swal({
-          type: 'error',
-          title: 'El restaurante esta en mantenimiento lo sentimos',
-          showConfirmButton: true,
-          confirmButtonColor: '#4abdac',
-          confirmButtonText: 'Ok',
-        });
-        this.nav.setRoot(HomePage);
+
+    this.events.subscribe("restoUpdate", (res)=> {
+      console.log("estoy en bookCreat");
+      if(res.id == this.store){
+        this.store = res; 
+        this.storeChecks();
       }
-    })
-    let now = moment();
-    let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
-    this.myDate = currentTime;
-    let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store);
-    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes) && canIopen;
-    if(this.store.secondShift){
-      this.isOpen =  (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses)) && canIopen;
-    }
+      this.events.unsubscribe("restoUpdate");
+    });
+    this.storeChecks();
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
     this.selectedDate = null;
@@ -89,7 +78,7 @@ export class BookingCreationPage {
 
 
     let _daysConfig: DayConfig[] = [];
-    let today = moment();;
+    let today = moment();
     let currentYear = today.year();
     let currentMonth = today.month()+1;
     let nextMonth = currentMonth+1;
@@ -98,6 +87,29 @@ export class BookingCreationPage {
 
   }
 
+  storeChecks(){
+    this.checkIfItsEditing(this.store);
+    let now = moment();
+    let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    this.myDate = currentTime;
+    let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store);
+    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes) && canIopen;
+    if(this.store.secondShift){
+      this.isOpen =  (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses)) && canIopen;
+    }
+  }
+  checkIfItsEditing(store){
+    if(store.isEditing){
+      Swal({
+        type: 'error',
+        title: 'El restaurante esta en mantenimiento lo sentimos',
+        showConfirmButton: true,
+        confirmButtonColor: '#4abdac',
+        confirmButtonText: 'Ok',
+      });
+      this.nav.setRoot(HomePage);
+    }
+  }
 
   storeIsOpen(open, close) {
     if(this.store.open24Hours){

@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar } from 'ionic-angular';
+import { Navbar, Events } from 'ionic-angular';
 import { NavController,NavParams, AlertController, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
@@ -14,6 +14,7 @@ import { BookingCreationPage } from "../bookingCreation/bookingCreation";
 import { Geolocation} from '@ionic-native/geolocation';
 declare var google: any;
 import Swal from 'sweetalert2'
+import { HomePage } from '../home/home';
 declare let swal: any;
 
 
@@ -43,14 +44,28 @@ export class AboutPage {
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,
     public alertCtrl: AlertController,private geolocation: Geolocation, 
     public cartProvider: CartProvider, public userProvider: UserProvider
-    ,public commonCodeProvider:CommonCodeProvider) {
+    ,public commonCodeProvider:CommonCodeProvider, private events:Events) {
       this.store = this.navParams.get('store');
+      this.events.subscribe("restoUpdate", (res)=> {
+        console.log("estoy en about");
+        if(res.id == this.store.id){
+          this.store = res; 
+          this.storeChecks();
+        }
+        this.events.unsubscribe("restoUpdate");
+      });
+
       this.user = this.navParams.get('user');
       if (this.user == null || this.user == undefined){
       this.user = userProvider.getCurrentUser();
       }
       this.cart = this.cartProvider.get();
+      this.storeChecks();
+      
+    }
 
+    storeChecks(){
+      this.checkIfItsEditing(this.store);
       this.canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store);
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes) && this.canIopen;
       if(this.store.secondShift){
@@ -67,7 +82,18 @@ export class AboutPage {
       });
     }
 
-  
+    checkIfItsEditing(store){
+      if(store.isEditing){
+        Swal({
+          type: 'error',
+          title: 'El restaurante esta en mantenimiento lo sentimos',
+          showConfirmButton: true,
+          confirmButtonColor: '#4abdac',
+          confirmButtonText: 'Ok',
+        });
+        this.nav.setRoot(HomePage);
+      }
+    }
 
   bookmark(){
     if (this.store.isFav){

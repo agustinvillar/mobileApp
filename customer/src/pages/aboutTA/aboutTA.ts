@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams } from 'ionic-angular';
+import { NavController,NavParams, Events } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { MapPage } from '../map/map';
 import moment from 'moment';
@@ -9,6 +9,10 @@ import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 
 declare var google: any;
+import Swal from 'sweetalert2'
+import { HomePage } from '../home/home';
+declare let swal: any;
+
 
 /*
  Generated class for the LoginPage page.
@@ -27,20 +31,45 @@ export class AboutTAPage {
   openText: string;
   public map: any;
 
-  constructor(public nav: NavController,public navParams: NavParams,public commonCodeProvider:CommonCodeProvider) {
+  constructor(public nav: NavController,public navParams: NavParams,
+    public commonCodeProvider:CommonCodeProvider, private events:Events) {
     this.store = this.navParams.get('store');
-
+    this.events.subscribe("restoUpdate", (res)=> {
+      console.log("estoy en aboutTa");
+      if(res.id == this.store){
+        this.store = res; 
+        this.storeChecks();
+      }
+      this.events.unsubscribe("restoUpdate");
+    });
+    this.storeChecks();
+    
+    // this.initializeMap();
+  }
+  storeChecks(){
+    this.checkIfItsEditing(this.store);
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
     if(this.store.secondShift){
       this.isOpen =  this.isOpen ||this.storeIsOpen(this.store.secondOpen, this.store.secondCloses);
     }
-    // this.initializeMap();
   }
 
   ionViewDidLoad() {
     // init map
     // console.log('inicializo mapa');
     this.initializeMap();
+  }
+  checkIfItsEditing(store){
+    if(store.isEditing){
+      Swal({
+        type: 'error',
+        title: 'El restaurante esta en mantenimiento lo sentimos',
+        showConfirmButton: true,
+        confirmButtonColor: '#4abdac',
+        confirmButtonText: 'Ok',
+      });
+      this.nav.setRoot(HomePage);
+    }
   }
  storeIsOpen(open, close) {
       if(this.store.open24Hours){
