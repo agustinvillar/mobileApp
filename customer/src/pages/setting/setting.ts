@@ -49,7 +49,6 @@ export class SettingPage {
         mailSubscriptionEnabled: new FormControl(this.user.mailSubscriptionEnabled)
       });
     });
-    this.settingsForm = formBuilder.group({});
   }
 
 
