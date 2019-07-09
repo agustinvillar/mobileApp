@@ -75,6 +75,9 @@ export class SelectBookingPage {
   }
 
   deleteBooking(booking) {
+    let date = moment(booking.bookingDate);
+    let day = date.date();
+    let month = date.month();
     if(booking.bookingState == 'cancelada'){
       this.bookingsProvider.deleteBooking(booking.id);
     }else{

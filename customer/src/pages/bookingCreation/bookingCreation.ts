@@ -10,6 +10,7 @@ import Swal from 'sweetalert2'
 import { BookingsCalendar } from '../../models/bookingsCalendar';
 declare let swal: any;
 import * as firebase from 'firebase';
+import { AngularFirestore } from 'angularfire2/firestore';
 
 /*
  Generated class for the LoginPage page.
