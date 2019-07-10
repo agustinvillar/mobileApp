@@ -154,6 +154,7 @@ export class HomePage {
       this.user = userProvider.getCurrentUser();
         //Agarrar el table openingn y despues mandar al langing page
           let openedTableFamily = tableProvider.getCurrentTableOpeningFamily();
+
         if (openedTableFamily){
             loading.dismiss();
           if(openedTableFamily!=null){
@@ -161,6 +162,7 @@ export class HomePage {
               this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
                 if (openedTable != undefined && openedTable != null){
                 this.storeProvider.getStore(openedTable.storeId);
+                console.log("Estoy en home y encontre tf", openedTable);
                 this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable, tableOpeningFamily: openedTableFamily});
                 }
                 this.events.unsubscribe('FoundCurrentTableOpening');
@@ -416,8 +418,7 @@ export class HomePage {
         });
         storeProvider.subscribeToLastUpdated().subscribe(snapshot => {
           let restoToAdd = snapshot[0];
-          console.log("mi resto to add",  this.stores);
-
+          console.log("mi resto to add",  restoToAdd);
           this.loadValuesForStore(restoToAdd);
           if (this.user.favorites != undefined && this.user.favorites.length > 0){
              restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);

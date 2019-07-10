@@ -70,6 +70,10 @@ export class TableOpeningLandingPage {
             
             
                 this.tableOpeningFamily=tableProvider.getCurrentTableOpeningFamily();
+                if(this.loading !=null){
+                  this.loading.dismiss();
+                  this.loading = null;
+                }
                 if(this.tableOpeningFamily && this.tableOpeningFamily!=null){
                   this.evaluateTableFamilyAndSubscribeOrders();
                 }else{
@@ -89,10 +93,6 @@ export class TableOpeningLandingPage {
 
   evaluateTableFamilyAndSubscribeOrders(){
     this.tableProvider.subscribeToCurrentTableOpeningFamily().subscribe( res =>{
-      if(this.loading !=null){
-        this.loading.dismiss();
-        this.loading = null;
-      }
       if(res){
         this.tableOpeningFamily=res;
         this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;

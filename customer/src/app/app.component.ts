@@ -157,38 +157,20 @@ export class MyApp {
                   }
                   });
                     this.nav.setRoot(HomeSelectorPage);
-                  }
-                  else{
-                    settingsProvider.serverStatus();
-                    events.subscribe('status', (serverstatus) =>{
-                      if(serverstatus == false){
-                        this.nav.push(LoginPage);
-                        Swal({
-                          type: 'info',
-                          title: 'Problema con Base de Datos' ,
-                          html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
-                          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-                          showCancelButton: false,
-                          showConfirmButton: false,
-                        });
-                        let btn3 = document.getElementById("btnGiveOptionsAccept");
-                        btn3.addEventListener("click", (e:Event) => {
-                          Swal.close();
-                        });
-                    }
+                  }else{
+                    Swal({
+                      type: 'error',
+                      title: 'Su usuario no ha sido verificado, por favor revise su mail.',
+                      showConfirmButton: true,
+                      confirmButtonColor: '#4abdac',
+                      confirmButtonText: 'Ok',
                     });
-                    this.nav.setRoot(HomePage);
+                    this.logout();
                   }
-                }else{
-                  Swal({
-                    type: 'error',
-                    title: 'Su usuario no ha sido verificado, por favor revise su mail.',
-                    showConfirmButton: true,
-                    confirmButtonColor: '#4abdac',
-                    confirmButtonText: 'Ok',
-                  });
-                  this.logout();
-                }
+
+                } 
+                  this.nav.setRoot(HomePage);
+                
                 if(user.notificationsEnabled){
                     this.subNoti();
                     console.log("entro noti 2");
