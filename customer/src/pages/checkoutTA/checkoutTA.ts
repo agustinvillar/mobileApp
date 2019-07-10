@@ -188,6 +188,7 @@ export class CheckoutTAPage {
 
   checkTime(){
     let retorno;
+    this.minTime = moment();
     if(this.store.open24Hours){
       if(this.store.takeAwayMargin){
         this.minTime.add(this.store.takeAwayMargin, 'minute');
