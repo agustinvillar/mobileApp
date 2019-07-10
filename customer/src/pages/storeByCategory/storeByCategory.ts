@@ -81,8 +81,6 @@ export class StoreByCategoryPage {
   }
 
   cancel() {
-    this.searchTerm = '';
-    this.categoriesSelected = new Array<NewCategory>();
     this.resetFilters();
     this.viewCtrl.dismiss(this.categoriesSelected);
   }
