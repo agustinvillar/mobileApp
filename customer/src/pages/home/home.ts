@@ -299,16 +299,15 @@ export class HomePage {
       filterModal.onDidDismiss(categories => {
         if (categories != null && categories.length > 0) {
           this.categoriesFiltered = categories;
-          this.filterSingleCategory = false;
-          this.resetFilters();
         }
         else {
           this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, undefined);
         }
+        this.filterSingleCategory = false;
+        this.filtered = "";
+        this.resetFilters();
       });
-
       filterModal.present();
-      this.resetFilters();
     };
 
 
