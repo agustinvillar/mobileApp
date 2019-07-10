@@ -9,6 +9,7 @@ import { Events } from 'ionic-angular';
 import moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { OrderProvider } from '../order/order';
+import firebase from 'firebase';
 
 @Injectable()
 export class TableProvider {
@@ -79,7 +80,6 @@ export class TableProvider {
     let data = JSON.parse(JSON.stringify(tableOpening));
     this.setCurrentTableOpeningFamily(null);
     this.setCurrentTableOpening(null);
-    return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
 
   getThisUsersTableOpeningInFamily(){
@@ -326,52 +326,67 @@ export class TableProvider {
   }
 
   updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store, totalToPay: number) {
+    
     this.getTableFamily(tableOpening.storeId, tableOpening.tableNumber).take(1).subscribe(res => {
       if(res != undefined || res!=null){
         let tableFamiliArray = res;
+        let ref = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableFamiliArray[0].id);
+
+        firebase.firestore().runTransaction(t => {
+          return t.get(ref.ref)
+            .then(doc => {
+        
         let closed = true;
         let changeHost = false;
-        tableFamiliArray[0].totalToPay = 0;
+        let tableFamily = doc.data();
+        tableFamily.totalToPay = 0;
         if (tableFamiliArray.length == 1) {
-          if(tableFamiliArray[0].hostUserId == tableOpening.userId && tableFamiliArray[0].tableOpenings.length>1 
+          if(tableFamily.hostUserId == tableOpening.userId && tableFamily.tableOpenings.length>1 
             && tableOpening.closed){
             changeHost = true;
           }
           if(tableOpening.closed){
-            tableFamiliArray[0].activeGuestQuantity--;
+            tableFamily.activeGuestQuantity--;
           }
-          for (let to of tableFamiliArray[0].tableOpenings) {
+          for (let to of tableFamily.tableOpenings) {
             if (to.tableOpeningId == tableOpening.id) {
               if(tableOpening.closed && !to.closed){
                 to.closed = true;
-                tableFamiliArray[0].newUser = false;
+                tableFamily.newUser = false;
               }
                 to.totalToPay += totalToPay;
             }
             if(changeHost){       
                 if(!to.closed){
-                  tableFamiliArray[0].hostUserId = to.userId;
+                  tableFamily.hostUserId = to.userId;
                   changeHost = false;
                 }
             }
             closed = closed && to.closed;
-            tableFamiliArray[0].totalToPay += to.totalToPay;
+            tableFamily.totalToPay += to.totalToPay;
           }
           if(closed){
             let now = moment();
             let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-            tableFamiliArray[0].closedAt = closedAt;
-            tableFamiliArray[0].closed = closed;
+            tableFamily.closedAt = closedAt;
+            tableFamily.closed = closed;
           }else{
-            this.setCurrentTableOpeningFamily(tableFamiliArray[0]);
+            this.setCurrentTableOpeningFamily(tableFamily);
           }
           if (closed && store != null) {
             this.setTableFree(store, tableOpening.tableNumber);
           }
           
-          let data = JSON.parse(JSON.stringify(tableFamiliArray[0]));
-          return this.afs.doc('tableOpeningFamily/' + tableFamiliArray[0].id).update(data);
         }
+         t.update(ref.ref, tableFamily);
+              
+        });                              
+      }).then(res => {console.log('Transaction completed!');
+    
+      }, 
+      err => {
+      
+      });              
       }
     });
   }
