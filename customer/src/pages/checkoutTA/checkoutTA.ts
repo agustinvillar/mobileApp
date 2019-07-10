@@ -16,6 +16,7 @@ import { BookingProvider } from "../../providers/booking/booking"
 import moment from 'moment';
 import { firestore } from 'firebase';
 import { Firebase } from 'ionic-native';
+import { User } from '../../models/user';
 
 /*
  Generated class for the LoginPage page.
@@ -35,6 +36,7 @@ export class CheckoutTAPage {
   orderHour: string;
   store: any;
   userId: any;
+  user: User;
   showCurrentTotal:number;
   extrasTotal: number;
   extrasSeleccionados?:Array<Extra>;
@@ -46,6 +48,7 @@ export class CheckoutTAPage {
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider:CartProvider,
               public userProvider: UserProvider, public afs: AngularFirestore) {
     this.cart = NavParams.get('cart');
+    this.user = this.userProvider.getCurrentUser();
     this.isBooking = this.NavParams.get('isBooking') ? this.NavParams.get('isBooking') : false;
     this.bookingRef = this.isBooking ? this.NavParams.get('bookingRef') : false;
     this.store = NavParams.get('store');
@@ -59,7 +62,7 @@ export class CheckoutTAPage {
       this.orderHour = moment(now.format(), moment.ISO_8601).format("HH:mm");
     }
     this.extrasTotal = 0;
-    this.showCurrentTotal = this.cart.total;
+    this.showCurrentTotal = this.cart.total
   }
 
   getHour(id: string) {

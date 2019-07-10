@@ -10,6 +10,8 @@ import { TableProvider } from "../../providers/table/table";
 import { OrderProvider } from "../../providers/order/order";
 import { CartProvider } from "../../providers/cart/cart";
 import Swal from 'sweetalert2'
+import { User } from '../../models/user';
+import { UserProvider } from '../../providers/user/user';
 declare let swal: any;
 
 /*
@@ -30,13 +32,15 @@ export class CheckoutPage {
   guestComment: any;
   store: Store;
   orderTotal : number;
+  user: User;
   showCurrentTotal:number;
   extrasTotal: number;
   extrasSeleccionados?:Array<Extra>;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public orderProvider: OrderProvider, public tableProvider: TableProvider,public cartProvider:CartProvider) {
+              public orderProvider: OrderProvider,public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider:CartProvider) {
     this.cart = navParasm.get('cart');
+    this.user = userProvider.getCurrentUser();
     this.store = navParasm.get('store');
     this.orderTotal = navParasm.get('orderTotal');
     this.tableOpening = navParasm.get('tableOpening');

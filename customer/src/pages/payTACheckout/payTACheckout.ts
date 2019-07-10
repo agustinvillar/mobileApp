@@ -66,7 +66,7 @@ export class PayTACheckoutPage {
     for(let i = 0; i < this.takeAwayOpening.orders.length; i++){
       totalToPay= totalToPay + this.takeAwayOpening.orders[i].items[0].subTotal;
     }
-    return this.totalToPay = totalToPay;
+    return this.totalToPay = totalToPay + this.user.debt;
   }
 
   feedback(store){
@@ -113,7 +113,7 @@ export class PayTACheckoutPage {
           this.takeAwayOpening.discountAmmount = this.discountAmmount;
     
           this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
-          this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
+          this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal + this.user.debt;
           this.takeAwayOpening.offerCupon = this.promotionalCode;
     
         }

@@ -61,7 +61,7 @@
   <ion-title>
     <span ion-text color="dark">Total</span>
     <br/>
-    <span class="bold" ion-text color="danger">${{  showCurrentTotal  }}</span>
+    <span class="bold" ion-text color="danger">${{  showCurrentTotal + user.debt  }}</span>
   </ion-title>
   <ion-buttons end>
     <button ion-button outline (click)="buy()" color="primary">

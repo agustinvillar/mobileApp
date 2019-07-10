@@ -9,6 +9,11 @@ import { TableOpening } from "../../models/tableOpening";
 import { TableProvider } from "../../providers/table/table";
 import { DocumentReference } from '@firebase/firestore-types';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import { User } from '../../models/user';
+import { UserProvider } from '../../providers/user/user';
+import Swal from 'sweetalert2';
+import { HomePage } from '../home/home';
+declare let swal: any;
 
 /*
  Generated class for the LoginPage page.
@@ -23,6 +28,7 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 export class CartPage {
   // cart data
   cart: Cart;
+  user: User;
   currentTableOpening : TableOpening;
   isTakeAway: boolean = false;
   store: any;
@@ -30,7 +36,8 @@ export class CartPage {
   bookingRef: string;
 
   constructor(public nav: NavController, public storage: Storage, public cartProvider: CartProvider, public tableProvider: TableProvider,
-    public navParams: NavParams) {
+    public navParams: NavParams, public userProvider: UserProvider) {
+    this.user = userProvider.getCurrentUser();
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.store = this.navParams.get('store');
@@ -66,16 +73,85 @@ export class CartPage {
   // click buy button
   buy() {
     if (!this.isTakeAway){
+      if(this.user.debt != 0){
+        Swal({
+          title: '<strong>Deuda Encontrada</strong>',
+          type: 'info',
+          html:'Usted cuenta con una deuda pendiente de ' + this.user.debt + '$. De continuar se le cobrará el cargo antes mencionado'+
+          '<br><br><div class="swalButtonContainer"><button id="btnCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+          '<button id="btnContinue" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar con el Pedido' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn = document.getElementById("btnCancel");
+        btn.addEventListener("click", (e:Event) => {
+          Swal.close();
+          this.nav.push(HomePage);
+        });
+        let btn2 = document.getElementById("btnContinue");
+        btn2.addEventListener("click", (e:Event) =>{
       this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening, store: this.store, orderTotal: this.cart.total });
+      Swal.close();
+        });
       }
+      else{
+        this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening, store: this.store, orderTotal: this.cart.total });
+      }
+    }
     if (this.isBooking) {
-      this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store, isBooking: this.isBooking, bookingRef: this.bookingRef})
-    }
-    if (this.isTakeAway && !this.isBooking) {
-      this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store});
-    }
+      if(this.user.debt != 0){
+        Swal({
+          title: '<strong>Deuda Encontrada</strong>',
+          type: 'info',
+          html:'Usted cuenta con una deuda pendiente de ' + this.user.debt + '$. De continuar se le cobrará el cargo antes mencionado'+
+          '<br><br><div class="swalButtonContainer"><button id="btnCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+          '<button id="btnContinue" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar con el Pedido' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn = document.getElementById("btnCancel");
+        btn.addEventListener("click", (e:Event) => {
+          Swal.close();
+          this.nav.push(HomePage);
+        });
+        let btn2 = document.getElementById("btnContinue");
+        btn2.addEventListener("click", (e:Event) =>{
+      this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store, isBooking: this.isBooking, bookingRef: this.bookingRef});
+      Swal.close();
+    });
   }
+  else{
+    this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store, isBooking: this.isBooking, bookingRef: this.bookingRef});
+  }
+}
+    if (this.isTakeAway && !this.isBooking) {
+      if(this.user.debt != 0){
+        Swal({
+          title: '<strong>Deuda Encontrada</strong>',
+          type: 'info',
+          html:'Usted cuenta con una deuda pendiente de ' + this.user.debt + '$. De continuar se le cobrará el cargo antes mencionado'+
+          '<br><br><div class="swalButtonContainer"><button id="btnCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+          '<button id="btnContinue" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar con el Pedido' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn = document.getElementById("btnCancel");
+        btn.addEventListener("click", (e:Event) => {
+          Swal.close();
+          this.nav.push(HomePage);
+        });
+        let btn2 = document.getElementById("btnContinue");
+        btn2.addEventListener("click", (e:Event) =>{
+          Swal.close();
+      this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store});
 
+    });
+  }
+  else{
+    this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store});
+  }
+}
+      }
   purgeCart(){
     this.cartProvider.clearCart();
   }

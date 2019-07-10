@@ -111,7 +111,12 @@
   <ion-title>
     <span ion-text color="dark">Total</span>
     <br/>
-    <span class="bold" ion-text color="danger">${{ cart.total }}</span>
+    <span class="bold" ion-text color="danger">${{ cart.total + user.debt}}</span>
+  </ion-title>
+  <ion-title style="margin-left: 5em" *ngIf="user.debt != 0">
+    <span ion-text color="dark">Deuda</span>
+    <br>
+      <span class="bold" ion-text color="danger" *ngIf="user.debt != 0">${{ user.debt }}</span>
   </ion-title>
   <ion-buttons end>
     <button ion-button [disabled]="store == undefined || cart.total == 0" (click)="buy()" color="primary"  outline >
