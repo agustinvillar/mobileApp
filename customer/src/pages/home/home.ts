@@ -297,12 +297,7 @@ export class HomePage {
         { filter: this.filtered, categoriesFiltered: this.categoriesFiltered });
       
       filterModal.onDidDismiss(categories => {
-        if (categories != null && categories.length > 0) {
-          this.categoriesFiltered = categories;
-        }
-        else {
-          this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, undefined);
-        }
+        this.categoriesFiltered = categories;
         this.filterSingleCategory = false;
         this.filtered = "";
         this.resetFilters();
