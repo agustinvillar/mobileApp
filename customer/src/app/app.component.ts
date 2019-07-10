@@ -112,7 +112,6 @@ export class MyApp {
 
       this.isLoggedIn = false;
       statusBar.styleDefault();
-      splashScreen.hide();
 
       // check for auth status
       this.isShowing = false;

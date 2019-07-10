@@ -36,7 +36,7 @@
             *ngIf="!this.isBooking"
             [(ngModel)]="orderHour"
             doneText ="Aceptar" 
-            cancelText ="Cancelar" required
+            cancelText ="Cancelar" (ionChange)="checkTime()" required
             ></ion-datetime>
             <ion-datetime  *ngIf="this.isBooking" class="pull-right text-1xPrimary" displayFormat="HH:mm" [min]="getMinTime()" 
             [(ngModel)]="orderHour"
