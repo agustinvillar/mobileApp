@@ -161,7 +161,7 @@ export class HomePage {
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
       this.user = userProvider.getCurrentUser();
-      this.userProvider.getCurrentTakeAway(this.user.uid);
+      this.userProvider.getCurrentTakeAway();
       this.getCurrentOrder2();
         //Agarrar el table openingn y despues mandar al langing page
           let openedTableFamily = tableProvider.getCurrentTableOpeningFamily();
@@ -971,7 +971,7 @@ export class HomePage {
        
       }
   getCurrentOrder2(){
-    this.orderProvider.getCurrentTA(this.user.uid).subscribe(snapshot =>{
+    this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot =>{
       this.currentTA = snapshot;
       this.getTimeinHours();
     });

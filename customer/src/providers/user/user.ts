@@ -259,9 +259,11 @@ console.log('auth user ', this.authUser);
       }
     });
   }
-  
-  getCurrentTakeAway(userid){
-    return this.afs.doc<User>('customers/' + userid).valueChanges().subscribe(snapshot =>{
+  getUid(){
+    return this.authUser.uid;
+  }
+  getCurrentTakeAway(){
+    return this.afs.doc<User>('customers/' +this.authUser.uid).valueChanges().subscribe(snapshot =>{
       this.events.publish('takea', snapshot.didTakeAway);
     })
    }
