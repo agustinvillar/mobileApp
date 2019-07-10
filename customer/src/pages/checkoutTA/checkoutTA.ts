@@ -85,13 +85,13 @@ export class CheckoutTAPage {
   getServerTime() {
     return moment().startOf('minute');
   }
-  updateInput() {
-    setInterval(function () {
-      let time = moment(this.orderHour, 'HH:mm');
-      if (time.diff(this.getMobileTime(), 'minutes') < 5)
-        this.orderHour = this.getMinTime();
-    }.bind(this), 2000);
-  }
+  // updateInput() {
+  //   setInterval(function () {
+  //     let time = moment(this.orderHour, 'HH:mm');
+  //     if (time.diff(this.getMobileTime(), 'minutes') < 5)
+  //       this.orderHour = this.getMinTime();
+  //   }.bind(this), 2000);
+  // }
   // edit address
   editAddress() {
     let prompt = this.alertController.create({
@@ -177,7 +177,7 @@ export class CheckoutTAPage {
       Swal({
         title: 'Horario no permitido',
         type: 'error',
-        html:errorText,
+        html: this.errorText,
         showCloseButton: true,
         focusConfirm: false,
         confirmButtonText:'OK',
