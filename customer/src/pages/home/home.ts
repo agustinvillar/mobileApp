@@ -972,7 +972,6 @@ export class HomePage {
       }
   getCurrentOrder2(){
     this.orderProvider.getCurrentTA(this.user.uid).subscribe(snapshot =>{
-      console.log('Orden', snapshot);
       this.currentTA = snapshot;
       this.getTimeinHours();
     });
@@ -987,11 +986,9 @@ export class HomePage {
         var timeTA = moment(this.currentTA[i].madeAt);
         var duration = moment.duration(timeTA.diff(timenow));
         var hours = duration.asHours();
-        console.log('QAAAAAA', hours);
         if(this.daynow == this.tanow && hours > -0.50){
           this.arrayTakeAway.push(this.currentTA[i]);
         }
   }
-  console.log(this.arrayTakeAway);
   }
 }
