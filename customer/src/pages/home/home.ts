@@ -986,8 +986,15 @@ export class HomePage {
         var timeTA = moment(this.currentTA[i].madeAt);
         var duration = moment.duration(timeTA.diff(timenow));
         var hours = duration.asHours();
-        if(this.daynow == this.tanow && hours > -0.50){
+        if(this.currentTA[i].status!="servido"){
+        if(this.daynow == this.tanow && hours > -1000){
           this.arrayTakeAway.push(this.currentTA[i]);
+      }
+    }
+        if(this.currentTA[i].status=="servido"){
+          if(this.daynow == this.tanow && hours > -1.5){
+            this.arrayTakeAway.push(this.currentTA[i]);
+        }
         }
   }
   }
