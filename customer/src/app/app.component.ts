@@ -184,6 +184,7 @@ export class MyApp {
           });
         } else {
           // no auth
+          this.isLoggedIn = false;
           this.user = null;
           this.nav.setRoot(LoginPage);
           this.unSubNoti();

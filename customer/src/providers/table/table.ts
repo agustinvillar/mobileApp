@@ -194,19 +194,6 @@ export class TableProvider {
     });
   }
 
-
-
-  
-
-  
-/*   sortTableOpeningFamilyByCreatedDate(){
-    this.arrayOfOpenFamilyOpenings.sort((n1,n2) =>  {
-      if(n2.createdAt<n1.createdAt){return -1;}
-      if(n2.createdAt>=n1.createdAt){return 1;}
-      return  Math.abs(n1.createdAt) - Math.abs(n2.createdAt);
-    });
-  } */
-
   getUserId() {
     return this.userId;
   }
@@ -241,18 +228,23 @@ export class TableProvider {
           tableOpeningFamily.tableOpenings[tableOpeningFamily.tableOpenings.length] =
           { tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, userName: this.userName, totalToPay: 0};  
           let alreadyInList = false;
+          let active = false;
           for(let to of tableOpeningFamily.tableOpenings){
-            if(to.userId == tableOpening.userId){ alreadyInList = true;}
+            if(to.userId == tableOpening.userId){ 
+              alreadyInList = true;
+              active = !to.closed;
+            }
           }
           if(!alreadyInList && tableOpeningFamily.guestQuantity<tableOpeningFamily.tableOpenings.length){
             tableOpeningFamily.guestQuantity = tableOpeningFamily.tableOpenings.length;
+          }
+          if(!active){
+            tableOpeningFamily.newUser = true;
+            tableOpeningFamily.activeGuestQuantity++;
+            this.setCurrentTableOpeningFamily(tableOpeningFamily);
+            this.updateTableOpeningFamily(tableOpeningFamily);
           }  
-          tableOpeningFamily.newUser = true;
-          tableOpeningFamily.activeGuestQuantity++;
-          this.setCurrentTableOpeningFamily(tableOpeningFamily);
-          this.updateTableOpeningFamily(tableOpeningFamily);
         });
-
       } else {
         let tableOpenings = [{ tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, totalToPay: 0}];
         data = JSON.parse(JSON.stringify(tableOpenings));
