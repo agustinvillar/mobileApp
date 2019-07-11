@@ -987,7 +987,7 @@ export class HomePage {
         var duration = moment.duration(timeTA.diff(timenow));
         var hours = duration.asHours();
         if(this.currentTA[i].status!="servido"){
-        if(this.daynow == this.tanow && hours > -1000){
+        if(this.daynow == this.tanow && hours > -12){
           this.arrayTakeAway.push(this.currentTA[i]);
       }
     }

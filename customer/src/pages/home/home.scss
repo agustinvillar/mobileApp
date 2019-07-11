@@ -131,6 +131,17 @@ ion-scroll {
   border-radius: 1em;
   text-align: center;
   height: 9em;
+  width: 22em;
+  border-style: solid;
+  display: inline-block;
+}
+.takeAway2{
+  border-width: 0.1em;
+  border-color: grey;
+  border-radius: 1em;
+  text-align: center;
+  height: 9em;
+  width: 33em;
   border-style: solid;
   display: inline-block;
 }
@@ -141,7 +152,7 @@ ion-scroll {
 }
 
 hr {
-  background-color: darkgray;
+  background-color: grey;
 }
 
 .tatitulo{

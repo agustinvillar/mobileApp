@@ -137,10 +137,9 @@ Ionic pages and navigation.
       <ion-card-title class="tatitulo" style="background-color: rgb(51, 173, 255);opacity: 0.8;" *ngIf="currentTA.status == 'preparando'">Tu TakeAway esta siendo preparado</ion-card-title>
       <ion-card-title class="tatitulo"  style="background-color:rgb(0, 128, 0);opacity: 0.6;" *ngIf="currentTA.status == 'servido'">Tu TakeAway ha sido servido</ion-card-title>
       <ion-card-title class="tatitulo"  style="background-color: rgb(255, 51, 51);opacity: 0.8" *ngIf="currentTA.status == 'cancelado'">Tu TakeAway ha sido cancelado</ion-card-title>
-      <hr>
+      <hr style="background-color: grey">
       <ion-card-title style="font-size: 0.8em; font-weight: 100; font-style: italic; padding-top: 0.01em">Restaurante: {{currentTA.store.name }}, Hora: {{ currentTA.takeAwayHour }} </ion-card-title>
       <ion-card-title style="font-size: 0.8em; font-weight: 100; font-style: italic; padding-top: 0.01em">Total: ${{ currentTA.total }}</ion-card-title>
-  
     </ion-card-header>
   </ion-card>
 </ion-scroll>
