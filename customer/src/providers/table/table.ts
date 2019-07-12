@@ -364,10 +364,6 @@ export class TableProvider {
           }else{
             this.setCurrentTableOpeningFamily(tableFamiliArray[0]);
           }
-          if (closed && store != null) {
-            this.setTableFree(store, tableOpening.tableNumber);
-          }
-          
           let data = JSON.parse(JSON.stringify(tableFamiliArray[0]));
           return this.afs.doc('tableOpeningFamily/' + tableFamiliArray[0].id).update(data);
         }
