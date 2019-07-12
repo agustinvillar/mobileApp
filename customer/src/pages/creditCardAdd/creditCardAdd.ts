@@ -1,14 +1,21 @@
+import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { NavController, NavParams, AlertController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
+import { Injectable } from '@angular/core';
+import { BrMaskerIonicServices3 } from 'brmasker-ionic-3';
+import { TableProvider } from '../../providers/table/table';
+import { UserProvider } from '../../providers/user/user';
+
 
 @Component({
   selector: 'page-creditCardAdd',
   templateUrl: 'creditCardAdd.html'
 })
+@Injectable()
 export class CreditCardAddPage {
   isEditing = false;
   address: any;
@@ -22,50 +29,188 @@ export class CreditCardAddPage {
   cardExpires: string;
   cardCCV: number;
   isFlipped: boolean = false;
+  creditCardForm: FormGroup;
 
-  constructor(public nav: NavController, public navParasm: NavParams) {
-              this.tableOpening = this.navParasm.get('tableOpening');
-              this.store = this.navParasm.get('store');
-              // this.user = userProvider.getCurrentUser();
-              // this.user.hasTableOpened = false;
-              // this.calculateTotalToPay();
-              //
-              // userProvider.update(this.user);
-              // tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
+  constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
+    public userProvider: UserProvider, public tableProvider: TableProvider, public formBuilder: FormBuilder,
+    public brMasker: BrMaskerIonicServices3, public alertCtrl : AlertController) {
+
+    this.tableOpening = this.navParasm.get('tableOpening');
+    this.store = this.navParasm.get('store');
+
+    let ccvPattern: RegExp = /^[0-9]{3,4}$/;
+    let cardNumberPattern : RegExp = /^[0-9]{1,19}$/;
+    let expiresPattern : RegExp = /^(0?[1-9]|1[012])\/[0-9]{2}$/;
+    let cardOwnerPattern :RegExp = /^[a-zA-Z ]+$/;
+
+    this.creditCardForm = formBuilder.group({
+      cardNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(cardNumberPattern), this.isCardNumberOk()])),
+      cardOwner: new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(30), Validators.pattern(cardOwnerPattern)])),
+      cardExpires: new FormControl('', Validators.compose([Validators.required, Validators.pattern(expiresPattern), this.isYearOfExpiredOk()])),
+      cardCCV: new FormControl('', Validators.compose([Validators.required, Validators.pattern(ccvPattern)]))
+
+    });
+    // this.user = userProvider.getCurrentUser();
+    // this.user.hasTableOpened = false;
+    // this.calculateTotalToPay();
+    //
+    // userProvider.update(this.user);
+    // tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
+  }
+  //algorith that checks if is a valid credit card.
+  isLuhnAlgorithm(creditCard) {
+    var lastDigit;
+    var result = 0;
+    var aux = 0;
+
+    lastDigit = parseInt(creditCard[creditCard.length - 1]);
+    for (let i = creditCard.length - 2; i >= 0; i -= 2) {
+      aux = parseInt(creditCard[i]) * 2;
+      if (aux >= 10)
+        aux = 1 + (aux % 10);
+      result += aux;
+    }
+    for (let i = creditCard.length - 3; i >= 0; i -= 2) {
+      aux = parseInt(creditCard[i]);
+      result += aux;
+    }
+    result = (result * 9) % 10;
+    return result == lastDigit;
+  }
+  //this function is used in formControl to validate the year 
+  //on inputs users is a valid year
+  isYearOfExpiredOk(): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } => {
+
+      let date: string = control.value;
+      let year: number = parseInt(date[3] + date[4]);
+      let currentYear: number = parseInt(new Date().getFullYear().toString().substr(-2));
+
+      return year >= currentYear ? null : { 'year': 'Invalid year' };
+    };
   }
 
-  calculateTotalToPay(){
+  //this function is used in formControl
+  isCardNumberOk(): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } => {
+      //returns null if is valid
+      return this.isLuhnAlgorithm(control.value) ? null : { 'luhn': 'Invalid credit card' };
+    };
+  }
+  isAmericanExpress() {
+    let american: RegExp = /^3[47][0-9]{13}$/;
+    return american.test(this.getCardNumber());
+  }
+
+  isDinners() {
+    let dinners: RegExp = /^3(?:0[0-5]|[68][0-9])[0-9]{11}$/;
+    return dinners.test(this.getCardNumber());
+  }
+
+  isVisa() {
+    let visaPatter: RegExp = /^4[0-9]{12}(?:[0-9]{3})?$/;
+    return visaPatter.test(this.getCardNumber());
+  }
+
+  isMasterCard() {
+    let masterCardPatter: RegExp = /^(?:5[1-5][0-9]{2}|222[1-9]|22[3-9][0-9]|2[3-6][0-9]{2}|27[01][0-9]|2720)[0-9]{12}$/;
+    return masterCardPatter.test(this.getCardNumber());
+  }
+
+  isControlOk(name: string, typeError: string) {
+    let frmControl: AbstractControl = this.creditCardForm.get(name);
+    return !frmControl.hasError(typeError);
+  }
+  wasTouched(name: string) {
+    let frmControl: AbstractControl = this.creditCardForm.get(name);
+    return frmControl.touched;
+  }
+
+  getCardOwner() {
+    return this.creditCardForm.controls.cardOwner.value;
+  }
+  getCardNumber() {
+    return this.creditCardForm.controls.cardNumber.value;
+  }
+  getCardExpires() {
+    return this.creditCardForm.controls.cardExpires.value;
+  }
+  getCardCCV() {
+    return this.creditCardForm.controls.cardCCV.value;
+  }
+
+  validateForm() {
+    let controls = this.creditCardForm.controls;
+    if (this.creditCardForm.valid) {
+      this.cardNumber = controls.cardNumber.value;
+      this.cardOwner = controls.cardOwner.value;
+      this.cardCCV = controls.cardCCV.value;
+      this.cardExpires = controls.cardExpires.value;
+    }
+    else if (!controls.cardNumber.valid)
+      throw "Tarjeta de crédito no es válida";
+    else if (!controls.cardOwner.valid) {
+      if (controls.cardOwner.hasError('required'))
+        throw "Nombre es requerido.";
+      if (controls.cardOwner.hasError('minlength'))
+        throw "Nombre debe tener mas de 5 letras";
+      if (controls.cardOwner.hasError('maxlength'))
+        throw "Nombre debe tener como máximo 30 letras";
+      if (controls.cardOwner.hasError('pattern'))
+        throw "Nombre debe tener solo letras.";
+    }
+    else if (!controls.cardExpires.valid)
+    throw "Fecha vencimiento no es válida";
+    else if (!controls.cardCCV.valid)
+      throw "Codigo de seguridad no es válido";
+  }
+
+
+  calculateTotalToPay() {
     let totalToPay = 0;
-    for(let i = 0; i < this.tableOpening.orders.length; i++){
-      totalToPay= totalToPay + this.tableOpening.orders[i].items[0].subTotal;
+    for (let i = 0; i < this.tableOpening.orders.length; i++) {
+      totalToPay = totalToPay + this.tableOpening.orders[i].items[0].subTotal;
     }
     return this.totalToPay = totalToPay;
   }
 
-  feedback(store){
-    this.nav.setRoot(ReviewStorePage, {store: store});
+  feedback(store) {
+    this.nav.setRoot(ReviewStorePage, { store: store });
   }
 
-  backToStart(){
+  backToStart() {
     this.nav.setRoot(HomePage);
   }
 
-  changeSide(){
+  changeSide() {
     this.isFlipped = !this.isFlipped;
   }
 
-  handleBackFocus(){
+  handleBackFocus() {
     if (!this.isFlipped) {
       this.changeSide();
-    }   }
+    }
+  }
 
-  handleFrontFocus(){
+  handleFrontFocus() {
     if (this.isFlipped) {
       this.changeSide();
     }
   }
 
-  handleSubmit(){
+  handleSubmit() {
+    try {
+      this.validateForm();
+    } catch (error) {
+      let alert = this.alertCtrl.create({
+        message: error,
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
+
+    //At this point is all OK
+
     console.log('submit not implemented');
   }
 

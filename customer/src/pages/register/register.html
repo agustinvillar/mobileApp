@@ -7,58 +7,51 @@
 <ion-content class="auth-bg">
   <div class="login-content">
 
-    <!-- Logo -->
-    <div padding text-center>
-      <h2 ion-text color="light" visible = "false">
-        <br>
-      </h2>
-      <br>
-      <br>
-      <br>
-      <br>
-      <br>
-      <br>
-      <br>
-      <br>
-      <br>
-      <br>
-      <br>
-      <br>
-      <br>
-    </div>
+    <!-- Login -->
+    <div class=logo-back>
+      <img src="../../assets/img/logo-morfi-SINBAJADA-1024x1024-03.png" alt="">
+    </div>   
 
     
     <!-- Login form -->
-    <ion-list class="list-form" padding>
+    <ion-list class="list-form" padding [formGroup]="registerForm">
 
       <ion-item>
-        <ion-label stacked>Nombre y Apellido</ion-label>
-        <ion-input type="text" [(ngModel)]="name"></ion-input>
+        <ion-label floating>Nombre y Apellido</ion-label>
+        <ion-input type="text" formControlName="name"></ion-input>
       </ion-item>
-
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'required') && wasTouched('name')">Nombre es requerido</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'minlength') && wasTouched('name')">Minimo 5 letras</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'maxlength') && wasTouched('name')">Maximo 50 letras</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'pattern') && wasTouched('name')">Ingrese un nombre válido</ion-label>
+      
       <ion-item>
-        <ion-label stacked>Teléfono</ion-label>
-        <ion-input type="string" [(ngModel)]="phone"></ion-input>
+        <ion-label floating>Teléfono</ion-label>
+        <ion-input type="string" formControlName="phone"></ion-input>
       </ion-item>
-
+      <ion-label class="msgError" *ngIf="!isControlOk('phone', 'required') && wasTouched('phone')">Teléfono es requerido</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('phone', 'pattern') && wasTouched('phone')">Solamente números</ion-label>
+      
       <ion-item>
-        <ion-label stacked>Email</ion-label>
-        <ion-input type="email" [(ngModel)]="email"></ion-input>
+        <ion-label floating>Email</ion-label>
+        <ion-input type="email" formControlName="email"></ion-input>
       </ion-item>
-
+      <ion-label class="msgError" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">Email es requerido</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un Email válido</ion-label>
+      
       <ion-item>
-        <ion-label stacked>Contraseña</ion-label>
-        <ion-input type="password" [(ngModel)]="password"></ion-input>
+        <ion-label floating>Contraseña</ion-label>
+        <ion-input type="password" formControlName="password"></ion-input>
       </ion-item>
-
+      
       <ion-item>
-        <ion-label stacked>Confirmar Contraseña</ion-label>
-        <ion-input type="password" [(ngModel)]="confirmPassword"></ion-input>
+        <ion-label floating>Confirmar Contraseña</ion-label>
+        <ion-input type="password" formControlName="confirmPassword"></ion-input>
       </ion-item>
 
     </ion-list>
 
-    <div margin-top>
+    <div style="margin-top: 50px;">
       <button ion-button block color="primary" outline (click)="register()">
         Iniciar Sesión
       </button>

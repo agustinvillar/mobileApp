@@ -108,8 +108,8 @@
             <div class="strong" margin-top><ion-icon name="ios-pin-outline" color="primary" >  </ion-icon>&nbsp;  Barrio</div>
             <div class="text-about" >{{ store.neighborhood }}</div>
 
-            <div class="block-footer" margin-top style = "height: 201px;" >
-              <div id="map_canvas" class = "mapCanvas"></div>
+            <div class="block-footer" margin-top>
+              <div id="map_canvas_store" class="mapCanvas" style="height: 200px;"></div>
             </div>
           </div>
         </ion-item>
@@ -165,7 +165,7 @@
 
             <div *ngIf="store.culteryPrice" class="strong" margin-top><ion-icon name="ios-restaurant-outline" color="primary">  </ion-icon>&nbsp;  Costo de cubierto</div>
             <div *ngIf="store.culteryPrice" class="text-about">${{ store.culteryPrice }} </div>
-          </div>
+          </div> 
         </ion-item>
         <ion-item *ngIf='store.isCeliac || store.isHyperTense || store.isDiabetic'>
           <div  class="pull-left strong text-1xPrimary" margin-bottom>Servicio Especial</div>
