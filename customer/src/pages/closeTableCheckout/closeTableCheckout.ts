@@ -14,6 +14,9 @@ import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { TableOpeningRefMemory } from '../../models/tableOpeningFamilyRefMemory';
+import { CachedResourceLoader } from '@angular/platform-browser-dynamic/src/resource_loader/resource_loader_cache';
+
 declare let swal: any;
 
 @Component({
@@ -152,6 +155,12 @@ export class CloseTableCheckoutPage {
       this.tableOpening.discountAmmount = 0;
       this.tableOpening.subTotal = this.totalToPay;
     }
+
+    this.loadingCtrl.create({
+      content: 'Cerrando Mesa...',
+      dismissOnPageChange: true,
+    });
+    this.loading.present();
     this.tableOpening.propina = (this.totalToPay * this.propina)/100;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     this.tableOpening.storeLogoImage = this.store.logoImage;
@@ -175,6 +184,7 @@ export class CloseTableCheckoutPage {
     else{
       this.presentLoadingText();
     }
+    this.loading.dismiss();
 
   }
 
@@ -208,7 +218,12 @@ export class CloseTableCheckoutPage {
     })
     let btn = document.getElementById("btnConfirmPayOk");
     btn.addEventListener("click", (e:Event) => {
-      Swal.close();
+      let loader = this.loadingCtrl.create({
+        content: 'Cargando Pago',
+        dismissOnPageChange: true
+      })
+      loader.present().then(() =>{
+        Swal.close();
       this.callPaymentResources().then(results => {
         return results.json();
         
@@ -232,18 +247,24 @@ export class CloseTableCheckoutPage {
                    timer: 900
             });
             (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
-            this.loading.dismiss();
             return json;
           }else{
             Swal("Ups!", "No se ha podido realizar el pago", "error");
-            this.loading.dismiss();
           }
         })
       })
+      })
+      
     let btn2 = document.getElementById("btnConfirmPayCancel");
     btn2.addEventListener("click", (e:Event) => {
-      Swal.close();
-      return null;
+      let loader2 = this.loadingCtrl.create({
+        content: 'Cancelando Pago...',
+        dismissOnPageChange: true
+      })
+      loader2.present().then(()=>{
+        Swal.close();
+        return null;
+      })
     });
   }
 
