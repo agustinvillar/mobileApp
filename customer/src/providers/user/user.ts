@@ -93,7 +93,8 @@ export class UserProvider {
           offerCupons: [],
           notificationsEnabled : true,
           mailSubscriptionEnabled : false,
-          emailVerified: false
+          emailVerified: false,
+          bookingDebt: []
         });
 
         authData.sendEmailVerification().then(function() {

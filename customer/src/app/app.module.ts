@@ -102,6 +102,7 @@ import { HelpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
 import { ModalReceiptsPage } from '../pages/modalReceipts/modalReceipts';
 import { ModalReceiptDetailsPage } from '../pages/modalReceiptDetails/modalReceiptDetails';
 import { SettingsProvider } from '../providers/settings/settings';
+import { BookingdebtProvider } from '../providers/bookingdebt/bookingdebt';
 
 
 // end import pages
@@ -278,6 +279,7 @@ export const firebaseConfig = {
     BarcodeScanner,
     Firebase,
     SettingsProvider,
+    BookingdebtProvider,
     /* import services */
   ]
 })

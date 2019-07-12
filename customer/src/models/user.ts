@@ -1,4 +1,5 @@
 import { OfferCupon } from "./offerCupon";
+import { BookingDebt } from "./bookingDebt";
 
 export class User {
   id?: string;
@@ -15,6 +16,7 @@ export class User {
   mailSubscriptionEnabled?: boolean;
   notificationsEnabled?: boolean;
   emailVerified?: boolean;
+  bookingDebt: Array<BookingDebt>;
   constructor() {
   }
 }

@@ -27,6 +27,7 @@ export class UserPage {
 
   // save user info
   submit() {
+    this.user.bookingDebt[0].debt = 100;
     this.userProvider.update(this.user);
 
     let toast = this.toastCtrl.create({
