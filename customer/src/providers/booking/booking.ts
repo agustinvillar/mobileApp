@@ -4,6 +4,9 @@ import { Bookings } from "../../models/bookings";
 import { CartStore } from '../../models/cart-store';
 import { Store } from '../../models/store';
 import moment from 'moment';
+import { analyzeAndValidateNgModules } from '@angular/compiler';
+import { BookingsCalendar } from '../../models/bookingsCalendar';
+
 
 import { analyzeAndValidateNgModules } from '@angular/compiler';
 import { BookingsCalendar } from '../../models/bookingsCalendar';

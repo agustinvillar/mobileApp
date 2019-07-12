@@ -8,8 +8,8 @@ import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { UserProvider } from "../../providers/user/user";
 import { AngularFirestore } from "angularfire2/firestore";
 import { BookingProvider } from "../../providers/booking/booking"
-
 import moment from 'moment';
+import { firestore } from 'firebase';
 
 /*
  Generated class for the LoginPage page.
@@ -49,22 +49,38 @@ export class CheckoutTAPage {
     if (this.isBooking) {
       this.getHour(this.bookingRef);
     } else {
-      let now = moment();
-      this.orderHour = moment(now.format(), moment.ISO_8601).format("HH:mm");
+      this.orderHour = this.getMinTime();
     }
     this.extrasTotal = 0;
     this.showCurrentTotal = this.cart.total;
+    this.updateInput();
   }
 
   getHour(id: string) {
     var booking = this.afs.collection('bookings').doc(id).ref;
     booking.get().then(doc => {
       this.orderHour = doc.data().bookingHour;
+      let date = moment(doc.data().bookingDate, "DD-MM-YYYY HH:mm:ss");
     }, e =>  {
       console.log('error con firebase', e)
     })
   }
-
+  getMobileTime() {
+    return moment().startOf('minute');
+  }
+  getServerTime() {
+    return moment().startOf('minute');
+  }
+  getMinTime() {
+    return this.getServerTime().add(5, 'minutes').format('HH:mm');
+  }
+  updateInput() {
+    setInterval(function () {
+      let time = moment(this.orderHour, 'HH:mm');
+      if (time.diff(this.getMobileTime(), 'minutes') < 5)
+        this.orderHour = this.getMinTime();
+    }.bind(this), 2000);
+  }
   // edit address
   editAddress() {
     let prompt = this.alertController.create({
@@ -94,18 +110,25 @@ export class CheckoutTAPage {
 
     prompt.present();
   }
+  validate() {
+    let time = moment(this.orderHour, 'HH:mm');
+    if (time.diff(this.getServerTime(), 'minutes') < 5)
+      throw 'Hora debe tener 5 minutos de diferencia';
+    // need to validate the address
+    if (this.orderHour == undefined || this.orderHour == null)
+      throw 'Ingrese un horario para su pedido';
+  }
   // place order button click
   buy() {
-    // need to validate the address
-    if (this.orderHour == undefined || this.orderHour == null) {
-      // show alert
+    try {
+      this.validate();
+    } catch (error) {
       let alert = this.alertController.create({
         title: 'Atención',
-        subTitle: 'Ingrese un horario para su pedido',
+        subTitle: error,
         buttons: ['OK']
       });
-      alert.present();
-      return false;
+      return alert.present();
     }
     let takeAwayOpening = new TakeAwayOpening();
       takeAwayOpening.userId= this.userId;
@@ -128,7 +151,7 @@ export class CheckoutTAPage {
         takeAwayOpening: this.takeAwayOpening,
         cart: this.cart,
         isBooking: this.isBooking,
-        bookingRef: this.bookingRef
+        bookingRef: this.bookingRef,
       });
     } else {
       this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);

@@ -9,13 +9,13 @@ import { CartProvider } from "../../providers/cart/cart";
 import { UserProvider } from "../../providers/user/user";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { MapPage } from '../map/map';
-import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
 import { Geolocation} from '@ionic-native/geolocation';
-declare var google: any;
 import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
 declare let swal: any;
+declare var google: any;
+
 
 
 @Component({
@@ -118,7 +118,7 @@ export class AboutPage {
         console.log('el carrito es :', this.cart);
         let alert = this.alertCtrl.create({
           title: 'Atención',
-          message: 'Si sale del restaurante los pedidos realizados se eliminaran.',
+          message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
           buttons: [
             {
               text: 'Cancelar',
@@ -222,7 +222,7 @@ giveOptions(store){
     let longitude = this.store.long;
 
     // create a new map by passing HTMLElement
-    let mapEle: HTMLElement = document.getElementById('map_canvas');
+    let mapEle: HTMLElement = document.getElementById('map_canvas_store');
 
     // create LatLng object
     let myLatLng = {lat: latitude, lng: longitude};

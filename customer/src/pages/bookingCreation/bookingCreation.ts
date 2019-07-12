@@ -44,14 +44,12 @@ export class BookingCreationPage {
   bookingObservations: string = "";
   openedHours : number[];
   selectedHour : string = '22:00';
-
   hourText: string = "Seleccione un día para ver horarios";
   selectedHourColor : string = '#ffffff';
   selectedHourText : string = '#ff8000';
   type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
   date: string;
   openText: string;
-
 
   constructor(public afs: AngularFirestore,public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
       public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController, public modalCtrl: ModalController,
@@ -180,9 +178,7 @@ export class BookingCreationPage {
      
 
   }
-
-
-
+  
   getHoursFromDataBase(){
     let date = moment(this.selectedDate);
     let day = date.date();
@@ -228,7 +224,6 @@ export class BookingCreationPage {
       }
     });
   } 
-
 
   decrement(){
     if(this.customerNumber > 1)
@@ -299,7 +294,6 @@ export class BookingCreationPage {
     }
     this.openedHours = auxArray;
   }
-
     createBookingTransaction(time){
      const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + this.selectedCalendarRef.id);
         // running the transaction

@@ -10,7 +10,11 @@ import { IonicStorageModule } from '@ionic/storage';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
 import { FCM } from '@ionic-native/fcm';
+import { HttpModule } from '@angular/http';
+import { HttpClientModule, HttpClient } from '@angular/common/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
+import { ReactiveFormsModule } from '@angular/forms';
+import { BrMaskerModule } from 'brmasker-ionic-3';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -97,6 +101,7 @@ import { HelpOpenTable } from '../pages/helpOpenTable/helpOpenTable';
 import { HelpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
 import { ModalReceiptsPage } from '../pages/modalReceipts/modalReceipts';
 import { ModalReceiptDetailsPage } from '../pages/modalReceiptDetails/modalReceiptDetails';
+import { SettingsProvider } from '../providers/settings/settings';
 
 
 // end import pages
@@ -165,6 +170,8 @@ export const firebaseConfig = {
     AdminBookingCreatorPage
   ],
   imports: [
+    HttpModule,
+    HttpClientModule,
     MbscModule,
     FormsModule,
     BrowserModule,
@@ -181,7 +188,8 @@ export const firebaseConfig = {
     MultiPickerModule ,
     NgxQRCodeModule,
     CalendarModule,
-
+    ReactiveFormsModule,
+    BrMaskerModule,
 
     // CardModule,
     IonicStorageModule.forRoot()
@@ -268,7 +276,8 @@ export const firebaseConfig = {
     Push,
     FCM,
     BarcodeScanner,
-    Firebase
+    Firebase,
+    SettingsProvider,
     /* import services */
   ]
 })

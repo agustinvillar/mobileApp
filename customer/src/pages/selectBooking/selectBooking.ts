@@ -75,7 +75,6 @@ export class SelectBookingPage {
   }
 
   deleteBooking(booking) {
-
     if(booking.bookingState == 'cancelada'){
       this.bookingsProvider.deleteBooking(booking.id);
     }else{
