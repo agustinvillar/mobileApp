@@ -989,6 +989,15 @@ export class HomePage {
         if(this.currentTA[i].status!="servido"){
         if(this.daynow == this.tanow && hours > -12){
           this.arrayTakeAway.push(this.currentTA[i]);
+          this.arrayTakeAway.sort(function (a,b){
+            if (a.madeAt > b.madeAt){
+              return 1;
+            }
+            if(a.madeAt < b.madeAt){
+              return -1;
+            }
+            return 0;
+          })
       }
     }
         if(this.currentTA[i].status=="servido"){
@@ -998,4 +1007,5 @@ export class HomePage {
         }
   }
   }
+
 }
