@@ -46,8 +46,11 @@ export class ItemPage {
               public cartProvider: CartProvider,private selector: WheelSelector) {
     this.item = navParams.get('item');
     this.store = navParams.get('store');
+    console.log("Mi item",this.item);
+    console.log(this.store);
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.categoryPicture = navParams.get('categoryPicture');
+    console.log(this.categoryPicture);
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
 

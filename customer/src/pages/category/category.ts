@@ -44,11 +44,11 @@ export class CategoryPage {
   }
 
   // view item detail
-  viewItem(item) {
+  viewItem(item:Item) {
     this.nav.push(ItemPage, {
       item: item,
       store: this.store,
-      categoryPicture: this.categoryPicture,
+      categoryPicture: item.thumbnail,
       isTakeAway: this.isTakeAway,
       bookingRef: this.bookingRef,
       isBooking: this.isBooking
