@@ -92,6 +92,8 @@ export class HomePage {
   filterCeliac:boolean = false;
   filterDiabetic:boolean = false;
   filterHyper:boolean = false;
+  filterCategories:boolean = false;
+  filterSingleCategory:boolean = false;
   filterCount: number = 0;
   filterPriceRange: boolean = false;
   priceRange: any = {
@@ -290,53 +292,67 @@ export class HomePage {
     }
 
     async showCategoriesFilters(){
-      
+      this.filterSingleCategory = false;
       let filterModal = this.modalCtrl.create(StoreByCategoryPage,
         { filter: this.filtered, categoriesFiltered: this.categoriesFiltered });
-
+      
       filterModal.onDidDismiss(categories => {
-        if (categories != null && categories.length > 0) {
-          this.categoriesFiltered = categories;
-          this.storesInList = this.stores.filter(
-            //Cambiar esta funcion por los metodos que trae javascript.
-            //para dejarlo mas prolijo
-            function (store) {
+        this.categoriesFiltered = categories;
+        this.filterSingleCategory = false;
+        this.filtered = "";
+        this.resetFilters();
+      });
+      filterModal.present();
+    };
+
+
+    filterBySelectedCategories(){
+      let hasAll = true;
+      let hasOne = false;
+        this.storesInList = this.storesInList.filter(
+          //Cambiar esta funcion por los metodos que trae javascript.
+           (store) =>{
+             for (let j = 0; j < this.categoriesFiltered.length; j++) {
+              hasOne = false;
+              const category =  this.categoriesFiltered[j];
               for (let i = 0; i < store.categoryStore.length; i++) {
                 const categorieInStore = store.categoryStore[i];
-                for (let j = 0; j < categories.length; j++) {
-                  const category = categories[j];
-                  if (categorieInStore.categoryId === category.id)
-                    return true;
+                if (categorieInStore.categoryId === category.id){
+                  hasOne = true;
                 }
               }
-              return false;
+              if(!hasOne){
+                return false;
+              }
+              hasAll = hasAll&&hasOne;
             }
-          );
-        }
-        else {
-          this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, undefined);
-        }
-      });
-
-      filterModal.present();
-      this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider,undefined);
-    };
-    isFiltered(){
-     return this.categoriesFiltered && this.categoriesFiltered.length >0;
+            return hasAll;
+          }
+        );
     }
 
-    async filterByButton(data){
+
+
+    isFiltered(){
+      this.filterCategories = this.categoriesFiltered && this.categoriesFiltered.length >0;
+    }
+
+    filterByButton(data){
+      this.filterSingleCategory = true;
+      this.filterCategories = false;
       if (data != this.filtered){
         this.filtered = data;
-        await this.categoryProvider.getCategoryName(data).then((name) =>
-        {
-          this.filteredNames = name;
-          this.storesInList = this.stores.filter((store) => {
-            return ( store.categoryStore.find(e => e.categoryId === data));
-          });
-        })
       }
+      this.resetFilters();
     }
+
+    filterBySingleCat(){
+      this.storesInList = this.storesInList.filter((store) => {
+        return ( store.categoryStore.find(e => e.categoryId === this.filtered));
+      });
+    }
+
+
 
     sign(precio: number) {
       precio = precio? precio : 0;
@@ -695,13 +711,15 @@ export class HomePage {
         this.filterCount = 0;
         this.resetChipFilters();
         this.orderByDistance();
-        this.storesInList = this.stores;
         this.applyFilters();
         this.searchByWord();
         this.noStoresInList = this.storesInList==undefined || this.storesInList.length==0;
       }
 
       deleteAllFilters(){
+        this.categoriesFiltered = [];
+        this.filterCategories = false;
+        this.filterSingleCategory = false;
         this.filterPriceRange = false;
         this.filterOpen = false;
         this.filterClose = false;
@@ -786,15 +804,20 @@ export class HomePage {
           
             break; 
           } 
-          default: { 
-              this.storesInList = this.stores;
-             break; 
-          }
        } 
       }
 
       applyFilters(){
         this.storesInList = this.stores;
+        this.isFiltered();
+        if(this.filterSingleCategory){
+          this.filterBySingleCat();
+          this.filterCount++;
+        }
+        if(this.filterCategories){
+          this.filterBySelectedCategories();
+          this.filterCount+=this.categoriesFiltered.length;
+        }
         if(this.filterPriceRange){
           this.filterByPriceRange();
           this.filterCount++;
