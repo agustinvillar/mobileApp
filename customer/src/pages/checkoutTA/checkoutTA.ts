@@ -196,7 +196,7 @@ export class CheckoutTAPage {
           this.minTime.add(30, 'minute');
       }
       var orderHourMoment= moment(this.orderHour)
-      this.errorText += "La hora debe ser mayor a "+this.minTime.format("HH:mm");
+      this.errorText = "La hora debe ser mayor a "+this.minTime.format("HH:mm");
       return orderHourMoment.diff(this.minTime, 'minutes', true);
     }else{
       retorno = this.checkIfTimeCorrect(this.store.open,this.store.closes);
