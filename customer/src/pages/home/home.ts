@@ -348,7 +348,10 @@ export class HomePage {
 
     filterBySingleCat(){
       this.storesInList = this.storesInList.filter((store) => {
-        return ( store.categoryStore.find(e => e.categoryId === this.filtered));
+        if(store.categoryStore){
+          return ( store.categoryStore.find(e => e.categoryId === this.filtered));
+        }
+       return false;
       });
     }
 
