@@ -505,14 +505,11 @@ exports.tableFamilyUpdate = functions.firestore.document('tableOpeningFamily/{ta
   var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.storeId);
 
   if(original.closed){
-    console.log(original.closed);
-    console.log(original);
     var tableDocRef = admin.firestore().collection('stores').doc(original.storeId);
     tableDocRef.get().then(store => {
-        console.log(store.data());
          let tables = store.data().tables;
          tables[original.tableNumberId-1].isBusy = false;
-         tableDocRef.set({tables:tables});
+         tableDocRef.update({tables:tables});
     });
   }
   
