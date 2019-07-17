@@ -19,6 +19,7 @@ declare let swal: any;
 
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
+import { BookingDebt } from '../../models/bookingDebt';
 
 /*
  Generated class for the UserProvider provider.
@@ -84,6 +85,7 @@ export class UserProvider {
     return Observable.create(observer => {
       this.afAuth.auth.createUserWithEmailAndPassword(email, password).then(authData => {
         this.add(authData.uid, {
+          bookingDebt: new BookingDebt,
           email: authData.email,
           name: name,
           phone: phone,
@@ -94,7 +96,6 @@ export class UserProvider {
           notificationsEnabled : true,
           mailSubscriptionEnabled : false,
           emailVerified: false,
-          bookingDebt: []
         });
 
         authData.sendEmailVerification().then(function() {

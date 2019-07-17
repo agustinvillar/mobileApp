@@ -6,6 +6,9 @@ import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { TableOpening } from "../../models/tableOpening";
 import { TableProvider } from "../../providers/table/table";
+import { User } from '../../models/user';
+import { UserProvider } from '../../providers/user/user';
+import Swal from 'sweetalert2';
 
 /*
  Generated class for the LoginPage page.
@@ -23,13 +26,15 @@ export class CartPage {
   currentTableOpening : TableOpening;
   isTakeAway: boolean = false;
   store: any;
+  user: User;
   isBooking: boolean;
   bookingRef: string;
 
   constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
-    public navParams: NavParams) {
+    public navParams: NavParams, public userProvider: UserProvider) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
+    this.user = this.userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
     this.bookingRef = this.navParams.get('bookingRef');
     this.isBooking = this.navParams.get('isBooking');
@@ -63,13 +68,72 @@ export class CartPage {
   // click buy button
   buy() {
     if (!this.isTakeAway){
-      this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening, store: this.store, orderTotal: this.cart.total });
-      }
-    if (this.isBooking) {
-      this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store, isBooking: this.isBooking, bookingRef: this.bookingRef})
+        if(this.user.bookingDebt.active){
+
+          Swal({
+            type: 'info',
+            title: 'Deuda Encontrada',
+            html: 'Tiene una deuda pendiente de' + this.user.bookingDebt.debt +'$'+
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed">' + 'Continuar' + '</button>' +
+            '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen" >' + 'Cancelar Orden' + '</button><br></div>',
+            showCancelButton: false,
+            showConfirmButton: false,
+          });
+          let btn = document.getElementById("btnGiveOptionsOk");
+          btn.addEventListener("click", (e:Event) => {
+            Swal.close();
+            this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening, store: this.store, orderTotal: this.cart.total });
+          });
+          let btn2 = document.getElementById("btnGiveOptionsCancel");
+          btn2.addEventListener("click", (e:Event) => {
+            Swal.close();
+          });
+     
     }
+    }
+    if(this.isBooking){
+      if(this.user.bookingDebt.active){
+        Swal({
+          type: 'info',
+          title: 'Deuda Encontrada',
+          html: 'Tiene una deuda pendiente de' + this.user.bookingDebt.debt +'$. Si continua se le cobrara el monto de la deuda.'+
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed">' + 'Continuar' + '</button>' +
+          '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen" >' + 'Cancelar Orden' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn = document.getElementById("btnGiveOptionsOk");
+        btn.addEventListener("click", (e:Event) => {
+          Swal.close();
+          this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store, isBooking: this.isBooking, bookingRef: this.bookingRef})
+        });
+        let btn2 = document.getElementById("btnGiveOptionsCancel");
+        btn2.addEventListener("click", (e:Event) => {
+          Swal.close();
+        });
+    }
+  }
     if (this.isTakeAway && !this.isBooking) {
-      this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store});
+      if(this.user.bookingDebt.active){
+        Swal({
+          type: 'info',
+          title: 'Deuda Encontrada',
+          html: 'Tiene una deuda pendiente de' + this.user.bookingDebt.debt +'$'+
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed">' + 'Continuar' + '</button>' +
+          '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen" >' + 'Cancelar Orden' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn = document.getElementById("btnGiveOptionsOk");
+        btn.addEventListener("click", (e:Event) => {
+          Swal.close();
+          this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store});
+        });
+        let btn2 = document.getElementById("btnGiveOptionsCancel");
+        btn2.addEventListener("click", (e:Event) => {
+          Swal.close();
+        });
+    }
     }
   }
 

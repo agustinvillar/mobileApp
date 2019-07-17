@@ -16,7 +16,7 @@ export class User {
   mailSubscriptionEnabled?: boolean;
   notificationsEnabled?: boolean;
   emailVerified?: boolean;
-  bookingDebt: Array<BookingDebt>;
+  bookingDebt: BookingDebt;
   constructor() {
   }
 }
