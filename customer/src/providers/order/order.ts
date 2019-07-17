@@ -4,6 +4,7 @@ import { Order } from "../../models/order";
 import { CartStore } from '../../models/cart-store';
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
+import { map } from 'rxjs/operators';
 
 
 @Injectable()
@@ -73,26 +74,24 @@ export class OrderProvider {
   getOrdersForTable(tableOpening: TableOpening){
     console.log("la orden me llega asi ", tableOpening.id);
     return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpening.id))
-      .snapshotChanges().map(actions => {
-        return actions.map(a => {
-          const data = a.payload.doc.data() as Order;
-          const id = a.payload.doc.id;
-          console.log(data);
-          return {id, ...data};
-        });
+    .snapshotChanges().pipe(map(actions => {
+      return actions.map((a:any) => {
+        const data = a.payload.doc.data() as Order;
+        const id = a.payload.doc.id;
+        return {id, ...data};
       });
+    }));
   }
   getOrdersForTableById(id){
     console.log("la orden me llega asi ", id);
     return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', id))
-      .snapshotChanges().map(actions => {
-        return actions.map(a => {
-          const data = a.payload.doc.data() as Order;
-          const id = a.payload.doc.id;
-          console.log(data);
-          return {id, ...data};
-        });
+    .snapshotChanges().pipe(map(actions => {
+      return actions.map((a:any) => {
+        const data = a.payload.doc.data() as Order;
+        const id = a.payload.doc.id;
+        return {id, ...data};
       });
+    }));
   }
 
   // mark order as reviewed
@@ -112,13 +111,13 @@ export class OrderProvider {
   }
 
   all() {
-    return this.orderCollection.snapshotChanges().map(actions => {
-      return actions.map(a => {
+    return this.orderCollection.snapshotChanges().pipe(map(actions => {
+      return actions.map((a:any) => {
         const data = a.payload.doc.data() as Order;
         const id = a.payload.doc.id;
         return {id, ...data};
       });
-    });
+    }));
   }
 
 }

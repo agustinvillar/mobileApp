@@ -4,6 +4,7 @@ import { Item } from "../../models/item";
 import { CartItem } from "../../models/cart-item";
 import { ItemReview } from "../../models/item-review";
 import { UserProvider } from "../user/user";
+import { map } from 'rxjs/operators';
 
 /*
  Generated class for the ItemProvider provider.
@@ -21,13 +22,13 @@ export class ItemProvider {
 
   // get all items
   all() {
-    return this.itemCollection.snapshotChanges().map(actions => {
-      return actions.map(a => {
+    return this.itemCollection.snapshotChanges().pipe(map(actions => {
+      return actions.map((a:any) => {
         const data = a.payload.doc.data() as Item;
         const id = a.payload.doc.id;
         return {id, ...data};
       });
-    });
+    }));
   }
 
   // get item by category id
@@ -35,14 +36,13 @@ export class ItemProvider {
     return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', categoryId)
       .where('storeId', '==', storeId)
       .orderBy(orderBy, orderDirection))
-      .snapshotChanges().map(actions => {
-        return actions.map(a => {
+      .snapshotChanges().pipe(map(actions => {
+        return actions.map((a:any) => {
           const data = a.payload.doc.data() as Item;
           const id = a.payload.doc.id;
-          console.log(data);
           return {id, ...data};
         });
-      });
+      }));
   }
 
   // add review to item

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { Category } from "../../models/category";
+import { map } from 'rxjs/operators';
 
 /*
  Generated class for the CategoryProvider provider.
@@ -16,13 +17,13 @@ export class CategoryProvider {
 
   // get list of categories
   all(storeId) {
-    return this.afs.collection<Category>('categories', ref => ref.where('storeId', '==', storeId)).snapshotChanges().map(actions => {
-      return actions.map(a => {
+    return this.afs.collection<Category>('categories', ref => ref.where('storeId', '==', storeId)).snapshotChanges().pipe(map(actions => {
+      return actions.map((a:any)=> {
         const data = a.payload.doc.data() as Category;
         const id = a.payload.doc.id;
         return {id, ...data};
       });
-    });
+    }));
   }
 
    async getCategoryName(value : string) : Promise<string> {
@@ -36,12 +37,12 @@ export class CategoryProvider {
   // find categories by parent category
   findParentId(parentId) {
     return this.afs.collection<Category>('categories', ref => ref.where('parentId', '==', parentId))
-      .snapshotChanges().map(actions => {
-        return actions.map(a => {
+      .snapshotChanges().pipe(map(actions => {
+        return actions.map((a:any) => {
           const data = a.payload.doc.data() as Category;
           const id = a.payload.doc.id;
           return {id, ...data};
         });
-      });
+      }));
   }
 }
