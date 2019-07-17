@@ -47,6 +47,7 @@ export class CheckoutPage {
     this.showCurrentTotal = this.cart.total;
   }
 
+
   // edit address
   editAddress() {
     let prompt = this.alertController.create({
