@@ -37,6 +37,9 @@ export class CommonCodeProvider {
         let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
         let beginningTime = moment(open,"HH:mm");
         let endTime = moment(closes,"HH:mm");
+        if(endTime.isBefore(beginningTime)){
+          endTime.add(1,"day");
+        }
         let currentTime = moment(currentTimeString,"HH:mm");
         return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
     }

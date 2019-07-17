@@ -536,8 +536,7 @@ exports.tableFamilyUpdate = functions.firestore.document('tableOpeningFamily/{ta
 });
 exports.storeAddNotificationBadges = functions.firestore.document('stores/{storeId}').onCreate(function (event) {
   // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
-  var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.Id);
+  var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(event.params.storeId);
 
   notificationBadgesDocRef.get().then(doc => {
 
@@ -549,7 +548,6 @@ exports.storeAddNotificationBadges = functions.firestore.document('stores/{store
   event.data.ref.set({
     createdAt: Date.now()
   }, {merge: true});
-
 });
 
 
