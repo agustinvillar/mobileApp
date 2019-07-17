@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams,AlertController,LoadingController } from 'ionic-angular';
+import { NavController,NavParams,AlertController,LoadingController, Events } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
@@ -8,8 +8,11 @@ import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "
 import { ModalController } from 'ionic-angular';
 import Swal from 'sweetalert2'
 import { BookingsCalendar } from '../../models/bookingsCalendar';
+import { Store } from '../../models/store';
 declare let swal: any;
 import * as firebase from 'firebase';
+import { StoreProvider } from '../../providers/store/store';
+import { HomePage } from '../home/home';
 import { AngularFirestore } from 'angularfire2/firestore';
 
 /*
@@ -49,17 +52,19 @@ export class BookingCreationPage {
   openText: string;
 
   constructor(public afs: AngularFirestore,public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
-      public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController, public modalCtrl: ModalController,public commonCodeProvider:CommonCodeProvider) {
+      public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController, public modalCtrl: ModalController,
+       public storeProvider:StoreProvider,public commonCodeProvider:CommonCodeProvider, private events:Events) {
 
     this.store = this.navParams.get('store');
-    let now = moment();
-    let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
-    this.myDate = currentTime;
-    let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store);
-    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes) && canIopen;
-    if(this.store.secondShift){
-      this.isOpen =  (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses)) && canIopen;
-    }
+
+    this.events.subscribe("restoUpdate", (res)=> {
+      if(res.id == this.store){
+        this.store = res; 
+        this.storeChecks();
+      }
+      this.events.unsubscribe("restoUpdate");
+    });
+    this.storeChecks();
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
     this.selectedDate = null;
@@ -70,7 +75,7 @@ export class BookingCreationPage {
 
 
     let _daysConfig: DayConfig[] = [];
-    let today = moment();;
+    let today = moment();
     let currentYear = today.year();
     let currentMonth = today.month()+1;
     let nextMonth = currentMonth+1;
@@ -79,6 +84,29 @@ export class BookingCreationPage {
 
   }
 
+  storeChecks(){
+    this.checkIfItsEditing(this.store);
+    let now = moment();
+    let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    this.myDate = currentTime;
+    let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store);
+    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes) && canIopen;
+    if(this.store.secondShift){
+      this.isOpen =  (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses)) && canIopen;
+    }
+  }
+  checkIfItsEditing(store){
+    if(store.isEditing){
+      Swal({
+        type: 'error',
+        title: 'El restaurante esta en mantenimiento lo sentimos',
+        showConfirmButton: true,
+        confirmButtonColor: '#4abdac',
+        confirmButtonText: 'Ok',
+      });
+      this.nav.setRoot(HomePage);
+    }
+  }
 
   storeIsOpen(open, close) {
     if(this.store.open24Hours){
@@ -98,8 +126,9 @@ export class BookingCreationPage {
 
   openCalendar() {
 
-    if(this.store.closedDays){
+    
       let _daysConfig: DayConfig[] = [];
+      if(this.store.closedDays){
        for(let day of this.store.closedDays){
             _daysConfig.push({
               date: new Date(day.day),
@@ -112,6 +141,7 @@ export class BookingCreationPage {
             disable: true
           })
          }
+        }
         const options: CalendarModalOptions = {
           monthFormat: 'MMM YYYY',
           weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
@@ -144,10 +174,10 @@ export class BookingCreationPage {
           }
         
         })
-     }
+     
+
   }
-
-
+  
   getHoursFromDataBase(){
     let date = moment(this.selectedDate);
     let day = date.date();
@@ -188,8 +218,13 @@ export class BookingCreationPage {
           this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
         }
       }else{
-        this.bookingListFlag = false;
-        this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
+        if(this.selectedDate == null ){
+          this.bookingListFlag = false;
+          this.hourText ="Seleccione un día para ver horarios";
+        }else{
+          this.bookingListFlag = false;
+          this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.";
+        }
       }
     });
   } 
@@ -216,15 +251,6 @@ export class BookingCreationPage {
       });
       return alert.present();
     }
-    if (!this.bookingHourisValid(this.store.open, this.store.closes, this.selectedHour))
-    {
-      let alert = this.alertCtrl.create({
-        title: 'Horario',
-        message: 'Ajuste el horario seleccionado con el horario del restaurante',
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
 
     Swal({
       title: 'Confirmar Reserva?',
@@ -246,7 +272,6 @@ export class BookingCreationPage {
     let btn = document.getElementById("btnCreateBookingOk");
     btn.addEventListener("click", (e:Event) => {
       Swal.close();
-    
       this.createBookingTransaction(this.selectedHour);
     });
     let btn2 = document.getElementById("btnCreateBookingCancel");
@@ -264,8 +289,6 @@ export class BookingCreationPage {
     }
     this.openedHours = auxArray;
   }
-
-
     createBookingTransaction(time){
      const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + this.selectedCalendarRef.id);
         // running the transaction
@@ -324,31 +347,6 @@ export class BookingCreationPage {
   setDisplayedDate(){
     this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
     this.recalculateAvailableBookings();
-  }
-
-  bookingHourisValid(open, close, selected)
-  {
-    let beginningTime = moment(open,"HH:mm");
-    let endTime = moment(close,"HH:mm");
-    let currentTime = moment(selected,"HH:mm");
-
-    let splittedCurrentTime = selected.split(':')[0];
-    let splitedEndTime = close.split(':')[0];
-
-    if (Number(splitedEndTime) < 6 ){
-      if (Number(splittedCurrentTime)>6)
-      {
-        return (beginningTime.isBefore(currentTime));
-      }
-      else
-      {
-        return currentTime.isBefore(endTime);
-      }
-    }
-    else
-    {
-      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
-    }
   }
 
   selectHour(hour){

@@ -75,12 +75,13 @@ export class SelectBookingPage {
   }
 
   deleteBooking(booking) {
-    let date = moment(booking.bookingDate);
-    let day = date.date();
-    let month = date.month();
     if(booking.bookingState == 'cancelada'){
       this.bookingsProvider.deleteBooking(booking.id);
     }else{
+      let date = moment(booking.bookingDate);
+      let day = date.date();
+  
+       let month = date.month()+1;
       let alert = this.alertController.create({
         title: 'Cancelar Reserva',
         subTitle: 'Estás seguro de cancelar ésta reserva?',
@@ -96,10 +97,10 @@ export class SelectBookingPage {
             text: 'Si',
             handler: data => {
                this.bookingsProvider.getBookingCalendarForDay(booking.store.id, day, month,booking.guestQuantity).take(1).subscribe(res=>{
-              if(res && res[0]){
-                this.cancelBookingTransaction(res[0],booking);
-              }
-            });
+                if(res && res[0]){
+                  this.cancelBookingTransaction(res[0],booking);
+                }
+              });
             }
           }
         ]
@@ -109,7 +110,6 @@ export class SelectBookingPage {
   }
   
     cancelBookingTransaction(cal, booking){
-
 
      const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + cal.id);
 
