@@ -47,7 +47,6 @@ export class AboutPage {
     ,public commonCodeProvider:CommonCodeProvider, private events:Events) {
       this.store = this.navParams.get('store');
       this.events.subscribe("restoUpdate", (res)=> {
-        console.log("estoy en about");
         if(res.id == this.store.id){
           this.store = res; 
           this.storeChecks();

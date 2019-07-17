@@ -35,7 +35,6 @@ export class AboutTAPage {
     public commonCodeProvider:CommonCodeProvider, private events:Events) {
     this.store = this.navParams.get('store');
     this.events.subscribe("restoUpdate", (res)=> {
-      console.log("estoy en aboutTa");
       if(res.id == this.store){
         this.store = res; 
         this.storeChecks();

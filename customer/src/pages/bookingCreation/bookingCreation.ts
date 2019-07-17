@@ -58,7 +58,6 @@ export class BookingCreationPage {
     this.store = this.navParams.get('store');
 
     this.events.subscribe("restoUpdate", (res)=> {
-      console.log("estoy en bookCreat");
       if(res.id == this.store){
         this.store = res; 
         this.storeChecks();
@@ -219,8 +218,13 @@ export class BookingCreationPage {
           this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
         }
       }else{
-        this.bookingListFlag = false;
-        this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
+        if(this.selectedDate == null ){
+          this.bookingListFlag = false;
+          this.hourText ="Seleccione un día para ver horarios";
+        }else{
+          this.bookingListFlag = false;
+          this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.";
+        }
       }
     });
   } 
@@ -243,15 +247,6 @@ export class BookingCreationPage {
       let alert = this.alertCtrl.create({
       title: 'Día',
         message: 'Elija un día por favor',
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
-    if (!this.bookingHourisValid(this.store.open, this.store.closes, this.selectedHour))
-    {
-      let alert = this.alertCtrl.create({
-        title: 'Horario',
-        message: 'Ajuste el horario seleccionado con el horario del restaurante',
         buttons: ['OK']
       });
       return alert.present();
@@ -352,31 +347,6 @@ export class BookingCreationPage {
   setDisplayedDate(){
     this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
     this.recalculateAvailableBookings();
-  }
-
-  bookingHourisValid(open, close, selected)
-  {
-    let beginningTime = moment(open,"HH:mm");
-    let endTime = moment(close,"HH:mm");
-    let currentTime = moment(selected,"HH:mm");
-
-    let splittedCurrentTime = selected.split(':')[0];
-    let splitedEndTime = close.split(':')[0];
-
-    if (Number(splitedEndTime) < 6 ){
-      if (Number(splittedCurrentTime)>6)
-      {
-        return (beginningTime.isBefore(currentTime));
-      }
-      else
-      {
-        return currentTime.isBefore(endTime);
-      }
-    }
-    else
-    {
-      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
-    }
   }
 
   selectHour(hour){
