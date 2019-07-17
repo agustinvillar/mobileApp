@@ -133,7 +133,6 @@ export class AboutPage {
 
 
     storeIsOpen(open, close) {
-      debugger;
       if(this.store.open24Hours){
         this.isOpen = true;
         this.canIopen = true;
