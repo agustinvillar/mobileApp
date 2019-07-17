@@ -14,6 +14,7 @@ import { Geolocation} from '@ionic-native/geolocation';
 import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
 declare let swal: any;
+import { Store } from '../../models/store';
 declare var google: any;
 
 
@@ -26,7 +27,7 @@ declare var google: any;
 export class AboutPage {
   @ViewChild(Navbar) navBar: Navbar;
   user: any;
-  store: any;
+  store: Store;
   cart: Cart;
   isOpen : boolean = true;
   canIopen: boolean = false;
@@ -66,10 +67,13 @@ export class AboutPage {
     storeChecks(){
       this.checkIfItsEditing(this.store);
       this.canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store);
+      
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes) && this.canIopen;
+      console.log(this.isOpen);
       if(this.store.secondShift){
         this.isOpen =  (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses)) && this.canIopen;
       }
+      this.store.hasAvailability = this.checkStoreHasAvailability();
       this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
       this.checkTakeAwayAvailability();
 
@@ -77,7 +81,7 @@ export class AboutPage {
         let lat = resp.coords.latitude;
         let long = resp.coords.longitude;
         let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
-        this.store.distanceFromUser = this.financial(distanceCalulated);
+        this.store.distanceFromUser = Number(this.financial(distanceCalulated));
       });
     }
 
@@ -92,6 +96,17 @@ export class AboutPage {
         });
         this.nav.setRoot(HomePage);
       }
+    }
+
+    checkStoreHasAvailability(){
+      if(this.store.tables){
+        for(let table of this.store.tables){
+          if(!table.isBusy){
+            return true;
+          }
+        } 
+      }
+      return false;
     }
 
   bookmark(){
@@ -259,7 +274,7 @@ giveOptions(store){
       let lat = resp.coords.latitude;
       let long = resp.coords.longitude;
       let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
-      this.store.distanceFromUser = this.financial(distanceCalulated);
+      this.store.distanceFromUser = Number(this.financial(distanceCalulated));
 
     });
     setTimeout(() => {

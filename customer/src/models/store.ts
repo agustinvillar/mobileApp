@@ -61,6 +61,7 @@ export class Store {
 
   isEditing?:boolean;
   closedDays?:Array<ClosedDay>;
+  takeAwayMargin?: number;
 
 
   constructor() {
