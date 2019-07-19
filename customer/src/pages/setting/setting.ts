@@ -1,13 +1,16 @@
+import { FormBuilder, FormGroup, FormControl, Validator, Validators } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController,LoadingController, ToastController } from 'ionic-angular';
+import { NavController, LoadingController, ToastController, AlertController } from 'ionic-angular';
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import { HomePage } from "../home/home";
-import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
+import { HomeSelectorPage } from '../homeSelector/homeSelector';
+import { AngularFirestore } from 'angularfire2/firestore';
+
 declare let swal: any;
 
 
@@ -24,9 +27,11 @@ declare let swal: any;
 export class SettingPage {
   user: User;
   payMethod: Array<string>;
+  settingsForm : FormGroup;
 
 
-  constructor(public nav: NavController, public userProvider: UserProvider,public loadingCtrl: LoadingController, public toastCtrl: ToastController, public events: Events) {
+  constructor(public nav: NavController, public userProvider: UserProvider, public loadingCtrl: LoadingController, public toastCtrl: ToastController,
+    public formBuilder: FormBuilder,public alertCtrl : AlertController) {
 
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
@@ -34,14 +39,60 @@ export class SettingPage {
       this.payMethod.push('************2345');
       this.payMethod.push('************2324');
       console.log('met pago ', this.payMethod);
-      })
+      //Regular Expressions
+      let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+      let phonePattern: RegExp = /^[0-9]+$/;
+      let namePattern: RegExp = /^(([a-zA-Z]+)([ ]+)?)+$/;
+
+      this.settingsForm = formBuilder.group({
+        email: new FormControl(this.user.email, Validators.compose([Validators.pattern(emailPattern), Validators.required])),
+        name: new FormControl(this.user.name, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
+        phone: new FormControl(this.user.phone, Validators.compose([Validators.required, Validators.pattern(phonePattern)])),
+        notificationsEnabled: new FormControl(this.user.notificationsEnabled),
+        mailSubscriptionEnabled: new FormControl(this.user.mailSubscriptionEnabled)
+      });
+    });
+    this.settingsForm = formBuilder.group({});
+  }
+
+
+  validateForm() {
+    let controls = this.settingsForm.controls;
+    if (this.settingsForm.valid) {
+      this.user.email = controls.email.value;
+      this.user.name = controls.name.value;
+      this.user.phone = controls.phone.value;
+      this.user.notificationsEnabled = controls.notificationsEnabled.value;
+      this.user.mailSubscriptionEnabled = controls.mailSubscriptionEnabled.value;
     }
+    else if (!controls.name.valid)
+      if (controls.name.hasError('required'))
+        throw "Nombre es requerido";
+      else if (controls.name.hasError('pattern'))
+        throw "Nombre debe tener solo letras";
+      else
+        throw "Nombre debe tener entre 5 y 30 letras";
+    else if (!controls.email.valid)
+      throw "El email no es válido";
+    else if (!controls.phone.valid)
+      throw "Teléfono debe tener solo números";
+  }
+
 
   addCreditCard(){
     this.nav.push(CreditCardAddPage);
   }
 
   save(){
+    try {
+      this.validateForm();
+    } catch (error) {
+      let alert = this.alertCtrl.create({
+        message: error,
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
     Swal({
       title: '<strong>Cambios Guardados</strong>',
       type: 'info',

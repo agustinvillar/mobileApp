@@ -79,8 +79,8 @@ Ionic pages and navigation.
   </ion-fab>
 
 <ion-grid style="background-color: white">
-  <ion-row *ngIf="!isFiltered()" (click)="showCategoriesFilters()">
-      <ion-label style="margin: 11px 8px 0px 0px;">
+  <ion-row *ngIf="!filterCategories ">
+      <ion-label style="margin: 11px 8px 0px 0px;" (click)="showCategoriesFilters()">
         <p style="color: orangered; margin: 0px 10px;">Mas Categorias</p>
       </ion-label>
       <ion-chip *ngIf="filterCount>0" style="right:0px;background-color:#ffffff; color:#e81717;">
@@ -89,7 +89,7 @@ Ionic pages and navigation.
           <ion-icon name="close" style="background-color:#e81717; color:#ffffff;" (click)=deleteAllFilters()></ion-icon>
       </ion-chip>
   </ion-row>
-  <ion-row *ngIf="!isFiltered()">
+  <ion-row *ngIf="!filterCategories ">
       <ion-col>
         <div class="categoryButton" style="border-radius: 5%;" (click)="filterByButton('sn7X0Q96ylTtErwQvf08')">
           <div  style="height: 90px; border-radius: 5%; width: 90px; background-image: url(assets/img/categories/Originals/pizza.jpeg);
@@ -121,11 +121,16 @@ Ionic pages and navigation.
       </div>
     </ion-col>
   </ion-row>
-  <ion-row *ngIf="isFiltered()" (click)="showCategoriesFilters()">
-    <!-- <ion-label style="margin: 11px 8px 0px 0px;" *ngFor="let category of this.categoriesFiltered">
-      <b style="margin: 0px 10px;">{{category.name}}</b>
-    </ion-label> -->
-    <span style="color: orangered; margin: 0px 10px;">Cambiar</span>
+  <ion-row *ngIf="filterCategories">
+    <ion-label style="margin: 11px 8px 0px 0px;" (click)="showCategoriesFilters()">
+      <p style="color: orangered; margin: 0px 10px;">Cambiar</p>
+    </ion-label>
+    <ion-chip *ngIf="filterCount>0" style="right:0px;background-color:#ffffff; color:#e81717;">
+         
+      <ion-label style = "margin-left: 2px;" >&nbsp; Filtros activos: {{filterCount}}</ion-label>
+      <ion-icon name="close" style="background-color:#e81717; color:#ffffff;" (click)=deleteAllFilters()></ion-icon>
+  </ion-chip>
+    
   </ion-row>
 </ion-grid>
 

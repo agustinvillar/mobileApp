@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events } from 'ionic-angular';
+import { NavController, AlertController, NavParams, Events, LoadingController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CartPage } from "../cart/cart";
 import { CategoriesPage } from "../categories/categories";
@@ -47,12 +47,15 @@ export class TableOpeningLandingPage {
   countNotServed:number;
   countTotalOrders:number;
   currentFamilyPeopleCount:number;
+  loading:any;
 
 
-  constructor(public nav: NavController, public navParasm: NavParams,
-              public orderProvider: OrderProvider, public userProvider: UserProvider,
-              public tableProvider: TableProvider,public events: Events, public storeProvider: StoreProvider, public toastCtrl: ToastController,
-              public cartProvider: CartProvider) {
+  constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
+              public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
+              public tableProvider: TableProvider,public events: Events, 
+              public storeProvider: StoreProvider, public toastCtrl: ToastController
+              ,public loadingCtrl: LoadingController) {
+
                 this.store = this.navParasm.get('store');             
                 this.tableOpened = this.navParasm.get('tableOpening');
                 this.user = userProvider.getCurrentUser();
@@ -60,6 +63,12 @@ export class TableOpeningLandingPage {
                 this.firstLoad = true;
                 this.host =false;
                 userProvider.update(this.user);
+                this.loading = this.loadingCtrl.create({
+                  content: 'Cargando Mesa...'
+                });
+                this.loading.present();
+            
+            
                 this.tableOpeningFamily=tableProvider.getCurrentTableOpeningFamily();
                 if(this.tableOpeningFamily && this.tableOpeningFamily!=null){
                   this.evaluateTableFamilyAndSubscribeOrders();
@@ -80,6 +89,10 @@ export class TableOpeningLandingPage {
 
   evaluateTableFamilyAndSubscribeOrders(){
     this.tableProvider.subscribeToCurrentTableOpeningFamily().subscribe( res =>{
+      if(this.loading !=null){
+        this.loading.dismiss();
+        this.loading = null;
+      }
       if(res){
         this.tableOpeningFamily=res;
         this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
@@ -225,7 +238,7 @@ checkIfPendingOrders(tableOpening:TableOpening){
         await this.orderProvider.updateStatus(order.id, "cancelado");
       }
     }
-    this.tableProvider.setTableOpeningTotalToPay(this.tableOpened,0);
+    this.tableProvider.setTableOpeningTotalToPay(this.tableOpened, 0);
   }
 
   presentNoConsumptionSwal(){

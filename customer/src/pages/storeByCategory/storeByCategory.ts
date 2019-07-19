@@ -24,12 +24,19 @@ export class StoreByCategoryPage {
 
   constructor(public nav: NavController, public alertController: AlertController, public newCategoryProvider: NewCategoryProvider,
     public viewCtrl: ViewController, public navParams: NavParams) {
-    newCategoryProvider.all().subscribe(catetories => {
+      this.categoriesSelected = navParams.get('categoriesFiltered');
+      this.filtered = navParams.get('filter');
+      newCategoryProvider.all().subscribe(catetories => {
       this.catetories = catetories;
       this.catogoriesInList = this.catetories;
+      console.log("traigo filter",this.filtered);
+      if(this.filtered && this.filtered!=""){
+        this.addToFilter(this.filtered);
+      }
     });
-    this.filtered = navParams.get('filter');
-    this.categoriesSelected = navParams.get('categoriesFiltered');
+
+
+    
   }
 
   isAdded(categorieId: string) {
@@ -61,6 +68,7 @@ export class StoreByCategoryPage {
 
   cleanAllFilters() {
     this.categoriesSelected = new Array<NewCategory>();
+    this.filtered = "";
   }
 
   applyFilters() {
@@ -73,6 +81,7 @@ export class StoreByCategoryPage {
   }
 
   cancel() {
+    this.resetFilters();
     this.viewCtrl.dismiss(this.categoriesSelected);
   }
 

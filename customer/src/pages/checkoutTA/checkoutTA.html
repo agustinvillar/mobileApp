@@ -35,16 +35,16 @@
             <ion-datetime class="pull-right text-1xPrimary" displayFormat="HH:mm"
             *ngIf="!this.isBooking"
             [(ngModel)]="orderHour"
-            doneText ="Aceptar"
-            cancelText ="Cancelar" required
+            doneText ="Aceptar" 
+            cancelText ="Cancelar" (ionChange)="checkTime()" required
             ></ion-datetime>
-            <ion-datetime  *ngIf="this.isBooking" class="pull-right text-1xPrimary" displayFormat="HH:mm"
+            <ion-datetime  *ngIf="this.isBooking" class="pull-right text-1xPrimary" displayFormat="HH:mm" 
             [(ngModel)]="orderHour"
             doneText ="Aceptar"
-            cancelText ="Cancelar" required
+            cancelText ="Cancelar"required
             disabled></ion-datetime>
           </ion-item>
-           <ion-item *ngIf="store.extras">
+           <ion-item *ngIf="store.extras && store.extras.length > 0">
             <ion-label stacked><ion-icon name="list">  </ion-icon>&nbsp;   Extras</ion-label>
             <ion-select class="pull-right text-1xPrimary" [(ngModel)]="extrasSeleccionados"  multiple="true" okText="Ok" cancelText="Cancelar" (ionChange)="seleccioneExtras()">
                <ion-option *ngFor="let extra of store.extras" [value] = "{id: extra.id, name: extra.name, price: extra.price}" selected-text="extra.name">
