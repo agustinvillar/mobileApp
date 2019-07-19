@@ -13,16 +13,14 @@ export class StoreMapPage {
 
   map: any;
 
-  constructor(
-    private geolocation: Geolocation
-  ) {}
+  constructor() {}
 
   ionViewDidLoad(){
     this.getPosition();
   }
 
   getPosition():any{
-    this.geolocation.getCurrentPosition()
+    Geolocation.getCurrentPosition()
     .then(response => {
       this.loadMap(response);
     })

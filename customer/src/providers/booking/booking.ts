@@ -4,7 +4,6 @@ import { Bookings } from "../../models/bookings";
 import { CartStore } from '../../models/cart-store';
 import { Store } from '../../models/store';
 import moment from 'moment';
-import { analyzeAndValidateNgModules } from '@angular/compiler';
 import { BookingsCalendar } from '../../models/bookingsCalendar';
 
 
@@ -41,7 +40,7 @@ export class BookingProvider {
 
   getBookingCalendarForDay(storeId,day,month,customerNumber){
     return this.afs.collection<BookingsCalendar>('bookingsCalendar',
-    ref => ref.where('storeId', '==', storeId).where('day', '==', day).where('month', '==', month).where('guestQty', '==', customerNumber)).snapshotChanges().map(actions => {
+    ref => ref.where('storeId', '==', storeId).where('day', '==', day).where('month', '==', month).where('guestQty', '==', customerNumber)).snapshotChanges().pipe().map(actions => {
       return actions.map(a =>  {
         const data = a.payload.doc.data() as BookingsCalendar;
         const id = a.payload.doc.id;

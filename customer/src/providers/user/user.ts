@@ -15,7 +15,6 @@ import { NotificationUserProvider } from '../notificationUser/notificationUser';
 import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
 import Swal from 'sweetalert2'
-declare let swal: any;
 
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
@@ -83,8 +82,8 @@ export class UserProvider {
   register(name, phone, email, password) {
     return Observable.create(observer => {
       this.afAuth.auth.createUserWithEmailAndPassword(email, password).then(authData => {
-        this.add(authData.uid, {
-          email: authData.email,
+        this.add(authData.user.uid, {
+          email: authData.user.email,
           name: name,
           phone: phone,
           photoUrl: DEFAULT_AVATAR,
@@ -96,9 +95,9 @@ export class UserProvider {
           emailVerified: false
         });
 
-        authData.sendEmailVerification().then(function() {
+        authData.user.sendEmailVerification().then(function() {
           console.log('email enviado');
-          Swal({
+          Swal.fire({
             type: 'success',
             title: 'Cuenta Creada',
             text: 'Revisa tu dirección de correo para validar tu cuenta Morfi',
@@ -171,10 +170,10 @@ console.log('auth user ', this.authUser);
 }).then(function(result) {
   // This gives you a Google Access Token.
   // You can use it to access the Google API.
-  var token = result.credential.accessToken;
+  //var token = result.credential.accessToken;
   // The signed-in user info.
   console.log('este es el resultado de oauth facebook ',result);
-  this.createUserIfNotExist(result.user.id, {
+  this.createUserIfNotExist(result.user.uid, {
         email: result.user.email,
         name: result.user.displayName,
         photoUrl: result.user.photoURL,
@@ -209,9 +208,9 @@ console.log('auth user ', this.authUser);
 }).then(function(result) {
   // This gives you a Google Access Token.
   // You can use it to access the Google API.
-  var token = result.credential.accessToken;
+  //var token = result.credential.accessToken;
   // The signed-in user info.
-  this.createUserIfNotExist(result.user.id, {
+  this.createUserIfNotExist(result.user.uid, {
         email: result.user.email,
         name: result.user.displayName,
         photoUrl: result.user.photoURL,

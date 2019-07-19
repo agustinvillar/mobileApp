@@ -8,8 +8,6 @@ import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import { HomePage } from "../home/home";
 import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
-import { HomeSelectorPage } from '../homeSelector/homeSelector';
-import { AngularFirestore } from 'angularfire2/firestore';
 
 declare let swal: any;
 
@@ -93,7 +91,7 @@ export class SettingPage {
       });
       return alert.present();
     }
-    Swal({
+    Swal.fire({
       title: '<strong>Cambios Guardados</strong>',
       type: 'info',
       html:''+
@@ -140,7 +138,7 @@ export class SettingPage {
   }
     else{
       loading.dismiss();
-      Swal({
+      Swal.fire({
         title: '<strong>Archivo no Permitido</strong>',
         type: 'error',
         html:'El tipo de archivo seleccionado debe ser JPG o PNG'+

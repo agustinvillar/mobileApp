@@ -21,7 +21,7 @@ declare var google: any;
 })
 
 export class AboutPage {
-  @ViewChild(Navbar) navBar: Navbar;
+  @ViewChild(Navbar, {static : true}) navBar: Navbar;
   user: any;
   store: any;
   cart: Cart;
@@ -39,7 +39,7 @@ export class AboutPage {
   public map: any;
   
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,
-    public alertCtrl: AlertController,private geolocation: Geolocation, 
+    public alertCtrl: AlertController, 
     public cartProvider: CartProvider, public userProvider: UserProvider
     ,public commonCodeProvider:CommonCodeProvider) {
       this.store = this.navParams.get('store');
@@ -57,7 +57,7 @@ export class AboutPage {
       this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
       this.checkTakeAwayAvailability();
 
-      this.geolocation.getCurrentPosition().then((resp) => {
+      Geolocation.getCurrentPosition().then((resp) => {
         let lat = resp.coords.latitude;
         let long = resp.coords.longitude;
         let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
@@ -144,7 +144,7 @@ export class AboutPage {
     }
   }
 giveOptions(store){
-  Swal({
+  Swal.fire({
     type: 'info',
     title: 'Próximo a '+store.name,
     html: 'Deseas abrir una mesa ahora? '+
@@ -175,7 +175,7 @@ giveOptions(store){
     if(this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store)){
         this.nav.push(TableOpeningPage, {store: this.store, isTakeAway: false, table:null});
     }else{
-      Swal({
+      Swal.fire({
         type: 'warning',
         title: 'Cierra proximamente!',
         text: 'El restaurante no acepta mas aperturas de mesa dado que está proximo a la hora de cierre',
@@ -228,7 +228,7 @@ giveOptions(store){
   }
 
   doRefresh(refresher) {
-    this.geolocation.getCurrentPosition().then((resp) => {
+    Geolocation.getCurrentPosition().then((resp) => {
       let lat = resp.coords.latitude;
       let long = resp.coords.longitude;
       let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);

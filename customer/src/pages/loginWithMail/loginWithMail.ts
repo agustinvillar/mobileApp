@@ -51,7 +51,7 @@ export class LoginWithMailPage {
     if(this.email){
       let flag = false;
       this.userProvider.isEmailUsed(this.email).then(() => {
-        Swal({
+        Swal.fire({
           title: '¿Solicitar cambio de contraseña?',
           type: 'question',
           html:'<br><br><div class="swalButtonContainer"><button id="btnforgotPasswordCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
@@ -63,7 +63,7 @@ export class LoginWithMailPage {
         btn.addEventListener("click", (e:Event) => {
           Swal.close();
           this.userProvider.forgotPassword(this.email);
-          Swal({
+          Swal.fire({
             type: 'success',
             title: 'Por favor revise su mail.',
             showConfirmButton: false,
@@ -75,7 +75,7 @@ export class LoginWithMailPage {
         btn2.addEventListener("click", (e:Event) =>  Swal.close());
 
       }).catch(() =>  {
-        Swal({
+        Swal.fire({
           title: 'El email no esta registrado',
           html: "¿Desea crear una cuenta nueva?"+
           '<br><br><div class="swalButtonContainer"><button id="btnNewAccCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
@@ -95,7 +95,7 @@ export class LoginWithMailPage {
       });
 
     }else{
-      Swal({
+      Swal.fire({
         title: 'Ingrese su correo por favor.',
         type: 'warning',
         showConfirmButton: true,

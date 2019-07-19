@@ -43,7 +43,7 @@ export class ItemPage {
   };
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-              public cartProvider: CartProvider,private selector: WheelSelector) {
+              public cartProvider: CartProvider) {
     this.item = navParams.get('item');
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -147,7 +147,7 @@ export class ItemPage {
             // add item to cart
             this.cartProvider.addItem(this.item, parseInt(data.quantity), this.store, size, variations);
             // then alert to user
-            Swal({
+            Swal.fire({
               title: 'Listo!',
               text: "Plato agregado al pedido.",
               type: 'success',
@@ -179,7 +179,7 @@ export class ItemPage {
   }
 
   newAddCart() {
-    this.selector.show({
+    WheelSelector.show({
      title: "How Many?",
      items: [
        this.jsonData.numbers

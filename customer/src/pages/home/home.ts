@@ -23,12 +23,9 @@ import { Events } from 'ionic-angular';
 import { Table } from '../../models/table';
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-declare let swal: any;
 import { FiltersPage } from '../filters/filters';
-import { forEach } from '@firebase/util';
 import { TableOpeningPage } from '../tableOpening/tableOpening';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
-import { SplashScreen } from '@ionic-native/splash-screen';
 
 /*
 Generated class for the LoginPage page.
@@ -129,10 +126,9 @@ export class HomePage {
 
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
-
-    public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
-    public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
-     private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,public commonCodeProvider:CommonCodeProvider) {
+    public modalCtrl: ModalController,public userProvider: UserProvider, public navParams: NavParams,
+    public tableProvider: TableProvider,public events: Events, public loadingCtrl: LoadingController,
+     public alertCtrl: AlertController,public commonCodeProvider:CommonCodeProvider) {
 
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
@@ -170,21 +166,20 @@ export class HomePage {
 
           loading.dismiss();
 
-          this.geolocation.getCurrentPosition().then((resp) => {
+          Geolocation.getCurrentPosition().then(resp => {
             this.user.lat = resp.coords.latitude;
             this.user.long = resp.coords.longitude;
             this.initializeItems(storeProvider, this.staticCategoryProvider, null);
-
           });
         
     }
 
     openTable(table){
       let store:any;
-      this.storeProvider.get(table.storeId).take(1).subscribe( store => {
+      this.storeProvider.get(table.storeId).subscribe( store => {
         if(this.getIfOpen(store)){
         let result = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
-        this.geolocation.getCurrentPosition().then((resp) => {
+        Geolocation.getCurrentPosition().then((resp) => {
           let lat = resp.coords.latitude;
           let long = resp.coords.longitude;
           store.distanceFromUser = this.distance(lat, long, store.lat, store.long);
@@ -215,24 +210,23 @@ export class HomePage {
                   this.nav.push(TableOpeningPage, {store: store, isTakeAway: false, table:table});
                 }
           }else if(!result){
-            Swal({
+            Swal.fire({
               type: 'warning',
               title: '¡Cierra Pronto!',
               text: 'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre.',
               showConfirmButton: true,
             });
           }else if(store.distanceFromUser>=4){
-            Swal({
+            Swal.fire({
               type: 'warning',
               title: '¿Fuera del Restaurante?',
               text: 'Para abrir una mesa debe encontrarse dentro del restaurante.',
               showConfirmButton: true,
             });
           }
-          
         });    
       }else{
-        Swal({
+        Swal.fire({
           type: 'warning',
           title: '¡El resto esta cerrado!',
           showConfirmButton: true,
@@ -553,7 +547,7 @@ export class HomePage {
         //   content: 'Actualizando Restaurantes...'
         // });
         // loading.present();
-        this.geolocation.getCurrentPosition().then((resp) => {
+        Geolocation.getCurrentPosition().then((resp) => {
           this.user.lat = resp.coords.latitude;
           this.user.long = resp.coords.longitude;
           this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, undefined);
@@ -875,7 +869,7 @@ export class HomePage {
         if(table && table!=null){
           this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
            if(table.isBusy && this.tableOpeningFamily==null){
-            Swal({
+            Swal.fire({
               type: 'warning',
               title: 'Mesa Abierta',
               text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
@@ -885,7 +879,7 @@ export class HomePage {
             this.openTable(table);
            }
         }else{
-          Swal({
+          Swal.fire({
             type: 'warning',
             title: 'Código Inválido',
             text: 'Vuelve a intentarlo o espera unos segundos.',
@@ -897,7 +891,7 @@ export class HomePage {
         this.events.unsubscribe('foundTableToOpenQR');
       });
 
-      Swal({
+      Swal.fire({
         title: 'Unirme a una mesa',
         text: 'Escanea el codigo QR o ingresa el código debajo.',
         showConfirmButton: true,
@@ -910,11 +904,11 @@ export class HomePage {
         if(!this.clickedScanCode){
           this.clickedScanCode = true;
         if (result.value) {
-          this.barcodeScanner.scan().then(barcodeData => {
+          BarcodeScanner.scan().then(barcodeData => {
             if(barcodeData.text){
               this.tableProvider.getTableByQRCode(barcodeData.text);
             }else{
-              Swal({
+              Swal.fire({
                 type: 'warning',
                 title: '¡Código Inválido!',
                 text: 'Intenta nuevamente.',

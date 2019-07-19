@@ -9,7 +9,6 @@ import { TableProvider } from "../../providers/table/table";
 import { OrderProvider } from "../../providers/order/order";
 import { CartProvider } from "../../providers/cart/cart";
 import Swal from 'sweetalert2'
-declare let swal: any;
 
 /*
  Generated class for the LoginPage page.
@@ -105,7 +104,7 @@ export class CheckoutPage {
     }catch(err){
       console.log("mi error al agregar orden", err);
     }
-    Swal({
+    Swal.fire({
       type: 'success',
       title: 'Tu pedido fue realizado!',
       html: '<p style="text-align: center;"><strong>Tu pedido ha sido creado y esta a la espera de confirmaci&oacute;n del restaurante!</strong></p>'+

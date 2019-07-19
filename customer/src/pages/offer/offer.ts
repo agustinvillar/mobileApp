@@ -70,7 +70,7 @@ export class OfferPage {
 
             console.log('cupon: ',validCupon);
             if (validCupon == undefined){
-              Swal({
+              Swal.fire({
                 type: 'error',
                 title: 'El cupón no es válido',
                 showConfirmButton: false,
@@ -89,7 +89,7 @@ export class OfferPage {
                 this.user.offerCupons.push(validCupon);
                 this.userCupons = this.user.offerCupons.filter(e => e.active);
                 this.userProvider.update(this.user);
-                Swal({
+                Swal.fire({
                   type: 'success',
                   title: 'Disfruta tu descruento',
                   showConfirmButton: false,
@@ -97,7 +97,7 @@ export class OfferPage {
                 });
               }
               else{
-                Swal({
+                Swal.fire({
                   type: 'error',
                   title: 'Cupón ya utilizado',
                   showConfirmButton: false,
@@ -122,7 +122,7 @@ export class OfferPage {
     console.log("Cupon seleccionado ", this.selectedCupon);
     console.log("viene de checkout ", this.fromCheckout);
     if(!this.fromCheckout){
-      Swal({
+      Swal.fire({
       title:'<span style="color:#f14c13">Tu Cupón<span>',
       type:'info',
       html:

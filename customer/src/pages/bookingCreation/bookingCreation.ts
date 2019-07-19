@@ -69,7 +69,6 @@ export class BookingCreationPage {
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
 
 
-    let _daysConfig: DayConfig[] = [];
     let today = moment();;
     let currentYear = today.year();
     let currentMonth = today.month()+1;
@@ -226,7 +225,7 @@ export class BookingCreationPage {
       return alert.present();
     }
 
-    Swal({
+    Swal.fire({
       title: 'Confirmar Reserva?',
     //  html: "",
       html: "<div style = 'display: block;padding-left: 5.5em;'> <p ><div  class='pull-left'><img src='assets/icon/icons8-restaurant-table-50.png'></div>"+
@@ -283,7 +282,7 @@ export class BookingCreationPage {
                         });
                         this.bookingsProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
                         '').then((x)=> {
-                        Swal({
+                        Swal.fire({
                           type: 'success',
                           title: 'Tu reserva fue creada exitosamente.',
                           showConfirmButton: false,
@@ -292,7 +291,7 @@ export class BookingCreationPage {
                         this.nav.setRoot(BookingCreationLandingPage, {store: this.store, bookingRef: x});
                       } , (x) => {
                        
-                        Swal({
+                        Swal.fire({
                           type: 'error',
                           title: 'Ocurrió un problema con tu reserva',
                           showConfirmButton: false,
@@ -310,7 +309,7 @@ export class BookingCreationPage {
         }, 
         err => {
         if(err == "reservado"){
-            Swal({
+            Swal.fire({
                 type: 'error',
                  title: 'Lo sentimos, el horario ya fue reservado',
                  showConfirmButton: false,

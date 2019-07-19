@@ -53,7 +53,7 @@ export class CloseTablePage {
   }
 
   backToStart(){
-    Swal({
+    Swal.fire({
       type: 'success',
       title: 'Gracias por usar Morfi!',
       showConfirmButton: false,

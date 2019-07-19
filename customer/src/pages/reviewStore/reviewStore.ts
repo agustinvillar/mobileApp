@@ -72,7 +72,7 @@ export class ReviewStorePage {
     this.store.rating = this.calculateTotalStoreScore();
     this.store.price =  this.calculateTotalStorePrice();
     this.storeProvider.update(this.store);
-    Swal({
+    Swal.fire({
       type: 'success',
       title: 'Gracias por usar Morfi!',
       showConfirmButton: false,

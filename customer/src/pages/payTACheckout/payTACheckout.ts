@@ -149,7 +149,7 @@ export class PayTACheckoutPage {
     loading.present();
     setTimeout(() => {
       loading.dismiss();
-      Swal({
+      Swal.fire({
         type: 'success',
         title: 'Tu pedido ha sido creado!',
         showConfirmButton: false,

@@ -14,7 +14,6 @@ import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-declare let swal: any;
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -107,7 +106,7 @@ export class CloseTableCheckoutPage {
     this.segmentChanged();
     if (this.propina.length == 0|| this.propina == undefined) {
       // show alert
-        Swal({
+        Swal.fire({
       title: '<strong>Propina</strong>',
       type: 'warning',
       html:
@@ -121,7 +120,7 @@ export class CloseTableCheckoutPage {
     }
     if (this.payMethod.length == 0|| this.payMethod == undefined) {
       // show alert
-        Swal({
+        Swal.fire({
       title: '<strong>Pago</strong>',
       type: 'warning',
       html:
@@ -196,8 +195,7 @@ export class CloseTableCheckoutPage {
   }
 
   presentLoadingText() {
-    let mpResult;
-    Swal({
+    Swal.fire({
         title: "Confirmar Pago",
         type: "question",
         html: 'Si continua se generara costos en el metodo selecionado '+
@@ -215,17 +213,16 @@ export class CloseTableCheckoutPage {
       })
       .then(json => {
         //ESto es de prueba. Cambiar por el resultado del llamado a MercadoPago
-        mpResult = json.results[0];
         const movie = json.results[0];
   
-        const name = movie.trackName;
-        const imageURL = movie.artworkUrl100;
+        // const name = movie.trackName;
+        // const imageURL = movie.artworkUrl100;
         this.tableProvider.closeTableOpening(this.tableOpening, this.store);
           if(json!=null){
             (this.paymentProvider.add(this.user, this.tableOpening, this.rut));
             (this.userProvider.update(this.user));
 
-            Swal({
+            Swal.fire({
               type: 'success',
                    title: 'Tu pago ha sido confirmado.',
                    showConfirmButton: false,
@@ -235,7 +232,7 @@ export class CloseTableCheckoutPage {
             this.loading.dismiss();
             return json;
           }else{
-            Swal("Ups!", "No se ha podido realizar el pago", "error");
+            Swal.fire("Ups!", "No se ha podido realizar el pago", "error");
             this.loading.dismiss();
           }
         })
@@ -299,7 +296,7 @@ export class CloseTableCheckoutPage {
   }
 
   addRut(){
-    Swal({
+    Swal.fire({
       title: 'Ingresar RUT',
       // html: "¿Desea crear una cuenta nueva?",
       input: 'text',
@@ -314,7 +311,7 @@ export class CloseTableCheckoutPage {
      if(data.value!="" && Number(data.value)){
        this.rut = data.value;
     }else{
-      Swal({
+      Swal.fire({
         type: 'warning',
         title: 'El RUT ingresado no es válido',
         showCancelButton: true,

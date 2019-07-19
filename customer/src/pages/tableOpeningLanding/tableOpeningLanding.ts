@@ -99,7 +99,7 @@ export class TableOpeningLandingPage {
         if(this.host && this.tableOpeningFamily.newUser){
           this.tableOpeningFamily.newUser = false;
           this.tableProvider.updateTableOpeningFamily(this.tableOpeningFamily);
-          Swal({
+          Swal.fire({
             title: '¡Nuevo invitado en tu mesa!',
             type: 'info',
             showCloseButton: true,
@@ -128,7 +128,7 @@ export class TableOpeningLandingPage {
 
   mozo(){
     this.tableProvider.askForWaiter(this.tableOpeningFamily);
-    Swal({
+    Swal.fire({
     title: 'Solicitud de Mozo',
     type: 'info',
     html:"¡Enviarémos un mozo a tu mesa!",
@@ -162,7 +162,7 @@ export class TableOpeningLandingPage {
     this.checkIfPendingOrders(this.tableOpened);
     this.events.subscribe("loadedOrdersReadyToClose", () => {
       if(this.countNotServed>0){
-        Swal({
+        Swal.fire({
           type: 'warning',
           title: 'Alguno de sus pedidos no ha sido servidos aún.',
           showCancelButton: true,
@@ -213,7 +213,7 @@ checkIfPendingOrders(tableOpening:TableOpening){
   }
 
   presentCloseTableQuestionSwal(){
-    Swal({
+    Swal.fire({
       type: 'question',
       title: 'Cierre de Mesa',
       html: '¿Seguro de cerrar tu mesa?',
@@ -242,7 +242,7 @@ checkIfPendingOrders(tableOpening:TableOpening){
   }
 
   presentNoConsumptionSwal(){
-    Swal({
+    Swal.fire({
       type: 'question',
       title: 'Cierre de Mesa',
       html: 'No se ha consumido nada, la mesa se cerrará automaticamente '+

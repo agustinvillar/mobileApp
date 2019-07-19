@@ -9,7 +9,6 @@ import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import Swal from 'sweetalert2'
-declare let swal: any;
 import moment from 'moment';
 import { Table } from '../../models/table';
 import { UserProvider } from '../../providers/user/user';
@@ -82,7 +81,7 @@ export class TableOpeningPage {
       ]
     }];
     if (this.isOpen == false){
-      Swal({
+      Swal.fire({
         title: 'El restaurante se encuentra cerrado!',
         type: 'warning'
       });
@@ -109,7 +108,7 @@ export class TableOpeningPage {
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store){
       if(this.cartProvider.calculateItemsCount()>0){
-        Swal({
+        Swal.fire({
             title: "Abrir Mesa?",
             type: "warning",
             html:'Tiene pedidos sin hacer en su carrito, si continua seran eliminados!'+

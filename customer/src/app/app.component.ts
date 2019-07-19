@@ -1,13 +1,9 @@
+import { Firebase } from '@ionic-native/firebase';
 import { Component } from '@angular/core';
 import { Platform, AlertController, ToastController, MenuController, Events } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
-import { Firebase } from '@ionic-native/firebase';
-import { mobiscroll } from '@mobiscroll/angular';
-mobiscroll.settings = {
-  theme: 'ios'
-};
 import Swal from 'sweetalert2'
 declare let swal: any;
 
@@ -34,7 +30,7 @@ import { AngularFireAuth } from 'angularfire2/auth';
 @Component({
   templateUrl: './app.html',
   queries: {
-    nav: new ViewChild('content')
+    nav: new ViewChild('content', {static : true})
   }
 })
 export class MyApp {
@@ -94,14 +90,14 @@ export class MyApp {
     }
   ];
 
-  constructor(public platform: Platform, statusBar: StatusBar, public alertCtrl: AlertController, public splashScreen: SplashScreen,
+  constructor(public platform: Platform,  public alertCtrl: AlertController, 
     public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
-    public push: Push, public firebase: Firebase, public toastCtrl: ToastController, public msgService: MessagingProvider,
+    public toastCtrl: ToastController, public msgService: MessagingProvider,
     private menuCtrl: MenuController, public events: Events, public settingsProvider: SettingsProvider) {
     platform.ready().then(() => {
       this.isLoggedIn = false;
-      statusBar.styleDefault();
-      splashScreen.hide();
+      StatusBar.styleDefault();
+      SplashScreen.hide();
       // check for auth status
       this.isShowing = false;
       this.firstLoad = true;
@@ -134,7 +130,7 @@ export class MyApp {
                     this.nav.setRoot(HomePage);
 
                 } else {
-                  Swal({
+                  Swal.fire({
                     type: 'error',
                     title: 'Su usuario no ha sido verificado, por favor revise su mail.',
                     showConfirmButton: true,
@@ -170,7 +166,7 @@ export class MyApp {
     events.subscribe('status', (serverstatus) => {
       if (serverstatus == false) {
         this.nav.push(LoginPage);
-        Swal({
+        Swal.fire({
           type: 'info',
           title: 'Problema con Base de Datos',
           html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
@@ -188,31 +184,31 @@ export class MyApp {
 
   initializeFirebase() {
     if (!this.platform.is("core")) {
-      this.firebase.subscribe("all");
+      Firebase.subscribe("all");
       this.platform.is('android') ? this.initializeFirebaseAndroid() : this.initializeFirebaseIOS();
     }
   }
 
   initializeFirebaseAndroid() {
-    this.firebase.getToken().then(token => { });
-    this.firebase.onTokenRefresh().subscribe(token => { })
+    Firebase.getToken().then(token => { });
+    Firebase.onTokenRefresh().subscribe(token => { })
     this.subscribeToPushNotifications();
   }
 
   initializeFirebaseIOS() {
-    this.firebase.grantPermission()
+    Firebase.grantPermission()
       .then(() => {
-        this.firebase.getToken().then(token => { });
-        this.firebase.onTokenRefresh().subscribe(token => { })
+        Firebase.getToken().then(token => { });
+        Firebase.onTokenRefresh().subscribe(token => { })
         this.subscribeToPushNotifications();
       })
       .catch((error) => {
-        this.firebase.logError(error);
+        Firebase.logError(error);
       });
   }
 
   subscribeToPushNotifications() {
-    this.firebase.onNotificationOpen().subscribe((response) => {
+    Firebase.onNotificationOpen().subscribe((response) => {
       if (response.tap) {
         //Received while app in background (this should be the callback when a system notification is tapped)
         //This is empty for our app since we just needed the notification to open the app
@@ -240,7 +236,7 @@ export class MyApp {
       windows: {}
     };
 
-    const pushObject: PushObject = this.push.init(options);
+    const pushObject: PushObject = Push.init(options);
 
     pushObject.on('notification').subscribe((notification: any) => {
       if (notification.additionalData.foreground) {
@@ -295,7 +291,7 @@ export class MyApp {
         }
         // show the notifications
         if (msg != "") {
-          Swal({
+          Swal.fire({
             title: '<strong>' + msg + '</strong>',
             type: 'info',
             html: 'Para ver mas detalles de tu pedido ve a ordenes' +

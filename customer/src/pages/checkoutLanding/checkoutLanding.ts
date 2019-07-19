@@ -46,7 +46,7 @@ export class CheckoutLandingPage {
 
   mozo(){
     //  this.tableProvider.askForWaiter(this.tableOpeningFamily);
-      Swal({
+      Swal.fire({
       title: 'Solicitud Mozo',
       type: 'info',
       html:"Enviarémos un mozo a su mesa!",

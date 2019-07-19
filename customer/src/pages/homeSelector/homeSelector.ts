@@ -26,7 +26,7 @@ export class HomeSelectorPage {
     "assets/img/slider/reservaPlato.jpg"
   ];
 
-    @ViewChild('slides') slides: Slides;
+    @ViewChild('slides', {static:true}) slides: Slides;
   slidesImgIndex = 0;
   user: User;
   stores: any;
@@ -48,7 +48,7 @@ export class HomeSelectorPage {
     }
 
   goToHome(){
-        Swal({
+        Swal.fire({
       title: '<strong>Abrir una Mesa</strong>',
       type: 'info',
       html:
@@ -64,7 +64,7 @@ export class HomeSelectorPage {
   }
 
   goToTAHome(){
-        Swal({
+        Swal.fire({
       title: '<strong>Take Away</strong>',
       type: 'info',
       html:
@@ -80,7 +80,7 @@ export class HomeSelectorPage {
   }
 
   goToBookings(){
-    Swal({
+    Swal.fire({
     title: '<strong>Reservar una Mesa</strong>',
     type: 'info',
     html:
@@ -103,7 +103,7 @@ export class HomeSelectorPage {
   //   showConfirmButton: false,
   //   timer: 1500
   // });
-      Swal({
+      Swal.fire({
     title: '<strong>Reservar Plato</strong>',
     type: 'info',
     html:

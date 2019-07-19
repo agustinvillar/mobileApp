@@ -27,7 +27,7 @@ export class MapPage {
   fromBooking = false;
   reload:boolean; 
 
-  constructor(public nav: NavController, public navParams: NavParams, private geolocation: Geolocation) {
+  constructor(public nav: NavController, public navParams: NavParams) {
        
       this.stores = this.navParams.get('stores');
       this.store = this.navParams.get('bookingStore');
@@ -42,7 +42,7 @@ export class MapPage {
     }
     
   ngOnInit() {
-    this.geolocation.getCurrentPosition().then((resp) => {
+    Geolocation.getCurrentPosition().then((resp) => {
       this.userLat = resp.coords.latitude;
       this.userLong = resp.coords.longitude;
       this.initializeMap();
@@ -98,7 +98,7 @@ export class MapPage {
       if (!this.fromBooking){
         google.maps.event.addListener(marker, 'click', () => {
           this.selectedStore = this.stores[i];
-          Swal({
+          Swal.fire({
           title:'<span style="color:#f14c13">'+this.selectedStore.name+'<span>',
           imageUrl: this.selectedStore.photo,
           imageWidth: 400,

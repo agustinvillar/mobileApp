@@ -1,4 +1,3 @@
-import { MbscModule } from '@mobiscroll/angular';
 import { FormsModule } from '@angular/forms';
 import { NgModule } from '@angular/core';
 import { IonicApp, IonicModule } from 'ionic-angular';
@@ -49,7 +48,6 @@ import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
 import {CommonCodeProvider } from '../providers/commonCode/commonCode';
-import { Push } from '@ionic-native/push';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
@@ -172,7 +170,6 @@ export const firebaseConfig = {
   imports: [
     HttpModule,
     HttpClientModule,
-    MbscModule,
     FormsModule,
     BrowserModule,
     IonicModule.forRoot(MyApp, {
@@ -249,8 +246,6 @@ export const firebaseConfig = {
     AdminBookingCreatorPage
   ],
   providers: [
-    StatusBar,
-    SplashScreen,
     NewCategoryProvider,
     CategoryProvider,
     CategoryStoreProvider,
@@ -271,12 +266,6 @@ export const firebaseConfig = {
     ChatProvider,
     NotificationUserProvider,
     CommonCodeProvider,
-    Geolocation,
-    WheelSelector,
-    Push,
-    FCM,
-    BarcodeScanner,
-    Firebase,
     SettingsProvider,
     /* import services */
   ]
