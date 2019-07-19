@@ -5,6 +5,7 @@ import { User } from "../../models/user";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
+import { map } from 'rxjs/operators';
 
 @Injectable()
 export class PaymentProvider {
@@ -67,12 +68,12 @@ export class PaymentProvider {
   }
 
   all() {
-    return this.paymentCollection.snapshotChanges().map(actions => {
-      return actions.map(a => {
+    return this.paymentCollection.snapshotChanges().pipe(map(actions => {
+      return actions.map((a:any) => {
         const data = a.payload.doc.data() as Payment;
         const id = a.payload.doc.id;
         return {id, ...data};
       });
-    });
+    }));
   }
 }

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { NewCategory } from "../../models/newCategory";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Observable } from "rxjs/Observable";
+import { map } from 'rxjs/operators';
 
 /*
   Generated class for the CategoryProvider provider.
@@ -20,13 +21,13 @@ export class NewCategoryProvider {
 
   // get all categories
   all() {
-    return this.categoryCollection.snapshotChanges().map(actions => {
-      return actions.map(a => {
+    return this.categoryCollection.snapshotChanges().pipe(map(actions => {
+      return actions.map((a:any) => {
         const data = a.payload.doc.data() as NewCategory;
         const id = a.payload.doc.id;
         return {id, ...data};
       });
-    });
+    }));
   }
 
   // add  category

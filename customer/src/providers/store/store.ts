@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { Store } from "../../models/store";
+import { map } from 'rxjs/operators';
 
 
 
@@ -72,23 +73,23 @@ export class StoreProvider {
   }
 
   all() {
-    return this.afs.collection<Store>('stores/').snapshotChanges().map(actions => {
-      return actions.map(a => {
+    return this.afs.collection<Store>('stores/').snapshotChanges().pipe(map(actions => {
+      return actions.map((a:any) => {
         const data = a.payload.doc.data() as Store;
         const id = a.payload.doc.id;
         return {id, ...data};
       });
-    });
+    }));
   }
 
   subscribeToLastUpdated(){
-    return this.afs.collection<Store>('stores', ref => ref.orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
-      return actions.map(a => {
+    return this.afs.collection<Store>('stores', ref => ref.orderBy("updatedAt", "desc").limit(1)).snapshotChanges().pipe(map(actions => {
+      return actions.map((a:any) => {
         const data = a.payload.doc.data() as Store;
         const id = a.payload.doc.id;
         return {id, ...data};
       });
-    });
+    }));
   }
 
   setStoreAvailability(storeId: string, available: boolean) {

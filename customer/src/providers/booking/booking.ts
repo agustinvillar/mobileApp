@@ -5,6 +5,7 @@ import { CartStore } from '../../models/cart-store';
 import { Store } from '../../models/store';
 import moment from 'moment';
 import { BookingsCalendar } from '../../models/bookingsCalendar';
+import { map } from 'rxjs/operators';
 
 
 /*
@@ -40,13 +41,13 @@ export class BookingProvider {
 
   getBookingCalendarForDay(storeId,day,month,customerNumber){
     return this.afs.collection<BookingsCalendar>('bookingsCalendar',
-    ref => ref.where('storeId', '==', storeId).where('day', '==', day).where('month', '==', month).where('guestQty', '==', customerNumber)).snapshotChanges().pipe().map(actions => {
-      return actions.map(a =>  {
+    ref => ref.where('storeId', '==', storeId).where('day', '==', day).where('month', '==', month).where('guestQty', '==', customerNumber)).snapshotChanges().pipe(map(actions => {
+      return actions.map((a:any) =>  {
         const data = a.payload.doc.data() as BookingsCalendar;
         const id = a.payload.doc.id;
         return {id, ...data};
       });
-    });
+    }));
   }
 
 
@@ -154,13 +155,13 @@ export class BookingProvider {
     }
 
   all() {
-    return this.bookingCollection.snapshotChanges().map(actions => {
-      return actions.map(a =>  {
+    return this.bookingCollection.snapshotChanges().pipe(map(actions => {
+      return actions.map((a:any) =>  {
         const data = a.payload.doc.data() as Bookings;
         const id = a.payload.doc.id;
         return {id, ...data};
       });
-    });
+    }));
   }
 
 }

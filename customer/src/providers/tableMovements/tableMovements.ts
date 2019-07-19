@@ -44,7 +44,7 @@
 //   }
 //
 //   all() {
-//     return this.tableCollection.snapshotChanges().map(actions => {
+//     return this.tableCollection.(actions => {
 //       return actions.map(a =>  {
 //         const data = a.payload.doc.data() as tableNumber;
 //         const id = a.payload.doc.id;
