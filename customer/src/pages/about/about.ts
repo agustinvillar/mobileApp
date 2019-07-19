@@ -1,5 +1,5 @@
-import { Component } from '@angular/core/core';
-import { ViewChild } from '@angular/core/core';
+import { Component } from '@angular/core';
+import { ViewChild } from '@angular/core';
 import { Navbar } from 'ionic-angular';
 import { NavController,NavParams, AlertController, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
