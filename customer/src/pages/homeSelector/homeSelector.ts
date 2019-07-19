@@ -26,7 +26,7 @@ export class HomeSelectorPage {
     "assets/img/slider/reservaPlato.jpg"
   ];
 
-    @ViewChild('slides', {static:true}) slides: Slides;
+    @ViewChild('slides') slides: Slides;
   slidesImgIndex = 0;
   user: User;
   stores: any;

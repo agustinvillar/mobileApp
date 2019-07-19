@@ -8,24 +8,23 @@ export class MessagingProvider {
 
  userUid: any;
 
-  constructor(private firebase: Firebase,
-              public platform: Platform) {
+  constructor(public platform: Platform) {
   }
 
   initializeFirebase(userUid) {
     this.userUid = userUid;
     if (!this.platform.is("core")) {
-      this.firebase.subscribe("all");
+      Firebase.subscribe("all");
       this.platform.is('android') ? this.initializeFirebaseAndroid() : this.initializeFirebaseIOS();
     }
   }
 
   initializeFirebaseAndroid() {
-    this.firebase.getToken().then(token => {
+    Firebase.getToken().then(token => {
       // this.saveTokenToFirestore(token);
       console.log('token android= ' + JSON.stringify(token));
     });
-    this.firebase.onTokenRefresh().subscribe(token => {
+    Firebase.onTokenRefresh().subscribe(token => {
       // this.saveTokenToFirestore(token);
       console.log('token refresh android= ' + JSON.stringify(token));
     });
@@ -33,25 +32,25 @@ export class MessagingProvider {
   }
 
   initializeFirebaseIOS() {
-    this.firebase.grantPermission()
+    Firebase.grantPermission()
       .then(() => {
-        this.firebase.getToken().then(token => {
+        Firebase.getToken().then(token => {
           // this.saveTokenToFirestore(token);
           console.log('token ios= ' + JSON.stringify(token));
         });
-        this.firebase.onTokenRefresh().subscribe(token => {
+        Firebase.onTokenRefresh().subscribe(token => {
           // this.saveTokenToFirestore(token);
           console.log('token refresh ios= ' + JSON.stringify(token));
         });
         this.subscribeToPushNotifications();
       })
       .catch((error) => {
-        this.firebase.logError('push erro ios= ' + error);
+        Firebase.logError('push erro ios= ' + error);
       });
   }
 
   subscribeToPushNotifications() {
-    this.firebase.onNotificationOpen().subscribe((response) => {
+    Firebase.onNotificationOpen().subscribe((response) => {
       console.log('response push= ' + JSON.stringify(response));
       if (response.tap) {
         //Received while app in background (this should be the callback when a system notification is tapped)

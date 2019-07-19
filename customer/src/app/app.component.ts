@@ -30,7 +30,7 @@ import { AngularFireAuth } from 'angularfire2/auth';
 @Component({
   templateUrl: './app.html',
   queries: {
-    nav: new ViewChild('content', {static : true})
+    nav: new ViewChild('content')
   }
 })
 export class MyApp {

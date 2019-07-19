@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { ViewChild } from '@angular/core';
+import { Component } from '@angular/core/core';
+import { ViewChild } from '@angular/core/core';
 import { Navbar } from 'ionic-angular';
 import { NavController,NavParams, AlertController, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
@@ -21,7 +21,7 @@ declare var google: any;
 })
 
 export class AboutPage {
-  @ViewChild(Navbar, {static : true}) navBar: Navbar;
+  @ViewChild(Navbar) navBar: Navbar;
   user: any;
   store: any;
   cart: Cart;
