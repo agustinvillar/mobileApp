@@ -27,10 +27,7 @@ export class StoreProvider {
     
      this.all().take(1).subscribe( res => {
       this.storeCollection = res;
-      this.storeCollection = this.storeCollection.filter((resto) => {
-        return !resto.isEditing
-      });
-      this.allStores = this.storeCollection;
+      this.allStores = res.filter(s=>!s.isBlocked && !s.isEditing);
     });
     
   }
