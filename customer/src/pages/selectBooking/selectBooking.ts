@@ -75,7 +75,7 @@ export class SelectBookingPage {
   }
 
   deleteBooking(booking) {
-    if(booking.bookingState == 'cancelada'){
+    if(booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'){
       this.bookingsProvider.deleteBooking(booking.id);
     }else{
       let date = moment(booking.bookingDate);
@@ -96,11 +96,7 @@ export class SelectBookingPage {
           {
             text: 'Si',
             handler: data => {
-               this.bookingsProvider.getBookingCalendarForDay(booking.store.id, day, month,booking.guestQuantity).take(1).subscribe(res=>{
-                if(res && res[0]){
-                  this.cancelBookingTransaction(res[0],booking);
-                }
-              });
+              booking.bookingState = 'cancelada';
             }
           }
         ]
