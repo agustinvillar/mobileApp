@@ -65,7 +65,7 @@ export class AboutPage {
     }
 
     storeChecks(){
-      this.checkIfItsEditing(this.store);
+      this.checkIfItsEditing(this.store)
       this.canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store);
       
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes) && this.canIopen;
@@ -84,9 +84,8 @@ export class AboutPage {
         this.store.distanceFromUser = Number(this.financial(distanceCalulated));
       });
     }
-
     checkIfItsEditing(store){
-      if(store.isEditing){
+      if(store.isEditing || !store.inProduction || store.isBlocked){
         Swal({
           type: 'error',
           title: 'El restaurante esta en mantenimiento lo sentimos',
@@ -97,6 +96,7 @@ export class AboutPage {
         this.nav.setRoot(HomePage);
       }
     }
+
 
     checkStoreHasAvailability(){
       if(this.store.tables){

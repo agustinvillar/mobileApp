@@ -179,17 +179,17 @@ export class HomePage {
 
           });
           storeProvider.subscribeToLastUpdated().subscribe(snapshot => {
-
             let restoToAdd = snapshot[0];
-            this.loadValuesForStore(restoToAdd);
-            if (this.user.favorites != undefined && this.user.favorites.length > 0){
-               restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);
-            }
-            // categoryProvider.all(restoToAdd.id).subscribe(cats => restoToAdd.cats = cats);
-            storeProvider.addUpdateStoreToMemory(restoToAdd);
-            this.events.publish("restoUpdate", restoToAdd);
-            this.stores = storeProvider.getStoresFromMemory();
-            this.applyFilters();
+
+              this.loadValuesForStore(restoToAdd);
+              if (this.user.favorites != undefined && this.user.favorites.length > 0){
+                restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);
+              }
+              // categoryProvider.all(restoToAdd.id).subscribe(cats => restoToAdd.cats = cats);
+              storeProvider.addUpdateStoreToMemory(restoToAdd);
+              this.events.publish("restoUpdate", restoToAdd);
+              this.stores = storeProvider.getStoresFromMemory();
+              this.applyFilters();
           });
         
     }
@@ -808,7 +808,8 @@ export class HomePage {
       }
 
       applyFilters(){
-        this.storesInList = this.stores;
+        this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
+
         this.isFiltered();
         if(this.filterSingleCategory){
           this.filterBySingleCat();

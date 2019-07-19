@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams,AlertController } from 'ionic-angular';
+import { NavController,NavParams,AlertController, Events } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { CartProvider } from "../../providers/cart/cart";
@@ -13,6 +13,7 @@ declare let swal: any;
 import moment from 'moment';
 import { Table } from '../../models/table';
 import { UserProvider } from '../../providers/user/user';
+import { HomePage } from '../home/home';
 
 
 
@@ -48,47 +49,69 @@ export class TableOpeningPage {
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
   public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
-  ,public commonCodeProvider:CommonCodeProvider) {
+  ,public commonCodeProvider:CommonCodeProvider, public events: Events) {
 
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
     this.table = this.navParams.get('table');
     this.currentTable = this.table;
-    let now = moment();
-    let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
-    this.myDate = currentTime;
-    this.openTableClicked = false;
+  
+    this.events.subscribe("restoUpdate", (res)=> {
+      if(res.id == this.store){
+        this.store = res; 
+        this.checkIfItsEditing(this.store);
+        let now = moment();
+        let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
+        this.myDate = currentTime;
+        this.openTableClicked = false;
+    
+        this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+        if(this.store.secondShift){
+          this.isOpen =  (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses));
+        }
+        this.freeTables = storeProvider.getFreeTablesComplete(this.store);
+        this.tableOpenClicked= false;
+        this.simpleColumns = [
+        {
+          name: 'col1',
+          options: [
+            { text: '1', value: '1' },
+            { text: '2', value: '2' },
+            { text: '3', value: '3' },
+            { text: '4', value: '4' },
+            { text: '5', value: '5' },
+            { text: '6', value: '6' },
+            { text: '7', value: '7' },
+            { text: '8', value: '8' },
+            { text: '9', value: '9' },
+            { text: '10', value: '10' }
+          ]
+        }];
+        if (this.isOpen == false){
+          Swal({
+            title: 'El restaurante se encuentra cerrado!',
+            type: 'warning'
+          });
+        }
+        this.cart = this.cartProvider.get();
+    
+      }
+      this.events.unsubscribe("restoUpdate");
+    });
 
-    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
-    if(this.store.secondShift){
-      this.isOpen =  (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses));
-    }
-    this.freeTables = storeProvider.getFreeTablesComplete(this.store);
-    this.tableOpenClicked= false;
-    this.simpleColumns = [
-    {
-      name: 'col1',
-      options: [
-        { text: '1', value: '1' },
-        { text: '2', value: '2' },
-        { text: '3', value: '3' },
-        { text: '4', value: '4' },
-        { text: '5', value: '5' },
-        { text: '6', value: '6' },
-        { text: '7', value: '7' },
-        { text: '8', value: '8' },
-        { text: '9', value: '9' },
-        { text: '10', value: '10' }
-      ]
-    }];
-    if (this.isOpen == false){
+
+  }
+  checkIfItsEditing(store){
+    if(store.isEditing || !store.inProduction || store.isBlocked){
       Swal({
-        title: 'El restaurante se encuentra cerrado!',
-        type: 'warning'
+        type: 'error',
+        title: 'El restaurante esta en mantenimiento lo sentimos',
+        showConfirmButton: true,
+        confirmButtonColor: '#4abdac',
+        confirmButtonText: 'Ok',
       });
+      this.nav.setRoot(HomePage);
     }
-    this.cart = this.cartProvider.get();
-
   }
 
 

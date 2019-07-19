@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import moment from 'moment';
+declare let swal: any;
 
 
 /*
@@ -79,6 +80,8 @@ export class CommonCodeProvider {
     
     return (resultOpen> 0 && resultEnd >0) || (resultOpen2 > 0 && resultEnd2 > 0);
   }
+
+
 
   
 }
