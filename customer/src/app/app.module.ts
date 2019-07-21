@@ -31,6 +31,7 @@ import { CalendarModule } from "ion2-calendar";
 
 // import providers
 import { PaymentProvider } from "../providers/payment/payment";
+import { FcmService } from "../providers/fcm/fcm.service";
 import { CategoryProvider } from '../providers/category/category';
 import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore';
 import { ItemProvider } from '../providers/item/item';
@@ -250,6 +251,7 @@ export const firebaseConfig = {
   ],
   providers: [
     StatusBar,
+    FcmService,
     SplashScreen,
     NewCategoryProvider,
     CategoryProvider,

@@ -12,6 +12,7 @@ import Swal from 'sweetalert2'
 declare let swal: any;
 
 // import provider
+import { FcmService } from "../providers/fcm/fcm.service";
 import { UserProvider } from "../providers/user/user";
 import { MessagingProvider } from "../providers/messagingProvider";
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
@@ -97,11 +98,12 @@ export class MyApp {
   constructor(public platform: Platform, statusBar: StatusBar, public alertCtrl: AlertController, public splashScreen: SplashScreen,
     public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
     public push: Push, public firebase: Firebase, public toastCtrl: ToastController, public msgService: MessagingProvider,
-    private menuCtrl: MenuController, public events: Events, public settingsProvider: SettingsProvider) {
+    private menuCtrl: MenuController, public events: Events, public settingsProvider: SettingsProvider,  private fcm: FcmService,) {
     platform.ready().then(() => {
       this.isLoggedIn = false;
       statusBar.styleDefault();
-      splashScreen.hide();
+      this.splashScreen.hide();
+      this.notificationSetup();
       // check for auth status
       this.isShowing = false;
       this.firstLoad = true;
@@ -323,5 +325,25 @@ export class MyApp {
     if (this.notiSubcriber) {
       this.notiSubcriber.unsubscribe();
     }
+  }
+
+  private async presentToast(message) {
+    const toast = await this.toastCtrl.create({
+      message,
+      duration: 3000
+    });
+    toast.present();
+  }
+
+  private notificationSetup() {
+    this.fcm.getToken();
+    this.fcm.onNotifications().subscribe(
+      (msg) => {
+        if (this.platform.is('ios')) {
+          this.presentToast(msg.aps.alert);
+        } else {
+          this.presentToast(msg.body);
+        }
+      });
   }
 }
