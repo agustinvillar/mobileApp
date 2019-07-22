@@ -97,6 +97,7 @@ export class SelectBookingPage {
             text: 'Si',
             handler: data => {
               booking.bookingState = 'cancelada';
+              this.bookingsProvider.update(booking);
             }
           }
         ]
