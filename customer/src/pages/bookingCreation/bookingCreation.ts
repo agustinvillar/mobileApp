@@ -174,8 +174,6 @@ export class BookingCreationPage {
           }
         
         })
-     
-
   }
   
   getHoursFromDataBase(){
@@ -213,6 +211,9 @@ export class BookingCreationPage {
             }
           }
         }
+        this.bookingHours = this.bookingHours.filter( e => {
+          return this.bookingsProvider.getIfTimeFits(this.store,e.hour,res[0]);
+        });
         if(this.bookingHours.length==0){
           this.bookingListFlag = false;
           this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
@@ -297,6 +298,9 @@ export class BookingCreationPage {
             return t.get(documentReference.ref)
               .then(doc => {
                  const calendar = doc.data();
+                //  this.bookingHours.filter( e => {
+                //   return this.bookingsProvider.getIfTimeFits(store,e.hour,calendar);
+                // });
                  let intervals = this.bookingsProvider.getIntervalsToUpdate(store, time, calendar);
 
                   if(intervals){
