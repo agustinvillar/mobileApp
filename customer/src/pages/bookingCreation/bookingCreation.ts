@@ -332,7 +332,7 @@ export class BookingCreationPage {
         if(err == "reservado"){
             Swal({
                 type: 'error',
-                 title: 'Lo sentimos, el horario ya fue reservado',
+                 title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
                  showConfirmButton: false,
                  timer:1200
                });              
