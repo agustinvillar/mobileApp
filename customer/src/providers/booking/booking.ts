@@ -243,12 +243,12 @@ export class BookingProvider {
     if(!store.stay || store.stay<=0){
       store.stay = 30;
     }
-    let amountOfIntervals = (store.stay/15)+1;
+    let amountOfIntervals = (store.stay/15);
     let posStart= this.evaluateIntervalCaseReturnPos(store,time);
     let posEnd = posStart + amountOfIntervals;
     let flag = true;
     if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
-      for(let i = posStart; i<=posEnd; i++){
+      for(let i = posStart; i<posEnd; i++){
         if(cal.intervals[i].qty<=0){
           return false;
         }
