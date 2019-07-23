@@ -1,0 +1,67 @@
+<!--
+  Generated template for the ModalOrderPage page.
+
+  See http://ionicframework.com/docs/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar color="primary">
+    <ion-buttons>
+      <button (click)="dismiss()" style="background-color: transparent;">
+        <ion-icon class="text-3x" style="background-color:transparent;" color="white" name="close-circle"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+    <div class="card light-bg" margin-top>
+        <div class="card-header text-1xPrimary" padding> {{ currentTA.store.name }}
+          <!-- <span class="pull-left text-1xPrimary" ion-text >{{ order.store.name }} &nbsp;</span> -->
+          <div>
+            <span class="pull-left" ion-text color="light-dark">Orden Id: {{ currentTA.orderNumber }} &nbsp;</span>
+            <ion-badge color="{{ currentTA.status }}">{{ currentTA.status }}</ion-badge>
+          </div>
+          <span class="pull-left" ion-text color="light-dark" *ngIf="currentTA.address != 'Take Away'">Fecha: {{ currentTA.createdAt | date: 'y/MM/d H:mm'}}</span>
+          <span class="pull-left" ion-text color="light-dark" *ngIf="currentTA.address == 'Take Away'">Take Away &bull; Retira: {{ currentTA.takeAwayHour }}</span>
+        </div>
+    
+        <ion-list class="list-full-border" margin-top>
+          <ion-item class="product" *ngFor="let item of currentTA.items; let i = index">
+            <ion-thumbnail item-left>
+              <img class = "circle" src="{{ item.thumbnail }}">
+            </ion-thumbnail>
+            <!--item's information-->
+            <div>
+              <div text-wrap class="text-1xPrimary">{{ item.name }}</div>
+              <div class="text-orderSm" *ngFor="let variation of item.variations, let i = index">
+                <div ion-text color="light-dark" *ngIf="i > 0">,</div>
+                <span class="pull-left" ion-text color="light-dark">{{ variation.name }}</span>
+              </div>
+              <div class="text-orderSm" *ngIf="item.size">
+                <span class="pull-left" ion-text color="light-dark">{{ item.size.name }}</span>
+              </div>
+              <div padding-bottom>
+                <span class="pull-right text-08Gray">${{ item.price }} x {{ item.quantity }}</span>
+                <div class="clear"></div>
+              </div>
+            </div>
+    
+          </ion-item>
+        </ion-list>
+    
+        <div class="card-footer" padding style ="padding-top: 0px;">
+          <div>
+            <span class="pull-left" ion-text color="light-dark">Total</span>
+            <span *ngIf="currentTA.status == 'cancelado'" class="pull-right text-1xPrimary" ion-text color="primary">Cancelado</span>
+            <span *ngIf="currentTA.status != 'cancelado'" class="pull-right text-1xPrimary" ion-text color="primary">${{ currentTA.total }}</span>
+            <div class="clear"></div>
+          </div>
+    
+          <!-- Go to order review page -->
+        </div>
+      </div>
+</ion-content>

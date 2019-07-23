@@ -34,6 +34,7 @@ import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { OrderProvider } from '../../providers/order/order';
 import { Order } from '../../models/order';
 import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
+import { ModalOrderPage } from '../modal-order/modal-order';
 
 /*
 Generated class for the LoginPage page.
@@ -990,22 +991,27 @@ export class HomePage {
         if(this.daynow == this.tanow && hours > -12){
           this.arrayTakeAway.push(this.currentTA[i]);
           this.arrayTakeAway.sort(function (a,b){
-            if (a.madeAt > b.madeAt){
+            if (a.takeAwayHour > b.takeAwayHour){
               return 1;
             }
-            if(a.madeAt < b.madeAt){
+            if(a.takeAwayHour < b.takeAwayHour){
               return -1;
             }
             return 0;
           })
       }
+
     }
         if(this.currentTA[i].status=="servido"){
-          if(this.daynow == this.tanow && hours > -1.5){
+          if(this.daynow == this.tanow && hours > -1){
             this.arrayTakeAway.push(this.currentTA[i]);
         }
         }
   }
+  }
+  viewOrder(order){
+    let modal = this.modalCtrl.create(ModalOrderPage, {order: order});
+    modal.present();
   }
 
 }

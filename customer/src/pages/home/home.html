@@ -132,7 +132,7 @@ Ionic pages and navigation.
 <div class="divblanco" *ngIf="didTakeAway">
   <div *ngIf="arrayTakeAway.length > 1">
   <ion-scroll class="otherscroll" scrollX>
-  <ion-card class="takeAway" *ngFor="let currentTA of arrayTakeAway">
+  <ion-card class="takeAway" *ngFor="let currentTA of arrayTakeAway" (click)="viewOrder(currentTA)">
     <ion-card-header>
       <ion-card-title class="tatitulo" style="background-color: transparent; border: 1px solid rgb(179, 179, 0); color: rgb(179, 179, 0)" *ngIf="currentTA.status == 'pendiente'">TakeAway Pendiente de Aprobacion</ion-card-title>
       <ion-card-title class="tatitulo" style="background-color: transparent; border: 1px solid blue; color: blue" *ngIf="currentTA.status == 'preparando'">Tu TakeAway esta siendo preparado</ion-card-title>

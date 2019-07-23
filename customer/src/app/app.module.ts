@@ -49,6 +49,7 @@ import { Push } from '@ionic-native/push';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
+import { ModalOrderPage } from '../pages/modal-order/modal-order';
 import { AdminBookingCreatorPage } from '../pages/adminBookingCreator/adminBookingCreator';
 import { AboutTAPage } from '../pages/aboutTA/aboutTA';
 import { AddressPage } from '../pages/address/address';
@@ -118,6 +119,7 @@ export const firebaseConfig = {
     AboutTAPage,
     AddressPage,
     CartPage,
+    ModalOrderPage,
     SelectBookingPage,
     BookingOpeningPage,
     BookingCreationPage,
@@ -191,6 +193,7 @@ export const firebaseConfig = {
   entryComponents: [
     MyApp,
     AboutPage,
+    ModalOrderPage,
     AboutTAPage,
     AddressPage,
     CartPage,
