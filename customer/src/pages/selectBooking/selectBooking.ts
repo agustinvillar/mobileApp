@@ -33,10 +33,6 @@ export class SelectBookingPage {
   // list of restaurant
   stores: any;
   user: any;
-  hided: boolean = true;
-  hided2: boolean = true;
-  hided3: boolean = true;
-  hided4: boolean = true;
   tablesOpened: Array<TableOpening>;
 
   constructor(public afs: AngularFirestore,public nav: NavController, public bookingsProvider: BookingProvider,public alertController: AlertController,
@@ -161,39 +157,5 @@ export class SelectBookingPage {
     store = await this.storeProvider.getStoreAsync(storeId);
     store = await store.data();
     this.nav.push(CategoriesPage, {store: store, isBooking: true, isTakeAway: true, bookingRef: bookingId });
-  }
-
-  hide1(){
-    if(this.hided == false){
-      this.hided = !this.hided;
-    }
-    if(this.hided){
-      this.hided = !this.hided;
-    }
-    console.log('aaaaaaaaaaaaaa', this.hided);
-  }
-  hide2(){
-    if(this.hided2 == false){
-      this.hided2 = true;
-    }
-    if(this.hided2){
-      this.hided2 = false;
-    };
-  }
-  hide3(){
-    if(this.hided3 == false){
-      this.hided3 = true;
-    }
-    if(this.hided3){
-      this.hided3 = false;
-    }
-  }
-  hide4(){
-    if(this.hided4 == false){
-      this.hided4 = true;
-    }
-    if(this.hided4){
-      this.hided4 = false;
-    }
   }
 }

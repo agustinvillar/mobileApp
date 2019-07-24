@@ -20,9 +20,9 @@
       </div>
     </ion-row>
   </ion-grid>
-  <button *ngIf="hided == false" ion-button (click)="hide1()">Mostrar Creados</button>
-  <button *ngIf="hided" ion-button (click)="hide1()">Ocultar Creados</button>
-  <div *ngIf="hided1">
+  <button *ngIf="hided == undefined || hided == false" ion-button (click)="hided = true">Mostrar Creados</button>
+  <button *ngIf="hided == true" ion-button (click)="hided = false">Ocultar Creados</button>
+  <div *ngIf="hided">
   <ion-list class="list-full-border" *ngIf="bookings?.length !== 0" no-margin>
       <ion-item-sliding *ngFor="let booking of bookings" style ="padding-left: 0px;padding-right: 0px;">
       <ion-item *ngIf="booking.bookingState == 'creada'">
@@ -58,8 +58,9 @@
       </ion-item-sliding>
   </ion-list>
 </div>
-<button *ngIf="hided2 == false" ion-button (click)="hide2()">Mostrar Aceptados</button>
-<button *ngIf="hided2" ion-button (click)="hide2()">Ocultar Aceptados</button>
+<br>
+<button *ngIf="hided2 == false || hided2 == undefined" ion-button (click)="hided2 = true">Mostrar Aceptados</button>
+<button *ngIf="hided2 == true" ion-button (click)="hided2 = false">Ocultar Aceptados</button>
 <div *ngIf="hided2">
   <ion-list class="list-full-border" *ngIf="bookings?.length !== 0" no-margin>
     <ion-item-sliding *ngFor="let booking of bookings" style ="padding-left: 0px;padding-right: 0px;">
@@ -96,8 +97,9 @@
     </ion-item-sliding>
   </ion-list>
   </div>
-  <button *ngIf="hided3 == false" ion-button (click)="hide3()">Mostrar Cancelados</button>
-  <button *ngIf="hided3" ion-button (click)="hide3()">Ocultar Cancelados</button>
+  <br>
+  <button *ngIf="hided3 == false || hided3 == undefined" ion-button (click)="hided3 = true">Mostrar Cancelados</button>
+  <button *ngIf="hided3 == true" ion-button (click)="hided3 = false">Ocultar Cancelados</button>
   <div *ngIf="hided3">
   <ion-list class="list-full-border" *ngIf="bookings?.length !== 0" no-margin>
     <ion-item-sliding *ngFor="let booking of bookings" style ="padding-left: 0px;padding-right: 0px;">
@@ -134,8 +136,9 @@
     </ion-item-sliding>
   </ion-list>
   </div>
-  <button *ngIf="hided4 == false" ion-button (click)="hide4()">Mostrar Caducados</button>
-  <button *ngIf="hided4" ion-button (click)="hide4()">Ocultar Caducados</button>
+  <br>
+  <button *ngIf="hided4 == false || hided4 == undefined" ion-button (click)="hided4 = true">Mostrar Caducados</button>
+  <button *ngIf="hided4 == true" ion-button (click)="hided4 = false">Ocultar Caducados</button>
   <div *ngIf="hided4">
   <ion-list class="list-full-border" *ngIf="bookings?.length !== 0" no-margin>
     <ion-item-sliding *ngFor="let booking of bookings" style ="padding-left: 0px;padding-right: 0px;">
