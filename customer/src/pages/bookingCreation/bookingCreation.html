@@ -79,7 +79,9 @@
             <ion-item *ngIf="bookingListFlag">
                 <button ion-button solid color="primary" style="background-color: orangered" *ngIf="showMore == undefined || showMore == false" (click)="showMore = true">Mostrar Mas Horarios</button>
                 <button ion-button solid color="primary" style="background-color: orangered;" *ngIf="showMore == true" (click)="showMore = false">Mostrar Menos Horarios</button>
-              <ion-row class = "foodRow">
+                <p class = "text-1xPrimary" style="right:0px;margin-top: 15px; text-align:right; color: orangered; font-size: 15px;">Hora Seleccionada: {{ selectedHour }}</p>
+                <ion-row class = "foodRow">
+                
                 <ion-col col-4 *ngFor="let hour of bookingHours | slice:0:13">
                   <button ion-button outline color="primary" *ngIf="hour.hour!=selectedHour"(click)="selectHour(hour.hour)">{{ hour.hour }} hrs</button>
                   <button ion-button solid color="primary" *ngIf="hour.hour==selectedHour" (click)="selectHour(hour.hour)">{{ hour.hour }} hrs</button>
