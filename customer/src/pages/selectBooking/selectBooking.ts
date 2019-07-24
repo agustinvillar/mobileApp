@@ -15,6 +15,7 @@ import moment from 'moment';
 import { BookingsCalendar } from '../../models/bookingsCalendar';
 import { AngularFirestore } from 'angularfire2/firestore';
 import * as firebase from 'firebase';
+import Swal from 'sweetalert2'
 
 
 /*
@@ -75,47 +76,57 @@ export class SelectBookingPage {
   }
 
   deleteBooking(booking) {
-    if(booking.bookingState == 'cancelada'){
-      this.bookingsProvider.deleteBooking(booking.id);
-    }else{
-      let date = moment(booking.bookingDate);
-      let day = date.date();
-  
-       let month = date.month()+1;
-      let alert = this.alertController.create({
-        title: 'Cancelar Reserva',
-        subTitle: 'Estás seguro de cancelar ésta reserva?',
-        message: 'Recuerda que algunos restaurantes podrían cobrar costos por cancelar reservas aceptadas',
-        buttons: [
-          {
-            text: 'No',
-            handler: data => {
-              console.log('Cancel clicked');
-            }
-          },
-          {
-            text: 'Si',
-            handler: data => {
-               this.bookingsProvider.getBookingCalendarForDay(booking.store.id, day, month,booking.guestQuantity).take(1).subscribe(res=>{
-                if(res && res[0]){
-                  this.cancelBookingTransaction(res[0],booking);
+    this.storeProvider.get(booking.store.id).subscribe(res => {
+      if(res.isEditing){
+        Swal({
+          type: 'error',
+          title: 'Oops',
+          html: 'El restaurante esta en mantenimiento, intente nuevamente en unos minutos',
+          showConfirmButton: true,
+          confirmButtonColor: '#4abdac',
+          confirmButtonText: 'Ok',
+        });
+      }else{
+        if(booking.bookingState == 'cancelada'){
+          this.bookingsProvider.deleteBooking(booking.id);
+        }else{
+          let date = moment(booking.bookingDate);
+          let day = date.date();
+      
+           let month = date.month()+1;
+          let alert = this.alertController.create({
+            title: 'Cancelar Reserva',
+            subTitle: 'Estás seguro de cancelar ésta reserva?',
+            message: 'Recuerda que algunos restaurantes podrían cobrar costos por cancelar reservas aceptadas',
+            buttons: [
+              {
+                text: 'No',
+                handler: data => {
+                  console.log('Cancel clicked');
                 }
-              });
-            }
-          }
-        ]
-      });
-      alert.present();
-    }
+              },
+              {
+                text: 'Si',
+                handler: data => {
+                   this.bookingsProvider.getBookingCalendarForDay(booking.store.id, day, month,booking.guestQuantity).take(1).subscribe(res=>{
+                    if(res && res[0]){
+                      this.cancelBookingTransaction(res[0],booking);
+                    }
+                  });
+                }
+              }
+            ]
+          });
+          alert.present();
+        }
+      }
+    });
   }
   
     cancelBookingTransaction(cal, booking){
-
      const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + cal.id);
-
         // running the transaction
            firebase.firestore().runTransaction(t => {
-
                           // returning the transaction function
             return t.get(documentReference.ref)
               .then(doc => {
