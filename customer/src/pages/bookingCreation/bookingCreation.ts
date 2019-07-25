@@ -11,6 +11,8 @@ import { BookingsCalendar } from '../../models/bookingsCalendar';
 declare let swal: any;
 import * as firebase from 'firebase';
 import { AngularFirestore } from 'angularfire2/firestore';
+import { User } from '../../models/user';
+import { UserProvider } from '../../providers/user/user';
 
 /*
  Generated class for the LoginPage page.
@@ -31,6 +33,7 @@ export class BookingCreationPage {
   bookingListFlag:boolean;
   myDate: any;
   nextMonth:string;
+  user: User;
   store: any;
   isOpen : boolean = true;
   selectedDate : any;
@@ -49,8 +52,10 @@ export class BookingCreationPage {
   openText: string;
 
   constructor(public afs: AngularFirestore,public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
-      public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController, public modalCtrl: ModalController,public commonCodeProvider:CommonCodeProvider) {
+      public bookingsProvider: BookingProvider,public loadingCtrl: LoadingController, public modalCtrl: ModalController,public commonCodeProvider:CommonCodeProvider,
+      public userProvider: UserProvider) {
 
+    this.user = this.userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
@@ -225,7 +230,25 @@ export class BookingCreationPage {
       });
       return alert.present();
     }
+    if(this.user.bookingDebt.active){
 
+      Swal({
+        type: 'info',
+        title: 'Deuda Encontrada',
+        html: 'Tiene una deuda pendiente de' + this.user.bookingDebt.debt +'$. Para poder continuar se le cobrará este monto'+
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed">' + 'Continuar' + '</button>' +
+        '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen" >' + 'Cancelar Orden' + '</button><br></div>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn4 = document.getElementById("btnGiveOptionsCancel");
+      btn4.addEventListener("click", (e:Event) => {
+        Swal.close();
+      });
+      let btn3 = document.getElementById("btnGiveOptionsOk");
+      btn3.addEventListener("click", (e:Event) => {
+        this.user.bookingDebt.debt = 0;
+        this.userProvider.update(this.user);
     Swal({
       title: 'Confirmar Reserva?',
     //  html: "",
@@ -242,7 +265,7 @@ export class BookingCreationPage {
       showCancelButton: false,
       showConfirmButton: false,
     });
-
+  });
     let btn = document.getElementById("btnCreateBookingOk");
     btn.addEventListener("click", (e:Event) => {
       Swal.close();
@@ -254,7 +277,7 @@ export class BookingCreationPage {
       Swal.close();
     });
   }
-
+    }
   setOpenHours(open,close)
   {
     let auxArray = [];

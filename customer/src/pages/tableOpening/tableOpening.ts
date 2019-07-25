@@ -13,6 +13,7 @@ declare let swal: any;
 import moment from 'moment';
 import { Table } from '../../models/table';
 import { UserProvider } from '../../providers/user/user';
+import { User } from '../../models/user';
 
 
 
@@ -35,6 +36,7 @@ export class TableOpeningPage {
   // working days
   table: Table;
   myDate: any;
+  user: User;
   store: any;
   isOpen : boolean = true;
   customberObservations: string = "";
@@ -50,6 +52,7 @@ export class TableOpeningPage {
   public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
   ,public commonCodeProvider:CommonCodeProvider) {
 
+    this.user = this.userProvider.getCurrentUser();
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
     this.table = this.navParams.get('table');
@@ -108,6 +111,19 @@ export class TableOpeningPage {
   }
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store){
+    if(this.user.bookingDebt.active){
+
+      Swal({
+        type: 'info',
+        title: 'Deuda Encontrada',
+        html: 'Tiene una deuda pendiente de' + this.user.bookingDebt.debt +'$'+
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed">' + 'Continuar' + '</button>' +
+        '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen" >' + 'Cancelar Orden' + '</button><br></div>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn3 = document.getElementById("btnGiveOptionsOk");
+      btn3.addEventListener("click", (e:Event) => {
       if(this.cartProvider.calculateItemsCount()>0){
         Swal({
             title: "Abrir Mesa?",
@@ -120,6 +136,8 @@ export class TableOpeningPage {
         });
         let btn = document.getElementById("btncheckCartOk");
         btn.addEventListener("click", (e:Event) => {
+          this.user.bookingDebt.debt = 0;
+          this.userProvider.update(this.user);
           Swal.close();
           this.cartProvider.emptyCart();
           for  (let i = 0; i < this.cart.stores.length ; i++){
@@ -133,11 +151,16 @@ export class TableOpeningPage {
           this.nav.setRoot(CartPage);
         });
         
-      }else{
+      } else{
         this.openTable(store);
       }
-}
-
+    });
+    let btn4 = document.getElementById("btnGiveOptionsCancel");
+    btn4.addEventListener("click", (e:Event) => {
+      Swal.close();
+    });
+  }
+  }
   // shows resto details
   openTable(store) {
      if(this.currentTable){
