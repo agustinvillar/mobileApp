@@ -100,7 +100,7 @@ export class CheckoutPage {
     try{ 
       this.address = ""+this.tableOpening.tableNumber;
       totalToPay += Number(this.cart.total);
-      this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined);
+      this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined, false, null, null, this.tableOpening.userName);
       this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay);
     }catch(err){
       console.log("mi error al agregar orden", err);

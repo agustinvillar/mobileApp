@@ -27,23 +27,12 @@
   <div style="text-align: center; color:orangered;" >
       <span  text-right style="text-align: center; font-size: 1em ; color:primary;" *ngIf="host">Administrador de la mesa</span>
   </div >
-  <div style="text-align: center; color:orangered;" *ngIf="tableOpeningFamily.tableOpenings.length>1"  style="margin-bottom: 5%;">
-    <div *ngFor="let op of tableOpeningFamily.tableOpenings" >
-        <ion-chip *ngIf="op.userId != tableOpeningFamily.hostUserId && !op.closed" style="background-color:transparent; border:1px solid orangered; float:right; margin-right:5%;" outline
-        item-end>
-       <ion-label style="color:orangered">{{op.userName}}</ion-label>
-     </ion-chip>
-           <ion-chip *ngIf="op.userId == tableOpeningFamily.hostUserId && !op.closed" style="background-color:transparent; border:2px solid orangered; float:right; margin-right:5%;" outline
-        item-end>
-       <ion-label style="color:orangered">{{op.userName}}</ion-label>
-     </ion-chip>
-    </div>
-</div >
   <div class="card-footer" padding>
       <button ion-button block outline (click)="editOrder()">Ver Comidas</button>
       <button ion-button block outline (click)="goToCart()">Completar Pedido</button>
       <br>
       <button *ngIf="host" ion-button block outline (click)="shareTableQR()">Compartir la mesa</button>
+      <button *ngIf="host && tableOpeningFamily.tableOpenings.length>1" ion-button block outline (click)="seeGuests()">Ver invitados</button>
       <button ion-button block outline (click)="mozo()">Solicitar Mozo</button>
       <button ion-button block outline (click)="closeTable()">Cerrar Mesa</button>
     </div>

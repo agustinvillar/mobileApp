@@ -146,6 +146,7 @@ export class CheckoutTAPage {
         let takeAwayOpening = new TakeAwayOpening();
         takeAwayOpening.userId= this.userId;
         takeAwayOpening.storeId= this.store.id;
+        takeAwayOpening.userName = this.userProvider.getCurrentUser().name;
         takeAwayOpening.observations= this.guestComment;
         takeAwayOpening.takeAwayHour= this.orderHour;
         takeAwayOpening.extras= [];

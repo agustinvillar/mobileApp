@@ -18,6 +18,7 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ShareTablePage } from '../shareTable/shareTable';
 import { CloseTablePage } from '../closeTable/closeTable';
 import { CartProvider } from '../../providers/cart/cart';
+import { ModalGuestsPage } from '../modalGuests/modalGuests';
 declare let swal: any;
 
 
@@ -148,8 +149,8 @@ export class TableOpeningLandingPage {
     this.nav.push(CategoriesPage, {store: this.store, isTakeAway: false, tableOpeningFamily: this.tableOpeningFamily});
   }
 
-  closeTableHost(){
-   
+  seeGuests(){
+    this.nav.push(ModalGuestsPage, {tableOpeningFamily: this.tableOpeningFamily});
   }
 
   closeTable(){
