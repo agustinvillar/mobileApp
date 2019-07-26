@@ -165,25 +165,27 @@ export class TableOpeningLandingPage {
       if(this.countNotServed>0){
         Swal({
           type: 'warning',
-          title: 'Alguno de sus pedidos no ha sido servidos aún.',
-          showCancelButton: true,
-          showConfirmButton: true,
-          reverseButtons: true,
-          cancelButtonText: 'Cancelar',
-          cancelButtonColor: '#f14c13',
-          confirmButtonColor: '#4abdac',
-          confirmButtonText: 'Continuar',
-        }).then((result) => {
-          if(result.value){
+          title:'Alguno de sus pedidos no ha sido servidos aún!',
+          html:'Si continua se cancelea'+
+            '<br><br><div class="swalButtonContainer"><button id="btncheckCartCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+            '<button id="btncheckCartOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar' + '</button><br></div>',
+            showCancelButton: false,
+            showConfirmButton: false
+          });
+          let btn = document.getElementById("btncheckCartOk");
+          btn.addEventListener("click", (e:Event) => {
+            Swal.close();
             if(this.countTotalOrders!=this.countNotServed){
-             this.cancelPendingOrders();
-             this.presentCloseTableQuestionSwal();
-            }else{
-             this.cancelPendingOrders();
-             this.presentNoConsumptionSwal();
-            }
-          }
-        });
+              this.presentCloseTableQuestionSwal();
+             }else{
+              this.presentNoConsumptionSwal();
+             }
+          });
+          let btn2 = document.getElementById("btncheckCartCancel");
+          btn2.addEventListener("click", (e:Event) =>  {
+            Swal.close();
+          });
+        
       }else{
         if(this.countTotalOrders){
          this.presentCloseTableQuestionSwal();
@@ -227,6 +229,7 @@ checkIfPendingOrders(tableOpening:TableOpening){
       confirmButtonText: 'Cerrar Mesa',
     }).then((result) => {
       if(result.value){
+        this.cancelPendingOrders();
         this.nav.setRoot(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened, tableFamily:this.tableOpeningFamily});
       }
     });
