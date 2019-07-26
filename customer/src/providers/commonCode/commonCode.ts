@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 
+
 /*
   Generated class for the ChatProvider provider.
 
@@ -37,6 +38,9 @@ export class CommonCodeProvider {
         let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
         let beginningTime = moment(open,"HH:mm");
         let endTime = moment(closes,"HH:mm");
+        if(endTime.isBefore(beginningTime)){
+          endTime.add(1,"day");
+        }
         let currentTime = moment(currentTimeString,"HH:mm");
         return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
     }
@@ -75,4 +79,6 @@ export class CommonCodeProvider {
     
     return (resultOpen> 0 && resultEnd >0) || (resultOpen2 > 0 && resultEnd2 > 0);
   }
+
+  
 }

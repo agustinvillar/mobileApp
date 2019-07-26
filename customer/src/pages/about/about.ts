@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar } from 'ionic-angular';
+import { Navbar, Events } from 'ionic-angular';
 import { NavController,NavParams, AlertController, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
@@ -12,7 +12,11 @@ import { MapPage } from '../map/map';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
 import { Geolocation} from '@ionic-native/geolocation';
 import Swal from 'sweetalert2'
+import { HomePage } from '../home/home';
+declare let swal: any;
+import { Store } from '../../models/store';
 declare var google: any;
+
 
 
 @Component({
@@ -23,7 +27,7 @@ declare var google: any;
 export class AboutPage {
   @ViewChild(Navbar) navBar: Navbar;
   user: any;
-  store: any;
+  store: Store;
   cart: Cart;
   isOpen : boolean = true;
   canIopen: boolean = false;
@@ -41,19 +45,35 @@ export class AboutPage {
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,
     public alertCtrl: AlertController,private geolocation: Geolocation, 
     public cartProvider: CartProvider, public userProvider: UserProvider
-    ,public commonCodeProvider:CommonCodeProvider) {
+    ,public commonCodeProvider:CommonCodeProvider, private events:Events) {
       this.store = this.navParams.get('store');
+      this.events.subscribe("restoUpdate", (res)=> {
+        if(res.id == this.store.id){
+          this.store = res; 
+          this.storeChecks();
+        }
+        this.events.unsubscribe("restoUpdate");
+      });
+
       this.user = this.navParams.get('user');
       if (this.user == null || this.user == undefined){
       this.user = userProvider.getCurrentUser();
       }
       this.cart = this.cartProvider.get();
+      this.storeChecks();
+      
+    }
 
+    storeChecks(){
+      this.checkIfItsEditing(this.store);
       this.canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store);
+      
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes) && this.canIopen;
+      console.log(this.isOpen);
       if(this.store.secondShift){
         this.isOpen =  (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses)) && this.canIopen;
       }
+      this.store.hasAvailability = this.checkStoreHasAvailability();
       this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
       this.checkTakeAwayAvailability();
 
@@ -61,11 +81,33 @@ export class AboutPage {
         let lat = resp.coords.latitude;
         let long = resp.coords.longitude;
         let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
-        this.store.distanceFromUser = this.financial(distanceCalulated);
+        this.store.distanceFromUser = Number(this.financial(distanceCalulated));
       });
     }
 
-  
+    checkIfItsEditing(store){
+      if(store.isEditing){
+        Swal({
+          type: 'error',
+          title: 'El restaurante esta en mantenimiento lo sentimos',
+          showConfirmButton: true,
+          confirmButtonColor: '#4abdac',
+          confirmButtonText: 'Ok',
+        });
+        this.nav.setRoot(HomePage);
+      }
+    }
+
+    checkStoreHasAvailability(){
+      if(this.store.tables){
+        for(let table of this.store.tables){
+          if(!table.isBusy){
+            return true;
+          }
+        } 
+      }
+      return false;
+    }
 
   bookmark(){
     if (this.store.isFav){
@@ -232,7 +274,7 @@ giveOptions(store){
       let lat = resp.coords.latitude;
       let long = resp.coords.longitude;
       let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
-      this.store.distanceFromUser = this.financial(distanceCalulated);
+      this.store.distanceFromUser = Number(this.financial(distanceCalulated));
 
     });
     setTimeout(() => {

@@ -27,8 +27,9 @@ export class StoreProvider {
     
      this.all().take(1).subscribe( res => {
       this.storeCollection = res;
-      this.allStores = res;
+      this.allStores = res.filter(s=>!s.isBlocked && !s.isEditing);
     });
+    
   }
   
     setCurrentStore(store:Store){
@@ -43,8 +44,11 @@ export class StoreProvider {
     this.allStores= this.allStores.filter((store) => {
       return store.id != storeUpdate.id;
     });
-    this.allStores.push(storeUpdate);
+    if(!storeUpdate.isEditing){
+      this.allStores.push(storeUpdate);
+    }
   }
+   
 
   getStoresFromMemory(){
     return this.allStores;

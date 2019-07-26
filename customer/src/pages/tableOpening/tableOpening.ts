@@ -16,6 +16,7 @@ import { UserProvider } from '../../providers/user/user';
 import firebase from 'firebase';
 import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
+import { User } from '../../models/user';
 
 
 
@@ -32,6 +33,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 })
 export class TableOpeningPage {
   userId: string;
+  user:User;
   currentTable : any;
   customerNumber : any;
   cart: Cart;
@@ -53,7 +55,9 @@ export class TableOpeningPage {
   public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
   ,public commonCodeProvider:CommonCodeProvider) {
 
+
     this.userId = tableProvider.getUserId();
+    this.user = this.userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
     this.table = this.navParams.get('table');
     this.currentTable = this.table;
@@ -189,6 +193,7 @@ openTableTransaction(tableOpening){
       let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
       let tableOpening = new TableOpening();
         tableOpening.userId= this.userId;
+        tableOpening.userName = this.user.name;
         tableOpening.storeId= store.id;
         tableOpening.bookingId= '';
         tableOpening.tableNumber= this.currentTable.numberId;
