@@ -128,10 +128,9 @@ export class CheckoutTAPage {
       this.loading = this.loadingCtrl.create({
         content: "Cargando...",
         dismissOnPageChange: true,
-      })
+      });
       this.loading.present();
-      if (this.orderHour == undefined || this.orderHour == null) {
-    } catch (error) {
+     } catch (error) {
 
       let alert = this.alertController.create({
         title: 'Atención',
@@ -150,8 +149,6 @@ export class CheckoutTAPage {
         takeAwayOpening.extras.push(extra);
       }
       takeAwayOpening.orders= [];
-
-    console.log('Agrego la order al takw away'+this.extrasTotal);
 
     if (this.isBooking) {
       this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
@@ -173,6 +170,7 @@ export class CheckoutTAPage {
       });
     }
   }
+
   
   seleccioneExtras(){
     this.extrasTotal = 0;
