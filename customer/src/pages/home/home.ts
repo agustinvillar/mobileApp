@@ -1010,7 +1010,7 @@ export class HomePage {
   }
   }
   viewOrder(order){
-    let modal = this.modalCtrl.create(ModalOrderPage, {order: order});
+    let modal = this.modalCtrl.create(ModalOrderPage, {order: order}, {cssClass:'orderModal'});
     modal.present();
   }
 
