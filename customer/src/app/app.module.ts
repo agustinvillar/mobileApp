@@ -9,7 +9,6 @@ import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
-import { FCM } from '@ionic-native/fcm';
 import { HttpModule } from '@angular/http';
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
@@ -274,7 +273,6 @@ export const firebaseConfig = {
     Geolocation,
     WheelSelector,
     Push,
-    FCM,
     BarcodeScanner,
     Firebase,
     SettingsProvider,
