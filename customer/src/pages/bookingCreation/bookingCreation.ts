@@ -182,6 +182,16 @@ export class BookingCreationPage {
     let month = date.month();
     let today = moment();
     let now =  moment(today, "HH:mm");
+    let closeHour;
+    if(this.store.open24Hours){
+      closeHour = false;
+    }else{
+      if(this.store.secondShift){
+        closeHour = moment(this.store.secondCloses);
+      }else{
+        closeHour = moment(this.store.close);
+      }
+    }
     let todayDay = today.date();
     let todayMonth = today.month()+1;
     let flag = todayDay==day && todayMonth == month;
@@ -197,7 +207,7 @@ export class BookingCreationPage {
           if(this.selectedCalendarRef.intervals[i].qty>0){
             if(flag){
               let hour = moment(this.selectedCalendarRef.intervals[i].time, "HH:mm");
-              if(hour.diff(now,"minutes")>60){
+              if(hour.diff(now,"minutes")>60 && (!closeHour || (closeHour.diff(hour,"minutes")<this.store.stay && closeHour.diff(hour,"minutes")<this.store.openTableMargin))){
                 this.bookingHours.push({
                   index:i,
                   hour:this.selectedCalendarRef.intervals[i].time
