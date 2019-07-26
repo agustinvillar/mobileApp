@@ -21,6 +21,42 @@
     </ion-row>
   </ion-grid>
   <div>
+    <ion-list class="list-full-border" *ngIf="bookings?.length !== 0" no-margin>
+      <ion-item-sliding *ngFor="let booking of bookings" style ="padding-left: 0px;padding-right: 0px;">
+    <ion-item *ngIf="booking.bookingState == 'aceptada'">
+      <ion-thumbnail item-start style="margin-top: 0px">
+        <img src="{{ booking.store.logoImage? booking.store.logoImage : '../assets/img/ionic.png' }}" style="border-radius: 15%;">
+      </ion-thumbnail>   
+        <h2 style="margin:2% 0"><b>{{ booking.store.name }}</b></h2>
+        <p>{{ booking.store.address }}</p>
+        <p>{{ booking.store.neighborhood ? booking.store.neighborhood : booking.store.city }}</p>
+        <div class="pull-right" text-right style="margin-top: -60px;">
+          <a class="btn-round" text-left (click)="goToMap(booking.store)">
+            <ion-icon name="ios-pin-outline" color="primary" ></ion-icon>
+          </a>
+        </div>
+        <span class="text-orderSm" style="margin-left: -10px;">Día: {{ booking.bookingDate | date: 'dd-MM-yyyy'}}, {{ booking.bookingHour }} hrs</span>
+        <br>
+        <span class="text-orderSm" style="margin-left: -10px;">Mesa para {{ booking.guestQuantity }} Personas</span>
+        <br>
+        <span class="text-orderSm" style="margin-left: -10px;">Estado: </span>
+        <ion-badge *ngIf="booking.bookingState == 'aceptada'" color="primary"  >Aceptada</ion-badge>
+        <div class="pull-right" text-right>
+          <div margin-bottom> 
+            <button ion-button id="openTableBtn" round outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
+            || booking.bookingState == 'caducada'"
+            (click)="confirmBooking(booking.store, booking)" style="margin-bottom: -10px;">Abrir Mesa</button>
+          </div>
+        </div>
+  </ion-item>
+  <ion-item-options>
+    <button *ngIf="booking.bookingState == 'creada' || booking.bookingState == 'aceptada'" ion-button color="danger"  (click)="deleteBooking(booking)">Cancelar</button>
+    <button *ngIf="booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'" ion-button color="danger"  (click)="deleteBooking(booking)">Borrar</button>
+  </ion-item-options>
+      </ion-item-sliding>
+    </ion-list>
+    </div>
+  <div>
   <ion-list class="list-full-border" *ngIf="bookings?.length !== 0" no-margin>
       <ion-item-sliding *ngFor="let booking of bookings" style ="padding-left: 0px;padding-right: 0px;">
       <ion-item *ngIf="booking.bookingState == 'creada'">
@@ -56,42 +92,6 @@
       </ion-item-sliding>
   </ion-list>
 </div>
-<div>
-  <ion-list class="list-full-border" *ngIf="bookings?.length !== 0" no-margin>
-    <ion-item-sliding *ngFor="let booking of bookings" style ="padding-left: 0px;padding-right: 0px;">
-  <ion-item *ngIf="booking.bookingState == 'aceptada'">
-    <ion-thumbnail item-start style="margin-top: 0px">
-      <img src="{{ booking.store.logoImage? booking.store.logoImage : '../assets/img/ionic.png' }}" style="border-radius: 15%;">
-    </ion-thumbnail>   
-      <h2 style="margin:2% 0"><b>{{ booking.store.name }}</b></h2>
-      <p>{{ booking.store.address }}</p>
-      <p>{{ booking.store.neighborhood ? booking.store.neighborhood : booking.store.city }}</p>
-      <div class="pull-right" text-right style="margin-top: -60px;">
-        <a class="btn-round" text-left (click)="goToMap(booking.store)">
-          <ion-icon name="ios-pin-outline" color="primary" ></ion-icon>
-        </a>
-      </div>
-      <span class="text-orderSm" style="margin-left: -10px;">Día: {{ booking.bookingDate | date: 'dd-MM-yyyy'}}, {{ booking.bookingHour }} hrs</span>
-      <br>
-      <span class="text-orderSm" style="margin-left: -10px;">Mesa para {{ booking.guestQuantity }} Personas</span>
-      <br>
-      <span class="text-orderSm" style="margin-left: -10px;">Estado: </span>
-      <ion-badge *ngIf="booking.bookingState == 'aceptada'" color="primary"  >Aceptada</ion-badge>
-      <div class="pull-right" text-right>
-        <div margin-bottom>
-          <button ion-button round outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
-          || booking.bookingState == 'caducada'"
-          (click)="confirmBooking(booking.store, booking)" style="margin-bottom: -10px;">Abrir Mesa</button>
-        </div>
-      </div>
-</ion-item>
-<ion-item-options>
-  <button *ngIf="booking.bookingState == 'creada' || booking.bookingState == 'aceptada'" ion-button color="danger"  (click)="deleteBooking(booking)">Cancelar</button>
-  <button *ngIf="booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'" ion-button color="danger"  (click)="deleteBooking(booking)">Borrar</button>
-</ion-item-options>
-    </ion-item-sliding>
-  </ion-list>
-  </div>
   <div>
   <ion-list class="list-full-border" *ngIf="bookings?.length !== 0" no-margin>
     <ion-item-sliding *ngFor="let booking of bookings" style ="padding-left: 0px;padding-right: 0px;">
