@@ -61,8 +61,8 @@ export class Store {
   stay?:number;
   isEditing?:boolean;
   closedDays?:Array<ClosedDay>;
+  isBlocked?: boolean;
   takeAwayMargin?: number;
-
 
   constructor() {
   }
