@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { LoadingController, ToastController } from 'ionic-angular';
 import * as firebase from 'firebase';
 import { UserProvider } from "../../providers/user/user";
+import { Storage } from '@ionic/storage';
 import { User } from "../../models/user";
 
 

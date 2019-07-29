@@ -140,9 +140,6 @@ export class CheckoutTAPage {
       });
       this.loading.present();
      } catch (error) {
-
-      let alert = this.alertController.create({
-    } catch (error) {
       Swal({
 
         title: 'Atención',
@@ -153,6 +150,7 @@ export class CheckoutTAPage {
         confirmButtonText:'OK',
         confirmButtonColor: '#f14c13',
       });
+      Swal.close();
     }
 
     if(this.checkTime()){
@@ -198,6 +196,7 @@ export class CheckoutTAPage {
         confirmButtonColor: '#f14c13',
       });
     }
+    this.loading.dismiss();
   }
 
   checkTime(){

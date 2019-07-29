@@ -4,6 +4,7 @@ import { NavController, LoadingController, ToastController, AlertController } fr
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
+import { Storage } from '@ionic/storage';
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import { HomePage } from "../home/home";
 import * as firebase from 'firebase';

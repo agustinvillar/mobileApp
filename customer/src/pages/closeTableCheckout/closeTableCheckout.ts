@@ -14,8 +14,6 @@ import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { TableOpeningRefMemory } from '../../models/tableOpeningFamilyRefMemory';
-import { CachedResourceLoader } from '@angular/platform-browser-dynamic/src/resource_loader/resource_loader_cache';
 
 declare let swal: any;
 

@@ -3,6 +3,7 @@ import { HomePage } from '../home/home';
 import { ViewChild } from '@angular/core';
 import { Navbar, AlertController, LoadingController } from 'ionic-angular';
 import { NavController, NavParams } from 'ionic-angular';
+import { Storage } from '@ionic/storage';
 import { CheckoutPage } from "../checkout/checkout";
 import { SelectBookingPage } from '../selectBooking/selectBooking'; 
 import { CheckoutTAPage } from "../checkoutTA/checkoutTA";
