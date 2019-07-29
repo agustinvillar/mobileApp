@@ -39,6 +39,7 @@ export class SelectBookingPage {
     public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider) {
       this.user = userProvider.getCurrentUser();
       
+    
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
     this.filterDeteledBookings();
@@ -112,37 +113,30 @@ export class SelectBookingPage {
     cancelBookingTransaction(cal, booking){
 
      const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + cal.id);
-
+     let store = this.storeProvider.get(booking.store.id).take(1).subscribe( store=> {
         // running the transaction
            firebase.firestore().runTransaction(t => {
 
                           // returning the transaction function
             return t.get(documentReference.ref)
               .then(doc => {
-                let flag = true;
                  const calendar = doc.data();
-                 for(let interval of calendar.intervals){
-                   if(interval.time == booking.bookingHour){
-                       flag = false;
-                       interval.qty++;
-                         t.update(documentReference.ref, {
-                            intervals: calendar.intervals
-                        });
-                        this.bookingsProvider.deleteBooking(booking.id);
-                        this.filterDeteledBookings();
-                        }
-                   
-                  }
-                  if(flag){
-                    throw "reserva no encontrada";
-                  }   
+                 let intervals = this.bookingsProvider.getIntervalsToCancel(store, booking.bookingHour, calendar);
+
+                 t.update(documentReference.ref, {
+                      intervals:intervals
+                  });
+                  this.bookingsProvider.deleteBooking(booking.id);
+                  this.filterDeteledBookings();
                   });                                              
         }).then(res => {console.log('Transaction completed!');
        
         }, 
         err => {
         console.error(err)}
-        );              
+        );       
+        
+     });       
   }
 
 
