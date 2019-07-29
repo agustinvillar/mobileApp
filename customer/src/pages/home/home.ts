@@ -199,10 +199,7 @@ export class HomePage {
       this.storeProvider.get(table.storeId).take(1).subscribe( store => {
         if(this.getIfOpen(store)){
         let result = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
-        this.geolocation.getCurrentPosition().then((resp) => {
-          let lat = resp.coords.latitude;
-          let long = resp.coords.longitude;
-          store.distanceFromUser = this.distance(lat, long, store.lat, store.long);
+          store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
             if(result && store.distanceFromUser<=4 ){
                 if(this.tableOpeningFamily!=null){
                   let now = moment();
@@ -212,7 +209,7 @@ export class HomePage {
                     tableOpening.storeId= store.id;
                     tableOpening.bookingId= '';
                     tableOpening.tableNumber= this.tableOpeningFamily.tableNumberId;
-                    /* tableOpening.guestQuantity= this.tableOpeningFamily.customerNumber; */
+                    tableOpening.userName = this.user.name;
                     tableOpening.closed= false;
                     tableOpening.openedAt= createdAt;
                     tableOpening.orders= [];
@@ -244,8 +241,6 @@ export class HomePage {
               showConfirmButton: true,
             });
           }
-          
-        });    
       }else{
         Swal({
           type: 'warning',

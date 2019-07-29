@@ -9,7 +9,6 @@ import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
-import { FCM } from '@ionic-native/fcm';
 import { HttpModule } from '@angular/http';
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
@@ -102,6 +101,7 @@ import { HelpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
 import { ModalReceiptsPage } from '../pages/modalReceipts/modalReceipts';
 import { ModalReceiptDetailsPage } from '../pages/modalReceiptDetails/modalReceiptDetails';
 import { SettingsProvider } from '../providers/settings/settings';
+import { ModalGuestsPage } from '../pages/modalGuests/modalGuests';
 
 
 // end import pages
@@ -167,7 +167,8 @@ export const firebaseConfig = {
     OrderEditPage,
     StoreByCategoryPage,
     TableOpeningLandingPage,
-    AdminBookingCreatorPage
+    AdminBookingCreatorPage,
+    ModalGuestsPage
   ],
   imports: [
     HttpModule,
@@ -246,7 +247,8 @@ export const firebaseConfig = {
     TableOpeningLandingPage,
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
-    AdminBookingCreatorPage
+    AdminBookingCreatorPage,
+    ModalGuestsPage
   ],
   providers: [
     StatusBar,
@@ -274,7 +276,6 @@ export const firebaseConfig = {
     Geolocation,
     WheelSelector,
     Push,
-    FCM,
     BarcodeScanner,
     Firebase,
     SettingsProvider,

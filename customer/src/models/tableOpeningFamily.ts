@@ -1,5 +1,5 @@
 import { TableOpeningRef } from "./tableOpeningRef";
-import { TableOpeningRefMemory } from "./tableOpeningFamilyRefMemory";
+import { TableOpening } from "./tableOpening";
 
 export class TableOpeningFamily {
   id?:string;
@@ -19,5 +19,4 @@ export class TableOpeningFamily {
   shortCode?:string;
   newUser?:boolean;
   tableOpenings?:Array<TableOpeningRef>;
-  tableOpeningsComplete?:Array<TableOpeningRefMemory>;
 }
