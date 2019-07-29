@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { OfferCupon } from "../../models/offerCupon";
-
+import { map } from 'rxjs/operators';
 
 @Injectable()
 export class OfferCuponProvider {
@@ -56,13 +56,13 @@ export class OfferCuponProvider {
   // }
 
   all() {
-    return this.offerCuponsCollection.snapshotChanges().map(actions => {
+    return this.offerCuponsCollection.snapshotChanges().pipe(map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as OfferCupon;
         const id = a.payload.doc.id;
         return {id, ...data};
       });
-    });
+    }));
   }
 
 }

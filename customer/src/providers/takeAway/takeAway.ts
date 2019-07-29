@@ -5,6 +5,7 @@ import { Store } from '../../models/store';
 import { CartStore } from '../../models/cart-store';
 import { StoreProvider } from "../store/store";
 import moment from 'moment';
+import { map } from 'rxjs/operators';
 
 @Injectable()
 export class TakeAwayOpeningProvider {
@@ -75,13 +76,13 @@ export class TakeAwayOpeningProvider {
   }
 
   allTheOpenings(){
-    return this.takeAwayOpeningCollection.snapshotChanges().map(actions => {
+    return this.takeAwayOpeningCollection.snapshotChanges().pipe(map(actions => {
       return actions.map(a =>  {
         const data = a.payload.doc.data() as TakeAwayOpening;
         const id = a.payload.doc.id;
         return {id, ...data};
       });
-    });
+    }));
   }
 
   // create new order

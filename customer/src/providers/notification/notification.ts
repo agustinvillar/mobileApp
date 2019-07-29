@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestoreCollection, AngularFirestore } from "angularfire2/firestore";
 import { OrderNotification } from "../../models/order-notification";
-
+import { map } from 'rxjs/operators';
 /*
  Generated class for the NotificationProvider provider.
 
@@ -29,13 +29,13 @@ export class NotificationProvider {
   }
 
   all() {
-    return this.notiCollection.snapshotChanges().map(actions => {
+    return this.notiCollection.snapshotChanges().pipe(map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as OrderNotification;
         const id = a.payload.doc.id;
         return {id, ...data};
       });
-    });
+    }));
   }
 
   remove(id) {

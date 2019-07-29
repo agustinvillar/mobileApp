@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { Events } from 'ionic-angular';
-import { settings } from '../../models/settings';
 import { platformstatus } from '../../models/platformstatus';
 
 /*

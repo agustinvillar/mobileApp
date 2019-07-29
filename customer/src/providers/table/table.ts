@@ -9,6 +9,7 @@ import { Events } from 'ionic-angular';
 import moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { OrderProvider } from '../order/order';
+import { map } from 'rxjs/operators';
 
 @Injectable()
 export class TableProvider {
@@ -37,13 +38,13 @@ export class TableProvider {
   }
 
   all() {
-    return this.tableCollection.snapshotChanges().map(actions => {
+    return this.tableCollection.snapshotChanges().pipe(map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Table;
         const id = a.payload.doc.id;
         return { id, ...data };
       });
-    });
+    }));
   }
 
   destroy(){
@@ -53,13 +54,13 @@ export class TableProvider {
 
 
   allTheOpenings() {
-    return this.tableOpeningCollection.snapshotChanges().map(actions => {
+    return this.tableOpeningCollection.snapshotChanges().pipe(map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as TableOpening;
         const id = a.payload.doc.id;
         return { id, ...data };
       });
-    });
+    }));
   }
 
 
@@ -166,13 +167,13 @@ export class TableProvider {
 
   getTableFamily(storeId: string, tableId: Number) {
     return this.afs.collection<TableOpeningFamily>('tableOpeningFamily', ref => ref.where('storeId', '==', storeId)
-      .where('tableNumberId', '==', tableId).where('closed', '==', false)).snapshotChanges().map(actions => {
+      .where('tableNumberId', '==', tableId).where('closed', '==', false)).snapshotChanges().pipe(map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as TableOpeningFamily;
           const id = a.payload.doc.id;
           return { id, ...data };
         });
-      });
+      }));
   }
 
   getTableFamilyFromId(id: string) {
@@ -276,13 +277,13 @@ export class TableProvider {
   private returnAllOpenedTableFamily() {
     this.tableFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
       ref => ref.where('closed', '==', false).orderBy('createdAt', 'desc'));
-    return this.tableFamilyCollection.snapshotChanges().map(actions => {
+    return this.tableFamilyCollection.snapshotChanges().pipe(map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as TableOpeningFamily;
         const id = a.payload.doc.id;
         return { id, ...data };
       });
-    });
+    }));
   }
 
   setCurrentTableOpening(tableOpening: TableOpening) {
