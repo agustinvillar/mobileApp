@@ -77,7 +77,7 @@ export class SelectBookingPage {
   }
 
   deleteBooking(booking) {
-    this.storeProvider.get(booking.store.id).subscribe(res => {
+    this.storeProvider.get(booking.store.id).take(1).subscribe(res => {
       if(res.isEditing){
         Swal({
           type: 'error',
