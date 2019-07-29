@@ -28,7 +28,7 @@ export class OrderProvider {
   }
 
   // create new order
-  add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?:any) {
+  add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?:any, userName?:string) {
     bookingId = bookingId ? bookingId : 0;
     isBooking = isBooking ? isBooking : false;
     let orderDate;
@@ -59,6 +59,7 @@ export class OrderProvider {
           isBooking: isBooking,
           bookingId: bookingId,
           madeAt: nowFormatted,
+          userName:userName,
           updatedAt:  Date.now(),
           orderDate: orderDate,
           store: {

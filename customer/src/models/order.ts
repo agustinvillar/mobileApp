@@ -9,6 +9,7 @@ export class Order {
   status?: string;
   madeAt?: string;
   orderNumber?: string;
+  userName?:string;
   createdAt?: number;
   updatedAt?: number;
   store: CartStore;
