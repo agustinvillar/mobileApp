@@ -6,8 +6,8 @@ import { ClosedDay} from "./closedDay";
 
 export class Store {
   id?: string;
-  name: string;
-  address: string;
+  name?: string;
+  address?: string;
   city?: string;
   neighborhood?: string;
   speciality?: string;
@@ -26,9 +26,9 @@ export class Store {
   itemCount?: number;
   photo?: string;
   phone?: string;
-  hasAvailability: boolean;
-  lat: number;
-  long: number;
+  hasAvailability?: boolean;
+  lat?: number;
+  long?: number;
   price?: number;
   commentNumber?: number;
   feedbackCount?: number;

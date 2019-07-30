@@ -175,6 +175,7 @@ export class HomePage {
               this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
                 if (openedTable != undefined && openedTable != null){
                 this.storeProvider.getStore(openedTable.storeId);
+                console.log("Estoy en home y encontre tf", openedTable);
                 this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable, tableOpeningFamily: openedTableFamily});
                 }
                 this.events.unsubscribe('FoundCurrentTableOpening');
@@ -453,6 +454,21 @@ export class HomePage {
           }
           categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
        
+        });
+        storeProvider.subscribeToLastUpdated().subscribe(snapshot => {
+          let restoToAdd = snapshot[0];
+          console.log("mi resto to add",  restoToAdd);
+          this.loadValuesForStore(restoToAdd);
+          if (this.user.favorites != undefined && this.user.favorites.length > 0){
+             restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);
+          }
+          categoryProvider.all(restoToAdd.id).subscribe(cats => restoToAdd.cats = cats);
+
+          storeProvider.addUpdateStoreToMemory(restoToAdd);
+          
+          this.stores = storeProvider.getStoresFromMemory();
+
+          this.applyFilters();
         });
         if (loading != undefined){
           loading.dismiss();
