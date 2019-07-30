@@ -67,9 +67,7 @@ export class AboutPage {
     storeChecks(){
       this.checkIfItsEditing(this.store)
       this.canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store);
-      
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes) && this.canIopen;
-      console.log(this.isOpen);
       if(this.store.secondShift){
         this.isOpen =  (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses)) && this.canIopen;
       }

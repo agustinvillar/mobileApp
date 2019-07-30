@@ -15,61 +15,61 @@ export class StoreProvider {
   items: any;
   storeInUse: any;
 
-  storeCollection:  Array<Store>;
+  storeCollection: Array<Store>;
   currentStore: Store;
   allStores: Array<Store>;
   constructor(public afs: AngularFirestore) {
 
     this.items = [
-            {title: 'Panta Rei'},
-            {title: 'Bar Rodo'}
-        ]
-    
-     this.all().take(1).subscribe( res => {
+      { title: 'Panta Rei' },
+      { title: 'Bar Rodo' }
+    ]
+
+    this.all().take(1).subscribe(res => {
       this.storeCollection = res;
       this.allStores = res.filter(s=>!s.isBlocked && !s.isEditing && s.inProduction);
     });
-    
-  }
-  
-    setCurrentStore(store:Store){
-    this.currentStore = store;
-    }
 
-  setStoresMemory(stores){
+  }
+
+  setCurrentStore(store: Store) {
+    this.currentStore = store;
+  }
+
+  setStoresMemory(stores) {
     this.allStores = stores;
   }
 
-  addUpdateStoreToMemory(storeUpdate){
-    this.allStores= this.allStores.filter((store) => {
+  addUpdateStoreToMemory(storeUpdate) {
+    this.allStores = this.allStores.filter((store) => {
       return store.id != storeUpdate.id;
     });
-    this.allStores.push(storeUpdate);
+    if (!storeUpdate.isEditing) {
+      this.allStores.push(storeUpdate);
+    }
   }
-  
-  getStoresFromMemory(){
+
+  getStoresFromMemory() {
     return this.allStores;
   }
 
-  getFreeTables(store: Store){
+  getFreeTables(store: Store) {
     let tables = [];
-    for (let i = 0; i < store.tables.length; i++)
-    {
-      if (!store.tables[i].isBusy){
+    for (let i = 0; i < store.tables.length; i++) {
+      if (!store.tables[i].isBusy) {
         tables.push(store.tables[i].numberId);
       }
     }
-   return tables;
+    return tables;
   }
-  getFreeTablesComplete(store: Store){
+  getFreeTablesComplete(store: Store) {
     let tables = [];
-    for (let i = 0; i < store.tables.length; i++)
-    {
-      if (!store.tables[i].isBusy){
+    for (let i = 0; i < store.tables.length; i++) {
+      if (!store.tables[i].isBusy) {
         tables.push(store.tables[i]);
-      } 
+      }
     }
-   return tables;
+    return tables;
   }
 
   all() {
@@ -77,77 +77,74 @@ export class StoreProvider {
       return actions.map(a => {
         const data = a.payload.doc.data() as Store;
         const id = a.payload.doc.id;
-        return {id, ...data};
+        return { id, ...data };
       });
     });
   }
 
-  subscribeToLastUpdated(){
+  subscribeToLastUpdated() {
     return this.afs.collection<Store>('stores', ref => ref.orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Store;
         const id = a.payload.doc.id;
-        return {id, ...data};
+        return { id, ...data };
       });
     });
   }
 
   setStoreAvailability(storeId: string, available: boolean) {
-    return this.afs.doc('stores/' + storeId).update({'hasAvailability': available});
+    return this.afs.doc('stores/' + storeId).update({ 'hasAvailability': available });
   }
 
   setStoreAvailabilityFromTable(store: Store) {
     let hasAvailability = false;
-     for (let i = 0; i < store.tables.length; i++)
-     {
-       if (!store.tables[i].isBusy){
-         hasAvailability = true;
-       }
-     }
-    return this.afs.doc('stores/' + store.id).update({'hasAvailability': hasAvailability});
+    for (let i = 0; i < store.tables.length; i++) {
+      if (!store.tables[i].isBusy) {
+        hasAvailability = true;
+      }
+    }
+    return this.afs.doc('stores/' + store.id).update({ 'hasAvailability': hasAvailability });
   }
 
-  filterItems(searchTerm){
-        return this.items.filter((item) => {
-            return item.title.toLowerCase().indexOf(searchTerm.toLowerCase()) > -1;
-        });
-    }
+  filterItems(searchTerm) {
+    return this.items.filter((item) => {
+      return item.title.toLowerCase().indexOf(searchTerm.toLowerCase()) > -1;
+    });
+  }
 
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
   }
 
-  getStore(id: string){
+  getStore(id: string) {
     console.log("esto setea el storeUsed ", id);
     this.afs.collection("stores")
-            .doc(id)
-            .ref
-            .get().then((x) => this.storeInUse = x.data());
-    }
-  
-    getStoreInUse(){
-      return this.storeInUse;
-    }
-  
-  async getStoreAsync(id : string){
+      .doc(id)
+      .ref
+      .get().then((x) => this.storeInUse = x.data());
+  }
+
+  getStoreInUse() {
+    return this.storeInUse;
+  }
+
+  async getStoreAsync(id: string) {
     let store = await this.afs.collection("stores")
       .doc(id).ref.get()
     return store;
   }
 
-
-
-    findTableInStoreById(id: Number){
-      for(let table of this.currentStore.tables){
-        if(table.numberId == id){
-          return table;
-        }
+  findTableInStoreById(id: Number) {
+    for (let table of this.currentStore.tables) {
+      if (table.numberId == id) {
+        return table;
       }
-      return null;
     }
+    return null;
+  }
 
-    update(store: Store) {
-      return this.afs.doc('stores/' + store.id).update(store);
-    }
+  update(store: Store) {
+    return this.afs.doc('stores/' + store.id).update(store);
+  }
 
 }

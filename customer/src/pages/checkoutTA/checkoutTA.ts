@@ -146,6 +146,7 @@ export class CheckoutTAPage {
         let takeAwayOpening = new TakeAwayOpening();
         takeAwayOpening.userId= this.userId;
         takeAwayOpening.storeId= this.store.id;
+        takeAwayOpening.userName = this.userProvider.getCurrentUser().name;
         takeAwayOpening.observations= this.guestComment;
         takeAwayOpening.takeAwayHour= this.orderHour;
         takeAwayOpening.extras= [];
@@ -187,6 +188,9 @@ export class CheckoutTAPage {
   }
 
   checkTime(){
+    if(this.isBooking){
+      return true;
+    }
     let retorno;
     this.minTime = moment();
     if(this.store.open24Hours){
@@ -224,14 +228,6 @@ export class CheckoutTAPage {
 
   checkIfTimeCorrect(open, closes){
     var rightNow = moment();
-    if(this.store.open24Hours){
-      if(this.store.takeAwayMargin){
-        this.minTime.add(this.store.takeAwayMargin, 'minute');
-      }else{
-          this.minTime.add(30, 'minute');
-      }
-      return true;
-    }else{
       rightNow = moment(rightNow, "DD HH:mm");
       this.midnight = moment("24:00:00", "hh:mm:ss").format();
       this.midnight = moment(this.midnight).subtract(30, 'minute');
@@ -243,12 +239,15 @@ export class CheckoutTAPage {
       var closesTonight = moment(this.midnight).diff(this.closesTime, 'minutes', true);
       var beforeClose = this.closesTime.diff(rightNow, 'minutes', true);
       var afterOpen =  rightNow.diff(this.openTime, 'minutes', true);
-      if( afterOpen> 0 && beforeClose>0){
+      if(beforeClose<=0){
+        return false;
+      }
+      if( afterOpen> 0){
         this.minTime = rightNow;
       }else{
         this.minTime = this.openTime;
       }
-      var orderHourMoment= moment(this.orderHour)
+      var orderHourMoment= moment(rightNow.format('YYYY-MM-DD') + ' ' + this.orderHour);
       if(this.store.takeAwayMargin){
           this.minTime.add(this.store.takeAwayMargin, 'minute');
       }else{
@@ -260,12 +259,12 @@ export class CheckoutTAPage {
       if(closesTonight>0 && canIorderBeforeClose<0){
         return -1;
       //si no cierra esta noche setear 23:30
-    }else if(closesTonight <= 0){
-      this.maxTime =  this.midnight;
+      }else if(closesTonight <= 0){
+        this.maxTime =  this.midnight;
       }
       var result1 = this.maxTime.diff(orderHourMoment, 'minutes', true);
       var result2 = orderHourMoment.diff(this.minTime, 'minutes', true);
-      return (result1>0 && result2>0);
+      return (result1>0 && result2>-1);
     }
-  }
+  
 }

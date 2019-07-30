@@ -14,8 +14,10 @@ import moment from 'moment';
 import { Table } from '../../models/table';
 import { UserProvider } from '../../providers/user/user';
 import { HomePage } from '../home/home';
-
-
+import firebase from 'firebase';
+import { Store } from '../../models/store';
+import { AngularFirestore } from 'angularfire2/firestore';
+import { User } from '../../models/user';
 
 /*
  Generated class for the LoginPage page.
@@ -30,6 +32,7 @@ import { HomePage } from '../home/home';
 })
 export class TableOpeningPage {
   userId: string;
+  user:User;
   currentTable : any;
   customerNumber : any;
   cart: Cart;
@@ -47,11 +50,13 @@ export class TableOpeningPage {
   openText:string;
 
 
-  constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
+  constructor(public afs: AngularFirestore,public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
   public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
   ,public commonCodeProvider:CommonCodeProvider, public events: Events) {
 
+
     this.userId = tableProvider.getUserId();
+    this.user = this.userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
     this.table = this.navParams.get('table');
     this.currentTable = this.table;
@@ -161,42 +166,55 @@ export class TableOpeningPage {
       }
 }
 
+
+
+openTableTransaction(tableOpening){
+  const documentReference = this.afs.doc<Store>('stores/' + this.store.id);
+     // running the transaction
+        firebase.firestore().runTransaction(t => {
+         return t.get(documentReference.ref)
+           .then(doc => {
+              let store = doc.data(); 
+              this.store = store;
+              if(!store.tables[this.currentTable.numberId - 1].isBusy){
+                store.tables[this.currentTable.numberId - 1].isBusy = true;
+                t.update(documentReference.ref, {
+                  tables:store.tables,
+                  });
+              }else{
+               
+              }
+           });                              
+     }).then(res => {
+     this.tableProvider.registerTableOpening(this.store, tableOpening).then((res)=>{
+      this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null);
+      this.nav.setRoot(TableOpeningLandingPage, {store: this.store, tableOpening: tableOpening, tableOpeningFamily:this.tableProvider.getCurrentTableOpeningFamily});
+     })
+     }, 
+     err => {
+      this.showErrorSwal('No se pudo abrir la mesa',"La mesa ha sido ocupada lo sentimos!","error");
+     });              
+}
+
   // shows resto details
   openTable(store) {
      if(this.currentTable){
       if (!this.currentTable.numberId || !this.customerNumber) {
         this.openTableClicked = false;
-        let alert = this.alertCtrl.create({
-          title: 'Atención',
-          message: 'Ingrese su mesa y cantidad de personas',
-          buttons: ['OK']
-        });
-        return alert.present();
-      }
-
-      if (this.currentTable.numberId <= 0 || this.currentTable.numberId > this.store.tables.length) {
+        this.showErrorSwal('Atención','Ingrese su mesa y cantidad de personas',"Warning");
+      }else if (this.currentTable.numberId <= 0 || this.currentTable.numberId > this.store.tables.length) {
         this.openTableClicked = false;
-        let alert = this.alertCtrl.create({
-          title: 'Mesa Inválida',
-          message: 'Su numero de mesa es inválido. Verifique el numero indicado en la mesa.',
-          buttons: ['OK']
-        });
-        return alert.present();
+        this.showErrorSwal('Mesa Inválida','Su numero de mesa es inválido. Verifique el numero indicado en la mesa.',"Warning");
       }
     }else{
       this.openTableClicked = false;
-      let alert = this.alertCtrl.create({
-        title: 'Atención',
-        message: 'Ingrese su mesa y cantidad de personas',
-        buttons: ['OK']
-      });
-      return alert.present();
-
+      this.showErrorSwal('Atención','Ingrese su mesa y cantidad de personas',"Warning");
     }
       let now = moment();
       let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
       let tableOpening = new TableOpening();
         tableOpening.userId= this.userId;
+        tableOpening.userName = this.user.name;
         tableOpening.storeId= store.id;
         tableOpening.bookingId= '';
         tableOpening.tableNumber= this.currentTable.numberId;
@@ -207,24 +225,23 @@ export class TableOpeningPage {
         tableOpening.orders= [];
         tableOpening.totalToPay = 0;
       try{
-        this.tableProvider.registerTableOpening(store, tableOpening).then((res)=>{
-          this.tableProvider.registerTableOpeningFamily(store, tableOpening, null);
-         })
-         .then((res) => {
-            this.tableProvider.setTableinUse(store,this.currentTable.numberId);
-        })
-        .then((res) => {
-            let tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
-            this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening, tableOpeningFamily:tableOpeningFamily});
-        })
-        .catch((err) => {
-            console.log(err.message); // something bad happened
-        });
+        this.openTableTransaction(tableOpening);
       }catch(err){
-        console.log("error al intentar abrir mesa", err);
+        this.showErrorSwal('No se pudo abrir la mesa',err,"error");
       }
-      
   }
+
+  showErrorSwal(title, msg, type){
+    Swal({
+      title: title,
+      html:msg,
+      type: type,
+      showConfirmButton: true,
+    });
+  }
+
+
+
   checkAvaliableTabelSize(customerNumber){
     this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
     this.sortTables();

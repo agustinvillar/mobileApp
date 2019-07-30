@@ -19,6 +19,8 @@ declare let swal: any;
 
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
+import { take } from 'rxjs/operator/take';
+import { Events } from 'ionic-angular';
 
 /*
  Generated class for the UserProvider provider.
@@ -31,13 +33,15 @@ export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
   private currentUser: User;
+  public hasTakeAwayOpened: boolean;
+  public takeAway: boolean;
   users: Observable<User[]>;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
               public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
               public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
-              public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider) {
+              public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
   }
@@ -245,8 +249,6 @@ console.log('auth user ', this.authUser);
 
   // create new user if not exist
   createUserIfNotExist(uid, user: User) {
-    console.log('esta es la uid ', uid);
-    console.log('este es el user ', user);
     return this.afs.doc<User>('customers/' + uid).valueChanges().take(1).subscribe(snapshot => {
       console.log(snapshot);
       // check if user does not exist
@@ -255,4 +257,12 @@ console.log('auth user ', this.authUser);
       }
     });
   }
+  getUid(){
+    return this.authUser.uid;
+  }
+  getCurrentTakeAway(){
+    return this.afs.doc<User>('customers/' +this.authUser.uid).valueChanges().subscribe(snapshot =>{
+      this.events.publish('takea', snapshot.didTakeAway);
+    })
+   }
 }
