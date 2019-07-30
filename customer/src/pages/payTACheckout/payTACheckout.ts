@@ -49,7 +49,6 @@ export class PayTACheckoutPage {
              this.cart = navParams.get('cart');
               this.store = this.navParams.get('store');
               this.takeAwayOpening = this.navParams.get('takeAwayOpening');
-              this.takeAwayOpening.takeAwayHour = moment(this.takeAwayOpening.takeAwayHour).format("HH:mm");
               this.bookingDate = this.navParams.get('orderDate');
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
@@ -115,7 +114,7 @@ export class PayTACheckoutPage {
     .then((resp) => {
 
       console.log(this.bookingId);
-      this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId, this.bookingDate);
+      this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName);
     })
     .then((res) => {
         this.cartProvider.emptyCart();

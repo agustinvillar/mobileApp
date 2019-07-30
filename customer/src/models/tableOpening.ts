@@ -7,6 +7,7 @@ export class TableOpening {
   userId: string;
   bookingId: string;
   storeId: string;
+  userName?:string;
   tableOpeningFamilyId?:string;
   tableNumber?: number;
   guestQuantity?: number;
