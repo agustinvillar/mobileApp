@@ -164,7 +164,7 @@ openTableTransaction(tableOpening){
                
               }
            });                              
-     }).then(res => {console.log('Transaction completed!');
+     }).then(res => {
      this.tableProvider.registerTableOpening(this.store, tableOpening).then((res)=>{
       this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null);
       this.nav.setRoot(TableOpeningLandingPage, {store: this.store, tableOpening: tableOpening, tableOpeningFamily:this.tableProvider.getCurrentTableOpeningFamily});
@@ -204,7 +204,6 @@ openTableTransaction(tableOpening){
         tableOpening.orders= [];
         tableOpening.totalToPay = 0;
       try{
-        console.log('estoy entrando a transac');
         this.openTableTransaction(tableOpening);
       }catch(err){
         this.showErrorSwal('No se pudo abrir la mesa',err,"error");

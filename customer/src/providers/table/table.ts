@@ -185,7 +185,6 @@ export class TableProvider {
         for (let opening of table.tableOpenings) {
           if (this.userId == opening.userId && !opening.closed) {
             this.setCurrentTableOpeningFamily(table);
-            console.log("got my familyOpen", table);
             this.events.publish("FoundTableFamily", table);
             return;
           }
