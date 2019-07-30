@@ -35,7 +35,6 @@ import * as firebase from 'firebase';
 import { timeInterval } from 'rxjs/operator/timeInterval';
 import { FirebaseDatabase } from '@firebase/database-types';
 import { providerDef } from '@angular/core/src/view';
-import { FCM } from '@ionic-native/fcm';
 import { AngularFireAuth } from 'angularfire2/auth';
 // end import pages
 
@@ -105,7 +104,7 @@ export class MyApp {
 
   constructor(public platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public alertCtrl: AlertController,
     public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
-    public notificationProvider: NotificationProvider, public push: Push, private fcm: FCM, public firebase: Firebase,
+    public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase,
 
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, public storage: Storage) {
