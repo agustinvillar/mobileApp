@@ -263,7 +263,7 @@ export class CloseTableCheckoutPage {
         return null;
       })
     });
-  }
+  });
 }
 
   public saveCode(email: string): void {
