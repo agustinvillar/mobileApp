@@ -152,6 +152,12 @@ export class CloseTableCheckoutPage {
       this.tableOpening.discountAmmount = 0;
       this.tableOpening.subTotal = this.totalToPay;
     }
+    this.loadingCtrl.create({
+      content: 'Cerrando Mesa...',
+      duration: 2000,
+      dismissOnPageChange: true
+    });
+    this.loading.present();
     this.tableOpening.propina = (this.totalToPay * this.propina)/100;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     this.tableOpening.storeLogoImage = this.store.logoImage;
@@ -175,6 +181,7 @@ export class CloseTableCheckoutPage {
     else{
       this.presentLoadingText();
     }
+    this.loading.dismiss();
 
   }
 
@@ -208,7 +215,12 @@ export class CloseTableCheckoutPage {
     })
     let btn = document.getElementById("btnConfirmPayOk");
     btn.addEventListener("click", (e:Event) => {
-      Swal.close();
+      let loader = this.loadingCtrl.create({
+        content: 'Cargando Pago',
+        dismissOnPageChange: true
+      })
+      loader.present().then(() =>{
+        Swal.close();
       this.callPaymentResources().then(results => {
         return results.json();
         
@@ -242,10 +254,17 @@ export class CloseTableCheckoutPage {
       })
     let btn2 = document.getElementById("btnConfirmPayCancel");
     btn2.addEventListener("click", (e:Event) => {
-      Swal.close();
-      return null;
+      let loader2 = this.loadingCtrl.create({
+        content: 'Cancelando Pago...',
+        dismissOnPageChange: true
+      })
+      loader2.present().then(()=>{
+        Swal.close();
+        return null;
+      })
     });
   }
+}
 
   public saveCode(email: string): void {
     if (email =="123") {
