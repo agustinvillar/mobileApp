@@ -174,8 +174,6 @@ export class BookingCreationPage {
           }
         
         })
-     
-
   }
   
   getHoursFromDataBase(){
@@ -184,6 +182,16 @@ export class BookingCreationPage {
     let month = date.month();
     let today = moment();
     let now =  moment(today, "HH:mm");
+    let closeHour;
+    if(this.store.open24Hours){
+      closeHour = false;
+    }else{
+      if(this.store.secondShift){
+        closeHour = moment(this.store.secondCloses);
+      }else{
+        closeHour = moment(this.store.close);
+      }
+    }
     let todayDay = today.date();
     let todayMonth = today.month()+1;
     let flag = todayDay==day && todayMonth == month;
@@ -199,7 +207,7 @@ export class BookingCreationPage {
           if(this.selectedCalendarRef.intervals[i].qty>0){
             if(flag){
               let hour = moment(this.selectedCalendarRef.intervals[i].time, "HH:mm");
-              if(hour.diff(now,"minutes")>60){
+              if(hour.diff(now,"minutes")>60 && (!closeHour || (closeHour.diff(hour,"minutes")<this.store.stay && closeHour.diff(hour,"minutes")<this.store.openTableMargin))){
                 this.bookingHours.push({
                   index:i,
                   hour:this.selectedCalendarRef.intervals[i].time
@@ -213,6 +221,9 @@ export class BookingCreationPage {
             }
           }
         }
+        this.bookingHours = this.bookingHours.filter( e => {
+          return this.bookingsProvider.getIfTimeFits(this.store,e.hour,res[0]);
+        });
         if(this.bookingHours.length==0){
           this.bookingListFlag = false;
           this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
@@ -272,7 +283,7 @@ export class BookingCreationPage {
     let btn = document.getElementById("btnCreateBookingOk");
     btn.addEventListener("click", (e:Event) => {
       Swal.close();
-      this.createBookingTransaction(this.selectedHour);
+      this.createBookingTransaction(this.store,this.selectedHour);
     });
     let btn2 = document.getElementById("btnCreateBookingCancel");
     btn2.addEventListener("click", (e:Event) => {
@@ -289,7 +300,7 @@ export class BookingCreationPage {
     }
     this.openedHours = auxArray;
   }
-    createBookingTransaction(time){
+    createBookingTransaction(store:Store,time){
      const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + this.selectedCalendarRef.id);
         // running the transaction
            firebase.firestore().runTransaction(t => {
@@ -297,37 +308,37 @@ export class BookingCreationPage {
             return t.get(documentReference.ref)
               .then(doc => {
                  const calendar = doc.data();
-                 for(let interval of calendar.intervals){
-                   if(interval.time == time){
-                     if(interval.qty>0){
-                       interval.qty--;
-                         t.update(documentReference.ref, {
-                            intervals: calendar.intervals
-                        });
-                        this.bookingsProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
-                        '').then((x)=> {
-                        Swal({
-                          type: 'success',
-                          title: 'Tu reserva fue creada exitosamente.',
-                          showConfirmButton: false,
-                          timer: 1200
-                        });
-                        this.nav.setRoot(BookingCreationLandingPage, {store: this.store, bookingRef: x});
-                      } , (x) => {
-                       
-                        Swal({
-                          type: 'error',
-                          title: 'Ocurrió un problema con tu reserva',
-                          showConfirmButton: false,
-                          timer:1200
-                        });
+                //  this.bookingHours.filter( e => {
+                //   return this.bookingsProvider.getIfTimeFits(store,e.hour,calendar);
+                // });
+                 let intervals = this.bookingsProvider.getIntervalsToUpdate(store, time, calendar);
+
+                  if(intervals){
+                      t.update(documentReference.ref, {
+                        intervals: intervals
                       });
-                     }else{
-                       throw "reservado";
-                     }
-                   }
-                    }   
-                  });                                              
+                    this.bookingsProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
+                      '').then((x)=> {
+                      Swal({
+                        type: 'success',
+                        title: 'Tu reserva fue creada exitosamente.',
+                        showConfirmButton: false,
+                        timer: 1200
+                      });
+                      this.nav.setRoot(BookingCreationLandingPage, {store: this.store, bookingRef: x});
+                    } , (x) => {
+                    
+                      Swal({
+                        type: 'error',
+                        title: 'Ocurrió un problema con tu reserva',
+                        showConfirmButton: false,
+                        timer:1200
+                      });
+                    });
+                  }else{
+                    throw "reservado";
+                  }
+             });                                              
         }).then(res => {console.log('Transaction completed!');
        
         }, 
@@ -335,7 +346,7 @@ export class BookingCreationPage {
         if(err == "reservado"){
             Swal({
                 type: 'error',
-                 title: 'Lo sentimos, el horario ya fue reservado',
+                 title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
                  showConfirmButton: false,
                  timer:1200
                });              
