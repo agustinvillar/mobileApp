@@ -54,6 +54,7 @@ export class MyApp {
   firstLoad: boolean;
   prevOrder: any;
   isLoggedIn: boolean;
+  serverStatus: boolean;
 
   public pages = [
     {
@@ -111,20 +112,10 @@ export class MyApp {
     platform.ready().then(() => {
       settingsProvider.serverStatus();
       events.subscribe('status', (serverstatus) => {
+        this.serverStatus = serverstatus;
         if (serverstatus == false) {
           this.nav.push(LoginPage);
-          Swal({
-            type: 'info',
-            title: 'Problema con Base de Datos',
-            html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
-              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-            showCancelButton: false,
-            showConfirmButton: false,
-          });
-          let btn3 = document.getElementById("btnGiveOptionsAccept");
-          btn3.addEventListener("click", (e: Event) => {
-            Swal.close();
-          });
+          this.databaseError();
         }
       });
       this.isLoggedIn = false;
@@ -138,49 +129,55 @@ export class MyApp {
         // if user logged in
         if (authData) {
           // set provider init data
-          this.userProvider.initProviders(authData);
-          this.userProvider.getCurrent().subscribe(user => {
-            if (user) {
-              if (this.isLoggedIn == false) {
-                // set current user
-                this.menuCtrl.swipeEnable(true);
-                this.isLoggedIn = true;
-                try {
-                  this.msgService.initializeFirebase(user.id);
-                } catch (error) {
-                  console.log('fire push erro= ' + error);
+          if (this.serverStatus) {
+
+            this.userProvider.initProviders(authData);
+            this.userProvider.getCurrent().subscribe(user => {
+              if (user) {
+                if (this.isLoggedIn == false) {
+                  // set current user
+                  this.menuCtrl.swipeEnable(true);
+                  this.isLoggedIn = true;
+                  try {
+                    this.msgService.initializeFirebase(user.id);
+                  } catch (error) {
+                    console.log('fire push erro= ' + error);
+                  }
+                  if (this.userProvider.isMailVerified()) {
+                    this.user = user;
+                    user.emailVerified = true;
+                    this.userProvider.update(user);
+                    this.userProvider.setCurrentUser(user);
+                    this.nav.setRoot(HomeSelectorPage);
+                  }
+                  else {
+                    this.nav.setRoot(HomePage);
+                  }
+                } else {
+                  Swal({
+                    type: 'error',
+                    title: 'Su usuario no ha sido verificado, por favor revise su mail.',
+                    showConfirmButton: true,
+                    confirmButtonColor: '#4abdac',
+                    confirmButtonText: 'Ok',
+                  });
+                  this.logout();
                 }
-                if (this.userProvider.isMailVerified()) {
-                  this.user = user;
-                  user.emailVerified = true;
-                  this.userProvider.update(user);
-                  this.userProvider.setCurrentUser(user);
-                  this.nav.setRoot(HomeSelectorPage);
+                if (user.notificationsEnabled) {
+                  this.subNoti();
+                  console.log("entro noti 2");
+                } else {
+                  this.unSubNoti();
                 }
-                else {
-                  this.nav.setRoot(HomePage);
-                }
+
               } else {
-                Swal({
-                  type: 'error',
-                  title: 'Su usuario no ha sido verificado, por favor revise su mail.',
-                  showConfirmButton: true,
-                  confirmButtonColor: '#4abdac',
-                  confirmButtonText: 'Ok',
-                });
                 this.logout();
               }
-              if (user.notificationsEnabled) {
-                this.subNoti();
-                console.log("entro noti 2");
-              } else {
-                this.unSubNoti();
-              }
-
-            } else {
-              this.logout();
-            }
-          });
+            });
+          } else {
+            this.nav.setRoot(LoginPage);
+            this.databaseError();
+          }
         } else {
           // no auth
           this.user = null;
@@ -193,7 +190,20 @@ export class MyApp {
       this.user = userphoto
     });
   }
-
+  databaseError(){
+    Swal({
+      type: 'info',
+      title: 'Problema con Base de Datos',
+      html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
+  }
   initializeFirebase() {
     if (!this.platform.is("core")) {
       this.firebase.subscribe("all");
