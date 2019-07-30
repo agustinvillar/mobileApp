@@ -18,7 +18,7 @@ import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { Geolocation } from '@ionic-native/geolocation';
-import moment from 'moment';
+import moment, { now } from 'moment';
 import { Events } from 'ionic-angular';
 import { Table } from '../../models/table';
 import Swal from 'sweetalert2'
@@ -29,6 +29,12 @@ import { forEach } from '@firebase/util';
 import { TableOpeningPage } from '../tableOpening/tableOpening';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { SplashScreen } from '@ionic-native/splash-screen';
+import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { OrderProvider } from '../../providers/order/order';
+import { Order } from '../../models/order';
+import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
+import { ModalOrderPage } from '../modal-order/modal-order';
 
 /*
 Generated class for the LoginPage page.
@@ -51,11 +57,20 @@ export class HomePage {
   ];
 
   photoUndefined = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/mesa-restaurante-porta.jpg?alt=media&token=17990de5-5b71-4b33-b861-87b5503a3577";
-
   filtered: string = "";
+  rest: Store;
   filteredNames: string = "";
   // list of restaurant
   user: User;
+  orders: Order;
+  currentTA: Array<Order>
+  totalHour: any;
+  store: Store;
+  storename: any;
+  time: any;
+  eating: any;
+  staturord: any;
+  tA: TakeAwayOpening;
   stores: any;
   storesInList: any;
   storesWithType: any;
@@ -66,9 +81,12 @@ export class HomePage {
   tablesOpened: Array<TableOpening>;
   tableOpeningFamily:TableOpeningFamily;
   userPosition: any;
+  daynow: string;
+  tanow: string;
   storeType: string = 'resto';
-
+  didTakeAway: any;
   scannedCode = null;
+  moreHours = false;
   clickedScanCode = false;
   clickedInputCode = false;
   tables: Array<Table>;
@@ -128,32 +146,26 @@ export class HomePage {
 
 
   categoriesFiltered : Array<NewCategory>;
+  arrayTakeAway: any;
 
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
 
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
     public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
-     private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,public commonCodeProvider:CommonCodeProvider) {
-
+     private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,public commonCodeProvider:CommonCodeProvider, public takeAwayProvider: TakeAwayOpeningProvider,
+     public orderProvider: OrderProvider, public afs: AngularFirestore) {
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
-
-    
-
       loading.present();
-
-      
-
-      this.user = userProvider.getCurrentUser();
-     
+      this.userProvider.getCurrent();
       //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
-
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
-     
       this.user = userProvider.getCurrentUser();
+      this.userProvider.getCurrentTakeAway();
+      this.getCurrentOrder2();
         //Agarrar el table openingn y despues mandar al langing page
           let openedTableFamily = tableProvider.getCurrentTableOpeningFamily();
         if (openedTableFamily){
@@ -169,7 +181,6 @@ export class HomePage {
               });
           }
         }
-
           loading.dismiss();
 
           this.geolocation.getCurrentPosition().then((resp) => {
@@ -191,7 +202,9 @@ export class HomePage {
             this.stores = storeProvider.getStoresFromMemory();
             this.applyFilters();
           });
-        
+          events.subscribe('takea', (didTakeAway) => {
+            this.didTakeAway = didTakeAway;
+          });
     }
 
     openTable(table){
@@ -977,4 +990,47 @@ export class HomePage {
       });
        
       }
+  getCurrentOrder2(){
+    this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot =>{
+      this.currentTA = snapshot;
+      this.getTimeinHours();
+    });
+  }
+
+  getTimeinHours(){
+    this.arrayTakeAway = [];
+    for(var i = 1; i<this.currentTA.length; i++){
+      this.daynow = moment(moment()).format('YYYY-MM-DD');
+      this.tanow = moment(this.currentTA[i].madeAt).format('YYYY-MM-DD');
+        var timenow =moment(moment());
+        var timeTA = moment(this.currentTA[i].madeAt);
+        var duration = moment.duration(timeTA.diff(timenow));
+        var hours = duration.asHours();
+        if(this.currentTA[i].status!="servido"){
+        if(this.daynow == this.tanow && hours > -12){
+          this.arrayTakeAway.push(this.currentTA[i]);
+          this.arrayTakeAway.sort(function (a,b){
+            if (a.takeAwayHour > b.takeAwayHour){
+              return 1;
+            }
+            if(a.takeAwayHour < b.takeAwayHour){
+              return -1;
+            }
+            return 0;
+          })
+      }
+
     }
+        if(this.currentTA[i].status=="servido"){
+          if(this.daynow == this.tanow && hours > -1){
+            this.arrayTakeAway.push(this.currentTA[i]);
+        }
+        }
+  }
+  }
+  viewOrder(order){
+    let modal = this.modalCtrl.create(ModalOrderPage, {order: order}, {cssClass:'orderModal'});
+    modal.present();
+  }
+
+}

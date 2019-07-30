@@ -5,11 +5,13 @@ import { Store } from '../../models/store';
 import { CartStore } from '../../models/cart-store';
 import { StoreProvider } from "../store/store";
 import moment from 'moment';
+import { User } from '../../models/user';
 
 @Injectable()
 export class TakeAwayOpeningProvider {
   private userId: string;
   private storeId: string;
+  private user: User;
   private takeAwayOpeningCollection: AngularFirestoreCollection<TakeAwayOpening>;
 
 
@@ -59,7 +61,6 @@ export class TakeAwayOpeningProvider {
   registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening) {
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
     console.log("creo el opening ", takeAwayOpening);
-
      return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
     .then(docRef => {
     console.log("Document written with ID: ", docRef.id);
