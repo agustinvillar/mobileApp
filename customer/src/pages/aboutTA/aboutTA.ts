@@ -34,7 +34,7 @@ export class AboutTAPage {
   constructor(public nav: NavController,public navParams: NavParams,
     public commonCodeProvider:CommonCodeProvider, private events:Events) {
     this.store = this.navParams.get('store');
-    this.events.subscribe("restoUpdate", (res)=> {
+    this.events.subscribe("restoUpdate", (res)=> {  
       if(res.id == this.store){
         this.store = res; 
         this.storeChecks();
@@ -58,18 +58,7 @@ export class AboutTAPage {
     // console.log('inicializo mapa');
     this.initializeMap();
   }
-  checkIfItsEditing(store){
-    if(store.isEditing){
-      Swal({
-        type: 'error',
-        title: 'El restaurante esta en mantenimiento lo sentimos',
-        showConfirmButton: true,
-        confirmButtonColor: '#4abdac',
-        confirmButtonText: 'Ok',
-      });
-      this.nav.setRoot(HomePage);
-    }
-  }
+
  storeIsOpen(open, close) {
       if(this.store.open24Hours){
         this.isOpen = true;
@@ -84,7 +73,18 @@ export class AboutTAPage {
       }
       return this.commonCodeProvider.storeIsOpen(open, close,this.store);
     }
-
+    checkIfItsEditing(store){
+      if(store.isEditing || !store.inProduction || store.isBlocked){
+        Swal({
+          type: 'error',
+          title: 'El restaurante esta en mantenimiento lo sentimos',
+          showConfirmButton: true,
+          confirmButtonColor: '#4abdac',
+          confirmButtonText: 'Ok',
+        });
+        this.nav.setRoot(HomePage);
+      }
+    }
 
   // shows resto details
   createBooking(store) {

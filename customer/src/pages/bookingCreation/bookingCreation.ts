@@ -85,7 +85,7 @@ export class BookingCreationPage {
   }
 
   storeChecks(){
-    this.checkIfItsEditing(this.store);
+    this.bookingHours.checkIfItsEditing(this.store);
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
@@ -93,18 +93,6 @@ export class BookingCreationPage {
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes) && canIopen;
     if(this.store.secondShift){
       this.isOpen =  (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses)) && canIopen;
-    }
-  }
-  checkIfItsEditing(store){
-    if(store.isEditing){
-      Swal({
-        type: 'error',
-        title: 'El restaurante esta en mantenimiento lo sentimos',
-        showConfirmButton: true,
-        confirmButtonColor: '#4abdac',
-        confirmButtonText: 'Ok',
-      });
-      this.nav.setRoot(HomePage);
     }
   }
 
@@ -121,6 +109,18 @@ export class BookingCreationPage {
       this.openText = this.store.open +"h a "+ this.store.closes+"h";
     }
     return this.commonCodeProvider.storeIsOpen(open, close, this.store);
+  }
+  checkIfItsEditing(store){
+    if(store.isEditing || !store.inProduction || store.isBlocked){
+      Swal({
+        type: 'error',
+        title: 'El restaurante esta en mantenimiento lo sentimos',
+        showConfirmButton: true,
+        confirmButtonColor: '#4abdac',
+        confirmButtonText: 'Ok',
+      });
+      this.nav.setRoot(HomePage);
+    }
   }
 
 
