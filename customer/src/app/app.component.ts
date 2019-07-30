@@ -5,6 +5,7 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Firebase } from '@ionic-native/firebase';
 import { mobiscroll } from '@mobiscroll/angular';
+import { Storage } from '@ionic/storage';
 mobiscroll.settings = {
   theme: 'ios'
 };
@@ -28,6 +29,13 @@ import { LoginPage } from '../pages/login/login';
 import { OrdersPage } from '../pages/orders/orders';
 import { Push, PushObject, PushOptions } from '@ionic-native/push';
 import { SettingsProvider } from '../providers/settings/settings';
+import { NotificationProvider } from '../providers/notification/notification';
+
+import * as firebase from 'firebase';
+import { timeInterval } from 'rxjs/operator/timeInterval';
+import { FirebaseDatabase } from '@firebase/database-types';
+import { providerDef } from '@angular/core/src/view';
+import { FCM } from '@ionic-native/fcm';
 import { AngularFireAuth } from 'angularfire2/auth';
 // end import pages
 
@@ -46,6 +54,7 @@ export class MyApp {
   firstLoad: boolean;
   prevOrder: any;
   isLoggedIn: boolean;
+  serverStatus: boolean;
 
   public pages = [
     {
@@ -94,14 +103,25 @@ export class MyApp {
     }
   ];
 
-  constructor(public platform: Platform, statusBar: StatusBar, public alertCtrl: AlertController, public splashScreen: SplashScreen,
+  constructor(public platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public alertCtrl: AlertController,
     public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
-    public push: Push, public firebase: Firebase, public toastCtrl: ToastController, public msgService: MessagingProvider,
-    private menuCtrl: MenuController, public events: Events, public settingsProvider: SettingsProvider) {
+    public notificationProvider: NotificationProvider, public push: Push, private fcm: FCM, public firebase: Firebase,
+
+    public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
+    public settingsProvider: SettingsProvider, public storage: Storage) {
     platform.ready().then(() => {
+      settingsProvider.serverStatus();
+      events.subscribe('status', (serverstatus) => {
+        this.serverStatus = serverstatus;
+        if (serverstatus == false) {
+          this.nav.push(LoginPage);
+          this.databaseError();
+        }
+      });
       this.isLoggedIn = false;
       statusBar.styleDefault();
       splashScreen.hide();
+
       // check for auth status
       this.isShowing = false;
       this.firstLoad = true;
@@ -109,30 +129,30 @@ export class MyApp {
         // if user logged in
         if (authData) {
           // set provider init data
-          this.userProvider.initProviders(authData);
-          this.userProvider.getCurrent().subscribe(user => {
-            if (user) {
-              if (this.isLoggedIn == false) {
-                // set current user
-                this.menuCtrl.swipeEnable(true);
-                this.isLoggedIn = true;
-                try {
-                  this.msgService.initializeFirebase(user.id);
-                } catch (error) {
-                  console.log('fire push erro= ' + error);
-                }
-                if (this.userProvider.isMailVerified()) {
-                  this.user = user;
-                  user.emailVerified = true;
-                  this.userProvider.update(user);
-                  this.userProvider.setCurrentUser(user);
+          if (this.serverStatus) {
 
-                  if (this.user.firstLogin)
+            this.userProvider.initProviders(authData);
+            this.userProvider.getCurrent().subscribe(user => {
+              if (user) {
+                if (this.isLoggedIn == false) {
+                  // set current user
+                  this.menuCtrl.swipeEnable(true);
+                  this.isLoggedIn = true;
+                  try {
+                    this.msgService.initializeFirebase(user.id);
+                  } catch (error) {
+                    console.log('fire push erro= ' + error);
+                  }
+                  if (this.userProvider.isMailVerified()) {
+                    this.user = user;
+                    user.emailVerified = true;
+                    this.userProvider.update(user);
+                    this.userProvider.setCurrentUser(user);
                     this.nav.setRoot(HomeSelectorPage);
-
-                  else
+                  }
+                  else {
                     this.nav.setRoot(HomePage);
-
+                  }
                 } else {
                   Swal({
                     type: 'error',
@@ -143,20 +163,23 @@ export class MyApp {
                   });
                   this.logout();
                 }
-
-                if (user.notificationsEnabled)
+                if (user.notificationsEnabled) {
                   this.subNoti();
-                else
+                  console.log("entro noti 2");
+                } else {
                   this.unSubNoti();
+                }
 
+              } else {
+                this.logout();
               }
-            } else
-              this.logout();
-
-          });
+            });
+          } else {
+            this.nav.setRoot(LoginPage);
+            this.databaseError();
+          }
         } else {
           // no auth
-          this.isLoggedIn = false;
           this.user = null;
           this.nav.setRoot(LoginPage);
           this.unSubNoti();
@@ -166,26 +189,21 @@ export class MyApp {
     events.subscribe('photo:Updated', (userphoto) => {
       this.user = userphoto
     });
-    settingsProvider.serverStatus();
-    events.subscribe('status', (serverstatus) => {
-      if (serverstatus == false) {
-        this.nav.push(LoginPage);
-        Swal({
-          type: 'info',
-          title: 'Problema con Base de Datos',
-          html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn3 = document.getElementById("btnGiveOptionsAccept");
-        btn3.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
-      }
+  }
+  databaseError(){
+    Swal({
+      type: 'info',
+      title: 'Problema con Base de Datos',
+      html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
     });
   }
-
   initializeFirebase() {
     if (!this.platform.is("core")) {
       this.firebase.subscribe("all");
