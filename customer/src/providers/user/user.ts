@@ -249,8 +249,6 @@ console.log('auth user ', this.authUser);
 
   // create new user if not exist
   createUserIfNotExist(uid, user: User) {
-    console.log('esta es la uid ', uid);
-    console.log('este es el user ', user);
     return this.afs.doc<User>('customers/' + uid).valueChanges().take(1).subscribe(snapshot => {
       console.log(snapshot);
       // check if user does not exist

@@ -299,8 +299,6 @@ img.profile-picture {
     // justify-content: center;
 
     .login-content {
-      background: url("../assets/img/bg.jpg") no-repeat center center;
-      background-size: cover;
       width: 86%;
       margin-left: 7%;
 
@@ -382,7 +380,7 @@ img.profile-picture {
 .profile-cover {
   padding-top: 1em;
   min-height: 160px;
-  background: url("../assets/img/bg.jpg") no-repeat center;
+  background: url("./assets/img/bg.jpg") no-repeat center;
   background-size: 100% auto;
 
   .profile-picture {

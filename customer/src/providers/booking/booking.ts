@@ -4,7 +4,8 @@ import { Bookings } from "../../models/bookings";
 import { CartStore } from '../../models/cart-store';
 import { Store } from '../../models/store';
 import moment from 'moment';
-
+import { BookingsCalendar } from '../../models/bookingsCalendar';
+import { BookingIntervals } from '../../models/bookingIntervals';
 /*
  Generated class for the OrderProvider provider.
 
@@ -15,7 +16,11 @@ import moment from 'moment';
 export class BookingProvider {
   private userId: string;
   private storeId: string;
+  private currentBooking: Bookings;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
+  private firstArrayLenght:number;
+  private intervals: Array<BookingIntervals>;
+ 
 
   constructor(public afs: AngularFirestore) {
 
@@ -36,6 +41,17 @@ export class BookingProvider {
     this.bookingCollection = null;
   }
 
+  getBookingCalendarForDay(storeId,day,month,customerNumber){
+    return this.afs.collection<BookingsCalendar>('bookingsCalendar',
+    ref => ref.where('storeId', '==', storeId).where('day', '==', day).where('month', '==', month).where('guestQty', '==', customerNumber)).snapshotChanges().map(actions => {
+      return actions.map(a =>  {
+        const data = a.payload.doc.data() as BookingsCalendar;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+
   randomise(min, max) {
         return Math.floor(Math.random() * (max - min)) + min;
     }
@@ -51,8 +67,9 @@ export class BookingProvider {
 
 //TODO:: Esto no puede ser asi... tiene que ser un estado "eliminada", que filtre por eso... se ve luego
   deleteBooking(bookingId) {
-  console.log("va a eliminar booking",bookingId);
-    return this.afs.doc('bookings/' + bookingId).delete();
+    return this.afs.doc('bookings/' + bookingId).update({
+      bookingState:"eliminada"
+    });
   }
 
   getNewBookingNumber(){
@@ -81,6 +98,7 @@ export class BookingProvider {
           guestQuantity: Number(guestQuantity),
           bookingObservations: observations,
           bookingState: 'creada',
+          updatedAt: Date.now(),
           createdAt : createdAt,
           store: {
             id: store.id,
@@ -145,5 +163,175 @@ export class BookingProvider {
       });
     });
   }
+  update(booking: Bookings){
+    this.currentBooking = booking;
+    return this.afs.doc<Bookings>('bookings/' + booking.id).update(booking);
+  }
+
+  calculateIntervals(store){
+    this.intervals = new Array<BookingIntervals>();
+    if(store.open24Hours){
+       return this.generateIntervalArray("00:00","23:59",15);
+    }else{
+       this.generateIntervalArray(store.open, store.closes, 15);
+       this.firstArrayLenght = this.intervals.length;
+        if(store.secondShift){
+            this.generateIntervalArray(store.secondOpen, store.secondCloses, 15);
+        }
+    }  
+    return this.intervals; 
+  }
+  generateIntervalArray(startTime:string, endTime:string, intervalLengthMinutes:number){
+    let startSt = startTime.split(":");
+    let start = Number(startSt[0]);
+    let endSt= endTime.split(":");
+    let end = Number(endSt[0]);
+
+    let dateStartTime = moment(startTime, "HH:mm");
+    let dateEndTime = moment(endTime, "HH:mm");
+    let currentTime = dateStartTime;
+
+    if(end<start){
+        dateEndTime.add(1, 'day');
+      }
+    
+    while(dateEndTime.diff(currentTime, 'minutes', true)>intervalLengthMinutes){
+        let nextTime = currentTime.add(intervalLengthMinutes, "minutes");
+        this.intervals.push({
+            time: currentTime.format("HH:mm"),
+        });
+        currentTime = nextTime;
+    }
+    return this.intervals;
+  }
+
+  getIntervalsToUpdate(store,time,cal){
+    this.calculateIntervals(store);
+    if(!store.stay || store.stay<=0){
+      store.stay = 30;
+    }
+    let amountOfIntervals = (store.stay/15);
+    let posStart= this.evaluateIntervalCaseReturnPos(store,time);
+    let posEnd = posStart + amountOfIntervals;
+    let flag = true;
+    if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
+      for(let i = posStart; i<posEnd; i++){
+        if(cal.intervals[i].qty>0){
+          cal.intervals[i].qty--;
+        }else{
+          return false;
+        }
+      }
+      return cal.intervals;
+    }
+  }
+
+  getIntervalsToCancel(store:Store,time,cal){
+    this.calculateIntervals(store);
+    if(!store.stay || store.stay<=0){
+      store.stay = 30;
+    }
+    let amountOfIntervals = (store.stay/15);
+    let posStart= this.evaluateIntervalCaseReturnPos(store,time);
+    let posEnd = posStart + amountOfIntervals;
+    let flag = true;
+    if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
+      for(let i = posStart; i<posEnd; i++){
+        cal.intervals[i].qty++;
+      }
+      return cal.intervals;
+    }
+  }
+  getIfTimeFits(store,time,cal){
+    this.calculateIntervals(store);
+    if(!store.stay || store.stay<=0){
+      store.stay = 30;
+    }
+    let amountOfIntervals = (store.stay/15);
+    let posStart= this.evaluateIntervalCaseReturnPos(store,time);
+    let posEnd = posStart + amountOfIntervals;
+    let flag = true;
+    if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
+      for(let i = posStart; i<posEnd; i++){
+        if(cal.intervals[i].qty<=0){
+          return false;
+        }
+      }
+      return true;
+    }
+    return true;
+  }
+  
+
+  returnArrayPos(hourStart, minuteStart, hourEnd,minuteEnd){
+    if(hourStart>hourEnd){
+      hourEnd= hourEnd+24; 
+    }
+    let arrayPos = (hourEnd-hourStart)*4;
+    if(hourStart!=0){
+      arrayPos -= minuteStart/15;
+    }
+    if(minuteEnd!=0){
+      arrayPos += minuteEnd/15;
+    }
+    return arrayPos;
+  }
+
+  evaluateIntervalCaseReturnPos(store, time){
+    let timeArray = time.split(":");
+    let timehour= Number(timeArray[0]);
+    let timeMinutes = Number(timeArray[1]);
+    if(timeMinutes==0){
+      timeMinutes = 45;
+      timehour--;
+    }else{
+      timeMinutes -= 15;
+    }
+    
+    if(store.open24Hours){
+      return this.returnArrayPos(0,0,timehour,timeMinutes);
+   }else{
+      let ret = this.evaluateIfHourIsContainedInShift(store.open,store.closes,timehour,timeMinutes,false);
+      if(ret>=0){
+        return ret;
+      }
+    if(store.secondShift){
+        return this.evaluateIfHourIsContainedInShift(store.secondOpen,store.secondCloses,timehour,timeMinutes,true);
+      }
+   }  
+  }
+
+  evaluateIfHourIsContainedInShift(open, close, timehour, timeMinutes, secondShift){
+     let startTimeArray;
+      let endTimeArray;
+      let startHour;
+      let startMinute;
+      let endHour;
+      let endMinute;
+      startTimeArray = open.split(":");  
+      endTimeArray = close.split(":");
+      startHour = Number(startTimeArray[0]);
+      startMinute = Number(startTimeArray[1]);
+      endHour = Number(endTimeArray[0]);
+      endMinute = Number(endTimeArray[1]);
+      if(endHour<startHour){
+        endHour += 24;
+      }
+      let evaluate = timehour >= startHour && timehour<=endHour;
+      if(evaluate && timehour==startHour){
+        evaluate = timeMinutes >= startMinute;
+      }
+      if(evaluate && timehour==endHour){
+        evaluate = timeMinutes < endMinute;
+      }
+      if(evaluate){
+        if(secondShift){
+          return this.firstArrayLenght-1 + this.returnArrayPos(startHour,startMinute,timehour,timeMinutes);
+        }
+        return this.returnArrayPos(startHour,startMinute,timehour,timeMinutes);
+      }
+      return -1;
+  }
+
 
 }

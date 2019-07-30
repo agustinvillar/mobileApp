@@ -36,29 +36,30 @@
   </div>
 
   <!-- User settings -->
+  <div [formGroup]="settingsForm">
   <ion-list class="list-full-border">
 
     <ion-item>
       <ion-label color="primary">Notificaciones</ion-label>
-      <ion-toggle *ngIf = "user != undefined"  [(ngModel)]="user.notificationsEnabled"></ion-toggle>
+      <ion-toggle *ngIf = "user != undefined"  formControlName="notificationsEnabled"></ion-toggle>
     </ion-item>
     <ion-item>
       <ion-label color="primary">Noticias por Correo</ion-label>
-      <ion-toggle *ngIf = "user != undefined"  [(ngModel)]="user.mailSubscriptionEnabled"></ion-toggle>
+      <ion-toggle *ngIf = "user != undefined"  formControlName="mailSubscriptionEnabled"></ion-toggle>
     </ion-item>
 
     <ion-item>
       <ion-label stacked color="primary">Nombre</ion-label>
-      <ion-input *ngIf = "user != undefined" type="text" [(ngModel)]="user.name"></ion-input>
+      <ion-input *ngIf = "user != undefined" type="text" formControlName="name"></ion-input>
     </ion-item>
 
     <ion-item>
       <ion-label stacked color="primary">Correo</ion-label>
-      <ion-input *ngIf = "user != undefined" type="text" [(ngModel)]="user.email"></ion-input>
+      <ion-input *ngIf = "user != undefined" type="text" formControlName="email"></ion-input>
     </ion-item>
     <ion-item>
       <ion-label stacked color="primary">Teléfono</ion-label>
-      <ion-input *ngIf = "user != undefined" type="text" [(ngModel)]="user.phone"></ion-input>
+      <ion-input *ngIf = "user != undefined" type="text" formControlName="phone"></ion-input>
     </ion-item>
     <ion-item>
       <ion-label color="primary">Mis Facturas</ion-label>
@@ -80,6 +81,7 @@
 
 
   </ion-list>
+</div>
 </ion-content>
 
 <!--bottom buttons-->
