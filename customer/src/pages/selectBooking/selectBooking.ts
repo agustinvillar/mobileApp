@@ -39,6 +39,7 @@ export class SelectBookingPage {
   constructor(public afs: AngularFirestore,public nav: NavController, public bookingsProvider: BookingProvider,public alertController: AlertController,
     public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider) {
       this.user = userProvider.getCurrentUser();
+
       
     
     // get list bookings from firebase
@@ -88,7 +89,7 @@ export class SelectBookingPage {
           confirmButtonText: 'Ok',
         });
       }else{
-        if(booking.bookingState == 'cancelada'){
+        if(booking.bookingState == 'cancelada'|| booking.bookingState == 'caducada'){
           this.bookingsProvider.deleteBooking(booking.id);
         }else{
           let date = moment(booking.bookingDate);

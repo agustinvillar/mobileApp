@@ -4,7 +4,6 @@ import { Bookings } from "../../models/bookings";
 import { CartStore } from '../../models/cart-store';
 import { Store } from '../../models/store';
 import moment from 'moment';
-import { analyzeAndValidateNgModules } from '@angular/compiler';
 import { BookingsCalendar } from '../../models/bookingsCalendar';
 import { BookingIntervals } from '../../models/bookingIntervals';
 /*
@@ -17,6 +16,7 @@ import { BookingIntervals } from '../../models/bookingIntervals';
 export class BookingProvider {
   private userId: string;
   private storeId: string;
+  private currentBooking: Bookings;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private firstArrayLenght:number;
   private intervals: Array<BookingIntervals>;
@@ -162,6 +162,10 @@ export class BookingProvider {
         return {id, ...data};
       });
     });
+  }
+  update(booking: Bookings){
+    this.currentBooking = booking;
+    return this.afs.doc<Bookings>('bookings/' + booking.id).update(booking);
   }
 
   calculateIntervals(store){
