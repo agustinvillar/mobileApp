@@ -109,6 +109,7 @@ export class TableOpeningLandingPage {
             confirmButtonColor: '#f14c13',
           });
         }
+       
       }
       this.firstLoad = false;
     });
@@ -154,47 +155,53 @@ export class TableOpeningLandingPage {
   }
 
   closeTable(){
+    
     this.countNotServed = 0;
     this.countTotalOrders = 0;
     if (this.store == undefined || this.store == null)
     {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.checkIfPendingOrders(this.tableOpened);
-    this.events.subscribe("loadedOrdersReadyToClose", () => {
-      if(this.countNotServed>0){
-        Swal({
-          type: 'warning',
-          title:'Alguno de sus pedidos no ha sido servidos aún!',
-          html:'Si continua se cancelea'+
-            '<br><br><div class="swalButtonContainer"><button id="btncheckCartCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-            '<button id="btncheckCartOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar' + '</button><br></div>',
-            showCancelButton: false,
-            showConfirmButton: false
-          });
-          let btn = document.getElementById("btncheckCartOk");
-          btn.addEventListener("click", (e:Event) => {
-            Swal.close();
-            if(this.countTotalOrders!=this.countNotServed){
-              this.presentCloseTableQuestionSwal();
-             }else{
-              this.presentNoConsumptionSwal();
-             }
-          });
-          let btn2 = document.getElementById("btncheckCartCancel");
-          btn2.addEventListener("click", (e:Event) =>  {
-            Swal.close();
-          });
-        
-      }else{
-        if(this.countTotalOrders){
-         this.presentCloseTableQuestionSwal();
+    console.log(this.tableOpened);
+    this.tableProvider.getCurrentTableOpeningById(this.tableOpened.id).take(1).subscribe(to => {
+      this.tableOpened = to;
+      console.log(this.tableOpened);
+      this.checkIfPendingOrders(this.tableOpened);
+      this.events.subscribe("loadedOrdersReadyToClose", () => {
+        if(this.countNotServed>0){
+          Swal({
+            type: 'warning',
+            title:'Alguno de sus pedidos no ha sido servidos aún!',
+            html:'Si continua se cancelea'+
+              '<br><br><div class="swalButtonContainer"><button id="btncheckCartCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+              '<button id="btncheckCartOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar' + '</button><br></div>',
+              showCancelButton: false,
+              showConfirmButton: false
+            });
+            let btn = document.getElementById("btncheckCartOk");
+            btn.addEventListener("click", (e:Event) => {
+              Swal.close();
+              if(this.countTotalOrders!=this.countNotServed){
+                this.presentCloseTableQuestionSwal();
+               }else{
+                this.presentNoConsumptionSwal();
+               }
+            });
+            let btn2 = document.getElementById("btncheckCartCancel");
+            btn2.addEventListener("click", (e:Event) =>  {
+              Swal.close();
+            });
+          
         }else{
-         this.presentNoConsumptionSwal();
+          if(this.countTotalOrders){
+           this.presentCloseTableQuestionSwal();
+          }else{
+           this.presentNoConsumptionSwal();
+          }
         }
-      }
-      this.events.unsubscribe("loadedOrdersReadyToClose");
-    });
+        this.events.unsubscribe("loadedOrdersReadyToClose");
+      });
+    })
   }
 checkIfPendingOrders(tableOpening:TableOpening){
     this.orderProvider.getOrdersForTable(tableOpening).take(1).subscribe((orders)=> {
