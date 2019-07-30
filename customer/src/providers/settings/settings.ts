@@ -13,16 +13,20 @@ import { platformstatus } from '../../models/platformstatus';
 */
 @Injectable()
 export class SettingsProvider {
+  private serverstatus: boolean;
 
   constructor(public http: HttpClient, public afs: AngularFirestore, public events: Events) {
     console.log('Hello SettingsProvider Provider');
   }
   serverStatus() {
     this.serverStatus2().subscribe(doc => {
-      let serverstatus = doc.statusMobileApp;
-      this.events.publish('status', serverstatus);
+      this.serverstatus = doc.statusMobileApp;
+      this.events.publish('status', this.serverstatus);
       });
     }
+  getServerStatus(){
+    return  this.serverstatus;
+  }
   serverStatus2() {
     return this.afs.collection('settings').doc<platformstatus>('PlatformStatus').valueChanges();
   }

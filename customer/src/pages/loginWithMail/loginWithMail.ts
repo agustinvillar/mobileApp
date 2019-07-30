@@ -7,6 +7,7 @@ import { LoginPage } from "../login/login";
 import { RegisterPage } from "../register/register";
 import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
+import { SettingsProvider } from '../../providers/settings/settings';
 
 /*
  Generated class for the LoginPage page.
@@ -24,7 +25,8 @@ export class LoginWithMailPage {
   loginForm : FormGroup;
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
-              public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder : FormBuilder) {
+              public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder : FormBuilder,
+              public settingsProvider: SettingsProvider) {
                 this.menuCtrl.swipeEnable(false);
                 let emailRexExp : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
                 this.loginForm = formBuilder.group({
@@ -41,13 +43,11 @@ export class LoginWithMailPage {
     let frmControl: AbstractControl = this.loginForm.get(name);
     return frmControl.touched;
   }
-
   // go to register page
   register() {
     this.nav.setRoot(RegisterPage);
   }
   forgotPassword(){
-
     if(this.email){
       let flag = false;
       this.userProvider.isEmailUsed(this.email).then(() => {
@@ -93,7 +93,6 @@ export class LoginWithMailPage {
         let btn2 = document.getElementById("btnNewAccCancel");
         btn2.addEventListener("click", (e:Event) =>  Swal.close());
       });
-
     }else{
       Swal({
         title: 'Ingrese su correo por favor.',
@@ -128,19 +127,36 @@ export class LoginWithMailPage {
       });
       return alert.present();
     }
-
-    this.loadingProvider.present('Ingresando...');
-
-    this.userProvider.login(this.email, this.password).subscribe(authData => {
-      this.loadingProvider.dismiss();
-      // this.nav.setRoot(HomePage);
-    }, error => {
-      this.loadingProvider.dismiss();
-      let alert = this.alertCtrl.create({
-        message: "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.",
-        buttons: ['OK']
+    if(this.settingsProvider.getServerStatus()){
+      this.loadingProvider.present('Ingresando...');
+      this.userProvider.login(this.email, this.password).subscribe(authData => {
+        this.loadingProvider.dismiss();
+        console.log(authData);
+      }, error => {
+        this.loadingProvider.dismiss();
+        let alert = this.alertCtrl.create({
+          message: "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.",
+          buttons: ['OK']
+        });
+        alert.present();
       });
-      alert.present();
+    }else{
+      this.databaseError();
+    }
+  }
+
+  databaseError(){
+    Swal({
+      type: 'info',
+      title: 'Problema con Base de Datos',
+      html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
     });
   }
 

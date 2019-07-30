@@ -1,6 +1,7 @@
 import { OfferCupon } from "./offerCupon";
 
 export class User {
+  uid?: string;
   id?: string;
   email?: string;
   name?: string;
@@ -8,6 +9,7 @@ export class User {
   photoUrl?: string;
   firstLogin?: boolean;
   hasTableOpened?: boolean;
+  didTakeAway?: boolean;
   favorites?: Array<string>;
   offerCupons?: Array<OfferCupon>;
   lat?: number;

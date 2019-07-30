@@ -29,6 +29,7 @@ export class PayTACheckoutPage {
   table: any;
   user: User;
   cart: Cart;
+  takeAway: boolean;
   takeAwayOpening: TakeAwayOpening;
   totalToPay = 0;
   hideDetail = true;
@@ -49,7 +50,6 @@ export class PayTACheckoutPage {
              this.cart = navParams.get('cart');
               this.store = this.navParams.get('store');
               this.takeAwayOpening = this.navParams.get('takeAwayOpening');
-              this.takeAwayOpening.takeAwayHour = moment(this.takeAwayOpening.takeAwayHour).format("HH:mm");
               this.bookingDate = this.navParams.get('orderDate');
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
@@ -126,6 +126,8 @@ export class PayTACheckoutPage {
     .then((res) => {
       this.removePromotionalCode();
       this.presentPaymentConfirmation();
+      this.user.didTakeAway = true;
+      this.userProvider.update(this.user)
      // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
      //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
       this.nav.setRoot(HomePage);
