@@ -138,6 +138,7 @@ export class MyApp {
                     this.userProvider.update(user);
                     this.userProvider.setCurrentUser(user);
                     this.nav.setRoot(HomeSelectorPage);
+                    this.checkDatabase();
                   }
                   else {
                     Swal({
@@ -151,10 +152,10 @@ export class MyApp {
                   }
                 } else {
                   this.nav.setRoot(HomePage);
+                  this.checkDatabase();
                 }
                 if (user.notificationsEnabled) {
                   this.subNoti();
-                  console.log("entro noti 2");
                 } else {
                   this.unSubNoti();
                 }
@@ -170,21 +171,28 @@ export class MyApp {
           this.unSubNoti();
         }
         settingsProvider.serverStatus();
-        events.subscribe('status', (serverstatus) => {
-          this.serverStatus = serverstatus;
-          if (serverstatus == false) {
-            this.isLoggedIn = false;
-            this.nav.push(LoginPage);
-            this.databaseError();
-          }
-        });
+
       });
     });
     events.subscribe('photo:Updated', (userphoto) => {
       this.user = userphoto
     });
   }
+
+  checkDatabase(){
+    this.events.subscribe('status', (serverstatus) => {
+      this.serverStatus = serverstatus;
+      if (serverstatus == false) {
+        this.isLoggedIn = false;
+        this.userProvider.logout();
+        this.nav.push(LoginPage);
+        this.databaseError();
+        this.events.unsubscribe('status');
+      }
+    });
+  }
   databaseError(){
+    console.log("hehehe");
     Swal({
       type: 'info',
       title: 'Problema con Base de Datos',
