@@ -43,13 +43,11 @@ export class LoginWithMailPage {
     let frmControl: AbstractControl = this.loginForm.get(name);
     return frmControl.touched;
   }
-
   // go to register page
   register() {
     this.nav.setRoot(RegisterPage);
   }
   forgotPassword(){
-
     if(this.email){
       let flag = false;
       this.userProvider.isEmailUsed(this.email).then(() => {
@@ -95,7 +93,6 @@ export class LoginWithMailPage {
         let btn2 = document.getElementById("btnNewAccCancel");
         btn2.addEventListener("click", (e:Event) =>  Swal.close());
       });
-
     }else{
       Swal({
         title: 'Ingrese su correo por favor.',
