@@ -35,7 +35,6 @@ import * as firebase from 'firebase';
 import { timeInterval } from 'rxjs/operator/timeInterval';
 import { FirebaseDatabase } from '@firebase/database-types';
 import { providerDef } from '@angular/core/src/view';
-import { FCM } from '@ionic-native/fcm';
 import { AngularFireAuth } from 'angularfire2/auth';
 // end import pages
 
@@ -105,19 +104,11 @@ export class MyApp {
 
   constructor(public platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public alertCtrl: AlertController,
     public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
-    public notificationProvider: NotificationProvider, public push: Push, private fcm: FCM, public firebase: Firebase,
+    public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase,
 
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, public storage: Storage) {
     platform.ready().then(() => {
-      settingsProvider.serverStatus();
-      events.subscribe('status', (serverstatus) => {
-        this.serverStatus = serverstatus;
-        if (serverstatus == false) {
-          this.nav.push(LoginPage);
-          this.databaseError();
-        }
-      });
       this.isLoggedIn = false;
       statusBar.styleDefault();
       splashScreen.hide();
@@ -129,8 +120,6 @@ export class MyApp {
         // if user logged in
         if (authData) {
           // set provider init data
-          if (this.serverStatus) {
-
             this.userProvider.initProviders(authData);
             this.userProvider.getCurrent().subscribe(user => {
               if (user) {
@@ -151,17 +140,17 @@ export class MyApp {
                     this.nav.setRoot(HomeSelectorPage);
                   }
                   else {
-                    this.nav.setRoot(HomePage);
+                    Swal({
+                      type: 'error',
+                      title: 'Su usuario no ha sido verificado, por favor revise su mail.',
+                      showConfirmButton: true,
+                      confirmButtonColor: '#4abdac',
+                      confirmButtonText: 'Ok',
+                    });
+                    this.logout();
                   }
                 } else {
-                  Swal({
-                    type: 'error',
-                    title: 'Su usuario no ha sido verificado, por favor revise su mail.',
-                    showConfirmButton: true,
-                    confirmButtonColor: '#4abdac',
-                    confirmButtonText: 'Ok',
-                  });
-                  this.logout();
+                  this.nav.setRoot(HomePage);
                 }
                 if (user.notificationsEnabled) {
                   this.subNoti();
@@ -174,16 +163,21 @@ export class MyApp {
                 this.logout();
               }
             });
-          } else {
-            this.nav.setRoot(LoginPage);
-            this.databaseError();
-          }
         } else {
           // no auth
           this.user = null;
           this.nav.setRoot(LoginPage);
           this.unSubNoti();
         }
+        settingsProvider.serverStatus();
+        events.subscribe('status', (serverstatus) => {
+          this.serverStatus = serverstatus;
+          if (serverstatus == false) {
+            this.isLoggedIn = false;
+            this.nav.push(LoginPage);
+            this.databaseError();
+          }
+        });
       });
     });
     events.subscribe('photo:Updated', (userphoto) => {
