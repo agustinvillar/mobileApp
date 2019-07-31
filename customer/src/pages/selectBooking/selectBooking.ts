@@ -110,11 +110,13 @@ export class SelectBookingPage {
               {
                 text: 'Si',
                 handler: data => {
-                   this.bookingsProvider.getBookingCalendarForDay(booking.store.id, day, month,booking.guestQuantity).take(1).subscribe(res=>{
-                    if(res && res[0]){
-                      this.cancelBookingTransaction(res[0],booking);
-                    }
-                  });
+                  booking.bookingState = 'cancelada';
+                  this.bookingsProvider.update(booking);
+                  //  this.bookingsProvider.getBookingCalendarForDay(booking.store.id, day, month,booking.guestQuantity).take(1).subscribe(res=>{
+                  //   if(res && res[0]){
+                  //     this.cancelBookingTransaction(res[0],booking);
+                  //   }
+                  // });
                 }
               }
             ]

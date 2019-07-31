@@ -50,7 +50,7 @@
         </div>
   </ion-item>
   <ion-item-options>
-    <button *ngIf="booking.bookingState == 'creada' || booking.bookingState == 'aceptada'" ion-button color="danger"  (click)="deleteBooking(booking)">Cancelar</button>
+    <button *ngIf="booking.bookingState == 'creada' || booking.bookingState == 'aceptada'" ion-button color="danger"  (click)="booking.bookingState = 'cancelada'">Cancelar</button>
     <button *ngIf="booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'" ion-button color="danger"  (click)="deleteBooking(booking)">Borrar</button>
   </ion-item-options>
       </ion-item-sliding>
