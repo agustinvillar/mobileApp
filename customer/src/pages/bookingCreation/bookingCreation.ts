@@ -182,27 +182,28 @@ export class BookingCreationPage {
     let flag = true;
 
     for(var i = 1; i<=monthLength;i++){
+      currentDay = moment(currentYear+"-"+currentMonth+"-"+i); 
+      let date = new Date(currentDay.format("YYYY-MM-DD"));
         if(closedDays && closedDays.length>0){
-          currentDay = moment(currentYear+"-"+currentMonth+"-"+i); 
           for(let day of closedDays){
               if(currentDay.format("YYYY-MM-DD")==moment(day.day).format("YYYY-MM-DD")){
                   flag = false;
                   this._daysConfig.push({
-                    date: currentDay,
+                    date: date,
                     disable: true
                   })
               }
           }
           if(flag){
             this._daysConfig.push({
-              date: currentDay,
+              date: date,
               disable: false
             })
           }
           flag = true;
         }else{
           this._daysConfig.push({
-            date: currentDay,
+            date:  date,
             disable: false
           })
         }
