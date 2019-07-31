@@ -14,6 +14,7 @@ import * as firebase from 'firebase';
 import { StoreProvider } from '../../providers/store/store';
 import { HomePage } from '../home/home';
 import { AngularFirestore } from 'angularfire2/firestore';
+import { ClosedDay } from '../../models/closedDay';
 
 /*
  Generated class for the LoginPage page.
@@ -37,6 +38,7 @@ export class BookingCreationPage {
   store: any;
   isOpen : boolean = true;
   selectedDate : any;
+  _daysConfig : DayConfig[];
   selectedCalendarRef:BookingsCalendar;
   displayedDate : any;
   selectedTime : any;
@@ -124,30 +126,16 @@ export class BookingCreationPage {
 
 
   openCalendar() {
+        this.calculateOpenDays(this.store);
 
-    
-      let _daysConfig: DayConfig[] = [];
-      if(this.store.closedDays){
-       for(let day of this.store.closedDays){
-            _daysConfig.push({
-              date: new Date(day.day),
-              disable: true
-            })
-         }
-         if(!this.store.availability){
-          _daysConfig.push({
-            date: new Date(moment().format()),
-            disable: true
-          })
-         }
-        }
+        console.log(this._daysConfig);
         const options: CalendarModalOptions = {
           monthFormat: 'MMM YYYY',
           weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
           weekStart: 1,
           to: new Date(this.nextMonth),
           defaultDate: null,
-          daysConfig: _daysConfig,
+          daysConfig: this._daysConfig,
           title: "Elige el día",
           closeIcon:true,
           doneLabel:"Reservar"
@@ -157,6 +145,7 @@ export class BookingCreationPage {
           options: options
         });
         myCalendar.present();
+        console.log(myCalendar);
  
         myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
           if(date){
@@ -173,6 +162,57 @@ export class BookingCreationPage {
           }
         
         })
+  }
+
+  calculateOpenDays(store:Store){
+    let today = moment();
+    let daysLength =moment().daysInMonth();
+    let currentYear = today.year();
+    let currentMonth = today.month()+1;
+    let nextMonth = currentMonth+1;
+    this._daysConfig = [];
+    let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
+    let daysLengthNextMonth= firstDayNextmonth.daysInMonth();
+    this.generateDaysArrayForMonth(currentYear,currentMonth,daysLength,store.closedDays);
+    this.generateDaysArrayForMonth(currentYear,nextMonth,daysLengthNextMonth,store.closedDays);
+  }
+
+  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays:Array<ClosedDay>){
+    let currentDay;
+    let flag = true;
+
+    for(var i = 1; i<=monthLength;i++){
+        if(closedDays && closedDays.length>0){
+          currentDay = moment(currentYear+"-"+currentMonth+"-"+i); 
+          for(let day of closedDays){
+              if(currentDay.format("YYYY-MM-DD")==moment(day.day).format("YYYY-MM-DD")){
+                  flag = false;
+                  this._daysConfig.push({
+                    date: currentDay,
+                    disable: true
+                  })
+              }
+          }
+          if(flag){
+            this._daysConfig.push({
+              date: currentDay,
+              disable: false
+            })
+          }
+          flag = true;
+        }else{
+          this._daysConfig.push({
+            date: currentDay,
+            disable: false
+          })
+        }
+    }
+    if(!this.store.availability){
+      this._daysConfig.push({
+        date: new Date(moment().format()),
+        disable: true
+      })
+    }  
   }
   
   getHoursFromDataBase(){
