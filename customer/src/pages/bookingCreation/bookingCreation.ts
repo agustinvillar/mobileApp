@@ -64,7 +64,6 @@ export class BookingCreationPage {
       }
       this.events.unsubscribe("restoUpdate");
     });
-    this.storeChecks();
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
     this.selectedDate = null;

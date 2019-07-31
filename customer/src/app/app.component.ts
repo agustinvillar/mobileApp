@@ -151,7 +151,10 @@ export class MyApp {
                     this.logout();
                   }
                 } else {
-                  this.nav.setRoot(HomePage);
+                  if(this.firstLoad){
+                    this.firstLoad = false;
+                    this.nav.setRoot(HomePage);
+                  }
                   this.checkDatabase();
                 }
                 if (user.notificationsEnabled) {
@@ -294,6 +297,7 @@ export class MyApp {
   logout() {
     this.userProvider.logout().then(() => {
       this.user = null;
+      this.firstLoad = true;
       this.unSubNoti();
     });
   }
