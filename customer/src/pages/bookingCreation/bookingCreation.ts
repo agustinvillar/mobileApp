@@ -124,7 +124,6 @@ export class BookingCreationPage {
     }
   }
 
-
   openCalendar() {
         this.calculateOpenDays(this.store);
         console.log(this._daysConfig);
@@ -184,7 +183,7 @@ export class BookingCreationPage {
       let date = moment(currentYear+"-"+currentMonth+"-"+i+'08:00', 'YYYY-MM-DD HH:mm').toDate();
         if(closedDays && closedDays.length>0){
           for(let day of closedDays){
-              if(currentDay.format("YYYY-MM-DD")==moment(day.day).format("YYYY-MM-DD")){
+              if(moment(date).format("YYYY-MM-DD")==moment(day.day).format("YYYY-MM-DD")){
                   flag = false;
                   this._daysConfig.push({
                     date: date,
