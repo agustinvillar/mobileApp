@@ -164,7 +164,6 @@ export class HomePage {
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
       this.user = userProvider.getCurrentUser();
-      this.userProvider.getCurrentTakeAway();
       this.getCurrentOrder2();
         //Agarrar el table openingn y despues mandar al langing page
         let openedTableFamily = tableProvider.getCurrentTableOpeningFamily();
@@ -175,7 +174,6 @@ export class HomePage {
               this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
                 if (openedTable != undefined && openedTable != null){
                 this.storeProvider.getStore(openedTable.storeId);
-                console.log("Estoy en home y encontre tf", openedTable);
                 this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable, tableOpeningFamily: openedTableFamily});
                 }
                 this.events.unsubscribe('FoundCurrentTableOpening');
@@ -202,9 +200,6 @@ export class HomePage {
               this.events.publish("restoUpdate", restoToAdd);
               this.stores = storeProvider.getStoresFromMemory();
               this.applyFilters();
-          });
-          events.subscribe('takea', (didTakeAway) => {
-            this.didTakeAway = didTakeAway;
           });
     }
 
@@ -1016,11 +1011,11 @@ export class HomePage {
 
   getTimeinHours(){
     this.arrayTakeAway = [];
-    for(var i = 1; i<this.currentTA.length; i++){
+    for(var i = 0; i<this.currentTA.length; i++){
       this.daynow = moment(moment()).format('YYYY-MM-DD');
       this.tanow = moment(this.currentTA[i].madeAt).format('YYYY-MM-DD');
         var timenow =moment(moment());
-        var timeTA = moment(this.currentTA[i].madeAt);
+        var timeTA = moment(this.currentTA[i].orderDate);
         var duration = moment.duration(timeTA.diff(timenow));
         var hours = duration.asHours();
         if(this.currentTA[i].status!="servido"){
