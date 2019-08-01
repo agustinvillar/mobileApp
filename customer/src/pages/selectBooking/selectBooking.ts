@@ -110,13 +110,11 @@ export class SelectBookingPage {
               {
                 text: 'Si',
                 handler: data => {
-                  booking.bookingState = 'cancelada';
-                  this.bookingsProvider.update(booking);
-                  //  this.bookingsProvider.getBookingCalendarForDay(booking.store.id, day, month,booking.guestQuantity).take(1).subscribe(res=>{
-                  //   if(res && res[0]){
-                  //     this.cancelBookingTransaction(res[0],booking);
-                  //   }
-                  // });
+                   this.bookingsProvider.getBookingCalendarForDay(booking.store.id, day, month,booking.guestQuantity).take(1).subscribe(res=>{
+                    if(res && res[0]){
+                      this.cancelBookingTransaction(res[0],booking);
+                    }
+                  });
                 }
               }
             ]
@@ -141,8 +139,8 @@ export class SelectBookingPage {
                  t.update(documentReference.ref, {
                       intervals:intervals
                   });
-                  this.bookingsProvider.deleteBooking(booking.id);
-                  this.filterDeteledBookings();
+                  booking.bookingState = 'cancelada';
+                  this.bookingsProvider.update(booking);
                   });                                              
         }).then(res => {console.log('Transaction completed!');
        
