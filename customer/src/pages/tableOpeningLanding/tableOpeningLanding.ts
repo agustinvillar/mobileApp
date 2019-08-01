@@ -19,6 +19,8 @@ import { ShareTablePage } from '../shareTable/shareTable';
 import { CloseTablePage } from '../closeTable/closeTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { ModalGuestsPage } from '../modalGuests/modalGuests';
+import { BookingProvider } from '../../providers/booking/booking';
+import moment from 'moment';
 declare let swal: any;
 
 
@@ -55,7 +57,7 @@ export class TableOpeningLandingPage {
               public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
               public tableProvider: TableProvider,public events: Events, 
               public storeProvider: StoreProvider, public toastCtrl: ToastController
-              ,public loadingCtrl: LoadingController) {
+              ,public loadingCtrl: LoadingController, public bookingProvider:BookingProvider) {
 
                 this.store = this.navParasm.get('store');             
                 this.tableOpened = this.navParasm.get('tableOpening');
@@ -237,6 +239,7 @@ checkIfPendingOrders(tableOpening:TableOpening){
     }).then((result) => {
       if(result.value){
         this.cancelPendingOrders();
+        this.cancelIntervalsForOpening();
         this.nav.setRoot(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened, tableFamily:this.tableOpeningFamily});
       }
     });
@@ -295,10 +298,22 @@ checkIfPendingOrders(tableOpening:TableOpening){
           })
           .then((res) => {
                 this.presentCloseTableConfirmation();
+                this.cancelIntervalsForOpening();
                 this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: null, consumption:false})
             })
           .catch((err) => {
                 console.log(err.message); // something bad happened
             });
+  }
+
+  cancelIntervalsForOpening(){
+    let date = moment();
+    let day = date.date();
+    let month = date.month()+1;
+    this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, this.tableOpened.guestQuantity).take(1).subscribe(cal => {
+      let intervals = this.bookingProvider.getIntervalsToCancel(this.store, moment(this.tableOpened.openedAt).format("HH:mm"), cal[0]);
+      debugger;
+      this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
+    });
   }
 }

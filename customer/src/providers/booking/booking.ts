@@ -211,8 +211,8 @@ export class BookingProvider {
       store.stay = 30;
     }
     let amountOfIntervals = (store.stay/15);
-    let posStart= this.evaluateIntervalCaseReturnPos(store,time);
-    let posEnd = posStart + amountOfIntervals;
+    let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
+    let posEnd =Math.ceil( posStart + amountOfIntervals);
     let flag = true;
     if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
       for(let i = posStart; i<posEnd; i++){
@@ -227,13 +227,14 @@ export class BookingProvider {
   }
 
   getIntervalsToCancel(store:Store,time,cal){
+    debugger;
     this.calculateIntervals(store);
     if(!store.stay || store.stay<=0){
       store.stay = 30;
     }
     let amountOfIntervals = (store.stay/15);
-    let posStart= this.evaluateIntervalCaseReturnPos(store,time);
-    let posEnd = posStart + amountOfIntervals;
+    let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
+    let posEnd = Math.ceil(posStart + amountOfIntervals);
     let flag = true;
     if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
       for(let i = posStart; i<posEnd; i++){
@@ -248,8 +249,8 @@ export class BookingProvider {
       store.stay = 30;
     }
     let amountOfIntervals = (store.stay/15);
-    let posStart= this.evaluateIntervalCaseReturnPos(store,time);
-    let posEnd = posStart + amountOfIntervals;
+    let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
+    let posEnd =  Math.ceil(posStart + amountOfIntervals);
     let flag = true;
     if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
       for(let i = posStart; i<posEnd; i++){
@@ -331,6 +332,12 @@ export class BookingProvider {
         return this.returnArrayPos(startHour,startMinute,timehour,timeMinutes);
       }
       return -1;
+  }
+
+  updateCalendarIntervals(calendar, intervals){
+    return  this.afs.doc<BookingsCalendar>('bookingsCalendar/' + calendar.id).update({
+      intervals:intervals,
+    })
   }
 
 

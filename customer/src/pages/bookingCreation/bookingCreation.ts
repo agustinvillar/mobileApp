@@ -345,9 +345,7 @@ export class BookingCreationPage {
             return t.get(documentReference.ref)
               .then(doc => {
                  const calendar = doc.data();
-                //  this.bookingHours.filter( e => {
-                //   return this.bookingsProvider.getIfTimeFits(store,e.hour,calendar);
-                // });
+
                  let intervals = this.bookingsProvider.getIntervalsToUpdate(store, time, calendar);
 
                   if(intervals){

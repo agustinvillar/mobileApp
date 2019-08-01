@@ -63,11 +63,38 @@ export class TableOpeningPage {
     this.store = this.navParams.get('store');
     this.table = this.navParams.get('table');
     this.currentTable = this.table;
+    this.customerNumber = 2;
+    this.simpleColumns = [
+      {
+        name: 'col1',
+        options: [
+          { text: '1', value: '1' },
+          { text: '2', value: '2' },
+          { text: '3', value: '3' },
+          { text: '4', value: '4' },
+          { text: '5', value: '5' },
+          { text: '6', value: '6' },
+          { text: '7', value: '7' },
+          { text: '8', value: '8' },
+          { text: '9', value: '9' },
+          { text: '10', value: '10' }
+        ]
+      }];
+      this.loadChecks();
 
     this.events.subscribe("restoUpdate", (res) => {
       if (res.id == this.store) {
         this.store = res;
-        this.checkIfItsEditing(this.store);
+        this.loadChecks();
+      }
+      this.events.unsubscribe("restoUpdate");
+    });
+
+
+  }
+
+  loadChecks(){
+    this.checkIfItsEditing(this.store);
         let now = moment();
         let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
         this.myDate = currentTime;
@@ -77,24 +104,8 @@ export class TableOpeningPage {
         if (this.store.secondShift) {
           this.isOpen = (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses));
         }
-        this.freeTables = storeProvider.getFreeTablesComplete(this.store);
+        this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
         this.tableOpenClicked = false;
-        this.simpleColumns = [
-          {
-            name: 'col1',
-            options: [
-              { text: '1', value: '1' },
-              { text: '2', value: '2' },
-              { text: '3', value: '3' },
-              { text: '4', value: '4' },
-              { text: '5', value: '5' },
-              { text: '6', value: '6' },
-              { text: '7', value: '7' },
-              { text: '8', value: '8' },
-              { text: '9', value: '9' },
-              { text: '10', value: '10' }
-            ]
-          }];
         if (this.isOpen == false) {
           Swal({
             title: 'El restaurante se encuentra cerrado!',
@@ -102,12 +113,6 @@ export class TableOpeningPage {
           });
         }
         this.cart = this.cartProvider.get();
-
-      }
-      this.events.unsubscribe("restoUpdate");
-    });
-
-
   }
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
@@ -173,8 +178,6 @@ export class TableOpeningPage {
 
   openTableTransaction(tableOpening, calendar: BookingsCalendar, date) {
     const documentReference = this.afs.doc<Store>('stores/' + this.store.id);
-    const calReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + calendar.id);
-    debugger;
     // running the transaction
     firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
@@ -186,31 +189,14 @@ export class TableOpeningPage {
             t.update(documentReference.ref, {
               tables: store.tables,
             });
-//             firebase.firestore().runTransaction(t => {
-//               // returning the transaction function
-//               return t.get(calReference.ref)
-//                 .then(doc => {
-//                   const calendar = doc.data();
-//                   debugger;
-//                   let intervals = this.bookingProvider.getIntervalsToUpdate(this.store.id, date.format("HH:mm"), calendar);
-//                   t.update(documentReference.ref, {
-//                     intervals: intervals
-//                   });
-//                 });
-//             }).then(res => {
-//               console.log('Transaction completed!');
-
-//             },
-//               err => {
-//                 console.error(err)              
-// }
-//             );
           } else {
-
+           
           }
         });
     }).then(res => {
-      this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
+      let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), calendar);
+        this.bookingProvider.updateCalendarIntervals(calendar, intervals);
+        this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
         this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null);
         this.nav.setRoot(TableOpeningLandingPage, { store: this.store, tableOpening: tableOpening, tableOpeningFamily: this.tableProvider.getCurrentTableOpeningFamily });
       })
@@ -236,9 +222,9 @@ export class TableOpeningPage {
     }
     let date = moment();
     let day = date.date();
-    let month = date.month();
+    let month = date.month()+1;
     this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.customerNumber).take(1).subscribe(cal => {
-      let fits = this.bookingProvider.getIfTimeFits(store, date.format("HH:mm"), cal);
+      let fits = this.bookingProvider.getIfTimeFits(store, date.format("HH:mm"), cal[0]);
       if (fits) {
         let now = moment();
         let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
