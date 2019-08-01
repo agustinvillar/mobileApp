@@ -127,6 +127,7 @@ export class BookingCreationPage {
 
   openCalendar() {
         this.calculateOpenDays(this.store);
+        console.log(this._daysConfig);
         const options: CalendarModalOptions = {
           monthFormat: 'MMM YYYY',
           weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
@@ -159,13 +160,7 @@ export class BookingCreationPage {
             this.hourText = "Seleccione un día para ver horarios";
           }
         
-        })
-        let alert = this.alertCtrl.create({
-          title: 'Día',
-            message: this._daysConfig+"",
-            buttons: ['OK']
-          });
-          return alert.present();
+        });
   }
 
   calculateOpenDays(store:Store){
@@ -186,8 +181,7 @@ export class BookingCreationPage {
     let flag = true;
 
     for(var i = 1; i<=monthLength;i++){
-      currentDay = moment(currentYear+"-"+currentMonth+"-"+i); 
-      let date = new Date(currentDay.format("YYYY-MM-DD")+'T00:00:00');
+      let date = moment(currentYear+"-"+currentMonth+"-"+i+'08:00', 'YYYY-MM-DD HH:mm').toDate();
         if(closedDays && closedDays.length>0){
           for(let day of closedDays){
               if(currentDay.format("YYYY-MM-DD")==moment(day.day).format("YYYY-MM-DD")){
