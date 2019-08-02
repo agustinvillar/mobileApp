@@ -64,7 +64,6 @@ export class BookingCreationPage {
         this.store = res; 
         this.storeChecks();
       }
-      this.events.unsubscribe("restoUpdate");
     });
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
@@ -83,6 +82,10 @@ export class BookingCreationPage {
     let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
     this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
 
+  }
+
+  ionViewWillLeave(){
+    this.events.unsubscribe("restoUpdate");
   }
 
   storeChecks(){

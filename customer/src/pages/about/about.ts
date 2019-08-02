@@ -51,8 +51,8 @@ export class AboutPage {
         if(res.id == this.store.id){
           this.store = res; 
           this.storeChecks();
+          this.checkIfItsEditing(this.store);
         }
-        this.events.unsubscribe("restoUpdate");
       });
 
       this.user = this.navParams.get('user');
@@ -61,11 +61,13 @@ export class AboutPage {
       }
       this.cart = this.cartProvider.get();
       this.storeChecks();
-      
+    }
+    
+    ionViewWillLeave(){
+      this.events.unsubscribe("restoUpdate");
     }
 
     storeChecks(){
-      this.checkIfItsEditing(this.store)
       this.canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store);
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes) && this.canIopen;
       if(this.store.secondShift){
