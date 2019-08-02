@@ -352,30 +352,27 @@ export class BookingCreationPage {
                       t.update(documentReference.ref, {
                         intervals: intervals
                       });
-                    this.bookingsProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
-                      '').then((x)=> {
-                      Swal({
-                        type: 'success',
-                        title: 'Tu reserva fue creada exitosamente.',
-                        showConfirmButton: false,
-                        timer: 1200
-                      });
-                      this.nav.setRoot(BookingCreationLandingPage, {store: this.store, bookingRef: x});
-                    } , (x) => {
-                    
-                      Swal({
-                        type: 'error',
-                        title: 'Ocurrió un problema con tu reserva',
-                        showConfirmButton: false,
-                        timer:1200
-                      });
-                    });
-                  }else{
-                    throw "reservado";
                   }
              });                                              
         }).then(res => {console.log('Transaction completed!');
-       
+        this.bookingsProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
+          '').then((x)=> {
+          Swal({
+            type: 'success',
+            title: 'Tu reserva fue creada exitosamente.',
+            showConfirmButton: false,
+            timer: 1200
+          });
+          this.nav.setRoot(BookingCreationLandingPage, {store: this.store, bookingRef: x});
+        } , (x) => {
+        
+          Swal({
+            type: 'error',
+            title: 'Ocurrió un problema con tu reserva',
+            showConfirmButton: false,
+            timer:1200
+          });
+        });
         }, 
         err => {
         if(err == "reservado"){
