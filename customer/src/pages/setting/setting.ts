@@ -97,10 +97,11 @@ export class SettingPage {
       title: '<strong>Cambios Guardados</strong>',
       type: 'info',
       html:''+
-      '<br><br><div class="swalButtonContainer"><button id="btnKeepChanging" type="button" role="button"" class="customSwalBtnRed">' + 'OK' + '</button>' +
-      '<br><br><div class="swalButtonContainer"><button id="btnAcceptChanges" type="button" role="button"" class="customSwalBtnRed">' + 'Inicio' + '</button>',
+      '<div class="swalButtonContainer" style="margin-top: 1px; margin-left: -30px; margin-right: -30px;"><button id="btnKeepChanging" type="button" role="button"" class="customSwalBtnRed">' + 'OK' + '</button>' +
+      '<div class="swalButtonContainer" style="margin-bottom: -20px;"><button id="btnAcceptChanges" type="button" role="button"" class="customSwalBtnRed">' + 'Inicio' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
+      customClass: 'customSwal',
     });
     this.userProvider.update(this.user).then(() => {
     let btn = document.getElementById("btnAcceptChanges");

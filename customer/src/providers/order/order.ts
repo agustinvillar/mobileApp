@@ -125,7 +125,7 @@ export class OrderProvider {
   }
 
   getCurrentTA(userId){
-    return  this.afs.collection<Order>('orders',
+    return this.afs.collection<Order>('orders',
     ref => ref.where('userId', '==', userId).where('address', '==', 'Take Away')).snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Order;
