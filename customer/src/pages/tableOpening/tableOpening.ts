@@ -84,10 +84,11 @@ export class TableOpeningPage {
         this.store = res;
         this.loadChecks();
       }
-      this.events.unsubscribe("restoUpdate");
     });
+  }
 
-
+  ionViewWillLeave(){
+    this.events.unsubscribe("restoUpdate");
   }
 
   loadChecks(){

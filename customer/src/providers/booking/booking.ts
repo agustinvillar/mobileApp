@@ -227,7 +227,6 @@ export class BookingProvider {
   }
 
   getIntervalsToCancel(store:Store,time,cal){
-    debugger;
     this.calculateIntervals(store);
     if(!store.stay || store.stay<=0){
       store.stay = 30;

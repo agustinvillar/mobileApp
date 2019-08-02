@@ -39,11 +39,14 @@ export class AboutTAPage {
         this.store = res; 
         this.storeChecks();
       }
-      this.events.unsubscribe("restoUpdate");
     });
     this.storeChecks();
     
     // this.initializeMap();
+  }
+
+  ionViewWillLeave(){
+    this.events.unsubscribe("restoUpdate");
   }
   storeChecks(){
     this.checkIfItsEditing(this.store);

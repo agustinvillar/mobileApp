@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { Store } from "../../models/store";
+import { Events } from 'ionic-angular';
 
 
 
@@ -18,7 +19,7 @@ export class StoreProvider {
   storeCollection: Array<Store>;
   currentStore: Store;
   allStores: Array<Store>;
-  constructor(public afs: AngularFirestore) {
+  constructor(public afs: AngularFirestore, private events: Events) {
 
     this.items = [
       { title: 'Panta Rei' },
@@ -28,6 +29,11 @@ export class StoreProvider {
     this.all().take(1).subscribe(res => {
       this.storeCollection = res;
       this.allStores = res.filter(s=>!s.isBlocked && !s.isEditing && s.inProduction);
+    });
+    this.subscribeToLastUpdated().subscribe(snapshot => {
+      let restoToAdd = snapshot[0];
+      this.addUpdateStoreToMemory(restoToAdd);
+      this.events.publish("restoLastUpdate", restoToAdd);
     });
 
   }
