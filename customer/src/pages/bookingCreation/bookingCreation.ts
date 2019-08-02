@@ -345,14 +345,18 @@ export class BookingCreationPage {
             return t.get(documentReference.ref)
               .then(doc => {
                  const calendar = doc.data();
-
-                 let intervals = this.bookingsProvider.getIntervalsToUpdate(store, time, calendar);
+                 if(this.bookingsProvider.getIfTimeFits(store,time,calendar)){
+                  let intervals = this.bookingsProvider.getIntervalsToUpdate(store, time, calendar);
 
                   if(intervals){
                       t.update(documentReference.ref, {
                         intervals: intervals
                       });
                   }
+                 }else{
+                   throw "reservado";
+                 }
+                
              });                                              
         }).then(res => {console.log('Transaction completed!');
         this.bookingsProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
