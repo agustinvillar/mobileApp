@@ -31,9 +31,6 @@ export class CommonCodeProvider {
   }
 
   storeIsOpen(open, closes, store){
-    if(store.name == "El Superuser"){
-      debugger;
-    }
     if(!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)){
         return false;
       }
