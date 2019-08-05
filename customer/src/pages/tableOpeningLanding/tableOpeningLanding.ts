@@ -174,7 +174,7 @@ export class TableOpeningLandingPage {
           Swal({
             type: 'warning',
             title:'Alguno de sus pedidos no ha sido servidos aún!',
-            html:'Si continua se cancelea'+
+            html:'Si continua se cancelara'+
               '<br><br><div class="swalButtonContainer"><button id="btncheckCartCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
               '<button id="btncheckCartOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar' + '</button><br></div>',
               showCancelButton: false,
@@ -186,7 +186,7 @@ export class TableOpeningLandingPage {
               if(this.countTotalOrders!=this.countNotServed){
                 this.presentCloseTableQuestionSwal();
                }else{
-                this.presentNoConsumptionSwal();
+                this.presentNoConsumptionSwal(true);
                }
             });
             let btn2 = document.getElementById("btncheckCartCancel");
@@ -198,7 +198,7 @@ export class TableOpeningLandingPage {
           if(this.countTotalOrders){
            this.presentCloseTableQuestionSwal();
           }else{
-           this.presentNoConsumptionSwal();
+           this.presentNoConsumptionSwal(false);
           }
         }
         this.events.unsubscribe("loadedOrdersReadyToClose");
@@ -255,7 +255,7 @@ checkIfPendingOrders(tableOpening:TableOpening){
     this.tableProvider.setTableOpeningTotalToPay(this.tableOpened, 0);
   }
 
-  presentNoConsumptionSwal(){
+  presentNoConsumptionSwal(orders){
     Swal({
       type: 'question',
       title: 'Cierre de Mesa',
@@ -273,7 +273,11 @@ checkIfPendingOrders(tableOpening:TableOpening){
     let btn = document.getElementById("btnNoConsumptionOk");
     btn.addEventListener("click", (e:Event) => {
       Swal.close();
-      this.closeTableWithOutOrders();
+      if(orders){
+        this.closeTableWithOutOrders(true);
+      }else{
+        this.closeTableWithOutOrders(false);
+      }
     });
     let btn2 = document.getElementById("btnNoConsumptionCancel");
     btn2.addEventListener("click", (e:Event) =>  Swal.close());
@@ -287,7 +291,7 @@ checkIfPendingOrders(tableOpening:TableOpening){
     toast.present();
     }
 
-    closeTableWithOutOrders(){
+    closeTableWithOutOrders(orders){
     this.user.hasTableOpened = false;
           this.userProvider.update(this.user)
       .then((res) => {
@@ -298,6 +302,9 @@ checkIfPendingOrders(tableOpening:TableOpening){
           })
           .then((res) => {
                 this.presentCloseTableConfirmation();
+                if(orders){
+                  this.cancelPendingOrders();
+                }
                 this.cancelIntervalsForOpening();
                 this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: null, consumption:false})
             })
