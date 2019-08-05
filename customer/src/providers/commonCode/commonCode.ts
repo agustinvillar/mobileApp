@@ -31,9 +31,15 @@ export class CommonCodeProvider {
   }
 
   storeIsOpen(open, closes, store){
+    if(store.name == "El Superuser"){
+      debugger;
+    }
     if(!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)){
         return false;
       }
+    if(store.open24Hours){
+      return true;
+    }
     if(open && closes){
         let now = moment();
         let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
