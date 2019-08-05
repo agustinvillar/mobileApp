@@ -126,14 +126,11 @@ Ionic pages and navigation.
       <p style="color: orangered; margin: 0px 10px;">Cambiar</p>
     </ion-label>
     <ion-chip *ngIf="filterCount>0" style="right:0px;background-color:#ffffff; color:#e81717;">
-         
       <ion-label style = "margin-left: 2px;" >&nbsp; Filtros activos: {{filterCount}}</ion-label>
       <ion-icon name="close" style="background-color:#e81717; color:#ffffff;" (click)=deleteAllFilters()></ion-icon>
   </ion-chip>
-    
   </ion-row>
 </ion-grid>
-
 <div class="divblanco" *ngIf="arrayTakeAway && arrayTakeAway.length >0">
   <div *ngIf="arrayTakeAway.length > 1">
   <ion-scroll class="otherscroll" scrollX>
@@ -174,7 +171,7 @@ Ionic pages and navigation.
   </ion-scroll>
   </div>
 </div>
-<div style="background-color: white;" style="margin-top: 10px; margin-bottom: 20px;">
+<div style="height: 2em; background-color: white;">
 </div>
 <ion-searchbar mode="ios" placeholder="Buscar por nombre" style="background: white;"
 [(ngModel)]="searchTerm"
