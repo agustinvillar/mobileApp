@@ -164,10 +164,8 @@ export class TableOpeningLandingPage {
     {
       this.store = this.storeProvider.getStoreInUse();
     }
-    console.log(this.tableOpened);
     this.tableProvider.getCurrentTableOpeningById(this.tableOpened.id).take(1).subscribe(to => {
       this.tableOpened = to;
-      console.log(this.tableOpened);
       this.checkIfPendingOrders(this.tableOpened);
       this.events.subscribe("loadedOrdersReadyToClose", () => {
         if(this.countNotServed>0){
