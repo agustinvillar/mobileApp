@@ -196,6 +196,7 @@ export class HomePage {
               // categoryProvider.all(restoToAdd.id).subscribe(cats => restoToAdd.cats = cats);
               this.events.publish("restoUpdate", restoToAdd);
               this.stores = storeProvider.getStoresFromMemory();
+             
               this.applyFilters();
           });
     }
@@ -294,7 +295,6 @@ export class HomePage {
 
     storeIsOpen(open, close, store) {
       return this.commonCodeProvider.storeIsOpen(open,close,store);
-    
     }
 
     filterByFav(){
@@ -458,6 +458,7 @@ export class HomePage {
         if (store.photo == undefined){
           store.photo = this.photoUndefined;
         }
+        store.canIopen = this.getIfOpen(store);
         //calculate distance from user
         let distanceCalulated = this.distance(this.user.lat, this.user.long, store.lat,store.long);
         store.distanceFromUser = this.financial(distanceCalulated);
@@ -637,7 +638,7 @@ export class HomePage {
 
       getIfOpen(store){
           if(store.open24Hours){
-            return true;
+            return this.commonCodeProvider.storeIsOpen(store.open,store.closes,store);
           }else{
             let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
             let firstShift =  this.storeIsOpen(store.open, store.close, store);

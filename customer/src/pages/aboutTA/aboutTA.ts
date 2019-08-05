@@ -48,6 +48,7 @@ export class AboutTAPage {
   ionViewWillLeave(){
     this.events.unsubscribe("restoUpdate");
   }
+
   storeChecks(){
     this.checkIfItsEditing(this.store);
     this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
@@ -66,13 +67,12 @@ export class AboutTAPage {
       if(this.store.open24Hours){
         this.isOpen = true;
         this.openText = "24 horas";
-        return true;
-      }
-
-      if(this.store.secondShift){
-        this.openText = this.store.open +"h a "+ this.store.closes+"h y de "+this.store.secondOpen +"h a "+ this.store.secondCloses+"h";
       }else{
-        this.openText = this.store.open +"h a "+ this.store.closes+"h";
+        if(this.store.secondShift){
+          this.openText = this.store.open +"h a "+ this.store.closes+"h y de "+this.store.secondOpen +"h a "+ this.store.secondCloses+"h";
+        }else{
+          this.openText = this.store.open +"h a "+ this.store.closes+"h";
+        }
       }
       return this.commonCodeProvider.storeIsOpen(open, close,this.store);
     }

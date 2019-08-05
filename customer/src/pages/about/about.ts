@@ -164,13 +164,12 @@ export class AboutPage {
         this.isOpen = true;
         this.canIopen = true;
         this.openText = "24 horas";
-        return true;
-      }
-
-      if(this.store.secondShift){
-        this.openText = this.store.open +"h a "+ this.store.closes+"h y de "+this.store.secondOpen +"h a "+ this.store.secondCloses+"h";
       }else{
-        this.openText = this.store.open +"h a "+ this.store.closes+"h";
+        if(this.store.secondShift){
+          this.openText = this.store.open +"h a "+ this.store.closes+"h y de "+this.store.secondOpen +"h a "+ this.store.secondCloses+"h";
+        }else{
+          this.openText = this.store.open +"h a "+ this.store.closes+"h";
+        }
       }
       return this.commonCodeProvider.storeIsOpen(open, close,this.store);
     }
