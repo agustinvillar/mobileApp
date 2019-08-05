@@ -58,11 +58,8 @@ export class CheckoutTAPage {
       this.getHour(this.bookingRef);
     } else {
       this.checkTime();
-      console.log(this.minTime)
       this.orderHour = this.minTime.format("HH:mm");
-      console.log(this.orderHour )
     }
-
     this.extrasTotal = 0;
     this.showCurrentTotal = this.cart.total;
     var lang =navigator.language;
@@ -141,7 +138,6 @@ export class CheckoutTAPage {
         confirmButtonColor: '#f14c13',
       });	      
     }
-
     if(this.checkTime()){
         let takeAwayOpening = new TakeAwayOpening();
         takeAwayOpening.userId= this.userId;
@@ -199,9 +195,13 @@ export class CheckoutTAPage {
       }else{
           this.minTime.add(30, 'minute');
       }
-      var orderHourMoment= moment(this.orderHour)
+      let date = moment();
+      let day = date.date();
+      let month = date.month() + 1;
+      let year = date.year();
+      var orderHourMoment= moment(year +"-"+ month +"-"+ day +" "+ this.orderHour, "YYYY-MM-DD HH:mm");
       this.errorText = "La hora debe ser mayor a "+this.minTime.format("HH:mm");
-      return orderHourMoment.diff(this.minTime, 'minutes', true);
+      return orderHourMoment.diff(this.minTime, 'minutes', true)>-1;
     }else{
       retorno = this.checkIfTimeCorrect(this.store.open,this.store.closes);
       this.errorText ="El horario para Take Away debe ser entre: "+this.minTime.format("HH:mm")+" y "+this.maxTime.format("HH:mm");
