@@ -1028,7 +1028,7 @@ export class HomePage {
 
     }
         if(this.currentTA[i].status=="servido"){
-          if(this.daynow == this.tanow && hours > -1){
+          if(this.daynow == this.tanow && hours > -3){
             this.arrayTakeAway.push(this.currentTA[i]);
         }
         }
