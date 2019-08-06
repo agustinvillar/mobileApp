@@ -164,6 +164,7 @@ export class HomePage {
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
       this.user = userProvider.getCurrentUser();
+      this.loadClosedOpenStatusForRestos();
       this.getCurrentOrder2();
         //Agarrar el table openingn y despues mandar al langing page
         let openedTableFamily = tableProvider.getCurrentTableOpeningFamily();
@@ -193,6 +194,7 @@ export class HomePage {
               if (this.user.favorites != undefined && this.user.favorites.length > 0){
                 restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);
               }
+              restoToAdd.canIopen = this.getIfOpen(restoToAdd);
               // categoryProvider.all(restoToAdd.id).subscribe(cats => restoToAdd.cats = cats);
               this.events.publish("restoUpdate", restoToAdd);
               this.stores = storeProvider.getStoresFromMemory();
@@ -432,7 +434,7 @@ export class HomePage {
         }
 
       initializeItems(storeProvider, categoryProvider, loading) {
-        this.stores = storeProvider. getStoresFromMemory();
+        this.stores = storeProvider.getStoresFromMemory();
         this.storesInList = this.stores;
         this.categoriesFiltered = new Array<NewCategory>();
         // let userLatLng = {lat: this.user.lat, lng: this.user.long};
@@ -452,13 +454,19 @@ export class HomePage {
         }
       }
 
+      loadClosedOpenStatusForRestos(){
+        this.stores = this.storeProvider.getStoresFromMemory();
+        this.stores.forEach((value, key) => {
+          this.stores[key].canIopen = this.getIfOpen(this.stores[key]);
+        });
+      }
+
       loadValuesForStore(store){
         store.costPerPersonSign = this.sign(store.costPerPerson)
         //check photo
         if (store.photo == undefined){
           store.photo = this.photoUndefined;
         }
-        store.canIopen = this.getIfOpen(store);
         //calculate distance from user
         let distanceCalulated = this.distance(this.user.lat, this.user.long, store.lat,store.long);
         store.distanceFromUser = this.financial(distanceCalulated);
