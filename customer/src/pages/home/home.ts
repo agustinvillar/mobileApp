@@ -164,6 +164,7 @@ export class HomePage {
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
       this.user = userProvider.getCurrentUser();
+      this.loadClosedOpenStatusForRestos();
       this.getCurrentOrder2();
         //Agarrar el table openingn y despues mandar al langing page
         let openedTableFamily = tableProvider.getCurrentTableOpeningFamily();
@@ -193,6 +194,7 @@ export class HomePage {
               if (this.user.favorites != undefined && this.user.favorites.length > 0){
                 restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);
               }
+              restoToAdd.canIopen = this.getIfOpen(restoToAdd);
               // categoryProvider.all(restoToAdd.id).subscribe(cats => restoToAdd.cats = cats);
               this.events.publish("restoUpdate", restoToAdd);
               this.stores = storeProvider.getStoresFromMemory();
@@ -432,7 +434,7 @@ export class HomePage {
         }
 
       initializeItems(storeProvider, categoryProvider, loading) {
-        this.stores = storeProvider. getStoresFromMemory();
+        this.stores = storeProvider.getStoresFromMemory();
         this.storesInList = this.stores;
         this.categoriesFiltered = new Array<NewCategory>();
         // let userLatLng = {lat: this.user.lat, lng: this.user.long};
@@ -452,13 +454,19 @@ export class HomePage {
         }
       }
 
+      loadClosedOpenStatusForRestos(){
+        this.stores = this.storeProvider.getStoresFromMemory();
+        this.stores.forEach((value, key) => {
+          this.stores[key].canIopen = this.getIfOpen(this.stores[key]);
+        });
+      }
+
       loadValuesForStore(store){
         store.costPerPersonSign = this.sign(store.costPerPerson)
         //check photo
         if (store.photo == undefined){
           store.photo = this.photoUndefined;
         }
-        store.canIopen = this.getIfOpen(store);
         //calculate distance from user
         let distanceCalulated = this.distance(this.user.lat, this.user.long, store.lat,store.long);
         store.distanceFromUser = this.financial(distanceCalulated);
@@ -926,29 +934,34 @@ export class HomePage {
       Swal({
         title: 'Unirme a una mesa',
         text: 'Escanea el codigo QR o ingresa el código debajo.',
-        showConfirmButton: true,
-        showCancelButton: true,
-        confirmButtonColor: '#4abdac',
-        confirmButtonText: 'Escanear QR',
-        cancelButtonText: 'Ingresar código',
-        cancelButtonColor: '#f14c13',
-      }).then((result) => {
-        if(!this.clickedScanCode){
-          this.clickedScanCode = true;
-        if (result.value) {
-          this.barcodeScanner.scan().then(barcodeData => {
-            if(barcodeData.text){
-              this.tableProvider.getTableByQRCode(barcodeData.text);
-            }else{
-              Swal({
-                type: 'warning',
-                title: '¡Código Inválido!',
-                text: 'Intenta nuevamente.',
-                showConfirmButton: true,
-              });
-            }
+        html: 'Escanea el codigo QR o ingresa el código debajo '+
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Ingresar código' + '</button>' +
+        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Escanear QR' + '</button><br></div>',
+            showCancelButton: false,
+            showConfirmButton: false,
           });
-        }else{
+          let btn = document.getElementById("btnGiveOptionsOk");
+          btn.addEventListener("click", (e:Event) => {
+            Swal.close();
+            if(!this.clickedScanCode){
+              this.clickedScanCode = true;
+            }
+            this.barcodeScanner.scan().then(barcodeData => {
+              if(barcodeData.text){
+                this.tableProvider.getTableByQRCode(barcodeData.text);
+              }else{
+                Swal({
+                  type: 'warning',
+                  title: '¡Código Inválido!',
+                  text: 'Intenta nuevamente.',
+                  showConfirmButton: true,
+                });
+              }
+            });
+          });
+          let btn2 = document.getElementById("btnGiveOptionsCancel");
+          btn2.addEventListener("click", (e:Event) => {
+            Swal.close();
             let alert = this.alertCtrl.create({
               title: 'Ingresa el Código',
               inputs: [
@@ -980,10 +993,8 @@ export class HomePage {
               ]
             });
             alert.present();
-        }
-      }
-      });
-       
+        
+          });
       }
   getCurrentOrder2(){
     this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot =>{

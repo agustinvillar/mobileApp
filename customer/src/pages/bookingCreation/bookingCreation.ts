@@ -58,7 +58,6 @@ export class BookingCreationPage {
        public storeProvider:StoreProvider,public commonCodeProvider:CommonCodeProvider, private events:Events) {
 
     this.store = this.navParams.get('store');
-
     this.events.subscribe("restoUpdate", (res)=> {
       if(res.id == this.store){
         this.store = res; 
@@ -81,6 +80,7 @@ export class BookingCreationPage {
     let nextMonth = currentMonth+1;
     let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
     this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
+    this.storeChecks();
 
   }
 
@@ -89,7 +89,7 @@ export class BookingCreationPage {
   }
 
   storeChecks(){
-    this.bookingHours.checkIfItsEditing(this.store);
+    this.checkIfItsEditing(this.store);
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
