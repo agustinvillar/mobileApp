@@ -47,7 +47,6 @@ export class SelectBookingPage {
     this.filterDeteledBookings();
     let bookingsPromise =  this.getBookings();
     setTimeout(function(){
-      console.log(this.bookings);
     }, 2000);
 
   }
@@ -104,7 +103,6 @@ export class SelectBookingPage {
               {
                 text: 'No',
                 handler: data => {
-                  console.log('Cancel clicked');
                 }
               },
               {
@@ -142,7 +140,7 @@ export class SelectBookingPage {
                   booking.bookingState = 'cancelada';
                   this.bookingsProvider.update(booking);
                   });                                              
-        }).then(res => {console.log('Transaction completed!');
+        }).then(res => {
        
         }, 
         err => {

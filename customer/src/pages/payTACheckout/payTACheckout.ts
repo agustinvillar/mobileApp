@@ -55,7 +55,6 @@ export class PayTACheckoutPage {
               this.calculateTotalToPay();
               this.isBooking = this.navParams.get('isBooking');
               this.bookingProvider.getBookingNumber(this.navParams.get('bookingRef')).then( e => this.bookingId = e);
-              console.log(this.bookingId);
               if(this.takeAwayOpening.extras){
                 for(let extra of this.takeAwayOpening.extras){
                     this.totalToPay +=  Number(extra.price);
@@ -92,7 +91,6 @@ export class PayTACheckoutPage {
       return false;
     }
     this.presentLoadingText();
-    console.log('voy a grabar take away ', this.takeAwayOpening);
 
     if (this.promotionalCode != undefined){
       this.takeAwayOpening.discountAmmount = this.discountAmmount;
@@ -114,7 +112,6 @@ export class PayTACheckoutPage {
     this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening)
     .then((resp) => {
 
-      console.log(this.bookingId);
       this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName);
     })
     .then((res) => {
@@ -165,16 +162,6 @@ export class PayTACheckoutPage {
     }, 2200);
   }
 
-  public saveCode(email: string): void {
-    console.log('codigo valido', email);
-    if (email =="123") {
-      console.log('codigo valido', email);
-    }
-    else{
-      console.log('codigo no valido, no guardo');
-    }
-  }
-
   public handleRefusalToSetEmail(dismissMethod: string): void {
     // dismissMethod can be 'cancel', 'overlay', 'close', and 'timer'
     // ... do something
@@ -194,7 +181,7 @@ export class PayTACheckoutPage {
       if (data != null){
         if (this.promotionalCode == undefined){
           this.promotionalCode = data;
-          console.log('codigo ', this.promotionalCode);
+
           if (this.promotionalCode.discountNumber != 0){
             this.discountAmmount = this.promotionalCode.discountNumber;
             this.totalToPay = this.totalToPay-this.promotionalCode.discountNumber;

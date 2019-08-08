@@ -101,7 +101,6 @@ export class UserProvider {
         });
 
         authData.sendEmailVerification().then(function() {
-          console.log('email enviado');
           Swal({
             type: 'success',
             title: 'Cuenta Creada',
@@ -120,7 +119,6 @@ export class UserProvider {
   }
 
   isMailVerified(){
-console.log('auth user ', this.authUser);
     this.authUser.reload();
 
     return this.authUser.emailVerified;
@@ -177,7 +175,6 @@ console.log('auth user ', this.authUser);
   // You can use it to access the Google API.
   var token = result.credential.accessToken;
   // The signed-in user info.
-  console.log('este es el resultado de oauth facebook ',result);
   this.createUserIfNotExist(result.user.id, {
         email: result.user.email,
         name: result.user.displayName,
@@ -228,29 +225,10 @@ console.log('auth user ', this.authUser);
   var errorMessage = error.message;
 });
 }
-  //   signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
-  //
-  //     this.createUserIfNotExist(result.user.uid, {
-  //       email: result.user.email,
-  //       name: result.user.displayName,
-  //       photoUrl: result.user.photoURL,
-  //       firstLogin: true
-  //     });
-  //   }).catch((error: any) => {
-  //     console.log(error);
-  //     let alert = this.alertController.create({
-  //       title: 'Error',
-  //       subTitle: error,
-  //       buttons: ['OK']
-  //     });
-  //     console.log(error);
-  //   });
-  // }
 
   // create new user if not exist
   createUserIfNotExist(uid, user: User) {
     return this.afs.doc<User>('customers/' + uid).valueChanges().take(1).subscribe(snapshot => {
-      console.log(snapshot);
       // check if user does not exist
       if (!snapshot) {
         this.add(uid, user);

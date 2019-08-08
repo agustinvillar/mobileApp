@@ -123,7 +123,6 @@ export class StoreProvider {
   }
 
   getStore(id: string) {
-    console.log("esto setea el storeUsed ", id);
     this.afs.collection("stores")
       .doc(id)
       .ref

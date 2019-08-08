@@ -33,9 +33,6 @@ export class CartPage {
     this.store = this.navParams.get('store');
     this.bookingRef = this.navParams.get('bookingRef');
     this.isBooking = this.navParams.get('isBooking');
-    console.log(this.bookingRef);
-    console.log(this.isBooking);
-    console.log(this.isTakeAway);
     if (!this.isTakeAway){
       this.currentTableOpening = tableProvider.getCurrentTableOpening();
     }
@@ -82,6 +79,5 @@ export class CartPage {
     for  (let i = 0; i < this.cart.stores.length ; i++){
       this.cart.stores[i].subTotal = 0;
     }
-    console.log("el carrito es ", this.cart);
   }
 }

@@ -70,10 +70,8 @@ export class CheckoutTAPage {
     var booking = this.afs.collection('bookings').doc(id).ref;
     booking.get().then(doc => {
       this.orderHour = doc.data().bookingHour;
-      console.log("cambio order hour", this.orderHour);
       let date = moment(doc.data().bookingDate, "DD-MM-YYYY HH:mm:ss");
     }, e =>  {
-      console.log('error con firebase', e)
     })
   }
   getMobileTime() {
@@ -104,13 +102,11 @@ export class CheckoutTAPage {
         {
           text: 'Cancel',
           handler: data => {
-            console.log('Cancel clicked');
           }
         },
         {
           text: 'Save',
           handler: data => {
-            console.log('Saved clicked');
           }
         }
       ]

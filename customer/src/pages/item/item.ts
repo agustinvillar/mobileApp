@@ -65,57 +65,6 @@ export class ItemPage {
 
   // add item to cart
   addCart() {
-    //   Swal({
-    //   title: 'Cantidad de Unidades',
-    //   type: 'question',
-    //   input: 'number',
-    //   // inputAttributes: {
-    //   //   min: 1,
-    //   //   max: 10,
-    //   //   step: 1
-    //   // },
-    //   // inputValue: 1,
-    //   confirmButtonColor: '#f14c13'
-    //
-    // }).then((result) => {
-    //   if (result.value) {
-    //     let quantity = ""+result.value;
-    //     console.log(result);
-    //     let variations = [];
-    //     let size = this.size == undefined ? null : this.item.sizes[quantity];
-    //
-    //     this.item.variations.forEach(vr => {
-    //     if (vr.checked) {
-    //     variations.push(vr);
-    //     }
-    //     });
-    //     console.log(result);
-    //     console.log(result.value);
-    //    // add item to cart
-    //     this.cartProvider.addItem(this.item, parseInt(quantity), this.store, size, variations);
-    //     // then alert to user
-        // Swal({
-        //   title: 'Listo!',
-        //   text: "Plato agregado al pedido.",
-        //   type: 'success',
-        //   showCancelButton: true,
-        //   showConfirmButton: true,
-        //   cancelButtonColor: '#4abdac',
-        //   confirmButtonColor: '#f14c13',
-        //   cancelButtonText: 'Ver Pedido',
-        //   confirmButtonText: 'Ok'
-        // }).then((result) => {
-        //   if (result.value) {
-        //     this.nav.pop();
-        //   }
-        //   else{
-        //     this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
-        //   }
-        // })
-    //   }
-    // })
-
-
     let prompt = this.alertController.create({
       title: 'Cantidad',
       message: "",
@@ -130,7 +79,6 @@ export class ItemPage {
         {
           text: 'Cancelar',
           handler: data => {
-            console.log('Cancel clicked');
           }
         },
         {
@@ -186,7 +134,6 @@ export class ItemPage {
      ],
    }).then(
      result => {
-       //console.log(result[0].description + ' at index: ' + result[0].index);
        let variations = [];
        let size = this.size == undefined ? null : this.item.sizes[this.size];
 

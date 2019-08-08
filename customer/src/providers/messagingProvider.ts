@@ -23,11 +23,9 @@ export class MessagingProvider {
   initializeFirebaseAndroid() {
     this.firebase.getToken().then(token => {
       // this.saveTokenToFirestore(token);
-      console.log('token android= ' + JSON.stringify(token));
     });
     this.firebase.onTokenRefresh().subscribe(token => {
       // this.saveTokenToFirestore(token);
-      console.log('token refresh android= ' + JSON.stringify(token));
     });
     this.subscribeToPushNotifications();
   }
@@ -37,11 +35,9 @@ export class MessagingProvider {
       .then(() => {
         this.firebase.getToken().then(token => {
           // this.saveTokenToFirestore(token);
-          console.log('token ios= ' + JSON.stringify(token));
         });
         this.firebase.onTokenRefresh().subscribe(token => {
           // this.saveTokenToFirestore(token);
-          console.log('token refresh ios= ' + JSON.stringify(token));
         });
         this.subscribeToPushNotifications();
       })
@@ -52,7 +48,6 @@ export class MessagingProvider {
 
   subscribeToPushNotifications() {
     this.firebase.onNotificationOpen().subscribe((response) => {
-      console.log('response push= ' + JSON.stringify(response));
       if (response.tap) {
         //Received while app in background (this should be the callback when a system notification is tapped)
         //This is empty for our app since we just needed the notification to open the app

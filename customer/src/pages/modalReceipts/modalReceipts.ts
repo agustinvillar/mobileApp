@@ -24,7 +24,6 @@ export class ModalReceiptsPage {
 
                 paymentProvider.all().subscribe(records => {
                   this.myPayments = records;
-                  console.log(records);
                 });
 
 

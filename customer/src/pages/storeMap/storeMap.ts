@@ -34,12 +34,10 @@ export class StoreMapPage {
   loadMap(position: Geoposition){
     let latitude = position.coords.latitude;
     let longitude = position.coords.longitude;
-    console.log(latitude, longitude);
     
     // create a new map by passing HTMLElement
     let mapEle: HTMLElement = document.getElementById('map');
 
-    console.log(document.getElementById('map'));
     // create LatLng object
     let myLatLng = {lat: latitude, lng: longitude};
 

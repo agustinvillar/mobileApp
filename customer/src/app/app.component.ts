@@ -195,7 +195,6 @@ export class MyApp {
     });
   }
   databaseError(){
-    console.log("hehehe");
     Swal({
       type: 'info',
       title: 'Problema con Base de Datos',

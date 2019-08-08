@@ -128,7 +128,6 @@ export class BookingCreationPage {
 
   openCalendar() {
         this.calculateOpenDays(this.store);
-        console.log(this._daysConfig);
         const options: CalendarModalOptions = {
           monthFormat: 'MMM YYYY',
           weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
@@ -145,7 +144,6 @@ export class BookingCreationPage {
           options: options
         });
         myCalendar.present();
-        console.log(myCalendar);
  
         myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
           if(date){
@@ -360,7 +358,7 @@ export class BookingCreationPage {
                  }
                 
              });                                              
-        }).then(res => {console.log('Transaction completed!');
+        }).then(res => {
         this.bookingsProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
           '').then((x)=> {
           Swal({

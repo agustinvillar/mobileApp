@@ -16,7 +16,6 @@ export class SettingsProvider {
   private serverstatus: boolean;
 
   constructor(public http: HttpClient, public afs: AngularFirestore, public events: Events) {
-    console.log('Hello SettingsProvider Provider');
   }
   serverStatus() {
     this.serverStatus2().subscribe(doc => {

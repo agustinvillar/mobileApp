@@ -29,7 +29,6 @@ export class CartProvider {
       total: 0,
       userId: null
     };
-    console.log("el carrito: ", this.cart);
   }
 
 
@@ -175,8 +174,6 @@ export class CartProvider {
   }
 
   save() {
-    console.log("el carrito, 168, : ",this.cart);
-    console.log("el user es, 169, : ",this.userId);
     this.afs.doc('carts/' + this.userId).set(this.cart);
   }
 
@@ -200,7 +197,6 @@ export class CartProvider {
   }
 
   isSame(x, y) {
-    console.log(JSON.stringify(x), JSON.stringify(y));
     return x == y || JSON.stringify(x) == JSON.stringify(y);
   }
 

@@ -38,7 +38,6 @@ export class CheckoutLandingPage {
     this.store =  navParasm.get('store');
     this.tableOpening = navParasm.get('tableOpening');
     // this.tableOpeningFamily = navParasm.get('tableOpeningFamily');
-    console.log('el opening por parametro es en checkout', this.tableOpening);
     // storeProvider.getStore(this.tableOpening.storeId);
     this.isEditing = true;
     orderProvider.getOrdersForTable(this.tableOpening).subscribe(ordersToPay => this.ordersToPay = ordersToPay);

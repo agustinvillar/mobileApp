@@ -65,9 +65,6 @@ export class FiltersPage {
 
 
   constructor(public viewCtrl: ViewController, params: NavParams) {
-    console.log(params.get('isOpenFilter'));
-    console.log(params.get('hasAvailabilityFilter'));
-    console.log(params.get('orderFilter'));
     this.filterOpen = params.get('isOpenFilter');
     this.filterAvailable = params.get('hasAvailabilityFilter');
     this.filterTa = params.get('taFilter');
@@ -81,7 +78,6 @@ export class FiltersPage {
     for (var i = 0; i < this.sorts.length; i++) {
       if (this.sorts[i].name == sortName) {
         this.sorts[i].active = 'active';
-        console.log('el ordenamiento activo ahora es ', this.sorts[i].name);
       } else {
         this.sorts[i].active = '';
       }
