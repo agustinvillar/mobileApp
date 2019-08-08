@@ -509,7 +509,7 @@ exports.tableFamilyUpdate = functions.firestore.document('tableOpeningFamily/{ta
     tableDocRef.get().then(store => {
          let tables = store.data().tables;
          tables[original.tableNumberId-1].isBusy = false;
-         tableDocRef.update({tables:tables});
+         tableDocRef.update({tables:tables, updatedAt: Date.now()});
     });
   }
   
