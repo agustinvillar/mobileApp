@@ -39,7 +39,6 @@ export class ReviewStorePage {
   constructor(public nav: NavController,public navParams: NavParams, public tableProvider: TableProvider,
   public storeProvider: StoreProvider) {
     this.userId = tableProvider.getUserId();
-    console.log("el user id...", this.userId);
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
@@ -84,10 +83,8 @@ export class ReviewStorePage {
   calculateTotalStoreScore(){
     let score = 0;
     for (let i = 0; i < this.store.storeFeedbacks.length; i++){
-      console.log("esto es lo que suma...",this.store.storeFeedbacks[i].storeScore );
       score = score + this.store.storeFeedbacks[i].storeScore;
     }
-    console.log("esto es lo que divide...",score,this.store.feedbackCount);
     score = score / this.store.feedbackCount;
     return this.financial(score);
   }

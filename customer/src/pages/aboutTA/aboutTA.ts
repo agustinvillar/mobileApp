@@ -58,8 +58,6 @@ export class AboutTAPage {
   }
 
   ionViewDidLoad() {
-    // init map
-    // console.log('inicializo mapa');
     this.initializeMap();
   }
 

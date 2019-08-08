@@ -37,7 +37,6 @@ export class OfferPage {
       this.userCupons = this.user.offerCupons.filter(e => e.active);
     }
     this.fromCheckout = this.navParams.get('fromCheckout');
-    console.log('cupon seleccionado ', this.selectedCupon);
   }
 
   removeCoupon()
@@ -59,16 +58,13 @@ export class OfferPage {
         {
           text: 'Cancelar',
           handler: data => {
-            console.log('Cancel clicked');
           }
         },
         {
           text: 'Confirmar',
           handler: data => {
-            console.log('coleccion de cupones ', this.offerCupons);
             let validCupon = this.offerCupons.find(e => e.code.toUpperCase() === data.code.toUpperCase());
 
-            console.log('cupon: ',validCupon);
             if (validCupon == undefined){
               Swal({
                 type: 'error',
@@ -119,8 +115,6 @@ export class OfferPage {
 
   cuponInfo(cupon: OfferCupon){
     this.selectedCupon = cupon;
-    console.log("Cupon seleccionado ", this.selectedCupon);
-    console.log("viene de checkout ", this.fromCheckout);
     if(!this.fromCheckout){
       Swal({
       title:'<span style="color:#f14c13">Tu Cupón<span>',

@@ -211,7 +211,6 @@ export class CreditCardAddPage {
 
     //At this point is all OK
 
-    console.log('submit not implemented');
   }
 
 }

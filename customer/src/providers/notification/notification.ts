@@ -14,13 +14,11 @@ export class NotificationProvider {
   private userId: string;
 
   constructor(public afs: AngularFirestore) {
-    console.log('Hello NotificationProvider Provider');
   }
 
   // find notifications by userId
   init(userId) {
     this.userId = userId;
-    console.log('notifications/' + this.userId + '/orders');
     this.notiCollection = this.afs.collection<OrderNotification>('notifications/' + this.userId + '/orders');
   }
   destroy(){

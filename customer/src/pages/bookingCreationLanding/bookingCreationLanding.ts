@@ -31,13 +31,11 @@ export class BookingCreationLandingPage {
     this.isEditing = true;
     this.store = this.navParams.get('store');
     this.bookingRef = this.navParams.get('bookingRef').id;
-    console.log(this.store);
   }
 
   homePage(){
         if (this.cart.total > 0)
         {
-          console.log('el carrito es :', this.cart);
           let alert = this.alertController.create({
             title: 'Atención',
             message: 'Al salir del restaurante los items de su pedido se eliminarán',
@@ -73,7 +71,6 @@ export class BookingCreationLandingPage {
         {
           text: 'Cancelar',
           handler: data => {
-            console.log('Cancel clicked');
           }
         },
         {

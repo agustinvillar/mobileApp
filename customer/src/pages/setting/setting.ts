@@ -38,7 +38,6 @@ export class SettingPage {
       this.payMethod = [];
       this.payMethod.push('************2345');
       this.payMethod.push('************2324');
-      console.log('met pago ', this.payMethod);
       //Regular Expressions
       let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
       let phonePattern: RegExp = /^[0-9]+$/;

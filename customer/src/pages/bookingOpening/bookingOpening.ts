@@ -67,8 +67,6 @@ export class BookingOpeningPage {
   let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
   let currentTime = moment(currentTimeString,"HH:mm");
   let bookingHourAdded = moment(this.booking.bookingHour, 'HH:mm').add(15, 'minutes');
-  console.log("esta antes de pasarse de hora...",currentTime.isBefore(bookingHourAdded));
-  console.log("esta en dia...", this.bookingOnDay());
   if (!currentTime.isBefore(bookingHourAdded) || !this.bookingOnDay()){
     //se paso la hora, enotnces caduca
     this.bookingsProvider.caduceBooking(this.booking.id);
@@ -100,12 +98,10 @@ export class BookingOpeningPage {
       tableOpening.closed= false;
       tableOpening.openedAt= createdAt;
       tableOpening.orders= [];
-    console.log("va a grabar el opening...");
     this.tableProvider.setTableinUse(this.store,this.tableNumber);
   //  this.nav.setRoot(TableOpeningLandingPage, {store: store, table: this.tableNumber});
     this.tableProvider.registerTableOpening(this.store, tableOpening);
     //  .subscribe(tableOpening => this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening}));
-    console.log("este es el store que mando...", this.store);
     this.nav.setRoot(TableOpeningLandingPage, {store: this.store, tableOpening: tableOpening});
 
   }

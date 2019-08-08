@@ -18,43 +18,6 @@ export class OfferCuponProvider {
       ref => ref.where('active', '==', true));
   }
 
-  // create new order
-  // add(stores: Array<CartStore>, address: string, tableOpeningId: string) {
-  //   for (let i in stores) {
-  //     if (stores[i] && stores[i].items && stores[i].items.length) {
-  //       this.afs.collection<Order>('orders').add({
-  //         userId: this.userId,
-  //         address: address,
-  //         tableOpeningId: tableOpeningId,
-  //         items: stores[i].items,
-  //         store: {
-  //           id: stores[i].id,
-  //           name: stores[i].name
-  //         }
-  //       });
-  //     }
-  //   }
-  // }
-  //
-  // getServedOrdersForTable(tableOpening: TableOpening){
-  //   console.log("la orden me llega asi ", tableOpening);
-  //   return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpening.id)
-  //     .where('userId', '==', tableOpening.userId))
-  //     .snapshotChanges().map(actions => {
-  //       return actions.map(a => {
-  //         const data = a.payload.doc.data() as Order;
-  //         const id = a.payload.doc.id;
-  //         console.log(data);
-  //         return {id, ...data};
-  //       });
-  //     });
-  // }
-  //
-  // // mark order as reviewed
-  // review(orderId) {
-  //   return this.afs.doc('orders/' + orderId).update({'isReviewed': true});
-  // }
-
   all() {
     return this.offerCuponsCollection.snapshotChanges().map(actions => {
       return actions.map(a => {

@@ -46,7 +46,6 @@ export class ModalReceiptDetailsPage {
                   this.additionalCosts += this.opening.culterPrice;
                   this.additionalCostsCount++;
                 } */
-                console.log("hello",this.opening.propina);
                 if(this.opening.propina){
                   this.additionalCosts += Number(this.opening.propina);
                   this.additionalCostsCount++;

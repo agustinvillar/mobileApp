@@ -29,7 +29,6 @@ export class StoreByCategoryPage {
       newCategoryProvider.all().subscribe(catetories => {
       this.catetories = catetories;
       this.catogoriesInList = this.catetories;
-      console.log("traigo filter",this.filtered);
       if(this.filtered && this.filtered!=""){
         this.addToFilter(this.filtered);
       }

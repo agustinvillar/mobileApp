@@ -129,7 +129,6 @@ export class AboutPage {
     this.navBar.backButtonClick = (e:UIEvent)=>{
       if (this.cart.total > 0)
       {
-        console.log('el carrito es :', this.cart);
         let alert = this.alertCtrl.create({
           title: 'Atención',
           message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
@@ -137,7 +136,6 @@ export class AboutPage {
             {
               text: 'Cancelar',
               handler: data => {
-                console.log('Cancel clicked');
               }
             },
             {

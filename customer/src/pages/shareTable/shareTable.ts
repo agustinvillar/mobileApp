@@ -21,7 +21,6 @@ export class ShareTablePage {
     tableProvider.getTableFamilyOpenFromUser()
     this.events.subscribe('FoundTableFamily', (res) => {
       this.tableOpeningFamily = res;
-      console.log("comparto codigo para esta fam", this.tableOpeningFamily);
       if(this.tableOpeningFamily){
         this.tableOpeningFamily.qrCode =  btoa(this.tableOpeningFamily.id +"_"+ this.tableOpeningFamily.tableNumberId+"_"+true);
         this.tableOpeningFamily.shortCode = (Math.floor(Math.random()*900) + 100).toString();

@@ -230,7 +230,7 @@ export class HomePage {
                       this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily});
                   })
                   .catch((err) => {
-                      console.log(err.message); // something bad happened
+                      console.log(err.message);
                   });
                 }else{
                   this.nav.push(TableOpeningPage, {store: store, isTakeAway: false, table:table});

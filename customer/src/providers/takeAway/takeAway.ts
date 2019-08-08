@@ -60,10 +60,8 @@ export class TakeAwayOpeningProvider {
   //create new booking
   registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening) {
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
-    console.log("creo el opening ", takeAwayOpening);
      return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
     .then(docRef => {
-    console.log("Document written with ID: ", docRef.id);
     let now = moment();
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     takeAwayOpening.createdAt = createdAt;

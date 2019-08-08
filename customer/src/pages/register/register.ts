@@ -89,12 +89,6 @@ export class RegisterPage {
 
     this.userProvider.register(this.name, this.phone, this.email, this.password).subscribe(authData => {
       this.loadingProvider.dismiss();
-//       firebase.auth().currentUser.sendEmailVerification().then(function() {
-// console.log("mail enviado");
-// }, function(error) {
-//  // An error happened.
-// });
-      // this.navCtrl.setRoot(HomePage);
     }, error => {
       this.loadingProvider.dismiss();
       let alert = this.alertCtrl.create({
