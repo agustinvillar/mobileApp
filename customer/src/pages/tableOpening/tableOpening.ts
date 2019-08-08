@@ -171,8 +171,6 @@ export class TableOpeningPage {
     }
   }
 
-
-
   openTableTransaction(tableOpening, calendar: BookingsCalendar, date) {
     const documentReference = this.afs.doc<Store>('stores/' + this.store.id);
     // running the transaction
@@ -221,29 +219,33 @@ export class TableOpeningPage {
     let day = date.date();
     let month = date.month()+1;
     this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.customerNumber).take(1).subscribe(cal => {
-      let fits = this.bookingProvider.getIfTimeFits(store, date.format("HH:mm"), cal[0]);
-      if (fits) {
-        let now = moment();
-        let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-        let tableOpening = new TableOpening();
-        tableOpening.userId = this.userId;
-        tableOpening.userName = this.user.name;
-        tableOpening.storeId = store.id;
-        tableOpening.bookingId = '';
-        tableOpening.tableNumber = this.currentTable.numberId;
-        tableOpening.guestQuantity = this.customerNumber;
-        tableOpening.bookingObservations = this.customberObservations;
-        tableOpening.closed = false;
-        tableOpening.openedAt = createdAt;
-        tableOpening.orders = [];
-        tableOpening.totalToPay = 0;
-        try {
-          this.openTableTransaction(tableOpening, cal[0], date);
-        } catch (err) {
-          this.showErrorSwal('No se pudo abrir la mesa', err, "error");
+      if(cal[0]){
+        let fits = this.bookingProvider.getIfTimeFits(store, date.format("HH:mm"), cal[0]);
+        if (fits) {
+          let now = moment();
+          let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+          let tableOpening = new TableOpening();
+          tableOpening.userId = this.userId;
+          tableOpening.userName = this.user.name;
+          tableOpening.storeId = store.id;
+          tableOpening.bookingId = '';
+          tableOpening.tableNumber = this.currentTable.numberId;
+          tableOpening.guestQuantity = this.customerNumber;
+          tableOpening.bookingObservations = this.customberObservations;
+          tableOpening.closed = false;
+          tableOpening.openedAt = createdAt;
+          tableOpening.orders = [];
+          tableOpening.totalToPay = 0;
+          try {
+            this.openTableTransaction(tableOpening, cal[0], date);
+          } catch (err) {
+            this.showErrorSwal('No se pudo abrir la mesa', err, "error");
+          }
+        } else {
+          this.showErrorSwal('Hay una reserva proxima a la hora, no se puede abrir la mesa', null, "error");
         }
-      } else {
-        this.showErrorSwal('Hay una reserva proxima a la hora, no se puede abrir la mesa', null, "error");
+      }else{
+        this.showErrorSwal('Lo sentimos, tenemos problemas tecnicos', null, "error");
       }
     });
   }
