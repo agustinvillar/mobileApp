@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, Events } from 'ionic-angular';
+import { NavController, NavParams, AlertController, Events, LoadingController } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { CartProvider } from "../../providers/cart/cart";
@@ -54,7 +54,8 @@ export class TableOpeningPage {
 
   constructor(public afs: AngularFirestore, public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
-    , public commonCodeProvider: CommonCodeProvider, public events: Events, public bookingProvider: BookingProvider) {
+    , public commonCodeProvider: CommonCodeProvider, public events: Events, public bookingProvider: BookingProvider,
+    public loadingCtrl: LoadingController) {
     this.userId = tableProvider.getUserId();
     this.user = this.userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
@@ -158,6 +159,11 @@ export class TableOpeningPage {
         for (let i = 0; i < this.cart.stores.length; i++) {
           this.cart.stores[i].subTotal = 0;
         }
+        const loader = this.loadingCtrl.create({
+          content:'Abriendo mesa...',
+          dismissOnPageChange: true
+        });
+        loader.present();
         this.openTable(store);
       });
       let btn2 = document.getElementById("btncheckCartCancel");
@@ -167,6 +173,11 @@ export class TableOpeningPage {
       });
 
     } else {
+      const loader = this.loadingCtrl.create({
+        content:'Abriendo mesa...',
+        dismissOnPageChange: true
+      });
+      loader.present();
       this.openTable(store);
     }
   }
