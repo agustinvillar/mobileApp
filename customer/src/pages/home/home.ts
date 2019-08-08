@@ -1,6 +1,6 @@
 import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
-import { NavController,ModalController,LoadingController, AlertController, NavParams } from 'ionic-angular';
+import { NavController,ModalController,LoadingController, AlertController, NavParams, MenuController } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -154,7 +154,7 @@ export class HomePage {
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
     public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
      private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,public commonCodeProvider:CommonCodeProvider, public takeAwayProvider: TakeAwayOpeningProvider,
-     public orderProvider: OrderProvider, public afs: AngularFirestore) {
+     public orderProvider: OrderProvider, public afs: AngularFirestore, public menuCtrl: MenuController) {
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
@@ -203,6 +203,10 @@ export class HomePage {
           });
     }
 
+    ionViewWillEnter(){
+      this.menuCtrl.swipeEnable(true);
+    }
+  
     openTable(table){
       let store:any;
       this.storeProvider.get(table.storeId).take(1).subscribe( store => {
