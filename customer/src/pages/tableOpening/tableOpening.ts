@@ -253,7 +253,7 @@ export class TableOpeningPage {
             this.showErrorSwal('No se pudo abrir la mesa', err, "error");
           }
         } else {
-          this.showErrorSwal('Hay una reserva proxima a la hora, no se puede abrir la mesa', null, "error");
+          this.showErrorSwal('La hora esta muy proxima al cierre o a una reserva', null, "error");
         }
       }else{
         this.showErrorSwal('Lo sentimos, tenemos problemas tecnicos', null, "error");

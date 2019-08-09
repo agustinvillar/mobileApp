@@ -173,9 +173,13 @@ export class BookingProvider {
     if(store.open24Hours){
        return this.generateIntervalArray("00:00","23:59",15);
     }else{
-       this.generateIntervalArray(store.open, store.closes, 15);
+      var endTime = moment(store.closes, "HH:mm");
+      var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
+       this.generateIntervalArray(store.open, maxTime.format("HH:mm"), 15);
        this.firstArrayLenght = this.intervals.length;
         if(store.secondShift){
+            endTime = moment(store.secondCloses, "HH:mm");
+            maxTime = endTime.subtract(store.openTableMargin, 'minutes');
             this.generateIntervalArray(store.secondOpen, store.secondCloses, 15);
         }
     }  
@@ -224,6 +228,7 @@ export class BookingProvider {
       }
       return cal.intervals;
     }
+    return false;
   }
 
   getIntervalsToCancel(store:Store,time,cal){
@@ -241,6 +246,7 @@ export class BookingProvider {
       }
       return cal.intervals;
     }
+    return false;
   }
   getIfTimeFits(store,time,cal){
     this.calculateIntervals(store);
@@ -259,7 +265,7 @@ export class BookingProvider {
       }
       return true;
     }
-    return true;
+    return false;
   }
   
 

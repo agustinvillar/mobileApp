@@ -36,6 +36,8 @@ import { timeInterval } from 'rxjs/operator/timeInterval';
 import { FirebaseDatabase } from '@firebase/database-types';
 import { providerDef } from '@angular/core/src/view';
 import { AngularFireAuth } from 'angularfire2/auth';
+import { TableProvider } from '../providers/table/table';
+import { TableOpeningFamily } from '../models/tableOpeningFamily';
 // end import pages
 
 @Component({
@@ -54,6 +56,7 @@ export class MyApp {
   prevOrder: any;
   isLoggedIn: boolean;
   serverStatus: boolean;
+  tableOpeningFamily:TableOpeningFamily;
 
   public pages = [
     {
@@ -107,7 +110,7 @@ export class MyApp {
     public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase,
 
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
-    public settingsProvider: SettingsProvider, public storage: Storage) {
+    public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider:TableProvider) {
     platform.ready().then(() => {
       this.isLoggedIn = false;
       statusBar.styleDefault();
@@ -137,6 +140,7 @@ export class MyApp {
                     user.emailVerified = true;
                     this.userProvider.update(user);
                     this.userProvider.setCurrentUser(user);
+                    this.checkTableOpeningFamily();
                     this.nav.setRoot(HomeSelectorPage);
                     this.checkDatabase();
                   }
@@ -180,6 +184,25 @@ export class MyApp {
     events.subscribe('photo:Updated', (userphoto) => {
       this.user = userphoto
     });
+  }
+
+  checkTableOpeningFamily(){
+    this.tableProvider.getTableFamilyOpenFromUser();
+    this.events.subscribe('FoundTableFamily', (tableFamily) => {
+      if(tableFamily && tableFamily!=null){
+        this.tableOpeningFamily = tableFamily;
+        this.tableProvider.getTableFamilyFromId(this.tableOpeningFamily.id).subscribe(res => {
+          if(res.closed){
+            this.tableProvider.setCurrentTableOpeningFamily(null);
+            this.nav.setRoot(HomePage);
+          }
+        });
+        this.events.unsubscribe('FoundTableFamily');
+      }else{
+        this.nav.setRoot(HomePage);
+      }
+  });
+   
   }
 
   checkDatabase(){
