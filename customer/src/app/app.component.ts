@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, Events } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events, Toast } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -14,6 +14,7 @@ declare let swal: any;
 
 // import provider
 import { UserProvider } from "../providers/user/user";
+import { BehaviorSubject } from "rxjs/Rx";
 import { MessagingProvider } from "../providers/messagingProvider";
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
 
@@ -36,6 +37,8 @@ import { timeInterval } from 'rxjs/operator/timeInterval';
 import { FirebaseDatabase } from '@firebase/database-types';
 import { providerDef } from '@angular/core/src/view';
 import { AngularFireAuth } from 'angularfire2/auth';
+import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
+import { Network } from '@ionic-native/network';
 // end import pages
 
 @Component({
@@ -50,6 +53,9 @@ export class MyApp {
   nav: any;
   notiSubcriber: any;
   isShowing: boolean;
+  public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
+  private connectionToast: Toast;
+  private subscribedToNetworkStatus: boolean = false;
   firstLoad: boolean;
   prevOrder: any;
   isLoggedIn: boolean;
@@ -104,15 +110,15 @@ export class MyApp {
 
   constructor(public platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public alertCtrl: AlertController,
     public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
-    public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase,
+    public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase, private network: Network,
 
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, public storage: Storage) {
     platform.ready().then(() => {
+      this.setSubscriptions();
       this.isLoggedIn = false;
       statusBar.styleDefault();
       splashScreen.hide();
-
       // check for auth status
       this.isShowing = false;
       this.firstLoad = true;
@@ -181,6 +187,9 @@ export class MyApp {
       this.user = userphoto
     });
   }
+  ionViewWillEnter(){
+    this.menuCtrl.swipeEnable(true);
+  }
 
   checkDatabase(){
     this.events.subscribe('status', (serverstatus) => {
@@ -194,6 +203,30 @@ export class MyApp {
       }
     });
   }
+  public setSubscriptions() {
+    if (!this.subscribedToNetworkStatus && this.platform.is("cordova")) {
+      this.subscribedToNetworkStatus = true;
+
+      if ("none" === this.network.type) {
+        this.nav.setRoot(NetworkunavailablePage);
+      }
+
+      this.network.onConnect().subscribe((val) => {
+        this.connected.next(true);
+        this.nav.setRoot(HomePage);
+        // console.log("Network onConnect", val);
+      });
+      this.network.onchange().subscribe((val) => {
+        // console.log("Network onchange", val);
+      });
+      this.network.onDisconnect().subscribe((val) => {
+        this.connected.next(false);
+        this.nav.setRoot(NetworkunavailablePage);
+      });
+    }
+  
+  }
+
   databaseError(){
     Swal({
       type: 'info',

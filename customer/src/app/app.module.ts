@@ -103,6 +103,8 @@ import { ModalReceiptsPage } from '../pages/modalReceipts/modalReceipts';
 import { ModalReceiptDetailsPage } from '../pages/modalReceiptDetails/modalReceiptDetails';
 import { SettingsProvider } from '../providers/settings/settings';
 import { ModalGuestsPage } from '../pages/modalGuests/modalGuests';
+import { Network } from '@ionic-native/network/';
+import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 
 
 // end import pages
@@ -126,6 +128,7 @@ export const firebaseConfig = {
     CartPage,
     ModalOrderPage,
     SelectBookingPage,
+    NetworkunavailablePage,
     BookingOpeningPage,
     BookingCreationPage,
     BookingCreationLandingPage,
@@ -204,6 +207,7 @@ export const firebaseConfig = {
     AboutPage,
     ModalOrderPage,
     AboutTAPage,
+    NetworkunavailablePage,
     AddressPage,
     CartPage,
     SelectBookingPage,
@@ -256,6 +260,7 @@ export const firebaseConfig = {
   providers: [
     StatusBar,
     SplashScreen,
+    Network,
     NewCategoryProvider,
     CategoryProvider,
     CategoryStoreProvider,
