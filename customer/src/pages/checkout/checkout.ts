@@ -25,6 +25,7 @@ export class CheckoutPage {
   cart: Cart;
   isEditing = false;
   address: any;
+  orderType: string;
   tableOpening: TableOpening;
   guestComment: any;
   store: Store;
@@ -98,7 +99,7 @@ export class CheckoutPage {
     try{ 
       this.address = ""+this.tableOpening.tableNumber;
       totalToPay += Number(this.cart.total);
-      this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined, false, null, null, this.tableOpening.userName);
+      this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, this.orderType="Mesas" ,undefined, this.tableOpening.bookingId, this.tableOpening.createdAt, this.tableOpening.userName);
       this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay);
     }catch(err){
     }

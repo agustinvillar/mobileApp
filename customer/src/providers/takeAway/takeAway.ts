@@ -12,6 +12,7 @@ export class TakeAwayOpeningProvider {
   private userId: string;
   private storeId: string;
   private user: User;
+  private takeAway: string = 'TakeAway';
   private takeAwayOpeningCollection: AngularFirestoreCollection<TakeAwayOpening>;
 
 
@@ -91,6 +92,7 @@ export class TakeAwayOpeningProvider {
           userId: this.userId,
           address: 'Null',
           items: stores[i].items,
+          orderType: this.takeAway,
           store: {
             id: stores[i].id,
             name: stores[i].name

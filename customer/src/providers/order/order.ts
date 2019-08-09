@@ -30,20 +30,19 @@ export class OrderProvider {
   }
 
   // create new order
-  add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?:any, userName?:string) {
+  add(stores: Array<CartStore>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, bookingId?: any, bookingDate?:any, userName?:string) {
     bookingId = bookingId ? bookingId : 0;
-    isBooking = isBooking ? isBooking : false;
     let orderDate;
     
     let now = moment();
     let nowString = now.format("YYYY-MM-DD");
     let nowStringHours = now.format("YYYY-MM-DD HH:mm");
     let nowFormatted = JSON.parse(JSON.stringify(nowString));
-    if(!isBooking && takeAwayHour== undefined){
+    if(orderType=='TakeAway' && takeAwayHour== undefined){
       takeAwayHour = "Resto";
       orderDate = nowStringHours;
     }else{
-      if(isBooking){
+      if(orderType == 'Booking'){
         nowString = moment(bookingDate).format("YYYY-MM-DD");
       }
       let orderMoment = moment(nowString+" "+takeAwayHour,"YYYY-MM-DD HH:mm"); 
@@ -58,7 +57,7 @@ export class OrderProvider {
           tableOpeningId: tableOpeningId,
           items: stores[i].items,
           takeAwayHour: takeAwayHour,
-          isBooking: isBooking,
+          orderType: orderType,
           bookingId: bookingId,
           madeAt: nowFormatted,
           userName:userName,
@@ -122,7 +121,7 @@ export class OrderProvider {
 
   getCurrentTA(userId){
     return this.afs.collection<Order>('orders',
-    ref => ref.where('userId', '==', userId).where('address', '==', 'Take Away')).snapshotChanges().map(actions => {
+    ref => ref.where('userId', '==', userId).where('orderType', '==', 'TakeAway')).snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Order;
         const id = a.payload.doc.id;
