@@ -50,9 +50,7 @@ export class OrderProvider {
       }
     }
     for (let i in stores) {
-      debugger;
       if (stores[i] && stores[i].items && stores[i].items.length > 0) {
-        debugger;
         this.afs.collection<Order>('orders').add({
           userId: this.userId,
           address: address,
