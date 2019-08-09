@@ -118,12 +118,11 @@ export class PayTACheckoutPage {
     // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
     this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening)
     .then((resp) => {
+      let orderType = "Reserva"
       if(!this.isBooking){
-      this.orderProvider.add(this.cart.stores,this.address='', this.takeAwayOpening.id, this.orderType = "TakeAway", this.takeAwayOpening.takeAwayHour,  this.bookingId, this.bookingDate, this.takeAwayOpening.userName);
-    }
-      else{
-        this.orderProvider.add(this.cart.stores,this.address="", this.takeAwayOpening.id, this.orderType = "Reserva", this.takeAwayOpening.takeAwayHour,  this.bookingId, this.bookingDate, this.takeAwayOpening.userName)
+        orderType = "TakeAway"
       }
+    this.orderProvider.add(this.cart.stores,"", this.takeAwayOpening.id, orderType , this.takeAwayOpening.takeAwayHour,  this.bookingId, this.bookingDate, this.takeAwayOpening.userName)
     })
     .then((res) => {
         this.cartProvider.emptyCart();

@@ -33,24 +33,26 @@ export class OrderProvider {
   add(stores: Array<CartStore>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, bookingId?: any, bookingDate?:any, userName?:string) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
-    
     let now = moment();
     let nowString = now.format("YYYY-MM-DD");
     let nowStringHours = now.format("YYYY-MM-DD HH:mm");
     let nowFormatted = JSON.parse(JSON.stringify(nowString));
-    if(orderType=='TakeAway' && takeAwayHour== undefined){
+    if(orderType=='TakeAway'){
       takeAwayHour = "Resto";
       orderDate = nowStringHours;
     }else{
       if(orderType == 'Booking'){
         nowString = moment(bookingDate).format("YYYY-MM-DD");
+        let orderMoment = moment(nowString+" "+takeAwayHour,"YYYY-MM-DD HH:mm"); 
+        orderDate =  orderMoment.format("YYYY-MM-DD HH:mm");
+      }else{
+        orderDate = nowStringHours;
       }
-      let orderMoment = moment(nowString+" "+takeAwayHour,"YYYY-MM-DD HH:mm"); 
-      orderDate =  orderMoment.format("YYYY-MM-DD HH:mm");
     }
     for (let i in stores) {
-      if (stores[i] && stores[i].items && stores[i].items.length) {
-       
+      debugger;
+      if (stores[i] && stores[i].items && stores[i].items.length > 0) {
+        debugger;
         this.afs.collection<Order>('orders').add({
           userId: this.userId,
           address: address,
