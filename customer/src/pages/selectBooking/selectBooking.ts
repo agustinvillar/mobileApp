@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,AlertController } from 'ionic-angular';
+import { NavController,AlertController, Events } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
@@ -30,26 +30,34 @@ import Swal from 'sweetalert2'
 })
 export class SelectBookingPage {
   bookings: Array<Bookings>;
+  enableButton: boolean;
+  book: any;
   filteredBookings: Array<Bookings>;
   // list of restaurant
   stores: any;
   user: any;
+  bookingOnDate : boolean;
   tablesOpened: Array<TableOpening>;
 
   constructor(public afs: AngularFirestore,public nav: NavController, public bookingsProvider: BookingProvider,public alertController: AlertController,
-    public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider) {
+    public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider, public events: Events) {
       this.user = userProvider.getCurrentUser();
-
-      
-    
+     this.book =  this.getBookings();
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
     this.filterDeteledBookings();
     let bookingsPromise =  this.getBookings();
     setTimeout(function(){
     }, 2000);
-
+    if (this.bookingOnHour() == false || this.bookingOnDay() == false)
+    {
+      this.bookingOnDate = false;
+    }
+    else{
+      this.bookingOnDate = true;
+    }
   }
+  
 
   async getBookings() : Promise<void>{
     await this.bookingsProvider.all().subscribe(bookings => {
@@ -162,4 +170,25 @@ export class SelectBookingPage {
     store = await store.data();
     this.nav.push(CategoriesPage, {store: store, isBooking: true, isTakeAway: true, bookingRef: bookingId });
   }
+
+  bookingOnHour(){
+    debugger;
+    for(let i = 0; i < this.book.length; i++){
+    let now = moment();
+    let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    let currentTime = moment(currentTimeString,"HH:mm");
+    let bookingHourAdded = moment(this.book[i].bookingHour, 'HH:mm').add('minutes', 15);
+    let bookingHourSubstracted = moment(this.book[i].bookingHour, 'HH:mm').subtract('minutes', 15);
+    return (!bookingHourSubstracted.isBefore(currentTime) && currentTime.isBefore(bookingHourAdded));
+  }
+
+  }
+
+  bookingOnDay(){
+    for(let i = 0; i < this.book.length; i++){
+    let now = moment().format("YYYY-MM-DD");
+    return !(this.book[i].bookingDate > now);
+  }
+}
+
 }

@@ -66,8 +66,8 @@ export class BookingOpeningPage {
   let now = moment();
   let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
   let currentTime = moment(currentTimeString,"HH:mm");
-  let bookingHourAdded = moment(this.booking.bookingHour, 'HH:mm').add(15, 'minutes');
-  if (!currentTime.isBefore(bookingHourAdded) || !this.bookingOnDay()){
+  let bookingHourAdded = moment(this.booking.bookingHour, 'HH:mm').add('minutes', 15);
+  if (!currentTime.isBefore(bookingHourAdded) && this.bookingOnDay()){
     //se paso la hora, enotnces caduca
     this.bookingsProvider.caduceBooking(this.booking.id);
   }
@@ -110,9 +110,9 @@ export class BookingOpeningPage {
     let now = moment();
     let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
     let currentTime = moment(currentTimeString,"HH:mm");
-    let bookingHourAdded = moment(this.booking.bookingHour, 'HH:mm').add(15, 'minutes');
-    let bookingHourSubstracted = moment(this.booking.bookingHour, 'HH:mm').subtract(15, 'minutes');
-    return (bookingHourSubstracted.isBefore(currentTime) && currentTime.isBefore(bookingHourAdded));
+    let bookingHourAdded = moment(this.booking.bookingHour, 'HH:mm').add('minutes', 15);
+    let bookingHourSubstracted = moment(this.booking.bookingHour, 'HH:mm').subtract('minutes', 15);
+    return (!bookingHourSubstracted.isBefore(currentTime) && currentTime.isBefore(bookingHourAdded));
   }
 
   bookingOnDay(){
