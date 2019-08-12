@@ -65,7 +65,7 @@
               <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="giveOptions(store)">Reservar</button>
             </div>
             <div margin-bottom  *ngIf = "store.distanceFromUser <= 4 && isOpen && store.hasAvailability == true && store.disableBookings">
-              <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="openTable(store)">Reservar</button>
+              <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="openTable(store)">Abrir Mesa</button>
             </div>
           </div>
           <div class="clear"></div>
