@@ -182,6 +182,7 @@ export class AboutPage {
       this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true});
     }
   }
+
 giveOptions(store){
   Swal({
     type: 'info',
