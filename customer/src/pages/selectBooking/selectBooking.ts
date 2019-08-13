@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,AlertController } from 'ionic-angular';
+import { NavController,AlertController, Events } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
@@ -33,14 +33,14 @@ export class SelectBookingPage {
   filteredBookings: Array<Bookings>;
   // list of restaurant
   stores: any;
+  bookingDisabled: boolean;
   user: any;
   tablesOpened: Array<TableOpening>;
 
   constructor(public afs: AngularFirestore,public nav: NavController, public bookingsProvider: BookingProvider,public alertController: AlertController,
-    public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider) {
+    public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider,
+    public events: Events) {
       this.user = userProvider.getCurrentUser();
-
-      
     
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
@@ -55,7 +55,22 @@ export class SelectBookingPage {
     await this.bookingsProvider.all().subscribe(bookings => {
       this.bookings = bookings;
       this.filterDeteledBookings();
-    });   
+
+      console.log(this.bookingOnDay());
+
+      if (this.bookingOnHour() == false || this.bookingOnDay() == false){
+        this.bookingDisabled = true;
+      }
+      else{
+        this.bookingDisabled = false;
+      }        
+      for(let i=0; i<this.bookings.length; i++){
+      if(this.bookingOnHourAfter() && this.bookingOnDay()){
+          this.bookings[i].bookingState = 'caducada';
+          this.bookingsProvider.update(this.bookings[i]);
+        }
+      }
+        });   
   }
 
   filterDeteledBookings(){
@@ -162,4 +177,30 @@ export class SelectBookingPage {
     store = await store.data();
     this.nav.push(CategoriesPage, {store: store, isBooking: true, isTakeAway: true, bookingRef: bookingId });
   }
+
+  bookingOnHour(){
+    for(let i=0; i<this.bookings.length; i++){
+    let now = moment();
+    let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    let currentTime = moment(currentTimeString,"HH:mm");
+    let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
+    let bookingHourSubstracted = moment((this.bookings[i].bookingHour), 'HH:mm').subtract(15, 'minutes');
+    return currentTime.isAfter(bookingHourSubstracted) && currentTime.isBefore(bookingHourAdded);
+  }
+}
+bookingOnDay(){
+  for(let i = 0; i<this.bookings.length; i++){
+  let now = moment().format("YYYY-MM-DD");
+  return moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") == now;
+}
+}
+bookingOnHourAfter(){
+  for(let i=0; i<this.bookings.length; i++){
+  let now = moment();
+  let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+  let currentTime = moment(currentTimeString,"HH:mm");
+  let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
+  return currentTime.isAfter(bookingHourAdded);
+}
+}
 }
