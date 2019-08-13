@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, Events, LoadingController } from 'ionic-angular';
+import { NavController, NavParams, AlertController, Events, LoadingController, Loading } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { CartProvider } from "../../providers/cart/cart";
@@ -51,6 +51,7 @@ export class TableOpeningPage {
   tableOpenClicked: boolean;
   openTableClicked: boolean;
   openText: string;
+  loader:Loading;
 
   constructor(public afs: AngularFirestore, public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
@@ -159,11 +160,11 @@ export class TableOpeningPage {
         for (let i = 0; i < this.cart.stores.length; i++) {
           this.cart.stores[i].subTotal = 0;
         }
-        const loader = this.loadingCtrl.create({
+        this.loader = this.loadingCtrl.create({
           content:'Abriendo mesa...',
           dismissOnPageChange: true
         });
-        loader.present();
+        this.loader.present();
         this.openTable(store);
       });
       let btn2 = document.getElementById("btncheckCartCancel");
@@ -173,11 +174,11 @@ export class TableOpeningPage {
       });
 
     } else {
-      const loader = this.loadingCtrl.create({
+      this.loader = this.loadingCtrl.create({
         content:'Abriendo mesa...',
         dismissOnPageChange: true
       });
-      loader.present();
+      this.loader.present();
       this.openTable(store);
     }
   }
@@ -209,6 +210,7 @@ export class TableOpeningPage {
     },
       err => {
         this.showErrorSwal('No se pudo abrir la mesa', "La mesa ha sido ocupada lo sentimos!", "error");
+        this.loader.dismiss();
       });
   }
 
@@ -251,12 +253,15 @@ export class TableOpeningPage {
             this.openTableTransaction(tableOpening, cal[0], date);
           } catch (err) {
             this.showErrorSwal('No se pudo abrir la mesa', err, "error");
+            this.loader.dismiss();
           }
         } else {
           this.showErrorSwal('Hay una reserva proxima a la hora, no se puede abrir la mesa', null, "error");
+          this.loader.dismiss();
         }
       }else{
         this.showErrorSwal('Lo sentimos, tenemos problemas tecnicos', null, "error");
+        this.loader.dismiss();
       }
     });
   }
