@@ -55,7 +55,15 @@ export class SelectBookingPage {
     await this.bookingsProvider.all().subscribe(bookings => {
       this.bookings = bookings;
       this.filterDeteledBookings();
-
+      this.bookings.sort(function(a,b){
+        if(a.bookingDate > b.bookingDate || a.bookingHour > b.bookingHour){
+          return 1
+        }
+        if(a.bookingDate < b.bookingDate || a.bookingHour < b.bookingHour){
+          return -1
+        }
+        return 0;
+      })
       console.log(this.bookingOnDay());
 
       if (this.bookingOnHour() == false || this.bookingOnDay() == false){
