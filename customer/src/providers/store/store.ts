@@ -112,6 +112,11 @@ export class StoreProvider {
     return this.afs.doc('stores/' + store.id).update({ 'hasAvailability': hasAvailability });
   }
 
+  getDisabledBookings(store: Store){
+    let disableBookings = false;
+    return this.afs.doc('stores/' + store.id).update({ 'disableBookings' : disableBookings})
+  }
+
   filterItems(searchTerm) {
     return this.items.filter((item) => {
       return item.title.toLowerCase().indexOf(searchTerm.toLowerCase()) > -1;
