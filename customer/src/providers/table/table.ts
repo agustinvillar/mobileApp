@@ -180,7 +180,7 @@ export class TableProvider {
   }
 
   getTableFamilyOpenFromUser() {
-    this.returnAllOpenedTableFamily().take(1).subscribe(tablesFamily => {
+    this.returnAllOpenedTableFamily().subscribe(tablesFamily => {
       for (let table of tablesFamily) {
         for (let opening of table.tableOpenings) {
           if (this.userId == opening.userId && !opening.closed) {
