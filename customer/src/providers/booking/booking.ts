@@ -89,10 +89,12 @@ export class BookingProvider {
     let now = moment();
     let orders = [];
     let bookingDateFormatted =  moment(bookingDate.dateObj, moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+    let bookingDateHour = moment(bookingDateFormatted +" "+  bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
+
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
         return this.afs.collection<Bookings>('bookings').add({
           userId: this.userId,
-          bookingDate: bookingDateFormatted,
+          bookingDate: bookingDateHour,
           bookingHour: bookingHour,
           bookingNumber: this.randomise(10000, 99999),
           guestQuantity: Number(guestQuantity),
