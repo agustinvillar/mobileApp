@@ -16,6 +16,7 @@ import { BookingsCalendar } from '../../models/bookingsCalendar';
 import { AngularFirestore } from 'angularfire2/firestore';
 import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
+import { Store } from '../../models/store';
 
 
 /*
@@ -31,6 +32,7 @@ import Swal from 'sweetalert2'
 export class SelectBookingPage {
   bookings: Array<Bookings>;
   filteredBookings: Array<Bookings>;
+  store: Store;
   // list of restaurant
   stores: any;
   bookingDisabled: boolean;
@@ -41,7 +43,6 @@ export class SelectBookingPage {
     public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider,
     public events: Events) {
       this.user = userProvider.getCurrentUser();
-    
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
     this.filterDeteledBookings();
@@ -72,15 +73,24 @@ export class SelectBookingPage {
       else{
         this.bookingDisabled = false;
       }        
-      for(let i=0; i<this.bookings.length; i++){
-      if(this.bookingOnHourAfter() && this.bookingOnDay()){
+        for(let i = 0; i<this.bookings.length; i++){
+          let distanceCalulated = this.distance(this.user.lat, this.user.long, this.bookings[i].store.lat,this.bookings[i].store.long);
+          this.bookings[i].store.distanceFromUser = Number(this.financial(distanceCalulated));
+            let now = moment();
+            let now2 = moment().format("YYYY-MM-DD");
+            let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+            let currentTime = moment(currentTimeString,"HH:mm");
+            let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
+      if(moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") == now2 && currentTime.isAfter(bookingHourAdded)){
           this.bookings[i].bookingState = 'caducada';
           this.bookingsProvider.update(this.bookings[i]);
         }
       }
-        });   
-  }
-
+  });
+}
+ionViewDidLoad() {
+  this.stores = this.storeProvider.getStoresFromMemory();
+}
   filterDeteledBookings(){
     if (this.bookings != null){
      this.bookings = this.bookings.filter((book) => {
@@ -192,7 +202,7 @@ export class SelectBookingPage {
     let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
     let currentTime = moment(currentTimeString,"HH:mm");
     let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
-    let bookingHourSubstracted = moment((this.bookings[i].bookingHour), 'HH:mm').subtract(15, 'minutes');
+    let bookingHourSubstracted = moment((this.bookings[i].bookingHour), 'HH:mm').subtract(60, 'minutes');
     return currentTime.isAfter(bookingHourSubstracted) && currentTime.isBefore(bookingHourAdded);
   }
 }
@@ -210,5 +220,40 @@ bookingOnHourAfter(){
   let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
   return currentTime.isAfter(bookingHourAdded);
 }
+}
+distance(lat1, lon1, lat2, lon2) {
+  let p = 0.017453292519943295;    // Math.PI / 180
+  let c = Math.cos;
+  let a = 0.5 - c((lat2 - lat1) * p)/2 +
+  c(lat1 * p) * c(lat2 * p) *
+  (1 - c((lon2 - lon1) * p))/2;
+
+  return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
+}
+financial(x){
+  return Number.parseFloat(x).toFixed(2);
+}
+verifyUserPositionWithResto(){
+}
+confirmStay(booking){
+  Swal({
+    type: 'info',
+    title: '¿Confirmar Estadia?',
+    html: 'Al confirmar estadia, todos los pedidos que realices en el restaurant se haran por fuera de Menoo. Si confirmas estadia y no te presentas el restaurant podria incluir costos por no presencia. Si quieres seguir utilizando Menoo por favor selecciona Abrir Mesa en el apartado anterior' +
+    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed">' + 'Confirmar Estadia' + '</button>' +
+    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+    showCancelButton: false,
+    showConfirmButton: false,
+  });
+  let btn = document.getElementById('btnGiveOptionsOk');
+  btn.addEventListener("click", (e: Event) =>{
+    Swal.close();
+    booking.stayConfirmed = true;
+    this.bookingsProvider.update(booking);
+  });
+  let btn2 = document.getElementById('btnGiveOptionsCancel');
+  btn2.addEventListener("click", (e: Event) =>{
+    Swal.close();
+  })
 }
 }
