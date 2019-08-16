@@ -75,11 +75,11 @@ export class SelectBookingPage {
             let currentTime = moment(currentTimeString,"HH:mm");
             let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
             let bookingHourSubstracted = moment((this.bookings[i].bookingHour), 'HH:mm').subtract(15, 'minutes');
-      if(moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") == now2 && currentTime.isAfter(bookingHourAdded) ||(moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") > now2)){
+      if((moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") == now2 && currentTime.isAfter(bookingHourAdded)) || moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") < now2){
           this.bookings[i].bookingState = 'caducada';
           this.bookingsProvider.update(this.bookings[i]);
         }
-      if((currentTime.isAfter(bookingHourSubstracted) && currentTime.isBefore(bookingHourAdded)) == false || (moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") == now2) == false){
+      if((currentTime.isAfter(bookingHourSubstracted) && currentTime.isBefore(bookingHourAdded)) == false || (moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") <= now2) == false){
         this.bookingDisabled = true;
       }
       else{
