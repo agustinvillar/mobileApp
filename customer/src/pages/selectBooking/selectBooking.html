@@ -44,8 +44,8 @@
         <div class="pull-right" text-right>
           <div margin-bottom> 
             <button ion-button id="openTableBtn" round outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
-            || booking.bookingState == 'caducada' || bookingDisabled == true"
-            (click)="confirmBooking(booking.store, booking)" style="margin-bottom: -10px;">Abrir Mesa</button>
+            || booking.bookingState == 'caducada' || bookingDisabled == true || booking.store.distanceFromUser > 1"
+            (click)="confirmBookingOrStay(booking.store, booking)" style="margin-bottom: -10px;">Administrar Reserva</button>
           </div>
         </div>
   </ion-item>
@@ -81,7 +81,7 @@
           <div margin-bottom>
             <button ion-button round outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
             || booking.bookingState == 'caducada' || bookingDisabled == true"
-            (click)="confirmBooking(booking.store, booking)" style="margin-bottom: -10px;">Abrir Mesa</button>
+            (click)="confirmBookingOrStay(booking.store, booking)" style="margin-bottom: -10px;">Administrar Reserva</button>
           </div>
         </div>
   </ion-item>
@@ -117,7 +117,7 @@
       <div margin-bottom>
         <button ion-button round outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
         || booking.bookingState == 'caducada'"
-        (click)="confirmBooking(booking.store, booking)" style="margin-bottom: -10px;">Abrir Mesa</button>
+        (click)="confirmBooking(booking.store, booking)" style="margin-bottom: -10px;">Administrar Reserva</button>
       </div>
     </div>
 </ion-item>
@@ -153,7 +153,7 @@
       <div margin-bottom>
         <button ion-button round outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
         || booking.bookingState == 'caducada'"
-        (click)="confirmBooking(booking.store, booking)" style="margin-bottom: -10px;">Abrir Mesa</button>
+        (click)="confirmBooking(booking.store, booking)" style="margin-bottom: -10px;">Administrar Reserva</button>
       </div>
     </div>
 </ion-item>

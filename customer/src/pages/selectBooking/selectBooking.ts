@@ -65,14 +65,7 @@ export class SelectBookingPage {
         }
         return 0;
       })
-      console.log(this.bookingOnDay());
-
-      if (this.bookingOnHour() == false || this.bookingOnDay() == false){
-        this.bookingDisabled = true;
-      }
-      else{
-        this.bookingDisabled = false;
-      }        
+     
         for(let i = 0; i<this.bookings.length; i++){
           let distanceCalulated = this.distance(this.user.lat, this.user.long, this.bookings[i].store.lat,this.bookings[i].store.long);
           this.bookings[i].store.distanceFromUser = Number(this.financial(distanceCalulated));
@@ -81,10 +74,17 @@ export class SelectBookingPage {
             let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
             let currentTime = moment(currentTimeString,"HH:mm");
             let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
-      if(moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") == now2 && currentTime.isAfter(bookingHourAdded)){
+            let bookingHourSubstracted = moment((this.bookings[i].bookingHour), 'HH:mm').subtract(15, 'minutes');
+      if(moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") == now2 && currentTime.isAfter(bookingHourAdded) ||(moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") > now2)){
           this.bookings[i].bookingState = 'caducada';
           this.bookingsProvider.update(this.bookings[i]);
         }
+      if((currentTime.isAfter(bookingHourSubstracted) && currentTime.isBefore(bookingHourAdded)) == false || (moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") == now2) == false){
+        this.bookingDisabled = true;
+      }
+      else{
+        this.bookingDisabled = false;
+      }
       }
   });
 }
@@ -97,6 +97,36 @@ ionViewDidLoad() {
       return book.bookingState != "eliminada";
     });
     }
+  }
+
+  confirmBookingOrStay(store, booking){
+    let twoButtons =  'Al confirmar estadia, todos los pedidos que realices en el restaurant se haran por fuera de Menoo. Si confirmas estadia y no te presentas el restaurant podria incluir costos por no presencia. Si quieres seguir utilizando Menoo por favor selecciona Abrir Mesa en el apartado anterior'+
+    '<br><br><div class="swalButtonContainer"><button ion-button round outline id="btnConfirmStay" type="button" role="button" class="customSwalBtnRed" style="margin-bottom: -10px;">Confirmar Estadia</button>' +
+    '<br><br><button type="button" role="button" ion-button round outline id="btnConfirmTableOpening" round outline class="customSwalBtnGreen" style="margin-bottom: -10px;">Abrir Mesa</button>';
+    let html;
+    if(!(booking.bookingState == "creada" || booking.bookingState == "cancelada" || booking.bookingState == "caducada" || this.bookingDisabled == true || booking.store.distanceFromUser > 1 || booking.stayConfirmed == false)){
+      html = twoButtons;
+    }
+    Swal({
+      type: 'info',
+      title: 'Seleccione una opcion',
+      html: html,
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnConfirmStay");
+    btn.addEventListener("click", (e:Event) => {
+      Swal.close();
+      booking.stayConfirmed = true;
+      this.bookingDisabled = true;
+      this.bookingsProvider.update(booking);
+    });
+    let btn2 = document.getElementById("btnConfirmTableOpening");
+    btn2.addEventListener("click", (e:Event) => {
+      Swal.close();
+      this.storeProvider.getStore(store.id);
+      this.nav.push(BookingOpeningPage, {store: store, booking: booking});
+    });
   }
 
   seeDetails(store) {
@@ -196,22 +226,7 @@ ionViewDidLoad() {
     this.nav.push(CategoriesPage, {store: store, isBooking: true, isTakeAway: true, bookingRef: bookingId });
   }
 
-  bookingOnHour(){
-    for(let i=0; i<this.bookings.length; i++){
-    let now = moment();
-    let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-    let currentTime = moment(currentTimeString,"HH:mm");
-    let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
-    let bookingHourSubstracted = moment((this.bookings[i].bookingHour), 'HH:mm').subtract(60, 'minutes');
-    return currentTime.isAfter(bookingHourSubstracted) && currentTime.isBefore(bookingHourAdded);
-  }
-}
-bookingOnDay(){
-  for(let i = 0; i<this.bookings.length; i++){
-  let now = moment().format("YYYY-MM-DD");
-  return moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") == now;
-}
-}
+
 bookingOnHourAfter(){
   for(let i=0; i<this.bookings.length; i++){
   let now = moment();
@@ -232,28 +247,5 @@ distance(lat1, lon1, lat2, lon2) {
 }
 financial(x){
   return Number.parseFloat(x).toFixed(2);
-}
-verifyUserPositionWithResto(){
-}
-confirmStay(booking){
-  Swal({
-    type: 'info',
-    title: '¿Confirmar Estadia?',
-    html: 'Al confirmar estadia, todos los pedidos que realices en el restaurant se haran por fuera de Menoo. Si confirmas estadia y no te presentas el restaurant podria incluir costos por no presencia. Si quieres seguir utilizando Menoo por favor selecciona Abrir Mesa en el apartado anterior' +
-    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed">' + 'Confirmar Estadia' + '</button>' +
-    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
-    showCancelButton: false,
-    showConfirmButton: false,
-  });
-  let btn = document.getElementById('btnGiveOptionsOk');
-  btn.addEventListener("click", (e: Event) =>{
-    Swal.close();
-    booking.stayConfirmed = true;
-    this.bookingsProvider.update(booking);
-  });
-  let btn2 = document.getElementById('btnGiveOptionsCancel');
-  btn2.addEventListener("click", (e: Event) =>{
-    Swal.close();
-  })
 }
 }
