@@ -64,20 +64,24 @@ export class SelectBookingPage {
         }
         return 0;
       })
-      console.log(this.bookingOnDay());
-
-      if (this.bookingOnHour() == false || this.bookingOnDay() == false){
-        this.bookingDisabled = true;
+      for(let i = 0; i<this.bookings.length; i++){
+          let now = moment();
+          let now2 = moment().format("YYYY-MM-DD");
+          let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+          let currentTime = moment(currentTimeString,"HH:mm");
+          let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
+          let bookingHourSubstracted = moment((this.bookings[i].bookingHour), 'HH:mm').subtract(15, 'minutes');
+    if(moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") == now2 && currentTime.isAfter(bookingHourAdded) ||(moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") > now2)){
+        this.bookings[i].bookingState = 'caducada';
+        this.bookingsProvider.update(this.bookings[i]);
       }
-      else{
-        this.bookingDisabled = false;
-      }        
-      for(let i=0; i<this.bookings.length; i++){
-      if(this.bookingOnHourAfter() && this.bookingOnDay()){
-          this.bookings[i].bookingState = 'caducada';
-          this.bookingsProvider.update(this.bookings[i]);
-        }
-      }
+    if((currentTime.isAfter(bookingHourSubstracted) && currentTime.isBefore(bookingHourAdded)) == false || (moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") == now2) == false){
+      this.bookingDisabled = true;
+    }
+    else{
+      this.bookingDisabled = false;
+    }
+    }
         });   
   }
 
