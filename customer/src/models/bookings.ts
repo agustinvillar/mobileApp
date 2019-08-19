@@ -9,6 +9,8 @@ export class Bookings {
   bookingDate: string;
   bookingHour: string;
   bookingObservations?:string
+  bookingOnHour?: boolean;
+  bookingOnDay?: boolean;
   bookingNumber?: string;
   bookingState?: string;
   createdAt?: string;

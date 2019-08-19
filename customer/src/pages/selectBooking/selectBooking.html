@@ -44,7 +44,7 @@
         <div class="pull-right" text-right>
           <div margin-bottom> 
             <button ion-button id="openTableBtn" round outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
-            || booking.bookingState == 'caducada'"
+            || booking.bookingState == 'caducada' || bookingDisabled == true"
             (click)="confirmBooking(booking.store, booking)" style="margin-bottom: -10px;">Abrir Mesa</button>
           </div>
         </div>
@@ -80,7 +80,7 @@
         <div class="pull-right" text-right>
           <div margin-bottom>
             <button ion-button round outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
-            || booking.bookingState == 'caducada'"
+            || booking.bookingState == 'caducada' || bookingDisabled == true"
             (click)="confirmBooking(booking.store, booking)" style="margin-bottom: -10px;">Abrir Mesa</button>
           </div>
         </div>
