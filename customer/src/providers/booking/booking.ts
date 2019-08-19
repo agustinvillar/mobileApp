@@ -342,9 +342,11 @@ export class BookingProvider {
   }
 
   updateCalendarIntervals(calendar, intervals){
-    return  this.afs.doc<BookingsCalendar>('bookingsCalendar/' + calendar.id).update({
-      intervals:intervals,
-    })
+    if(intervals){
+      return  this.afs.doc<BookingsCalendar>('bookingsCalendar/' + calendar.id).update({
+        intervals:intervals,
+      })
+    }
   }
 
 
