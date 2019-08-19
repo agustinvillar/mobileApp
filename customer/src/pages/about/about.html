@@ -117,7 +117,7 @@
           </div>
           <br>
           <div class="strong" margin-top><ion-icon name="ios-ribbon-outline" color="primary">  </ion-icon>&nbsp;  Especialidad</div>
-          <div class="text-about">{{ store.speciality }}</div>
+          <div class="text-about" style="white-space: initial;">{{ store.speciality }}</div>
           <div [hidden]="hideFoods">
             <div class="strong" margin-top><ion-icon name="ios-restaurant-outline" color="primary">  </ion-icon>&nbsp; Tipos de Comida</div>
             <div class="text-about" *ngFor="let cat of store.categoryStore">{{ cat.name }}</div>
