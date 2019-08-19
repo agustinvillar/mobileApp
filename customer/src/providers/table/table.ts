@@ -261,6 +261,7 @@ export class TableProvider {
           openedAt: tableOpening.openedAt,
           hostUserId: tableOpening.userId,
           createdAt: Date.now(),
+          updatedAt:Date.now(),
           tableNumberId: tableOpening.tableNumber,
           totalToPay: 0,
           tableOpenings: data,
