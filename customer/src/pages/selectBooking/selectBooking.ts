@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,AlertController } from 'ionic-angular';
+import { NavController,AlertController, Events } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
@@ -16,6 +16,7 @@ import { BookingsCalendar } from '../../models/bookingsCalendar';
 import { AngularFirestore } from 'angularfire2/firestore';
 import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
+import { Store } from '../../models/store';
 
 
 /*
@@ -31,17 +32,17 @@ import Swal from 'sweetalert2'
 export class SelectBookingPage {
   bookings: Array<Bookings>;
   filteredBookings: Array<Bookings>;
+  store: Store;
   // list of restaurant
   stores: any;
+  bookingDisabled: boolean;
   user: any;
   tablesOpened: Array<TableOpening>;
 
   constructor(public afs: AngularFirestore,public nav: NavController, public bookingsProvider: BookingProvider,public alertController: AlertController,
-    public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider) {
+    public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider,
+    public events: Events) {
       this.user = userProvider.getCurrentUser();
-
-      
-    
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
     this.filterDeteledBookings();
@@ -55,15 +56,77 @@ export class SelectBookingPage {
     await this.bookingsProvider.all().subscribe(bookings => {
       this.bookings = bookings;
       this.filterDeteledBookings();
-    });   
-  }
-
+      this.bookings.sort(function(a,b){
+        if(a.bookingDate > b.bookingDate || a.bookingHour > b.bookingHour){
+          return 1
+        }
+        if(a.bookingDate < b.bookingDate || a.bookingHour < b.bookingHour){
+          return -1
+        }
+        return 0;
+      })
+     
+        for(let i = 0; i<this.bookings.length; i++){
+          let distanceCalulated = this.distance(this.user.lat, this.user.long, this.bookings[i].store.lat,this.bookings[i].store.long);
+          this.bookings[i].store.distanceFromUser = Number(this.financial(distanceCalulated));
+            let now = moment();
+            let now2 = moment().format("YYYY-MM-DD");
+            let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+            let currentTime = moment(currentTimeString,"HH:mm");
+            let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
+            let bookingHourSubstracted = moment((this.bookings[i].bookingHour), 'HH:mm').subtract(15, 'minutes');
+      if((moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") == now2 && currentTime.isAfter(bookingHourAdded)) || moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") < now2){
+          this.bookings[i].bookingState = 'caducada';
+          this.bookingsProvider.update(this.bookings[i]);
+        }
+      if((currentTime.isAfter(bookingHourSubstracted) && currentTime.isBefore(bookingHourAdded)) == false || (moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") <= now2) == false){
+        this.bookingDisabled = true;
+      }
+      else{
+        this.bookingDisabled = false;
+      }
+      }
+  });
+}
+ionViewDidLoad() {
+  this.stores = this.storeProvider.getStoresFromMemory();
+}
   filterDeteledBookings(){
     if (this.bookings != null){
      this.bookings = this.bookings.filter((book) => {
       return book.bookingState != "eliminada";
     });
     }
+  }
+
+  confirmBookingOrStay(store, booking){
+    let twoButtons =  'Al confirmar estadia, todos los pedidos que realices en el restaurant se haran por fuera de Menoo. Si confirmas estadia y no te presentas el restaurant podria incluir costos por no presencia. Si quieres seguir utilizando Menoo por favor selecciona Abrir Mesa en el apartado anterior'+
+    '<br><br><div class="swalButtonContainer"><button ion-button round outline id="btnConfirmStay" type="button" role="button" class="customSwalBtnRed" style="margin-bottom: -10px;">Confirmar Estadia</button>' +
+    '<br><br><button type="button" role="button" ion-button round outline id="btnConfirmTableOpening" round outline class="customSwalBtnGreen" style="margin-bottom: -10px;">Abrir Mesa</button>';
+    let html;
+    if(!(booking.bookingState == "creada" || booking.bookingState == "cancelada" || booking.bookingState == "caducada" || this.bookingDisabled == true || booking.store.distanceFromUser > 1 || booking.stayConfirmed == false)){
+      html = twoButtons;
+    }
+    Swal({
+      type: 'info',
+      title: 'Seleccione una opcion',
+      html: html,
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnConfirmStay");
+    btn.addEventListener("click", (e:Event) => {
+      Swal.close();
+      booking.stayConfirmed = true;
+      this.bookingDisabled = true;
+      this.bookingsProvider.update(booking);
+    });
+    let btn2 = document.getElementById("btnConfirmTableOpening");
+    btn2.addEventListener("click", (e:Event) => {
+      Swal.close();
+      this.storeProvider.getStore(store.id);
+      this.nav.push(BookingOpeningPage, {store: store, booking: booking});
+    });
   }
 
   seeDetails(store) {
@@ -162,4 +225,27 @@ export class SelectBookingPage {
     store = await store.data();
     this.nav.push(CategoriesPage, {store: store, isBooking: true, isTakeAway: true, bookingRef: bookingId });
   }
+
+
+bookingOnHourAfter(){
+  for(let i=0; i<this.bookings.length; i++){
+  let now = moment();
+  let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+  let currentTime = moment(currentTimeString,"HH:mm");
+  let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
+  return currentTime.isAfter(bookingHourAdded);
+}
+}
+distance(lat1, lon1, lat2, lon2) {
+  let p = 0.017453292519943295;    // Math.PI / 180
+  let c = Math.cos;
+  let a = 0.5 - c((lat2 - lat1) * p)/2 +
+  c(lat1 * p) * c(lat2 * p) *
+  (1 - c((lon2 - lon1) * p))/2;
+
+  return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
+}
+financial(x){
+  return Number.parseFloat(x).toFixed(2);
+}
 }

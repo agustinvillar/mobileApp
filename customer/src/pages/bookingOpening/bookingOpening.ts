@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams,AlertController } from 'ionic-angular';
+import { NavController,NavParams,AlertController, Events } from 'ionic-angular';
 import moment from 'moment';
 import { BookingProvider } from "../../providers/booking/booking";
 import { TableProvider } from "../../providers/table/table";
@@ -28,11 +28,11 @@ export class BookingOpeningPage {
   store: any;
   booking: any;
   isOpen : boolean = true;
-  bookingOnDate : boolean = false;
+  bookingOnDate : boolean = true;
 
   constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,
       public bookingsProvider: BookingProvider,public tableProvider: TableProvider, 
-      public storeProvider: StoreProvider,public commonCodeProvider:CommonCodeProvider) {
+      public storeProvider: StoreProvider,public commonCodeProvider:CommonCodeProvider, public events: Events) {
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
@@ -42,20 +42,6 @@ export class BookingOpeningPage {
     this.isOpen = commonCodeProvider.storeIsOpen(this.store.open, this.store.closes,this.store);
     if(this.store.secondShift){
       this.isOpen =  this.isOpen ||commonCodeProvider.storeIsOpen(this.store.secondOpen, this.store.secondCloses,this.store);
-    }
-    if (this.bookingOnHour() == false || this.bookingOnDay() == false)
-    {
-      this.bookingOnDate = false;
-      let alert = this.alertCtrl.create({
-        title: 'Atención',
-        message: 'No estas en hora para abrir la reserva',
-        buttons: ['OK']
-      });
-       alert.present();
-       this.checkForBookingCaduced();
-    }
-    else{
-      this.bookingOnDate = true;
     }
     this.tableNumber = this.booking.table;
     //this.store = storeProvider.getStoreInUse();
@@ -110,13 +96,13 @@ export class BookingOpeningPage {
     let now = moment();
     let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
     let currentTime = moment(currentTimeString,"HH:mm");
-    let bookingHourAdded = moment(this.booking.bookingHour, 'HH:mm').add(15, 'minutes');
+    let bookingHourAdded = moment(this.booking.bookingHour, 'HH:mm').add(30, 'minutes');
     let bookingHourSubstracted = moment(this.booking.bookingHour, 'HH:mm').subtract(15, 'minutes');
-    return (bookingHourSubstracted.isBefore(currentTime) && currentTime.isBefore(bookingHourAdded));
+    return !bookingHourSubstracted.isBefore(currentTime) && currentTime.isBefore(bookingHourAdded);
   }
 
   bookingOnDay(){
     let now = moment().format("YYYY-MM-DD");
-    return !(this.booking.bookingDate > now);
+    return this.booking.bookingOnDay = (this.booking.bookingDate == now);
   }
 }
