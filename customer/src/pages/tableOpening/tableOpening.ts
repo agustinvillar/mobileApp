@@ -193,8 +193,11 @@ export class TableOpeningPage {
           this.store = store;
           if (!store.tables[this.currentTable.numberId - 1].isBusy) {
             store.tables[this.currentTable.numberId - 1].isBusy = true;
+            store.tables[this.currentTable.numberId - 1].hasMovement = true;
+            store.tables[this.currentTable.numberId - 1].hasWaiter = false;
             t.update(documentReference.ref, {
               tables: store.tables,
+              updatedAt:Date.now(),
             });
           } else {
            
