@@ -364,11 +364,10 @@ export class TableProvider {
           }else{
             tableFamiliArray[0].activityLog.push({
               date:Date.now(),
-              message:mom.format('HH:mm') + ' '+name+ ' ha ordenado '+itemMessage,
+              message:mom.format('HH:mm') + ' '+name+ ' ha ordenado un/a '+itemMessage,
               type:"newOrder"
             });
           }
-
           for (let to of tableFamiliArray[0].tableOpenings) {
             if (to.tableOpeningId == tableOpening.id) {
               if(tableOpening.closed && !to.closed){

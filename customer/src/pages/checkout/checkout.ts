@@ -98,16 +98,18 @@ export class CheckoutPage {
     try{ 
       this.address = ""+this.tableOpening.tableNumber;
       totalToPay += Number(this.cart.total);
-      let items = null;
+      let items =[];
       let itemMessage = "";
       for (let i in this.cart.stores) {
         if (this.cart.stores[i] && this.cart.stores[i].items && this.cart.stores[i].items.length) {
-          items = this.cart.stores[i].items;
+          items.push(this.cart.stores[i].items);
         }
       }
       if(items){
-        for(let i in items){
-          itemMessage+=items[i].name +" ";
+        if(items.length>1){
+          itemMessage = items[0][0].name +" y "+(items.length-1)+" items mas";
+        }else{
+          itemMessage = items[0][0].name+"";
         }
       }
       this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined, false, null, null, this.tableOpening.userName);
