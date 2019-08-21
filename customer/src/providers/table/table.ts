@@ -9,6 +9,7 @@ import { Events } from 'ionic-angular';
 import moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { OrderProvider } from '../order/order';
+import { ActivityLog } from '../../models/activityLog';
 
 @Injectable()
 export class TableProvider {
@@ -65,6 +66,12 @@ export class TableProvider {
 
   askForWaiter(tableOpeningFamily: TableOpeningFamily) {
     tableOpeningFamily.waiterNeeded = true;
+    let mom = moment();
+    tableOpeningFamily.activityLog.push({
+      date:Date.now(),
+      message:mom.format('HH:mm') + ' se solicito mozo',
+      type:"waiter"
+    });
     let data = JSON.parse(JSON.stringify(tableOpeningFamily));
     return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
   }
@@ -75,7 +82,7 @@ export class TableProvider {
     let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     tableOpening.closed = true;
     tableOpening.closedAt = closedAt;
-    await this.updateTableFamilyWithTableOpening(tableOpening, store, 0);
+    await this.updateTableFamilyWithTableOpening(tableOpening, store, 0,null);
     let data = JSON.parse(JSON.stringify(tableOpening));
     this.setCurrentTableOpeningFamily(null);
     this.setCurrentTableOpening(null);
@@ -248,6 +255,13 @@ export class TableProvider {
           }  
           tableOpeningFamily.newUser = true;
           tableOpeningFamily.activeGuestQuantity++;
+          let mom = moment();
+          let name = tableOpening.userName?tableOpening.userName:' un nuevo usuario'
+          tableOpeningFamily.activityLog.push({
+            date:Date.now(),
+            message:mom.format('HH:mm') + ' '+name+ ' se ha unido a la mesa',
+            type:"newUser"
+          });
           this.setCurrentTableOpeningFamily(tableOpeningFamily);
           this.updateTableOpeningFamily(tableOpeningFamily);
         });
@@ -266,7 +280,8 @@ export class TableProvider {
           totalToPay: 0,
           tableOpenings: data,
           guestQuantity:tableOpening.guestQuantity,
-          activeGuestQuantity:tableOpening.guestQuantity
+          activeGuestQuantity:tableOpening.guestQuantity,
+          activityLog: new Array<ActivityLog>(),
         });
       }
     }
@@ -314,9 +329,9 @@ export class TableProvider {
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
 
-  setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number) {
+  setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number, itemMessage: string) {
     tableOpening.totalToPay += totalToPay;
-    this.updateTableFamilyWithTableOpening(tableOpening, null, totalToPay);
+    this.updateTableFamilyWithTableOpening(tableOpening, null, totalToPay, itemMessage);
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
@@ -325,12 +340,14 @@ export class TableProvider {
       return this.getTableFamilyFromId(this.currentTableFamily.id);
   }
 
-  updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store, totalToPay: number) {
+  updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store, totalToPay: number, itemMessage:string) {
     this.getTableFamily(tableOpening.storeId, tableOpening.tableNumber).take(1).subscribe(res => {
       if(res != undefined || res!=null){
         let tableFamiliArray = res;
         let closed = true;
         let changeHost = false;
+        let mom = moment();
+        let name = tableOpening.userName?tableOpening.userName:' un usuario'
         tableFamiliArray[0].totalToPay = 0;
         if (tableFamiliArray.length == 1) {
           if(tableFamiliArray[0].hostUserId == tableOpening.userId && tableFamiliArray[0].tableOpenings.length>1 
@@ -339,7 +356,19 @@ export class TableProvider {
           }
           if(tableOpening.closed){
             tableFamiliArray[0].activeGuestQuantity--;
+            tableFamiliArray[0].activityLog.push({
+              date:Date.now(),
+              message:mom.format('HH:mm') + ' '+name+ ' ha abonado y cerrado la mesa',
+              type:"paidLeft"
+            });
+          }else{
+            tableFamiliArray[0].activityLog.push({
+              date:Date.now(),
+              message:mom.format('HH:mm') + ' '+name+ ' ha ordenado '+itemMessage,
+              type:"newOrder"
+            });
           }
+
           for (let to of tableFamiliArray[0].tableOpenings) {
             if (to.tableOpeningId == tableOpening.id) {
               if(tableOpening.closed && !to.closed){
