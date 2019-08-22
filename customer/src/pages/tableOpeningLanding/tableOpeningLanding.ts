@@ -132,6 +132,7 @@ export class TableOpeningLandingPage {
 
   mozo(){
     this.tableProvider.askForWaiter(this.tableOpeningFamily);
+    this.storeProvider.updateTableNotification(this.store, this.tableOpeningFamily.tableNumberId);
     Swal({
     title: 'Solicitud de Mozo',
     type: 'info',

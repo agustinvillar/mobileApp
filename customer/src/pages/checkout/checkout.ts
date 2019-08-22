@@ -9,6 +9,7 @@ import { TableProvider } from "../../providers/table/table";
 import { OrderProvider } from "../../providers/order/order";
 import { CartProvider } from "../../providers/cart/cart";
 import Swal from 'sweetalert2'
+import { StoreProvider } from '../../providers/store/store';
 declare let swal: any;
 
 /*
@@ -34,7 +35,8 @@ export class CheckoutPage {
   extrasSeleccionados?:Array<Extra>;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public orderProvider: OrderProvider, public tableProvider: TableProvider,public cartProvider:CartProvider) {
+              public orderProvider: OrderProvider, public tableProvider: TableProvider,
+              public cartProvider:CartProvider, public storeProvider:StoreProvider) {
     this.cart = navParasm.get('cart');
     this.store = navParasm.get('store');
     this.orderTotal = navParasm.get('orderTotal');
@@ -114,6 +116,7 @@ export class CheckoutPage {
       }
       this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined, false, null, null, this.tableOpening.userName);
       this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage);
+      this.storeProvider.updateTableNotification(this.store, this.address);
     }catch(err){
     }
     Swal({

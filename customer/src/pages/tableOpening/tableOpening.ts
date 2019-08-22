@@ -208,6 +208,7 @@ export class TableOpeningPage {
         this.bookingProvider.updateCalendarIntervals(calendar, intervals);
         this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
         this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null);
+        this.storeProvider.updateTableNotification(this.store, this.currentTable.numberId);
         this.nav.setRoot(TableOpeningLandingPage, { store: this.store, tableOpening: tableOpening, tableOpeningFamily: this.tableProvider.getCurrentTableOpeningFamily });
       })
     },
