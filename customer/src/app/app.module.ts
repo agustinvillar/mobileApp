@@ -9,8 +9,8 @@ import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
-import { CardModule } from 'ngx-card/ngx-card';
-import { FCM } from '@ionic-native/fcm';
+import { HttpModule } from '@angular/http';
+import { HttpClientModule, HttpClient } from '@angular/common/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BrMaskerModule } from 'brmasker-ionic-3';
@@ -48,10 +48,12 @@ import { NotificationProvider } from "../providers/notification/notification";
 import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
+import {CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
+import { ModalOrderPage } from '../pages/modal-order/modal-order';
 import { AdminBookingCreatorPage } from '../pages/adminBookingCreator/adminBookingCreator';
 import { AboutTAPage } from '../pages/aboutTA/aboutTA';
 import { AddressPage } from '../pages/address/address';
@@ -100,6 +102,10 @@ import { HelpOpenTable } from '../pages/helpOpenTable/helpOpenTable';
 import { HelpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
 import { ModalReceiptsPage } from '../pages/modalReceipts/modalReceipts';
 import { ModalReceiptDetailsPage } from '../pages/modalReceiptDetails/modalReceiptDetails';
+import { SettingsProvider } from '../providers/settings/settings';
+import { ModalGuestsPage } from '../pages/modalGuests/modalGuests';
+import { Network } from '@ionic-native/network/';
+import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 
 
 // end import pages
@@ -121,7 +127,9 @@ export const firebaseConfig = {
     AboutTAPage,
     AddressPage,
     CartPage,
+    ModalOrderPage,
     SelectBookingPage,
+    NetworkunavailablePage,
     BookingOpeningPage,
     BookingCreationPage,
     BookingCreationLandingPage,
@@ -165,9 +173,12 @@ export const firebaseConfig = {
     OrderEditPage,
     StoreByCategoryPage,
     TableOpeningLandingPage,
-    AdminBookingCreatorPage
+    AdminBookingCreatorPage,
+    ModalGuestsPage
   ],
   imports: [
+    HttpModule,
+    HttpClientModule,
     MbscModule,
     FormsModule,
     BrowserModule,
@@ -195,7 +206,9 @@ export const firebaseConfig = {
   entryComponents: [
     MyApp,
     AboutPage,
+    ModalOrderPage,
     AboutTAPage,
+    NetworkunavailablePage,
     AddressPage,
     CartPage,
     SelectBookingPage,
@@ -242,11 +255,13 @@ export const firebaseConfig = {
     TableOpeningLandingPage,
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
-    AdminBookingCreatorPage
+    AdminBookingCreatorPage,
+    ModalGuestsPage
   ],
   providers: [
     StatusBar,
     SplashScreen,
+    Network,
     NewCategoryProvider,
     CategoryProvider,
     CategoryStoreProvider,
@@ -266,12 +281,13 @@ export const firebaseConfig = {
     PaymentProvider,
     ChatProvider,
     NotificationUserProvider,
+    CommonCodeProvider,
     Geolocation,
     WheelSelector,
     Push,
-    FCM,
     BarcodeScanner,
-    Firebase
+    Firebase,
+    SettingsProvider,
     /* import services */
   ]
 })

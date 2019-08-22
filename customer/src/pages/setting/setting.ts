@@ -9,6 +9,8 @@ import { HomePage } from "../home/home";
 import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
+import { AngularFirestore } from 'angularfire2/firestore';
+
 declare let swal: any;
 
 
@@ -27,15 +29,15 @@ export class SettingPage {
   payMethod: Array<string>;
   settingsForm : FormGroup;
 
+
   constructor(public nav: NavController, public userProvider: UserProvider, public loadingCtrl: LoadingController, public toastCtrl: ToastController,
     public formBuilder: FormBuilder,public alertCtrl : AlertController) {
+
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
       this.payMethod = [];
       this.payMethod.push('************2345');
       this.payMethod.push('************2324');
-      console.log('met pago ', this.payMethod);
-
       //Regular Expressions
       let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
       let phonePattern: RegExp = /^[0-9]+$/;
@@ -51,6 +53,7 @@ export class SettingPage {
     });
     this.settingsForm = formBuilder.group({});
   }
+
 
   validateForm() {
     let controls = this.settingsForm.controls;
@@ -93,10 +96,11 @@ export class SettingPage {
       title: '<strong>Cambios Guardados</strong>',
       type: 'info',
       html:''+
-      '<br><br><div class="swalButtonContainer"><button id="btnKeepChanging" type="button" role="button"" class="customSwalBtnRed">' + 'OK' + '</button>' +
-      '<br><br><div class="swalButtonContainer"><button id="btnAcceptChanges" type="button" role="button"" class="customSwalBtnRed">' + 'Inicio' + '</button>',
+      '<div class="swalButtonContainer" style="margin-top: 1px; margin-left: -30px; margin-right: -30px;"><button id="btnKeepChanging" type="button" role="button"" class="customSwalBtnRed">' + 'OK' + '</button>' +
+      '<div class="swalButtonContainer" style="margin-bottom: -20px;"><button id="btnAcceptChanges" type="button" role="button"" class="customSwalBtnRed">' + 'Inicio' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
+      customClass: 'customSwal',
     });
     this.userProvider.update(this.user).then(() => {
     let btn = document.getElementById("btnAcceptChanges");
@@ -123,16 +127,32 @@ export class SettingPage {
     let storageRef = firebase.storage().ref();
     let loading = this.loadingCtrl.create({
       content: 'Espera por favor...'
-    });
+    })
     loading.present();
-
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('avatar')).files[0]]) {
+      if(selectedFile.name.endsWith(".jpg") || (selectedFile.name.endsWith(".png"))){
       let path = '/users/' + Date.now() + `${selectedFile.name}`;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         loading.dismiss();
         this.user.photoUrl = snapshot.downloadURL;
+    });
+  }
+    else{
+      loading.dismiss();
+      Swal({
+        title: '<strong>Archivo no Permitido</strong>',
+        type: 'error',
+        html:'El tipo de archivo seleccionado debe ser JPG o PNG'+
+        '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn = document.getElementById("btnAccept");
+      btn.addEventListener("click", (e:Event) => {
+        Swal.close();
       });
     }
   }
+ }
 }

@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams } from 'ionic-angular';
-import { HomePage } from "../home/home";
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { Cart } from "../../models/cart";
 import { Store } from "../../models/store";
@@ -62,13 +61,11 @@ export class CheckoutPage {
         {
           text: 'Cancel',
           handler: data => {
-            console.log('Cancel clicked');
           }
         },
         {
           text: 'Save',
           handler: data => {
-            console.log('Saved clicked');
           }
         }
       ]
@@ -101,10 +98,9 @@ export class CheckoutPage {
     try{ 
       this.address = ""+this.tableOpening.tableNumber;
       totalToPay += Number(this.cart.total);
-      this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined);
+      this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined, false, null, null, this.tableOpening.userName);
       this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay);
     }catch(err){
-      console.log("mi error al agregar orden", err);
     }
     Swal({
       type: 'success',
@@ -116,34 +112,10 @@ export class CheckoutPage {
       confirmButtonColor: '#4abdac',
       confirmButtonText: 'OK',
     }).then((result) => {
-      console.log('Limpio el carrito');
        this.cartProvider.emptyCart();
-      // back to home page
-      console.log('redirijo al landing');
       this.nav.setRoot(TableOpeningLandingPage, {store: this.store, tableOpening: this.tableOpening});
       // this.nav.setRoot(CheckoutLandingPage, {cart: this.cart, store: this.store, tableOpening: this.tableOpening});
     });
-
-    // show alert
-    // let alert = this.alertController.create({
-    //   title: 'Listo',
-    //   subTitle: 'Tu pedido fue realizado!',
-    //   buttons: [
-    //     {
-    //       text: 'OK',
-    //       handler: data => {
-    //         // clear cart
-    //         console.log('Limpio el carrito');
-    //          this.cartProvider.emptyCart();
-    //         // back to home page
-    //         console.log('redirijo al landing');
-    //         this.nav.setRoot(CheckoutLandingPage, {cart: this.cart, store: this.store, tableOpening: this.tableOpening});
-    //       }
-    //     }
-    //   ]
-    // });
-    //
-    // alert.present();
   }
 
   seleccioneExtras(){

@@ -1,6 +1,5 @@
-
 import { TableOpeningRef } from "./tableOpeningRef";
-import { TableOpeningRefMemory } from "./tableOpeningFamilyRefMemory";
+import { TableOpening } from "./tableOpening";
 
 export class TableOpeningFamily {
   id?:string;
@@ -8,6 +7,7 @@ export class TableOpeningFamily {
   closed?:boolean;
   hostUserId?:string;
   createdAt?:number;
+  updatedAt?:number;
   openedAt?: string;
   closedAt?: string;
   guestQuantity?: number;
@@ -20,5 +20,4 @@ export class TableOpeningFamily {
   shortCode?:string;
   newUser?:boolean;
   tableOpenings?:Array<TableOpeningRef>;
-  tableOpeningsComplete?:Array<TableOpeningRefMemory>;
 }

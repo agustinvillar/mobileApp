@@ -1,7 +1,5 @@
-import { Component,ViewChild  } from '@angular/core';
-import { NavController,AlertController,ViewController,NavParams,LoadingController } from 'ionic-angular';
-import { ItemPage } from "../item/item";
-import { ItemProvider } from "../../providers/item/item";
+import { Component } from '@angular/core';
+import { AlertController,ViewController,NavParams } from 'ionic-angular';
 import { User } from "../../models/user";
 import { OfferCupon } from "../../models/offerCupon";
 import { UserProvider } from "../../providers/user/user";
@@ -29,9 +27,9 @@ export class OfferPage {
   fromCheckout:boolean = false;
   selectedCupon : OfferCupon;
 
-  constructor(public nav: NavController, public itemProvider: ItemProvider, public userProvider: UserProvider,
+  constructor(public userProvider: UserProvider,
     public offerCuponProvider: OfferCuponProvider, private alertController: AlertController,public viewCtrl: ViewController,
-    public navParams: NavParams, public loadingCtrl: LoadingController) {
+    public navParams: NavParams) {
     offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
     this.user = userProvider.getCurrentUser();
     this.userCupons = this.user.offerCupons;
@@ -39,7 +37,6 @@ export class OfferPage {
       this.userCupons = this.user.offerCupons.filter(e => e.active);
     }
     this.fromCheckout = this.navParams.get('fromCheckout');
-    console.log('cupon seleccionado ', this.selectedCupon);
   }
 
   removeCoupon()
@@ -61,16 +58,13 @@ export class OfferPage {
         {
           text: 'Cancelar',
           handler: data => {
-            console.log('Cancel clicked');
           }
         },
         {
           text: 'Confirmar',
           handler: data => {
-            console.log('coleccion de cupones ', this.offerCupons);
             let validCupon = this.offerCupons.find(e => e.code.toUpperCase() === data.code.toUpperCase());
 
-            console.log('cupon: ',validCupon);
             if (validCupon == undefined){
               Swal({
                 type: 'error',
@@ -121,8 +115,6 @@ export class OfferPage {
 
   cuponInfo(cupon: OfferCupon){
     this.selectedCupon = cupon;
-    console.log("Cupon seleccionado ", this.selectedCupon);
-    console.log("viene de checkout ", this.fromCheckout);
     if(!this.fromCheckout){
       Swal({
       title:'<span style="color:#f14c13">Tu Cupón<span>',

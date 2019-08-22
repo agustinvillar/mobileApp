@@ -1,17 +1,17 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
-import { Table } from "../../models/table";
 import { Store } from '../../models/store';
 import { CartStore } from '../../models/cart-store';
 import { StoreProvider } from "../store/store";
-import { Observable } from "rxjs/Observable";
 import moment from 'moment';
+import { User } from '../../models/user';
 
 @Injectable()
 export class TakeAwayOpeningProvider {
   private userId: string;
   private storeId: string;
+  private user: User;
   private takeAwayOpeningCollection: AngularFirestoreCollection<TakeAwayOpening>;
 
 
@@ -60,11 +60,8 @@ export class TakeAwayOpeningProvider {
   //create new booking
   registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening) {
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
-    console.log("creo el opening ", takeAwayOpening);
-
      return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
     .then(docRef => {
-    console.log("Document written with ID: ", docRef.id);
     let now = moment();
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     takeAwayOpening.createdAt = createdAt;

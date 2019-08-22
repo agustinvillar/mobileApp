@@ -1,12 +1,9 @@
-import {Component,ViewChild} from '@angular/core';
-import {NavController, Platform, NavParams,LoadingController} from 'ionic-angular';
-import { Geolocation, Geoposition } from '@ionic-native/geolocation';
-import { Store } from "../../models/store";
+import { Component } from '@angular/core';
+import { NavController, NavParams } from 'ionic-angular';
+import { Geolocation } from '@ionic-native/geolocation';
 import { AboutPage } from "../about/about";
-import { mobiscroll } from '@mobiscroll/angular';
 declare var google: any;
 import Swal from 'sweetalert2'
-import { StoreProvider } from '../../providers/store/store';
 declare let swal: any;
 /*
  Generated class for the LoginPage page.
@@ -30,8 +27,7 @@ export class MapPage {
   fromBooking = false;
   reload:boolean; 
 
-  constructor(public nav: NavController, public platform: Platform, public navParams: NavParams, private geolocation: Geolocation
-    , public loadingCtrl: LoadingController, public storeProvider: StoreProvider) {
+  constructor(public nav: NavController, public navParams: NavParams, private geolocation: Geolocation) {
        
       this.stores = this.navParams.get('stores');
       this.store = this.navParams.get('bookingStore');
@@ -43,23 +39,19 @@ export class MapPage {
         this.stores.push(this.store);
         this.fromBooking = true;
       }
-      this.geolocation.getCurrentPosition().then((resp) => {
-        this.userLat = resp.coords.latitude;
-        this.userLong = resp.coords.longitude;
-        this.initializeMap();
-      });
+    }
     
-  }
-
-  ionViewDidLoad() {
-    this.initializeMap();
+  ngOnInit() {
+    this.geolocation.getCurrentPosition().then((resp) => {
+      this.userLat = resp.coords.latitude;
+      this.userLong = resp.coords.longitude;
+      this.initializeMap();
+    });
   }
 
   initializeMap() {
-  console.log(this.store);
     let latitude = this.userLat;
     let longitude = this.userLong;
-    console.log(latitude, longitude);
 
     // create a new map by passing HTMLElement
     let mapEle: HTMLElement = document.getElementById('map_canvas');
@@ -155,26 +147,9 @@ export class MapPage {
     controlUI.style.marginRight = '15px';
     controlDiv.appendChild(controlUI);
 
-    // Set CSS for the control interior.
-/*     var controlText = document.createElement('div');
-    controlText.style.color = 'primary';
-    
-    controlText.style.fontFamily = 'Roboto,Arial,sans-serif';
-    controlText.style.fontSize = '16px';
-    controlText.style.lineHeight = '38px';
-    controlText.style.paddingLeft = '5px';
-    controlText.style.paddingRight = '5px';
-
-    controlUI.appendChild(controlText); */
-
     // Setup the click event listeners: simply set the map to Chicago.
     controlUI.addEventListener('click', function() {
       map.setCenter(myLatLng);
     });
   }
-
-  // seeStore(store:Store){
-  //   this.nav.push(AboutPage, {store: store});
-  // }
-
 }

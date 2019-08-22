@@ -1,24 +1,19 @@
 import { SettingPage } from './../setting/setting';
-import { CreditCard } from './../../models/creditCard';
-import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn, Validator } from '@angular/forms';
+import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams, LoadingController } from 'ionic-angular';
-import { HomePage } from "../home/home";
 import { User } from "../../models/user";
-import { Cart } from "../../models/cart";
-import { UserProvider } from "../../providers/user/user";
-import { TableProvider } from "../../providers/table/table";
-import { CartPage } from '../cart/cart';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
-import moment from 'moment';
-// import { CardModule } from 'ngx-card/ngx-card';
 import { Injectable } from '@angular/core';
-import { BrMaskerIonicServices3, BrMaskServicesModel } from 'brmasker-ionic-3';
 import { HttpClient } from '@angular/common/http';
-import { AbstractControlStatus } from '@angular/forms/src/directives/ng_control_status';
 import { PaymentProvider } from '../../providers/payment/payment';
+import { BrMaskerIonicServices3 } from 'brmasker-ionic-3';
+import { TableProvider } from '../../providers/table/table';
+import { UserProvider } from '../../providers/user/user';
+import { HomePage } from '../home/home';
 declare var Mercadopago: any;
+
 
 @Component({
   selector: 'page-creditCardAdd',

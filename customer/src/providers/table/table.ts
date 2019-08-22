@@ -3,15 +3,11 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { TableOpening } from "../../models/tableOpening";
 import { Table } from "../../models/table";
 import { Store } from '../../models/store';
-import { CartStore } from '../../models/cart-store';
 import { StoreProvider } from "../store/store";
 import { Observable } from "rxjs/Observable";
 import { Events } from 'ionic-angular';
 import moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { User } from '../../models/user';
-import { TableOpeningRefMemory } from '../../models/tableOpeningFamilyRefMemory';
-import { resolveForwardRef } from '@angular/compiler/src/util';
 import { OrderProvider } from '../order/order';
 
 @Injectable()
@@ -66,10 +62,11 @@ export class TableProvider {
     });
   }
 
-  askForWaiter(tableOpening: TableOpening) {
-    tableOpening.waiterNeeded = true;
-    let data = JSON.parse(JSON.stringify(tableOpening));
-    return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
+
+  askForWaiter(tableOpeningFamily: TableOpeningFamily) {
+    tableOpeningFamily.waiterNeeded = true;
+    let data = JSON.parse(JSON.stringify(tableOpeningFamily));
+    return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
   }
 
 
@@ -78,7 +75,7 @@ export class TableProvider {
     let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     tableOpening.closed = true;
     tableOpening.closedAt = closedAt;
-    await this.updateTableFamilyWithTableOpening(tableOpening, store, 0, true);
+    await this.updateTableFamilyWithTableOpening(tableOpening, store, 0);
     let data = JSON.parse(JSON.stringify(tableOpening));
     this.setCurrentTableOpeningFamily(null);
     this.setCurrentTableOpening(null);
@@ -150,10 +147,8 @@ export class TableProvider {
     let foundMyTable = false;
     this.returnAllOpenedTableFamily().take(1).subscribe(tablesFamily => {
       let length = tablesFamily.length;
-      console.log(tablesFamily);
       if(tablesFamily && tablesFamily!=null){
         for (let i = 0; i<length; i++) {
-          console.log(tablesFamily[i]);
           if(tablesFamily[i].shortCode == code){
             foundMyTable = true;
             this.getTableByCode(tablesFamily[i].tableNumberId, tablesFamily[i].storeId,tablesFamily[i]);  
@@ -185,12 +180,11 @@ export class TableProvider {
   }
 
   getTableFamilyOpenFromUser() {
-    this.returnAllOpenedTableFamily().take(1).subscribe(tablesFamily => {
+    this.returnAllOpenedTableFamily().subscribe(tablesFamily => {
       for (let table of tablesFamily) {
         for (let opening of table.tableOpenings) {
           if (this.userId == opening.userId && !opening.closed) {
             this.setCurrentTableOpeningFamily(table);
-            console.log("mi current family es", table.id);
             this.events.publish("FoundTableFamily", table);
             return;
           }
@@ -221,7 +215,6 @@ export class TableProvider {
   //create new booking
   registerTableOpening(store: Store, tableOpening: TableOpening) {
     tableOpening.totalToPay = 0;
-    tableOpening.waiterNeeded = false;
     let data = JSON.parse(JSON.stringify(tableOpening));
 
     return this.afs.collection<TableOpening>('tableOpenings').add(data)
@@ -235,7 +228,6 @@ export class TableProvider {
 
   registerTableOpeningFamily(store: Store, tableOpening: TableOpening, tableOpeningFamily: TableOpeningFamily) {
     tableOpening.totalToPay = 0;
-    tableOpening.waiterNeeded = false;
     let data;
     this.storeProvider.currentStore = store;
    
@@ -244,8 +236,9 @@ export class TableProvider {
       if (tableOpeningFamily != null) {
         tableOpeningFamily =  this.getTableFamilyFromId(tableOpeningFamily.id).take(1).subscribe( res => {
           tableOpeningFamily = res;
+          tableOpeningFamily.waiterNeeded = false;
           tableOpeningFamily.tableOpenings[tableOpeningFamily.tableOpenings.length] =
-          { tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, userName: this.userName, totalToPay: 0};  
+          { tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, userName: tableOpening.userName, totalToPay: 0};  
           let alreadyInList = false;
           for(let to of tableOpeningFamily.tableOpenings){
             if(to.userId == tableOpening.userId){ alreadyInList = true;}
@@ -260,7 +253,7 @@ export class TableProvider {
         });
 
       } else {
-        let tableOpenings = [{ tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, totalToPay: 0}];
+        let tableOpenings = [{ tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, totalToPay: 0, userName:tableOpening.userName}];
         data = JSON.parse(JSON.stringify(tableOpenings));
         return this.afs.collection<TableOpeningFamily>('tableOpeningFamily').add({
           storeId: store.id,
@@ -268,6 +261,7 @@ export class TableProvider {
           openedAt: tableOpening.openedAt,
           hostUserId: tableOpening.userId,
           createdAt: Date.now(),
+          updatedAt:Date.now(),
           tableNumberId: tableOpening.tableNumber,
           totalToPay: 0,
           tableOpenings: data,
@@ -306,6 +300,7 @@ export class TableProvider {
       then((x) => this.storeProvider.setStoreAvailabilityFromTable(store));
   }
 
+
   //TODO: ESTO HAY QUE CORREGIRLO URGENTE. HAY QUE NOTIFICAR A LA APP ADMIN Y MANDARLE EL NUMERO DE MESA A ABRIR!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   setTableinUse(store: Store, tableNumber: number) {
     store.tables[tableNumber - 1].isBusy = true;
@@ -321,7 +316,7 @@ export class TableProvider {
 
   setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number) {
     tableOpening.totalToPay += totalToPay;
-    this.updateTableFamilyWithTableOpening(tableOpening, null, totalToPay, false);
+    this.updateTableFamilyWithTableOpening(tableOpening, null, totalToPay);
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
@@ -330,7 +325,7 @@ export class TableProvider {
       return this.getTableFamilyFromId(this.currentTableFamily.id);
   }
 
-  updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store, totalToPay: number, changeTotalToPay:boolean) {
+  updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store, totalToPay: number) {
     this.getTableFamily(tableOpening.storeId, tableOpening.tableNumber).take(1).subscribe(res => {
       if(res != undefined || res!=null){
         let tableFamiliArray = res;
@@ -351,11 +346,7 @@ export class TableProvider {
                 to.closed = true;
                 tableFamiliArray[0].newUser = false;
               }
-              if(changeTotalToPay){
-                to.totalToPay= totalToPay;
-              }else{
                 to.totalToPay += totalToPay;
-              }
             }
             if(changeHost){       
                 if(!to.closed){
@@ -374,10 +365,6 @@ export class TableProvider {
           }else{
             this.setCurrentTableOpeningFamily(tableFamiliArray[0]);
           }
-          if (closed && store != null) {
-            this.setTableFree(store, tableOpening.tableNumber);
-          }
-          
           let data = JSON.parse(JSON.stringify(tableFamiliArray[0]));
           return this.afs.doc('tableOpeningFamily/' + tableFamiliArray[0].id).update(data);
         }

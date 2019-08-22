@@ -9,15 +9,13 @@ import { OrderProvider } from "../../providers/order/order";
 import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { PaymentProvider } from "../../providers/payment/payment";
 import { CartProvider } from "../../providers/cart/cart";
-import { CartPage } from '../cart/cart';
-import { CloseTablePage } from '../closeTable/closeTable';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
-import moment from 'moment';
 import { LoadingController } from 'ionic-angular';
 import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
 import { BookingProvider } from '../../providers/booking/booking';
+import moment from 'moment';
 declare let swal: any;
 
 @Component({
@@ -31,6 +29,7 @@ export class PayTACheckoutPage {
   table: any;
   user: User;
   cart: Cart;
+  takeAway: boolean;
   takeAwayOpening: TakeAwayOpening;
   totalToPay = 0;
   hideDetail = true;
@@ -40,6 +39,8 @@ export class PayTACheckoutPage {
   isBooking : boolean;
   booking : any;
   bookingId : number;
+  bookingDate: string;
+  hourTakeAway: string;
 
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
@@ -49,15 +50,16 @@ export class PayTACheckoutPage {
              this.cart = navParams.get('cart');
               this.store = this.navParams.get('store');
               this.takeAwayOpening = this.navParams.get('takeAwayOpening');
+              this.bookingDate = this.navParams.get('orderDate');
               this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay();
               this.isBooking = this.navParams.get('isBooking');
               this.bookingProvider.getBookingNumber(this.navParams.get('bookingRef')).then( e => this.bookingId = e);
-              console.log(this.bookingId);
               if(this.takeAwayOpening.extras){
                 for(let extra of this.takeAwayOpening.extras){
                     this.totalToPay +=  Number(extra.price);
                 }
+                
   }
 }
 
@@ -89,7 +91,6 @@ export class PayTACheckoutPage {
       return false;
     }
     this.presentLoadingText();
-    console.log('voy a grabar take away ', this.takeAwayOpening);
 
     if (this.promotionalCode != undefined){
       this.takeAwayOpening.discountAmmount = this.discountAmmount;
@@ -111,8 +112,7 @@ export class PayTACheckoutPage {
     this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening)
     .then((resp) => {
 
-      console.log(this.bookingId);
-      this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId);
+      this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName);
     })
     .then((res) => {
         this.cartProvider.emptyCart();
@@ -123,6 +123,8 @@ export class PayTACheckoutPage {
     .then((res) => {
       this.removePromotionalCode();
       this.presentPaymentConfirmation();
+      this.user.didTakeAway = true;
+      this.userProvider.update(this.user)
      // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
      //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
       this.nav.setRoot(HomePage);
@@ -160,16 +162,6 @@ export class PayTACheckoutPage {
     }, 2200);
   }
 
-  public saveCode(email: string): void {
-    console.log('codigo valido', email);
-    if (email =="123") {
-      console.log('codigo valido', email);
-    }
-    else{
-      console.log('codigo no valido, no guardo');
-    }
-  }
-
   public handleRefusalToSetEmail(dismissMethod: string): void {
     // dismissMethod can be 'cancel', 'overlay', 'close', and 'timer'
     // ... do something
@@ -189,7 +181,7 @@ export class PayTACheckoutPage {
       if (data != null){
         if (this.promotionalCode == undefined){
           this.promotionalCode = data;
-          console.log('codigo ', this.promotionalCode);
+
           if (this.promotionalCode.discountNumber != 0){
             this.discountAmmount = this.promotionalCode.discountNumber;
             this.totalToPay = this.totalToPay-this.promotionalCode.discountNumber;

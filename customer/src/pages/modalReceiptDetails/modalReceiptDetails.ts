@@ -1,10 +1,6 @@
 import { Component } from '@angular/core';
-import { NavController, ViewController, NavParams, AlertController } from 'ionic-angular';
-import { PaymentProvider } from "../../providers/payment/payment";
-import { TableOpening } from "../../models/tableOpening";
+import { ViewController, NavParams } from 'ionic-angular';
 import { Payment } from "../../models/payment";
-import { User } from "../../models/user";
-// import { OrderPage } from '../order/order';
 import * as moment from 'moment';
 
 
@@ -27,8 +23,7 @@ export class ModalReceiptDetailsPage {
   additionalCosts:number;
   additionalCostsCount:number;
 
-  constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
-              public alertCtrl: AlertController,public paymentProvider: PaymentProvider) {
+  constructor(public viewCtrl: ViewController, public navParams: NavParams) {
                 this.myPayment = this.navParams.get('payment');
                 this.additionalCosts = 0;
                 this.additionalCostsCount = 0;
@@ -51,7 +46,6 @@ export class ModalReceiptDetailsPage {
                   this.additionalCosts += this.opening.culterPrice;
                   this.additionalCostsCount++;
                 } */
-                console.log("hello",this.opening.propina);
                 if(this.opening.propina){
                   this.additionalCosts += Number(this.opening.propina);
                   this.additionalCostsCount++;

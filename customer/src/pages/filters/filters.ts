@@ -1,6 +1,5 @@
-import {Component} from '@angular/core';
-import {NavController, NavParams, ViewController} from 'ionic-angular';
-import { Slider } from '@mobiscroll/angular/src/js/classes/slider';
+import { Component } from '@angular/core';
+import { NavParams, ViewController } from 'ionic-angular';
 
 /*
  Generated class for the LoginPage page.
@@ -65,10 +64,7 @@ export class FiltersPage {
 
 
 
-  constructor(public nav: NavController, public viewCtrl: ViewController, params: NavParams) {
-    console.log(params.get('isOpenFilter'));
-    console.log(params.get('hasAvailabilityFilter'));
-    console.log(params.get('orderFilter'));
+  constructor(public viewCtrl: ViewController, params: NavParams) {
     this.filterOpen = params.get('isOpenFilter');
     this.filterAvailable = params.get('hasAvailabilityFilter');
     this.filterTa = params.get('taFilter');
@@ -82,7 +78,6 @@ export class FiltersPage {
     for (var i = 0; i < this.sorts.length; i++) {
       if (this.sorts[i].name == sortName) {
         this.sorts[i].active = 'active';
-        console.log('el ordenamiento activo ahora es ', this.sorts[i].name);
       } else {
         this.sorts[i].active = '';
       }

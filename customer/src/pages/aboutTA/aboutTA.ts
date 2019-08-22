@@ -1,11 +1,18 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams } from 'ionic-angular';
+import { NavController,NavParams, Events } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { MapPage } from '../map/map';
 import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
+
+import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { Geolocation, Geoposition } from '@ionic-native/geolocation';
+
 declare var google: any;
+import Swal from 'sweetalert2'
+import { HomePage } from '../home/home';
+declare let swal: any;
+
 
 /*
  Generated class for the LoginPage page.
@@ -21,47 +28,62 @@ export class AboutTAPage {
   // working days
   store: any;
   isOpen : boolean = true;
+  openText: string;
   public map: any;
 
-  constructor(public nav: NavController,public navParams: NavParams) {
+  constructor(public nav: NavController,public navParams: NavParams,
+    public commonCodeProvider:CommonCodeProvider, private events:Events) {
     this.store = this.navParams.get('store');
-    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+    this.events.subscribe("restoUpdate", (res)=> {  
+      if(res.id == this.store){
+        this.store = res; 
+        this.storeChecks();
+      }
+    });
+    this.storeChecks();
+    
     // this.initializeMap();
   }
 
+  ionViewWillLeave(){
+    this.events.unsubscribe("restoUpdate");
+  }
+
+  storeChecks(){
+    this.checkIfItsEditing(this.store);
+    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
+    if(this.store.secondShift){
+      this.isOpen =  this.isOpen ||this.storeIsOpen(this.store.secondOpen, this.store.secondCloses);
+    }
+  }
+
   ionViewDidLoad() {
-    // init map
-    // console.log('inicializo mapa');
     this.initializeMap();
   }
 
-    storeIsOpen(open, close) {
-      if (this.store.open == null || this.store.closes == null ){
-        return false;
-      }
-
-      let now = moment();
-      let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-      let beginningTime = moment(open,"HH:mm");
-      let endTime = moment(close,"HH:mm");
-      let currentTime = moment(currentTimeString,"HH:mm");
-
-      let splittedCurrentTime = currentTimeString.split(':')[0];
-      let splitedEndTime = close.split(':')[0];
-
-      if (Number(splitedEndTime) < 6 ){
-        if (Number(splittedCurrentTime)>6)
-        {
-          return (beginningTime.isBefore(currentTime));
-        }
-        else
-        {
-          return currentTime.isBefore(endTime);
+ storeIsOpen(open, close) {
+      if(this.store.open24Hours){
+        this.isOpen = true;
+        this.openText = "24 horas";
+      }else{
+        if(this.store.secondShift){
+          this.openText = this.store.open +"h a "+ this.store.closes+"h y de "+this.store.secondOpen +"h a "+ this.store.secondCloses+"h";
+        }else{
+          this.openText = this.store.open +"h a "+ this.store.closes+"h";
         }
       }
-      else
-      {
-        return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+      return this.commonCodeProvider.storeIsOpen(open, close,this.store);
+    }
+    checkIfItsEditing(store){
+      if(store.isEditing || !store.inProduction || store.isBlocked){
+        Swal({
+          type: 'error',
+          title: 'El restaurante esta en mantenimiento lo sentimos',
+          showConfirmButton: true,
+          confirmButtonColor: '#4abdac',
+          confirmButtonText: 'Ok',
+        });
+        this.nav.setRoot(HomePage);
       }
     }
 

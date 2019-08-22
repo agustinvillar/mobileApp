@@ -13,6 +13,8 @@ ion-slides {
     height: auto;
   }
 
+
+
   ion-col {
 
     img {
@@ -122,4 +124,52 @@ ion-scroll {
   text-decoration: none;
   text-shadow: none;
   width: 140px;
+}
+.takeAway{
+  border-width: 0.1em;
+  border-color: grey;
+  border-radius: 1em;
+  text-align: center;
+  height: 10em;
+  width: 22em;
+  border-style: solid;
+  display: inline-block;
+}
+.takeAway2{
+  border-width: 0.1em;
+  border-color: grey;
+  border-radius: 1em;
+  text-align: center;
+  height: 10em;
+  width: 25em;
+  margin-bottom: 5px;
+  border-style: solid;
+  display: inline-block;
+}
+
+.divblanco{
+  background-color: white;
+  height: 10em;
+}
+
+hr {
+  background-color: grey;
+}
+
+.tatitulo{
+  background-color: orangered;
+  color: white;
+  border-radius: 2em;
+  font-size: 1em;
+}
+
+ion-scroll[scrollX] {
+  white-space: nowrap;
+  .scroll.item {
+    display: inline-block;
+  }
+}
+
+.otherscroll{
+  background-color: white;
 }

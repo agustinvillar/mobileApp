@@ -1,7 +1,4 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
-import { ItemPage } from "../item/item";
-import { CartPage } from "../cart/cart";
 import { ItemProvider } from "../../providers/item/item";
 
 /*
@@ -18,7 +15,7 @@ export class AdminBookingCreatorPage {
   // items
   public items: any;
 
-  constructor(public nav: NavController, public itemProvider: ItemProvider) {
+  constructor(public itemProvider: ItemProvider) {
     // get all items
     this.items = itemProvider.all();
   }

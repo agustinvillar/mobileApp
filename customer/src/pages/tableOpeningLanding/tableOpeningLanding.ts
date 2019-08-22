@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Events } from 'ionic-angular';
+import { NavController, AlertController, NavParams, Events, LoadingController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CartPage } from "../cart/cart";
 import { CategoriesPage } from "../categories/categories";
@@ -7,7 +7,6 @@ import { CloseTableCheckoutPage } from "../closeTableCheckout/closeTableCheckout
 import { OrderProvider } from "../../providers/order/order";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
-import { CartProvider } from "../../providers/cart/cart";
 import { UserProvider } from "../../providers/user/user";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
@@ -17,8 +16,11 @@ import { ToastController } from 'ionic-angular';
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ShareTablePage } from '../shareTable/shareTable';
-import { TableOpeningRefMemory } from '../../models/tableOpeningFamilyRefMemory';
 import { CloseTablePage } from '../closeTable/closeTable';
+import { CartProvider } from '../../providers/cart/cart';
+import { ModalGuestsPage } from '../modalGuests/modalGuests';
+import { BookingProvider } from '../../providers/booking/booking';
+import moment from 'moment';
 declare let swal: any;
 
 
@@ -48,11 +50,15 @@ export class TableOpeningLandingPage {
   countNotServed:number;
   countTotalOrders:number;
   currentFamilyPeopleCount:number;
+  loading:any;
 
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
-              public tableProvider: TableProvider,public events: Events, public storeProvider: StoreProvider, public toastCtrl: ToastController) {
+              public tableProvider: TableProvider,public events: Events, 
+              public storeProvider: StoreProvider, public toastCtrl: ToastController
+              ,public loadingCtrl: LoadingController, public bookingProvider:BookingProvider) {
+
                 this.store = this.navParasm.get('store');             
                 this.tableOpened = this.navParasm.get('tableOpening');
                 this.user = userProvider.getCurrentUser();
@@ -60,7 +66,17 @@ export class TableOpeningLandingPage {
                 this.firstLoad = true;
                 this.host =false;
                 userProvider.update(this.user);
+                this.loading = this.loadingCtrl.create({
+                  content: 'Cargando Mesa...'
+                });
+                this.loading.present();
+            
+            
                 this.tableOpeningFamily=tableProvider.getCurrentTableOpeningFamily();
+                if(this.loading !=null){
+                  this.loading.dismiss();
+                  this.loading = null;
+                }
                 if(this.tableOpeningFamily && this.tableOpeningFamily!=null){
                   this.evaluateTableFamilyAndSubscribeOrders();
                 }else{
@@ -95,6 +111,7 @@ export class TableOpeningLandingPage {
             confirmButtonColor: '#f14c13',
           });
         }
+       
       }
       this.firstLoad = false;
     });
@@ -114,7 +131,7 @@ export class TableOpeningLandingPage {
   }
 
   mozo(){
-    this.tableProvider.askForWaiter(this.tableOpened);
+    this.tableProvider.askForWaiter(this.tableOpeningFamily);
     Swal({
     title: 'Solicitud de Mozo',
     type: 'info',
@@ -132,51 +149,59 @@ export class TableOpeningLandingPage {
     {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: false});
+    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: false, tableOpeningFamily: this.tableOpeningFamily});
   }
 
-  closeTableHost(){
-   
+  seeGuests(){
+    this.nav.push(ModalGuestsPage, {tableOpeningFamily: this.tableOpeningFamily});
   }
 
   closeTable(){
+    
     this.countNotServed = 0;
     this.countTotalOrders = 0;
     if (this.store == undefined || this.store == null)
     {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.checkIfPendingOrders(this.tableOpened);
-    this.events.subscribe("loadedOrdersReadyToClose", () => {
-      if(this.countNotServed>0){
-        Swal({
-          type: 'warning',
-          title: 'Alguno de sus pedidos no ha sido servidos aún.',
-          showCancelButton: true,
-          showConfirmButton: true,
-          reverseButtons: true,
-          cancelButtonText: 'Cancelar',
-          cancelButtonColor: '#f14c13',
-          confirmButtonColor: '#4abdac',
-          confirmButtonText: 'Continuar',
-        }).then((result) => {
-          if(result.value){
-            if(this.countTotalOrders!=this.countNotServed){
-             this.presentCloseTableQuestionSwal();
-            }else{
-             this.presentNoConsumptionSwal();
-            }
-          }
-        });
-      }else{
-        if(this.countTotalOrders){
-         this.presentCloseTableQuestionSwal();
+    this.tableProvider.getCurrentTableOpeningById(this.tableOpened.id).take(1).subscribe(to => {
+      this.tableOpened = to;
+      this.checkIfPendingOrders(this.tableOpened);
+      this.events.subscribe("loadedOrdersReadyToClose", () => {
+        if(this.countNotServed>0){
+          Swal({
+            type: 'warning',
+            title:'Alguno de sus pedidos no ha sido servidos aún!',
+            html:'Si continua se cancelara'+
+              '<br><br><div class="swalButtonContainer"><button id="btncheckCartCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+              '<button id="btncheckCartOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar' + '</button><br></div>',
+              showCancelButton: false,
+              showConfirmButton: false
+            });
+            let btn = document.getElementById("btncheckCartOk");
+            btn.addEventListener("click", (e:Event) => {
+              Swal.close();
+              if(this.countTotalOrders!=this.countNotServed){
+                this.presentCloseTableQuestionSwal();
+               }else{
+                this.presentNoConsumptionSwal(true);
+               }
+            });
+            let btn2 = document.getElementById("btncheckCartCancel");
+            btn2.addEventListener("click", (e:Event) =>  {
+              Swal.close();
+            });
+          
         }else{
-         this.presentNoConsumptionSwal();
+          if(this.countTotalOrders){
+           this.presentCloseTableQuestionSwal();
+          }else{
+           this.presentNoConsumptionSwal(false);
+          }
         }
-      }
-      this.events.unsubscribe("loadedOrdersReadyToClose");
-    });
+        this.events.unsubscribe("loadedOrdersReadyToClose");
+      });
+    })
   }
 checkIfPendingOrders(tableOpening:TableOpening){
     this.orderProvider.getOrdersForTable(tableOpening).take(1).subscribe((orders)=> {
@@ -211,12 +236,24 @@ checkIfPendingOrders(tableOpening:TableOpening){
       confirmButtonText: 'Cerrar Mesa',
     }).then((result) => {
       if(result.value){
+        this.cancelPendingOrders();
+        this.cancelIntervalsForOpening();
         this.nav.setRoot(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened, tableFamily:this.tableOpeningFamily});
       }
     });
   }
 
-  presentNoConsumptionSwal(){
+  async cancelPendingOrders(){
+    for (let order of this.tableOpened.orders) {
+      if(order.status!="servido") {
+        this.tableOpened.totalToPay -= order.total;
+        await this.orderProvider.updateStatus(order.id, "cancelado");
+      }
+    }
+    this.tableProvider.setTableOpeningTotalToPay(this.tableOpened, 0);
+  }
+
+  presentNoConsumptionSwal(orders){
     Swal({
       type: 'question',
       title: 'Cierre de Mesa',
@@ -234,7 +271,11 @@ checkIfPendingOrders(tableOpening:TableOpening){
     let btn = document.getElementById("btnNoConsumptionOk");
     btn.addEventListener("click", (e:Event) => {
       Swal.close();
-      this.closeTableWithOutOrders();
+      if(orders){
+        this.closeTableWithOutOrders(true);
+      }else{
+        this.closeTableWithOutOrders(false);
+      }
     });
     let btn2 = document.getElementById("btnNoConsumptionCancel");
     btn2.addEventListener("click", (e:Event) =>  Swal.close());
@@ -248,11 +289,9 @@ checkIfPendingOrders(tableOpening:TableOpening){
     toast.present();
     }
 
-    closeTableWithOutOrders(){
+    closeTableWithOutOrders(orders){
     this.user.hasTableOpened = false;
-
           this.userProvider.update(this.user)
-
       .then((res) => {
             this.cartProvider.clearCart();
         })
@@ -261,10 +300,24 @@ checkIfPendingOrders(tableOpening:TableOpening){
           })
           .then((res) => {
                 this.presentCloseTableConfirmation();
+                if(orders){
+                  this.cancelPendingOrders();
+                }
+                this.cancelIntervalsForOpening();
                 this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: null, consumption:false})
             })
           .catch((err) => {
                 console.log(err.message); // something bad happened
             });
+  }
+
+  cancelIntervalsForOpening(){
+    let date = moment();
+    let day = date.date();
+    let month = date.month()+1;
+    this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, this.tableOpened.guestQuantity).take(1).subscribe(cal => {
+      let intervals = this.bookingProvider.getIntervalsToCancel(this.store, moment(this.tableOpened.openedAt).format("HH:mm"), cal[0]);
+      this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
+    });
   }
 }

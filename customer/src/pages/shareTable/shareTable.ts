@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, } from 'ionic-angular';
-import { NgxQRCodeModule } from 'ngx-qrcode3';
+import { NavController, Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { TableProvider } from '../../providers/table/table';
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
@@ -18,12 +17,10 @@ import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLand
 export class ShareTablePage {
   public tableOpeningFamily: TableOpeningFamily;
 
-  constructor(public nav: NavController, public navParams: NavParams, public ngxQRCodeModule: NgxQRCodeModule,
-    public tableProvider: TableProvider, public events: Events) {
+  constructor(public nav: NavController, public tableProvider: TableProvider, public events: Events) {
     tableProvider.getTableFamilyOpenFromUser()
     this.events.subscribe('FoundTableFamily', (res) => {
       this.tableOpeningFamily = res;
-      console.log("comparto codigo para esta fam", this.tableOpeningFamily);
       if(this.tableOpeningFamily){
         this.tableOpeningFamily.qrCode =  btoa(this.tableOpeningFamily.id +"_"+ this.tableOpeningFamily.tableNumberId+"_"+true);
         this.tableOpeningFamily.shortCode = (Math.floor(Math.random()*900) + 100).toString();

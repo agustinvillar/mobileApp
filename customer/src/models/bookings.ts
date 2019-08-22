@@ -9,10 +9,12 @@ export class Bookings {
   bookingDate: string;
   bookingHour: string;
   bookingObservations?:string
+  bookingOnHour?: boolean;
+  bookingOnDay?: boolean;
   bookingNumber?: string;
   bookingState?: string;
   createdAt?: string;
-  updatedAt?: string;
+  updatedAt?: number;
   store: Store;
   orders: Array<Order>;
 }

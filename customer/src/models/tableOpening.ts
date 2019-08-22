@@ -7,6 +7,7 @@ export class TableOpening {
   userId: string;
   bookingId: string;
   storeId: string;
+  userName?:string;
   tableOpeningFamilyId?:string;
   tableNumber?: number;
   guestQuantity?: number;
@@ -23,7 +24,6 @@ export class TableOpening {
   discountAmmount?: number;
   extras?: Array<Extra>;
   payMethod?: string;
-  waiterNeeded?: boolean;
   culteryPricePerHead?:number;
   storeLogoImage: string;
 }

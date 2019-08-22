@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { AngularFireAuth } from 'angularfire2/auth';
-import { AlertController } from 'ionic-angular';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { User } from "../../models/user";
 import { DEFAULT_AVATAR } from "../constants";
@@ -12,7 +11,6 @@ import { TableProvider } from "../table/table";
 import { TakeAwayOpeningProvider } from "../takeAway/takeAway";
 import { OfferCuponProvider } from "../offerCupon/offerCupon";
 import { PaymentProvider } from "../payment/payment";
-//import { TableMovementsProvider } from "../tableMovements/tableMovements";
 import { NotificationUserProvider } from '../notificationUser/notificationUser';
 import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
@@ -21,6 +19,8 @@ declare let swal: any;
 
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
+import { take } from 'rxjs/operator/take';
+import { Events } from 'ionic-angular';
 
 /*
  Generated class for the UserProvider provider.
@@ -33,13 +33,15 @@ export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
   private currentUser: User;
+  public hasTakeAwayOpened: boolean;
+  public takeAway: boolean;
   users: Observable<User[]>;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
               public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
-              public newCategoryProvider: NewCategoryProvider, public alertController: AlertController, public offerCuponProvider: OfferCuponProvider,
-              public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider) {
+              public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
+              public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
   }
@@ -99,7 +101,6 @@ export class UserProvider {
         });
 
         authData.sendEmailVerification().then(function() {
-          console.log('email enviado');
           Swal({
             type: 'success',
             title: 'Cuenta Creada',
@@ -118,7 +119,6 @@ export class UserProvider {
   }
 
   isMailVerified(){
-console.log('auth user ', this.authUser);
     this.authUser.reload();
 
     return this.authUser.emailVerified;
@@ -175,7 +175,6 @@ console.log('auth user ', this.authUser);
   // You can use it to access the Google API.
   var token = result.credential.accessToken;
   // The signed-in user info.
-  console.log('este es el resultado de oauth facebook ',result);
   this.createUserIfNotExist(result.user.id, {
         email: result.user.email,
         name: result.user.displayName,
@@ -226,35 +225,22 @@ console.log('auth user ', this.authUser);
   var errorMessage = error.message;
 });
 }
-  //   signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
-  //
-  //     this.createUserIfNotExist(result.user.uid, {
-  //       email: result.user.email,
-  //       name: result.user.displayName,
-  //       photoUrl: result.user.photoURL,
-  //       firstLogin: true
-  //     });
-  //   }).catch((error: any) => {
-  //     console.log(error);
-  //     let alert = this.alertController.create({
-  //       title: 'Error',
-  //       subTitle: error,
-  //       buttons: ['OK']
-  //     });
-  //     console.log(error);
-  //   });
-  // }
 
   // create new user if not exist
   createUserIfNotExist(uid, user: User) {
-    console.log('esta es la uid ', uid);
-    console.log('este es el user ', user);
     return this.afs.doc<User>('customers/' + uid).valueChanges().take(1).subscribe(snapshot => {
-      console.log(snapshot);
       // check if user does not exist
       if (!snapshot) {
         this.add(uid, user);
       }
     });
   }
+  getUid(){
+    return this.authUser.uid;
+  }
+  getCurrentTakeAway(){
+    return this.afs.doc<User>('customers/' +this.authUser.uid).valueChanges().subscribe(snapshot =>{
+      this.events.publish('takea', snapshot.didTakeAway);
+    })
+   }
 }

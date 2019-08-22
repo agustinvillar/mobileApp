@@ -1,9 +1,7 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams,AlertController } from 'ionic-angular';
+import { NavController,NavParams } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
-import { UserProvider } from "../../providers/user/user";
-import { CategoriesPage } from "../categories/categories";
 import { TableOpening } from "../../models/tableOpening";
 import { StoreFeedback } from "../../models/storeFeedback";
 import { HomePage } from "../home/home";
@@ -29,7 +27,6 @@ export class ReviewStorePage {
   // working days
   myDate: any;
   store: any;
-  isOpen : boolean = true;
   foodQuality: number = 1;
   serviceSpeed: number = 1;
   price: number = 1;
@@ -39,16 +36,13 @@ export class ReviewStorePage {
   freeTables : any;
   tableOpening: TableOpening;
 
-  constructor(public nav: NavController,public navParams: NavParams, public alertCtrl: AlertController,public tableProvider: TableProvider,
-  public storeProvider: StoreProvider, public userProvider: UserProvider) {
+  constructor(public nav: NavController,public navParams: NavParams, public tableProvider: TableProvider,
+  public storeProvider: StoreProvider) {
     this.userId = tableProvider.getUserId();
-    console.log("el user id...", this.userId);
     this.store = this.navParams.get('store');
     let now = moment();
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
-    console.log("el store es...", this.store);
-    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
     this.freeTables = storeProvider.getFreeTables(this.store);
   }
 
@@ -89,10 +83,8 @@ export class ReviewStorePage {
   calculateTotalStoreScore(){
     let score = 0;
     for (let i = 0; i < this.store.storeFeedbacks.length; i++){
-      console.log("esto es lo que suma...",this.store.storeFeedbacks[i].storeScore );
       score = score + this.store.storeFeedbacks[i].storeScore;
     }
-    console.log("esto es lo que divide...",score,this.store.feedbackCount);
     score = score / this.store.feedbackCount;
     return this.financial(score);
   }
@@ -110,29 +102,4 @@ export class ReviewStorePage {
     return this.financial(price);
   }
 
-  storeIsOpen(open, close) {
-    let now = moment();
-    let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-    let beginningTime = moment(open,"HH:mm");
-    let endTime = moment(close,"HH:mm");
-    let currentTime = moment(currentTimeString,"HH:mm");
-
-    let splittedCurrentTime = currentTimeString.split(':')[0];
-    let splitedEndTime = close.split(':')[0];
-
-    if (Number(splitedEndTime) < 6 ){
-      if (Number(splittedCurrentTime)>6)
-      {
-        return (beginningTime.isBefore(currentTime));
-      }
-      else
-      {
-        return currentTime.isBefore(endTime);
-      }
-    }
-    else
-    {
-      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
-    }
-  }
 }

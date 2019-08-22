@@ -1,24 +1,19 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams,ModalController } from 'ionic-angular';
+import { NavController, NavParams, ModalController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
-import { Cart } from "../../models/cart";
-import { Extra } from "../../models/extra";
 import { UserProvider } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CartProvider } from "../../providers/cart/cart";
 import { PaymentProvider } from "../../providers/payment/payment";
-import { CartPage } from '../cart/cart';
 import { CloseTablePage } from '../closeTable/closeTable';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
-import moment from 'moment';
 import { LoadingController } from 'ionic-angular';
 import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { TableOpeningRefMemory } from '../../models/tableOpeningFamilyRefMemory';
 declare let swal: any;
 
 @Component({
@@ -47,7 +42,7 @@ export class CloseTableCheckoutPage {
   culteryPrice: number = 0;
 
 
-  constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
+  constructor(public nav: NavController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
             public paymentProvider: PaymentProvider) {
@@ -157,6 +152,12 @@ export class CloseTableCheckoutPage {
       this.tableOpening.discountAmmount = 0;
       this.tableOpening.subTotal = this.totalToPay;
     }
+    this.loadingCtrl.create({
+      content: 'Cerrando Mesa...',
+      duration: 2000,
+      dismissOnPageChange: true
+    });
+    this.loading.present();
     this.tableOpening.propina = (this.totalToPay * this.propina)/100;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     this.tableOpening.storeLogoImage = this.store.logoImage;
@@ -180,6 +181,7 @@ export class CloseTableCheckoutPage {
     else{
       this.presentLoadingText();
     }
+    this.loading.dismiss();
 
   }
 
@@ -213,7 +215,12 @@ export class CloseTableCheckoutPage {
     })
     let btn = document.getElementById("btnConfirmPayOk");
     btn.addEventListener("click", (e:Event) => {
-      Swal.close();
+      let loader = this.loadingCtrl.create({
+        content: 'Cargando Pago',
+        dismissOnPageChange: true
+      })
+      loader.present().then(() =>{
+        Swal.close();
       this.callPaymentResources().then(results => {
         return results.json();
         
@@ -247,10 +254,17 @@ export class CloseTableCheckoutPage {
       })
     let btn2 = document.getElementById("btnConfirmPayCancel");
     btn2.addEventListener("click", (e:Event) => {
-      Swal.close();
-      return null;
+      let loader2 = this.loadingCtrl.create({
+        content: 'Cancelando Pago...',
+        dismissOnPageChange: true
+      })
+      loader2.present().then(()=>{
+        Swal.close();
+        return null;
+      })
     });
-  }
+  });
+}
 
   public saveCode(email: string): void {
     if (email =="123") {
