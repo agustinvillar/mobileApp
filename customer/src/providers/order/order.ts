@@ -5,12 +5,14 @@ import { CartStore } from '../../models/cart-store';
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { Events } from 'ionic-angular';
+import * as Enums from '../enums';
 
 
 @Injectable()
 export class OrderProvider {
   private userId: string;
   currentOrder: any;
+
   private orderCollection: AngularFirestoreCollection<Order>;
 
   constructor(public afs: AngularFirestore, public events: Events) {
@@ -37,11 +39,11 @@ export class OrderProvider {
     let nowString = now.format("YYYY-MM-DD");
     let nowStringHours = now.format("YYYY-MM-DD HH:mm");
     let nowFormatted = JSON.parse(JSON.stringify(nowString));
-    if(orderType=='TakeAway'){
+    if(orderType== Enums.orderType.Mesa){
       takeAwayHour = "Resto";
       orderDate = nowStringHours;
     }else{
-      if(orderType == 'Booking'){
+      if(orderType == Enums.orderType.Reserva){
         nowString = moment(bookingDate).format("YYYY-MM-DD");
         let orderMoment = moment(nowString+" "+takeAwayHour,"YYYY-MM-DD HH:mm"); 
         orderDate =  orderMoment.format("YYYY-MM-DD HH:mm");

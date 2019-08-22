@@ -20,6 +20,7 @@ import { TableOpening } from '../../models/tableOpening';
 import { Table } from '../../models/table';
 import { TableProvider } from '../../providers/table/table';
 declare let swal: any;
+import * as Enums from '../../providers/enums';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -38,7 +39,7 @@ export class PayTACheckoutPage {
   hideDetail = true;
   payMethod='';
   tableOpening: TableOpening;
-  orderType: string = 'TakeAway';
+  orderType: string = Enums.orderType.TakeAway;
   promotionalCode:any;
   discountAmmount: number = 0;
   isBooking : boolean;
@@ -59,6 +60,9 @@ export class PayTACheckoutPage {
               this.bookingDate = this.navParams.get('orderDate');
               this.tableOpening = navParams.get('tableOpening');
               this.user = userProvider.getCurrentUser();
+              enum orderType{
+
+              }
               this.calculateTotalToPay();
               this.isBooking = this.navParams.get('isBooking');
               this.bookingProvider.getBookingNumber(this.navParams.get('bookingRef')).then( e => this.bookingId = e);
@@ -118,9 +122,9 @@ export class PayTACheckoutPage {
     // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
     this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening)
     .then((resp) => {
-      let orderType = "Reserva"
+      let orderType = Enums.orderType.Reserva;
       if(!this.isBooking){
-        orderType = "TakeAway"
+        orderType = Enums.orderType.TakeAway;
       }
     this.orderProvider.add(this.cart.stores,"", this.takeAwayOpening.id, orderType , this.takeAwayOpening.takeAwayHour,  this.bookingId, this.bookingDate, this.takeAwayOpening.userName)
     })
