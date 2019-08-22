@@ -17,6 +17,10 @@ export class CommonCodeProvider {
 
   }
 
+  capitalize(string){
+    return string.charAt(0).toUpperCase() + string.slice(1);
+  }
+
   checkIfTodayIsClosedDayCalendar(store){
     let now = moment();
     let dif;

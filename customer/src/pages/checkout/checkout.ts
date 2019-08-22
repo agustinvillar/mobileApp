@@ -10,6 +10,7 @@ import { OrderProvider } from "../../providers/order/order";
 import { CartProvider } from "../../providers/cart/cart";
 import Swal from 'sweetalert2'
 import { StoreProvider } from '../../providers/store/store';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 declare let swal: any;
 
 /*
@@ -109,7 +110,8 @@ export class CheckoutPage {
       }
       if(items){
         if(items.length>1){
-          itemMessage = items[0][0].name +" y "+(items.length-1)+" items mas";
+          
+          itemMessage =  items[0][0].name+" y "+(items.length-1)+" items mas";
         }else{
           itemMessage = items[0][0].name+"";
         }

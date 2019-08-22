@@ -10,6 +10,7 @@ import moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { OrderProvider } from '../order/order';
 import { ActivityLog } from '../../models/activityLog';
+import { CommonCodeProvider } from '../commonCode/commonCode';
 
 @Injectable()
 export class TableProvider {
@@ -24,7 +25,9 @@ export class TableProvider {
   currentTableFamily: TableOpeningFamily;
   
 
-  constructor(public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events, public orderProvider: OrderProvider) {
+  constructor(public afs: AngularFirestore, public storeProvider: StoreProvider, 
+    public events: Events, public orderProvider: OrderProvider,
+    public commonCodeProvider:CommonCodeProvider) {
 
   }
 
@@ -347,7 +350,7 @@ export class TableProvider {
         let closed = true;
         let changeHost = false;
         let mom = moment();
-        let name = tableOpening.userName?tableOpening.userName:' un usuario'
+        let name = tableOpening.userName?this.commonCodeProvider.capitalize(tableOpening.userName):' un usuario'
         tableFamiliArray[0].totalToPay = 0;
         if (tableFamiliArray.length == 1) {
           if(tableFamiliArray[0].hostUserId == tableOpening.userId && tableFamiliArray[0].tableOpenings.length>1 
