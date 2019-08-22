@@ -356,7 +356,7 @@ export class TableProvider {
           if(tableFamiliArray[0].hostUserId == tableOpening.userId && tableFamiliArray[0].tableOpenings.length>1 
             && tableOpening.closed){
             changeHost = true;
-          }top
+          }
           for (let to of tableFamiliArray[0].tableOpenings) {
             name = tableOpening.userName?this.commonCodeProvider.capitalize(to.userName):' un usuario';
             if (to.tableOpeningId == tableOpening.id) {
