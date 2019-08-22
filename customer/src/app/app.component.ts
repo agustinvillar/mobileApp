@@ -132,10 +132,8 @@ export class MyApp {
             this.userProvider.initProviders(authData);
             this.userProvider.getCurrent().subscribe(user => {
               if (user) {
-                if (this.isLoggedIn == false) {
                   // set current user
                   this.menuCtrl.swipeEnable(true);
-                  this.isLoggedIn = true;
                   try {
                     this.msgService.initializeFirebase(user.id);
                   } catch (error) {
@@ -160,19 +158,12 @@ export class MyApp {
                     });
                     this.logout();
                   }
-                } else {
-                  if(this.firstLoad){
-                    this.firstLoad = false;
-                    this.nav.setRoot(HomePage);
-                  }
-                  this.checkDatabase();
-                }
+                
                 if (user.notificationsEnabled) {
                   this.subNoti();
                 } else {
                   this.unSubNoti();
                 }
-
               } else {
                 this.logout();
               }
