@@ -350,32 +350,34 @@ export class TableProvider {
         let closed = true;
         let changeHost = false;
         let mom = moment();
-        let name = tableOpening.userName?this.commonCodeProvider.capitalize(tableOpening.userName):' un usuario'
+        let name;
         tableFamiliArray[0].totalToPay = 0;
         if (tableFamiliArray.length == 1) {
           if(tableFamiliArray[0].hostUserId == tableOpening.userId && tableFamiliArray[0].tableOpenings.length>1 
             && tableOpening.closed){
             changeHost = true;
-          }
-          if(tableOpening.closed){
-            tableFamiliArray[0].activeGuestQuantity--;
-            tableFamiliArray[0].activityLog.push({
-              date:Date.now(),
-              message:mom.format('HH:mm') + ' '+name+ ' ha abonado y cerrado la mesa',
-              type:"paidLeft"
-            });
-          }else{
-            tableFamiliArray[0].activityLog.push({
-              date:Date.now(),
-              message:mom.format('HH:mm') + ' '+name+ ' ha ordenado un/a '+itemMessage,
-              type:"newOrder"
-            });
-          }
+          }top
           for (let to of tableFamiliArray[0].tableOpenings) {
+            name = tableOpening.userName?this.commonCodeProvider.capitalize(to.userName):' un usuario';
             if (to.tableOpeningId == tableOpening.id) {
               if(tableOpening.closed && !to.closed){
                 to.closed = true;
                 tableFamiliArray[0].newUser = false;
+                tableFamiliArray[0].activeGuestQuantity--;
+                if(!tableFamiliArray[0].activityLog){
+                  tableFamiliArray[0].activityLog = new Array<ActivityLog>();
+                }
+                tableFamiliArray[0].activityLog.push({
+                  date:Date.now(),
+                  message:mom.format('HH:mm') + ' '+name+ ' ha abonado y cerrado la mesa',
+                  type:"paidLeft"
+                });
+              }else{
+                tableFamiliArray[0].activityLog.push({
+                  date:Date.now(),
+                  message:mom.format('HH:mm') + ' '+name+ ' ha ordenado un/a '+itemMessage,
+                  type:"newOrder"
+                });
               }
                 to.totalToPay += totalToPay;
             }
