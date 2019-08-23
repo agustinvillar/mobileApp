@@ -18,7 +18,7 @@ export class ShareTablePage {
   public tableOpeningFamily: TableOpeningFamily;
 
   constructor(public nav: NavController, public tableProvider: TableProvider, public events: Events) {
-    tableProvider.getTableFamilyOpenFromUser()
+    
     this.events.subscribe('FoundTableFamily', (res) => {
       this.tableOpeningFamily = res;
       if(this.tableOpeningFamily){

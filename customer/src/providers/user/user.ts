@@ -147,7 +147,7 @@ export class UserProvider {
     this.offerCuponProvider.init();
     this.cartProvider.init(authData.uid);
     this.orderProvider.init(authData.uid);
-    this.tableProvider.init(authData.uid,authData.displayName);
+    this.tableProvider.init(authData);
     this.takeAwayProvider.init(authData.uid);
     this.paymentProvider.init(authData.uid);
     this.notificationUserProvider.init(authData.uid);

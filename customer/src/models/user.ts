@@ -17,6 +17,7 @@ export class User {
   mailSubscriptionEnabled?: boolean;
   notificationsEnabled?: boolean;
   emailVerified?: boolean;
+  currentFamilyOpened?:string;
   constructor() {
   }
 }

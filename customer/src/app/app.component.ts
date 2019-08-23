@@ -187,22 +187,18 @@ export class MyApp {
   }
 
   checkTableOpeningFamily(){
-    this.tableProvider.getTableFamilyOpenFromUser();
     this.events.subscribe('FoundTableFamily', (tableFamily) => {
+      debugger;
       if(tableFamily && tableFamily!=null){
         this.tableOpeningFamily = tableFamily;
-        this.tableProvider.getTableFamilyFromId(this.tableOpeningFamily.id).subscribe(res => {
-          if(res.closed){
-            this.tableProvider.setCurrentTableOpeningFamily(null);
-            this.nav.setRoot(HomePage);
-          }
-        });
+        if(!this.tableOpeningFamily.closed){
+          this.nav.setRoot(HomePage);
+        }
         this.events.unsubscribe('FoundTableFamily');
       }else{
         this.nav.setRoot(HomePage);
       }
-  });
-   
+    });
   }
 
   checkDatabase(){

@@ -1,14 +1,6 @@
 import { Injectable } from '@angular/core';
 import moment from 'moment';
-declare let swal: any;
 
-
-/*
-  Generated class for the ChatProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class CommonCodeProvider {
 
@@ -88,8 +80,5 @@ export class CommonCodeProvider {
     
     return (resultOpen> 0 && resultEnd >0) || (resultOpen2 > 0 && resultEnd2 > 0);
   }
-
-
-
   
 }

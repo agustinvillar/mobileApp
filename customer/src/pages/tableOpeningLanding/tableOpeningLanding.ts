@@ -42,7 +42,6 @@ export class TableOpeningLandingPage {
   store: any;
   tableNumber: any;
   host:boolean;
-  firstLoad:boolean;
   tableOpened : TableOpening;
   tableOpeningsHost: Array<TableOpening>;
   ordersToPay: Array<Order>;
@@ -63,58 +62,46 @@ export class TableOpeningLandingPage {
                 this.tableOpened = this.navParasm.get('tableOpening');
                 this.user = userProvider.getCurrentUser();
                 this.user.hasTableOpened = true;
-                this.firstLoad = true;
                 this.host =false;
                 userProvider.update(this.user);
                 this.loading = this.loadingCtrl.create({
                   content: 'Cargando Mesa...'
                 });
                 this.loading.present();
-            
-            
+    
                 this.tableOpeningFamily=tableProvider.getCurrentTableOpeningFamily();
                 if(this.loading !=null){
                   this.loading.dismiss();
                   this.loading = null;
                 }
                 if(this.tableOpeningFamily && this.tableOpeningFamily!=null){
-                  this.evaluateTableFamilyAndSubscribeOrders();
-                }else{
-                    tableProvider.getTableFamilyOpenFromUser();
-                    events.subscribe('FoundTableFamily', (tableFamily) => {
-                      if(tableFamily && tableFamily!=null){
-                        this.tableOpeningFamily = tableFamily;
-                        this.evaluateTableFamilyAndSubscribeOrders();
-                        this.orderProvider.getOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.tableOpened.orders= ordersToPay);
-                        this.events.unsubscribe('FoundTableFamily');
-                      }else{
-                        this.nav.setRoot(HomePage);
-                      }
-                  });
+                  events.subscribe('FoundTableFamily', (tableFamily) => {
+                    debugger;
+                    if(tableFamily && tableFamily!=null){
+                      this.tableOpeningFamily = tableFamily;
+                      this.evaluateTableFamilyAndSubscribeOrders();
+                      this.orderProvider.getOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.tableOpened.orders= ordersToPay);
+                      this.events.unsubscribe('FoundTableFamily');
+                    }else{
+                      this.nav.setRoot(HomePage);
+                    }
+                });
                 }
   }
 
   evaluateTableFamilyAndSubscribeOrders(){
-    this.tableProvider.subscribeToCurrentTableOpeningFamily().subscribe( res =>{
-      if(res){
-        this.tableOpeningFamily=res;
-        this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
-        if(this.host && this.tableOpeningFamily.newUser){
-          this.tableOpeningFamily.newUser = false;
-          this.tableProvider.updateTableOpeningFamily(this.tableOpeningFamily);
-          Swal({
-            title: '¡Nuevo invitado en tu mesa!',
-            type: 'info',
-            showCloseButton: true,
-            focusConfirm: false,
-            confirmButtonText:'OK',
-            confirmButtonColor: '#f14c13',
-          });
-        }
-       
-      }
-      this.firstLoad = false;
-    });
+    this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
+    if(this.host && this.tableOpeningFamily.newUser){
+      this.tableOpeningFamily.newUser = false;
+      Swal({
+        title: '¡Nuevo invitado en tu mesa!',
+        type: 'info',
+        showCloseButton: true,
+        focusConfirm: false,
+        confirmButtonText:'OK',
+        confirmButtonColor: '#f14c13',
+      });
+    }
   }
 
   shareTableQR(){
