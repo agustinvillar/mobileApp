@@ -110,6 +110,7 @@ export class HomePage {
   filterCeliac:boolean = false;
   filterDiabetic:boolean = false;
   filterHyper:boolean = false;
+  filterPromotion: boolean = false;
   filterCategories:boolean = false;
   filterSingleCategory:boolean = false;
   filterCount: number = 0;
@@ -140,6 +141,8 @@ export class HomePage {
   diabeticfilterButtonTextColor : string = '#ffffff';
   hypertensefilterButtonColor : string = '#ffa07a';
   hypertensefilterButtonTextColor : string = '#ffffff';
+  promotionfilterButtonColor: string = '#ffa07a';
+  promotionfilterButtonTextColor: string = '#ffffff';
   restaurantfilterButtonColor : string = '#ffa07a';
   restaurantfilterButtonTextColor : string = '#ffffff';
   noStoresInList: boolean = false;
@@ -693,6 +696,16 @@ export class HomePage {
           return (store.isHyperTense);
         });
       }
+      
+      OrderByPromotion(){
+        this.promotionfilterButtonColor = "#ffffff";
+        this.promotionfilterButtonTextColor = "#ffa07a";
+        this.storesInList = this.storesInList.filter((store) =>{
+          if(store.hasActivePromotions){
+            return store.promotions
+          }
+        });
+      }
 
       filterByPriceRange(){
         this.storesInList = this.storesInList.filter((store) => {
@@ -745,6 +758,7 @@ export class HomePage {
         this.filterHyper= false;
         this.favoritesFilter = false;
         this.filterName = false;
+        this.filterPromotion = false;
         this.filterPrice = false;
         this.priceRange = {
           upper:2500,
@@ -817,6 +831,9 @@ export class HomePage {
            this.filterHyper = !this.filterHyper;
           
             break; 
+          }
+          case "promotion": {
+            this.filterPromotion = !this.filterPromotion;
           } 
        } 
       }
@@ -881,6 +898,10 @@ export class HomePage {
           this.onlyTakeAway();
             this.filterCount++;
         }
+        if(this.filterPromotion){
+          this.OrderByPromotion();
+            this.filterCount++;
+        }
       }
       
 
@@ -905,6 +926,8 @@ export class HomePage {
         this.OpenfilterButtonTextColor  = "#ffffff";
         this.AvailablefilterButtonColor = "#ffa07a";
         this.AvailablefilterButtonTextColor  = "#ffffff";
+        this.promotionfilterButtonColor = "#ffa07a";
+        this.promotionfilterButtonTextColor = "#ffffff";
 
       }
 
