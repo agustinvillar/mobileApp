@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, Events } from 'ionic-angular';
+import { NavController, Events, NavParams } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { TableProvider } from '../../providers/table/table';
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
@@ -16,23 +16,21 @@ import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLand
 })
 export class ShareTablePage {
   public tableOpeningFamily: TableOpeningFamily;
+  private shortCode: string;
+  private qrCode: string;
 
-  constructor(public nav: NavController, public tableProvider: TableProvider, public events: Events) {
-    
-    this.events.subscribe('FoundTableFamily', (res) => {
-      this.tableOpeningFamily = res;
+  constructor(public nav: NavController, public tableProvider: TableProvider, public navParams: NavParams,) {
+
+      this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
       if(this.tableOpeningFamily){
-        this.tableOpeningFamily.qrCode =  btoa(this.tableOpeningFamily.id +"_"+ this.tableOpeningFamily.tableNumberId+"_"+true);
-        this.tableOpeningFamily.shortCode = (Math.floor(Math.random()*900) + 100).toString();
-        tableProvider.updateTableOpeningFamily(this.tableOpeningFamily);
+        let id = this.tableProvider.getCurrentFamilyOpenedId();
+        this.qrCode =  btoa(id +"_"+ this.tableOpeningFamily.tableNumberId+"_"+true);
+        this.shortCode = (Math.floor(Math.random()*900) + 100).toString();
+        tableProvider.addCodeToFamily(this.shortCode,this.qrCode);
       }else{
         this.nav.setRoot(TableOpeningLandingPage);
       }
-      this.events.unsubscribe('FoundTableFamily');
-    });
-   
     }
-   
   }
   
  

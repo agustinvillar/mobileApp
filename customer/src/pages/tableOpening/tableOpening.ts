@@ -209,14 +209,13 @@ export class TableOpeningPage {
         this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
         this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null).then( res => {
           this.tableProvider.returnTableFamByHost(this.userId).take(1).subscribe( f =>{
-            debugger;
             this.tableProvider.updateCurrentFamily(f[0].id);
+            this.tableProvider.setId(f[0].id);
             this.tableProvider.setCurrentTableOpeningFamily(f[0]);
-            this.events.publish("FoundTableFamily", f);
+            this.events.publish('FoundTableFamily',f[0]);
+            this.storeProvider.updateTableNotification(this.store, this.currentTable.numberId);
           });
         })
-        this.storeProvider.updateTableNotification(this.store, this.currentTable.numberId);
-        this.nav.setRoot(TableOpeningLandingPage, { store: this.store, tableOpening: tableOpening, tableOpeningFamily: this.tableProvider.getCurrentTableOpeningFamily });
       })
     },
       err => {

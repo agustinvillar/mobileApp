@@ -33,6 +33,7 @@ export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
   private currentUser: User;
+  private loggedIn:boolean;
   public hasTakeAwayOpened: boolean;
   public takeAway: boolean;
   users: Observable<User[]>;
@@ -56,6 +57,13 @@ export class UserProvider {
       });
     });
   }
+  isLoggedIn(){
+    return this.loggedIn;
+  }
+
+  setLoggedIn(){
+    this.loggedIn = true;
+  }
 
   isEmailUsed(email){
     return this.afAuth.auth.fetchSignInMethodsForEmail(email);
@@ -67,6 +75,7 @@ export class UserProvider {
 
   logout() {
     this.destroyProviders();
+    this.loggedIn = true;
     return this.afAuth.auth.signOut();
   }
 

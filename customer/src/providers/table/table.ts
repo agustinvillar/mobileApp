@@ -43,22 +43,10 @@ export class TableProvider {
     this.userName = authData.displayName;
     this.tableOpeningCollection = this.afs.collection<TableOpening>('tableOpenings',
       ref => ref.where('userId', '==', this.userId));
-    this.getCurrent().subscribe(usu =>{
-      if(usu.currentFamilyOpened && usu.currentFamilyOpened!=""){
-        this.id = usu.currentFamilyOpened;
-        this.getTableFamilyFromId(usu.currentFamilyOpened).subscribe(tf =>{
-          if(!tf.closed){
-            this.currentTableFamily = tf;
-            this.currentTableFamily.id = this.id;
-            this.events.publish("FoundTableFamily", this.currentTableFamily);
-          }else{
-            this.currentTableFamily = null;
-            this.id = "";
-            this.updateCurrentFamily("");
-          }
-        });
-      }
-    });
+  }
+
+  getCurrentFamilyOpenedId(){
+    return this.id;
   }
 
   getCurrent() {
@@ -124,20 +112,6 @@ export class TableProvider {
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
 
-  getThisUsersTableOpeningInFamily() {
-    for (let tableOpening of this.currentTableFamily.tableOpenings) {
-      if (tableOpening.userId == this.userId && !tableOpening.closed) {
-        this.getCurrentTableOpeningById(tableOpening.tableOpeningId).subscribe(tOpening => {
-          this.orderProvider.getOrdersForTable(tOpening).subscribe(ordersToPay => {
-            tOpening.orders = ordersToPay;
-            this.currentTableOpening = tOpening;
-            this.events.publish("FoundCurrentTableOpening", this.currentTableOpening);
-          });
-        });
-      }
-    }
-  }
-
   getCurrentTableOpening() {
     return this.currentTableOpening;
   }
@@ -153,6 +127,9 @@ export class TableProvider {
     return this.currentTableFamily;
   }
 
+  getTfId(){
+    return this.id;
+  }
 
   getFields(input, field1, field2) {
     var output = [];
@@ -161,8 +138,6 @@ export class TableProvider {
     output.push(input[i][field2]);
     return output;
   }
-
-
 
   getTableByCode(numberId: number, storeId: string, tableOpeningFamily: TableOpeningFamily) {
     this.setCurrentTableOpeningFamily(tableOpeningFamily);
@@ -249,8 +224,6 @@ export class TableProvider {
     let table = this.storeProvider.findTableInStoreById(tableOpening.tableNumber);
     if (table) {
       if (tableOpeningFamily != null) {
-        tableOpeningFamily = this.getTableFamilyFromId(tableOpeningFamily.id).take(1).subscribe(res => {
-          tableOpeningFamily = res;
           tableOpeningFamily.waiterNeeded = false;
           tableOpeningFamily.tableOpenings[tableOpeningFamily.tableOpenings.length] =
             { tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, userName: tableOpening.userName, totalToPay: 0 };
@@ -270,10 +243,10 @@ export class TableProvider {
             message: mom.format('HH:mm') + ' ' + name + ' se ha unido a la mesa',
             type: "newUser"
           });
-          this.updateCurrentFamily(tableOpeningFamily.id);
+          this.setId(tableOpeningFamily.id);
           this.setCurrentTableOpeningFamily(tableOpeningFamily);
           this.updateTableOpeningFamily(tableOpeningFamily);
-        });
+
 
       } else {
         let tableOpenings = [{ tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, totalToPay: 0, userName: tableOpening.userName }];
@@ -299,7 +272,6 @@ export class TableProvider {
   }
 
   returnTableFamByHost(userId){
-    debugger;
     this.tableFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
     ref => ref.where('closed', '==', false).where('hostUserId', '==', userId).orderBy('createdAt', 'desc'));
   return this.tableFamilyCollection.snapshotChanges().map(actions => {
@@ -314,7 +286,7 @@ export class TableProvider {
 
   private returnAllOpenedTableFamily() {
     this.tableFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
-      ref => ref.where('closed', '==', false).orderBy('createdAt', 'desc'));
+      ref => ref.where('closed', '==', false));
     return this.tableFamilyCollection.snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as TableOpeningFamily;
@@ -357,6 +329,10 @@ export class TableProvider {
     this.updateTableFamilyWithTableOpening(tableOpening, null, totalToPay, itemMessage);
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
+  }
+
+  setId(id){
+    this.id = id;
   }
 
   updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store, totalToPay: number, itemMessage: string) {
@@ -419,6 +395,7 @@ export class TableProvider {
           } else {
             this.setCurrentTableOpeningFamily(tableFamiliArray[0]);
           }
+          tableFamiliArray[0].updatedAt = Date.now();
           let data = JSON.parse(JSON.stringify(tableFamiliArray[0]));
           return this.afs.doc('tableOpeningFamily/' + tableFamiliArray[0].id).update(data);
         }
@@ -429,5 +406,26 @@ export class TableProvider {
   updateTableOpeningFamily(tableOpeningFamily: TableOpeningFamily) {
     let data = JSON.parse(JSON.stringify(tableOpeningFamily));
     return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
+  }
+
+  addCodeToFamily(code, qr) {
+    return this.afs.doc('tableOpeningFamily/' + this.id).update({
+      shortCode:code,
+      qrCode:qr,
+    });
+  }
+
+  getThisUsersTableOpeningInFamily() {
+    for (let tableOpening of this.currentTableFamily.tableOpenings) {
+      if (tableOpening.userId == this.userId && !tableOpening.closed) {
+        this.getCurrentTableOpeningById(tableOpening.tableOpeningId).take(1).subscribe(tOpening => {
+          this.orderProvider.getOrdersForTable(tOpening).subscribe(ordersToPay => {
+            tOpening.orders = ordersToPay;
+            this.currentTableOpening = tOpening;
+            this.events.publish("FoundCurrentTableOpening", this.currentTableOpening);
+          });
+        });
+      }
+    }
   }
 }
