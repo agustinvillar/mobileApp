@@ -14,6 +14,7 @@ import { Geolocation} from '@ionic-native/geolocation';
 import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
 declare let swal: any;
+import * as moment from 'moment';
 import { Store } from '../../models/store';
 declare var google: any;
 
@@ -30,6 +31,7 @@ export class AboutPage {
   store: Store;
   cart: Cart;
   isOpen : boolean = true;
+  today: string;
   canIopen: boolean = false;
   hideElLugar : boolean = true;
   hideFoods: boolean = true;
@@ -47,6 +49,7 @@ export class AboutPage {
     public cartProvider: CartProvider, public userProvider: UserProvider
     ,public commonCodeProvider:CommonCodeProvider, private events:Events) {
       this.store = this.navParams.get('store');
+      this.today = moment(moment.now()).format("DD [de] MMM");
       this.events.subscribe("restoUpdate", (res)=> {
         if(res.id == this.store.id){
           this.store = res; 
