@@ -259,7 +259,7 @@ export class BookingCreationPage {
           }
         }
         this.bookingHours = this.bookingHours.filter( e => {
-          return this.bookingsProvider.getIfTimeFits(this.store,e.hour,res[0]);
+          return this.bookingsProvider.getIfTimeFits(this.store,e.hour,res[0],false);
         });
         if(this.bookingHours.length==0){
           this.bookingListFlag = false;
@@ -345,8 +345,8 @@ export class BookingCreationPage {
             return t.get(documentReference.ref)
               .then(doc => {
                  const calendar = doc.data();
-                 if(this.bookingsProvider.getIfTimeFits(store,time,calendar)){
-                  let intervals = this.bookingsProvider.getIntervalsToUpdate(store, time, calendar);
+                 if(this.bookingsProvider.getIfTimeFits(store,time,calendar,false)){
+                  let intervals = this.bookingsProvider.getIntervalsToUpdate(store, time, calendar,false);
 
                   if(intervals){
                       t.update(documentReference.ref, {
