@@ -204,7 +204,7 @@ export class TableOpeningPage {
           }
         });
     }).then(res => {
-      let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), calendar);
+      let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), calendar,false);
         this.bookingProvider.updateCalendarIntervals(calendar, intervals);
         this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
         this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null);
@@ -236,7 +236,7 @@ export class TableOpeningPage {
     let month = date.month()+1;
     this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.customerNumber).take(1).subscribe(cal => {
       if(cal[0]){
-        let fits = this.bookingProvider.getIfTimeFits(store, date.format("HH:mm"), cal[0]);
+        let fits = this.bookingProvider.getIfTimeFits(store, date.format("HH:mm"), cal[0],false);
         if (fits) {
           let now = moment();
           let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
