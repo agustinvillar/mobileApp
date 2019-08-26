@@ -46,7 +46,7 @@
 
           <div *ngFor="let promotions of store.promotions">
             <div *ngIf="promotions.length > 0 ||promotions.date == today ">
-          <ion-chip>
+          <ion-chip (click)="showPromotionModal(promotions)">
             <ion-icon name="flame" color="primary"></ion-icon>
             <ion-label style="color: white;">{{ promotions.title }}</ion-label>
           </ion-chip>

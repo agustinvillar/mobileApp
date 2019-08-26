@@ -66,6 +66,7 @@ import { TableOpeningPage } from '../pages/tableOpening/tableOpening';
 import { CheckoutLandingPage } from '../pages/checkoutLanding/checkoutLanding';
 import { PayTACheckoutPage } from '../pages/payTACheckout/payTACheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
+import { PromotionmodalPage } from '../pages/promotionmodal/promotionmodal';
 import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
 import { CreditCardAddPage } from '../pages/creditCardAdd/creditCardAdd';
 import { StoreMapPage } from '../pages/storeMap/storeMap';
@@ -150,6 +151,7 @@ export const firebaseConfig = {
     MapPage,
     HomePage,
     HelpPage,
+    PromotionmodalPage,
     HelpTakeAwayPage,
     HelpEatOnArrival,
     HomeSelectorPage,
@@ -215,6 +217,7 @@ export const firebaseConfig = {
     BookingCreationPage,
     BookingCreationLandingPage,
     TableOpeningPage,
+    PromotionmodalPage,
     StoreMapPage,
     CategoriesPage,
     CheckoutLandingPage,
