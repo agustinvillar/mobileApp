@@ -9,22 +9,27 @@
 
     <!-- Logo -->
     <div class=logo-back>
-        <img src="./assets/img/logo-morfi-SINBAJADA-1024x1024-03.png" alt="">
-      </div>   
+      <img src="./assets/img/logo-morfi-SINBAJADA-1024x1024-03.png" alt="">
+    </div>
 
     <div>
-      <button ion-button block color="fb-color"  (click)="loginWithFacebook()">
-        <span><ion-icon name="logo-facebook"></ion-icon> &nbsp;&nbsp;Facebook</span>
+      <button ion-button block color="fb-color" (click)="loginWithFacebook()">
+        <span>
+          <ion-icon name="logo-facebook"></ion-icon> &nbsp;&nbsp;Facebook
+        </span>
       </button>
-      <button ion-button block color="gg-color"  (click)="loginWithGoogle()">
-        <span ><ion-icon name="logo-google"></ion-icon> &nbsp;&nbsp;Google</span>
+      <button ion-button block color="gg-color" (click)="loginWithGoogle()">
+        <span>
+          <ion-icon name="logo-google"></ion-icon> &nbsp;&nbsp;Google
+        </span>
       </button>
 
       <p text-center ion-text color="primary">O</p>
 
-      <button ion-button block color="primary" outline (click)="loginWithMail()">
-        Iniciar Sesión con Mail
+      <button ion-button block color="primary" outline (click)="loginWithPhone()">
+        Iniciar Sesión con Teléfono
       </button>
+      <ion-label *ngIf="this.status">{{this.statusStr}}</ion-label>
     </div>
 
 

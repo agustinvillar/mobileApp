@@ -1,9 +1,13 @@
 import { Component } from '@angular/core';
 import { NavController, MenuController } from 'ionic-angular';
 import { RegisterPage } from "../register/register";
-import { LoginWithMailPage } from "../loginWithMail/loginWithMail";
 import { UserProvider } from "../../providers/user/user";
+import { facebook } from '../../app/app.module';
+declare var AccountKit;
 
+export enum AccountKitStatus {
+  PARTIALLY_AUTHENTICATED, NOT_AUTHENTICATED, BAD_PARAMS
+}
 /*
  Generated class for the LoginPage page.
 
@@ -17,10 +21,19 @@ import { UserProvider } from "../../providers/user/user";
 export class LoginPage {
   email: any;
   password: any;
+  status: AccountKitStatus;
+  statusStr: string;
 
   constructor(public nav: NavController, public userProvider: UserProvider,
-              private menuCtrl: MenuController) {
-                this.menuCtrl.swipeEnable(false);
+    private menuCtrl: MenuController) {
+    this.menuCtrl.swipeEnable(false);
+  }
+  ngOnInit() {
+    try {
+      AccountKit.init(facebook);
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   // go to register page
@@ -29,8 +42,25 @@ export class LoginPage {
   }
 
   // login and go to home page
-  loginWithMail() {
-    this.nav.setRoot(LoginWithMailPage);
+  loginWithPhone() {
+    AccountKit.login('PHONE', { countryCode: '+598', phoneNumber: '' }, (response) => {
+
+      console.log(response);
+
+      if (response.status === "PARTIALLY_AUTHENTICATED") {
+        this.status = AccountKitStatus.PARTIALLY_AUTHENTICATED;
+        this.statusStr = "AUTENTICADO";
+      }
+      else if (response.status === "NOT_AUTHENTICATED") {
+        this.status = AccountKitStatus.NOT_AUTHENTICATED;
+        this.statusStr = "NO AUTENTICADO";
+
+      }
+      else if (response.status === "BAD_PARAMS") {
+        this.status = AccountKitStatus.BAD_PARAMS;
+        this.statusStr = "ERROR EN PARAMETROS";
+      }
+    });
   }
 
   // login with facebook

@@ -6,9 +6,9 @@ import { LoadingProvider } from "../../providers/loading/loading";
 import { LoginPage } from "../login/login";
 import { RegisterPage } from "../register/register";
 import Swal from 'sweetalert2'
-import { HomePage } from '../home/home';
 import { SettingsProvider } from '../../providers/settings/settings';
-
+import { facebook } from '../../app/app.module';
+declare var AccountKit;
 /*
  Generated class for the LoginPage page.
 
@@ -20,26 +20,28 @@ import { SettingsProvider } from '../../providers/settings/settings';
   templateUrl: 'loginWithMail.html'
 })
 export class LoginWithMailPage {
+  phone: string;
   email: any;
   password: any;
-  loginForm : FormGroup;
+  loginForm: FormGroup;
+  phones: string[];
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
-              public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder : FormBuilder,
-              public settingsProvider: SettingsProvider) {
-                this.menuCtrl.swipeEnable(false);
-                let emailRexExp : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-                this.loginForm = formBuilder.group({
-                  'email' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(emailRexExp)])),
-                  'password' : new FormControl('', Validators.required)
-                });
+    public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder: FormBuilder,
+    public settingsProvider: SettingsProvider) {
+
+    this.menuCtrl.swipeEnable(false);
+    let phoneRegEx: RegExp = /^09[1-9][0-9]{6}$/;
+    this.loginForm = formBuilder.group({
+      'phone': new FormControl('', Validators.compose([Validators.required, Validators.pattern(phoneRegEx)])),
+    });
   }
 
-  isControlOk(name : string, typeError : string){
+  isControlOk(name: string, typeError: string) {
     let frmControl: AbstractControl = this.loginForm.get(name);
     return !frmControl.hasError(typeError);
   }
-  wasTouched(name : string){
+  wasTouched(name: string) {
     let frmControl: AbstractControl = this.loginForm.get(name);
     return frmControl.touched;
   }
@@ -47,20 +49,20 @@ export class LoginWithMailPage {
   register() {
     this.nav.setRoot(RegisterPage);
   }
-  forgotPassword(){
-    if(this.email){
+  forgotPassword() {
+    if (this.email) {
       let flag = false;
       this.userProvider.isEmailUsed(this.email).then(() => {
         Swal({
           title: '¿Solicitar cambio de contraseña?',
           type: 'question',
-          html:'<br><br><div class="swalButtonContainer"><button id="btnforgotPasswordCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-          '<button id="btnforgotPasswordOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ok' + '</button><br></div>',
+          html: '<br><br><div class="swalButtonContainer"><button id="btnforgotPasswordCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+            '<button id="btnforgotPasswordOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ok' + '</button><br></div>',
           showCancelButton: false,
           showConfirmButton: false,
         });
         let btn = document.getElementById("btnforgotPasswordOk");
-        btn.addEventListener("click", (e:Event) => {
+        btn.addEventListener("click", (e: Event) => {
           Swal.close();
           this.userProvider.forgotPassword(this.email);
           Swal({
@@ -69,31 +71,31 @@ export class LoginWithMailPage {
             showConfirmButton: false,
             timer: 1200
           });
-        this.nav.setRoot(LoginPage);
+          this.nav.setRoot(LoginPage);
         });
         let btn2 = document.getElementById("btnforgotPasswordCancel");
-        btn2.addEventListener("click", (e:Event) =>  Swal.close());
+        btn2.addEventListener("click", (e: Event) => Swal.close());
 
-      }).catch(() =>  {
+      }).catch(() => {
         Swal({
           title: 'El email no esta registrado',
-          html: "¿Desea crear una cuenta nueva?"+
-          '<br><br><div class="swalButtonContainer"><button id="btnNewAccCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-          '<button id="btnNewAccOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear cuenta' + '</button><br></div>',
+          html: "¿Desea crear una cuenta nueva?" +
+            '<br><br><div class="swalButtonContainer"><button id="btnNewAccCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+            '<button id="btnNewAccOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear cuenta' + '</button><br></div>',
           type: 'warning',
           showCancelButton: false,
           showConfirmButton: false,
         });
 
         let btn = document.getElementById("btnNewAccOk");
-        btn.addEventListener("click", (e:Event) => {
+        btn.addEventListener("click", (e: Event) => {
           Swal.close();
           this.nav.setRoot(RegisterPage);
         });
         let btn2 = document.getElementById("btnNewAccCancel");
-        btn2.addEventListener("click", (e:Event) =>  Swal.close());
+        btn2.addEventListener("click", (e: Event) => Swal.close());
       });
-    }else{
+    } else {
       Swal({
         title: 'Ingrese su correo por favor.',
         type: 'warning',
@@ -105,15 +107,22 @@ export class LoginWithMailPage {
       });
     }
   }
-  validateForm(){
+  validateForm() {
     let controls = this.loginForm.controls;
-    if(this.loginForm.valid){
-      this.email = controls.email.value;
-      this.password = controls.password.value;
-    }else if(!controls.email.valid){
-      throw "El email no es válido";
-    }else if(!controls.password.valid){
-      throw "Ingrese su contraseña";
+
+    // if (this.loginForm.valid) {
+    //   this.email = controls.email.value;
+    //   this.password = controls.password.value;
+    // } else if (!controls.email.valid) {
+    //   throw "El email no es válido";
+    // } else if (!controls.password.valid) {
+    //   throw "Ingrese su contraseña";
+    // }
+
+    if (this.loginForm.valid) {
+      this.phone = controls.phone.value;
+    } else if (!controls.phone.valid) {
+      throw "Número de teléfono no es correcto";
     }
   }
   // login and go to home page
@@ -127,24 +136,55 @@ export class LoginWithMailPage {
       });
       return alert.present();
     }
-    if(this.settingsProvider.getServerStatus()){
-      this.loadingProvider.present('Ingresando...');
-      this.userProvider.login(this.email, this.password).subscribe(authData => {
-        this.loadingProvider.dismiss();
-      }, error => {
-        this.loadingProvider.dismiss();
-        let alert = this.alertCtrl.create({
-          message: "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.",
-          buttons: ['OK']
-        });
-        alert.present();
-      });
-    }else{
-      this.databaseError();
+
+    // this.smsLogin();
+
+    // if (this.settingsProvider.getServerStatus()) {
+    //   this.loadingProvider.present('Ingresando...');
+    //   this.userProvider.login(this.email, this.password).subscribe(authData => {
+    //     this.loadingProvider.dismiss();
+    //   }, error => {
+    //     this.loadingProvider.dismiss();
+    //     let alert = this.alertCtrl.create({
+    //       message: "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.",
+    //       buttons: ['OK']
+    //     });
+    //     alert.present();
+    //   });
+    // } else {
+    //   this.databaseError();
+    // }
+
+  }
+  // login callback Facebook
+  loginCallback(response) {
+
+    console.log(response);
+
+    if (response.status === "PARTIALLY_AUTHENTICATED") {
+      var code = response.code;
+      var csrf = response.state;
+      // Send code to server to exchange for access token
+    }
+    else if (response.status === "NOT_AUTHENTICATED") {
+      // handle authentication failure
+    }
+    else if (response.status === "BAD_PARAMS") {
+      // handle bad parameters
     }
   }
 
-  databaseError(){
+  // phone form submission handler
+  // smsLogin() {
+
+  //   let countryCode = '+598';
+  //   let phoneNumber = this.phone;
+
+  //   AccountKit.login('PHONE', { countryCode: countryCode, phoneNumber: phoneNumber }, (response) => {
+  //     console.log(response);
+  //   });
+  // }
+  databaseError() {
     Swal({
       type: 'info',
       title: 'Problema con Base de Datos',

@@ -10,8 +10,7 @@ import { IonicStorageModule } from '@ionic/storage';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
-import { HttpClientModule, HttpClient } from '@angular/common/http';
-// import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
+import { HttpClientModule } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BrMaskerModule } from 'brmasker-ionic-3';
 
@@ -25,8 +24,6 @@ import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
-
-
 
 // import providers
 import { PaymentProvider } from "../providers/payment/payment";
@@ -47,7 +44,7 @@ import { NotificationProvider } from "../providers/notification/notification";
 import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
-import {CommonCodeProvider } from '../providers/commonCode/commonCode';
+import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 
 // import pages
@@ -106,18 +103,25 @@ import { ModalGuestsPage } from '../pages/modalGuests/modalGuests';
 import { Network } from '@ionic-native/network/';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 
-
 // end import pages
 
 // AF2 Settings
 export const firebaseConfig = {
   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-    authDomain: "comemosya.firebaseapp.com",
-    databaseURL: "https://comemosya.firebaseio.com",
-    projectId: "comemosya",
-    storageBucket: "comemosya.appspot.com",
-    messagingSenderId: "713407117701"
+  authDomain: "comemosya.firebaseapp.com",
+  databaseURL: "https://comemosya.firebaseio.com",
+  projectId: "comemosya",
+  storageBucket: "comemosya.appspot.com",
+  messagingSenderId: "713407117701"
 };
+export const facebook = {
+  appId: '2055496108092505',
+  state: 'menoo', //CSRF
+  version: 'v1.1',
+  fbAppEventsEnabled: true,
+  debug: true,
+  display: 'modal'
+}
 
 @NgModule({
   declarations: [
@@ -186,19 +190,18 @@ export const firebaseConfig = {
       backButtonIcon: 'ios-arrow-back',
       iconMode: 'md',
       swipeBackEnabled: true
-     }),
+    }),
     AngularFireModule.initializeApp(firebaseConfig),
     SweetAlert2Module.forRoot(),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireAuthModule,
-    MultiPickerModule ,
+    MultiPickerModule,
     NgxQRCodeModule,
     CalendarModule,
     ReactiveFormsModule,
     BrMaskerModule,
-
-    // CardModule,
     IonicStorageModule.forRoot()
+    // CardModule,
     // CloudModule.forRoot(cloudSettings)
   ],
   bootstrap: [IonicApp],

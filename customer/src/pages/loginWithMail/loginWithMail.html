@@ -9,27 +9,30 @@
 
     <!-- Logo -->
     <div class=logo-back>
-        <img src="./assets/img/logo-morfi-SINBAJADA-1024x1024-03.png" alt="">
-      </div>  
+      <img src="./assets/img/logo-morfi-SINBAJADA-1024x1024-03.png" alt="">
+    </div>
     <!-- Login form -->
     <ion-list class="list-form" color="primary" padding [formGroup]="loginForm">
 
+      <div *ngFor="let item of phones">{{item}}</div>
+
       <ion-item color="primary">
-        <ion-label color="primary" floating>Email</ion-label>
-        <ion-input type="email" formControlName="email"></ion-input>
+        <ion-label color="primary" floating>Teléfono</ion-label>
+        <ion-input type="number" formControlName="phone"></ion-input>
       </ion-item>
-      <ion-label class="msgError" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">Email es requerido</ion-label>
-      <ion-label class="msgError" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un Email válido</ion-label>
-      <ion-item>
+      <!-- <ion-label class="msgError" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">Email es requerido</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un Email válido</ion-label> -->
+      <!-- <ion-item>
         <ion-label color="primary" floating>Contraseña</ion-label>
         <ion-input type="password" formControlName="password" ></ion-input>
-      </ion-item>
-      <ion-label class="msgError" *ngIf="!isControlOk('password', 'required') && wasTouched('password')">Password es requerida</ion-label>
+      </ion-item> -->
+      <!-- <ion-label class="msgError" *ngIf="!isControlOk('password', 'required') && wasTouched('password')">Password es
+        requerida</ion-label> -->
 
     </ion-list>
 
     <div style="margin-top: 50px;">
-      <button ion-button block outline color="primary" (click)="login()">
+      <button ion-button block outline color="primary" (click)='login()'>
         Iniciar Sesión
       </button>
 
@@ -39,5 +42,6 @@
     <div text-center margin-top>
       <span ion-text color="primary" (click)="backToLogin()">Volver</span>
     </div>
+
   </div>
 </ion-content>
