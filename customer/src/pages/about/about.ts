@@ -329,7 +329,7 @@ giveOptions(store){
         this.hideServices = !this.hideServices;
       }
       showPromotionModal(promotion){
-        let modal = this.modalCtrl.create(PromotionmodalPage, {promotion: promotion}, {cssClass:'orderModal'});
+        let modal = this.modalCtrl.create(PromotionmodalPage, {promotion: promotion}, {cssClass:'promotionModal'});
         modal.present();
       }
 }
