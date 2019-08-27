@@ -303,7 +303,7 @@ export class TableOpeningLandingPage {
     let day = date.date();
     let month = date.month() + 1;
     this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, this.tableOpeningFamily.guestQuantity).take(1).subscribe(cal => {
-      let intervals = this.bookingProvider.getIntervalsToCancel(this.store, moment(this.tableOpened.openedAt).format("HH:mm"), cal[0]);
+      let intervals = this.bookingProvider.getIntervalsToCancel(this.store, moment(this.tableOpeningFamily.openedAt,"DD-MM-YYYY HH:mm").format("HH:mm"), cal[0]);
       this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
     });
   }
