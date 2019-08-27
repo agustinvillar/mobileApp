@@ -223,6 +223,7 @@ export class TableOpeningLandingPage {
       if (result.value) {
         this.cancelPendingOrders();
         this.cancelIntervalsForOpening();
+        this.tableProvider.setTableFree(this.store,this.tableOpeningFamily.tableNumberId);
         this.nav.setRoot(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
       }
     });
@@ -289,6 +290,7 @@ export class TableOpeningLandingPage {
           this.cancelPendingOrders();
         }
         this.cancelIntervalsForOpening();
+        this.tableProvider.setTableFree(this.store,this.tableOpeningFamily.tableNumberId);
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })
       })
       .catch((err) => {

@@ -306,6 +306,8 @@ export class TableProvider {
 
   setTableFree(store: Store, tableNumber: number) {
     store.tables[tableNumber - 1].isBusy = false;
+    store.tables[tableNumber - 1].hasMovement  = false;
+    store.tables[tableNumber - 1].hasWaiter = false;
     return this.afs.doc('stores/' + store.id).update(store).
       then((x) => this.storeProvider.setStoreAvailabilityFromTable(store));
   }
