@@ -159,7 +159,7 @@
 
             <div class="strong" margin-top><ion-icon name="cash" color="primary">  </ion-icon>&nbsp;  Métodos de Pago</div>
             <div class="text-about" *ngFor="let pay of store.payMethods">{{ pay}}</div>
-            <div *ngIf="store.promotions.length > 0">
+            <div *ngIf="store.hasActivePromotions">
             <div class="strong" margin-top><ion-icon name="flame" color="primary">  </ion-icon>&nbsp;  Descuentos</div>
             <div *ngFor="let promotions of store.promotions">
             <div class="text-about" *ngIf="promotions.date == today">{{ promotions.title}}</div>
