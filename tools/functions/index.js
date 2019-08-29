@@ -504,18 +504,6 @@ exports.tableFamilyUpdate = functions.firestore.document('tableOpeningFamily/{ta
   const previousValue = event.data.previous.data();
   var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.storeId);
 
-  if(original.closed){
-    var tableDocRef = admin.firestore().collection('stores').doc(original.storeId);
-    tableDocRef.get().then(store => {
-         let tables = store.data().tables;
-         tables[original.tableNumberId-1].isBusy = false;
-         tables[original.tableNumberId-1].hasMovement = false;
-         tables[original.tableNumberId-1].hasWaiter = false;
-         tableDocRef.update({tables:tables, updatedAt: Date.now()});
-    });
-  }
-  
-
   if(previousValue && !previousValue.waiterNeeded && original.waiterNeeded){
 
     notificationBadgesDocRef.get().then(doc => {
