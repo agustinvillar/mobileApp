@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, Events } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events, Toast } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -14,6 +14,7 @@ declare let swal: any;
 
 // import provider
 import { UserProvider } from "../providers/user/user";
+import { BehaviorSubject } from "rxjs/Rx";
 import { MessagingProvider } from "../providers/messagingProvider";
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
 
@@ -36,6 +37,10 @@ import { timeInterval } from 'rxjs/operator/timeInterval';
 import { FirebaseDatabase } from '@firebase/database-types';
 import { providerDef } from '@angular/core/src/view';
 import { AngularFireAuth } from 'angularfire2/auth';
+import { TableProvider } from '../providers/table/table';
+import { TableOpeningFamily } from '../models/tableOpeningFamily';
+import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
+import { Network } from '@ionic-native/network';
 // end import pages
 
 @Component({
@@ -50,10 +55,14 @@ export class MyApp {
   nav: any;
   notiSubcriber: any;
   isShowing: boolean;
+  public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
+  private connectionToast: Toast;
+  private subscribedToNetworkStatus: boolean = false;
   firstLoad: boolean;
   prevOrder: any;
   isLoggedIn: boolean;
   serverStatus: boolean;
+  tableOpeningFamily:TableOpeningFamily;
 
   public pages = [
     {
@@ -104,15 +113,15 @@ export class MyApp {
 
   constructor(public platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public alertCtrl: AlertController,
     public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
-    public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase,
+    public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase, private network: Network,
 
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
-    public settingsProvider: SettingsProvider, public storage: Storage) {
+    public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider:TableProvider) {
     platform.ready().then(() => {
+      this.setSubscriptions();
       this.isLoggedIn = false;
       statusBar.styleDefault();
       splashScreen.hide();
-
       // check for auth status
       this.isShowing = false;
       this.firstLoad = true;
@@ -123,10 +132,8 @@ export class MyApp {
             this.userProvider.initProviders(authData);
             this.userProvider.getCurrent().subscribe(user => {
               if (user) {
-                if (this.isLoggedIn == false) {
                   // set current user
                   this.menuCtrl.swipeEnable(true);
-                  this.isLoggedIn = true;
                   try {
                     this.msgService.initializeFirebase(user.id);
                   } catch (error) {
@@ -137,6 +144,7 @@ export class MyApp {
                     user.emailVerified = true;
                     this.userProvider.update(user);
                     this.userProvider.setCurrentUser(user);
+                    this.checkTableOpeningFamily();
                     this.nav.setRoot(HomeSelectorPage);
                     this.checkDatabase();
                   }
@@ -150,19 +158,12 @@ export class MyApp {
                     });
                     this.logout();
                   }
-                } else {
-                  if(this.firstLoad){
-                    this.firstLoad = false;
-                    this.nav.setRoot(HomePage);
-                  }
-                  this.checkDatabase();
-                }
+                
                 if (user.notificationsEnabled) {
                   this.subNoti();
                 } else {
                   this.unSubNoti();
                 }
-
               } else {
                 this.logout();
               }
@@ -181,6 +182,28 @@ export class MyApp {
       this.user = userphoto
     });
   }
+  ionViewWillEnter(){
+    this.menuCtrl.swipeEnable(true);
+  }
+
+  checkTableOpeningFamily(){
+    this.tableProvider.getTableFamilyOpenFromUser();
+    this.events.subscribe('FoundTableFamily', (tableFamily) => {
+      if(tableFamily && tableFamily!=null){
+        this.tableOpeningFamily = tableFamily;
+        this.tableProvider.getTableFamilyFromId(this.tableOpeningFamily.id).subscribe(res => {
+          if(res.closed){
+            this.tableProvider.setCurrentTableOpeningFamily(null);
+            this.nav.setRoot(HomePage);
+          }
+        });
+        this.events.unsubscribe('FoundTableFamily');
+      }else{
+        this.nav.setRoot(HomePage);
+      }
+  });
+   
+  }
 
   checkDatabase(){
     this.events.subscribe('status', (serverstatus) => {
@@ -194,6 +217,30 @@ export class MyApp {
       }
     });
   }
+  public setSubscriptions() {
+    if (!this.subscribedToNetworkStatus && this.platform.is("cordova")) {
+      this.subscribedToNetworkStatus = true;
+
+      if ("none" === this.network.type) {
+        this.nav.setRoot(NetworkunavailablePage);
+      }
+
+      this.network.onConnect().subscribe((val) => {
+        this.connected.next(true);
+        this.nav.setRoot(HomePage);
+        // console.log("Network onConnect", val);
+      });
+      this.network.onchange().subscribe((val) => {
+        // console.log("Network onchange", val);
+      });
+      this.network.onDisconnect().subscribe((val) => {
+        this.connected.next(false);
+        this.nav.setRoot(NetworkunavailablePage);
+      });
+    }
+  
+  }
+
   databaseError(){
     Swal({
       type: 'info',

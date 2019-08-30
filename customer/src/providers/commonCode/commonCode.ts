@@ -52,6 +52,7 @@ export class CommonCodeProvider {
   }
 
   checkifCurrentTimeIsBeforeRestaurantMarginTime(store){
+    if(store.open24Hours) return true;
     var rightNow = moment();
     rightNow = moment(rightNow, "HH:mm");
     var endTime = moment(store.closes, "hh:mm");

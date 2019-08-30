@@ -180,7 +180,7 @@ export class TableProvider {
   }
 
   getTableFamilyOpenFromUser() {
-    this.returnAllOpenedTableFamily().take(1).subscribe(tablesFamily => {
+    this.returnAllOpenedTableFamily().subscribe(tablesFamily => {
       for (let table of tablesFamily) {
         for (let opening of table.tableOpenings) {
           if (this.userId == opening.userId && !opening.closed) {
@@ -261,6 +261,7 @@ export class TableProvider {
           openedAt: tableOpening.openedAt,
           hostUserId: tableOpening.userId,
           createdAt: Date.now(),
+          updatedAt:Date.now(),
           tableNumberId: tableOpening.tableNumber,
           totalToPay: 0,
           tableOpenings: data,

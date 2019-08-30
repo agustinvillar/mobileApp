@@ -10,10 +10,10 @@ import { IonicStorageModule } from '@ionic/storage';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
-import { HttpClientModule, HttpClient } from '@angular/common/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BrMaskerModule } from 'brmasker-ionic-3';
+import { HttpClientModule} from '@angular/common/http';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -103,6 +103,8 @@ import { ModalReceiptsPage } from '../pages/modalReceipts/modalReceipts';
 import { ModalReceiptDetailsPage } from '../pages/modalReceiptDetails/modalReceiptDetails';
 import { SettingsProvider } from '../providers/settings/settings';
 import { ModalGuestsPage } from '../pages/modalGuests/modalGuests';
+import { Network } from '@ionic-native/network/';
+import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 
 
 // end import pages
@@ -126,6 +128,7 @@ export const firebaseConfig = {
     CartPage,
     ModalOrderPage,
     SelectBookingPage,
+    NetworkunavailablePage,
     BookingOpeningPage,
     BookingCreationPage,
     BookingCreationLandingPage,
@@ -193,7 +196,7 @@ export const firebaseConfig = {
     CalendarModule,
     ReactiveFormsModule,
     BrMaskerModule,
-
+    HttpClientModule,
     // CardModule,
     IonicStorageModule.forRoot()
     // CloudModule.forRoot(cloudSettings)
@@ -204,6 +207,7 @@ export const firebaseConfig = {
     AboutPage,
     ModalOrderPage,
     AboutTAPage,
+    NetworkunavailablePage,
     AddressPage,
     CartPage,
     SelectBookingPage,
@@ -256,6 +260,7 @@ export const firebaseConfig = {
   providers: [
     StatusBar,
     SplashScreen,
+    Network,
     NewCategoryProvider,
     CategoryProvider,
     CategoryStoreProvider,

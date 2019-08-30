@@ -89,10 +89,12 @@ export class BookingProvider {
     let now = moment();
     let orders = [];
     let bookingDateFormatted =  moment(bookingDate.dateObj, moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+    let bookingDateHour = moment(bookingDateFormatted +" "+  bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
+
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
         return this.afs.collection<Bookings>('bookings').add({
           userId: this.userId,
-          bookingDate: bookingDateFormatted,
+          bookingDate: bookingDateHour,
           bookingHour: bookingHour,
           bookingNumber: this.randomise(10000, 99999),
           guestQuantity: Number(guestQuantity),
@@ -173,9 +175,13 @@ export class BookingProvider {
     if(store.open24Hours){
        return this.generateIntervalArray("00:00","23:59",15);
     }else{
-       this.generateIntervalArray(store.open, store.closes, 15);
+      var endTime = moment(store.closes, "HH:mm");
+      var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
+       this.generateIntervalArray(store.open, maxTime.format("HH:mm"), 15);
        this.firstArrayLenght = this.intervals.length;
         if(store.secondShift){
+            endTime = moment(store.secondCloses, "HH:mm");
+            maxTime = endTime.subtract(store.openTableMargin, 'minutes');
             this.generateIntervalArray(store.secondOpen, store.secondCloses, 15);
         }
     }  
@@ -224,6 +230,7 @@ export class BookingProvider {
       }
       return cal.intervals;
     }
+    return false;
   }
 
   getIntervalsToCancel(store:Store,time,cal){
@@ -241,6 +248,7 @@ export class BookingProvider {
       }
       return cal.intervals;
     }
+    return false;
   }
   getIfTimeFits(store,time,cal){
     this.calculateIntervals(store);
@@ -259,7 +267,7 @@ export class BookingProvider {
       }
       return true;
     }
-    return true;
+    return false;
   }
   
 
@@ -334,9 +342,11 @@ export class BookingProvider {
   }
 
   updateCalendarIntervals(calendar, intervals){
-    return  this.afs.doc<BookingsCalendar>('bookingsCalendar/' + calendar.id).update({
-      intervals:intervals,
-    })
+    if(intervals){
+      return  this.afs.doc<BookingsCalendar>('bookingsCalendar/' + calendar.id).update({
+        intervals:intervals,
+      })
+    }
   }
 
 

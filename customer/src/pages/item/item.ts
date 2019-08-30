@@ -45,15 +45,16 @@ export class ItemPage {
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
               public cartProvider: CartProvider,private selector: WheelSelector) {
     this.item = navParams.get('item');
+    console.log(this.item);
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.categoryPicture = navParams.get('categoryPicture');
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
 
-    if (this.item.images.length == 0){
-      this.item.thumbnail = this.categoryPicture;
-    }
+    // if (this.item.images.length == 0){
+    //   this.item.thumbnail = this.categoryPicture;
+    // }
   }
 
 

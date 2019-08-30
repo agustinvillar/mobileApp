@@ -7,6 +7,7 @@ export class TableOpeningFamily {
   closed?:boolean;
   hostUserId?:string;
   createdAt?:number;
+  updatedAt?:number;
   openedAt?: string;
   closedAt?: string;
   guestQuantity?: number;
