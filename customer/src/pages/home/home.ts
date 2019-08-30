@@ -67,6 +67,7 @@ export class HomePage {
   totalHour: any;
   store: Store;
   storename: any;
+  today: string;
   time: any;
   eating: any;
   staturord: any;
@@ -162,6 +163,7 @@ export class HomePage {
         content: 'Cargando usuario ...'
       });
       loading.present();
+      this.today = moment(moment.now()).format("DD [de] MMM");
 
       //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
       this.staticStoreProvider = storeProvider;
@@ -702,7 +704,11 @@ export class HomePage {
         this.promotionfilterButtonTextColor = "#ffa07a";
         this.storesInList = this.storesInList.filter((store) =>{
           if(store.hasActivePromotions){
-            return store.promotions
+            for(let i=0; i<store.promotions.length; i++){
+              if(store.promotions[i].date == this.today){
+                return store.promotions[i];
+              }
+            }
           }
         });
       }
