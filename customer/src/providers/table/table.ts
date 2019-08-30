@@ -247,8 +247,6 @@ export class TableProvider {
         this.setId(tableOpeningFamily.id);
         this.setCurrentTableOpeningFamily(tableOpeningFamily);
         this.updateTableOpeningFamily(tableOpeningFamily);
-
-
       } else {
         let tableOpenings = [{ tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, totalToPay: 0, userName: tableOpening.userName }];
         data = JSON.parse(JSON.stringify(tableOpenings));
