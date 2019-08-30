@@ -19,7 +19,6 @@ import { MessagingProvider } from "../providers/messagingProvider";
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
 
 // import pages
-import { HomePage } from '../pages/home/home';
 import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
 import { CartPage } from '../pages/cart/cart';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
@@ -41,6 +40,7 @@ import { TableProvider } from '../providers/table/table';
 import { TableOpeningFamily } from '../models/tableOpeningFamily';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 import { Network } from '@ionic-native/network';
+import { LandingPage } from '../pages/landing/landing';
 // end import pages
 
 @Component({
@@ -194,12 +194,12 @@ export class MyApp {
         this.tableProvider.getTableFamilyFromId(this.tableOpeningFamily.id).subscribe(res => {
           if(res.closed){
             this.tableProvider.setCurrentTableOpeningFamily(null);
-            this.nav.setRoot(HomePage);
+            this.nav.setRoot(LandingPage);
           }
         });
         this.events.unsubscribe('FoundTableFamily');
       }else{
-        this.nav.setRoot(HomePage);
+        this.nav.setRoot(LandingPage);
       }
   });
    
@@ -227,7 +227,7 @@ export class MyApp {
 
       this.network.onConnect().subscribe((val) => {
         this.connected.next(true);
-        this.nav.setRoot(HomePage);
+        this.nav.setRoot(LandingPage);
         // console.log("Network onConnect", val);
       });
       this.network.onchange().subscribe((val) => {
