@@ -191,7 +191,6 @@ export class TableOpeningLandingPage {
   checkIfPendingOrders(tableOpening: TableOpening) {
     tableOpening.orders = [];
     this.orderProvider.getOrdersForTable(tableOpening).then((to) => {
-      debugger;
       tableOpening = to;
       if (tableOpening.orders && tableOpening.orders.length > 0) {
         for (let i = 0; i < tableOpening.orders.length; i++) {
