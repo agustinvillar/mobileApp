@@ -51,7 +51,6 @@ export class TableOpeningLandingPage {
   currentFamilyPeopleCount: number;
   loading: any;
 
-
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events,
@@ -75,7 +74,7 @@ export class TableOpeningLandingPage {
     }
     if (this.tableOpeningFamily && this.tableOpeningFamily != null) {
       this.evaluateTableFamilyAndSubscribeOrders();
-      this.orderProvider.getOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.tableOpened.orders = ordersToPay);
+
     } else {
       this.nav.setRoot(HomePage);
     }
@@ -92,6 +91,7 @@ export class TableOpeningLandingPage {
         this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
         if (this.host && this.tableOpeningFamily.newUser) {
           this.tableOpeningFamily.newUser = false;
+          this.tableProvider.updateTableOpeningFamilyNoNewUser();
           Swal({
             title: '¡Nuevo invitado en tu mesa!',
             type: 'info',
@@ -189,9 +189,11 @@ export class TableOpeningLandingPage {
     })
   }
   checkIfPendingOrders(tableOpening: TableOpening) {
-    this.orderProvider.getOrdersForTable(tableOpening).take(1).subscribe((orders) => {
-      tableOpening.orders = orders;
-      if (orders && orders.length > 0) {
+    tableOpening.orders = [];
+    this.orderProvider.getOrdersForTable(tableOpening).then((to) => {
+      debugger;
+      tableOpening = to;
+      if (tableOpening.orders && tableOpening.orders.length > 0) {
         for (let i = 0; i < tableOpening.orders.length; i++) {
           if (tableOpening.orders[i].status != "servido") {
             this.countNotServed++;
@@ -223,20 +225,22 @@ export class TableOpeningLandingPage {
       if (result.value) {
         this.cancelPendingOrders();
         this.cancelIntervalsForOpening();
-        this.tableProvider.setTableFree(this.store,this.tableOpeningFamily.tableNumberId);
         this.nav.setRoot(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
       }
     });
   }
 
-  async cancelPendingOrders() {
-    for (let order of this.tableOpened.orders) {
-      if (order.status != "servido") {
-        this.tableOpened.totalToPay -= order.total;
-        await this.orderProvider.updateStatus(order.id, "cancelado");
+   cancelPendingOrders() {
+     this.tableOpened.orders = [];
+    this.orderProvider.getOrdersForTable(this.tableOpened).then(res => {
+      for (let order of this.tableOpened.orders) {
+        if (order.status != "servido") {
+          this.tableOpened.totalToPay -= order.total;
+          this.orderProvider.updateStatus(order.id, "cancelado");
+        }
       }
-    }
-    this.tableProvider.setTableOpeningTotalToPay(this.tableOpened, 0);
+      this.tableProvider.setTableOpeningTotalToPay(this.tableOpened, 0);
+    });
   }
 
   presentNoConsumptionSwal(orders) {
@@ -290,7 +294,6 @@ export class TableOpeningLandingPage {
           this.cancelPendingOrders();
         }
         this.cancelIntervalsForOpening();
-        this.tableProvider.setTableFree(this.store,this.tableOpeningFamily.tableNumberId);
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })
       })
       .catch((err) => {
