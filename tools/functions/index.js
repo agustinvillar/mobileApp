@@ -39,7 +39,7 @@ const mailTransport = nodemailer.createTransport({
     pass: gmailPassword
   },
 });
-const APP_NAME = 'Morfi';
+const APP_NAME = 'Menoo';
 
 
 // Thumbnail size
