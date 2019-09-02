@@ -705,7 +705,7 @@ export class HomePage {
         this.storesInList = this.storesInList.filter((store) =>{
           if(store.hasActivePromotions){
             for(let i=0; i<store.promotions.length; i++){
-              if(store.promotions[i].date == this.today){
+              if(moment(store.promotions[i].dateFrom.i).isSameOrAfter(moment(moment.now())) && moment(moment.now()).isSameOrBefore(moment(store.promotions[i].dateTo.i))){
                 return store.promotions[i];
               }
             }
