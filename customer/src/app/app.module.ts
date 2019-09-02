@@ -102,6 +102,7 @@ import { SettingsProvider } from '../providers/settings/settings';
 import { ModalGuestsPage } from '../pages/modalGuests/modalGuests';
 import { Network } from '@ionic-native/network/';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
+import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 
 // end import pages
 
@@ -290,6 +291,7 @@ export const facebook = {
     BarcodeScanner,
     Firebase,
     SettingsProvider,
+    InAppBrowser
     /* import services */
   ]
 })
