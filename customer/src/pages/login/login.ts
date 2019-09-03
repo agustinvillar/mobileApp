@@ -44,7 +44,7 @@ export class LoginPage {
 
   // login and go to home page
   loginWithPhone() {
-    this.iab.create('https://www.accountkit.com/v1.1/dialog/sms_login/?app_id=2055496108092505&country_code=%2B1&debug=true&display=popup&enable_sms=true&fb_app_events_enabled=true&locale=en_US&logging_ref=f186919ff55565&origin=null&redirect=http%3A%2F%2Flocalhost%3A8100%2F&sdk=web&state=menoo&test_sms_with_infobip=false');
+    const browser = this.iab.create('http://menoo.us-east-1.elasticbeanstalk.com/');
     // AccountKit.login('PHONE', { countryCode: '+598', phoneNumber: '' }, (response) => {
 
     //   console.log(response);
