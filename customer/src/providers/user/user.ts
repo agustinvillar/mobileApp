@@ -113,7 +113,7 @@ export class UserProvider {
           Swal({
             type: 'success',
             title: 'Cuenta Creada',
-            text: 'Revisa tu dirección de correo para validar tu cuenta Morfi',
+            text: 'Revisa tu dirección de correo para validar tu cuenta Menoo',
             showConfirmButton: false,
             timer: 1200
           });

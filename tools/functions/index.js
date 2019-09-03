@@ -39,7 +39,7 @@ const mailTransport = nodemailer.createTransport({
     pass: gmailPassword
   },
 });
-const APP_NAME = 'Morfi';
+const APP_NAME = 'Menoo';
 
 
 // Thumbnail size
@@ -558,9 +558,9 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const restaurant = orders[0].store.name;
   const time = original.paymentDate;
   const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/logo-morfi-1024x1024-01.png?alt=media&token=d976729a-b258-418f-9981-9fd544cb94bc";
-  const logoLink = "https://www.morfi.com.uy/"
+  const logoLink = "https://www.menoo.com.uy/"
   const color ="#E94F1D";
-  var header = `¡${displayName}, gracias por utilizar Morfi!`;
+  var header = `¡${displayName}, gracias por utilizar Menoo!`;
   var detail = `Aqui esta la factura generada por la orden en: ${restaurant} el ${time}`;
   var tableCol1 =  ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
   var tableCol12 =  ` <tr> <td left="5px" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 24px;">`;
@@ -659,12 +659,12 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       from: `${APP_NAME} <noreply@firebase.com>`,
       to: email,
     };
-    var footerText = "Éste correo es autogenerado, por favor no responder. Por cualquier consulta, comuníquese a info@morfi.com.uy";
+    var footerText = "Éste correo es autogenerado, por favor no responder. Por cualquier consulta, comuníquese a info@menoo.com.uy";
     var line1 = "Por más info, visitanos!";
-    var line2 = "Morfi ® 2019";
+    var line2 = "Menoo ® 2019";
     var line3 = "Pza Independencia 831 of. 306, +598 2904 4928";
     body += `</table></div></td> </tr><tr> <td align="center" bgcolor=${color} style="padding: 24px;"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"> <p style="margin: 0;">${footerText}</p> </td> </tr> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"><p style="margin: 0;">${line1}<br>${line2}<br>${line3}</p></td> </tr> </table> </td> </tr> </table></body>`;
-    mailOptions.subject = 'Recibo de tu compra por Morfi!';
+    mailOptions.subject = 'Recibo de tu compra por Menoo!';
     mailOptions.html = body;
 
     return mailTransport.sendMail(mailOptions);
