@@ -37,6 +37,11 @@ Ionic pages and navigation.
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : StarfilterButtonTextColor}">Destacados</ion-label>
     </ion-chip>
 
+    <ion-chip [ngStyle]="{'background-color': promotionfilterButtonColor, 'color' : promotionfilterButtonTextColor}" (click)="evaluateFilters('promotion')">
+        <ion-icon name="flame" [ngStyle]="{'background-color': promotionfilterButtonColor, 'color' : promotionfilterButtonTextColor}"></ion-icon>
+        <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : promotionfilterButtonTextColor}">Descuentos</ion-label>
+      </ion-chip>
+
     <ion-chip [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}" (click)="evaluateFilters('open')">
       <ion-icon name="time" [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : OpenfilterButtonTextColor}" >Abiertos</ion-label>

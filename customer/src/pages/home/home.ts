@@ -67,6 +67,7 @@ export class HomePage {
   totalHour: any;
   store: Store;
   storename: any;
+  today: string;
   time: any;
   eating: any;
   staturord: any;
@@ -110,6 +111,7 @@ export class HomePage {
   filterCeliac:boolean = false;
   filterDiabetic:boolean = false;
   filterHyper:boolean = false;
+  filterPromotion: boolean = false;
   filterCategories:boolean = false;
   filterSingleCategory:boolean = false;
   filterCount: number = 0;
@@ -140,6 +142,8 @@ export class HomePage {
   diabeticfilterButtonTextColor : string = '#ffffff';
   hypertensefilterButtonColor : string = '#ffa07a';
   hypertensefilterButtonTextColor : string = '#ffffff';
+  promotionfilterButtonColor: string = '#ffa07a';
+  promotionfilterButtonTextColor: string = '#ffffff';
   restaurantfilterButtonColor : string = '#ffa07a';
   restaurantfilterButtonTextColor : string = '#ffffff';
   noStoresInList: boolean = false;
@@ -159,6 +163,7 @@ export class HomePage {
         content: 'Cargando usuario ...'
       });
       loading.present();
+      this.today = moment(moment.now()).format("DD [de] MMM");
 
       //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
       this.staticStoreProvider = storeProvider;
@@ -679,6 +684,20 @@ export class HomePage {
           return (store.isHyperTense);
         });
       }
+      
+      OrderByPromotion(){
+        this.promotionfilterButtonColor = "#ffffff";
+        this.promotionfilterButtonTextColor = "#ffa07a";
+        this.storesInList = this.storesInList.filter((store) =>{
+          if(store.hasActivePromotions){
+            for(let i=0; i<store.promotions.length; i++){
+              if(moment(store.promotions[i].dateFrom.i).isSameOrAfter(moment(moment.now())) && moment(moment.now()).isSameOrBefore(moment(store.promotions[i].dateTo.i))){
+                return store.promotions[i];
+              }
+            }
+          }
+        });
+      }
 
       filterByPriceRange(){
         this.storesInList = this.storesInList.filter((store) => {
@@ -731,6 +750,7 @@ export class HomePage {
         this.filterHyper= false;
         this.favoritesFilter = false;
         this.filterName = false;
+        this.filterPromotion = false;
         this.filterPrice = false;
         this.priceRange = {
           upper:2500,
@@ -803,6 +823,9 @@ export class HomePage {
            this.filterHyper = !this.filterHyper;
           
             break; 
+          }
+          case "promotion": {
+            this.filterPromotion = !this.filterPromotion;
           } 
        } 
       }
@@ -867,6 +890,10 @@ export class HomePage {
           this.onlyTakeAway();
             this.filterCount++;
         }
+        if(this.filterPromotion){
+          this.OrderByPromotion();
+            this.filterCount++;
+        }
       }
       
 
@@ -891,6 +918,8 @@ export class HomePage {
         this.OpenfilterButtonTextColor  = "#ffffff";
         this.AvailablefilterButtonColor = "#ffa07a";
         this.AvailablefilterButtonTextColor  = "#ffffff";
+        this.promotionfilterButtonColor = "#ffa07a";
+        this.promotionfilterButtonTextColor = "#ffffff";
 
       }
 
