@@ -9,6 +9,8 @@ import { TableProvider } from "../../providers/table/table";
 import { OrderProvider } from "../../providers/order/order";
 import { CartProvider } from "../../providers/cart/cart";
 import Swal from 'sweetalert2'
+import { StoreProvider } from '../../providers/store/store';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 declare let swal: any;
 
 /*
@@ -35,7 +37,8 @@ export class CheckoutPage {
   extrasSeleccionados?:Array<Extra>;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public orderProvider: OrderProvider, public tableProvider: TableProvider,public cartProvider:CartProvider) {
+              public orderProvider: OrderProvider, public tableProvider: TableProvider,
+              public cartProvider:CartProvider, public storeProvider:StoreProvider) {
     this.cart = navParasm.get('cart');
     this.store = navParasm.get('store');
     this.orderTotal = navParasm.get('orderTotal');
@@ -99,8 +102,24 @@ export class CheckoutPage {
     try{ 
       this.address = ""+this.tableOpening.tableNumber;
       totalToPay += Number(this.cart.total);
+      let items =[];
+      let itemMessage = "";
+      for (let i in this.cart.stores) {
+        if (this.cart.stores[i] && this.cart.stores[i].items && this.cart.stores[i].items.length) {
+          items.push(this.cart.stores[i].items);
+        }
+      }
+      if(items){
+        if(items.length>1){
+          
+          itemMessage =  items[0][0].name+" y "+(items.length-1)+" items mas";
+        }else{
+          itemMessage = items[0][0].name+"";
+        }
+      }
       this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName);
-      this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay);
+      this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage);
+      this.storeProvider.updateTableNotification(this.store, this.address);
     }catch(err){
     }
     Swal({

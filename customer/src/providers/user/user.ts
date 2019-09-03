@@ -33,6 +33,7 @@ export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
   private currentUser: User;
+  private loggedIn:boolean;
   public hasTakeAwayOpened: boolean;
   public takeAway: boolean;
   users: Observable<User[]>;
@@ -56,6 +57,13 @@ export class UserProvider {
       });
     });
   }
+  isLoggedIn(){
+    return this.loggedIn;
+  }
+
+  setLoggedIn(){
+    this.loggedIn = true;
+  }
 
   isEmailUsed(email){
     return this.afAuth.auth.fetchSignInMethodsForEmail(email);
@@ -67,6 +75,7 @@ export class UserProvider {
 
   logout() {
     this.destroyProviders();
+    this.loggedIn = true;
     return this.afAuth.auth.signOut();
   }
 
@@ -104,7 +113,7 @@ export class UserProvider {
           Swal({
             type: 'success',
             title: 'Cuenta Creada',
-            text: 'Revisa tu dirección de correo para validar tu cuenta Morfi',
+            text: 'Revisa tu dirección de correo para validar tu cuenta Menoo',
             showConfirmButton: false,
             timer: 1200
           });
@@ -147,7 +156,7 @@ export class UserProvider {
     this.offerCuponProvider.init();
     this.cartProvider.init(authData.uid);
     this.orderProvider.init(authData.uid);
-    this.tableProvider.init(authData.uid,authData.displayName);
+    this.tableProvider.init(authData);
     this.takeAwayProvider.init(authData.uid);
     this.paymentProvider.init(authData.uid);
     this.notificationUserProvider.init(authData.uid);

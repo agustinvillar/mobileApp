@@ -166,21 +166,7 @@ export class HomePage {
       this.user = userProvider.getCurrentUser();
       this.loadClosedOpenStatusForRestos();
       this.getCurrentOrder2();
-        //Agarrar el table openingn y despues mandar al langing page
-        let openedTableFamily = tableProvider.getCurrentTableOpeningFamily();
-        if (openedTableFamily){
-            loading.dismiss();
-          if(openedTableFamily!=null){
-            tableProvider.getThisUsersTableOpeningInFamily();
-              this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
-                if (openedTable != undefined && openedTable != null){
-                this.storeProvider.getStore(openedTable.storeId);
-                this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable, tableOpeningFamily: openedTableFamily});
-                }
-                this.events.unsubscribe('FoundCurrentTableOpening');
-              });
-          }
-        }
+
           loading.dismiss();
 
           this.geolocation.getCurrentPosition().then((resp) => {
@@ -909,9 +895,10 @@ export class HomePage {
       }
 
      scanCode(){
- this.events.subscribe('foundTableToOpenQR', (table) => {
+      this.events.subscribe('foundTableToOpenQR', (table) => {
         if(table && table!=null){
           this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+          this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
            if(table.isBusy && this.tableOpeningFamily==null){
             Swal({
               type: 'warning',

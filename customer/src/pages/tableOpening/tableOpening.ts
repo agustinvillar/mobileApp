@@ -207,8 +207,15 @@ export class TableOpeningPage {
       let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), calendar);
         this.bookingProvider.updateCalendarIntervals(calendar, intervals);
         this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
-        this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null);
-        this.nav.setRoot(TableOpeningLandingPage, { store: this.store, tableOpening: tableOpening, tableOpeningFamily: this.tableProvider.getCurrentTableOpeningFamily });
+        this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null).then( res => {
+          this.tableProvider.returnTableFamByHost(this.userId).take(1).subscribe( f =>{
+            this.tableProvider.updateCurrentFamily(f[0].id);
+            this.tableProvider.setId(f[0].id);
+            this.tableProvider.setCurrentTableOpeningFamily(f[0]);
+            this.events.publish('FoundTableFamily',f[0]);
+            this.storeProvider.updateTableNotification(this.store, this.currentTable.numberId);
+          });
+        })
       })
     },
       err => {
