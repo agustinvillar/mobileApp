@@ -55,7 +55,7 @@ export class CloseTablePage {
   backToStart(){
     Swal({
       type: 'success',
-      title: 'Gracias por usar Morfi!',
+      title: 'Gracias por usar Menoo!',
       showConfirmButton: false,
       timer: 1200
     });

@@ -6,6 +6,7 @@ import { CartStore } from '../../models/cart-store';
 import { StoreProvider } from "../store/store";
 import moment from 'moment';
 import { User } from '../../models/user';
+import * as Enums from '../enums';
 
 @Injectable()
 export class TakeAwayOpeningProvider {
@@ -91,6 +92,7 @@ export class TakeAwayOpeningProvider {
           userId: this.userId,
           address: 'Null',
           items: stores[i].items,
+          orderType: Enums.orderType.TakeAway,
           store: {
             id: stores[i].id,
             name: stores[i].name

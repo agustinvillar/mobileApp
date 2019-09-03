@@ -1,5 +1,6 @@
 import { TableOpeningRef } from "./tableOpeningRef";
 import { TableOpening } from "./tableOpening";
+import { ActivityLog } from "./activityLog";
 
 export class TableOpeningFamily {
   id?:string;
@@ -20,4 +21,5 @@ export class TableOpeningFamily {
   shortCode?:string;
   newUser?:boolean;
   tableOpenings?:Array<TableOpeningRef>;
+  activityLog?:Array<ActivityLog>;
 }
