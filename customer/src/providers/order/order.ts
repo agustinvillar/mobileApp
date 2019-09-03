@@ -5,7 +5,7 @@ import { CartStore } from '../../models/cart-store';
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { Events } from 'ionic-angular';
-
+import * as firebase from 'firebase/app';
 
 @Injectable()
 export class OrderProvider {
@@ -73,16 +73,23 @@ export class OrderProvider {
     }
   }
 
-  getOrdersForTable(tableOpening: TableOpening){
-    return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpening.id))
-      .snapshotChanges().map(actions => {
-        return actions.map(a => {
-          const data = a.payload.doc.data() as Order;
-          const id = a.payload.doc.id;
-          return {id, ...data};
+  getOrdersForTable(tableOpening: TableOpening) {
+    let order: any;
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('tableOpeningId', '==', tableOpening.id);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          order = doc.data();
+          order.id = doc.id;
+          tableOpening.orders.push(order);
         });
+        resolve(tableOpening);
       });
+    });
   }
+
   getOrdersForTableById(id){
     return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', id))
       .snapshotChanges().map(actions => {

@@ -222,7 +222,7 @@ export class BookingProvider {
     let flag = true;
     if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
       for(let i = posStart; i<posEnd; i++){
-        if(cal.intervals[i].qty>0){
+        if(!cal.intervals[i] || cal.intervals[i].qty>0){
           cal.intervals[i].qty--;
         }else{
           return false;
@@ -259,9 +259,10 @@ export class BookingProvider {
     let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
     let posEnd =  Math.ceil(posStart + amountOfIntervals);
     let flag = true;
-    if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
+    
+    if((this.firstArrayLenght && (posEnd<this.firstArrayLenght || posStart > this.firstArrayLenght && posEnd < this.intervals.length)) || (!this.firstArrayLenght && posEnd < this.intervals.length) ){
       for(let i = posStart; i<posEnd; i++){
-        if(cal.intervals[i].qty<=0){
+        if(!cal.intervals[i] || cal.intervals[i].qty<=0){
           return false;
         }
       }

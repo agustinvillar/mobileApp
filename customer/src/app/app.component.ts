@@ -41,6 +41,8 @@ import { TableProvider } from '../providers/table/table';
 import { TableOpeningFamily } from '../models/tableOpeningFamily';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 import { Network } from '@ionic-native/network';
+import { StoreProvider } from '../providers/store/store';
+import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 // end import pages
 
 @Component({
@@ -62,7 +64,7 @@ export class MyApp {
   prevOrder: any;
   isLoggedIn: boolean;
   serverStatus: boolean;
-  tableOpeningFamily:TableOpeningFamily;
+  tableOpeningFamily: TableOpeningFamily;
 
   public pages = [
     {
@@ -116,10 +118,9 @@ export class MyApp {
     public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase, private network: Network,
 
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
-    public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider:TableProvider) {
+    public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, public storeProvider: StoreProvider) {
     platform.ready().then(() => {
       this.setSubscriptions();
-      this.isLoggedIn = false;
       statusBar.styleDefault();
       splashScreen.hide();
       // check for auth status
@@ -129,45 +130,53 @@ export class MyApp {
         // if user logged in
         if (authData) {
           // set provider init data
-            this.userProvider.initProviders(authData);
-            this.userProvider.getCurrent().subscribe(user => {
-              if (user) {
-                  // set current user
-                  this.menuCtrl.swipeEnable(true);
-                  try {
-                    this.msgService.initializeFirebase(user.id);
-                  } catch (error) {
-                    console.log('fire push erro= ' + error);
-                  }
-                  if (this.userProvider.isMailVerified()) {
-                    this.user = user;
-                    user.emailVerified = true;
-                    this.userProvider.update(user);
-                    this.userProvider.setCurrentUser(user);
-                    this.checkTableOpeningFamily();
-                    this.nav.setRoot(HomeSelectorPage);
-                    this.checkDatabase();
-                  }
-                  else {
-                    Swal({
-                      type: 'error',
-                      title: 'Su usuario no ha sido verificado, por favor revise su mail.',
-                      showConfirmButton: true,
-                      confirmButtonColor: '#4abdac',
-                      confirmButtonText: 'Ok',
-                    });
-                    this.logout();
-                  }
-                
-                if (user.notificationsEnabled) {
-                  this.subNoti();
-                } else {
-                  this.unSubNoti();
+          this.userProvider.initProviders(authData);
+          this.userProvider.getCurrent().subscribe(user => {
+            if (user) {
+              // set current user
+              this.userProvider.setCurrentUser(user);
+              this.menuCtrl.swipeEnable(true);
+              if (!this.userProvider.isLoggedIn()) {
+                try {
+                  this.msgService.initializeFirebase(user.id);
+                } catch (error) {
+                  console.log('fire push erro= ' + error);
                 }
-              } else {
-                this.logout();
+                if (this.userProvider.isMailVerified()) {
+                  this.user = user;
+                  user.emailVerified = true;
+                  // this.userProvider.update(user);
+                  this.userProvider.setLoggedIn();
+                  this.userProvider.setCurrentUser(user);
+                  this.checkTableOpeningFamily();
+                  this.nav.setRoot(HomePage);
+                  this.checkDatabase();
+                }
+                else {
+                  Swal({
+                    type: 'error',
+                    title: 'Su usuario no ha sido verificado, por favor revise su mail.',
+                    showConfirmButton: true,
+                    confirmButtonColor: '#4abdac',
+                    confirmButtonText: 'Ok',
+                  });
+                  this.logout();
+                }
+              }else{
+                if(this.firstLoad){
+                  this.checkTableOpeningFamily();
+                  this.firstLoad = false;
+                }
               }
-            });
+              if (user.notificationsEnabled) {
+                this.subNoti();
+              } else {
+                this.unSubNoti();
+              }
+            } else {
+              this.logout();
+            }
+          });
         } else {
           // no auth
           this.user = null;
@@ -175,37 +184,48 @@ export class MyApp {
           this.unSubNoti();
         }
         settingsProvider.serverStatus();
-
       });
     });
     events.subscribe('photo:Updated', (userphoto) => {
       this.user = userphoto
     });
   }
-  ionViewWillEnter(){
+  ionViewWillEnter() {
     this.menuCtrl.swipeEnable(true);
   }
 
-  checkTableOpeningFamily(){
-    this.tableProvider.getTableFamilyOpenFromUser();
-    this.events.subscribe('FoundTableFamily', (tableFamily) => {
-      if(tableFamily && tableFamily!=null){
-        this.tableOpeningFamily = tableFamily;
-        this.tableProvider.getTableFamilyFromId(this.tableOpeningFamily.id).subscribe(res => {
-          if(res.closed){
-            this.tableProvider.setCurrentTableOpeningFamily(null);
-            this.nav.setRoot(HomePage);
-          }
-        });
-        this.events.unsubscribe('FoundTableFamily');
-      }else{
-        this.nav.setRoot(HomePage);
-      }
-  });
-   
+  checkTableOpeningFamily() {
+    if (this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
+      this.tableProvider.getTableFamilyFromId(this.user.currentFamilyOpened).take(1).subscribe(tf => {
+        this.tableProvider.setId(this.user.currentFamilyOpened);
+        this.setTableFamilyAndRedirect(tf);
+      });
+    }
+      this.events.subscribe('FoundTableFamily', (tableFamily) => {
+        this.setTableFamilyAndRedirect(tableFamily);
+      });
+    
   }
 
-  checkDatabase(){
+  setTableFamilyAndRedirect(tableFamily) {
+    if (tableFamily && tableFamily != null) {
+      this.tableOpeningFamily = tableFamily;
+      if (!this.tableOpeningFamily.closed) {
+        this.tableProvider.setCurrentTableOpeningFamily(tableFamily);
+        this.tableProvider.getThisUsersTableOpeningInFamily();
+        this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
+          if (openedTable != undefined && openedTable != null) {
+            this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
+            this.events.unsubscribe('FoundCurrentTableOpening');
+          }
+        });
+      }
+    } else {
+      this.nav.setRoot(HomePage);
+    }
+  }
+
+  checkDatabase() {
     this.events.subscribe('status', (serverstatus) => {
       this.serverStatus = serverstatus;
       if (serverstatus == false) {
@@ -238,10 +258,10 @@ export class MyApp {
         this.nav.setRoot(NetworkunavailablePage);
       });
     }
-  
+
   }
 
-  databaseError(){
+  databaseError() {
     Swal({
       type: 'info',
       title: 'Problema con Base de Datos',

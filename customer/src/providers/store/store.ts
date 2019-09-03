@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
+import firebase from 'firebase';
+import { Table } from '../../models/table';
 
 
 
@@ -142,6 +144,27 @@ export class StoreProvider {
     let store = await this.afs.collection("stores")
       .doc(id).ref.get()
     return store;
+  }
+
+  updateTableNotification(store:Store, tableNum:number){
+    const documentReference = this.afs.doc<Store>('stores/' + store.id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          store.tables[tableNum - 1].notification = true;
+          t.update(documentReference.ref, {
+            updatedAt:Date.now(),
+            tables: store.tables,
+          });
+        });
+    }).then(res => {
+    
+    },
+      err => {
+        throw err;
+      });
   }
 
   findTableInStoreById(id: Number) {
