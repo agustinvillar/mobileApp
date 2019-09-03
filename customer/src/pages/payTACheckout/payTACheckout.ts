@@ -126,7 +126,7 @@ export class PayTACheckoutPage {
       if(!this.isBooking){
         orderType = Enums.orderType.TakeAway;
       }
-    this.orderProvider.add(this.cart.stores,"", this.takeAwayOpening.id, orderType , this.takeAwayOpening.takeAwayHour,  this.bookingId, this.bookingDate, this.takeAwayOpening.userName)
+    this.orderProvider.add(this.cart.stores,"", this.takeAwayOpening.id, orderType , this.takeAwayOpening.takeAwayHour,this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName)
     })
     .then((res) => {
         this.cartProvider.emptyCart();
