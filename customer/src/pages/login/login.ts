@@ -44,7 +44,7 @@ export class LoginPage {
 
   // login and go to home page
   loginWithPhone() {
-    const browser = this.iab.create('http://menoo.us-east-1.elasticbeanstalk.com/');
+    const browser = this.iab.create('http://www.menoo.us-east-1.elasticbeanstalk.com/');
     // AccountKit.login('PHONE', { countryCode: '+598', phoneNumber: '' }, (response) => {
 
     //   console.log(response);
