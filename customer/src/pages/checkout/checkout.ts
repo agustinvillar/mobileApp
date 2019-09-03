@@ -27,6 +27,7 @@ export class CheckoutPage {
   cart: Cart;
   isEditing = false;
   address: any;
+  orderType: string;
   tableOpening: TableOpening;
   guestComment: any;
   store: Store;
@@ -116,7 +117,7 @@ export class CheckoutPage {
           itemMessage = items[0][0].name+"";
         }
       }
-      this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, undefined, false, null, null, this.tableOpening.userName);
+      this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName);
       this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage);
       this.storeProvider.updateTableNotification(this.store, this.address);
     }catch(err){

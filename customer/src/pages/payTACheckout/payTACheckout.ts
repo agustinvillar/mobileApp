@@ -16,7 +16,11 @@ import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
 import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
+import { TableOpening } from '../../models/tableOpening';
+import { Table } from '../../models/table';
+import { TableProvider } from '../../providers/table/table';
 declare let swal: any;
+import * as Enums from '../../providers/enums';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -34,6 +38,8 @@ export class PayTACheckoutPage {
   totalToPay = 0;
   hideDetail = true;
   payMethod='';
+  tableOpening: TableOpening;
+  orderType: string = Enums.orderType.TakeAway;
   promotionalCode:any;
   discountAmmount: number = 0;
   isBooking : boolean;
@@ -46,12 +52,17 @@ export class PayTACheckoutPage {
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
               public userProvider: UserProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider: CartProvider,
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
-              public orderProvider: OrderProvider, public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider) {
+              public orderProvider: OrderProvider, public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider,
+              public tableProvider: TableProvider) {
              this.cart = navParams.get('cart');
               this.store = this.navParams.get('store');
               this.takeAwayOpening = this.navParams.get('takeAwayOpening');
               this.bookingDate = this.navParams.get('orderDate');
+              this.tableOpening = navParams.get('tableOpening');
               this.user = userProvider.getCurrentUser();
+              enum orderType{
+
+              }
               this.calculateTotalToPay();
               this.isBooking = this.navParams.get('isBooking');
               this.bookingProvider.getBookingNumber(this.navParams.get('bookingRef')).then( e => this.bookingId = e);
@@ -111,8 +122,11 @@ export class PayTACheckoutPage {
     // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
     this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening)
     .then((resp) => {
-
-      this.orderProvider.add(this.cart.stores, 'Take Away', this.takeAwayOpening.id, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName);
+      let orderType = Enums.orderType.Reserva;
+      if(!this.isBooking){
+        orderType = Enums.orderType.TakeAway;
+      }
+    this.orderProvider.add(this.cart.stores,"", this.takeAwayOpening.id, orderType , this.takeAwayOpening.takeAwayHour,  this.bookingId, this.bookingDate, this.takeAwayOpening.userName)
     })
     .then((res) => {
         this.cartProvider.emptyCart();
