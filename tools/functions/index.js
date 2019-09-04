@@ -557,7 +557,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const orders = taOrTo.orders;
   const restaurant = orders[0].store.name;
   const time = original.paymentDate;
-  const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/logo-morfi-1024x1024-01.png?alt=media&token=d976729a-b258-418f-9981-9fd544cb94bc";
+  const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/Menoo1.png?alt=media&token=d976729a-b258-418f-9981-9fd544cb94bc";
   const logoLink = "https://www.menoo.com.uy/"
   const color ="#E94F1D";
   var header = `¡${displayName}, gracias por utilizar Menoo!`;
