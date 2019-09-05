@@ -215,6 +215,14 @@ export class MyApp {
         this.tableProvider.getThisUsersTableOpeningInFamily();
         this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
           if (openedTable != undefined && openedTable != null) {
+            this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
+              if (!tf.closed) {
+                this.events.publish("TableOpeningChanges", tf);
+              }else{
+                this.events.unsubscribe("TableOpeningChanges");
+                this.nav.setRoot(HomePage);
+              }
+            });
             this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
             this.events.unsubscribe('FoundCurrentTableOpening');
           }
