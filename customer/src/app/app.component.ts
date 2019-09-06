@@ -195,7 +195,7 @@ export class MyApp {
   }
 
   checkTableOpeningFamily() {
-    if (this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
+    if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
       this.tableProvider.getTableFamilyFromId(this.user.currentFamilyOpened).take(1).subscribe(tf => {
         this.tableProvider.setId(this.user.currentFamilyOpened);
         this.setTableFamilyAndRedirect(tf);
@@ -204,7 +204,6 @@ export class MyApp {
       this.events.subscribe('FoundTableFamily', (tableFamily) => {
         this.setTableFamilyAndRedirect(tableFamily);
       });
-    
   }
 
   setTableFamilyAndRedirect(tableFamily) {

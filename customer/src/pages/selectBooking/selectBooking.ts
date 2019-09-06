@@ -213,7 +213,6 @@ ionViewDidLoad() {
      });       
   }
 
-
   goToMap(store) {
     this.nav.push(MapPage, {bookingStore: store});
   }
