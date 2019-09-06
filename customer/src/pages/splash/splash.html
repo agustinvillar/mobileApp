@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset=utf-8 />
+        <title>Menoo</title>
+
+        <meta name="robots" content="noindex, nofollow">
+
+        <link rel="stylesheet" href="css/main.css?v=2">
+
+        <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
+
+    </head>
+    <body>
+        
+
+        <div id="iso-animation" class="viewport">
+            <div class="holder">
+
+                <div class="logo-scale">
+                    <div class="logo animated">
+                        <div class="letter animated"></div>
+                        <div class="tools-holder animated">
+                            <div class="tools"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div> <!-- .holder -->
+        </div> <!-- .viewport -->
+
+    
+        <script
+            src="https://code.jquery.com/jquery-3.3.1.min.js"
+            integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8="
+            crossorigin="anonymous"></script>
+        
+
+        <script>
+
+            var $target = $('#iso-animation');
+            $(document).ready(function(){
+                // Animo el logo cuando esté cargado
+                $target.addClass('animate');
+
+                // Este timeout es temporal.
+                // Deberían ponerle la clase .scale-out una vez que esté cargada la app.
+                setTimeout(function(){
+                    $target.addClass('scale-out');
+                }, 3000)
+            })
+            
+        </script>
+
+    </body>
+</html>
