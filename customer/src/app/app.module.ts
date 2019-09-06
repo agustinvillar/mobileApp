@@ -106,6 +106,7 @@ import { SettingsProvider } from '../providers/settings/settings';
 import { ModalGuestsPage } from '../pages/modalGuests/modalGuests';
 import { Network } from '@ionic-native/network/';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
+import { SplashPage } from '../pages/splash/splash';
 
 
 // end import pages
@@ -175,7 +176,8 @@ export const firebaseConfig = {
     StoreByCategoryPage,
     TableOpeningLandingPage,
     AdminBookingCreatorPage,
-    ModalGuestsPage
+    ModalGuestsPage,
+    SplashPage
   ],
   imports: [
     HttpModule,
@@ -207,6 +209,7 @@ export const firebaseConfig = {
   entryComponents: [
     MyApp,
     AboutPage,
+    SplashPage,
     ModalOrderPage,
     AboutTAPage,
     NetworkunavailablePage,
@@ -290,6 +293,7 @@ export const firebaseConfig = {
     BarcodeScanner,
     Firebase,
     SettingsProvider,
+    SplashScreen
     /* import services */
   ]
 })

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, Events, Toast } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -43,6 +43,7 @@ import { NetworkunavailablePage } from '../pages/networkunavailable/networkunava
 import { Network } from '@ionic-native/network';
 import { StoreProvider } from '../providers/store/store';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
+import { SplashPage } from '../pages/splash/splash';
 // end import pages
 
 @Component({
@@ -52,7 +53,7 @@ import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeni
   }
 })
 export class MyApp {
-  rootPage: any;
+  rootPage: any = HomeSelectorPage;
   user: any;
   nav: any;
   notiSubcriber: any;
@@ -118,11 +119,13 @@ export class MyApp {
     public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase, private network: Network,
 
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
-    public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, public storeProvider: StoreProvider) {
+    public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, public storeProvider: StoreProvider,
+    public modalCtrl: ModalController) {
     platform.ready().then(() => {
       this.setSubscriptions();
       statusBar.styleDefault();
-      splashScreen.hide();
+      let splash = modalCtrl.create(SplashPage);
+      splash.present();
       // check for auth status
       this.isShowing = false;
       this.firstLoad = true;
