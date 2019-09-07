@@ -62,9 +62,11 @@ export class TableOpeningLandingPage {
     this.user.hasTableOpened = true;
     this.host = false;
     userProvider.update(this.user);
-    this.loading = this.loadingCtrl.create({
-      content: 'Cargando Mesa...'
-    });
+    if(!this.loading){
+      this.loading = this.loadingCtrl.create({
+        content: 'Cargando Mesa...'
+      });
+    }
     this.loading.present();
 
     this.tableOpeningFamily = tableProvider.getCurrentTableOpeningFamily();

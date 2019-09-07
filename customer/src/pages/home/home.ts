@@ -195,6 +195,14 @@ export class HomePage {
     }
 
     ionViewWillEnter(){
+      let fam = this.tableProvider.getCurrentTableOpeningFamily();
+      if(fam){
+        this.tableProvider.getThisUsersTableOpeningInFamily();
+        this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
+          this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: fam });
+          this.events.unsubscribe('FoundCurrentTableOpening');
+        });
+      }
       this.menuCtrl.swipeEnable(true);
     }
   
