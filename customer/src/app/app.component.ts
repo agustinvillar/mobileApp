@@ -43,6 +43,7 @@ import { NetworkunavailablePage } from '../pages/networkunavailable/networkunava
 import { Network } from '@ionic-native/network';
 import { StoreProvider } from '../providers/store/store';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
+import { CloseTablePage } from '../pages/closeTable/closeTable';
 // end import pages
 
 @Component({
@@ -65,6 +66,7 @@ export class MyApp {
   isLoggedIn: boolean;
   serverStatus: boolean;
   tableOpeningFamily: TableOpeningFamily;
+  lastExecutedNotification:number;
 
   public pages = [
     {
@@ -112,6 +114,7 @@ export class MyApp {
       component: HelpPage
     }
   ];
+  
 
   constructor(public platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public alertCtrl: AlertController,
     public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
@@ -195,7 +198,7 @@ export class MyApp {
   }
 
   checkTableOpeningFamily() {
-    if (this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
+    if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
       this.tableProvider.getTableFamilyFromId(this.user.currentFamilyOpened).take(1).subscribe(tf => {
         this.tableProvider.setId(this.user.currentFamilyOpened);
         this.setTableFamilyAndRedirect(tf);
@@ -204,7 +207,6 @@ export class MyApp {
       this.events.subscribe('FoundTableFamily', (tableFamily) => {
         this.setTableFamilyAndRedirect(tableFamily);
       });
-    
   }
 
   setTableFamilyAndRedirect(tableFamily) {
@@ -215,8 +217,18 @@ export class MyApp {
         this.tableProvider.getThisUsersTableOpeningInFamily();
         this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
           if (openedTable != undefined && openedTable != null) {
-            this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
+            this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
+              if (!tf.closed) {
+             
+              }else{
+                this.storeProvider.get(this.tableOpeningFamily.storeId).take(1).subscribe( st => {
+                  let store = st;
+                  this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                })
+              }
+            });
             this.events.unsubscribe('FoundCurrentTableOpening');
+            this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
           }
         });
       }
@@ -384,7 +396,7 @@ export class MyApp {
           msg = "Tu pedido ha sido cancelado por el restaurante"
         }
         // show the notifications
-        if (msg != "") {
+        if (msg != "" && (!this.lastExecutedNotification || (Date.now()-this.lastExecutedNotification)>5000)) {
           Swal({
             title: '<strong>' + msg + '</strong>',
             type: 'info',
@@ -401,6 +413,7 @@ export class MyApp {
           });
           let btn2 = document.getElementById("btnSubNotiCancel");
           btn2.addEventListener("click", (e: Event) => Swal.close());
+          this.lastExecutedNotification = Date.now();
         }
       }
       this.prevOrder = order;
