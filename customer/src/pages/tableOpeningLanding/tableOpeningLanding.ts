@@ -84,21 +84,23 @@ export class TableOpeningLandingPage {
   }
 
   evaluateTableFamilyAndSubscribeOrders() {
-    this.events.subscribe("TableOpeningChanges", tf => {
-      this.tableOpeningFamily = tf;
-      this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
-      this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
-      if (this.host && this.tableOpeningFamily.newUser) {
-        this.tableOpeningFamily.newUser = false;
-        this.tableProvider.updateTableOpeningFamilyNoNewUser();
-        Swal({
-          title: '¡Nuevo invitado en tu mesa!',
-          type: 'info',
-          showCloseButton: true,
-          focusConfirm: false,
-          confirmButtonText: 'OK',
-          confirmButtonColor: '#f14c13',
-        });
+    this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
+      if (!tf.closed) {
+        this.tableOpeningFamily = tf;
+        this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
+        this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
+        if (this.host && this.tableOpeningFamily.newUser) {
+          this.tableOpeningFamily.newUser = false;
+          this.tableProvider.updateTableOpeningFamilyNoNewUser();
+          Swal({
+            title: '¡Nuevo invitado en tu mesa!',
+            type: 'info',
+            showCloseButton: true,
+            focusConfirm: false,
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#f14c13',
+          });
+        }
       }
     });
   }
