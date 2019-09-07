@@ -184,7 +184,7 @@ export class PayTACheckoutPage {
   removePromotionalCode(){
     if (this.promotionalCode != undefined){
      this.promotionalCode.active = false;
-      this.userProvider.update(this.user);
+     this.userProvider.updateOfferCupons(this.user);
     }
 
   }

@@ -43,6 +43,7 @@ import { NetworkunavailablePage } from '../pages/networkunavailable/networkunava
 import { Network } from '@ionic-native/network';
 import { StoreProvider } from '../providers/store/store';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
+import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
 // end import pages
 
 @Component({
@@ -135,7 +136,7 @@ export class MyApp {
             if (user) {
               // set current user
               this.userProvider.setCurrentUser(user);
-              this.menuCtrl.swipeEnable(true);
+              this.menuCtrl.swipeEnable(!user.morose);
               if (!this.userProvider.isLoggedIn()) {
                 try {
                   this.msgService.initializeFirebase(user.id);
@@ -148,9 +149,13 @@ export class MyApp {
                   // this.userProvider.update(user);
                   this.userProvider.setLoggedIn();
                   this.userProvider.setCurrentUser(user);
-                  this.checkTableOpeningFamily();
-                  this.nav.setRoot(HomePage);
-                  this.checkDatabase();
+                  if(user.morose){
+                    this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                  }else{
+                    this.checkTableOpeningFamily();
+                    this.nav.setRoot(HomePage);
+                    this.checkDatabase();
+                  }
                 }
                 else {
                   Swal({
@@ -166,6 +171,12 @@ export class MyApp {
                 if(this.firstLoad){
                   this.checkTableOpeningFamily();
                   this.firstLoad = false;
+                }else{
+                  if(user.morose){
+                    this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                  }else{
+                    this.nav.setRoot(HomePage);
+                  }
                 }
               }
               if (user.notificationsEnabled) {

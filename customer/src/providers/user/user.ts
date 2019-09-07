@@ -143,6 +143,37 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update(user);
   }
 
+  updateTableOpened(user:User){
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      hasTableOpened:user.hasTableOpened,
+    });
+  }
+
+  updateFavs(user: User) {
+    this.currentUser = user;
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      favorites:user.favorites,
+    });
+  }
+
+  updateOfferCupons(user: User) {
+    this.currentUser = user;
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      offerCupons:user.offerCupons,
+    });
+  }
+
+
+  
+  
+
+  solveDebt(user: User) {
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      morose:false,
+      // debt:null,
+    });
+  }
+
   getCurrent() {
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges();
   }

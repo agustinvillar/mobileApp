@@ -595,7 +595,7 @@ export class HomePage {
           this.user.favorites.push(store.id);
         }
         store.isFav = !store.isFav;
-        this.userProvider.update(this.user);
+        this.userProvider.updateFavs(this.user);
       }
 
       restauratsMap(){

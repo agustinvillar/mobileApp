@@ -30,13 +30,6 @@ export class CloseTablePage {
               if (this.consumption && this.tableOpening.payMethod === 'efectivo'){
                 this.paymentIsCredit = false;
               }
-
-              // this.user = userProvider.getCurrentUser();
-              // this.user.hasTableOpened = false;
-              // this.calculateTotalToPay();
-              //
-              // userProvider.update(this.user);
-              // tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
   }
 
   calculateTotalToPay(){

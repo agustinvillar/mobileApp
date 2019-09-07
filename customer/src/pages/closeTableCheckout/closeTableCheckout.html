@@ -7,10 +7,15 @@
 <ion-header>
 
   <ion-navbar color="primary">
-    <button ion-button menuToggle>
+    <button *ngIf="!debt" ion-button menuToggle>
       <ion-icon name="menu"></ion-icon>
     </button>
-    <ion-title>Cierre de Mesa</ion-title>
+    <button style="border: none; padding: 0; float:left; background-color: orangered; padding-left:2%;" *ngIf="debt" (click)="debtSwal()">
+        <ion-icon class="text-2x" style="color:white;background-color: orangered" name="information-circle"></ion-icon>
+    </button>
+
+    <ion-title  *ngIf="!debt" >Cierre de Mesa</ion-title>
+    <ion-title  *ngIf="debt" >Saldar deuda</ion-title>  
   </ion-navbar>
 
 </ion-header>
@@ -30,7 +35,7 @@
             <ion-label stacked>Método de Pago:</ion-label>
             <ion-select (click)="segmentChanged()" text-right class="pull-right text-1xPrimary"
               title= "Método de Pago" [(ngModel)]="payMethod" multiple="false" okText="Ok" cancelText="Cancelar">
-              <ion-option value="efectivo"><ion-icon name="cash"></ion-icon>&nbsp; Efectivo</ion-option>
+              <ion-option *ngIf="!debt" value="efectivo"><ion-icon name="cash"></ion-icon>&nbsp; Efectivo</ion-option>
               <ion-option value="credito"><ion-icon name="card"></ion-icon>&nbsp; Crédito ***************2345</ion-option>
             </ion-select>
              <!-- <div class="pull-left ">
@@ -62,7 +67,7 @@
               <h5 class="pull-center text-1xPrimary">+ Agregar Nueva Tarjeta</h5>
             </div>
           </ion-item>
-          <ion-item (click)="addRut()">
+          <ion-item *ngIf="!debt" (click)="addRut()">
             <div class="pull-left text-1xPrimary" text-center>
               <h5 class="pull-left text-1xPrimary">Factura con Rut</h5>
             </div>
@@ -73,7 +78,7 @@
               <span class="pull-right text-08Gray" >Ingresar &nbsp;<ion-icon name="ios-arrow-right"></ion-icon></span>
             </div>
           </ion-item>
-          <ion-item>
+          <ion-item *ngIf="!debt">
             <div class="pull-left text-08Gray ">
               <!-- <ion-label stacked>Cupón:</ion-label> -->
               <h5 style="text-align: left;">Cupón:</h5>
@@ -83,7 +88,7 @@
               <span *ngIf="promotionalCode!=undefined" class="pull-center text-1xPrimary" >{{promotionalCode.code}}  &nbsp;<ion-icon name="ios-arrow-forward"></ion-icon></span>
             </div>
           </ion-item>
-          <ion-item>
+          <ion-item *ngIf="!debt">
             <div class="pull-left text-08Gray">
               <!-- <ion-label stacked>Propina:</ion-label> -->
               <h5 style="text-align: left;">Propina:</h5>
@@ -111,7 +116,7 @@
             </div>
               <ion-list class="list-form list-no-border" [hidden]="hideDetail">
                 <ion-item>
-                  <div class="pull-left total">
+                  <div *ngIf="store" class="pull-left total">
                     <h3 style = " font-weight: bold; ">{{ store.name}}</h3>
                   </div>
                   <br>
@@ -152,7 +157,7 @@
                     <br>
                   </div>
                 </div>
-                <div class="pull-left"style="width:100%;">
+                <div *ngIf="!debt" class="pull-left"style="width:100%;">
                   <div class="pull-left" *ngIf="(culteryPrice>0)&&tableOpening.guestQuantity==1">
                     <br>
                     <p style="text-align: left;">Costo por cubiertos</p>
@@ -171,7 +176,7 @@
                     </div>
                 </div>
                 <br>
-                <div class="pull-left" style="width:100%;">
+                <div *ngIf="!debt" class="pull-left" style="width:100%;">
                   <div class="pull-left" *ngIf="(propinaCalcuada>0)">
                     <br>
                     <p style="text-align: left;">Servicio</p>
@@ -181,11 +186,21 @@
                     <p style="text-align: left;">$ {{propinaCalcuada}}</p>
                   </div>
                 </div>
+                <div *ngIf="debt" class="pull-left" style="width:100%;">
+                    <div class="pull-left">
+                      <br>
+                      <p style="text-align: left; color:orangered">Recargo</p>
+                    </div>
+                    <div class="pull-right" >
+                      <br>
+                      <p style="text-align: left; color:orangered">{{debt.overCharge}}%</p>
+                    </div>
+                  </div>
 
                 </ion-item>
                 <ion-item>
                   <div class="clear"></div>
-                  <div class = "total">
+                  <div *ngIf="!debt" class = "total">
                     <div class="pull-left">
                       <h3 *ngIf="promotionalCode!=undefined && promotionalCode.code != undefined" >Cupón {{promotionalCode.code}}</h3>
                       <h3 style = " font-weight: bold; ">TOTAL</h3>
@@ -195,6 +210,14 @@
                       <h3 style = " font-weight: bold; ">$ {{totalToPayWithPropina}}</h3>
                     </div>
                   </div>
+                  <div *ngIf="debt" class = "total">
+                      <div class="pull-left">
+                        <h3 style = " font-weight: bold; ">TOTAL</h3>
+                      </div>
+                      <div class="pull-right" text-right>
+                        <h3 style = " font-weight: bold; ">$ {{debt.totalToPay}}</h3>
+                      </div>
+                    </div>
                 </ion-item>
               </ion-list>
           </ion-item>
@@ -208,6 +231,9 @@
     </div> -->
 </ion-content>
 
-<ion-footer class="cart-footer" padding>
+<ion-footer *ngIf="!debt" class="cart-footer" padding>
   <button ion-button block outline (click)="closeTable()">Confirmar Cierre $ {{totalToPayWithPropina}}</button>
 </ion-footer>
+<ion-footer *ngIf="debt" class="cart-footer" padding>
+    <button ion-button block outline (click)="payDebt()">Confirmar Cierre $ {{debt.totalToPay}}</button>
+  </ion-footer>
