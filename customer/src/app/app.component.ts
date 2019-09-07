@@ -195,7 +195,7 @@ export class MyApp {
   }
 
   checkTableOpeningFamily() {
-    if (this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
+    if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
       this.tableProvider.getTableFamilyFromId(this.user.currentFamilyOpened).take(1).subscribe(tf => {
         this.tableProvider.setId(this.user.currentFamilyOpened);
         this.setTableFamilyAndRedirect(tf);
@@ -204,7 +204,6 @@ export class MyApp {
       this.events.subscribe('FoundTableFamily', (tableFamily) => {
         this.setTableFamilyAndRedirect(tableFamily);
       });
-    
   }
 
   setTableFamilyAndRedirect(tableFamily) {
@@ -215,6 +214,14 @@ export class MyApp {
         this.tableProvider.getThisUsersTableOpeningInFamily();
         this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
           if (openedTable != undefined && openedTable != null) {
+            this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
+              if (!tf.closed) {
+                this.events.publish("TableOpeningChanges", tf);
+              }else{
+                this.events.unsubscribe("TableOpeningChanges");
+                this.nav.setRoot(HomePage);
+              }
+            });
             this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
             this.events.unsubscribe('FoundCurrentTableOpening');
           }
