@@ -129,8 +129,6 @@ export class MyApp {
     platform.ready().then(() => {
       this.setSubscriptions();
       statusBar.styleDefault();
-      this.splashScreen.hide();
-      timer(3000).subscribe(() => this.showSplash = false)
       let splash = modalCtrl.create(SplashPage);
       splash.present();
       // check for auth status

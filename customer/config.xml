@@ -14,14 +14,13 @@
     <platform name="android">
         <allow-intent href="market:*" />
         <preference name="SplashScreen" value="resources/icon.png" />
-        <preference name="FadeSplashScreen" value="true" />
-        <preference name="FadeSplashScreenDuration" value="300" />
+        <preference name="FadeSplashScreen" value="false" />
         <preference name="AutoHideSplashScreen" value="false" />
         <preference name="SplashScreenDelay" value="10000" />
         <preference name="SplashScreenBackgroundColor" value="0xFFFFFFFF" />
         <preference name="ShowSplashScreen" value="true" />
-        <preference name="SplashScreenWidth" value="600" />
-        <preference name="SplashScreenHeight" value="300" />
+        <preference name="SplashScreenWidth" value="230" />
+        <preference name="SplashScreenHeight" value="230" />
         <icon density="ldpi" src="resources/android/icon/drawable-ldpi-icon.png" />
         <icon density="mdpi" src="resources/android/icon/drawable-mdpi-icon.png" />
         <icon density="hdpi" src="resources/android/icon/drawable-hdpi-icon.png" />
@@ -68,12 +67,18 @@
     </platform>
     <platform name="browser">
         <preference name="SplashScreen" value="resources/icon.png" />
-        <preference name="AutoHideSplashScreen" value="true" />
-        <preference name="SplashScreenDelay" value="3000" />
-        <preference name="SplashScreenBackgroundColor" value="0xFFFFFFFF" />
+        <preference name="ScrollEnabled" value="false" />
+        <preference name="android-minSdkVersion" value="16" />
+        <preference name="BackupWebStorage" value="none" />
+        <preference name="SplashMaintainAspectRatio" value="true" />
         <preference name="ShowSplashScreen" value="true" />
-        <preference name="SplashScreenWidth" value="600" />
-        <preference name="SplashScreenHeight" value="300" />
+        <preference name="SplashShowOnlyFirstTime" value="false" />
+        <preference name="FadeSplashScreen" value="false" />
+        <preference name="SplashScreenDelay" value="3000" />
+        <preference name="AutoHideSplashScreen" value="false" />
+        <preference name="ShowSplashScreen" value="true" />
+        <preference name="SplashScreenWidth" value="230" />
+        <preference name="SplashScreenHeight" value="230" />
     </platform>
     <preference name="webviewbounce" value="false" />
     <preference name="UIWebViewBounce" value="false" />
@@ -81,8 +86,7 @@
     <preference name="android-minSdkVersion" value="19" />
     <preference name="BackupWebStorage" value="none" />
     <preference name="SplashScreenDelay" value="3000" />
-    <preference name="FadeSplashScreen" value="true" />
-    <preference name="FadeSplashScreenDuration" value="300" />
+    <preference name="FadeSplashScreen" value="false" />
     <preference name="SplashScreenBackgroundColor" value="0xFFFFFFFF" />
     <preference name="AutoHideSplashScreen" value="false" />
     <preference name="ShowSplashScreen" value="true" />
