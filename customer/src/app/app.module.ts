@@ -93,6 +93,7 @@ import { ReviewStorePage } from '../pages/reviewStore/reviewStore';
 import { SettingPage } from '../pages/setting/setting';
 import { ShareAppPage } from '../pages/shareApp/shareApp';
 import { ShareTablePage } from '../pages/shareTable/shareTable';
+import { SplashPage } from '../pages/splash/splash';
 import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
 import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
@@ -165,6 +166,7 @@ export const firebaseConfig = {
     SettingPage,
     ShareAppPage,
     ShareTablePage,
+    SplashPage,
     HelpBooking,
     HelpOpenTable,
     ModalReceiptsPage,
@@ -247,6 +249,7 @@ export const firebaseConfig = {
     SettingPage,
     ShareAppPage,
     ShareTablePage,
+    SplashPage,
     HelpBooking,
     HelpEatOnArrival,
     HelpOpenTable,
