@@ -16,7 +16,7 @@
         <preference name="SplashScreen" value="resources/icon.png" />
         <preference name="FadeSplashScreen" value="false" />
         <preference name="AutoHideSplashScreen" value="false" />
-        <preference name="SplashScreenDelay" value="10000" />
+        <preference name="SplashScreenDelay" value="3000" />
         <preference name="SplashScreenBackgroundColor" value="0xFFFFFFFF" />
         <preference name="ShowSplashScreen" value="true" />
         <preference name="SplashScreenWidth" value="230" />
@@ -68,13 +68,9 @@
     <platform name="browser">
         <preference name="SplashScreen" value="resources/icon.png" />
         <preference name="ScrollEnabled" value="false" />
-        <preference name="android-minSdkVersion" value="16" />
         <preference name="BackupWebStorage" value="none" />
-        <preference name="SplashMaintainAspectRatio" value="true" />
-        <preference name="ShowSplashScreen" value="true" />
-        <preference name="SplashShowOnlyFirstTime" value="false" />
         <preference name="FadeSplashScreen" value="false" />
-        <preference name="SplashScreenDelay" value="3000" />
+        <preference name="SplashScreenDelay" value="1000" />
         <preference name="AutoHideSplashScreen" value="false" />
         <preference name="ShowSplashScreen" value="true" />
         <preference name="SplashScreenWidth" value="230" />
@@ -126,5 +122,5 @@
     <plugin name="phonegap-plugin-barcodescanner" spec="~8.0.1" />
     <engine name="browser" spec="^5.0.4" />
     <engine name="ios" spec="4.5.5" />
-    <engine name="android" spec="8.0.0" />
+    <engine name="android" spec="^7.0.0" />
 </widget>

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
 import { SplashScreen } from '@ionic-native/splash-screen';
-import * as $ from 'jquery';
+import * as $ from 'jquery'
 
 /**
  * Generated class for the SplashPage page.
