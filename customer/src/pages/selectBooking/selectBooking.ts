@@ -195,7 +195,7 @@ ionViewDidLoad() {
             return t.get(documentReference.ref)
               .then(doc => {
                  const calendar = doc.data();
-                 let intervals = this.bookingsProvider.getIntervalsToCancel(store, booking.bookingHour, calendar,false);
+                 let intervals = this.bookingsProvider.getIntervalsToUpdate(store, booking.bookingHour, calendar,false,false);
 
                  t.update(documentReference.ref, {
                       intervals:intervals

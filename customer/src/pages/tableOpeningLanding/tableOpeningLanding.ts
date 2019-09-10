@@ -316,7 +316,7 @@ checkIfPendingOrders(tableOpening:TableOpening){
     let day = date.date();
     let month = date.month()+1;
     this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, this.tableOpened.guestQuantity).take(1).subscribe(cal => {
-      let intervals = this.bookingProvider.getIntervalsToCancel(this.store, moment(this.tableOpened.openedAt).format("HH:mm"), cal[0],false);
+      let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, moment(this.tableOpened.openedAt).format("HH:mm"), cal[0],false,false);
       this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
     });
   }

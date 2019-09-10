@@ -204,7 +204,7 @@ export class TableOpeningPage {
           }
         });
     }).then(res => {
-      let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), calendar,false);
+      let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), calendar,true,false);
         this.bookingProvider.updateCalendarIntervals(calendar, intervals);
         this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
         this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null);
@@ -236,32 +236,37 @@ export class TableOpeningPage {
     let month = date.month()+1;
     this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.customerNumber).take(1).subscribe(cal => {
       if(cal[0]){
-        let fits = this.bookingProvider.getIfTimeFits(store, date.format("HH:mm"), cal[0],false);
-        if (fits) {
-          let now = moment();
-          let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-          let tableOpening = new TableOpening();
-          tableOpening.userId = this.userId;
-          tableOpening.userName = this.user.name;
-          tableOpening.storeId = store.id;
-          tableOpening.bookingId = '';
-          tableOpening.tableNumber = this.currentTable.numberId;
-          tableOpening.guestQuantity = this.customerNumber;
-          tableOpening.bookingObservations = this.customberObservations;
-          tableOpening.closed = false;
-          tableOpening.openedAt = createdAt;
-          tableOpening.orders = [];
-          tableOpening.totalToPay = 0;
-          try {
-            this.openTableTransaction(tableOpening, cal[0], date);
-          } catch (err) {
-            this.showErrorSwal('No se pudo abrir la mesa', err, "error");
+        this.bookingProvider.getNextDayCalendar(cal[0]);
+        this.events.subscribe("FoundNextCale", (nextCale) => {
+          let fits = this.bookingProvider.getIfTimeFits(store, date.format("HH:mm"), cal[0],nextCale,false);
+          if (fits) {
+            let now = moment();
+            let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+            let tableOpening = new TableOpening();
+            tableOpening.userId = this.userId;
+            tableOpening.userName = this.user.name;
+            tableOpening.storeId = store.id;
+            tableOpening.bookingId = '';
+            tableOpening.tableNumber = this.currentTable.numberId;
+            tableOpening.guestQuantity = this.customerNumber;
+            tableOpening.bookingObservations = this.customberObservations;
+            tableOpening.closed = false;
+            tableOpening.openedAt = createdAt;
+            tableOpening.orders = [];
+            tableOpening.totalToPay = 0;
+            try {
+              this.openTableTransaction(tableOpening, cal[0], date);
+            } catch (err) {
+              this.showErrorSwal('No se pudo abrir la mesa', err, "error");
+              this.loader.dismiss();
+            }
+          } else {
+            this.showErrorSwal('Hay una reserva proxima a la hora, no se puede abrir la mesa', null, "error");
             this.loader.dismiss();
           }
-        } else {
-          this.showErrorSwal('Hay una reserva proxima a la hora, no se puede abrir la mesa', null, "error");
-          this.loader.dismiss();
-        }
+          this.events.unsubscribe("FoundNextCale");
+        });
+
       }else{
         this.showErrorSwal('Lo sentimos, tenemos problemas tecnicos', null, "error");
         this.loader.dismiss();
