@@ -105,7 +105,10 @@ export class ItemPage {
               cancelButtonColor: '#4abdac',
               confirmButtonColor: '#f14c13',
               cancelButtonText: 'Ver Pedido',
-              confirmButtonText: 'Ok'
+              confirmButtonText: 'Ok',
+              buttonsStyling: false,
+              confirmButtonClass:'customSwalBtnRed roundedButton',
+              cancelButtonClass: 'customSwalBtnGreen roundedButton'
             }).then((result) => {
               if (result.value) {
                 this.nav.pop();
