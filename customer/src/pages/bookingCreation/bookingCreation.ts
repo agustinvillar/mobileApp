@@ -339,18 +339,32 @@ export class BookingCreationPage {
     }
     this.openedHours = auxArray;
   }
-  bookingTransaction(store,time, calId, intervals){
+
+  bookingTransaction(store,time, calId, cal1, cal2, intervals, full){
     const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + calId);
     return firebase.firestore().runTransaction(t => {
     return t.get(documentReference.ref)
     .then(doc => {
       const calendar = doc.data();
-        if (intervals) {
-          t.update(documentReference.ref, {
-            intervals: intervals
-          });
-          }
-        
+      if(cal1 && cal2){
+        if(!full){
+          cal1 = calendar;
+        }else{
+          cal2 = calendar;
+        }
+      }else{
+        cal1 = calendar;
+      }
+      if (full && !this.bookingsProvider.getIfTimeFits(store, time, cal1, cal2, false)) {
+        throw "reservado";
+      }
+      debugger;
+      let ints = this.bookingsProvider.getIntervalsToUpdateSplit(store,time,calendar,true,full);
+      if (ints) {
+        t.update(documentReference.ref, {
+          intervals: ints
+        });
+        }
       });
     });
   }
@@ -363,12 +377,13 @@ export class BookingCreationPage {
         this.events.unsubscribe("FoundNextCale");
         if (this.bookingsProvider.getIfTimeFits(store, time, cal, nextCale, false)) {
           let intervals = this.bookingsProvider.getIntervalsToUpdate(store, time, cal, true, false);
-          this.events.subscribe("SecondIntervalToUpdate", (int3) => {
-            this.events.unsubscribe("SecondIntervalToUpdate");
           if (this.bookingsProvider.getTimeFitsSplit()){
+            this.events.subscribe("SecondIntervalToUpdate", (int3) => {
+              this.events.unsubscribe("SecondIntervalToUpdate");
+              console.log(this.bookingsProvider.getTimeFitsSplit());
               if(intervals && int3.intervals){
-              this.bookingTransaction(store,"00:00",int3.calendar.id,int3.intervals).then(res => {
-                this.bookingTransaction(store,time,this.selectedCalendarRef.id,intervals).then(res => {
+              this.bookingTransaction(store,"00:00",int3.calendar.id, cal,int3.calendar,int3.intervals,int3.full).then(res => {
+                this.bookingTransaction(store,time,this.selectedCalendarRef.id, cal,int3.calendar,intervals,false).then(res => {
                   this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
                     '').then((x) => {
                       Swal({
@@ -411,9 +426,10 @@ export class BookingCreationPage {
                 console.error(err)
               });
             }
+             });
           }else{
             if(intervals){
-                this.bookingTransaction(store,time,this.selectedCalendarRef.id,intervals).then(res => {
+                this.bookingTransaction(store,time,this.selectedCalendarRef.id,null,null,intervals,false).then(res => {
                   this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
                     '').then((x) => {
                       Swal({
@@ -446,7 +462,7 @@ export class BookingCreationPage {
                 );
             }
           }
-            });
+         
         }
       });
     });

@@ -220,6 +220,7 @@ export class BookingProvider {
   }
 
   getIntervalsToUpdate(store,time,cal,updateOrCancel,full){
+    this.calculateIntervals(store);
     if(!store.stay || store.stay<=0){
       store.stay = 30;
     }
@@ -228,9 +229,11 @@ export class BookingProvider {
       amountOfIntervals = (store.stay/15);
     }else{
       amountOfIntervals = full;
+
     }
     let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
     let posEnd = Math.ceil(posStart + amountOfIntervals);
+  
     //If the intervals are split by a day, notify that the next day has to be updated too
 
     if((this.firstArrayLenght && (posEnd<this.firstArrayLenght || posStart > this.firstArrayLenght)) || !this.firstArrayLenght){
@@ -240,7 +243,7 @@ export class BookingProvider {
           this.getNextDayCalendar(cal);
           this.events.subscribe("FoundNextCale", (nextCale) => {
             let intervals2 = this.getIntervalsToUpdate(store,"00:00",nextCale,updateOrCancel, missing);
-            this.events.publish("SecondIntervalToUpdate",{intervals:intervals2,calendar:nextCale});
+            this.events.publish("SecondIntervalToUpdate",{intervals:intervals2,calendar:nextCale, full:missing});
             this.events.unsubscribe("FoundNextCale");
           });
         }else if(updateOrCancel){
@@ -252,6 +255,43 @@ export class BookingProvider {
         }else{
           cal.intervals[i].qty++;
         }
+      }
+      return cal.intervals;
+    }else{
+      return false;
+    }
+  }
+  getIntervalsToUpdateSplit(store,time,cal,updateOrCancel,full){
+    this.calculateIntervals(store);
+    if(!store.stay || store.stay<=0){
+      store.stay = 30;
+    }
+    let posStart;
+    let posEnd ;
+    let amountOfIntervals;
+    if(!full){
+      amountOfIntervals = (store.stay/15);
+      posStart = Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
+    }else{
+      amountOfIntervals = full;
+      posStart = 0;
+    }
+    posEnd = Math.ceil(posStart + amountOfIntervals);
+    if(posEnd>cal.intervals.length){
+      posEnd = cal.intervals.length;
+    }
+
+    if((this.firstArrayLenght && (posEnd<this.firstArrayLenght || posStart > this.firstArrayLenght)) || !this.firstArrayLenght){
+    for(let i = posStart; i<posEnd; i++){
+      if(updateOrCancel){
+        if(!cal.intervals[i] || cal.intervals[i].qty<0){
+          return false;
+        }else{
+          cal.intervals[i].qty--;
+        }
+      }else{
+        cal.intervals[i].qty++;
+      }
       }
       return cal.intervals;
     }else{
@@ -284,10 +324,10 @@ export class BookingProvider {
       let flag = true;
       if((this.firstArrayLenght && (posEnd<this.firstArrayLenght || posStart > this.firstArrayLenght)) || !this.firstArrayLenght){
         for(let i = posStart; i<posEnd; i++){
-          if(i==(this.intervals.length-1) && i<(this.intervals.length)){
+          if(cal2 && i==(this.intervals.length-1) && i<(this.intervals.length)){
             let missing = posEnd - this.intervals.length;
             return this.getIfTimeFits(store,"00:00",cal2,null,missing);
-          }else if((cal.intervals[i]==undefined || cal.intervals[i].qty<=0)){
+          }else if((cal2 && cal.intervals[i]==undefined || cal.intervals[i].qty<=0)){
             return false;
           }
         }
