@@ -40,7 +40,20 @@
           &nbsp; {{openText}}
           <br><br>
           <ion-badge *ngIf="store.hasAvailability == true && isOpen" color="#69BB7B"  >Tiene Disponibilidad</ion-badge>
-          <ion-badge *ngIf="store.hasAvailability == false && isOpen" color="red"  >Sin Disponibilidad de Momento</ion-badge>
+          <ion-badge *ngIf="store.hasAvailability == false && isOpen" color="red"  >Sin Disponibilidad de Momento </ion-badge>
+            <br>
+            <br>
+
+          <div *ngFor="let promotions of store.promotions">
+            <div *ngIf="store.hasActivePromotions">
+              <div *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo">
+          <ion-chip (click)="showPromotionModal(promotions)">
+            <ion-icon name="flame" color="primary"></ion-icon>
+            <ion-label  style="color: white;">{{ promotions.title }}</ion-label>
+          </ion-chip>
+        </div>
+        </div>
+      </div>
           <div class="pull-right">
             <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
             <ion-icon name="ios-heart-outline" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
@@ -148,7 +161,12 @@
 
             <div class="strong" margin-top><ion-icon name="cash" color="primary">  </ion-icon>&nbsp;  Métodos de Pago</div>
             <div class="text-about" *ngFor="let pay of store.payMethods">{{ pay}}</div>
-
+            <div *ngFor="let promotions of store.promotions">
+            <div *ngIf="store.hasActivePromotions">
+            <div class="strong" margin-top><ion-icon name="flame" color="primary">  </ion-icon>&nbsp;  Descuentos</div>
+            <div *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo" class="text-about">{{ promotions.title}}</div>
+          </div>
+          </div>
             <div class="strong" margin-top><ion-icon name="card" color="primary">  </ion-icon>&nbsp;  Tarjetas</div>
             <div class="text-about" *ngFor="let card of store.acceptedCards">{{ card }}</div>
 

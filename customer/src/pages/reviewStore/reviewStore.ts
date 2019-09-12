@@ -73,7 +73,7 @@ export class ReviewStorePage {
     this.storeProvider.update(this.store);
     Swal({
       type: 'success',
-      title: 'Gracias por usar Morfi!',
+      title: 'Gracias por usar Menoo!',
       showConfirmButton: false,
       timer: 1200
     });

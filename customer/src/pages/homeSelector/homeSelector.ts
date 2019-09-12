@@ -108,7 +108,7 @@ export class HomeSelectorPage {
     title: '<strong>Reservar Plato</strong>',
     type: 'info',
     html:
-      'En Morfi podes reservar un plato siempre que tengas una reserva, de manera que tu plato estará pronto al momento que llegues al restaurante.',
+      'En Menoo podes reservar un plato siempre que tengas una reserva, de manera que tu plato estará pronto al momento que llegues al restaurante.',
     showCloseButton: true,
     focusConfirm: false,
     confirmButtonText:

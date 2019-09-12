@@ -62,6 +62,7 @@ export class HomePage {
   totalHour: any;
   store: Store;
   storename: any;
+  today: string;
   time: any;
   eating: any;
   staturord: any;
@@ -105,6 +106,7 @@ export class HomePage {
   filterCeliac:boolean = false;
   filterDiabetic:boolean = false;
   filterHyper:boolean = false;
+  filterPromotion: boolean = false;
   filterCategories:boolean = false;
   filterSingleCategory:boolean = false;
   filterCount: number = 0;
@@ -135,6 +137,8 @@ export class HomePage {
   diabeticfilterButtonTextColor : string = '#ffffff';
   hypertensefilterButtonColor : string = '#ffa07a';
   hypertensefilterButtonTextColor : string = '#ffffff';
+  promotionfilterButtonColor: string = '#ffa07a';
+  promotionfilterButtonTextColor: string = '#ffffff';
   restaurantfilterButtonColor : string = '#ffa07a';
   restaurantfilterButtonTextColor : string = '#ffffff';
   noStoresInList: boolean = false;
@@ -154,6 +158,7 @@ export class HomePage {
         content: 'Cargando usuario ...'
       });
       loading.present();
+      this.today = moment(moment.now()).format("DD [de] MMM");
 
     this.viewType = this.navParams.get('viewType');
 
@@ -163,21 +168,7 @@ export class HomePage {
       this.user = userProvider.getCurrentUser();
       this.loadClosedOpenStatusForRestos();
       this.getCurrentOrder2();
-        //Agarrar el table openingn y despues mandar al langing page
-        let openedTableFamily = tableProvider.getCurrentTableOpeningFamily();
-        if (openedTableFamily){
-            loading.dismiss();
-          if(openedTableFamily!=null){
-            tableProvider.getThisUsersTableOpeningInFamily();
-              this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
-                if (openedTable != undefined && openedTable != null){
-                this.storeProvider.getStore(openedTable.storeId);
-                this.nav.setRoot(TableOpeningLandingPage, {tableOpening: openedTable, tableOpeningFamily: openedTableFamily});
-                }
-                this.events.unsubscribe('FoundCurrentTableOpening');
-              });
-          }
-        }
+
           loading.dismiss();
 
           this.geolocation.getCurrentPosition().then((resp) => {
@@ -201,6 +192,14 @@ export class HomePage {
     }
 
     ionViewWillEnter(){
+      let fam = this.tableProvider.getCurrentTableOpeningFamily();
+      if(fam){
+        this.tableProvider.getThisUsersTableOpeningInFamily();
+        this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
+          this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: fam });
+          this.events.unsubscribe('FoundCurrentTableOpening');
+        });
+      }
       this.menuCtrl.swipeEnable(true);
     }
   
@@ -690,6 +689,20 @@ export class HomePage {
           return (store.isHyperTense);
         });
       }
+      
+      OrderByPromotion(){
+        this.promotionfilterButtonColor = "#ffffff";
+        this.promotionfilterButtonTextColor = "#ffa07a";
+        this.storesInList = this.storesInList.filter((store) =>{
+          if(store.hasActivePromotions){
+            for(let i=0; i<store.promotions.length; i++){
+              if(moment(store.promotions[i].dateFrom.i).isSameOrAfter(moment(moment.now())) && moment(moment.now()).isSameOrBefore(moment(store.promotions[i].dateTo.i))){
+                return store.promotions[i];
+              }
+            }
+          }
+        });
+      }
 
       filterByPriceRange(){
         this.storesInList = this.storesInList.filter((store) => {
@@ -742,6 +755,7 @@ export class HomePage {
         this.filterHyper= false;
         this.favoritesFilter = false;
         this.filterName = false;
+        this.filterPromotion = false;
         this.filterPrice = false;
         this.priceRange = {
           upper:2500,
@@ -814,6 +828,9 @@ export class HomePage {
            this.filterHyper = !this.filterHyper;
           
             break; 
+          }
+          case "promotion": {
+            this.filterPromotion = !this.filterPromotion;
           } 
        } 
       }
@@ -878,6 +895,10 @@ export class HomePage {
           this.onlyTakeAway();
             this.filterCount++;
         }
+        if(this.filterPromotion){
+          this.OrderByPromotion();
+            this.filterCount++;
+        }
       }
       
 
@@ -902,13 +923,16 @@ export class HomePage {
         this.OpenfilterButtonTextColor  = "#ffffff";
         this.AvailablefilterButtonColor = "#ffa07a";
         this.AvailablefilterButtonTextColor  = "#ffffff";
+        this.promotionfilterButtonColor = "#ffa07a";
+        this.promotionfilterButtonTextColor = "#ffffff";
 
       }
 
      scanCode(){
- this.events.subscribe('foundTableToOpenQR', (table) => {
+      this.events.subscribe('foundTableToOpenQR', (table) => {
         if(table && table!=null){
           this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+          this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
            if(table.isBusy && this.tableOpeningFamily==null){
             Swal({
               type: 'warning',
