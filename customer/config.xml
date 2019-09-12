@@ -11,23 +11,27 @@
     <allow-intent href="sms:*" />
     <allow-intent href="mailto:*" />
     <allow-intent href="geo:*" />
+    <preference name="ScrollEnabled" value="false" />
+    <preference name="android-minSdkVersion" value="19" />
+    <preference name="BackupWebStorage" value="none" />
+    <preference name="SplashMaintainAspectRatio" value="true" />
+    <preference name="SplashScreen" value="screen" />
+    <preference name="AutoHideSplashScreen" value="false" />
+    <preference name="FadeSplashScreen" value="false" />
+    <preference name="SplashScreenDelay" value="0" />
+    <preference name="SplashShowOnlyFirstTime" value="false" />
+    <preference name="ShowSplashScreen" value="true" />
+    <preference name="SplashScreenWidth" value="230" />
+    <preference name="SplashScreenHeight" value="230" />
     <platform name="android">
         <allow-intent href="market:*" />
-        <preference name="SplashScreen" value="resources/android/icon/drawable-xxxhdpi-icon.png" />
-        <preference name="FadeSplashScreen" value="false" />
-        <preference name="AutoHideSplashScreen" value="false" />
-        <preference name="SplashScreenDelay" value="30000" />
-        <preference name="FadeSplashScreenDuration" value="0" />
-        <preference name="SplashScreenBackgroundColor" value="0xFFFFFFFF" />
-        <preference name="ShowSplashScreen" value="true" />
-        <preference name="SplashScreenWidth" value="230" />
-        <preference name="SplashScreenHeight" value="230" />
         <icon density="ldpi" src="resources/android/icon/drawable-ldpi-icon.png" />
         <icon density="mdpi" src="resources/android/icon/drawable-mdpi-icon.png" />
         <icon density="hdpi" src="resources/android/icon/drawable-hdpi-icon.png" />
         <icon density="xhdpi" src="resources/android/icon/drawable-xhdpi-icon.png" />
         <icon density="xxhdpi" src="resources/android/icon/drawable-xxhdpi-icon.png" />
         <icon density="xxxhdpi" src="resources/android/icon/drawable-xxxhdpi-icon.png" />
+        <splash height="230" src="resources/android/splash/icon.png" width="230" />
     </platform>
     <platform name="ios">
         <allow-intent href="itms:*" />
@@ -67,7 +71,7 @@
         <splash height="2732" src="resources/ios/splash/Default@2x~universal~anyany.png" width="2732" />
     </platform>
     <platform name="browser">
-        <preference name="SplashScreen" value="resources/android/splash/icon.png" />
+        <preference name="SplashScreen" value="screen" />
         <preference name="ScrollEnabled" value="false" />
         <preference name="BackupWebStorage" value="none" />
         <preference name="FadeSplashScreen" value="false" />
@@ -78,24 +82,14 @@
         <preference name="SplashScreenHeight" value="230" />
     </platform>
     <preference name="webviewbounce" value="false" />
-    <preference name="SplashScreen" value="resources/android/splash/icon.png" />
     <preference name="UIWebViewBounce" value="false" />
     <preference name="DisallowOverscroll" value="true" />
-    <preference name="android-minSdkVersion" value="19" />
-    <preference name="BackupWebStorage" value="none" />
-    <preference name="SplashScreenDelay" value="3000" />
-    <preference name="FadeSplashScreen" value="false" />
-    <preference name="SplashScreenBackgroundColor" value="0xFFFFFFFF" />
-    <preference name="AutoHideSplashScreen" value="false" />
-    <preference name="ShowSplashScreen" value="true" />
     <feature name="StatusBar">
         <param name="ios-package" onload="true" value="CDVStatusBar" />
     </feature>
     <allow-navigation href="http://192.168.56.1:8100" />
     <allow-navigation href="http://192.168.1.43:8100" />
     <allow-navigation href="http://192.168.1.45:8100" />
-    <preference name="SplashScreen" value="resources/android/splash/icon.png" />
-    <preference name="SplashShowOnlyFirstTime" value="false" />
     <allow-navigation href="http://192.168.1.42:8100" />
     <universal-links>
         <host name="DYNAMIC_LINK_DOMAIN" scheme="https://morficustomer0ce86dae.page.link" />
