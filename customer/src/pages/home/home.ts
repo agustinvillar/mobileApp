@@ -34,17 +34,14 @@ import { Order } from '../../models/order';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { ModalOrderPage } from '../modal-order/modal-order';
 
-/*
-Generated class for the LoginPage page.
+export enum ViewTypes {
+  BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY
+}
 
-See http://ionicframework.com/docs/v2/components/#navigation for more info on
-Ionic pages and navigation.
-*/
 @Component({
   selector: 'page-home',
   templateUrl: 'home.html'
 })
-
 
 export class HomePage {
   // slides for slider
@@ -141,7 +138,7 @@ export class HomePage {
   restaurantfilterButtonColor : string = '#ffa07a';
   restaurantfilterButtonTextColor : string = '#ffffff';
   noStoresInList: boolean = false;
-
+  viewType : ViewTypes;
 
   categoriesFiltered : Array<NewCategory>;
   arrayTakeAway: any;
@@ -158,7 +155,9 @@ export class HomePage {
       });
       loading.present();
 
-      //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
+    this.viewType = this.navParams.get('viewType');
+
+    //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
       this.user = userProvider.getCurrentUser();

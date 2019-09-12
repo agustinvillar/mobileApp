@@ -1,12 +1,6 @@
+import { HomePage, ViewTypes } from './../home/home';
 import { Component } from '@angular/core';
 import { NavController, NavParams } from 'ionic-angular';
-
-/**
- * Generated class for the LandingPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
 
 @Component({
   selector: 'page-landing',
@@ -17,22 +11,21 @@ export class LandingPage {
   constructor(public navCtrl: NavController, public navParams: NavParams) {
   }
 
-  ionViewDidLoad() {
-    console.log('ionViewDidLoad LandingPage');
-  }
-
-
   booking() {
-    throw new Error("Booking no implementado");
+    //Reservar mesa
+    this.navCtrl.push(HomePage, { viewType: ViewTypes.BOOKING });
   }
   scheduledDish() {
-    throw new Error("Plato programado no implementado");
+    //Plato programado
+    this.navCtrl.push(HomePage, { viewType: ViewTypes.SCHEDULE_DISH });
   }
   eatInRestaurant() {
-    throw new Error("Comer en restaurante no implementado");
+    //Comer en restaurante
+    this.navCtrl.push(HomePage, { viewType: ViewTypes.EAT_IN_RESTAURANT });
   }
   takeAway() {
-    throw new Error("Take away no implementado");
+    //Takeaway
+    this.navCtrl.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
 
 
