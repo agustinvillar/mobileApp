@@ -85,7 +85,7 @@ export class TakeAwayOpeningProvider {
   }
 
   // create new order
-  addOrderToTakeAwayOpening(stores: Array<CartStore>, takeAwayOpening: TakeAwayOpening) {
+  addOrderToTakeAwayOpening(stores: Array<CartStore>, takeAwayOpening: TakeAwayOpening, guestComment: string) {
     for (let i in stores) {
       if (stores[i] && stores[i].items && stores[i].items.length) {
         takeAwayOpening.orders.push({

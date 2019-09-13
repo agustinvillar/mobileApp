@@ -32,7 +32,7 @@ export class OrderProvider {
   }
 
   // create new order
-  add(stores: Array<CartStore>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?:any, userName?:string) {
+  add(stores: Array<CartStore>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?:any, userName?:string, guestComment?: any) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     let now = moment();
