@@ -326,8 +326,9 @@ export class TableProvider {
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
   }
 
-  setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number, itemMessage: string) {
+  setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number, itemMessage: string, guestComment: string) {
     tableOpening.totalToPay += totalToPay;
+    tableOpening.bookingObservations = guestComment;
     this.updateTableFamilyWithTableOpening(tableOpening, null, totalToPay, itemMessage);
     let data = JSON.parse(JSON.stringify(tableOpening));
     return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
