@@ -7,8 +7,6 @@ import { LoginPage } from "../login/login";
 import { RegisterPage } from "../register/register";
 import Swal from 'sweetalert2'
 import { SettingsProvider } from '../../providers/settings/settings';
-import { facebook } from '../../app/app.module';
-declare var AccountKit;
 /*
  Generated class for the LoginPage page.
 

@@ -103,6 +103,7 @@ import { ModalGuestsPage } from '../pages/modalGuests/modalGuests';
 import { Network } from '@ionic-native/network/';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
+import { LoginProvider } from '../providers/login/login';
 
 // end import pages
 
@@ -115,14 +116,6 @@ export const firebaseConfig = {
   storageBucket: "comemosya.appspot.com",
   messagingSenderId: "713407117701"
 };
-export const facebook = {
-  appId: '2055496108092505',
-  state: 'menoo', //CSRF
-  version: 'v1.1',
-  fbAppEventsEnabled: true,
-  debug: true,
-  display: 'modal'
-}
 
 @NgModule({
   declarations: [
@@ -291,7 +284,8 @@ export const facebook = {
     BarcodeScanner,
     Firebase,
     SettingsProvider,
-    InAppBrowser
+    InAppBrowser,
+    LoginProvider,
     /* import services */
   ]
 })

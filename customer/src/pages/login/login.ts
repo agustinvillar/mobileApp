@@ -2,19 +2,10 @@ import { Component } from '@angular/core';
 import { NavController, MenuController } from 'ionic-angular';
 import { RegisterPage } from "../register/register";
 import { UserProvider } from "../../providers/user/user";
-import { facebook } from '../../app/app.module';
-import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
-declare var AccountKit;
+import { InAppBrowser, InAppBrowserOptions } from '@ionic-native/in-app-browser/ngx';
+import { LoginProvider } from '../../providers/login/login';
+import { Storage } from '@ionic/storage';
 
-export enum AccountKitStatus {
-  PARTIALLY_AUTHENTICATED, NOT_AUTHENTICATED, BAD_PARAMS
-}
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-login',
   templateUrl: 'login.html'
@@ -22,19 +13,17 @@ export enum AccountKitStatus {
 export class LoginPage {
   email: any;
   password: any;
-  status: AccountKitStatus;
-  statusStr: string;
 
-  constructor(public nav: NavController, public userProvider: UserProvider,
-    private menuCtrl: MenuController, private iab: InAppBrowser) {
+  constructor(public nav: NavController, public userProvider: UserProvider, private storage: Storage,
+    private menuCtrl: MenuController, private iab: InAppBrowser, private loginProvider: LoginProvider) {
     this.menuCtrl.swipeEnable(false);
   }
   ngOnInit() {
-    try {
-      AccountKit.init(facebook);
-    } catch (error) {
-      console.log(error);
-    }
+  }
+  ionViewDidEnter() {
+    console.log('Se hizo foco en la pantalla');
+    console.log('Se chequea si tiene login OK');
+    this.checkAccountKit();
   }
 
   // go to register page
@@ -42,28 +31,68 @@ export class LoginPage {
     this.nav.setRoot(RegisterPage);
   }
 
+  checkAccountKit() {
+    this.storage.get('menooToken').then(menooToken => {
+      if (menooToken) {
+        this.loginProvider.getAccountKitToken(menooToken).then(token => {
+          if (token && token.AccountKitToken) {
+            this.login();
+          }
+        }).catch(error => {
+          console.log('No hizo login');
+        });
+      }
+    })
+  }
+
   // login and go to home page
   loginWithPhone() {
-    const browser = this.iab.create('http://www.menoo.us-east-1.elasticbeanstalk.com/');
-    // AccountKit.login('PHONE', { countryCode: '+598', phoneNumber: '' }, (response) => {
+    this.storage.get('menooToken').then(menooToken => {
+      if (menooToken) {
+        console.log('Menoo Token ' + menooToken);
+        this.storage.get('accountkit').then(accountkit => {
+          if (accountkit) {
+            console.log('Account kit token ' + accountkit);
+            this.login();
+          } else {
+            this.loginProvider.getAccountKitToken(menooToken).then(token => {
 
-    //   console.log(response);
+              console.log('fui a buscar el token de facebook si existe');
+              console.log(token);
 
-    //   if (response.status === "PARTIALLY_AUTHENTICATED") {
-    //     this.status = AccountKitStatus.PARTIALLY_AUTHENTICATED;
-    //     this.statusStr = "AUTENTICADO";
-    //   }
-    //   else if (response.status === "NOT_AUTHENTICATED") {
-    //     this.status = AccountKitStatus.NOT_AUTHENTICATED;
-    //     this.statusStr = "NO AUTENTICADO";
+              if (token && token.AccountKitToken) {
+                this.login();
+              }
 
-    //   }
-    //   else if (response.status === "BAD_PARAMS") {
-    //     this.status = AccountKitStatus.BAD_PARAMS;
-    //     this.statusStr = "ERROR EN PARAMETROS";
-    //   }
-    // });
+            }).catch(error => {
+              //If it is 404 error, is because it doesnt has account kit token created in the api.
+              if (error.status == 404) {
+                this.openAccountKit(menooToken);
+                console.log('No se encontro el account kit de facebook, se abre la ventana para crearlo.');
+              }
+            });
+          }
+        })
+        this.login();
+      } else {
+        this.loginProvider.createMenooToken().then(token => {
+          this.storage.set('menooToken', token);
+          this.openAccountKit(token);
+        }).catch(error => {
+          console.log(error);
+        });
+      }
+    });
   }
+  openAccountKit(token) {
+    // const options: InAppBrowserOptions = { hardwareback: 'yes', clearcache: 'yes' };
+    this.iab.create('http://menooaccountkit.us-east-1.elasticbeanstalk.com/Menoo/AccountKit?menooToken=' + token, '_self');
+  }
+  login() {
+    console.log('Login OK');
+
+  }
+
 
   // login with facebook
   loginWithFacebook() {

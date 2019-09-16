@@ -146,7 +146,8 @@
         "ANDROID_CRASHLYTICS_VERSION": "2.10.1",
         "ANDROID_CRASHLYTICS_NDK_VERSION": "2.1.0",
         "ANDROID_SHORTCUTBADGER_VERSION": "1.1.22"
-      }
+      },
+      "cordova-sqlite-storage": {}
     },
     "platforms": [
       "browser",
