@@ -27,8 +27,8 @@ const os = require('os');
 const fs = require('fs');
 
 const nodemailer = require('nodemailer');
-const gmailEmail = functions.config().gmail.email;
-const gmailPassword = functions.config().gmail.password;
+const gmailEmail = 'noreply@menoo.com.uy';
+const gmailPassword = 'M3n002019';
 const mailTransport = nodemailer.createTransport({
   service: 'gmail',
   host: 'smtp.gmail.com',
