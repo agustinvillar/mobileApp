@@ -8,6 +8,7 @@ import { BookingsCalendar } from '../../models/bookingsCalendar';
 import { BookingIntervals } from '../../models/bookingIntervals';
 import { Calendar } from 'ionic-native';
 import { Events } from 'ionic-angular';
+import firebase from 'firebase';
 /*
  Generated class for the OrderProvider provider.
 
@@ -23,6 +24,8 @@ export class BookingProvider {
   private firstArrayLenght:number;
   private intervals: Array<BookingIntervals>;
   private timeFitsSplit:boolean;
+  private missing:number;
+  private rollBack:Array<number>;
  
 
   constructor(public afs: AngularFirestore, private events:Events) {
@@ -176,6 +179,10 @@ export class BookingProvider {
     return this.afs.doc<Bookings>('bookings/' + booking.id).update(booking);
   }
 
+  getRollBackPos(){
+    return this.rollBack;
+  }
+
   calculateIntervals(store){
     this.intervals = new Array<BookingIntervals>();
     if(store.open24Hours){
@@ -220,33 +227,29 @@ export class BookingProvider {
   }
 
   getIntervalsToUpdate(store,time,cal,updateOrCancel,full){
+    console.log("Im in generate intervals");
     this.calculateIntervals(store);
+    this.rollBack = [];
     if(!store.stay || store.stay<=0){
       store.stay = 30;
     }
+    let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
     let amountOfIntervals;
     if(!full){
       amountOfIntervals = (store.stay/15);
     }else{
       amountOfIntervals = full;
-
+      posStart = 0;
     }
-    let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
     let posEnd = Math.ceil(posStart + amountOfIntervals);
-  
+    if(posEnd>cal.intervals.length){
+      posEnd = cal.intervals.length;
+    }
     //If the intervals are split by a day, notify that the next day has to be updated too
 
     if((this.firstArrayLenght && (posEnd<this.firstArrayLenght || posStart > this.firstArrayLenght)) || !this.firstArrayLenght){
       for(let i = posStart; i<posEnd; i++){
-        if(i>=cal.intervals.length){
-          let missing = posEnd - this.intervals.length;
-          this.getNextDayCalendar(cal);
-          this.events.subscribe("FoundNextCale", (nextCale) => {
-            let intervals2 = this.getIntervalsToUpdate(store,"00:00",nextCale,updateOrCancel, missing);
-            this.events.publish("SecondIntervalToUpdate",{intervals:intervals2,calendar:nextCale, full:missing});
-            this.events.unsubscribe("FoundNextCale");
-          });
-        }else if(updateOrCancel){
+        if(updateOrCancel){
           if(!cal.intervals[i] || cal.intervals[i].qty<0){
             return false;
           }else{
@@ -299,6 +302,10 @@ export class BookingProvider {
     }
   }
 
+  getMissing(){
+    return this.missing;
+  }
+
   getTimeFitsSplit(){
     return this.timeFitsSplit;
   }
@@ -324,15 +331,16 @@ export class BookingProvider {
       let flag = true;
       if((this.firstArrayLenght && (posEnd<this.firstArrayLenght || posStart > this.firstArrayLenght)) || !this.firstArrayLenght){
         for(let i = posStart; i<posEnd; i++){
-          if(cal2 && i==(this.intervals.length-1) && i<(this.intervals.length)){
-            let missing = posEnd - this.intervals.length;
-            return this.getIfTimeFits(store,"00:00",cal2,null,missing);
-          }else if((cal2 && cal.intervals[i]==undefined || cal.intervals[i].qty<=0)){
+          if(posStart>(cal.intervals.length-1) || (cal2 && i==(cal.intervals.length-1) && i<(cal.intervals.length))){
+            this.missing = posEnd -cal.intervals.length;
+            return this.getIfTimeFits(store,"00:00",cal2,null,this.missing);
+          }else if(cal.intervals[i]==undefined || cal.intervals[i].qty<=0){
             return false;
           }
         }
         return true;
       }
+      return false;
     }
     return false;
   }
@@ -356,9 +364,7 @@ export class BookingProvider {
     }else{
       day++;
     }
-    this.getBookingCalendarForDay(cal.storeId,day,month,cal.guestQty).take(1).subscribe(nextCale => {
-      this.events.publish("FoundNextCale",nextCale[0]);
-    });
+    return this.getBookingCalendarForDay(cal.storeId,day,month,cal.guestQty);
   }
   
 
@@ -437,6 +443,32 @@ export class BookingProvider {
         intervals:intervals,
       })
     }
+  }
+
+  bookingTransactionSingle(store,time,calId,cal1,cal2,miss,updateOrCancel){
+    const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + calId);
+    return firebase.firestore().runTransaction(t => {
+    return t.get(documentReference.ref)
+    .then(doc => {
+      const calendar = doc.data();
+      let firstCal = true;
+      if(miss){
+        firstCal = false;
+      }
+      debugger;
+      if (firstCal && updateOrCancel && !this.getIfTimeFits(store, time, calendar, cal2, false)) {
+        throw "reservado";
+      }else if(updateOrCancel && !this.getIfTimeFits(store, time, cal1, calendar, false)){
+        throw "reservado";
+      }
+      let ints = this.getIntervalsToUpdate(store,time,calendar,updateOrCancel,miss);
+      if (ints) {
+        t.update(documentReference.ref, {
+          intervals: ints
+        });
+        }
+      });
+    });
   }
 
 

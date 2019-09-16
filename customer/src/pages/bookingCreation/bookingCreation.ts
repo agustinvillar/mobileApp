@@ -258,17 +258,16 @@ export class BookingCreationPage {
             }
           }
         }
-        this.bookingsProvider.getNextDayCalendar(res[0]);
-        this.events.subscribe("FoundNextCale", (nextCale) => {
-          this.events.unsubscribe("FoundNextCale");
-          this.bookingHours = this.bookingHours.filter(e => {
-            return this.bookingsProvider.getIfTimeFits(this.store, e.hour, res[0], nextCale, false);
+        this.bookingsProvider.getBookingCalendarById( this.selectedCalendarRef.id).take(1).subscribe(cal =>{
+          this.bookingsProvider.getNextDayCalendar(cal).take(1).subscribe(cal2 => {
+            this.bookingHours = this.bookingHours.filter(e => {
+              return this.bookingsProvider.getIfTimeFits(this.store, e.hour, res[0], cal2[0], false);
+            });
+            if (this.bookingHours.length == 0) {
+              this.bookingListFlag = false;
+              this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
+            }
           });
-          if (this.bookingHours.length == 0) {
-            this.bookingListFlag = false;
-            this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
-          }
-        
         });
       } else {
         if (this.selectedDate == null) {
@@ -340,96 +339,54 @@ export class BookingCreationPage {
     this.openedHours = auxArray;
   }
 
-  bookingTransaction(store,time, calId, cal1, cal2, intervals, full){
-    const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + calId);
-    return firebase.firestore().runTransaction(t => {
-    return t.get(documentReference.ref)
-    .then(doc => {
-      const calendar = doc.data();
-      if(cal1 && cal2){
-        if(!full){
-          cal1 = calendar;
-        }else{
-          cal2 = calendar;
-        }
-      }else{
-        cal1 = calendar;
-      }
-      if (full && !this.bookingsProvider.getIfTimeFits(store, time, cal1, cal2, false)) {
-        throw "reservado";
-      }
-      debugger;
-      let ints = this.bookingsProvider.getIntervalsToUpdateSplit(store,time,calendar,true,full);
-      if (ints) {
-        t.update(documentReference.ref, {
-          intervals: ints
-        });
-        }
-      });
-    });
-  }
-
   createBookingTransaction(store: Store, time) {
     // running the transaction
     this.bookingsProvider.getBookingCalendarById( this.selectedCalendarRef.id).take(1).subscribe(cal =>{
-      this.bookingsProvider.getNextDayCalendar(cal);
-      this.events.subscribe("FoundNextCale", (nextCale) => {
-        this.events.unsubscribe("FoundNextCale");
-        if (this.bookingsProvider.getIfTimeFits(store, time, cal, nextCale, false)) {
-          let intervals = this.bookingsProvider.getIntervalsToUpdate(store, time, cal, true, false);
+      this.bookingsProvider.getNextDayCalendar(cal).take(1).subscribe(cal2 => {
+        if (this.bookingsProvider.getIfTimeFits(store, time, cal, cal2[0], false)) {
           if (this.bookingsProvider.getTimeFitsSplit()){
-            this.events.subscribe("SecondIntervalToUpdate", (int3) => {
-              this.events.unsubscribe("SecondIntervalToUpdate");
-              console.log(this.bookingsProvider.getTimeFitsSplit());
-              if(intervals && int3.intervals){
-              this.bookingTransaction(store,"00:00",int3.calendar.id, cal,int3.calendar,int3.intervals,int3.full).then(res => {
-                this.bookingTransaction(store,time,this.selectedCalendarRef.id, cal,int3.calendar,intervals,false).then(res => {
-                  this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-                    '').then((x) => {
-                      Swal({
-                        type: 'success',
-                        title: 'Tu reserva fue creada exitosamente.',
-                        showConfirmButton: false,
-                        timer: 1200
-                      });
-                      this.nav.setRoot(BookingCreationLandingPage, { store: this.store, bookingRef: x });
-                    }, (x) => {
-                      Swal({
-                        type: 'error',
-                        title: 'Ocurrió un problema con tu reserva',
-                        showConfirmButton: false,
-                        timer: 1200
-                      });
-                    });
-                },
-                  err => {
-                    if (err == "reservado") {
-                      Swal({
-                        type: 'error',
-                        title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
-                        showConfirmButton: false,
-                        timer: 1200
-                      });
-                    }
-                    console.error(err)
-                  }
-                );
-              }, err=>{
-                if (err == "reservado") {
-                  Swal({
-                    type: 'error',
-                    title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
-                    showConfirmButton: false,
-                    timer: 1200
-                  });
-                }
-                console.error(err)
+            this.bookingsProvider.bookingTransactionSingle(store,time,this.selectedCalendarRef.id, cal, cal2[0],false,true).then(res => {
+              let miss = this.bookingsProvider.getMissing();
+              this.bookingsProvider.bookingTransactionSingle(store,time,cal2[0].id, cal, cal2[0],miss,true).then(res => { 
+                this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
+                  '').then((x) => {
+                Swal({
+                  type: 'success',
+                  title: 'Tu reserva fue creada exitosamente.',
+                  showConfirmButton: false,
+                  timer: 1200
+                });
+                this.nav.setRoot(BookingCreationLandingPage, { store: this.store, bookingRef: x });
               });
+            },
+            err => {
+              //HACER ROLLBACK
+              this.bookingsProvider.bookingTransactionSingle(store,time,this.selectedCalendarRef.id, cal, cal2[0],false,false);
+              if (err == "reservado") {
+                Swal({
+                  type: 'error',
+                  title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
+                  showConfirmButton: false,
+                  timer: 1200
+                });
+              }
+              console.error(err)
+            });
+            },
+            err => {
+              if (err == "reservado") {
+                Swal({
+                  type: 'error',
+                  title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
+                  showConfirmButton: false,
+                  timer: 1200
+                });
+              }
+              console.error(err)
             }
-             });
+          );
           }else{
-            if(intervals){
-                this.bookingTransaction(store,time,this.selectedCalendarRef.id,null,null,intervals,false).then(res => {
+                this.bookingsProvider.bookingTransactionSingle(store,time,this.selectedCalendarRef.id, cal, cal2[0],false,true).then(res => {
                   this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
                     '').then((x) => {
                       Swal({
@@ -460,9 +417,14 @@ export class BookingCreationPage {
                     console.error(err)
                   }
                 );
-            }
           }
-         
+        }else{
+          Swal({
+            type: 'error',
+            title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
+            showConfirmButton: false,
+            timer: 1200
+          });
         }
       });
     });
