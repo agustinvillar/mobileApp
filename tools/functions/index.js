@@ -571,7 +571,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const time = original.paymentDate;
   const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/Menoo1.png?alt=media&token=f4abbe26-25b2-4bf8-b020-75d7da35ec2c";
   const logoLink = "https://www.menoo.com.uy/"
-  const color ="#E94F1D";
+  const color ="#ff5809";
   var header = `¡${displayName}, gracias por utilizar Menoo!`;
   var detail = `Aqui esta la factura generada por la orden en: ${restaurant} el ${time}`;
   var tableCol1 =  ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
