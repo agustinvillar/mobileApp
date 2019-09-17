@@ -22,8 +22,6 @@ export class LoginPage {
   ngOnInit() {
   }
   ionViewDidEnter() {
-    console.log('Se hizo foco en la pantalla');
-    console.log('Se chequea si tiene login OK');
     this.checkAccountKit();
   }
 
@@ -36,15 +34,14 @@ export class LoginPage {
     this.storage.get('menooToken').then(menooToken => {
       if (menooToken) {
         this.loginProvider.getAccountKitToken(menooToken).then(token => {
-          if (token && token.AccountKitToken) {
+          if (token && token.AccountKitToken)
             this.login();
-          }
         }).catch(error => {
-          console.log('No hizo login');
+          //No hizo login
         });
       }
       else {
-        console.log('No tiene menoo token');
+        //No tiene menoo token
       }
     })
   }
@@ -52,33 +49,31 @@ export class LoginPage {
   // login and go to home page
   loginWithPhone() {
     this.storage.get('menooToken').then(menooToken => {
+
       if (menooToken) {
-        console.log('Menoo Token ' + menooToken);
+
         this.storage.get('accountkit').then(accountkit => {
-          if (accountkit) {
-            console.log('Account kit token ' + accountkit);
+
+          if (accountkit)
             this.login();
-          } else {
+
+          else {
             this.loginProvider.getAccountKitToken(menooToken).then(token => {
 
-              console.log('fui a buscar el token de facebook si existe');
-              console.log(token);
-
-              if (token && token.AccountKitToken) {
+              if (token && token.AccountKitToken)
                 this.login();
-              }
 
             }).catch(error => {
+
               //If it is 404 error, is because it doesnt has account kit token created in the api.
-              if (error.status == 404) {
+              if (error.status == 404)
                 this.openAccountKit(menooToken);
-                console.log('No se encontro el account kit de facebook, se abre la ventana para crearlo.');
-              }
-              if (error.status == 410) {
+
+              if (error.status == 410)
                 this.storage.remove('menooToken').then(() => {
                   this.storage.remove('accountkit');
                 });
-              }
+
             });
           }
         })
@@ -87,20 +82,17 @@ export class LoginPage {
           this.storage.set('menooToken', token);
           this.openAccountKit(token);
         }).catch(error => {
-          console.log(error);
+          //Loggin error
         });
       }
     });
   }
   openAccountKit(token) {
-    // const options: InAppBrowserOptions = { hardwareback: 'yes', clearcache: 'yes' };
     this.iab.create('http://menooaccountkit.us-east-1.elasticbeanstalk.com/Menoo/AccountKit?menooToken=' + token, '_self');
   }
   login() {
     console.log('Login OK');
-
   }
-
 
   // login with facebook
   loginWithFacebook() {
