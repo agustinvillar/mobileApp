@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
-import { NavController, MenuController } from 'ionic-angular';
+import { NavController, MenuController, Platform } from 'ionic-angular';
 import { RegisterPage } from "../register/register";
 import { UserProvider } from "../../providers/user/user";
-import { InAppBrowser, InAppBrowserOptions } from '@ionic-native/in-app-browser/ngx';
+import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 import { LoginProvider } from '../../providers/login/login';
 import { Storage } from '@ionic/storage';
 
@@ -15,7 +15,8 @@ export class LoginPage {
   password: any;
 
   constructor(public nav: NavController, public userProvider: UserProvider, private storage: Storage,
-    private menuCtrl: MenuController, private iab: InAppBrowser, private loginProvider: LoginProvider) {
+    private menuCtrl: MenuController, private iab: InAppBrowser, private loginProvider: LoginProvider,
+    private platform: Platform) {
     this.menuCtrl.swipeEnable(false);
   }
   ngOnInit() {
@@ -41,6 +42,9 @@ export class LoginPage {
         }).catch(error => {
           console.log('No hizo login');
         });
+      }
+      else {
+        console.log('No tiene menoo token');
       }
     })
   }
@@ -70,10 +74,14 @@ export class LoginPage {
                 this.openAccountKit(menooToken);
                 console.log('No se encontro el account kit de facebook, se abre la ventana para crearlo.');
               }
+              if (error.status == 410) {
+                this.storage.remove('menooToken').then(() => {
+                  this.storage.remove('accountkit');
+                });
+              }
             });
           }
         })
-        this.login();
       } else {
         this.loginProvider.createMenooToken().then(token => {
           this.storage.set('menooToken', token);
