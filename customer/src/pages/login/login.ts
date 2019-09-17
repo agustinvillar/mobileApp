@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, MenuController, Platform } from 'ionic-angular';
+import { NavController, MenuController } from 'ionic-angular';
 import { RegisterPage } from "../register/register";
 import { UserProvider } from "../../providers/user/user";
 import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
@@ -15,8 +15,7 @@ export class LoginPage {
   password: any;
 
   constructor(public nav: NavController, public userProvider: UserProvider, private storage: Storage,
-    private menuCtrl: MenuController, private iab: InAppBrowser, private loginProvider: LoginProvider,
-    private platform: Platform) {
+    private menuCtrl: MenuController, private iab: InAppBrowser, private loginProvider: LoginProvider) {
     this.menuCtrl.swipeEnable(false);
   }
   ngOnInit() {
@@ -31,11 +30,12 @@ export class LoginPage {
   }
 
   checkAccountKit() {
-    this.storage.get('menooToken').then(menooToken => {
+    this.storage.get('menooToken').then((menooToken) => {
       if (menooToken) {
-        this.loginProvider.getAccountKitToken(menooToken).then(token => {
-          if (token && token.AccountKitToken)
+        this.loginProvider.getAccountKitToken(menooToken).then((token) => {
+          if (token && token.AccountKitToken) {
             this.login();
+          }
         }).catch(error => {
           //No hizo login
         });
@@ -48,47 +48,56 @@ export class LoginPage {
 
   // login and go to home page
   loginWithPhone() {
-    this.storage.get('menooToken').then(menooToken => {
+    this.storage.get('menooToken').then((menooToken) => {
 
       if (menooToken) {
 
-        this.storage.get('accountkit').then(accountkit => {
+        this.storage.get('accountkit').then((accountkit) => {
 
-          if (accountkit)
+          if (accountkit) {
             this.login();
+          } else {
+            this.loginProvider.getAccountKitToken(menooToken).then((token) => {
 
-          else {
-            this.loginProvider.getAccountKitToken(menooToken).then(token => {
-
-              if (token && token.AccountKitToken)
+              if (token && token.AccountKitToken) {
                 this.login();
+              }
 
             }).catch(error => {
 
               //If it is 404 error, is because it doesnt has account kit token created in the api.
-              if (error.status == 404)
+              if (error.status == 404) {
                 this.openAccountKit(menooToken);
+              }
 
-              if (error.status == 410)
+              if (error.status == 410) {
                 this.storage.remove('menooToken').then(() => {
-                  this.storage.remove('accountkit');
+                  this.storage.remove('accountkit').then(() => {
+                    this.createToken();
+                  });
                 });
+              }
 
             });
           }
-        })
-      } else {
-        this.loginProvider.createMenooToken().then(token => {
-          this.storage.set('menooToken', token);
-          this.openAccountKit(token);
-        }).catch(error => {
-          //Loggin error
         });
+      } else {
+        this.createToken();
       }
     });
   }
   openAccountKit(token) {
     this.iab.create('http://menooaccountkit.us-east-1.elasticbeanstalk.com/Menoo/AccountKit?menooToken=' + token, '_self');
+  }
+  createToken() {
+    this.loginProvider.createMenooToken().then((token) => {
+      const menooToken = token;
+      this.storage.set('menooToken', token).then(() => {
+        this.openAccountKit(menooToken);
+      });
+    }).catch(error => {
+      //Loggin error
+    });
   }
   login() {
     console.log('Login OK');
