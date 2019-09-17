@@ -52,6 +52,7 @@ import { Push } from '@ionic-native/push';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
+import { LivechatPage } from '../pages/livechat/livechat';
 import { ModalOrderPage } from '../pages/modal-order/modal-order';
 import { AdminBookingCreatorPage } from '../pages/adminBookingCreator/adminBookingCreator';
 import { AboutTAPage } from '../pages/aboutTA/aboutTA';
@@ -141,6 +142,7 @@ export const firebaseConfig = {
     CheckoutLandingPage,
     PayTACheckoutPage,
     CategoryPage,
+    LivechatPage,
     ChatDetailPage,
     ChatsPage,
     CheckoutPage,
@@ -219,6 +221,7 @@ export const firebaseConfig = {
     TableOpeningPage,
     PromotionmodalPage,
     StoreMapPage,
+    LivechatPage,
     CategoriesPage,
     CheckoutLandingPage,
     PayTACheckoutPage,

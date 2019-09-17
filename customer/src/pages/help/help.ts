@@ -7,6 +7,7 @@ import {HelpTakeAwayPage} from '../helpTakeAway/helpTakeAway';
 import { HelpOpenTable } from '../helpOpenTable/helpOpenTable';
 import { HelpBooking } from '../helpBooking/helpBooking';
 import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
+import { LivechatPage } from '../livechat/livechat';
 
 /*
  Generated class for the LoginPage page.
@@ -46,5 +47,8 @@ export class HelpPage {
   goToHelpEatOnArrival(){
     this.nav.push(HelpEatOnArrival);
   }
-
+  
+  goToLiveService(){
+    this.nav.push(LivechatPage);
+  }
 }
