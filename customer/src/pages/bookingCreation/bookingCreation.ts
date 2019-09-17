@@ -233,7 +233,7 @@ export class BookingCreationPage {
     let todayMonth = today.month() + 1;
     let flag = todayDay == day && todayMonth == month;
 
-    this.bookingsProvider.getBookingCalendarForDay(this.store.id, day, month, this.customerNumber).subscribe(res => {
+    this.bookingsProvider.getBookingCalendarForDay(this.store.id, day, month, this.customerNumber).take(1).subscribe(res => {
       this.selectedCalendarRef = res[0];
       this.bookingHours = [];
 
@@ -261,7 +261,7 @@ export class BookingCreationPage {
         this.bookingsProvider.getBookingCalendarById( this.selectedCalendarRef.id).take(1).subscribe(cal =>{
           this.bookingsProvider.getNextDayCalendar(cal).take(1).subscribe(cal2 => {
             this.bookingHours = this.bookingHours.filter(e => {
-              return this.bookingsProvider.getIfTimeFits(this.store, e.hour, res[0], cal2[0], false);
+              return this.bookingsProvider.getIfTimeFits(this.store, e.hour, res[0], cal2[0], false,true);
             });
             if (this.bookingHours.length == 0) {
               this.bookingListFlag = false;
@@ -343,7 +343,7 @@ export class BookingCreationPage {
     // running the transaction
     this.bookingsProvider.getBookingCalendarById( this.selectedCalendarRef.id).take(1).subscribe(cal =>{
       this.bookingsProvider.getNextDayCalendar(cal).take(1).subscribe(cal2 => {
-        if (this.bookingsProvider.getIfTimeFits(store, time, cal, cal2[0], false)) {
+        if (this.bookingsProvider.getIfTimeFits(store, time, cal, cal2[0], false,true)) {
           if (this.bookingsProvider.getTimeFitsSplit()){
             this.bookingsProvider.bookingTransactionSingle(store,time,this.selectedCalendarRef.id, cal, cal2[0],false,true).then(res => {
               let miss = this.bookingsProvider.getMissing();

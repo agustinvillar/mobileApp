@@ -25,7 +25,6 @@ export class BookingProvider {
   private intervals: Array<BookingIntervals>;
   private timeFitsSplit:boolean;
   private missing:number;
-  private rollBack:Array<number>;
  
 
   constructor(public afs: AngularFirestore, private events:Events) {
@@ -179,10 +178,6 @@ export class BookingProvider {
     return this.afs.doc<Bookings>('bookings/' + booking.id).update(booking);
   }
 
-  getRollBackPos(){
-    return this.rollBack;
-  }
-
   calculateIntervals(store){
     this.intervals = new Array<BookingIntervals>();
     if(store.open24Hours){
@@ -227,9 +222,7 @@ export class BookingProvider {
   }
 
   getIntervalsToUpdate(store,time,cal,updateOrCancel,full){
-    console.log("Im in generate intervals");
     this.calculateIntervals(store);
-    this.rollBack = [];
     if(!store.stay || store.stay<=0){
       store.stay = 30;
     }
@@ -264,43 +257,6 @@ export class BookingProvider {
       return false;
     }
   }
-  getIntervalsToUpdateSplit(store,time,cal,updateOrCancel,full){
-    this.calculateIntervals(store);
-    if(!store.stay || store.stay<=0){
-      store.stay = 30;
-    }
-    let posStart;
-    let posEnd ;
-    let amountOfIntervals;
-    if(!full){
-      amountOfIntervals = (store.stay/15);
-      posStart = Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
-    }else{
-      amountOfIntervals = full;
-      posStart = 0;
-    }
-    posEnd = Math.ceil(posStart + amountOfIntervals);
-    if(posEnd>cal.intervals.length){
-      posEnd = cal.intervals.length;
-    }
-
-    if((this.firstArrayLenght && (posEnd<this.firstArrayLenght || posStart > this.firstArrayLenght)) || !this.firstArrayLenght){
-    for(let i = posStart; i<posEnd; i++){
-      if(updateOrCancel){
-        if(!cal.intervals[i] || cal.intervals[i].qty<0){
-          return false;
-        }else{
-          cal.intervals[i].qty--;
-        }
-      }else{
-        cal.intervals[i].qty++;
-      }
-      }
-      return cal.intervals;
-    }else{
-      return false;
-    }
-  }
 
   getMissing(){
     return this.missing;
@@ -310,7 +266,7 @@ export class BookingProvider {
     return this.timeFitsSplit;
   }
 
-  getIfTimeFits(store,time,cal,cal2,full){
+  getIfTimeFits(store,time,cal,cal2,full,updateOrCancel){
     this.calculateIntervals(store);
     if(!store.stay || store.stay<=0){
       store.stay = 30;
@@ -333,8 +289,8 @@ export class BookingProvider {
         for(let i = posStart; i<posEnd; i++){
           if(posStart>(cal.intervals.length-1) || (cal2 && i==(cal.intervals.length-1) && i<(cal.intervals.length))){
             this.missing = posEnd -cal.intervals.length;
-            return this.getIfTimeFits(store,"00:00",cal2,null,this.missing);
-          }else if(cal.intervals[i]==undefined || cal.intervals[i].qty<=0){
+            return this.getIfTimeFits(store,"00:00",cal2,null,this.missing,updateOrCancel);
+          }else if(updateOrCancel && (cal.intervals[i]==undefined || cal.intervals[i].qty<=0)){
             return false;
           }
         }
@@ -390,6 +346,9 @@ export class BookingProvider {
       timeMinutes = 45;
       timehour--;
     }else if(timeMinutes==0 && timehour!=0){
+      timeMinutes = 45;
+      timehour--;
+    }else if(timeMinutes>15){
       timeMinutes -= 15;
     }
     if(store.open24Hours){
@@ -455,10 +414,9 @@ export class BookingProvider {
       if(miss){
         firstCal = false;
       }
-      debugger;
-      if (firstCal && updateOrCancel && !this.getIfTimeFits(store, time, calendar, cal2, false)) {
+      if (firstCal && updateOrCancel && !this.getIfTimeFits(store, time, calendar, cal2, false,updateOrCancel)) {
         throw "reservado";
-      }else if(updateOrCancel && !this.getIfTimeFits(store, time, cal1, calendar, false)){
+      }else if(updateOrCancel && !this.getIfTimeFits(store, time, cal1, calendar, false,updateOrCancel)){
         throw "reservado";
       }
       let ints = this.getIntervalsToUpdate(store,time,calendar,updateOrCancel,miss);
