@@ -27,19 +27,19 @@ const os = require('os');
 const fs = require('fs');
 
 const nodemailer = require('nodemailer');
-const gmailEmail = functions.config().gmail.email;
-const gmailPassword = functions.config().gmail.password;
+const gmailEmail = 'noreply@menoo.com.uy';
+const gmailPassword = 'M3n002019';
 const mailTransport = nodemailer.createTransport({
   service: 'gmail',
   host: 'smtp.gmail.com',
   port: 587,
   secure: true,
   auth: {
-    user: gmailEmail,
-    pass: gmailPassword
+    user: 'noreply@menoo.com.uy',
+    pass: 'M3n002019',
   },
 });
-const APP_NAME = 'Menoo';
+const APP_NAME = 'Morfi';
 
 
 // Thumbnail size
@@ -504,6 +504,18 @@ exports.tableFamilyUpdate = functions.firestore.document('tableOpeningFamily/{ta
   const previousValue = event.data.previous.data();
   var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.storeId);
 
+  if(original.closed){
+    var tableDocRef = admin.firestore().collection('stores').doc(original.storeId);
+    tableDocRef.get().then(store => {
+         let tables = store.data().tables;
+         tables[original.tableNumberId-1].isBusy = false;
+         tables[original.tableNumberId-1].hasMovement = false;
+         tables[original.tableNumberId-1].hasWaiter = false;
+         tableDocRef.update({tables:tables, updatedAt: Date.now()});
+    });
+  }
+  
+
   if(previousValue && !previousValue.waiterNeeded && original.waiterNeeded){
 
     notificationBadgesDocRef.get().then(doc => {
@@ -557,9 +569,9 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const orders = taOrTo.orders;
   const restaurant = orders[0].store.name;
   const time = original.paymentDate;
-  const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/logo-morfi-1024x1024-01.png?alt=media&token=d976729a-b258-418f-9981-9fd544cb94bc";
+  const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/Menoo1.png?alt=media&token=f4abbe26-25b2-4bf8-b020-75d7da35ec2c";
   const logoLink = "https://www.menoo.com.uy/"
-  const color ="#E94F1D";
+  const color ="#ff5809";
   var header = `¡${displayName}, gracias por utilizar Menoo!`;
   var detail = `Aqui esta la factura generada por la orden en: ${restaurant} el ${time}`;
   var tableCol1 =  ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
