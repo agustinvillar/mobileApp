@@ -46,10 +46,12 @@
 
           <div *ngFor="let promotions of store.promotions">
             <div *ngIf="store.hasActivePromotions">
+              <div *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo">
           <ion-chip (click)="showPromotionModal(promotions)">
             <ion-icon name="flame" color="primary"></ion-icon>
-            <ion-label *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo" style="color: white;">{{ promotions.title }}</ion-label>
+            <ion-label  style="color: white;">{{ promotions.title }}</ion-label>
           </ion-chip>
+        </div>
         </div>
       </div>
           <div class="pull-right">
