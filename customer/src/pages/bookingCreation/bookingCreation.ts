@@ -164,6 +164,7 @@ export class BookingCreationPage {
 
   calculateOpenDays(store:Store){
     let today = moment();
+    let todayNum = today.date();
     let daysLength =moment().daysInMonth();
     let currentYear = today.year();
     let currentMonth = today.month()+1;
@@ -171,15 +172,15 @@ export class BookingCreationPage {
     this._daysConfig = [];
     let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
     let daysLengthNextMonth= firstDayNextmonth.daysInMonth();
-    this.generateDaysArrayForMonth(currentYear,currentMonth,daysLength,store.closedDays);
-    this.generateDaysArrayForMonth(currentYear,nextMonth,daysLengthNextMonth,store.closedDays);
+    this.generateDaysArrayForMonth(currentYear,currentMonth,daysLength,store.closedDays,todayNum);
+    this.generateDaysArrayForMonth(currentYear,nextMonth,daysLengthNextMonth,store.closedDays, 1);
   }
 
-  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays:Array<ClosedDay>){
+  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays:Array<ClosedDay>, startDay){
     let currentDay;
     let flag = true;
 
-    for(var i = 1; i<=monthLength;i++){
+    for(var i = startDay; i<=monthLength;i++){
       let date = moment(currentYear+"-"+currentMonth+"-"+i+'08:00', 'YYYY-MM-DD HH:mm').toDate();
         if(closedDays && closedDays.length>0){
           for(let day of closedDays){
