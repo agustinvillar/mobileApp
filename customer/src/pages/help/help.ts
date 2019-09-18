@@ -53,7 +53,7 @@ export class HelpPage {
     })
     loading.present();
     let conversationObject = {
-      appId: '233d0c12447314dd0356d0145acc9776',
+      appId: '27273abc08727d1ac5850d038f4d6599e',
       isUnique: true,
       withPreChat: true
     }
