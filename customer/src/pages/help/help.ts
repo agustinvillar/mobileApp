@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { NavController, LoadingController } from 'ionic-angular';
 import { ShareAppPage } from "../shareApp/shareApp";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
@@ -7,7 +7,6 @@ import {HelpTakeAwayPage} from '../helpTakeAway/helpTakeAway';
 import { HelpOpenTable } from '../helpOpenTable/helpOpenTable';
 import { HelpBooking } from '../helpBooking/helpBooking';
 import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
-import { LivechatPage } from '../livechat/livechat';
 
 /*
  Generated class for the LoginPage page.
@@ -25,7 +24,7 @@ export class HelpPage {
   store: Store;
   categoryPicture: any;
   isTakeAway:any;
-  constructor(public nav: NavController) {
+  constructor(public nav: NavController, public loadingCtrl: LoadingController) {
   }
 
   goToShare(){
@@ -49,6 +48,22 @@ export class HelpPage {
   }
   
   goToLiveService(){
-    this.nav.push(LivechatPage);
+    let loading = this.loadingCtrl.create({
+      content: 'Cargando Servicio de Soporte',
+    })
+    loading.present();
+    let conversationObject = {
+      appId: '233d0c12447314dd0356d0145acc9776',
+      isUnique: true,
+      withPreChat: true
+    }
+    kommunicate.conversationBuilder(conversationObject, (response) =>{
+      loading.dismiss();
+      console.log('Success Responde:', response);
+    }, (response)=>{
+      loading.dismiss();
+      console.log('Failure Response', response);
+    });
   }
 }
+declare var kommunicate: any;
