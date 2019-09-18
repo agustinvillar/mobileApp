@@ -226,7 +226,7 @@ export class BookingCreationPage {
       if (this.store.secondShift) {
         closeHour = moment(this.store.secondCloses);
       } else {
-        closeHour = moment(this.store.close);
+        closeHour = moment(this.store.closes);
       }
     }
     let todayDay = today.date();
