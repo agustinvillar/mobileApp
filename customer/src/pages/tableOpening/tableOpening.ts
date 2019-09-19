@@ -183,6 +183,18 @@ export class TableOpeningPage {
     }
   }
 
+  registerTableOpeningFam(tableOpening){
+    this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null).then( res => {
+      this.tableProvider.returnTableFamByHost(this.userId).take(1).subscribe( f =>{
+        this.tableProvider.updateCurrentFamily(f[0].id);
+        this.tableProvider.setId(f[0].id);
+        this.tableProvider.setCurrentTableOpeningFamily(f[0]);
+        this.events.publish('FoundTableFamily',f[0]);
+        this.storeProvider.updateTableNotification(this.store, this.currentTable.numberId);
+      });
+    });
+  }
+
 
   bookingCalendarTransaction(store,time,tableOpening){
     let date = moment();
@@ -197,7 +209,7 @@ export class TableOpeningPage {
               this.bookingProvider.bookingTransactionSingle(store,time,cal2[0].id,cal[0], cal2[0],miss,true).then(res => { 
                 this.openTableTransaction(tableOpening).then(res => {
                   this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
-                    this.registerTableOpeningFam(tableOpening);
+                   this.registerTableOpeningFam(tableOpening);
                   });
                 },
                   err => {
