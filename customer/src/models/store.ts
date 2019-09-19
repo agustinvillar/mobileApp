@@ -66,6 +66,7 @@ export class Store {
   isBlocked?: boolean;
   takeAwayMargin?: number;
   canIopen?:boolean;
+  delySoft?:boolean;
 
   constructor() {
   }

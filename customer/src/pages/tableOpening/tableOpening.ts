@@ -198,7 +198,7 @@ export class TableOpeningPage {
                 this.openTableTransaction(tableOpening).then(res => {
                   this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
                     this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null);
-                    this.nav.setRoot(TableOpeningLandingPage, { store: this.store, tableOpening: tableOpening, tableOpeningFamily: this.tableProvider.getCurrentTableOpeningFamily });
+                    this.nav.setRoot(TableOpeningLandingPage, { store: this.store, tableOpening: tableOpening, tableOpeningFamily: this.tableProvider.getCurrentTableOpeningFamily() });
                   });
                 },
                   err => {
@@ -305,7 +305,21 @@ export class TableOpeningPage {
           tableOpening.orders = [];
           tableOpening.totalToPay = 0;
           try {
-            this. bookingCalendarTransaction(store,date.format("HH:mm"),tableOpening);
+            if(store.delySoft){
+              this. bookingCalendarTransaction(store,date.format("HH:mm"),tableOpening);
+            }else{
+              console.log("Open table without Dely");
+              this.openTableTransaction(tableOpening).then(res => {
+                this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
+                  this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null);
+                  this.nav.setRoot(TableOpeningLandingPage, { store: this.store, tableOpening: tableOpening, tableOpeningFamily: this.tableProvider.getCurrentTableOpeningFamily() });
+                });
+              },
+                err => {
+                  this.showErrorSwal('No se pudo abrir la mesa', "La mesa ha sido ocupada lo sentimos!", "error");
+                  this.loader.dismiss();
+                });
+            }
           } catch (err) {
             this.showErrorSwal('No se pudo abrir la mesa', err, "error");
             this.loader.dismiss();

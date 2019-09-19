@@ -58,6 +58,8 @@ export class TableOpeningLandingPage {
     , public loadingCtrl: LoadingController, public bookingProvider: BookingProvider) {
 
     this.tableOpened = this.navParasm.get('tableOpening');
+    this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
+    debugger;
     this.user = userProvider.getCurrentUser();
     this.user.hasTableOpened = true;
     this.host = false;
@@ -294,7 +296,9 @@ export class TableOpeningLandingPage {
         if (orders) {
           this.cancelPendingOrders();
         }
-        this.cancelIntervalsForOpening();
+        if(this.store.delySoft){
+          this.cancelIntervalsForOpening();
+        }
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })
       })
       .catch((err) => {
