@@ -89,6 +89,12 @@ export class TableOpeningPage {
     });
   }
 
+  updateTables(){
+    this.storeProvider.get(this.store.id).take(1).subscribe(store => {
+      this.freeTables = this.storeProvider.getFreeTablesComplete(store);
+    });
+  }
+
   ionViewWillLeave() {
     this.events.unsubscribe("restoUpdate");
   }
@@ -126,7 +132,6 @@ export class TableOpeningPage {
       this.nav.setRoot(HomePage);
     }
   }
-
 
   storeIsOpen(open, close) {
     if (this.store.open24Hours) {
@@ -340,8 +345,6 @@ export class TableOpeningPage {
       showConfirmButton: true,
     });
   }
-
-
 
   checkAvaliableTabelSize(customerNumber) {
     this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
