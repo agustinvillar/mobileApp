@@ -101,8 +101,8 @@ ionViewDidLoad() {
 
   confirmBookingOrStay(store, booking){
     let twoButtons =  'Al confirmar estadia, todos los pedidos que realices en el restaurant se haran por fuera de Menoo. Si confirmas estadia y no te presentas el restaurant podria incluir costos por no presencia. Si quieres seguir utilizando Menoo por favor selecciona Abrir Mesa en el apartado anterior'+
-    '<br><br><div class="swalButtonContainer"><button ion-button round outline id="btnConfirmStay" type="button" role="button" class="customSwalBtnRed" style="margin-bottom: -10px;">Confirmar Estadia</button>' +
-    '<br><br><button type="button" role="button" ion-button round outline id="btnConfirmTableOpening" round outline class="customSwalBtnGreen" style="margin-bottom: -10px;">Abrir Mesa</button>';
+    '<br><br><div class="swalButtonContainer"><button ion-button round outline id="btnConfirmStay" type="button" role="button" class="customSwalBtnRed roundedButton" style="margin-bottom: -10px;">Confirmar Estadia</button>' +
+    '<br><br><button type="button" role="button" ion-button round outline id="btnConfirmTableOpening" round outline class="customSwalBtnGreen roundedButton" style="margin-bottom: -10px;">Abrir Mesa</button>';
     let html;
     if(!(booking.bookingState == "creada" || booking.bookingState == "cancelada" || booking.bookingState == "caducada" || this.bookingDisabled == true || booking.store.distanceFromUser > 1 || booking.stayConfirmed == false)){
       html = twoButtons;

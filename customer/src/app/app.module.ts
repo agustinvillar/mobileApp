@@ -10,10 +10,10 @@ import { IonicStorageModule } from '@ionic/storage';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
-import { HttpClientModule, HttpClient } from '@angular/common/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BrMaskerModule } from 'brmasker-ionic-3';
+import { HttpClientModule} from '@angular/common/http';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -66,6 +66,7 @@ import { TableOpeningPage } from '../pages/tableOpening/tableOpening';
 import { CheckoutLandingPage } from '../pages/checkoutLanding/checkoutLanding';
 import { PayTACheckoutPage } from '../pages/payTACheckout/payTACheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
+import { PromotionmodalPage } from '../pages/promotionmodal/promotionmodal';
 import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
 import { CreditCardAddPage } from '../pages/creditCardAdd/creditCardAdd';
 import { StoreMapPage } from '../pages/storeMap/storeMap';
@@ -92,6 +93,7 @@ import { ReviewStorePage } from '../pages/reviewStore/reviewStore';
 import { SettingPage } from '../pages/setting/setting';
 import { ShareAppPage } from '../pages/shareApp/shareApp';
 import { ShareTablePage } from '../pages/shareTable/shareTable';
+import { SplashPage } from '../pages/splash/splash';
 import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
 import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
@@ -150,6 +152,7 @@ export const firebaseConfig = {
     MapPage,
     HomePage,
     HelpPage,
+    PromotionmodalPage,
     HelpTakeAwayPage,
     HelpEatOnArrival,
     HomeSelectorPage,
@@ -163,6 +166,7 @@ export const firebaseConfig = {
     SettingPage,
     ShareAppPage,
     ShareTablePage,
+    SplashPage,
     HelpBooking,
     HelpOpenTable,
     ModalReceiptsPage,
@@ -196,7 +200,7 @@ export const firebaseConfig = {
     CalendarModule,
     ReactiveFormsModule,
     BrMaskerModule,
-
+    HttpClientModule,
     // CardModule,
     IonicStorageModule.forRoot()
     // CloudModule.forRoot(cloudSettings)
@@ -215,6 +219,7 @@ export const firebaseConfig = {
     BookingCreationPage,
     BookingCreationLandingPage,
     TableOpeningPage,
+    PromotionmodalPage,
     StoreMapPage,
     CategoriesPage,
     CheckoutLandingPage,
@@ -244,6 +249,7 @@ export const firebaseConfig = {
     SettingPage,
     ShareAppPage,
     ShareTablePage,
+    SplashPage,
     HelpBooking,
     HelpEatOnArrival,
     HelpOpenTable,

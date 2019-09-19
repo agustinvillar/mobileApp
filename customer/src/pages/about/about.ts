@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, Events } from 'ionic-angular';
+import { Navbar, Events, ModalController } from 'ionic-angular';
 import { NavController,NavParams, AlertController, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
@@ -14,7 +14,9 @@ import { Geolocation} from '@ionic-native/geolocation';
 import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
 declare let swal: any;
+import * as moment from 'moment';
 import { Store } from '../../models/store';
+import { PromotionmodalPage } from '../promotionmodal/promotionmodal';
 declare var google: any;
 
 
@@ -30,6 +32,7 @@ export class AboutPage {
   store: Store;
   cart: Cart;
   isOpen : boolean = true;
+  today: string;
   canIopen: boolean = false;
   hideElLugar : boolean = true;
   hideFoods: boolean = true;
@@ -45,8 +48,9 @@ export class AboutPage {
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,
     public alertCtrl: AlertController,private geolocation: Geolocation, 
     public cartProvider: CartProvider, public userProvider: UserProvider
-    ,public commonCodeProvider:CommonCodeProvider, private events:Events) {
+    ,public commonCodeProvider:CommonCodeProvider, private events:Events, public modalCtrl: ModalController) {
       this.store = this.navParams.get('store');
+      this.today = moment(moment.now()).format("DD [de] MMM");
       this.events.subscribe("restoUpdate", (res)=> {
         if(res.id == this.store.id){
           this.store = res; 
@@ -188,8 +192,8 @@ giveOptions(store){
     type: 'info',
     title: 'Próximo a '+store.name,
     html: 'Deseas abrir una mesa ahora? '+
-    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Reservar' + '</button>' +
-    '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Abrir ahora' + '</button><br></div>',
+    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Reservar' + '</button>' +
+    '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Abrir ahora' + '</button><br></div>',
     showCancelButton: false,
     showConfirmButton: false,
   });
@@ -204,12 +208,6 @@ giveOptions(store){
     this.createBooking(store);
   });
 }
-
-
-
-
-
-
 
   openTable(store) {
     if(this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store)){
@@ -329,5 +327,9 @@ giveOptions(store){
 
       showServices(){
         this.hideServices = !this.hideServices;
+      }
+      showPromotionModal(promotion){
+        let modal = this.modalCtrl.create(PromotionmodalPage, {promotion: promotion}, {cssClass:'promotionModal'});
+        modal.present();
       }
 }

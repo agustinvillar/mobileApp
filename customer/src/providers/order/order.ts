@@ -5,12 +5,14 @@ import { CartStore } from '../../models/cart-store';
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { Events } from 'ionic-angular';
-
+import * as Enums from '../enums';
+import * as firebase from 'firebase/app';
 
 @Injectable()
 export class OrderProvider {
   private userId: string;
   currentOrder: any;
+
   private orderCollection: AngularFirestoreCollection<Order>;
 
   constructor(public afs: AngularFirestore, public events: Events) {
@@ -30,35 +32,34 @@ export class OrderProvider {
   }
 
   // create new order
-  add(stores: Array<CartStore>, address: string, tableOpeningId: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?:any, userName?:string) {
+  add(stores: Array<CartStore>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?:any, userName?:string) {
     bookingId = bookingId ? bookingId : 0;
-    isBooking = isBooking ? isBooking : false;
     let orderDate;
-    
     let now = moment();
     let nowString = now.format("YYYY-MM-DD");
     let nowStringHours = now.format("YYYY-MM-DD HH:mm");
     let nowFormatted = JSON.parse(JSON.stringify(nowString));
-    if(!isBooking && takeAwayHour== undefined){
+    if(orderType== Enums.orderType.Mesa){
       takeAwayHour = "Resto";
       orderDate = nowStringHours;
     }else{
-      if(isBooking){
+      if(orderType == Enums.orderType.Reserva){
         nowString = moment(bookingDate).format("YYYY-MM-DD");
+        let orderMoment = moment(nowString+" "+takeAwayHour,"YYYY-MM-DD HH:mm"); 
+        orderDate =  orderMoment.format("YYYY-MM-DD HH:mm");
+      }else{
+        orderDate = nowStringHours;
       }
-      let orderMoment = moment(nowString+" "+takeAwayHour,"YYYY-MM-DD HH:mm"); 
-      orderDate =  orderMoment.format("YYYY-MM-DD HH:mm");
     }
     for (let i in stores) {
-      if (stores[i] && stores[i].items && stores[i].items.length) {
-       
+      if (stores[i] && stores[i].items && stores[i].items.length > 0) {
         this.afs.collection<Order>('orders').add({
           userId: this.userId,
           address: address,
           tableOpeningId: tableOpeningId,
           items: stores[i].items,
           takeAwayHour: takeAwayHour,
-          isBooking: isBooking,
+          orderType: orderType,
           bookingId: bookingId,
           madeAt: nowFormatted,
           userName:userName,
@@ -73,16 +74,23 @@ export class OrderProvider {
     }
   }
 
-  getOrdersForTable(tableOpening: TableOpening){
-    return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpening.id))
-      .snapshotChanges().map(actions => {
-        return actions.map(a => {
-          const data = a.payload.doc.data() as Order;
-          const id = a.payload.doc.id;
-          return {id, ...data};
+  getOrdersForTable(tableOpening: TableOpening) {
+    let order: any;
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('tableOpeningId', '==', tableOpening.id);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          order = doc.data();
+          order.id = doc.id;
+          tableOpening.orders.push(order);
         });
+        resolve(tableOpening);
       });
+    });
   }
+
   getOrdersForTableById(id){
     return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', id))
       .snapshotChanges().map(actions => {
@@ -122,7 +130,7 @@ export class OrderProvider {
 
   getCurrentTA(userId){
     return this.afs.collection<Order>('orders',
-    ref => ref.where('userId', '==', userId).where('address', '==', 'Take Away')).snapshotChanges().map(actions => {
+    ref => ref.where('userId', '==', userId).where('orderType', '==', 'TakeAway')).snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Order;
         const id = a.payload.doc.id;

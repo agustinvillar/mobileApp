@@ -40,7 +40,10 @@ export class CheckoutLandingPage {
     // this.tableOpeningFamily = navParasm.get('tableOpeningFamily');
     // storeProvider.getStore(this.tableOpening.storeId);
     this.isEditing = true;
-    orderProvider.getOrdersForTable(this.tableOpening).subscribe(ordersToPay => this.ordersToPay = ordersToPay);
+    this.ordersToPay =[];
+    orderProvider.getOrdersForTable(this.tableOpening).then((to:TableOpening)=>{
+      this.ordersToPay = to.orders;
+    });
   }
 
   mozo(){

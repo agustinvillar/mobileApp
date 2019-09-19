@@ -164,7 +164,8 @@ export class BookingCreationPage {
 
   calculateOpenDays(store: Store) {
     let today = moment();
-    let daysLength = moment().daysInMonth();
+    let todayNum = today.date();
+    let daysLength =moment().daysInMonth();
     let currentYear = today.year();
     let currentMonth = today.month() + 1;
     let nextMonth = currentMonth + 1;

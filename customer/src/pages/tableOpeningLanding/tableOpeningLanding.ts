@@ -41,188 +41,176 @@ export class TableOpeningLandingPage {
   address: any;
   store: any;
   tableNumber: any;
-  host:boolean;
-  firstLoad:boolean;
-  tableOpened : TableOpening;
+  host: boolean;
+  tableOpened: TableOpening;
   tableOpeningsHost: Array<TableOpening>;
   ordersToPay: Array<Order>;
   tableOpeningFamily: TableOpeningFamily;
-  countNotServed:number;
-  countTotalOrders:number;
-  currentFamilyPeopleCount:number;
-  loading:any;
-
+  countNotServed: number;
+  countTotalOrders: number;
+  currentFamilyPeopleCount: number;
+  loading: any;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
-              public tableProvider: TableProvider,public events: Events, 
-              public storeProvider: StoreProvider, public toastCtrl: ToastController
-              ,public loadingCtrl: LoadingController, public bookingProvider:BookingProvider) {
+    public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
+    public tableProvider: TableProvider, public events: Events,
+    public storeProvider: StoreProvider, public toastCtrl: ToastController
+    , public loadingCtrl: LoadingController, public bookingProvider: BookingProvider) {
 
-                this.store = this.navParasm.get('store');             
-                this.tableOpened = this.navParasm.get('tableOpening');
-                this.user = userProvider.getCurrentUser();
-                this.user.hasTableOpened = true;
-                this.firstLoad = true;
-                this.host =false;
-                userProvider.update(this.user);
-                this.loading = this.loadingCtrl.create({
-                  content: 'Cargando Mesa...'
-                });
-                this.loading.present();
-            
-            
-                this.tableOpeningFamily=tableProvider.getCurrentTableOpeningFamily();
-                if(this.loading !=null){
-                  this.loading.dismiss();
-                  this.loading = null;
-                }
-                if(this.tableOpeningFamily && this.tableOpeningFamily!=null){
-                  this.evaluateTableFamilyAndSubscribeOrders();
-                }else{
-                    tableProvider.getTableFamilyOpenFromUser();
-                    events.subscribe('FoundTableFamily', (tableFamily) => {
-                      if(tableFamily && tableFamily!=null){
-                        this.tableOpeningFamily = tableFamily;
-                        this.evaluateTableFamilyAndSubscribeOrders();
-                        this.orderProvider.getOrdersForTable(this.tableOpened).subscribe(ordersToPay => this.tableOpened.orders= ordersToPay);
-                        this.events.unsubscribe('FoundTableFamily');
-                      }else{
-                        this.nav.setRoot(HomePage);
-                      }
-                  });
-                }
+    this.tableOpened = this.navParasm.get('tableOpening');
+    this.user = userProvider.getCurrentUser();
+    this.user.hasTableOpened = true;
+    this.host = false;
+    userProvider.update(this.user);
+    if(!this.loading){
+      this.loading = this.loadingCtrl.create({
+        content: 'Cargando Mesa...'
+      });
+    }
+    this.loading.present();
+
+    this.tableOpeningFamily = tableProvider.getCurrentTableOpeningFamily();
+    if (this.loading != null) {
+      this.loading.dismiss();
+      this.loading = null;
+    }
+    if (this.tableOpeningFamily && this.tableOpeningFamily != null) {
+      this.evaluateTableFamilyAndSubscribeOrders();
+
+    } else {
+      this.nav.setRoot(HomePage);
+    }
+    this.storeProvider.get(this.tableOpeningFamily.storeId).take(1).subscribe( st => {
+      this.store = st;
+    })
   }
 
-  evaluateTableFamilyAndSubscribeOrders(){
-    this.tableProvider.subscribeToCurrentTableOpeningFamily().subscribe( res =>{
-      if(res){
-        this.tableOpeningFamily=res;
+  evaluateTableFamilyAndSubscribeOrders() {
+    this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
+      if (!tf.closed) {
+        this.tableOpeningFamily = tf;
+        this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
         this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
-        if(this.host && this.tableOpeningFamily.newUser){
+        if (this.host && this.tableOpeningFamily.newUser) {
           this.tableOpeningFamily.newUser = false;
-          this.tableProvider.updateTableOpeningFamily(this.tableOpeningFamily);
+          this.tableProvider.updateTableOpeningFamilyNoNewUser();
           Swal({
             title: '¡Nuevo invitado en tu mesa!',
             type: 'info',
             showCloseButton: true,
             focusConfirm: false,
-            confirmButtonText:'OK',
+            confirmButtonText: 'OK',
             confirmButtonColor: '#f14c13',
           });
         }
-       
       }
-      this.firstLoad = false;
     });
   }
 
-  shareTableQR(){
-    this.nav.push(ShareTablePage, {store: this.store});
-
+  shareTableQR() {
+    this.nav.push(ShareTablePage, { store: this.store, tableOpeningFamily: this.tableOpeningFamily });
   }
 
-  goToCart(){
-    if (this.store == undefined || this.store == null)
-    {
+  goToCart() {
+    if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.nav.push(CartPage,{store: this.store, isTakeAway: false});
+    this.nav.push(CartPage, { store: this.store, isTakeAway: false });
   }
 
-  mozo(){
+  mozo() {
     this.tableProvider.askForWaiter(this.tableOpeningFamily);
+    this.storeProvider.updateTableNotification(this.store, this.tableOpeningFamily.tableNumberId);
     Swal({
-    title: 'Solicitud de Mozo',
-    type: 'info',
-    html:"¡Enviarémos un mozo a tu mesa!",
-    showCloseButton: true,
-    focusConfirm: false,
-    confirmButtonText:'OK',
-    confirmButtonColor: '#f14c13',
-  });
+      title: 'Solicitud de Mozo',
+      type: 'info',
+      html: "¡Enviarémos un mozo a tu mesa!",
+      showCloseButton: true,
+      focusConfirm: false,
+      confirmButtonText: 'OK',
+      confirmButtonColor: '#f14c13',
+    });
   }
 
-  editOrder(store){
+  editOrder(store) {
 
-    if (this.store == undefined || this.store == null)
-    {
+    if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: false, tableOpeningFamily: this.tableOpeningFamily});
+    this.nav.push(CategoriesPage, { store: this.store, isTakeAway: false, tableOpeningFamily: this.tableOpeningFamily });
   }
 
-  seeGuests(){
-    this.nav.push(ModalGuestsPage, {tableOpeningFamily: this.tableOpeningFamily});
+  seeGuests() {
+    this.nav.push(ModalGuestsPage, { tableOpeningFamily: this.tableOpeningFamily });
   }
 
-  closeTable(){
-    
+  closeTable() {
+
     this.countNotServed = 0;
     this.countTotalOrders = 0;
-    if (this.store == undefined || this.store == null)
-    {
+    if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
     this.tableProvider.getCurrentTableOpeningById(this.tableOpened.id).take(1).subscribe(to => {
       this.tableOpened = to;
       this.checkIfPendingOrders(this.tableOpened);
       this.events.subscribe("loadedOrdersReadyToClose", () => {
-        if(this.countNotServed>0){
+        if (this.countNotServed > 0) {
           Swal({
             type: 'warning',
-            title:'Alguno de sus pedidos no ha sido servidos aún!',
-            html:'Si continua se cancelara'+
+            title: 'Alguno de sus pedidos no ha sido servidos aún!',
+            html: 'Si continua se cancelara' +
               '<br><br><div class="swalButtonContainer"><button id="btncheckCartCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
               '<button id="btncheckCartOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar' + '</button><br></div>',
-              showCancelButton: false,
-              showConfirmButton: false
-            });
-            let btn = document.getElementById("btncheckCartOk");
-            btn.addEventListener("click", (e:Event) => {
-              Swal.close();
-              if(this.countTotalOrders!=this.countNotServed){
-                this.presentCloseTableQuestionSwal();
-               }else{
-                this.presentNoConsumptionSwal(true);
-               }
-            });
-            let btn2 = document.getElementById("btncheckCartCancel");
-            btn2.addEventListener("click", (e:Event) =>  {
-              Swal.close();
-            });
-          
-        }else{
-          if(this.countTotalOrders){
-           this.presentCloseTableQuestionSwal();
-          }else{
-           this.presentNoConsumptionSwal(false);
+            showCancelButton: false,
+            showConfirmButton: false
+          });
+          let btn = document.getElementById("btncheckCartOk");
+          btn.addEventListener("click", (e: Event) => {
+            Swal.close();
+            if (this.countTotalOrders != this.countNotServed) {
+              this.presentCloseTableQuestionSwal();
+            } else {
+              this.presentNoConsumptionSwal(true);
+            }
+          });
+          let btn2 = document.getElementById("btncheckCartCancel");
+          btn2.addEventListener("click", (e: Event) => {
+            Swal.close();
+          });
+
+        } else {
+          if (this.countTotalOrders) {
+            this.presentCloseTableQuestionSwal();
+          } else {
+            this.presentNoConsumptionSwal(false);
           }
         }
         this.events.unsubscribe("loadedOrdersReadyToClose");
       });
     })
   }
-checkIfPendingOrders(tableOpening:TableOpening){
-    this.orderProvider.getOrdersForTable(tableOpening).take(1).subscribe((orders)=> {
-      tableOpening.orders = orders;
-      if(orders && orders.length>0){
-        for(let i = 0; i < tableOpening.orders.length; i++){
-          if(tableOpening.orders[i].status!="servido"){
+  checkIfPendingOrders(tableOpening: TableOpening) {
+    tableOpening.orders = [];
+    this.orderProvider.getOrdersForTable(tableOpening).then((to) => {
+      tableOpening = to;
+      if (tableOpening.orders && tableOpening.orders.length > 0) {
+        for (let i = 0; i < tableOpening.orders.length; i++) {
+          if (tableOpening.orders[i].status != "servido") {
             this.countNotServed++;
           }
           this.countTotalOrders++;
-          if(i ==tableOpening.orders.length-1){
+          if (i == tableOpening.orders.length - 1) {
             this.events.publish("loadedOrdersReadyToClose");
           }
         }
-      }else{
+      } else {
         this.events.publish("loadedOrdersReadyToClose");
       }
     });
   }
 
-  presentCloseTableQuestionSwal(){
+  presentCloseTableQuestionSwal() {
     Swal({
       type: 'question',
       title: 'Cierre de Mesa',
@@ -235,31 +223,34 @@ checkIfPendingOrders(tableOpening:TableOpening){
       confirmButtonColor: '#4abdac',
       confirmButtonText: 'Cerrar Mesa',
     }).then((result) => {
-      if(result.value){
+      if (result.value) {
         this.cancelPendingOrders();
         this.cancelIntervalsForOpening();
-        this.nav.setRoot(CloseTableCheckoutPage, {store: this.store, tableOpening: this.tableOpened, tableFamily:this.tableOpeningFamily});
+        this.nav.setRoot(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
       }
     });
   }
 
-  async cancelPendingOrders(){
-    for (let order of this.tableOpened.orders) {
-      if(order.status!="servido") {
-        this.tableOpened.totalToPay -= order.total;
-        await this.orderProvider.updateStatus(order.id, "cancelado");
+   cancelPendingOrders() {
+     this.tableOpened.orders = [];
+    this.orderProvider.getOrdersForTable(this.tableOpened).then(res => {
+      for (let order of this.tableOpened.orders) {
+        if (order.status != "servido") {
+          this.tableOpened.totalToPay -= order.total;
+          this.orderProvider.updateStatus(order.id, "cancelado");
+        }
       }
-    }
-    this.tableProvider.setTableOpeningTotalToPay(this.tableOpened, 0);
+      this.tableProvider.setTableOpeningTotalToPay(this.tableOpened, 0);
+    });
   }
 
-  presentNoConsumptionSwal(orders){
+  presentNoConsumptionSwal(orders) {
     Swal({
       type: 'question',
       title: 'Cierre de Mesa',
-      html: 'No se ha consumido nada, la mesa se cerrará automaticamente '+
-      '<br><br><div class="swalButtonContainer"><button id="btnNoConsumptionCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-      '<button id="btnNoConsumptionOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Cerrar Mesa' + '</button><br></div>',
+      html: 'No se ha consumido nada, la mesa se cerrará automaticamente ' +
+        '<br><br><div class="swalButtonContainer"><button id="btnNoConsumptionCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+        '<button id="btnNoConsumptionOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Cerrar Mesa' + '</button><br></div>',
       showCancelButton: false,
       showConfirmButton: false,
       cancelButtonText: 'Cancelar',
@@ -269,49 +260,49 @@ checkIfPendingOrders(tableOpening:TableOpening){
     });
 
     let btn = document.getElementById("btnNoConsumptionOk");
-    btn.addEventListener("click", (e:Event) => {
+    btn.addEventListener("click", (e: Event) => {
       Swal.close();
-      if(orders){
+      if (orders) {
         this.closeTableWithOutOrders(true);
-      }else{
+      } else {
         this.closeTableWithOutOrders(false);
       }
     });
     let btn2 = document.getElementById("btnNoConsumptionCancel");
-    btn2.addEventListener("click", (e:Event) =>  Swal.close());
+    btn2.addEventListener("click", (e: Event) => Swal.close());
   }
-    presentCloseTableConfirmation(){
-      let toast = this.toastCtrl.create({
+  presentCloseTableConfirmation() {
+    let toast = this.toastCtrl.create({
       message: "¡La mesa ha sido cerrada!",
       duration: 2000,
       closeButtonText: "X"
     });
     toast.present();
-    }
-
-    closeTableWithOutOrders(orders){
-    this.user.hasTableOpened = false;
-          this.userProvider.update(this.user)
-      .then((res) => {
-            this.cartProvider.clearCart();
-        })
-        .then((res) => {
-              this.tableProvider.closeTableOpening(this.tableOpened,this.store);
-          })
-          .then((res) => {
-                this.presentCloseTableConfirmation();
-                if(orders){
-                  this.cancelPendingOrders();
-                }
-                this.cancelIntervalsForOpening();
-                this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: null, consumption:false})
-            })
-          .catch((err) => {
-                console.log(err.message); // something bad happened
-            });
   }
 
-  cancelIntervalsForOpening(){
+  closeTableWithOutOrders(orders) {
+    this.user.hasTableOpened = false;
+    this.userProvider.update(this.user)
+      .then((res) => {
+        this.cartProvider.clearCart();
+      })
+      .then((res) => {
+        this.tableProvider.closeTableOpening(this.tableOpened, this.store);
+      })
+      .then((res) => {
+        this.presentCloseTableConfirmation();
+        if (orders) {
+          this.cancelPendingOrders();
+        }
+        this.cancelIntervalsForOpening();
+        this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })
+      })
+      .catch((err) => {
+        console.log(err.message); // something bad happened
+      });
+  }
+
+  cancelIntervalsForOpening() {
     let date = moment();
     let day = date.date();
     let month = date.month()+1;

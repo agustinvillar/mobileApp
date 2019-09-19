@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, Events, Toast } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Firebase } from '@ionic-native/firebase';
 import { mobiscroll } from '@mobiscroll/angular';
 import { Storage } from '@ionic/storage';
+import { timer } from 'rxjs/observable/timer';
 mobiscroll.settings = {
   theme: 'ios'
 };
@@ -41,6 +42,10 @@ import { TableProvider } from '../providers/table/table';
 import { TableOpeningFamily } from '../models/tableOpeningFamily';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 import { Network } from '@ionic-native/network';
+import { StoreProvider } from '../providers/store/store';
+import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
+import { CloseTablePage } from '../pages/closeTable/closeTable';
+import { SplashPage } from '../pages/splash/splash';
 // end import pages
 
 @Component({
@@ -52,6 +57,7 @@ import { Network } from '@ionic-native/network';
 export class MyApp {
   rootPage: any;
   user: any;
+  showSplash = true;
   nav: any;
   notiSubcriber: any;
   isShowing: boolean;
@@ -62,7 +68,8 @@ export class MyApp {
   prevOrder: any;
   isLoggedIn: boolean;
   serverStatus: boolean;
-  tableOpeningFamily:TableOpeningFamily;
+  tableOpeningFamily: TableOpeningFamily;
+  lastExecutedNotification:number;
 
   public pages = [
     {
@@ -110,18 +117,20 @@ export class MyApp {
       component: HelpPage
     }
   ];
+  
 
   constructor(public platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public alertCtrl: AlertController,
     public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
     public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase, private network: Network,
 
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
-    public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider:TableProvider) {
+    public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, public storeProvider: StoreProvider,
+    public modalCtrl: ModalController) {
     platform.ready().then(() => {
       this.setSubscriptions();
-      this.isLoggedIn = false;
       statusBar.styleDefault();
-      splashScreen.hide();
+      let splash = modalCtrl.create(SplashPage);
+      splash.present();
       // check for auth status
       this.isShowing = false;
       this.firstLoad = true;
@@ -129,45 +138,53 @@ export class MyApp {
         // if user logged in
         if (authData) {
           // set provider init data
-            this.userProvider.initProviders(authData);
-            this.userProvider.getCurrent().subscribe(user => {
-              if (user) {
-                  // set current user
-                  this.menuCtrl.swipeEnable(true);
-                  try {
-                    this.msgService.initializeFirebase(user.id);
-                  } catch (error) {
-                    console.log('fire push erro= ' + error);
-                  }
-                  if (this.userProvider.isMailVerified()) {
-                    this.user = user;
-                    user.emailVerified = true;
-                    this.userProvider.update(user);
-                    this.userProvider.setCurrentUser(user);
-                    this.checkTableOpeningFamily();
-                    this.nav.setRoot(HomeSelectorPage);
-                    this.checkDatabase();
-                  }
-                  else {
-                    Swal({
-                      type: 'error',
-                      title: 'Su usuario no ha sido verificado, por favor revise su mail.',
-                      showConfirmButton: true,
-                      confirmButtonColor: '#4abdac',
-                      confirmButtonText: 'Ok',
-                    });
-                    this.logout();
-                  }
-                
-                if (user.notificationsEnabled) {
-                  this.subNoti();
-                } else {
-                  this.unSubNoti();
+          this.userProvider.initProviders(authData);
+          this.userProvider.getCurrent().subscribe(user => {
+            if (user) {
+              // set current user
+              this.userProvider.setCurrentUser(user);
+              this.menuCtrl.swipeEnable(true);
+              if (!this.userProvider.isLoggedIn()) {
+                try {
+                  this.msgService.initializeFirebase(user.id);
+                } catch (error) {
+                  console.log('fire push erro= ' + error);
                 }
-              } else {
-                this.logout();
+                if (this.userProvider.isMailVerified()) {
+                  this.user = user;
+                  user.emailVerified = true;
+                  // this.userProvider.update(user);
+                  this.userProvider.setLoggedIn();
+                  this.userProvider.setCurrentUser(user);
+                  this.checkTableOpeningFamily();
+                  this.nav.setRoot(HomePage);
+                  this.checkDatabase();
+                }
+                else {
+                  Swal({
+                    type: 'error',
+                    title: 'Su usuario no ha sido verificado, por favor revise su mail.',
+                    showConfirmButton: true,
+                    confirmButtonColor: '#4abdac',
+                    confirmButtonText: 'Ok',
+                  });
+                  this.logout();
+                }
+              }else{
+                if(this.firstLoad){
+                  this.checkTableOpeningFamily();
+                  this.firstLoad = false;
+                }
               }
-            });
+              if (user.notificationsEnabled) {
+                this.subNoti();
+              } else {
+                this.unSubNoti();
+              }
+            } else {
+              this.logout();
+            }
+          });
         } else {
           // no auth
           this.user = null;
@@ -175,37 +192,57 @@ export class MyApp {
           this.unSubNoti();
         }
         settingsProvider.serverStatus();
-
       });
     });
     events.subscribe('photo:Updated', (userphoto) => {
       this.user = userphoto
     });
   }
-  ionViewWillEnter(){
+  ionViewWillEnter() {
     this.menuCtrl.swipeEnable(true);
   }
 
-  checkTableOpeningFamily(){
-    this.tableProvider.getTableFamilyOpenFromUser();
-    this.events.subscribe('FoundTableFamily', (tableFamily) => {
-      if(tableFamily && tableFamily!=null){
-        this.tableOpeningFamily = tableFamily;
-        this.tableProvider.getTableFamilyFromId(this.tableOpeningFamily.id).subscribe(res => {
-          if(res.closed){
-            this.tableProvider.setCurrentTableOpeningFamily(null);
-            this.nav.setRoot(HomePage);
-          }
-        });
-        this.events.unsubscribe('FoundTableFamily');
-      }else{
-        this.nav.setRoot(HomePage);
-      }
-  });
-   
+  checkTableOpeningFamily() {
+    if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
+      this.tableProvider.getTableFamilyFromId(this.user.currentFamilyOpened).take(1).subscribe(tf => {
+        this.tableProvider.setId(this.user.currentFamilyOpened);
+        this.setTableFamilyAndRedirect(tf);
+      });
+    }
+      this.events.subscribe('FoundTableFamily', (tableFamily) => {
+        this.setTableFamilyAndRedirect(tableFamily);
+      });
   }
 
-  checkDatabase(){
+  setTableFamilyAndRedirect(tableFamily) {
+    if (tableFamily && tableFamily != null) {
+      this.tableOpeningFamily = tableFamily;
+      if (!this.tableOpeningFamily.closed) {
+        this.tableProvider.setCurrentTableOpeningFamily(tableFamily);
+        this.tableProvider.getThisUsersTableOpeningInFamily();
+        this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
+          if (openedTable != undefined && openedTable != null) {
+            this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
+              if (!tf.closed) {
+             
+              }else{
+                this.storeProvider.get(this.tableOpeningFamily.storeId).take(1).subscribe( st => {
+                  let store = st;
+                  this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                })
+              }
+            });
+            this.events.unsubscribe('FoundCurrentTableOpening');
+            this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
+          }
+        });
+      }
+    } else {
+      this.nav.setRoot(HomePage);
+    }
+  }
+
+  checkDatabase() {
     this.events.subscribe('status', (serverstatus) => {
       this.serverStatus = serverstatus;
       if (serverstatus == false) {
@@ -238,10 +275,10 @@ export class MyApp {
         this.nav.setRoot(NetworkunavailablePage);
       });
     }
-  
+
   }
 
-  databaseError(){
+  databaseError() {
     Swal({
       type: 'info',
       title: 'Problema con Base de Datos',
@@ -364,7 +401,7 @@ export class MyApp {
           msg = "Tu pedido ha sido cancelado por el restaurante"
         }
         // show the notifications
-        if (msg != "") {
+        if (msg != "" && (!this.lastExecutedNotification || (Date.now()-this.lastExecutedNotification)>5000)) {
           Swal({
             title: '<strong>' + msg + '</strong>',
             type: 'info',
@@ -381,6 +418,7 @@ export class MyApp {
           });
           let btn2 = document.getElementById("btnSubNotiCancel");
           btn2.addEventListener("click", (e: Event) => Swal.close());
+          this.lastExecutedNotification = Date.now();
         }
       }
       this.prevOrder = order;

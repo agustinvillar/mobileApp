@@ -300,7 +300,7 @@ export class BookingProvider {
     }
     return false;
   }
-
+  
   getNextDayCalendar(cal:BookingsCalendar){
     let month = cal.month;
     let day = cal.day;

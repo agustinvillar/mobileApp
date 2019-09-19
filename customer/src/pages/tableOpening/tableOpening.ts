@@ -265,6 +265,7 @@ export class TableOpeningPage {
           }
         });
     });
+
   }
 
   // shows resto details

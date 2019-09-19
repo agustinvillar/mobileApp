@@ -10,7 +10,7 @@ Ionic pages and navigation.
     <button ion-button menuToggle>
       <ion-icon name="menu"></ion-icon>
     </button>
-    <ion-title>Morfi</ion-title>
+    <ion-title>Menoo</ion-title>
     <ion-buttons end>
       <button  ion-button (click)="restauratsMap()">
         <ion-icon name="ios-map-outline"></ion-icon>
@@ -36,6 +36,11 @@ Ionic pages and navigation.
       <ion-icon name="ios-star-outline" [ngStyle]="{'background-color': StarfilterButtonColor, 'color' : StarfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : StarfilterButtonTextColor}">Destacados</ion-label>
     </ion-chip>
+
+    <ion-chip [ngStyle]="{'background-color': promotionfilterButtonColor, 'color' : promotionfilterButtonTextColor}" (click)="evaluateFilters('promotion')">
+        <ion-icon name="flame" [ngStyle]="{'background-color': promotionfilterButtonColor, 'color' : promotionfilterButtonTextColor}"></ion-icon>
+        <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : promotionfilterButtonTextColor}">Descuentos</ion-label>
+      </ion-chip>
 
     <ion-chip [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}" (click)="evaluateFilters('open')">
       <ion-icon name="time" [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}"></ion-icon>
