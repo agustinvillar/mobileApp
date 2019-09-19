@@ -197,8 +197,7 @@ export class TableOpeningPage {
               this.bookingProvider.bookingTransactionSingle(store,time,cal2[0].id,cal[0], cal2[0],miss,true).then(res => { 
                 this.openTableTransaction(tableOpening).then(res => {
                   this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
-                    this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null);
-                    this.nav.setRoot(TableOpeningLandingPage, { store: this.store, tableOpening: tableOpening, tableOpeningFamily: this.tableProvider.getCurrentTableOpeningFamily() });
+                    this.registerTableOpeningFam(tableOpening);
                   });
                 },
                   err => {
@@ -311,8 +310,7 @@ export class TableOpeningPage {
               console.log("Open table without Dely");
               this.openTableTransaction(tableOpening).then(res => {
                 this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
-                  this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null);
-                  this.nav.setRoot(TableOpeningLandingPage, { store: this.store, tableOpening: tableOpening, tableOpeningFamily: this.tableProvider.getCurrentTableOpeningFamily() });
+                  this.registerTableOpeningFam(tableOpening);
                 });
               },
                 err => {
@@ -358,6 +356,18 @@ export class TableOpeningPage {
       if (n2.capacity >= this.customerNumber && n1.capacity < this.customerNumber) { return 1; }
       return Math.abs(this.customerNumber - n1.capacity) - Math.abs(this.customerNumber - n2.capacity);
     });
+  }
+
+  registerTableOpeningFam(tableOpening){
+    this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null).then( res => {
+      this.tableProvider.returnTableFamByHost(this.userId).take(1).subscribe( f =>{
+        this.tableProvider.updateCurrentFamily(f[0].id);
+        this.tableProvider.setId(f[0].id);
+        this.tableProvider.setCurrentTableOpeningFamily(f[0]);
+        this.events.publish('FoundTableFamily',f[0]);
+        this.storeProvider.updateTableNotification(this.store, this.currentTable.numberId);
+      });
+      });
   }
 
 
