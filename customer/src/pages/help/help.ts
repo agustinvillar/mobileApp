@@ -51,19 +51,20 @@ export class HelpPage {
     let loading = this.loadingCtrl.create({
       content: 'Cargando Servicio de Soporte',
     })
-    loading.present();
-    let conversationObject = {
-      appId: '27273abc08727d1ac5850d038f4d6599e',
-      isUnique: true,
-      withPreChat: true
-    }
-    kommunicate.conversationBuilder(conversationObject, (response) =>{
-      loading.dismiss();
-      console.log('Success Responde:', response);
-    }, (response)=>{
-      loading.dismiss();
-      console.log('Failure Response', response);
+    loading.present().then(d =>{
+      let conversationObject = {
+        appId: '27273abc08727d1ac5850d038f4d6599e',
+        isUnique: true,
+        withPreChat: true,
+      };
+      kommunicate.conversationBuilder(conversationObject, (response) =>{
+        console.log('Success Responde:', response);
+      }, (response)=>{
+        console.log('Failure Response', response);
+      });
+  
     });
+    loading.dismiss();
   }
 }
 declare var kommunicate: any;
