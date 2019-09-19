@@ -165,7 +165,7 @@ export class BookingCreationPage {
     let today = moment();
     let todayNum = today.date();
     let daysLength =moment().daysInMonth();
-    if(!store.delySoft){
+    if(!store.softIntegration){
       todayNum++;
     }
     let currentYear = today.year();

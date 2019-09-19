@@ -59,7 +59,7 @@ export class TableOpeningLandingPage {
 
     this.tableOpened = this.navParasm.get('tableOpening');
     this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
-    debugger;
+    ;
     this.user = userProvider.getCurrentUser();
     this.user.hasTableOpened = true;
     this.host = false;
@@ -296,7 +296,7 @@ export class TableOpeningLandingPage {
         if (orders) {
           this.cancelPendingOrders();
         }
-        if(this.store.delySoft){
+        if(this.store.softIntegration){
           this.cancelIntervalsForOpening();
         }
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })

@@ -302,7 +302,7 @@ export class TableOpeningPage {
           tableOpening.orders = [];
           tableOpening.totalToPay = 0;
           try {
-            if(store.delySoft){
+            if(store.softIntegration){
               this. bookingCalendarTransaction(store,date.format("HH:mm"),tableOpening);
             }else{
               console.log("Open table without Dely");
@@ -367,6 +367,4 @@ export class TableOpeningPage {
       });
       });
   }
-
-
 }
