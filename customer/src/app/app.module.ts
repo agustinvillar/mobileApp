@@ -102,7 +102,7 @@ import { SettingsProvider } from '../providers/settings/settings';
 import { ModalGuestsPage } from '../pages/modalGuests/modalGuests';
 import { Network } from '@ionic-native/network/';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
-import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
+import { InAppBrowser } from '@ionic-native/in-app-browser';
 import { LoginProvider } from '../providers/login/login';
 
 // end import pages

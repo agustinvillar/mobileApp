@@ -5,6 +5,7 @@ export class User {
   id?: string;
   email?: string;
   name?: string;
+  lastName? : string;
   phone?: string;
   photoUrl?: string;
   firstLogin?: boolean;

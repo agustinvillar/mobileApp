@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { User } from '../../models/user';
 
 @Injectable()
 export class LoginProvider {
@@ -14,7 +15,7 @@ export class LoginProvider {
         resolve(token);
       }, error => {
         reject(error);
-      })
+      });
     });
   }
 
@@ -25,8 +26,53 @@ export class LoginProvider {
         resolve(token);
       }, error => {
         reject(error);
+      });
+    });
+  }
+
+  prepareAccountKitLogin() {
+    return new Promise((resolve, reject) => {
+      const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/users/accountkitlogin';
+      this.http.get(url).subscribe(state => {
+        resolve(state);
+      }, error => {
+        reject(error);
+      });
+    });
+  }
+
+  getIdentityFromExternal(code, state) {
+    return new Promise((resolve, reject) => {
+      const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/users/getfromexternal';
+      const body = { Code: code, State: state };
+      this.http.post(url, body).subscribe((response) => {
+        resolve(response);
+      }, error => {
+        reject(error);
+      });
+    });
+  }
+
+  createValidUser(user: User) {
+    return new Promise((resolve, reject) => {
+
+      if (!user || !user.lastName || !user.name || !user.phone || !user.email) {
+        reject('User has empty values');
+      }
+
+      const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/users';
+      const body = {
+        LastName: user.lastName,
+        Name: user.name,
+        PhoneNumber: user.phone,
+        Email: user.email
+      };
+      this.http.post(url, body).subscribe((token) => {
+        resolve(token);
+      }, error => {
+        reject(error);
       })
     });
-
   }
+
 }

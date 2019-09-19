@@ -2,9 +2,9 @@ import { Component } from '@angular/core';
 import { NavController, MenuController } from 'ionic-angular';
 import { RegisterPage } from "../register/register";
 import { UserProvider } from "../../providers/user/user";
-import { InAppBrowser } from '@ionic-native/in-app-browser/ngx';
 import { LoginProvider } from '../../providers/login/login';
 import { Storage } from '@ionic/storage';
+import { InAppBrowser, InAppBrowserObject } from '@ionic-native/in-app-browser';
 
 @Component({
   selector: 'page-login',
@@ -13,6 +13,7 @@ import { Storage } from '@ionic/storage';
 export class LoginPage {
   email: any;
   password: any;
+  browser: InAppBrowserObject;
 
   constructor(public nav: NavController, public userProvider: UserProvider, private storage: Storage,
     private menuCtrl: MenuController, private iab: InAppBrowser, private loginProvider: LoginProvider) {
@@ -87,7 +88,8 @@ export class LoginPage {
     });
   }
   openAccountKit(token) {
-    this.iab.create('http://menooaccountkit.us-east-1.elasticbeanstalk.com/Menoo/AccountKit?menooToken=' + token, '_self');
+    const url = 'http://menooaccountkit.us-east-1.elasticbeanstalk.com/Menoo/AccountKit?menooToken=' + token;
+    this.browser = this.iab.create(url, '_blank', { location: 'no', hardwareback: 'no' });
   }
   createToken() {
     this.loginProvider.createMenooToken().then((token) => {
