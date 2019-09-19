@@ -183,19 +183,6 @@ export class TableOpeningPage {
     }
   }
 
-  registerTableOpeningFam(tableOpening){
-    this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null).then( res => {
-      this.tableProvider.returnTableFamByHost(this.userId).take(1).subscribe( f =>{
-        this.tableProvider.updateCurrentFamily(f[0].id);
-        this.tableProvider.setId(f[0].id);
-        this.tableProvider.setCurrentTableOpeningFamily(f[0]);
-        this.events.publish('FoundTableFamily',f[0]);
-        this.storeProvider.updateTableNotification(this.store, this.currentTable.numberId);
-      });
-    });
-  }
-
-
   bookingCalendarTransaction(store,time,tableOpening){
     let date = moment();
     let day = date.date();
@@ -315,7 +302,20 @@ export class TableOpeningPage {
           tableOpening.orders = [];
           tableOpening.totalToPay = 0;
           try {
-            this. bookingCalendarTransaction(store,date.format("HH:mm"),tableOpening);
+            if(store.softIntegration){
+              this. bookingCalendarTransaction(store,date.format("HH:mm"),tableOpening);
+            }else{
+              console.log("Open table without Dely");
+              this.openTableTransaction(tableOpening).then(res => {
+                this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
+                  this.registerTableOpeningFam(tableOpening);
+                });
+              },
+                err => {
+                  this.showErrorSwal('No se pudo abrir la mesa', "La mesa ha sido ocupada lo sentimos!", "error");
+                  this.loader.dismiss();
+                });
+            }
           } catch (err) {
             this.showErrorSwal('No se pudo abrir la mesa', err, "error");
             this.loader.dismiss();
@@ -356,5 +356,15 @@ export class TableOpeningPage {
     });
   }
 
-
+  registerTableOpeningFam(tableOpening){
+    this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null).then( res => {
+      this.tableProvider.returnTableFamByHost(this.userId).take(1).subscribe( f =>{
+        this.tableProvider.updateCurrentFamily(f[0].id);
+        this.tableProvider.setId(f[0].id);
+        this.tableProvider.setCurrentTableOpeningFamily(f[0]);
+        this.events.publish('FoundTableFamily',f[0]);
+        this.storeProvider.updateTableNotification(this.store, this.currentTable.numberId);
+      });
+      });
+  }
 }

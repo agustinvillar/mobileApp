@@ -139,7 +139,6 @@ export class BookingCreationPage {
       closeIcon: true,
       doneLabel: "Reservar"
     };
-
     let myCalendar = this.modalCtrl.create(CalendarModal, {
       options: options
     });
@@ -166,21 +165,30 @@ export class BookingCreationPage {
     let today = moment();
     let todayNum = today.date();
     let daysLength =moment().daysInMonth();
+    if(!store.softIntegration){
+      todayNum++;
+    }
     let currentYear = today.year();
     let currentMonth = today.month() + 1;
     let nextMonth = currentMonth + 1;
     this._daysConfig = [];
-    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
+
+    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
     let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-    this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, store.closedDays);
-    this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, store.closedDays);
+    if(todayNum<=daysLength){
+      this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, store.closedDays,todayNum);
+    }
+    if(currentMonth==12){
+      nextMonth = 1;
+      currentYear++;
+    }
+    this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, store.closedDays,1);
   }
 
-  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays: Array<ClosedDay>) {
-    let currentDay;
+  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays: Array<ClosedDay>, startDay) {
     let flag = true;
 
-    for (var i = 1; i <= monthLength; i++) {
+    for (var i = startDay; i <= monthLength; i++) {
       let date = moment(currentYear + "-" + currentMonth + "-" + i + '08:00', 'YYYY-MM-DD HH:mm').toDate();
       if (closedDays && closedDays.length > 0) {
         for (let day of closedDays) {
