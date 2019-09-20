@@ -580,14 +580,26 @@ export class HomePage {
 
       storeContainsFood(searchTerm){
         let aux = this.itemList.filter((it) => {
-          return (it.name.toLowerCase().indexOf(searchTerm.toLowerCase()) > -1) || (it.category.toLowerCase().indexOf(searchTerm.toLowerCase()) > -1)|| (it.description.toLowerCase().indexOf(searchTerm.toLowerCase()) > -1);
+          return (it.name.toLowerCase().normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
+          .toLowerCase()
+          .indexOf(searchTerm.toLowerCase()) > -1) || (it.category.toLowerCase().normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
+          .toLowerCase()
+          .indexOf(searchTerm.toLowerCase()) > -1)|| (it.description.toLowerCase().normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
+          .toLowerCase()
+          .indexOf(searchTerm.toLowerCase()) > -1);
         });
           this.storesInList =  this.storesInList.filter((store) => {
             let ret
             for(let au of aux){
               ret = ret || (au.storeId == store.id) ;
             }
-            return ret || (store.name.toLowerCase().indexOf(this.searchTerm.toLowerCase()) > -1  )
+            return ret || (store.name.toLowerCase().normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
+            .toLowerCase()
+            .indexOf(this.searchTerm.toLowerCase()) > -1  )
             });
        
       }
