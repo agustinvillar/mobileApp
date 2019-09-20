@@ -1,6 +1,6 @@
 import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
-import { NavController,ModalController,LoadingController, AlertController, NavParams, MenuController } from 'ionic-angular';
+import { NavController,ModalController,LoadingController, AlertController, NavParams, MenuController, Item } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -35,6 +35,7 @@ import { OrderProvider } from '../../providers/order/order';
 import { Order } from '../../models/order';
 import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
 import { ModalOrderPage } from '../modal-order/modal-order';
+import { ItemProvider } from '../../providers/item/item';
 
 /*
 Generated class for the LoginPage page.
@@ -92,6 +93,7 @@ export class HomePage {
   clickedInputCode = false;
   tables: Array<Table>;
   listWithFilter: any;
+  itemList:any;
 
 
   //lisf of filters applied
@@ -158,7 +160,8 @@ export class HomePage {
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
     public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
      private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,public commonCodeProvider:CommonCodeProvider, public takeAwayProvider: TakeAwayOpeningProvider,
-     public orderProvider: OrderProvider, public afs: AngularFirestore, public menuCtrl: MenuController) {
+     public orderProvider: OrderProvider, public afs: AngularFirestore, public menuCtrl: MenuController, 
+     public itemProvider: ItemProvider) {
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
@@ -173,7 +176,6 @@ export class HomePage {
       this.getCurrentOrder2();
 
           loading.dismiss();
-
           this.geolocation.getCurrentPosition().then((resp) => {
             this.user.lat = resp.coords.latitude;
             this.user.long = resp.coords.longitude;
@@ -440,6 +442,9 @@ export class HomePage {
         this.stores = storeProvider.getStoresFromMemory();
         this.storesInList = this.stores;
         this.categoriesFiltered = new Array<NewCategory>();
+        this.itemProvider.all(this.itemList).then(items => {
+          this.itemList = items;
+        })
         // let userLatLng = {lat: this.user.lat, lng: this.user.long};
         // convert children categories to array
      
@@ -566,10 +571,25 @@ export class HomePage {
 
       searchByWord(){
         if (this.searchTerm && this.searchTerm.trim() != '') {
-          this.storesInList =  this.storesInList.filter((store) => {
-            return (store.name.toLowerCase().indexOf(this.searchTerm.toLowerCase()) > -1 );
-          });
+          // this.storesInList =  this.storesInList.filter((store) => {
+          //   return (store.name.toLowerCase().indexOf(this.searchTerm.toLowerCase()) > -1  ) ;
+          // });
+          this.storeContainsFood(this.searchTerm);
         }
+      }
+
+      storeContainsFood(searchTerm){
+        let aux = this.itemList.filter((it) => {
+          return (it.name.toLowerCase().indexOf(searchTerm.toLowerCase()) > -1) || (it.category.toLowerCase().indexOf(searchTerm.toLowerCase()) > -1)|| (it.description.toLowerCase().indexOf(searchTerm.toLowerCase()) > -1);
+        });
+          this.storesInList =  this.storesInList.filter((store) => {
+            let ret
+            for(let au of aux){
+              ret = ret || (au.storeId == store.id) ;
+            }
+            return ret || (store.name.toLowerCase().indexOf(this.searchTerm.toLowerCase()) > -1  )
+            });
+       
       }
 
       onCancelSearch( ev:any){
