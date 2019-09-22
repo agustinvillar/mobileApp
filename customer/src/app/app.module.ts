@@ -29,6 +29,7 @@ import { CalendarModule } from "ion2-calendar";
 
 
 // import providers
+import { ApiItemProvider } from "../providers/API/apiItemProvider";
 import { PaymentProvider } from "../providers/payment/payment";
 import { CategoryProvider } from '../providers/category/category';
 import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore';
@@ -293,6 +294,7 @@ export const firebaseConfig = {
     BarcodeScanner,
     Firebase,
     SettingsProvider,
+    ApiItemProvider,
     /* import services */
   ]
 })

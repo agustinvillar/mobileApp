@@ -1,0 +1,90 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Item } from '../../models/item';
+
+@Injectable()
+export class ApiItemProvider {
+
+  constructor(private http: HttpClient) {
+
+  }
+
+  getItemListFromResto(storeId) {
+    const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/stores/'+ storeId +'/menu';
+    return new Promise<any>((resolve, reject) => {
+      this.http.get(url).subscribe(itemList => {
+        resolve(itemList);
+        console.log(itemList);
+      }, error => {
+        reject(error);
+      });
+    });
+  }
+
+  createMenooToken() {
+    return new Promise<any>((resolve, reject) => {
+      this.http.post('http://menooacountkit.us-east-1.elasticbeanstalk.com/api/AccountKit/CreateToken', '').subscribe(token => {
+        resolve(token);
+      }, error => {
+        reject(error);
+      });
+    });
+  }
+
+  getAccountKitToken(menooToken) {
+    const url = 'http://menooacountkit.us-east-1.elasticbeanstalk.com/api/AccountKit/Get';
+    return new Promise<any>((resolve, reject) => {
+      this.http.get(url, { params: { menooToken: menooToken } }).subscribe(token => {
+        resolve(token);
+      }, error => {
+        reject(error);
+      });
+    });
+  }
+
+  prepareAccountKitLogin() {
+    return new Promise((resolve, reject) => {
+      const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/users/accountkitlogin';
+      this.http.get(url).subscribe(state => {
+        resolve(state);
+      }, error => {
+        reject(error);
+      });
+    });
+  }
+
+  getIdentityFromExternal(code, state) {
+    return new Promise((resolve, reject) => {
+      const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/users/getfromexternal';
+      const body = { Code: code, State: state };
+      this.http.post(url, body).subscribe((response) => {
+        resolve(response);
+      }, error => {
+        reject(error);
+      });
+    });
+  }
+
+  // createValidUser(user: User) {
+  //   return new Promise((resolve, reject) => {
+
+  //     if (!user || !user.lastName || !user.name || !user.phone || !user.email) {
+  //       reject('User has empty values');
+  //     }
+
+  //     const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/users';
+  //     const body = {
+  //       LastName: user.lastName,
+  //       Name: user.name,
+  //       PhoneNumber: user.phone,
+  //       Email: user.email
+  //     };
+  //     this.http.post(url, body).subscribe((token) => {
+  //       resolve(token);
+  //     }, error => {
+  //       reject(error);
+  //     })
+  //   });
+  // }
+
+}
