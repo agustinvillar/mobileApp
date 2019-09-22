@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavController, NavParams } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { TableProvider } from "../../providers/table/table";
+import { ApiStoreProvider } from "../../providers/API/apiStoreProvider";
 import { CategoryStore } from "../../models/categoryStore";
 import { CartPage } from "../cart/cart";
 import Swal from 'sweetalert2'
@@ -25,15 +26,19 @@ export class CategoriesPage {
   isBooking: boolean;
   bookingRef: DocumentReference;
   tableOpeningFamily: TableOpeningFamily;
+  storeIdForDemo: any;
 
   constructor(public nav: NavController, public navParams: NavParams,
-              public tableProvider: TableProvider) {
+              public tableProvider: TableProvider, public apiStoreProvider: ApiStoreProvider) {
     this.store = this.navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.isBooking = this.navParams.get('isBooking') ? this.navParams.get('isBooking') : false;
     this.categories = this.store.categoryStore;
     this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
     this.bookingRef = this.navParams.get('bookingRef');
+    this.storeIdForDemo = 1;
+    console.log("Va a cargar el menu...");
+    this.apiStoreProvider.getItemListFromStore(this.storeIdForDemo);
   }
 
   // view a category
