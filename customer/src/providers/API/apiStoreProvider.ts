@@ -3,14 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Item } from '../../models/item';
 
 @Injectable()
-export class ApiItemProvider {
+export class ApiStoreProvider {
 
   constructor(private http: HttpClient) {
 
   }
 
-  getItemListFromResto(storeId) {
-    const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/stores/'+ storeId +'/menu';
+  getItemListFromStore(id) {
+    const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/stores/'+ id +'/menu';
     return new Promise<any>((resolve, reject) => {
       this.http.get(url).subscribe(itemList => {
         resolve(itemList);
