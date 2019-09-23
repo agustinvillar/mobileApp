@@ -1,6 +1,7 @@
-import { HomePage, ViewTypes } from './../home/home';
+import { HomePage} from './../home/home';
 import { Component } from '@angular/core';
 import { NavController, NavParams } from 'ionic-angular';
+import { ViewTypes, UserProvider } from '../../providers/user/user';
 
 @Component({
   selector: 'page-landing',
@@ -8,23 +9,27 @@ import { NavController, NavParams } from 'ionic-angular';
 })
 export class LandingPage {
 
-  constructor(public navCtrl: NavController, public navParams: NavParams) {
+  constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider:UserProvider) {
   }
 
   booking() {
     //Reservar mesa
+    this.userProvider.setNavigation(ViewTypes.BOOKING);
     this.navCtrl.push(HomePage, { viewType: ViewTypes.BOOKING });
   }
   scheduledDish() {
     //Plato programado
+    this.userProvider.setNavigation(ViewTypes.BOOKING);
     this.navCtrl.push(HomePage, { viewType: ViewTypes.SCHEDULE_DISH });
   }
   eatInRestaurant() {
     //Comer en restaurante
+    this.userProvider.setNavigation(ViewTypes.EAT_IN_RESTAURANT);
     this.navCtrl.push(HomePage, { viewType: ViewTypes.EAT_IN_RESTAURANT });
   }
   takeAway() {
     //Takeaway
+    this.userProvider.setNavigation(ViewTypes.TAKE_AWAY);
     this.navCtrl.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
 

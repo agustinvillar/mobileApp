@@ -153,7 +153,7 @@ export class MyApp {
                   this.userProvider.setLoggedIn();
                   this.userProvider.setCurrentUser(user);
                   this.checkTableOpeningFamily();
-                  this.nav.setRoot(HomePage);
+                  this.nav.setRoot(LandingPage);
                   this.checkDatabase();
                 }
                 else {
