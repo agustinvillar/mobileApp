@@ -4,7 +4,7 @@ import { RegisterPage } from "../register/register";
 import { UserProvider } from "../../providers/user/user";
 import { LoginProvider } from '../../providers/login/login';
 import { Storage } from '@ionic/storage';
-import { InAppBrowser, InAppBrowserObject } from '@ionic-native/in-app-browser';
+import { InAppBrowser } from '@ionic-native/in-app-browser';
 
 @Component({
   selector: 'page-login',
@@ -13,7 +13,6 @@ import { InAppBrowser, InAppBrowserObject } from '@ionic-native/in-app-browser';
 export class LoginPage {
   email: any;
   password: any;
-  browser: InAppBrowserObject;
   xsrf: any;
 
   constructor(public nav: NavController, public userProvider: UserProvider, private storage: Storage,
@@ -22,14 +21,16 @@ export class LoginPage {
     this.checkLogin();
   }
 
-  ionViewDidEnter() {
+  findAccountKit() {
+    console.log('Metodo findAccountKit() // chequea si hay account kit token');
     this.storage.get('menooToken').then(menooToken => {
       if (menooToken) {
         this.loginProvider.getAccountKitToken(menooToken).then(accountKitToken => {
           if (accountKitToken) {
-            this.storage.set('accountkit', accountKitToken);
             this.authenticate(accountKitToken);
           }
+        }).catch(error => {
+          console.log(error);
         });
       }
     });
@@ -48,8 +49,6 @@ export class LoginPage {
     });
   }
 
-
-
   authenticate(accountKittoken) {
     this.storage.set('accountkit', accountKittoken);
     console.log('entra al autenticate');
@@ -57,6 +56,8 @@ export class LoginPage {
       console.log(user);
     }).catch(error => {
       console.log(error);
+      console.log('entro al error de login with phone');
+      //this.cleanAndCreateToken();
     });
   }
 
@@ -89,27 +90,24 @@ export class LoginPage {
                 }
 
                 if (error.status == 410) {
-                  this.storage.remove('menooToken').then(() => {
-                    this.storage.remove('accountkit').then(() => {
-                      this.createToken();
-                    });
-                  });
+                  this.cleanAndCreateToken();
                 }
-
-                return reject();
 
               });
             }
           });
         } else {
-          //this.createToken();
+          this.createToken();
         }
       });
     });
   }
   openAccountKit(token, xsrf) {
     const url = 'http://menooaccountkit.us-east-1.elasticbeanstalk.com/Menoo/AccountKit?menooToken=' + token + '&state=' + xsrf;
-    this.browser = this.iab.create(url, '_blank', { location: 'no', hardwareback: 'no' });
+    const browser = this.iab.create(url, '_blank', { location: 'no', hardwareback: 'no' });
+    browser.on('exit').subscribe(() => {
+      this.findAccountKit();
+    });
   }
   createToken() {
     this.loginProvider.prepareAccountKitLogin().then(xsrf => {
@@ -129,13 +127,27 @@ export class LoginPage {
     });
 
   }
+
+  cleanAndCreateToken() {
+    this.storage.remove('menooToken').then(() => {
+      this.storage.remove('accountkit').then(() => {
+        this.createToken();
+      });
+    });
+  }
+
   login() {
     console.log('Login OK');
   }
 
   // login and go to home page
   loginWithPhone() {
-    this.accountKit();
+    this.accountKit().then(accountkit => {
+      this.authenticate(accountkit);
+    }).catch(error => {
+
+
+    });
   }
 
   // login with facebook

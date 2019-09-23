@@ -41,6 +41,17 @@ export class LoginProvider {
     });
   }
 
+  saveXsrf(menooToken, xsrf) {
+    return new Promise((resolve, reject) => {
+      const url = 'http://menooacountkit.us-east-1.elasticbeanstalk.com/api/AccountKit/SaveXsrf';
+      this.http.post(url, { menooToken: menooToken, xsrf: xsrf }).subscribe(response => {
+        resolve(response);
+      }, error => {
+        reject(error);
+      });
+    });
+  }
+
   getIdentityFromExternal(code, state) {
     return new Promise((resolve, reject) => {
       const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/users/getfromexternal';
