@@ -22,7 +22,8 @@
 
   <!-- Map Icon -->
   <div style="margin-top: 240px;margin-left: 10px;">
-    <ion-label left class="title" color="primary">Hola,</ion-label>
+    <ion-label *ngIf="!user"left class="title" color="primary">Hola,</ion-label>
+    <ion-label *ngIf="user" class="name"left class="title" color="primary">Hola {{user.name}}!</ion-label>
     <ion-label left class="subTitle">¿En que podemos ayudarte?</ion-label>
   </div>
 
