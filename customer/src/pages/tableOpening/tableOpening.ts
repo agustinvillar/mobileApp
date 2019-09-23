@@ -192,7 +192,7 @@ export class TableOpeningPage {
     let date = moment();
     let day = date.date();
     let month = date.month() + 1;
-    this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.customerNumber).take(1).subscribe(cal =>{
+    this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.currentTable.capacity).take(1).subscribe(cal =>{
       this.bookingProvider.getNextDayCalendar(cal[0]).take(1).subscribe(cal2 => {
         if (this.bookingProvider.getIfTimeFits(store, time, cal[0], cal2[0], false,true)) {
           if (this.bookingProvider.getTimeFitsSplit()){
@@ -300,7 +300,7 @@ export class TableOpeningPage {
           tableOpening.storeId = store.id;
           tableOpening.bookingId = '';
           tableOpening.tableNumber = this.currentTable.numberId;
-          tableOpening.guestQuantity = this.customerNumber;
+          tableOpening.guestQuantity = this.currentTable.capacity;
           tableOpening.bookingObservations = this.customberObservations;
           tableOpening.closed = false;
           tableOpening.openedAt = createdAt;
