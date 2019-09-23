@@ -1,3 +1,4 @@
+import { LandingPage } from './../landing/landing';
 import { Component,ViewChild  } from '@angular/core';
 import { NavController,Slides  } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
@@ -131,6 +132,6 @@ export class HomeSelectorPage {
   }
 
   goHome(){
-    this.nav.setRoot(HomePage);
+    this.nav.setRoot(LandingPage);
   }
 }

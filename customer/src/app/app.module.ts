@@ -13,7 +13,7 @@ import { HttpModule } from '@angular/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BrMaskerModule } from 'brmasker-ionic-3';
-import { HttpClientModule} from '@angular/common/http';
+import { HttpClientModule } from '@angular/common/http';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -48,7 +48,7 @@ import { NotificationProvider } from "../providers/notification/notification";
 import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
-import {CommonCodeProvider } from '../providers/commonCode/commonCode';
+import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 
 // import pages
@@ -108,6 +108,7 @@ import { SettingsProvider } from '../providers/settings/settings';
 import { ModalGuestsPage } from '../pages/modalGuests/modalGuests';
 import { Network } from '@ionic-native/network/';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
+import { LandingPage } from '../pages/landing/landing';
 
 
 // end import pages
@@ -115,11 +116,11 @@ import { NetworkunavailablePage } from '../pages/networkunavailable/networkunava
 // AF2 Settings
 export const firebaseConfig = {
   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-    authDomain: "comemosya.firebaseapp.com",
-    databaseURL: "https://comemosya.firebaseio.com",
-    projectId: "comemosya",
-    storageBucket: "comemosya.appspot.com",
-    messagingSenderId: "713407117701"
+  authDomain: "comemosya.firebaseapp.com",
+  databaseURL: "https://comemosya.firebaseio.com",
+  projectId: "comemosya",
+  storageBucket: "comemosya.appspot.com",
+  messagingSenderId: "713407117701"
 };
 
 @NgModule({
@@ -178,7 +179,8 @@ export const firebaseConfig = {
     StoreByCategoryPage,
     TableOpeningLandingPage,
     AdminBookingCreatorPage,
-    ModalGuestsPage
+    ModalGuestsPage,
+    LandingPage
   ],
   imports: [
     HttpModule,
@@ -191,12 +193,12 @@ export const firebaseConfig = {
       backButtonIcon: 'ios-arrow-back',
       iconMode: 'md',
       swipeBackEnabled: true
-     }),
+    }),
     AngularFireModule.initializeApp(firebaseConfig),
     SweetAlert2Module.forRoot(),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireAuthModule,
-    MultiPickerModule ,
+    MultiPickerModule,
     NgxQRCodeModule,
     CalendarModule,
     ReactiveFormsModule,
@@ -262,7 +264,8 @@ export const firebaseConfig = {
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
     AdminBookingCreatorPage,
-    ModalGuestsPage
+    ModalGuestsPage,
+    LandingPage
   ],
   providers: [
     StatusBar,

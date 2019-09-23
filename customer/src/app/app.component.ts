@@ -20,7 +20,6 @@ import { MessagingProvider } from "../providers/messagingProvider";
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
 
 // import pages
-import { HomePage } from '../pages/home/home';
 import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
 import { CartPage } from '../pages/cart/cart';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
@@ -42,9 +41,11 @@ import { TableProvider } from '../providers/table/table';
 import { TableOpeningFamily } from '../models/tableOpeningFamily';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 import { Network } from '@ionic-native/network';
+import { LandingPage } from '../pages/landing/landing';
 import { StoreProvider } from '../providers/store/store';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
+import { HomePage } from '../pages/home/home';
 import { SplashPage } from '../pages/splash/splash';
 // end import pages
 
@@ -157,7 +158,7 @@ export class MyApp {
                   this.userProvider.setLoggedIn();
                   this.userProvider.setCurrentUser(user);
                   this.checkTableOpeningFamily();
-                  this.nav.setRoot(HomePage);
+                  this.nav.setRoot(LandingPage);
                   this.checkDatabase();
                 }
                 else {
@@ -236,7 +237,7 @@ export class MyApp {
         });
       }
     } else {
-      this.nav.setRoot(HomePage);
+      this.nav.setRoot(LandingPage);
     }
   }
 
@@ -262,7 +263,7 @@ export class MyApp {
 
       this.network.onConnect().subscribe((val) => {
         this.connected.next(true);
-        this.nav.setRoot(HomePage);
+        this.nav.setRoot(LandingPage);
         // console.log("Network onConnect", val);
       });
       this.network.onchange().subscribe((val) => {

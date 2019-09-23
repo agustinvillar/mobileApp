@@ -7,7 +7,7 @@ import { AboutPage } from "../about/about";
 import { AboutTAPage } from "../aboutTA/aboutTA";
 import { CategoriesPage } from "../categories/categories";
 import { StoreProvider } from "../../providers/store/store";
-import { UserProvider } from "../../providers/user/user";
+import { UserProvider, ViewTypes } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CategoryProvider } from "../../providers/category/category";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
@@ -18,14 +18,12 @@ import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { Geolocation } from '@ionic-native/geolocation';
-import moment, { now } from 'moment';
+import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { Table } from '../../models/table';
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-declare let swal: any;
 import { FiltersPage } from '../filters/filters';
-import { forEach } from '@firebase/util';
 import { TableOpeningPage } from '../tableOpening/tableOpening';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -33,21 +31,15 @@ import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { OrderProvider } from '../../providers/order/order';
 import { Order } from '../../models/order';
-import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
+import { AngularFirestore } from 'angularfire2/firestore';
 import { ModalOrderPage } from '../modal-order/modal-order';
 import { ItemProvider } from '../../providers/item/item';
 
-/*
-Generated class for the LoginPage page.
 
-See http://ionicframework.com/docs/v2/components/#navigation for more info on
-Ionic pages and navigation.
-*/
 @Component({
   selector: 'page-home',
   templateUrl: 'home.html'
 })
-
 
 export class HomePage {
   // slides for slider
@@ -149,10 +141,11 @@ export class HomePage {
   restaurantfilterButtonColor : string = '#ffa07a';
   restaurantfilterButtonTextColor : string = '#ffffff';
   noStoresInList: boolean = false;
-
-
+  viewType : ViewTypes;
+  pageTitle:string = 'Menoo';
   categoriesFiltered : Array<NewCategory>;
   arrayTakeAway: any;
+  navigation:number = 0;
 
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
@@ -168,11 +161,14 @@ export class HomePage {
       loading.present();
       this.today = moment(moment.now()).format("DD [de] MMM");
 
-      //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
+    this.viewType = this.userProvider.getNavigation();
+
+    //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
       this.user = userProvider.getCurrentUser();
-      this.loadClosedOpenStatusForRestos();
+      this.applyNavigation();
+
       this.getCurrentOrder2();
 
           loading.dismiss();
@@ -206,6 +202,22 @@ export class HomePage {
         });
       }
       this.menuCtrl.swipeEnable(true);
+    }
+    applyNavigation(){
+      switch (this.userProvider.getNavigation()) {
+        case ViewTypes.BOOKING: {
+          this.navigation = 0
+          break;
+        }
+        case ViewTypes.EAT_IN_RESTAURANT: {
+          this.navigation = 1
+          break;
+        }
+        case ViewTypes.TAKE_AWAY: {
+          this.navigation = 2
+          break;
+        }
+      }
     }
   
     openTable(table){
@@ -447,7 +459,9 @@ export class HomePage {
         })
         // let userLatLng = {lat: this.user.lat, lng: this.user.long};
         // convert children categories to array
-     
+
+        this.loadClosedOpenStatusForRestos();
+        this.applyViewToRestosList();
         this.stores.forEach((value, key) => {
           // TODO limit by 6 cats
           this.loadValuesForStore(this.stores[key]);
@@ -462,7 +476,34 @@ export class HomePage {
         }
       }
 
+      applyViewToRestosList(){
+        switch (this.userProvider.getNavigation()) {
+          case ViewTypes.BOOKING: {
+            this.pageTitle = "Reservar"
+            this.storesInList = this.storesInList.filter((store) => {
+              return (store.isResto && !store.disableBookings);
+            });
+            break;
+          }
+          case ViewTypes.EAT_IN_RESTAURANT: {
+            this.pageTitle = "Comer en Restaurante"
+            this.storesInList = this.storesInList.filter((store) => {
+              return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store));
+            });
+            break;
+          }
+          case ViewTypes.TAKE_AWAY: {
+            this.pageTitle = "Take Away"
+            this.storesInList = this.storesInList.filter((store) => {
+              return (store.isTakeAway);
+            });
+            break;
+          }
+        }
+      }
+
       loadClosedOpenStatusForRestos(){
+        console.log("Im checkinng open status");
         this.stores = this.storeProvider.getStoresFromMemory();
         this.stores.forEach((value, key) => {
           this.stores[key].canIopen = this.getIfOpen(this.stores[key]);
@@ -480,6 +521,7 @@ export class HomePage {
         store.distanceFromUser = this.financial(distanceCalulated);
         // let storeLatLng = {lat: this.stores[key].lat, lng: this.stores[key].long};
         //bring favorites
+        
         this.calculateBookingHours(store);
       }
 
@@ -769,6 +811,7 @@ export class HomePage {
       resetFilters(){
         this.filterCount = 0;
         this.resetChipFilters();
+        this.applyViewToRestosList();
         this.orderByDistance();
         this.applyFilters();
         this.searchByWord();

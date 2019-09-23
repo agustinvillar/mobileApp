@@ -6,7 +6,7 @@ import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
-import { UserProvider } from "../../providers/user/user";
+import { UserProvider, ViewTypes } from "../../providers/user/user";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { MapPage } from '../map/map';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
@@ -42,6 +42,7 @@ export class AboutPage {
   isTakeAwayOpen:boolean = true;
 
   openText: string;
+  navigation:number = 0;
 
   public map: any;
   
@@ -58,6 +59,8 @@ export class AboutPage {
           this.checkIfItsEditing(this.store);
         }
       });
+      this.applyNavigation();
+      console.log(this.navigation);
 
       this.user = this.navParams.get('user');
       if (this.user == null || this.user == undefined){
@@ -69,6 +72,22 @@ export class AboutPage {
     
     ionViewWillLeave(){
       this.events.unsubscribe("restoUpdate");
+    }
+    applyNavigation(){
+      switch (this.userProvider.getNavigation()) {
+        case ViewTypes.BOOKING: {
+          this.navigation = 0
+          break;
+        }
+        case ViewTypes.EAT_IN_RESTAURANT: {
+          this.navigation = 1
+          break;
+        }
+        case ViewTypes.TAKE_AWAY: {
+          this.navigation = 2
+          break;
+        }
+      }
     }
 
     storeChecks(){

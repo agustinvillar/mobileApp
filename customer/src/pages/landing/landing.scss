@@ -1,0 +1,39 @@
+page-landing,
+
+.background {
+  background-image: url('../../assets/img/back.jpeg');
+  background-size: cover;
+}
+
+.icono {
+  font-size: 50px;
+  background-color: #f14c13;
+  width: 60px;
+  height: 60px;
+  border-radius: 50px;
+  text-align: center;
+  color: white;
+  padding: 5px;
+}
+
+.fab-ios {
+  background-color: transparent;
+}
+
+.card-content-ios {
+  padding: 13px 16px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: bold;
+  margin: 0px 0px;
+}
+
+.subTitle {
+  font-size: 13px;
+}
+
+.card {
+  border-radius: 10px;
+}
