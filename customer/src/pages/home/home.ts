@@ -174,12 +174,6 @@ export class HomePage {
       this.getCurrentOrder2();
 
           loading.dismiss();
-          this.geolocation.getCurrentPosition().then((resp) => {
-            this.user.lat = resp.coords.latitude;
-            this.user.long = resp.coords.longitude;
-            this.initializeItems(storeProvider, this.staticCategoryProvider, null);
-
-          });
           this.events.subscribe("restoLastUpdate", restoToAdd => {
               this.loadValuesForStore(restoToAdd);
               if (this.user.favorites != undefined && this.user.favorites.length > 0){
@@ -316,6 +310,7 @@ export class HomePage {
     ionViewDidLoad() {
       this.stores = this.storeProvider.getStoresFromMemory();
       this.storesInList = this.stores;
+      this.initializeItems(this.staticCategoryProvider, null);
       this.setFilteredItems();
     }
 
@@ -457,12 +452,12 @@ export class HomePage {
           });
   
           filterModal.present();
-          this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider, undefined);
+          this.initializeItems(this.staticCategoryProvider, undefined);
           this.resetFilters();
         }
 
-      initializeItems(storeProvider, categoryProvider, loading) {
-        this.stores = storeProvider.getStoresFromMemory();
+      initializeItems(categoryProvider, loading) {
+        this.stores = this.storeProvider.getStoresFromMemory();
         this.storesInList = this.stores;
         this.applyViewToRestosList();
         this.categoriesFiltered = new Array<NewCategory>();
@@ -673,7 +668,7 @@ export class HomePage {
         this.geolocation.getCurrentPosition().then((resp) => {
           this.user.lat = resp.coords.latitude;
           this.user.long = resp.coords.longitude;
-          this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, undefined);
+          this.initializeItems(this.staticCategoryProvider, undefined);
         });
         setTimeout(() => {
           refresher.complete();

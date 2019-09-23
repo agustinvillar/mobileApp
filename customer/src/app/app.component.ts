@@ -47,6 +47,7 @@ import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeni
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { HomePage } from '../pages/home/home';
 import { SplashPage } from '../pages/splash/splash';
+import { Geolocation } from '@ionic-native/geolocation';
 // end import pages
 
 @Component({
@@ -125,7 +126,8 @@ export class MyApp {
     public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase, private network: Network,
 
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
-    public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, public storeProvider: StoreProvider,
+    public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, 
+    public storeProvider: StoreProvider, private geolocation: Geolocation,
     public modalCtrl: ModalController) {
     platform.ready().then(() => {
       this.setSubscriptions();
@@ -143,6 +145,10 @@ export class MyApp {
           this.userProvider.getCurrent().subscribe(user => {
             if (user) {
               // set current user
+              this.geolocation.getCurrentPosition().then((resp) => {
+                user.lat = resp.coords.latitude;
+                user.long = resp.coords.longitude;
+              });
               this.userProvider.setCurrentUser(user);
               this.menuCtrl.swipeEnable(true);
               if (!this.userProvider.isLoggedIn()) {
