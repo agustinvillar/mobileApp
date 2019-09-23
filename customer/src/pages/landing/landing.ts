@@ -15,22 +15,22 @@ export class LandingPage {
   booking() {
     //Reservar mesa
     this.userProvider.setNavigation(ViewTypes.BOOKING);
-    this.navCtrl.push(HomePage, { viewType: ViewTypes.BOOKING });
+    this.navCtrl.setRoot(HomePage, { viewType: ViewTypes.BOOKING });
   }
   scheduledDish() {
     //Plato programado
     this.userProvider.setNavigation(ViewTypes.BOOKING);
-    this.navCtrl.push(HomePage, { viewType: ViewTypes.SCHEDULE_DISH });
+    this.navCtrl.setRoot(HomePage, { viewType: ViewTypes.SCHEDULE_DISH });
   }
   eatInRestaurant() {
     //Comer en restaurante
     this.userProvider.setNavigation(ViewTypes.EAT_IN_RESTAURANT);
-    this.navCtrl.push(HomePage, { viewType: ViewTypes.EAT_IN_RESTAURANT });
+    this.navCtrl.setRoot(HomePage, { viewType: ViewTypes.EAT_IN_RESTAURANT });
   }
   takeAway() {
     //Takeaway
     this.userProvider.setNavigation(ViewTypes.TAKE_AWAY);
-    this.navCtrl.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
+    this.navCtrl.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
 
 
