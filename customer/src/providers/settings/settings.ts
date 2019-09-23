@@ -4,6 +4,8 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { Events } from 'ionic-angular';
 import { settings } from '../../models/settings';
 import { platformstatus } from '../../models/platformstatus';
+import { ShareTableNumber } from '../../models/shareTableNumber';
+import firebase from 'firebase';
 
 /*
   Generated class for the SettingsProvider provider.
@@ -14,6 +16,7 @@ import { platformstatus } from '../../models/platformstatus';
 @Injectable()
 export class SettingsProvider {
   private serverstatus: boolean;
+  private numbers:Array<number>;
 
   constructor(public http: HttpClient, public afs: AngularFirestore, public events: Events) {
   }
@@ -30,4 +33,29 @@ export class SettingsProvider {
     return this.afs.collection('settings').doc<platformstatus>('PlatformStatus').valueChanges();
   }
 
+  getShareNums() {
+    return this.afs.collection('settings').doc<ShareTableNumber>('shareTableNumber').valueChanges();
+  }
+  addShareNums(num) {
+    const documentReference = this.afs.doc<settings>('settings/' + 'shareTableNumber');
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let shareTable = doc.data();
+          if(!shareTable.numbers || !shareTable.numbers.length){
+            shareTable.numbers = [];
+          }
+          shareTable.numbers.push(num);
+          t.update(documentReference.ref, {
+            numbers:shareTable.numbers,
+          });
+        });
+    }).then(res => {
+    
+    },
+      err => {
+        throw err;
+      });
+  }
 }
