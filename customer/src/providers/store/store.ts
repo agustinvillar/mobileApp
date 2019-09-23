@@ -4,6 +4,7 @@ import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { Table } from '../../models/table';
+import { CommonCodeProvider } from '../commonCode/commonCode';
 
 
 
@@ -21,7 +22,7 @@ export class StoreProvider {
   storeCollection: Array<Store>;
   currentStore: Store;
   allStores: Array<Store>;
-  constructor(public afs: AngularFirestore, private events: Events) {
+  constructor(public afs: AngularFirestore, private events: Events, public commonCodeProvider:CommonCodeProvider) {
 
     this.items = [
       { title: 'Panta Rei' },
@@ -31,14 +32,32 @@ export class StoreProvider {
     this.all().take(1).subscribe(res => {
       this.storeCollection = res;
       this.allStores = res.filter(s=>!s.isBlocked && !s.isEditing && s.inProduction);
+      this.allStores.forEach((value, key) => {
+        this.allStores[key].canIopen = this.getIfOpen(this.allStores[key]);
+      });
     });
     this.subscribeToLastUpdated().subscribe(snapshot => {
       let restoToAdd = snapshot[0];
       this.addUpdateStoreToMemory(restoToAdd);
+      restoToAdd.canIopen = this.getIfOpen(restoToAdd);
       this.events.publish("restoLastUpdate", restoToAdd);
     });
 
   }
+
+  getIfOpen(store){
+    if(store.open24Hours){
+      return this.commonCodeProvider.storeIsOpen(store.open,store.closes,store);
+    }else{
+      let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
+      let firstShift =  this.commonCodeProvider.storeIsOpen(store.open, store.close, store);
+      if(store.secondShift){
+        return canIopen && ( this.commonCodeProvider.storeIsOpen(store.open, store.closes, store) ||  this.commonCodeProvider.storeIsOpen(store.secondOpen, store.secondCloses,store));
+      }else{ 
+        return canIopen &&  this.commonCodeProvider.storeIsOpen(store.open, store.closes, store);
+      }
+    }
+}
 
   setCurrentStore(store: Store) {
     this.currentStore = store;

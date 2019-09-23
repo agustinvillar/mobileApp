@@ -146,6 +146,7 @@ export class HomePage {
   categoriesFiltered : Array<NewCategory>;
   arrayTakeAway: any;
   navigation:number = 0;
+  loadingRestos:boolean = true;
 
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
@@ -162,6 +163,7 @@ export class HomePage {
       this.today = moment(moment.now()).format("DD [de] MMM");
 
     this.viewType = this.userProvider.getNavigation();
+    this.loadingRestos = true;
 
     //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
       this.staticStoreProvider = storeProvider;
@@ -290,11 +292,20 @@ export class HomePage {
     }
 
     seeDetails(store) {
-      if (this.storeType == 'resto'){
-        this.nav.push(AboutPage, {store: store, user: this.user});
-      }
-      else{
-        this.nav.push(AboutTAPage, {store: store});
+      if(this.getIfOpen(store)){
+        if (this.storeType == 'resto'){
+          this.nav.push(AboutPage, {store: store, user: this.user});
+        }
+        else{
+          this.nav.push(AboutTAPage, {store: store});
+        }
+      }else{
+        Swal({
+          type: 'warning',
+          title: '¡Cerro!',
+          text: 'El restaurante acaba de cerrar',
+          showConfirmButton: true,
+        });
       }
     }
 
@@ -453,15 +464,14 @@ export class HomePage {
       initializeItems(storeProvider, categoryProvider, loading) {
         this.stores = storeProvider.getStoresFromMemory();
         this.storesInList = this.stores;
+        this.applyViewToRestosList();
         this.categoriesFiltered = new Array<NewCategory>();
         this.itemProvider.all(this.itemList).then(items => {
           this.itemList = items;
         })
         // let userLatLng = {lat: this.user.lat, lng: this.user.long};
         // convert children categories to array
-
         this.loadClosedOpenStatusForRestos();
-        this.applyViewToRestosList();
         this.stores.forEach((value, key) => {
           // TODO limit by 6 cats
           this.loadValuesForStore(this.stores[key]);
@@ -483,6 +493,7 @@ export class HomePage {
             this.storesInList = this.storesInList.filter((store) => {
               return (store.isResto && !store.disableBookings);
             });
+            this.loadingRestos = false;
             break;
           }
           case ViewTypes.EAT_IN_RESTAURANT: {
@@ -490,6 +501,7 @@ export class HomePage {
             this.storesInList = this.storesInList.filter((store) => {
               return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store));
             });
+            this.loadingRestos = false;
             break;
           }
           case ViewTypes.TAKE_AWAY: {
@@ -497,13 +509,15 @@ export class HomePage {
             this.storesInList = this.storesInList.filter((store) => {
               return (store.isTakeAway);
             });
+            this.loadingRestos = false;
             break;
           }
         }
+        
       }
 
       loadClosedOpenStatusForRestos(){
-        console.log("Im checkinng open status");
+        
         this.stores = this.storeProvider.getStoresFromMemory();
         this.stores.forEach((value, key) => {
           this.stores[key].canIopen = this.getIfOpen(this.stores[key]);
@@ -915,7 +929,7 @@ export class HomePage {
 
       applyFilters(){
         this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
-
+        this.applyViewToRestosList();
         this.isFiltered();
         if(this.filterSingleCategory){
           this.filterBySingleCat();
