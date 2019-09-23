@@ -63,14 +63,14 @@
         <div class="line" margin-top margin-bottom></div>
 
         <div>
-          <div class="pull-left" style ="width: 10em;" >
+          <div class="pull-left" style ="width: 100%;" >
             <div margin-bottom *ngIf="navigation==2 && isTakeAwayOpen">
               <!-- <button ion-button round (click)="openTable(store)" [disabled]="isOpen == false || store.hasAvailability == false" >Pedir Comida</button> -->
               <button ion-button round block outline style ="background-color: rgba(0,0,0,.40);" (click)="openTakeAway(store)" >Take Away</button>
             </div>
           </div>
 
-          <div class="pull-right" text-right style ="width: 10em;">
+          <div class="pull-right" text-right style ="width: 100%;">
             <div margin-bottom *ngIf = "navigation==0 && !store.disableBookings">
               <button ion-button id="createBooking" round block outline style ="background-color:rgba(0,0,0,.40);" (click)="createBooking(store)">Reservar</button>
             </div>

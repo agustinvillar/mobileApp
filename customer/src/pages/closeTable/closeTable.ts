@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams } from 'ionic-angular';
-import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
 import Swal from 'sweetalert2'
+import { LandingPage } from '../landing/landing';
 
 
 @Component({
@@ -59,6 +59,6 @@ export class CloseTablePage {
       showConfirmButton: false,
       timer: 1200
     });
-    this.nav.setRoot(HomePage);
+    this.nav.setRoot(LandingPage);
   }
 }
