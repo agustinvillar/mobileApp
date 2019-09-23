@@ -29,6 +29,7 @@ import { CalendarModule } from "ion2-calendar";
 
 
 // import providers
+import { ApiStoreProvider } from "../providers/API/apiStoreProvider";
 import { PaymentProvider } from "../providers/payment/payment";
 import { CategoryProvider } from '../providers/category/category';
 import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore';
@@ -93,6 +94,7 @@ import { ReviewStorePage } from '../pages/reviewStore/reviewStore';
 import { SettingPage } from '../pages/setting/setting';
 import { ShareAppPage } from '../pages/shareApp/shareApp';
 import { ShareTablePage } from '../pages/shareTable/shareTable';
+import { SplashPage } from '../pages/splash/splash';
 import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
 import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
@@ -166,6 +168,7 @@ export const firebaseConfig = {
     SettingPage,
     ShareAppPage,
     ShareTablePage,
+    SplashPage,
     HelpBooking,
     HelpOpenTable,
     ModalReceiptsPage,
@@ -249,6 +252,7 @@ export const firebaseConfig = {
     SettingPage,
     ShareAppPage,
     ShareTablePage,
+    SplashPage,
     HelpBooking,
     HelpEatOnArrival,
     HelpOpenTable,
@@ -293,6 +297,7 @@ export const firebaseConfig = {
     BarcodeScanner,
     Firebase,
     SettingsProvider,
+    ApiStoreProvider,
     /* import services */
   ]
 })

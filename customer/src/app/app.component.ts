@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, Events, Toast } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Firebase } from '@ionic-native/firebase';
 import { mobiscroll } from '@mobiscroll/angular';
 import { Storage } from '@ionic/storage';
+import { timer } from 'rxjs/observable/timer';
 mobiscroll.settings = {
   theme: 'ios'
 };
@@ -45,6 +46,7 @@ import { StoreProvider } from '../providers/store/store';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { HomePage } from '../pages/home/home';
+import { SplashPage } from '../pages/splash/splash';
 // end import pages
 
 @Component({
@@ -56,6 +58,7 @@ import { HomePage } from '../pages/home/home';
 export class MyApp {
   rootPage: any;
   user: any;
+  showSplash = true;
   nav: any;
   notiSubcriber: any;
   isShowing: boolean;
@@ -122,11 +125,13 @@ export class MyApp {
     public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase, private network: Network,
 
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
-    public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, public storeProvider: StoreProvider) {
+    public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, public storeProvider: StoreProvider,
+    public modalCtrl: ModalController) {
     platform.ready().then(() => {
       this.setSubscriptions();
       statusBar.styleDefault();
-      splashScreen.hide();
+      let splash = modalCtrl.create(SplashPage);
+      splash.present();
       // check for auth status
       this.isShowing = false;
       this.firstLoad = true;
@@ -220,7 +225,7 @@ export class MyApp {
           if (openedTable != undefined && openedTable != null) {
             this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
               if (tf.closed) {
-                this.storeProvider.get(this.tableOpeningFamily.storeId).take(1).subscribe(st => {
+                this.storeProvider.get(this.tableOpeningFamily.storeId).take(1).subscribe( st => {
                   let store = st;
                   this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
                 })

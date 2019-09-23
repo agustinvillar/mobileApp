@@ -17,7 +17,9 @@ export class AdminBookingCreatorPage {
 
   constructor(public itemProvider: ItemProvider) {
     // get all items
-    this.items = itemProvider.all();
+    itemProvider.all(this.items).then(item => {
+      this.items = item;
+    });
   }
 
 }

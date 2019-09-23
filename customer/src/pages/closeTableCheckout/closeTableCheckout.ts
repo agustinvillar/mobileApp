@@ -14,6 +14,7 @@ import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { OrderProvider } from '../../providers/order/order';
 declare let swal: any;
 
 @Component({
@@ -45,7 +46,7 @@ export class CloseTableCheckoutPage {
   constructor(public nav: NavController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
-            public paymentProvider: PaymentProvider) {
+            public paymentProvider: PaymentProvider, public orderProvider: OrderProvider) {
               this.tableOpening = this.navParasm.get('tableOpening');
               this.tableFamily = this.navParasm.get('tableFamily');
               this.rut = "";
@@ -68,18 +69,27 @@ export class CloseTableCheckoutPage {
   }
 
   calculateTotalToPay(tableOpening){
-    let totalToPay = 0;
-    for(let i = 0; i < tableOpening.orders.length; i++){
-      if (tableOpening.orders[i].items.length > 0 && tableOpening.orders[i].status=="servido"){
-          totalToPay= totalToPay + tableOpening.orders[i].items[0].subTotal;
+    this.totalToPay = 0;
+    this.orderProvider.getOrdersForTable(tableOpening).then(to =>{
+      let tableo:any = to;
+      console.log('tableopenig', tableo);
+      console.log('orders', tableOpening.orders);
+      for(let i = 0; i < tableo.orders.length; i++){
+        if (tableo.orders[i].items.length > 0 && tableo.orders[i].status=="servido"){
+          console.log('EntrooooooooooooooooooooooAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
+            this.totalToPay= this.totalToPay + tableo.orders[i].items[0].subTotal;
+            console.log(this.totalToPay);
+            this.totalToPayWithPropina = this.totalToPay;
+        }
       }
-    }
-    if(tableOpening.extras){
-      for(let extra of tableOpening.extras){
-          this.extrasTotal+= Number(extra.price);
+
+      if(tableo.extras){
+        for(let extra of tableo.extras){
+            this.extrasTotal+= Number(extra.price);
+        }
       }
-    }
-    this.totalToPay = totalToPay + this.culteryPrice * Number(this.tableOpening.guestQuantity);
+
+    });  
   }
 
   feedback(store){
