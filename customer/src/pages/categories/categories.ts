@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { NavController, NavParams, LoadingController } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { TableProvider } from "../../providers/table/table";
 import { ApiStoreProvider } from "../../providers/API/apiStoreProvider";
@@ -21,7 +21,7 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 })
 export class CategoriesPage {
   store: any;
-  categories: Array<CategoryStore> = [];
+  categories: any= [];
   isTakeAway: boolean = false;
   isBooking: boolean;
   bookingRef: DocumentReference;
@@ -29,16 +29,26 @@ export class CategoriesPage {
   storeIdForDemo: any;
 
   constructor(public nav: NavController, public navParams: NavParams,
-              public tableProvider: TableProvider, public apiStoreProvider: ApiStoreProvider) {
+              public tableProvider: TableProvider, public apiStoreProvider: ApiStoreProvider
+              , public loadingCtrl: LoadingController) {
     this.store = this.navParams.get('store');
+    let loading = this.loadingCtrl.create({
+      content: 'Cargando categorias...'
+    });
+    loading.present();
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.isBooking = this.navParams.get('isBooking') ? this.navParams.get('isBooking') : false;
-    this.categories = this.store.categoryStore;
     this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
     this.bookingRef = this.navParams.get('bookingRef');
     this.storeIdForDemo = 1;
-    console.log("Va a cargar el menu...");
-    this.apiStoreProvider.getItemListFromStore(this.storeIdForDemo);
+    this.apiStoreProvider.getItemListFromStore(this.storeIdForDemo).then(items =>{
+      this.categories =items.categories;
+      loading.dismiss();
+    },err =>{
+      console.log("error...", err);
+      loading.dismiss();
+    });
+
   }
 
   // view a category
@@ -46,6 +56,7 @@ export class CategoriesPage {
     this.nav.push(CategoryPage, {
       store: this.store,
       category: category,
+      items:category.products,
       categoryPicture: category.thumbnail,
       isTakeAway: this.isTakeAway,
       isBooking: this.isBooking,
