@@ -218,7 +218,8 @@ export class HomePage {
   
     openTable(table){
       let store:any;
-      this.storeProvider.get(table.storeId).take(1).subscribe( store => {
+      let subs= this.storeProvider.get(table.storeId).subscribe( store => {
+        subs.unsubscribe();
         if(this.getIfOpen(store)){
         let result = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
           store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);

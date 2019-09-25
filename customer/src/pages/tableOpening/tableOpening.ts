@@ -90,7 +90,8 @@ export class TableOpeningPage {
   }
 
   updateTables(){
-    this.storeProvider.get(this.store.id).take(1).subscribe(store => {
+    let subs=this.storeProvider.get(this.store.id).subscribe(store => {
+      subs.unsubscribe();
       this.freeTables = this.storeProvider.getFreeTablesComplete(store);
     });
   }

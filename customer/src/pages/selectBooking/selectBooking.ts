@@ -64,8 +64,7 @@ export class SelectBookingPage {
           return -1
         }
         return 0;
-      })
-     
+      });
         for(let i = 0; i<this.bookings.length; i++){
           let distanceCalulated = this.distance(this.user.lat, this.user.long, this.bookings[i].store.lat,this.bookings[i].store.long);
           this.bookings[i].store.distanceFromUser = Number(this.financial(distanceCalulated));
@@ -88,6 +87,7 @@ export class SelectBookingPage {
       }
   });
 }
+
 ionViewDidLoad() {
   this.stores = this.storeProvider.getStoresFromMemory();
 }
@@ -140,7 +140,8 @@ ionViewDidLoad() {
   }
 
   deleteBooking(booking) {
-    this.storeProvider.get(booking.store.id).take(1).subscribe(res => {
+   let subs= this.storeProvider.get(booking.store.id).subscribe(res => {
+     subs.unsubscribe();
       if(res.isEditing){
         Swal({
           type: 'error',
@@ -186,7 +187,8 @@ ionViewDidLoad() {
     let date = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
     let day = date.date();
     let month = date.month()+1;
-    this.storeProvider.get(booking.store.id).take(1).subscribe(store => {
+    let subs=this.storeProvider.get(booking.store.id).subscribe(store => {
+      subs.unsubscribe();
       this.bookingsProvider.getBookingCalendarForDay(store.id, day, month, booking.guestQuantity).take(1).subscribe(cal => {
         this.bookingsProvider.getNextDayCalendar(cal[0]).take(1).subscribe(cal2 => {
           if (this.bookingsProvider.getIfTimeFits(store,booking.bookingHour, cal[0], cal2[0],false,false)) {

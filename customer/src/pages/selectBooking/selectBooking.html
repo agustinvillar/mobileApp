@@ -44,7 +44,7 @@
         <div>
           <div margin-bottom>
             <button ion-button class="roundedButton" outline [disabled]="booking.bookingState == 'cancelada'
-            || booking.bookingState == 'caducada' || bookingDisabled == true || booking.store.distanceFromUser > 1"
+            || booking.bookingState == 'caducada' || bookingDisabled || booking.store.distanceFromUser > 1"
             (click)="confirmBookingOrStay(booking.store, booking)" style="margin-bottom: -10px; width: 100%; height: 3em; margin-left: 0%; margin-top: 5%;">Administrar Reserva</button>
           </div>
         </div>
@@ -87,7 +87,7 @@
 </ion-item>
 <ion-item-options>
   <button *ngIf="booking.bookingState == 'creada' || booking.bookingState == 'aceptada'" ion-button color="danger"  (click)="deleteBooking(booking)">Cancelar</button>
-  <button *ngIf="booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'" ion-button color="danger"  (click)="deleteBooking(booking)">Borrar</button>
+  <button *ngIf="booking.bookingState == 'cancelada' || bookingDisabled || booking.bookingState == 'caducada'" ion-button color="danger"  (click)="deleteBooking(booking)">Borrar</button>
 </ion-item-options>
     </ion-item-sliding>
   </ion-list>
@@ -123,7 +123,7 @@
 </ion-item>
           <ion-item-options>
           <button *ngIf="booking.bookingState == 'creada' || booking.bookingState == 'aceptada'" ion-button color="danger"  (click)="deleteBooking(booking)">Cancelar</button>
-          <button *ngIf="booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'" ion-button color="danger"  (click)="deleteBooking(booking)">Borrar</button>
+          <button *ngIf="booking.bookingState == 'cancelada' || bookingDisabled || booking.bookingState == 'caducada'" ion-button color="danger"  (click)="deleteBooking(booking)">Borrar</button>
         </ion-item-options>
   </ion-item-sliding>
   </ion-list>

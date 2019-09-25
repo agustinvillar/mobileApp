@@ -78,11 +78,11 @@ export class TableOpeningLandingPage {
     }
     if (this.tableOpeningFamily && this.tableOpeningFamily != null) {
       this.evaluateTableFamilyAndSubscribeOrders();
-
     } else {
       this.nav.setRoot(HomePage);
     }
-    this.storeProvider.get(this.tableOpeningFamily.storeId).take(1).subscribe( st => {
+    let subs=this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe( st => {
+      subs.unsubscribe();
       this.store = st;
     })
   }
