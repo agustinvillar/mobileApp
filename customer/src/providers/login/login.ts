@@ -42,9 +42,10 @@ export class LoginProvider {
   }
 
   saveXsrf(menooToken, xsrf) {
-    return new Promise((resolve, reject) => {
+    return new Promise<any>((resolve, reject) => {
       const url = 'http://menooacountkit.us-east-1.elasticbeanstalk.com/api/AccountKit/SaveXsrf';
-      this.http.post(url, { menooToken: menooToken, xsrf: xsrf }).subscribe(response => {
+      const body = { MenooToken: menooToken, Xsrf: xsrf };
+      this.http.post(url, body).subscribe(response => {
         resolve(response);
       }, error => {
         reject(error);
@@ -54,13 +55,17 @@ export class LoginProvider {
 
   getIdentityFromExternal(code, state) {
     return new Promise((resolve, reject) => {
+
       const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/users/getfromexternal';
       const body = { Code: code, State: state };
-      this.http.post(url, body).subscribe((response) => {
+      const header = { "Content-Type": "application/json" };
+
+      this.http.post(url, body, { headers: header }).subscribe((response) => {
         resolve(response);
       }, error => {
         reject(error);
       });
+
     });
   }
 
