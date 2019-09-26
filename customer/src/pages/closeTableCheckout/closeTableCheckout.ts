@@ -14,6 +14,8 @@ import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { MoroseDebt } from '../../models/moroseDebt';
+import { StoreProvider } from '../../providers/store/store';
 import { OrderProvider } from '../../providers/order/order';
 declare let swal: any;
 
@@ -41,17 +43,30 @@ export class CloseTableCheckoutPage {
   loading : any;
   rut: string;
   culteryPrice: number = 0;
+  debt:MoroseDebt;
 
 
   constructor(public nav: NavController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
-            public paymentProvider: PaymentProvider, public orderProvider: OrderProvider) {
+            public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, private storeProvider:StoreProvider) {
+    
               this.tableOpening = this.navParasm.get('tableOpening');
               this.tableFamily = this.navParasm.get('tableFamily');
+              this.debt = this.navParasm.get('morose');
+              if(this.debt){
+                this.tableOpening = this.debt.tableOp;
+                console.log("to",this.tableOpening);
+                this.storeProvider.get(this.tableOpening.storeId).take(1).subscribe(sto => {
+                  this.store = sto;
+                  console.log("store",this.store);
+                });
+                this.debtSwal();
+              }else{
+                this.store = this.navParasm.get('store');
+              }
               this.rut = "";
-              this.store = this.navParasm.get('store');
-              if(this.store.cultery && this.store.culteryPrice>0){
+              if(this.store && this.store.cultery && this.store.culteryPrice>0){
                 this.culteryPrice = Number(this.store.culteryPrice);
                 this.tableOpening.culteryPricePerHead = this.culteryPrice;
               }
@@ -176,10 +191,10 @@ export class CloseTableCheckoutPage {
         this.user.hasTableOpened = false;
         this.tableProvider.closeTableOpening(this.tableOpening, this.store)
         .then((res) => {
-            (this.paymentProvider.add(this.user, this.tableOpening, this.rut));
+            (this.paymentProvider.add(this.user, this.tableOpening, this.rut,null));
         })
         .then((res) => {
-            (this.userProvider.update(this.user));
+            // (this.userProvider.update(this.user));
         })
         .then((res) => {
             (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
@@ -244,8 +259,8 @@ export class CloseTableCheckoutPage {
         const imageURL = movie.artworkUrl100;
         this.tableProvider.closeTableOpening(this.tableOpening, this.store);
           if(json!=null){
-            (this.paymentProvider.add(this.user, this.tableOpening, this.rut));
-            (this.userProvider.update(this.user));
+            (this.paymentProvider.add(this.user, this.tableOpening, this.rut,null));
+            // (this.userProvider.update(this.user));
 
             Swal({
               type: 'success',
@@ -323,7 +338,8 @@ export class CloseTableCheckoutPage {
   removePromotionalCode(){
     if (this.promotionalCode != undefined){
       this.promotionalCode.active = false;
-     let newCuponArray = this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);	      this.userProvider.update(this.user);
+     let newCuponArray = this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);	      
+     this.userProvider.updateOfferCupons(this.user);
     }
   }
 
@@ -356,5 +372,56 @@ export class CloseTableCheckoutPage {
       });
     }
     });
+  }
+
+  payDebt(){
+    if (this.payMethod.length == 0|| this.payMethod == undefined) {
+      // show alert
+        Swal({
+      title: '<strong>Pago</strong>',
+      type: 'warning',
+      html:
+        'Seleccione método de pago por favor.',
+      showCloseButton: true,
+      focusConfirm: false,
+      confirmButtonText:'OK',
+      confirmButtonColor: '#f14c13',
+      });
+      return false;
+    }
+    else{
+      this.tableOpening.payMethod = this.payMethod;
+    }
+    this.paymentProvider.add(this.user, this.tableOpening, null,this.debt.totalToPay);
+    this.userProvider.solveDebt(this.user);
+    Swal({
+      type: 'success',
+      title: 'Deuda saldada!',
+      html: 'Gracias por saldar su deuda',
+      showConfirmButton: true,
+    });
+  }
+
+  debtSwal(){
+    Swal({
+      title: '<strong>Pago pendiente</strong>',
+      type: 'warning',
+      html:
+        'El sistema detecto que no confirmo un pago previo, para seguir usando la aplicacion por favor salde su deuda'+
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Contactar servicio de usuario' + '</button>' +
+        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ok' + '</button><br></div>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn = document.getElementById("btnGiveOptionsOk");
+      btn.addEventListener("click", (e:Event) => {
+        Swal.close();
+
+      });
+      let btn2 = document.getElementById("btnGiveOptionsCancel");
+      btn2.addEventListener("click", (e:Event) => {
+        Swal.close();
+      });
+
   }
 }

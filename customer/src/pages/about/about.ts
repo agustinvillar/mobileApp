@@ -143,7 +143,7 @@ export class AboutPage {
       this.user.favorites.push(this.store.id);
     }
     this.store.isFav = !this.store.isFav;
-    this.userProvider.update(this.user);
+    this.userProvider.updateFavs(this.user);
   }
 
   ionViewDidLoad() {

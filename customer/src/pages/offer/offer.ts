@@ -79,12 +79,12 @@ export class OfferPage {
                  sameCupon = this.user.offerCupons.find(e => e.id === validCupon.id);
               }else{
                 this.user.offerCupons = new Array<OfferCupon>();
-                this.userProvider.update(this.user);
+                this.userProvider.updateOfferCupons(this.user);
               }
               if (sameCupon == undefined){
                 this.user.offerCupons.push(validCupon);
                 this.userCupons = this.user.offerCupons.filter(e => e.active);
-                this.userProvider.update(this.user);
+                this.userProvider.updateOfferCupons(this.user);
                 Swal({
                   type: 'success',
                   title: 'Disfruta tu descruento',
@@ -143,6 +143,6 @@ export class OfferPage {
 
   deleteCupon(cupon: OfferCupon){
    cupon.active = false;
-    this.userProvider.update(this.user);
+   this.userProvider.updateOfferCupons(this.user);
   }
 }
