@@ -60,7 +60,6 @@ export class AboutPage {
         }
       });
       this.applyNavigation();
-      console.log(this.navigation);
 
       this.user = this.navParams.get('user');
       if (this.user == null || this.user == undefined){

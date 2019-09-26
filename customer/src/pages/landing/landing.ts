@@ -22,7 +22,6 @@ export class LandingPage {
     });
     this.blockBook = false;
     this.checkBook();
-
   }
 
   checkBook(){
@@ -58,7 +57,6 @@ export class LandingPage {
       this.userProvider.setNavigation(ViewTypes.BOOKING);
       this.navCtrl.setRoot(HomePage, { viewType: ViewTypes.BOOKING });
     }
-   
   }
   scheduledDish() {
     //Plato programado

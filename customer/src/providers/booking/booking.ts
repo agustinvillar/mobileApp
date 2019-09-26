@@ -61,7 +61,7 @@ export class BookingProvider {
               let bookingHourAdded = moment((book.bookingHour), 'HH:mm').add(30, 'minutes');
               let bookingHourSubstracted = moment((book.bookingHour), 'HH:mm').subtract(15, 'minutes');
 
-        if(currentTime.isAfter(bookingHourSubstracted) && currentTime.isBefore(bookingHourAdded)){
+        if(!book.stayConfirmed && currentTime.isAfter(bookingHourSubstracted) && currentTime.isBefore(bookingHourAdded)){
          resolve(book);
         }
         }
