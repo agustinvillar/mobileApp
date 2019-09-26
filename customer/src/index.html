@@ -39,6 +39,21 @@
 <!-- The bundle js is generated during the build process -->
 <script src="build/main.js"></script>
 
+<script src="https://code.jquery.com/jquery-3.3.1.min.js" integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+<script>
+    var target = $('#iso-animation');
+$(document).ready(function(){
+  // Animo el logo cuando esté cargado
+  target.addClass('animate');
+
+  // Este timeout es temporal.
+  // Deberían ponerle la clase .scale-out una vez que esté cargada la app.
+  setTimeout(function(){
+      target.addClass('scale-out');
+  }, 3000)
+})
+</script>
+
 <!-- <script src="https://unpkg.com/card@2.3.0/dist/card.js"></script> -->
 
 </body>

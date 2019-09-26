@@ -56,11 +56,13 @@
 
             <ion-item>
 
-              
-                <ion-label class = "text-1xPrimary" >Fecha</ion-label>
-                <ion-label *ngIf=" displayedDate!=''" class = "text-1xPrimary" >{{displayedDate}}</ion-label>
-                <ion-label  class = "text-1xPrimary" style="right:0px; text-align:right;" (click)="openCalendar()" >Elegir día</ion-label>
-                
+              <ion-label class="text-1xPrimary">Fecha</ion-label>
+              <ion-label *ngIf=" displayedDate!=''" class="text-1xPrimary">{{displayedDate}}</ion-label>
+                <ion-label text-right>
+                  <button ion-button round outline (click)="openCalendar()" color="primary" style="padding: 12px;">
+                    Elegir Día
+                  </button>
+                </ion-label>
             </ion-item>
 
             <ion-item>
@@ -71,7 +73,7 @@
                 <h6 class = "text-08Gray">{{ customerNumber }} personas</h6>
               </div>
 
-              <div class="pull-right" text-right>
+              <div class="pull-right" text-right style="margin-right:5px">
                 <ion-icon class ="text-2x" name="ios-remove-circle-outline" color="primary" (click)="decrement()"></ion-icon>&nbsp;
                 <ion-icon class ="text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()"></ion-icon>
               </div>

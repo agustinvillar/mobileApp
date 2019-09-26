@@ -125,7 +125,7 @@ export class OfferPage {
         '<p> Descuento: $'+ this.selectedCupon.discountNumber  + ' </p>'+
         '<p> Vence: '+ this.selectedCupon.validUntil + ' </p>',
         confirmButtonText:
-          '<i class="fa fa-thumbs-up"></i> Genial!',
+          '<i class="fa fa-thumbs-up roundedButton"></i> Genial!',
         confirmButtonColor: '#f14c13',
 
   })

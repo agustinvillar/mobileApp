@@ -28,6 +28,9 @@ import { Events } from 'ionic-angular';
  See https://angular.io/guide/dependency-injection for more info on providers
  and Angular DI.
  */
+export enum ViewTypes {
+  BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY
+}
 @Injectable()
 export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
@@ -36,6 +39,8 @@ export class UserProvider {
   private loggedIn:boolean;
   public hasTakeAwayOpened: boolean;
   public takeAway: boolean;
+  public navigation: ViewTypes;
+
   users: Observable<User[]>;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
@@ -47,6 +52,13 @@ export class UserProvider {
     this.users = this.userCollection.valueChanges();
   }
 
+  setNavigation(ViewTypes){
+    this.navigation = ViewTypes;
+  }
+
+  getNavigation(){
+    return this.navigation;
+  }
   // login by email and pw
   login(email, password) {
     return Observable.create(observer => {

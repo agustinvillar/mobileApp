@@ -10,7 +10,11 @@ Ionic pages and navigation.
     <button ion-button menuToggle>
       <ion-icon name="menu"></ion-icon>
     </button>
-    <ion-title>Menoo</ion-title>
+    <ion-title >
+      <div *ngIf="navigation!=1"style="float:left;font-size: 5vw">{{pageTitle}}</div>
+      <div *ngIf="navigation==1" style="float:left;font-size: 4vw">{{pageTitle}}</div>
+    </ion-title>
+   
     <ion-buttons end>
       <button  ion-button (click)="restauratsMap()">
         <ion-icon name="ios-map-outline"></ion-icon>
@@ -42,19 +46,14 @@ Ionic pages and navigation.
         <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : promotionfilterButtonTextColor}">Descuentos</ion-label>
       </ion-chip>
 
-    <ion-chip [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}" (click)="evaluateFilters('open')">
+    <ion-chip  *ngIf="navigation!=1" [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}" (click)="evaluateFilters('open')">
       <ion-icon name="time" [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : OpenfilterButtonTextColor}" >Abiertos</ion-label>
     </ion-chip>
 
-    <ion-chip [ngStyle]="{'background-color': AvailablefilterButtonColor, 'color' : AvailablefilterButtonTextColor}" (click)="evaluateFilters('available')">
+    <ion-chip *ngIf="navigation==0" [ngStyle]="{'background-color': AvailablefilterButtonColor, 'color' : AvailablefilterButtonTextColor}" (click)="evaluateFilters('available')">
       <ion-icon name="restaurant" [ngStyle]="{'background-color': AvailablefilterButtonColor, 'color' : AvailablefilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : AvailablefilterButtonTextColor}" >Con disponibilidad</ion-label>
-    </ion-chip>
-
-    <ion-chip [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}" (click)="evaluateFilters('ta')">
-      <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': TAfilterButtonColor, 'color' : TAfilterButtonTextColor}"></ion-icon>
-      <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : TAfilterButtonTextColor}" >Take Away</ion-label>
     </ion-chip>
     <ion-chip [ngStyle]="{'background-color': celiacfilterButtonColor, 'color' : celiacfilterButtonTextColor}" (click)="evaluateFilters('celiac')">
       <ion-icon name="ios-walk-outline" [ngStyle]="{'background-color': celiacfilterButtonColor, 'color' : celiacfilterButtonTextColor}"></ion-icon>
@@ -179,7 +178,7 @@ Ionic pages and navigation.
 <div *ngIf="arrayTakeAway && arrayTakeAway.length >0"style="height: 2em; background-color: white;">
 </div>
 <div *ngIf="arrayTakeAway && arrayTakeAway.length >0"style="height: 1em; background-color: white;"></div>
-<ion-searchbar mode="ios" placeholder="Buscar por nombre" style="background: white;"
+<ion-searchbar mode="ios" placeholder="Buscar restaurante o plato" style="background: white;"
 [(ngModel)]="searchTerm"
 (ionInput)="triggerInput($event)"
 (ionClear)="onCancelSearch($event)" >
@@ -195,7 +194,7 @@ Ionic pages and navigation.
     </div>
   </ion-row>
 </div>
-<ion-list>
+<ion-list  *ngIf="!loadingRestos" >
   <div *ngFor="let store of storesInList">
     <ion-item (click)="seeDetails(store)">
       <!--<ion-ripple-effect></ion-ripple-effect>-->
@@ -227,8 +226,17 @@ Ionic pages and navigation.
         <ion-label style="color:orangered">Nuevo</ion-label>
       </ion-chip>
     </ion-item>
-
-
   </div>
 </ion-list>
+<div  class="card white-bg margin-homeCards" *ngIf="loadingRestos" style="height: 100%">
+    <ion-row justify-content-center align-items-center style="height: 25%; top: 5%;">
+      <ion-icon class = "text-3x" name="ios-restaurant-outline" color="primary" ></ion-icon>
+      <br>
+    </ion-row>
+    <ion-row justify-content-center align-items-center style="height: 25%; top: 5%;">
+      <div class="text-08Gray" >
+        Cargando Restaurantes por favor espere 
+      </div>
+    </ion-row>
+  </div>
 </ion-content>

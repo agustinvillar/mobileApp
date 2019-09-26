@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, Events, Toast } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Firebase } from '@ionic-native/firebase';
 import { mobiscroll } from '@mobiscroll/angular';
 import { Storage } from '@ionic/storage';
+import { timer } from 'rxjs/observable/timer';
 mobiscroll.settings = {
   theme: 'ios'
 };
@@ -19,7 +20,6 @@ import { MessagingProvider } from "../providers/messagingProvider";
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
 
 // import pages
-import { HomePage } from '../pages/home/home';
 import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
 import { CartPage } from '../pages/cart/cart';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
@@ -41,10 +41,14 @@ import { TableProvider } from '../providers/table/table';
 import { TableOpeningFamily } from '../models/tableOpeningFamily';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 import { Network } from '@ionic-native/network';
+import { LandingPage } from '../pages/landing/landing';
 import { StoreProvider } from '../providers/store/store';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
+import { HomePage } from '../pages/home/home';
+import { SplashPage } from '../pages/splash/splash';
+import { Geolocation } from '@ionic-native/geolocation';
 // end import pages
 
 @Component({
@@ -56,6 +60,7 @@ import { CloseTablePage } from '../pages/closeTable/closeTable';
 export class MyApp {
   rootPage: any;
   user: any;
+  showSplash = true;
   nav: any;
   notiSubcriber: any;
   isShowing: boolean;
@@ -122,11 +127,14 @@ export class MyApp {
     public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase, private network: Network,
 
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
-    public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, public storeProvider: StoreProvider) {
+    public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, 
+    public storeProvider: StoreProvider, private geolocation: Geolocation,
+    public modalCtrl: ModalController) {
     platform.ready().then(() => {
       this.setSubscriptions();
       statusBar.styleDefault();
-      splashScreen.hide();
+      let splash = modalCtrl.create(SplashPage);
+      splash.present();
       // check for auth status
       this.isShowing = false;
       this.firstLoad = true;
@@ -138,6 +146,10 @@ export class MyApp {
           this.userProvider.getCurrent().subscribe(user => {
             if (user) {
               // set current user
+              this.geolocation.getCurrentPosition().then((resp) => {
+                user.lat = resp.coords.latitude;
+                user.long = resp.coords.longitude;
+              });
               this.userProvider.setCurrentUser(user);
               this.menuCtrl.swipeEnable(!user.morose);
               if (!this.userProvider.isLoggedIn()) {
@@ -229,9 +241,7 @@ export class MyApp {
         this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
           if (openedTable != undefined && openedTable != null) {
             this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
-              if (!tf.closed) {
-             
-              }else{
+              if (tf.closed) {
                 this.storeProvider.get(this.tableOpeningFamily.storeId).take(1).subscribe( st => {
                   let store = st;
                   this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
@@ -244,7 +254,7 @@ export class MyApp {
         });
       }
     } else {
-      this.nav.setRoot(HomePage);
+      this.nav.setRoot(LandingPage);
     }
   }
 
@@ -270,7 +280,7 @@ export class MyApp {
 
       this.network.onConnect().subscribe((val) => {
         this.connected.next(true);
-        this.nav.setRoot(HomePage);
+        this.nav.setRoot(LandingPage);
         // console.log("Network onConnect", val);
       });
       this.network.onchange().subscribe((val) => {

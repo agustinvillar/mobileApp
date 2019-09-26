@@ -1,13 +1,13 @@
 import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
-import { NavController,ModalController,LoadingController, AlertController, NavParams, MenuController } from 'ionic-angular';
+import { NavController,ModalController,LoadingController, AlertController, NavParams, MenuController, Item } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
 import { AboutTAPage } from "../aboutTA/aboutTA";
 import { CategoriesPage } from "../categories/categories";
 import { StoreProvider } from "../../providers/store/store";
-import { UserProvider } from "../../providers/user/user";
+import { UserProvider, ViewTypes } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CategoryProvider } from "../../providers/category/category";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
@@ -18,14 +18,12 @@ import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { Geolocation } from '@ionic-native/geolocation';
-import moment, { now } from 'moment';
+import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { Table } from '../../models/table';
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-declare let swal: any;
 import { FiltersPage } from '../filters/filters';
-import { forEach } from '@firebase/util';
 import { TableOpeningPage } from '../tableOpening/tableOpening';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -33,20 +31,15 @@ import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { OrderProvider } from '../../providers/order/order';
 import { Order } from '../../models/order';
-import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
+import { AngularFirestore } from 'angularfire2/firestore';
 import { ModalOrderPage } from '../modal-order/modal-order';
+import { ItemProvider } from '../../providers/item/item';
 
-/*
-Generated class for the LoginPage page.
 
-See http://ionicframework.com/docs/v2/components/#navigation for more info on
-Ionic pages and navigation.
-*/
 @Component({
   selector: 'page-home',
   templateUrl: 'home.html'
 })
-
 
 export class HomePage {
   // slides for slider
@@ -92,6 +85,7 @@ export class HomePage {
   clickedInputCode = false;
   tables: Array<Table>;
   listWithFilter: any;
+  itemList:any;
 
 
   //lisf of filters applied
@@ -147,10 +141,12 @@ export class HomePage {
   restaurantfilterButtonColor : string = '#ffa07a';
   restaurantfilterButtonTextColor : string = '#ffffff';
   noStoresInList: boolean = false;
-
-
+  viewType : ViewTypes;
+  pageTitle:string = 'Menoo';
   categoriesFiltered : Array<NewCategory>;
   arrayTakeAway: any;
+  navigation:number = 0;
+  loadingRestos:boolean = true;
 
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
@@ -158,28 +154,26 @@ export class HomePage {
     public modalCtrl: ModalController,private splashScreen: SplashScreen,public userProvider: UserProvider, public navParams: NavParams,
     public tableProvider: TableProvider,public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
      private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,public commonCodeProvider:CommonCodeProvider, public takeAwayProvider: TakeAwayOpeningProvider,
-     public orderProvider: OrderProvider, public afs: AngularFirestore, public menuCtrl: MenuController) {
+     public orderProvider: OrderProvider, public afs: AngularFirestore, public menuCtrl: MenuController, 
+     public itemProvider: ItemProvider) {
       let loading = this.loadingCtrl.create({
         content: 'Cargando usuario ...'
       });
       loading.present();
       this.today = moment(moment.now()).format("DD [de] MMM");
 
-      //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
+    this.viewType = this.userProvider.getNavigation();
+    this.loadingRestos = true;
+
+    //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
       this.staticStoreProvider = storeProvider;
       this.staticCategoryProvider = categoryProvider;
       this.user = userProvider.getCurrentUser();
-      this.loadClosedOpenStatusForRestos();
+      this.applyNavigation();
+
       this.getCurrentOrder2();
 
           loading.dismiss();
-
-          this.geolocation.getCurrentPosition().then((resp) => {
-            this.user.lat = resp.coords.latitude;
-            this.user.long = resp.coords.longitude;
-            this.initializeItems(storeProvider, this.staticCategoryProvider, null);
-
-          });
           this.events.subscribe("restoLastUpdate", restoToAdd => {
               this.loadValuesForStore(restoToAdd);
               if (this.user.favorites != undefined && this.user.favorites.length > 0){
@@ -204,6 +198,22 @@ export class HomePage {
         });
       }
       this.menuCtrl.swipeEnable(true);
+    }
+    applyNavigation(){
+      switch (this.userProvider.getNavigation()) {
+        case ViewTypes.BOOKING: {
+          this.navigation = 0
+          break;
+        }
+        case ViewTypes.EAT_IN_RESTAURANT: {
+          this.navigation = 1
+          break;
+        }
+        case ViewTypes.TAKE_AWAY: {
+          this.navigation = 2
+          break;
+        }
+      }
     }
   
     openTable(table){
@@ -276,11 +286,20 @@ export class HomePage {
     }
 
     seeDetails(store) {
-      if (this.storeType == 'resto'){
-        this.nav.push(AboutPage, {store: store, user: this.user});
-      }
-      else{
-        this.nav.push(AboutTAPage, {store: store});
+      if(this.getIfOpen(store)){
+        if (this.storeType == 'resto'){
+          this.nav.push(AboutPage, {store: store, user: this.user});
+        }
+        else{
+          this.nav.push(AboutTAPage, {store: store});
+        }
+      }else{
+        Swal({
+          type: 'warning',
+          title: '¡Cerro!',
+          text: 'El restaurante acaba de cerrar',
+          showConfirmButton: true,
+        });
       }
     }
 
@@ -291,6 +310,7 @@ export class HomePage {
     ionViewDidLoad() {
       this.stores = this.storeProvider.getStoresFromMemory();
       this.storesInList = this.stores;
+      this.initializeItems(this.staticCategoryProvider, null);
       this.setFilteredItems();
     }
 
@@ -432,17 +452,21 @@ export class HomePage {
           });
   
           filterModal.present();
-          this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider, undefined);
+          this.initializeItems(this.staticCategoryProvider, undefined);
           this.resetFilters();
         }
 
-      initializeItems(storeProvider, categoryProvider, loading) {
-        this.stores = storeProvider.getStoresFromMemory();
+      initializeItems(categoryProvider, loading) {
+        this.stores = this.storeProvider.getStoresFromMemory();
         this.storesInList = this.stores;
+        this.applyViewToRestosList();
         this.categoriesFiltered = new Array<NewCategory>();
+        this.itemProvider.all(this.itemList).then(items => {
+          this.itemList = items;
+        })
         // let userLatLng = {lat: this.user.lat, lng: this.user.long};
         // convert children categories to array
-     
+        this.loadClosedOpenStatusForRestos();
         this.stores.forEach((value, key) => {
           // TODO limit by 6 cats
           this.loadValuesForStore(this.stores[key]);
@@ -457,7 +481,38 @@ export class HomePage {
         }
       }
 
+      applyViewToRestosList(){
+        switch (this.userProvider.getNavigation()) {
+          case ViewTypes.BOOKING: {
+            this.pageTitle = "Reservar"
+            this.storesInList = this.storesInList.filter((store) => {
+              return (store.isResto && !store.disableBookings);
+            });
+            this.loadingRestos = false;
+            break;
+          }
+          case ViewTypes.EAT_IN_RESTAURANT: {
+            this.pageTitle = "Comer en Restaurante"
+            this.storesInList = this.storesInList.filter((store) => {
+              return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store));
+            });
+            this.loadingRestos = false;
+            break;
+          }
+          case ViewTypes.TAKE_AWAY: {
+            this.pageTitle = "Take Away"
+            this.storesInList = this.storesInList.filter((store) => {
+              return (store.isTakeAway);
+            });
+            this.loadingRestos = false;
+            break;
+          }
+        }
+        
+      }
+
       loadClosedOpenStatusForRestos(){
+        
         this.stores = this.storeProvider.getStoresFromMemory();
         this.stores.forEach((value, key) => {
           this.stores[key].canIopen = this.getIfOpen(this.stores[key]);
@@ -475,6 +530,7 @@ export class HomePage {
         store.distanceFromUser = this.financial(distanceCalulated);
         // let storeLatLng = {lat: this.stores[key].lat, lng: this.stores[key].long};
         //bring favorites
+        
         this.calculateBookingHours(store);
       }
 
@@ -566,10 +622,37 @@ export class HomePage {
 
       searchByWord(){
         if (this.searchTerm && this.searchTerm.trim() != '') {
-          this.storesInList =  this.storesInList.filter((store) => {
-            return (store.name.toLowerCase().indexOf(this.searchTerm.toLowerCase()) > -1 );
-          });
+          // this.storesInList =  this.storesInList.filter((store) => {
+          //   return (store.name.toLowerCase().indexOf(this.searchTerm.toLowerCase()) > -1  ) ;
+          // });
+          this.storeContainsFood(this.searchTerm);
         }
+      }
+
+      storeContainsFood(searchTerm){
+        let aux = this.itemList.filter((it) => {
+          return (it.name.toLowerCase().normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
+          .toLowerCase()
+          .indexOf(searchTerm.toLowerCase()) > -1) || (it.category.toLowerCase().normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
+          .toLowerCase()
+          .indexOf(searchTerm.toLowerCase()) > -1)|| (it.description.toLowerCase().normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
+          .toLowerCase()
+          .indexOf(searchTerm.toLowerCase()) > -1);
+        });
+          this.storesInList =  this.storesInList.filter((store) => {
+            let ret
+            for(let au of aux){
+              ret = ret || (au.storeId == store.id) ;
+            }
+            return ret || (store.name.toLowerCase().normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
+            .toLowerCase()
+            .indexOf(this.searchTerm.toLowerCase()) > -1  )
+            });
+       
       }
 
       onCancelSearch( ev:any){
@@ -585,7 +668,7 @@ export class HomePage {
         this.geolocation.getCurrentPosition().then((resp) => {
           this.user.lat = resp.coords.latitude;
           this.user.long = resp.coords.longitude;
-          this.initializeItems(this.staticStoreProvider, this.staticCategoryProvider, undefined);
+          this.initializeItems(this.staticCategoryProvider, undefined);
         });
         setTimeout(() => {
           refresher.complete();
@@ -737,6 +820,7 @@ export class HomePage {
       resetFilters(){
         this.filterCount = 0;
         this.resetChipFilters();
+        this.applyViewToRestosList();
         this.orderByDistance();
         this.applyFilters();
         this.searchByWord();
@@ -840,7 +924,7 @@ export class HomePage {
 
       applyFilters(){
         this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
-
+        this.applyViewToRestosList();
         this.isFiltered();
         if(this.filterSingleCategory){
           this.filterBySingleCat();

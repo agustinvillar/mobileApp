@@ -62,22 +62,19 @@
         <br>
         <div class="line" margin-top margin-bottom></div>
 
-        <div *ngIf="store.isTakeAway">
-          <div class="pull-left" style ="width: 10em;" >
-            <div margin-bottom *ngIf="isTakeAwayOpen">
+        <div>
+          <div class="pull-left" style ="width: 100%;" >
+            <div margin-bottom *ngIf="navigation==2 && isTakeAwayOpen">
               <!-- <button ion-button round (click)="openTable(store)" [disabled]="isOpen == false || store.hasAvailability == false" >Pedir Comida</button> -->
               <button ion-button round block outline style ="background-color: rgba(0,0,0,.40);" (click)="openTakeAway(store)" >Take Away</button>
             </div>
           </div>
 
-          <div class="pull-right" text-right style ="width: 10em;">
-            <div margin-bottom *ngIf = "(store.distanceFromUser > 4 || !isOpen || !store.hasAvailability) && !store.disableBookings">
+          <div class="pull-right" text-right style ="width: 100%;">
+            <div margin-bottom *ngIf = "navigation==0 && !store.disableBookings">
               <button ion-button id="createBooking" round block outline style ="background-color:rgba(0,0,0,.40);" (click)="createBooking(store)">Reservar</button>
             </div>
-            <div margin-bottom  *ngIf = "(store.distanceFromUser <= 4 && isOpen && store.hasAvailability == true) && !store.disableBookings">
-              <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="giveOptions(store)">Reservar</button>
-            </div>
-            <div margin-bottom  *ngIf = "store.distanceFromUser <= 4 && isOpen && store.hasAvailability == true && store.disableBookings">
+            <div margin-bottom  *ngIf = "navigation==1 && store.distanceFromUser <= 4 && isOpen">
               <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="openTable(store)">Abrir Mesa</button>
             </div>
           </div>
@@ -130,7 +127,7 @@
           </div>
           <br>
           <div class="strong" margin-top><ion-icon name="ios-ribbon-outline" color="primary">  </ion-icon>&nbsp;  Especialidad</div>
-          <div class="text-about">{{ store.speciality }}</div>
+          <div class="text-about" style="white-space: initial;">{{ store.speciality }}</div>
           <div [hidden]="hideFoods">
             <div class="strong" margin-top><ion-icon name="ios-restaurant-outline" color="primary">  </ion-icon>&nbsp; Tipos de Comida</div>
             <div class="text-about" *ngFor="let cat of store.categoryStore">{{ cat.name }}</div>

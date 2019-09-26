@@ -43,7 +43,7 @@
         <ion-badge *ngIf="booking.bookingState == 'aceptada'" color="primary"  >Aceptada</ion-badge>
         <div>
           <div margin-bottom>
-            <button ion-button id="openTableBtn" round outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
+            <button ion-button id="openTableBtn" class="roundedButton" outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
             || booking.bookingState == 'caducada' || bookingDisabled == true || booking.store.distanceFromUser > 1"
             (click)="confirmBookingOrStay(booking.store, booking)" style="margin-bottom: -10px; width: 100%; height: 3em; margin-left: 0%; margin-top: 5%;">Administrar Reserva</button>
           </div>
@@ -79,7 +79,7 @@
         <ion-badge *ngIf="booking.bookingState == 'creada'" color="pendiente"  >Creada</ion-badge>
         <div>
           <div margin-bottom>
-            <button ion-button round outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
+            <button ion-button class="roundedButton" outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
             || booking.bookingState == 'caducada' || bookingDisabled == true"
             (click)="confirmBookingOrStay(booking.store, booking)" style="margin-bottom: -10px; width: 100%; height: 3em; margin-left: 0%; margin-top: 5%;">Administrar Reserva</button>
           </div>
@@ -115,7 +115,7 @@
     <ion-badge *ngIf="booking.bookingState == 'cancelada'" color="red"  >Cancelada</ion-badge>
     <div>
       <div margin-bottom>
-        <button ion-button round outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
+        <button ion-button class="roundedButton" outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
         || booking.bookingState == 'caducada'"
         (click)="confirmBooking(booking.store, booking)" style="margin-bottom: -10px; width: 100%; height: 3em; margin-left: 0%; margin-top: 5%;">Administrar Reserva</button>
       </div>
@@ -151,7 +151,7 @@
     <ion-badge *ngIf="booking.bookingState == 'caducada'" color="caducada"  >Caducada</ion-badge>
     <div>
       <div margin-bottom>
-        <button ion-button round outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
+        <button ion-button class="roundedButton" outline [disabled]="booking.bookingState == 'creada' || booking.bookingState == 'cancelada'
         || booking.bookingState == 'caducada'"
         (click)="confirmBooking(booking.store, booking)" style="margin-bottom: -10px; width: 100%; height: 3em; margin-left: 0%; margin-top: 5%;">Administrar Reserva</button>
       </div>

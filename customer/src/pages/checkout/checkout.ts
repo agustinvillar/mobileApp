@@ -29,7 +29,7 @@ export class CheckoutPage {
   address: any;
   orderType: string;
   tableOpening: TableOpening;
-  guestComment: any;
+  guestComment: any = '';
   store: Store;
   orderTotal : number;
   showCurrentTotal:number;
@@ -118,7 +118,7 @@ export class CheckoutPage {
         }
       }
       this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName);
-      this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage);
+      this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage, this.guestComment);
       this.storeProvider.updateTableNotification(this.store, this.address);
     }catch(err){
     }

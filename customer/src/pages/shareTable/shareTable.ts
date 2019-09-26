@@ -3,6 +3,7 @@ import { NavController, Events, NavParams } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { TableProvider } from '../../providers/table/table';
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
+import { SettingsProvider } from '../../providers/settings/settings';
 
 /*
  Generated class for the LoginPage page.
@@ -19,17 +20,32 @@ export class ShareTablePage {
   private shortCode: string;
   private qrCode: string;
 
-  constructor(public nav: NavController, public tableProvider: TableProvider, public navParams: NavParams,) {
+  constructor(public nav: NavController, public tableProvider: TableProvider, 
+    public navParams: NavParams, public settingsProvider:SettingsProvider) {
 
       this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
       if(this.tableOpeningFamily){
         let id = this.tableProvider.getCurrentFamilyOpenedId();
-        this.qrCode =  btoa(id +"_"+ this.tableOpeningFamily.tableNumberId+"_"+true);
-        this.shortCode = (Math.floor(Math.random()*900) + 100).toString();
-        tableProvider.addCodeToFamily(this.shortCode,this.qrCode);
+        this.settingsProvider.getShareNums().take(1).subscribe(nums => {
+          let array:any = nums;
+          this.qrCode =  btoa(id +"_"+ this.tableOpeningFamily.tableNumberId+"_"+true);
+          this.shortCode = (Math.floor(Math.random()*900) + 100).toString();
+          while(this.checkIfContained(nums, this.shortCode)){
+            this.shortCode = (Math.floor(Math.random()*900) + 100).toString();
+          }
+          this.settingsProvider.addShareNums(Number(this.shortCode));
+          tableProvider.addCodeToFamily(this.shortCode,this.qrCode);
+        });
       }else{
         this.nav.setRoot(TableOpeningLandingPage);
       }
+    }
+
+    checkIfContained(array, num){
+      for(let i of array.numbers){
+        if(i==Number(num)) return true;
+      }
+      return false;
     }
   }
   

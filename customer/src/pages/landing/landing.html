@@ -1,0 +1,87 @@
+<ion-header color="primary">
+    <ion-navbar color="primary">
+        <button ion-button menuToggle>
+          <ion-icon name="menu"></ion-icon>
+        </button>
+        <ion-title >
+          <div style="float:left;font-size: 5vw">Menoo</div>
+        </ion-title>
+    
+    </ion-navbar>
+</ion-header>
+<ion-content class=" common-bg rlt background">
+
+  <!-- User Icon -->
+  <!-- <ion-fab top left>
+    <ion-icon name="ios-contact-outline" style="font-size:40px;" color="primary"></ion-icon>
+  </ion-fab> -->
+
+  <!-- <ion-fab top right>
+      <ion-icon name="ios-map-outline" (click)="restauratsMap()" style="font-size:40px;" color="primary"></ion-icon>
+    </ion-fab> -->
+
+  <!-- Map Icon -->
+  <div style="margin-top: 240px;margin-left: 10px;">
+    <ion-label *ngIf="!user"left class="title" color="primary">Hola,</ion-label>
+    <ion-label *ngIf="user" class="name"left class="title" color="primary">Hola {{user.name}}!</ion-label>
+    <ion-label left class="subTitle">¿En que podemos ayudarte?</ion-label>
+  </div>
+
+  <ion-card (click)="booking()">
+    <ion-card-content>
+      <ion-row>
+        <ion-col col-3>
+          <ion-icon name="ios-book-outline" color="primary" class="icono"></ion-icon>
+        </ion-col>
+        <ion-col col-9>
+          <ion-label class="title" color="primary">Reservar Mesa</ion-label>
+          <div class="subTitle">Quieres salir a comer? Ve nuestra lista de restaurantes y reserva tu mesa aqui</div>
+        </ion-col>
+      </ion-row>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- <ion-card (click)="scheduledDish()">
+    <ion-card-content>
+      <ion-row>
+        <ion-col col-3>
+          <ion-icon name="ios-time-outline" color="primary" class="icono"></ion-icon>
+        </ion-col>
+        <ion-col col-9>
+          <ion-label class="title" color="primary">Plato Programado</ion-label>
+          <div class="subTitle">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</div>
+        </ion-col>
+      </ion-row>
+    </ion-card-content>
+  </ion-card> -->
+
+  <ion-card (click)="eatInRestaurant()">
+    <ion-card-content>
+      <ion-row>
+        <ion-col col-3>
+          <ion-icon name="ios-restaurant-outline" color="primary" class="icono"></ion-icon>
+        </ion-col>
+        <ion-col col-9>
+          <ion-label class="title" color="primary">Comer en Restaurante</ion-label>
+          <div class="subTitle">Quieres comer ahora? ve los restaurantes abiertos cercanos a ti donde puedes abrir una mesa y empezar a ordenar</div>
+        </ion-col>
+      </ion-row>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card (click)="takeAway()">
+    <ion-card-content>
+      <ion-row>
+        <ion-col col-3>
+          <ion-icon name="ios-car-outline" color="primary" class="icono"></ion-icon>
+        </ion-col>
+        <ion-col col-9>
+          <ion-label class="title" color="primary">Take Away</ion-label>
+          <div class="subTitle">Quieres programar un plato para pasarlo a buscar?</div>
+        </ion-col>
+      </ion-row>
+    </ion-card-content>
+  </ion-card>
+
+
+</ion-content>
