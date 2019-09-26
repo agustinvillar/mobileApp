@@ -37,8 +37,36 @@ export class BookingProvider {
 
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
       ref => ref.where('userId', '==', this.userId).orderBy('bookingDate', 'asc'));
-    this.allCreatedBookingsFromUser(userId).then((books)=>{
 
+  }
+
+  checkBookingCalendars() {
+    return new Promise((resolve, reject) => {
+      this.allCreatedBookingsFromUser(this.userId).then((books) => {
+        let bookings:any = books;
+        bookings.sort(function(a,b){
+          if(a.bookingDate > b.bookingDate || a.bookingHour > b.bookingHour){
+            return 1
+          }
+          if(a.bookingDate < b.bookingDate || a.bookingHour < b.bookingHour){
+            return -1
+          }
+          return 0;
+        });
+          for(let book of bookings){
+              let now = moment();
+              let now2 = moment().format("YYYY-MM-DD");
+              let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+              let currentTime = moment(currentTimeString,"HH:mm");
+              let bookingHourAdded = moment((book.bookingHour), 'HH:mm').add(30, 'minutes');
+              let bookingHourSubstracted = moment((book.bookingHour), 'HH:mm').subtract(15, 'minutes');
+
+        if(currentTime.isAfter(bookingHourSubstracted) && currentTime.isBefore(bookingHourAdded)){
+         resolve(book);
+        }
+        }
+        resolve(null);
+      });
     });
   }
 
