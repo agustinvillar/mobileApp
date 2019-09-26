@@ -78,27 +78,23 @@ export class LoginPage {
     });
   }
   openAccountKit(menooToken) {
-    this.loader.present("Cargando...");
     this.loginProvider.prepareAccountKitLogin().then(xsrf => {
       this.loginProvider.saveXsrf(menooToken, xsrf).then(responseXsrf => {
 
         const url = 'http://menooaccountkit.us-east-1.elasticbeanstalk.com/Menoo/AccountKit?menooToken=' + menooToken + '&state=' + xsrf;
         const browser = this.iab.create(url, '_blank', { location: 'no', hardwareback: 'no' });
 
-        browser.on('loadstop').subscribe(() => {
-          this.loader.dismiss();
-        });
+        this.loader.dismiss();
 
         browser.on('exit').subscribe(() => {
-          this.loader.dismiss();
           this.findAccountKit();
         });
 
       }).catch(error => {
-        this.loader.present("Cargando...");
+        this.loader.dismiss();
       });
     }).catch(error => {
-      this.loader.present("Cargando...");
+      this.loader.dismiss();
     });
   }
 
@@ -125,6 +121,7 @@ export class LoginPage {
 
   // login and go to home page
   loginWithPhone() {
+    this.loader.present("Cargando...");
     this.accountKit();
   }
 
