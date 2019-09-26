@@ -121,7 +121,8 @@ export class BookingProvider {
             long: store.long,
             open: store.open,
             photo: store.photo,
-            rating: store.rating
+            rating: store.rating,
+            logoImage: store.logoImage
           },
           orders: orders
         });
