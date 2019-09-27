@@ -87,23 +87,17 @@ export class CloseTableCheckoutPage {
     this.totalToPay = 0;
     this.orderProvider.getOrdersForTable(tableOpening).then(to =>{
       let tableo:any = to;
-      console.log('tableopenig', tableo);
-      console.log('orders', tableOpening.orders);
       for(let i = 0; i < tableo.orders.length; i++){
         if (tableo.orders[i].items.length > 0 && tableo.orders[i].status=="servido"){
-          console.log('EntrooooooooooooooooooooooAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
             this.totalToPay= this.totalToPay + tableo.orders[i].items[0].subTotal;
-            console.log(this.totalToPay);
             this.totalToPayWithPropina = this.totalToPay;
         }
       }
-
       if(tableo.extras){
         for(let extra of tableo.extras){
             this.extrasTotal+= Number(extra.price);
         }
       }
-
     });  
   }
 

@@ -1,8 +1,10 @@
 import { HomePage} from './../home/home';
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { NavController, NavParams, Events } from 'ionic-angular';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
+import { TableProvider } from '../../providers/table/table';
+import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 
 @Component({
   selector: 'page-landing',
@@ -11,10 +13,21 @@ import { User } from '../../models/user';
 export class LandingPage {
   user:User;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider:UserProvider) {
+  constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider:UserProvider,
+    public tableProvider:TableProvider, public events:Events) {
    this.userProvider.getCurrent().take(1).subscribe( usu => {
     this.user = usu;
     })
+  }
+  ionViewWillEnter(){
+    let fam = this.tableProvider.getCurrentTableOpeningFamily();
+    if(fam){
+      this.tableProvider.getThisUsersTableOpeningInFamily();
+      this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
+        this.navCtrl.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: fam });
+        this.events.unsubscribe('FoundCurrentTableOpening');
+      });
+    }
   }
 
   booking() {

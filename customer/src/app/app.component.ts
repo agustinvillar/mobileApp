@@ -184,18 +184,15 @@ export class MyApp {
                 }
               }else{
                 if(this.firstLoad){
+                  if(user.morose){
+                    this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                  }
                   this.checkTableOpeningFamily();
                   this.user = user;
                   this.userProvider.setLoggedIn();
                   this.userProvider.setCurrentUser(user);
                   this.nav.setRoot(LandingPage);
                   this.firstLoad = false;
-                }else{
-                  if(user.morose){
-                    this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
-                  }else{
-                    this.nav.setRoot(LandingPage);
-                  }
                 }
               }
               if (user.notificationsEnabled) {
@@ -389,7 +386,11 @@ export class MyApp {
   openPage(page) {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
-    this.nav.setRoot(page.component);
+    if(!(page.title=="Inicio" && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "")){
+      this.nav.setRoot(page.component);
+    }else{
+      this.checkTableOpeningFamily();
+    }
   }
 
   viewAccount() {

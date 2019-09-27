@@ -75,12 +75,12 @@ export class OrderProvider {
   }
 
   getOrdersForTable(tableOpening: TableOpening) {
-    let order: any;
-    const db = firebase.firestore();
+    let order: any;const db = firebase.firestore();
     const collection = db.collection('orders');
     let query = collection.where('tableOpeningId', '==', tableOpening.id);
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
+        tableOpening.orders = [];
         snapshot.forEach(doc => {
           order = doc.data();
           order.id = doc.id;
