@@ -1163,10 +1163,9 @@ hasAvailabilityFilter: this.filterAvailable,
   }
 
   addOrderBook(book) {
-    let bookingRef = this.afs.doc<Bookings>('bookings/' + book.id);
     let subs = this.storeProvider.get(book.store.id).subscribe( store => {
       subs.unsubscribe();
-      this.nav.push(CategoriesPage, { store: store, isTakeAway: true, isBooking: true, bookingRef: bookingRef });
+      this.nav.push(CategoriesPage, { store: store, isTakeAway: true, isBooking: true, bookingRef: book.id });
     })
    
   }
