@@ -1,3 +1,4 @@
+import { Storage } from '@ionic/storage';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { User } from '../../models/user';
@@ -5,8 +6,49 @@ import { User } from '../../models/user';
 @Injectable()
 export class LoginProvider {
 
-  constructor(private http: HttpClient) {
+  menooTokenKey = 'menooToken';
+  authTokenKey = 'auth_token';
 
+  constructor(private http: HttpClient, private storage: Storage) {
+
+  }
+
+  setAuthToken(authToken) {
+    return new Promise((resolve, reject) => {
+      this.storage.set(this.authTokenKey, authToken).then(token => {
+        return resolve(token);
+      });
+      return reject();
+    });
+  }
+  getAuthToken() {
+    return new Promise((resolve, reject) => {
+      this.storage.get(this.authTokenKey).then(token => {
+        return resolve(token);
+      });
+      return reject();
+    });
+  }
+  setMenooToken(menooToken) {
+    return new Promise(resolve => {
+      this.storage.set(this.menooTokenKey, menooToken).then(() => {
+        return resolve();
+      });
+    });
+  }
+  getMenooToken() {
+    return new Promise(resolve => {
+      this.storage.get(this.menooTokenKey).then(token => {
+        return resolve(token);
+      });
+    });
+  }
+  deleteMenooToken() {
+    return new Promise(resolve => {
+      this.storage.remove(this.menooTokenKey).then(() => {
+        return resolve();
+      });
+    });
   }
 
   createMenooToken() {
@@ -54,7 +96,7 @@ export class LoginProvider {
   }
 
   getIdentityFromExternal(code, state) {
-    return new Promise((resolve, reject) => {
+    return new Promise<any>((resolve, reject) => {
 
       const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/users/getfromexternal';
       const body = { Code: code, State: state };

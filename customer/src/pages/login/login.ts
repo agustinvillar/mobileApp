@@ -24,7 +24,8 @@ export class LoginPage {
   }
 
   findAccountKit() {
-    this.storage.get('menooToken').then(menooToken => {
+    this.loader.present("Cargando...");
+    this.loginProvider.getMenooToken().then(menooToken => {
       if (menooToken) {
         this.loginProvider.getAccountKitToken(menooToken).then(response => {
           if (response && response.AccountKitToken && response.Xsrf) {
@@ -32,6 +33,7 @@ export class LoginPage {
           }
         }).catch(error => {
           console.log(error);
+          this.loader.dismiss();
         });
       }
     });
@@ -43,7 +45,7 @@ export class LoginPage {
   }
 
   checkLogin() {
-    this.storage.get('auth_token').then((auth) => {
+    this.loginProvider.getAuthToken().then((auth) => {
       if (auth) {
         this.login();
       }
@@ -52,21 +54,23 @@ export class LoginPage {
 
   authenticate(accountKittoken, xsrf) {
     this.loginProvider.getIdentityFromExternal(accountKittoken, xsrf).then(user => {
+      this.loader.dismiss();
+      console.log(user);
+      if (user && !user.userExist) {
+        this.nav.push(RegisterPage, { phone: user.data });
+      }
       console.log(user);
     }).catch(error => {
+      this.loader.dismiss();
       console.log(error);
     });
   }
 
   accountKit() {
-    this.storage.get('menooToken').then((menooToken) => {
+    this.loginProvider.getMenooToken().then((menooToken) => {
       if (menooToken) {
         this.loginProvider.getAccountKitToken(menooToken).then(token => {
-          if (token && token.AccountKitToken && token.Xsrf) {
-            this.authenticate(token.AccountKitToken, token.Xsrf);
-          } else {
-            this.openAccountKit(menooToken);
-          }
+          this.openAccountKit(menooToken);
         }).catch(error => {
           if (error.status == 404) {
             this.cleanAndCreateToken();
@@ -101,7 +105,7 @@ export class LoginPage {
   createToken() {
     this.loginProvider.createMenooToken().then((token) => {
       const menooToken = token;
-      this.storage.set('menooToken', token).then(() => {
+      this.loginProvider.setMenooToken(token).then(() => {
         this.openAccountKit(menooToken);
       });
     }).catch(error => {
@@ -110,7 +114,7 @@ export class LoginPage {
   }
 
   cleanAndCreateToken() {
-    this.storage.remove('menooToken').then(() => {
+    this.loginProvider.deleteMenooToken().then(() => {
       this.createToken();
     });
   }
