@@ -168,7 +168,7 @@ export class MyApp {
                     this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
                   }else{
                     this.checkTableOpeningFamily();
-                    this.nav.setRoot(HomePage);
+                    this.nav.setRoot(LandingPage);
                     this.checkDatabase();
                   }
                 }
@@ -185,12 +185,16 @@ export class MyApp {
               }else{
                 if(this.firstLoad){
                   this.checkTableOpeningFamily();
+                  this.user = user;
+                  this.userProvider.setLoggedIn();
+                  this.userProvider.setCurrentUser(user);
+                  this.nav.setRoot(LandingPage);
                   this.firstLoad = false;
                 }else{
                   if(user.morose){
                     this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
                   }else{
-                    this.nav.setRoot(HomePage);
+                    this.nav.setRoot(LandingPage);
                   }
                 }
               }
