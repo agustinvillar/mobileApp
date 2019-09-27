@@ -386,7 +386,8 @@ export class MyApp {
   openPage(page) {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
-    if(!(page.title=="Inicio" && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "")){
+    
+    if(!(page.title=="Inicio" && this.tableProvider.getCurrentTableOpeningFamily())){
       this.nav.setRoot(page.component);
     }else{
       this.checkTableOpeningFamily();

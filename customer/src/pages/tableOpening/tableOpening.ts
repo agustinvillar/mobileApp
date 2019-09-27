@@ -285,7 +285,7 @@ export class TableOpeningPage {
     let date = moment();
     let day = date.date();
     let month = date.month() + 1;
-    this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.customerNumber).take(1).subscribe(cal =>{
+    this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.currentTable.capacity).take(1).subscribe(cal =>{
       if (cal[0]) {
       this.bookingProvider.getNextDayCalendar(cal[0]).take(1).subscribe(cal2 => {
         let fits = this.bookingProvider.getIfTimeFits(store, date.format("HH:mm"), cal[0], cal2[0], false,true);
