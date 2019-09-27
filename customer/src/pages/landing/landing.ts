@@ -1,11 +1,13 @@
 import { HomePage} from './../home/home';
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { NavController, NavParams, Events } from 'ionic-angular';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
 import Swal from 'sweetalert2'
 import { SelectBookingPage } from '../selectBooking/selectBooking';
+import { TableProvider } from '../../providers/table/table';
+import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 
 @Component({
   selector: 'page-landing',
@@ -15,8 +17,8 @@ export class LandingPage {
   user:User;
   blockBook:boolean;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, 
-    public userProvider:UserProvider, public bookingProvider:BookingProvider) {
+  constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider:UserProvider,
+    public tableProvider:TableProvider, public events:Events, public bookingProvider:BookingProvider) {
    this.userProvider.getCurrent().take(1).subscribe( usu => {
     this.user = usu;
     });
@@ -48,6 +50,16 @@ export class LandingPage {
         });
       }
     });
+  }
+  ionViewWillEnter(){
+    let fam = this.tableProvider.getCurrentTableOpeningFamily();
+    if(fam){
+      this.tableProvider.getThisUsersTableOpeningInFamily();
+      this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
+        this.navCtrl.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: fam });
+        this.events.unsubscribe('FoundCurrentTableOpening');
+      });
+    }
   }
 
   booking() {

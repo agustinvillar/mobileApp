@@ -44,6 +44,7 @@ import { Network } from '@ionic-native/network';
 import { LandingPage } from '../pages/landing/landing';
 import { StoreProvider } from '../providers/store/store';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
+import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { HomePage } from '../pages/home/home';
 import { SplashPage } from '../pages/splash/splash';
@@ -150,7 +151,7 @@ export class MyApp {
                 user.long = resp.coords.longitude;
               });
               this.userProvider.setCurrentUser(user);
-              this.menuCtrl.swipeEnable(true);
+              this.menuCtrl.swipeEnable(!user.morose);
               if (!this.userProvider.isLoggedIn()) {
                 try {
                   this.msgService.initializeFirebase(user.id);
@@ -163,9 +164,13 @@ export class MyApp {
                   // this.userProvider.update(user);
                   this.userProvider.setLoggedIn();
                   this.userProvider.setCurrentUser(user);
-                  this.checkTableOpeningFamily();
-                  this.nav.setRoot(LandingPage);
-                  this.checkDatabase();
+                  if(user.morose){
+                    this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                  }else{
+                    this.checkTableOpeningFamily();
+                    this.nav.setRoot(LandingPage);
+                    this.checkDatabase();
+                  }
                 }
                 else {
                   Swal({
@@ -179,7 +184,14 @@ export class MyApp {
                 }
               }else{
                 if(this.firstLoad){
+                  if(user.morose){
+                    this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                  }
                   this.checkTableOpeningFamily();
+                  this.user = user;
+                  this.userProvider.setLoggedIn();
+                  this.userProvider.setCurrentUser(user);
+                  this.nav.setRoot(LandingPage);
                   this.firstLoad = false;
                 }
               }
@@ -375,7 +387,11 @@ export class MyApp {
   openPage(page) {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
-    this.nav.setRoot(page.component);
+    if(!(page.title=="Inicio" && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "")){
+      this.nav.setRoot(page.component);
+    }else{
+      this.checkTableOpeningFamily();
+    }
   }
 
   viewAccount() {

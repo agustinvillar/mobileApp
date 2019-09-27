@@ -25,8 +25,11 @@ export class PaymentProvider {
   }
 
 
-  add(user: User, tableOpening: TableOpening, rut: string) {
-
+  add(user: User, tableOpening: TableOpening, rut: string, debt:number) {
+    let tot = tableOpening.totalToPay;
+    if(debt){
+      tot = debt;
+    }
     let now = moment();
     let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
     let topening = JSON.parse(JSON.stringify(tableOpening));
@@ -36,7 +39,7 @@ export class PaymentProvider {
       tableOpening: topening,
       mailSended: false,
       status: "Confirmed",
-      totalToPay: tableOpening.totalToPay,
+      totalToPay: tot,
       payMethod: tableOpening.payMethod,
       paymentDate: createdAt,
       rut: rut,

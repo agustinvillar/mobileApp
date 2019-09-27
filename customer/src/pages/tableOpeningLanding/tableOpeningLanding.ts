@@ -284,7 +284,7 @@ export class TableOpeningLandingPage {
 
   closeTableWithOutOrders(orders) {
     this.user.hasTableOpened = false;
-    this.userProvider.update(this.user)
+    this.userProvider.updateTableOpened(this.user)
       .then((res) => {
         this.cartProvider.clearCart();
       })
