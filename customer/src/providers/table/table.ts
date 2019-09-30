@@ -356,6 +356,7 @@ export class TableProvider {
           if (tableOpening.closed) {
             this.id = "";
             this.updateCurrentFamily("");
+            this.setCurrentTableOpeningFamily(null);
             tableFamiliArray[0].activeGuestQuantity--;
             if (!tableFamiliArray[0].activityLog) {
               tableFamiliArray[0].activityLog = new Array<ActivityLog>();
@@ -396,7 +397,7 @@ export class TableProvider {
             tableFamiliArray[0].closedAt = closedAt;
             tableFamiliArray[0].closed = closed;
             this.setTableFree(store, tableFamiliArray[0].tableNumberId);
-          } else {
+          } else if(!tableOpening.closed) {
             this.setCurrentTableOpeningFamily(tableFamiliArray[0]);
           }
           tableFamiliArray[0].updatedAt = Date.now();
