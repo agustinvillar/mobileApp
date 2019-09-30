@@ -1,9 +1,9 @@
+import { LoginProvider } from './../../providers/login/login';
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams } from 'ionic-angular';
 import { LoginPage } from "../login/login";
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
-import { Storage } from '@ionic/storage';
 import { FormBuilder, Validators, FormControl, FormGroup, AbstractControl } from '@angular/forms';
 
 /*
@@ -26,7 +26,7 @@ export class RegisterPage {
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
     public loadingProvider: LoadingProvider, public formBuilder: FormBuilder, private navParams: NavParams,
-    private storage: Storage) {
+    private loginProvider: LoginProvider) {
 
     let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
     let namePattern: RegExp = /^(([a-zA-Z]+)([ ]+)?)+$/;
@@ -83,7 +83,7 @@ export class RegisterPage {
     const password = this.phone;
 
     this.userProvider.register(this.name, this.lastName, this.phone, this.email, password).then(auth_token => {
-      this.storage.set('auth_token', auth_token);
+      this.loginProvider.setAuthToken(auth_token);
       this.loadingProvider.dismiss();
     }).catch(error => {
       this.loadingProvider.dismiss();

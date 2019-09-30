@@ -6,16 +6,13 @@ import { User } from '../../models/user';
 @Injectable()
 export class LoginProvider {
 
-  menooTokenKey = 'menooToken';
-  authTokenKey = 'auth_token';
-
   constructor(private http: HttpClient, private storage: Storage) {
 
   }
 
   setAuthToken(authToken) {
     return new Promise((resolve, reject) => {
-      this.storage.set(this.authTokenKey, authToken).then(token => {
+      this.storage.set('auth_token', authToken).then(token => {
         return resolve(token);
       });
       return reject();
@@ -23,7 +20,7 @@ export class LoginProvider {
   }
   getAuthToken() {
     return new Promise((resolve, reject) => {
-      this.storage.get(this.authTokenKey).then(token => {
+      this.storage.get('auth_token').then(token => {
         return resolve(token);
       });
       return reject();
@@ -31,21 +28,21 @@ export class LoginProvider {
   }
   setMenooToken(menooToken) {
     return new Promise(resolve => {
-      this.storage.set(this.menooTokenKey, menooToken).then(() => {
+      this.storage.set('menooToken', menooToken).then(() => {
         return resolve();
       });
     });
   }
   getMenooToken() {
     return new Promise(resolve => {
-      this.storage.get(this.menooTokenKey).then(token => {
+      this.storage.get('menooToken').then(token => {
         return resolve(token);
       });
     });
   }
   deleteMenooToken() {
     return new Promise(resolve => {
-      this.storage.remove(this.menooTokenKey).then(() => {
+      this.storage.remove('menooToken').then(() => {
         return resolve();
       });
     });

@@ -1,10 +1,9 @@
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
-import { NavController, MenuController } from 'ionic-angular';
+import { NavController, MenuController, AlertController } from 'ionic-angular';
 import { RegisterPage } from "../register/register";
 import { UserProvider } from "../../providers/user/user";
 import { LoginProvider } from '../../providers/login/login';
-import { Storage } from '@ionic/storage';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
 
 @Component({
@@ -16,9 +15,9 @@ export class LoginPage {
   email: any;
   password: any;
 
-  constructor(public nav: NavController, public userProvider: UserProvider, private storage: Storage,
-    private menuCtrl: MenuController, private iab: InAppBrowser, private loginProvider: LoginProvider,
-    private loader: LoadingProvider) {
+  constructor(public nav: NavController, public userProvider: UserProvider, private menuCtrl: MenuController,
+    private iab: InAppBrowser, private loginProvider: LoginProvider, private loader: LoadingProvider,
+    private alert: AlertController) {
     this.menuCtrl.swipeEnable(false);
     this.checkLogin();
   }
@@ -30,6 +29,14 @@ export class LoginPage {
         this.loginProvider.getAccountKitToken(menooToken).then(response => {
           if (response && response.AccountKitToken && response.Xsrf) {
             this.authenticate(response.AccountKitToken, response.Xsrf);
+          }
+          else {
+            this.loader.dismiss();
+            const alert = this.alert.create({
+              message: 'Login telefónico no fué completado, por favor, intente nuevamente.',
+              buttons: ['OK']
+            });
+            alert.present();
           }
         }).catch(error => {
           console.log(error);
@@ -59,8 +66,9 @@ export class LoginPage {
       if (user && !user.userExist) {
         this.nav.push(RegisterPage, { phone: user.data });
       }
-      console.log(user);
     }).catch(error => {
+      const alert = this.alert.create({ message: 'Ocurrió un error, por favor intentelo nuevamente.', buttons: ['OK'] });
+      alert.present();
       this.loader.dismiss();
       console.log(error);
     });
