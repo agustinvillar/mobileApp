@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
+import { NavController, NavParams, ViewController } from 'ionic-angular';
 import { SplashScreen } from '@ionic-native/splash-screen';
-import * as $ from 'jquery'
 
 /**
  * Generated class for the SplashPage page.
@@ -19,21 +18,20 @@ export class SplashPage {
     public viewCtrl: ViewController) {
   }
 
-  ionViewDidEnter(){      
-    var $target = $('#iso-animation');
-  $(document).ready(function(){
-      // Animo el logo cuando esté cargado
-      $target.addClass('animate');
+  ionViewDidEnter() {
+    var $target = document.getElementById('iso-animation');
+    // Animo el logo cuando esté cargado
+    $target.classList.add('animate');
 
-      // Este timeout es temporal.
-      // Deberían ponerle la clase .scale-out una vez que esté cargada la app.
-      setTimeout(function(){
-          $target.addClass('scale-out');
-      }, 3000)
-  });
+    // Este timeout es temporal.
+    // Deberían ponerle la clase .scale-out una vez que esté cargada la app.
+    setTimeout(() => {
+      $target.classList.add('scale-out');
+    }, 3000);
+
     this.splashScreen.hide();
 
-    setTimeout(() =>{
+    setTimeout(() => {
       this.viewCtrl.dismiss();
     }, 4000);
   }
