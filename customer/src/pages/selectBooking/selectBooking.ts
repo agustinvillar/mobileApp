@@ -189,8 +189,8 @@ ionViewDidLoad() {
     let month = date.month()+1;
     let subs=this.storeProvider.get(booking.store.id).subscribe(store => {
       subs.unsubscribe();
-      this.bookingsProvider.getBookingCalendarForDay(store.id, day, month, booking.guestQuantity).take(1).subscribe(cal => {
-        this.bookingsProvider.getNextDayCalendar(cal[0]).take(1).subscribe(cal2 => {
+      this.bookingsProvider.getBookingCalendarForDay(store.id, day, month, booking.guestQuantity).then(cal => {
+        this.bookingsProvider.getNextDayCalendar(cal[0]).then(cal2 => {
           if (this.bookingsProvider.getIfTimeFits(store,booking.bookingHour, cal[0], cal2[0],false,false)) {
             if (this.bookingsProvider.getTimeFitsSplit()){
               let miss = this.bookingsProvider.getMissing();

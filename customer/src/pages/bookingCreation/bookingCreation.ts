@@ -242,7 +242,8 @@ export class BookingCreationPage {
     let todayMonth = today.month() + 1;
     let flag = todayDay == day && todayMonth == month;
 
-    this.bookingsProvider.getBookingCalendarForDay(this.store.id, day, month, this.customerNumber).take(1).subscribe(res => {
+    this.bookingsProvider.getBookingCalendarForDay(this.store.id, day, month, this.customerNumber).then(r => {
+      let res:any = r;
       this.selectedCalendarRef = res[0];
       this.bookingHours = [];
 
@@ -268,7 +269,7 @@ export class BookingCreationPage {
           }
         }
         this.bookingsProvider.getBookingCalendarById( this.selectedCalendarRef.id).take(1).subscribe(cal =>{
-          this.bookingsProvider.getNextDayCalendar(cal).take(1).subscribe(cal2 => {
+          this.bookingsProvider.getNextDayCalendar(cal).then(cal2 => {
             this.bookingHours = this.bookingHours.filter(e => {
               return this.bookingsProvider.getIfTimeFits(this.store, e.hour, res[0], cal2[0], false,true);
             });
@@ -351,7 +352,7 @@ export class BookingCreationPage {
   createBookingTransaction(store: Store, time) {
     // running the transaction
     this.bookingsProvider.getBookingCalendarById( this.selectedCalendarRef.id).take(1).subscribe(cal =>{
-      this.bookingsProvider.getNextDayCalendar(cal).take(1).subscribe(cal2 => {
+      this.bookingsProvider.getNextDayCalendar(cal).then(cal2 => {
         if (this.bookingsProvider.getIfTimeFits(store, time, cal, cal2[0], false,true)) {
           if (this.bookingsProvider.getTimeFitsSplit()){
             this.bookingsProvider.bookingTransactionSingle(store,time,this.selectedCalendarRef.id, cal, cal2[0],false,true).then(res => {

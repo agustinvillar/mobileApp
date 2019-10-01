@@ -193,8 +193,8 @@ export class TableOpeningPage {
     let date = moment();
     let day = date.date();
     let month = date.month() + 1;
-    this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.currentTable.capacity).take(1).subscribe(cal =>{
-      this.bookingProvider.getNextDayCalendar(cal[0]).take(1).subscribe(cal2 => {
+    this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.currentTable.capacity).then(cal =>{
+      this.bookingProvider.getNextDayCalendar(cal[0]).then(cal2 => {
         if (this.bookingProvider.getIfTimeFits(store, time, cal[0], cal2[0], false,true)) {
           if (this.bookingProvider.getTimeFitsSplit()){
             this.bookingProvider.bookingTransactionSingle(store,time,cal[0].id, cal[0], cal2[0],false,true).then(res => {
@@ -294,9 +294,9 @@ export class TableOpeningPage {
       let date = moment();
       let day = date.date();
       let month = date.month() + 1;
-      this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.currentTable.capacity).take(1).subscribe(cal =>{
+      this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.currentTable.capacity).then(cal =>{
         if (cal[0]) {
-        this.bookingProvider.getNextDayCalendar(cal[0]).take(1).subscribe(cal2 => {
+        this.bookingProvider.getNextDayCalendar(cal[0]).then(cal2 => {
           let fits = this.bookingProvider.getIfTimeFits(store, date.format("HH:mm"), cal[0], cal2[0], false,true);
           if (fits) {
             let now = moment();
@@ -307,6 +307,7 @@ export class TableOpeningPage {
             tableOpening.storeId = store.id;
             tableOpening.bookingId = '';
             tableOpening.tableNumber = this.currentTable.numberId;
+            tableOpening.tableCapacity = this.currentTable.capacity;
             tableOpening.guestQuantity = this.currentTable.capacity;
             tableOpening.bookingObservations = this.customberObservations;
             tableOpening.closed = false;
