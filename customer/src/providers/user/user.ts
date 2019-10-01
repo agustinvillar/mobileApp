@@ -96,6 +96,7 @@ export class UserProvider {
           this.add(authData.uid, {
             email: authData.email,
             name: name,
+            lastName : lastName,
             phone: phone,
             photoUrl: DEFAULT_AVATAR,
             firstLogin: true,
@@ -106,25 +107,16 @@ export class UserProvider {
             emailVerified: false
           });
 
-          authData.sendEmailVerification().then(() => {
-            Swal({
-              type: 'success',
-              title: 'Cuenta Creada',
-              text: 'Revisa tu dirección de correo para validar tu cuenta Morfi',
-              showConfirmButton: false,
-              timer: 1200
-            });
-
-            resolve(auth_token);
-
-          }).catch(error => { });
+          this.loginProvider.saveUser(email, password);
+          authData.sendEmailVerification();
+          return resolve(auth_token);
 
         }).catch(error => {
-          reject(error);
+          return reject(error);
         });
 
       }).catch(error => {
-        reject(error);
+        return reject(error);
       });
     });
   }

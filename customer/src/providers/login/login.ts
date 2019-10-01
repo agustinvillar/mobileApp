@@ -11,12 +11,7 @@ export class LoginProvider {
   }
 
   setAuthToken(authToken) {
-    return new Promise((resolve, reject) => {
-      this.storage.set('auth_token', authToken).then(token => {
-        return resolve(token);
-      });
-      return reject();
-    });
+    this.storage.set('auth_token', authToken);
   }
   getAuthToken() {
     return new Promise((resolve, reject) => {
@@ -127,6 +122,17 @@ export class LoginProvider {
       }, error => {
         reject(error);
       })
+    });
+  }
+
+  saveUser(email, pass) {
+    this.storage.set('user', { email: email, pass: pass });
+  }
+  getUser() {
+    return new Promise<any>(resolve => {
+      this.storage.get('user').then(user => {
+        return resolve(user);
+      });
     });
   }
 

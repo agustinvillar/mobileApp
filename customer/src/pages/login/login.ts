@@ -19,7 +19,6 @@ export class LoginPage {
     private iab: InAppBrowser, private loginProvider: LoginProvider, private loader: LoadingProvider,
     private alert: AlertController) {
     this.menuCtrl.swipeEnable(false);
-    this.checkLogin();
   }
 
   findAccountKit() {
@@ -39,22 +38,8 @@ export class LoginPage {
             alert.present();
           }
         }).catch(error => {
-          console.log(error);
           this.loader.dismiss();
         });
-      }
-    });
-  }
-
-  // go to register page
-  register() {
-    this.nav.setRoot(RegisterPage);
-  }
-
-  checkLogin() {
-    this.loginProvider.getAuthToken().then((auth) => {
-      if (auth) {
-        this.login();
       }
     });
   }
@@ -63,14 +48,18 @@ export class LoginPage {
     this.loginProvider.getIdentityFromExternal(accountKittoken, xsrf).then(user => {
       this.loader.dismiss();
       console.log(user);
-      if (user && !user.userExist) {
+      if (user && !user.userExists) {
         this.nav.push(RegisterPage, { phone: user.data });
+      } else if (user.userExists) {
+        this.loginProvider.setAuthToken(user.data);
+        this.loginProvider.getUser().then(u => {
+          this.userProvider.login(u.email, u.pass);
+        });
       }
     }).catch(error => {
       const alert = this.alert.create({ message: 'Ocurrió un error, por favor intentelo nuevamente.', buttons: ['OK'] });
       alert.present();
       this.loader.dismiss();
-      console.log(error);
     });
   }
 
@@ -126,24 +115,9 @@ export class LoginPage {
       this.createToken();
     });
   }
-
-  login() {
-    console.log('Login OK');
-  }
-
   // login and go to home page
   loginWithPhone() {
     this.loader.present("Cargando...");
     this.accountKit();
-  }
-
-  // login with facebook
-  loginWithFacebook() {
-    this.userProvider.loginWithFacebook();
-  }
-
-  // login with google
-  loginWithGoogle() {
-    this.userProvider.loginWithGoogle();
   }
 }
