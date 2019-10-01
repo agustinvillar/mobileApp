@@ -46,19 +46,17 @@ export class LoginPage {
 
   authenticate(accountKittoken, xsrf) {
     this.loginProvider.getIdentityFromExternal(accountKittoken, xsrf).then(user => {
-      this.loader.dismiss();
       console.log(user);
       if (user && !user.userExists) {
+        this.loader.dismiss();
         this.nav.push(RegisterPage, { phone: user.data });
       } else if (user.userExists) {
         this.loginProvider.setAuthToken(user.data);
         this.loginProvider.getUser().then(u => {
-          console.log(u);
           this.userProvider.login(u.email, u.pass).then(() => {
-
+            this.loader.dismiss();
           }).catch(error => {
-            console.log(error);
-
+            this.loader.dismiss();
           });
         });
       }
