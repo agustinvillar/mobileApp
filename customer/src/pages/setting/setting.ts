@@ -130,7 +130,7 @@ export class SettingPage {
     })
     loading.present();
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('avatar')).files[0]]) {
-      if(selectedFile.name.endsWith(".jpg") || (selectedFile.name.endsWith(".png"))){
+      if(selectedFile.name.endsWith(".jpg") || (selectedFile.name.endsWith(".png")) || (selectedFile.name.endsWith(".jpeg"))){
       let path = '/users/' + Date.now() + `${selectedFile.name}`;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
