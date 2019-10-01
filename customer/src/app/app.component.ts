@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
+import { Diagnostic } from '@ionic-native/diagnostic/ngx'
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Firebase } from '@ionic-native/firebase';
 import { mobiscroll } from '@mobiscroll/angular';
@@ -31,7 +32,6 @@ import { OrdersPage } from '../pages/orders/orders';
 import { Push, PushObject, PushOptions } from '@ionic-native/push';
 import { SettingsProvider } from '../providers/settings/settings';
 import { NotificationProvider } from '../providers/notification/notification';
-
 import * as firebase from 'firebase';
 import { timeInterval } from 'rxjs/operator/timeInterval';
 import { FirebaseDatabase } from '@firebase/database-types';
@@ -129,7 +129,7 @@ export class MyApp {
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, 
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController) {
+    public modalCtrl: ModalController, public diagnostic: Diagnostic) {
     platform.ready().then(() => {
       this.setSubscriptions();
       statusBar.styleDefault();
@@ -152,6 +152,12 @@ export class MyApp {
               },err =>{
                 console.log("geolocation err",err);
               });
+              diagnostic.isLocationAuthorized().then(status =>{
+                console.log(status);
+                if(status == false){
+                  console.log('reloco');
+                }
+              })
               this.userProvider.setCurrentUser(user);
               this.menuCtrl.swipeEnable(!user.morose);
               if (!this.userProvider.isLoggedIn()) {
