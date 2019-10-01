@@ -90,10 +90,7 @@ export class TableOpeningPage {
   }
 
   updateTables(){
-    let subs=this.storeProvider.get(this.store.id).subscribe(store => {
-      subs.unsubscribe();
-      this.freeTables = this.storeProvider.getFreeTablesComplete(store);
-    });
+    this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
   }
 
   ionViewWillLeave() {
