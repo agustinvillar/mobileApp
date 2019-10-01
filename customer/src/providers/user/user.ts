@@ -29,13 +29,19 @@ import { Events } from 'ionic-angular';
  See https://angular.io/guide/dependency-injection for more info on providers
  and Angular DI.
  */
+export enum ViewTypes {
+  BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY
+}
 @Injectable()
 export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
   private currentUser: User;
+  private loggedIn:boolean;
   public hasTakeAwayOpened: boolean;
   public takeAway: boolean;
+  public navigation: ViewTypes;
+
   users: Observable<User[]>;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
@@ -48,6 +54,13 @@ export class UserProvider {
     this.users = this.userCollection.valueChanges();
   }
 
+  setNavigation(ViewTypes){
+    this.navigation = ViewTypes;
+  }
+
+  getNavigation(){
+    return this.navigation;
+  }
   // login by email and pw
   login(email, password) {
     return Observable.create(observer => {
@@ -57,6 +70,13 @@ export class UserProvider {
         observer.error(error);
       });
     });
+  }
+  isLoggedIn(){
+    return this.loggedIn;
+  }
+
+  setLoggedIn(){
+    this.loggedIn = true;
   }
 
   isEmailUsed(email) {
@@ -69,6 +89,7 @@ export class UserProvider {
 
   logout() {
     this.destroyProviders();
+    this.loggedIn = true;
     return this.afAuth.auth.signOut();
   }
 
@@ -137,6 +158,37 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update(user);
   }
 
+  updateTableOpened(user:User){
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      hasTableOpened:user.hasTableOpened,
+    });
+  }
+
+  updateFavs(user: User) {
+    this.currentUser = user;
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      favorites:user.favorites,
+    });
+  }
+
+  updateOfferCupons(user: User) {
+    this.currentUser = user;
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      offerCupons:user.offerCupons,
+    });
+  }
+
+
+  
+  
+
+  solveDebt(user: User) {
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      morose:false,
+      // debt:null,
+    });
+  }
+
   getCurrent() {
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges();
   }
@@ -150,7 +202,7 @@ export class UserProvider {
     this.offerCuponProvider.init();
     this.cartProvider.init(authData.uid);
     this.orderProvider.init(authData.uid);
-    this.tableProvider.init(authData.uid, authData.displayName);
+    this.tableProvider.init(authData);
     this.takeAwayProvider.init(authData.uid);
     this.paymentProvider.init(authData.uid);
     this.notificationUserProvider.init(authData.uid);

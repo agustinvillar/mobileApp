@@ -6,6 +6,7 @@ export class Table {
   qrCode?: string;
   hasWaiter?:boolean;
   hasMovement?:boolean;
+  notification?:boolean;
   
   constructor() {
   }

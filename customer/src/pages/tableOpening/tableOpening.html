@@ -82,7 +82,7 @@
               <ion-label stacked>Ingrese la mesa a utilizar</ion-label>
               <!-- <ion-input type="number" [(ngModel)]="tableNumber" required></ion-input> -->
               <ion-select class="pull-right text-1xPrimary" title= "Mesas libres" [(ngModel)]="currentTable" multiple="false"
-              okText="Ok" cancelText="Cancelar">
+              okText="Ok" cancelText="Cancelar" (click)="updateTables()">
               <ion-option title= "Mesas libres" *ngFor="let table of freeTables" [value] = "table">
                 Mesa Nro {{ table.numberId }} - {{ table.capacity }} persona/s
               </ion-option>
@@ -99,7 +99,7 @@
 </ion-content>
 
 <ion-footer class="cart-footer" padding>
-  <button ion-button block outline
+  <button ion-button block outline class="roundedButton"
   [disabled]="!isOpen || !store.hasAvailability"
   (click)="checkCart(store)">Abrir Mesa! </button>
 </ion-footer>

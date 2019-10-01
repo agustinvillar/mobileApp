@@ -2,6 +2,9 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
+import firebase from 'firebase';
+import { Table } from '../../models/table';
+import { CommonCodeProvider } from '../commonCode/commonCode';
 
 
 
@@ -19,7 +22,7 @@ export class StoreProvider {
   storeCollection: Array<Store>;
   currentStore: Store;
   allStores: Array<Store>;
-  constructor(public afs: AngularFirestore, private events: Events) {
+  constructor(public afs: AngularFirestore, private events: Events, public commonCodeProvider:CommonCodeProvider) {
 
     this.items = [
       { title: 'Panta Rei' },
@@ -29,14 +32,32 @@ export class StoreProvider {
     this.all().take(1).subscribe(res => {
       this.storeCollection = res;
       this.allStores = res.filter(s=>!s.isBlocked && !s.isEditing && s.inProduction);
+      this.allStores.forEach((value, key) => {
+        this.allStores[key].canIopen = this.getIfOpen(this.allStores[key]);
+      });
     });
     this.subscribeToLastUpdated().subscribe(snapshot => {
       let restoToAdd = snapshot[0];
       this.addUpdateStoreToMemory(restoToAdd);
+      restoToAdd.canIopen = this.getIfOpen(restoToAdd);
       this.events.publish("restoLastUpdate", restoToAdd);
     });
 
   }
+
+  getIfOpen(store){
+    if(store.open24Hours){
+      return this.commonCodeProvider.storeIsOpen(store.open,store.closes,store);
+    }else{
+      let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
+      let firstShift =  this.commonCodeProvider.storeIsOpen(store.open, store.close, store);
+      if(store.secondShift){
+        return canIopen && ( this.commonCodeProvider.storeIsOpen(store.open, store.closes, store) ||  this.commonCodeProvider.storeIsOpen(store.secondOpen, store.secondCloses,store));
+      }else{ 
+        return canIopen &&  this.commonCodeProvider.storeIsOpen(store.open, store.closes, store);
+      }
+    }
+}
 
   setCurrentStore(store: Store) {
     this.currentStore = store;
@@ -142,6 +163,27 @@ export class StoreProvider {
     let store = await this.afs.collection("stores")
       .doc(id).ref.get()
     return store;
+  }
+
+  updateTableNotification(store:Store, tableNum:number){
+    const documentReference = this.afs.doc<Store>('stores/' + store.id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          store.tables[tableNum - 1].notification = true;
+          t.update(documentReference.ref, {
+            updatedAt:Date.now(),
+            tables: store.tables,
+          });
+        });
+    }).then(res => {
+    
+    },
+      err => {
+        throw err;
+      });
   }
 
   findTableInStoreById(id: Number) {

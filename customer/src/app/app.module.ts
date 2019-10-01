@@ -26,6 +26,7 @@ import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
 
 // import providers
+import { ApiStoreProvider } from "../providers/API/apiStoreProvider";
 import { PaymentProvider } from "../providers/payment/payment";
 import { CategoryProvider } from '../providers/category/category';
 import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore';
@@ -63,6 +64,7 @@ import { TableOpeningPage } from '../pages/tableOpening/tableOpening';
 import { CheckoutLandingPage } from '../pages/checkoutLanding/checkoutLanding';
 import { PayTACheckoutPage } from '../pages/payTACheckout/payTACheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
+import { PromotionmodalPage } from '../pages/promotionmodal/promotionmodal';
 import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
 import { CreditCardAddPage } from '../pages/creditCardAdd/creditCardAdd';
 import { StoreMapPage } from '../pages/storeMap/storeMap';
@@ -89,6 +91,7 @@ import { ReviewStorePage } from '../pages/reviewStore/reviewStore';
 import { SettingPage } from '../pages/setting/setting';
 import { ShareAppPage } from '../pages/shareApp/shareApp';
 import { ShareTablePage } from '../pages/shareTable/shareTable';
+import { SplashPage } from '../pages/splash/splash';
 import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
 import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
@@ -104,6 +107,8 @@ import { Network } from '@ionic-native/network/';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
 import { LoginProvider } from '../providers/login/login';
+import { LandingPage } from '../pages/landing/landing';
+
 
 // end import pages
 
@@ -148,6 +153,7 @@ export const firebaseConfig = {
     MapPage,
     HomePage,
     HelpPage,
+    PromotionmodalPage,
     HelpTakeAwayPage,
     HelpEatOnArrival,
     HomeSelectorPage,
@@ -161,6 +167,7 @@ export const firebaseConfig = {
     SettingPage,
     ShareAppPage,
     ShareTablePage,
+    SplashPage,
     HelpBooking,
     HelpOpenTable,
     ModalReceiptsPage,
@@ -171,7 +178,8 @@ export const firebaseConfig = {
     StoreByCategoryPage,
     TableOpeningLandingPage,
     AdminBookingCreatorPage,
-    ModalGuestsPage
+    ModalGuestsPage,
+    LandingPage
   ],
   imports: [
     HttpModule,
@@ -194,6 +202,7 @@ export const firebaseConfig = {
     CalendarModule,
     ReactiveFormsModule,
     BrMaskerModule,
+    HttpClientModule,
     IonicStorageModule.forRoot()
     // CardModule,
     // CloudModule.forRoot(cloudSettings)
@@ -212,6 +221,7 @@ export const firebaseConfig = {
     BookingCreationPage,
     BookingCreationLandingPage,
     TableOpeningPage,
+    PromotionmodalPage,
     StoreMapPage,
     CategoriesPage,
     CheckoutLandingPage,
@@ -241,6 +251,7 @@ export const firebaseConfig = {
     SettingPage,
     ShareAppPage,
     ShareTablePage,
+    SplashPage,
     HelpBooking,
     HelpEatOnArrival,
     HelpOpenTable,
@@ -252,7 +263,8 @@ export const firebaseConfig = {
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
     AdminBookingCreatorPage,
-    ModalGuestsPage
+    ModalGuestsPage,
+    LandingPage
   ],
   providers: [
     StatusBar,
@@ -286,6 +298,7 @@ export const firebaseConfig = {
     SettingsProvider,
     InAppBrowser,
     LoginProvider,
+    ApiStoreProvider,
     /* import services */
   ]
 })

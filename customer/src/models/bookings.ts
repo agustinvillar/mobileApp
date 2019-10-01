@@ -5,6 +5,7 @@ export class Bookings {
   id?: string;
   userId: string;
   table?: number;
+  tableCapacity?:number;
   guestQuantity: number;
   bookingDate: string;
   bookingHour: string;
@@ -16,5 +17,7 @@ export class Bookings {
   createdAt?: string;
   updatedAt?: number;
   store: Store;
+  stayConfirmed?: boolean;
+  bookingDisabled?: boolean;
   orders: Array<Order>;
 }

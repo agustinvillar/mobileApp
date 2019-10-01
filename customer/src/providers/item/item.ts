@@ -4,6 +4,7 @@ import { Item } from "../../models/item";
 import { CartItem } from "../../models/cart-item";
 import { ItemReview } from "../../models/item-review";
 import { UserProvider } from "../user/user";
+import firebase from 'firebase';
 
 /*
  Generated class for the ItemProvider provider.
@@ -20,14 +21,21 @@ export class ItemProvider {
   }
 
   // get all items
-  all() {
-    return this.itemCollection.snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Item;
-        const id = a.payload.doc.id;
-        return {id, ...data};
+  all(items) {
+    let item;
+    items = [];
+    const db = firebase.firestore();
+    const collection = db.collection('items');
+    return new Promise((resolve, reject) => {
+    collection.get().then(snapshot => {
+      snapshot.forEach(doc => {
+        item = doc.data();
+        item.id = doc.id;
+        items.push(item);
       });
+      resolve(items);
     });
+  });
   }
 
   // get item by category id

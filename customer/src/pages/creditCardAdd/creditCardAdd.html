@@ -14,20 +14,21 @@
     <div [ngClass]="isFlipped ? 'flipped' : 'flip'">
       <div class="front" (click)="changeSide()">
         <div class="chip"></div>
-        <div class="morfi-logo">
-          <img src="../../assets/img/logo-morfi-SINBAJADA-1024x1024-03.png">
+        <div class="menoo-logo">
+          <img src="../../assets/img/Menoo_Logo-Final_5.png">
         </div>
         <div class="logo">
 
           <!-- AMERICAN EXPRESS -->
-          <svg *ngIf="isAmericanExpress()" xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="47.834px" height="47.834px" style="margin-top:8px; ">
-              <path d="M44.9 24.32V.02H0v44.9h44.9v-13.1c-.1 0 0-7.5 0-7.5" fill="#006FCF"/>
-              <path d="M39.4 21.82h3.4v-7.9h-3.7v1.1l-.7-1.1h-3.2v1.4l-.6-1.4h-5.9c-.2 0-.4.1-.6.1-.2 
+          <svg *ngIf="isAmericanExpress()" xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="47.834px"
+            height="47.834px" style="margin-top:8px; ">
+            <path d="M44.9 24.32V.02H0v44.9h44.9v-13.1c-.1 0 0-7.5 0-7.5" fill="#006FCF" />
+            <path d="M39.4 21.82h3.4v-7.9h-3.7v1.1l-.7-1.1h-3.2v1.4l-.6-1.4h-5.9c-.2 0-.4.1-.6.1-.2 
               0-.3.1-.5.2s-.3.1-.5.2v-.5H10.2l-.5 1.3-.5-1.3h-4v1.4l-.6-1.4H1.4L0 
               17.32v4.5h2.3l.4-1.1h.8l.4 1.1h17.6v-1l.7 1h4.9v-.6c.1.1.3.1.4.2.1.1.3.1.4.2.2.1.4.1.6.1h3.6l.4-1.1h.8l.4 
               1.1h4.9v-1l.8 1.1zm5.5 10v-7.4H17.4l-.7 1-.7-1H8v7.9h8l.7-1 .7 1h5v-1.7h-.2c.7 0 1.3-.1 1.8-.3v2.1h3.6v-1l.7 
-              1h14.9c.6-.2 1.2-.3 1.7-.6z" fill="#FFF"/>
-              <path d="M43.2 29.92h-2.7v1.1h2.6c1.1 0 1.8-.7 
+              1h14.9c.6-.2 1.2-.3 1.7-.6z" fill="#FFF" />
+            <path d="M43.2 29.92h-2.7v1.1h2.6c1.1 0 1.8-.7 
               1.8-1.7s-.6-1.5-1.6-1.5h-1.2c-.3 0-.5-.2-.5-.5s.2-.5.5-.5h2.3l.5-1.1h-2.7c-1.1 0-1.8.7-1.8 1.6 0 1 
               .6 1.5 1.6 1.5h1.2c.3 0 .5.2.5.5.1.4-.1.6-.5.6zm-4.9 0h-2.7v1.1h2.6c1.1 0 1.8-.7 
               1.8-1.7s-.6-1.5-1.6-1.5h-1.2c-.3 0-.5-.2-.5-.5s.2-.5.5-.5h2.3l.5-1.1h-2.7c-1.1 0-1.8.7-1.8 1.6 0 1 
@@ -42,8 +43,8 @@
               .7.3.7.6s-.2.6-.7.6h-1.5v-1.3l1.5.1zm-1.5 2.3h.6l1.6 1.9h1.5l-1.8-2c.9-.2 
               1.4-.8 1.4-1.6 0-1-.7-1.7-1.8-1.7h-2.8v5.3h1.2l.1-1.9zm-2.2-2.3v-1.1h-4.2v5.3h4.2v-1.1h-3v-1.1h2.9v-1.1h-2.9v-1h3v.1zm-9.1 
               4.2h1.1l1.5-4.3v4.3H13v-5.3h-2l-1.2 3.6-1.2-3.6h-2v5.3h1.2v-4.3l1.4 4.3zm-6.5-3.3l.4-1.1.4 1.1.5 1.2H2.2l.5-1.2zm2.1 
-              3.3h1.3l-2.3-5.3H2.3L0 20.52h1.3l.5-1.1h2.6l.4 1.1z" fill="#006FCF"/>
-          </svg>        
+              3.3h1.3l-2.3-5.3H2.3L0 20.52h1.3l.5-1.1h2.6l.4 1.1z" fill="#006FCF" />
+          </svg>
           <!-- AMERICAN EXPRESS END -->
 
 
@@ -133,32 +134,74 @@
     </div>
   </div>
   <form class="form" (ngSubmit)="handleSubmit()" [formGroup]="creditCardForm">
+    <ion-item>
+      <ion-label stacked>Tipo Documento</ion-label>
+      <ion-select formControlName="documentType" okText="Ok" cancelText="Salir" (ionChange)="docTypeChange()">
+        <ion-option *ngFor="let doc of documents" [value]="{id:doc.id, name:doc.name}">
+          {{doc.name}}
+        </ion-option>
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-label stacked>Número Documento</ion-label>
+      <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" inputmode="numeric"
+        formControlName="docNumber" maxlength="10"></ion-input>
+    </ion-item>
+    <ion-item *ngIf="payment_methods.length == 1">
+      <img [src]="payment_methods[0].secure_thumbnail">
+    </ion-item>
     <ion-item style="position: relative;">
       <ion-label stacked>Número</ion-label>
       <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" name="card number" inputmode="numeric"
-        formControlName="cardNumber" maxlength="19"></ion-input>
+        (ionChange)="handleCardNumber()" formControlName="cardNumber" maxlength="19" onselectstart="return false"
+        onpaste="return false" onCopy="return false" onCut="return false" onDrag="return false" onDrop="return false"
+        autocomplete=off></ion-input>
     </ion-item>
     <ion-item>
       <ion-label stacked>Nombre de Titular</ion-label>
       <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" name="owner name"
-        formControlName="cardOwner" maxlength="26" minlength="2"></ion-input>
+        formControlName="cardOwner" maxlength="26" minlength="2" onselectstart="return false" onpaste="return false"
+        onCopy="return false" onCut="return false" onDrag="return false" onDrop="return false" autocomplete=off>
+      </ion-input>
     </ion-item>
     <ion-item>
       <ion-label stacked>Vencimiento</ion-label>
       <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" inputmode="numeric" name="card expiration"
-        formControlName="cardExpires" [brmasker]="{mask:'00/00'}" placeholder="MM/yyyy" maxlength="5"></ion-input>
+        formControlName="cardExpires" [brmasker]="{mask:'00/00'}" placeholder="MM/yyyy" maxlength="5"
+        onselectstart="return false" onpaste="return false" onCopy="return false" onCut="return false"
+        onDrag="return false" onDrop="return false" autocomplete=off></ion-input>
     </ion-item>
     <ion-item>
       <ion-label stacked>CVV</ion-label>
-      <ion-input (ionFocus)="handleBackFocus()" class="text-08" type="text" inputmode="numeric" name="card ccv" formControlName="cardCCV" maxlength="4">
+      <ion-input (ionFocus)="handleBackFocus()" class="text-08" type="text" inputmode="numeric" name="card ccv"
+        formControlName="cardCCV" maxlength="4" onselectstart="return false" onpaste="return false"
+        onCopy="return false" onCut="return false" onDrag="return false" onDrop="return false" autocomplete=off>
       </ion-input>
     </ion-item>
-    <button class="submit-btn" type="submit" ion-button block outline color="primary">
+    <button class="submit-btn roundedButton" type="submit" ion-button block outline color="primary">
       <ion-icon name="add"></ion-icon>&nbsp;
       Agregar Tarjeta
     </button>
   </form>
-  <ion-footer>
+  <form id="pay">
+    <input type="hidden" data-checkout="cardNumber" [value]="cardNumber" id="cardNumber">
+    <input type="hidden" data-checkout="securityCode" [value]="cardCCV" id="securityCode">
+    <input type="hidden" data-checkout="cardExpirationMonth" [value]="month" id="cardExpirationMonth">
+    <input type="hidden" data-checkout="cardExpirationYear" [value]="year" id="cardExpirationYear">
+    <input type="hidden" data-checkout="cardholderName" [value]="cardOwner" id="cardholderName">
+    <input type="hidden" data-checkout="docNumber" [value]="docNumber" id="docNumber">
+    <input type="hidden" name="paymentMethodId" [value]="payment_method">
+    <select id="docType" data-checkout="docType" style="display: none;"></select>
 
-  </ion-footer>
+    <label for="cardNumber" style="display: none;">Credit card number:</label>
+    <label for="securityCode" style="display: none;">Security code:</label>
+    <label for="cardExpirationMonth" style="display: none;">Expiration month:</label>
+    <label for="cardExpirationYear" style="display: none;">Expiration year:</label>
+    <label for="cardholderName" style="display: none;">Card holder name:</label>
+    <label for="docType" style="display: none;">Document type:</label>
+    <label for="docNumber" style="display: none;">Document number:</label>
+  </form>
 </ion-content>
+<ion-footer>
+
+</ion-footer>

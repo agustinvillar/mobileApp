@@ -85,6 +85,8 @@ export class ItemPage {
         {
           text: 'Confirmar',
           handler: data => {
+            let valid = new RegExp(/^[0-9]+$/);
+            if(valid.test(data.quantity)){
             let variations = [];
             let size = this.size == undefined ? null : this.item.sizes[this.size];
 
@@ -105,7 +107,10 @@ export class ItemPage {
               cancelButtonColor: '#4abdac',
               confirmButtonColor: '#f14c13',
               cancelButtonText: 'Ver Pedido',
-              confirmButtonText: 'Ok'
+              confirmButtonText: 'Ok',
+              buttonsStyling: false,
+              confirmButtonClass:'customSwalBtnRed roundedButton',
+              cancelButtonClass: 'customSwalBtnGreen roundedButton'
             }).then((result) => {
               if (result.value) {
                 this.nav.pop();
@@ -120,13 +125,16 @@ export class ItemPage {
               }
             });
           }
+          else{
+            prompt.setMessage('Ingrese una cantidad valida');
+            return false;
+          }
+          }
         }
       ]
     });
-
     prompt.present();
   }
-
   newAddCart() {
     this.selector.show({
      title: "How Many?",

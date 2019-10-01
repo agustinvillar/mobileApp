@@ -40,7 +40,20 @@
           &nbsp; {{openText}}
           <br><br>
           <ion-badge *ngIf="store.hasAvailability == true && isOpen" color="#69BB7B"  >Tiene Disponibilidad</ion-badge>
-          <ion-badge *ngIf="store.hasAvailability == false && isOpen" color="red"  >Sin Disponibilidad de Momento</ion-badge>
+          <ion-badge *ngIf="store.hasAvailability == false && isOpen" color="red"  >Sin Disponibilidad de Momento </ion-badge>
+            <br>
+            <br>
+
+          <div *ngFor="let promotions of store.promotions">
+            <div *ngIf="store.hasActivePromotions">
+              <div *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo">
+          <ion-chip (click)="showPromotionModal(promotions)">
+            <ion-icon name="flame" color="primary"></ion-icon>
+            <ion-label  style="color: white;">{{ promotions.title }}</ion-label>
+          </ion-chip>
+        </div>
+        </div>
+      </div>
           <div class="pull-right">
             <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
             <ion-icon name="ios-heart-outline" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
@@ -49,22 +62,19 @@
         <br>
         <div class="line" margin-top margin-bottom></div>
 
-        <div *ngIf="store.isTakeAway">
-          <div class="pull-left" style ="width: 10em;" >
-            <div margin-bottom *ngIf="isTakeAwayOpen">
+        <div>
+          <div class="pull-left" style ="width: 100%;" >
+            <div margin-bottom *ngIf="navigation==2 && isTakeAwayOpen">
               <!-- <button ion-button round (click)="openTable(store)" [disabled]="isOpen == false || store.hasAvailability == false" >Pedir Comida</button> -->
               <button ion-button round block outline style ="background-color: rgba(0,0,0,.40);" (click)="openTakeAway(store)" >Take Away</button>
             </div>
           </div>
 
-          <div class="pull-right" text-right style ="width: 10em;">
-            <div margin-bottom *ngIf = "(store.distanceFromUser > 4 || !isOpen || !store.hasAvailability) && !store.disableBookings">
+          <div class="pull-right" text-right style ="width: 100%;">
+            <div margin-bottom *ngIf = "navigation==0 && !store.disableBookings">
               <button ion-button id="createBooking" round block outline style ="background-color:rgba(0,0,0,.40);" (click)="createBooking(store)">Reservar</button>
             </div>
-            <div margin-bottom  *ngIf = "(store.distanceFromUser <= 4 && isOpen && store.hasAvailability == true) && !store.disableBookings">
-              <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="giveOptions(store)">Reservar</button>
-            </div>
-            <div margin-bottom  *ngIf = "store.distanceFromUser <= 4 && isOpen && store.hasAvailability == true && store.disableBookings">
+            <div margin-bottom  *ngIf = "navigation==1 && store.distanceFromUser <= 4 && isOpen">
               <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="openTable(store)">Abrir Mesa</button>
             </div>
           </div>
@@ -117,7 +127,7 @@
           </div>
           <br>
           <div class="strong" margin-top><ion-icon name="ios-ribbon-outline" color="primary">  </ion-icon>&nbsp;  Especialidad</div>
-          <div class="text-about">{{ store.speciality }}</div>
+          <div class="text-about" style="white-space: initial;">{{ store.speciality }}</div>
           <div [hidden]="hideFoods">
             <div class="strong" margin-top><ion-icon name="ios-restaurant-outline" color="primary">  </ion-icon>&nbsp; Tipos de Comida</div>
             <div class="text-about" *ngFor="let cat of store.categoryStore">{{ cat.name }}</div>
@@ -148,7 +158,12 @@
 
             <div class="strong" margin-top><ion-icon name="cash" color="primary">  </ion-icon>&nbsp;  Métodos de Pago</div>
             <div class="text-about" *ngFor="let pay of store.payMethods">{{ pay}}</div>
-
+            <div *ngFor="let promotions of store.promotions">
+            <div *ngIf="store.hasActivePromotions">
+            <div class="strong" margin-top><ion-icon name="flame" color="primary">  </ion-icon>&nbsp;  Descuentos</div>
+            <div *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo" class="text-about">{{ promotions.title}}</div>
+          </div>
+          </div>
             <div class="strong" margin-top><ion-icon name="card" color="primary">  </ion-icon>&nbsp;  Tarjetas</div>
             <div class="text-about" *ngFor="let card of store.acceptedCards">{{ card }}</div>
 
