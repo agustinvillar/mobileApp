@@ -213,6 +213,7 @@ export class LandingPage {
               tableOpening.storeId = store.id;
               tableOpening.bookingId = '';
               tableOpening.tableNumber = this.tableOpeningFamily.tableNumberId;
+              tableOpening.tableCapacity = this.tableOpeningFamily.tableCapacity;
               tableOpening.userName = this.user.name;
               tableOpening.closed = false;
               tableOpening.openedAt = createdAt;

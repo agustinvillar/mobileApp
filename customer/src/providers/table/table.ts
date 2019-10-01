@@ -264,6 +264,7 @@ export class TableProvider {
             totalToPay: 0,
             tableOpenings: data,
             guestQuantity: tableOpening.guestQuantity,
+            tableCapacity:tableOpening.tableCapacity,
             activeGuestQuantity: tableOpening.guestQuantity,
             activityLog: new Array<ActivityLog>(),
           });
