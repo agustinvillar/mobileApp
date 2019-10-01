@@ -16,5 +16,7 @@ export class Bookings {
   createdAt?: string;
   updatedAt?: number;
   store: Store;
+  stayConfirmed?: boolean;
+  bookingDisabled?: boolean;
   orders: Array<Order>;
 }

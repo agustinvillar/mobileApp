@@ -243,7 +243,8 @@ export class MyApp {
           if (openedTable != undefined && openedTable != null) {
             this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
               if (tf.closed) {
-                this.storeProvider.get(this.tableOpeningFamily.storeId).take(1).subscribe( st => {
+                let subs= this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe( st => {
+                  subs.unsubscribe();
                   let store = st;
                   this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
                 })

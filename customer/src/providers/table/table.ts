@@ -141,7 +141,8 @@ export class TableProvider {
 
   getTableByCode(numberId: number, storeId: string, tableOpeningFamily: TableOpeningFamily) {
     this.setCurrentTableOpeningFamily(tableOpeningFamily);
-    this.storeProvider.get(storeId).take(1).subscribe(store => {
+    let subs=this.storeProvider.get(storeId).subscribe(store => {
+      subs.unsubscribe();
       this.storeProvider.setCurrentStore(store);
       this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId));
     });
