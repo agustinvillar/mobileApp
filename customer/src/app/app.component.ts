@@ -149,6 +149,8 @@ export class MyApp {
               this.geolocation.getCurrentPosition().then((resp) => {
                 user.lat = resp.coords.latitude;
                 user.long = resp.coords.longitude;
+              },err =>{
+                console.log("geolocation err",err);
               });
               this.userProvider.setCurrentUser(user);
               this.menuCtrl.swipeEnable(!user.morose);

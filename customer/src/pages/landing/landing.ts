@@ -14,6 +14,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { TableOpeningPage } from '../tableOpening/tableOpening';
 import { TableOpening } from '../../models/tableOpening';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
+import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
 
 @Component({
@@ -31,7 +32,7 @@ export class LandingPage {
   constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, public storeProvider: StoreProvider,
     public commonCodeProvider: CommonCodeProvider,private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,
-    public bookingProvider:BookingProvider) {
+    public bookingProvider:BookingProvider,private geolocation: Geolocation) {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
       this.blockBook = false;
@@ -199,48 +200,53 @@ export class LandingPage {
     this.storeProvider.get(table.storeId).take(1).subscribe(store => {
       if (this.getIfOpen(store)) {
         let result = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
-        store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
-        if (result && store.distanceFromUser <= 4) {
-          if (this.tableOpeningFamily != null) {
-            let now = moment();
-            let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-            let tableOpening = new TableOpening();
-            tableOpening.userId = this.tableProvider.getUserId();
-            tableOpening.storeId = store.id;
-            tableOpening.bookingId = '';
-            tableOpening.tableNumber = this.tableOpeningFamily.tableNumberId;
-            tableOpening.userName = this.user.name;
-            tableOpening.closed = false;
-            tableOpening.openedAt = createdAt;
-            tableOpening.orders = [];
-            tableOpening.totalToPay = 0;
-            this.tableProvider.registerTableOpening(store, tableOpening)
-              .then((res) => {
-                this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
-              }).then((res) => {
-                this.navCtrl.setRoot(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
-              })
-              .catch((err) => {
-                console.log(err.message);
-              });
-          } else {
-            this.navCtrl.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
+        this.geolocation.getCurrentPosition().then((resp) => {
+          this.user.lat = resp.coords.latitude;
+          this.user.long = resp.coords.longitude;
+          store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
+          if (result && store.distanceFromUser <= 4) {
+            if (this.tableOpeningFamily != null) {
+              let now = moment();
+              let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+              let tableOpening = new TableOpening();
+              tableOpening.userId = this.tableProvider.getUserId();
+              tableOpening.storeId = store.id;
+              tableOpening.bookingId = '';
+              tableOpening.tableNumber = this.tableOpeningFamily.tableNumberId;
+              tableOpening.userName = this.user.name;
+              tableOpening.closed = false;
+              tableOpening.openedAt = createdAt;
+              tableOpening.orders = [];
+              tableOpening.totalToPay = 0;
+              this.tableProvider.registerTableOpening(store, tableOpening)
+                .then((res) => {
+                  this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
+                }).then((res) => {
+                  this.navCtrl.setRoot(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
+                })
+                .catch((err) => {
+                  console.log(err.message);
+                });
+            } else {
+              this.navCtrl.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
+            }
+          } else if (!result) {
+            Swal({
+              type: 'warning',
+              title: '¡Cierra Pronto!',
+              text: 'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre.',
+              showConfirmButton: true,
+            });
+          } else if (store.distanceFromUser >= 4) {
+            Swal({
+              type: 'warning',
+              title: '¿Fuera del Restaurante?',
+              text: 'Para abrir una mesa debe encontrarse dentro del restaurante.',
+              showConfirmButton: true,
+            });
           }
-        } else if (!result) {
-          Swal({
-            type: 'warning',
-            title: '¡Cierra Pronto!',
-            text: 'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre.',
-            showConfirmButton: true,
-          });
-        } else if (store.distanceFromUser >= 4) {
-          Swal({
-            type: 'warning',
-            title: '¿Fuera del Restaurante?',
-            text: 'Para abrir una mesa debe encontrarse dentro del restaurante.',
-            showConfirmButton: true,
-          });
-        }
+        });
+
       } else {
         Swal({
           type: 'warning',
