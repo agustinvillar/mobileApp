@@ -132,7 +132,7 @@ export class MyApp {
             this.userProvider.initProviders(authData);
             this.userProvider.getCurrent().subscribe(user => {
               if (user) {
-                if (this.isLoggedIn == false) {
+                if (!this.isLoggedIn) {
                   // set current user
                   this.menuCtrl.swipeEnable(true);
                   this.isLoggedIn = true;
@@ -141,25 +141,13 @@ export class MyApp {
                   } catch (error) {
                     console.log('fire push erro= ' + error);
                   }
-                  if (this.userProvider.isMailVerified()) {
                     this.user = user;
-                    user.emailVerified = true;
+                    // user.emailVerified = true;
                     this.userProvider.update(user);
                     this.userProvider.setCurrentUser(user);
                     this.checkTableOpeningFamily();
                     this.nav.setRoot(HomeSelectorPage);
                     this.checkDatabase();
-                  }
-                  else {
-                    Swal({
-                      type: 'error',
-                      title: 'Su usuario no ha sido verificado, por favor revise su mail.',
-                      showConfirmButton: true,
-                      confirmButtonColor: '#4abdac',
-                      confirmButtonText: 'Ok',
-                    });
-                    this.logout();
-                  }
                 } else {
                   if(this.firstLoad){
                     this.firstLoad = false;
