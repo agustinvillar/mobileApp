@@ -153,6 +153,7 @@ export class MyApp {
                     this.firstLoad = false;
                     this.nav.setRoot(HomePage);
                   }
+                  this.nav.setRoot(HomePage);
                   this.checkDatabase();
                 }
                 if (user.notificationsEnabled) {
