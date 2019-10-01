@@ -152,7 +152,7 @@ export class TableProvider {
     let codeDecoded = atob(code);
     let codeDecodedArray = codeDecoded.split("_");
     let storeId = "";
-    if (codeDecodedArray[2]) {
+    if (codeDecodedArray[2]=="true") {
       this.getTableFamilyFromId(codeDecodedArray[0]).take(1).subscribe(res => {
         this.getTableByCode(Number(codeDecodedArray[1]), res.storeId, res);
       });
