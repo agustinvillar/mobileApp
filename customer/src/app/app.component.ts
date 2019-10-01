@@ -49,6 +49,7 @@ import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { HomePage } from '../pages/home/home';
 import { SplashPage } from '../pages/splash/splash';
 import { Geolocation } from '@ionic-native/geolocation';
+import { Diagnostic } from 'ionic-native';
 // end import pages
 
 @Component({
@@ -129,7 +130,7 @@ export class MyApp {
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, 
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController) {
+    public modalCtrl: ModalController, public diagnostic: Diagnostic) {
     platform.ready().then(() => {
       this.setSubscriptions();
       statusBar.styleDefault();
@@ -152,6 +153,10 @@ export class MyApp {
               },err =>{
                 console.log("geolocation err",err);
               });
+              Diagnostic.requestLocationAuthorization();
+              let successCallBack = (isAuthorized) => { console.log('Autorizado ' + isAuthorized); }
+              let errorcallBack = (e) => console.error(e);
+              Diagnostic.isLocationAuthorized().then(successCallBack).catch(errorcallBack);
               this.userProvider.setCurrentUser(user);
               this.menuCtrl.swipeEnable(!user.morose);
               if (!this.userProvider.isLoggedIn()) {
