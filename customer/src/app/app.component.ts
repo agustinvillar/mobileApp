@@ -149,6 +149,8 @@ export class MyApp {
               this.geolocation.getCurrentPosition().then((resp) => {
                 user.lat = resp.coords.latitude;
                 user.long = resp.coords.longitude;
+              },err =>{
+                console.log("geolocation err",err);
               });
               this.userProvider.setCurrentUser(user);
               this.menuCtrl.swipeEnable(!user.morose);
@@ -387,7 +389,6 @@ export class MyApp {
   openPage(page) {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
-    
     if(!(page.title=="Inicio" && this.tableProvider.getCurrentTableOpeningFamily())){
       this.nav.setRoot(page.component);
     }else{

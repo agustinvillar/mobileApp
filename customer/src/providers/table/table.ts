@@ -163,7 +163,8 @@ export class TableProvider {
 
   getTableByShortCode(code: string) {
     let foundMyTable = false;
-    this.returnAllOpenedTableFamily().take(1).subscribe(tablesFamily => {
+    this.returnAllOpenedTableFamily().then(tFamily => {
+      let tablesFamily:any = tFamily;
       let length = tablesFamily.length;
       if (tablesFamily && tablesFamily != null) {
         for (let i = 0; i < length; i++) {
@@ -286,13 +287,19 @@ export class TableProvider {
 
 
   private returnAllOpenedTableFamily() {
-    this.tableFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
-      ref => ref.where('closed', '==', false));
-    return this.tableFamilyCollection.snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as TableOpeningFamily;
-        const id = a.payload.doc.id;
-        return { id, ...data };
+    let tf;
+    let tfs = [];
+    const db = firebase.firestore();
+    const collection = db.collection('tableOpeningFamily');
+    let query = collection.where('closed', '==', false);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          tf = doc.data();
+          tf.id = doc.id;
+          tfs.push(tf);
+        });
+        resolve(tfs);
       });
     });
   }
@@ -357,6 +364,7 @@ export class TableProvider {
           if (tableOpening.closed) {
             this.id = "";
             this.updateCurrentFamily("");
+            this.setCurrentTableOpeningFamily(null);
             tableFamiliArray[0].activeGuestQuantity--;
             if (!tableFamiliArray[0].activityLog) {
               tableFamiliArray[0].activityLog = new Array<ActivityLog>();
@@ -397,7 +405,7 @@ export class TableProvider {
             tableFamiliArray[0].closedAt = closedAt;
             tableFamiliArray[0].closed = closed;
             this.setTableFree(store, tableFamiliArray[0].tableNumberId);
-          } else {
+          } else if(!tableOpening.closed) {
             this.setCurrentTableOpeningFamily(tableFamiliArray[0]);
           }
           tableFamiliArray[0].updatedAt = Date.now();

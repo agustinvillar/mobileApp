@@ -8,34 +8,41 @@ page-landing,
 }
 
 .icono {
-  font-size: 50px;
+  font-size: 12vw;
   background-color: #f14c13;
-  width: 60px;
-  height: 60px;
-  border-radius: 50px;
+  width: 15vw;
+  height: 15vw;
+  border-radius: 50vw;
   text-align: center;
   color: white;
-  padding: 5px;
+  padding: 2vw;
 }
 
 .fab-ios {
   background-color: transparent;
 }
 
-.card-content-ios {
-  padding: 13px 16px;
-}
-
 .title {
-  font-size: 18px;
+  font-size: 5vw;
   font-weight: bold;
   margin: 0px 0px;
 }
 
 .subTitle {
-  font-size: 13px;
+  font-size: 3.1vw;
 }
 
 .card {
   border-radius: 10px;
+  min-height:calc(90% / 3);
+  max-height:calc(100% / 4);
+}
+.cards{
+  max-height:55%;
+  margin-top:50%;
+  bottom:0%;
+  margin-bottom:0px;
+}
+.titleContainer{
+  margin-left:15px;
 }
