@@ -185,7 +185,7 @@ export class MyApp {
                   this.logout();
                 }
               }else{
-                if(this.firstLoad){
+        
                   if(user.morose){
                     this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
                   }
@@ -195,7 +195,7 @@ export class MyApp {
                   this.userProvider.setCurrentUser(user);
                   this.nav.setRoot(LandingPage);
                   this.firstLoad = false;
-                }
+
               }
               if (user.notificationsEnabled) {
                 this.subNoti();
