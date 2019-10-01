@@ -56,10 +56,8 @@ export class CloseTableCheckoutPage {
               this.debt = this.navParasm.get('morose');
               if(this.debt){
                 this.tableOpening = this.debt.tableOp;
-                console.log("to",this.tableOpening);
                 this.storeProvider.get(this.tableOpening.storeId).take(1).subscribe(sto => {
                   this.store = sto;
-                  console.log("store",this.store);
                 });
                 this.debtSwal();
               }else{
