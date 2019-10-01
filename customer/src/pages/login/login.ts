@@ -53,7 +53,13 @@ export class LoginPage {
       } else if (user.userExists) {
         this.loginProvider.setAuthToken(user.data);
         this.loginProvider.getUser().then(u => {
-          this.userProvider.login(u.email, u.pass);
+          console.log(u);
+          this.userProvider.login(u.email, u.pass).then(() => {
+
+          }).catch(error => {
+            console.log(error);
+
+          });
         });
       }
     }).catch(error => {

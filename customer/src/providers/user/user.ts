@@ -37,7 +37,7 @@ export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
   private currentUser: User;
-  private loggedIn:boolean;
+  private loggedIn: boolean;
   public hasTakeAwayOpened: boolean;
   public takeAway: boolean;
   public navigation: ViewTypes;
@@ -54,28 +54,28 @@ export class UserProvider {
     this.users = this.userCollection.valueChanges();
   }
 
-  setNavigation(ViewTypes){
+  setNavigation(ViewTypes) {
     this.navigation = ViewTypes;
   }
 
-  getNavigation(){
+  getNavigation() {
     return this.navigation;
   }
   // login by email and pw
   login(email, password) {
-    return Observable.create(observer => {
+    return new Promise<any>((resolve, reject) => {
       this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
-        observer.next();
+        resolve();
       }).catch(error => {
-        observer.error(error);
+        reject(error);
       });
     });
   }
-  isLoggedIn(){
+  isLoggedIn() {
     return this.loggedIn;
   }
 
-  setLoggedIn(){
+  setLoggedIn() {
     this.loggedIn = true;
   }
 
@@ -117,7 +117,7 @@ export class UserProvider {
           this.add(authData.uid, {
             email: authData.email,
             name: name,
-            lastName : lastName,
+            lastName: lastName,
             phone: phone,
             photoUrl: DEFAULT_AVATAR,
             firstLogin: true,
@@ -158,33 +158,33 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update(user);
   }
 
-  updateTableOpened(user:User){
+  updateTableOpened(user: User) {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      hasTableOpened:user.hasTableOpened,
+      hasTableOpened: user.hasTableOpened,
     });
   }
 
   updateFavs(user: User) {
     this.currentUser = user;
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      favorites:user.favorites,
+      favorites: user.favorites,
     });
   }
 
   updateOfferCupons(user: User) {
     this.currentUser = user;
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      offerCupons:user.offerCupons,
+      offerCupons: user.offerCupons,
     });
   }
 
 
-  
-  
+
+
 
   solveDebt(user: User) {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      morose:false,
+      morose: false,
       // debt:null,
     });
   }
