@@ -96,8 +96,8 @@ export class SettingPage {
       title: '<strong>Cambios Guardados</strong>',
       type: 'info',
       html:''+
-      '<div class="swalButtonContainer" style="margin-top: 1px; margin-left: -30px; margin-right: -30px;"><button id="btnKeepChanging" type="button" role="button"" class="customSwalBtnRed">' + 'OK' + '</button>' +
-      '<div class="swalButtonContainer" style="margin-bottom: -20px;"><button id="btnAcceptChanges" type="button" role="button"" class="customSwalBtnRed">' + 'Inicio' + '</button>',
+      '<div class="swalButtonContainer" style="margin-top: 1px; margin-left: -30px; margin-right: -30px;"><button id="btnKeepChanging" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'OK' + '</button>' +
+      '<div class="swalButtonContainer" style="margin-bottom: -20px;"><button id="btnAcceptChanges" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Inicio' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
       customClass: 'customSwal',
@@ -130,7 +130,7 @@ export class SettingPage {
     })
     loading.present();
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('avatar')).files[0]]) {
-      if(selectedFile.name.endsWith(".jpg") || (selectedFile.name.endsWith(".png"))){
+      if(selectedFile.name.endsWith(".jpg") || (selectedFile.name.endsWith(".png")) || (selectedFile.name.endsWith(".jpeg"))){
       let path = '/users/' + Date.now() + `${selectedFile.name}`;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {

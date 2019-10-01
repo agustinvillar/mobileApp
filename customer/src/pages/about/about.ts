@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, Events } from 'ionic-angular';
+import { Navbar, Events, ModalController } from 'ionic-angular';
 import { NavController,NavParams, AlertController, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
-import { UserProvider } from "../../providers/user/user";
+import { UserProvider, ViewTypes } from "../../providers/user/user";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { MapPage } from '../map/map';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
@@ -14,7 +14,9 @@ import { Geolocation} from '@ionic-native/geolocation';
 import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
 declare let swal: any;
+import * as moment from 'moment';
 import { Store } from '../../models/store';
+import { PromotionmodalPage } from '../promotionmodal/promotionmodal';
 declare var google: any;
 
 
@@ -30,6 +32,7 @@ export class AboutPage {
   store: Store;
   cart: Cart;
   isOpen : boolean = true;
+  today: string;
   canIopen: boolean = false;
   hideElLugar : boolean = true;
   hideFoods: boolean = true;
@@ -39,14 +42,16 @@ export class AboutPage {
   isTakeAwayOpen:boolean = true;
 
   openText: string;
+  navigation:number = 0;
 
   public map: any;
   
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,
     public alertCtrl: AlertController,private geolocation: Geolocation, 
     public cartProvider: CartProvider, public userProvider: UserProvider
-    ,public commonCodeProvider:CommonCodeProvider, private events:Events) {
+    ,public commonCodeProvider:CommonCodeProvider, private events:Events, public modalCtrl: ModalController) {
       this.store = this.navParams.get('store');
+      this.today = moment(moment.now()).format("DD [de] MMM");
       this.events.subscribe("restoUpdate", (res)=> {
         if(res.id == this.store.id){
           this.store = res; 
@@ -54,6 +59,7 @@ export class AboutPage {
           this.checkIfItsEditing(this.store);
         }
       });
+      this.applyNavigation();
 
       this.user = this.navParams.get('user');
       if (this.user == null || this.user == undefined){
@@ -65,6 +71,22 @@ export class AboutPage {
     
     ionViewWillLeave(){
       this.events.unsubscribe("restoUpdate");
+    }
+    applyNavigation(){
+      switch (this.userProvider.getNavigation()) {
+        case ViewTypes.BOOKING: {
+          this.navigation = 0
+          break;
+        }
+        case ViewTypes.EAT_IN_RESTAURANT: {
+          this.navigation = 1
+          break;
+        }
+        case ViewTypes.TAKE_AWAY: {
+          this.navigation = 2
+          break;
+        }
+      }
     }
 
     storeChecks(){
@@ -120,7 +142,7 @@ export class AboutPage {
       this.user.favorites.push(this.store.id);
     }
     this.store.isFav = !this.store.isFav;
-    this.userProvider.update(this.user);
+    this.userProvider.updateFavs(this.user);
   }
 
   ionViewDidLoad() {
@@ -188,8 +210,8 @@ giveOptions(store){
     type: 'info',
     title: 'Próximo a '+store.name,
     html: 'Deseas abrir una mesa ahora? '+
-    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Reservar' + '</button>' +
-    '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Abrir ahora' + '</button><br></div>',
+    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Reservar' + '</button>' +
+    '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Abrir ahora' + '</button><br></div>',
     showCancelButton: false,
     showConfirmButton: false,
   });
@@ -204,12 +226,6 @@ giveOptions(store){
     this.createBooking(store);
   });
 }
-
-
-
-
-
-
 
   openTable(store) {
     if(this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store)){
@@ -329,5 +345,9 @@ giveOptions(store){
 
       showServices(){
         this.hideServices = !this.hideServices;
+      }
+      showPromotionModal(promotion){
+        let modal = this.modalCtrl.create(PromotionmodalPage, {promotion: promotion}, {cssClass:'promotionModal'});
+        modal.present();
       }
 }

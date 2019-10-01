@@ -1,14 +1,18 @@
+import { SettingPage } from './../setting/setting';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController } from 'ionic-angular';
-import { HomePage } from "../home/home";
+import { NavController, AlertController, NavParams, LoadingController } from 'ionic-angular';
 import { User } from "../../models/user";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { PaymentProvider } from '../../providers/payment/payment';
 import { BrMaskerIonicServices3 } from 'brmasker-ionic-3';
 import { TableProvider } from '../../providers/table/table';
 import { UserProvider } from '../../providers/user/user';
+import { HomePage } from '../home/home';
+declare var Mercadopago: any;
 
 
 @Component({
@@ -30,32 +34,49 @@ export class CreditCardAddPage {
   cardCCV: number;
   isFlipped: boolean = false;
   creditCardForm: FormGroup;
+  ht: any;
+  documents: any;
+  payment_methods: any;
+  payment_method: any;
+  public_key: string = "TEST-4f5965c0-d208-478d-ba3d-8d2d858afecc";
+  month: number;
+  year: number;
+  docType: any;
+  docNumber: string;
 
-  constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-    public userProvider: UserProvider, public tableProvider: TableProvider, public formBuilder: FormBuilder,
-    public brMasker: BrMaskerIonicServices3, public alertCtrl : AlertController) {
+  constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
+    public tableProvider: TableProvider, public formBuilder: FormBuilder,
+    public brMasker: BrMaskerIonicServices3, public alertCtrl: AlertController, public http: HttpClient,
+    public payment: PaymentProvider, public loadingCtrl: LoadingController) {
 
     this.tableOpening = this.navParasm.get('tableOpening');
     this.store = this.navParasm.get('store');
 
     let ccvPattern: RegExp = /^[0-9]{3,4}$/;
-    let cardNumberPattern : RegExp = /^[0-9]{1,19}$/;
-    let expiresPattern : RegExp = /^(0?[1-9]|1[012])\/[0-9]{2}$/;
-    let cardOwnerPattern :RegExp = /^[a-zA-Z ]+$/;
+    let cardNumberPattern: RegExp = /^[0-9]{1,19}$/;
+    let expiresPattern: RegExp = /^(0?[1-9]|1[012])\/[0-9]{2}$/;
+    let cardOwnerPattern: RegExp = /^[a-zA-Z ]+$/;
+    let onlyNumbers: RegExp = /^[0-9]+$/;
 
     this.creditCardForm = formBuilder.group({
       cardNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(cardNumberPattern), this.isCardNumberOk()])),
       cardOwner: new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(30), Validators.pattern(cardOwnerPattern)])),
       cardExpires: new FormControl('', Validators.compose([Validators.required, Validators.pattern(expiresPattern), this.isYearOfExpiredOk()])),
-      cardCCV: new FormControl('', Validators.compose([Validators.required, Validators.pattern(ccvPattern)]))
-
+      cardCCV: new FormControl('', Validators.compose([Validators.required, Validators.pattern(ccvPattern)])),
+      documentType: new FormControl('', Validators.compose([Validators.required])),
+      docNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(onlyNumbers)]))
     });
+    this.initializeItems();
     // this.user = userProvider.getCurrentUser();
     // this.user.hasTableOpened = false;
     // this.calculateTotalToPay();
     //
     // userProvider.update(this.user);
     // tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
+  }
+  initializeItems() {
+    this.getIdentificationsTypes();
+    this.payment_methods = [];
   }
   //algorith that checks if is a valid credit card.
   isLuhnAlgorithm(creditCard) {
@@ -146,9 +167,17 @@ export class CreditCardAddPage {
       this.cardOwner = controls.cardOwner.value;
       this.cardCCV = controls.cardCCV.value;
       this.cardExpires = controls.cardExpires.value;
+      this.month = parseInt(this.cardExpires.substr(0, 2));
+      this.year = parseInt(this.cardExpires.substr(3, 5)) + 2000;
+      this.docType = controls.documentType.value.id;
+      this.docNumber = controls.docNumber.value;
     }
     else if (!controls.cardNumber.valid)
       throw "Tarjeta de crédito no es válida";
+    else if (!controls.documentType.valid)
+      throw "Seleccione tipo de documento";
+    else if (!controls.docNumber.valid)
+      throw "Ingrese número de documento";
     else if (!controls.cardOwner.valid) {
       if (controls.cardOwner.hasError('required'))
         throw "Nombre es requerido.";
@@ -160,7 +189,7 @@ export class CreditCardAddPage {
         throw "Nombre debe tener solo letras.";
     }
     else if (!controls.cardExpires.valid)
-    throw "Fecha vencimiento no es válida";
+      throw "Fecha vencimiento no es válida";
     else if (!controls.cardCCV.valid)
       throw "Codigo de seguridad no es válido";
   }
@@ -197,8 +226,22 @@ export class CreditCardAddPage {
       this.changeSide();
     }
   }
+  getIdentificationsTypes() {
+    this.documents = [];
+    let url = 'https://api.mercadopago.com/v1/identification_types';
+    let queryParam = { public_key: this.public_key };
+
+    //Make the API call to get the documents type
+    this.http.get(url, { params: queryParam })
+      .subscribe(documents => { this.documents = documents },
+        error => { });
+  }
 
   handleSubmit() {
+    let loading = this.loadingCtrl.create({
+      content: 'Agregando tarjeta ...'
+    });
+    loading.present();
     try {
       this.validateForm();
     } catch (error) {
@@ -206,11 +249,55 @@ export class CreditCardAddPage {
         message: error,
         buttons: ['OK']
       });
+      loading.dismiss();
       return alert.present();
     }
+    let form = document.querySelector('#pay');
 
-    //At this point is all OK
+    Mercadopago.setPublishableKey(this.public_key);
 
+    setTimeout(function () {
+      Mercadopago.createToken(form, function (status, response) {
+        this.payment.addCreditCard(status, response).then(function (status) {
+          loading.dismiss();
+          let alert = this.alertCtrl.create({
+            header: status == 200 ? "OK" : "Opss",
+            message: status == 200 ? "Tarjeta creada correctamente" : "Ocurrió un error, intentalo nuevamente",
+            enableBackdropDismiss: false,
+            buttons: [{
+              text: "OK",
+              handler: () => {
+                this.nav.setRoot(SettingPage);
+              }
+            }]
+          });
+          alert.present();
+        }.bind(this));
+      }.bind(this));
+    }.bind(this), 1000);
+  }
+  setPaymentMethodInfo(status, response) {
+    if (status >= 200 && status < 400)
+      this.payment_methods = response;
+    if (this.payment_methods && this.payment_methods.length == 1)
+      this.payment_method = this.payment_methods[0].id;
+  }
+  getPaymentMethod(bin) {
+    Mercadopago.setPublishableKey(this.public_key);
+    Mercadopago.getPaymentMethod({
+      "bin": bin
+    }, this.setPaymentMethodInfo.bind(this));
+  }
+  handleCardNumber() {
+    let cardNumber = this.creditCardForm.controls.cardNumber.value;
+    if (cardNumber.length == 6)
+      this.getPaymentMethod(cardNumber);
+    else if (cardNumber.length < 6)
+      this.payment_methods = [];
+  }
+  docTypeChange() {
+    let doctype = this.creditCardForm.controls.documentType.value.id;
+    document.getElementById('docType').innerHTML = `<option value='${doctype}' selected='selected'>${doctype}</option>`;;
   }
 
 }

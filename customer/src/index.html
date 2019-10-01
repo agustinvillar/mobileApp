@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
-  <title>Morfi</title>
+  <title>Menoo</title>
   <meta name="viewport"
         content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="format-detection" content="telephone=no">
@@ -26,6 +26,8 @@
 <!-- import polyfill -->
 <script src="https://cdn.polyfill.io/v2/polyfill.min.js?features=Intl.~locale.en"></script>
 
+<script src="https://secure.mlstatic.com/sdk/javascript/v1/mercadopago.js"></script>
+
 <!-- The polyfills js is generated during the build process -->
 <script src="build/polyfills.js"></script>
 
@@ -36,6 +38,21 @@
 
 <!-- The bundle js is generated during the build process -->
 <script src="build/main.js"></script>
+
+<script src="https://code.jquery.com/jquery-3.3.1.min.js" integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+<script>
+    var target = $('#iso-animation');
+$(document).ready(function(){
+  // Animo el logo cuando esté cargado
+  target.addClass('animate');
+
+  // Este timeout es temporal.
+  // Deberían ponerle la clase .scale-out una vez que esté cargada la app.
+  setTimeout(function(){
+      target.addClass('scale-out');
+  }, 3000)
+})
+</script>
 
 <!-- <script src="https://unpkg.com/card@2.3.0/dist/card.js"></script> -->
 

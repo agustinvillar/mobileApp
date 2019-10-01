@@ -123,7 +123,6 @@ export class CartProvider {
         }
       }
     }
-
     this.calculateCart();
     this.save();
   }

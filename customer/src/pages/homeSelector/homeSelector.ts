@@ -1,3 +1,4 @@
+import { LandingPage } from './../landing/landing';
 import { Component,ViewChild  } from '@angular/core';
 import { NavController,Slides  } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
@@ -107,7 +108,7 @@ export class HomeSelectorPage {
     title: '<strong>Reservar Plato</strong>',
     type: 'info',
     html:
-      'En Morfi podes reservar un plato siempre que tengas una reserva, de manera que tu plato estará pronto al momento que llegues al restaurante.',
+      'En Menoo podes reservar un plato siempre que tengas una reserva, de manera que tu plato estará pronto al momento que llegues al restaurante.',
     showCloseButton: true,
     focusConfirm: false,
     confirmButtonText:
@@ -131,6 +132,6 @@ export class HomeSelectorPage {
   }
 
   goHome(){
-    this.nav.setRoot(HomePage);
+    this.nav.setRoot(LandingPage);
   }
 }

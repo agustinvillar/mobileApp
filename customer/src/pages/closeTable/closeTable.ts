@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams } from 'ionic-angular';
-import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
 import Swal from 'sweetalert2'
+import { LandingPage } from '../landing/landing';
 
 
 @Component({
@@ -30,13 +30,6 @@ export class CloseTablePage {
               if (this.consumption && this.tableOpening.payMethod === 'efectivo'){
                 this.paymentIsCredit = false;
               }
-
-              // this.user = userProvider.getCurrentUser();
-              // this.user.hasTableOpened = false;
-              // this.calculateTotalToPay();
-              //
-              // userProvider.update(this.user);
-              // tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
   }
 
   calculateTotalToPay(){
@@ -55,10 +48,10 @@ export class CloseTablePage {
   backToStart(){
     Swal({
       type: 'success',
-      title: 'Gracias por usar Morfi!',
+      title: 'Gracias por usar Menoo!',
       showConfirmButton: false,
       timer: 1200
     });
-    this.nav.setRoot(HomePage);
+    this.nav.setRoot(LandingPage);
   }
 }

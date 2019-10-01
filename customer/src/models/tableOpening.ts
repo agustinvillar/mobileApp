@@ -4,12 +4,13 @@ import { Extra } from "./extra";
 
 export class TableOpening {
   id?: string;
-  userId: string;
-  bookingId: string;
-  storeId: string;
+  userId?: string;
+  bookingId?: string;
+  storeId?: string;
   userName?:string;
   tableOpeningFamilyId?:string;
   tableNumber?: number;
+  tableCapacity?:number;
   guestQuantity?: number;
   bookingObservations?:string
   createdAt?: number;
@@ -25,5 +26,5 @@ export class TableOpening {
   extras?: Array<Extra>;
   payMethod?: string;
   culteryPricePerHead?:number;
-  storeLogoImage: string;
+  storeLogoImage?: string;
 }
