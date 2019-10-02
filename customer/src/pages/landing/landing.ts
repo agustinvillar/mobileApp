@@ -223,7 +223,6 @@ export class LandingPage {
               tableOpening.totalToPay = 0;
               this.tableProvider.registerTableOpening(store, tableOpening)
                 .then((res) => {
-                  debugger;
                   this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
                 }).then((res) => {
                   this.navCtrl.setRoot(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
