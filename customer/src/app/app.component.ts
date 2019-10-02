@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController, IonicApp } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -34,6 +34,7 @@ import { NotificationProvider } from '../providers/notification/notification';
 
 import * as firebase from 'firebase';
 import { timeInterval } from 'rxjs/operator/timeInterval';
+
 import { FirebaseDatabase } from '@firebase/database-types';
 import { providerDef } from '@angular/core/src/view';
 import { AngularFireAuth } from 'angularfire2/auth';
@@ -49,6 +50,10 @@ import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { HomePage } from '../pages/home/home';
 import { SplashPage } from '../pages/splash/splash';
 import { Geolocation } from '@ionic-native/geolocation';
+import { LocationerrorPage } from '../pages/locationerror/locationerror';
+import { Diagnostic } from 'ionic-native';
+import { OpenNativeSettings } from '@ionic-native/open-native-settings/ngx';
+
 // end import pages
 
 @Component({
@@ -129,7 +134,7 @@ export class MyApp {
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, 
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController) {
+    public modalCtrl: ModalController,public diagnostic: Diagnostic,  public openNativeSettings: OpenNativeSettings) {
     platform.ready().then(() => {
       this.setSubscriptions();
       statusBar.styleDefault();
@@ -152,10 +157,86 @@ export class MyApp {
               },err =>{
                 console.log("geolocation err",err);
               });
+              let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
+            if(isAuthorized == false){
+              Swal({
+                type: 'info',
+                title: 'Activar Localizacion',
+                html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.'+
+                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Activar Ubicación' + '</button>' +
+                '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancel' + '</button><br></div>',
+                showCancelButton: false,
+                showConfirmButton: false,
+                allowOutsideClick: false,
+              });
+              let btn = document.getElementById("btnGiveOptionsOk");
+              if(this.openNativeSettings){
+                console.log('esta activo');
+              }
+              btn.addEventListener("click", (e:Event) => {
+                this.openNativeSettings.open("application_details").then(res =>{
+                  console.log('opened settings');
+                },function(){
+                  console.log('fail');
+                });
+                Swal.close();
+              });
+              let btn2 = document.getElementById("btnGiveOptionsCancel");
+              btn2.addEventListener("click", (e:Event) => {
+                this.nav.setRoot(LocationerrorPage);
+                Swal.close();
+              });
+            }
+            else{
+              Swal.close();
+            } 
+          }
+              let errorcallBack = (e) => console.log('error',e);
+              Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+              platform.resume.subscribe(()=>{
+                let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
+                if(isAuthorized == false){
+                  Swal({
+                    type: 'info',
+                    title: 'Activar Localizacion',
+                    html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.'+
+                    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Activar Ubicación' + '</button>' +
+                    '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancel' + '</button><br></div>',
+                    showCancelButton: false,
+                    showConfirmButton: false,
+                    allowOutsideClick: false,
+                  });
+                  let btn = document.getElementById("btnGiveOptionsOk");
+                  if(this.openNativeSettings){
+                    console.log('esta activo');
+                  }
+                  btn.addEventListener("click", (e:Event) => {
+                    this.openNativeSettings.open("application_details").then(res =>{
+                      console.log('opened settings');
+                    },function(){
+                      console.log('fail');
+                    });
+                    Swal.close();
+                  });
+                  let btn2 = document.getElementById("btnGiveOptionsCancel");
+                  btn2.addEventListener("click", (e:Event) => {
+                    this.nav.setRoot(LocationerrorPage);
+                    Swal.close();
+                  });
+                }
+                else{
+                  Swal.close();
+                }
+               }
+                  let errorcallBack = (e) => console.log('error',e);
+                  Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+              });
+
               if(this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession){
                 console.log("Mi current session cambio y es?",  user.currentSession);
                 this.logout();
               }
+
               this.userProvider.setCurrentUser(user);
 
               this.menuCtrl.swipeEnable(!user.morose);
