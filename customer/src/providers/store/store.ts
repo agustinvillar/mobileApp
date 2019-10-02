@@ -187,6 +187,8 @@ export class StoreProvider {
   }
 
   findTableInStoreById(id: Number) {
+    console.log("find table by id",id);
+    console.log("currentTables",this.currentStore.tables);
     for (let table of this.currentStore.tables) {
       if (table.numberId == id) {
         return table;

@@ -107,17 +107,19 @@ export class LandingPage {
     this.events.subscribe('foundTableToOpenQR', (table) => {
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
-        this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
-        if (table.isBusy && this.tableOpeningFamily == null) {
-          Swal({
-            type: 'warning',
-            title: 'Mesa Abierta',
-            text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
-            showConfirmButton: true,
-          });
-        } else {
-          this.openTable(table);
+        this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
+        if(this.tableOpeningFamily){
+          this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
+          if (table.isBusy && this.tableOpeningFamily == null) {
+            Swal({
+              type: 'warning',
+              title: 'Mesa Abierta',
+              text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
+              showConfirmButton: true,
+            });
+          }
         }
+        this.openTable(table);
       } else {
         Swal({
           type: 'warning',

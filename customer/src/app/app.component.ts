@@ -229,7 +229,14 @@ export class MyApp {
                   let errorcallBack = (e) => console.log('error',e);
                   this.diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
               });
+
+              if(this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession){
+                console.log("Mi current session cambio y es?",  user.currentSession);
+                this.logout();
+              }
+
               this.userProvider.setCurrentUser(user);
+
               this.menuCtrl.swipeEnable(!user.morose);
               if (!this.userProvider.isLoggedIn()) {
                 try {
@@ -238,6 +245,10 @@ export class MyApp {
                   console.log('fire push erro= ' + error);
                 }
                 if (this.userProvider.isMailVerified()) {
+                  if(this.firstLoad){
+                    this.userProvider.registerCurrentSession();
+                    this.firstLoad = false;
+                  }
                   this.user = user;
                   user.emailVerified = true;
                   // this.userProvider.update(user);
@@ -263,16 +274,18 @@ export class MyApp {
                 }
               }else{
                 if(this.firstLoad){
-                  if(user.morose){
-                    this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
-                  }
-                  this.checkTableOpeningFamily();
-                  this.user = user;
-                  this.userProvider.setLoggedIn();
-                  this.userProvider.setCurrentUser(user);
-                  this.nav.setRoot(LandingPage);
+                  this.userProvider.registerCurrentSession();
                   this.firstLoad = false;
                 }
+                if(user.morose){
+                  this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                }
+                this.checkTableOpeningFamily();
+                this.user = user;
+                this.userProvider.setLoggedIn();
+                this.userProvider.setCurrentUser(user);
+                this.nav.setRoot(LandingPage);
+                this.firstLoad = false;
               }
               if (user.notificationsEnabled) {
                 this.subNoti();
@@ -281,8 +294,10 @@ export class MyApp {
               }
             } else {
               this.logout();
+              this.nav.setRoot(LoginPage);
             }
           });
+         
         } else {
           // no auth
           this.user = null;
@@ -361,8 +376,7 @@ export class MyApp {
 
       this.network.onConnect().subscribe((val) => {
         this.connected.next(true);
-        this.nav.setRoot(LandingPage);
-        // console.log("Network onConnect", val);
+
       });
       this.network.onchange().subscribe((val) => {
         // console.log("Network onchange", val);
@@ -488,12 +502,11 @@ export class MyApp {
 
   // subscribe for notifications
   subNoti() {
-
     // subscribe to notifications
     this.notiSubcriber = this.notificationUserProvider.getCurrent().subscribe(n => {
       let msg = "";
       let order = n.order;
-      if (order != undefined && !this.firstLoad && !(this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status)) {
+      if (order != undefined && !this.firstLoad && !(this.prevOrder && (this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status))) {
         if (order.status == "servido") {
           msg = "¡Tu pedido está pronto!!"
         } else if (order.status == "preparando") {

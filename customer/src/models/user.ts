@@ -19,6 +19,7 @@ export class User {
   notificationsEnabled?: boolean;
   emailVerified?: boolean;
   currentFamilyOpened?:string;
+  currentSession?:number;
   morose?:boolean;
   debt?:MoroseDebt;
   constructor() {
