@@ -52,7 +52,7 @@ import { SplashPage } from '../pages/splash/splash';
 import { Geolocation } from '@ionic-native/geolocation';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic } from 'ionic-native';
-import { OpenNativeSettings } from '@ionic-native/open-native-settings/ngx';
+import { OpenNativeSettings } from '@ionic-native/open-native-settings';
 
 // end import pages
 
