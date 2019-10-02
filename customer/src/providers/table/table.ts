@@ -153,6 +153,7 @@ export class TableProvider {
     let codeDecodedArray = codeDecoded.split("_");
     let storeId = "";
     if (codeDecodedArray[2]=="true") {
+      this.id = codeDecodedArray[0];
       this.getTableFamilyFromId(codeDecodedArray[0]).take(1).subscribe(res => {
         this.getTableByCode(Number(codeDecodedArray[1]), res.storeId, res);
       });
@@ -170,6 +171,7 @@ export class TableProvider {
         for (let i = 0; i < length; i++) {
           if (tablesFamily[i].shortCode == code) {
             foundMyTable = true;
+            this.id = tablesFamily[i].id;
             this.getTableByCode(tablesFamily[i].tableNumberId, tablesFamily[i].storeId, tablesFamily[i]);
           }
           if (i == length - 1 && !foundMyTable) {

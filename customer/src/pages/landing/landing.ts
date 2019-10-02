@@ -107,6 +107,7 @@ export class LandingPage {
     this.events.subscribe('foundTableToOpenQR', (table) => {
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+        this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
         if(this.tableOpeningFamily){
           this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
           if (table.isBusy && this.tableOpeningFamily == null) {
@@ -148,7 +149,6 @@ export class LandingPage {
           }
           this.barcodeScanner.scan().then(barcodeData => {
             if(barcodeData.text){
-              console.log(barcodeData.text);
               this.tableProvider.getTableByQRCode(barcodeData.text);
             }else{
               Swal({
@@ -223,6 +223,7 @@ export class LandingPage {
               tableOpening.totalToPay = 0;
               this.tableProvider.registerTableOpening(store, tableOpening)
                 .then((res) => {
+                  debugger;
                   this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
                 }).then((res) => {
                   this.navCtrl.setRoot(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
