@@ -275,9 +275,7 @@ export const firebaseConfig = {
   providers: [
     StatusBar,
     SplashScreen,
-    Diagnostic,
     Network,
-    OpenNativeSettings,
     NewCategoryProvider,
     CategoryProvider,
     CategoryStoreProvider,
@@ -285,7 +283,6 @@ export const firebaseConfig = {
     OrderProvider,
     BookingProvider,
     OfferCuponProvider,
-    OpenNativeSettings,
     TableProvider,
     MessagingProvider,
     StoreProvider,
