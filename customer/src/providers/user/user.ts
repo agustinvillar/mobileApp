@@ -156,6 +156,13 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update(user);
   }
 
+  updateCurrentSession(user) {
+    this.currentUser = user;
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      currentSession:user.currentSession,
+    });
+  }
+
   updateTableOpened(user:User){
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       hasTableOpened:user.hasTableOpened,
@@ -218,6 +225,24 @@ export class UserProvider {
     this.notificationProvider.destroy();
     this.bookingProvider.destroy();
   }
+
+  registerCurrentSession(){
+    this.currentUser.currentSession = Date.now();
+    console.log("Mi current session es",  this.currentUser.currentSession);
+    this.updateCurrentSession(this.currentUser);
+  }
+
+
+  logOutIfNewSession(){
+    this.getCurrent().subscribe(user => {
+      debugger;
+      if(this.currentUser.currentSession != user.currentSession){
+        console.log("Mi current session cambio y es?",  user.currentSession);
+        this.logout();
+      }
+    });
+  }
+
 
   // login with facebook
   loginWithFacebook() {
