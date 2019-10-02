@@ -6,13 +6,15 @@ import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { HttpClient } from '@angular/common/http';
+import { LogProvider } from '../log/log';
+import { UserProvider } from '../user/user';
 
 @Injectable()
 export class PaymentProvider {
   private userId: string;
   private paymentCollection: AngularFirestoreCollection<Payment>;
 
-  constructor(public afs: AngularFirestore, public http: HttpClient) { }
+  constructor(public afs: AngularFirestore, public http: HttpClient,public logProvider:LogProvider, public userProvider:UserProvider) { }
 
   init(userId) {
     this.userId = userId;
@@ -46,7 +48,13 @@ export class PaymentProvider {
       type: "tableOpening"
     })
       .catch((err) => {
-        console.log(err.message);
+        this.logProvider.addError({
+          error:err,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"payment",
+          function:"add",
+          object:null,
+        });
       });
   }
 

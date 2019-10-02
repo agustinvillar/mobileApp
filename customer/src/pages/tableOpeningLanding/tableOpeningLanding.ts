@@ -21,6 +21,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { ModalGuestsPage } from '../modalGuests/modalGuests';
 import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
+import { LogProvider } from '../../providers/log/log';
 declare let swal: any;
 
 
@@ -55,7 +56,7 @@ export class TableOpeningLandingPage {
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events,
     public storeProvider: StoreProvider, public toastCtrl: ToastController
-    , public loadingCtrl: LoadingController, public bookingProvider: BookingProvider) {
+    , public loadingCtrl: LoadingController, public bookingProvider: BookingProvider,public logProvider:LogProvider) {
 
     this.tableOpened = this.navParasm.get('tableOpening');
     this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
@@ -304,7 +305,13 @@ export class TableOpeningLandingPage {
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })
       })
       .catch((err) => {
-        console.log(err.message); // something bad happened
+        this.logProvider.addError({
+          error:err,
+          userId:this.user.id,
+          page:"tableOpeningLanding",
+          function:"closeTableWithOutOrders",
+          object:null,
+        });
       });
   }
 
