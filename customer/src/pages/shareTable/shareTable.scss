@@ -5,8 +5,18 @@
 .shareCard{
     text-align:center; 
     height:fit-content;
-    min-height: 100%;
+    min-height: 50%;
     border-radius: 10%;
+}
+
+.infoCard{
+    height:fit-content;
+    min-height: 20%;
+    border-radius: 5%;
+}
+.infoCenter{
+    text-align:center; 
+    padding:3%;
 }
 
 .iconShare {
