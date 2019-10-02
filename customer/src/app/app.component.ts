@@ -160,7 +160,7 @@ export class MyApp {
               Swal({
                 type: 'info',
                 title: 'Activar Localizacion',
-                html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación'+
+                html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.'+
                 '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Activar Ubicación' + '</button>' +
                 '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancel' + '</button><br></div>',
                 showCancelButton: false,
@@ -197,7 +197,7 @@ export class MyApp {
                   Swal({
                     type: 'info',
                     title: 'Activar Localizacion',
-                    html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación'+
+                    html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.'+
                     '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Activar Ubicación' + '</button>' +
                     '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancel' + '</button><br></div>',
                     showCancelButton: false,
