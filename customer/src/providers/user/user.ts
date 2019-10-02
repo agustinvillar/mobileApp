@@ -86,8 +86,9 @@ export class UserProvider {
   }
 
   logout() {
+    this.currentUser = null;
     this.destroyProviders();
-    this.loggedIn = true;
+    this.loggedIn = false;
     return this.afAuth.auth.signOut();
   }
 

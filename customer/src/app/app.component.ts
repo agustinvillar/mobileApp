@@ -139,7 +139,9 @@ export class MyApp {
       this.isShowing = false;
       this.firstLoad = true;
       afAuth.authState.subscribe(authData => {
+        debugger;
         // if user logged in
+        console.log("Im in components");
         if (authData) {
           // set provider init data
           this.userProvider.initProviders(authData);
@@ -155,6 +157,7 @@ export class MyApp {
               this.userProvider.setCurrentUser(user);
               this.menuCtrl.swipeEnable(!user.morose);
               if (!this.userProvider.isLoggedIn()) {
+                debugger;
                 try {
                   this.msgService.initializeFirebase(user.id);
                 } catch (error) {
@@ -185,17 +188,15 @@ export class MyApp {
                   this.logout();
                 }
               }else{
-                if(this.firstLoad){
-                  if(user.morose){
-                    this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
-                  }
-                  this.checkTableOpeningFamily();
-                  this.user = user;
-                  this.userProvider.setLoggedIn();
-                  this.userProvider.setCurrentUser(user);
-                  this.nav.setRoot(LandingPage);
-                  this.firstLoad = false;
+                if(user.morose){
+                  this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
                 }
+                this.checkTableOpeningFamily();
+                this.user = user;
+                this.userProvider.setLoggedIn();
+                this.userProvider.setCurrentUser(user);
+                this.nav.setRoot(LandingPage);
+                this.firstLoad = false;
               }
               if (user.notificationsEnabled) {
                 this.subNoti();
@@ -204,6 +205,7 @@ export class MyApp {
               }
             } else {
               this.logout();
+              this.nav.setRoot(LoginPage);
             }
           });
         } else {
@@ -284,8 +286,7 @@ export class MyApp {
 
       this.network.onConnect().subscribe((val) => {
         this.connected.next(true);
-        this.nav.setRoot(LandingPage);
-        // console.log("Network onConnect", val);
+
       });
       this.network.onchange().subscribe((val) => {
         // console.log("Network onchange", val);
