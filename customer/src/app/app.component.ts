@@ -53,6 +53,7 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic } from 'ionic-native';
 import { OpenNativeSettings } from '@ionic-native/open-native-settings/ngx';
+import { LogProvider } from '../providers/log/log';
 
 // end import pages
 
@@ -134,7 +135,8 @@ export class MyApp {
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, 
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController,public diagnostic: Diagnostic,  public openNativeSettings: OpenNativeSettings) {
+    public modalCtrl: ModalController,public diagnostic: Diagnostic, public openNativeSettings: OpenNativeSettings,
+    public logProvider: LogProvider) {
     platform.ready().then(() => {
       this.setSubscriptions();
       statusBar.styleDefault();
@@ -155,7 +157,13 @@ export class MyApp {
                 user.lat = resp.coords.latitude;
                 user.long = resp.coords.longitude;
               },err =>{
-                console.log("geolocation err",err);
+                this.logProvider.addError({
+                  error:err,
+                  userId:user.id,
+                  page:"app components",
+                  function:"constructor 159",
+                  object:null,
+                });
               });
               let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
             if(isAuthorized == false){
@@ -171,13 +179,19 @@ export class MyApp {
               });
               let btn = document.getElementById("btnGiveOptionsOk");
               if(this.openNativeSettings){
-                console.log('esta activo');
+             
               }
               btn.addEventListener("click", (e:Event) => {
                 this.openNativeSettings.open("application_details").then(res =>{
-                  console.log('opened settings');
+               
                 },function(){
-                  console.log('fail');
+                  this.logProvider.addError({
+                    error:"failed to open native settings",
+                    userId:user.id,
+                    page:"app components",
+                    function:"constructor 187",
+                    object:null,
+                  });
                 });
                 Swal.close();
               });
@@ -192,7 +206,15 @@ export class MyApp {
             } 
           }
               let errorcallBack = (e) => console.log('error',e);
-              Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+              Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack=>{
+                this.logProvider.addError({
+                  error:errorcallBack,
+                  userId:this.user.id,
+                  page:"app components",
+                  function:"constructor 210",
+                  object:null,
+                });
+              });
               platform.resume.subscribe(()=>{
                 let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
                 if(isAuthorized == false){
@@ -208,13 +230,17 @@ export class MyApp {
                   });
                   let btn = document.getElementById("btnGiveOptionsOk");
                   if(this.openNativeSettings){
-                    console.log('esta activo');
                   }
                   btn.addEventListener("click", (e:Event) => {
                     this.openNativeSettings.open("application_details").then(res =>{
-                      console.log('opened settings');
                     },function(){
-                      console.log('fail');
+                      this.logProvider.addError({
+                        error:"failed to open native settings",
+                        userId:user.id,
+                        page:"app components",
+                        function:"constructor 231",
+                        object:null,
+                      });
                     });
                     Swal.close();
                   });
@@ -229,11 +255,18 @@ export class MyApp {
                 }
                }
                   let errorcallBack = (e) => console.log('error',e);
-                  Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+                  Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack=>{
+                    this.logProvider.addError({
+                      error:errorcallBack,
+                      userId:this.user.id,
+                      page:"app components",
+                      function:"constructor 260",
+                      object:null,
+                    });
+                  });
               });
 
               if(this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession){
-                console.log("Mi current session cambio y es?",  user.currentSession);
                 this.logout();
               }
 
@@ -244,7 +277,13 @@ export class MyApp {
                 try {
                   this.msgService.initializeFirebase(user.id);
                 } catch (error) {
-                  console.log('fire push erro= ' + error);
+                  this.logProvider.addError({
+                    error:error,
+                    userId:user.id,
+                    page:"app components",
+                    function:"constructor 261",
+                    object:null,
+                  });
                 }
                 if (this.userProvider.isMailVerified()) {
                   if(this.firstLoad){
@@ -426,7 +465,13 @@ export class MyApp {
         this.subscribeToPushNotifications();
       })
       .catch((error) => {
-        this.firebase.logError(error);
+        this.logProvider.addError({
+          error:error,
+          userId:this.user.id,
+          page:"app components",
+          function:"initializeFirebaseIOS",
+          object:null,
+        });
       });
   }
 

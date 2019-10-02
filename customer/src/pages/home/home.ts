@@ -36,6 +36,7 @@ import { ModalOrderPage } from '../modal-order/modal-order';
 import { ItemProvider } from '../../providers/item/item';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Bookings } from '../../models/bookings';
+import { LogProvider } from '../../providers/log/log';
 
 
 @Component({
@@ -158,7 +159,7 @@ export class HomePage {
     public tableProvider: TableProvider, public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
     private barcodeScanner: BarcodeScanner, public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public takeAwayProvider: TakeAwayOpeningProvider,
     public orderProvider: OrderProvider, public afs: AngularFirestore, public menuCtrl: MenuController,
-    public itemProvider: ItemProvider, public bookingProvider: BookingProvider) {
+    public itemProvider: ItemProvider, public bookingProvider: BookingProvider, logProvider:LogProvider) {
     let loading = this.loadingCtrl.create({
       content: 'Cargando usuario ...'
     });
@@ -255,7 +256,13 @@ export class HomePage {
                 this.nav.setRoot(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
               })
               .catch((err) => {
-                console.log(err.message);
+                this.logProvider.addError({
+                  error:err,
+                  userId:this.userProvider.getCurrentUser().id,
+                  page:"home",
+                  function:"openTable",
+                  object:JSON.stringify(tableOpening),
+                });
               });
           } else {
             this.nav.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });

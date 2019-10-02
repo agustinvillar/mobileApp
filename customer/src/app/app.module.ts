@@ -112,6 +112,7 @@ import { Network } from '@ionic-native/network/';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 import { LandingPage } from '../pages/landing/landing';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
+import { LogProvider } from '../providers/log/log';
 
 
 // end import pages
@@ -303,6 +304,7 @@ export const firebaseConfig = {
     Firebase,
     SettingsProvider,
     ApiStoreProvider,
+    LogProvider,
     /* import services */
   ]
 })

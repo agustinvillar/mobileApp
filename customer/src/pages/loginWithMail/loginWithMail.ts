@@ -84,6 +84,7 @@ export class LoginWithMailPage {
           showCancelButton: false,
           showConfirmButton: false,
         });
+        
 
         let btn = document.getElementById("btnNewAccOk");
         btn.addEventListener("click", (e:Event) => {

@@ -11,6 +11,8 @@ import { CartProvider } from "../../providers/cart/cart";
 import Swal from 'sweetalert2'
 import { StoreProvider } from '../../providers/store/store';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { LogProvider } from '../../providers/log/log';
+import { UserProvider } from '../../providers/user/user';
 declare let swal: any;
 
 /*
@@ -38,7 +40,8 @@ export class CheckoutPage {
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public tableProvider: TableProvider,
-              public cartProvider:CartProvider, public storeProvider:StoreProvider) {
+              public cartProvider:CartProvider, public storeProvider:StoreProvider, 
+              public logProvider:LogProvider, public userProvider: UserProvider) {
     this.cart = navParasm.get('cart');
     this.store = navParasm.get('store');
     this.orderTotal = navParasm.get('orderTotal');
@@ -121,6 +124,13 @@ export class CheckoutPage {
       this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage, this.guestComment);
       this.storeProvider.updateTableNotification(this.store, this.address);
     }catch(err){
+      this.logProvider.addError({
+        error:err,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"app components",
+        function:"constructor 260",
+        object:null,
+      });
     }
     Swal({
       type: 'success',

@@ -17,6 +17,7 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { MoroseDebt } from '../../models/moroseDebt';
 import { StoreProvider } from '../../providers/store/store';
 import { OrderProvider } from '../../providers/order/order';
+import { LogProvider } from '../../providers/log/log';
 declare let swal: any;
 
 @Component({
@@ -49,7 +50,8 @@ export class CloseTableCheckoutPage {
   constructor(public nav: NavController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
-            public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, private storeProvider:StoreProvider) {
+            public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, 
+            private storeProvider:StoreProvider, logProvider:LogProvider) {
     
               this.tableOpening = this.navParasm.get('tableOpening');
               this.tableFamily = this.navParasm.get('tableFamily');
@@ -192,7 +194,13 @@ export class CloseTableCheckoutPage {
             (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
         })
         .catch((err) => {
-            console.log(err.message); // something bad happened
+          this.logProvider.addError({
+            error:err,
+            userId:this.userProvider.getCurrentUser().id,
+            page:"closeTableCheckout",
+            function:"ccloseTable",
+            object:null,
+          });
         });
       }
     else{

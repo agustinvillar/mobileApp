@@ -16,6 +16,7 @@ import { TableOpening } from '../../models/tableOpening';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
+import { LogProvider } from '../../providers/log/log';
 
 @Component({
   selector: 'page-landing',
@@ -32,7 +33,7 @@ export class LandingPage {
   constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, public storeProvider: StoreProvider,
     public commonCodeProvider: CommonCodeProvider,private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,
-    public bookingProvider:BookingProvider,private geolocation: Geolocation) {
+    public bookingProvider:BookingProvider,private geolocation: Geolocation, logProvider:LogProvider) {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
       this.blockBook = false;
@@ -228,7 +229,13 @@ export class LandingPage {
                   this.navCtrl.setRoot(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
                 })
                 .catch((err) => {
-                  console.log(err.message);
+                  this.logProvider.addError({
+                    error:err,
+                    userId:this.userProvider.getCurrentUser().id,
+                    page:"home",
+                    function:"openTable",
+                    object:JSON.stringify(tableOpening),
+                  });
                 });
             } else {
               this.navCtrl.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
