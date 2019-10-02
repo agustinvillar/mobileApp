@@ -7,9 +7,9 @@ import { LoginPage } from "../login/login";
 import { RegisterPage } from "../register/register";
 import Swal from 'sweetalert2'
 import { SettingsProvider } from '../../providers/settings/settings';
+
 /*
  Generated class for the LoginPage page.
-
  See http://ionicframework.com/docs/v2/components/#navigation for more info on
  Ionic pages and navigation.
  */
@@ -18,20 +18,18 @@ import { SettingsProvider } from '../../providers/settings/settings';
   templateUrl: 'loginWithMail.html'
 })
 export class LoginWithMailPage {
-  phone: string;
   email: any;
   password: any;
   loginForm: FormGroup;
-  phones: string[];
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
     public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder: FormBuilder,
     public settingsProvider: SettingsProvider) {
-
     this.menuCtrl.swipeEnable(false);
-    let phoneRegEx: RegExp = /^09[1-9][0-9]{6}$/;
+    let emailRexExp: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
     this.loginForm = formBuilder.group({
-      'phone': new FormControl('', Validators.compose([Validators.required, Validators.pattern(phoneRegEx)])),
+      'email': new FormControl('', Validators.compose([Validators.required, Validators.pattern(emailRexExp)])),
+      'password': new FormControl('', Validators.required)
     });
   }
 
@@ -107,20 +105,13 @@ export class LoginWithMailPage {
   }
   validateForm() {
     let controls = this.loginForm.controls;
-
-    // if (this.loginForm.valid) {
-    //   this.email = controls.email.value;
-    //   this.password = controls.password.value;
-    // } else if (!controls.email.valid) {
-    //   throw "El email no es válido";
-    // } else if (!controls.password.valid) {
-    //   throw "Ingrese su contraseña";
-    // }
-
     if (this.loginForm.valid) {
-      this.phone = controls.phone.value;
-    } else if (!controls.phone.valid) {
-      throw "Número de teléfono no es correcto";
+      this.email = controls.email.value;
+      this.password = controls.password.value;
+    } else if (!controls.email.valid) {
+      throw "El email no es válido";
+    } else if (!controls.password.valid) {
+      throw "Ingrese su contraseña";
     }
   }
   // login and go to home page
@@ -134,54 +125,23 @@ export class LoginWithMailPage {
       });
       return alert.present();
     }
-
-    // this.smsLogin();
-
-    // if (this.settingsProvider.getServerStatus()) {
-    //   this.loadingProvider.present('Ingresando...');
-    //   this.userProvider.login(this.email, this.password).subscribe(authData => {
-    //     this.loadingProvider.dismiss();
-    //   }, error => {
-    //     this.loadingProvider.dismiss();
-    //     let alert = this.alertCtrl.create({
-    //       message: "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.",
-    //       buttons: ['OK']
-    //     });
-    //     alert.present();
-    //   });
-    // } else {
-    //   this.databaseError();
-    // }
-
-  }
-  // login callback Facebook
-  loginCallback(response) {
-
-    console.log(response);
-
-    if (response.status === "PARTIALLY_AUTHENTICATED") {
-      var code = response.code;
-      var csrf = response.state;
-      // Send code to server to exchange for access token
-    }
-    else if (response.status === "NOT_AUTHENTICATED") {
-      // handle authentication failure
-    }
-    else if (response.status === "BAD_PARAMS") {
-      // handle bad parameters
+    if (this.settingsProvider.getServerStatus()) {
+      this.loadingProvider.present('Ingresando...');
+      this.userProvider.login(this.email, this.password).then(authData => {
+        this.loadingProvider.dismiss();
+      }, error => {
+        this.loadingProvider.dismiss();
+        let alert = this.alertCtrl.create({
+          message: "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.",
+          buttons: ['OK']
+        });
+        alert.present();
+      });
+    } else {
+      this.databaseError();
     }
   }
 
-  // phone form submission handler
-  // smsLogin() {
-
-  //   let countryCode = '+598';
-  //   let phoneNumber = this.phone;
-
-  //   AccountKit.login('PHONE', { countryCode: countryCode, phoneNumber: phoneNumber }, (response) => {
-  //     console.log(response);
-  //   });
-  // }
   databaseError() {
     Swal({
       type: 'info',

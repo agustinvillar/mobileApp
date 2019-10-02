@@ -5,6 +5,7 @@ import { RegisterPage } from "../register/register";
 import { UserProvider } from "../../providers/user/user";
 import { LoginProvider } from '../../providers/login/login';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
+import { LoginWithMailPage } from '../loginWithMail/loginWithMail';
 
 @Component({
   selector: 'page-login',
@@ -14,11 +15,14 @@ export class LoginPage {
 
   email: any;
   password: any;
+  isProd: boolean;
+
 
   constructor(public nav: NavController, public userProvider: UserProvider, private menuCtrl: MenuController,
     private iab: InAppBrowser, private loginProvider: LoginProvider, private loader: LoadingProvider,
     private alert: AlertController) {
     this.menuCtrl.swipeEnable(false);
+    this.isProd = false;
   }
 
   findAccountKit() {
@@ -123,5 +127,8 @@ export class LoginPage {
   loginWithPhone() {
     this.loader.present("Cargando...");
     this.accountKit();
+  }
+  loginWithMail() {
+    this.nav.push(LoginWithMailPage);
   }
 }
