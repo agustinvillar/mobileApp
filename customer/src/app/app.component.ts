@@ -134,7 +134,7 @@ export class MyApp {
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, 
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController,public diagnostic: Diagnostic,  public openNativeSettings: OpenNativeSettings) {
+    public modalCtrl: ModalController,public diagnostic: Diagnostic) {
     platform.ready().then(() => {
       this.setSubscriptions();
       statusBar.styleDefault();
@@ -170,11 +170,11 @@ export class MyApp {
                 allowOutsideClick: false,
               });
               let btn = document.getElementById("btnGiveOptionsOk");
-              if(this.openNativeSettings){
+              if(OpenNativeSettings){
                 console.log('esta activo');
               }
               btn.addEventListener("click", (e:Event) => {
-                this.openNativeSettings.open("application_details").then(res =>{
+                OpenNativeSettings.open("application_details").then(res =>{
                   console.log('opened settings');
                 },function(){
                   console.log('fail');
@@ -207,11 +207,11 @@ export class MyApp {
                     allowOutsideClick: false,
                   });
                   let btn = document.getElementById("btnGiveOptionsOk");
-                  if(this.openNativeSettings){
+                  if(OpenNativeSettings){
                     console.log('esta activo');
                   }
                   btn.addEventListener("click", (e:Event) => {
-                    this.openNativeSettings.open("application_details").then(res =>{
+                    OpenNativeSettings.open("application_details").then(res =>{
                       console.log('opened settings');
                     },function(){
                       console.log('fail');
