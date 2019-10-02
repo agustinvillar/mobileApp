@@ -27,9 +27,11 @@
     "@ionic-native/barcode-scanner": "^4.20.0",
     "@ionic-native/core": "4.3.3",
     "@ionic-native/date-picker": "^4.9.0",
+    "@ionic-native/diagnostic": "^5.14.0",
     "@ionic-native/firebase": "^4.20.0",
     "@ionic-native/geolocation": "^4.7.0",
     "@ionic-native/network": "^4.20.0",
+    "@ionic-native/open-native-settings": "^5.14.0",
     "@ionic-native/push": "^4.11.0",
     "@ionic-native/splash-screen": "^4.20.0",
     "@ionic-native/status-bar": "4.3.3",
@@ -45,6 +47,7 @@
     "cordova-android": "7.0.0",
     "cordova-browser": "^5.0.4",
     "cordova-ios": "4.5.5",
+    "cordova-open-native-settings": "^1.5.2",
     "cordova-plugin-androidx": "^1.0.2",
     "cordova-plugin-androidx-adapter": "^1.1.0",
     "cordova-plugin-browsertab": "^0.2.0",
@@ -152,7 +155,8 @@
         "ANDROID_CRASHLYTICS_NDK_VERSION": "2.1.0",
         "ANDROID_SHORTCUTBADGER_VERSION": "1.1.22"
       },
-      "cordova-plugin-network-information": {}
+      "cordova-plugin-network-information": {},
+      "cordova-open-native-settings": {}
     },
     "platforms": [
       "browser",

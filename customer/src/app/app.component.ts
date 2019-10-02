@@ -34,7 +34,7 @@ import { NotificationProvider } from '../providers/notification/notification';
 
 import * as firebase from 'firebase';
 import { timeInterval } from 'rxjs/operator/timeInterval';
-import { OpenNativeSettings } from '@ionic-native/open-native-settings';
+
 import { FirebaseDatabase } from '@firebase/database-types';
 import { providerDef } from '@angular/core/src/view';
 import { AngularFireAuth } from 'angularfire2/auth';
@@ -50,8 +50,10 @@ import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { HomePage } from '../pages/home/home';
 import { SplashPage } from '../pages/splash/splash';
 import { Geolocation } from '@ionic-native/geolocation';
-import { Diagnostic } from '@ionic-native/diagnostic';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
+import { Diagnostic } from 'ionic-native';
+import { OpenNativeSettings } from '@ionic-native/open-native-settings/ngx';
+
 // end import pages
 
 @Component({
@@ -132,7 +134,7 @@ export class MyApp {
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, 
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController, public diagnostic: Diagnostic, public openNativeSettings: OpenNativeSettings) {
+    public modalCtrl: ModalController,public diagnostic: Diagnostic,  public openNativeSettings: OpenNativeSettings) {
     platform.ready().then(() => {
       this.setSubscriptions();
       statusBar.styleDefault();
@@ -190,7 +192,7 @@ export class MyApp {
             } 
           }
               let errorcallBack = (e) => console.log('error',e);
-              this.diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+              Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
               platform.resume.subscribe(()=>{
                 let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
                 if(isAuthorized == false){
@@ -227,7 +229,7 @@ export class MyApp {
                 }
                }
                   let errorcallBack = (e) => console.log('error',e);
-                  this.diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+                  Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
               });
 
               if(this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession){
