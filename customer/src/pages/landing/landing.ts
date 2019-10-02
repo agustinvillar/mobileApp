@@ -108,7 +108,7 @@ export class LandingPage {
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
         if(this.tableOpeningFamily){
-          this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
+          this.tableProvider.updateCurrentFamily(this.tableProvider.getCurrentFamilyOpenedId());
           if (table.isBusy && this.tableOpeningFamily == null) {
             Swal({
               type: 'warning',

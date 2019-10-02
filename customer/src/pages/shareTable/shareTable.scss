@@ -1,3 +1,21 @@
 .qrcode{
     padding:5%;
 }
+
+.shareCard{
+    text-align:center; 
+    height:fit-content;
+    min-height: 100%;
+    border-radius: 10%;
+}
+
+.iconShare {
+    font-size: 9vw;
+    background-color: #f14c13;
+    width: 12vw;
+    height: 12vw;
+    border-radius: 50vw;
+    text-align: center;
+    color: white;
+    padding: 2vw;
+  }
