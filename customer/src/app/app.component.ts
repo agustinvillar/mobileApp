@@ -156,7 +156,7 @@ export class MyApp {
               },err =>{
                 console.log("geolocation err",err);
               });
-              if(platform.is('mobile')){
+              if(platform.is('android') || platform.is('ios')){
                 let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
                 if(isAuthorized == false){
                   Swal({
@@ -171,7 +171,12 @@ export class MyApp {
                   });
                   let btn = document.getElementById("btnGiveOptionsOk");
                   btn.addEventListener("click", (e:Event) => {
-                    Diagnostic.requestLocationAuthorization();
+                    if(platform.is('android')){
+                      Diagnostic.requestLocationAuthorization();
+                    }
+                    if(platform.is('ios')){
+                      cordova.plugins.diagnostic.requestLocationAuthorization();
+                    }
                     Swal.close();
                   });
                   let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -201,7 +206,12 @@ export class MyApp {
                       });
                       let btn = document.getElementById("btnGiveOptionsOk");
                       btn.addEventListener("click", (e:Event) => {
-                        Diagnostic.requestLocationAuthorization();
+                        if(platform.is('android')){
+                          Diagnostic.requestLocationAuthorization();
+                        }
+                        if(platform.is('ios')){
+                          cordova.plugins.diagnostic.requestLocationAuthorization();
+                        }
                       });
                       let btn2 = document.getElementById("btnGiveOptionsCancel");
                       btn2.addEventListener("click", (e:Event) => {
