@@ -51,7 +51,7 @@ import { HomePage } from '../pages/home/home';
 import { SplashPage } from '../pages/splash/splash';
 import { Geolocation } from '@ionic-native/geolocation';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
-import { Diagnostic } from 'ionic-native';
+import { Diagnostic } from '@ionic-native/diagnostic';
 import { Injectable } from '@angular/core';
 import { Plugin, IonicNativePlugin, Cordova } from '@ionic-native/core';
 declare var diagnostic;
@@ -143,7 +143,7 @@ export class MyApp {
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, 
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController) {
+    public modalCtrl: ModalController, public diagnostic: Diagnostic) {
     platform.ready().then(() => {
       this.setSubscriptions();
       statusBar.styleDefault();
@@ -182,7 +182,7 @@ export class MyApp {
                   let btn = document.getElementById("btnGiveOptionsOk");
                   btn.addEventListener("click", (e:Event) => {
                     if(platform.is('android')){
-                      Diagnostic.requestLocationAuthorization();
+                      diagnostic.requestLocationAuthorization();
                     }
                     if(platform.is('ios')){
                       diagnostic.requestLocationAuthorization();
@@ -200,7 +200,7 @@ export class MyApp {
                 } 
               }
                   let errorcallBack = (e) => console.log('error',e);
-                  Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+                  diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
                   platform.resume.subscribe(()=>{
                     let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
                     if(isAuthorized == false){
@@ -217,7 +217,7 @@ export class MyApp {
                       let btn = document.getElementById("btnGiveOptionsOk");
                       btn.addEventListener("click", (e:Event) => {
                         if(platform.is('android')){
-                          Diagnostic.requestLocationAuthorization();
+                          diagnostic.requestLocationAuthorization();
                         }
                         if(platform.is('ios')){
                           diagnostic.requestLocationAuthorization();
@@ -234,7 +234,7 @@ export class MyApp {
                     }
                    }
                       let errorcallBack = (e) => console.log('error',e);
-                      Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+                      diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
                   });
               }
 

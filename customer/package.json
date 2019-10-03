@@ -27,7 +27,7 @@
     "@ionic-native/barcode-scanner": "^4.20.0",
     "@ionic-native/core": "4.3.3",
     "@ionic-native/date-picker": "^4.9.0",
-    "@ionic-native/diagnostic": "^5.14.0",
+    "@ionic-native/diagnostic": "^4.20.0",
     "@ionic-native/firebase": "^4.20.0",
     "@ionic-native/geolocation": "^4.7.0",
     "@ionic-native/network": "^4.20.0",
