@@ -52,19 +52,8 @@ import { SplashPage } from '../pages/splash/splash';
 import { Geolocation } from '@ionic-native/geolocation';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic } from 'ionic-native';
-import { Injectable } from '@angular/core';
-import { Plugin, IonicNativePlugin, Cordova } from '@ionic-native/core';
-declare var diagnostic;
 
 // end import pages
-@Plugin({
-  pluginName:'diagnostic',
-  plugin:'diagnostic',
-  pluginRef:'diagnostic',
-  repo: 'https://github.com/dpa99c/cordova-diagnostic-plugin',
-  platforms: ['Android', 'iOS']
-})
-@Injectable()
 @Component({
   templateUrl: './app.html',
   queries: {
@@ -185,7 +174,7 @@ export class MyApp {
                       Diagnostic.requestLocationAuthorization();
                     }
                     if(platform.is('ios')){
-                      diagnostic.requestLocationAuthorization();
+                      this.nav.setRoot(LocationerrorPage);
                     }
                     Swal.close();
                   });
@@ -207,7 +196,7 @@ export class MyApp {
                       Swal({
                         type: 'info',
                         title: 'Activar Localizacion',
-                        html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.'+
+                        html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc. Si se encuentra en iOS debe hacerlo manualmente desde configuracion!'+
                         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Activar Ubicación' + '</button>' +
                         '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancel' + '</button><br></div>',
                         showCancelButton: false,
@@ -220,7 +209,7 @@ export class MyApp {
                           Diagnostic.requestLocationAuthorization();
                         }
                         if(platform.is('ios')){
-                          diagnostic.requestLocationAuthorization();
+                          this.nav.setRoot(LocationerrorPage);
                         }
                       });
                       let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -556,5 +545,3 @@ export class MyApp {
     }
   }
 }
-
-declare var cordova: any;
