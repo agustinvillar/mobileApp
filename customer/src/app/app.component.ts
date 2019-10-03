@@ -52,9 +52,19 @@ import { SplashPage } from '../pages/splash/splash';
 import { Geolocation } from '@ionic-native/geolocation';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic } from 'ionic-native';
+import { Injectable } from '@angular/core';
+import { Plugin, IonicNativePlugin, Cordova } from '@ionic-native/core';
+declare var diagnostic;
 
 // end import pages
-
+@Plugin({
+  pluginName:'diagnostic',
+  plugin:'diagnostic',
+  pluginRef:'diagnostic',
+  repo: 'https://github.com/dpa99c/cordova-diagnostic-plugin',
+  platforms: ['Android', 'iOS']
+})
+@Injectable()
 @Component({
   templateUrl: './app.html',
   queries: {
@@ -133,7 +143,7 @@ export class MyApp {
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, 
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController,public diagnostic: Diagnostic) {
+    public modalCtrl: ModalController) {
     platform.ready().then(() => {
       this.setSubscriptions();
       statusBar.styleDefault();
@@ -175,24 +185,7 @@ export class MyApp {
                       Diagnostic.requestLocationAuthorization();
                     }
                     if(platform.is('ios')){
-                      cordova.plugins.diagnostic.requestLocationAuthorization(function(status){
-                        switch(status){
-                            case cordova.plugins.diagnostic.permissionStatus.NOT_REQUESTED:
-                                console.log("Permission not requested");
-                                break;
-                            case cordova.plugins.diagnostic.permissionStatus.DENIED_ALWAYS:
-                                console.log("Permission denied");
-                                break;
-                            case cordova.plugins.diagnostic.permissionStatus.GRANTED:
-                                console.log("Permission granted always");
-                                break;
-                            case cordova.plugins.diagnostic.permissionStatus.GRANTED_WHEN_IN_USE:
-                                console.log("Permission granted only when in use");
-                                break;
-                        }
-                    }, function(error){
-                        console.error(error);
-                    }, cordova.plugins.diagnostic.locationAuthorizationMode.ALWAYS);
+                      diagnostic.requestLocationAuthorization();
                     }
                     Swal.close();
                   });
@@ -227,24 +220,7 @@ export class MyApp {
                           Diagnostic.requestLocationAuthorization();
                         }
                         if(platform.is('ios')){
-                          cordova.plugins.diagnostic.requestLocationAuthorization(function(status){
-                            switch(status){
-                                case cordova.plugins.diagnostic.permissionStatus.NOT_REQUESTED:
-                                    console.log("Permission not requested");
-                                    break;
-                                case cordova.plugins.diagnostic.permissionStatus.DENIED_ALWAYS:
-                                    console.log("Permission denied");
-                                    break;
-                                case cordova.plugins.diagnostic.permissionStatus.GRANTED:
-                                    console.log("Permission granted always");
-                                    break;
-                                case cordova.plugins.diagnostic.permissionStatus.GRANTED_WHEN_IN_USE:
-                                    console.log("Permission granted only when in use");
-                                    break;
-                            }
-                        }, function(error){
-                            console.error(error);
-                        }, cordova.plugins.diagnostic.locationAuthorizationMode.ALWAYS);
+                          diagnostic.requestLocationAuthorization();
                         }
                       });
                       let btn2 = document.getElementById("btnGiveOptionsCancel");
