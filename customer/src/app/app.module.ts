@@ -110,6 +110,8 @@ import { ModalGuestsPage } from '../pages/modalGuests/modalGuests';
 import { Network } from '@ionic-native/network/';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 import { LandingPage } from '../pages/landing/landing';
+import { LocationerrorPage } from '../pages/locationerror/locationerror';
+import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 
 
 // end import pages
@@ -156,6 +158,8 @@ export const firebaseConfig = {
     HomePage,
     HelpPage,
     PromotionmodalPage,
+    LocationerrorPage,
+    IoslocationerrorPage,
     HelpTakeAwayPage,
     HelpEatOnArrival,
     HomeSelectorPage,
@@ -266,7 +270,9 @@ export const firebaseConfig = {
     ModalReceiptDetailsPage,
     AdminBookingCreatorPage,
     ModalGuestsPage,
-    LandingPage
+    LandingPage,
+    IoslocationerrorPage,
+    LocationerrorPage
   ],
   providers: [
     StatusBar,
