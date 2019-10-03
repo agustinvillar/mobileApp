@@ -175,7 +175,24 @@ export class MyApp {
                       Diagnostic.requestLocationAuthorization();
                     }
                     if(platform.is('ios')){
-                      cordova.plugins.diagnostic.requestLocationAuthorization();
+                      cordova.plugins.diagnostic.requestLocationAuthorization(function(status){
+                        switch(status){
+                            case cordova.plugins.diagnostic.permissionStatus.NOT_REQUESTED:
+                                console.log("Permission not requested");
+                                break;
+                            case cordova.plugins.diagnostic.permissionStatus.DENIED_ALWAYS:
+                                console.log("Permission denied");
+                                break;
+                            case cordova.plugins.diagnostic.permissionStatus.GRANTED:
+                                console.log("Permission granted always");
+                                break;
+                            case cordova.plugins.diagnostic.permissionStatus.GRANTED_WHEN_IN_USE:
+                                console.log("Permission granted only when in use");
+                                break;
+                        }
+                    }, function(error){
+                        console.error(error);
+                    }, cordova.plugins.diagnostic.locationAuthorizationMode.ALWAYS);
                     }
                     Swal.close();
                   });
@@ -210,7 +227,24 @@ export class MyApp {
                           Diagnostic.requestLocationAuthorization();
                         }
                         if(platform.is('ios')){
-                          cordova.plugins.diagnostic.requestLocationAuthorization();
+                          cordova.plugins.diagnostic.requestLocationAuthorization(function(status){
+                            switch(status){
+                                case cordova.plugins.diagnostic.permissionStatus.NOT_REQUESTED:
+                                    console.log("Permission not requested");
+                                    break;
+                                case cordova.plugins.diagnostic.permissionStatus.DENIED_ALWAYS:
+                                    console.log("Permission denied");
+                                    break;
+                                case cordova.plugins.diagnostic.permissionStatus.GRANTED:
+                                    console.log("Permission granted always");
+                                    break;
+                                case cordova.plugins.diagnostic.permissionStatus.GRANTED_WHEN_IN_USE:
+                                    console.log("Permission granted only when in use");
+                                    break;
+                            }
+                        }, function(error){
+                            console.error(error);
+                        }, cordova.plugins.diagnostic.locationAuthorizationMode.ALWAYS);
                         }
                       });
                       let btn2 = document.getElementById("btnGiveOptionsCancel");
