@@ -52,6 +52,7 @@ import { SplashPage } from '../pages/splash/splash';
 import { Geolocation } from '@ionic-native/geolocation';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic } from 'ionic-native';
+import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 
 // end import pages
 @Component({
@@ -174,7 +175,7 @@ export class MyApp {
                       Diagnostic.requestLocationAuthorization();
                     }
                     if(platform.is('ios')){
-                      this.nav.setRoot(LocationerrorPage);
+                      this.nav.setRoot(IoslocationerrorPage);
                     }
                     Swal.close();
                   });
@@ -209,7 +210,7 @@ export class MyApp {
                           Diagnostic.requestLocationAuthorization();
                         }
                         if(platform.is('ios')){
-                          this.nav.setRoot(LocationerrorPage);
+                          this.nav.setRoot(IoslocationerrorPage);
                         }
                       });
                       let btn2 = document.getElementById("btnGiveOptionsCancel");
