@@ -156,36 +156,7 @@ export class MyApp {
               },err =>{
                 console.log("geolocation err",err);
               });
-              let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
-            if(isAuthorized == false){
-              Swal({
-                type: 'info',
-                title: 'Activar Localizacion',
-                html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.'+
-                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Activar Ubicación' + '</button>' +
-                '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancel' + '</button><br></div>',
-                showCancelButton: false,
-                showConfirmButton: false,
-                allowOutsideClick: false,
-              });
-              let btn = document.getElementById("btnGiveOptionsOk");
-              btn.addEventListener("click", (e:Event) => {
-                Diagnostic.requestLocationAuthorization();
-                Swal.close();
-              });
-              let btn2 = document.getElementById("btnGiveOptionsCancel");
-              btn2.addEventListener("click", (e:Event) => {
-                this.nav.setRoot(LocationerrorPage);
-                Swal.close();
-              });
-            }
-            else{
-              Swal.close();
-            } 
-          }
-              let errorcallBack = (e) => console.log('error',e);
-              Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
-              platform.resume.subscribe(()=>{
+              if(platform.is('mobile')){
                 let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
                 if(isAuthorized == false){
                   Swal({
@@ -201,6 +172,7 @@ export class MyApp {
                   let btn = document.getElementById("btnGiveOptionsOk");
                   btn.addEventListener("click", (e:Event) => {
                     Diagnostic.requestLocationAuthorization();
+                    Swal.close();
                   });
                   let btn2 = document.getElementById("btnGiveOptionsCancel");
                   btn2.addEventListener("click", (e:Event) => {
@@ -210,11 +182,42 @@ export class MyApp {
                 }
                 else{
                   Swal.close();
-                }
-               }
+                } 
+              }
                   let errorcallBack = (e) => console.log('error',e);
                   Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
-              });
+                  platform.resume.subscribe(()=>{
+                    let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
+                    if(isAuthorized == false){
+                      Swal({
+                        type: 'info',
+                        title: 'Activar Localizacion',
+                        html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.'+
+                        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Activar Ubicación' + '</button>' +
+                        '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancel' + '</button><br></div>',
+                        showCancelButton: false,
+                        showConfirmButton: false,
+                        allowOutsideClick: false,
+                      });
+                      let btn = document.getElementById("btnGiveOptionsOk");
+                      btn.addEventListener("click", (e:Event) => {
+                        Diagnostic.requestLocationAuthorization();
+                      });
+                      let btn2 = document.getElementById("btnGiveOptionsCancel");
+                      btn2.addEventListener("click", (e:Event) => {
+                        this.nav.setRoot(LocationerrorPage);
+                        Swal.close();
+                      });
+                    }
+                    else{
+                      Swal.close();
+                    }
+                   }
+                      let errorcallBack = (e) => console.log('error',e);
+                      Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+                  });
+              }
+
 
               if(this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession){
                 console.log("Mi current session cambio y es?",  user.currentSession);
