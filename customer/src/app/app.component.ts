@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController, IonicApp } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -34,7 +34,6 @@ import { NotificationProvider } from '../providers/notification/notification';
 
 import * as firebase from 'firebase';
 import { timeInterval } from 'rxjs/operator/timeInterval';
-
 import { FirebaseDatabase } from '@firebase/database-types';
 import { providerDef } from '@angular/core/src/view';
 import { AngularFireAuth } from 'angularfire2/auth';
@@ -249,13 +248,10 @@ export class MyApp {
                       Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
                   });
               }
-
-
               if(this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession){
                 console.log("Mi current session cambio y es?",  user.currentSession);
                 this.logout();
               }
-
               this.userProvider.setCurrentUser(user);
 
               this.menuCtrl.swipeEnable(!user.morose);
@@ -268,7 +264,6 @@ export class MyApp {
                 if (this.userProvider.isMailVerified()) {
                   if(this.firstLoad){
                     this.userProvider.registerCurrentSession();
-                    this.firstLoad = false;
                   }
                   this.user = user;
                   user.emailVerified = true;
@@ -278,7 +273,10 @@ export class MyApp {
                   if(user.morose){
                     this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
                   }else{
-                    this.checkTableOpeningFamily();
+                    if(this.firstLoad){
+                      this.checkTableOpeningFamily();
+                      this.firstLoad = false;
+                    }
                     this.nav.setRoot(LandingPage);
                     this.checkDatabase();
                   }
@@ -296,15 +294,17 @@ export class MyApp {
               }else{
                 if(this.firstLoad){
                   this.userProvider.registerCurrentSession();
-                  this.firstLoad = false;
                 }
                 if(user.morose){
                   this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
                 }
-                this.checkTableOpeningFamily();
                 this.user = user;
                 this.userProvider.setLoggedIn();
                 this.userProvider.setCurrentUser(user);
+                if(this.firstLoad){
+                  this.checkTableOpeningFamily();
+                  this.firstLoad = false;
+                }
                 this.nav.setRoot(LandingPage);
                 this.firstLoad = false;
               }
@@ -344,6 +344,7 @@ export class MyApp {
       });
     }
       this.events.subscribe('FoundTableFamily', (tableFamily) => {
+        this.events.unsubscribe('FoundTableFamily');
         this.setTableFamilyAndRedirect(tableFamily);
       });
   }
@@ -356,7 +357,8 @@ export class MyApp {
         this.tableProvider.getThisUsersTableOpeningInFamily();
         this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
           if (openedTable != undefined && openedTable != null) {
-            this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
+            let sub = this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
+              sub.unsubscribe();
               if (tf.closed) {
                 let subs= this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe( st => {
                   subs.unsubscribe();
@@ -515,6 +517,7 @@ export class MyApp {
   // logout
   logout() {
     this.userProvider.logout().then(() => {
+      this.events.unsubscribe('FoundTableFamily');
       this.user = null;
       this.firstLoad = true;
       this.unSubNoti();
