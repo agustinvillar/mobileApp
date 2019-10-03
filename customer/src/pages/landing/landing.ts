@@ -66,17 +66,6 @@ export class LandingPage {
     });
   }
 
-  ionViewWillEnter() {
-    let fam = this.tableProvider.getCurrentTableOpeningFamily();
-    if (fam) {
-      this.tableProvider.getThisUsersTableOpeningInFamily();
-      this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
-        this.navCtrl.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: fam });
-        this.events.unsubscribe('FoundCurrentTableOpening');
-      });
-    }
-  }
-
   booking() {
     //Reservar mesa
     this.checkBook();
