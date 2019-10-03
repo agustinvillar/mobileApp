@@ -52,7 +52,6 @@ import { SplashPage } from '../pages/splash/splash';
 import { Geolocation } from '@ionic-native/geolocation';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic } from 'ionic-native';
-import { OpenNativeSettings } from '@ionic-native/open-native-settings';
 
 // end import pages
 
@@ -170,15 +169,8 @@ export class MyApp {
                 allowOutsideClick: false,
               });
               let btn = document.getElementById("btnGiveOptionsOk");
-              if(OpenNativeSettings){
-                console.log('esta activo');
-              }
               btn.addEventListener("click", (e:Event) => {
-                OpenNativeSettings.open("application_details").then(res =>{
-                  console.log('opened settings');
-                },function(){
-                  console.log('fail');
-                });
+                Diagnostic.requestLocationAuthorization();
                 Swal.close();
               });
               let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -207,16 +199,8 @@ export class MyApp {
                     allowOutsideClick: false,
                   });
                   let btn = document.getElementById("btnGiveOptionsOk");
-                  if(OpenNativeSettings){
-                    console.log('esta activo');
-                  }
                   btn.addEventListener("click", (e:Event) => {
-                    OpenNativeSettings.open("application_details").then(res =>{
-                      console.log('opened settings');
-                    },function(){
-                      console.log('fail');
-                    });
-                    Swal.close();
+                    Diagnostic.requestLocationAuthorization();
                   });
                   let btn2 = document.getElementById("btnGiveOptionsCancel");
                   btn2.addEventListener("click", (e:Event) => {
@@ -549,3 +533,5 @@ export class MyApp {
     }
   }
 }
+
+declare var cordova: any;
