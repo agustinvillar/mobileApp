@@ -235,7 +235,6 @@ export class UserProvider {
 
   logOutIfNewSession(){
     this.getCurrent().subscribe(user => {
-      debugger;
       if(this.currentUser.currentSession != user.currentSession){
         console.log("Mi current session cambio y es?",  user.currentSession);
         this.logout();
