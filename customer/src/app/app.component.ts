@@ -71,6 +71,7 @@ export class MyApp {
   private connectionToast: Toast;
   private subscribedToNetworkStatus: boolean = false;
   firstLoad: boolean;
+  firstLoadCheck:boolean;
   prevOrder: any;
   isLoggedIn: boolean;
   serverStatus: boolean;
@@ -142,6 +143,7 @@ export class MyApp {
       // check for auth status
       this.isShowing = false;
       this.firstLoad = true;
+      this.firstLoadCheck = true;
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
@@ -172,20 +174,21 @@ export class MyApp {
                 if (this.userProvider.isMailVerified()) {
                   if(this.firstLoad){
                     this.userProvider.registerCurrentSession();
-                  }
-                  this.user = user;
-                  user.emailVerified = true;
-                  // this.userProvider.update(user);
-                  this.userProvider.setLoggedIn();
-                  this.userProvider.setCurrentUser(user);
-                  if(user.morose){
-                    this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                    this.firstLoad = false;
                   }else{
-                    if(this.firstLoad){
-                      this.checkTableOpeningFamily();
-                      this.firstLoad = false;
+                    if(user.morose){
+                      this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                    }else{
+                      this.user = user;
+                      user.emailVerified = true;
+                      // this.userProvider.update(user);
+                      this.userProvider.setLoggedIn();
+                      this.userProvider.setCurrentUser(user);
+                      if(this.firstLoadCheck ){
+                        this.checkTableOpeningFamily();
+                        this.firstLoadCheck  = false;
+                      }
                     }
-                   
                   }
                 }
                 else {
@@ -393,6 +396,8 @@ export class MyApp {
             this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
           }
         });
+      }else{
+        this.nav.setRoot(LandingPage);
       }
     } else {
       this.nav.setRoot(LandingPage);
