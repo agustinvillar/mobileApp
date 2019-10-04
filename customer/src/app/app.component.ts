@@ -160,41 +160,42 @@ export class MyApp {
                 } catch (error) {
                   console.log('fire push erro= ' + error);
                 }
-
-                this.user = user;
-                this.userProvider.setLoggedIn();
-                this.userProvider.setCurrentUser(user);
-
                 if (this.userProvider.isMailVerified()) {
+                  this.user = user;
                   user.emailVerified = true;
-                  this.userProvider.update(user);
-                } else {
+                  // this.userProvider.update(user);
+                  this.userProvider.setLoggedIn();
+                  this.userProvider.setCurrentUser(user);
+                  if(user.morose){
+                    this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                  }else{
+                    this.checkTableOpeningFamily();
+                    this.nav.setRoot(LandingPage);
+                    this.checkDatabase();
+                  }
+                }
+                else {
                   Swal({
-                    type: 'info',
-                    title: 'Recuerde Su usuario no ha sido verificado, por favor revise su mail.',
+                    type: 'error',
+                    title: 'Su usuario no ha sido verificado, por favor revise su mail.',
                     showConfirmButton: true,
                     confirmButtonColor: '#4abdac',
                     confirmButtonText: 'Ok',
                   });
+                  this.logout();
                 }
-                if (user.morose) {
-                  this.nav.push(CloseTableCheckoutPage, { morose: user.debt });
-                } else {
+              }else{
+        
+                  if(user.morose){
+                    this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                  }
                   this.checkTableOpeningFamily();
+                  this.user = user;
+                  this.userProvider.setLoggedIn();
+                  this.userProvider.setCurrentUser(user);
                   this.nav.setRoot(LandingPage);
-                  this.checkDatabase();
-                }
-              } else {
+                  this.firstLoad = false;
 
-                if (user.morose) {
-                  this.nav.push(CloseTableCheckoutPage, { morose: user.debt });
-                }
-                this.checkTableOpeningFamily();
-                this.user = user;
-                this.userProvider.setLoggedIn();
-                this.userProvider.setCurrentUser(user);
-                this.nav.setRoot(LandingPage);
-                this.firstLoad = false;
               }
               if (user.notificationsEnabled) {
                 this.subNoti();
