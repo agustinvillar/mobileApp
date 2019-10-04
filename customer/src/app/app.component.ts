@@ -156,8 +156,8 @@ export class MyApp {
               },err =>{
                 console.log("geolocation err",err);
               });
-              this.checkDatabase();
               this.checkLocationPermission();
+              this.checkDatabase();
               if(this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession){
                 this.logout();
               }
@@ -227,6 +227,7 @@ export class MyApp {
   }
   checkLocationPermission(){
     if(this.platform.is('android') || this.platform.is('ios')){
+      let errorcallBack = (e) => console.log('error',e);
       let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
       if(isAuthorized == false && this.platform.is('android')){
         Swal({
@@ -250,7 +251,10 @@ export class MyApp {
           Swal.close();
         });
       }
-      if(this.platform.is('ios')){
+      if(isAuthorized){
+        Swal.close();
+      }
+      if(isAuthorized == false && this.platform.is('ios')){
         Swal({
           type: 'info',
           title: 'Activar Localizacion',
@@ -266,13 +270,13 @@ export class MyApp {
           Swal.close();
         });
       }
-      else{
+      if(isAuthorized){
         Swal.close();
       } 
     }
-        let errorcallBack = (e) => console.log('error',e);
         Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
         this.platform.resume.subscribe(()=>{
+          let errorcallBack = (e) => console.log('error',e);
           let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
           if(isAuthorized == false && this.platform.is('android')){
             Swal({
@@ -295,6 +299,9 @@ export class MyApp {
               Swal.close();
             });
           }
+          if(isAuthorized){
+            Swal.close();
+          }
           if(isAuthorized == false && this.platform.is('ios')){
             Swal({
               type: 'info',
@@ -311,11 +318,10 @@ export class MyApp {
               Swal.close();
             });
           }
-          else{
+          if(isAuthorized){
             Swal.close();
           }
          }
-            let errorcallBack = (e) => console.log('error',e);
             Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
         });
     }
