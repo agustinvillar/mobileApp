@@ -1,44 +1,43 @@
 <!--
   Generated template for the ProfilePage page.
-
   See http://ionicframework.com/docs/v2/components/#navigation for more info on
   Ionic pages and navigation.
 -->
 <ion-content class="auth-bg">
-  <div class="login-content">
-
-    <!-- Logo -->
-    <div class=logo-back>
-      <img class="center" src="./assets/img/Menoo_Logo-Final_color-3.png" style="margin-bottom: -30%; margin-top: 20%;" width="200" height="200" alt="">
-      <img src="./assets/img/Menoo_Logo-Final_5.png" alt="" style="margin-bottom: -30%; margin-top: -5%;">
-      </div>  
-    <!-- Login form -->
-    <ion-list class="list-form" color="primary" padding [formGroup]="loginForm">
-
-      <ion-item color="primary">
-        <ion-label color="primary" floating>Email</ion-label>
-        <ion-input type="email" formControlName="email"></ion-input>
-      </ion-item>
-      <ion-label class="msgError" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">Email es requerido</ion-label>
-      <ion-label class="msgError" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un Email válido</ion-label>
-      <ion-item>
-        <ion-label color="primary" floating>Contraseña</ion-label>
-        <ion-input type="password" formControlName="password" ></ion-input>
-      </ion-item>
-      <ion-label class="msgError" *ngIf="!isControlOk('password', 'required') && wasTouched('password')">Password es requerida</ion-label>
-
-    </ion-list>
-
-    <div style="margin-top: 50px;">
-      <button ion-button block outline color="primary" (click)="login()">
-        Iniciar Sesión
-      </button>
-
+    <div class="login-content">
+  
+      <!-- Logo -->
+      <div class=logo-back>
+        <img class="center" src="./assets/img/Menoo_Logo-Final_color-3.png" style="margin-bottom: -30%; margin-top: 20%;" width="200" height="200" alt="">
+        <img src="./assets/img/Menoo_Logo-Final_5.png" alt="" style="margin-bottom: -30%; margin-top: -5%;">
+        </div>  
+      <!-- Login form -->
+      <ion-list class="list-form" color="primary" padding [formGroup]="loginForm">
+  
+        <ion-item color="primary">
+          <ion-label color="primary" floating>Email</ion-label>
+          <ion-input type="email" formControlName="email"></ion-input>
+        </ion-item>
+        <ion-label class="msgError" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">Email es requerido</ion-label>
+        <ion-label class="msgError" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un Email válido</ion-label>
+        <ion-item>
+          <ion-label color="primary" floating>Contraseña</ion-label>
+          <ion-input type="password" formControlName="password" ></ion-input>
+        </ion-item>
+        <ion-label class="msgError" *ngIf="!isControlOk('password', 'required') && wasTouched('password')">Password es requerida</ion-label>
+  
+      </ion-list>
+  
+      <div style="margin-top: 50px;">
+        <button ion-button block outline color="primary" (click)="login()">
+          Iniciar Sesión
+        </button>
+  
+      </div>
+      <br>
+      <!-- <p text-center ion-text color="primary" (click)="forgotPassword()">Olvidé la Contraseña</p> -->
+      <div text-center margin-top>
+        <span ion-text color="primary" (click)="backToLogin()">Volver</span>
+      </div>
     </div>
-    <br>
-    <p text-center ion-text color="primary" (click)="forgotPassword()">Olvidé la Contraseña</p>
-    <div text-center margin-top>
-      <span ion-text color="primary" (click)="backToLogin()">Volver</span>
-    </div>
-  </div>
-</ion-content>
+  </ion-content>

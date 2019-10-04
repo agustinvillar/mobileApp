@@ -11,10 +11,9 @@ import { Diagnostic } from 'ionic-native';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
-// import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
+import { HttpClientModule } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BrMaskerModule } from 'brmasker-ionic-3';
-import { HttpClientModule } from '@angular/common/http';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -26,8 +25,6 @@ import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
-
-
 
 // import providers
 import { ApiStoreProvider } from "../providers/API/apiStoreProvider";
@@ -109,6 +106,8 @@ import { SettingsProvider } from '../providers/settings/settings';
 import { ModalGuestsPage } from '../pages/modalGuests/modalGuests';
 import { Network } from '@ionic-native/network/';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
+import { InAppBrowser } from '@ionic-native/in-app-browser';
+import { LoginProvider } from '../providers/login/login';
 import { LandingPage } from '../pages/landing/landing';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
@@ -209,8 +208,8 @@ export const firebaseConfig = {
     ReactiveFormsModule,
     BrMaskerModule,
     HttpClientModule,
-    // CardModule,
     IonicStorageModule.forRoot()
+    // CardModule,
     // CloudModule.forRoot(cloudSettings)
   ],
   bootstrap: [IonicApp],
@@ -305,6 +304,8 @@ export const firebaseConfig = {
     BarcodeScanner,
     Firebase,
     SettingsProvider,
+    InAppBrowser,
+    LoginProvider,
     ApiStoreProvider,
     /* import services */
   ]

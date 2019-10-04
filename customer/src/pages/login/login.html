@@ -9,30 +9,21 @@
 
     <!-- Logo -->
     <div class=logo-back>
-        <img class="center" src="./assets/img/Menoo_Logo-Final_color-3.png" style="margin-bottom: -30%; margin-top: 20%;" width="200" height="200" alt="">
-        <img src="./assets/img/Menoo_Logo-Final_5.png" alt="" style="margin-bottom: -30%; margin-top: -5%;">
-    </div>   
+      <img class="center" src="./assets/img/Menoo_Logo-Final_color-3.png" style="margin-bottom: -30%; margin-top: 20%;"
+        width="200" height="200" alt="">
+      <img src="./assets/img/Menoo_Logo-Final_5.png" alt="" style="margin-bottom: -30%; margin-top: -5%;">
+    </div>
 
     <div>
-      <button ion-button block color="fb-color"  (click)="loginWithFacebook()">
-        <span><ion-icon name="logo-facebook"></ion-icon> &nbsp;&nbsp;Facebook</span>
-      </button>
-      <button ion-button block color="gg-color"  (click)="loginWithGoogle()">
-        <span ><ion-icon name="logo-google"></ion-icon> &nbsp;&nbsp;Google</span>
-      </button>
-
-      <p text-center ion-text color="primary">O</p>
-
-      <button ion-button block color="primary" outline (click)="loginWithMail()">
-        Iniciar Sesión con Mail
+      <button ion-button block color="primary" outline (click)="loginWithPhone()">
+        Iniciar Sesión con Teléfono
       </button>
     </div>
 
-
-    <!-- Other links -->
-    <div text-center margin-top>
-      <br>
-      <span ion-text color="primary" (click)="register()">¿Nuevo? Registrate!</span>
+    <div style="margin-bottom: 50px;" *ngIf="!isProd">
+      <button ion-button block color="primary" outline (click)="loginWithMail()">
+        Iniciar Sesión con Mail (Testing)
+      </button>
     </div>
 
   </div>

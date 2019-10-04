@@ -1,3 +1,4 @@
+import { LoginProvider } from './../login/login';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { AngularFireAuth } from 'angularfire2/auth';
@@ -36,7 +37,7 @@ export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
   private currentUser: User;
-  private loggedIn:boolean;
+  private loggedIn: boolean;
   public hasTakeAwayOpened: boolean;
   public takeAway: boolean;
   public navigation: ViewTypes;
@@ -44,44 +45,45 @@ export class UserProvider {
   users: Observable<User[]>;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
-              public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
-              public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
-              public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
-              public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events) {
+    public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
+    public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
+    public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
+    public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events,
+    private loginProvider: LoginProvider) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
   }
 
-  setNavigation(ViewTypes){
+  setNavigation(ViewTypes) {
     this.navigation = ViewTypes;
   }
 
-  getNavigation(){
+  getNavigation() {
     return this.navigation;
   }
   // login by email and pw
   login(email, password) {
-    return Observable.create(observer => {
+    return new Promise<any>((resolve, reject) => {
       this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
-        observer.next();
+        resolve();
       }).catch(error => {
-        observer.error(error);
+        reject(error);
       });
     });
   }
-  isLoggedIn(){
+  isLoggedIn() {
     return this.loggedIn;
   }
 
-  setLoggedIn(){
+  setLoggedIn() {
     this.loggedIn = true;
   }
 
-  isEmailUsed(email){
+  isEmailUsed(email) {
     return this.afAuth.auth.fetchSignInMethodsForEmail(email);
   }
 
-  forgotPassword(email: any){
+  forgotPassword(email: any) {
     return this.afAuth.auth.sendPasswordResetEmail(email);
   }
 
@@ -92,55 +94,56 @@ export class UserProvider {
     return this.afAuth.auth.signOut();
   }
 
-  getCurrentUser(){
+  getCurrentUser() {
     return this.currentUser;
   }
 
-  setCurrentUser(user: User){
+  setCurrentUser(user: User) {
     this.currentUser = user;
   }
 
-  removeFirstLogin(){
+  removeFirstLogin() {
     this.currentUser.firstLogin = false;
     this.update(this.currentUser);
   }
 
   // register user
-  register(name, phone, email, password) {
-    return Observable.create(observer => {
-      this.afAuth.auth.createUserWithEmailAndPassword(email, password).then(authData => {
-        this.add(authData.uid, {
-          email: authData.email,
-          name: name,
-          phone: phone,
-          photoUrl: DEFAULT_AVATAR,
-          firstLogin: true,
-          favorites: [],
-          offerCupons: [],
-          notificationsEnabled : true,
-          mailSubscriptionEnabled : false,
-          emailVerified: false
-        });
+  register(name, lastName, phone, email, password) {
+    return new Promise((resolve, reject) => {
 
-        authData.sendEmailVerification().then(function() {
-          Swal({
-            type: 'success',
-            title: 'Cuenta Creada',
-            text: 'Revisa tu dirección de correo para validar tu cuenta Menoo',
-            showConfirmButton: false,
-            timer: 1200
+      const user: User = { name: name, lastName: lastName, phone: phone, email: email };
+      this.loginProvider.createValidUser(user).then(auth_token => {
+
+        this.afAuth.auth.createUserWithEmailAndPassword(email, password).then(authData => {
+          this.add(authData.uid, {
+            email: authData.email,
+            name: name,
+            lastName: lastName,
+            phone: phone,
+            photoUrl: DEFAULT_AVATAR,
+            firstLogin: true,
+            favorites: [],
+            offerCupons: [],
+            notificationsEnabled: true,
+            mailSubscriptionEnabled: false,
+            emailVerified: false
           });
-        }).catch(function(error) {
+
+          this.loginProvider.saveUser(email, password);
+          authData.sendEmailVerification();
+          return resolve(auth_token);
+
+        }).catch(error => {
+          return reject(error);
         });
-        observer.next();
 
       }).catch(error => {
-        observer.error(error);
+        return reject(error);
       });
     });
   }
 
-  isMailVerified(){
+  isMailVerified() {
     this.authUser.reload();
 
     return this.authUser.emailVerified;
@@ -165,31 +168,31 @@ export class UserProvider {
 
   updateTableOpened(user:User){
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      hasTableOpened:user.hasTableOpened,
+      hasTableOpened: user.hasTableOpened,
     });
   }
 
   updateFavs(user: User) {
     this.currentUser = user;
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      favorites:user.favorites,
+      favorites: user.favorites,
     });
   }
 
   updateOfferCupons(user: User) {
     this.currentUser = user;
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      offerCupons:user.offerCupons,
+      offerCupons: user.offerCupons,
     });
   }
 
 
-  
-  
+
+
 
   solveDebt(user: User) {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      morose:false,
+      morose: false,
       // debt:null,
     });
   }
@@ -216,7 +219,7 @@ export class UserProvider {
     this.notificationProvider.init(authData.uid);
   }
 
-  destroyProviders(){
+  destroyProviders() {
     this.cartProvider.clearCart();
     this.orderProvider.destroy();
     this.tableProvider.destroy();
@@ -245,21 +248,21 @@ export class UserProvider {
 
   // login with facebook
   loginWithFacebook() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.FacebookAuthProvider()).then(function() {
-  return firebase.auth().getRedirectResult();
-}).then(function(result) {
-  // This gives you a Google Access Token.
-  // You can use it to access the Google API.
-  var token = result.credential.accessToken;
-  // The signed-in user info.
-  this.createUserIfNotExist(result.user.id, {
+    return this.afAuth.auth.signInWithRedirect(new firebase.auth.FacebookAuthProvider()).then(function () {
+      return firebase.auth().getRedirectResult();
+    }).then(function (result) {
+      // This gives you a Google Access Token.
+      // You can use it to access the Google API.
+      var token = result.credential.accessToken;
+      // The signed-in user info.
+      this.createUserIfNotExist(result.user.id, {
         email: result.user.email,
         name: result.user.displayName,
         photoUrl: result.user.photoURL,
         firstLogin: true
       });
 
-}).catch((error: any) => {
+    }).catch((error: any) => {
       console.log(error);
       // let alert = this.alertController.create({
       //   title: 'Error',
@@ -269,39 +272,39 @@ export class UserProvider {
       // alert.present();
 
       if (error.code == 'auth/account-exists-with-different-credential') {
-       // Save Facebook credential.
-       let facebookCred = error.credential;
-       // If you already know there is an existing Google account.
-       return this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
-       // Link Facebook credential to Google account.
-                   return result.user.linkWithCredential(facebookCred);
-       });
-        }
+        // Save Facebook credential.
+        let facebookCred = error.credential;
+        // If you already know there is an existing Google account.
+        return this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
+          // Link Facebook credential to Google account.
+          return result.user.linkWithCredential(facebookCred);
+        });
+      }
     });
   }
 
   // login with google
   loginWithGoogle() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function() {
-  return firebase.auth().getRedirectResult();
-}).then(function(result) {
-  // This gives you a Google Access Token.
-  // You can use it to access the Google API.
-  var token = result.credential.accessToken;
-  // The signed-in user info.
-  this.createUserIfNotExist(result.user.id, {
+    return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function () {
+      return firebase.auth().getRedirectResult();
+    }).then(function (result) {
+      // This gives you a Google Access Token.
+      // You can use it to access the Google API.
+      var token = result.credential.accessToken;
+      // The signed-in user info.
+      this.createUserIfNotExist(result.user.id, {
         email: result.user.email,
         name: result.user.displayName,
         photoUrl: result.user.photoURL,
         firstLogin: true
       });
-  // ...
-}).catch(function(error) {
-  // Handle Errors here.
-  var errorCode = error.code;
-  var errorMessage = error.message;
-});
-}
+      // ...
+    }).catch(function (error) {
+      // Handle Errors here.
+      var errorCode = error.code;
+      var errorMessage = error.message;
+    });
+  }
 
   // create new user if not exist
   createUserIfNotExist(uid, user: User) {
@@ -312,12 +315,12 @@ export class UserProvider {
       }
     });
   }
-  getUid(){
+  getUid() {
     return this.authUser.uid;
   }
-  getCurrentTakeAway(){
-    return this.afs.doc<User>('customers/' +this.authUser.uid).valueChanges().subscribe(snapshot =>{
+  getCurrentTakeAway() {
+    return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges().subscribe(snapshot => {
       this.events.publish('takea', snapshot.didTakeAway);
     })
-   }
+  }
 }
