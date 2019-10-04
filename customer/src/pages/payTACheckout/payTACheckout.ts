@@ -4,7 +4,7 @@ import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
-import { UserProvider } from "../../providers/user/user";
+import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { OrderProvider } from "../../providers/order/order";
 import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { PaymentProvider } from "../../providers/payment/payment";
@@ -141,12 +141,12 @@ export class PayTACheckoutPage {
       this.userProvider.update(this.user)
      // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
      //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
-      this.nav.setRoot(HomePage);
+      this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY });
     });
   }
 
   backToStart(){
-    this.nav.setRoot(HomePage);
+    this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
 
   presentPaymentConfirmation(){
