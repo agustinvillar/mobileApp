@@ -91,7 +91,7 @@ export class LoginPage {
       this.loginProvider.saveXsrf(menooToken, xsrf).then(responseXsrf => {
 
         const url = 'http://menooaccountkit.us-east-1.elasticbeanstalk.com/Menoo/AccountKit?menooToken=' + menooToken + '&state=' + xsrf;
-        const browser = this.iab.create(url, '_blank', { location: 'no', hardwareback: 'no' });
+        const browser = this.iab.create(url, '_blank', { location: 'no', hardwareback: 'no', zoom : 'no' });
 
         this.loader.dismiss();
 
