@@ -21,6 +21,7 @@ import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
 import { take } from 'rxjs/operator/take';
 import { Events } from 'ionic-angular';
+import { LogProvider } from '../log/log';
 
 /*
  Generated class for the UserProvider provider.
@@ -47,7 +48,8 @@ export class UserProvider {
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
               public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
               public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
-              public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events) {
+              public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events,
+              public logProvider: LogProvider, public userProvider: UserProvider) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
   }
@@ -65,7 +67,13 @@ export class UserProvider {
       this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
         observer.next();
       }).catch(error => {
-        observer.error(error);
+        this.logProvider.addError({
+          error:error,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"user",
+          function:"login",
+          object:null,
+        });
       });
     });
   }
@@ -131,11 +139,24 @@ export class UserProvider {
             timer: 1200
           });
         }).catch(function(error) {
+          this.logProvider.addError({
+            error:error,
+            userId:this.userProvider.getCurrentUser().id,
+            page:"user",
+            function:"register",
+            object:null,
+          });
         });
         observer.next();
 
       }).catch(error => {
-        observer.error(error);
+        this.logProvider.addError({
+          error:error,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"user",
+          function:"register",
+          object:null,
+        });
       });
     });
   }
@@ -261,13 +282,13 @@ export class UserProvider {
       });
 
 }).catch((error: any) => {
-      console.log(error);
-      // let alert = this.alertController.create({
-      //   title: 'Error',
-      //   subTitle: error,
-      //   buttons: ['OK']
-      // });
-      // alert.present();
+  this.logProvider.addError({
+    error:error,
+    userId:this.userProvider.getCurrentUser().id,
+    page:"user",
+    function:"loginWithFacebook",
+    object:null,
+  });
 
       if (error.code == 'auth/account-exists-with-different-credential') {
        // Save Facebook credential.

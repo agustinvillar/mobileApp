@@ -51,7 +51,7 @@ export class CloseTableCheckoutPage {
               public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
             public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, 
-            private storeProvider:StoreProvider, logProvider:LogProvider) {
+            private storeProvider:StoreProvider, public logProvider:LogProvider) {
     
               this.tableOpening = this.navParasm.get('tableOpening');
               this.tableFamily = this.navParasm.get('tableFamily');

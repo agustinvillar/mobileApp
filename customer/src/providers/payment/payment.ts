@@ -74,7 +74,13 @@ export class PaymentProvider {
       type: "takeAway"
     })
       .catch((err) => {
-        console.log(err.message);
+        this.logProvider.addError({
+          error:err,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"payment",
+          function:"addTA",
+          object:null,
+        });
       });
   }
 

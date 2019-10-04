@@ -159,7 +159,7 @@ export class HomePage {
     public tableProvider: TableProvider, public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
     private barcodeScanner: BarcodeScanner, public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public takeAwayProvider: TakeAwayOpeningProvider,
     public orderProvider: OrderProvider, public afs: AngularFirestore, public menuCtrl: MenuController,
-    public itemProvider: ItemProvider, public bookingProvider: BookingProvider, logProvider:LogProvider) {
+    public itemProvider: ItemProvider, public bookingProvider: BookingProvider, public logProvider:LogProvider) {
     let loading = this.loadingCtrl.create({
       content: 'Cargando usuario ...'
     });

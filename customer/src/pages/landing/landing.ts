@@ -33,7 +33,7 @@ export class LandingPage {
   constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, public storeProvider: StoreProvider,
     public commonCodeProvider: CommonCodeProvider,private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,
-    public bookingProvider:BookingProvider,private geolocation: Geolocation, logProvider:LogProvider) {
+    public bookingProvider:BookingProvider,private geolocation: Geolocation, public logProvider:LogProvider) {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
       this.blockBook = false;
