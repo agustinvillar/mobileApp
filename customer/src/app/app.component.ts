@@ -254,7 +254,7 @@ export class MyApp {
             Swal.close();
           });
         }
-        else{
+        if(!this.user){
           this.nav.setRoot(LoginPage);
         }
       }
@@ -280,7 +280,7 @@ export class MyApp {
             Swal.close();
           });
         }
-        else{
+        if(!this.user){
           this.nav.setRoot(LoginPage);
         }
       }
@@ -316,7 +316,7 @@ export class MyApp {
                 Swal.close();
               });
             }
-            else{
+            if(!this.user){
               this.nav.setRoot(LoginPage);
             }
           }
@@ -342,7 +342,7 @@ export class MyApp {
                 Swal.close();
               });
             }
-            else{
+            if(!this.user){
               this.nav.setRoot(LoginPage);
             }
             }
