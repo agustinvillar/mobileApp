@@ -247,7 +247,12 @@ export class MyApp {
         });
         let btn2 = document.getElementById("btnGiveOptionsCancel");
         btn2.addEventListener("click", (e:Event) => {
-          this.nav.setRoot(LocationerrorPage);
+          if(this.user){
+            this.nav.setRoot(LocationerrorPage);
+          }
+          else{
+            this.nav.setRoot(LoginPage);
+          }
           Swal.close();
         });
       }
@@ -300,7 +305,12 @@ export class MyApp {
             });
             let btn2 = document.getElementById("btnGiveOptionsCancel");
             btn2.addEventListener("click", (e:Event) => {
-              this.nav.setRoot(LocationerrorPage);
+              if(this.user){
+                this.nav.setRoot(LocationerrorPage);
+              }
+              else{
+                this.nav.setRoot(LoginPage);
+              }
               Swal.close();
             });
           }
