@@ -266,7 +266,12 @@ export class MyApp {
         });
         let btn = document.getElementById("btnGiveOptionsOk");
         btn.addEventListener("click", (e:Event) => {
+          if(this.user){
             this.nav.setRoot(IoslocationerrorPage);
+          }
+          else{
+            this.nav.setRoot(LoginPage);
+          }
           Swal.close();
         });
       }
@@ -314,7 +319,12 @@ export class MyApp {
             });
             let btn = document.getElementById("btnGiveOptionsOk");
             btn.addEventListener("click", (e:Event) => {
+              if(this.user){
                 this.nav.setRoot(IoslocationerrorPage);
+              }
+              else{
+                this.nav.setRoot(LoginPage);
+              }
               Swal.close();
             });
           }
