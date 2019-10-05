@@ -398,13 +398,6 @@ export class TableProvider {
   }
 
 
-
-  tableFamilyUpdateAt(tableFamily, documentReference, t:Transaction) {
-    tableFamily.updatedAt = Date.now();
-    let data = JSON.parse(JSON.stringify(tableFamily));
-    t.update(documentReference.ref, data);
-  }
-
   updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store, totalToPay: number, itemMessage: string) {
     this.getTableFamily(tableOpening.storeId, tableOpening.tableNumber).take(1).subscribe(res => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + res[0].id);
@@ -479,7 +472,9 @@ export class TableProvider {
               } else if (!tableOpening.closed) {
                 this.setCurrentTableOpeningFamily(tableFamily);
               }
-              this.tableFamilyUpdateAt(tableFamily, documentReference, t);
+              tableFamily.updatedAt = Date.now();
+              let data = JSON.parse(JSON.stringify(tableFamily));
+              t.update(documentReference.ref, data);
             });
         }).then(res => {
 
