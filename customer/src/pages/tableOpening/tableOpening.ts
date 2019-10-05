@@ -197,7 +197,7 @@ export class TableOpeningPage {
             this.bookingProvider.bookingTransactionSingle(store,time,cal[0].id, cal[0], cal2[0],false,true).then(res => {
               let miss = this.bookingProvider.getMissing();
               this.bookingProvider.bookingTransactionSingle(store,time,cal2[0].id,cal[0], cal2[0],miss,true).then(res => { 
-                this.openTableTransaction(tableOpening).then(res => {
+                this.tableProvider.setTableBusy(this.store,this.currentTable.numberId, false).then(res => {
                   this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
                    this.registerTableOpeningFam(tableOpening);
                   });
@@ -226,7 +226,7 @@ export class TableOpeningPage {
               });
             }else{
               this.bookingProvider.bookingTransactionSingle(store,time,cal[0].id, cal[0], false,false,true).then(res => {
-                this.openTableTransaction(tableOpening).then(res => {
+                this.tableProvider.setTableBusy(this.store,this.currentTable.numberId, false).then(res => {
                   this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
                     this.registerTableOpeningFam(tableOpening);
                   });
@@ -244,29 +244,7 @@ export class TableOpeningPage {
     });
   }
 
-  openTableTransaction(tableOpening) {
-    const documentReference = this.afs.doc<Store>('stores/' + this.store.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          this.store = store;
-          if (!store.tables[this.currentTable.numberId - 1].isBusy) {
-            store.tables[this.currentTable.numberId - 1].isBusy = true;
-            store.tables[this.currentTable.numberId - 1].hasMovement = true;
-            store.tables[this.currentTable.numberId - 1].hasWaiter = false;
-            t.update(documentReference.ref, {
-              tables: store.tables,
-              updatedAt: Date.now(),
-            });
-          } else {
-            throw "reservado"
-          }
-        });
-    });
 
-  }
 
   // shows resto details
   openTable(store) {
@@ -316,7 +294,7 @@ export class TableOpeningPage {
                 this. bookingCalendarTransaction(store,date.format("HH:mm"),tableOpening);
               }else{
                 console.log("Open table without Dely");
-                this.openTableTransaction(tableOpening).then(res => {
+                this.tableProvider.setTableBusy(this.store,this.currentTable.numberId, false).then(res => {
                   this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
                     this.registerTableOpeningFam(tableOpening);
                   });
