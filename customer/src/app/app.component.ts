@@ -392,7 +392,6 @@ export class MyApp {
                 })
               }
             });
-
             this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
           }
         });

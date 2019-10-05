@@ -227,9 +227,6 @@ export class TableOpeningLandingPage {
     }).then((result) => {
       if (result.value) {
         this.cancelPendingOrders();
-        if(this.store.softIntegration){
-          this.cancelIntervalsForOpening();
-        }
         this.nav.setRoot(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
       }
     });
@@ -298,32 +295,10 @@ export class TableOpeningLandingPage {
         if (orders) {
           this.cancelPendingOrders();
         }
-        if(this.store.softIntegration){
-          this.cancelIntervalsForOpening();
-        }
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })
       })
       .catch((err) => {
         console.log(err.message); // something bad happened
       });
-  }
-
-  cancelIntervalsForOpening() {
-    let date = moment();
-    let day = date.date();
-    let month = date.month()+1;
-    this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, this.tableOpened.tableCapacity).then(cal => {
-      this.bookingProvider.getNextDayCalendar(cal[0]).then(cal2 => {
-        if (this.bookingProvider.getIfTimeFits(this.store, moment(this.tableOpened.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"), cal[0], cal2[0],false,false)) {
-          if (this.bookingProvider.getTimeFitsSplit()){
-            let miss = this.bookingProvider.getMissing();
-            this.bookingProvider.bookingTransactionSingle(this.store,moment(this.tableOpened.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"),cal[0].id, cal[0], cal2[0],false,false);
-            this.bookingProvider.bookingTransactionSingle(this.store, moment(this.tableOpened.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"),cal2[0].id, cal[0], cal2[0],miss,false);
-          }else{
-            this.bookingProvider.bookingTransactionSingle(this.store, moment(this.tableOpened.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"),cal[0].id, cal[0], false,false,false);
-          }
-        }
-      });
-    });
   }
 }
