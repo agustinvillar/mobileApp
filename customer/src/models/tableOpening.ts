@@ -10,6 +10,7 @@ export class TableOpening {
   userName?:string;
   tableOpeningFamilyId?:string;
   tableNumber?: number;
+  tableCapacity?:number;
   guestQuantity?: number;
   bookingObservations?:string
   createdAt?: number;

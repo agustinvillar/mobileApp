@@ -64,8 +64,7 @@ export class SelectBookingPage {
           return -1
         }
         return 0;
-      })
-     
+      });
         for(let i = 0; i<this.bookings.length; i++){
           let distanceCalulated = this.distance(this.user.lat, this.user.long, this.bookings[i].store.lat,this.bookings[i].store.long);
           this.bookings[i].store.distanceFromUser = Number(this.financial(distanceCalulated));
@@ -88,6 +87,7 @@ export class SelectBookingPage {
       }
   });
 }
+
 ionViewDidLoad() {
   this.stores = this.storeProvider.getStoresFromMemory();
 }
@@ -101,10 +101,10 @@ ionViewDidLoad() {
 
   confirmBookingOrStay(store, booking){
     let twoButtons =  'Al confirmar estadia, todos los pedidos que realices en el restaurant se haran por fuera de Menoo. Si confirmas estadia y no te presentas el restaurant podria incluir costos por no presencia. Si quieres seguir utilizando Menoo por favor selecciona Abrir Mesa en el apartado anterior'+
-    '<br><br><div class="swalButtonContainer"><button ion-button round outline id="btnConfirmStay" type="button" role="button" class="customSwalBtnRed" style="margin-bottom: -10px;">Confirmar Estadia</button>' +
-    '<br><br><button type="button" role="button" ion-button round outline id="btnConfirmTableOpening" round outline class="customSwalBtnGreen" style="margin-bottom: -10px;">Abrir Mesa</button>';
+    '<br><br><div class="swalButtonContainer"><button ion-button round outline id="btnConfirmStay" type="button" role="button" class="customSwalBtnRed roundedButton" style="margin-bottom: -10px;">Confirmar Estadia</button>' +
+    '<br><br><button type="button" role="button" ion-button round outline id="btnConfirmTableOpening" round outline class="customSwalBtnGreen roundedButton" style="margin-bottom: -10px;">Abrir Mesa</button>';
     let html;
-    if(!(booking.bookingState == "creada" || booking.bookingState == "cancelada" || booking.bookingState == "caducada" || this.bookingDisabled == true || booking.store.distanceFromUser > 1 || booking.stayConfirmed == false)){
+    if(!(booking.bookingState == "cancelada" || booking.bookingState == "caducada" || this.bookingDisabled == true || booking.store.distanceFromUser > 1 || booking.stayConfirmed == false)){
       html = twoButtons;
     }
     Swal({
@@ -140,7 +140,8 @@ ionViewDidLoad() {
   }
 
   deleteBooking(booking) {
-    this.storeProvider.get(booking.store.id).take(1).subscribe(res => {
+   let subs= this.storeProvider.get(booking.store.id).subscribe(res => {
+     subs.unsubscribe();
       if(res.isEditing){
         Swal({
           type: 'error',
@@ -171,11 +172,7 @@ ionViewDidLoad() {
               {
                 text: 'Si',
                 handler: data => {
-                   this.bookingsProvider.getBookingCalendarForDay(booking.store.id, day, month,booking.guestQuantity).take(1).subscribe(res=>{
-                    if(res && res[0]){
-                      this.cancelBookingTransaction(res[0],booking);
-                    }
-                  });
+                  this.cancelIntervalsForBooking(booking);
                 }
               }
             ]
@@ -186,31 +183,28 @@ ionViewDidLoad() {
     });
   }
   
-    cancelBookingTransaction(cal, booking){
-     const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + cal.id);
-     let store = this.storeProvider.get(booking.store.id).take(1).subscribe( store=> {
-        // running the transaction
-           firebase.firestore().runTransaction(t => {
-                          // returning the transaction function
-            return t.get(documentReference.ref)
-              .then(doc => {
-                 const calendar = doc.data();
-                 let intervals = this.bookingsProvider.getIntervalsToCancel(store, booking.bookingHour, calendar);
-
-                 t.update(documentReference.ref, {
-                      intervals:intervals
-                  });
-                  booking.bookingState = 'cancelada';
-                  this.bookingsProvider.update(booking);
-                  });                                              
-        }).then(res => {
-       
-        }, 
-        err => {
-        console.error(err)}
-        );       
-        
-     });       
+  cancelIntervalsForBooking(booking){
+    let date = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
+    let day = date.date();
+    let month = date.month()+1;
+    let subs=this.storeProvider.get(booking.store.id).subscribe(store => {
+      subs.unsubscribe();
+      this.bookingsProvider.getBookingCalendarForDay(store.id, day, month, booking.guestQuantity).then(cal => {
+        this.bookingsProvider.getNextDayCalendar(cal[0]).then(cal2 => {
+          if (this.bookingsProvider.getIfTimeFits(store,booking.bookingHour, cal[0], cal2[0],false,false)) {
+            if (this.bookingsProvider.getTimeFitsSplit()){
+              let miss = this.bookingsProvider.getMissing();
+              this.bookingsProvider.bookingTransactionSingle(store,booking.bookingHour,cal[0].id, cal[0], cal2[0],false,false);
+              this.bookingsProvider.bookingTransactionSingle(store, booking.bookingHour,cal2[0].id, cal[0], cal2[0],miss,false);
+            }else{
+              this.bookingsProvider.bookingTransactionSingle(store, booking.bookingHour,cal[0].id, cal[0], false,false,false);
+            }
+            booking.bookingState = 'cancelada';
+            this.bookingsProvider.update(booking);
+          }
+        });
+      });
+    })
   }
 
 

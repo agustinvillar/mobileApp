@@ -7,13 +7,14 @@ import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
+import { Diagnostic } from 'ionic-native';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BrMaskerModule } from 'brmasker-ionic-3';
-import { HttpClientModule} from '@angular/common/http';
+import { HttpClientModule } from '@angular/common/http';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -29,6 +30,7 @@ import { CalendarModule } from "ion2-calendar";
 
 
 // import providers
+import { ApiStoreProvider } from "../providers/API/apiStoreProvider";
 import { PaymentProvider } from "../providers/payment/payment";
 import { CategoryProvider } from '../providers/category/category';
 import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore';
@@ -47,7 +49,7 @@ import { NotificationProvider } from "../providers/notification/notification";
 import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
-import {CommonCodeProvider } from '../providers/commonCode/commonCode';
+import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 
 // import pages
@@ -93,6 +95,7 @@ import { ReviewStorePage } from '../pages/reviewStore/reviewStore';
 import { SettingPage } from '../pages/setting/setting';
 import { ShareAppPage } from '../pages/shareApp/shareApp';
 import { ShareTablePage } from '../pages/shareTable/shareTable';
+import { SplashPage } from '../pages/splash/splash';
 import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
 import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
@@ -106,6 +109,9 @@ import { SettingsProvider } from '../providers/settings/settings';
 import { ModalGuestsPage } from '../pages/modalGuests/modalGuests';
 import { Network } from '@ionic-native/network/';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
+import { LandingPage } from '../pages/landing/landing';
+import { LocationerrorPage } from '../pages/locationerror/locationerror';
+import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 
 
 // end import pages
@@ -113,11 +119,11 @@ import { NetworkunavailablePage } from '../pages/networkunavailable/networkunava
 // AF2 Settings
 export const firebaseConfig = {
   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-    authDomain: "comemosya.firebaseapp.com",
-    databaseURL: "https://comemosya.firebaseio.com",
-    projectId: "comemosya",
-    storageBucket: "comemosya.appspot.com",
-    messagingSenderId: "713407117701"
+  authDomain: "comemosya.firebaseapp.com",
+  databaseURL: "https://comemosya.firebaseio.com",
+  projectId: "comemosya",
+  storageBucket: "comemosya.appspot.com",
+  messagingSenderId: "713407117701"
 };
 
 @NgModule({
@@ -152,6 +158,8 @@ export const firebaseConfig = {
     HomePage,
     HelpPage,
     PromotionmodalPage,
+    LocationerrorPage,
+    IoslocationerrorPage,
     HelpTakeAwayPage,
     HelpEatOnArrival,
     HomeSelectorPage,
@@ -165,6 +173,7 @@ export const firebaseConfig = {
     SettingPage,
     ShareAppPage,
     ShareTablePage,
+    SplashPage,
     HelpBooking,
     HelpOpenTable,
     ModalReceiptsPage,
@@ -175,7 +184,8 @@ export const firebaseConfig = {
     StoreByCategoryPage,
     TableOpeningLandingPage,
     AdminBookingCreatorPage,
-    ModalGuestsPage
+    ModalGuestsPage,
+    LandingPage
   ],
   imports: [
     HttpModule,
@@ -188,12 +198,12 @@ export const firebaseConfig = {
       backButtonIcon: 'ios-arrow-back',
       iconMode: 'md',
       swipeBackEnabled: true
-     }),
+    }),
     AngularFireModule.initializeApp(firebaseConfig),
     SweetAlert2Module.forRoot(),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireAuthModule,
-    MultiPickerModule ,
+    MultiPickerModule,
     NgxQRCodeModule,
     CalendarModule,
     ReactiveFormsModule,
@@ -247,6 +257,7 @@ export const firebaseConfig = {
     SettingPage,
     ShareAppPage,
     ShareTablePage,
+    SplashPage,
     HelpBooking,
     HelpEatOnArrival,
     HelpOpenTable,
@@ -258,10 +269,14 @@ export const firebaseConfig = {
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
     AdminBookingCreatorPage,
-    ModalGuestsPage
+    ModalGuestsPage,
+    LandingPage,
+    IoslocationerrorPage,
+    LocationerrorPage
   ],
   providers: [
     StatusBar,
+    Diagnostic,
     SplashScreen,
     Network,
     NewCategoryProvider,
@@ -290,6 +305,7 @@ export const firebaseConfig = {
     BarcodeScanner,
     Firebase,
     SettingsProvider,
+    ApiStoreProvider,
     /* import services */
   ]
 })

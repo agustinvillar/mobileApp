@@ -32,7 +32,7 @@ export class OrderProvider {
   }
 
   // create new order
-  add(stores: Array<CartStore>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?:any, userName?:string) {
+  add(stores: Array<CartStore>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?:any, userName?:string, guestComment?: any) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     let now = moment();
@@ -75,12 +75,12 @@ export class OrderProvider {
   }
 
   getOrdersForTable(tableOpening: TableOpening) {
-    let order: any;
-    const db = firebase.firestore();
+    let order: any;const db = firebase.firestore();
     const collection = db.collection('orders');
     let query = collection.where('tableOpeningId', '==', tableOpening.id);
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
+        tableOpening.orders = [];
         snapshot.forEach(doc => {
           order = doc.data();
           order.id = doc.id;

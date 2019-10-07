@@ -1,4 +1,5 @@
 import { OfferCupon } from "./offerCupon";
+import { MoroseDebt } from "./moroseDebt";
 
 export class User {
   uid?: string;
@@ -18,6 +19,9 @@ export class User {
   notificationsEnabled?: boolean;
   emailVerified?: boolean;
   currentFamilyOpened?:string;
+  currentSession?:number;
+  morose?:boolean;
+  debt?:MoroseDebt;
   constructor() {
   }
 }

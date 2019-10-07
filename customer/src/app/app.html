@@ -6,7 +6,7 @@
        <h2 ion-text color="light" style="margin-top: 0px; margin-bottom: 20px;">Menoo</h2>
       <a menuClose *ngIf="user" (click)="viewAccount()" >
         <img class="profile-picture" src="{{ user.photoUrl }}">
-        <h4 ion-text color="light">{{ user.name }}</h4>
+        <h4 ion-text color="light"  class="name">{{ user.name }}</h4>
       </a>
     </div>
 

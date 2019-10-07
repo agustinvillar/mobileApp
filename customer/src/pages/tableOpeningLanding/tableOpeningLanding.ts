@@ -58,6 +58,8 @@ export class TableOpeningLandingPage {
     , public loadingCtrl: LoadingController, public bookingProvider: BookingProvider) {
 
     this.tableOpened = this.navParasm.get('tableOpening');
+    this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
+    ;
     this.user = userProvider.getCurrentUser();
     this.user.hasTableOpened = true;
     this.host = false;
@@ -76,11 +78,11 @@ export class TableOpeningLandingPage {
     }
     if (this.tableOpeningFamily && this.tableOpeningFamily != null) {
       this.evaluateTableFamilyAndSubscribeOrders();
-
     } else {
       this.nav.setRoot(HomePage);
     }
-    this.storeProvider.get(this.tableOpeningFamily.storeId).take(1).subscribe( st => {
+    let subs=this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe( st => {
+      subs.unsubscribe();
       this.store = st;
     })
   }
@@ -225,7 +227,6 @@ export class TableOpeningLandingPage {
     }).then((result) => {
       if (result.value) {
         this.cancelPendingOrders();
-        this.cancelIntervalsForOpening();
         this.nav.setRoot(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
       }
     });
@@ -282,7 +283,7 @@ export class TableOpeningLandingPage {
 
   closeTableWithOutOrders(orders) {
     this.user.hasTableOpened = false;
-    this.userProvider.update(this.user)
+    this.userProvider.updateTableOpened(this.user)
       .then((res) => {
         this.cartProvider.clearCart();
       })
@@ -294,21 +295,10 @@ export class TableOpeningLandingPage {
         if (orders) {
           this.cancelPendingOrders();
         }
-        this.cancelIntervalsForOpening();
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })
       })
       .catch((err) => {
         console.log(err.message); // something bad happened
       });
-  }
-
-  cancelIntervalsForOpening() {
-    let date = moment();
-    let day = date.date();
-    let month = date.month() + 1;
-    this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, this.tableOpeningFamily.guestQuantity).take(1).subscribe(cal => {
-      let intervals = this.bookingProvider.getIntervalsToCancel(this.store, moment(this.tableOpeningFamily.openedAt,"DD-MM-YYYY HH:mm").format("HH:mm"), cal[0]);
-      this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
-    });
   }
 }

@@ -29,7 +29,7 @@ export class CheckoutPage {
   address: any;
   orderType: string;
   tableOpening: TableOpening;
-  guestComment: any;
+  guestComment: any = '';
   store: Store;
   orderTotal : number;
   showCurrentTotal:number;
@@ -118,7 +118,7 @@ export class CheckoutPage {
         }
       }
       this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName);
-      this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage);
+      this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage, this.guestComment);
       this.storeProvider.updateTableNotification(this.store, this.address);
     }catch(err){
     }
@@ -126,7 +126,7 @@ export class CheckoutPage {
       type: 'success',
       title: 'Tu pedido fue realizado!',
       html: '<p style="text-align: center;"><strong>Tu pedido ha sido creado y esta a la espera de confirmaci&oacute;n del restaurante!</strong></p>'+
-		'<p style="text-align: center;">Podras ver los cambios de estado de tu pedido bajo la seccion de Tus Ordenenes. De todas formas, te enviaremos notificaciones cuando el estado sea actualizado.&nbsp;</p>'+
+		'<p style="text-align: center;">Podras ver los cambios de estado de tu pedido bajo la seccion de Tus Ordenes. De todas formas, te enviaremos notificaciones cuando el estado sea actualizado.&nbsp;</p>'+
 		'<p style="text-align: center;">Recuerda que siempre puedes pedir asistencia de un mozo!</p>',
       showConfirmButton: true,
       confirmButtonColor: '#4abdac',

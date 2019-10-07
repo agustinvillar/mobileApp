@@ -35,29 +35,6 @@ export class TakeAwayOpeningProvider {
     return this.userId;
   }
 
-  // setCurrentTableOpening(tableOpening: TableOpening){
-  //   this.currentTableOpening = tableOpening;
-  // }
-
-// //TODO: ESTO HAY QUE CORREGIRLO URGENTE. HAY QUE NOTIFICAR A LA APP ADMIN Y MANDARLE EL NUMERO DE MESA A ABRIR!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-//   setTableinUse(store: Store, tableNumber: number){
-//   console.log("voy a ocupar mesa ", store, tableNumber);
-//     store.tables[tableNumber-1].isBusy = true;
-//     this.afs.doc('stores/' + store.id).update(store).
-//       then((x) => this.storeProvider.setStoreAvailabilityFromTable(store));
-//   }
-//
-//   getCurrentTableOpening(){
-//     return this.currentTableOpening;
-//   }
-//
-//   setTableFree(store: Store, tableNumber: number){
-//     console.log("Liberar mesa ", store, tableNumber);
-//     store.tables[tableNumber-1].isBusy = false;
-//     this.afs.doc('stores/' + store.id).update(store).
-//       then((x) => this.storeProvider.setStoreAvailabilityFromTable(store));
-//   }
-
   //create new booking
   registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening) {
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
@@ -85,7 +62,7 @@ export class TakeAwayOpeningProvider {
   }
 
   // create new order
-  addOrderToTakeAwayOpening(stores: Array<CartStore>, takeAwayOpening: TakeAwayOpening) {
+  addOrderToTakeAwayOpening(stores: Array<CartStore>, takeAwayOpening: TakeAwayOpening, guestComment: string) {
     for (let i in stores) {
       if (stores[i] && stores[i].items && stores[i].items.length) {
         takeAwayOpening.orders.push({

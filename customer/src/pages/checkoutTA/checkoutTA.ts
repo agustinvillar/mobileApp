@@ -27,7 +27,7 @@ export class CheckoutTAPage {
   cart: Cart;
   isEditing = false;
   address: any;
-  guestComment: any;
+  guestComment: any = '';
   orderHour: string;
   store: any;
   userId: any;
@@ -149,7 +149,7 @@ export class CheckoutTAPage {
 
       if (this.isBooking) {
         this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
-        this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);
+        this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
         this.nav.push(PayTACheckoutPage, {
           store: this.store,
           takeAwayOpening: this.takeAwayOpening,
@@ -158,7 +158,7 @@ export class CheckoutTAPage {
           bookingRef: this.bookingRef,
         });
       } else {
-        this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening);
+        this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
         this.nav.push(PayTACheckoutPage, {
           store: this.store,
           takeAwayOpening: this.takeAwayOpening,

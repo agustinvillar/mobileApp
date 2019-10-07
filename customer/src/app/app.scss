@@ -18,6 +18,9 @@
 ion-text{
   font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif !important;
 }
+.name{
+  text-transform: capitalize;
+}
 .primary-bg {
   background-color: color($colors, primary);
 }
@@ -557,4 +560,10 @@ ion-slides[pager] {
   border-radius: 10px;
   background: rgba(0, 0, 0, 0.5) !important;
   padding: 46% 10%  !important;
+}
+.roundedButton{
+  border-radius: 12px !important;
+}
+.menu-left content content-md{
+  width: 110%;
 }
