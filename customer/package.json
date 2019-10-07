@@ -156,7 +156,7 @@
         "ANDROID_CRASHLYTICS_NDK_VERSION": "2.1.0",
         "ANDROID_SHORTCUTBADGER_VERSION": "1.1.22"
       },
-      "kommunicate-cordova-plugin": {}
+      "kommunicate-cordova-plugin": {},
       "cordova-plugin-network-information": {},
       "cordova-open-native-settings": {},
       "cordova.plugins.diagnostic": {}
