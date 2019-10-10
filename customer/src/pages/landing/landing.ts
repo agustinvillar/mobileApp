@@ -16,6 +16,7 @@ import { TableOpening } from '../../models/tableOpening';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
+import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 
 @Component({
   selector: 'page-landing',
@@ -151,14 +152,15 @@ export class LandingPage {
         });
         let btn2 = document.getElementById("btnGiveOptionsCancel");
         btn2.addEventListener("click", (e:Event) => {
+          let number: RegExp = /^[0-9]+$/;
           Swal.close();
           let alert = this.alertCtrl.create({
             title: 'Ingresa el Código',
             inputs: [
               {
                 name: 'Codigo',
-                placeholder: 'codigo'
-              }
+                placeholder: 'codigo',
+              },
             ],
             buttons: [
               {
@@ -172,10 +174,27 @@ export class LandingPage {
               {
                 text: 'Ingresar',
                 handler: data => {
-                  if(!this.clickedInputCode){
-                    this.clickedInputCode = true;
-                    this.tableProvider.getTableByShortCode(data.Codigo);
-                    this.clickedScanCode = false;
+                  let numberTest = number.test(data.Codigo);
+                  if(numberTest == false){
+                    let alert2 =  this.alertCtrl.create({
+                      title: 'Debe ingresar solo números',
+                      buttons: [
+                        {
+                          text: 'Aceptar',
+                          role: 'cancel',
+                          handler: data =>{
+                          }
+                        }
+                      ]
+                    });
+                    alert2.present();
+                  }
+                  else{
+                    if(!this.clickedInputCode){
+                      this.clickedInputCode = true;
+                      this.tableProvider.getTableByShortCode(data.Codigo);
+                      this.clickedScanCode = false;
+                    }
                   }
                 
                 }
@@ -183,7 +202,6 @@ export class LandingPage {
             ]
           });
           alert.present();
-      
         });
     }
   openTable(table) {
