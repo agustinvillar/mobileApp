@@ -287,14 +287,14 @@ export class HomePage {
   }
 
   seeDetails(store) {
-    if (this.getIfOpen(store)) {
+    if (this.getIfOpen(store) || this.navigation != 1) {
       if (this.storeType == 'resto') {
         this.nav.push(AboutPage, { store: store, user: this.user });
       }
       else {
         this.nav.push(AboutTAPage, { store: store });
       }
-    } else {
+    } else if(this.navigation == 1){
       Swal({
         type: 'warning',
         title: '¡Cerro!',
