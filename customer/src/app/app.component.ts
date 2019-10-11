@@ -557,11 +557,11 @@ export class MyApp {
     this.notiSubcriber = this.notificationUserProvider.getCurrent().subscribe(n => {
       let msg = "";
       let order = n.order;
-      if (order != undefined && !this.firstLoad && !(this.prevOrder && (this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status))) {
-        if (order.status == "servido") {
+      if (order != undefined && !this.firstLoad && !(this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status)) {
+        if (order.status == "pronto") {
           msg = "¡Tu pedido está pronto!!"
-        } else if (order.status == "preparando") {
-          msg = "¡Tu pedido está siendo preparado!"
+        } else if (order.status == "aceptado") {
+          msg = "¡Tu pedido ha sido aceptado!"
         } else if (order.status == "cancelado") {
           msg = "Tu pedido ha sido cancelado por el restaurante"
         }

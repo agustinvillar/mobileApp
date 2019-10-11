@@ -1123,7 +1123,10 @@ hasAvailabilityFilter: this.filterAvailable,
     for (var i = 0; i < this.currentTA.length; i++) {
       this.daynow = moment(moment()).format('YYYY-MM-DD');
       this.tanow = moment(this.currentTA[i].madeAt).format('YYYY-MM-DD');
+      let dayhours = moment(moment()).format('h:mm');
+      let rethour = moment(this.currentTA[i].takeAwayHour, 'h:mm').format('h:mm');
       var timenow = moment(moment());
+      let tahourretdf = moment.duration(moment(rethour, 'h:mm').diff(moment(dayhours, 'h:mm'))).asMinutes();
       var timeTA = moment(this.currentTA[i].orderDate);
       var duration = moment.duration(timeTA.diff(timenow));
       var hours = duration.asHours();
@@ -1143,8 +1146,19 @@ hasAvailabilityFilter: this.filterAvailable,
 
       }
       if (this.currentTA[i].status == "servido") {
+        console.log('dif', tahourretdf);
         if (this.daynow == this.tanow && hours > -3) {
           this.arrayTakeAway.push(this.currentTA[i]);
+        }
+      }
+      if(this.currentTA[i].status == "servido" || this.currentTA[i].status == "aceptado"){
+        if(tahourretdf < 15 && tahourretdf > 0 && this.daynow == this.tanow){
+          Swal({
+            title:'Tiene un TakeAway cercano',
+            html: 'Usted tiene un TakeAway cercano para retirar a la hora: ' + this.currentTA[i].takeAwayHour + 'en el restaurant: ' + this.currentTA[i].store.name + '.',
+            showConfirmButton: true,
+            showCancelButton: false,
+          });
         }
       }
     }
