@@ -77,14 +77,21 @@ export class BookingProvider {
   }
 
   getBookingCalendarForDay(storeId, day, month, customerNumber) {
-    return this.afs.collection<BookingsCalendar>('bookingsCalendar',
-      ref => ref.where('storeId', '==', storeId).where('day', '==', day).where('month', '==', month).where('guestQty', '==', customerNumber)).snapshotChanges().map(actions => {
-        return actions.map(a => {
-          const data = a.payload.doc.data() as BookingsCalendar;
-          const id = a.payload.doc.id;
-          return { id, ...data };
+    let book;
+    let books = [];
+    const db = firebase.firestore();
+    const collection = db.collection('bookingsCalendar');
+    let query = collection.where('storeId', '==', storeId).where('day', '==', day).where('month', '==', month).where('guestQty', '==', customerNumber);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          book = doc.data();
+          book.id = doc.id;
+          books.push(book);
         });
+        resolve(books);
       });
+    });
   }
   getBookingCalendarById(id) {
     return this.afs.doc('bookingsCalendar/' + id).valueChanges();

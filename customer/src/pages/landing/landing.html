@@ -21,12 +21,26 @@
     </ion-fab> -->
 
   <!-- Map Icon -->
-  <div style="margin-top: 240px;margin-left: 10px;">
-    <ion-label *ngIf="!user"left class="title" color="primary">Hola,</ion-label>
-    <ion-label *ngIf="user" class="name"left class="title" color="primary">Hola {{user.name}}!</ion-label>
-    <ion-label left class="subTitle">¿En que podemos ayudarte?</ion-label>
+  <div class="head">
+
+
+  <div >
+      <ion-fab style="margin-top:calc(((90% / 3)*1.8));right:10px;background-color: orangered; border-radius: 50%;">
+          <button ion-fab block outline (click)="scanCode()">
+            <img src="assets/icon/icons8-qr-code-32.png">
+          </button>
+        </ion-fab>
   </div>
 
+</div>
+
+  <div class="cards">
+      <div class="titleContainer">
+          <ion-label *ngIf="!user"left class="title" color="primary">Hola,</ion-label>
+          <ion-label *ngIf="user" class="name"left class="title" color="primary">Hola {{user.name}}!</ion-label>
+          <ion-label left class="subTitle">¿En que podemos ayudarte?</ion-label>
+      
+        </div>
   <ion-card (click)="booking()">
     <ion-card-content>
       <ion-row>
@@ -82,6 +96,7 @@
       </ion-row>
     </ion-card-content>
   </ion-card>
+</div>
 
 
 </ion-content>

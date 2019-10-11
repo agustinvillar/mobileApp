@@ -15,7 +15,7 @@ declare let swal: any;
 
 // import provider
 import { UserProvider } from "../providers/user/user";
-import { BehaviorSubject } from "rxjs/Rx";
+import { BehaviorSubject, Subscription } from "rxjs/Rx";
 import { MessagingProvider } from "../providers/messagingProvider";
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
 
@@ -49,8 +49,11 @@ import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { HomePage } from '../pages/home/home';
 import { SplashPage } from '../pages/splash/splash';
 import { Geolocation } from '@ionic-native/geolocation';
-// end import pages
+import { LocationerrorPage } from '../pages/locationerror/locationerror';
+import { Diagnostic } from 'ionic-native';
+import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 
+// end import pages
 @Component({
   templateUrl: './app.html',
   queries: {
@@ -68,11 +71,13 @@ export class MyApp {
   private connectionToast: Toast;
   private subscribedToNetworkStatus: boolean = false;
   firstLoad: boolean;
+  firstLoadCheck:boolean;
   prevOrder: any;
   isLoggedIn: boolean;
   serverStatus: boolean;
   tableOpeningFamily: TableOpeningFamily;
   lastExecutedNotification:number;
+  userSubscription: Subscription;
 
   public pages = [
     {
@@ -138,38 +143,52 @@ export class MyApp {
       // check for auth status
       this.isShowing = false;
       this.firstLoad = true;
+      this.firstLoadCheck = true;
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
           // set provider init data
           this.userProvider.initProviders(authData);
-          this.userProvider.getCurrent().subscribe(user => {
+          this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
             if (user) {
               // set current user
               this.geolocation.getCurrentPosition().then((resp) => {
                 user.lat = resp.coords.latitude;
                 user.long = resp.coords.longitude;
+              },err =>{
+                console.log("geolocation err",err);
               });
+              this.checkLocationPermission();
+              this.checkDatabase();
+              if(this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession){
+                this.logout();
+              }
               this.userProvider.setCurrentUser(user);
+
               this.menuCtrl.swipeEnable(!user.morose);
-              if (!this.userProvider.isLoggedIn()) {
                 try {
                   this.msgService.initializeFirebase(user.id);
                 } catch (error) {
                   console.log('fire push erro= ' + error);
                 }
                 if (this.userProvider.isMailVerified()) {
-                  this.user = user;
-                  user.emailVerified = true;
-                  // this.userProvider.update(user);
-                  this.userProvider.setLoggedIn();
-                  this.userProvider.setCurrentUser(user);
-                  if(user.morose){
-                    this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                  if(this.firstLoad){
+                    this.userProvider.registerCurrentSession();
+                    this.firstLoad = false;
                   }else{
-                    this.checkTableOpeningFamily();
-                    this.nav.setRoot(LandingPage);
-                    this.checkDatabase();
+                    if(user.morose){
+                      this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                    }else{
+                      this.user = user;
+                      user.emailVerified = true;
+                      // this.userProvider.update(user);
+                      this.userProvider.setLoggedIn();
+                      this.userProvider.setCurrentUser(user);
+                      if(this.firstLoadCheck ){
+                        this.checkTableOpeningFamily();
+                        this.firstLoadCheck  = false;
+                      }
+                    }
                   }
                 }
                 else {
@@ -182,19 +201,6 @@ export class MyApp {
                   });
                   this.logout();
                 }
-              }else{
-                if(this.firstLoad){
-                  if(user.morose){
-                    this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
-                  }
-                  this.checkTableOpeningFamily();
-                  this.user = user;
-                  this.userProvider.setLoggedIn();
-                  this.userProvider.setCurrentUser(user);
-                  this.nav.setRoot(LandingPage);
-                  this.firstLoad = false;
-                }
-              }
               if (user.notificationsEnabled) {
                 this.subNoti();
               } else {
@@ -202,8 +208,10 @@ export class MyApp {
               }
             } else {
               this.logout();
+              this.nav.setRoot(LoginPage);
             }
           });
+         
         } else {
           // no auth
           this.user = null;
@@ -220,15 +228,147 @@ export class MyApp {
   ionViewWillEnter() {
     this.menuCtrl.swipeEnable(true);
   }
+  checkLocationPermission(){
+    if(this.platform.is('android') || this.platform.is('ios')){
+      let errorcallBack = (e) => console.log('error',e);
+      let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
+      if(isAuthorized == false && this.platform.is('android')){
+        if(this.user){
+          Swal({
+            type: 'info',
+            title: 'Activar Localizacion',
+            html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.'+
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Activar Ubicación' + '</button>' +
+            '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancel' + '</button><br></div>',
+            showCancelButton: false,
+            showConfirmButton: false,
+            allowOutsideClick: false,
+          });
+          let btn = document.getElementById("btnGiveOptionsOk");
+          btn.addEventListener("click", (e:Event) => {
+              Diagnostic.requestLocationAuthorization();
+            Swal.close();
+          });
+          let btn2 = document.getElementById("btnGiveOptionsCancel");
+          btn2.addEventListener("click", (e:Event) => {
+            if(this.user){
+              this.nav.setRoot(LocationerrorPage);
+            }
+            Swal.close();
+          });
+        }
+        if(!this.user){
+          this.nav.setRoot(LoginPage);
+        }
+      }
+      if(isAuthorized){
+        Swal.close();
+      }
+      if(isAuthorized == false && this.platform.is('ios')){
+        if(this.user){
+          Swal({
+            type: 'info',
+            title: 'Activar Localizacion',
+            html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.'+
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Ok' + '</button>',
+            showCancelButton: false,
+            showConfirmButton: false,
+            allowOutsideClick: false,
+          });
+          let btn = document.getElementById("btnGiveOptionsOk");
+          btn.addEventListener("click", (e:Event) => {
+            if(this.user){
+              this.nav.setRoot(IoslocationerrorPage);
+            }
+            Swal.close();
+          });
+        }
+        if(!this.user){
+          this.nav.setRoot(LoginPage);
+        }
+      }
+      if(isAuthorized){
+        Swal.close();
+      } 
+    }
+        Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+        this.platform.resume.subscribe(()=>{
+          let errorcallBack = (e) => console.log('error',e);
+          let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
+          if(isAuthorized == false && this.platform.is('android')){
+            if(this.user){
+              Swal({
+                type: 'info',
+                title: 'Activar Localizacion',
+                html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc. Si se encuentra en iOS debe hacerlo manualmente desde configuracion!'+
+                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Activar Ubicación' + '</button>' +
+                '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancel' + '</button><br></div>',
+                showCancelButton: false,
+                showConfirmButton: false,
+                allowOutsideClick: false,
+              });
+              let btn = document.getElementById("btnGiveOptionsOk");
+              btn.addEventListener("click", (e:Event) => {
+                  Diagnostic.requestLocationAuthorization();
+              });
+              let btn2 = document.getElementById("btnGiveOptionsCancel");
+              btn2.addEventListener("click", (e:Event) => {
+                if(this.user){
+                  this.nav.setRoot(LocationerrorPage);
+                }
+                Swal.close();
+              });
+            }
+            if(!this.user){
+              this.nav.setRoot(LoginPage);
+            }
+          }
+          if(isAuthorized){
+            Swal.close();
+          }
+          if(isAuthorized == false && this.platform.is('ios')){
+            if(this.user){
+              Swal({
+                type: 'info',
+                title: 'Activar Localizacion',
+                html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.'+
+                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Ok' + '</button>',
+                showCancelButton: false,
+                showConfirmButton: false,
+                allowOutsideClick: false,
+              });
+              let btn = document.getElementById("btnGiveOptionsOk");
+              btn.addEventListener("click", (e:Event) => {
+                if(this.user){
+                  this.nav.setRoot(IoslocationerrorPage);
+                }
+                Swal.close();
+              });
+            }
+            if(!this.user){
+              this.nav.setRoot(LoginPage);
+            }
+            }
 
+          if(isAuthorized){
+            Swal.close();
+          }
+         }
+            Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+        });
+    }
+  }
   checkTableOpeningFamily() {
     if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
       this.tableProvider.getTableFamilyFromId(this.user.currentFamilyOpened).take(1).subscribe(tf => {
         this.tableProvider.setId(this.user.currentFamilyOpened);
         this.setTableFamilyAndRedirect(tf);
       });
+    }else{
+      this.nav.setRoot(LandingPage);
     }
       this.events.subscribe('FoundTableFamily', (tableFamily) => {
+        this.events.unsubscribe('FoundTableFamily');
         this.setTableFamilyAndRedirect(tableFamily);
       });
   }
@@ -240,8 +380,10 @@ export class MyApp {
         this.tableProvider.setCurrentTableOpeningFamily(tableFamily);
         this.tableProvider.getThisUsersTableOpeningInFamily();
         this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
+          this.events.unsubscribe('FoundCurrentTableOpening');
           if (openedTable != undefined && openedTable != null) {
-            this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
+            let sub = this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
+              sub.unsubscribe();
               if (tf.closed) {
                 let subs= this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe( st => {
                   subs.unsubscribe();
@@ -250,10 +392,11 @@ export class MyApp {
                 })
               }
             });
-            this.events.unsubscribe('FoundCurrentTableOpening');
             this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
           }
         });
+      }else{
+        this.nav.setRoot(LandingPage);
       }
     } else {
       this.nav.setRoot(LandingPage);
@@ -282,8 +425,7 @@ export class MyApp {
 
       this.network.onConnect().subscribe((val) => {
         this.connected.next(true);
-        this.nav.setRoot(LandingPage);
-        // console.log("Network onConnect", val);
+
       });
       this.network.onchange().subscribe((val) => {
         // console.log("Network onchange", val);
@@ -387,7 +529,6 @@ export class MyApp {
   openPage(page) {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
-    
     if(!(page.title=="Inicio" && this.tableProvider.getCurrentTableOpeningFamily())){
       this.nav.setRoot(page.component);
     }else{
@@ -402,15 +543,16 @@ export class MyApp {
   // logout
   logout() {
     this.userProvider.logout().then(() => {
+      this.events.unsubscribe('FoundTableFamily');
       this.user = null;
       this.firstLoad = true;
+      this.userSubscription.unsubscribe();
       this.unSubNoti();
     });
   }
 
   // subscribe for notifications
   subNoti() {
-
     // subscribe to notifications
     this.notiSubcriber = this.notificationUserProvider.getCurrent().subscribe(n => {
       let msg = "";

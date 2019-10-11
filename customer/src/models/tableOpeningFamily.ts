@@ -16,6 +16,7 @@ export class TableOpeningFamily {
   shareTableQr?:string;
   totalToPay?:number;
   tableNumberId?:number;
+  tableCapacity?:number;
   waiterNeeded?:boolean;
   qrCode?:string;
   shortCode?:string;

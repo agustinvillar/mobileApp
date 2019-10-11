@@ -198,17 +198,6 @@ export class HomePage {
     });
   }
 
-  ionViewWillEnter() {
-    let fam = this.tableProvider.getCurrentTableOpeningFamily();
-    if (fam) {
-      this.tableProvider.getThisUsersTableOpeningInFamily();
-      this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
-        this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: fam });
-        this.events.unsubscribe('FoundCurrentTableOpening');
-      });
-    }
-    this.menuCtrl.swipeEnable(true);
-  }
   applyNavigation() {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
@@ -242,6 +231,7 @@ export class HomePage {
             tableOpening.storeId = store.id;
             tableOpening.bookingId = '';
             tableOpening.tableNumber = this.tableOpeningFamily.tableNumberId;
+            tableOpening.tableCapacity = this.tableOpeningFamily.tableCapacity;
             tableOpening.userName = this.user.name;
             tableOpening.closed = false;
             tableOpening.openedAt = createdAt;
@@ -297,14 +287,14 @@ export class HomePage {
   }
 
   seeDetails(store) {
-    if (this.getIfOpen(store)) {
+    if (this.getIfOpen(store) || this.navigation != 1) {
       if (this.storeType == 'resto') {
         this.nav.push(AboutPage, { store: store, user: this.user });
       }
       else {
         this.nav.push(AboutTAPage, { store: store });
       }
-    } else {
+    } else if(this.navigation == 1){
       Swal({
         type: 'warning',
         title: '¡Cerro!',
@@ -1031,17 +1021,19 @@ hasAvailabilityFilter: this.filterAvailable,
     this.events.subscribe('foundTableToOpenQR', (table) => {
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
-        this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
-        if (table.isBusy && this.tableOpeningFamily == null) {
-          Swal({
-            type: 'warning',
-            title: 'Mesa Abierta',
-            text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
-            showConfirmButton: true,
-          });
-        } else {
-          this.openTable(table);
+        this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
+        if(this.tableOpeningFamily){
+          this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
+          if (table.isBusy && this.tableOpeningFamily == null) {
+            Swal({
+              type: 'warning',
+              title: 'Mesa Abierta',
+              text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
+              showConfirmButton: true,
+            });
+          }
         }
+        this.openTable(table);
       } else {
         Swal({
           type: 'warning',

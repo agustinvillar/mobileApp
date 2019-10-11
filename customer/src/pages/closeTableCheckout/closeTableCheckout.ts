@@ -17,6 +17,8 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { MoroseDebt } from '../../models/moroseDebt';
 import { StoreProvider } from '../../providers/store/store';
 import { OrderProvider } from '../../providers/order/order';
+import { BookingProvider } from '../../providers/booking/booking';
+import * as moment from 'moment';
 declare let swal: any;
 
 @Component({
@@ -49,7 +51,8 @@ export class CloseTableCheckoutPage {
   constructor(public nav: NavController, public navParasm: NavParams,
               public userProvider: UserProvider, public tableProvider: TableProvider,public cartProvider: CartProvider,
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
-            public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, private storeProvider:StoreProvider) {
+            public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, private storeProvider:StoreProvider,
+            public bookingProvider:BookingProvider) {
     
               this.tableOpening = this.navParasm.get('tableOpening');
               this.tableFamily = this.navParasm.get('tableFamily');
@@ -249,7 +252,8 @@ export class CloseTableCheckoutPage {
   
         const name = movie.trackName;
         const imageURL = movie.artworkUrl100;
-        this.tableProvider.closeTableOpening(this.tableOpening, this.store);
+        try{ 
+          this.tableProvider.closeTableOpening(this.tableOpening, this.store);
           if(json!=null){
             (this.paymentProvider.add(this.user, this.tableOpening, this.rut,null));
             // (this.userProvider.update(this.user));
@@ -267,6 +271,9 @@ export class CloseTableCheckoutPage {
             Swal("Ups!", "No se ha podido realizar el pago", "error");
             this.loading.dismiss();
           }
+        }catch(err){
+
+        }
         })
       })
     let btn2 = document.getElementById("btnConfirmPayCancel");
@@ -416,4 +423,5 @@ export class CloseTableCheckoutPage {
       });
 
   }
+
 }

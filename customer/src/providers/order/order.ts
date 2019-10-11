@@ -43,13 +43,9 @@ export class OrderProvider {
       takeAwayHour = "Resto";
       orderDate = nowStringHours;
     }else{
-      if(orderType == Enums.orderType.Reserva){
-        nowString = moment(bookingDate).format("YYYY-MM-DD");
-        let orderMoment = moment(nowString+" "+takeAwayHour,"YYYY-MM-DD HH:mm"); 
-        orderDate =  orderMoment.format("YYYY-MM-DD HH:mm");
-      }else{
-        orderDate = nowStringHours;
-      }
+      nowString = moment(bookingDate).format("YYYY-MM-DD");
+      let orderMoment = moment(nowString+" "+takeAwayHour,"YYYY-MM-DD HH:mm"); 
+      orderDate =  orderMoment.format("YYYY-MM-DD HH:mm");
     }
     for (let i in stores) {
       if (stores[i] && stores[i].items && stores[i].items.length > 0) {

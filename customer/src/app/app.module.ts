@@ -7,6 +7,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
+import { Diagnostic } from 'ionic-native';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
@@ -109,6 +110,8 @@ import { ModalGuestsPage } from '../pages/modalGuests/modalGuests';
 import { Network } from '@ionic-native/network/';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 import { LandingPage } from '../pages/landing/landing';
+import { LocationerrorPage } from '../pages/locationerror/locationerror';
+import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 
 
 // end import pages
@@ -155,6 +158,8 @@ export const firebaseConfig = {
     HomePage,
     HelpPage,
     PromotionmodalPage,
+    LocationerrorPage,
+    IoslocationerrorPage,
     HelpTakeAwayPage,
     HelpEatOnArrival,
     HomeSelectorPage,
@@ -265,10 +270,13 @@ export const firebaseConfig = {
     ModalReceiptDetailsPage,
     AdminBookingCreatorPage,
     ModalGuestsPage,
-    LandingPage
+    LandingPage,
+    IoslocationerrorPage,
+    LocationerrorPage
   ],
   providers: [
     StatusBar,
+    Diagnostic,
     SplashScreen,
     Network,
     NewCategoryProvider,
