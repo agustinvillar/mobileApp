@@ -133,7 +133,7 @@ export class BookingProvider {
   add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string) {
     let now = moment();
     let orders = [];
-    let bookingDateFormatted = moment(bookingDate.dateObj, moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
 
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");

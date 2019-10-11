@@ -351,6 +351,10 @@ export class BookingCreationPage {
 
   createBookingTransaction(store: Store, time) {
     // running the transaction
+    let loading = this.loadingCtrl.create({
+      content: 'Creando reserva...'
+    });
+    loading.present();
     this.bookingsProvider.getBookingCalendarById( this.selectedCalendarRef.id).take(1).subscribe(cal =>{
       this.bookingsProvider.getNextDayCalendar(cal).then(cal2 => {
         if (this.bookingsProvider.getIfTimeFits(store, time, cal, cal2[0], false,true)) {
@@ -360,6 +364,7 @@ export class BookingCreationPage {
               this.bookingsProvider.bookingTransactionSingle(store,time,cal2[0].id, cal, cal2[0],miss,true).then(res => { 
                 this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
                   '').then((x) => {
+                    loading.dismiss();
                 Swal({
                   type: 'success',
                   title: 'Tu reserva fue creada exitosamente.',
@@ -371,6 +376,7 @@ export class BookingCreationPage {
             },
             err => {
               //HACER ROLLBACK
+              loading.dismiss();
               this.bookingsProvider.bookingTransactionSingle(store,time,this.selectedCalendarRef.id, cal, cal2[0],false,false);
               if (err == "reservado") {
                 Swal({
@@ -384,6 +390,7 @@ export class BookingCreationPage {
             });
             },
             err => {
+              loading.dismiss();
               if (err == "reservado") {
                 Swal({
                   type: 'error',
@@ -396,9 +403,11 @@ export class BookingCreationPage {
             }
           );
           }else{
+
                 this.bookingsProvider.bookingTransactionSingle(store,time,this.selectedCalendarRef.id, cal, cal2[0],false,true).then(res => {
                   this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
                     '').then((x) => {
+                      loading.dismiss();
                       Swal({
                         type: 'success',
                         title: 'Tu reserva fue creada exitosamente.',
@@ -407,6 +416,7 @@ export class BookingCreationPage {
                       });
                       this.nav.setRoot(BookingCreationLandingPage, { store: this.store, bookingRef: x });
                     }, (x) => {
+                      loading.dismiss();
                       Swal({
                         type: 'error',
                         title: 'Ocurrió un problema con tu reserva',
@@ -416,6 +426,7 @@ export class BookingCreationPage {
                     });
                 },
                   err => {
+                    loading.dismiss();
                     if (err == "reservado") {
                       Swal({
                         type: 'error',
@@ -429,6 +440,7 @@ export class BookingCreationPage {
                 );
           }
         }else{
+          loading.dismiss();
           Swal({
             type: 'error',
             title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
