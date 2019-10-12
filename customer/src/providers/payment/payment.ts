@@ -5,7 +5,7 @@ import { User } from "../../models/user";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 @Injectable()
 export class PaymentProvider {
@@ -25,9 +25,9 @@ export class PaymentProvider {
   }
 
 
-  add(user: User, tableOpening: TableOpening, rut: string, debt:number) {
+  add(user: User, tableOpening: TableOpening, rut: string, debt: number) {
     let tot = tableOpening.totalToPay;
-    if(debt){
+    if (debt) {
       tot = debt;
     }
     let now = moment();
@@ -79,19 +79,33 @@ export class PaymentProvider {
       });
     });
   }
-  async addCreditCard(status, card): Promise<number> {
-    //* Add credit card to backend.
-    return new Promise<number>(resolve => {
-      if (status != 200)
-        return resolve(500);
-        //! Url API backend.
-      this.http.post("https://localhost:5001/api/cards/", card)
-        .subscribe(res => {
-          return resolve(200);
-        },
-          error => {
-            return resolve(500);
-          });
-    })
+ 
+  payTableOpening(tableOpeningId, storeId, cardToken, cupon, propina, paymentMethod, email, cuotas) {
+    return new Promise((resolve, reject) => {
+      const body = {
+        TableOpeningId: tableOpeningId,
+        CardToken: cardToken,
+        Email: email,
+        StoreId: storeId,
+        Cupon: cupon,
+        PorcentajePropina: propina,
+        PaymentMethod: paymentMethod,
+        Cuotas: cuotas
+      };
+      const url = 'https://localhost:44391/api/Payments/TableOpening';
+
+      const options = {
+        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+      };
+
+      this.http.post(url, body, options).subscribe(response => {
+        return resolve();
+      }, error => {
+        if (error.status === 200) {
+          return resolve();
+        }
+        return reject(error);
+      });
+    });
   }
 }

@@ -227,7 +227,7 @@ export class TableOpeningLandingPage {
     }).then((result) => {
       if (result.value) {
         this.cancelPendingOrders();
-        this.nav.setRoot(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
+        this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
       }
     });
   }

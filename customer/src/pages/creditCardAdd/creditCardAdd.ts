@@ -1,7 +1,6 @@
-import { SettingPage } from './../setting/setting';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, LoadingController } from 'ionic-angular';
+import { NavController, AlertController, NavParams, LoadingController, ViewController } from 'ionic-angular';
 import { User } from "../../models/user";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
@@ -38,19 +37,28 @@ export class CreditCardAddPage {
   documents: any;
   payment_methods: any;
   payment_method: any;
-  public_key: string = "TEST-4f5965c0-d208-478d-ba3d-8d2d858afecc";
+  public_key: string = "TEST-aab4d719-40d3-4a29-843f-0a1196474996";
   month: number;
   year: number;
   docType: any;
   docNumber: string;
+  tableOpeningId: any;
+  propina: any;
+  offerCupon: any;
+  cuotas: number;
 
-  constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
+  constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public formBuilder: FormBuilder,
     public brMasker: BrMaskerIonicServices3, public alertCtrl: AlertController, public http: HttpClient,
-    public payment: PaymentProvider, public loadingCtrl: LoadingController) {
+    public paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, private viewCtrl: ViewController) {
 
-    this.tableOpening = this.navParasm.get('tableOpening');
-    this.store = this.navParasm.get('store');
+    this.cuotas = 1;
+    this.tableOpeningId = this.navParams.get('tableOpeningId');
+    this.propina = this.navParams.get('propina');
+    this.offerCupon = this.navParams.get('cupon');
+    this.user = this.navParams.get('user');
+    this.tableOpening = this.navParams.get('tableOpening');
+    this.store = this.navParams.get('store');
 
     let ccvPattern: RegExp = /^[0-9]{3,4}$/;
     let cardNumberPattern: RegExp = /^[0-9]{1,19}$/;
@@ -67,6 +75,7 @@ export class CreditCardAddPage {
       docNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(onlyNumbers)]))
     });
     this.initializeItems();
+
     // this.user = userProvider.getCurrentUser();
     // this.user.hasTableOpened = false;
     // this.calculateTotalToPay();
@@ -239,7 +248,7 @@ export class CreditCardAddPage {
 
   handleSubmit() {
     let loading = this.loadingCtrl.create({
-      content: 'Agregando tarjeta ...'
+      content: 'Procesando Pago ...'
     });
     loading.present();
     try {
@@ -256,25 +265,25 @@ export class CreditCardAddPage {
 
     Mercadopago.setPublishableKey(this.public_key);
 
-    setTimeout(function () {
-      Mercadopago.createToken(form, function (status, response) {
-        this.payment.addCreditCard(status, response).then(function (status) {
+    setTimeout(() => {
+      Mercadopago.createToken(form, (status, response) => {
+        if (status == 200) {
+          this.paymentProvider.payTableOpening(this.tableOpeningId, this.store.id,
+            response.id, this.offerCupon,
+            this.propina, this.payment_method,
+            this.user.email, this.cuotas).then(paymentResponse => {
+              loading.dismiss();
+              this.viewCtrl.dismiss({ Payment: true });
+            }).catch(error => {
+              loading.dismiss();
+              this.viewCtrl.dismiss({ Payment: false, Error: error });
+            });
+        } else {
           loading.dismiss();
-          let alert = this.alertCtrl.create({
-            header: status == 200 ? "OK" : "Opss",
-            message: status == 200 ? "Tarjeta creada correctamente" : "Ocurrió un error, intentalo nuevamente",
-            enableBackdropDismiss: false,
-            buttons: [{
-              text: "OK",
-              handler: () => {
-                this.nav.setRoot(SettingPage);
-              }
-            }]
-          });
-          alert.present();
-        }.bind(this));
-      }.bind(this));
-    }.bind(this), 1000);
+          this.viewCtrl.dismiss({ Payment: false, Error: response });
+        }
+      });
+    }, 1000);
   }
   setPaymentMethodInfo(status, response) {
     if (status >= 200 && status < 400)
@@ -300,4 +309,7 @@ export class CreditCardAddPage {
     document.getElementById('docType').innerHTML = `<option value='${doctype}' selected='selected'>${doctype}</option>`;;
   }
 
+  dismiss() {
+    this.viewCtrl.dismiss();
+  }
 }
