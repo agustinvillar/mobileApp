@@ -55,6 +55,6 @@ export class CloseTablePage {
       showConfirmButton: false,
       timer: 1200
     });
-    this.nav.push(LandingPage);
+    this.nav.setRoot(LandingPage);
   }
 }
