@@ -204,11 +204,11 @@ export class CreditCardAddPage {
   }
 
   feedback(store) {
-    this.nav.setRoot(ReviewStorePage, { store: store });
+    this.nav.push(ReviewStorePage, { store: store });
   }
 
   backToStart() {
-    this.nav.setRoot(HomePage);
+    this.nav.push(HomePage);
   }
 
   changeSide() {
@@ -267,7 +267,7 @@ export class CreditCardAddPage {
             buttons: [{
               text: "OK",
               handler: () => {
-                this.nav.setRoot(SettingPage);
+                this.nav.push(SettingPage);
               }
             }]
           });

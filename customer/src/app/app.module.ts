@@ -1,7 +1,7 @@
 import { MbscModule } from '@mobiscroll/angular';
 import { FormsModule } from '@angular/forms';
 import { NgModule } from '@angular/core';
-import { IonicApp, IonicModule } from 'ionic-angular';
+import { IonicApp, IonicModule} from 'ionic-angular';
 import { MyApp } from './app.component';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
@@ -112,6 +112,7 @@ import { NetworkunavailablePage } from '../pages/networkunavailable/networkunava
 import { LandingPage } from '../pages/landing/landing';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
+import { ModalqrPage } from '../pages/modalqr/modalqr';
 
 
 // end import pages
@@ -131,6 +132,7 @@ export const firebaseConfig = {
     MyApp,
     AboutPage,
     AboutTAPage,
+    ModalqrPage,
     AddressPage,
     CartPage,
     ModalOrderPage,
@@ -219,6 +221,7 @@ export const firebaseConfig = {
     AboutPage,
     ModalOrderPage,
     AboutTAPage,
+    ModalqrPage,
     NetworkunavailablePage,
     AddressPage,
     CartPage,

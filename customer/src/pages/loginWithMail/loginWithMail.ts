@@ -45,7 +45,7 @@ export class LoginWithMailPage {
   }
   // go to register page
   register() {
-    this.nav.setRoot(RegisterPage);
+    this.nav.push(RegisterPage);
   }
   forgotPassword(){
     if(this.email){

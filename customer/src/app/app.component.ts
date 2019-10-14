@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController, Nav} from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -57,7 +57,8 @@ import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror
 @Component({
   templateUrl: './app.html',
   queries: {
-    nav: new ViewChild('content')
+    nav: new ViewChild('content'),
+    navCtrl: new ViewChild(Nav)
   }
 })
 export class MyApp {
@@ -65,6 +66,7 @@ export class MyApp {
   user: any;
   showSplash = true;
   nav: any;
+  navCtrl: any;
   notiSubcriber: any;
   isShowing: boolean;
   public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
@@ -136,6 +138,30 @@ export class MyApp {
     public storeProvider: StoreProvider, private geolocation: Geolocation,
     public modalCtrl: ModalController) {
     platform.ready().then(() => {
+      platform.registerBackButtonAction(() =>{
+        if(this.navCtrl.canGoBack()) {
+          this.navCtrl.pop();
+        }
+        else{
+          Swal({
+            title:'Salir',
+            html: '¿Estas seguro de que quiere salir de Menoo?' + 
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
+    '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Aceptar' + '</button><br></div>',
+    showCancelButton: false,
+    showConfirmButton: false,
+    });
+        let btn = document.getElementById("btnGiveOptionsOk");
+         btn.addEventListener("click", (e:Event) => {
+          platform.exitApp();
+          Swal.close();
+        });
+        let btn2 = document.getElementById("btnGiveOptionsCancel");
+       btn2.addEventListener("click", (e:Event) => {
+        Swal.close();
+        });
+        }
+      });
       this.setSubscriptions();
       statusBar.styleDefault();
       let splash = modalCtrl.create(SplashPage);
@@ -388,11 +414,11 @@ export class MyApp {
                 let subs= this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe( st => {
                   subs.unsubscribe();
                   let store = st;
-                  this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                  this.nav.push(CloseTablePage, { store: store, tableOpening: null, consumption: false })
                 })
               }
             });
-            this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
+            this.nav.push(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
           }
         });
       }else{
@@ -530,14 +556,14 @@ export class MyApp {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
     if(!(page.title=="Inicio" && this.tableProvider.getCurrentTableOpeningFamily())){
-      this.nav.setRoot(page.component);
+      this.nav.push(page.component);
     }else{
       this.checkTableOpeningFamily();
     }
   }
 
   viewAccount() {
-    this.nav.setRoot(SettingPage);
+    this.nav.push(SettingPage);
   }
 
   // logout

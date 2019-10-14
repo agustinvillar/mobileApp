@@ -1,6 +1,6 @@
 import { FormBuilder, FormGroup, FormControl, Validator, Validators } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, LoadingController, ToastController, AlertController } from 'ionic-angular';
+import { NavController, LoadingController, ToastController, AlertController, MenuController } from 'ionic-angular';
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
@@ -31,7 +31,7 @@ export class SettingPage {
 
 
   constructor(public nav: NavController, public userProvider: UserProvider, public loadingCtrl: LoadingController, public toastCtrl: ToastController,
-    public formBuilder: FormBuilder,public alertCtrl : AlertController) {
+    public formBuilder: FormBuilder,public alertCtrl : AlertController, public menuCtrl: MenuController) {
 
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
@@ -51,10 +51,13 @@ export class SettingPage {
         mailSubscriptionEnabled: new FormControl(this.user.mailSubscriptionEnabled)
       });
     });
+    menuCtrl.enable(false);
     this.settingsForm = formBuilder.group({});
   }
 
-
+  ionViewWillEnter(){
+    this.menuCtrl.enable(false);
+  }
   validateForm() {
     let controls = this.settingsForm.controls;
     if (this.settingsForm.valid) {
@@ -106,7 +109,7 @@ export class SettingPage {
     let btn = document.getElementById("btnAcceptChanges");
     btn.addEventListener("click", (e:Event) => {
       Swal.close();
-        this.nav.setRoot(HomePage);
+        this.nav.push(HomePage);
     });
     let btn2 = document.getElementById("btnKeepChanging");
     btn2.addEventListener("click", (e:Event) => Swal.close());

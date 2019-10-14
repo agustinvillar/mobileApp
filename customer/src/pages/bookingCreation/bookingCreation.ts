@@ -122,7 +122,7 @@ export class BookingCreationPage {
         confirmButtonColor: '#4abdac',
         confirmButtonText: 'Ok',
       });
-      this.nav.setRoot(HomePage);
+      this.nav.push(HomePage);
     }
   }
 
@@ -366,7 +366,7 @@ export class BookingCreationPage {
                   showConfirmButton: false,
                   timer: 1200
                 });
-                this.nav.setRoot(BookingCreationLandingPage, { store: this.store, bookingRef: x });
+                this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x });
               });
             },
             err => {
@@ -405,7 +405,7 @@ export class BookingCreationPage {
                         showConfirmButton: false,
                         timer: 1200
                       });
-                      this.nav.setRoot(BookingCreationLandingPage, { store: this.store, bookingRef: x });
+                      this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x });
                     }, (x) => {
                       Swal({
                         type: 'error',

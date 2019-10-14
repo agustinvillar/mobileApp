@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Events, LoadingController } from 'ionic-angular';
+import { NavController, AlertController, NavParams, Events, LoadingController, MenuController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CartPage } from "../cart/cart";
 import { CategoriesPage } from "../categories/categories";
@@ -55,7 +55,7 @@ export class TableOpeningLandingPage {
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events,
     public storeProvider: StoreProvider, public toastCtrl: ToastController
-    , public loadingCtrl: LoadingController, public bookingProvider: BookingProvider) {
+    , public loadingCtrl: LoadingController, public bookingProvider: BookingProvider, public menuCtrl: MenuController) {
 
     this.tableOpened = this.navParasm.get('tableOpening');
     this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
@@ -79,14 +79,16 @@ export class TableOpeningLandingPage {
     if (this.tableOpeningFamily && this.tableOpeningFamily != null) {
       this.evaluateTableFamilyAndSubscribeOrders();
     } else {
-      this.nav.setRoot(HomePage);
+      this.nav.push(HomePage);
     }
     let subs=this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe( st => {
       subs.unsubscribe();
       this.store = st;
     })
   }
-
+  ionViewWillEnter(){
+    this.menuCtrl.enable(false);
+  }
   evaluateTableFamilyAndSubscribeOrders() {
     this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
       if (!tf.closed) {
@@ -227,7 +229,7 @@ export class TableOpeningLandingPage {
     }).then((result) => {
       if (result.value) {
         this.cancelPendingOrders();
-        this.nav.setRoot(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
+        this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
       }
     });
   }
@@ -295,7 +297,7 @@ export class TableOpeningLandingPage {
         if (orders) {
           this.cancelPendingOrders();
         }
-        this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })
+        this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })
       })
       .catch((err) => {
         console.log(err.message); // something bad happened

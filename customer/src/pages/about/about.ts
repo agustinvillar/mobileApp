@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, Events, ModalController } from 'ionic-angular';
+import { Navbar, Events, ModalController, MenuController } from 'ionic-angular';
 import { NavController,NavParams, AlertController, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
@@ -49,7 +49,8 @@ export class AboutPage {
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,
     public alertCtrl: AlertController,private geolocation: Geolocation, 
     public cartProvider: CartProvider, public userProvider: UserProvider
-    ,public commonCodeProvider:CommonCodeProvider, private events:Events, public modalCtrl: ModalController) {
+    ,public commonCodeProvider:CommonCodeProvider, private events:Events, public modalCtrl: ModalController,
+    public menuCtrl: MenuController, public navCtrl: NavController) {
       this.store = this.navParams.get('store');
       this.today = moment(moment.now()).format("DD [de] MMM");
       this.events.subscribe("restoUpdate", (res)=> {
@@ -67,10 +68,53 @@ export class AboutPage {
       }
       this.cart = this.cartProvider.get();
       this.storeChecks();
+      platform.registerBackButtonAction(() =>{
+        let view = this.nav.getActive();
+        if(view.component.name == "AboutPage"){
+          if(this.navCtrl.canGoBack()) {
+            if (this.cart.total > 0)
+            {
+              let alert = this.alertCtrl.create({
+                title: 'Atención',
+                message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
+                buttons: [
+                  {
+                    text: 'Cancelar',
+                    handler: data => {
+                    }
+                  },
+                  {
+                    text: 'Salir',
+                    handler: data => {
+                      this.cartProvider.emptyCart();
+                      this.nav.pop();
+                    }
+                  }
+                ]
+              });
+              return alert.present();
+            }
+            else{
+              this.nav.pop();
+            }
+          }
+          else{
+            platform.exitApp();
+          }
+        }
+      });
     }
     
-    ionViewWillLeave(){
+    ionViewDidLeave(){
       this.events.unsubscribe("restoUpdate");
+      this.platform.registerBackButtonAction(() =>{
+        if(this.navCtrl.canGoBack()) {
+          this.navCtrl.pop();
+        }
+        else{
+          this.platform.exitApp();
+        }
+      });
     }
     applyNavigation(){
       switch (this.userProvider.getNavigation()) {
@@ -88,7 +132,44 @@ export class AboutPage {
         }
       }
     }
-
+    ionViewWillEnter(){
+      this.platform.registerBackButtonAction(() =>{
+        let view = this.nav.getActive();
+        if(view.component.name == "AboutPage"){
+          if(this.navCtrl.canGoBack()) {
+            if (this.cart.total > 0)
+            {
+              let alert = this.alertCtrl.create({
+                title: 'Atención',
+                message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
+                buttons: [
+                  {
+                    text: 'Cancelar',
+                    handler: data => {
+                    }
+                  },
+                  {
+                    text: 'Salir',
+                    handler: data => {
+                      this.cartProvider.emptyCart();
+                      this.nav.pop();
+                    }
+                  }
+                ]
+              });
+              return alert.present();
+            }
+            else{
+              this.nav.pop();
+            }
+          }
+          else{
+            this.platform.exitApp();
+          }
+        }
+      });
+      this.menuCtrl.enable(false);
+    }
     storeChecks(){
       this.canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store);
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes) && this.canIopen;
@@ -115,7 +196,7 @@ export class AboutPage {
           confirmButtonColor: '#4abdac',
           confirmButtonText: 'Ok',
         });
-        this.nav.setRoot(HomePage);
+        this.nav.push(HomePage);
       }
     }
 

@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
-import { NavParams, ViewController } from 'ionic-angular';
+import { NavParams, ViewController, Platform, NavController } from 'ionic-angular';
+import { HomePage } from '../home/home';
 
 /*
  Generated class for the LoginPage page.
@@ -64,16 +65,17 @@ export class FiltersPage {
 
 
 
-  constructor(public viewCtrl: ViewController, params: NavParams) {
+  constructor(public viewCtrl: ViewController, params: NavParams, platform: Platform, public navCtrl: NavController) {
     this.filterOpen = params.get('isOpenFilter');
     this.filterAvailable = params.get('hasAvailabilityFilter');
     this.filterTa = params.get('taFilter');
     this.setSortActive(this.sort);
+    platform.registerBackButtonAction(() =>{
+        this.navCtrl.push(HomePage);
+    });
 
   }
-  changeRange(){
-    
-  }
+
   setSortActive(sortName){
     for (var i = 0; i < this.sorts.length; i++) {
       if (this.sorts[i].name == sortName) {

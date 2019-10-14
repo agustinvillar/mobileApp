@@ -133,7 +133,7 @@ export class CheckoutPage {
       confirmButtonText: 'OK',
     }).then((result) => {
        this.cartProvider.emptyCart();
-      this.nav.setRoot(TableOpeningLandingPage, {store: this.store, tableOpening: this.tableOpening});
+      this.nav.push(TableOpeningLandingPage, {store: this.store, tableOpening: this.tableOpening});
       // this.nav.setRoot(CheckoutLandingPage, {cart: this.cart, store: this.store, tableOpening: this.tableOpening});
     });
   }

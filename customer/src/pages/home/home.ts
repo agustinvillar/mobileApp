@@ -1,6 +1,6 @@
 import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController, NavParams, MenuController, Item } from 'ionic-angular';
+import { NavController, ModalController, LoadingController, AlertController, NavParams, MenuController, Item, Platform } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -158,11 +158,19 @@ export class HomePage {
     public tableProvider: TableProvider, public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
     private barcodeScanner: BarcodeScanner, public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public takeAwayProvider: TakeAwayOpeningProvider,
     public orderProvider: OrderProvider, public afs: AngularFirestore, public menuCtrl: MenuController,
-    public itemProvider: ItemProvider, public bookingProvider: BookingProvider) {
+    public itemProvider: ItemProvider, public bookingProvider: BookingProvider, public platform: Platform, public navCtrl: NavController) {
     let loading = this.loadingCtrl.create({
       content: 'Cargando usuario ...'
     });
     loading.present();
+    platform.registerBackButtonAction(() =>{
+      if(this.navCtrl.canGoBack()) {
+        this.navCtrl.pop();
+      }
+      else{
+        platform.exitApp();
+      }
+    });
     this.today = moment(moment.now()).format("DD [de] MMM");
 
     this.viewType = this.userProvider.getNavigation();
@@ -197,7 +205,6 @@ export class HomePage {
       this.applyFilters();
     });
   }
-
   applyNavigation() {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
@@ -214,7 +221,18 @@ export class HomePage {
       }
     }
   }
-
+  ionViewWillEnter(){
+    this.platform.registerBackButtonAction(() =>{
+      if(this.navCtrl.canGoBack()) {
+        this.navCtrl.pop();
+      }
+      else{
+        this.platform.exitApp();
+      }
+    });
+    this.menuCtrl.enable(true);
+    
+  }
   openTable(table) {
     let store: any;
     let subs = this.storeProvider.get(table.storeId).subscribe(store => {
@@ -241,7 +259,7 @@ export class HomePage {
               .then((res) => {
                 this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
               }).then((res) => {
-                this.nav.setRoot(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
+                this.nav.push(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
               })
               .catch((err) => {
                 console.log(err.message);

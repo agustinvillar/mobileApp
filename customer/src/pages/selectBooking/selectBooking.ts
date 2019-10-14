@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,AlertController, Events } from 'ionic-angular';
+import { NavController,AlertController, Events, Platform, MenuController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
@@ -41,7 +41,7 @@ export class SelectBookingPage {
 
   constructor(public afs: AngularFirestore,public nav: NavController, public bookingsProvider: BookingProvider,public alertController: AlertController,
     public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider,
-    public events: Events) {
+    public events: Events, public platform: Platform, public navCtrl: NavController, public menuCtrl: MenuController) {
       this.user = userProvider.getCurrentUser();
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
@@ -49,9 +49,9 @@ export class SelectBookingPage {
     let bookingsPromise =  this.getBookings();
     setTimeout(function(){
     }, 2000);
+    menuCtrl.enable(false);
 
   }
-
   async getBookings() : Promise<void>{
     await this.bookingsProvider.all().subscribe(bookings => {
       this.bookings = bookings;

@@ -88,7 +88,7 @@ export class BookingOpeningPage {
   //  this.nav.setRoot(TableOpeningLandingPage, {store: store, table: this.tableNumber});
     this.tableProvider.registerTableOpening(this.store, tableOpening);
     //  .subscribe(tableOpening => this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening}));
-    this.nav.setRoot(TableOpeningLandingPage, {store: this.store, tableOpening: tableOpening});
+    this.nav.push(TableOpeningLandingPage, {store: this.store, tableOpening: tableOpening});
 
   }
 

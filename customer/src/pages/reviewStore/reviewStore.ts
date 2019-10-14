@@ -77,7 +77,7 @@ export class ReviewStorePage {
       showConfirmButton: false,
       timer: 1200
     });
-    this.nav.setRoot(HomePage);
+    this.nav.push(HomePage);
   }
 
   calculateTotalStoreScore(){

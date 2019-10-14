@@ -157,6 +157,7 @@ export class TableProvider {
   getTableByQRCode(code: string) {
     let codeDecoded = atob(code);
     let codeDecodedArray = codeDecoded.split("_");
+    console.log('codeDecodedArray', codeDecodedArray);
     let storeId = "";
     if (codeDecodedArray[2] == "true") {
       this.id = codeDecodedArray[0];

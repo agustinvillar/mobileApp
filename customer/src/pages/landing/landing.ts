@@ -1,6 +1,6 @@
 import { HomePage } from './../home/home';
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, AlertController } from 'ionic-angular';
+import { NavController, NavParams, Events, AlertController, MenuController, LoadingController,  ModalController } from 'ionic-angular';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -16,6 +16,7 @@ import { TableOpening } from '../../models/tableOpening';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
+import { ModalqrPage } from '../modalqr/modalqr';
 
 @Component({
   selector: 'page-landing',
@@ -27,12 +28,14 @@ export class LandingPage {
   clickedScanCode = false;
   clickedInputCode = false;
   blockBook:boolean;
+  barcodeData: any;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, public storeProvider: StoreProvider,
-    public commonCodeProvider: CommonCodeProvider,private barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,
-    public bookingProvider:BookingProvider,private geolocation: Geolocation) {
+    public commonCodeProvider: CommonCodeProvider,public barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,
+    public bookingProvider:BookingProvider,private geolocation: Geolocation, public menuCtrl: MenuController,
+    public loadingCtrl: LoadingController, public modalCtrl: ModalController) {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
       this.blockBook = false;
@@ -71,56 +74,28 @@ export class LandingPage {
     this.checkBook();
     if(!this.blockBook){
       this.userProvider.setNavigation(ViewTypes.BOOKING);
-      this.navCtrl.setRoot(HomePage, { viewType: ViewTypes.BOOKING });
+      this.navCtrl.push(HomePage, { viewType: ViewTypes.BOOKING });
     }
   }
   scheduledDish() {
     //Plato programado
     this.userProvider.setNavigation(ViewTypes.BOOKING);
-    this.navCtrl.setRoot(HomePage, { viewType: ViewTypes.SCHEDULE_DISH });
+    this.navCtrl.push(HomePage, { viewType: ViewTypes.SCHEDULE_DISH });
   }
   eatInRestaurant() {
     //Comer en restaurante
     this.checkBook();
     if(!this.blockBook){
       this.userProvider.setNavigation(ViewTypes.EAT_IN_RESTAURANT);
-      this.navCtrl.setRoot(HomePage, { viewType: ViewTypes.EAT_IN_RESTAURANT });
+      this.navCtrl.push(HomePage, { viewType: ViewTypes.EAT_IN_RESTAURANT });
     }
   }
   takeAway() {
     //Takeaway
     this.userProvider.setNavigation(ViewTypes.TAKE_AWAY);
-    this.navCtrl.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY });
+    this.navCtrl.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
   scanCode() {
-    this.events.subscribe('foundTableToOpenQR', (table) => {
-      if (table && table != null) {
-        this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
-        this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
-        if(this.tableOpeningFamily){
-          this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
-          if (table.isBusy && this.tableOpeningFamily == null) {
-            Swal({
-              type: 'warning',
-              title: 'Mesa Abierta',
-              text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
-              showConfirmButton: true,
-            });
-          }
-        }
-        this.openTable(table);
-      } else {
-        Swal({
-          type: 'warning',
-          title: 'Código Inválido',
-          text: 'Vuelve a intentarlo o espera unos segundos.',
-          showConfirmButton: true,
-        });
-      }
-      this.clickedScanCode = false;
-      this.clickedInputCode = false;
-      this.events.unsubscribe('foundTableToOpenQR');
-    });
     Swal({
       title: 'Unirme a una mesa',
       text: 'Escanea el codigo QR o ingresa el código debajo.',
@@ -132,22 +107,56 @@ export class LandingPage {
         });
         let btn = document.getElementById("btnGiveOptionsOk");
         btn.addEventListener("click", (e:Event) => {
-          Swal.close();
           if(!this.clickedScanCode){
             this.clickedScanCode = true;
           }
-          this.barcodeScanner.scan().then(barcodeData => {
-            if(barcodeData.text){
-              this.tableProvider.getTableByQRCode(barcodeData.text);
-            }else{
-              Swal({
-                type: 'warning',
-                title: '¡Código Inválido!',
-                text: 'Intenta nuevamente.',
-                showConfirmButton: true,
+            let modal = this.modalCtrl.create(ModalqrPage);
+            modal.onDidDismiss((data: any) =>{
+              this.barcodeData = data.barcodeData;
+              if(this.barcodeData.text){
+                this.tableProvider.getTableByQRCode(this.barcodeData.text);
+              }
+              else{
+                Swal({
+                  type: 'warning',
+                  title: '¡Código Inválido!',
+                  text: 'Intenta nuevamente.',
+                  showConfirmButton: true,
+                });
+              }
+              this.events.subscribe('foundTableToOpenQR', (table) => {
+                if (table && table != null) {
+                  console.log(this.tableOpeningFamily);
+                  this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+                  console.log(this.tableOpeningFamily);
+                  this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
+                  if(this.tableOpeningFamily){
+                    this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
+                    if (table.isBusy && this.tableOpeningFamily == null) {
+                      Swal({
+                        type: 'warning',
+                        title: 'Mesa Abierta',
+                        text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
+                        showConfirmButton: true,
+                      });
+                    }
+                  }
+                  this.openTable(table);
+                } else {
+                  Swal({
+                    type: 'warning',
+                    title: 'Código Inválido',
+                    text: 'Vuelve a intentarlo o espera unos segundos.',
+                    showConfirmButton: true,
+                  });
+                }
+                this.clickedScanCode = false;
+                this.clickedInputCode = false;
+                this.events.unsubscribe('foundTableToOpenQR');
               });
-            }
-          });
+            });
+            modal.present();
+          Swal.close();
         });
         let btn2 = document.getElementById("btnGiveOptionsCancel");
         btn2.addEventListener("click", (e:Event) => {
@@ -183,7 +192,6 @@ export class LandingPage {
             ]
           });
           alert.present();
-      
         });
     }
   openTable(table) {
@@ -214,7 +222,7 @@ export class LandingPage {
                 .then((res) => {
                   this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
                 }).then((res) => {
-                  this.navCtrl.setRoot(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
+                  this.navCtrl.push(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
                 })
                 .catch((err) => {
                   console.log(err.message);
@@ -278,6 +286,9 @@ export class LandingPage {
 
   financial(x) {
     return Number.parseFloat(x).toFixed(2);
+  }
+  ionViewWillEnter(){
+    this.menuCtrl.enable(true);
   }
 
 }

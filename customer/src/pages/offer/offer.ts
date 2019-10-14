@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AlertController,ViewController,NavParams } from 'ionic-angular';
+import { AlertController,ViewController,NavParams, MenuController } from 'ionic-angular';
 import { User } from "../../models/user";
 import { OfferCupon } from "../../models/offerCupon";
 import { UserProvider } from "../../providers/user/user";
@@ -29,7 +29,7 @@ export class OfferPage {
 
   constructor(public userProvider: UserProvider,
     public offerCuponProvider: OfferCuponProvider, private alertController: AlertController,public viewCtrl: ViewController,
-    public navParams: NavParams) {
+    public navParams: NavParams, public menuCtrl: MenuController) {
     offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
     this.user = userProvider.getCurrentUser();
     this.userCupons = this.user.offerCupons;
@@ -37,6 +37,7 @@ export class OfferPage {
       this.userCupons = this.user.offerCupons.filter(e => e.active);
     }
     this.fromCheckout = this.navParams.get('fromCheckout');
+    menuCtrl.enable(false);
   }
 
   removeCoupon()

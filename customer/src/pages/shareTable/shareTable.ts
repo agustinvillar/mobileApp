@@ -37,7 +37,7 @@ export class ShareTablePage {
           tableProvider.addCodeToFamily(this.shortCode,this.qrCode);
         });
       }else{
-        this.nav.setRoot(TableOpeningLandingPage);
+        this.nav.push(TableOpeningLandingPage);
       }
     }
 
