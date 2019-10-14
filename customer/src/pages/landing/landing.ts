@@ -129,19 +129,20 @@ export class LandingPage {
                   console.log(this.tableOpeningFamily);
                   this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
                   console.log(this.tableOpeningFamily);
-                  this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
                   if(this.tableOpeningFamily){
+                    this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
                     this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
-                    if (table.isBusy && this.tableOpeningFamily == null) {
-                      Swal({
-                        type: 'warning',
-                        title: 'Mesa Abierta',
-                        text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
-                        showConfirmButton: true,
-                      });
-                    }
                   }
-                  this.openTable(table);
+                  if (table.isBusy && this.tableOpeningFamily == null) {
+                    Swal({
+                      type: 'warning',
+                      title: 'Mesa Abierta',
+                      text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
+                      showConfirmButton: true,
+                    });
+                  }else{
+                    this.openTable(table);
+                  }
                 } else {
                   Swal({
                     type: 'warning',
