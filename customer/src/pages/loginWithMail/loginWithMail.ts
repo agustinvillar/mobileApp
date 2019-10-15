@@ -130,6 +130,7 @@ export class LoginWithMailPage {
     if(this.settingsProvider.getServerStatus()){
       this.loadingProvider.present('Ingresando...');
       this.userProvider.login(this.email, this.password).subscribe(authData => {
+        console.log("logging",authData);
         this.loadingProvider.dismiss();
       }, error => {
         this.loadingProvider.dismiss();
