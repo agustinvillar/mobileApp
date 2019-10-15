@@ -19,6 +19,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { OrderProvider } from '../../providers/order/order';
 import { BookingProvider } from '../../providers/booking/booking';
 import * as moment from 'moment';
+import { BookingDebt } from '../../models/bookingDebt';
 declare let swal: any;
 
 @Component({
@@ -45,7 +46,9 @@ export class CloseTableCheckoutPage {
   loading : any;
   rut: string;
   culteryPrice: number = 0;
-  debt:MoroseDebt;
+  moroseDebt:MoroseDebt;
+  bookingDebt:BookingDebt;
+  debt:boolean;
 
 
   constructor(public nav: NavController, public navParasm: NavParams,
@@ -56,10 +59,18 @@ export class CloseTableCheckoutPage {
     
               this.tableOpening = this.navParasm.get('tableOpening');
               this.tableFamily = this.navParasm.get('tableFamily');
-              this.debt = this.navParasm.get('morose');
-              if(this.debt){
-                this.tableOpening = this.debt.tableOp;
+              this.moroseDebt = this.navParasm.get('morose');
+              let bookDebtArray = this.navParasm.get('bookDebt');
+              this.debt = this.moroseDebt || bookDebtArray;
+              if(this.moroseDebt){
+                this.tableOpening = this.moroseDebt.tableOp;
                 this.storeProvider.get(this.tableOpening.storeId).take(1).subscribe(sto => {
+                  this.store = sto;
+                });
+                this.debtSwal();
+              }else if(bookDebtArray){
+                this.bookingDebt = bookDebtArray[0];
+                this.storeProvider.get(this.bookingDebt.storeId).take(1).subscribe(sto => {
                   this.store = sto;
                 });
                 this.debtSwal();
@@ -391,7 +402,7 @@ export class CloseTableCheckoutPage {
     else{
       this.tableOpening.payMethod = this.payMethod;
     }
-    this.paymentProvider.add(this.user, this.tableOpening, null,this.debt.totalToPay);
+    this.paymentProvider.add(this.user, this.tableOpening, null,this.moroseDebt.totalToPay);
     this.userProvider.solveDebt(this.user);
     Swal({
       type: 'success',
@@ -423,5 +434,24 @@ export class CloseTableCheckoutPage {
       });
 
   }
-
+  goToLiveService(){
+    let loading = this.loadingCtrl.create({
+      content: 'Cargando Servicio de Soporte',
+    })
+    loading.present().then(d =>{
+      let conversationObject = {
+        appId: '27273abc08727d1ac5850d038f4d6599e',
+        isUnique: true,
+        withPreChat: true,
+      };
+      kommunicate.conversationBuilder(conversationObject, (response) =>{
+        console.log('Success Responde:', response);
+      }, (response)=>{
+        console.log('Failure Response', response);
+      });
+  
+    });
+    loading.dismiss();
+  }
 }
+declare var kommunicate: any;
