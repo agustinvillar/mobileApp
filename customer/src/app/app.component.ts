@@ -176,8 +176,13 @@ export class MyApp {
                     this.userProvider.registerCurrentSession();
                     this.firstLoad = false;
                   }else{
-                    if(user.morose){
-                      this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                     console.log(user);
+                    if(user.morose || (user.bookingDebt && user.bookingDebt.length>0)){
+                      if(user.morose){
+                        this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                      }else{
+                        this.nav.push(CloseTableCheckoutPage, {bookDebt: user.bookingDebt});
+                      }
                     }else{
                       this.user = user;
                       user.emailVerified = true;
@@ -202,11 +207,12 @@ export class MyApp {
                   this.logout();
                 }
               if (user.notificationsEnabled) {
-                this.subNoti();
+                // this.subNoti();
               } else {
                 this.unSubNoti();
               }
             } else {
+              console.log("logging Out")
               this.logout();
               this.nav.setRoot(LoginPage);
             }
