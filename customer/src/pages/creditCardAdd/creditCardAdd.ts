@@ -13,6 +13,9 @@ import { UserProvider } from '../../providers/user/user';
 import { HomePage } from '../home/home';
 declare var Mercadopago: any;
 
+export const enum TypeToPay {
+  TAKE_AWAY, TABLE_OPENING
+}
 
 @Component({
   selector: 'page-creditCardAdd',
@@ -37,7 +40,7 @@ export class CreditCardAddPage {
   documents: any;
   payment_methods: any;
   payment_method: any;
-  public_key: string = "TEST-aab4d719-40d3-4a29-843f-0a1196474996";
+  public_key: string = "APP_USR-580b7ee9-51bf-4b0e-9d8a-c4bc9c75ca4e";
   month: number;
   year: number;
   docType: any;
@@ -46,6 +49,8 @@ export class CreditCardAddPage {
   propina: any;
   offerCupon: any;
   cuotas: number;
+  takeAwayOpeningId: any;
+  type: TypeToPay;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public formBuilder: FormBuilder,
@@ -53,18 +58,19 @@ export class CreditCardAddPage {
     public paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, private viewCtrl: ViewController) {
 
     this.cuotas = 1;
-    this.tableOpeningId = this.navParams.get('tableOpeningId');
+    this.user = this.navParams.get('user');
+    this.type = this.navParams.get('type');
+    this.store = this.navParams.get('store');
     this.propina = this.navParams.get('propina');
     this.offerCupon = this.navParams.get('cupon');
-    this.user = this.navParams.get('user');
-    this.tableOpening = this.navParams.get('tableOpening');
-    this.store = this.navParams.get('store');
+    this.tableOpeningId = this.navParams.get('tableOpeningId');
+    this.takeAwayOpeningId = this.navParams.get('takeAwayOpeningId');
 
+    let onlyNumbers: RegExp = /^[0-9]+$/;
     let ccvPattern: RegExp = /^[0-9]{3,4}$/;
+    let cardOwnerPattern: RegExp = /^[a-zA-Z ]+$/;
     let cardNumberPattern: RegExp = /^[0-9]{1,19}$/;
     let expiresPattern: RegExp = /^(0?[1-9]|1[012])\/[0-9]{2}$/;
-    let cardOwnerPattern: RegExp = /^[a-zA-Z ]+$/;
-    let onlyNumbers: RegExp = /^[0-9]+$/;
 
     this.creditCardForm = formBuilder.group({
       cardNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(cardNumberPattern), this.isCardNumberOk()])),
@@ -75,13 +81,6 @@ export class CreditCardAddPage {
       docNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(onlyNumbers)]))
     });
     this.initializeItems();
-
-    // this.user = userProvider.getCurrentUser();
-    // this.user.hasTableOpened = false;
-    // this.calculateTotalToPay();
-    //
-    // userProvider.update(this.user);
-    // tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
   }
   initializeItems() {
     this.getIdentificationsTypes();
@@ -203,15 +202,6 @@ export class CreditCardAddPage {
       throw "Codigo de seguridad no es válido";
   }
 
-
-  calculateTotalToPay() {
-    let totalToPay = 0;
-    for (let i = 0; i < this.tableOpening.orders.length; i++) {
-      totalToPay = totalToPay + this.tableOpening.orders[i].items[0].subTotal;
-    }
-    return this.totalToPay = totalToPay;
-  }
-
   feedback(store) {
     this.nav.setRoot(ReviewStorePage, { store: store });
   }
@@ -268,16 +258,30 @@ export class CreditCardAddPage {
     setTimeout(() => {
       Mercadopago.createToken(form, (status, response) => {
         if (status == 200) {
-          this.paymentProvider.payTableOpening(this.tableOpeningId, this.store.id,
-            response.id, this.offerCupon,
-            this.propina, this.payment_method,
-            this.user.email, this.cuotas).then(paymentResponse => {
-              loading.dismiss();
-              this.viewCtrl.dismiss({ Payment: true });
-            }).catch(error => {
-              loading.dismiss();
-              this.viewCtrl.dismiss({ Payment: false, Error: error });
-            });
+
+          if (this.type === TypeToPay.TABLE_OPENING) {
+            this.paymentProvider.payTableOpening(this.tableOpeningId, this.store.id,
+              response.id, this.offerCupon,
+              this.propina, this.payment_method,
+              this.user.email, this.cuotas).then(paymentResponse => {
+                loading.dismiss();
+                this.viewCtrl.dismiss({ Payment: true });
+              }).catch(error => {
+                loading.dismiss();
+                this.viewCtrl.dismiss({ Payment: false, Error: error });
+              });
+          }
+          else if (this.type === TypeToPay.TAKE_AWAY) {
+            this.paymentProvider.payTakeAwayOpening(this.takeAwayOpeningId, this.store.id, response.id,
+              this.offerCupon, this.payment_method, this.user.email, this.cuotas).then(paymentResponse => {
+                loading.dismiss();
+                this.viewCtrl.dismiss({ Payment: true });
+              }).catch(error => {
+                loading.dismiss();
+                this.viewCtrl.dismiss({ Payment: false, Error: error });
+              });
+          }
+
         } else {
           loading.dismiss();
           this.viewCtrl.dismiss({ Payment: false, Error: response });
@@ -285,6 +289,7 @@ export class CreditCardAddPage {
       });
     }, 1000);
   }
+
   setPaymentMethodInfo(status, response) {
     if (status >= 200 && status < 400)
       this.payment_methods = response;

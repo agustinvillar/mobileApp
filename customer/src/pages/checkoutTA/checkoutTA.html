@@ -15,51 +15,53 @@
 
 </ion-header>
 
-
 <ion-content class=" gray-bg">
   <div class="pull-center" color="primary" text-center margin>
     <span class="pull-center bold text-sm " ion-text color="primary">Detalle de Pedido</span>
-    <!-- <h6 class="pull-center"color="favorite" >Finalizar Pedido</h6> -->
   </div>
   <!--shipping address-->
-  <div class="common-bg rlt" >
-      <div margin>
+  <div class="common-bg rlt">
+    <div margin>
 
-      </div>
-      <div class="card light-bg" margin-left margin-right padding>
-        <ion-list class="list-form list-no-border">
+    </div>
+    <div class="card light-bg" margin-left margin-right padding>
+      <ion-list class="list-form list-no-border">
 
-          <ion-item>
-            <ion-label *ngIf="!this.isBooking" stacked><ion-icon name="clock">  </ion-icon>&nbsp; Selecciona el horario para retiro del pedido</ion-label>
-            <ion-label *ngIf="this.isBooking" stacked><ion-icon name="clock">  </ion-icon>&nbsp; Hora de la Reserva: </ion-label>
-            <ion-datetime class="pull-right text-1xPrimary" displayFormat="HH:mm"
-            *ngIf="!this.isBooking"
-            [(ngModel)]="orderHour"
-            doneText ="Aceptar" 
-            cancelText ="Cancelar" (ionChange)="checkTime()" required
-            ></ion-datetime>
-            <ion-datetime  *ngIf="this.isBooking" class="pull-right text-1xPrimary" displayFormat="HH:mm" 
-            [(ngModel)]="orderHour"
-            doneText ="Aceptar"
-            cancelText ="Cancelar"required
-            disabled></ion-datetime>
-          </ion-item>
-           <ion-item *ngIf="store.extras && store.extras.length > 0">
-            <ion-label stacked><ion-icon name="list">  </ion-icon>&nbsp;   Extras</ion-label>
-            <ion-select class="pull-right text-1xPrimary" [(ngModel)]="extrasSeleccionados"  multiple="true" okText="Ok" cancelText="Cancelar" (ionChange)="seleccioneExtras()">
-               <ion-option *ngFor="let extra of store.extras" [value] = "{id: extra.id, name: extra.name, price: extra.price}" selected-text="extra.name">
-                <p *ngIf="extra.price>0"> {{extra.name+" - $"+extra.price}}</p>
-                <p *ngIf="!extra.price || extra.price==0"> {{extra.name}}</p>
-               </ion-option>
-            </ion-select>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked><ion-icon name="clipboard">  </ion-icon>&nbsp;   Comentario</ion-label>
-            <ion-textarea class="pull-right text-1xPrimary" [(ngModel)]="guestComment" ></ion-textarea>
-          </ion-item>
+        <ion-item>
+          <ion-label *ngIf="!this.isBooking" stacked>
+            <ion-icon name="clock"> </ion-icon>&nbsp; Selecciona el horario para retiro del pedido
+          </ion-label>
+          <ion-label *ngIf="this.isBooking" stacked>
+            <ion-icon name="clock"> </ion-icon>&nbsp; Hora de la Reserva:
+          </ion-label>
+          <ion-datetime class="pull-right text-1xPrimary" displayFormat="HH:mm" *ngIf="!this.isBooking"
+            [(ngModel)]="orderHour" doneText="Aceptar" cancelText="Cancelar" (ionChange)="checkTime()" required>
+          </ion-datetime>
+          <ion-datetime *ngIf="this.isBooking" class="pull-right text-1xPrimary" displayFormat="HH:mm"
+            [(ngModel)]="orderHour" doneText="Aceptar" cancelText="Cancelar" required disabled></ion-datetime>
+        </ion-item>
+        <ion-item *ngIf="store.extras && store.extras.length > 0">
+          <ion-label stacked>
+            <ion-icon name="list"> </ion-icon>&nbsp; Extras
+          </ion-label>
+          <ion-select class="pull-right text-1xPrimary" [(ngModel)]="extrasSeleccionados" multiple="true" okText="Ok"
+            cancelText="Cancelar" (ionChange)="seleccioneExtras()">
+            <ion-option *ngFor="let extra of store.extras"
+              [value]="{id: extra.id, name: extra.name, price: extra.price}" selected-text="extra.name">
+              <p *ngIf="extra.price>0"> {{extra.name+" - $"+extra.price}}</p>
+              <p *ngIf="!extra.price || extra.price==0"> {{extra.name}}</p>
+            </ion-option>
+          </ion-select>
+        </ion-item>
+        <ion-item>
+          <ion-label stacked>
+            <ion-icon name="clipboard"> </ion-icon>&nbsp; Comentario
+          </ion-label>
+          <ion-textarea class="pull-right text-1xPrimary" [(ngModel)]="guestComment"></ion-textarea>
+        </ion-item>
 
-        </ion-list>
-      </div>
+      </ion-list>
+    </div>
   </div>
 
 </ion-content>
@@ -68,7 +70,7 @@
 <ion-footer class="cart-footer" padding>
   <ion-title>
     <span ion-text color="dark">Total</span>
-    <br/>
+    <br />
     <span class="bold" ion-text color="danger">${{ showCurrentTotal }}</span>
   </ion-title>
   <ion-buttons end>

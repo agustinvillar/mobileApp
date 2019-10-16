@@ -79,7 +79,35 @@ export class PaymentProvider {
       });
     });
   }
- 
+
+  payTakeAwayOpening(takeAwayOpeningId, storeId, cardToken, cupon, paymentMethod, email, cuotas) {
+    return new Promise((resolve, reject) => {
+      const body = {
+        TakeAwayOpeningId: takeAwayOpeningId,
+        CardToken: cardToken,
+        Email: email,
+        StoreId: storeId,
+        Cupon: cupon,
+        PaymentMethod: paymentMethod,
+        Cuotas: cuotas
+      };
+      const url = 'https://localhost:44391/api/Payments/TakeAway';
+
+      const options = {
+        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+      };
+
+      this.http.post(url, body, options).subscribe(response => {
+        return resolve();
+      }, error => {
+        if (error.status === 200) {
+          return resolve();
+        }
+        return reject(error);
+      });
+    });
+  }
+
   payTableOpening(tableOpeningId, storeId, cardToken, cupon, propina, paymentMethod, email, cuotas) {
     return new Promise((resolve, reject) => {
       const body = {

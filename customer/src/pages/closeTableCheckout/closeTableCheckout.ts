@@ -1,4 +1,4 @@
-import { CreditCardAddPage } from './../creditCardAdd/creditCardAdd';
+import { CreditCardAddPage, TypeToPay } from './../creditCardAdd/creditCardAdd';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ModalController } from 'ionic-angular';
 import { HomePage } from "../home/home";
@@ -215,7 +215,8 @@ export class CloseTableCheckoutPage {
         propina: this.propina,
         cupon: this.tableOpening.offerCupon,
         store: this.store,
-        user: this.user
+        user: this.user,
+        type: TypeToPay.TABLE_OPENING
       });
 
     modal.onDidDismiss(data => {
@@ -351,12 +352,4 @@ export class CloseTableCheckoutPage {
       Swal.close();
     });
   }
-
-  // payMethodChange(event) {
-  //   if (event == 'credito') {
-  //     const modal = this.modalCtrl.create(CreditCardAddPage);
-  //     modal.present();
-  //   }
-  // }
-
 }
