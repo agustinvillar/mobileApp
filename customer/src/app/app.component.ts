@@ -10,6 +10,7 @@ import { timer } from 'rxjs/observable/timer';
 mobiscroll.settings = {
   theme: 'ios'
 };
+declare var cordova: any;
 import Swal from 'sweetalert2'
 declare let swal: any;
 
@@ -136,6 +137,13 @@ export class MyApp {
     public storeProvider: StoreProvider, private geolocation: Geolocation,
     public modalCtrl: ModalController) {
     platform.ready().then(() => {
+
+      cordova.plugin.http.setServerTrustMode('pinned', function () {
+        console.log('success!');
+      }, function () {
+        console.log('error :(');
+      });
+
       this.setSubscriptions();
       statusBar.styleDefault();
       let splash = modalCtrl.create(SplashPage);
