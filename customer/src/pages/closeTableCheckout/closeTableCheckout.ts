@@ -19,6 +19,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { OrderProvider } from '../../providers/order/order';
 import { BookingProvider } from '../../providers/booking/booking';
 import * as moment from 'moment';
+import { BookingDebt } from '../../models/bookingDebt';
 declare let swal: any;
 
 @Component({
@@ -45,7 +46,9 @@ export class CloseTableCheckoutPage {
   loading : any;
   rut: string;
   culteryPrice: number = 0;
-  debt:MoroseDebt;
+  moroseDebt:MoroseDebt;
+  bookingDebt:BookingDebt;
+  debt:boolean;
 
 
   constructor(public nav: NavController, public navParasm: NavParams,
@@ -56,16 +59,27 @@ export class CloseTableCheckoutPage {
     
               this.tableOpening = this.navParasm.get('tableOpening');
               this.tableFamily = this.navParasm.get('tableFamily');
-              this.debt = this.navParasm.get('morose');
-              if(this.debt){
-                this.tableOpening = this.debt.tableOp;
+              this.moroseDebt = this.navParasm.get('morose');
+              let bookDebtArray = this.navParasm.get('bookDebt');
+              this.debt = this.moroseDebt || bookDebtArray;
+              if(this.moroseDebt){
+                this.tableOpening = this.moroseDebt.tableOp;
                 this.storeProvider.get(this.tableOpening.storeId).take(1).subscribe(sto => {
+                  this.store = sto;
+                });
+                this.debtSwal();
+              }
+              if(!this.moroseDebt && bookDebtArray){
+              
+                this.bookingDebt = bookDebtArray[0];
+                console.log(this.bookingDebt.debt);
+                this.storeProvider.get(this.bookingDebt.storeId).take(1).subscribe(sto => {
                   this.store = sto;
                 });
                 this.debtSwal();
               }else{
                 this.store = this.navParasm.get('store');
-              }
+
               this.rut = "";
               if(this.store && this.store.cultery && this.store.culteryPrice>0){
                 this.culteryPrice = Number(this.store.culteryPrice);
@@ -79,9 +93,11 @@ export class CloseTableCheckoutPage {
               this.totalToPayWithPropina = this.totalToPay;
               this.propinaCalcuada = 0;
               this.segmentChanged();
+            }
               this.loading  = this.loadingCtrl.create({
                  content: 'Confirmando Pago...'
                });
+               
   }
 
   calculateTotalToPay(tableOpening){
@@ -391,7 +407,7 @@ export class CloseTableCheckoutPage {
     else{
       this.tableOpening.payMethod = this.payMethod;
     }
-    this.paymentProvider.add(this.user, this.tableOpening, null,this.debt.totalToPay);
+    this.paymentProvider.add(this.user, this.tableOpening, null,this.moroseDebt.totalToPay);
     this.userProvider.solveDebt(this.user);
     Swal({
       type: 'success',
@@ -402,11 +418,15 @@ export class CloseTableCheckoutPage {
   }
 
   debtSwal(){
+    let text = "El sistema detecto que no confirmo un pago previo, para seguir usando la aplicacion por favor salde su deuda";
+    if(this.bookingDebt){
+      text = " El sistema detecto que no asistio a una reserva programada, en estos casos se cobra $150 por las primeras dos sillas y $150 mas por cada una mas que haya sido reservada.  "
+    }
     Swal({
       title: '<strong>Pago pendiente</strong>',
       type: 'warning',
       html:
-        'El sistema detecto que no confirmo un pago previo, para seguir usando la aplicacion por favor salde su deuda'+
+        text+
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Contactar servicio de usuario' + '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ok' + '</button><br></div>',
         showCancelButton: false,
@@ -419,9 +439,29 @@ export class CloseTableCheckoutPage {
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
       btn2.addEventListener("click", (e:Event) => {
+        this.goToLiveService()
         Swal.close();
       });
 
   }
-
+  goToLiveService(){
+    let loading = this.loadingCtrl.create({
+      content: 'Cargando Servicio de Soporte',
+    })
+    loading.present().then(d =>{
+      let conversationObject = {
+        appId: '27273abc08727d1ac5850d038f4d6599e',
+        isUnique: true,
+        withPreChat: true,
+      };
+      kommunicate.conversationBuilder(conversationObject, (response) =>{
+        console.log('Success Responde:', response);
+      }, (response)=>{
+        console.log('Failure Response', response);
+      });
+  
+    });
+    loading.dismiss();
+  }
 }
+declare var kommunicate: any;
