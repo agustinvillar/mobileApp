@@ -17,6 +17,8 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
 import { Store } from '../../models/store';
+import { BookingDebt } from '../../models/bookingDebt';
+import { User } from '../../models/user';
 
 
 /*
@@ -75,8 +77,8 @@ export class SelectBookingPage {
             let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
             let bookingHourSubstracted = moment((this.bookings[i].bookingHour), 'HH:mm').subtract(15, 'minutes');
       if((moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") == now2 && currentTime.isAfter(bookingHourAdded)) || moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") < now2){
-          this.bookings[i].bookingState = 'caducada';
-          this.bookingsProvider.update(this.bookings[i]);
+          this.cancelIntervalsForBooking(this.bookings[i], "caducada");
+          this.addDebt(this.bookings[i]);
         }
       if((currentTime.isAfter(bookingHourSubstracted) && currentTime.isBefore(bookingHourAdded)) == false || (moment(this.bookings[i].bookingDate).format("YYYY-MM-DD") <= now2) == false){
         this.bookingDisabled = true;
@@ -85,6 +87,28 @@ export class SelectBookingPage {
         this.bookingDisabled = false;
       }
       }
+  });
+}
+
+addDebt(book:Bookings){
+  this.storeProvider.get(book.store.id).take(1).subscribe(store =>{
+    this.userProvider.getCurrent().take(1).subscribe(customer => {
+      let penaltyFee = 150;
+      if(book.guestQuantity > 2){
+        penaltyFee += (150 * book.guestQuantity - 2);
+      }
+      let bookingDebt = new BookingDebt();
+      bookingDebt.debt = penaltyFee;
+      bookingDebt.storeId = book.store.id;
+      bookingDebt.bookingId = book.id;
+      bookingDebt.guestQuantity = book.guestQuantity;
+      if(!customer.bookingDebt){
+        customer.bookingDebt = [];
+      }
+      customer.id = book.userId;
+      customer.bookingDebt.push(bookingDebt);
+      this.userProvider.updateCustomerDebt(customer);  
+    });
   });
 }
 
@@ -156,34 +180,38 @@ ionViewDidLoad() {
           this.bookingsProvider.deleteBooking(booking.id);
         }else{
           let date = moment(booking.bookingDate);
-          let day = date.date();
-      
-           let month = date.month()+1;
-          let alert = this.alertController.create({
-            title: 'Cancelar Reserva',
-            subTitle: 'Estás seguro de cancelar ésta reserva?',
-            message: 'Recuerda que algunos restaurantes podrían cobrar costos por cancelar reservas aceptadas',
-            buttons: [
-              {
-                text: 'No',
-                handler: data => {
-                }
-              },
-              {
-                text: 'Si',
-                handler: data => {
-                  this.cancelIntervalsForBooking(booking);
-                }
-              }
-            ]
-          });
-          alert.present();
+          let now = moment();
+          let diff = date.diff(now, 'minutes', true);
+          let potentialDebt = 150;
+          if(booking.guestQuantity>2){
+            potentialDebt += (150* (booking.guestQuantity-2));
+          }
+          if(diff<60){
+            Swal({
+              type: 'warning',
+              title: 'Multa!',
+              html: 'Estas a menos de una hora de la reserva, si cancelas se te asignara una multa de: $'+potentialDebt+
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar reserva' + '</button>' +
+              '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'No cancelar' + '</button><br></div>',
+              showCancelButton: false,
+              showConfirmButton: false,
+            });
+            let btn = document.getElementById("btnGiveOptionsOk");
+            btn.addEventListener("click", (e:Event) => { 
+              Swal.close();
+            });
+            let btn2 = document.getElementById("btnGiveOptionsCancel");
+            btn2.addEventListener("click", (e:Event) => {
+              this.cancelIntervalsForBooking(booking, "cancelada");
+              Swal.close();
+            });
+          }
         }
       }
     });
   }
   
-  cancelIntervalsForBooking(booking){
+  cancelIntervalsForBooking(booking, status){
     let date = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
     let day = date.date();
     let month = date.month()+1;
@@ -199,7 +227,7 @@ ionViewDidLoad() {
             }else{
               this.bookingsProvider.bookingTransactionSingle(store, booking.bookingHour,cal[0].id, cal[0], false,false,false);
             }
-            booking.bookingState = 'cancelada';
+            booking.bookingState = status;
             this.bookingsProvider.update(booking);
           }
         });

@@ -61,6 +61,7 @@ export class CloseTableCheckoutPage {
               this.tableFamily = this.navParasm.get('tableFamily');
               this.moroseDebt = this.navParasm.get('morose');
               let bookDebtArray = this.navParasm.get('bookDebt');
+              this.user = userProvider.getCurrentUser();
               this.debt = this.moroseDebt || bookDebtArray;
               if(this.moroseDebt){
                 this.tableOpening = this.moroseDebt.tableOp;
@@ -87,7 +88,6 @@ export class CloseTableCheckoutPage {
               }
               this.propina = 10;
               this.extrasTotal= 0;
-              this.user = userProvider.getCurrentUser();
               this.calculateTotalToPay(this.tableOpening);
 
               this.totalToPayWithPropina = this.totalToPay;
@@ -409,6 +409,32 @@ export class CloseTableCheckoutPage {
     }
     this.paymentProvider.add(this.user, this.tableOpening, null,this.moroseDebt.totalToPay);
     this.userProvider.solveDebt(this.user);
+    Swal({
+      type: 'success',
+      title: 'Deuda saldada!',
+      html: 'Gracias por saldar su deuda',
+      showConfirmButton: true,
+    });
+  }
+
+  payBookingDebt(){
+    if (this.payMethod.length == 0|| this.payMethod == undefined) {
+      // show alert
+        Swal({
+      title: '<strong>Pago</strong>',
+      type: 'warning',
+      html:
+        'Seleccione método de pago por favor.',
+      showCloseButton: true,
+      focusConfirm: false,
+      confirmButtonText:'OK',
+      confirmButtonColor: '#f14c13',
+      });
+      return false;
+    }
+    this.user.bookingDebt = this.user.bookingDebt.slice(1);
+    this.userProvider.updateCustomerDebt(this.user);
+    this.paymentProvider.addBookingDebt(this.user,this.bookingDebt.debt,this.bookingDebt.bookingId,this.payMethod);
     Swal({
       type: 'success',
       title: 'Deuda saldada!',
