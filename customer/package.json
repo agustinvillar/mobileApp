@@ -72,7 +72,7 @@
     "cordova.plugins.diagnostic": "^5.0.1",
     "es6-promise-plugin": "^4.2.2",
     "firebase": "^4.12.1",
-    "gradle": "^4.6",
+    "gradle": "^1.0.9",
     "hoek": "^4.2.1",
     "ion-multi-picker": "^2.1.2",
     "ion2-calendar": "^2.2.0",
