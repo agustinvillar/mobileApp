@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, ViewController, Platform } from 'ionic-angular';
 import { TableProvider } from '../../providers/table/table';
 import Swal from 'sweetalert2';
 import { BarcodeScanner, BarcodeScannerOptions } from '@ionic-native/barcode-scanner';
@@ -21,8 +21,13 @@ export class ModalqrPage {
  scanData: {};
  barcodeData: any;
   constructor(public navCtrl: NavController, public navParams: NavParams, public barcodeScanner:BarcodeScanner, public tableProvider: TableProvider,
-    public viewCtrl: ViewController) {
+    public viewCtrl: ViewController, public platform: Platform) {
     this.scan();
+    this.platform.registerBackButtonAction(() =>{
+      if(this.navCtrl.canGoBack()){
+        this.navCtrl.pop();
+      }
+    })
   }
   scan(){
     this.options = {

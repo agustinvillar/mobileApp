@@ -1,6 +1,6 @@
 import { HomePage } from './../home/home';
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, AlertController, MenuController, LoadingController,  ModalController } from 'ionic-angular';
+import { NavController, NavParams, Events, AlertController, MenuController, LoadingController,  ModalController, Platform } from 'ionic-angular';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -35,12 +35,17 @@ export class LandingPage {
     public tableProvider: TableProvider, public events: Events, public storeProvider: StoreProvider,
     public commonCodeProvider: CommonCodeProvider,public barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,
     public bookingProvider:BookingProvider,private geolocation: Geolocation, public menuCtrl: MenuController,
-    public loadingCtrl: LoadingController, public modalCtrl: ModalController) {
+    public loadingCtrl: LoadingController, public modalCtrl: ModalController, public platform: Platform) {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
       this.blockBook = false;
       this.checkBook();
     });
+    platform.registerBackButtonAction(() =>{
+      if(navCtrl.canGoBack()){
+        this.navCtrl.pop();
+      }
+    })
   }
 
   checkBook(){
