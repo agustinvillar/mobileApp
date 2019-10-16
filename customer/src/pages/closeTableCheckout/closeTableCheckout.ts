@@ -418,11 +418,15 @@ export class CloseTableCheckoutPage {
   }
 
   debtSwal(){
+    let text = "El sistema detecto que no confirmo un pago previo, para seguir usando la aplicacion por favor salde su deuda";
+    if(this.bookingDebt){
+      text = " El sistema detecto que no asistio a una reserva programada, en estos casos se cobra $150 por las primeras dos sillas y $150 mas por cada una mas que haya sido reservada.  "
+    }
     Swal({
       title: '<strong>Pago pendiente</strong>',
       type: 'warning',
       html:
-        'El sistema detecto que no confirmo un pago previo, para seguir usando la aplicacion por favor salde su deuda'+
+        text+
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Contactar servicio de usuario' + '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ok' + '</button><br></div>',
         showCancelButton: false,

@@ -39,6 +39,15 @@
               <span class="pull-right text-1xPrimary">Mesa Nro {{ tableOpening.tableNumber}}</span>
             </div>
           </ion-item>
+          <ion-item *ngIf="bookingDebt">
+            <div class="pull-left text-08Gray">
+              <!-- <ion-label stacked>Ubicación:</ion-label> -->
+              <h5 style="text-align: left;">Reserva para:</h5>
+            </div>
+            <div class="pull-right text-1xPrimary" text-right>
+              <span class="pull-right text-1xPrimary">{{ bookingDebt.guestQuantity}}</span>
+            </div>
+          </ion-item>
           <ion-item (click)="segmentChanged()">
             <ion-label stacked>Método de Pago:</ion-label>
             <ion-select (click)="segmentChanged()" text-right class="pull-right text-1xPrimary"
@@ -70,7 +79,7 @@
               </ion-item>
             </ion-list> -->
           </ion-item>
-          <ion-item>
+          <ion-item *ngIf="!debt">
             <div class="pull-center text-1xPrimary" text-center>
               <h5 class="pull-center text-1xPrimary">+ Agregar Nueva Tarjeta</h5>
             </div>
@@ -204,17 +213,20 @@
                       <p style="text-align: left; color:orangered">{{moroseDebt.overCharge}}%</p>
                     </div>
                   </div>
-                  <div *ngIf="bookingDebt" class="pull-left" style="width:100%;">
-                      <div class="pull-left">
-                        <br>
-                        <p style="text-align: left; color:orangered">Multa por caducidad de reserva</p>
-                      </div>
-                      <div class="pull-right" >
-                        <br>
-                        <p style="text-align: left; color:orangered">{{bookingDebt.debt}}</p>
-                      </div>
-                    </div>
 
+                </ion-item>
+                <ion-item>
+                  <div *ngIf="bookingDebt" class="pull-left" style="width:100%;">
+                    <div class="pull-left">
+                      <br>
+                      <p style="text-align: left;">Multa por reserva:</p>
+                    </div>
+                    <div class="pull-right" >
+                      <br>
+                      <p *ngIf="bookingDebt.guestQuantity>2" style="text-align: left;">{{bookingDebt.guestQuantity-1}} sillas x %150</p>
+                      <p *ngIf="bookingDebt.guestQuantity<2"style="text-align: left;">{{bookingDebt.guestQuantity}} sillas - $150 </p>
+                    </div>
+                  </div>
                 </ion-item>
                 <ion-item>
                   <div class="clear"></div>
