@@ -320,4 +320,11 @@ export class UserProvider {
       this.events.publish('takea', snapshot.didTakeAway);
     })
    }
+
+   updateCustomerDebt(customer){
+    let data = JSON.parse(JSON.stringify(customer.bookingDebt));
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      bookingDebt: data,
+    });
+  }
 }

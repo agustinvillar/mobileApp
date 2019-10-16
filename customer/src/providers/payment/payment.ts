@@ -50,6 +50,25 @@ export class PaymentProvider {
       });
   }
 
+  addBookingDebt(user: User, debt:number, bookingId:string, payMethod){
+    let now = moment();
+    let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+    this.afs.collection<Payment>('payments').add({
+      userId: this.userId,
+      user: user,
+      bookingId: bookingId,
+      mailSended: false,
+      status: "Confirmed",
+      totalToPay: debt,
+      payMethod: payMethod,
+      paymentDate: createdAt,
+      type: "bookingDebt"
+    })
+      .catch((err) => {
+        console.log(err.message);
+      });
+  }
+
   addTA(user: User, taOpening: TakeAwayOpening) {
     let now = moment();
     let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
