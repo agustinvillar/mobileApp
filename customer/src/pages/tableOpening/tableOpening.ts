@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, Events, LoadingController, Loading } from 'ionic-angular';
+import { NavController, NavParams, AlertController, Events, LoadingController, Loading, MenuController, Platform } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { CartProvider } from "../../providers/cart/cart";
@@ -56,7 +56,7 @@ export class TableOpeningPage {
   constructor(public afs: AngularFirestore, public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
     , public commonCodeProvider: CommonCodeProvider, public events: Events, public bookingProvider: BookingProvider,
-    public loadingCtrl: LoadingController) {
+    public loadingCtrl: LoadingController, public menuCtrl: MenuController, public platform: Platform) {
     this.userId = tableProvider.getUserId();
     this.user = this.userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
@@ -91,6 +91,13 @@ export class TableOpeningPage {
 
   updateTables(){
     this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
+  }
+
+  ionViewWillEnter(){
+    this.platform.registerBackButtonAction(() =>{
+      this.nav.pop();
+    })
+    this.menuCtrl.enable(false);
   }
 
   ionViewWillLeave() {

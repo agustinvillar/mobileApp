@@ -57,7 +57,7 @@ export class TableOpeningLandingPage {
     public storeProvider: StoreProvider, public toastCtrl: ToastController
     , public loadingCtrl: LoadingController, public bookingProvider: BookingProvider, public menuCtrl: MenuController,
     public platform: Platform) {
-
+      this.menuCtrl.enable(false);
     this.tableOpened = this.navParasm.get('tableOpening');
     this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
     ;
@@ -89,7 +89,7 @@ export class TableOpeningLandingPage {
   }
   ionViewWillEnter(){
     this.platform.registerBackButtonAction(() =>{
-      
+
     })
     this.menuCtrl.enable(false);
   }
