@@ -10,6 +10,7 @@ import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { AngularFirestore } from 'angularfire2/firestore';
+import { LandingPage } from '../landing/landing';
 
 declare let swal: any;
 
@@ -109,7 +110,7 @@ export class SettingPage {
     let btn = document.getElementById("btnAcceptChanges");
     btn.addEventListener("click", (e:Event) => {
       Swal.close();
-        this.nav.push(HomePage);
+        this.nav.setRoot(LandingPage);
     });
     let btn2 = document.getElementById("btnKeepChanging");
     btn2.addEventListener("click", (e:Event) => Swal.close());

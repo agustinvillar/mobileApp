@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AlertController,ViewController,NavParams, MenuController } from 'ionic-angular';
+import { AlertController,ViewController,NavParams, MenuController, Platform, NavController } from 'ionic-angular';
 import { User } from "../../models/user";
 import { OfferCupon } from "../../models/offerCupon";
 import { UserProvider } from "../../providers/user/user";
@@ -29,8 +29,9 @@ export class OfferPage {
 
   constructor(public userProvider: UserProvider,
     public offerCuponProvider: OfferCuponProvider, private alertController: AlertController,public viewCtrl: ViewController,
-    public navParams: NavParams, public menuCtrl: MenuController) {
+    public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public nav: NavController) {
     offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
+
     this.user = userProvider.getCurrentUser();
     this.userCupons = this.user.offerCupons;
     if(this.userCupons){
@@ -45,6 +46,9 @@ export class OfferPage {
     this.viewCtrl.dismiss("quitar");
   }
   addCupon() {
+    this.platform.registerBackButtonAction(() =>{
+      prompt.dismiss();
+    })
     let prompt = this.alertController.create({
       title: 'Ingrese Código',
       message: "",
@@ -108,6 +112,11 @@ export class OfferPage {
     });
 
     prompt.present();
+    prompt.onDidDismiss(() =>{
+      this.platform.registerBackButtonAction(() =>{
+        this.nav.pop();
+      });
+    })
   }
 
   dismiss() {

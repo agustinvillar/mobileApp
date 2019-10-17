@@ -251,6 +251,14 @@ export class MyApp {
       this.user = userphoto
     });
   }
+
+  menuClosed(){
+    this.events.publish('menu:closed', '');
+  }
+  menuOpened(){
+    this.events.publish('menu:opened', '');
+  }
+
   ionViewWillEnter() {
     this.menuCtrl.swipeEnable(true);
   }

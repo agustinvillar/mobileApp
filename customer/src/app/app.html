@@ -1,4 +1,4 @@
-<ion-menu [content]="content" persistent="true">
+<ion-menu [content]="content" persistent="true" (ionOpen)="menuOpened()" (ionClose)="menuClosed()">
 
   <ion-content *ngIf="user && user!=null" class="menu-left">
     <!-- User profile -->

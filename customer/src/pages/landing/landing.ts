@@ -41,10 +41,10 @@ export class LandingPage {
       this.blockBook = false;
       this.checkBook();
     });
-    platform.registerBackButtonAction(() =>{
-      if(navCtrl.canGoBack()){
-        this.navCtrl.pop();
-      }
+    events.subscribe('menu:opened', () =>{
+      platform.registerBackButtonAction(() =>{
+        this.menuCtrl.close();
+      })
     })
   }
 
@@ -101,6 +101,36 @@ export class LandingPage {
     this.navCtrl.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
   scanCode() {
+    this.events.subscribe('foundTableToOpenQR', (table) => {
+      console.log(table);
+      if (table && table != null) {
+        this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+        if(this.tableOpeningFamily){
+          this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
+          this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
+        }
+        if (table.isBusy && this.tableOpeningFamily == null) {
+          Swal({
+            type: 'warning',
+            title: 'Mesa Abierta',
+            text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
+            showConfirmButton: true,
+          });
+        }else{
+          this.openTable(table);
+        }
+      } else {
+        Swal({
+          type: 'warning',
+          title: 'Código Inválido',
+          text: 'Vuelve a intentarlo o espera unos segundos.',
+          showConfirmButton: true,
+        });
+      }
+      this.clickedScanCode = false;
+      this.clickedInputCode = false;
+      this.events.unsubscribe('foundTableToOpenQR');
+    });
     Swal({
       title: 'Unirme a una mesa',
       text: 'Escanea el codigo QR o ingresa el código debajo.',
@@ -118,46 +148,13 @@ export class LandingPage {
             let modal = this.modalCtrl.create(ModalqrPage);
             modal.onDidDismiss((data: any) =>{
               this.barcodeData = data.barcodeData;
+              console.log(this.barcodeData.text);
               if(this.barcodeData.text){
                 this.tableProvider.getTableByQRCode(this.barcodeData.text);
               }
-              else{
-                Swal({
-                  type: 'warning',
-                  title: '¡Código Inválido!',
-                  text: 'Intenta nuevamente.',
-                  showConfirmButton: true,
-                });
+              if(this.barcodeData.text == ""){
+                console.log('vacio');
               }
-              this.events.subscribe('foundTableToOpenQR', (table) => {
-                if (table && table != null) {
-                  this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
-                  if(this.tableOpeningFamily){
-                    this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
-                    this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
-                  }
-                  if (table.isBusy && this.tableOpeningFamily == null) {
-                    Swal({
-                      type: 'warning',
-                      title: 'Mesa Abierta',
-                      text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
-                      showConfirmButton: true,
-                    });
-                  }else{
-                    this.openTable(table);
-                  }
-                } else {
-                  Swal({
-                    type: 'warning',
-                    title: 'Código Inválido',
-                    text: 'Vuelve a intentarlo o espera unos segundos.',
-                    showConfirmButton: true,
-                  });
-                }
-                this.clickedScanCode = false;
-                this.clickedInputCode = false;
-                this.events.unsubscribe('foundTableToOpenQR');
-              });
             });
             modal.present();
           Swal.close();
@@ -165,6 +162,9 @@ export class LandingPage {
         let btn2 = document.getElementById("btnGiveOptionsCancel");
         btn2.addEventListener("click", (e:Event) => {
           Swal.close();
+          this.platform.registerBackButtonAction(() =>{
+            alert.dismiss();
+          })
           let alert = this.alertCtrl.create({
             title: 'Ingresa el Código',
             inputs: [

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, LoadingController, Events } from 'ionic-angular';
+import { NavController, NavParams, AlertController, LoadingController, Events, Platform } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
@@ -55,7 +55,8 @@ export class BookingCreationPage {
 
   constructor(public afs: AngularFirestore, public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
     public bookingsProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
-    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, private events: Events) {
+    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, private events: Events,
+    public platform: Platform) {
 
     this.store = this.navParams.get('store');
     this.events.subscribe("restoUpdate", (res) => {
@@ -128,6 +129,9 @@ export class BookingCreationPage {
 
   openCalendar() {
     this.calculateOpenDays(this.store);
+    this.platform.registerBackButtonAction(() =>{
+      myCalendar.dismiss();
+    })
     const options: CalendarModalOptions = {
       monthFormat: 'MMM YYYY',
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
@@ -158,6 +162,9 @@ export class BookingCreationPage {
         this.hourText = "Seleccione un día para ver horarios";
       }
 
+      this.platform.registerBackButtonAction(() =>{
+        this.nav.pop(); 
+      })
     });
   }
 
@@ -305,14 +312,28 @@ export class BookingCreationPage {
 
   checkBeforeSaveBooking() {
     if (this.selectedDate == null) {
+      this.platform.registerBackButtonAction(() =>{
+        alert.dismiss();
+      })
       let alert = this.alertCtrl.create({
         title: 'Día',
         message: 'Elija un día por favor',
         buttons: ['OK']
       });
+      alert.onDidDismiss(() =>{
+        this.platform.registerBackButtonAction(() =>{
+          this.nav.pop();
+        })
+      })
       return alert.present();
     }
-
+    this.platform.registerBackButtonAction(() =>{
+      Swal.close(() =>{
+        this.platform.registerBackButtonAction(() =>{
+          this.nav.pop();
+        })
+      });
+    });
     Swal({
       title: 'Confirmar Reserva?',
       //  html: "",

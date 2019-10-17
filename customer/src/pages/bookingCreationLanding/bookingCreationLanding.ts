@@ -6,6 +6,7 @@ import { CloseTablePage } from "../closeTable/closeTable";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { DocumentReference } from '@firebase/firestore-types';
+import { LandingPage } from '../landing/landing';
 
 /*
  Generated class for the LoginPage page.
@@ -28,39 +29,6 @@ export class BookingCreationLandingPage {
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
               public cartProvider: CartProvider, public platform: Platform) {
                 platform.registerBackButtonAction(() =>{
-                  let view = this.nav.getActive();
-                  if(view.component.name == "AboutPage"){
-                    if(this.nav.canGoBack()) {
-                      if (this.cart.total > 0)
-                      {
-                        let alert = this.alertController.create({
-                          title: 'Atención',
-                          message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
-                          buttons: [
-                            {
-                              text: 'Cancelar',
-                              handler: data => {
-                              }
-                            },
-                            {
-                              text: 'Salir',
-                              handler: data => {
-                                this.cartProvider.emptyCart();
-                                this.nav.pop();
-                              }
-                            }
-                          ]
-                        });
-                        return alert.present();
-                      }
-                      else{
-                        this.nav.pop();
-                      }
-                    }
-                    else{
-                      platform.exitApp();
-                    }
-                  }
                 });
     this.cart = this.cartProvider.get();
     this.isEditing = true;
@@ -70,40 +38,8 @@ export class BookingCreationLandingPage {
 
   ionViewWillEnter(){
     this.platform.registerBackButtonAction(() =>{
-      let view = this.nav.getActive();
-      if(view.component.name == "AboutPage"){
-        if(this.nav.canGoBack()) {
-          if (this.cart.total > 0)
-          {
-            let alert = this.alertController.create({
-              title: 'Atención',
-              message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
-              buttons: [
-                {
-                  text: 'Cancelar',
-                  handler: data => {
-                  }
-                },
-                {
-                  text: 'Salir',
-                  handler: data => {
-                    this.cartProvider.emptyCart();
-                    this.nav.pop();
-                  }
-                }
-              ]
-            });
-            return alert.present();
-          }
-          else{
-            this.nav.pop();
-          }
-        }
-        else{
-          this.platform.exitApp();
-        }
-      }
-    });
+      console.log('asdsadasdasdasd');
+        });
   }
   homePage(){
           if (this.cart.total > 0)
@@ -121,7 +57,7 @@ export class BookingCreationLandingPage {
                   text: 'Salir',
                   handler: data => {
                     this.cartProvider.emptyCart();
-                    this.nav.push(HomePage);
+                    this.nav.setRoot(LandingPage);
                   }
                 }
               ]
@@ -129,18 +65,8 @@ export class BookingCreationLandingPage {
             return alert.present();
           }
           else{
-            this.nav.pop();
+            this.nav.setRoot(LandingPage);
           }
-    }
-     ionViewDidLeave(){
-      this.platform.registerBackButtonAction(() =>{
-        if(this.nav.canGoBack()) {
-          this.nav.pop();
-        }
-        else{
-          this.platform.exitApp();
-        }
-      });
     }
   editOrder(store){
     this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef});

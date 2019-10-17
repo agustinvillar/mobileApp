@@ -148,6 +148,7 @@ export class TableProvider {
   getTableByCode(numberId: number, storeId: string, tableOpeningFamily: TableOpeningFamily) {
     this.setCurrentTableOpeningFamily(tableOpeningFamily);
     let subs = this.storeProvider.get(storeId).subscribe(store => {
+      console.log(store);
       subs.unsubscribe();
       this.storeProvider.setCurrentStore(store);
       this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId));
@@ -155,17 +156,23 @@ export class TableProvider {
   }
 
   getTableByQRCode(code: string) {
-    let codeDecoded = atob(code);
-    let codeDecodedArray = codeDecoded.split("_");
-    console.log('codeDecodedArray', codeDecodedArray);
-    let storeId = "";
-    if (codeDecodedArray[2] == "true") {
-      this.id = codeDecodedArray[0];
-      this.getTableFamilyFromId(codeDecodedArray[0]).take(1).subscribe(res => {
-        this.getTableByCode(Number(codeDecodedArray[1]), res.storeId, res);
-      });
-    } else {
-      this.getTableByCode(Number(codeDecodedArray[1]), codeDecodedArray[0], null);
+    try{
+      let codeDecoded = atob(code);
+      let codeDecodedArray = codeDecoded.split("_");
+      console.log('codeDecodedArray', codeDecodedArray);
+      let storeId = "";
+      if (codeDecodedArray[2] == "true") {
+        this.id = codeDecodedArray[0];
+        this.getTableFamilyFromId(codeDecodedArray[0]).take(1).subscribe(res => {
+          this.getTableByCode(Number(codeDecodedArray[1]), res.storeId, res);
+        });
+      } else {
+        this.getTableByCode(Number(codeDecodedArray[1]), codeDecodedArray[0], null);
+      }
+    }
+    catch(err){
+      console.log(err);
+      this.events.publish('foundTableToOpenQR', null);
     }
   }
 

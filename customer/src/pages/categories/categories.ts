@@ -132,16 +132,16 @@ export class CategoriesPage {
       }
     });
   }
-  ionViewDidLeave(){
-    this.platform.registerBackButtonAction(() =>{
-      if(this.nav.canGoBack()) {
-        this.nav.pop();
-      }
-      else{
-        this.platform.exitApp();
-      }
-    });
-  }
+  // ionViewDidLeave(){
+  //   this.platform.registerBackButtonAction(() =>{
+  //     if(this.nav.canGoBack()) {
+  //       this.nav.pop();
+  //     }
+  //     else{
+  //       this.platform.exitApp();
+  //     }
+  //   });
+  // }
   goToCart(){
     if (this.isTakeAway) {
       if (this.isBooking) {
