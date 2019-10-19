@@ -82,7 +82,7 @@ Ionic pages and navigation.
     </button>
   </ion-fab>
 
-<ion-grid style="background-color: white">
+<ion-grid >
   <ion-row *ngIf="!filterCategories ">
       <ion-label style="margin: 11px 8px 0px 0px;" (click)="showCategoriesFilters()">
         <p style="color: orangered; margin: 0px 10px;">Mas Categorias</p>
@@ -218,7 +218,7 @@ Ionic pages and navigation.
 <div *ngIf="arrayTakeAway && arrayTakeAway.length >0 || (navigation==0 && userBookings && userBookings.length >0)"style="height: 2em; background-color: white;">
 </div>
 <div *ngIf="arrayTakeAway && arrayTakeAway.length >0 || (navigation==0 && userBookings && userBookings.length >0)"style="height: 1em; background-color: white;"></div>
-<ion-searchbar mode="ios" placeholder="Buscar restaurante o plato" style="background: white;"
+<ion-searchbar mode="ios" placeholder="Buscar restaurante o plato" 
 [(ngModel)]="searchTerm"
 (ionInput)="triggerInput($event)"
 (ionClear)="onCancelSearch($event)" >
