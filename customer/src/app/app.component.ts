@@ -176,12 +176,11 @@ export class MyApp {
                     this.userProvider.registerCurrentSession();
                     this.firstLoad = false;
                   }else{
-                     console.log(user);
                     if(user.morose || (user.bookingDebt && user.bookingDebt.length>0)){
                       if(user.morose){
-                        this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                        this.nav.setRoot(CloseTableCheckoutPage, {morose: user.debt});
                       }else{
-                        this.nav.push(CloseTableCheckoutPage, {bookDebt: user.bookingDebt});
+                        this.nav.setRoot(CloseTableCheckoutPage, {bookDebt: user.bookingDebt});
                       }
                     }else{
                       this.user = user;
@@ -212,7 +211,6 @@ export class MyApp {
                 this.unSubNoti();
               }
             } else {
-              console.log("logging Out")
               this.logout();
               this.nav.setRoot(LoginPage);
             }

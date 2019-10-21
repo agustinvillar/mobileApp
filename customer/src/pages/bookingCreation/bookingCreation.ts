@@ -372,6 +372,19 @@ export class BookingCreationPage {
                   timer: 1200
                 });
                 this.nav.setRoot(BookingCreationLandingPage, { store: this.store, bookingRef: x });
+              }, err => {
+                              //HACER ROLLBACK
+              loading.dismiss();
+              this.bookingsProvider.bookingTransactionSingle(store,time,this.selectedCalendarRef.id, cal, cal2[0],false,false);
+              if (err == "reservado") {
+                Swal({
+                  type: 'error',
+                  title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
+                  showConfirmButton: false,
+                  timer: 1200
+                });
+              }
+              console.error(err)
               });
             },
             err => {

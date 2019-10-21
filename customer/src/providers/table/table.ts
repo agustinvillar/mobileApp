@@ -150,7 +150,7 @@ export class TableProvider {
     let subs = this.storeProvider.get(storeId).subscribe(store => {
       subs.unsubscribe();
       this.storeProvider.setCurrentStore(store);
-      this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId));
+      this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId, store));
     });
   }
 
@@ -231,7 +231,7 @@ export class TableProvider {
     let data;
     this.storeProvider.currentStore = store;
 
-    let table = this.storeProvider.findTableInStoreById(tableOpening.tableNumber);
+    let table = this.storeProvider.findTableInStoreById(tableOpening.tableNumber, store);
     if (table) {
       if (tableOpeningFamily != null) {
         tableOpeningFamily.waiterNeeded = false;
@@ -320,6 +320,7 @@ export class TableProvider {
   setCurrentTableOpeningFamily(tableOpeningFamily: TableOpeningFamily) {
     this.currentTableFamily = tableOpeningFamily;
   }
+  
   setTableBusy(store,numberId, hasWaiter) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
@@ -327,6 +328,8 @@ export class TableProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
+          console.log("store is", store);
+          this.storeProvider.setCurrentStore(store);
           store = store;
           if (!store.tables[numberId - 1].isBusy) {
             store.tables[numberId - 1].isBusy = true;
