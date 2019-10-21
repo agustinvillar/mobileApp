@@ -314,15 +314,15 @@ export class BookingCreationPage {
     }
 
     Swal({
-      title: 'Confirmar Reserva?',
+      title: '¿Confirmar Reserva?',
       //  html: "",
       html: "<div style = 'display: block;padding-left: 5.5em;'> <p ><div  class='pull-left'><img src='assets/icon/icons8-restaurant-table-50.png'></div>" +
         "<div class='pull-rigth'>" +
         "<img src='assets/icon/icons8-schedule-50.png'></div></p>" +
         "<p><div  class='pull-left'>" + this.customerNumber + " Personas</div>" +
         "<div  class='pull-rigth'>" + this.displayedDate + ", " + this.selectedHour + " hrs</div></p></div>" +
-        '<br><br><div class="swalButtonContainer"><button id="btnCreateBookingCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-        '<button id="btnCreateBookingOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear Reserva' + '</button><br></div>',
+        '<br><br><div class="swalButtonContainer"><button id="btnCreateBookingCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
+        '<button id="btnCreateBookingOk" type="button" role="button" class="customSwalBtnGreen roundedButton" >' + 'Crear Reserva' + '</button><br></div>',
 
       //text: 'Mesa Para '+ this.customerNumber +' personas, '+ this.displayedDate +', '+ this.selectedHour + 'hrs.',
       type: 'question',
