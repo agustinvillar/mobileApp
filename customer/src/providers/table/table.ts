@@ -155,7 +155,8 @@ export class TableProvider {
   }
 
   getTableByQRCode(code: string) {
-    let codeDecoded = atob(code);
+    let removeLink = code.split("?")
+    let codeDecoded = atob(removeLink[1]);
     let codeDecodedArray = codeDecoded.split("_");
     let storeId = "";
     if (codeDecodedArray[2] == "true") {
