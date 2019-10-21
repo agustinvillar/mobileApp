@@ -1,3 +1,4 @@
+import { TokenizeCardPage } from './../tokenizeCard/tokenizeCard';
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams, ModalController } from 'ionic-angular';
 import { HomePage } from "../home/home";
@@ -18,7 +19,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { TableOpening } from '../../models/tableOpening';
 import { TableProvider } from '../../providers/table/table';
 import * as Enums from '../../providers/enums';
-import { CreditCardAddPage, TypeToPay } from '../creditCardAdd/creditCardAdd';
+import { Action } from '../tokenizeCard/tokenizeCard';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -121,13 +122,13 @@ export class PayTACheckoutPage {
   }
 
   payWithCard() {
-    const modal = this.modalCtrl.create(CreditCardAddPage,
+    const modal = this.modalCtrl.create(TokenizeCardPage,
       {
         takeAwayOpeningId: this.takeAwayOpening.id,
         cupon: this.takeAwayOpening.offerCupon,
         store: this.store,
         user: this.user,
-        type: TypeToPay.TAKE_AWAY
+        type: Action.PAY_TAKEAWAY
       });
     modal.present();
     modal.onDidDismiss(data => {

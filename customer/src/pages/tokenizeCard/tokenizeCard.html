@@ -1,7 +1,9 @@
 <ion-header>
 
   <ion-navbar color="primary">
-    <ion-title>Pagar</ion-title>
+
+    <ion-title *ngIf="this.type != 2">Pagar</ion-title>
+    <ion-title *ngIf="this.type == 2">Agregar Tarjeta</ion-title>
 
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
@@ -181,8 +183,13 @@
         onCopy="return false" onCut="return false" onDrag="return false" onDrop="return false" autocomplete=off>
       </ion-input>
     </ion-item>
-    <button class="submit-btn roundedButton" type="submit" ion-button block outline color="primary">
+    <button *ngIf="this.type != 2" class="submit-btn roundedButton" type="submit" ion-button block outline
+      color="primary">
       Pagar
+    </button>
+    <button *ngIf="this.type == 2" class="submit-btn roundedButton" type="submit" ion-button block outline
+      color="primary">
+      Agregar
     </button>
   </form>
   <form id="pay">

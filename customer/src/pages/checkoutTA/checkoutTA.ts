@@ -8,7 +8,7 @@ import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { UserProvider } from "../../providers/user/user";
 import { AngularFirestore } from "angularfire2/firestore";
 import { BookingProvider } from "../../providers/booking/booking";
-import { TypeToPay } from '../creditCardAdd/creditCardAdd';
+import { Action } from '../tokenizeCard/tokenizeCard';
 import moment from 'moment';
 import Swal from 'sweetalert2'
 /*
@@ -155,7 +155,7 @@ export class CheckoutTAPage {
           takeAwayOpening: this.takeAwayOpening,
           cart: this.cart,
           bookingRef: this.bookingRef,
-          type: TypeToPay.TAKE_AWAY
+          type: Action.PAY_TAKEAWAY
         });
       }
     } else {

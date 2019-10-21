@@ -1,3 +1,4 @@
+import { API_URL } from './../../app/app.module';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Payment } from "../../models/payment";
@@ -91,7 +92,7 @@ export class PaymentProvider {
         PaymentMethod: paymentMethod,
         Cuotas: cuotas
       };
-      const url = 'https://localhost:44391/api/Payments/TakeAway';
+      const url = API_URL + 'api/Payments/TakeAway';
 
       const options = {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
@@ -120,7 +121,7 @@ export class PaymentProvider {
         PaymentMethod: paymentMethod,
         Cuotas: cuotas
       };
-      const url = 'https://localhost:44391/api/Payments/TableOpening';
+      const url = API_URL + 'api/Payments/TableOpening';
 
       const options = {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
@@ -132,6 +133,48 @@ export class PaymentProvider {
         if (error.status === 200) {
           return resolve();
         }
+        return reject(error);
+      });
+    });
+  }
+
+  saveCard(cardToken, email, userId) {
+    return new Promise((resolve, reject) => {
+      const body = { CardToken: cardToken, UserId: userId, Email: email };
+      const url = API_URL + 'api/Payments/SaveCard';
+      const options = {
+        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+      };
+      this.http.post(url, body, options).subscribe(response => {
+        return resolve(response);
+      }, error => {
+        if (error.status === 200) {
+          return resolve();
+        }
+        return reject(error);
+      })
+    });
+  }
+
+  getCards(email) {
+    return new Promise((resolve, reject) => {
+      const url = API_URL + 'api/Payments/GetCards';
+      this.http.get(url, { params: { email: email } }).subscribe(cards => {
+        return resolve(cards);
+      }, error => {
+        return reject(error);
+      });
+    });
+  }
+
+  deleteCard(cardId, email) {
+    return new Promise((resolve, reject) => {
+      const url = API_URL + 'api/Payments/DeleteCard';
+      this.http.delete(url, { params: { cardId: cardId, email: email } }).subscribe(response => {
+        return resolve();
+      }, error => {
+        if (error.status == 200)
+          return resolve();
         return reject(error);
       });
     });

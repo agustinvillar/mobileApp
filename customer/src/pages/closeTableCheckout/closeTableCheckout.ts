@@ -1,4 +1,4 @@
-import { CreditCardAddPage, TypeToPay } from './../creditCardAdd/creditCardAdd';
+import { Action, TokenizeCardPage } from '../tokenizeCard/tokenizeCard';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ModalController } from 'ionic-angular';
 import { HomePage } from "../home/home";
@@ -209,14 +209,14 @@ export class CloseTableCheckoutPage {
 
   payWithCreditCard() {
     this.loading.dismiss();
-    const modal = this.modalCtrl.create(CreditCardAddPage,
+    const modal = this.modalCtrl.create(TokenizeCardPage,
       {
         tableOpeningId: this.tableOpening.id,
         propina: this.propina,
         cupon: this.tableOpening.offerCupon,
         store: this.store,
         user: this.user,
-        type: TypeToPay.TABLE_OPENING
+        type: Action.PAY_TABLEOPENING
       });
 
     modal.onDidDismiss(data => {

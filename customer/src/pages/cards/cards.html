@@ -1,0 +1,85 @@
+<!--
+  Generated template for the ProfilePage page.
+
+  See http://ionicframework.com/docs/v2/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+  <ion-navbar color="primary">
+    <ion-title>Mis tarjetas</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+
+  <!-- NO HAY TARJETAS -->
+  <ion-grid style="height: 100%" *ngIf="this.cards && this.cards.length == 0">
+    <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
+      <ion-icon class="text-3x" name="ios-card-outline" color="green"></ion-icon>
+      <br>
+    </ion-row>
+    <ion-row justify-content-center align-items-center style="height: 50%, padding-bottom: 30%;">
+      <div class="text-08Gray">
+        Aún no tienes tarjetas!
+      </div>
+    </ion-row>
+  </ion-grid>
+  <!-- NO HAY TARJETAS -->
+
+  <!-- PROBLEMA AL OBTENER LAS TARJETAS -->
+  <ion-grid style="height: 100%" *ngIf="!this.cards">
+    <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
+      <ion-icon class="text-3x" name="ios-sad-outline" color="green"></ion-icon>
+      <br>
+    </ion-row>
+    <ion-row justify-content-center align-items-center style="height: 50%, padding-bottom: 30%;">
+      <div class="text-08Gray">
+        Ocurrió un problema, intentelo nuevamente...
+      </div>
+    </ion-row>
+  </ion-grid>
+  <!-- PROBLEMA AL OBTENER LAS TARJETAS -->
+
+  <!-- TAJRETAS GUARDADAS -->
+  <div *ngIf="this.cards && this.cards.length > 0">
+    <ion-list>
+      <ion-list-header>
+        Tarjetas guardadas
+      </ion-list-header>
+      <ion-item *ngFor="let card of this.cards">
+        <ion-avatar item-start><img [src]="card.PaymentMethod.Thumbnail"
+            style="border-radius: 0%;width: 36px;height: 7px;margin-top: 10px;">
+        </ion-avatar>
+        <ion-icon name="trash" item-end color="primary"
+          (click)="deleteCard(card.Id, card.FirstSixDigits, card.LastFourDigits)"></ion-icon>
+        <ion-label>
+          <h2>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h2>
+          <p>Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+  </div>
+  <!-- TAJRETAS GUARDADAS -->
+
+  <form action="/procesar-pago" method="POST" [innerHTML]="this.html">
+  </form>
+
+  <!--bottom buttons-->
+  <ion-footer>
+    <ion-grid no-padding>
+      <ion-row class="item-button-group" no-padding (click)="addCard()">
+        <ion-col no-padding>
+          <button ion-button block>
+            <ion-icon name="ios-card-outline" style="margin-right: 10px;"></ion-icon> Agregar Tarjeta
+          </button>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </ion-footer>
+
+</ion-content>

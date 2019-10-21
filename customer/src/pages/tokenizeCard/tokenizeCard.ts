@@ -11,18 +11,19 @@ import { BrMaskerIonicServices3 } from 'brmasker-ionic-3';
 import { TableProvider } from '../../providers/table/table';
 import { UserProvider } from '../../providers/user/user';
 import { HomePage } from '../home/home';
+import swal from 'sweetalert2';
 declare var Mercadopago: any;
 
-export const enum TypeToPay {
-  TAKE_AWAY, TABLE_OPENING
+export const enum Action {
+  PAY_TAKEAWAY, PAY_TABLEOPENING, ADD_CARD
 }
 
 @Component({
-  selector: 'page-creditCardAdd',
-  templateUrl: 'creditCardAdd.html'
+  selector: 'page-tokenizeCard',
+  templateUrl: 'tokenizeCard.html'
 })
 @Injectable()
-export class CreditCardAddPage {
+export class TokenizeCardPage {
   isEditing = false;
   address: any;
   store: any;
@@ -50,7 +51,7 @@ export class CreditCardAddPage {
   offerCupon: any;
   cuotas: number;
   takeAwayOpeningId: any;
-  type: TypeToPay;
+  type: Action;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public formBuilder: FormBuilder,
@@ -58,7 +59,9 @@ export class CreditCardAddPage {
     public paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, private viewCtrl: ViewController) {
 
     this.cuotas = 1;
-    this.user = this.navParams.get('user');
+    this.userProvider.getCurrent().subscribe(user => {
+      this.user = user;
+    });
     this.type = this.navParams.get('type');
     this.store = this.navParams.get('store');
     this.propina = this.navParams.get('propina');
@@ -238,7 +241,7 @@ export class CreditCardAddPage {
 
   handleSubmit() {
     let loading = this.loadingCtrl.create({
-      content: 'Procesando Pago ...'
+      content: 'Procesando...'
     });
     loading.present();
     try {
@@ -259,7 +262,7 @@ export class CreditCardAddPage {
       Mercadopago.createToken(form, (status, response) => {
         if (status == 200) {
 
-          if (this.type === TypeToPay.TABLE_OPENING) {
+          if (this.type === Action.PAY_TABLEOPENING) {
             this.paymentProvider.payTableOpening(this.tableOpeningId, this.store.id,
               response.id, this.offerCupon,
               this.propina, this.payment_method,
@@ -271,7 +274,7 @@ export class CreditCardAddPage {
                 this.viewCtrl.dismiss({ Payment: false, Error: error });
               });
           }
-          else if (this.type === TypeToPay.TAKE_AWAY) {
+          else if (this.type === Action.PAY_TAKEAWAY) {
             this.paymentProvider.payTakeAwayOpening(this.takeAwayOpeningId, this.store.id, response.id,
               this.offerCupon, this.payment_method, this.user.email, this.cuotas).then(paymentResponse => {
                 loading.dismiss();
@@ -281,10 +284,37 @@ export class CreditCardAddPage {
                 this.viewCtrl.dismiss({ Payment: false, Error: error });
               });
           }
+          else if (this.type === Action.ADD_CARD) {
+            this.paymentProvider.saveCard(response.id, this.user.email, this.user.id).then(response => {
+              loading.dismiss();
+              swal({
+                title: 'Tarjeta guardada',
+                text: 'Se guardó la tarjeta correctamente.',
+                type: 'success',
+                showConfirmButton: true,
+                onClose: () => {
+                  this.viewCtrl.dismiss();
+                }
+              });
+            }).catch(error => {
+              loading.dismiss();
+              swal({
+                title: 'Ops...',
+                text: 'Ocurrio un error al guardar la tarjeta.',
+                type: 'error',
+                showConfirmButton: true,
+                onClose: () => {
+                  this.viewCtrl.dismiss();
+                }
+              });
+            });
+          }
 
         } else {
-          loading.dismiss();
-          this.viewCtrl.dismiss({ Payment: false, Error: response });
+          if (this.type !== Action.ADD_CARD) {
+            loading.dismiss();
+            this.viewCtrl.dismiss({ Payment: false, Error: response });
+          }
         }
       });
     }, 1000);

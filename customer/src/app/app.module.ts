@@ -1,3 +1,5 @@
+import { TokenizeCardPage } from './../pages/tokenizeCard/tokenizeCard';
+import { CardsPage } from './../pages/cards/cards';
 import { MbscModule } from '@mobiscroll/angular';
 import { FormsModule } from '@angular/forms';
 import { NgModule } from '@angular/core';
@@ -70,7 +72,6 @@ import { PayTACheckoutPage } from '../pages/payTACheckout/payTACheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { PromotionmodalPage } from '../pages/promotionmodal/promotionmodal';
 import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
-import { CreditCardAddPage } from '../pages/creditCardAdd/creditCardAdd';
 import { StoreMapPage } from '../pages/storeMap/storeMap';
 import { CategoriesPage } from '../pages/categories/categories';
 import { CategoryPage } from '../pages/category/category';
@@ -125,6 +126,8 @@ export const firebaseConfig = {
   storageBucket: "comemosya.appspot.com",
   messagingSenderId: "713407117701"
 };
+// export const API_URL = 'https://localhost:44391/';
+export const API_URL = 'https://10.90.0.148:44391/';
 
 @NgModule({
   declarations: [
@@ -151,7 +154,7 @@ export const firebaseConfig = {
     ChatsPage,
     CheckoutPage,
     CheckoutTAPage,
-    CreditCardAddPage,
+    TokenizeCardPage,
     FiltersPage,
     FavoritePage,
     MapPage,
@@ -185,7 +188,8 @@ export const firebaseConfig = {
     TableOpeningLandingPage,
     AdminBookingCreatorPage,
     ModalGuestsPage,
-    LandingPage
+    LandingPage,
+    CardsPage
   ],
   imports: [
     HttpModule,
@@ -233,7 +237,7 @@ export const firebaseConfig = {
     CheckoutLandingPage,
     PayTACheckoutPage,
     CategoryPage,
-    CreditCardAddPage,
+    TokenizeCardPage,
     FiltersPage,
     CloseTablePage,
     CloseTableCheckoutPage,
@@ -272,7 +276,8 @@ export const firebaseConfig = {
     ModalGuestsPage,
     LandingPage,
     IoslocationerrorPage,
-    LocationerrorPage
+    LocationerrorPage,
+    CardsPage
   ],
   providers: [
     StatusBar,

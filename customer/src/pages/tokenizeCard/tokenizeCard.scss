@@ -1,4 +1,4 @@
-page-creditCardAdd,
+page-tokenizeCard,
 // .total{
 //     font-weight: bold;
 //     color: color($colors, primary);
@@ -16,15 +16,18 @@ page-creditCardAdd,
 *::after {
   box-sizing: border-box;
 }
+
 html,
 body {
   min-height: 100%;
   font-family: 'Open sans', sans-serif;
 }
+
 body {
-  background: linear-gradient(50deg, #f3c680, hsla(179,54%,76%,1));
+  background: linear-gradient(50deg, #f3c680, hsla(179, 54%, 76%, 1));
 }
-page-creditCardAdd {
+
+page-tokenizeCard {
   .scroll-content {
     display: flex;
     flex-direction: column;
@@ -185,7 +188,7 @@ Form
 // }
 
 .form {
-margin: 20px;
+  margin: 20px;
 }
 
 .submit-btn {
@@ -193,6 +196,7 @@ margin: 20px;
   margin: 0px;
   margin-top: 20px;
 }
+
 /*--------------------
 Checkout
 --------------------*/
@@ -223,6 +227,7 @@ Credit Card
   .back {
     position: absolute;
   }
+
   .front {
     position: relative;
   }
@@ -300,21 +305,22 @@ Credit Card
 
   }
 
-  .menoo-logo{
+  .menoo-logo {
     width: 60px;
     height: 45px;
     position: absolute;
-    top : 8px;
-    left : 150px;
+    top: 8px;
+    left: 150px;
   }
-  
+
   .chip {
     position: absolute;
     width: 60px;
     height: 45px;
     top: 20px;
     left: 20px;
-    background: linear-gradient(135deg, hsl(269,54%,87%) 0%,hsl(200,64%,89%) 44%,hsl(18,55%,94%) 100%);;
+    background: linear-gradient(135deg, hsl(269, 54%, 87%) 0%, hsl(200, 64%, 89%) 44%, hsl(18, 55%, 94%) 100%);
+    ;
     border-radius: 8px;
 
     &::before {
@@ -405,6 +411,7 @@ Credit Card
   margin: 0px;
   width: 100%;
 }
-.form{
+
+.form {
   padding-bottom: 20px;
 }
