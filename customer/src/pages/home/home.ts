@@ -1021,8 +1021,8 @@ hasAvailabilityFilter: this.filterAvailable,
     this.events.subscribe('foundTableToOpenQR', (table) => {
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
-        this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
         if(this.tableOpeningFamily){
+          this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
           this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
           if (table.isBusy && this.tableOpeningFamily == null) {
             Swal({
