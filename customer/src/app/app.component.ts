@@ -564,6 +564,7 @@ export class MyApp {
       this.events.unsubscribe('FoundTableFamily');
       this.user = null;
       this.firstLoad = true;
+      this.firstLoadCheck = true;
       this.userSubscription.unsubscribe();
       this.unSubNoti();
     });
