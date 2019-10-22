@@ -81,6 +81,8 @@ export class SelectBookingPage {
       if( this.bookings[i].bookingState!="caducada" && this.bookings[i].bookingState!= "cancelada" &&(now.isAfter(bookDateAdded))){
          let flag = this.bookings[i].bookingState == "aceptada";
           this.cancelIntervalsForBooking(this.bookings[i], "caducada");
+          let bookingDateFormatted = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
+           this.freeTableTransaction(bookingDateFormatted,this.bookings[i].tableNumber,this.bookings[i].store);
           if(flag){
             this.addDebt(this.bookings[i]);
           }
