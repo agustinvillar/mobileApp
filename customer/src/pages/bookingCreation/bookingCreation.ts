@@ -58,7 +58,9 @@ export class BookingCreationPage {
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, private events: Events) {
 
     this.store = this.navParams.get('store');
+    console.log("the store is", this.store);
     this.events.subscribe("restoUpdate", (res) => {
+      console.log("the store is", res);
       if (res.id == this.store) {
         this.store = res;
         this.storeChecks();
@@ -357,11 +359,11 @@ export class BookingCreationPage {
     loading.present();
     this.bookingsProvider.getBookingCalendarById( this.selectedCalendarRef.id).take(1).subscribe(cal =>{
       this.bookingsProvider.getNextDayCalendar(cal).then(cal2 => {
-        if (this.bookingsProvider.getIfTimeFits(store, time, cal, cal2[0], false,true)) {
+        if (this.bookingsProvider.getIfTimeFits(this.store, time, cal, cal2[0], false,true)) {
           if (this.bookingsProvider.getTimeFitsSplit()){
-            this.bookingsProvider.bookingTransactionSingle(store,time,this.selectedCalendarRef.id, cal, cal2[0],false,true).then(res => {
+            this.bookingsProvider.bookingTransactionSingle(this.store,time,this.selectedCalendarRef.id, cal, cal2[0],false,true).then(res => {
               let miss = this.bookingsProvider.getMissing();
-              this.bookingsProvider.bookingTransactionSingle(store,time,cal2[0].id, cal, cal2[0],miss,true).then(res => { 
+              this.bookingsProvider.bookingTransactionSingle(this.store,time,cal2[0].id, cal, cal2[0],miss,true).then(res => { 
                 this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
                   '').then((x) => {
                     loading.dismiss();
@@ -375,7 +377,7 @@ export class BookingCreationPage {
               }, err => {
                               //HACER ROLLBACK
               loading.dismiss();
-              this.bookingsProvider.bookingTransactionSingle(store,time,this.selectedCalendarRef.id, cal, cal2[0],false,false);
+              this.bookingsProvider.bookingTransactionSingle(this.store,time,this.selectedCalendarRef.id, cal, cal2[0],false,false);
               if (err == "reservado") {
                 Swal({
                   type: 'error',
@@ -390,7 +392,7 @@ export class BookingCreationPage {
             err => {
               //HACER ROLLBACK
               loading.dismiss();
-              this.bookingsProvider.bookingTransactionSingle(store,time,this.selectedCalendarRef.id, cal, cal2[0],false,false);
+              this.bookingsProvider.bookingTransactionSingle(this.store,time,this.selectedCalendarRef.id, cal, cal2[0],false,false);
               if (err == "reservado") {
                 Swal({
                   type: 'error',
@@ -416,8 +418,7 @@ export class BookingCreationPage {
             }
           );
           }else{
-
-                this.bookingsProvider.bookingTransactionSingle(store,time,this.selectedCalendarRef.id, cal, cal2[0],false,true).then(res => {
+                this.bookingsProvider.bookingTransactionSingle(this.store,time,this.selectedCalendarRef.id, cal, cal2[0],false,true).then(res => {
                   this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
                     '').then((x) => {
                       loading.dismiss();
