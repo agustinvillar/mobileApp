@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, Events, NavParams } from 'ionic-angular';
+import { NavController, Events, NavParams, Platform } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { TableProvider } from '../../providers/table/table';
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
@@ -21,7 +21,7 @@ export class ShareTablePage {
   private qrCode: string;
 
   constructor(public nav: NavController, public tableProvider: TableProvider, 
-    public navParams: NavParams, public settingsProvider:SettingsProvider) {
+    public navParams: NavParams, public settingsProvider:SettingsProvider, public platform: Platform) {
 
       this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
       if(this.tableOpeningFamily){
@@ -46,6 +46,12 @@ export class ShareTablePage {
         if(i==Number(num)) return true;
       }
       return false;
+    }
+
+    ionViewWillEnter(){
+      this.platform.registerBackButtonAction(() =>{
+        this.nav.pop();
+      })
     }
   }
   

@@ -129,6 +129,11 @@ export class TableOpeningLandingPage {
   mozo() {
     this.tableProvider.askForWaiter(this.tableOpeningFamily);
     this.storeProvider.updateTableNotification(this.store, this.tableOpeningFamily.tableNumberId);
+    this.platform.registerBackButtonAction(() =>{
+      Swal.close(() =>{
+        this.platform.registerBackButtonAction(() => {})
+      })
+    })
     Swal({
       title: 'Solicitud de Mozo',
       type: 'info',
@@ -219,6 +224,11 @@ export class TableOpeningLandingPage {
   }
 
   presentCloseTableQuestionSwal() {
+    this.platform.registerBackButtonAction(() =>{
+      Swal.close(() =>{
+        this.platform.registerBackButtonAction(() =>{})
+      })
+    })
     Swal({
       type: 'question',
       title: 'Cierre de Mesa',
@@ -252,6 +262,11 @@ export class TableOpeningLandingPage {
   }
 
   presentNoConsumptionSwal(orders) {
+    this.platform.registerBackButtonAction(() =>{
+      Swal.close(() =>{
+        this.platform.registerBackButtonAction(() =>{})
+      });
+    })
     Swal({
       type: 'question',
       title: 'Cierre de Mesa',

@@ -29,6 +29,7 @@ export class LandingPage {
   clickedInputCode = false;
   blockBook:boolean;
   barcodeData: any;
+  menuOpened: boolean = false;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
@@ -43,9 +44,13 @@ export class LandingPage {
     });
     events.subscribe('menu:opened', () =>{
       platform.registerBackButtonAction(() =>{
-        this.menuCtrl.close();
-      })
-    })
+        this.menuCtrl.close().then(() =>{
+          platform.registerBackButtonAction(() =>{
+            this.platform.exitApp();
+          })
+        });
+      });
+    });
   }
 
   checkBook(){
@@ -163,7 +168,11 @@ export class LandingPage {
         btn2.addEventListener("click", (e:Event) => {
           Swal.close();
           this.platform.registerBackButtonAction(() =>{
-            alert.dismiss();
+            alert.dismiss().then(() =>{
+              this.platform.registerBackButtonAction(() =>{
+                this.platform.exitApp();
+              })
+            });
           })
           let alert = this.alertCtrl.create({
             title: 'Ingresa el Código',
@@ -293,6 +302,9 @@ export class LandingPage {
   }
   ionViewWillEnter(){
     this.menuCtrl.enable(true);
+    this.platform.registerBackButtonAction(() =>{
+        this.platform.exitApp();
+    })
   }
 
 }

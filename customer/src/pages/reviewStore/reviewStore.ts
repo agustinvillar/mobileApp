@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams } from 'ionic-angular';
+import { NavController,NavParams, Platform } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { TableOpening } from "../../models/tableOpening";
@@ -37,7 +37,7 @@ export class ReviewStorePage {
   tableOpening: TableOpening;
 
   constructor(public nav: NavController,public navParams: NavParams, public tableProvider: TableProvider,
-  public storeProvider: StoreProvider) {
+  public storeProvider: StoreProvider, public platform: Platform) {
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
     let now = moment();
@@ -100,6 +100,12 @@ export class ReviewStorePage {
     }
     price = price / this.store.feedbackCount;
     return this.financial(price);
+  }
+
+  ionViewWillEnter(){
+    this.platform.registerBackButtonAction(() =>{
+      this.nav.pop();
+    })
   }
 
 }
