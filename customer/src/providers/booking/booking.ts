@@ -138,7 +138,7 @@ export class BookingProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          let table:any = this.bookTableForDate(date,guestQuantity,guestQuantity,store);
+          let table= this.bookTableForDate(date,guestQuantity,guestQuantity,store);
           if(table){
             this.tableBook = table;
             store.tables[table.numberId-1] = table;
@@ -242,8 +242,8 @@ export class BookingProvider {
           }
       }
     }
-    if(quantity == guestQuantity){
-      return this.bookTableForDate(date, guestQuantity, quantity++, store);
+    if(quantity <= guestQuantity +2){
+      return this.bookTableForDate(date, guestQuantity, quantity+1, store);
     }else{
       return false;
     }
