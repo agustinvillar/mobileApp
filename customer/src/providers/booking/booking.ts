@@ -183,9 +183,15 @@ export class BookingProvider {
   addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status:string){
     let now = moment();
     let orders = [];
+    let tableNumber = 0;
+    let tableCapacity = 0;
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    if(this.tableBook){
+      tableNumber = this.tableBook.numberId;
+      tableCapacity = this.tableBook.capacity;
+    }
     return this.afs.collection<Bookings>('bookings').add({
       userId: this.userId,
       bookingDate: bookingDateHour,
@@ -196,8 +202,8 @@ export class BookingProvider {
       bookingState:status,
       updatedAt: Date.now(),
       createdAt: createdAt,
-      tableNumber: this.tableBook.numberId,
-      tableCapacity:this.tableBook.capacity,
+      tableNumber: tableNumber,
+      tableCapacity:tableCapacity,
 
       store: {
         id: store.id,
