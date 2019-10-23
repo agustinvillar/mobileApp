@@ -5,6 +5,7 @@ import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { Table } from '../../models/table';
 import { CommonCodeProvider } from '../commonCode/commonCode';
+import { GeneralProvider } from '../API/general/general';
 
 
 
@@ -22,7 +23,8 @@ export class StoreProvider {
   storeCollection: Array<Store>;
   currentStore: Store;
   allStores: Array<Store>;
-  constructor(public afs: AngularFirestore, private events: Events, public commonCodeProvider:CommonCodeProvider) {
+  constructor(public afs: AngularFirestore, private events: Events, 
+    public commonCodeProvider:CommonCodeProvider,public generalProvider:GeneralProvider) {
 
     this.items = [
       { title: 'Panta Rei' },
@@ -173,9 +175,11 @@ export class StoreProvider {
         .then(doc => {
           let store = doc.data();
           store.tables[tableNum - 1].notification = true;
-          t.update(documentReference.ref, {
-            updatedAt:Date.now(),
-            tables: store.tables,
+          return this.generalProvider.getServerTime().then(time => {
+            t.update(documentReference.ref, {
+              updatedAt:time,
+              tables: store.tables,
+            });
           });
         });
     }).then(res => {

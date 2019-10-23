@@ -15,6 +15,7 @@ import { User } from '../../models/user';
 import * as firebase from 'firebase/app';
 import { BookingProvider } from '../booking/booking';
 import { Transaction } from '@firebase/firestore-types';
+import { GeneralProvider } from '../API/general/general';
 
 @Injectable()
 export class TableProvider {
@@ -34,7 +35,8 @@ export class TableProvider {
 
   constructor(public afs: AngularFirestore, public storeProvider: StoreProvider,
     public events: Events, public orderProvider: OrderProvider,
-    public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider) {
+    public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider
+    ,public generalProvider:GeneralProvider) {
 
   }
 
@@ -254,30 +256,34 @@ export class TableProvider {
           message: mom.format('HH:mm') + ' ' + name + ' se ha unido a la mesa',
           type: "newUser"
         });
-        tableOpeningFamily.updatedAt = Date.now();
-        this.setId(tableOpeningFamily.id);
-        this.setCurrentTableOpeningFamily(tableOpeningFamily);
-        this.updateTableOpeningFamily(tableOpeningFamily);
+        return this.generalProvider.getServerTime().then(time => {
+          tableOpeningFamily.updatedAt = time;
+          this.setId(tableOpeningFamily.id);
+          this.setCurrentTableOpeningFamily(tableOpeningFamily);
+          this.updateTableOpeningFamily(tableOpeningFamily);
+        });
       } else {
         let tableOpenings = [{ tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, totalToPay: 0, userName: tableOpening.userName }];
         data = JSON.parse(JSON.stringify(tableOpenings));
         return new Promise((resolve, reject) => {
-          this.afs.collection<TableOpeningFamily>('tableOpeningFamily').add({
-            storeId: store.id,
-            closed: false,
-            openedAt: tableOpening.openedAt,
-            hostUserId: tableOpening.userId,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-            tableNumberId: tableOpening.tableNumber,
-            totalToPay: 0,
-            tableOpenings: data,
-            guestQuantity: tableOpening.guestQuantity,
-            tableCapacity: tableOpening.tableCapacity,
-            activeGuestQuantity: tableOpening.guestQuantity,
-            activityLog: new Array<ActivityLog>(),
+          return this.generalProvider.getServerTime().then(time => {
+            this.afs.collection<TableOpeningFamily>('tableOpeningFamily').add({
+              storeId: store.id,
+              closed: false,
+              openedAt: tableOpening.openedAt,
+              hostUserId: tableOpening.userId,
+              createdAt: time,
+              updatedAt: time,
+              tableNumberId: tableOpening.tableNumber,
+              totalToPay: 0,
+              tableOpenings: data,
+              guestQuantity: tableOpening.guestQuantity,
+              tableCapacity: tableOpening.tableCapacity,
+              activeGuestQuantity: tableOpening.guestQuantity,
+              activityLog: new Array<ActivityLog>(),
+            });
+            resolve();
           });
-          resolve();
         });
       }
     }
@@ -333,9 +339,11 @@ export class TableProvider {
             store.tables[numberId - 1].isBusy = true;
             store.tables[numberId - 1].hasMovement = true;
             store.tables[numberId - 1].hasWaiter = hasWaiter;
-            t.update(documentReference.ref, {
-              tables: store.tables,
-              updatedAt: Date.now(),
+            return this.generalProvider.getServerTime().then(time => {
+              t.update(documentReference.ref, {
+                tables: store.tables,
+                updatedAt: time,
+              });
             });
           } else {
             throw "reservado"

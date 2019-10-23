@@ -9,6 +9,7 @@ import { BookingIntervals } from '../../models/bookingIntervals';
 import { Calendar } from 'ionic-native';
 import { Events } from 'ionic-angular';
 import firebase from 'firebase';
+import { GeneralProvider } from '../API/general/general';
 /*
  Generated class for the OrderProvider provider.
 
@@ -27,7 +28,8 @@ export class BookingProvider {
   private missing: number;
 
 
-  constructor(public afs: AngularFirestore, private events: Events) {
+  constructor(public afs: AngularFirestore, private events: Events,
+    public generalProvider:GeneralProvider) {
 
   }
 
@@ -137,30 +139,32 @@ export class BookingProvider {
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
 
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-    return this.afs.collection<Bookings>('bookings').add({
-      userId: this.userId,
-      bookingDate: bookingDateHour,
-      bookingHour: bookingHour,
-      bookingNumber: this.randomise(10000, 99999),
-      guestQuantity: Number(guestQuantity),
-      bookingObservations: observations,
-      bookingState: 'creada',
-      updatedAt: Date.now(),
-      createdAt: createdAt,
-      store: {
-        id: store.id,
-        name: store.name,
-        city: store.city,
-        address: store.address,
-        closes: store.closes,
-        hasAvailability: store.hasAvailability,
-        lat: store.lat,
-        long: store.long,
-        open: store.open,
-        photo: store.photo,
-        rating: store.rating
-      },
-      orders: orders
+    return this.generalProvider.getServerTime().then(time => {
+      return this.afs.collection<Bookings>('bookings').add({
+        userId: this.userId,
+        bookingDate: bookingDateHour,
+        bookingHour: bookingHour,
+        bookingNumber: this.randomise(10000, 99999),
+        guestQuantity: Number(guestQuantity),
+        bookingObservations: observations,
+        bookingState: 'creada',
+        updatedAt: time,
+        createdAt: createdAt,
+        store: {
+          id: store.id,
+          name: store.name,
+          city: store.city,
+          address: store.address,
+          closes: store.closes,
+          hasAvailability: store.hasAvailability,
+          lat: store.lat,
+          long: store.long,
+          open: store.open,
+          photo: store.photo,
+          rating: store.rating
+        },
+        orders: orders
+      });
     });
   }
 

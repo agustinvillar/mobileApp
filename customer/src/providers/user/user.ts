@@ -21,6 +21,7 @@ import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
 import { take } from 'rxjs/operator/take';
 import { Events } from 'ionic-angular';
+import { GeneralProvider } from '../API/general/general';
 
 /*
  Generated class for the UserProvider provider.
@@ -47,7 +48,9 @@ export class UserProvider {
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
               public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
               public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
-              public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events) {
+              public takeAwayProvider: TakeAwayOpeningProvider, 
+              public paymentProvider: PaymentProvider, public events: Events,
+              public generalProvider:GeneralProvider) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
   }
@@ -227,9 +230,11 @@ export class UserProvider {
   }
 
   registerCurrentSession(){
-    this.currentUser.currentSession = Date.now();
-    console.log("Mi current session es",  this.currentUser.currentSession);
-    this.updateCurrentSession(this.currentUser);
+    return this.generalProvider.getServerTime().then(time => {
+      this.currentUser.currentSession = time;
+      console.log("Mi current session es",  this.currentUser.currentSession);
+      this.updateCurrentSession(this.currentUser);
+    });
   }
 
 
