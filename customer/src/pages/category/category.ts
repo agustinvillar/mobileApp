@@ -21,7 +21,7 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
   templateUrl: 'category.html'
 })
 export class CategoryPage {
-  items: Array<Item>;
+  items: any;
   category: CategoryStore;
   store: Store;
   categoryPicture: any;
@@ -40,7 +40,10 @@ export class CategoryPage {
     this.isBooking = this.navParams.get('isBooking');
     this.bookingRef = this.navParams.get('bookingRef');
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
-    itemProvider.findByCategoryId(this.category.categoryId, this.store.id, 'name', 'asc').subscribe(items => this.items = items);
+    this.items = navParams.get('items');
+    if(!this.items){
+      itemProvider.findByCategoryId(this.category.categoryId, this.store.id, 'name', 'asc').subscribe(items => this.items = items);
+    }
   }
 
   // view item detail
