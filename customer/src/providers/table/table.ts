@@ -256,7 +256,7 @@ export class TableProvider {
           message: mom.format('HH:mm') + ' ' + name + ' se ha unido a la mesa',
           type: "newUser"
         });
-        return this.generalProvider.getServerTime().then(time => {
+        this.generalProvider.getServerTime().then(time => {
           tableOpeningFamily.updatedAt = time;
           this.setId(tableOpeningFamily.id);
           this.setCurrentTableOpeningFamily(tableOpeningFamily);
