@@ -199,7 +199,7 @@ export const firebaseConfig = {
       backButtonText: '',
       backButtonIcon: 'ios-arrow-back',
       iconMode: 'md',
-      swipeBackEnabled: true
+      swipeBackEnabled: false
     }),
     AngularFireModule.initializeApp(firebaseConfig),
     SweetAlert2Module.forRoot(),

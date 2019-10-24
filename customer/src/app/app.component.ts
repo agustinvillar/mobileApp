@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController, Nav} from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController, Menu, Nav } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -54,6 +54,7 @@ import { Diagnostic } from 'ionic-native';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 
 // end import pages
+
 @Component({
   templateUrl: './app.html',
   queries: {
@@ -138,30 +139,7 @@ export class MyApp {
     public storeProvider: StoreProvider, private geolocation: Geolocation,
     public modalCtrl: ModalController) {
     platform.ready().then(() => {
-      platform.registerBackButtonAction(() =>{
-        if(this.navCtrl.canGoBack()) {
-          this.navCtrl.pop();
-        }
-        else{
-          Swal({
-            title:'Salir',
-            html: '¿Estas seguro de que quiere salir de Menoo?' + 
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
-    '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Aceptar' + '</button><br></div>',
-    showCancelButton: false,
-    showConfirmButton: false,
-    });
-        let btn = document.getElementById("btnGiveOptionsOk");
-         btn.addEventListener("click", (e:Event) => {
-          platform.exitApp();
-          Swal.close();
-        });
-        let btn2 = document.getElementById("btnGiveOptionsCancel");
-       btn2.addEventListener("click", (e:Event) => {
-        Swal.close();
-        });
-        }
-      });
+      this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
       statusBar.styleDefault();
       let splash = modalCtrl.create(SplashPage);
@@ -262,6 +240,10 @@ export class MyApp {
   ionViewWillEnter() {
     this.menuCtrl.swipeEnable(true);
   }
+  ionViewDidEnter(){
+    let menu = this.menuCtrl.get('myMenu')
+    menu.swipeEnable(true);
+   }
   checkLocationPermission(){
     if(this.platform.is('android') || this.platform.is('ios')){
       let errorcallBack = (e) => console.log('error',e);

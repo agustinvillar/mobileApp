@@ -120,7 +120,15 @@ export class CategoriesPage {
                 }
               ]
             });
-            return alert.present();
+            return alert.present().then(() =>{
+              this.platform.registerBackButtonAction(() =>{
+                this.cartProvider.emptyCart();
+                alert.dismiss();
+                alert.onDidDismiss(() =>{
+                  this.nav.pop();
+                })
+              })
+            });
           }
           else{
             this.nav.pop();

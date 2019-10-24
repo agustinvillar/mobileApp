@@ -162,7 +162,7 @@ export class HomePage {
     private barcodeScanner: BarcodeScanner, public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public takeAwayProvider: TakeAwayOpeningProvider,
     public orderProvider: OrderProvider, public afs: AngularFirestore, public menuCtrl: MenuController,
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, public platform: Platform, public navCtrl: NavController) {
-    let loading = this.loadingCtrl.create({
+      let loading = this.loadingCtrl.create({
       content: 'Cargando usuario ...'
     });
     loading.present();
@@ -172,13 +172,17 @@ export class HomePage {
     events.subscribe('menu:closed', () =>{
       platform.registerBackButtonAction(() =>{
         this.navCtrl.pop();
-      })
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(false);
     });
     events.subscribe('menu:opened', () =>{
       platform.registerBackButtonAction(() =>{
         this.menuCtrl.close();
-      })
-    })
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
     this.today = moment(moment.now()).format("DD [de] MMM");
 
     this.viewType = this.userProvider.getNavigation();
@@ -229,8 +233,14 @@ export class HomePage {
       }
     }
   }
-  ionViewWillEnter(){
+  ionViewDidEnter(){
     this.menuCtrl.enable(true);
+    let menu = this.menuCtrl.get('myMenu')
+    menu.swipeEnable(true);
+   }
+   ionViewDidLeave(){
+     let menu = this.menuCtrl.get('myMenu')
+     menu.swipeEnable(false);
   }
   openTable(table) {
     let store: any;
@@ -1076,6 +1086,13 @@ hasAvailabilityFilter: this.filterAvailable,
           showCancelButton: false,
           showConfirmButton: false,
         });
+        this.platform.registerBackButtonAction(() =>{
+          Swal.close(() =>{
+            this.platform.registerBackButtonAction(() =>{
+              this.nav.pop();
+            })
+          })
+        })
         let btn = document.getElementById("btnGiveOptionsOk");
         btn.addEventListener("click", (e:Event) => {
           if(!this.clickedScanCode){
@@ -1133,7 +1150,13 @@ hasAvailabilityFilter: this.filterAvailable,
               }
             ]
           });
-          alert.present();
+          alert.present().then(() => {
+            setTimeout(() => {
+              const firstInput: any = document.querySelector('ion-alert input');
+              firstInput.focus();
+            }, 200)
+            return;
+          });;
           alert.onDidDismiss(() =>{
             this.platform.registerBackButtonAction(() =>{
                 this.nav.pop();

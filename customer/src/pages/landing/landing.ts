@@ -37,6 +37,7 @@ export class LandingPage {
     public commonCodeProvider: CommonCodeProvider,public barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,
     public bookingProvider:BookingProvider,private geolocation: Geolocation, public menuCtrl: MenuController,
     public loadingCtrl: LoadingController, public modalCtrl: ModalController, public platform: Platform) {
+
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
       this.blockBook = false;
@@ -145,6 +146,13 @@ export class LandingPage {
           showCancelButton: false,
           showConfirmButton: false,
         });
+        this.platform.registerBackButtonAction(() =>{
+          Swal.close(() =>{
+            this.platform.registerBackButtonAction(() =>{
+              this.platform.exitApp();
+            })
+          })
+        })
         let btn = document.getElementById("btnGiveOptionsOk");
         btn.addEventListener("click", (e:Event) => {
           if(!this.clickedScanCode){
@@ -204,9 +212,16 @@ export class LandingPage {
               }
             ]
           });
-          alert.present();
+          alert.present().then(() => {
+            setTimeout(() => {
+              const firstInput: any = document.querySelector('ion-alert input');
+              firstInput.focus();
+            }, 200)
+            return;
+          });
         });
     }
+    
   openTable(table) {
     let store: any;
     this.storeProvider.get(table.storeId).take(1).subscribe(store => {
@@ -269,7 +284,14 @@ export class LandingPage {
       }
     });
   }
-
+  ionViewWillEnter(){
+   let menu = this.menuCtrl.get('myMenu')
+   menu.swipeEnable(true);
+   this.menuCtrl.enable(true);
+   this.platform.registerBackButtonAction(() =>{
+       this.platform.exitApp();
+   })
+  }
   getIfOpen(store) {
     if (store.open24Hours) {
       return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store);
@@ -299,12 +321,6 @@ export class LandingPage {
 
   financial(x) {
     return Number.parseFloat(x).toFixed(2);
-  }
-  ionViewWillEnter(){
-    this.menuCtrl.enable(true);
-    this.platform.registerBackButtonAction(() =>{
-        this.platform.exitApp();
-    })
   }
 
 }

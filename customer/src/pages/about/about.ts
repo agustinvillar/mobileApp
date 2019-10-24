@@ -75,6 +75,7 @@ export class AboutPage {
             if (this.cart.total > 0)
             {
               let alert = this.alertCtrl.create({
+                enableBackdropDismiss: false,
                 title: 'Atención',
                 message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
                 buttons: [
@@ -140,6 +141,7 @@ export class AboutPage {
             if (this.cart.total > 0)
             {
               let alert = this.alertCtrl.create({
+                enableBackdropDismiss: false,
                 title: 'Atención',
                 message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
                 buttons: [
@@ -157,7 +159,15 @@ export class AboutPage {
                   }
                 ]
               });
-              return alert.present();
+              return alert.present().then(() =>{
+                this.platform.registerBackButtonAction(() =>{
+                  this.cartProvider.emptyCart();
+                  alert.dismiss();
+                  alert.onDidDismiss(() =>{
+                    this.nav.pop();
+                  })
+                })
+              });
             }
             else{
               this.nav.pop();
@@ -233,6 +243,7 @@ export class AboutPage {
       if (this.cart.total > 0)
       {
         let alert = this.alertCtrl.create({
+          enableBackdropDismiss: false,
           title: 'Atención',
           message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
           buttons: [
