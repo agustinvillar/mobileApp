@@ -281,7 +281,7 @@ export class BookingCreationPage {
             }
           }
           this.bookingsProvider.getBookingCalendarById(this.selectedCalendarRef.id).take(1).subscribe(cal => {
-            this.bookingsProvider.getNextDayCalendar(cal).then(cal2 => {
+            this.bookingsProvider.getNextDayCalendar(cal, time).then(cal2 => {
               this.bookingHours = this.bookingHours.filter(e => {
                 return this.bookingsProvider.getIfTimeFits(this.store, e.hour, res[0], cal2[0], false, true);
               });
@@ -371,7 +371,7 @@ export class BookingCreationPage {
     });
     loading.present();
     this.bookingsProvider.getBookingCalendarById(this.selectedCalendarRef.id).take(1).subscribe(cal => {
-      this.bookingsProvider.getNextDayCalendar(cal).then(cal2 => {
+      this.bookingsProvider.getNextDayCalendar(cal,time).then(cal2 => {
         if (this.bookingsProvider.getIfTimeFits(this.store, time, cal, cal2[0], false, true)) {
           if (this.bookingsProvider.getTimeFitsSplit()) {
             this.bookingsProvider.bookingTransactionSingle(this.store, time, this.selectedCalendarRef.id, cal, cal2[0], false, true).then(res => {

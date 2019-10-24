@@ -456,10 +456,9 @@ export class BookingProvider {
     return false;
   }
 
-  getNextDayCalendar(cal: BookingsCalendar) {
+  getNextDayCalendar(cal: BookingsCalendar, time) {
     let month = cal.month;
     let day = cal.day;
-    return this.generalProvider.getServerTime().then(time => {
       let today = moment(time, 'YYYY-MM-DD HH:mm');
       let currentYear = today.year();
       let currentMonth = today.month();
@@ -477,7 +476,6 @@ export class BookingProvider {
         day++;
       }
       return this.getBookingCalendarForDay(cal.storeId, day, month, cal.guestQty);
-    });
   }
 
 
