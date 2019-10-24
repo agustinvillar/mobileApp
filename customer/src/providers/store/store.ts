@@ -23,8 +23,8 @@ export class StoreProvider {
   storeCollection: Array<Store>;
   currentStore: Store;
   allStores: Array<Store>;
-  constructor(public afs: AngularFirestore, private events: Events, 
-    public commonCodeProvider:CommonCodeProvider,public generalProvider:GeneralProvider) {
+  constructor(public afs: AngularFirestore, private events: Events,
+    public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider) {
 
     this.items = [
       { title: 'Panta Rei' },
@@ -33,33 +33,36 @@ export class StoreProvider {
 
     this.all().take(1).subscribe(res => {
       this.storeCollection = res;
-      this.allStores = res.filter(s=>!s.isBlocked && !s.isEditing && s.inProduction);
-      this.allStores.forEach((value, key) => {
-        this.allStores[key].canIopen = this.getIfOpen(this.allStores[key]);
+      this.allStores = res.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
+      this.generalProvider.getServerTime().then(time => {
+        this.allStores.forEach((value, key) => {
+          this.allStores[key].canIopen = this.getIfOpen(this.allStores[key], time);
+        });
       });
     });
     this.subscribeToLastUpdated().subscribe(snapshot => {
       let restoToAdd = snapshot[0];
       this.addUpdateStoreToMemory(restoToAdd);
-      restoToAdd.canIopen = this.getIfOpen(restoToAdd);
-      this.events.publish("restoLastUpdate", restoToAdd);
+      this.generalProvider.getServerTime().then(time => {
+        restoToAdd.canIopen = this.getIfOpen(restoToAdd, time);
+        this.events.publish("restoLastUpdate", restoToAdd);
+      });
     });
-
   }
 
-  getIfOpen(store){
-    if(store.open24Hours){
-      return this.commonCodeProvider.storeIsOpen(store.open,store.closes,store);
-    }else{
-      let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
-      let firstShift =  this.commonCodeProvider.storeIsOpen(store.open, store.close, store);
-      if(store.secondShift){
-        return canIopen && ( this.commonCodeProvider.storeIsOpen(store.open, store.closes, store) ||  this.commonCodeProvider.storeIsOpen(store.secondOpen, store.secondCloses,store));
-      }else{ 
-        return canIopen &&  this.commonCodeProvider.storeIsOpen(store.open, store.closes, store);
+  getIfOpen(store, time) {
+    if (store.open24Hours) {
+      return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
+    } else {
+      let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
+      // let firstShift = this.commonCodeProvider.storeIsOpen(store.open, store.secondCloses, store, time);
+      if (store.secondShift) {
+        return canIopen && (this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time) || this.commonCodeProvider.storeIsOpen(store.secondOpen, store.secondCloses, store, time));
+      } else {
+        return canIopen && this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
       }
     }
-}
+  }
 
   setCurrentStore(store: Store) {
     console.log("setting current store", store);
@@ -136,9 +139,9 @@ export class StoreProvider {
     return this.afs.doc('stores/' + store.id).update({ 'hasAvailability': hasAvailability });
   }
 
-  getDisabledBookings(store: Store){
+  getDisabledBookings(store: Store) {
     let disableBookings = false;
-    return this.afs.doc('stores/' + store.id).update({ 'disableBookings' : disableBookings})
+    return this.afs.doc('stores/' + store.id).update({ 'disableBookings': disableBookings })
   }
 
   filterItems(searchTerm) {
@@ -168,7 +171,7 @@ export class StoreProvider {
     return store;
   }
 
-  updateTableNotification(store:Store, tableNum:number){
+  updateTableNotification(store: Store, tableNum: number) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -176,15 +179,15 @@ export class StoreProvider {
         .then(doc => {
           let store = doc.data();
           store.tables[tableNum - 1].notification = true;
-          return this.generalProvider.getServerTime().then(time => {
+          return this.generalProvider.getServerIncremental().then(time => {
             t.update(documentReference.ref, {
-              updatedAt:time,
+              updatedAt: time,
               tables: store.tables,
             });
           });
         });
     }).then(res => {
-    
+
     },
       err => {
         throw err;
