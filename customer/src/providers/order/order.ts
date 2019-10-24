@@ -7,6 +7,7 @@ import moment from 'moment';
 import { Events } from 'ionic-angular';
 import * as Enums from '../enums';
 import * as firebase from 'firebase/app';
+import { GeneralProvider } from '../API/general/general';
 
 @Injectable()
 export class OrderProvider {
@@ -15,7 +16,7 @@ export class OrderProvider {
 
   private orderCollection: AngularFirestoreCollection<Order>;
 
-  constructor(public afs: AngularFirestore, public events: Events) {
+  constructor(public afs: AngularFirestore, public events: Events,public generalProvider:GeneralProvider) {
 
   }
 
@@ -49,22 +50,24 @@ export class OrderProvider {
     }
     for (let i in stores) {
       if (stores[i] && stores[i].items && stores[i].items.length > 0) {
-        this.afs.collection<Order>('orders').add({
-          userId: this.userId,
-          address: address,
-          tableOpeningId: tableOpeningId,
-          items: stores[i].items,
-          takeAwayHour: takeAwayHour,
-          orderType: orderType,
-          bookingId: bookingId,
-          madeAt: nowFormatted,
-          userName:userName,
-          updatedAt: Date.now(),
-          orderDate: orderDate,
-          store: {
-            id: stores[i].id,
-            name: stores[i].name
-          }
+        return this.generalProvider.getServerTime().then(time => {
+          this.afs.collection<Order>('orders').add({
+            userId: this.userId,
+            address: address,
+            tableOpeningId: tableOpeningId,
+            items: stores[i].items,
+            takeAwayHour: takeAwayHour,
+            orderType: orderType,
+            bookingId: bookingId,
+            madeAt: nowFormatted,
+            userName:userName,
+            updatedAt: time,
+            orderDate: orderDate,
+            store: {
+              id: stores[i].id,
+              name: stores[i].name
+            }
+          });
         });
       }
     }
@@ -106,10 +109,12 @@ export class OrderProvider {
   //change order status
   async updateStatus(orderId: string, status: string) {
     if (status == "cancelado"){
-      await this.afs.doc<Order>('orders/' + orderId).update({
-        total: 0,
-        status: status,
-        updatedAt:  Date.now(),
+      return this.generalProvider.getServerTime().then(time => {
+        this.afs.doc<Order>('orders/' + orderId).update({
+          total: 0,
+          status: status,
+          updatedAt:  time,
+        });
       });
     }  
   }

@@ -10,6 +10,7 @@ import { Calendar } from 'ionic-native';
 import { Events, Tab } from 'ionic-angular';
 import firebase from 'firebase';
 import { Table } from '../../models/table';
+import { GeneralProvider } from '../API/general/general';
 /*
  Generated class for the OrderProvider provider.
 
@@ -29,7 +30,8 @@ export class BookingProvider {
   private tableBook:Table;
 
 
-  constructor(public afs: AngularFirestore, private events: Events) {
+  constructor(public afs: AngularFirestore, private events: Events,
+    public generalProvider:GeneralProvider) {
 
   }
 
@@ -192,33 +194,34 @@ export class BookingProvider {
       tableNumber = this.tableBook.numberId;
       tableCapacity = this.tableBook.capacity;
     }
-    return this.afs.collection<Bookings>('bookings').add({
-      userId: this.userId,
-      bookingDate: bookingDateHour,
-      bookingHour: bookingHour,
-      bookingNumber: this.randomise(10000, 99999),
-      guestQuantity: Number(guestQuantity),
-      bookingObservations: observations,
-      bookingState:status,
-      updatedAt: Date.now(),
-      createdAt: createdAt,
-      tableNumber: tableNumber,
-      tableCapacity:tableCapacity,
-
-      store: {
-        id: store.id,
-        name: store.name,
-        city: store.city,
-        address: store.address,
-        closes: store.closes,
-        hasAvailability: store.hasAvailability,
-        lat: store.lat,
-        long: store.long,
-        open: store.open,
-        photo: store.photo,
-        rating: store.rating
-      },
-      orders: orders
+    return this.generalProvider.getServerTime().then(time => {
+      return this.afs.collection<Bookings>('bookings').add({
+        userId: this.userId,
+        bookingDate: bookingDateHour,
+        bookingHour: bookingHour,
+        bookingNumber: this.randomise(10000, 99999),
+        guestQuantity: Number(guestQuantity),
+        bookingObservations: observations,
+        bookingState: 'creada',
+        updatedAt: time,
+        createdAt: createdAt,
+        tableNumber: tableNumber,
+        tableCapacity:tableCapacity,
+        store: {
+          id: store.id,
+          name: store.name,
+          city: store.city,
+          address: store.address,
+          closes: store.closes,
+          hasAvailability: store.hasAvailability,
+          lat: store.lat,
+          long: store.long,
+          open: store.open,
+          photo: store.photo,
+          rating: store.rating
+        },
+        orders: orders
+      });
     });
   }
 
