@@ -544,7 +544,7 @@ export class TableProvider {
       let day = date.date();
       let month = date.month() + 1;
       this.bookingProvider.getBookingCalendarForDay(store.id, day, month, tableOpeningFamily.tableCapacity).then(cal => {
-        this.bookingProvider.getNextDayCalendar(cal[0]).then(cal2 => {
+        this.bookingProvider.getNextDayCalendar(cal[0],time).then(cal2 => {
           if (this.bookingProvider.getIfTimeFits(store, moment(tableOpeningFamily.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"), cal[0], cal2[0], false, false)) {
             if (this.bookingProvider.getTimeFitsSplit()) {
               let miss = this.bookingProvider.getMissing();

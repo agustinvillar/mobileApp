@@ -309,19 +309,21 @@ export class SelectBookingPage {
     let month = date.month() + 1;
     let subs = this.storeProvider.get(booking.store.id).subscribe(store => {
       subs.unsubscribe();
-      this.bookingsProvider.getBookingCalendarForDay(store.id, day, month, booking.guestQuantity).then(cal => {
-        this.bookingsProvider.getNextDayCalendar(cal[0]).then(cal2 => {
-          if (this.bookingsProvider.getIfTimeFits(store, booking.bookingHour, cal[0], cal2[0], false, false)) {
-            if (this.bookingsProvider.getTimeFitsSplit()) {
-              let miss = this.bookingsProvider.getMissing();
-              this.bookingsProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], cal2[0], false, false);
-              this.bookingsProvider.bookingTransactionSingle(store, booking.bookingHour, cal2[0].id, cal[0], cal2[0], miss, false);
-            } else {
-              this.bookingsProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], false, false, false);
+      this.generalProvider.getServerTime().then(time =>{
+        this.bookingsProvider.getBookingCalendarForDay(store.id, day, month, booking.guestQuantity).then(cal => {
+          this.bookingsProvider.getNextDayCalendar(cal[0],time).then(cal2 => {
+            if (this.bookingsProvider.getIfTimeFits(store, booking.bookingHour, cal[0], cal2[0], false, false)) {
+              if (this.bookingsProvider.getTimeFitsSplit()) {
+                let miss = this.bookingsProvider.getMissing();
+                this.bookingsProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], cal2[0], false, false);
+                this.bookingsProvider.bookingTransactionSingle(store, booking.bookingHour, cal2[0].id, cal[0], cal2[0], miss, false);
+              } else {
+                this.bookingsProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], false, false, false);
+              }
+              booking.bookingState = status;
+              this.bookingsProvider.update(booking);
             }
-            booking.bookingState = status;
-            this.bookingsProvider.update(booking);
-          }
+          });
         });
       });
     })
