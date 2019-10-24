@@ -161,6 +161,7 @@ export class MyApp {
               this.checkLocationPermission();
               this.checkDatabase();
               if(this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession){
+                console.log("doing the logout")
                 this.logout();
               }
               this.userProvider.setCurrentUser(user);
@@ -176,8 +177,12 @@ export class MyApp {
                     this.userProvider.registerCurrentSession();
                     this.firstLoad = false;
                   }else{
-                    if(user.morose){
-                      this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                    if(user.morose || (user.bookingDebt && user.bookingDebt.length>0)){
+                      if(user.morose){
+                        this.nav.setRoot(CloseTableCheckoutPage, {morose: user.debt});
+                      }else{
+                        this.nav.setRoot(CloseTableCheckoutPage, {bookDebt: user.bookingDebt});
+                      }
                     }else{
                       this.user = user;
                       user.emailVerified = true;
@@ -192,6 +197,7 @@ export class MyApp {
                   }
                 }
                 else {
+                  console.log("doing the logout")
                   Swal({
                     type: 'error',
                     title: 'Su usuario no ha sido verificado, por favor revise su mail.',
@@ -199,14 +205,24 @@ export class MyApp {
                     confirmButtonColor: '#4abdac',
                     confirmButtonText: 'Ok',
                   });
+                  console.log("doing the logout")
                   this.logout();
                 }
               if (user.notificationsEnabled) {
-                this.subNoti();
+                // this.subNoti();
               } else {
                 this.unSubNoti();
               }
             } else {
+              console.log("doing the logout")
+              Swal({
+                type: 'error',
+                title: 'No existe el usuario.',
+                showConfirmButton: true,
+                confirmButtonColor: '#4abdac',
+                confirmButtonText: 'Ok',
+              });
+              console.log("doing the logout")
               this.logout();
               this.nav.setRoot(LoginPage);
             }
@@ -408,6 +424,7 @@ export class MyApp {
       this.serverStatus = serverstatus;
       if (serverstatus == false) {
         this.isLoggedIn = false;
+        console.log("doing the logout")
         this.userProvider.logout();
         this.nav.push(LoginPage);
         this.databaseError();
@@ -542,10 +559,12 @@ export class MyApp {
 
   // logout
   logout() {
+    console.log("doing the logout wiwiwiwiw")
     this.userProvider.logout().then(() => {
       this.events.unsubscribe('FoundTableFamily');
       this.user = null;
       this.firstLoad = true;
+      this.firstLoadCheck = true;
       this.userSubscription.unsubscribe();
       this.unSubNoti();
     });
@@ -557,11 +576,11 @@ export class MyApp {
     this.notiSubcriber = this.notificationUserProvider.getCurrent().subscribe(n => {
       let msg = "";
       let order = n.order;
-      if (order != undefined && !this.firstLoad && !(this.prevOrder && (this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status))) {
-        if (order.status == "servido") {
+      if (order != undefined && !this.firstLoad && !(this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status)) {
+        if (order.status == "pronto") {
           msg = "¡Tu pedido está pronto!!"
-        } else if (order.status == "preparando") {
-          msg = "¡Tu pedido está siendo preparado!"
+        } else if (order.status == "aceptado") {
+          msg = "¡Tu pedido ha sido aceptado!"
         } else if (order.status == "cancelado") {
           msg = "Tu pedido ha sido cancelado por el restaurante"
         }

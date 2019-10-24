@@ -28,7 +28,7 @@ export class ShareTablePage {
         let id = this.tableProvider.getCurrentFamilyOpenedId();
         this.settingsProvider.getShareNums().take(1).subscribe(nums => {
           let array:any = nums;
-          this.qrCode =  btoa(id +"_"+ this.tableOpeningFamily.tableNumberId+"_"+true);
+          this.qrCode =  "https://www.menoo.com.uy/download.html?" + btoa(id +"_"+ this.tableOpeningFamily.tableNumberId+"_"+true);
           this.shortCode = (Math.floor(Math.random()*900) + 100).toString();
           while(this.checkIfContained(nums, this.shortCode)){
             this.shortCode = (Math.floor(Math.random()*900) + 100).toString();

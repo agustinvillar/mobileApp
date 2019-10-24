@@ -36,6 +36,7 @@ import { ModalOrderPage } from '../modal-order/modal-order';
 import { ItemProvider } from '../../providers/item/item';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Bookings } from '../../models/bookings';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 
 @Component({
@@ -158,7 +159,7 @@ export class HomePage {
     public tableProvider: TableProvider, public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
     private barcodeScanner: BarcodeScanner, public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public takeAwayProvider: TakeAwayOpeningProvider,
     public orderProvider: OrderProvider, public afs: AngularFirestore, public menuCtrl: MenuController,
-    public itemProvider: ItemProvider, public bookingProvider: BookingProvider) {
+    public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider) {
     let loading = this.loadingCtrl.create({
       content: 'Cargando usuario ...'
     });
@@ -189,12 +190,14 @@ export class HomePage {
       if (this.user.favorites != undefined && this.user.favorites.length > 0) {
         restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);
       }
-      restoToAdd.canIopen = this.getIfOpen(restoToAdd);
-      // categoryProvider.all(restoToAdd.id).subscribe(cats => restoToAdd.cats = cats);
-      this.events.publish("restoUpdate", restoToAdd);
-      this.stores = storeProvider.getStoresFromMemory();
+      this.generalProvider.getServerTime().then(time => {
+        restoToAdd.canIopen = this.getIfOpen(restoToAdd, time);
+        // categoryProvider.all(restoToAdd.id).subscribe(cats => restoToAdd.cats = cats);
+        this.events.publish("restoUpdate", restoToAdd);
+        this.stores = storeProvider.getStoresFromMemory();
 
-      this.applyFilters();
+        this.applyFilters();
+      });
     });
   }
 
@@ -219,58 +222,62 @@ export class HomePage {
     let store: any;
     let subs = this.storeProvider.get(table.storeId).subscribe(store => {
       subs.unsubscribe();
-      if (this.getIfOpen(store)) {
-        let result = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
-        store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
-        if (result && store.distanceFromUser <= 4) {
-          if (this.tableOpeningFamily != null) {
-            let now = moment();
-            let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-            let tableOpening = new TableOpening();
-            tableOpening.userId = this.tableProvider.getUserId();
-            tableOpening.storeId = store.id;
-            tableOpening.bookingId = '';
-            tableOpening.tableNumber = this.tableOpeningFamily.tableNumberId;
-            tableOpening.tableCapacity = this.tableOpeningFamily.tableCapacity;
-            tableOpening.userName = this.user.name;
-            tableOpening.closed = false;
-            tableOpening.openedAt = createdAt;
-            tableOpening.orders = [];
-            tableOpening.totalToPay = 0;
-            this.tableProvider.registerTableOpening(store, tableOpening)
-              .then((res) => {
-                this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
-              }).then((res) => {
-                this.nav.setRoot(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
-              })
-              .catch((err) => {
-                console.log(err.message);
+      this.generalProvider.getServerTime().then(time => {
+        if (this.getIfOpen(store, time)) {
+          let result = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
+          store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
+          if (result && store.distanceFromUser <= 4) {
+            if (this.tableOpeningFamily != null) {
+              this.generalProvider.getServerTime().then(time => {
+                let now = moment(time, 'YYYY-MM-DD HH:mm');
+                let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+                let tableOpening = new TableOpening();
+                tableOpening.userId = this.tableProvider.getUserId();
+                tableOpening.storeId = store.id;
+                tableOpening.bookingId = '';
+                tableOpening.tableNumber = this.tableOpeningFamily.tableNumberId;
+                tableOpening.tableCapacity = this.tableOpeningFamily.tableCapacity;
+                tableOpening.userName = this.user.name;
+                tableOpening.closed = false;
+                tableOpening.openedAt = createdAt;
+                tableOpening.orders = [];
+                tableOpening.totalToPay = 0;
+                this.tableProvider.registerTableOpening(store, tableOpening)
+                  .then((res) => {
+                    this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
+                  }).then((res) => {
+                    this.nav.setRoot(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
+                  })
+                  .catch((err) => {
+                    console.log(err.message);
+                  });
               });
-          } else {
-            this.nav.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
+            } else {
+              this.nav.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
+            }
+          } else if (!result) {
+            Swal({
+              type: 'warning',
+              title: '¡Cierra Pronto!',
+              text: 'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre.',
+              showConfirmButton: true,
+            });
+          } else if (store.distanceFromUser >= 4) {
+            Swal({
+              type: 'warning',
+              title: '¿Fuera del Restaurante?',
+              text: 'Para abrir una mesa debe encontrarse dentro del restaurante.',
+              showConfirmButton: true,
+            });
           }
-        } else if (!result) {
+        } else {
           Swal({
             type: 'warning',
-            title: '¡Cierra Pronto!',
-            text: 'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre.',
-            showConfirmButton: true,
-          });
-        } else if (store.distanceFromUser >= 4) {
-          Swal({
-            type: 'warning',
-            title: '¿Fuera del Restaurante?',
-            text: 'Para abrir una mesa debe encontrarse dentro del restaurante.',
+            title: '¡El resto esta cerrado!',
             showConfirmButton: true,
           });
         }
-      } else {
-        Swal({
-          type: 'warning',
-          title: '¡El resto esta cerrado!',
-          showConfirmButton: true,
-        });
-      }
+      });
     });
   }
 
@@ -287,21 +294,23 @@ export class HomePage {
   }
 
   seeDetails(store) {
-    if (this.getIfOpen(store) || this.navigation != 1) {
-      if (this.storeType == 'resto') {
-        this.nav.push(AboutPage, { store: store, user: this.user });
+    this.generalProvider.getServerTime().then(time => {
+      if (this.getIfOpen(store, time) || this.navigation != 1) {
+        if (this.storeType == 'resto') {
+          this.nav.push(AboutPage, { store: store, user: this.user });
+        }
+        else {
+          this.nav.push(AboutTAPage, { store: store });
+        }
+      } else if (this.navigation == 1) {
+        Swal({
+          type: 'warning',
+          title: '¡Cerro!',
+          text: 'El restaurante acaba de cerrar',
+          showConfirmButton: true,
+        });
       }
-      else {
-        this.nav.push(AboutTAPage, { store: store });
-      }
-    } else if(this.navigation == 1){
-      Swal({
-        type: 'warning',
-        title: '¡Cerro!',
-        text: 'El restaurante acaba de cerrar',
-        showConfirmButton: true,
-      });
-    }
+    });
   }
 
   goToMap() {
@@ -319,8 +328,8 @@ export class HomePage {
     this.items = this.storeProvider.filterItems(this.searchTerm);
   }
 
-  storeIsOpen(open, close, store) {
-    return this.commonCodeProvider.storeIsOpen(open, close, store);
+  storeIsOpen(open, close, store, time) {
+    return this.commonCodeProvider.storeIsOpen(open, close, store, time);
   }
 
   filterByFav() {
@@ -431,8 +440,8 @@ export class HomePage {
 
   showFilters() {
     this.deleteAllFilters();
-    let filterModal = this.modalCtrl.create(FiltersPage, {      
-hasAvailabilityFilter: this.filterAvailable,
+    let filterModal = this.modalCtrl.create(FiltersPage, {
+      hasAvailabilityFilter: this.filterAvailable,
       isOpenFilter: this.filterOpen
     });
     filterModal.onDidDismiss(data => {
@@ -484,40 +493,42 @@ hasAvailabilityFilter: this.filterAvailable,
   }
 
   applyViewToRestosList() {
-    switch (this.userProvider.getNavigation()) {
-      case ViewTypes.BOOKING: {
-        this.pageTitle = "Reservar"
-        this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && !store.disableBookings);
-        });
-        this.loadingRestos = false;
-        break;
+    this.generalProvider.getServerTime().then(time => {
+      switch (this.userProvider.getNavigation()) {
+        case ViewTypes.BOOKING: {
+          this.pageTitle = "Reservar"
+          this.storesInList = this.storesInList.filter((store) => {
+            return (store.isResto && !store.disableBookings);
+          });
+          this.loadingRestos = false;
+          break;
+        }
+        case ViewTypes.EAT_IN_RESTAURANT: {
+          this.pageTitle = "Comer en Restaurante"
+          this.storesInList = this.storesInList.filter((store) => {
+            return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store, time));
+          });
+          this.loadingRestos = false;
+          break;
+        }
+        case ViewTypes.TAKE_AWAY: {
+          this.pageTitle = "Take Away"
+          this.storesInList = this.storesInList.filter((store) => {
+            return (store.isTakeAway);
+          });
+          this.loadingRestos = false;
+          break;
+        }
       }
-      case ViewTypes.EAT_IN_RESTAURANT: {
-        this.pageTitle = "Comer en Restaurante"
-        this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store));
-        });
-        this.loadingRestos = false;
-        break;
-      }
-      case ViewTypes.TAKE_AWAY: {
-        this.pageTitle = "Take Away"
-        this.storesInList = this.storesInList.filter((store) => {
-          return (store.isTakeAway);
-        });
-        this.loadingRestos = false;
-        break;
-      }
-    }
-
+    });
   }
 
   loadClosedOpenStatusForRestos() {
-
-    this.stores = this.storeProvider.getStoresFromMemory();
-    this.stores.forEach((value, key) => {
-      this.stores[key].canIopen = this.getIfOpen(this.stores[key]);
+    this.generalProvider.getServerTime().then(time => {
+      this.stores = this.storeProvider.getStoresFromMemory();
+      this.stores.forEach((value, key) => {
+        this.stores[key].canIopen = this.getIfOpen(this.stores[key], time);
+      });
     });
   }
 
@@ -724,33 +735,36 @@ hasAvailabilityFilter: this.filterAvailable,
   }
 
   onlyOpen() {
-    this.OpenfilterButtonColor = "#ffffff";
-    this.OpenfilterButtonTextColor = "#ffa07a";
-    this.storesInList = this.storesInList.filter((store) => {
-      return (this.getIfOpen(store));
+    this.generalProvider.getServerTime().then(time => {
+      this.OpenfilterButtonColor = "#ffffff";
+      this.OpenfilterButtonTextColor = "#ffa07a";
+      this.storesInList = this.storesInList.filter((store) => {
+        return (this.getIfOpen(store, time));
+      });
     });
-
   }
 
-  getIfOpen(store) {
+  getIfOpen(store, time) {
     if (store.open24Hours) {
-      return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store);
+      return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
     } else {
-      let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
-      let firstShift = this.storeIsOpen(store.open, store.close, store);
+      let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
+      // let firstShift = this.storeIsOpen(store.open, store.closes, store, time);
       if (store.secondShift) {
-        return canIopen && (this.storeIsOpen(store.open, store.closes, store) || this.storeIsOpen(store.secondOpen, store.secondCloses, store));
+        return canIopen && (this.storeIsOpen(store.open, store.closes, store, time) || this.storeIsOpen(store.secondOpen, store.secondCloses, store, time));
       } else {
-        return canIopen && this.storeIsOpen(store.open, store.closes, store);
+        return canIopen && this.storeIsOpen(store.open, store.closes, store, time);
       }
     }
   }
 
   onlyAvailable() {
-    this.AvailablefilterButtonColor = "#ffffff";
-    this.AvailablefilterButtonTextColor = "#ffa07a";
-    this.storesInList = this.storesInList.filter((store) => {
-      return (store.hasAvailability && this.getIfOpen(store));
+    this.generalProvider.getServerTime().then(time => {
+      this.AvailablefilterButtonColor = "#ffffff";
+      this.AvailablefilterButtonTextColor = "#ffa07a";
+      this.storesInList = this.storesInList.filter((store) => {
+        return (store.hasAvailability && this.getIfOpen(store, time));
+      });
     });
   }
 
@@ -1021,8 +1035,8 @@ hasAvailabilityFilter: this.filterAvailable,
     this.events.subscribe('foundTableToOpenQR', (table) => {
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
-        this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
-        if(this.tableOpeningFamily){
+        if (this.tableOpeningFamily) {
+          this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
           this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
           if (table.isBusy && this.tableOpeningFamily == null) {
             Swal({
@@ -1120,34 +1134,50 @@ hasAvailabilityFilter: this.filterAvailable,
 
   getTimeinHours() {
     this.arrayTakeAway = [];
-    for (var i = 0; i < this.currentTA.length; i++) {
-      this.daynow = moment(moment()).format('YYYY-MM-DD');
-      this.tanow = moment(this.currentTA[i].madeAt).format('YYYY-MM-DD');
-      var timenow = moment(moment());
-      var timeTA = moment(this.currentTA[i].orderDate);
-      var duration = moment.duration(timeTA.diff(timenow));
-      var hours = duration.asHours();
-      if (this.currentTA[i].status != "servido") {
-        if (this.daynow == this.tanow && hours > -12) {
-          this.arrayTakeAway.push(this.currentTA[i]);
-          this.arrayTakeAway.sort(function(a, b) {
-            if (a.takeAwayHour > b.takeAwayHour) {
-              return 1;
-            }
-            if (a.takeAwayHour < b.takeAwayHour) {
-              return -1;
-            }
-            return 0;
-          })
-        }
+    this.generalProvider.getServerTime().then(time => {
+      for (var i = 0; i < this.currentTA.length; i++) {
+        let now = moment(time, 'YYYY-MM-DD HH:mm');
+        this.daynow = now.format('YYYY-MM-DD');
+        this.tanow = moment(this.currentTA[i].madeAt).format('YYYY-MM-DD');
+        let dayhours = moment(now.format('hh:mm'));
+        let rethour = moment(this.currentTA[i].takeAwayHour, 'hh:mm').format('hh:mm');
+        let tahourretdf = moment.duration(moment(rethour, 'hh:mm').diff(moment(dayhours, 'hh:mm'))).asMinutes();
+        var timeTA = moment(this.currentTA[i].orderDate);
+        var duration = moment.duration(timeTA.diff(now));
+        var hours = duration.asHours();
+        if (this.currentTA[i].status != "servido") {
+          if (this.daynow == this.tanow && hours > -12) {
+            this.arrayTakeAway.push(this.currentTA[i]);
+            this.arrayTakeAway.sort(function(a, b) {
+              if (a.takeAwayHour > b.takeAwayHour) {
+                return 1;
+              }
+              if (a.takeAwayHour < b.takeAwayHour) {
+                return -1;
+              }
+              return 0;
+            })
+          }
 
-      }
-      if (this.currentTA[i].status == "servido") {
-        if (this.daynow == this.tanow && hours > -3) {
-          this.arrayTakeAway.push(this.currentTA[i]);
+        }
+        if (this.currentTA[i].status == "servido") {
+          console.log('dif', tahourretdf);
+          if (this.daynow == this.tanow && hours > -3) {
+            this.arrayTakeAway.push(this.currentTA[i]);
+          }
+        }
+        if (this.currentTA[i].status == "servido" || this.currentTA[i].status == "aceptado") {
+          if (tahourretdf < 15 && tahourretdf > 0 && this.daynow == this.tanow) {
+            Swal({
+              title: 'Tiene un TakeAway cercano',
+              html: 'Usted tiene un TakeAway cercano para retirar a la hora: ' + this.currentTA[i].takeAwayHour + 'en el restaurant: ' + this.currentTA[i].store.name + '.',
+              showConfirmButton: true,
+              showCancelButton: false,
+            });
+          }
         }
       }
-    }
+    });
   }
   viewOrder(order) {
     let modal = this.modalCtrl.create(ModalOrderPage, { order: order }, { cssClass: 'orderModal' });
@@ -1155,11 +1185,11 @@ hasAvailabilityFilter: this.filterAvailable,
   }
 
   addOrderBook(book) {
-    let subs = this.storeProvider.get(book.store.id).subscribe( store => {
+    let subs = this.storeProvider.get(book.store.id).subscribe(store => {
       subs.unsubscribe();
       this.nav.push(CategoriesPage, { store: store, isTakeAway: true, isBooking: true, bookingRef: book.id });
     })
-   
+
   }
 
 }
