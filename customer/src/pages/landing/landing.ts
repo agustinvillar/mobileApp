@@ -37,7 +37,6 @@ export class LandingPage {
     public commonCodeProvider: CommonCodeProvider,public barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,
     public bookingProvider:BookingProvider,private geolocation: Geolocation, public menuCtrl: MenuController,
     public loadingCtrl: LoadingController, public modalCtrl: ModalController, public platform: Platform) {
-
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
       this.blockBook = false;
@@ -51,6 +50,10 @@ export class LandingPage {
           })
         });
       });
+    });
+    events.subscribe('menu:closed', () =>{
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
     });
   }
 
@@ -284,9 +287,13 @@ export class LandingPage {
       }
     });
   }
+  ionViewDidEnter(){
+    let menu = this.menuCtrl.get('myMenu')
+    menu.swipeEnable(true);
+   }
   ionViewWillEnter(){
-   let menu = this.menuCtrl.get('myMenu')
-   menu.swipeEnable(true);
+    let menu = this.menuCtrl.get();
+    menu.swipeEnable(true);
    this.menuCtrl.enable(true);
    this.platform.registerBackButtonAction(() =>{
        this.platform.exitApp();

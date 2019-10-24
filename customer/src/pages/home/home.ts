@@ -174,7 +174,7 @@ export class HomePage {
         this.navCtrl.pop();
       });
       let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(false);
+      menu.swipeEnable(true);
     });
     events.subscribe('menu:opened', () =>{
       platform.registerBackButtonAction(() =>{
@@ -238,10 +238,6 @@ export class HomePage {
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
    }
-   ionViewDidLeave(){
-     let menu = this.menuCtrl.get('myMenu')
-     menu.swipeEnable(false);
-  }
   openTable(table) {
     let store: any;
     let subs = this.storeProvider.get(table.storeId).subscribe(store => {
