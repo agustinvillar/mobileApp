@@ -230,7 +230,7 @@ export class UserProvider {
   }
 
   registerCurrentSession(){
-    return this.generalProvider.getServerTime().then(time => {
+    return this.generalProvider.getServerIncremental().then(time => {
       this.currentUser.currentSession = time;
       console.log("Mi current session es",  this.currentUser.currentSession);
       this.updateCurrentSession(this.currentUser);
