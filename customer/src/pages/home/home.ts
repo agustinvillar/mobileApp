@@ -103,7 +103,6 @@ export class HomePage {
   filterName: boolean = false;
   filterPrice: boolean = false;
   filterStar: boolean = false;
-  filterTa: boolean = false;
   filterAvailable: boolean = false;
   filterCeliac: boolean = false;
   filterDiabetic: boolean = false;
@@ -442,7 +441,6 @@ hasAvailabilityFilter: this.filterAvailable,
         } else {
           this.filterAvailable = data.availability;
           this.filterOpen = data.open;
-          this.filterTa = data.takeAway;
           this.filterPriceRange = data.price;
           this.priceRange = data.priceRange;
           if (data.sort && data.sort != '') {
@@ -837,7 +835,6 @@ hasAvailabilityFilter: this.filterAvailable,
     this.filterOpen = false;
     this.filterClose = false;
     this.filterStar = false;
-    this.filterTa = false;
     this.filterAvailable = false;
     this.filterCeliac = false;
     this.filterDiabetic = false;
@@ -895,11 +892,6 @@ hasAvailabilityFilter: this.filterAvailable,
       }
       case "available": {
         this.filterAvailable = !this.filterAvailable;
-
-        break;
-      }
-      case "ta": {
-        this.filterTa = !this.filterTa;
 
         break;
       }
@@ -978,10 +970,6 @@ hasAvailabilityFilter: this.filterAvailable,
     }
     if (this.filterStar) {
       this.orderByRating();
-      this.filterCount++;
-    }
-    if (this.filterTa) {
-      this.onlyTakeAway();
       this.filterCount++;
     }
     if (this.filterPromotion) {

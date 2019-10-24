@@ -53,7 +53,6 @@ export class FiltersPage {
 
   filterOpen :any;
   filterAvailable : any;
-  filterTa: boolean;
   filterPriceRange: boolean;
   sort: any;
   dualValue2: any = {
@@ -67,7 +66,6 @@ export class FiltersPage {
   constructor(public viewCtrl: ViewController, params: NavParams) {
     this.filterOpen = params.get('isOpenFilter');
     this.filterAvailable = params.get('hasAvailabilityFilter');
-    this.filterTa = params.get('taFilter');
     this.setSortActive(this.sort);
 
   }
@@ -109,9 +107,7 @@ export class FiltersPage {
       this.filterAvailable = e.checked;
   }
 
-  takeAwayChanged(e:any){
-    this.filterTa = e.checked;
-  }
+
 
 
   // hide modal
@@ -121,7 +117,7 @@ export class FiltersPage {
 
   // apply and hide modal
   applyFilter() {
-    let data = {  'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'sort':this.sort, 'takeAway': this.filterTa, "price":this.filterPriceRange, 'priceRange':this.dualValue2};
+    let data = {  'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'sort':this.sort, "price":this.filterPriceRange, 'priceRange':this.dualValue2};
     this.viewCtrl.dismiss(data);
   }
 
