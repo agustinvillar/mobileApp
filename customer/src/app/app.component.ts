@@ -161,6 +161,7 @@ export class MyApp {
               this.checkLocationPermission();
               this.checkDatabase();
               if(this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession){
+                console.log("doing the logout")
                 this.logout();
               }
               this.userProvider.setCurrentUser(user);
@@ -176,12 +177,11 @@ export class MyApp {
                     this.userProvider.registerCurrentSession();
                     this.firstLoad = false;
                   }else{
-                     console.log(user);
                     if(user.morose || (user.bookingDebt && user.bookingDebt.length>0)){
                       if(user.morose){
-                        this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                        this.nav.setRoot(CloseTableCheckoutPage, {morose: user.debt});
                       }else{
-                        this.nav.push(CloseTableCheckoutPage, {bookDebt: user.bookingDebt});
+                        this.nav.setRoot(CloseTableCheckoutPage, {bookDebt: user.bookingDebt});
                       }
                     }else{
                       this.user = user;
@@ -197,6 +197,7 @@ export class MyApp {
                   }
                 }
                 else {
+                  console.log("doing the logout")
                   Swal({
                     type: 'error',
                     title: 'Su usuario no ha sido verificado, por favor revise su mail.',
@@ -204,6 +205,7 @@ export class MyApp {
                     confirmButtonColor: '#4abdac',
                     confirmButtonText: 'Ok',
                   });
+                  console.log("doing the logout")
                   this.logout();
                 }
               if (user.notificationsEnabled) {
@@ -212,7 +214,15 @@ export class MyApp {
                 this.unSubNoti();
               }
             } else {
-              console.log("logging Out")
+              console.log("doing the logout")
+              Swal({
+                type: 'error',
+                title: 'No existe el usuario.',
+                showConfirmButton: true,
+                confirmButtonColor: '#4abdac',
+                confirmButtonText: 'Ok',
+              });
+              console.log("doing the logout")
               this.logout();
               this.nav.setRoot(LoginPage);
             }
@@ -414,6 +424,7 @@ export class MyApp {
       this.serverStatus = serverstatus;
       if (serverstatus == false) {
         this.isLoggedIn = false;
+        console.log("doing the logout")
         this.userProvider.logout();
         this.nav.push(LoginPage);
         this.databaseError();
@@ -548,6 +559,7 @@ export class MyApp {
 
   // logout
   logout() {
+    console.log("doing the logout wiwiwiwiw")
     this.userProvider.logout().then(() => {
       this.events.unsubscribe('FoundTableFamily');
       this.user = null;

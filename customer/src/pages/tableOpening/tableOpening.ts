@@ -291,7 +291,7 @@ export class TableOpeningPage {
             tableOpening.totalToPay = 0;
             try {
               if(store.softIntegration){
-                this. bookingCalendarTransaction(store,date.format("HH:mm"),tableOpening);
+                this.bookingCalendarTransaction(store,date.format("HH:mm"),tableOpening);
               }else{
                 console.log("Open table without Dely");
                 this.tableProvider.setTableBusy(this.store,this.currentTable.numberId, false).then(res => {

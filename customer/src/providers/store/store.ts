@@ -62,6 +62,7 @@ export class StoreProvider {
 }
 
   setCurrentStore(store: Store) {
+    console.log("setting current store", store);
     this.currentStore = store;
   }
 
@@ -190,10 +191,8 @@ export class StoreProvider {
       });
   }
 
-  findTableInStoreById(id: Number) {
-    console.log("find table by id",id);
-    console.log("currentTables",this.currentStore.tables);
-    for (let table of this.currentStore.tables) {
+  findTableInStoreById(id: Number, store) {
+    for (let table of store.tables) {
       if (table.numberId == id) {
         return table;
       }
