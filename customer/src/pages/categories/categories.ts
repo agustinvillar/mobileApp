@@ -29,11 +29,13 @@ export class CategoriesPage {
   bookingRef: DocumentReference;
   tableOpeningFamily: TableOpeningFamily;
   storeIdForDemo: any;
-  cart: Cart
+  cart: Cart;
+  public alertPresented: any;
 
   constructor(public nav: NavController, public navParams: NavParams,
               public tableProvider: TableProvider, public apiStoreProvider: ApiStoreProvider, public menuCtrl: MenuController,
               public platform: Platform, public cartProvider: CartProvider, public alertController: AlertController) {
+                this.alertPresented = false;
     this.cart = this.cartProvider.get();
     this.store = this.navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -96,47 +98,53 @@ export class CategoriesPage {
     });
   }
   ionViewWillEnter(){
-    this.platform.registerBackButtonAction(() =>{
+   this.platform.registerBackButtonAction(() =>{
       let view = this.nav.getActive();
       if(view.component.name == "CategoriesPage"){
-        if(this.nav.canGoBack()) {
           if (this.cart.total > 0)
           {
-            let alert = this.alertController.create({
-              title: 'Atención',
-              message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
-              buttons: [
-                {
-                  text: 'Cancelar',
-                  handler: data => {
+            if(this.alertPresented == false){
+              this.alertPresented = true;
+              let alert = this.alertController.create({
+                title: 'Atención',
+                message: 'Si sale de las categorias los pedidos realizados se eliminarán.',
+                buttons: [
+                  {
+                    text: 'Cancelar',
+                    handler: data => {
+                      this.alertPresented = false;
+                      this.platform.registerBackButtonAction(() =>{
+                        this.cartProvider.emptyCart();
+                        this.nav.pop();
+                      })
+                    }
+                  },
+                  {
+                    text: 'Salir',
+                    handler: data => {
+                      this.cartProvider.emptyCart();
+                      this.nav.pop();
+                      this.alertPresented = false;
+                    }
                   }
-                },
-                {
-                  text: 'Salir',
-                  handler: data => {
-                    this.cartProvider.emptyCart();
-                    this.nav.pop();
-                  }
-                }
-              ]
-            });
-            return alert.present().then(() =>{
-              this.platform.registerBackButtonAction(() =>{
-                this.cartProvider.emptyCart();
-                alert.dismiss();
-                alert.onDidDismiss(() =>{
-                  this.nav.pop();
-                })
-              })
-            });
+                ]
+              });
+              return alert.present().then(() =>{
+                this.platform.registerBackButtonAction(() =>{
+                  alert.dismiss();
+                  alert.onDidDismiss(() =>{
+                    this.platform.registerBackButtonAction(() =>{
+                      this.cartProvider.emptyCart();
+                      this.nav.pop();
+                    });
+                  });
+                });
+              });
+            }
           }
           else{
             this.nav.pop();
           }
-        }
-        else{
-          this.platform.exitApp();
-        }
       }
     });
   }

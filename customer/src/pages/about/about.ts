@@ -34,6 +34,7 @@ export class AboutPage {
   isOpen : boolean = true;
   today: string;
   canIopen: boolean = false;
+  alertPresented: any;
   hideElLugar : boolean = true;
   hideFoods: boolean = true;
   hideServices: boolean = true;
@@ -51,6 +52,7 @@ export class AboutPage {
     public cartProvider: CartProvider, public userProvider: UserProvider
     ,public commonCodeProvider:CommonCodeProvider, private events:Events, public modalCtrl: ModalController,
     public menuCtrl: MenuController, public navCtrl: NavController) {
+      this.alertPresented = false;
       this.store = this.navParams.get('store');
       this.today = moment(moment.now()).format("DD [de] MMM");
       this.events.subscribe("restoUpdate", (res)=> {
@@ -140,41 +142,49 @@ export class AboutPage {
           if(this.navCtrl.canGoBack()) {
             if (this.cart.total > 0)
             {
-              let alert = this.alertCtrl.create({
-                enableBackdropDismiss: false,
-                title: 'Atención',
-                message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
-                buttons: [
-                  {
-                    text: 'Cancelar',
-                    handler: data => {
+              if(this.alertPresented == false){
+                this.alertPresented = true;
+                let alert = this.alertCtrl.create({
+                  enableBackdropDismiss: false,
+                  title: 'Atención',
+                  message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
+                  buttons: [
+                    {
+                      text: 'Cancelar',
+                      handler: data => {
+                        this.alertPresented = false;
+                        this.platform.registerBackButtonAction(() =>{
+                          this.cartProvider.emptyCart();
+                          this.nav.pop();
+                        })
+                      }
+                    },
+                    {
+                      text: 'Salir',
+                      handler: data => {
+                        this.cartProvider.emptyCart();
+                        this.nav.pop();
+                        this.alertPresented = false;
+                      }
                     }
-                  },
-                  {
-                    text: 'Salir',
-                    handler: data => {
-                      this.cartProvider.emptyCart();
-                      this.nav.pop();
-                    }
-                  }
-                ]
-              });
-              return alert.present().then(() =>{
-                this.platform.registerBackButtonAction(() =>{
-                  this.cartProvider.emptyCart();
-                  alert.dismiss();
-                  alert.onDidDismiss(() =>{
-                    this.nav.pop();
-                  })
-                })
-              });
-            }
+                  ]
+                });
+                return alert.present().then(() =>{
+                  this.platform.registerBackButtonAction(() =>{
+                    alert.dismiss();
+                    alert.onDidDismiss(() =>{
+                      this.platform.registerBackButtonAction(() =>{
+                        this.cartProvider.emptyCart();
+                        this.nav.pop();
+                      });
+                    });
+                  });
+                });
+              }
+              }
             else{
               this.nav.pop();
             }
-          }
-          else{
-            this.platform.exitApp();
           }
         }
       });
