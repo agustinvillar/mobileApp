@@ -41,7 +41,7 @@ export class TokenizeCardPage {
   documents: any;
   payment_methods: any;
   payment_method: any;
-  public_key: string = "APP_USR-580b7ee9-51bf-4b0e-9d8a-c4bc9c75ca4e";
+  public_key: string = "TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a";
   month: number;
   year: number;
   docType: any;
@@ -50,7 +50,7 @@ export class TokenizeCardPage {
   propina: any;
   offerCupon: any;
   cuotas: number;
-  takeAwayOpeningId: any;
+  takeAwayOpening: any;
   type: Action;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
@@ -67,7 +67,7 @@ export class TokenizeCardPage {
     this.propina = this.navParams.get('propina');
     this.offerCupon = this.navParams.get('cupon');
     this.tableOpeningId = this.navParams.get('tableOpeningId');
-    this.takeAwayOpeningId = this.navParams.get('takeAwayOpeningId');
+    this.takeAwayOpening = this.navParams.get('takeAwayOpening');
 
     let onlyNumbers: RegExp = /^[0-9]+$/;
     let ccvPattern: RegExp = /^[0-9]{3,4}$/;
@@ -275,10 +275,10 @@ export class TokenizeCardPage {
               });
           }
           else if (this.type === Action.PAY_TAKEAWAY) {
-            this.paymentProvider.payTakeAwayOpening(this.takeAwayOpeningId, this.store.id, response.id,
-              this.offerCupon, this.payment_method, this.user.email, this.cuotas).then(paymentResponse => {
+            this.paymentProvider.payTakeAwayOpening(this.takeAwayOpening, this.store.id, response.id,
+              this.payment_method, this.user.email, this.cuotas).then(paymentResponse => {
                 loading.dismiss();
-                this.viewCtrl.dismiss({ Payment: true });
+                this.viewCtrl.dismiss({ Payment: true, PaymentId: paymentResponse }); //Cuando es TakeAway, retorna el id del pago.
               }).catch(error => {
                 loading.dismiss();
                 this.viewCtrl.dismiss({ Payment: false, Error: error });

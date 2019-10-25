@@ -126,8 +126,7 @@ export const firebaseConfig = {
   storageBucket: "comemosya.appspot.com",
   messagingSenderId: "713407117701"
 };
-// export const API_URL = 'https://localhost:44391/';
-export const API_URL = 'https://10.90.0.148:44391/';
+export const API_URL = 'http://menooapi.us-east-1.elasticbeanstalk.com/';
 
 @NgModule({
   declarations: [

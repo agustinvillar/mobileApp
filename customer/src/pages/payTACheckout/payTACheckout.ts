@@ -35,7 +35,7 @@ export class PayTACheckoutPage {
   takeAway: boolean;
   takeAwayOpening: TakeAwayOpening;
   totalToPay = 0;
-  hideDetail = true;
+  hideDetail: boolean;
   payMethod = '';
   tableOpening: TableOpening;
   orderType: string = Enums.orderType.TakeAway;
@@ -114,7 +114,7 @@ export class PayTACheckoutPage {
     this.takeAwayOpening.storeLogoImage = this.store.logoImage;
 
     if (this.payMethod == 'efectivo') {
-      //this.completeTakeAway();
+      this.completeTakeAway();
     } else if (this.payMethod == 'card') {
       this.payWithCard();
     }
@@ -124,8 +124,7 @@ export class PayTACheckoutPage {
   payWithCard() {
     const modal = this.modalCtrl.create(TokenizeCardPage,
       {
-        takeAwayOpeningId: this.takeAwayOpening.id,
-        cupon: this.takeAwayOpening.offerCupon,
+        takeAwayOpening: this.takeAwayOpening,
         store: this.store,
         user: this.user,
         type: Action.PAY_TAKEAWAY
@@ -139,13 +138,13 @@ export class PayTACheckoutPage {
           showConfirmButton: false,
           timer: 900
         });
-        //this.completeTakeAway();
+        this.completeTakeAway(data.PaymentId);
       } else {
         Swal("Ups!", "No se ha podido realizar el pago", "error");
       }
     });
   }
-  completeTakeAway() {
+  completeTakeAway(paymentId?) {
     this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening)
       .then(resp => {
         let orderType = Enums.orderType.Reserva;
@@ -161,13 +160,21 @@ export class PayTACheckoutPage {
         (this.paymentProvider.addTA(this.user, this.takeAwayOpening));
       })
       .then(res => {
+        if (paymentId) {
+          this.paymentProvider.updateFirebaseIdPayment(this.takeAwayOpening.id, paymentId).then(response => {
+            console.log(response);
+          }).catch(error => {
+            console.log(error);
+          });
+        }
+      })
+      .then(res => {
         this.removePromotionalCode();
         this.presentPaymentConfirmation();
         this.user.didTakeAway = true;
         this.userProvider.update(this.user)
         this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY });
       });
-
   }
 
   backToStart() {

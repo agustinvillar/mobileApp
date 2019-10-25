@@ -10,6 +10,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 @Injectable()
 export class PaymentProvider {
+
   private userId: string;
   private paymentCollection: AngularFirestoreCollection<Payment>;
 
@@ -81,16 +82,16 @@ export class PaymentProvider {
     });
   }
 
-  payTakeAwayOpening(takeAwayOpeningId, storeId, cardToken, cupon, paymentMethod, email, cuotas) {
+  payTakeAwayOpening(takeAwayOpening, storeId, cardToken, paymentMethod, email, cuotas) {
     return new Promise((resolve, reject) => {
       const body = {
-        TakeAwayOpeningId: takeAwayOpeningId,
+        TakeAwayOpening: takeAwayOpening,
         CardToken: cardToken,
         Email: email,
         StoreId: storeId,
-        Cupon: cupon,
         PaymentMethod: paymentMethod,
-        Cuotas: cuotas
+        Cuotas: cuotas,
+        TakeAwayJson: JSON.stringify(takeAwayOpening)
       };
       const url = API_URL + 'api/Payments/TakeAway';
 
@@ -99,10 +100,10 @@ export class PaymentProvider {
       };
 
       this.http.post(url, body, options).subscribe(response => {
-        return resolve();
+        return resolve(response);
       }, error => {
         if (error.status === 200) {
-          return resolve();
+          return resolve(error);
         }
         return reject(error);
       });
@@ -171,6 +172,25 @@ export class PaymentProvider {
     return new Promise((resolve, reject) => {
       const url = API_URL + 'api/Payments/DeleteCard';
       this.http.delete(url, { params: { cardId: cardId, email: email } }).subscribe(response => {
+        return resolve();
+      }, error => {
+        if (error.status == 200)
+          return resolve();
+        return reject(error);
+      });
+    });
+  }
+  updateFirebaseIdPayment(firebaseId, paymentId) {
+    return new Promise((resolve, reject) => {
+      const url = API_URL + 'api/Payments/SetFirebaseId';
+      const body = {
+        FirebaseId: firebaseId,
+        PaymentId: paymentId
+      };
+      const options = {
+        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+      };
+      this.http.put(url, body, options).subscribe(response => {
         return resolve();
       }, error => {
         if (error.status == 200)

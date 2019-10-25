@@ -138,11 +138,11 @@ export class MyApp {
     public modalCtrl: ModalController) {
     platform.ready().then(() => {
 
-      cordova.plugin.http.setServerTrustMode('pinned', function () {
-        console.log('success!');
-      }, function () {
-        console.log('error :(');
-      });
+      // cordova.plugin.http.setServerTrustMode('pinned', function () {
+      //   console.log('success!');
+      // }, function () {
+      //   console.log('error :(');
+      // });
 
       this.setSubscriptions();
       statusBar.styleDefault();
