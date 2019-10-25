@@ -16,6 +16,7 @@ import { HomePage } from '../home/home';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { ClosedDay } from '../../models/closedDay';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { SettingsProvider } from '../../providers/settings/settings';
 
 /*
  Generated class for the LoginPage page.
@@ -53,11 +54,12 @@ export class BookingCreationPage {
   type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
   date: string;
   openText: string;
+  testingEnvironment:boolean;
 
   constructor(public afs: AngularFirestore, public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
     public bookingsProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, private events: Events,
-    private generalProvider: GeneralProvider) {
+    private generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
 
     this.store = this.navParams.get('store');
     console.log("the store is", this.store);
@@ -75,7 +77,7 @@ export class BookingCreationPage {
     /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
         this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
-
+    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
 
     let _daysConfig: DayConfig[] = [];
     this.generalProvider.getServerTime().then(time => {
@@ -121,7 +123,7 @@ export class BookingCreationPage {
     return this.commonCodeProvider.storeIsOpen(open, close, this.store,time);
   }
   checkIfItsEditing(store) {
-    if (store.isEditing || !store.inProduction || store.isBlocked) {
+    if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto)  || !store.inProduction || store.isBlocked) {
       Swal({
         type: 'error',
         title: 'El restaurante esta en mantenimiento lo sentimos',

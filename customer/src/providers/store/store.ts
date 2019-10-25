@@ -6,6 +6,7 @@ import firebase from 'firebase';
 import { Table } from '../../models/table';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { GeneralProvider } from '../API/general/general';
+import { SettingsProvider } from '../../providers/settings/settings';
 
 
 
@@ -23,29 +24,38 @@ export class StoreProvider {
   storeCollection: Array<Store>;
   currentStore: Store;
   allStores: Array<Store>;
+  testingEnvironment:boolean;
+
   constructor(public afs: AngularFirestore, private events: Events,
-    public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider) {
+    public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
 
     this.items = [
       { title: 'Panta Rei' },
       { title: 'Bar Rodo' }
     ]
-
-    this.all().take(1).subscribe(res => {
-      this.storeCollection = res;
-      this.allStores = res.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
-      this.generalProvider.getServerTime().then(time => {
-        this.allStores.forEach((value, key) => {
-          this.allStores[key].canIopen = this.getIfOpen(this.allStores[key], time);
+    this.events.subscribe("gotTestingQuestion", ()=> {
+      this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
+      this.all().take(1).subscribe(res => {
+        this.storeCollection = res;
+        if(this.testingEnvironment){
+          this.allStores = res.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.testingResto);
+        }else{
+          this.allStores = res.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && !s.testingResto);
+        }
+        this.generalProvider.getServerTime().then(time => {
+          this.allStores.forEach((value, key) => {
+            this.allStores[key].canIopen = this.getIfOpen(this.allStores[key], time);
+          });
+          this.events.publish("loadedRestos");
         });
       });
-    });
-    this.subscribeToLastUpdated().subscribe(snapshot => {
-      let restoToAdd = snapshot[0];
-      this.addUpdateStoreToMemory(restoToAdd);
-      this.generalProvider.getServerTime().then(time => {
-        restoToAdd.canIopen = this.getIfOpen(restoToAdd, time);
-        this.events.publish("restoLastUpdate", restoToAdd);
+      this.subscribeToLastUpdated().subscribe(snapshot => {
+        let restoToAdd = snapshot[0];
+        this.addUpdateStoreToMemory(restoToAdd);
+        this.generalProvider.getServerTime().then(time => {
+          restoToAdd.canIopen = this.getIfOpen(restoToAdd, time);
+          this.events.publish("restoLastUpdate", restoToAdd);
+        });
       });
     });
   }
@@ -77,8 +87,10 @@ export class StoreProvider {
     this.allStores = this.allStores.filter((store) => {
       return store.id != storeUpdate.id;
     });
-    if (!storeUpdate.isEditing) {
-      this.allStores.push(storeUpdate);
+    if (!storeUpdate.isEditing && !storeUpdate.isBlocked && storeUpdate.inProduction) {
+      if((!this.testingEnvironment && !storeUpdate.testingResto) || (this.testingEnvironment && storeUpdate.testingResto)){
+        this.allStores.push(storeUpdate);
+      }
     }
   }
 

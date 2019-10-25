@@ -37,6 +37,7 @@ import { ItemProvider } from '../../providers/item/item';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Bookings } from '../../models/bookings';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { SettingsProvider } from '../../providers/settings/settings';
 
 
 @Component({
@@ -149,7 +150,7 @@ export class HomePage {
   categoriesFiltered: Array<NewCategory>;
   arrayTakeAway: any;
   navigation: number = 0;
-  loadingRestos: boolean = true;
+  testingEnvironment:boolean;
 
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
@@ -158,19 +159,18 @@ export class HomePage {
     public tableProvider: TableProvider, public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
     private barcodeScanner: BarcodeScanner, public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public takeAwayProvider: TakeAwayOpeningProvider,
     public orderProvider: OrderProvider, public afs: AngularFirestore, public menuCtrl: MenuController,
-    public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider) {
+    public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
+    public settingsProvider:SettingsProvider) {
     let loading = this.loadingCtrl.create({
-      content: 'Cargando usuario ...'
+      content: 'Cargando restaurantes ...'
     });
     loading.present();
     this.today = moment(moment.now()).format("DD [de] MMM");
 
     this.viewType = this.userProvider.getNavigation();
-    this.loadingRestos = true;
 
     //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
-    this.staticStoreProvider = storeProvider;
-    this.staticCategoryProvider = categoryProvider;
+
     this.user = userProvider.getCurrentUser();
     this.applyNavigation();
     this.bookingProvider.allCreatedBookingsFromUser(this.userProvider.getUid()).then((books) => {
@@ -182,7 +182,7 @@ export class HomePage {
       }
     });
     this.getCurrentOrder2();
-
+    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
     loading.dismiss();
     this.events.subscribe("restoLastUpdate", restoToAdd => {
       this.loadValuesForStore(restoToAdd);
@@ -191,10 +191,8 @@ export class HomePage {
       }
       this.generalProvider.getServerTime().then(time => {
         restoToAdd.canIopen = this.getIfOpen(restoToAdd, time);
-        // categoryProvider.all(restoToAdd.id).subscribe(cats => restoToAdd.cats = cats);
         this.events.publish("restoUpdate", restoToAdd);
         this.stores = storeProvider.getStoresFromMemory();
-
         this.applyFilters();
       });
     });
@@ -319,7 +317,7 @@ export class HomePage {
   ionViewDidLoad() {
     this.stores = this.storeProvider.getStoresFromMemory();
     this.storesInList = this.stores;
-    this.initializeItems(this.staticCategoryProvider, null);
+    this.initializeItems(null);
     this.setFilteredItems();
   }
 
@@ -461,11 +459,11 @@ export class HomePage {
     });
 
     filterModal.present();
-    this.initializeItems(this.staticCategoryProvider, undefined);
+    this.initializeItems(undefined);
     this.resetFilters();
   }
 
-  initializeItems(categoryProvider, loading) {
+  initializeItems(loading) {
     this.stores = this.storeProvider.getStoresFromMemory();
     this.storesInList = this.stores;
     this.applyViewToRestosList();
@@ -482,9 +480,10 @@ export class HomePage {
       if (this.user.favorites != undefined && this.user.favorites.length > 0) {
         this.stores[key].isFav = this.user.favorites.includes(value.id);
       }
-      categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
+      this.categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
 
     });
+    this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
     if (loading != undefined) {
       loading.dismiss();
     }
@@ -498,7 +497,6 @@ export class HomePage {
           this.storesInList = this.storesInList.filter((store) => {
             return (store.isResto && !store.disableBookings);
           });
-          this.loadingRestos = false;
           break;
         }
         case ViewTypes.EAT_IN_RESTAURANT: {
@@ -506,7 +504,6 @@ export class HomePage {
           this.storesInList = this.storesInList.filter((store) => {
             return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store, time));
           });
-          this.loadingRestos = false;
           break;
         }
         case ViewTypes.TAKE_AWAY: {
@@ -514,10 +511,10 @@ export class HomePage {
           this.storesInList = this.storesInList.filter((store) => {
             return (store.isTakeAway);
           });
-          this.loadingRestos = false;
           break;
         }
       }
+      this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
     });
   }
 
@@ -679,7 +676,7 @@ export class HomePage {
     this.geolocation.getCurrentPosition().then((resp) => {
       this.user.lat = resp.coords.latitude;
       this.user.long = resp.coords.longitude;
-      this.initializeItems(this.staticCategoryProvider, undefined);
+      this.initializeItems(undefined);
     });
     setTimeout(() => {
       refresher.complete();
@@ -931,7 +928,11 @@ export class HomePage {
   }
 
   applyFilters() {
-    this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
+    if(this.testingEnvironment){
+      this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.testingResto);
+    }else{
+      this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && !s.testingResto);
+    }
     this.applyViewToRestosList();
     this.isFiltered();
     if (this.filterSingleCategory) {
@@ -990,6 +991,7 @@ export class HomePage {
       this.OrderByPromotion();
       this.filterCount++;
     }
+    this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
   }
 
 

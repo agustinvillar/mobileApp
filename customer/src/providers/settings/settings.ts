@@ -17,6 +17,7 @@ import firebase from 'firebase';
 export class SettingsProvider {
   private serverstatus: boolean;
   private numbers:Array<number>;
+  private testingEnvironment: boolean;
 
   constructor(public http: HttpClient, public afs: AngularFirestore, public events: Events) {
   }
@@ -31,6 +32,13 @@ export class SettingsProvider {
   }
   serverStatus2() {
     return this.afs.collection('settings').doc<platformstatus>('PlatformStatus').valueChanges();
+  }
+
+  setTestingEnvironment(val){
+    this.testingEnvironment = val;
+  }
+  getTestingEnvironment(){
+    return this.testingEnvironment;
   }
 
   getShareNums() {

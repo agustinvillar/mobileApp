@@ -18,6 +18,7 @@ import * as moment from 'moment';
 import { Store } from '../../models/store';
 import { PromotionmodalPage } from '../promotionmodal/promotionmodal';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { SettingsProvider } from '../../providers/settings/settings';
 declare var google: any;
 
 
@@ -44,6 +45,7 @@ export class AboutPage {
 
   openText: string;
   navigation: number = 0;
+  testingEnvironment:boolean;
 
   public map: any;
 
@@ -51,7 +53,7 @@ export class AboutPage {
     public alertCtrl: AlertController, private geolocation: Geolocation,
     public cartProvider: CartProvider, public userProvider: UserProvider
     , public commonCodeProvider: CommonCodeProvider, private events: Events, public modalCtrl: ModalController
-    , public generalProvider: GeneralProvider) {
+    , public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
     this.store = this.navParams.get('store');
     this.today = moment(moment.now()).format("DD [de] MMM");
     this.events.subscribe("restoUpdate", (res) => {
@@ -62,7 +64,7 @@ export class AboutPage {
       }
     });
     this.applyNavigation();
-
+    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
     this.user = this.navParams.get('user');
     if (this.user == null || this.user == undefined) {
       this.user = userProvider.getCurrentUser();
@@ -111,7 +113,7 @@ export class AboutPage {
     });
   }
   checkIfItsEditing(store) {
-    if (store.isEditing || !store.inProduction || store.isBlocked) {
+    if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto) || !store.inProduction || store.isBlocked) {
       Swal({
         type: 'error',
         title: 'El restaurante esta en mantenimiento lo sentimos',
