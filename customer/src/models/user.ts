@@ -25,6 +25,7 @@ export class User {
   morose?:boolean;
   debt?:MoroseDebt;
   bookingDebt?:Array<BookingDebt>;
+  testingUser?:boolean;
   constructor() {
   }
 }

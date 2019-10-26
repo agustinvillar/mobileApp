@@ -12,6 +12,7 @@ declare var google: any;
 import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { SettingsProvider } from '../../providers/settings/settings';
 declare let swal: any;
 
 
@@ -31,10 +32,11 @@ export class AboutTAPage {
   isOpen: boolean = true;
   openText: string;
   public map: any;
+  testingEnvironment:boolean;
 
   constructor(public nav: NavController, public navParams: NavParams,
     public commonCodeProvider: CommonCodeProvider, private events: Events,
-    public generalProvider: GeneralProvider) {
+    public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
     this.store = this.navParams.get('store');
     this.events.subscribe("restoUpdate", (res) => {
       if (res.id == this.store) {
@@ -43,7 +45,7 @@ export class AboutTAPage {
       }
     });
     this.storeChecks();
-
+    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
     // this.initializeMap();
   }
 
@@ -79,7 +81,7 @@ export class AboutTAPage {
     return this.commonCodeProvider.storeIsOpen(open, close, this.store, time);
   }
   checkIfItsEditing(store) {
-    if (store.isEditing || !store.inProduction || store.isBlocked) {
+    if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto)  || !store.inProduction || store.isBlocked) {
       Swal({
         type: 'error',
         title: 'El restaurante esta en mantenimiento lo sentimos',

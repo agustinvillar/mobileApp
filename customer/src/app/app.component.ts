@@ -152,6 +152,8 @@ export class MyApp {
           this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
             if (user) {
               // set current user
+              this.settingsProvider.setTestingEnvironment(user.testingUser);
+              this.events.publish("gotTestingQuestion");
               this.geolocation.getCurrentPosition().then((resp) => {
                 user.lat = resp.coords.latitude;
                 user.long = resp.coords.longitude;

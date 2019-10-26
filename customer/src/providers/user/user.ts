@@ -122,7 +122,8 @@ export class UserProvider {
           offerCupons: [],
           notificationsEnabled : true,
           mailSubscriptionEnabled : false,
-          emailVerified: false
+          emailVerified: false,
+          testingUser:false,
         });
 
         authData.sendEmailVerification().then(function() {

@@ -23,6 +23,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { Calendar } from 'ionic-native';
 import { timeout } from 'rxjs/operators';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { SettingsProvider } from '../../providers/settings/settings';
 
 /*
  Generated class for the LoginPage page.
@@ -54,11 +55,12 @@ export class TableOpeningPage {
   openTableClicked: boolean;
   openText: string;
   loader: Loading;
+  testingEnvironment:boolean;
 
   constructor(public afs: AngularFirestore, public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
     , public commonCodeProvider: CommonCodeProvider, public events: Events, public bookingProvider: BookingProvider,
-    public loadingCtrl: LoadingController, private generalProvider: GeneralProvider) {
+    public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
     this.userId = tableProvider.getUserId();
     this.user = this.userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
@@ -123,7 +125,7 @@ export class TableOpeningPage {
     });
   }
   checkIfItsEditing(store) {
-    if (store.isEditing || !store.inProduction || store.isBlocked) {
+    if (store.isEditing ||(this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto)  || !store.inProduction ||store.isBlocked) {
       Swal({
         type: 'error',
         title: 'El restaurante esta en mantenimiento lo sentimos',
