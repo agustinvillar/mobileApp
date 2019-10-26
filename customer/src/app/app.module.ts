@@ -113,6 +113,7 @@ import { LandingPage } from '../pages/landing/landing';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { ModalqrPage } from '../pages/modalqr/modalqr';
+import { GeneralProvider } from '../providers/API/general/general';
 
 
 // end import pages
@@ -309,6 +310,7 @@ export const firebaseConfig = {
     Firebase,
     SettingsProvider,
     ApiStoreProvider,
+    GeneralProvider,
     /* import services */
   ]
 })

@@ -5,6 +5,8 @@ import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { Table } from '../../models/table';
 import { CommonCodeProvider } from '../commonCode/commonCode';
+import { GeneralProvider } from '../API/general/general';
+import { SettingsProvider } from '../../providers/settings/settings';
 
 
 
@@ -22,44 +24,59 @@ export class StoreProvider {
   storeCollection: Array<Store>;
   currentStore: Store;
   allStores: Array<Store>;
-  constructor(public afs: AngularFirestore, private events: Events, public commonCodeProvider:CommonCodeProvider) {
+  testingEnvironment:boolean;
+
+  constructor(public afs: AngularFirestore, private events: Events,
+    public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
 
     this.items = [
       { title: 'Panta Rei' },
       { title: 'Bar Rodo' }
     ]
-
-    this.all().take(1).subscribe(res => {
-      this.storeCollection = res;
-      this.allStores = res.filter(s=>!s.isBlocked && !s.isEditing && s.inProduction);
-      this.allStores.forEach((value, key) => {
-        this.allStores[key].canIopen = this.getIfOpen(this.allStores[key]);
+    this.events.subscribe("gotTestingQuestion", ()=> {
+      this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
+      this.all().then(stor => {
+        let res:any = stor;
+        this.storeCollection = res;
+        if(this.testingEnvironment){
+          this.allStores = res.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.testingResto);
+        }else{
+          this.allStores = res.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && !s.testingResto);
+        }
+        this.generalProvider.getServerTime().then(time => {
+          this.allStores.forEach((value, key) => {
+            this.allStores[key].canIopen = this.getIfOpen(this.allStores[key], time);
+          });
+          this.events.publish("loadedRestos");
+        });
+      });
+      this.subscribeToLastUpdated().subscribe(snapshot => {
+        let restoToAdd = snapshot[0];
+        this.addUpdateStoreToMemory(restoToAdd);
+        this.generalProvider.getServerTime().then(time => {
+          restoToAdd.canIopen = this.getIfOpen(restoToAdd, time);
+          this.events.publish("restoLastUpdate", restoToAdd);
+        });
       });
     });
-    this.subscribeToLastUpdated().subscribe(snapshot => {
-      let restoToAdd = snapshot[0];
-      this.addUpdateStoreToMemory(restoToAdd);
-      restoToAdd.canIopen = this.getIfOpen(restoToAdd);
-      this.events.publish("restoLastUpdate", restoToAdd);
-    });
-
   }
 
-  getIfOpen(store){
-    if(store.open24Hours){
-      return this.commonCodeProvider.storeIsOpen(store.open,store.closes,store);
-    }else{
-      let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
-      let firstShift =  this.commonCodeProvider.storeIsOpen(store.open, store.close, store);
-      if(store.secondShift){
-        return canIopen && ( this.commonCodeProvider.storeIsOpen(store.open, store.closes, store) ||  this.commonCodeProvider.storeIsOpen(store.secondOpen, store.secondCloses,store));
-      }else{ 
-        return canIopen &&  this.commonCodeProvider.storeIsOpen(store.open, store.closes, store);
+  getIfOpen(store, time) {
+    if (store.open24Hours) {
+      return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
+    } else {
+      let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
+      // let firstShift = this.commonCodeProvider.storeIsOpen(store.open, store.secondCloses, store, time);
+      if (store.secondShift) {
+        return canIopen && (this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time) || this.commonCodeProvider.storeIsOpen(store.secondOpen, store.secondCloses, store, time));
+      } else {
+        return canIopen && this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
       }
     }
-}
+  }
 
   setCurrentStore(store: Store) {
+    console.log("setting current store", store);
     this.currentStore = store;
   }
 
@@ -71,8 +88,10 @@ export class StoreProvider {
     this.allStores = this.allStores.filter((store) => {
       return store.id != storeUpdate.id;
     });
-    if (!storeUpdate.isEditing) {
-      this.allStores.push(storeUpdate);
+    if (!storeUpdate.isEditing && !storeUpdate.isBlocked && storeUpdate.inProduction) {
+      if((!this.testingEnvironment && !storeUpdate.testingResto) || (this.testingEnvironment && storeUpdate.testingResto)){
+        this.allStores.push(storeUpdate);
+      }
     }
   }
 
@@ -100,11 +119,18 @@ export class StoreProvider {
   }
 
   all() {
-    return this.afs.collection<Store>('stores/').snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Store;
-        const id = a.payload.doc.id;
-        return { id, ...data };
+    let store;
+    let stores = [];
+    const db = firebase.firestore();
+    const collection = db.collection('stores');
+    return new Promise((resolve, reject) => {
+      collection.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          store = doc.data();
+          store.id = doc.id;
+          stores.push(store);
+        });
+        resolve(stores);
       });
     });
   }
@@ -133,9 +159,9 @@ export class StoreProvider {
     return this.afs.doc('stores/' + store.id).update({ 'hasAvailability': hasAvailability });
   }
 
-  getDisabledBookings(store: Store){
+  getDisabledBookings(store: Store) {
     let disableBookings = false;
-    return this.afs.doc('stores/' + store.id).update({ 'disableBookings' : disableBookings})
+    return this.afs.doc('stores/' + store.id).update({ 'disableBookings': disableBookings })
   }
 
   filterItems(searchTerm) {
@@ -165,7 +191,7 @@ export class StoreProvider {
     return store;
   }
 
-  updateTableNotification(store:Store, tableNum:number){
+  updateTableNotification(store: Store, tableNum: number) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -173,23 +199,23 @@ export class StoreProvider {
         .then(doc => {
           let store = doc.data();
           store.tables[tableNum - 1].notification = true;
-          t.update(documentReference.ref, {
-            updatedAt:Date.now(),
-            tables: store.tables,
+          return this.generalProvider.getServerIncremental().then(time => {
+            t.update(documentReference.ref, {
+              updatedAt: time,
+              tables: store.tables,
+            });
           });
         });
     }).then(res => {
-    
+
     },
       err => {
         throw err;
       });
   }
 
-  findTableInStoreById(id: Number) {
-    console.log("find table by id",id);
-    console.log("currentTables",this.currentStore.tables);
-    for (let table of this.currentStore.tables) {
+  findTableInStoreById(id: Number, store) {
+    for (let table of store.tables) {
       if (table.numberId == id) {
         return table;
       }

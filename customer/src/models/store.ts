@@ -67,6 +67,7 @@ export class Store {
   takeAwayMargin?: number;
   canIopen?:boolean;
   softIntegration?:boolean;
+  testingResto?:boolean;
 
   constructor() {
   }

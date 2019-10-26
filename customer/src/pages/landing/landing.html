@@ -3,29 +3,19 @@
         <button ion-button menuToggle>
           <ion-icon name="menu"></ion-icon>
         </button>
-        <ion-title >
-          <div style="float:left;font-size: 5vw">Menoo</div>
+        <ion-title text-center>
+          <div style="float:left;font-size: 6vw">Menoo</div>
         </ion-title>
     
     </ion-navbar>
 </ion-header>
 <ion-content class=" common-bg rlt background">
 
-  <!-- User Icon -->
-  <!-- <ion-fab top left>
-    <ion-icon name="ios-contact-outline" style="font-size:40px;" color="primary"></ion-icon>
-  </ion-fab> -->
-
-  <!-- <ion-fab top right>
-      <ion-icon name="ios-map-outline" (click)="restauratsMap()" style="font-size:40px;" color="primary"></ion-icon>
-    </ion-fab> -->
-
-  <!-- Map Icon -->
   <div class="head">
 
 
   <div >
-      <ion-fab style="margin-top:calc(((90% / 3)*1.8));right:10px;background-color: orangered; border-radius: 50%;">
+      <ion-fab style="margin-top:calc(((90% / 3)*1.8));right:10px;background-color: orangered; border-radius: 50%;top:14px;">
           <button ion-fab block outline (click)="scanCode()">
             <img src="assets/icon/icons8-qr-code-32.png">
           </button>
@@ -34,15 +24,15 @@
 
 </div>
 
-  <div class="cards">
+  <div class="cards" >
       <div class="titleContainer">
           <ion-label *ngIf="!user"left class="title" color="primary">Hola,</ion-label>
           <ion-label *ngIf="user" class="name"left class="title" color="primary">Hola {{user.name}}!</ion-label>
-          <ion-label left class="subTitle">¿En que podemos ayudarte?</ion-label>
+          <ion-label left class="underIntro">¿En que podemos ayudarte?</ion-label>
       
         </div>
   <ion-card (click)="booking()">
-    <ion-card-content>
+    <ion-card-content class="oneCard">
       <ion-row>
         <ion-col col-3>
           <ion-icon name="ios-book-outline" color="primary" class="icono"></ion-icon>
@@ -70,7 +60,7 @@
   </ion-card> -->
 
   <ion-card (click)="eatInRestaurant()">
-    <ion-card-content>
+    <ion-card-content class="oneCard">
       <ion-row>
         <ion-col col-3>
           <ion-icon name="ios-restaurant-outline" color="primary" class="icono"></ion-icon>
@@ -84,7 +74,7 @@
   </ion-card>
 
   <ion-card (click)="takeAway()">
-    <ion-card-content>
+    <ion-card-content class="oneCard">
       <ion-row>
         <ion-col col-3>
           <ion-icon name="ios-car-outline" color="primary" class="icono"></ion-icon>

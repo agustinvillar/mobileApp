@@ -25,15 +25,15 @@ ion-text{
   background-color: color($colors, primary);
 }
 .secondary-bg {
-  background-color: color($colors, secondary);
+  background-color: color($colors, background-color);
 }
 
 .gray-bg {
-  background-color: color($colors, gray);
+  background-color: color($colors, background-color);
 }
 
 .light-bg {
-  background-color: color($colors, light);
+  background-color: color($colors, background-color);
 }
 
 .common-bg {
