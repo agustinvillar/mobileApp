@@ -35,7 +35,8 @@ export class StoreProvider {
     ]
     this.events.subscribe("gotTestingQuestion", ()=> {
       this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
-      this.all().take(1).subscribe(res => {
+      this.all().then(stor => {
+        let res:any = stor;
         this.storeCollection = res;
         if(this.testingEnvironment){
           this.allStores = res.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.testingResto);
@@ -118,11 +119,18 @@ export class StoreProvider {
   }
 
   all() {
-    return this.afs.collection<Store>('stores/').snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Store;
-        const id = a.payload.doc.id;
-        return { id, ...data };
+    let store;
+    let stores = [];
+    const db = firebase.firestore();
+    const collection = db.collection('stores');
+    return new Promise((resolve, reject) => {
+      collection.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          store = doc.data();
+          store.id = doc.id;
+          stores.push(store);
+        });
+        resolve(stores);
       });
     });
   }

@@ -186,6 +186,7 @@ export class HomePage {
     loading.dismiss();
     this.events.subscribe("loadedRestos", restos => {
       this.stores = restos;
+      console.log(restos);
       this.storesInList = this.stores;
       this.initializeItems(null);
       this.setFilteredItems();
@@ -199,7 +200,7 @@ export class HomePage {
         restoToAdd.canIopen = this.getIfOpen(restoToAdd, time);
         this.events.publish("restoUpdate", restoToAdd);
         this.stores = storeProvider.getStoresFromMemory();
-        this.applyFilters();
+        this.applyFilters(time);
       });
     });
   }
@@ -323,6 +324,7 @@ export class HomePage {
   ionViewDidLoad() {
     this.stores = this.storeProvider.getStoresFromMemory();
     this.storesInList = this.stores;
+    console.log( this.stores);
     this.initializeItems(null);
     this.setFilteredItems();
   }
@@ -472,31 +474,32 @@ export class HomePage {
   initializeItems(loading) {
     this.stores = this.storeProvider.getStoresFromMemory();
     this.storesInList = this.stores;
-    this.applyViewToRestosList();
-    this.categoriesFiltered = new Array<NewCategory>();
-    this.itemProvider.all(this.itemList).then(items => {
-      this.itemList = items;
-    })
-    // let userLatLng = {lat: this.user.lat, lng: this.user.long};
-    // convert children categories to array
-    this.loadClosedOpenStatusForRestos();
-    this.stores.forEach((value, key) => {
-      // TODO limit by 6 cats
-      this.loadValuesForStore(this.stores[key]);
-      if (this.user.favorites != undefined && this.user.favorites.length > 0) {
-        this.stores[key].isFav = this.user.favorites.includes(value.id);
+    this.generalProvider.getServerTime().then(time => {
+      this.applyViewToRestosList(time);
+      this.categoriesFiltered = new Array<NewCategory>();
+      this.itemProvider.all(this.itemList).then(items => {
+        this.itemList = items;
+      })
+      // let userLatLng = {lat: this.user.lat, lng: this.user.long};
+      // convert children categories to array
+      this.loadClosedOpenStatusForRestos();
+      this.stores.forEach((value, key) => {
+        // TODO limit by 6 cats
+        this.loadValuesForStore(this.stores[key]);
+        if (this.user.favorites != undefined && this.user.favorites.length > 0) {
+          this.stores[key].isFav = this.user.favorites.includes(value.id);
+        }
+        this.categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
+  
+      });
+      this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
+      if (loading != undefined) {
+        loading.dismiss();
       }
-      this.categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
-
     });
-    this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
-    if (loading != undefined) {
-      loading.dismiss();
-    }
   }
 
-  applyViewToRestosList() {
-    this.generalProvider.getServerTime().then(time => {
+  applyViewToRestosList(time) {
       switch (this.userProvider.getNavigation()) {
         case ViewTypes.BOOKING: {
           this.pageTitle = "Reservar"
@@ -521,7 +524,6 @@ export class HomePage {
         }
       }
       this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
-    });
   }
 
   loadClosedOpenStatusForRestos() {
@@ -735,14 +737,12 @@ export class HomePage {
 
   }
 
-  onlyOpen() {
-    this.generalProvider.getServerTime().then(time => {
+  onlyOpen(time) {
       this.OpenfilterButtonColor = "#ffffff";
       this.OpenfilterButtonTextColor = "#ffa07a";
       this.storesInList = this.storesInList.filter((store) => {
         return (this.getIfOpen(store, time));
       });
-    });
   }
 
   getIfOpen(store, time) {
@@ -835,13 +835,14 @@ export class HomePage {
   }
 
   resetFilters() {
+    this.generalProvider.getServerTime().then(time => {
     this.filterCount = 0;
     this.resetChipFilters();
-    this.applyViewToRestosList();
     this.orderByDistance();
-    this.applyFilters();
+    this.applyFilters(time);
     this.searchByWord();
     this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
+    });
   }
 
   deleteAllFilters() {
@@ -933,13 +934,14 @@ export class HomePage {
     }
   }
 
-  applyFilters() {
+  applyFilters(time) {
+    
     if(this.testingEnvironment){
       this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.testingResto);
     }else{
       this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && !s.testingResto);
     }
-    this.applyViewToRestosList();
+    this.applyViewToRestosList(time);
     this.isFiltered();
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
@@ -986,7 +988,7 @@ export class HomePage {
       this.filterCount++;
     }
     if (this.filterOpen) {
-      this.onlyOpen();
+      this.onlyOpen(time);
       this.filterCount++;
     }
     if (this.filterStar) {
