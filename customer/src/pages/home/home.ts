@@ -1,6 +1,6 @@
 import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController, NavParams, MenuController, Item } from 'ionic-angular';
+import { NavController, ModalController, LoadingController, AlertController, NavParams, MenuController, Item, registerModeConfigs } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -184,6 +184,12 @@ export class HomePage {
     this.getCurrentOrder2();
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
     loading.dismiss();
+    this.events.subscribe("loadedRestos", restos => {
+      this.stores = restos;
+      this.storesInList = this.stores;
+      this.initializeItems(null);
+      this.setFilteredItems();
+    });
     this.events.subscribe("restoLastUpdate", restoToAdd => {
       this.loadValuesForStore(restoToAdd);
       if (this.user.favorites != undefined && this.user.favorites.length > 0) {
