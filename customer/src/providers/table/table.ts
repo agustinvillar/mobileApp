@@ -93,6 +93,7 @@ export class TableProvider {
 
   askForWaiter(tableOpeningFamily: TableOpeningFamily) {
     tableOpeningFamily.waiterNeeded = true;
+    //evaluate change time
     return this.generalProvider.getServerTime().then(time => {
       let mom = moment(time, 'YYYY-MM-DD HH:mm');
       tableOpeningFamily.activityLog.push({
@@ -107,6 +108,7 @@ export class TableProvider {
 
 
   async closeTableOpening(tableOpening: TableOpening, store: Store) {
+     //evaluate change time
     return this.generalProvider.getServerTime().then(async time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
