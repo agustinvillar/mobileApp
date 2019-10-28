@@ -121,7 +121,7 @@ export class AboutPage {
           this.platform.exitApp();
         }
       });
-    }
+    
     this.cart = this.cartProvider.get();
     this.storeChecks();
   }
@@ -144,6 +144,7 @@ export class AboutPage {
         break;
       }
     }
+  }
     ionViewWillEnter(){
       this.platform.registerBackButtonAction(() =>{
         let view = this.nav.getActive();
@@ -198,7 +199,6 @@ export class AboutPage {
         }
       });
       this.menuCtrl.enable(false);
-    }
   }
 
   storeChecks() {
