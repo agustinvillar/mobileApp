@@ -58,8 +58,10 @@ export class CheckoutTAPage {
     if (this.isBooking) {
       this.getHour(this.bookingRef);
     } else {
-      this.checkTime();
-      this.orderHour = this.minTime.format("HH:mm");
+      this.generalProvider.getServerTime().then(time => {
+        this.checkTime(time);
+        this.orderHour = this.minTime.format("HH:mm");
+      });
     }
     this.extrasTotal = 0;
     this.showCurrentTotal = this.cart.total;
@@ -74,16 +76,6 @@ export class CheckoutTAPage {
       let date = moment(doc.data().bookingDate, "DD-MM-YYYY HH:mm:ss");
     }, e => {
     })
-  }
-  getMobileTime() {
-    return this.generalProvider.getServerTime().then(time => {
-      return moment(time, 'YYYY-MM-DD HH:mm').startOf('minute');
-    });
-  }
-  getServerIncremental() {
-    return this.generalProvider.getServerTime().then(time => {
-      return moment(time, 'YYYY-MM-DD HH:mm').startOf('minute');
-    });
   }
 
   editAddress() {
@@ -132,83 +124,82 @@ export class CheckoutTAPage {
         confirmButtonColor: '#f14c13',
       });
     }
-    if (this.checkTime()) {
-      let takeAwayOpening = new TakeAwayOpening();
-      takeAwayOpening.userId = this.userId;
-      takeAwayOpening.storeId = this.store.id;
-      takeAwayOpening.userName = this.userProvider.getCurrentUser().name;
-      takeAwayOpening.observations = this.guestComment;
-      takeAwayOpening.takeAwayHour = this.orderHour;
-      takeAwayOpening.extras = [];
-      for (let extra of this.extrasSeleccionados) {
-        takeAwayOpening.extras.push(extra);
-      }
-      takeAwayOpening.orders = [];
+    this.generalProvider.getServerTime().then(time => {
+      if (this.checkTime(time)) {
+        let takeAwayOpening = new TakeAwayOpening();
+        takeAwayOpening.userId = this.userId;
+        takeAwayOpening.storeId = this.store.id;
+        takeAwayOpening.userName = this.userProvider.getCurrentUser().name;
+        takeAwayOpening.observations = this.guestComment;
+        takeAwayOpening.takeAwayHour = this.orderHour;
+        takeAwayOpening.extras = [];
+        for (let extra of this.extrasSeleccionados) {
+          takeAwayOpening.extras.push(extra);
+        }
+        takeAwayOpening.orders = [];
 
-      if (this.isBooking) {
-        this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
-        this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
-        this.nav.push(PayTACheckoutPage, {
-          store: this.store,
-          takeAwayOpening: this.takeAwayOpening,
-          cart: this.cart,
-          isBooking: this.isBooking,
-          bookingRef: this.bookingRef,
-        });
+        if (this.isBooking) {
+          this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
+          this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
+          this.nav.push(PayTACheckoutPage, {
+            store: this.store,
+            takeAwayOpening: this.takeAwayOpening,
+            cart: this.cart,
+            isBooking: this.isBooking,
+            bookingRef: this.bookingRef,
+          });
+        } else {
+          this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
+          this.nav.push(PayTACheckoutPage, {
+            store: this.store,
+            takeAwayOpening: this.takeAwayOpening,
+            cart: this.cart,
+            bookingRef: this.bookingRef,
+          });
+        }
       } else {
-        this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
-        this.nav.push(PayTACheckoutPage, {
-          store: this.store,
-          takeAwayOpening: this.takeAwayOpening,
-          cart: this.cart,
-          bookingRef: this.bookingRef,
+        Swal({
+          title: 'Horario no permitido',
+          type: 'error',
+          html: this.errorText,
+          showCloseButton: true,
+          focusConfirm: false,
+          confirmButtonText: 'OK',
+          confirmButtonColor: '#f14c13',
         });
       }
-    } else {
-      Swal({
-        title: 'Horario no permitido',
-        type: 'error',
-        html: this.errorText,
-        showCloseButton: true,
-        focusConfirm: false,
-        confirmButtonText: 'OK',
-        confirmButtonColor: '#f14c13',
-      });
-    }
+    });
   }
 
-  checkTime() {
+  checkTime(time) {
     if (this.isBooking) {
       return true;
     }
     let retorno;
-    return this.generalProvider.getServerTime().then(time => {
-      this.minTime = moment(time, 'YYYY-MM-DD HH:mm');
-      if (this.store.open24Hours) {
-        if (this.store.takeAwayMargin) {
-          this.minTime.add(this.store.takeAwayMargin, 'minute');
-        } else {
-          this.minTime.add(30, 'minute');
-        }
-        return this.generalProvider.getServerTime().then(time => {
-          let date = moment(time, 'YYYY-MM-DD HH:mm');
-          let day = date.date();
-          let month = date.month() + 1;
-          let year = date.year();
-          var orderHourMoment = moment(year + "-" + month + "-" + day + " " + this.orderHour, "YYYY-MM-DD HH:mm");
-          this.errorText = "La hora debe ser mayor a " + this.minTime.format("HH:mm");
-          return orderHourMoment.diff(this.minTime, 'minutes', true) > -1;
-        });
+
+    this.minTime = moment(time, 'YYYY-MM-DD HH:mm');
+    if (this.store.open24Hours) {
+      if (this.store.takeAwayMargin) {
+        this.minTime.add(this.store.takeAwayMargin, 'minute');
       } else {
-        retorno = this.checkIfTimeCorrect(this.store.open, this.store.closes);
-        this.errorText = "El horario para Take Away debe ser entre: " + this.minTime.format("HH:mm") + " y " + this.maxTime.format("HH:mm");
-        if (!retorno && this.store.secondShift) {
-          retorno = retorno || this.checkIfTimeCorrect(this.store.secondOpen, this.store.secondCloses);
-          this.errorText += " o entre " + this.minTime.format("HH:mm") + " y " + this.maxTime.format("HH:mm");
-        }
+        this.minTime.add(30, 'minute');
       }
-      return retorno;
-    });
+        let date = moment(time, 'YYYY-MM-DD HH:mm');
+        let day = date.date();
+        let month = date.month() + 1;
+        let year = date.year();
+        var orderHourMoment = moment(year + "-" + month + "-" + day + " " + this.orderHour, "YYYY-MM-DD HH:mm");
+        this.errorText = "La hora debe ser mayor a " + this.minTime.format("HH:mm");
+        return orderHourMoment.diff(this.minTime, 'minutes', true) > -1;
+    } else {
+      retorno = this.checkIfTimeCorrect(this.store.open, this.store.closes,time);
+      this.errorText = "El horario para Take Away debe ser entre: " + this.minTime.format("HH:mm") + " y " + this.maxTime.format("HH:mm");
+      if (!retorno && this.store.secondShift) {
+        retorno = retorno || this.checkIfTimeCorrect(this.store.secondOpen, this.store.secondCloses,time);
+        this.errorText += " o entre " + this.minTime.format("HH:mm") + " y " + this.maxTime.format("HH:mm");
+      }
+    }
+    return retorno;
   }
 
   seleccioneExtras() {
@@ -224,8 +215,7 @@ export class CheckoutTAPage {
     this.isEditing = true;
   }
 
-  checkIfTimeCorrect(open, closes) {
-    this.generalProvider.getServerTime().then(time => {
+  checkIfTimeCorrect(open, closes, time) {
       var rightNow = moment(time, 'YYYY-MM-DD HH:mm');
       rightNow = moment(rightNow, "DD HH:mm");
       this.midnight = moment("24:00:00", "hh:mm:ss").format();
@@ -264,7 +254,6 @@ export class CheckoutTAPage {
       var result1 = this.maxTime.diff(orderHourMoment, 'minutes', true);
       var result2 = orderHourMoment.diff(this.minTime, 'minutes', true);
       return (result1 > 0 && result2 > -1);
-    });
   }
 
 }

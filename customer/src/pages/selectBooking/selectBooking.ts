@@ -341,19 +341,15 @@ export class SelectBookingPage {
     store = await store.data();
     this.nav.push(CategoriesPage, { store: store, isBooking: true, isTakeAway: true, bookingRef: bookingId });
   }
-
-
-  bookingOnHourAfter() {
-    for (let i = 0; i < this.bookings.length; i++) {
-      return this.generalProvider.getServerTime().then(time => {
-        let now = moment(time, 'YYYY-MM-DD HH:mm');
-        let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-        let currentTime = moment(currentTimeString, "HH:mm");
-        let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
-        return currentTime.isAfter(bookingHourAdded);
-      });
-    }
-  }
+  // bookingOnHourAfter(time) {
+  //   for (let i = 0; i < this.bookings.length; i++) {
+  //       let now = moment(time, 'YYYY-MM-DD HH:mm');
+  //       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+  //       let currentTime = moment(currentTimeString, "HH:mm");
+  //       let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
+  //       return currentTime.isAfter(bookingHourAdded);
+  //   }
+  // }
   distance(lat1, lon1, lat2, lon2) {
     let p = 0.017453292519943295;    // Math.PI / 180
     let c = Math.cos;
