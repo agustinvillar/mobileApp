@@ -55,13 +55,13 @@ export class TableOpeningPage {
   openTableClicked: boolean;
   openText: string;
   loader: Loading;
-  testingEnvironment:boolean;
+  testingEnvironment: boolean;
 
   constructor(public afs: AngularFirestore, public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
     , public commonCodeProvider: CommonCodeProvider, public events: Events, public bookingProvider: BookingProvider,
-    public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public settingsProvider:SettingsProvider,
-      , public menuCtrl: MenuController, public platform: Platform) {
+    public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
+    public menuCtrl: MenuController, public platform: Platform) {
     this.userId = tableProvider.getUserId();
     this.user = this.userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
@@ -98,8 +98,8 @@ export class TableOpeningPage {
     this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
   }
 
-  ionViewWillEnter(){
-    this.platform.registerBackButtonAction(() =>{
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
       this.nav.pop();
     })
     this.menuCtrl.enable(false);
@@ -117,9 +117,9 @@ export class TableOpeningPage {
       this.myDate = currentTime;
       this.openTableClicked = false;
 
-      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes,time);
+      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes, time);
       if (this.store.secondShift) {
-        this.isOpen = (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses,time));
+        this.isOpen = (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses, time));
       }
       this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
       this.tableOpenClicked = false;
@@ -133,7 +133,7 @@ export class TableOpeningPage {
     });
   }
   checkIfItsEditing(store) {
-    if (store.isEditing ||(this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto)  || !store.inProduction ||store.isBlocked) {
+    if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto) || !store.inProduction || store.isBlocked) {
       Swal({
         type: 'error',
         title: 'El restaurante esta en mantenimiento lo sentimos',
@@ -156,7 +156,7 @@ export class TableOpeningPage {
         this.openText = this.store.open + "h a " + this.store.closes + "h";
       }
     }
-    return this.commonCodeProvider.storeIsOpen(open, close, this.store,timeout);
+    return this.commonCodeProvider.storeIsOpen(open, close, this.store, timeout);
   }
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store) {
@@ -206,7 +206,7 @@ export class TableOpeningPage {
       let day = date.date();
       let month = date.month() + 1;
       this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.currentTable.capacity).then(cal => {
-        this.bookingProvider.getNextDayCalendar(cal[0],time).then(cal2 => {
+        this.bookingProvider.getNextDayCalendar(cal[0], time).then(cal2 => {
           if (this.bookingProvider.getIfTimeFits(store, time, cal[0], cal2[0], false, true)) {
             if (this.bookingProvider.getTimeFitsSplit()) {
               this.bookingProvider.bookingTransactionSingle(store, time, cal[0].id, cal[0], cal2[0], false, true).then(res => {
@@ -285,7 +285,7 @@ export class TableOpeningPage {
       let month = date.month() + 1;
       this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.currentTable.capacity).then(cal => {
         if (cal[0]) {
-          this.bookingProvider.getNextDayCalendar(cal[0],time).then(cal2 => {
+          this.bookingProvider.getNextDayCalendar(cal[0], time).then(cal2 => {
             let fits = this.bookingProvider.getIfTimeFits(store, date.format("HH:mm"), cal[0], cal2[0], false, true);
             if (fits) {
               this.generalProvider.getServerTime().then(time => {

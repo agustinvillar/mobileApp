@@ -1055,7 +1055,7 @@ export class HomePage {
     this.events.subscribe('foundTableToOpenQR', (table) => {
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
-        if (this.tableOpeningFamily) {r
+        if (this.tableOpeningFamily) {
           this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
           this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
         }
