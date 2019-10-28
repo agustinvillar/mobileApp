@@ -229,6 +229,8 @@ export class LandingPage {
                   this.clickedScanCode = false;
                 }
               }
+            }
+          }
             ]
           });
           alert.present().then(() => {
@@ -240,6 +242,7 @@ export class LandingPage {
           });
         });
     }
+    
     
   openTable(table) {
     let store: any;
@@ -276,6 +279,7 @@ export class LandingPage {
                     .catch((err) => {
                       console.log(err.message);
                 });
+              });
               } else {
                 this.navCtrl.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
               }
