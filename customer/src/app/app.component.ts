@@ -52,6 +52,7 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic } from 'ionic-native';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
+import { GeneralProvider } from '../providers/API/general/general';
 
 // end import pages
 @Component({
@@ -134,7 +135,7 @@ export class MyApp {
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, 
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController) {
+    public modalCtrl: ModalController, public generalProvider:GeneralProvider) {
     platform.ready().then(() => {
       this.setSubscriptions();
       statusBar.styleDefault();
@@ -144,6 +145,10 @@ export class MyApp {
       this.isShowing = false;
       this.firstLoad = true;
       this.firstLoadCheck = true;
+      console.log("init time");
+      this.generalProvider.init();
+      this.events.subscribe('gotServerTime', () => {
+      this.events.unsubscribe("gotServerTime");
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
@@ -152,8 +157,10 @@ export class MyApp {
           this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
             if (user) {
               // set current user
+              console.log(user);
               this.settingsProvider.setTestingEnvironment(user.testingUser);
               this.events.publish("gotTestingQuestion");
+              
               this.geolocation.getCurrentPosition().then((resp) => {
                 user.lat = resp.coords.latitude;
                 user.long = resp.coords.longitude;
@@ -242,6 +249,7 @@ export class MyApp {
     events.subscribe('photo:Updated', (userphoto) => {
       this.user = userphoto
     });
+  });
   }
   ionViewWillEnter() {
     this.menuCtrl.swipeEnable(true);

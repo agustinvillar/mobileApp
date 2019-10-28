@@ -38,16 +38,14 @@ export class BookingOpeningPage {
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
-      this.myDate = currentTime;
-      this.isOpen = commonCodeProvider.storeIsOpen(this.store.open, this.store.closes, this.store,time);
-      if (this.store.secondShift) {
-        this.isOpen = this.isOpen || commonCodeProvider.storeIsOpen(this.store.secondOpen, this.store.secondCloses, this.store, time);
-      }
-      this.tableNumber = this.booking.table;
-    });
+    let now = this.generalProvider.getCalculatedTime();
+    let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    this.myDate = currentTime;
+    this.isOpen = commonCodeProvider.storeIsOpen(this.store.open, this.store.closes, this.store);
+    if (this.store.secondShift) {
+      this.isOpen = this.isOpen || commonCodeProvider.storeIsOpen(this.store.secondOpen, this.store.secondCloses, this.store);
+    }
+    this.tableNumber = this.booking.table;
 
 
     //this.store = storeProvider.getStoreInUse();
@@ -55,16 +53,14 @@ export class BookingOpeningPage {
 
   //se fija si la reserva se paso de hora, si es asi, la caduca
   checkForBookingCaduced() {
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-      let currentTime = moment(currentTimeString, "HH:mm");
-      let bookingHourAdded = moment(this.booking.bookingHour, 'HH:mm').add(15, 'minutes');
-      if (!currentTime.isBefore(bookingHourAdded) || !this.bookingOnDay(time)) {
-        //se paso la hora, enotnces caduca
-        this.bookingsProvider.caduceBooking(this.booking.id);
-      }
-    });
+    let now = this.generalProvider.getCalculatedTime();
+    let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    let currentTime = moment(currentTimeString, "HH:mm");
+    let bookingHourAdded = moment(this.booking.bookingHour, 'HH:mm').add(15, 'minutes');
+    if (!currentTime.isBefore(bookingHourAdded) || !this.bookingOnDay()) {
+      //se paso la hora, enotnces caduca
+      this.bookingsProvider.caduceBooking(this.booking.id);
+    }
   }
 
   // shows resto details
@@ -77,33 +73,30 @@ export class BookingOpeningPage {
       });
       return alert.present();
     }
-    this.generalProvider.getServerTime().then(time => {
-      this.store = this.storeProvider.getStoreInUse();
-      this.bookingsProvider.deleteBooking(this.booking.id);
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-      let tableOpening = new TableOpening();
-      tableOpening.userId = this.userId;
-      tableOpening.storeId = store.id;
-      tableOpening.bookingId = this.booking.id;
-      tableOpening.bookingObservations = this.booking.bookingObservations;
-      tableOpening.tableNumber = this.tableNumber;
-      tableOpening.guestQuantity = this.customerNumber;
-      tableOpening.bookingObservations = this.customberObservations;
-      tableOpening.closed = false;
-      tableOpening.openedAt = createdAt;
-      tableOpening.orders = [];
-      this.tableProvider.setTableinUse(this.store, this.tableNumber);
-      //  this.nav.setRoot(TableOpeningLandingPage, {store: store, table: this.tableNumber});
-      this.tableProvider.registerTableOpening(this.store, tableOpening);
-      //  .subscribe(tableOpening => this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening}));
-      this.nav.setRoot(TableOpeningLandingPage, { store: this.store, tableOpening: tableOpening });
-    });
+    this.store = this.storeProvider.getStoreInUse();
+    this.bookingsProvider.deleteBooking(this.booking.id);
+    let now = this.generalProvider.getCalculatedTime();
+    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    let tableOpening = new TableOpening();
+    tableOpening.userId = this.userId;
+    tableOpening.storeId = store.id;
+    tableOpening.bookingId = this.booking.id;
+    tableOpening.bookingObservations = this.booking.bookingObservations;
+    tableOpening.tableNumber = this.tableNumber;
+    tableOpening.guestQuantity = this.customerNumber;
+    tableOpening.bookingObservations = this.customberObservations;
+    tableOpening.closed = false;
+    tableOpening.openedAt = createdAt;
+    tableOpening.orders = [];
+    this.tableProvider.setTableinUse(this.store, this.tableNumber);
+    //  this.nav.setRoot(TableOpeningLandingPage, {store: store, table: this.tableNumber});
+    this.tableProvider.registerTableOpening(this.store, tableOpening);
+    //  .subscribe(tableOpening => this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening}));
+    this.nav.setRoot(TableOpeningLandingPage, { store: this.store, tableOpening: tableOpening });
   }
 
-  bookingOnDay(time) {
-      moment(time, 'YYYY-MM-DD HH:mm');
-      let now = moment(time, 'YYYY-MM-DD HH:mm').format("YYYY-MM-DD");
-      return this.booking.bookingOnDay = (this.booking.bookingDate == now);
+  bookingOnDay() {
+    let now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD");
+    return this.booking.bookingOnDay = (this.booking.bookingDate == now);
   }
 }

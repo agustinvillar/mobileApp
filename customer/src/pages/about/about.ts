@@ -94,15 +94,16 @@ export class AboutPage {
   }
 
   storeChecks() {
-    this.generalProvider.getServerTime().then(time => {
-      this.canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store, time)
+    debugger;
+      let time = this.generalProvider.getCalculatedTime();
+      this.canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store)
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes, time) && this.canIopen;
       if (this.store.secondShift) {
         this.isOpen = (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses, time)) && this.canIopen;
       }
       this.store.hasAvailability = this.checkStoreHasAvailability();
-
-      this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
+      debugger;
+      this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store)
       this.checkTakeAwayAvailability();
       this.geolocation.getCurrentPosition().then((resp) => {
         let lat = resp.coords.latitude;
@@ -110,7 +111,6 @@ export class AboutPage {
         let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
         this.store.distanceFromUser = Number(this.financial(distanceCalulated));
       });
-    });
   }
   checkIfItsEditing(store) {
     if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto) || !store.inProduction || store.isBlocked) {
@@ -196,7 +196,7 @@ export class AboutPage {
         this.openText = this.store.open + "h a " + this.store.closes + "h";
       }
     }
-    return this.commonCodeProvider.storeIsOpen(open, close, this.store, time);
+    return this.commonCodeProvider.storeIsOpen(open, close, this.store);
   }
 
   createBooking(store) {
@@ -233,8 +233,7 @@ export class AboutPage {
   }
 
   openTable(store) {
-    this.generalProvider.getServerTime().then(time => {
-      if (this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store, time)) {
+      if (this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store)) {
         this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
       } else {
         Swal({
@@ -245,7 +244,6 @@ export class AboutPage {
         });
         this.isOpen = false;
       }
-    });
   }
 
   goToMap(store) {
