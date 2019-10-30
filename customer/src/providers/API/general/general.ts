@@ -24,9 +24,12 @@ export class GeneralProvider {
   constructor(private http: HttpClient, public events: Events, public settingsProvider:SettingsProvider) {
     this.testingEnvironment= this.settingsProvider.getTestingEnvironment();
 
-    interval(1000 * 60).subscribe(x => {
-      this.getServerTime().then(time => {
-        this.serverTime = time;
+    this.getServerTime().then(time => {
+      this.serverTime = time;
+      interval(1000 * 60).subscribe(x => {
+        this.getServerTime().then(time => {
+          this.serverTime = time;
+        });
       });
     });
   }
