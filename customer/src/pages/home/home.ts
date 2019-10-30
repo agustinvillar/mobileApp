@@ -196,12 +196,10 @@ export class HomePage {
       if (this.user.favorites != undefined && this.user.favorites.length > 0) {
         restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);
       }
-      this.generalProvider.getServerTime().then(time => {
         restoToAdd.canIopen = this.getIfOpen(restoToAdd);
         this.events.publish("restoUpdate", restoToAdd);
         this.stores = storeProvider.getStoresFromMemory();
-        this.applyFilters(time);
-      });
+        this.applyFilters();
     });
   }
 
@@ -526,12 +524,10 @@ export class HomePage {
   }
 
   loadClosedOpenStatusForRestos() {
-    this.generalProvider.getServerTime().then(time => {
       this.stores = this.storeProvider.getStoresFromMemory();
       this.stores.forEach((value, key) => {
         this.stores[key].canIopen = this.getIfOpen(this.stores[key]);
       });
-    });
   }
 
   loadValuesForStore(store) {
@@ -736,7 +732,7 @@ export class HomePage {
 
   }
 
-  onlyOpen(time) {
+  onlyOpen() {
       this.OpenfilterButtonColor = "#ffffff";
       this.OpenfilterButtonTextColor = "#ffa07a";
       this.storesInList = this.storesInList.filter((store) => {
@@ -833,14 +829,12 @@ export class HomePage {
   }
 
   resetFilters() {
-    this.generalProvider.getServerTime().then(time => {
     this.filterCount = 0;
     this.resetChipFilters();
     this.orderByDistance();
-    this.applyFilters(time);
+    this.applyFilters();
     this.searchByWord();
     this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
-    });
   }
 
   deleteAllFilters() {
@@ -932,14 +926,13 @@ export class HomePage {
     }
   }
 
-  applyFilters(time) {
-    
+  applyFilters() {
     if(this.testingEnvironment){
       this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.testingResto);
     }else{
       this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && !s.testingResto);
     }
-    this.applyViewToRestosList(time);
+    this.applyViewToRestosList(this.generalProvider.getCalculatedTime());
     this.isFiltered();
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
@@ -986,7 +979,7 @@ export class HomePage {
       this.filterCount++;
     }
     if (this.filterOpen) {
-      this.onlyOpen(time);
+      this.onlyOpen();
       this.filterCount++;
     }
     if (this.filterStar) {
