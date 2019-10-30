@@ -5,7 +5,6 @@ import { Events } from 'ionic-angular';
 import { interval } from 'rxjs/observable/interval'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SettingsProvider } from '../../settings/settings';
-import 'moment-timezone';
 /*
   Generated class for the ChatProvider provider.
 
@@ -16,9 +15,7 @@ import 'moment-timezone';
 export class GeneralProvider {
   private testingEnvironment;
   private dontShowServerDate = false;
-  private calculatedTime: Moment;
   private serverTime:string;
-  private offSet:number = 0;
 
 
   constructor(private http: HttpClient, public events: Events, public settingsProvider:SettingsProvider) {
