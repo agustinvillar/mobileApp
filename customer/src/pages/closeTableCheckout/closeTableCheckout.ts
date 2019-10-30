@@ -119,7 +119,7 @@ export class CloseTableCheckoutPage {
   }
 
   feedback(store){
-    this.nav.setRoot(ReviewStorePage, {store: store});
+    this.nav.push(ReviewStorePage, {store: store});
   }
 
   showDetail(){
@@ -208,7 +208,7 @@ export class CloseTableCheckoutPage {
             // (this.userProvider.update(this.user));
         })
         .then((res) => {
-            (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+            (this.nav.push(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
         })
         .catch((err) => {
             console.log(err.message); // something bad happened
@@ -222,7 +222,7 @@ export class CloseTableCheckoutPage {
   }
 
   backToStart(){
-    this.nav.setRoot(HomePage);
+    this.nav.push(HomePage);
   }
 
   presentPaymentConfirmation(){
@@ -280,7 +280,7 @@ export class CloseTableCheckoutPage {
                    showConfirmButton: false,
                    timer: 900
             });
-            (this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+            (this.nav.push(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
             this.loading.dismiss();
             return json;
           }else{

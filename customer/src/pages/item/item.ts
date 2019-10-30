@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams } from 'ionic-angular';
+import { NavController, AlertController, NavParams, Platform } from 'ionic-angular';
 import { CartPage } from "../cart/cart";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
@@ -21,6 +21,7 @@ declare let swal: any;
 export class ItemPage {
   item: Item;
   size: number;
+  enteredSwal: boolean = false;
   store: Store;
   categoryPicture: any;
   isTakeAway:any;
@@ -43,7 +44,7 @@ export class ItemPage {
   };
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-              public cartProvider: CartProvider,private selector: WheelSelector) {
+              public cartProvider: CartProvider,private selector: WheelSelector, public platform: Platform) {
     this.item = navParams.get('item');
     console.log(this.item);
     this.store = navParams.get('store');
@@ -66,6 +67,10 @@ export class ItemPage {
 
   // add item to cart
   addCart() {
+    this.platform.registerBackButtonAction(() =>{
+      prompt.dismiss();
+      Swal.close();
+    })
     let prompt = this.alertController.create({
       title: 'Cantidad',
       message: "",
@@ -98,6 +103,7 @@ export class ItemPage {
             // add item to cart
             this.cartProvider.addItem(this.item, parseInt(data.quantity), this.store, size, variations);
             // then alert to user
+            this.enteredSwal = true;
             Swal({
               title: 'Listo!',
               text: "Plato agregado al pedido.",
@@ -106,6 +112,7 @@ export class ItemPage {
               showConfirmButton: true,
               cancelButtonColor: '#4abdac',
               confirmButtonColor: '#f14c13',
+              allowOutsideClick: false,
               cancelButtonText: 'Ver Pedido',
               confirmButtonText: 'Ok',
               buttonsStyling: false,
@@ -134,8 +141,25 @@ export class ItemPage {
       ]
     });
     prompt.present();
+    prompt.onDidDismiss(() =>{
+      if(this.enteredSwal == false){
+        this.platform.registerBackButtonAction(() =>{
+          this.nav.pop();
+        })
+      }
+      if(this.enteredSwal){
+        this.platform.registerBackButtonAction(() =>{
+          Swal.close(() =>{
+            this.platform.registerBackButtonAction(() =>{
+              this.nav.pop();
+            })
+          })
+        })
+      }
+    })
   }
   newAddCart() {
+    
     this.selector.show({
      title: "How Many?",
      items: [
@@ -156,7 +180,7 @@ export class ItemPage {
        // then alert to user
        let alert = this.alertController.create({
          title: 'Listo',
-         message: 'Plato agregado al pedido',
+         message: 'Plato agregado al pedidoxd',
          buttons: [
            {
              text: 'Pedido',
@@ -177,7 +201,6 @@ export class ItemPage {
            }
          ]
        });
-
        alert.present();
      },
      err => console.log('Error: ', err)

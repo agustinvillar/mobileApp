@@ -1,4 +1,5 @@
-<ion-menu [content]="content" >
+<ion-menu [content]="content" persistent="true" id="myMenu" (ionOpen)="menuOpened()" (ionClose)="menuClosed()">
+
 
   <ion-content *ngIf="user && user!=null" class="menu-left">
     <!-- User profile -->
@@ -25,4 +26,4 @@
 
 </ion-menu>
 
-<ion-nav [root]="rootPage" #content swipeBackEnabled="true"></ion-nav>
+<ion-nav [root]="rootPage" #content swipeBackEnabled="false"></ion-nav>

@@ -1,6 +1,6 @@
 import { HomePage } from './../home/home';
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, AlertController } from 'ionic-angular';
+import { NavController, NavParams, Events, AlertController, MenuController, LoadingController,  ModalController, Platform } from 'ionic-angular';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -16,6 +16,7 @@ import { TableOpening } from '../../models/tableOpening';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
+import { ModalqrPage } from '../modalqr/modalqr';
 import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 
@@ -28,17 +29,33 @@ export class LandingPage {
   tableOpeningFamily: TableOpeningFamily;
   clickedScanCode = false;
   clickedInputCode = false;
-  blockBook: boolean;
+  blockBook:boolean;
+  barcodeData: any;
+  menuOpened: boolean = false;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, public storeProvider: StoreProvider,
-    public commonCodeProvider: CommonCodeProvider, private barcodeScanner: BarcodeScanner, public alertCtrl: AlertController,
-    public bookingProvider: BookingProvider, private geolocation: Geolocation, private generalProvider: GeneralProvider) {
+    public commonCodeProvider: CommonCodeProvider,public barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,
+    public bookingProvider:BookingProvider,private geolocation: Geolocation, public menuCtrl: MenuController,
+    public loadingCtrl: LoadingController, public modalCtrl: ModalController, public platform: Platform, private generalProvider: GeneralProvider) {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
       this.blockBook = false;
       this.checkBook();
+    });
+    events.subscribe('menu:opened', () =>{
+      platform.registerBackButtonAction(() =>{
+        this.menuCtrl.close().then(() =>{
+          platform.registerBackButtonAction(() =>{
+            this.platform.exitApp();
+          })
+        });
+      });
+    });
+    events.subscribe('menu:closed', () =>{
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
     });
   }
 
@@ -73,44 +90,46 @@ export class LandingPage {
     this.checkBook();
     if (!this.blockBook) {
       this.userProvider.setNavigation(ViewTypes.BOOKING);
-      this.navCtrl.setRoot(HomePage, { viewType: ViewTypes.BOOKING });
+      this.navCtrl.push(HomePage, { viewType: ViewTypes.BOOKING });
     }
   }
   scheduledDish() {
     //Plato programado
     this.userProvider.setNavigation(ViewTypes.BOOKING);
-    this.navCtrl.setRoot(HomePage, { viewType: ViewTypes.SCHEDULE_DISH });
+    this.navCtrl.push(HomePage, { viewType: ViewTypes.SCHEDULE_DISH });
   }
   eatInRestaurant() {
     //Comer en restaurante
     this.checkBook();
     if (!this.blockBook) {
       this.userProvider.setNavigation(ViewTypes.EAT_IN_RESTAURANT);
-      this.navCtrl.setRoot(HomePage, { viewType: ViewTypes.EAT_IN_RESTAURANT });
+      this.navCtrl.push(HomePage, { viewType: ViewTypes.EAT_IN_RESTAURANT });
     }
   }
   takeAway() {
     //Takeaway
     this.userProvider.setNavigation(ViewTypes.TAKE_AWAY);
-    this.navCtrl.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY });
+    this.navCtrl.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
   scanCode() {
     this.events.subscribe('foundTableToOpenQR', (table) => {
+      console.log(table);
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
         if (this.tableOpeningFamily) {
           this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
           this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
-          if (table.isBusy && this.tableOpeningFamily == null) {
-            Swal({
-              type: 'warning',
-              title: 'Mesa Abierta',
-              text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
-              showConfirmButton: true,
-            });
-          }
         }
-        this.openTable(table);
+        if (table.isBusy && this.tableOpeningFamily == null) {
+          Swal({
+            type: 'warning',
+            title: 'Mesa Abierta',
+            text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
+            showConfirmButton: true,
+          });
+        }else{
+          this.openTable(table);
+        }
       } else {
         Swal({
           type: 'warning',
@@ -125,13 +144,19 @@ export class LandingPage {
     });
     Swal({
       title: 'Unirme a una mesa',
-      text: 'Escanea el codigo QR o ingresa el código debajo.',
       html: 'Escanea el codigo QR o ingresa el código debajo ' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Ingresar código' + '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Escanear QR' + '</button><br></div>',
       showCancelButton: false,
       showConfirmButton: false,
     });
+                      this.platform.registerBackButtonAction(() =>{
+          Swal.close(() =>{
+            this.platform.registerBackButtonAction(() =>{
+              this.platform.exitApp();
+            })
+          })
+        })
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", (e: Event) => {
       Swal.close();
@@ -154,7 +179,14 @@ export class LandingPage {
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
       let number: RegExp = /^[0-9]+$/;
-      Swal.close();
+                Swal.close();
+          this.platform.registerBackButtonAction(() =>{
+            alert.dismiss().then(() =>{
+              this.platform.registerBackButtonAction(() =>{
+                this.platform.exitApp();
+              })
+            });
+          })
       let alert = this.alertCtrl.create({
         title: 'Ingresa el Código',
         inputs: [
@@ -197,14 +229,21 @@ export class LandingPage {
                   this.clickedScanCode = false;
                 }
               }
-
             }
           }
-        ]
-      });
-      alert.present();
-    });
-  }
+            ]
+          });
+          alert.present().then(() => {
+            setTimeout(() => {
+              const firstInput: any = document.querySelector('ion-alert input');
+              firstInput.focus();
+            }, 200)
+            return;
+          });
+        });
+    }
+    
+    
   openTable(table) {
     let store: any;
     this.storeProvider.get(table.storeId).take(1).subscribe(store => {
@@ -235,12 +274,12 @@ export class LandingPage {
                     .then((res) => {
                       this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
                     }).then((res) => {
-                      this.navCtrl.setRoot(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
+                      this.navCtrl.push(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
                     })
                     .catch((err) => {
                       console.log(err.message);
-                    });
                 });
+              });
               } else {
                 this.navCtrl.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
               }
@@ -270,6 +309,18 @@ export class LandingPage {
         }
       });
     });
+  }
+  ionViewDidEnter(){
+    let menu = this.menuCtrl.get('myMenu')
+    menu.swipeEnable(true);
+   }
+  ionViewWillEnter(){
+    let menu = this.menuCtrl.get();
+    menu.swipeEnable(true);
+   this.menuCtrl.enable(true);
+   this.platform.registerBackButtonAction(() =>{
+       this.platform.exitApp();
+   })
   }
 
   getIfOpen(store, time) {

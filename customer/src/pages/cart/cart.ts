@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { NavController, NavParams, MenuController, Platform } from 'ionic-angular';
 import { CheckoutPage } from "../checkout/checkout";
 import { CheckoutTAPage } from "../checkoutTA/checkoutTA";
 import { Cart } from "../../models/cart";
@@ -27,7 +27,7 @@ export class CartPage {
   bookingRef: string;
 
   constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
-    public navParams: NavParams) {
+    public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.store = this.navParams.get('store');
@@ -36,11 +36,17 @@ export class CartPage {
     if (!this.isTakeAway){
       this.currentTableOpening = tableProvider.getCurrentTableOpening();
     }
+    menuCtrl.enable(false);
   }
 
   // plus quantity
   addQty(item) {
     this.cartProvider.addQty(item.id, 1, item.variations, item.size);
+  }
+  ionViewWillEnter(){
+    this.platform.registerBackButtonAction(() =>{
+      this.nav.pop();
+    })
   }
 
   // minus quantity

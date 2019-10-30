@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, Events, ModalController } from 'ionic-angular';
+import { Navbar, Events, ModalController, MenuController } from 'ionic-angular';
 import { NavController, NavParams, AlertController, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
@@ -36,7 +36,8 @@ export class AboutPage {
   isOpen: boolean = true;
   today: string;
   canIopen: boolean = false;
-  hideElLugar: boolean = true;
+  alertPresented: any;
+  hideElLugar : boolean = true;
   hideFoods: boolean = true;
   hideServices: boolean = true;
 
@@ -53,22 +54,74 @@ export class AboutPage {
     public alertCtrl: AlertController, private geolocation: Geolocation,
     public cartProvider: CartProvider, public userProvider: UserProvider
     , public commonCodeProvider: CommonCodeProvider, private events: Events, public modalCtrl: ModalController
-    , public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
-    this.store = this.navParams.get('store');
-    this.today = moment(moment.now()).format("DD [de] MMM");
-    this.events.subscribe("restoUpdate", (res) => {
-      if (res.id == this.store.id) {
-        this.store = res;
-        this.storeChecks();
-        this.checkIfItsEditing(this.store);
-      }
-    });
-    this.applyNavigation();
-    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
-    this.user = this.navParams.get('user');
-    if (this.user == null || this.user == undefined) {
+    , public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
+      this.alertPresented = false;
+      this.store = this.navParams.get('store');
+      this.today = moment(moment.now()).format("DD [de] MMM");
+      this.events.subscribe("restoUpdate", (res)=> {
+        if(res.id == this.store.id){
+          this.store = res; 
+          this.storeChecks();
+          this.checkIfItsEditing(this.store);
+        }
+      });
+      this.applyNavigation();
+
+      this.user = this.navParams.get('user');
+      if (this.user == null || this.user == undefined){
       this.user = userProvider.getCurrentUser();
+      }
+      this.cart = this.cartProvider.get();
+      this.storeChecks();
+      platform.registerBackButtonAction(() =>{
+        let view = this.nav.getActive();
+        if(view.component.name == "AboutPage"){
+          if(this.navCtrl.canGoBack()) {
+            if (this.cart.total > 0)
+            {
+              let alert = this.alertCtrl.create({
+                enableBackdropDismiss: false,
+                title: 'Atención',
+                message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
+                buttons: [
+                  {
+                    text: 'Cancelar',
+                    handler: data => {
+                    }
+                  },
+                  {
+                    text: 'Salir',
+                    handler: data => {
+                      this.cartProvider.emptyCart();
+                      this.nav.pop();
+                    }
+                  }
+                ]
+              });
+              return alert.present();
+            }
+            else{
+              this.nav.pop();
+            }
+          }
+          else{
+            platform.exitApp();
+          }
+        }
+      });
     }
+    
+    ionViewDidLeave(){
+      this.events.unsubscribe("restoUpdate");
+      this.platform.registerBackButtonAction(() =>{
+        if(this.navCtrl.canGoBack()) {
+          this.navCtrl.pop();
+        }
+        else{
+          this.platform.exitApp();
+        }
+      });
+    
     this.cart = this.cartProvider.get();
     this.storeChecks();
   }
@@ -91,6 +144,61 @@ export class AboutPage {
         break;
       }
     }
+  }
+    ionViewWillEnter(){
+      this.platform.registerBackButtonAction(() =>{
+        let view = this.nav.getActive();
+        if(view.component.name == "AboutPage"){
+          if(this.navCtrl.canGoBack()) {
+            if (this.cart.total > 0)
+            {
+              if(this.alertPresented == false){
+                this.alertPresented = true;
+                let alert = this.alertCtrl.create({
+                  enableBackdropDismiss: false,
+                  title: 'Atención',
+                  message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
+                  buttons: [
+                    {
+                      text: 'Cancelar',
+                      handler: data => {
+                        this.alertPresented = false;
+                        this.platform.registerBackButtonAction(() =>{
+                          this.cartProvider.emptyCart();
+                          this.nav.pop();
+                        })
+                      }
+                    },
+                    {
+                      text: 'Salir',
+                      handler: data => {
+                        this.cartProvider.emptyCart();
+                        this.nav.pop();
+                        this.alertPresented = false;
+                      }
+                    }
+                  ]
+                });
+                return alert.present().then(() =>{
+                  this.platform.registerBackButtonAction(() =>{
+                    alert.dismiss();
+                    alert.onDidDismiss(() =>{
+                      this.platform.registerBackButtonAction(() =>{
+                        this.cartProvider.emptyCart();
+                        this.nav.pop();
+                      });
+                    });
+                  });
+                });
+              }
+              }
+            else{
+              this.nav.pop();
+            }
+          }
+        }
+      });
+      this.menuCtrl.enable(false);
   }
 
   storeChecks() {
@@ -126,6 +234,7 @@ export class AboutPage {
   }
 
 
+
   checkStoreHasAvailability() {
     if (this.store.tables) {
       for (let table of this.store.tables) {
@@ -157,6 +266,7 @@ export class AboutPage {
     this.navBar.backButtonClick = (e: UIEvent) => {
       if (this.cart.total > 0) {
         let alert = this.alertCtrl.create({
+          enableBackdropDismiss: false,
           title: 'Atención',
           message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
           buttons: [

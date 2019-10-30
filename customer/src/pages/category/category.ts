@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController } from 'ionic-angular';
+import { NavController, NavParams, AlertController, Platform } from 'ionic-angular';
 import { ItemPage } from "../item/item";
 import { CartPage } from "../cart/cart";
 import { Item } from "../../models/item";
@@ -31,7 +31,7 @@ export class CategoryPage {
   tableOpeningFamily: TableOpeningFamily;
 
   constructor(public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider, 
-    public alertController: AlertController, public tableProvider: TableProvider) {
+    public alertController: AlertController, public tableProvider: TableProvider, public platform: Platform) {
 
     this.category = navParams.get('category');
     this.store = navParams.get('store');
@@ -86,4 +86,9 @@ export class CategoryPage {
     confirmButtonColor: '#f14c13',
   });
 }
+  ionViewWillEnter(){
+    this.platform.registerBackButtonAction(() =>{
+      this.nav.pop();
+    })
+  }
 }

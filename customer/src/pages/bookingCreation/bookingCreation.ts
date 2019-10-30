@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, LoadingController, Events } from 'ionic-angular';
+import { NavController, NavParams, AlertController, LoadingController, Events, Platform } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
@@ -59,7 +59,7 @@ export class BookingCreationPage {
   constructor(public afs: AngularFirestore, public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
     public bookingsProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, private events: Events,
-    private generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
+    public platform: Platform, private generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
 
     this.store = this.navParams.get('store');
     console.log("the store is", this.store);
@@ -131,12 +131,15 @@ export class BookingCreationPage {
         confirmButtonColor: '#4abdac',
         confirmButtonText: 'Ok',
       });
-      this.nav.setRoot(HomePage);
+      this.nav.push(HomePage);
     }
   }
 
   openCalendar() {
     this.calculateOpenDays(this.store);
+    this.platform.registerBackButtonAction(() =>{
+      myCalendar.dismiss();
+    })
     const options: CalendarModalOptions = {
       monthFormat: 'MMM YYYY',
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
@@ -167,6 +170,9 @@ export class BookingCreationPage {
         this.hourText = "Seleccione un día para ver horarios";
       }
 
+      this.platform.registerBackButtonAction(() =>{
+        this.nav.pop(); 
+      })
     });
   }
 
@@ -322,14 +328,28 @@ export class BookingCreationPage {
 
   checkBeforeSaveBooking() {
     if (this.selectedDate == null) {
+      this.platform.registerBackButtonAction(() =>{
+        alert.dismiss();
+      })
       let alert = this.alertCtrl.create({
         title: 'Día',
         message: 'Elija un día por favor',
         buttons: ['OK']
       });
+      alert.onDidDismiss(() =>{
+        this.platform.registerBackButtonAction(() =>{
+          this.nav.pop();
+        })
+      })
       return alert.present();
     }
-
+    this.platform.registerBackButtonAction(() =>{
+      Swal.close(() =>{
+        this.platform.registerBackButtonAction(() =>{
+          this.nav.pop();
+        })
+      });
+    });
     Swal({
       title: 'Confirmar Reserva?',
       //  html: "",
@@ -381,6 +401,7 @@ export class BookingCreationPage {
               this.bookingsProvider.bookingTransactionSingle(this.store, time, cal2[0].id, cal, cal2[0], miss, true).then(res => {
                 this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
                   '').then((x) => {
+
                     loading.dismiss();
                     Swal({
                       type: 'success',
@@ -388,7 +409,7 @@ export class BookingCreationPage {
                       showConfirmButton: false,
                       timer: 1200
                     });
-                    this.nav.setRoot(BookingCreationLandingPage, { store: this.store, bookingRef: x });
+                    this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x });
                   }, err => {
                     //HACER ROLLBACK
                     loading.dismiss();
@@ -443,7 +464,7 @@ export class BookingCreationPage {
                     showConfirmButton: false,
                     timer: 1200
                   });
-                  this.nav.setRoot(BookingCreationLandingPage, { store: this.store, bookingRef: x });
+                  this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x });
                 }, (x) => {
                   loading.dismiss();
                   Swal({

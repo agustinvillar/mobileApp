@@ -83,7 +83,7 @@ export class PayTACheckoutPage {
   }
 
   feedback(store){
-    this.nav.setRoot(ReviewStorePage, {store: store});
+    this.nav.push(ReviewStorePage, {store: store});
   }
 
   showDetail(){
@@ -141,12 +141,12 @@ export class PayTACheckoutPage {
       this.userProvider.update(this.user)
      // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
      //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
-      this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY });
+      this.nav.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
     });
   }
 
   backToStart(){
-    this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY });
+    this.nav.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
 
   presentPaymentConfirmation(){

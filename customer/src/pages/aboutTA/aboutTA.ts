@@ -89,7 +89,7 @@ export class AboutTAPage {
         confirmButtonColor: '#4abdac',
         confirmButtonText: 'Ok',
       });
-      this.nav.setRoot(HomePage);
+        this.nav.push(HomePage);
     }
   }
 

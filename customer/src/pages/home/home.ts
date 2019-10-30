@@ -1,6 +1,6 @@
 import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController, NavParams, MenuController, Item, registerModeConfigs } from 'ionic-angular';
+import { NavController, ModalController, LoadingController, AlertController, NavParams, MenuController, Item, Platform, registerModeConfigs } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -36,9 +36,10 @@ import { ModalOrderPage } from '../modal-order/modal-order';
 import { ItemProvider } from '../../providers/item/item';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Bookings } from '../../models/bookings';
+import { ModalqrPage } from '../modalqr/modalqr';
+import { LandingPage } from '../landing/landing';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
-
 
 @Component({
   selector: 'page-home',
@@ -143,6 +144,7 @@ export class HomePage {
   promotionfilterButtonColor: string = '#ffa07a';
   promotionfilterButtonTextColor: string = '#ffffff';
   restaurantfilterButtonColor: string = '#ffa07a';
+  barcodeData: any;
   restaurantfilterButtonTextColor: string = '#ffffff';
   noStoresInList: boolean = false;
   viewType: ViewTypes;
@@ -160,11 +162,28 @@ export class HomePage {
     private barcodeScanner: BarcodeScanner, public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public takeAwayProvider: TakeAwayOpeningProvider,
     public orderProvider: OrderProvider, public afs: AngularFirestore, public menuCtrl: MenuController,
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
-    public settingsProvider:SettingsProvider) {
+    public settingsProvider:SettingsProvider, public platform: Platform, public navCtrl: NavController) {
     let loading = this.loadingCtrl.create({
       content: 'Cargando restaurantes ...'
     });
     loading.present();
+    platform.registerBackButtonAction(() =>{
+        this.navCtrl.setRoot(LandingPage);
+    });
+    events.subscribe('menu:closed', () =>{
+      platform.registerBackButtonAction(() =>{
+        this.navCtrl.pop();
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+    events.subscribe('menu:opened', () =>{
+      platform.registerBackButtonAction(() =>{
+        this.menuCtrl.close();
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
     this.today = moment(moment.now()).format("DD [de] MMM");
 
     this.viewType = this.userProvider.getNavigation();
@@ -202,7 +221,6 @@ export class HomePage {
         this.applyFilters();
     });
   }
-
   applyNavigation() {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
@@ -219,7 +237,11 @@ export class HomePage {
       }
     }
   }
-
+  ionViewDidEnter(){
+    this.menuCtrl.enable(true);
+    let menu = this.menuCtrl.get('myMenu')
+    menu.swipeEnable(true);
+   }
   openTable(table) {
     let store: any;
     let subs = this.storeProvider.get(table.storeId).subscribe(store => {
@@ -248,7 +270,7 @@ export class HomePage {
                   .then((res) => {
                     this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
                   }).then((res) => {
-                    this.nav.setRoot(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
+                    this.nav.push(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
                   })
                   .catch((err) => {
                     console.log(err.message);
@@ -1027,16 +1049,17 @@ export class HomePage {
         if (this.tableOpeningFamily) {
           this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
           this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
-          if (table.isBusy && this.tableOpeningFamily == null) {
-            Swal({
-              type: 'warning',
-              title: 'Mesa Abierta',
-              text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
-              showConfirmButton: true,
-            });
-          }
         }
-        this.openTable(table);
+        if (table.isBusy && this.tableOpeningFamily == null) {
+          Swal({
+            type: 'warning',
+            title: 'Mesa Abierta',
+            text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
+            showConfirmButton: true,
+          });
+        }else{
+          this.openTable(table);
+        }
       } else {
         Swal({
           type: 'warning',
@@ -1044,75 +1067,100 @@ export class HomePage {
           text: 'Vuelve a intentarlo o espera unos segundos.',
           showConfirmButton: true,
         });
+        this.platform.registerBackButtonAction(() =>{
+          this.nav.setRoot(LandingPage);
+        });
       }
       this.clickedScanCode = false;
       this.clickedInputCode = false;
       this.events.unsubscribe('foundTableToOpenQR');
     });
-
     Swal({
       title: 'Unirme a una mesa',
       text: 'Escanea el codigo QR o ingresa el código debajo.',
-      html: 'Escanea el codigo QR o ingresa el código debajo ' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Ingresar código' + '</button>' +
-        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Escanear QR' + '</button><br></div>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnGiveOptionsOk");
-    btn.addEventListener("click", (e: Event) => {
-      Swal.close();
-      if (!this.clickedScanCode) {
-        this.clickedScanCode = true;
-      }
-      this.barcodeScanner.scan().then(barcodeData => {
-        if (barcodeData.text) {
-          this.tableProvider.getTableByQRCode(barcodeData.text);
-        } else {
-          Swal({
-            type: 'warning',
-            title: '¡Código Inválido!',
-            text: 'Intenta nuevamente.',
-            showConfirmButton: true,
-          });
-        }
-      });
-    });
-    let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", (e: Event) => {
-      Swal.close();
-      let alert = this.alertCtrl.create({
-        title: 'Ingresa el Código',
-        inputs: [
-          {
-            name: 'Codigo',
-            placeholder: 'codigo'
+      html: 'Escanea el codigo QR o ingresa el código debajo '+
+      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Ingresar código' + '</button>' +
+      '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Escanear QR' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        this.platform.registerBackButtonAction(() =>{
+          Swal.close(() =>{
+            this.platform.registerBackButtonAction(() =>{
+              this.nav.pop();
+            })
+          })
+        })
+        let btn = document.getElementById("btnGiveOptionsOk");
+        btn.addEventListener("click", (e:Event) => {
+          if(!this.clickedScanCode){
+            this.clickedScanCode = true;
           }
-        ],
-        buttons: [
-          {
-            text: 'Cancelar',
-            role: 'cancel',
-            handler: data => {
-              this.clickedScanCode = false;
-              this.clickedInputCode = false;
-            }
-          },
-          {
-            text: 'Ingresar',
-            handler: data => {
-              if (!this.clickedInputCode) {
-                this.clickedInputCode = true;
-                this.tableProvider.getTableByShortCode(data.Codigo);
-                this.clickedScanCode = false;
+            let modal = this.modalCtrl.create(ModalqrPage);
+            modal.onDidDismiss((data: any) =>{
+              this.barcodeData = data.barcodeData;
+              console.log('text', this.barcodeData.text);
+              if(this.barcodeData.text){
+                this.tableProvider.getTableByQRCode(this.barcodeData.text);
               }
-            }
-          }
-        ]
-      });
-      alert.present();
-
-    });
+              if(this.barcodeData.text == ""){
+                this.platform.registerBackButtonAction(() =>{
+                  this.nav.setRoot(LandingPage);
+                });
+              }
+            });
+            modal.present();
+          Swal.close();
+        });
+        let btn2 = document.getElementById("btnGiveOptionsCancel");
+        btn2.addEventListener("click", (e:Event) => {
+          Swal.close();
+          this.platform.registerBackButtonAction(() =>{
+            alert.dismiss();
+          })
+          let alert = this.alertCtrl.create({
+            title: 'Ingresa el Código',
+            inputs: [
+              {
+                name: 'Codigo',
+                placeholder: 'codigo'
+              }
+            ],
+            buttons: [
+              {
+                text: 'Cancelar',
+                role: 'cancel',
+                handler: data => {
+                  this.clickedScanCode = false;
+                  this.clickedInputCode = false;
+                }
+              },
+              {
+                text: 'Ingresar',
+                handler: data => {
+                  if(!this.clickedInputCode){
+                    this.clickedInputCode = true;
+                    this.tableProvider.getTableByShortCode(data.Codigo);
+                    this.clickedScanCode = false;
+                  }
+                
+                }
+              }
+            ]
+          });
+          alert.present().then(() => {
+            setTimeout(() => {
+              const firstInput: any = document.querySelector('ion-alert input');
+              firstInput.focus();
+            }, 200)
+            return;
+          });;
+          alert.onDidDismiss(() =>{
+            this.platform.registerBackButtonAction(() =>{
+                this.nav.pop();
+            })
+          })
+        });
   }
   getCurrentOrder2() {
     this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot => {

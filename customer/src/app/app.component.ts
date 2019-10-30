@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController, Menu, Nav } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -54,10 +54,12 @@ import { Diagnostic } from 'ionic-native';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 
 // end import pages
+
 @Component({
   templateUrl: './app.html',
   queries: {
-    nav: new ViewChild('content')
+    nav: new ViewChild('content'),
+    navCtrl: new ViewChild(Nav)
   }
 })
 export class MyApp {
@@ -65,6 +67,7 @@ export class MyApp {
   user: any;
   showSplash = true;
   nav: any;
+  navCtrl: any;
   notiSubcriber: any;
   isShowing: boolean;
   public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
@@ -136,6 +139,7 @@ export class MyApp {
     public storeProvider: StoreProvider, private geolocation: Geolocation,
     public modalCtrl: ModalController) {
     platform.ready().then(() => {
+      this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
       statusBar.styleDefault();
       let splash = modalCtrl.create(SplashPage);
@@ -243,9 +247,21 @@ export class MyApp {
       this.user = userphoto
     });
   }
+
+  menuClosed(){
+    this.events.publish('menu:closed', '');
+  }
+  menuOpened(){
+    this.events.publish('menu:opened', '');
+  }
+
   ionViewWillEnter() {
     this.menuCtrl.swipeEnable(true);
   }
+  ionViewDidEnter(){
+    let menu = this.menuCtrl.get('myMenu')
+    menu.swipeEnable(true);
+   }
   checkLocationPermission(){
     if(this.platform.is('android') || this.platform.is('ios')){
       let errorcallBack = (e) => console.log('error',e);
@@ -406,11 +422,11 @@ export class MyApp {
                 let subs= this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe( st => {
                   subs.unsubscribe();
                   let store = st;
-                  this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                  this.nav.push(CloseTablePage, { store: store, tableOpening: null, consumption: false })
                 })
               }
             });
-            this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
+            this.nav.push(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
           }
         });
       }else{
@@ -549,14 +565,14 @@ export class MyApp {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
     if(!(page.title=="Inicio" && this.tableProvider.getCurrentTableOpeningFamily())){
-      this.nav.setRoot(page.component);
+      this.nav.push(page.component);
     }else{
       this.checkTableOpeningFamily();
     }
   }
 
   viewAccount() {
-    this.nav.setRoot(SettingPage);
+    this.nav.push(SettingPage);
   }
 
   // logout

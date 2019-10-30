@@ -220,7 +220,7 @@ export class StoreProvider {
         return table;
       }
     }
-    return null;
+   return null;
   }
 
   update(store: Store) {
