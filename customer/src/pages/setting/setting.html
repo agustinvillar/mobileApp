@@ -21,15 +21,14 @@
     <ion-grid>
       <ion-row>
         <ion-col col-4 text-center>
-          <img class="profile-picture circle" src="{{ user?.photoUrl }}" (click)="chooseFile()">
+          <img class="profile-picture circle" src="{{ user?.photoUrl }}" (click)="chooseFileUserPhoto()">
           <form ngNoForm>
-            <input id="avatar" name="file" type="file" accept=".jpg, .png, .gif" (change)="upload()">
+            <input id="avatar" name="file" type="file" (change)="uploadUserPhoto()">
           </form>
           <span class = "text-orderSm" ion-text color="light">Click para cambiar imagen</span>
         </ion-col>
         <ion-col width-66>
           <h4 padding no-margin ion-text color="green">Hola {{ user?.name }}!</h4>
-
         </ion-col>
       </ion-row>
     </ion-grid>

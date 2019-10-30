@@ -116,8 +116,9 @@ export class SettingPage {
     btn2.addEventListener("click", (e:Event) => Swal.close());
     })
   }
-  // choose file for upload
-  chooseFile() {
+
+  chooseFileUserPhoto() {
+    debugger;
     document.getElementById('avatar').click();
   }
 
@@ -125,38 +126,32 @@ export class SettingPage {
    this.nav.push(ModalReceiptsPage);
   }
 
-  // upload thumb for item
-  upload() {
-    // Create a root reference
+  uploadUserPhoto() {
+    debugger;
     let storageRef = firebase.storage().ref();
-    let loading = this.loadingCtrl.create({
-      content: 'Espera por favor...'
-    })
-    loading.present();
-    for (let selectedFile of [(<HTMLInputElement>document.getElementById('avatar')).files[0]]) {
-      if(selectedFile.name.endsWith(".jpg") || (selectedFile.name.endsWith(".png")) || (selectedFile.name.endsWith(".jpeg"))){
-      let path = '/users/' + Date.now() + `${selectedFile.name}`;
-      let iRef = storageRef.child(path);
-      iRef.put(selectedFile).then((snapshot) => {
-        loading.dismiss();
-        this.user.photoUrl = snapshot.downloadURL;
-    });
-  }
-    else{
-      loading.dismiss();
+    let file: File = (<HTMLInputElement>document.getElementById('avatar')).files[0];
+    let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
+    if(!supported.some(t => t == file.type.trim().toLocaleLowerCase())){
       Swal({
-        title: '<strong>Archivo no Permitido</strong>',
         type: 'error',
-        html:'El tipo de archivo seleccionado debe ser JPG o PNG'+
-        '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        title: 'Error',
+        html: 'La imagen sólo puede ser del tipo JPEG,  JPG o PNG' + 
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
         showCancelButton: false,
         showConfirmButton: false,
       });
-      let btn = document.getElementById("btnAccept");
-      btn.addEventListener("click", (e:Event) => {
+      let btn = document.getElementById("btnGiveOptionsAccept");
+      btn.addEventListener("click", (e: Event) => {
         Swal.close();
-      });
+      })
     }
-  }
+
+    for(let selectedFile of [(<HTMLInputElement>document.getElementById('avatar')).files[0]]) {
+      let path = `/images/${selectedFile.name}`;
+      let iRef = storageRef.child(path);
+      iRef.put(selectedFile).then((snapshot) =>{
+        this.user.photoUrl = snapshot.downloadURL;
+      })
+    }
  }
 }
