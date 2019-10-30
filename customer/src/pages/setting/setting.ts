@@ -118,7 +118,6 @@ export class SettingPage {
   }
 
   chooseFileUserPhoto() {
-    debugger;
     document.getElementById('avatar').click();
   }
 
@@ -127,7 +126,6 @@ export class SettingPage {
   }
 
   uploadUserPhoto() {
-    debugger;
     let storageRef = firebase.storage().ref();
     let file: File = (<HTMLInputElement>document.getElementById('avatar')).files[0];
     let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
