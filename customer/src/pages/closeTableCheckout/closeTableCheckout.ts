@@ -204,7 +204,11 @@ export class CloseTableCheckoutPage {
   }
 
   payWithCash() {
-    this.closeTableAndGoHome();
+    this.paymentProvider.payTableOpening(this.tableOpening.id, this.store.id, undefined, this.tableOpening.offerCupon, this.propina, undefined, this.user.email, 1, false).then(response => {
+      this.closeTableAndGoHome();
+    }).catch(error => {
+      Swal('Error', 'Ocurrió un error, por favor intentelo nuevamente.', 'error');
+    });
   }
 
   payWithCreditCard() {

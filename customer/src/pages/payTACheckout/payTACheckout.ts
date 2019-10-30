@@ -114,14 +114,24 @@ export class PayTACheckoutPage {
     this.takeAwayOpening.storeLogoImage = this.store.logoImage;
 
     if (this.payMethod == 'efectivo') {
-      this.completeTakeAway();
+      this.payWithCash();
     } else if (this.payMethod == 'card') {
       this.payWithCard();
     }
 
   }
 
+  payWithCash() {
+    this.paymentProvider.payTakeAwayOpening(this.takeAwayOpening, this.store.id, undefined, undefined, this.user.email, 1, false).then(paymentId => {
+      this.completeTakeAway(paymentId);
+    }).catch(error => {
+      Swal('Ocurrió un error', 'No se pudo confirmar el Take Away por favor intentelo nuevamente.', 'error');
+    });
+  }
+
   payWithCard() {
+    console.log(this.takeAwayOpening);
+
     const modal = this.modalCtrl.create(TokenizeCardPage,
       {
         takeAwayOpening: this.takeAwayOpening,

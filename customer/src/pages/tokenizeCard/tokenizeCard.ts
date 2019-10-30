@@ -266,7 +266,7 @@ export class TokenizeCardPage {
             this.paymentProvider.payTableOpening(this.tableOpeningId, this.store.id,
               response.id, this.offerCupon,
               this.propina, this.payment_method,
-              this.user.email, this.cuotas).then(paymentResponse => {
+              this.user.email, this.cuotas, true).then(paymentResponse => {
                 loading.dismiss();
                 this.viewCtrl.dismiss({ Payment: true });
               }).catch(error => {
@@ -276,7 +276,7 @@ export class TokenizeCardPage {
           }
           else if (this.type === Action.PAY_TAKEAWAY) {
             this.paymentProvider.payTakeAwayOpening(this.takeAwayOpening, this.store.id, response.id,
-              this.payment_method, this.user.email, this.cuotas).then(paymentResponse => {
+              this.payment_method, this.user.email, this.cuotas, true).then(paymentResponse => {
                 loading.dismiss();
                 this.viewCtrl.dismiss({ Payment: true, PaymentId: paymentResponse }); //Cuando es TakeAway, retorna el id del pago.
               }).catch(error => {

@@ -82,7 +82,7 @@ export class PaymentProvider {
     });
   }
 
-  payTakeAwayOpening(takeAwayOpening, storeId, cardToken, paymentMethod, email, cuotas) {
+  payTakeAwayOpening(takeAwayOpening, storeId, cardToken, paymentMethod, email, cuotas, isCreditCard) {
     return new Promise((resolve, reject) => {
       const body = {
         TakeAwayOpening: takeAwayOpening,
@@ -91,7 +91,8 @@ export class PaymentProvider {
         StoreId: storeId,
         PaymentMethod: paymentMethod,
         Cuotas: cuotas,
-        TakeAwayJson: JSON.stringify(takeAwayOpening)
+        TakeAwayJson: JSON.stringify(takeAwayOpening),
+        Tipo: isCreditCard ? 1 : 0
       };
       const url = API_URL + 'api/Payments/TakeAway';
 
@@ -110,7 +111,7 @@ export class PaymentProvider {
     });
   }
 
-  payTableOpening(tableOpeningId, storeId, cardToken, cupon, propina, paymentMethod, email, cuotas) {
+  payTableOpening(tableOpeningId, storeId, cardToken, cupon, propina, paymentMethod, email, cuotas, isCreditCard) {
     return new Promise((resolve, reject) => {
       const body = {
         TableOpeningId: tableOpeningId,
@@ -120,7 +121,8 @@ export class PaymentProvider {
         Cupon: cupon,
         PorcentajePropina: propina,
         PaymentMethod: paymentMethod,
-        Cuotas: cuotas
+        Cuotas: cuotas,
+        Tipo: isCreditCard ? 1 : 0
       };
       const url = API_URL + 'api/Payments/TableOpening';
 
