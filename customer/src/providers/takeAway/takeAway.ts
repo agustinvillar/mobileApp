@@ -41,16 +41,13 @@ export class TakeAwayOpeningProvider {
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
     return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
       .then(docRef => {
-        this.generalProvider.getServerTime().then(time => {
-          let now = moment(time, 'YYYY-MM-DD HH:mm');
-          let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-          takeAwayOpening.createdAt = createdAt;
-          takeAwayOpening.id = docRef.id;
-          data = JSON.parse(JSON.stringify(takeAwayOpening));
-          this.afs.doc('takeAwayOpenings/' + docRef.id).update(data);
-        });
+        let now = this.generalProvider.getCalculatedTime();
+        let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+        takeAwayOpening.createdAt = createdAt;
+        takeAwayOpening.id = docRef.id;
+        data = JSON.parse(JSON.stringify(takeAwayOpening));
+        this.afs.doc('takeAwayOpenings/' + docRef.id).update(data);
       });
-    // return takeAwayOpening;
   }
 
   allTheOpenings() {

@@ -54,20 +54,18 @@ export class AboutTAPage {
   }
 
   storeChecks() {
-    this.generalProvider.getServerTime().then(time => {
       this.checkIfItsEditing(this.store);
-      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes, time);
+      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes);
       if (this.store.secondShift) {
-        this.isOpen = this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses, time);
+        this.isOpen = this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses);
       }
-    });
   }
 
   ionViewDidLoad() {
     this.initializeMap();
   }
 
-  storeIsOpen(open, close, time) {
+  storeIsOpen(open, close) {
     if (this.store.open24Hours) {
       this.isOpen = true;
       this.openText = "24 horas";
@@ -78,7 +76,7 @@ export class AboutTAPage {
         this.openText = this.store.open + "h a " + this.store.closes + "h";
       }
     }
-    return this.commonCodeProvider.storeIsOpen(open, close, this.store, time);
+    return this.commonCodeProvider.storeIsOpen(open, close, this.store);
   }
   checkIfItsEditing(store) {
     if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto)  || !store.inProduction || store.isBlocked) {

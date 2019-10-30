@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
-import moment from 'moment';
+import moment, { Moment } from 'moment';
 import firebase from 'firebase';
 import { Events } from 'ionic-angular';
+import { interval } from 'rxjs/observable/interval'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SettingsProvider } from '../../settings/settings';
+import 'moment-timezone';
 /*
   Generated class for the ChatProvider provider.
 
@@ -14,15 +16,33 @@ import { SettingsProvider } from '../../settings/settings';
 export class GeneralProvider {
   private testingEnvironment;
   private dontShowServerDate = false;
+  private calculatedTime: Moment;
+  private serverTime:string;
+  private offSet:number = 0;
 
 
   constructor(private http: HttpClient, public events: Events, public settingsProvider:SettingsProvider) {
     this.testingEnvironment= this.settingsProvider.getTestingEnvironment();
+    try{
+      this.getServerTime().then(time => {
+        this.serverTime = time;
+        interval(1000).subscribe(x => {
+          this.offSet++;
+          events.publish("gotServerTime");
+        });
+      }, err => {
+        console.log("never got time");
+      });
+    }catch(err){
+      console.log("never got time");
+    }
   }
 
+  init(){
+
+  }
 
   getServerIncremental() {
- 
       return new Promise<any>((resolve, reject) => {
         if(this.testingEnvironment && this.dontShowServerDate){
           resolve(Date.now);
@@ -34,6 +54,10 @@ export class GeneralProvider {
         });
       }
       });
+  }
+
+  getCalculatedTime(){
+    return moment(this.serverTime, 'YYYY-MM-DD HH:mm:ss').add(this.offSet, 'seconds');
   }
 
   getServerTime() {

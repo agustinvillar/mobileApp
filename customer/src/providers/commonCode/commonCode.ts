@@ -14,8 +14,8 @@ export class CommonCodeProvider {
     return string.charAt(0).toUpperCase() + string.slice(1);
   }
 
-  checkIfTodayIsClosedDayCalendar(store, time) {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
+  checkIfTodayIsClosedDayCalendar(store) {
+      let now = this.generalProvider.getCalculatedTime();
       let dif;
       if (store.closedDays && store.closedDays.length != 0) {
         for (let mom of store.closedDays) {
@@ -27,15 +27,15 @@ export class CommonCodeProvider {
       return true;
   }
 
-  storeIsOpen(open, closes, store,time) {
-      if (!store.availability || !this.checkIfTodayIsClosedDayCalendar(store, time)) {
+  storeIsOpen(open, closes, store) {
+      if (!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)) {
         return false;
       }
       if (store.open24Hours) {
         return true;
       }
       if (open && closes) {
-          let now = moment(time, 'YYYY-MM-DD HH:mm');
+          let now = this.generalProvider.getCalculatedTime();
           let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
           let beginningTime = moment(open, "HH:mm");
           let endTime = moment(closes, "HH:mm");
@@ -48,9 +48,9 @@ export class CommonCodeProvider {
       return false;
   }
 
-  checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time) {
+  checkifCurrentTimeIsBeforeRestaurantMarginTime(store) {
       if (store.open24Hours) return true;
-      var rightNow = moment(time, 'YYYY-MM-DD HH:mm');
+      var rightNow = this.generalProvider.getCalculatedTime();
       rightNow = moment(rightNow, "HH:mm");
       var endTime = moment(store.closes, "hh:mm");
       var startTime = moment(store.open, "hh:mm");

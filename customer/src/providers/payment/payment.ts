@@ -31,69 +31,63 @@ export class PaymentProvider {
     if (debt) {
       tot = debt;
     }
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-      let topening = JSON.parse(JSON.stringify(tableOpening));
-      this.afs.collection<Payment>('payments').add({
-        userId: this.userId,
-        user: user,
-        tableOpening: topening,
-        mailSended: false,
-        status: "Confirmed",
-        totalToPay: tot,
-        payMethod: tableOpening.payMethod,
-        paymentDate: createdAt,
-        rut: rut,
-        type: "tableOpening"
-      })
-        .catch((err) => {
-          console.log(err.message);
-        });
-    });
+    let now = this.generalProvider.getCalculatedTime();
+    let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+    let topening = JSON.parse(JSON.stringify(tableOpening));
+    this.afs.collection<Payment>('payments').add({
+      userId: this.userId,
+      user: user,
+      tableOpening: topening,
+      mailSended: false,
+      status: "Confirmed",
+      totalToPay: tot,
+      payMethod: tableOpening.payMethod,
+      paymentDate: createdAt,
+      rut: rut,
+      type: "tableOpening"
+    })
+      .catch((err) => {
+        console.log(err.message);
+      });
   }
 
   addBookingDebt(user: User, debt: number, bookingId: string, payMethod) {
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-      this.afs.collection<Payment>('payments').add({
-        userId: this.userId,
-        user: user,
-        bookingId: bookingId,
-        mailSended: false,
-        status: "Confirmed",
-        totalToPay: debt,
-        payMethod: payMethod,
-        paymentDate: createdAt,
-        type: "bookingDebt"
-      })
-        .catch((err) => {
-          console.log(err.message);
-        });
-    });
+    let now = this.generalProvider.getCalculatedTime();
+    let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+    this.afs.collection<Payment>('payments').add({
+      userId: this.userId,
+      user: user,
+      bookingId: bookingId,
+      mailSended: false,
+      status: "Confirmed",
+      totalToPay: debt,
+      payMethod: payMethod,
+      paymentDate: createdAt,
+      type: "bookingDebt"
+    })
+      .catch((err) => {
+        console.log(err.message);
+      });
   }
 
   addTA(user: User, taOpening: TakeAwayOpening) {
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-      let topening = JSON.parse(JSON.stringify(taOpening));
-      this.afs.collection<Payment>('payments').add({
-        userId: this.userId,
-        user: user,
-        taOpening: topening,
-        mailSended: false,
-        status: "Confirmed",
-        totalToPay: taOpening.totalToPay,
-        payMethod: taOpening.payMethod,
-        paymentDate: createdAt,
-        type: "takeAway"
-      })
-        .catch((err) => {
-          console.log(err.message);
-        });
-    });
+    let now = this.generalProvider.getCalculatedTime();
+    let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+    let topening = JSON.parse(JSON.stringify(taOpening));
+    this.afs.collection<Payment>('payments').add({
+      userId: this.userId,
+      user: user,
+      taOpening: topening,
+      mailSended: false,
+      status: "Confirmed",
+      totalToPay: taOpening.totalToPay,
+      payMethod: taOpening.payMethod,
+      paymentDate: createdAt,
+      type: "takeAway"
+    })
+      .catch((err) => {
+        console.log(err.message);
+      });
   }
 
   all() {

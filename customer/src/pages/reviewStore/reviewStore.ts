@@ -41,12 +41,10 @@ export class ReviewStorePage {
     public storeProvider: StoreProvider, private generalProvider: GeneralProvider) {
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
-      this.myDate = currentTime;
-      this.freeTables = storeProvider.getFreeTables(this.store);
-    });
+    let now = this.generalProvider.getCalculatedTime();
+    let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    this.myDate = currentTime;
+    this.freeTables = storeProvider.getFreeTables(this.store);
   }
 
   calculateStoreScore() {

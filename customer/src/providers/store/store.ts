@@ -24,53 +24,49 @@ export class StoreProvider {
   storeCollection: Array<Store>;
   currentStore: Store;
   allStores: Array<Store>;
-  testingEnvironment:boolean;
+  testingEnvironment: boolean;
 
   constructor(public afs: AngularFirestore, private events: Events,
-    public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
+    public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
 
     this.items = [
       { title: 'Panta Rei' },
       { title: 'Bar Rodo' }
     ]
-    this.events.subscribe("gotTestingQuestion", ()=> {
+    this.events.subscribe("gotTestingQuestion", () => {
       this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
       this.all().then(stor => {
-        let res:any = stor;
+        let res: any = stor;
         this.storeCollection = res;
-        if(this.testingEnvironment){
+        if (this.testingEnvironment) {
           this.allStores = res.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.testingResto);
-        }else{
+        } else {
           this.allStores = res.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && !s.testingResto);
         }
-        this.generalProvider.getServerTime().then(time => {
-          this.allStores.forEach((value, key) => {
-            this.allStores[key].canIopen = this.getIfOpen(this.allStores[key], time);
-          });
-          this.events.publish("loadedRestos");
+        this.allStores.forEach((value, key) => {
+          this.allStores[key].canIopen = this.getIfOpen(this.allStores[key]);
         });
+        this.events.publish("loadedRestos");
       });
       this.subscribeToLastUpdated().subscribe(snapshot => {
         let restoToAdd = snapshot[0];
         this.addUpdateStoreToMemory(restoToAdd);
-        this.generalProvider.getServerTime().then(time => {
-          restoToAdd.canIopen = this.getIfOpen(restoToAdd, time);
-          this.events.publish("restoLastUpdate", restoToAdd);
-        });
+        restoToAdd.canIopen = this.getIfOpen(restoToAdd);
+        this.events.publish("restoLastUpdate", restoToAdd);
       });
     });
   }
 
-  getIfOpen(store, time) {
+  getIfOpen(store) {
     if (store.open24Hours) {
-      return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
+      return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store);
     } else {
-      let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
+      let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store);
       // let firstShift = this.commonCodeProvider.storeIsOpen(store.open, store.secondCloses, store, time);
       if (store.secondShift) {
-        return canIopen && (this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time) || this.commonCodeProvider.storeIsOpen(store.secondOpen, store.secondCloses, store, time));
+        return canIopen && (this.commonCodeProvider.storeIsOpen(store.open, store.closes, store) || this.commonCodeProvider.storeIsOpen(store.secondOpen, store.secondCloses, store));
       } else {
-        return canIopen && this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
+        return canIopen && this.commonCodeProvider.storeIsOpen(store.open, store.closes, store);
       }
     }
   }
@@ -89,7 +85,7 @@ export class StoreProvider {
       return store.id != storeUpdate.id;
     });
     if (!storeUpdate.isEditing && !storeUpdate.isBlocked && storeUpdate.inProduction) {
-      if((!this.testingEnvironment && !storeUpdate.testingResto) || (this.testingEnvironment && storeUpdate.testingResto)){
+      if ((!this.testingEnvironment && !storeUpdate.testingResto) || (this.testingEnvironment && storeUpdate.testingResto)) {
         this.allStores.push(storeUpdate);
       }
     }
