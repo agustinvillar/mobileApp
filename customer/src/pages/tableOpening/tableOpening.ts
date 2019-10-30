@@ -276,7 +276,6 @@ export class TableOpeningPage {
         this.bookingProvider.getNextDayCalendar(cal[0]).then(cal2 => {
           let fits = this.bookingProvider.getIfTimeFits(store, date.format("HH:mm"), cal[0], cal2[0], false, true);
           if (fits) {
-            debugger;
             let now = this.generalProvider.getCalculatedTime();
             let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
             let tableOpening = new TableOpening();

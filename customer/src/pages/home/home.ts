@@ -230,7 +230,6 @@ export class HomePage {
         if (result && store.distanceFromUser <= 4) {
           if (this.tableOpeningFamily != null) {
             let now = this.generalProvider.getCalculatedTime();
-            debugger;
             let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
             let tableOpening = new TableOpening();
             tableOpening.userId = this.tableProvider.getUserId();

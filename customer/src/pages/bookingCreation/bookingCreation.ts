@@ -96,7 +96,6 @@ export class BookingCreationPage {
   storeChecks() {
     this.checkIfItsEditing(this.store);
     let now = this.generalProvider.getCalculatedTime();
-    debugger;
     let currentTime = moment(now.format()).format("HH:mm");
     this.myDate = currentTime;
     let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store);

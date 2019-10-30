@@ -5,6 +5,7 @@ import { Events } from 'ionic-angular';
 import { interval } from 'rxjs/observable/interval'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SettingsProvider } from '../../settings/settings';
+import 'moment-timezone';
 /*
   Generated class for the ChatProvider provider.
 
@@ -16,17 +17,18 @@ export class GeneralProvider {
   private testingEnvironment;
   private dontShowServerDate = false;
   private calculatedTime: Moment;
+  private serverTime:string;
+  private offSet:number = 0;
 
 
   constructor(private http: HttpClient, public events: Events, public settingsProvider:SettingsProvider) {
     this.testingEnvironment= this.settingsProvider.getTestingEnvironment();
     try{
       this.getServerTime().then(time => {
-        this.calculatedTime = moment.utc(time, 'YYYY-MM-DD HH:mm:ss');
+        this.serverTime = time;
         interval(1000).subscribe(x => {
-          this.calculatedTime.add(1, 'seconds');
+          this.offSet++;
           events.publish("gotServerTime");
-          console.log(this.calculatedTime.format('YYYY-MM-DD HH:mm:ss'));
         });
       }, err => {
         console.log("never got time");
@@ -55,7 +57,7 @@ export class GeneralProvider {
   }
 
   getCalculatedTime(){
-    return this.calculatedTime;
+    return moment(this.serverTime, 'YYYY-MM-DD HH:mm:ss').add(this.offSet, 'seconds');
   }
 
   getServerTime() {

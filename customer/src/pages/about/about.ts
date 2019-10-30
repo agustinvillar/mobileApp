@@ -94,7 +94,6 @@ export class AboutPage {
   }
 
   storeChecks() {
-    debugger;
       let time = this.generalProvider.getCalculatedTime();
       this.canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store)
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes, time) && this.canIopen;
@@ -102,7 +101,6 @@ export class AboutPage {
         this.isOpen = (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses, time)) && this.canIopen;
       }
       this.store.hasAvailability = this.checkStoreHasAvailability();
-      debugger;
       this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store)
       this.checkTakeAwayAvailability();
       this.geolocation.getCurrentPosition().then((resp) => {
