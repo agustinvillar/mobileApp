@@ -197,7 +197,7 @@ export class HomePage {
         restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);
       }
       this.generalProvider.getServerTime().then(time => {
-        restoToAdd.canIopen = this.getIfOpen(restoToAdd, time);
+        restoToAdd.canIopen = this.getIfOpen(restoToAdd);
         this.events.publish("restoUpdate", restoToAdd);
         this.stores = storeProvider.getStoresFromMemory();
         this.applyFilters(time);
@@ -227,7 +227,7 @@ export class HomePage {
     let subs = this.storeProvider.get(table.storeId).subscribe(store => {
       subs.unsubscribe();
       this.generalProvider.getServerTime().then(time => {
-        if (this.getIfOpen(store, time)) {
+        if (this.getIfOpen(store)) {
           let result = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
           store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
           if (result && store.distanceFromUser <= 4) {
@@ -299,7 +299,7 @@ export class HomePage {
 
   seeDetails(store) {
     this.generalProvider.getServerTime().then(time => {
-      if (this.getIfOpen(store, time) || this.navigation != 1) {
+      if (this.getIfOpen(store) || this.navigation != 1) {
         if (this.storeType == 'resto') {
           this.nav.push(AboutPage, { store: store, user: this.user });
         }
@@ -474,8 +474,8 @@ export class HomePage {
   initializeItems(loading) {
     this.stores = this.storeProvider.getStoresFromMemory();
     this.storesInList = this.stores;
-    this.generalProvider.getServerTime().then(time => {
-      this.applyViewToRestosList(time);
+
+      this.applyViewToRestosList(this.generalProvider.getCalculatedTime());
       this.categoriesFiltered = new Array<NewCategory>();
       this.itemProvider.all(this.itemList).then(items => {
         this.itemList = items;
@@ -496,7 +496,6 @@ export class HomePage {
       if (loading != undefined) {
         loading.dismiss();
       }
-    });
   }
 
   applyViewToRestosList(time) {
@@ -511,7 +510,7 @@ export class HomePage {
         case ViewTypes.EAT_IN_RESTAURANT: {
           this.pageTitle = "Comer en Restaurante"
           this.storesInList = this.storesInList.filter((store) => {
-            return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store, time));
+            return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store));
           });
           break;
         }
@@ -530,7 +529,7 @@ export class HomePage {
     this.generalProvider.getServerTime().then(time => {
       this.stores = this.storeProvider.getStoresFromMemory();
       this.stores.forEach((value, key) => {
-        this.stores[key].canIopen = this.getIfOpen(this.stores[key], time);
+        this.stores[key].canIopen = this.getIfOpen(this.stores[key]);
       });
     });
   }
@@ -741,11 +740,12 @@ export class HomePage {
       this.OpenfilterButtonColor = "#ffffff";
       this.OpenfilterButtonTextColor = "#ffa07a";
       this.storesInList = this.storesInList.filter((store) => {
-        return (this.getIfOpen(store, time));
+        return (this.getIfOpen(store));
       });
   }
 
-  getIfOpen(store, time) {
+  getIfOpen(store) {
+    let time = this.generalProvider.getCalculatedTime();
     if (store.open24Hours) {
       return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
     } else {
@@ -760,13 +760,11 @@ export class HomePage {
   }
 
   onlyAvailable() {
-    this.generalProvider.getServerTime().then(time => {
       this.AvailablefilterButtonColor = "#ffffff";
       this.AvailablefilterButtonTextColor = "#ffa07a";
       this.storesInList = this.storesInList.filter((store) => {
-        return (store.hasAvailability && this.getIfOpen(store, time));
+        return (store.hasAvailability && this.getIfOpen(store));
       });
-    });
   }
 
   onlyTakeAway() {

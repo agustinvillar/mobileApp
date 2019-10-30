@@ -67,6 +67,7 @@ export class TableOpeningPage {
     this.table = this.navParams.get('table');
     this.currentTable = this.table;
     this.customerNumber = 2;
+    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
     this.simpleColumns = [
       {
         name: 'col1',
