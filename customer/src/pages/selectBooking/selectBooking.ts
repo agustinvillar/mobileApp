@@ -21,6 +21,7 @@ import { BookingDebt } from '../../models/bookingDebt';
 import { User } from '../../models/user';
 import { nullSafeIsEquivalent } from '@angular/compiler/src/output/output_ast';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { SettingsProvider } from '../../providers/settings/settings';
 
 
 /*
@@ -43,12 +44,13 @@ export class SelectBookingPage {
   user: any;
   tablesOpened: Array<TableOpening>;
   loader: Loading;
+  testingEnvironment:boolean;
 
   constructor(public afs: AngularFirestore, public nav: NavController, public bookingsProvider: BookingProvider, public alertController: AlertController,
     public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider,
-    public events: Events, public platform: Platform, public navCtrl: NavController, public menuCtrl: MenuController
-              , public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider) {
-      this.user = userProvider.getCurrentUser();
+    public events: Events, public platform: Platform, public navCtrl: NavController, public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, 
+    public settingsProvider:SettingsProvider) {
+    this.user = userProvider.getCurrentUser();
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
     this.filterDeteledBookings();
@@ -56,7 +58,7 @@ export class SelectBookingPage {
     setTimeout(function() {
     }, 2000);
     menuCtrl.enable(false);
-
+    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
   }
 
   async getBookings(): Promise<void> {
@@ -229,7 +231,7 @@ export class SelectBookingPage {
   deleteBooking(booking) {
     let subs = this.storeProvider.get(booking.store.id).subscribe(res => {
       subs.unsubscribe();
-      if (res.isEditing) {
+      if (res.isEditing  || (this.testingEnvironment && !res.testingResto) || (!this.testingEnvironment && res.testingResto)  || !res.inProduction || res.isBlocked) {
         Swal({
           type: 'error',
           title: 'Oops',
@@ -343,19 +345,15 @@ export class SelectBookingPage {
     store = await store.data();
     this.nav.push(CategoriesPage, { store: store, isBooking: true, isTakeAway: true, bookingRef: bookingId });
   }
-
-
-  bookingOnHourAfter() {
-    for (let i = 0; i < this.bookings.length; i++) {
-      return this.generalProvider.getServerTime().then(time => {
-        let now = moment(time, 'YYYY-MM-DD HH:mm');
-        let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-        let currentTime = moment(currentTimeString, "HH:mm");
-        let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
-        return currentTime.isAfter(bookingHourAdded);
-      });
-    }
-  }
+  // bookingOnHourAfter(time) {
+  //   for (let i = 0; i < this.bookings.length; i++) {
+  //       let now = moment(time, 'YYYY-MM-DD HH:mm');
+  //       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+  //       let currentTime = moment(currentTimeString, "HH:mm");
+  //       let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
+  //       return currentTime.isAfter(bookingHourAdded);
+  //   }
+  // }
   distance(lat1, lon1, lat2, lon2) {
     let p = 0.017453292519943295;    // Math.PI / 180
     let c = Math.cos;

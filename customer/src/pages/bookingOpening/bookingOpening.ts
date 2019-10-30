@@ -60,7 +60,7 @@ export class BookingOpeningPage {
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
       let currentTime = moment(currentTimeString, "HH:mm");
       let bookingHourAdded = moment(this.booking.bookingHour, 'HH:mm').add(15, 'minutes');
-      if (!currentTime.isBefore(bookingHourAdded) || !this.bookingOnDay()) {
+      if (!currentTime.isBefore(bookingHourAdded) || !this.bookingOnDay(time)) {
         //se paso la hora, enotnces caduca
         this.bookingsProvider.caduceBooking(this.booking.id);
       }
@@ -101,22 +101,9 @@ export class BookingOpeningPage {
     });
   }
 
-  bookingOnHour() {
-    return this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-      let currentTime = moment(currentTimeString, "HH:mm");
-      let bookingHourAdded = moment(this.booking.bookingHour, 'HH:mm').add(30, 'minutes');
-      let bookingHourSubstracted = moment(this.booking.bookingHour, 'HH:mm').subtract(15, 'minutes');
-      return !bookingHourSubstracted.isBefore(currentTime) && currentTime.isBefore(bookingHourAdded);
-    });
-  }
-
-  bookingOnDay() {
-    return this.generalProvider.getServerTime().then(time => {
+  bookingOnDay(time) {
       moment(time, 'YYYY-MM-DD HH:mm');
       let now = moment(time, 'YYYY-MM-DD HH:mm').format("YYYY-MM-DD");
       return this.booking.bookingOnDay = (this.booking.bookingDate == now);
-    });
   }
 }

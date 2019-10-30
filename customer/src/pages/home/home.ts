@@ -215,12 +215,10 @@ export class HomePage {
       if (this.user.favorites != undefined && this.user.favorites.length > 0) {
         restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);
       }
-      this.generalProvider.getServerTime().then(time => {
-        restoToAdd.canIopen = this.getIfOpen(restoToAdd, time);
+        restoToAdd.canIopen = this.getIfOpen(restoToAdd);
         this.events.publish("restoUpdate", restoToAdd);
         this.stores = storeProvider.getStoresFromMemory();
-        this.applyFilters(time);
-      });
+        this.applyFilters();
     });
   }
   applyNavigation() {
@@ -249,7 +247,7 @@ export class HomePage {
     let subs = this.storeProvider.get(table.storeId).subscribe(store => {
       subs.unsubscribe();
       this.generalProvider.getServerTime().then(time => {
-        if (this.getIfOpen(store, time)) {
+        if (this.getIfOpen(store)) {
           let result = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
           store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
           if (result && store.distanceFromUser <= 4) {
@@ -321,7 +319,7 @@ export class HomePage {
 
   seeDetails(store) {
     this.generalProvider.getServerTime().then(time => {
-      if (this.getIfOpen(store, time) || this.navigation != 1) {
+      if (this.getIfOpen(store) || this.navigation != 1) {
         if (this.storeType == 'resto') {
           this.nav.push(AboutPage, { store: store, user: this.user });
         }
@@ -496,8 +494,8 @@ export class HomePage {
   initializeItems(loading) {
     this.stores = this.storeProvider.getStoresFromMemory();
     this.storesInList = this.stores;
-    this.generalProvider.getServerTime().then(time => {
-      this.applyViewToRestosList(time);
+
+      this.applyViewToRestosList(this.generalProvider.getCalculatedTime());
       this.categoriesFiltered = new Array<NewCategory>();
       this.itemProvider.all(this.itemList).then(items => {
         this.itemList = items;
@@ -518,7 +516,6 @@ export class HomePage {
       if (loading != undefined) {
         loading.dismiss();
       }
-    });
   }
 
   applyViewToRestosList(time) {
@@ -533,7 +530,7 @@ export class HomePage {
         case ViewTypes.EAT_IN_RESTAURANT: {
           this.pageTitle = "Comer en Restaurante"
           this.storesInList = this.storesInList.filter((store) => {
-            return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store, time));
+            return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store));
           });
           break;
         }
@@ -549,12 +546,10 @@ export class HomePage {
   }
 
   loadClosedOpenStatusForRestos() {
-    this.generalProvider.getServerTime().then(time => {
       this.stores = this.storeProvider.getStoresFromMemory();
       this.stores.forEach((value, key) => {
-        this.stores[key].canIopen = this.getIfOpen(this.stores[key], time);
+        this.stores[key].canIopen = this.getIfOpen(this.stores[key]);
       });
-    });
   }
 
   loadValuesForStore(store) {
@@ -759,15 +754,16 @@ export class HomePage {
 
   }
 
-  onlyOpen(time) {
+  onlyOpen() {
       this.OpenfilterButtonColor = "#ffffff";
       this.OpenfilterButtonTextColor = "#ffa07a";
       this.storesInList = this.storesInList.filter((store) => {
-        return (this.getIfOpen(store, time));
+        return (this.getIfOpen(store));
       });
   }
 
-  getIfOpen(store, time) {
+  getIfOpen(store) {
+    let time = this.generalProvider.getCalculatedTime();
     if (store.open24Hours) {
       return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
     } else {
@@ -782,13 +778,11 @@ export class HomePage {
   }
 
   onlyAvailable() {
-    this.generalProvider.getServerTime().then(time => {
       this.AvailablefilterButtonColor = "#ffffff";
       this.AvailablefilterButtonTextColor = "#ffa07a";
       this.storesInList = this.storesInList.filter((store) => {
-        return (store.hasAvailability && this.getIfOpen(store, time));
+        return (store.hasAvailability && this.getIfOpen(store));
       });
-    });
   }
 
   onlyTakeAway() {
@@ -857,14 +851,12 @@ export class HomePage {
   }
 
   resetFilters() {
-    this.generalProvider.getServerTime().then(time => {
     this.filterCount = 0;
     this.resetChipFilters();
     this.orderByDistance();
-    this.applyFilters(time);
+    this.applyFilters();
     this.searchByWord();
     this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
-    });
   }
 
   deleteAllFilters() {
@@ -956,14 +948,13 @@ export class HomePage {
     }
   }
 
-  applyFilters(time) {
-    
+  applyFilters() {
     if(this.testingEnvironment){
       this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.testingResto);
     }else{
       this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && !s.testingResto);
     }
-    this.applyViewToRestosList(time);
+    this.applyViewToRestosList(this.generalProvider.getCalculatedTime());
     this.isFiltered();
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
@@ -1010,7 +1001,7 @@ export class HomePage {
       this.filterCount++;
     }
     if (this.filterOpen) {
-      this.onlyOpen(time);
+      this.onlyOpen();
       this.filterCount++;
     }
     if (this.filterStar) {
