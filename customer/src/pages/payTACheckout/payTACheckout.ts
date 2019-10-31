@@ -135,7 +135,7 @@ export class PayTACheckoutPage {
       }
         
     this.orderProvider.add(this.cart.stores,"", this.takeAwayOpening.id, orderType , this.takeAwayOpening.takeAwayHour,this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName)
-    this.orderProvider.addOrderFamily(items,"", this.takeAwayOpening.id, orderType , this.takeAwayOpening.takeAwayHour,this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName);
+    this.orderProvider.addOrderFamily(items,"", this.takeAwayOpening.id, orderType , this.takeAwayOpening.takeAwayHour,this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName,this.cart.stores[0].id);
     })
     .then((res) => {
         this.cartProvider.emptyCart();

@@ -16,4 +16,5 @@ export class OrderFamily {
   items:Array<Item>;
   orderType: string;
   orderDate?:string;
+  storeId?:string;
 }

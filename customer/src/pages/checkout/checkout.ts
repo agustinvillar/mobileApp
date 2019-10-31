@@ -119,7 +119,7 @@ export class CheckoutPage {
         }
       }
       this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName);
-      this.orderProvider.addOrderFamily(items,this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName);
+      this.orderProvider.addOrderFamily(items,this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName, this.cart.stores[0].id);
       this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage, this.guestComment);
       this.storeProvider.updateTableNotification(this.store, this.address);
     }catch(err){
