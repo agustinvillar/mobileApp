@@ -49,13 +49,13 @@ export class StoreProvider {
           });
           this.events.publish("loadedRestos");
         });
-      });
-      this.subscribeToLastUpdated().subscribe(snapshot => {
-        let restoToAdd = snapshot[0];
-        this.addUpdateStoreToMemory(restoToAdd);
-        this.generalProvider.getServerTime().then(time => {
-          restoToAdd.canIopen = this.getIfOpen(restoToAdd, time);
-          this.events.publish("restoLastUpdate", restoToAdd);
+        this.subscribeToLastUpdated().subscribe(snapshot => {
+          let restoToAdd = snapshot[0];
+          this.addUpdateStoreToMemory(restoToAdd);
+          this.generalProvider.getServerTime().then(time => {
+            restoToAdd.canIopen = this.getIfOpen(restoToAdd, time);
+            this.events.publish("restoLastUpdate", restoToAdd);
+          });
         });
       });
     });
