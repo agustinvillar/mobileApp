@@ -130,7 +130,9 @@ export class PayTACheckoutPage {
       let orders = [];
       for (let i in this.cart.stores) {
         if (this.cart.stores[i] && this.cart.stores[i].items && this.cart.stores[i].items.length) {
-          items.push(this.cart.stores[i].items);
+          if(this.cart.stores[i].items[0]){
+            items.push(this.cart.stores[i].items[0]);
+          }
         }
       }
         
