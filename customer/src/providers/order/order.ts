@@ -8,6 +8,8 @@ import { Events } from 'ionic-angular';
 import * as Enums from '../enums';
 import * as firebase from 'firebase/app';
 import { GeneralProvider } from '../API/general/general';
+import { OrderFamily } from '../../models/orderFamily';
+import { Item } from '../../models/item';
 
 @Injectable()
 export class OrderProvider {
@@ -31,7 +33,40 @@ export class OrderProvider {
     this.userId = "";
     this.orderCollection = null;
   }
-
+  addOrderFamily(items:Array<Item>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string) {
+    bookingId = bookingId ? bookingId : 0;
+    let orderDate;
+    this.generalProvider.getServerTime().then(time => {
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      let nowString = now.format("YYYY-MM-DD");
+      let nowStringHours = now.format("YYYY-MM-DD HH:mm");
+      let nowFormatted = JSON.parse(JSON.stringify(nowString));
+      if (orderType == Enums.orderType.Mesa) {
+        takeAwayHour = "Resto";
+        orderDate = nowStringHours;
+      } else {
+        nowString = moment(bookingDate).format("YYYY-MM-DD");
+        let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
+        orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
+      }
+      return this.generalProvider.getServerIncremental().then(time => {
+        this.afs.collection<OrderFamily>('orderFamily').add({
+          userId: this.userId,
+          address: address,
+          tableOpeningId: tableOpeningId,
+          takeAwayHour: takeAwayHour,
+          orderType: orderType,
+          bookingId: bookingId,
+          madeAt: nowFormatted,
+          userName: userName,
+          createdAt: time,
+          orderDate: orderDate,
+          total: 0,
+          items:items,
+        });
+      });
+    });
+  }
   // create new order
   add(stores: Array<CartStore>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, guestComment?: any) {
     bookingId = bookingId ? bookingId : 0;

@@ -126,7 +126,16 @@ export class PayTACheckoutPage {
       if(!this.isBooking){
         orderType = Enums.orderType.TakeAway;
       }
+      let items =[];
+      let orders = [];
+      for (let i in this.cart.stores) {
+        if (this.cart.stores[i] && this.cart.stores[i].items && this.cart.stores[i].items.length) {
+          items.push(this.cart.stores[i].items);
+        }
+      }
+        
     this.orderProvider.add(this.cart.stores,"", this.takeAwayOpening.id, orderType , this.takeAwayOpening.takeAwayHour,this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName)
+    this.orderProvider.addOrderFamily(items,"", this.takeAwayOpening.id, orderType , this.takeAwayOpening.takeAwayHour,this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName);
     })
     .then((res) => {
         this.cartProvider.emptyCart();
