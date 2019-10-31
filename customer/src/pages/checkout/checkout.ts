@@ -107,15 +107,17 @@ export class CheckoutPage {
       let orders = [];
       for (let i in this.cart.stores) {
         if (this.cart.stores[i] && this.cart.stores[i].items && this.cart.stores[i].items.length) {
-          items.push(this.cart.stores[i].items);
+          if(this.cart.stores[i].items[0]){
+            items.push(this.cart.stores[i].items[0]);
+          }
         }
       }
       if(items){
         if(items.length>1){
           
-          itemMessage =  items[0][0].name+" y "+(items.length-1)+" items mas";
+          itemMessage =  items[0].name+" y "+(items.length-1)+" items mas";
         }else{
-          itemMessage = items[0][0].name+"";
+          itemMessage = items[0].name+"";
         }
       }
       this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName);

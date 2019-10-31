@@ -40,7 +40,7 @@ export class GeneralProvider {
         if(this.testingEnvironment && this.dontShowServerDate){
           resolve(Date.now);
         }else{
-        this.http.post('http://menooapi.us-east-1.elasticbeanstalk.com/api/Utils/Incremental', '').subscribe(time => {
+        this.http.post('https://francisgerman.club/api/Utils/Incremental', '').subscribe(time => {
           resolve(Number(time)+1700000000000);
         }, error => {
           reject(error);
@@ -59,7 +59,7 @@ export class GeneralProvider {
         resolve(moment())
       });
     }else{
-      const url = 'http://menooapi.us-east-1.elasticbeanstalk.com/api/Utils/Date';
+      const url = 'https://francisgerman.club/api/Utils/Date';
       const options = {
           headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };
