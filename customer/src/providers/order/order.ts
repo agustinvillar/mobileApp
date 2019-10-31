@@ -64,6 +64,7 @@ export class OrderProvider {
           total: 0,
           items:items,
           storeId:storeId,
+          printed:false,
         });
       });
     });
