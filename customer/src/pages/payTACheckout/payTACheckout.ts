@@ -21,6 +21,7 @@ import { Table } from '../../models/table';
 import { TableProvider } from '../../providers/table/table';
 declare let swal: any;
 import * as Enums from '../../providers/enums';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -53,7 +54,7 @@ export class PayTACheckoutPage {
               public userProvider: UserProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider: CartProvider,
               public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
               public orderProvider: OrderProvider, public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider,
-              public tableProvider: TableProvider) {
+              public tableProvider: TableProvider, public generalProvider:GeneralProvider) {
              this.cart = navParams.get('cart');
               this.store = this.navParams.get('store');
               this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -101,8 +102,9 @@ export class PayTACheckoutPage {
       alert.present();
       return false;
     }
-    this.presentLoadingText();
 
+    this.presentLoadingText();
+    this.generalProvider.getServerTime().then(time => {
     if (this.promotionalCode != undefined){
       this.takeAwayOpening.discountAmmount = this.discountAmmount;
 
@@ -120,7 +122,7 @@ export class PayTACheckoutPage {
     this.takeAwayOpening.payMethod = this.payMethod;
     this.takeAwayOpening.storeLogoImage = this.store.logoImage;
     // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
-    this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening)
+    this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening, time)
     .then((resp) => {
       let orderType = Enums.orderType.Reserva;
       if(!this.isBooking){
@@ -135,9 +137,9 @@ export class PayTACheckoutPage {
           }
         }
       }
-        
     this.orderProvider.add(this.cart.stores,"", this.takeAwayOpening.id, orderType , this.takeAwayOpening.takeAwayHour,this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName)
     this.orderProvider.addOrderFamily(items,"", this.takeAwayOpening.id, orderType , this.takeAwayOpening.takeAwayHour,this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName,this.cart.stores[0].id);
+    })
     })
     .then((res) => {
         this.cartProvider.emptyCart();

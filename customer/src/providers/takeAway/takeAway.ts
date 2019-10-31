@@ -37,11 +37,10 @@ export class TakeAwayOpeningProvider {
   }
 
   //create new booking
-  registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening) {
+  registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening, time) {
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
     return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
       .then(docRef => {
-        this.generalProvider.getServerTime().then(time => {
           let now = moment(time, 'YYYY-MM-DD HH:mm');
           let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
           takeAwayOpening.createdAt = createdAt;
@@ -49,7 +48,6 @@ export class TakeAwayOpeningProvider {
           data = JSON.parse(JSON.stringify(takeAwayOpening));
           this.afs.doc('takeAwayOpenings/' + docRef.id).update(data);
         });
-      });
     // return takeAwayOpening;
   }
 
