@@ -41,7 +41,7 @@ export class GeneralProvider {
           resolve(Date.now);
         }else{
         this.http.post('http://menooapi.us-east-1.elasticbeanstalk.com/api/Utils/Incremental', '').subscribe(time => {
-          resolve(time);
+          resolve(Number(time)+1700000000000);
         }, error => {
           reject(error);
         });

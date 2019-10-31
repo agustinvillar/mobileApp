@@ -201,9 +201,8 @@ export class TableOpeningPage {
     }
   }
 
-  bookingCalendarTransaction(store, time, tableOpening) {
-    this.generalProvider.getServerTime().then(time => {
-      let date = moment(time, 'YYYY-MM-DD HH:mm');
+  bookingCalendarTransaction(store, time, tableOpening, t) {
+    let date = moment(t, 'YYYY-MM-DD HH:mm');
       let day = date.date();
       let month = date.month() + 1;
       this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.currentTable.capacity).then(cal => {
@@ -258,7 +257,6 @@ export class TableOpeningPage {
           }
         });
       });
-    });
   }
   // shows resto details
   openTable(store) {
@@ -307,7 +305,7 @@ export class TableOpeningPage {
                 tableOpening.totalToPay = 0;
                 try {
                   if (store.softIntegration) {
-                    this.bookingCalendarTransaction(store, date.format("HH:mm"), tableOpening);
+                    this.bookingCalendarTransaction(store, date.format("HH:mm"), tableOpening, time);
                   } else {
                     console.log("Open table without Dely");
                     this.tableProvider.setTableBusy(this.store, this.currentTable.numberId, false).then(res => {

@@ -340,6 +340,7 @@ export class TableProvider {
   setTableBusy(store, numberId, hasWaiter) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
+    return new Promise<any>((resolve, reject) => {
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
@@ -351,18 +352,18 @@ export class TableProvider {
             store.tables[numberId - 1].isBusy = true;
             store.tables[numberId - 1].hasMovement = true;
             store.tables[numberId - 1].hasWaiter = hasWaiter;
-            return this.generalProvider.getServerIncremental().then(time => {
-              t.update(documentReference.ref, {
+            this.generalProvider.getServerIncremental().then(time => {
+              resolve( t.update(documentReference.ref, {
                 tables: store.tables,
                 updatedAt: time,
-              });
+              }));
             });
           } else {
-            throw "reservado"
+            reject("reservado");
           }
         });
     });
-
+  });
   }
 
   setTableFree(store: Store, tableNumber: number) {
@@ -424,10 +425,10 @@ export class TableProvider {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + res[0].id);
       if (res != undefined || res != null) {
         // running the transaction
+        this.generalProvider.getServerTime().then(time => {
         return firebase.firestore().runTransaction(t => {
           return t.get(documentReference.ref)
             .then(doc => {
-              this.generalProvider.getServerTime().then(time => {
                 let tableFamily = doc.data();
                 let closed = true;
                 let changeHost = false;
