@@ -70,10 +70,10 @@ export class OrderProvider {
     });
   }
   // create new order
-  add(stores: Array<CartStore>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, guestComment?: any) {
+  add(orders: Array<Order>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, guestComment?: any,
+    incremental?, time?) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
-    this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let nowString = now.format("YYYY-MM-DD");
       let nowStringHours = now.format("YYYY-MM-DD HH:mm");
@@ -86,30 +86,27 @@ export class OrderProvider {
         let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
         orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
       }
-      for (let i in stores) {
-        if (stores[i] && stores[i].items && stores[i].items.length > 0) {
-          return this.generalProvider.getServerIncremental().then(time => {
+      for (let o of orders) {
+        if (o) {
             this.afs.collection<Order>('orders').add({
               userId: this.userId,
               address: address,
               tableOpeningId: tableOpeningId,
-              items: stores[i].items,
+              items: o.items,
               takeAwayHour: takeAwayHour,
               orderType: orderType,
               bookingId: bookingId,
               madeAt: nowFormatted,
               userName: userName,
-              updatedAt: time,
+              updatedAt:incremental,
               orderDate: orderDate,
               store: {
-                id: stores[i].id,
-                name: stores[i].name
+                id: o.store.id,
+                name: o.store.name
               }
             });
-          });
         }
       }
-    });
   }
 
   getOrdersForTable(tableOpening: TableOpening) {

@@ -20,5 +20,6 @@ export class Bookings {
   store: Store;
   stayConfirmed?: boolean;
   bookingDisabled?: boolean;
+  tableOpened?:boolean;
   orders: Array<Order>;
 }

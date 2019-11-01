@@ -11,6 +11,7 @@ import { CartProvider } from "../../providers/cart/cart";
 import Swal from 'sweetalert2'
 import { StoreProvider } from '../../providers/store/store';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { GeneralProvider } from '../../providers/API/general/general';
 declare let swal: any;
 
 /*
@@ -38,7 +39,7 @@ export class CheckoutPage {
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public tableProvider: TableProvider,
-              public cartProvider:CartProvider, public storeProvider:StoreProvider) {
+              public cartProvider:CartProvider, public storeProvider:StoreProvider, public generalProvider:GeneralProvider) {
     this.cart = navParasm.get('cart');
     this.store = navParasm.get('store');
     this.orderTotal = navParasm.get('orderTotal');
@@ -109,6 +110,7 @@ export class CheckoutPage {
         if (this.cart.stores[i] && this.cart.stores[i].items && this.cart.stores[i].items.length) {
           if(this.cart.stores[i].items[0]){
             items.push(this.cart.stores[i].items[0]);
+            orders.push(this.cart.stores[i]);
           }
         }
       }
@@ -120,10 +122,14 @@ export class CheckoutPage {
           itemMessage = items[0].name+"";
         }
       }
-      this.orderProvider.add(this.cart.stores, this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName);
-      this.orderProvider.addOrderFamily(items,this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName, this.cart.stores[0].id);
-      this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage, this.guestComment);
-      this.storeProvider.updateTableNotification(this.store, this.address);
+      this.generalProvider.getServerTime().then(time => {
+        this.generalProvider.getServerIncremental().then(incremental => {
+          this.orderProvider.add(orders, this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName, incremental, time);
+          this.orderProvider.addOrderFamily(items,this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName, this.cart.stores[0].id);
+          this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage, this.guestComment);
+          this.storeProvider.updateTableNotification(this.store, this.address);
+        });
+      });
     }catch(err){
     }
     Swal({
