@@ -60,7 +60,8 @@ export class LandingPage {
   }
 
   checkBook() {
-    this.bookingProvider.checkBookingCalendars().then(res => {
+    this.generalProvider.getServerTime().then(time => {
+    this.bookingProvider.checkBookingCalendars(time).then(res => {
       if (res) {
         this.blockBook = true;
         Swal({
@@ -83,6 +84,7 @@ export class LandingPage {
         });
       }
     });
+  });
   }
 
   booking() {
@@ -256,7 +258,6 @@ export class LandingPage {
             store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
             if (result && store.distanceFromUser <= 4) {
               if (this.tableOpeningFamily != null) {
-                this.generalProvider.getServerTime().then(time => {
                   let now = moment(time, 'YYYY-MM-DD HH:mm');
                   let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
                   let tableOpening = new TableOpening();
@@ -279,7 +280,6 @@ export class LandingPage {
                     .catch((err) => {
                       console.log(err.message);
                 });
-              });
               } else {
                 this.navCtrl.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
               }

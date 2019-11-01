@@ -392,6 +392,7 @@ export class BookingCreationPage {
       content: 'Creando reserva...'
     });
     loading.present();
+    this.generalProvider.getServerTime().then(t => {
     this.bookingsProvider.getBookingCalendarById(this.selectedCalendarRef.id).take(1).subscribe(cal => {
       this.bookingsProvider.getNextDayCalendar(cal,time).then(cal2 => {
         if (this.bookingsProvider.getIfTimeFits(this.store, time, cal, cal2[0], false, true)) {
@@ -400,8 +401,7 @@ export class BookingCreationPage {
               let miss = this.bookingsProvider.getMissing();
               this.bookingsProvider.bookingTransactionSingle(this.store, time, cal2[0].id, cal, cal2[0], miss, true).then(res => {
                 this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-                  '').then((x) => {
-
+                  '', t).then((x) => {
                     loading.dismiss();
                     Swal({
                       type: 'success',
@@ -456,7 +456,7 @@ export class BookingCreationPage {
           } else {
             this.bookingsProvider.bookingTransactionSingle(this.store, time, this.selectedCalendarRef.id, cal, cal2[0], false, true).then(res => {
               this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-                '').then((x) => {
+                '', t).then((x) => {
                   loading.dismiss();
                   Swal({
                     type: 'success',
@@ -500,6 +500,7 @@ export class BookingCreationPage {
         }
       });
     });
+  });
   }
 
   setDisplayedDate() {
