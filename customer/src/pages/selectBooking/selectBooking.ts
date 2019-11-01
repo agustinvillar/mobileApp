@@ -213,6 +213,8 @@ export class SelectBookingPage {
         this.tableProvider.setCurrentTableOpeningFamily(f[0]);
         this.loader.dismiss();
         this.events.publish('FoundTableFamily', f[0]);
+        book.tableOpened = true;
+        this.bookingsProvider.update(book);
         this.storeProvider.updateTableNotification(this.store, book.table.numberId);
       });
     });

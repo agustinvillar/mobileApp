@@ -38,61 +38,61 @@ export class PayTACheckoutPage {
   takeAwayOpening: TakeAwayOpening;
   totalToPay = 0;
   hideDetail = true;
-  payMethod='';
+  payMethod = '';
   tableOpening: TableOpening;
   orderType: string = Enums.orderType.TakeAway;
-  promotionalCode:any;
+  promotionalCode: any;
   discountAmmount: number = 0;
-  isBooking : boolean;
-  booking : any;
-  bookingId : number;
+  isBooking: boolean;
+  booking: any;
+  bookingId: number;
   bookingDate: string;
   hourTakeAway: string;
 
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-              public userProvider: UserProvider, public takeAwayProvider: TakeAwayOpeningProvider,public cartProvider: CartProvider,
-              public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
-              public orderProvider: OrderProvider, public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider,
-              public tableProvider: TableProvider, public generalProvider:GeneralProvider) {
-             this.cart = navParams.get('cart');
-              this.store = this.navParams.get('store');
-              this.takeAwayOpening = this.navParams.get('takeAwayOpening');
-              this.bookingDate = this.navParams.get('orderDate');
-              this.tableOpening = navParams.get('tableOpening');
-              this.user = userProvider.getCurrentUser();
-              enum orderType{
+    public userProvider: UserProvider, public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
+    public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
+    public orderProvider: OrderProvider, public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider,
+    public tableProvider: TableProvider, public generalProvider: GeneralProvider) {
+    this.cart = navParams.get('cart');
+    this.store = this.navParams.get('store');
+    this.takeAwayOpening = this.navParams.get('takeAwayOpening');
+    this.bookingDate = this.navParams.get('orderDate');
+    this.tableOpening = navParams.get('tableOpening');
+    this.user = userProvider.getCurrentUser();
+    enum orderType {
 
-              }
-              this.calculateTotalToPay();
-              this.isBooking = this.navParams.get('isBooking');
-              this.bookingProvider.getBookingNumber(this.navParams.get('bookingRef')).then( e => this.bookingId = e);
-              if(this.takeAwayOpening.extras){
-                for(let extra of this.takeAwayOpening.extras){
-                    this.totalToPay +=  Number(extra.price);
-                }
-                
+    }
+    this.calculateTotalToPay();
+    this.isBooking = this.navParams.get('isBooking');
+    this.bookingProvider.getBookingNumber(this.navParams.get('bookingRef')).then(e => this.bookingId = e);
+    if (this.takeAwayOpening.extras) {
+      for (let extra of this.takeAwayOpening.extras) {
+        this.totalToPay += Number(extra.price);
+      }
+
+    }
   }
-}
 
-  calculateTotalToPay(){
+  calculateTotalToPay() {
     let totalToPay = 0;
-    for(let i = 0; i < this.takeAwayOpening.orders.length; i++){
-      totalToPay= totalToPay + this.takeAwayOpening.orders[i].items[0].subTotal;
+    for (let i = 0; i < this.takeAwayOpening.orders.length; i++) {
+      totalToPay = totalToPay + this.takeAwayOpening.orders[i].items[0].subTotal;
     }
     return this.totalToPay = totalToPay;
   }
 
-  feedback(store){
-    this.nav.push(ReviewStorePage, {store: store});
+  feedback(store) {
+    this.nav.push(ReviewStorePage, { store: store });
   }
 
-  showDetail(){
+  showDetail() {
     this.hideDetail = !this.hideDetail;
   }
 
-  buy(){
-    if (this.payMethod.length == 0|| this.payMethod == undefined) {
+  buy() {
+    if (this.payMethod.length == 0 || this.payMethod == undefined) {
       // show alert
       let alert = this.alertController.create({
         title: 'Atención',
@@ -105,70 +105,75 @@ export class PayTACheckoutPage {
 
     this.presentLoadingText();
     this.generalProvider.getServerTime().then(time => {
-    if (this.promotionalCode != undefined){
-      this.takeAwayOpening.discountAmmount = this.discountAmmount;
+      if (this.promotionalCode != undefined) {
+        this.takeAwayOpening.discountAmmount = this.discountAmmount;
 
-      this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
-      this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
-      this.takeAwayOpening.offerCupon = this.promotionalCode;
+        this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
+        this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
+        this.takeAwayOpening.offerCupon = this.promotionalCode;
 
-    }
-    else{
-      this.takeAwayOpening.discountAmmount = 0;
-      this.takeAwayOpening.subTotal = this.totalToPay;
-      this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
-    }
-
-    this.takeAwayOpening.payMethod = this.payMethod;
-    this.takeAwayOpening.storeLogoImage = this.store.logoImage;
-    // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
-    this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening, time)
-    .then((resp) => {
-      let orderType = Enums.orderType.Reserva;
-      if(!this.isBooking){
-        orderType = Enums.orderType.TakeAway;
       }
-      let items =[];
-      let orders = [];
-      for (let i in this.takeAwayOpening.orders) {
-        if (this.takeAwayOpening.orders[i] && this.takeAwayOpening.orders[i].items && this.takeAwayOpening.orders[i].items.length) {
-          if(this.takeAwayOpening.orders[i].items[0]){
-            items.push(this.takeAwayOpening.orders[i].items[0]);
+      else {
+        this.takeAwayOpening.discountAmmount = 0;
+        this.takeAwayOpening.subTotal = this.totalToPay;
+        this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
+      }
+
+      this.takeAwayOpening.payMethod = this.payMethod;
+      this.takeAwayOpening.storeLogoImage = this.store.logoImage;
+      // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
+      this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening, time)
+        .then((resp) => {
+          let orderType = Enums.orderType.Reserva;
+          if (!this.isBooking) {
+            orderType = Enums.orderType.TakeAway;
           }
-        }
-      }
-    this.orderProvider.add(this.cart.stores,"", this.takeAwayOpening.id, orderType , this.takeAwayOpening.takeAwayHour,this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName)
-    this.orderProvider.addOrderFamily(items,"", this.takeAwayOpening.id, orderType , this.takeAwayOpening.takeAwayHour,this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName,this.cart.stores[0].id);
+          let items =[];
+          let orders = [];
+          for (let i in this.takeAwayOpening.orders) {
+            if (this.takeAwayOpening.orders[i] && this.takeAwayOpening.orders[i].items && this.takeAwayOpening.orders[i].items.length) {
+              if(this.takeAwayOpening.orders[i].items[0]){
+                items.push(this.takeAwayOpening.orders[i].items[0]);
+                orders.push(this.takeAwayOpening.orders[i]);
+              }
+            }
+          }
+          this.generalProvider.getServerTime().then(time => {
+            this.generalProvider.getServerIncremental().then(incremental => {
+              this.orderProvider.add(orders, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName, incremental, time)
+              this.orderProvider.addOrderFamily(items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName, this.cart.stores[0].id);
+            });
+          });
+        })
     })
-    })
-    .then((res) => {
+      .then((res) => {
         this.cartProvider.emptyCart();
-    })
-    .then((res) => {
+      })
+      .then((res) => {
         (this.paymentProvider.addTA(this.user, this.takeAwayOpening));
-    })
-    .then((res) => {
-      this.removePromotionalCode();
-      this.presentPaymentConfirmation();
-      this.user.didTakeAway = true;
-      this.userProvider.update(this.user)
-     // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
-     //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
-      this.nav.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
-    });
+      })
+      .then((res) => {
+        this.removePromotionalCode();
+        this.presentPaymentConfirmation();
+        this.user.didTakeAway = true;
+        this.userProvider.update(this.user)
+        // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
+        //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
+        this.nav.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
+      });
   }
 
-  backToStart(){
+  backToStart() {
     this.nav.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
 
-  presentPaymentConfirmation(){
+  presentPaymentConfirmation() {
     let toast = this.toastCtrl.create({
-    message: "Tu pago ha sido confirmado!",
-    duration: 2000,
-    closeButtonText: "X"
-  });
-  toast.present();
+      message: "Tu pago ha sido confirmado!",
+      duration: 2000,
+      closeButtonText: "X"
+    });
+    toast.present();
   }
 
   presentLoadingText() {
@@ -194,30 +199,30 @@ export class PayTACheckoutPage {
     // ... do something
   }
 
-  removePromotionalCode(){
-    if (this.promotionalCode != undefined){
-     this.promotionalCode.active = false;
-     this.userProvider.updateOfferCupons(this.user);
+  removePromotionalCode() {
+    if (this.promotionalCode != undefined) {
+      this.promotionalCode.active = false;
+      this.userProvider.updateOfferCupons(this.user);
     }
 
   }
 
-  setPromotionalCode(){
-    let filterModal = this.modalCtrl.create(OfferPage,{fromCheckout: true});
+  setPromotionalCode() {
+    let filterModal = this.modalCtrl.create(OfferPage, { fromCheckout: true });
     filterModal.onDidDismiss(data => {
-      if (data != null){
-        if (this.promotionalCode == undefined){
+      if (data != null) {
+        if (this.promotionalCode == undefined) {
           this.promotionalCode = data;
 
-          if (this.promotionalCode.discountNumber != 0){
+          if (this.promotionalCode.discountNumber != 0) {
             this.discountAmmount = this.promotionalCode.discountNumber;
-            this.totalToPay = this.totalToPay-this.promotionalCode.discountNumber;
+            this.totalToPay = this.totalToPay - this.promotionalCode.discountNumber;
           }
-          if (this.promotionalCode.discountPercent != 0){
-            this.discountAmmount = ((this.totalToPay*this.promotionalCode.discountPercent)/100);
-            this.totalToPay = this.totalToPay-this.discountAmmount;
+          if (this.promotionalCode.discountPercent != 0) {
+            this.discountAmmount = ((this.totalToPay * this.promotionalCode.discountPercent) / 100);
+            this.totalToPay = this.totalToPay - this.discountAmmount;
           }
-          if (this.totalToPay < 0){
+          if (this.totalToPay < 0) {
             this.totalToPay = 0;
           }
         }
