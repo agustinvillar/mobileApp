@@ -130,10 +130,10 @@ export class PayTACheckoutPage {
       }
       let items =[];
       let orders = [];
-      for (let i in this.cart.stores) {
-        if (this.cart.stores[i] && this.cart.stores[i].items && this.cart.stores[i].items.length) {
-          if(this.cart.stores[i].items[0]){
-            items.push(this.cart.stores[i].items[0]);
+      for (let i in this.takeAwayOpening.orders) {
+        if (this.takeAwayOpening.orders[i] && this.takeAwayOpening.orders[i].items && this.takeAwayOpening.orders[i].items.length) {
+          if(this.takeAwayOpening.orders[i].items[0]){
+            items.push(this.takeAwayOpening.orders[i].items[0]);
           }
         }
       }
