@@ -44,7 +44,7 @@ export class BookingProvider {
 
   }
 
-  checkBookingCalendars() {
+  checkBookingCalendars(time) {
     return new Promise((resolve, reject) => {
       this.allCreatedBookingsFromUser(this.userId).then((books) => {
         let bookings: any = books;
@@ -58,16 +58,14 @@ export class BookingProvider {
           return 0;
         });
         for (let book of bookings) {
-          this.generalProvider.getServerTime().then(time => {
-            let now = moment(time, 'YYYY-MM-DD HH:mm');
-            let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-            let currentTime = moment(currentTimeString, "HH:mm");
-            let bookingHourAdded = moment((book.bookingHour), 'HH:mm').add(30, 'minutes');
-            let bookingHourSubstracted = moment((book.bookingHour), 'HH:mm').subtract(15, 'minutes');
-            if (!book.stayConfirmed && currentTime.isAfter(bookingHourSubstracted) && currentTime.isBefore(bookingHourAdded)) {
-              resolve(book);
-            }
-          });
+          let now = moment(time, 'YYYY-MM-DD HH:mm');
+          let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+          let currentTime = moment(currentTimeString, "HH:mm");
+          let bookingHourAdded = moment((book.bookingHour), 'HH:mm').add(30, 'minutes');
+          let bookingHourSubstracted = moment((book.bookingHour), 'HH:mm').subtract(15, 'minutes');
+          if (!book.stayConfirmed && currentTime.isAfter(bookingHourSubstracted) && currentTime.isBefore(bookingHourAdded)) {
+            resolve(book);
+          }
         }
         resolve(null);
       });
@@ -157,75 +155,73 @@ export class BookingProvider {
   }
 
   //create new booking
-  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string) {
-    return this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let orders = [];
-      let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
-      let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
-      let status = 'creada';
-      this.tableBook = null;
-      return new Promise<any>((resolve, reject) => {
-        if (store.softIntegration) {
-          status = 'aceptada';
-          try {
-            this.occuppyTableTransaction(bookingDateHour, guestQuantity, store).then(res => {
-              if (this.tableBook) {
-                resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status));
-              }
-            });
-          } catch (err) {
-            reject(err);
+  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time) {
+    let now = moment(time, 'YYYY-MM-DD HH:mm');
+    let orders = [];
+    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
+    let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
+    let status = 'creada';
+    this.tableBook = null;
+    return new Promise<any>((resolve, reject) => {
+      return this.generalProvider.getServerIncremental().then(incremental => {
+        this.generalProvider.getServerTime().then(time => {
+          if (store.softIntegration) {
+            status = 'aceptada';
+            try {
+              this.occuppyTableTransaction(bookingDateHour, guestQuantity, store).then(res => {
+                if (this.tableBook) {
+                  resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental));
+                }
+              });
+            } catch (err) {
+              reject(err);
+            }
+          } else {
+            resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental));
           }
-        } else {
-          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status));
-        }
+        });
       });
     });
   }
 
-  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string) {
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let orders = [];
-      let tableNumber = 0;
-      let tableCapacity = 0;
-      let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
-      let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
-      let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-      if (this.tableBook) {
-        tableNumber = this.tableBook.numberId;
-        tableCapacity = this.tableBook.capacity;
-      }
-      return this.generalProvider.getServerIncremental().then(time => {
-        return this.afs.collection<Bookings>('bookings').add({
-          userId: this.userId,
-          bookingDate: bookingDateHour,
-          bookingHour: bookingHour,
-          bookingNumber: this.randomise(10000, 99999),
-          guestQuantity: Number(guestQuantity),
-          bookingObservations: observations,
-          bookingState: 'creada',
-          updatedAt: time,
-          createdAt: createdAt,
-          tableNumber: tableNumber,
-          tableCapacity: tableCapacity,
-          store: {
-            id: store.id,
-            name: store.name,
-            city: store.city,
-            address: store.address,
-            closes: store.closes,
-            hasAvailability: store.hasAvailability,
-            lat: store.lat,
-            long: store.long,
-            open: store.open,
-            photo: store.photo,
-            rating: store.rating
-          },
-          orders: orders
-        });
-      });
+  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval) {
+    let now = moment(time, 'YYYY-MM-DD HH:mm');
+    let orders = [];
+    let tableNumber = 0;
+    let tableCapacity = 0;
+    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
+    let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
+    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    if (this.tableBook) {
+      tableNumber = this.tableBook.numberId;
+      tableCapacity = this.tableBook.capacity;
+    }
+    return this.afs.collection<Bookings>('bookings').add({
+      userId: this.userId,
+      bookingDate: bookingDateHour,
+      bookingHour: bookingHour,
+      bookingNumber: this.randomise(10000, 99999),
+      guestQuantity: Number(guestQuantity),
+      bookingObservations: observations,
+      bookingState: 'creada',
+      updatedAt: interval,
+      createdAt: createdAt,
+      tableNumber: tableNumber,
+      tableCapacity: tableCapacity,
+      store: {
+        id: store.id,
+        name: store.name,
+        city: store.city,
+        address: store.address,
+        closes: store.closes,
+        hasAvailability: store.hasAvailability,
+        lat: store.lat,
+        long: store.long,
+        open: store.open,
+        photo: store.photo,
+        rating: store.rating
+      },
+      orders: orders
     });
   }
 
@@ -459,23 +455,23 @@ export class BookingProvider {
   getNextDayCalendar(cal: BookingsCalendar, time) {
     let month = cal.month;
     let day = cal.day;
-      let today = moment(time, 'YYYY-MM-DD HH:mm');
-      let currentYear = today.year();
-      let currentMonth = today.month();
-      if (month < currentMonth) currentYear++;
-      let firstDayOfMonth = moment(currentYear + "-" + month + "-" + 1);
-      let daysLength = firstDayOfMonth.daysInMonth();
-      if (day == daysLength) {
-        if (month == 12) {
-          currentYear++;
-          month = 1;
-        } else {
-          month++;
-        }
+    let today = moment(time, 'YYYY-MM-DD HH:mm');
+    let currentYear = today.year();
+    let currentMonth = today.month();
+    if (month < currentMonth) currentYear++;
+    let firstDayOfMonth = moment(currentYear + "-" + month + "-" + 1);
+    let daysLength = firstDayOfMonth.daysInMonth();
+    if (day == daysLength) {
+      if (month == 12) {
+        currentYear++;
+        month = 1;
       } else {
-        day++;
+        month++;
       }
-      return this.getBookingCalendarForDay(cal.storeId, day, month, cal.guestQty);
+    } else {
+      day++;
+    }
+    return this.getBookingCalendarForDay(cal.storeId, day, month, cal.guestQty);
   }
 
 
