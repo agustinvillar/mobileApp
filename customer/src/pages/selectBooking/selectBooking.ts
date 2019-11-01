@@ -96,7 +96,7 @@ export class SelectBookingPage {
           if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
             this.bookings[i].bookingDisabled = true;
           }
-          else {
+          else if(this.bookings[i].bookingState == "aceptada"){
             this.bookings[i].bookingDisabled = false;
           }
         });
@@ -123,6 +123,7 @@ export class SelectBookingPage {
         customer.bookingDebt.push(bookingDebt);
         console.log("updateUser");
         this.userProvider.updateCustomerDebt(customer);
+        this.userProvider.addNotAssistedBooking();
       });
     });
   }

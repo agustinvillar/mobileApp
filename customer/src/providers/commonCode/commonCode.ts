@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { GeneralProvider } from '../API/general/general';
+import { UserProvider } from '../user/user';
 
 @Injectable()
 export class CommonCodeProvider {
 
 
-  constructor(private generalProvider: GeneralProvider) {
+  constructor() {
 
   }
 

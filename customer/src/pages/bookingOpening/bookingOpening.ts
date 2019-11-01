@@ -8,6 +8,7 @@ import { StoreProvider } from "../../providers/store/store";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { GeneralProvider } from '../../providers/API/general/general';
+import { UserProvider } from '../../providers/user/user';
 
 /*
  Generated class for the LoginPage page.
@@ -34,7 +35,7 @@ export class BookingOpeningPage {
   constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
     public bookingsProvider: BookingProvider, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider,
-    public events: Events, private generalProvider: GeneralProvider) {
+    public events: Events, private generalProvider: GeneralProvider, private userProvider:UserProvider) {
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
@@ -52,21 +53,6 @@ export class BookingOpeningPage {
 
     //this.store = storeProvider.getStoreInUse();
   }
-
-  //se fija si la reserva se paso de hora, si es asi, la caduca
-  checkForBookingCaduced() {
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-      let currentTime = moment(currentTimeString, "HH:mm");
-      let bookingHourAdded = moment(this.booking.bookingHour, 'HH:mm').add(15, 'minutes');
-      if (!currentTime.isBefore(bookingHourAdded) || !this.bookingOnDay(time)) {
-        //se paso la hora, enotnces caduca
-        this.bookingsProvider.caduceBooking(this.booking.id);
-      }
-    });
-  }
-
   // shows resto details
   openTable(store) {
     if (!this.tableNumber || !this.customerNumber) {
