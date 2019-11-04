@@ -135,7 +135,7 @@ export class CheckoutPage {
             try{ 
                 console.log("mis ordenes", orders);
               this.orderProvider.add(orders, this.address, this.tableOpening.id, 'Mesas',"", false, null, null, this.tableOpening.userName,"", incremental, time, storeId, storeName, orderNum);
-              this.orderProvider.addOrderFamily(items,this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName, this.cart.stores[0].id);
+              this.orderProvider.addOrderFamily(items,this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName, this.cart.stores[0].id,storeName);
               this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage, this.guestComment);
               this.storeProvider.updateTableNotification(this.store, this.address).then(()=>{
                 Swal({
