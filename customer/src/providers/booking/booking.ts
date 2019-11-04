@@ -203,7 +203,7 @@ export class BookingProvider {
       bookingNumber: this.randomise(10000, 99999),
       guestQuantity: Number(guestQuantity),
       bookingObservations: observations,
-      bookingState: 'creada',
+      bookingState: status,
       updatedAt: interval,
       createdAt: createdAt,
       tableNumber: tableNumber,
@@ -311,7 +311,7 @@ export class BookingProvider {
     let books = [];
     const db = firebase.firestore();
     const collection = db.collection('bookings');
-    let query = collection.where('userId', '==', userId).where('bookingState', '==', 'creada');
+    let query = collection.where('userId', '==', userId).where('bookingState', '==', 'aceptada');
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {

@@ -337,7 +337,7 @@ export class TableProvider {
     this.currentTableFamily = tableOpeningFamily;
   }
 
-  setTableBusy(store, numberId, hasWaiter) {
+  setTableBusy(store, numberId, hasWaiter, time) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return new Promise<any>((resolve, reject) => {
@@ -352,12 +352,10 @@ export class TableProvider {
             store.tables[numberId - 1].isBusy = true;
             store.tables[numberId - 1].hasMovement = true;
             store.tables[numberId - 1].hasWaiter = hasWaiter;
-            this.generalProvider.getServerIncremental().then(time => {
               resolve( t.update(documentReference.ref, {
                 tables: store.tables,
                 updatedAt: time,
               }));
-            });
           } else {
             reject("reservado");
           }

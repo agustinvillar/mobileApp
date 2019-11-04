@@ -124,6 +124,8 @@ export class UserProvider {
           mailSubscriptionEnabled : false,
           emailVerified: false,
           testingUser:false,
+          bookingAmount:0,
+          bookingNotAssisted:0,
         });
 
         authData.sendEmailVerification().then(function() {
@@ -164,6 +166,50 @@ export class UserProvider {
     this.currentUser = user;
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       currentSession:user.currentSession,
+    });
+  }
+
+  addBooking() {
+    const documentReference = this.afs.doc<User>('customers/' + this.authUser.uid);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let user = doc.data();
+          if( user.bookingAmount){
+            user.bookingAmount++;
+          }else{
+            user.bookingAmount = 1;
+          }
+          t.update(documentReference.ref, {
+            updatedAt: Date.now(),
+            bookingAmount: user.bookingAmount,
+          });
+        });
+    });
+  }
+
+
+  addNotAssistedBooking() {
+    const documentReference = this.afs.doc<User>('customers/' + this.authUser.uid);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let user = doc.data();
+          if( user.bookingNotAssisted){
+            user.bookingNotAssistedt++;
+          }else{
+            user.bookingNotAssisted = 1;
+          }
+          user.bookingShowUpPercent =  100 -(user.bookingNotAssisted * 100 /user.bookingAmount);
+
+          t.update(documentReference.ref, {
+            updatedAt: Date.now(),
+            bookingNotAssisted: user.bookingNotAssisted,
+            bookingShowUpPercent: user.bookingShowUpPercent,
+          });
+        });
     });
   }
 
