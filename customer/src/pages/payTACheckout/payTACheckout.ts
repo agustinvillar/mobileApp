@@ -22,6 +22,7 @@ import { TableProvider } from '../../providers/table/table';
 declare let swal: any;
 import * as Enums from '../../providers/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { SettingsProvider } from '../../providers/settings/settings';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -54,7 +55,7 @@ export class PayTACheckoutPage {
     public userProvider: UserProvider, public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
     public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
     public orderProvider: OrderProvider, public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider,
-    public tableProvider: TableProvider, public generalProvider: GeneralProvider) {
+    public tableProvider: TableProvider, public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -128,20 +129,26 @@ export class PayTACheckoutPage {
           if (!this.isBooking) {
             orderType = Enums.orderType.TakeAway;
           }
-          let items =[];
+          let items = [];
           let orders = [];
+          let storeId = '';
+          let storeName = "";
           for (let i in this.takeAwayOpening.orders) {
             if (this.takeAwayOpening.orders[i] && this.takeAwayOpening.orders[i].items && this.takeAwayOpening.orders[i].items.length) {
-              if(this.takeAwayOpening.orders[i].items[0]){
+              if (this.takeAwayOpening.orders[i].items[0]) {
                 items.push(this.takeAwayOpening.orders[i].items[0]);
                 orders.push(this.takeAwayOpening.orders[i]);
+                storeId = this.takeAwayOpening.orders[i].store.id;
+                storeName = this.takeAwayOpening.orders[i].store.name;
               }
             }
           }
           this.generalProvider.getServerTime().then(time => {
             this.generalProvider.getServerIncremental().then(incremental => {
-              this.orderProvider.add(orders, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName, incremental, time)
-              this.orderProvider.addOrderFamily(items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName, this.cart.stores[0].id);
+              this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
+                this.orderProvider.add(orders, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName, "", incremental, time, storeId, storeName, orderNum)
+                this.orderProvider.addOrderFamily(items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName, this.cart.stores[0].id);
+              });
             });
           });
         })
