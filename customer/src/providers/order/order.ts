@@ -33,7 +33,8 @@ export class OrderProvider {
     this.userId = "";
     this.orderCollection = null;
   }
-  addOrderFamily(items:Array<Item>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, storeId?:string) {
+  addOrderFamily(items:Array<Item>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, 
+    isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, storeId?:string, storeName?:string) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     this.generalProvider.getServerTime().then(time => {
@@ -64,6 +65,7 @@ export class OrderProvider {
           total: 0,
           items:items,
           storeId:storeId,
+          storeName:storeName,
           printed:false,
         });
       });

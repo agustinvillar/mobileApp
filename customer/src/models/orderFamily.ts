@@ -17,5 +17,6 @@ export class OrderFamily {
   orderType: string;
   orderDate?:string;
   storeId?:string;
+  storeName?:string;
   printed?:boolean;
 }
