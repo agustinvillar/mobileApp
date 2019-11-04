@@ -1,3 +1,4 @@
+import { MercadoPagoPublicKey } from './../../app/app.module';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams, LoadingController, ViewController } from 'ionic-angular';
@@ -41,7 +42,6 @@ export class TokenizeCardPage {
   documents: any;
   payment_methods: any;
   payment_method: any;
-  public_key: string = "TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a";
   month: number;
   year: number;
   docType: any;
@@ -231,7 +231,7 @@ export class TokenizeCardPage {
   getIdentificationsTypes() {
     this.documents = [];
     let url = 'https://api.mercadopago.com/v1/identification_types';
-    let queryParam = { public_key: this.public_key };
+    let queryParam = { public_key: MercadoPagoPublicKey };
 
     //Make the API call to get the documents type
     this.http.get(url, { params: queryParam })
@@ -256,7 +256,7 @@ export class TokenizeCardPage {
     }
     let form = document.querySelector('#pay');
 
-    Mercadopago.setPublishableKey(this.public_key);
+    Mercadopago.setPublishableKey(MercadoPagoPublicKey);
 
     setTimeout(() => {
       Mercadopago.createToken(form, (status, response) => {
@@ -327,7 +327,7 @@ export class TokenizeCardPage {
       this.payment_method = this.payment_methods[0].id;
   }
   getPaymentMethod(bin) {
-    Mercadopago.setPublishableKey(this.public_key);
+    Mercadopago.setPublishableKey(MercadoPagoPublicKey);
     Mercadopago.getPaymentMethod({
       "bin": bin
     }, this.setPaymentMethodInfo.bind(this));

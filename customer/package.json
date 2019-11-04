@@ -30,6 +30,7 @@
     "@ionic-native/firebase": "^4.20.0",
     "@ionic-native/geolocation": "^4.7.0",
     "@ionic-native/http": "^4.20.0",
+    "@ionic-native/in-app-browser": "^4.20.0",
     "@ionic-native/network": "^4.20.0",
     "@ionic-native/open-native-settings": "^4.20.0",
     "@ionic-native/push": "^4.11.0",

@@ -138,6 +138,7 @@ export class MyApp {
     public modalCtrl: ModalController) {
     platform.ready().then(() => {
 
+      // window.open = cordova.InAppBrowser.open;
       // cordova.plugin.http.setServerTrustMode('pinned', function () {
       //   console.log('success!');
       // }, function () {

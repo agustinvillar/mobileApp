@@ -52,7 +52,7 @@
         Tarjetas guardadas
       </ion-list-header>
       <ion-item *ngFor="let card of this.cards">
-        <ion-avatar item-start><img [src]="card.PaymentMethod.Thumbnail"
+        <ion-avatar item-start><img [src]="card.PaymentMethod.SecureThumbnail"
             style="border-radius: 0%;width: 36px;height: 7px;margin-top: 10px;">
         </ion-avatar>
         <ion-icon name="trash" item-end color="primary"
@@ -64,9 +64,9 @@
       </ion-item>
     </ion-list>
   </div>
-  <!-- TAJRETAS GUARDADAS -->
 
-  <form action="/procesar-pago" method="POST" [innerHTML]="this.html">
+  <!-- TAJRETAS GUARDADAS -->
+  <form action="http://www.menoo.com.uy/procesar-pago" method="POST" id="procesarPago" (ngSubmit)="onSubmit()">
   </form>
 
   <!--bottom buttons-->

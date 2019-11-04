@@ -17,6 +17,7 @@ import { HttpModule } from '@angular/http';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BrMaskerModule } from 'brmasker-ionic-3';
 import { HttpClientModule } from '@angular/common/http';
+import { InAppBrowser } from '@ionic-native/in-app-browser';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -126,7 +127,8 @@ export const firebaseConfig = {
   storageBucket: "comemosya.appspot.com",
   messagingSenderId: "713407117701"
 };
-export const API_URL = 'http://menooapi.us-east-1.elasticbeanstalk.com/';
+export const API_URL = 'https://10.90.0.148:44391/';
+export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
 
 @NgModule({
   declarations: [
@@ -310,6 +312,7 @@ export const API_URL = 'http://menooapi.us-east-1.elasticbeanstalk.com/';
     Firebase,
     SettingsProvider,
     ApiStoreProvider,
+    InAppBrowser,
     /* import services */
   ]
 })
