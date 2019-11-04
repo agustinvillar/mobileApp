@@ -70,10 +70,12 @@ export class OrderProvider {
     });
   }
   // create new order
-  add(orders: Array<Order>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, guestComment?: any,
-    incremental?, time?) {
+  add(orders: Array<Order>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, 
+    isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
+    incremental, time, storeId, storeName, orderNum) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
+    console.log("mis ordenes en el add", orders);
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let nowString = now.format("YYYY-MM-DD");
       let nowStringHours = now.format("YYYY-MM-DD HH:mm");
@@ -87,7 +89,7 @@ export class OrderProvider {
         orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
       }
       for (let o of orders) {
-        if (o) {
+        if (o && o.items && o.items.length>0) {
             this.afs.collection<Order>('orders').add({
               userId: this.userId,
               address: address,
@@ -100,11 +102,14 @@ export class OrderProvider {
               userName: userName,
               updatedAt:incremental,
               orderDate: orderDate,
+              orderNumber:orderNum,
               store: {
-                id: o.store.id,
-                name: o.store.name
+                id: storeId,
+                name: storeName,
               }
             });
+        }else{
+          throw "no order error";
         }
       }
   }
