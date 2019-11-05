@@ -17,7 +17,7 @@ export class ItemProvider {
   private itemCollection: AngularFirestoreCollection<Item>;
 
   constructor(public afs: AngularFirestore, public userProvider: UserProvider) {
-    this.itemCollection = this.afs.collection<Item>('items', ref => ref.limit(12));
+    this.itemCollection = this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true).limit(12));
   }
 
   // get all items
@@ -31,7 +31,9 @@ export class ItemProvider {
       snapshot.forEach(doc => {
         item = doc.data();
         item.id = doc.id;
-        items.push(item);
+        if (item.isActive === true) { 
+          items.push(item) 
+        };
       });
       resolve(items);
     });
@@ -42,6 +44,7 @@ export class ItemProvider {
   findByCategoryId(categoryId, storeId, orderBy, orderDirection) {
     return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', categoryId)
       .where('storeId', '==', storeId)
+      .where('isActive', '==', true)
       .orderBy(orderBy, orderDirection))
       .snapshotChanges().map(actions => {
         return actions.map(a => {
@@ -68,5 +71,20 @@ export class ItemProvider {
   // get all reviews of items
   getReviews(itemId) {
     return this.afs.collection<ItemReview>('items/' + itemId + '/reviews').valueChanges();
+  }
+
+  isActiveBatchUpdate() {
+    console.log('--------- START BATCH UPDATE isActive ------------')
+
+    return firebase.firestore().collection('items').get().then(resp => {
+      let batch = this.afs.firestore.batch();
+
+      resp.docs.forEach(userDocRef => {
+        batch.update(userDocRef.ref, {'isActive': true});
+      })
+      batch.commit().catch(err => console.error(err));
+
+      console.log('--------- END BATCH UPDATE isActive ------------')
+    })
   }
 }
