@@ -1161,15 +1161,18 @@ export class HomePage {
     });
   }
   getCurrentOrder2() {
-    this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot => {
-      this.currentTA = snapshot;
-      this.getTimeinHours();
+   this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot => {
+      this.orderProvider.getCurrentTAList(this.userProvider.getUid()).then(res => {
+        let orders: any = res;
+        this.currentTA = orders;
+        this.getTimeinHours();
+      });
     });
   }
 
   getTimeinHours() {
     this.arrayTakeAway = [];
-    this.generalProvider.getServerTime().then(time => {
+    let time = this.generalProvider.getCalculatedTime();
       for (var i = 0; i < this.currentTA.length; i++) {
         let now = moment(time, 'YYYY-MM-DD HH:mm');
         this.daynow = now.format('YYYY-MM-DD');
@@ -1212,7 +1215,6 @@ export class HomePage {
           }
         }
       }
-    });
   }
   viewOrder(order) {
     let modal = this.modalCtrl.create(ModalOrderPage, { order: order }, { cssClass: 'orderModal' });
