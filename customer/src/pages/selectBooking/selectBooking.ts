@@ -49,7 +49,7 @@ export class SelectBookingPage {
   constructor(public afs: AngularFirestore, public nav: NavController, public bookingsProvider: BookingProvider, public alertController: AlertController,
     public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider,
     public events: Events, public platform: Platform, public navCtrl: NavController, public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public settingsProvider: SettingsProvider) {
+    public settingsProvider:SettingsProvider) {
     this.user = userProvider.getCurrentUser();
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
@@ -67,12 +67,8 @@ export class SelectBookingPage {
       console.log(this.bookings);
       this.filterDeteledBookings();
       this.bookings.sort(function(a, b) {
-        if (a.bookingDate > b.bookingDate || a.bookingHour > b.bookingHour) {
-          return 1
-        }
-        if (a.bookingDate < b.bookingDate || a.bookingHour < b.bookingHour) {
-          return -1
-        }
+        if (a.bookingDate > b.bookingDate) { return 1 }
+        if (a.bookingDate < b.bookingDate) { return -1 }
         return 0;
       });
       for (let i = 0; i < this.bookings.length; i++) {
