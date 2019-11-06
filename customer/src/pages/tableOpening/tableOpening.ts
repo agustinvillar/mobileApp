@@ -269,7 +269,6 @@ export class TableOpeningPage {
   // shows resto details
   openTable(store, time, incremental) {
     if (this.currentTable) {
-      debugger;
       if (!this.currentTable.numberId || !this.customerNumber) {
         this.openTableClicked = false;
         this.showErrorSwal('Atención', 'Ingrese su mesa y cantidad de personas', "Warning");
