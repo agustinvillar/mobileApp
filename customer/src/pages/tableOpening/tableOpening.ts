@@ -117,7 +117,6 @@ export class TableOpeningPage {
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
       this.openTableClicked = false;
-
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes, time);
       if (this.store.secondShift) {
         this.isOpen = (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses, time));
@@ -157,7 +156,7 @@ export class TableOpeningPage {
         this.openText = this.store.open + "h a " + this.store.closes + "h";
       }
     }
-    return this.commonCodeProvider.storeIsOpen(open, close, this.store, timeout);
+    return this.commonCodeProvider.storeIsOpen(open, close, this.store, time);
   }
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store) {
