@@ -10,6 +10,7 @@ import * as firebase from 'firebase/app';
 import { GeneralProvider } from '../API/general/general';
 import { OrderFamily } from '../../models/orderFamily';
 import { Item } from '../../models/item';
+import { CartItem } from '../../models/cart-item';
 
 @Injectable()
 export class OrderProvider {
@@ -33,7 +34,8 @@ export class OrderProvider {
     this.userId = "";
     this.orderCollection = null;
   }
-  addOrderFamily(items:Array<Item>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, storeId?:string) {
+  addOrderFamily(items: Array<Item>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
+    isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, storeId?: string, storeName?: string) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     this.generalProvider.getServerTime().then(time => {
@@ -62,52 +64,103 @@ export class OrderProvider {
           createdAt: time,
           orderDate: orderDate,
           total: 0,
-          items:items,
-          storeId:storeId,
-          printed:false,
+          items: items,
+          storeId: storeId,
+          storeName: storeName,
+          printed: false,
         });
       });
     });
   }
   // create new order
-  add(orders: Array<Order>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, guestComment?: any,
-    incremental?, time?) {
+  add(orders: Array<Order>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
+    isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
+    incremental, time, storeId, storeName, orderNum) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let nowString = now.format("YYYY-MM-DD");
-      let nowStringHours = now.format("YYYY-MM-DD HH:mm");
-      let nowFormatted = JSON.parse(JSON.stringify(nowString));
-      if (orderType == Enums.orderType.Mesa) {
-        takeAwayHour = "Resto";
-        orderDate = nowStringHours;
+    console.log("mis ordenes en el add", orders);
+    let now = moment(time, 'YYYY-MM-DD HH:mm');
+    let nowString = now.format("YYYY-MM-DD");
+    let nowStringHours = now.format("YYYY-MM-DD HH:mm");
+    let nowFormatted = JSON.parse(JSON.stringify(nowString));
+    if (orderType == Enums.orderType.Mesa) {
+      takeAwayHour = "Resto";
+      orderDate = nowStringHours;
+    } else {
+      nowString = moment(bookingDate).format("YYYY-MM-DD");
+      let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
+      orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
+    }
+    for (let o of orders) {
+      this.generalProvider.getServerIncremental().then(increment => {
+      if (o && o.items && o.items.length > 0) {
+        this.afs.collection<Order>('orders').add({
+          userId: this.userId,
+          address: address,
+          tableOpeningId: tableOpeningId,
+          items: o.items,
+          takeAwayHour: takeAwayHour,
+          orderType: orderType,
+          bookingId: bookingId,
+          madeAt: nowFormatted,
+          userName: userName,
+          updatedAt: increment,
+          orderDate: orderDate,
+          orderNumber: orderNum,
+          status: 'pendiente',
+          store: {
+            id: storeId,
+            name: storeName,
+          }
+        });
       } else {
-        nowString = moment(bookingDate).format("YYYY-MM-DD");
-        let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
-        orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
+        throw "no order error";
       }
-      for (let o of orders) {
-        if (o) {
-            this.afs.collection<Order>('orders').add({
-              userId: this.userId,
-              address: address,
-              tableOpeningId: tableOpeningId,
-              items: o.items,
-              takeAwayHour: takeAwayHour,
-              orderType: orderType,
-              bookingId: bookingId,
-              madeAt: nowFormatted,
-              userName: userName,
-              updatedAt:incremental,
-              orderDate: orderDate,
-              store: {
-                id: o.store.id,
-                name: o.store.name
-              }
-            });
-        }
-      }
+    });
+    }
   }
+  addOrderTa(items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
+    isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
+    incremental, time, storeId, storeName, orderNum) {
+    bookingId = bookingId ? bookingId : 0;
+    let orderDate;
+    let now = moment(time, 'YYYY-MM-DD HH:mm');
+    let nowString = now.format("YYYY-MM-DD");
+    let nowStringHours = now.format("YYYY-MM-DD HH:mm");
+    let nowFormatted = JSON.parse(JSON.stringify(nowString));
+    if (orderType == Enums.orderType.Mesa) {
+      takeAwayHour = "Resto";
+      orderDate = nowStringHours;
+    } else {
+      nowString = moment(bookingDate).format("YYYY-MM-DD");
+      let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
+      orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
+    }
+    if (items && items.length > 0) {
+      this.afs.collection<Order>('orders').add({
+        userId: this.userId,
+        address: address,
+        tableOpeningId: tableOpeningId,
+        items: items,
+        takeAwayHour: takeAwayHour,
+        orderType: orderType,
+        bookingId: bookingId,
+        madeAt: nowFormatted,
+        userName: userName,
+        updatedAt: incremental,
+        orderDate: orderDate,
+        orderNumber: orderNum,
+        status: 'pendiente',
+        store: {
+          id: storeId,
+          name: storeName,
+        }
+      });
+    } else {
+      throw "no order error";
+    }
+  }
+
 
   getOrdersForTable(tableOpening: TableOpening) {
     let order: any; const db = firebase.firestore();
@@ -168,12 +221,24 @@ export class OrderProvider {
   getCurrentTA(userId) {
     return this.afs.collection<Order>('orders',
       ref => ref.where('userId', '==', userId).where('orderType', '==', 'TakeAway')).snapshotChanges().map(actions => {
-        return actions.map(a => {
-          const data = a.payload.doc.data() as Order;
-          const id = a.payload.doc.id;
-          return { id, ...data };
-        });
       });
+  }
+  getCurrentTAList(userId) {
+    let ta;
+    let tas = [];
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('userId', '==', userId).where('orderType', '==', 'TakeAway');
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          ta = doc.data();
+          ta.id = doc.id;
+          tas.push(ta);
+        });
+        resolve(tas);
+      });
+    });
   }
 
 }

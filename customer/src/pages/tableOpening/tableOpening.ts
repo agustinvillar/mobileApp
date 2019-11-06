@@ -183,7 +183,11 @@ export class TableOpeningPage {
           dismissOnPageChange: true
         });
         this.loader.present();
-        this.openTable(store);
+        this.generalProvider.getServerTime().then(time => {
+          this.generalProvider.getServerIncremental().then(incremental => {
+            this.openTable(store, time, incremental);
+          });
+        });
       });
       let btn2 = document.getElementById("btncheckCartCancel");
       btn2.addEventListener("click", (e: Event) => {
@@ -197,69 +201,73 @@ export class TableOpeningPage {
         dismissOnPageChange: true
       });
       this.loader.present();
-      this.openTable(store);
+      this.generalProvider.getServerTime().then(time => {
+        this.generalProvider.getServerIncremental().then(incremental => {
+          this.openTable(store, time, incremental);
+        });
+      });
     }
   }
 
-  bookingCalendarTransaction(store, time, tableOpening, t) {
+  bookingCalendarTransaction(store, time, tableOpening, t, incremental) {
     let date = moment(t, 'YYYY-MM-DD HH:mm');
-      let day = date.date();
-      let month = date.month() + 1;
-      this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.currentTable.capacity).then(cal => {
-        this.bookingProvider.getNextDayCalendar(cal[0], time).then(cal2 => {
-          if (this.bookingProvider.getIfTimeFits(store, time, cal[0], cal2[0], false, true)) {
-            if (this.bookingProvider.getTimeFitsSplit()) {
-              this.bookingProvider.bookingTransactionSingle(store, time, cal[0].id, cal[0], cal2[0], false, true).then(res => {
-                let miss = this.bookingProvider.getMissing();
-                this.bookingProvider.bookingTransactionSingle(store, time, cal2[0].id, cal[0], cal2[0], miss, true).then(res => {
-                  this.tableProvider.setTableBusy(this.store, this.currentTable.numberId, false).then(res => {
-                    this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
-                      this.registerTableOpeningFam(tableOpening);
-                    });
-                  },
-                    err => {
-                      let miss = this.bookingProvider.getMissing();
-                      this.bookingProvider.bookingTransactionSingle(store, time, cal[0].id, cal[0], cal2[0], false, false);
-                      this.bookingProvider.bookingTransactionSingle(store, time, cal2[0].id, cal[0], cal2[0], miss, false);
-                      this.showErrorSwal('No se pudo abrir la mesa', "La mesa ha sido ocupada lo sentimos!", "error");
-                      this.loader.dismiss();
-                    });
-                },
-                  err => {
-                    //HACER ROLLBACK
-                    this.bookingProvider.bookingTransactionSingle(store, time, cal[0].id, cal[0], cal2[0], false, false);
-                    if (err == "reservado") {
-                      Swal({
-                        type: 'error',
-                        title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
-                        showConfirmButton: false,
-                        timer: 1200
-                      });
-                    }
-                    console.error(err)
-                  });
-              });
-            } else {
-              this.bookingProvider.bookingTransactionSingle(store, time, cal[0].id, cal[0], false, false, true).then(res => {
-                this.tableProvider.setTableBusy(this.store, this.currentTable.numberId, false).then(res => {
+    let day = date.date();
+    let month = date.month() + 1;
+    this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.currentTable.capacity).then(cal => {
+      this.bookingProvider.getNextDayCalendar(cal[0], time).then(cal2 => {
+        if (this.bookingProvider.getIfTimeFits(store, time, cal[0], cal2[0], false, true)) {
+          if (this.bookingProvider.getTimeFitsSplit()) {
+            this.bookingProvider.bookingTransactionSingle(store, time, cal[0].id, cal[0], cal2[0], false, true).then(res => {
+              let miss = this.bookingProvider.getMissing();
+              this.bookingProvider.bookingTransactionSingle(store, time, cal2[0].id, cal[0], cal2[0], miss, true).then(res => {
+                this.tableProvider.setTableBusy(this.store, this.currentTable.numberId, false, incremental).then(res => {
                   this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
                     this.registerTableOpeningFam(tableOpening);
                   });
                 },
                   err => {
                     let miss = this.bookingProvider.getMissing();
-                    this.bookingProvider.bookingTransactionSingle(store, time, cal[0].id, cal[0], false, false, false);
+                    this.bookingProvider.bookingTransactionSingle(store, time, cal[0].id, cal[0], cal2[0], false, false);
+                    this.bookingProvider.bookingTransactionSingle(store, time, cal2[0].id, cal[0], cal2[0], miss, false);
                     this.showErrorSwal('No se pudo abrir la mesa', "La mesa ha sido ocupada lo sentimos!", "error");
                     this.loader.dismiss();
                   });
-              });
-            }
+              },
+                err => {
+                  //HACER ROLLBACK
+                  this.bookingProvider.bookingTransactionSingle(store, time, cal[0].id, cal[0], cal2[0], false, false);
+                  if (err == "reservado") {
+                    Swal({
+                      type: 'error',
+                      title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
+                      showConfirmButton: false,
+                      timer: 1200
+                    });
+                  }
+                  console.error(err)
+                });
+            });
+          } else {
+            this.bookingProvider.bookingTransactionSingle(store, time, cal[0].id, cal[0], false, false, true).then(res => {
+              this.tableProvider.setTableBusy(this.store, this.currentTable.numberId, false, incremental).then(res => {
+                this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
+                  this.registerTableOpeningFam(tableOpening);
+                });
+              },
+                err => {
+                  let miss = this.bookingProvider.getMissing();
+                  this.bookingProvider.bookingTransactionSingle(store, time, cal[0].id, cal[0], false, false, false);
+                  this.showErrorSwal('No se pudo abrir la mesa', "La mesa ha sido ocupada lo sentimos!", "error");
+                  this.loader.dismiss();
+                });
+            });
           }
-        });
+        }
       });
+    });
   }
   // shows resto details
-  openTable(store) {
+  openTable(store, time, incremental) {
     if (this.currentTable) {
       if (!this.currentTable.numberId || !this.customerNumber) {
         this.openTableClicked = false;
@@ -278,61 +286,57 @@ export class TableOpeningPage {
       this.loader.dismiss();
       return;
     }
-    this.generalProvider.getServerTime().then(time => {
-      let date = moment(time, 'YYYY-MM-DD HH:mm');
-      let day = date.date();
-      let month = date.month() + 1;
-      this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.currentTable.capacity).then(cal => {
-        if (cal[0]) {
-          this.bookingProvider.getNextDayCalendar(cal[0], time).then(cal2 => {
-            let fits = this.bookingProvider.getIfTimeFits(store, date.format("HH:mm"), cal[0], cal2[0], false, true);
-            if (fits) {
-              this.generalProvider.getServerTime().then(time => {
-                let now = moment(time, 'YYYY-MM-DD HH:mm');
-                let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-                let tableOpening = new TableOpening();
-                tableOpening.userId = this.userId;
-                tableOpening.userName = this.user.name;
-                tableOpening.storeId = store.id;
-                tableOpening.bookingId = '';
-                tableOpening.tableNumber = this.currentTable.numberId;
-                tableOpening.tableCapacity = this.currentTable.capacity;
-                tableOpening.guestQuantity = this.currentTable.capacity;
-                tableOpening.bookingObservations = this.customberObservations;
-                tableOpening.closed = false;
-                tableOpening.openedAt = createdAt;
-                tableOpening.orders = [];
-                tableOpening.totalToPay = 0;
-                try {
-                  if (store.softIntegration) {
-                    this.bookingCalendarTransaction(store, date.format("HH:mm"), tableOpening, time);
-                  } else {
-                    console.log("Open table without Dely");
-                    this.tableProvider.setTableBusy(this.store, this.currentTable.numberId, false).then(res => {
-                      this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
-                        this.registerTableOpeningFam(tableOpening);
-                      });
-                    },
-                      err => {
-                        this.showErrorSwal('No se pudo abrir la mesa', "La mesa ha sido ocupada lo sentimos!", "error");
-                        this.loader.dismiss();
-                      });
-                  }
-                } catch (err) {
-                  this.showErrorSwal('No se pudo abrir la mesa', err, "error");
-                  this.loader.dismiss();
-                }
-              });
-            } else {
-              this.showErrorSwal('Hay una reserva proxima a la hora, no se puede abrir la mesa', null, "error");
+    let date = moment(time, 'YYYY-MM-DD HH:mm');
+    let day = date.date();
+    let month = date.month() + 1;
+    this.bookingProvider.getBookingCalendarForDay(store.id, day, month, this.currentTable.capacity).then(cal => {
+      if (cal[0]) {
+        this.bookingProvider.getNextDayCalendar(cal[0], time).then(cal2 => {
+          let fits = this.bookingProvider.getIfTimeFits(store, date.format("HH:mm"), cal[0], cal2[0], false, true);
+          if (fits) {
+            let now = moment(time, 'YYYY-MM-DD HH:mm');
+            let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+            let tableOpening = new TableOpening();
+            tableOpening.userId = this.userId;
+            tableOpening.userName = this.user.name;
+            tableOpening.storeId = store.id;
+            tableOpening.bookingId = '';
+            tableOpening.tableNumber = this.currentTable.numberId;
+            tableOpening.tableCapacity = this.currentTable.capacity;
+            tableOpening.guestQuantity = this.currentTable.capacity;
+            tableOpening.bookingObservations = this.customberObservations;
+            tableOpening.closed = false;
+            tableOpening.openedAt = createdAt;
+            tableOpening.orders = [];
+            tableOpening.totalToPay = 0;
+            try {
+              if (store.softIntegration) {
+                this.bookingCalendarTransaction(store, date.format("HH:mm"), tableOpening, time, incremental);
+              } else {
+                console.log("Open table without Dely");
+                this.tableProvider.setTableBusy(this.store, this.currentTable.numberId, false, incremental).then(res => {
+                  this.tableProvider.registerTableOpening(this.store, tableOpening).then((res) => {
+                    this.registerTableOpeningFam(tableOpening);
+                  });
+                },
+                  err => {
+                    this.showErrorSwal('No se pudo abrir la mesa', "La mesa ha sido ocupada lo sentimos!", "error");
+                    this.loader.dismiss();
+                  });
+              }
+            } catch (err) {
+              this.showErrorSwal('No se pudo abrir la mesa', err, "error");
               this.loader.dismiss();
             }
-          });
-        } else {
-          this.showErrorSwal('Lo sentimos, tenemos problemas tecnicos', null, "error");
-          this.loader.dismiss();
-        }
-      });
+          } else {
+            this.showErrorSwal('Hay una reserva proxima a la hora, no se puede abrir la mesa', null, "error");
+            this.loader.dismiss();
+          }
+        });
+      } else {
+        this.showErrorSwal('Lo sentimos, tenemos problemas tecnicos', null, "error");
+        this.loader.dismiss();
+      }
     });
   }
 

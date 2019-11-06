@@ -48,15 +48,6 @@ export class BookingProvider {
     return new Promise((resolve, reject) => {
       this.allCreatedBookingsFromUser(this.userId).then((books) => {
         let bookings: any = books;
-        bookings.sort(function(a, b) {
-          if (a.bookingDate > b.bookingDate || a.bookingHour > b.bookingHour) {
-            return 1
-          }
-          if (a.bookingDate < b.bookingDate || a.bookingHour < b.bookingHour) {
-            return -1
-          }
-          return 0;
-        });
         for (let book of bookings) {
           let now = moment(time, 'YYYY-MM-DD HH:mm');
           let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
@@ -203,7 +194,7 @@ export class BookingProvider {
       bookingNumber: this.randomise(10000, 99999),
       guestQuantity: Number(guestQuantity),
       bookingObservations: observations,
-      bookingState: 'creada',
+      bookingState: status,
       updatedAt: interval,
       createdAt: createdAt,
       tableNumber: tableNumber,
@@ -311,7 +302,7 @@ export class BookingProvider {
     let books = [];
     const db = firebase.firestore();
     const collection = db.collection('bookings');
-    let query = collection.where('userId', '==', userId).where('bookingState', '==', 'creada');
+    let query = collection.where('userId', '==', userId).where('bookingState', '==', 'aceptada');
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
@@ -319,7 +310,7 @@ export class BookingProvider {
           book.id = doc.id;
           books.push(book);
         });
-        resolve(books);
+        resolve(this.sortUpcomingBookings(books));
       });
     });
   }
@@ -577,6 +568,15 @@ export class BookingProvider {
             });
           }
         });
+    });
+  }
+
+  // Returns bookings array sorted in ascending order
+  sortUpcomingBookings(bookings) {
+    return bookings.sort(function(a, b) {
+      if (a.bookingDate > b.bookingDate) { return 1 }
+      if (a.bookingDate < b.bookingDate) { return -1 }
+      return 0;
     });
   }
 }

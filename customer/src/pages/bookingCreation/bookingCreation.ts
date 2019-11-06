@@ -17,6 +17,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { ClosedDay } from '../../models/closedDay';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { UserProvider } from '../../providers/user/user';
 
 /*
  Generated class for the LoginPage page.
@@ -59,7 +60,8 @@ export class BookingCreationPage {
   constructor(public afs: AngularFirestore, public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
     public bookingsProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, private events: Events,
-    public platform: Platform, private generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
+    public platform: Platform, private generalProvider: GeneralProvider, 
+    public settingsProvider:SettingsProvider, public userProvider:UserProvider) {
 
     this.store = this.navParams.get('store');
     console.log("the store is", this.store);
@@ -409,6 +411,7 @@ export class BookingCreationPage {
                       showConfirmButton: false,
                       timer: 1200
                     });
+                    this.userProvider.addBooking();
                     this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x });
                   }, err => {
                     //HACER ROLLBACK
@@ -464,6 +467,7 @@ export class BookingCreationPage {
                     showConfirmButton: false,
                     timer: 1200
                   });
+                  this.userProvider.addBooking();
                   this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x });
                 }, (x) => {
                   loading.dismiss();

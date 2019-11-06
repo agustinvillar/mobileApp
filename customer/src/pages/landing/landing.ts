@@ -1,6 +1,6 @@
 import { HomePage } from './../home/home';
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, AlertController, MenuController, LoadingController,  ModalController, Platform } from 'ionic-angular';
+import { NavController, NavParams, Events, AlertController, MenuController, LoadingController, ModalController, Platform } from 'ionic-angular';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -29,31 +29,31 @@ export class LandingPage {
   tableOpeningFamily: TableOpeningFamily;
   clickedScanCode = false;
   clickedInputCode = false;
-  blockBook:boolean;
+  blockBook: boolean;
   barcodeData: any;
   menuOpened: boolean = false;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, public storeProvider: StoreProvider,
-    public commonCodeProvider: CommonCodeProvider,public barcodeScanner:BarcodeScanner,public alertCtrl: AlertController,
-    public bookingProvider:BookingProvider,private geolocation: Geolocation, public menuCtrl: MenuController,
+    public commonCodeProvider: CommonCodeProvider, public barcodeScanner: BarcodeScanner, public alertCtrl: AlertController,
+    public bookingProvider: BookingProvider, private geolocation: Geolocation, public menuCtrl: MenuController,
     public loadingCtrl: LoadingController, public modalCtrl: ModalController, public platform: Platform, private generalProvider: GeneralProvider) {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
       this.blockBook = false;
       this.checkBook();
     });
-    events.subscribe('menu:opened', () =>{
-      platform.registerBackButtonAction(() =>{
-        this.menuCtrl.close().then(() =>{
-          platform.registerBackButtonAction(() =>{
+    events.subscribe('menu:opened', () => {
+      platform.registerBackButtonAction(() => {
+        this.menuCtrl.close().then(() => {
+          platform.registerBackButtonAction(() => {
             this.platform.exitApp();
           })
         });
       });
     });
-    events.subscribe('menu:closed', () =>{
+    events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
     });
@@ -61,30 +61,30 @@ export class LandingPage {
 
   checkBook() {
     this.generalProvider.getServerTime().then(time => {
-    this.bookingProvider.checkBookingCalendars(time).then(res => {
-      if (res) {
-        this.blockBook = true;
-        Swal({
-          type: 'info',
-          title: 'Reserva cercana',
-          html: 'Deseas abrir una mesa ahora o confirmar estadia? si no confirma 30 minutos pasada la hora de la reserva se le cobraran cargos extra ' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Salir' + '</button>' +
-            '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Ver mi reserva' + '</button><br></div>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn = document.getElementById("btnGiveOptionsOk");
-        btn.addEventListener("click", (e: Event) => {
-          this.navCtrl.push(SelectBookingPage);
-          Swal.close();
-        });
-        let btn2 = document.getElementById("btnGiveOptionsCancel");
-        btn2.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
-      }
+      this.bookingProvider.checkBookingCalendars(time).then(res => {
+        if (res) {
+          this.blockBook = true;
+          Swal({
+            type: 'info',
+            title: 'Reserva cercana',
+            html: 'Deseas abrir una mesa ahora o confirmar estadia? si no confirma 30 minutos pasada la hora de la reserva se le cobraran cargos extra ' +
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Salir' + '</button>' +
+              '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Ver mi reserva' + '</button><br></div>',
+            showCancelButton: false,
+            showConfirmButton: false,
+          });
+          let btn = document.getElementById("btnGiveOptionsOk");
+          btn.addEventListener("click", (e: Event) => {
+            this.navCtrl.push(SelectBookingPage);
+            Swal.close();
+          });
+          let btn2 = document.getElementById("btnGiveOptionsCancel");
+          btn2.addEventListener("click", (e: Event) => {
+            Swal.close();
+          });
+        }
+      });
     });
-  });
   }
 
   booking() {
@@ -129,8 +129,10 @@ export class LandingPage {
             text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
             showConfirmButton: true,
           });
-        }else{
-          this.openTable(table);
+        } else {
+          this.generalProvider.getServerTime().then(time => {
+            this.openTable(table, time);
+          });
         }
       } else {
         Swal({
@@ -152,13 +154,13 @@ export class LandingPage {
       showCancelButton: false,
       showConfirmButton: false,
     });
-                      this.platform.registerBackButtonAction(() =>{
-          Swal.close(() =>{
-            this.platform.registerBackButtonAction(() =>{
-              this.platform.exitApp();
-            })
-          })
+    this.platform.registerBackButtonAction(() => {
+      Swal.close(() => {
+        this.platform.registerBackButtonAction(() => {
+          this.platform.exitApp();
         })
+      })
+    })
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", (e: Event) => {
       Swal.close();
@@ -181,14 +183,14 @@ export class LandingPage {
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
       let number: RegExp = /^[0-9]+$/;
-                Swal.close();
-          this.platform.registerBackButtonAction(() =>{
-            alert.dismiss().then(() =>{
-              this.platform.registerBackButtonAction(() =>{
-                this.platform.exitApp();
-              })
-            });
+      Swal.close();
+      this.platform.registerBackButtonAction(() => {
+        alert.dismiss().then(() => {
+          this.platform.registerBackButtonAction(() => {
+            this.platform.exitApp();
           })
+        });
+      })
       let alert = this.alertCtrl.create({
         title: 'Ingresa el Código',
         inputs: [
@@ -233,94 +235,92 @@ export class LandingPage {
               }
             }
           }
-            ]
-          });
-          alert.present().then(() => {
-            setTimeout(() => {
-              const firstInput: any = document.querySelector('ion-alert input');
-              firstInput.focus();
-            }, 200)
-            return;
-          });
-        });
-    }
-    
-    
-  openTable(table) {
-    let store: any;
-    this.storeProvider.get(table.storeId).take(1).subscribe(store => {
-      this.generalProvider.getServerTime().then(time => {
-        if (this.getIfOpen(store, time)) {
-          let result = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
-          this.geolocation.getCurrentPosition().then((resp) => {
-            this.user.lat = resp.coords.latitude;
-            this.user.long = resp.coords.longitude;
-            store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
-            if (result && store.distanceFromUser <= 4) {
-              if (this.tableOpeningFamily != null) {
-                  let now = moment(time, 'YYYY-MM-DD HH:mm');
-                  let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-                  let tableOpening = new TableOpening();
-                  tableOpening.userId = this.tableProvider.getUserId();
-                  tableOpening.storeId = store.id;
-                  tableOpening.bookingId = '';
-                  tableOpening.tableNumber = this.tableOpeningFamily.tableNumberId;
-                  tableOpening.tableCapacity = this.tableOpeningFamily.tableCapacity;
-                  tableOpening.userName = this.user.name;
-                  tableOpening.closed = false;
-                  tableOpening.openedAt = createdAt;
-                  tableOpening.orders = [];
-                  tableOpening.totalToPay = 0;
-                  this.tableProvider.registerTableOpening(store, tableOpening)
-                    .then((res) => {
-                      this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
-                    }).then((res) => {
-                      this.navCtrl.push(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
-                    })
-                    .catch((err) => {
-                      console.log(err.message);
-                });
-              } else {
-                this.navCtrl.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
-              }
-            } else if (!result) {
-              Swal({
-                type: 'warning',
-                title: '¡Cierra Pronto!',
-                text: 'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre.',
-                showConfirmButton: true,
-              });
-            } else if (store.distanceFromUser >= 4) {
-              Swal({
-                type: 'warning',
-                title: '¿Fuera del Restaurante?',
-                text: 'Para abrir una mesa debe encontrarse dentro del restaurante.',
-                showConfirmButton: true,
-              });
-            }
-          });
-
-        } else {
-          Swal({
-            type: 'warning',
-            title: '¡El resto esta cerrado!',
-            showConfirmButton: true,
-          });
-        }
+        ]
+      });
+      alert.present().then(() => {
+        setTimeout(() => {
+          const firstInput: any = document.querySelector('ion-alert input');
+          firstInput.focus();
+        }, 200)
+        return;
       });
     });
   }
-  ionViewDidEnter(){
+
+
+  openTable(table, time) {
+    let store: any;
+    this.storeProvider.get(table.storeId).take(1).subscribe(store => {
+      if (this.getIfOpen(store, time)) {
+        let result = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
+        this.geolocation.getCurrentPosition().then((resp) => {
+          this.user.lat = resp.coords.latitude;
+          this.user.long = resp.coords.longitude;
+          store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
+          if (result && store.distanceFromUser <= 4) {
+            if (this.tableOpeningFamily != null) {
+              let now = moment(time, 'YYYY-MM-DD HH:mm');
+              let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+              let tableOpening = new TableOpening();
+              tableOpening.userId = this.tableProvider.getUserId();
+              tableOpening.storeId = store.id;
+              tableOpening.bookingId = '';
+              tableOpening.tableNumber = this.tableOpeningFamily.tableNumberId;
+              tableOpening.tableCapacity = this.tableOpeningFamily.tableCapacity;
+              tableOpening.userName = this.user.name;
+              tableOpening.closed = false;
+              tableOpening.openedAt = createdAt;
+              tableOpening.orders = [];
+              tableOpening.totalToPay = 0;
+              this.tableProvider.registerTableOpening(store, tableOpening)
+                .then((res) => {
+                  this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
+                }).then((res) => {
+                  this.navCtrl.push(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
+                })
+                .catch((err) => {
+                  console.log(err.message);
+                });
+            } else {
+              this.navCtrl.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
+            }
+          } else if (!result) {
+            Swal({
+              type: 'warning',
+              title: '¡Cierra Pronto!',
+              text: 'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre.',
+              showConfirmButton: true,
+            });
+          } else if (store.distanceFromUser >= 4) {
+            Swal({
+              type: 'warning',
+              title: '¿Fuera del Restaurante?',
+              text: 'Para abrir una mesa debe encontrarse dentro del restaurante.',
+              showConfirmButton: true,
+            });
+          }
+        });
+
+      } else {
+        Swal({
+          type: 'warning',
+          title: '¡El resto esta cerrado!',
+          showConfirmButton: true,
+        });
+      }
+    });
+  }
+  ionViewDidEnter() {
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
-   }
-  ionViewWillEnter(){
+  }
+  ionViewWillEnter() {
     let menu = this.menuCtrl.get();
     menu.swipeEnable(true);
-   this.menuCtrl.enable(true);
-   this.platform.registerBackButtonAction(() =>{
-       this.platform.exitApp();
-   })
+    this.menuCtrl.enable(true);
+    this.platform.registerBackButtonAction(() => {
+      this.platform.exitApp();
+    })
   }
 
   getIfOpen(store, time) {

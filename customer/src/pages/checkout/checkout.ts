@@ -12,6 +12,7 @@ import Swal from 'sweetalert2'
 import { StoreProvider } from '../../providers/store/store';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { SettingsProvider } from '../../providers/settings/settings';
 declare let swal: any;
 
 /*
@@ -39,7 +40,8 @@ export class CheckoutPage {
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public tableProvider: TableProvider,
-              public cartProvider:CartProvider, public storeProvider:StoreProvider, public generalProvider:GeneralProvider) {
+              public cartProvider:CartProvider, public storeProvider:StoreProvider,
+               public generalProvider:GeneralProvider, public settingsProvider:SettingsProvider) {
     this.cart = navParasm.get('cart');
     this.store = navParasm.get('store');
     this.orderTotal = navParasm.get('orderTotal');
@@ -106,11 +108,15 @@ export class CheckoutPage {
       let items =[];
       let itemMessage = "";
       let orders = [];
+      let storeId = '';
+      let storeName = "";
       for (let i in this.cart.stores) {
         if (this.cart.stores[i] && this.cart.stores[i].items && this.cart.stores[i].items.length) {
           if(this.cart.stores[i].items[0]){
             items.push(this.cart.stores[i].items[0]);
             orders.push(this.cart.stores[i]);
+            storeId = this.cart.stores[i].id;
+            storeName = this.cart.stores[i].name;
           }
         }
       }
@@ -122,30 +128,40 @@ export class CheckoutPage {
           itemMessage = items[0].name+"";
         }
       }
+      console.log("mis ordenes", orders);
       this.generalProvider.getServerTime().then(time => {
         this.generalProvider.getServerIncremental().then(incremental => {
-          this.orderProvider.add(orders, this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName, incremental, time);
-          this.orderProvider.addOrderFamily(items,this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName, this.cart.stores[0].id);
-          this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage, this.guestComment);
-          this.storeProvider.updateTableNotification(this.store, this.address);
+          this.settingsProvider.getOrderNumberAndIncrease().then( orderNum => {
+            try{ 
+                console.log("mis ordenes", orders);
+              this.orderProvider.add(orders, this.address, this.tableOpening.id, 'Mesas',"", false, null, null, this.tableOpening.userName,"", incremental, time, storeId, storeName, orderNum);
+              this.orderProvider.addOrderFamily(items,this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName, this.cart.stores[0].id,storeName);
+              this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage, this.guestComment);
+              this.storeProvider.updateTableNotification(this.store, this.address).then(()=>{
+                Swal({
+                  type: 'success',
+                  title: 'Tu pedido fue realizado!',
+                  html: '<p style="text-align: center;"><strong>Tu pedido ha sido creado y esta a la espera de confirmaci&oacute;n del restaurante!</strong></p>'+
+                '<p style="text-align: center;">Podras ver los cambios de estado de tu pedido bajo la seccion de Tus Ordenes. De todas formas, te enviaremos notificaciones cuando el estado sea actualizado.&nbsp;</p>'+
+                '<p style="text-align: center;">Recuerda que siempre puedes pedir asistencia de un mozo!</p>',
+                  showConfirmButton: true,
+                  confirmButtonColor: '#4abdac',
+                  confirmButtonText: 'OK',
+                }).then((result) => {
+                   this.cartProvider.emptyCart();
+                  this.nav.push(TableOpeningLandingPage, {store: this.store, tableOpening: this.tableOpening});
+                  // this.nav.setRoot(CheckoutLandingPage, {cart: this.cart, store: this.store, tableOpening: this.tableOpening});
+                });
+              })
+            }catch (err){
+              console.log(" no order error");
+            }
+          })
         });
       });
     }catch(err){
     }
-    Swal({
-      type: 'success',
-      title: 'Tu pedido fue realizado!',
-      html: '<p style="text-align: center;"><strong>Tu pedido ha sido creado y esta a la espera de confirmaci&oacute;n del restaurante!</strong></p>'+
-		'<p style="text-align: center;">Podras ver los cambios de estado de tu pedido bajo la seccion de Tus Ordenes. De todas formas, te enviaremos notificaciones cuando el estado sea actualizado.&nbsp;</p>'+
-		'<p style="text-align: center;">Recuerda que siempre puedes pedir asistencia de un mozo!</p>',
-      showConfirmButton: true,
-      confirmButtonColor: '#4abdac',
-      confirmButtonText: 'OK',
-    }).then((result) => {
-       this.cartProvider.emptyCart();
-      this.nav.push(TableOpeningLandingPage, {store: this.store, tableOpening: this.tableOpening});
-      // this.nav.setRoot(CheckoutLandingPage, {cart: this.cart, store: this.store, tableOpening: this.tableOpening});
-    });
+  
   }
 
   seleccioneExtras(){

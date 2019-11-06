@@ -41,7 +41,7 @@ export class GeneralProvider {
           resolve(Date.now);
         }else{
         this.http.post('https://francisgerman.club/api/Utils/Incremental', '').subscribe(time => {
-          resolve(Number(time)+1700000000000);
+          resolve(Number(time));
         }, error => {
           reject(error);
         });
