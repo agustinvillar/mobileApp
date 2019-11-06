@@ -92,6 +92,7 @@ export class OrderProvider {
       orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
     }
     for (let o of orders) {
+      this.generalProvider.getServerIncremental().then(increment => {
       if (o && o.items && o.items.length > 0) {
         this.afs.collection<Order>('orders').add({
           userId: this.userId,
@@ -103,9 +104,10 @@ export class OrderProvider {
           bookingId: bookingId,
           madeAt: nowFormatted,
           userName: userName,
-          updatedAt: incremental,
+          updatedAt: increment,
           orderDate: orderDate,
           orderNumber: orderNum,
+          status: 'pendiente',
           store: {
             id: storeId,
             name: storeName,
@@ -114,6 +116,7 @@ export class OrderProvider {
       } else {
         throw "no order error";
       }
+    });
     }
   }
   addOrderTa(items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
@@ -147,6 +150,7 @@ export class OrderProvider {
         updatedAt: incremental,
         orderDate: orderDate,
         orderNumber: orderNum,
+        status: 'pendiente',
         store: {
           id: storeId,
           name: storeName,

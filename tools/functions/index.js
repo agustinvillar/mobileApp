@@ -154,15 +154,6 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   orderToUpdate.id = event.params.orderId;
   orderToUpdate.createdAt = Date.now();
 
-  // set status to pending
-  event.data.ref.set({status: STATUS_PENDING}, {merge: true});
-
-  // set order number
-
-  event.data.ref.set({
-    createdAt: Date.now(),
-  }, {merge: true});
-
   // calculate order data
   let total = 0;
   let itemDocRef;
