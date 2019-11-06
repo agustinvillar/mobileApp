@@ -78,20 +78,15 @@ export class SelectBookingPage {
       for (let i = 0; i < this.bookings.length; i++) {
         let distanceCalulated = this.distance(this.user.lat, this.user.long, this.bookings[i].store.lat, this.bookings[i].store.long);
         this.bookings[i].store.distanceFromUser = Number(this.financial(distanceCalulated));
-        this.generalProvider.getServerTime().then(time => {
-          let now = moment(time, 'YYYY-MM-DD HH:mm')
+          let now = this.generalProvider.getCalculatedTime();
           let bookDate = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm");
           let bookDateSubstracted = moment(this.bookings[i].bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
           let bookDateAdded = moment(this.bookings[i].bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");;
 
-          if (this.bookings[i].bookingState != "caducada" && this.bookings[i].bookingState != "cancelada" && (now.isAfter(bookDateAdded))) {
-            let flag = this.bookings[i].bookingState == "aceptada";
-            this.cancelIntervalsForBooking(this.bookings[i], "caducada");
+          if (this.bookings[i].bookingState == "aceptada" && (now.isAfter(bookDateAdded))) {
             let bookingDateFormatted = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
             this.freeTableTransaction(bookingDateFormatted, this.bookings[i].tableNumber, this.bookings[i].store);
-            if (flag) {
               this.addDebt(this.bookings[i]);
-            }
           }
           if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
             this.bookings[i].bookingDisabled = true;
@@ -99,7 +94,6 @@ export class SelectBookingPage {
           else if (this.bookings[i].bookingState == "aceptada") {
             this.bookings[i].bookingDisabled = false;
           }
-        });
       }
     });
   }
