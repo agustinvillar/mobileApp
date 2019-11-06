@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams } from 'ionic-angular';
+import { NavController, AlertController, NavParams, Loading, LoadingController } from 'ionic-angular';
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { Cart } from "../../models/cart";
 import { Store } from "../../models/store";
@@ -37,11 +37,13 @@ export class CheckoutPage {
   showCurrentTotal:number;
   extrasTotal: number;
   extrasSeleccionados?:Array<Extra>;
+  loader: Loading;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public tableProvider: TableProvider,
               public cartProvider:CartProvider, public storeProvider:StoreProvider,
-               public generalProvider:GeneralProvider, public settingsProvider:SettingsProvider) {
+               public generalProvider:GeneralProvider, public settingsProvider:SettingsProvider,
+               public loadingCtrl: LoadingController) {
     this.cart = navParasm.get('cart');
     this.store = navParasm.get('store');
     this.orderTotal = navParasm.get('orderTotal');
@@ -84,6 +86,10 @@ export class CheckoutPage {
   // place order button click
   buy() {
     // need to validate the address
+    this.loader = this.loadingCtrl.create({
+      content: 'haciendo el pedido...',
+    });
+    this.loader.present();
     let totalToPay = 0;
     if (this.tableOpening.tableNumber < 0|| this.tableOpening.tableNumber == null) {
       // show alert
@@ -138,6 +144,7 @@ export class CheckoutPage {
               this.orderProvider.addOrderFamily(items,this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName, this.cart.stores[0].id,storeName);
               this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage, this.guestComment);
               this.storeProvider.updateTableNotification(this.store, this.address).then(()=>{
+                this.loader.dismiss();
                 Swal({
                   type: 'success',
                   title: 'Tu pedido fue realizado!',
@@ -154,12 +161,14 @@ export class CheckoutPage {
                 });
               })
             }catch (err){
+              this.loader.dismiss();
               console.log(" no order error");
             }
           })
         });
       });
     }catch(err){
+      this.loader.dismiss();
     }
   
   }

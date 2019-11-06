@@ -160,6 +160,7 @@ export class TableOpeningPage {
   }
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store) {
+
     if (this.cartProvider.calculateItemsCount() > 0) {
       Swal({
         title: "Abrir Mesa?",
@@ -268,6 +269,7 @@ export class TableOpeningPage {
   // shows resto details
   openTable(store, time, incremental) {
     if (this.currentTable) {
+      debugger;
       if (!this.currentTable.numberId || !this.customerNumber) {
         this.openTableClicked = false;
         this.showErrorSwal('Atención', 'Ingrese su mesa y cantidad de personas', "Warning");
@@ -279,7 +281,7 @@ export class TableOpeningPage {
         this.loader.dismiss();
         return;
       }
-    } else if (!this.currentTable.numberId && !this.customerNumber) {
+    } else {
       this.openTableClicked = false;
       this.showErrorSwal('Atención', 'Ingrese su mesa y cantidad de personas', "Warning");
       this.loader.dismiss();
