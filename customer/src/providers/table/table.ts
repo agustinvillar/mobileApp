@@ -101,14 +101,20 @@ export class TableProvider {
         message: mom.format('HH:mm') + ' se solicito mozo',
         type: "waiter"
       });
-      let data = JSON.parse(JSON.stringify(tableOpeningFamily));
-      return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
+      return this.generalProvider.getServerIncremental().then(incremental => {
+        let data = JSON.parse(JSON.stringify(tableOpeningFamily));
+        return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update({
+          waiterNeeded: true,
+          activityLog: tableOpeningFamily.activityLog,
+          updatedAt: incremental,
+        });
+      });
     });
   }
 
 
   async closeTableOpening(tableOpening: TableOpening, store: Store) {
-     //evaluate change time
+    //evaluate change time
     return this.generalProvider.getServerTime().then(async time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
@@ -341,27 +347,27 @@ export class TableProvider {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return new Promise<any>((resolve, reject) => {
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          console.log("store is", store);
-          this.storeProvider.setCurrentStore(store);
-          store = store;
-          if (!store.tables[numberId - 1].isBusy) {
-            store.tables[numberId - 1].isBusy = true;
-            store.tables[numberId - 1].hasMovement = true;
-            store.tables[numberId - 1].hasWaiter = hasWaiter;
-              resolve( t.update(documentReference.ref, {
+      return firebase.firestore().runTransaction(t => {
+        return t.get(documentReference.ref)
+          .then(doc => {
+            let store = doc.data();
+            console.log("store is", store);
+            this.storeProvider.setCurrentStore(store);
+            store = store;
+            if (!store.tables[numberId - 1].isBusy) {
+              store.tables[numberId - 1].isBusy = true;
+              store.tables[numberId - 1].hasMovement = true;
+              store.tables[numberId - 1].hasWaiter = hasWaiter;
+              resolve(t.update(documentReference.ref, {
                 tables: store.tables,
                 updatedAt: time,
               }));
-          } else {
-            reject("reservado");
-          }
-        });
+            } else {
+              reject("reservado");
+            }
+          });
+      });
     });
-  });
   }
 
   setTableFree(store: Store, tableNumber: number) {
@@ -423,10 +429,11 @@ export class TableProvider {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + res[0].id);
       if (res != undefined || res != null) {
         // running the transaction
+        this.generalProvider.getServerIncremental().then(incre => {
         this.generalProvider.getServerTime().then(time => {
-        return firebase.firestore().runTransaction(t => {
-          return t.get(documentReference.ref)
-            .then(doc => {
+          return firebase.firestore().runTransaction(t => {
+            return t.get(documentReference.ref)
+              .then(doc => {
                 let tableFamily = doc.data();
                 let closed = true;
                 let changeHost = false;
@@ -492,17 +499,19 @@ export class TableProvider {
                 } else if (!tableOpening.closed) {
                   this.setCurrentTableOpeningFamily(tableFamily);
                 }
-                tableFamily.updatedAt = Date.now();
+                tableFamily.updatedAt = incre;
                 let data = JSON.parse(JSON.stringify(tableFamily));
                 t.update(documentReference.ref, data);
               });
-            });
+          });
+          
         }).then(res => {
 
         },
           err => {
             throw err;
           });
+        });
       }
     });
   }
@@ -546,7 +555,7 @@ export class TableProvider {
       let day = date.date();
       let month = date.month() + 1;
       this.bookingProvider.getBookingCalendarForDay(store.id, day, month, tableOpeningFamily.tableCapacity).then(cal => {
-        this.bookingProvider.getNextDayCalendar(cal[0],time).then(cal2 => {
+        this.bookingProvider.getNextDayCalendar(cal[0], time).then(cal2 => {
           if (this.bookingProvider.getIfTimeFits(store, moment(tableOpeningFamily.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"), cal[0], cal2[0], false, false)) {
             if (this.bookingProvider.getTimeFitsSplit()) {
               let miss = this.bookingProvider.getMissing();
