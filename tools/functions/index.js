@@ -189,9 +189,9 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
     let orderTa = 0;
     let orderTo = 0;
     let orderBook = 0;
-    if(original.address != "Take Away"){
+    if(original.orderType == "Mesa"){
       orderTo++;
-    }else if(!original.isBooking){
+    }else if(original.orderType == "TakeAway"){
      orderTa++;
     }else{
       orderBook++;
