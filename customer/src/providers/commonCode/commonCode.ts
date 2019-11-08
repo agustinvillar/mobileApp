@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { GeneralProvider } from '../API/general/general';
 import { UserProvider } from '../user/user';
+import { Store } from '../../models/store';
 
 @Injectable()
 export class CommonCodeProvider {
@@ -81,6 +82,16 @@ export class CommonCodeProvider {
       var resultEnd = maxTime.diff(rightNow, 'minutes', true);
 
       return (resultOpen > 0 && resultEnd > 0) || (resultOpen2 > 0 && resultEnd2 > 0);
+  }
+
+  storeHasActiveItems(store: Store) {
+    let hasActiveItems = false;
+    store.categoryStore.forEach(category => {
+      if (category.itemActiveCount > 0) {        
+        hasActiveItems = true;
+      }
+    });
+    return hasActiveItems;
   }
 
 }

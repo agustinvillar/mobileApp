@@ -4,6 +4,7 @@ import { CartPage } from "../cart/cart";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
 import { CartProvider } from "../../providers/cart/cart";
+import { ItemProvider } from "../../providers/item/item";
 import { WheelSelector } from '@ionic-native/wheel-selector';
 import Swal from 'sweetalert2'
 declare let swal: any;
@@ -44,7 +45,8 @@ export class ItemPage {
   };
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-              public cartProvider: CartProvider,private selector: WheelSelector, public platform: Platform) {
+              public cartProvider: CartProvider,private selector: WheelSelector, public platform: Platform,
+              public itemProvider: ItemProvider) {
     this.item = navParams.get('item');
     console.log(this.item);
     this.store = navParams.get('store');
@@ -52,6 +54,7 @@ export class ItemPage {
     this.categoryPicture = navParams.get('categoryPicture');
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
+    this.checkAvailableItem();
 
     // if (this.item.images.length == 0){
     //   this.item.thumbnail = this.categoryPicture;
@@ -205,5 +208,29 @@ export class ItemPage {
      },
      err => console.log('Error: ', err)
      );
+  }
+
+  // check si el plato sigue activo
+  checkAvailableItem() {
+    this.itemProvider.get(this.item.id).subscribe(
+      it => {
+        if (!it.isActive) {
+          Swal({
+            type: 'warning',
+            title: '¡Aviso!',
+            html: 'El plato está momentáneamente no disponible.' +
+            '<br><br><div class="swalButtonContainer">'+
+            '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">'+'Ok'+'</button>'+
+            '</div>',
+            showConfirmButton: false
+          });
+          let btn = document.getElementById("btnGiveOptionsOk");
+          btn.addEventListener("click", (e:Event) => {
+            Swal.close();
+            this.nav.pop();
+          });
+        }          
+      }
+    );
   }
 }

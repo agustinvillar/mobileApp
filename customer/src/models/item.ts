@@ -19,7 +19,7 @@ export class Item {
   variations: Array<Variation>;
   sizes: Array<Size>;
   review?: Array<ItemReview>;
-
+  isActive: boolean;
   constructor() {
   }
 }
