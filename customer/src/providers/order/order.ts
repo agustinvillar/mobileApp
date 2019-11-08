@@ -126,12 +126,12 @@ export class OrderProvider {
     let orderDate;
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let nowString = now.format("YYYY-MM-DD");
-    let nowStringHours = now.format("YYYY-MM-DD HH:mm");
+    let nowStringHours =moment(nowString +" "+ takeAwayHour,'YYYY-MM-DD HH:mm');
     let nowFormatted = JSON.parse(JSON.stringify(nowString));
     if (orderType == Enums.orderType.TakeAway) {
-      orderDate = nowStringHours;
+      orderDate = nowStringHours.format("YYYY-MM-DD HH:mm");
     } else {
-      orderDate = moment(bookingDate).format("YYYY-MM-DD HH:mm");
+      orderDate = bookingDate.format("YYYY-MM-DD HH:mm");
     }
     if (items && items.length > 0) {
       this.afs.collection<Order>('orders').add({

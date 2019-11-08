@@ -74,7 +74,7 @@ export class CheckoutTAPage {
     var booking = this.afs.collection('bookings').doc(id).ref;
     booking.get().then(doc => {
       this.orderHour = doc.data().bookingHour;
-      this.orderDate = moment(doc.data().bookingDate, "DD-MM-YYYY HH:mm:ss");
+      this.orderDate = moment(doc.data().bookingDate, "YYYY-MM-DD HH:mm");
 
     }, e => {
     })
