@@ -25,7 +25,7 @@
             <span class="pull-left" ion-text color="light-dark">Orden Id: {{ currentTA.orderNumber }} &nbsp;</span>
             <ion-badge color="{{ currentTA.status }}">{{ currentTA.status }}</ion-badge>
           </div>
-          <span class="pull-left" ion-text color="light-dark" *ngIf="currentTA.address != 'Take Away'">Fecha: {{ currentTA.createdAt | date: 'y/MM/d H:mm'}}</span>
+          <span class="pull-left" ion-text color="light-dark" *ngIf="currentTA.address != 'Take Away'">Fecha: {{ currentTA.orderDate | date: 'dd/MM/yyyy H:mm'}}</span>
           <span class="pull-left" ion-text color="light-dark" *ngIf="currentTA.address == 'Take Away'">Take Away &bull; Retira: {{ currentTA.takeAwayHour }}</span>
         </div>
     
