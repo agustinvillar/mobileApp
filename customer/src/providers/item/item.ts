@@ -73,18 +73,8 @@ export class ItemProvider {
     return this.afs.collection<ItemReview>('items/' + itemId + '/reviews').valueChanges();
   }
 
-  isActiveBatchUpdate() {
-    console.log('--------- START BATCH UPDATE isActive ------------')
-
-    return firebase.firestore().collection('items').get().then(resp => {
-      let batch = this.afs.firestore.batch();
-
-      resp.docs.forEach(userDocRef => {
-        batch.update(userDocRef.ref, {'isActive': true});
-      })
-      batch.commit().catch(err => console.error(err));
-
-      console.log('--------- END BATCH UPDATE isActive ------------')
-    })
+  get(id: string) {
+    return this.afs.doc<Item>('items/' + id).valueChanges();
   }
+  
 }

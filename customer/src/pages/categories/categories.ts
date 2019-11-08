@@ -10,6 +10,7 @@ import { DocumentReference } from '@firebase/firestore-types';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Cart } from '../../models/cart';
 import { CartProvider } from '../../providers/cart/cart';
+import { StoreProvider } from "../../providers/store/store";
 
 /*
  Generated class for the LoginPage page.
@@ -34,13 +35,21 @@ export class CategoriesPage {
 
   constructor(public nav: NavController, public navParams: NavParams,
               public tableProvider: TableProvider, public apiStoreProvider: ApiStoreProvider, public menuCtrl: MenuController,
-              public platform: Platform, public cartProvider: CartProvider, public alertController: AlertController) {
+              public platform: Platform, public cartProvider: CartProvider, public alertController: AlertController,
+              public storeProvider: StoreProvider) {
                 this.alertPresented = false;
-    this.cart = this.cartProvider.get();
-    this.store = this.navParams.get('store');
+    this.cart = this.cartProvider.get();    
+    let storeId = this.navParams.get('store').id;
+    let subs= this.storeProvider.get(storeId).subscribe( st => {
+      this.store = st;
+      this.categories = this.store.categoryStore.filter(function(category){
+        return category.itemActiveCount > 0;
+      });    
+      // check si no hay categorias con platos activos
+      this.checkAvailableCategories();
+    });
     this.isTakeAway = this.navParams.get('isTakeAway');
-    this.isBooking = this.navParams.get('isBooking') ? this.navParams.get('isBooking') : false;
-    this.categories = this.store.categoryStore;
+    this.isBooking = this.navParams.get('isBooking') ? this.navParams.get('isBooking') : false;    
     this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
     this.bookingRef = this.navParams.get('bookingRef');
     this.storeIdForDemo = 1;
@@ -181,5 +190,22 @@ export class CategoriesPage {
       confirmButtonText:'OK',
       confirmButtonColor: '#f14c13',
     });
+  }
+
+  checkAvailableCategories() {
+    if (this.categories.length === 0) {
+      Swal({
+        type: 'warning',
+        title: '¡Aviso!',
+        html: 'El restaurante está momentáneamente no disponible.' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Ok' + '</button>',
+        showConfirmButton: false
+      });
+      let btn = document.getElementById("btnGiveOptionsOk");
+      btn.addEventListener("click", (e:Event) => {
+        Swal.close();
+        this.nav.pop();
+      });
+    }
   }
 }
