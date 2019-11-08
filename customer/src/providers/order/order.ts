@@ -128,13 +128,10 @@ export class OrderProvider {
     let nowString = now.format("YYYY-MM-DD");
     let nowStringHours = now.format("YYYY-MM-DD HH:mm");
     let nowFormatted = JSON.parse(JSON.stringify(nowString));
-    if (orderType == Enums.orderType.Mesa) {
-      takeAwayHour = "Resto";
+    if (orderType == Enums.orderType.TakeAway) {
       orderDate = nowStringHours;
     } else {
-      nowString = moment(bookingDate).format("YYYY-MM-DD");
-      let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
-      orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
+      orderDate = moment(bookingDate).format("YYYY-MM-DD HH:mm");
     }
     if (items && items.length > 0) {
       this.afs.collection<Order>('orders').add({

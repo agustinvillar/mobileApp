@@ -8,7 +8,7 @@ import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { UserProvider } from "../../providers/user/user";
 import { AngularFirestore } from "angularfire2/firestore";
 import { BookingProvider } from "../../providers/booking/booking"
-import moment from 'moment';
+import moment, { Moment } from 'moment';
 import { firestore } from 'firebase';
 import Swal from 'sweetalert2'
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -44,6 +44,7 @@ export class CheckoutTAPage {
   maxTime: any;
   midnight: any;
   errorText: string;
+  orderDate: Moment
 
   constructor(public nav: NavController, public alertController: AlertController, public NavParams: NavParams,
     public bookingProvider: BookingProvider, public takeAwayProvider: TakeAwayOpeningProvider,
@@ -73,7 +74,8 @@ export class CheckoutTAPage {
     var booking = this.afs.collection('bookings').doc(id).ref;
     booking.get().then(doc => {
       this.orderHour = doc.data().bookingHour;
-      let date = moment(doc.data().bookingDate, "DD-MM-YYYY HH:mm:ss");
+      this.orderDate = moment(doc.data().bookingDate, "DD-MM-YYYY HH:mm:ss");
+
     }, e => {
     })
   }
@@ -147,6 +149,7 @@ export class CheckoutTAPage {
             cart: this.cart,
             isBooking: this.isBooking,
             bookingRef: this.bookingRef,
+            orderDate: this.orderDate,
           });
         } else {
           this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
