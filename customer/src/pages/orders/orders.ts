@@ -18,7 +18,9 @@ export class OrdersPage {
 
   constructor(public orderProvider: OrderProvider, public menuCtrl: MenuController) {
     // get list orders from firebase
-    orderProvider.all().subscribe(orders => this.orders = orders);
+    orderProvider.all().subscribe(ords => {
+      this.orders = ords;
+    });
     menuCtrl.enable(false);
   }
 }

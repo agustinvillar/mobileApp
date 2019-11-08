@@ -209,11 +209,30 @@ export class OrderProvider {
   }
 
   all() {
-    return this.orderCollection.snapshotChanges().map(actions => {
+    return this.afs.collection<Order>('orders',
+    ref => ref.where('userId', '==', this.userId)).snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Order;
         const id = a.payload.doc.id;
         return { id, ...data };
+      });
+    });
+  }
+
+  getCurrenOrderList() {
+    let ta;
+    let tas = [];
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('userId', '==', this.userId);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          ta = doc.data();
+          ta.id = doc.id;
+          tas.push(ta);
+        });
+        resolve(tas);
       });
     });
   }
