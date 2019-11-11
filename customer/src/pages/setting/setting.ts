@@ -1,13 +1,15 @@
 import { CardsPage } from './../cards/cards';
 import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, LoadingController, ToastController, AlertController } from 'ionic-angular';
+import { NavController, LoadingController, ToastController, AlertController, MenuController } from 'ionic-angular';
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
-import { HomePage } from "../home/home";
 import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
+import { LandingPage } from '../landing/landing';
+
+declare let swal: any;
 
 /*
  Generated class for the LoginPage page.
@@ -26,7 +28,7 @@ export class SettingPage {
 
 
   constructor(public nav: NavController, public userProvider: UserProvider, public loadingCtrl: LoadingController, public toastCtrl: ToastController,
-    public formBuilder: FormBuilder, public alertCtrl: AlertController) {
+    public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController) {
 
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
@@ -46,10 +48,13 @@ export class SettingPage {
         mailSubscriptionEnabled: new FormControl(this.user.mailSubscriptionEnabled)
       });
     });
+    menuCtrl.enable(false);
     this.settingsForm = formBuilder.group({});
   }
 
-
+  ionViewWillEnter() {
+    this.menuCtrl.enable(false);
+  }
   validateForm() {
     let controls = this.settingsForm.controls;
     if (this.settingsForm.valid) {
@@ -96,14 +101,14 @@ export class SettingPage {
       let btn = document.getElementById("btnAcceptChanges");
       btn.addEventListener("click", (e: Event) => {
         Swal.close();
-        this.nav.setRoot(HomePage);
+        this.nav.setRoot(LandingPage);
       });
       let btn2 = document.getElementById("btnKeepChanging");
       btn2.addEventListener("click", (e: Event) => Swal.close());
     })
   }
-  // choose file for upload
-  chooseFile() {
+
+  chooseFileUserPhoto() {
     document.getElementById('avatar').click();
   }
 
@@ -114,38 +119,31 @@ export class SettingPage {
     this.nav.push(CardsPage);
   }
 
-  // upload thumb for item
-  upload() {
-    // Create a root reference
+  uploadUserPhoto() {
     let storageRef = firebase.storage().ref();
-    let loading = this.loadingCtrl.create({
-      content: 'Espera por favor...'
-    })
-    loading.present();
+    let file: File = (<HTMLInputElement>document.getElementById('avatar')).files[0];
+    let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
+    if (!supported.some(t => t == file.type.trim().toLocaleLowerCase())) {
+      Swal({
+        type: 'error',
+        title: 'Error',
+        html: 'La imagen sólo puede ser del tipo JPEG,  JPG o PNG' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn = document.getElementById("btnGiveOptionsAccept");
+      btn.addEventListener("click", (e: Event) => {
+        Swal.close();
+      })
+    }
+
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('avatar')).files[0]]) {
-      if (selectedFile.name.endsWith(".jpg") || (selectedFile.name.endsWith(".png")) || (selectedFile.name.endsWith(".jpeg"))) {
-        let path = '/users/' + Date.now() + `${selectedFile.name}`;
-        let iRef = storageRef.child(path);
-        iRef.put(selectedFile).then((snapshot) => {
-          loading.dismiss();
-          this.user.photoUrl = snapshot.downloadURL;
-        });
-      }
-      else {
-        loading.dismiss();
-        Swal({
-          title: '<strong>Archivo no Permitido</strong>',
-          type: 'error',
-          html: 'El tipo de archivo seleccionado debe ser JPG o PNG' +
-            '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn = document.getElementById("btnAccept");
-        btn.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
-      }
+      let path = `/images/${selectedFile.name}`;
+      let iRef = storageRef.child(path);
+      iRef.put(selectedFile).then((snapshot) => {
+        this.user.photoUrl = snapshot.downloadURL;
+      })
     }
   }
 }

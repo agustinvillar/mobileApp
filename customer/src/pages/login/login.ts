@@ -25,12 +25,12 @@ export class LoginPage {
 
   // go to register page
   register() {
-    this.nav.setRoot(RegisterPage);
+    this.nav.push(RegisterPage);
   }
 
   // login and go to home page
   loginWithMail() {
-    this.nav.setRoot(LoginWithMailPage);
+    this.nav.push(LoginWithMailPage);
   }
 
   // login with facebook

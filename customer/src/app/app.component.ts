@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController, Menu, Nav } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -55,10 +55,12 @@ import { Diagnostic } from 'ionic-native';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 
 // end import pages
+
 @Component({
   templateUrl: './app.html',
   queries: {
-    nav: new ViewChild('content')
+    nav: new ViewChild('content'),
+    navCtrl: new ViewChild(Nav)
   }
 })
 export class MyApp {
@@ -66,6 +68,7 @@ export class MyApp {
   user: any;
   showSplash = true;
   nav: any;
+  navCtrl: any;
   notiSubcriber: any;
   isShowing: boolean;
   public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
@@ -145,6 +148,7 @@ export class MyApp {
       //   console.log('error :(');
       // });
 
+      this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
       statusBar.styleDefault();
       let splash = modalCtrl.create(SplashPage);
@@ -161,6 +165,8 @@ export class MyApp {
           this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
             if (user) {
               // set current user
+              this.settingsProvider.setTestingEnvironment(user.testingUser);
+              this.events.publish("gotTestingQuestion");
               this.geolocation.getCurrentPosition().then((resp) => {
                 user.lat = resp.coords.latitude;
                 user.long = resp.coords.longitude;
@@ -170,6 +176,7 @@ export class MyApp {
               this.checkLocationPermission();
               this.checkDatabase();
               if(this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession){
+                console.log("doing the logout")
                 this.logout();
               }
               this.userProvider.setCurrentUser(user);
@@ -185,8 +192,12 @@ export class MyApp {
                     this.userProvider.registerCurrentSession();
                     this.firstLoad = false;
                   }else{
-                    if(user.morose){
-                      this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
+                    if(user.morose || (user.bookingDebt && user.bookingDebt.length>0)){
+                      if(user.morose){
+                        this.nav.setRoot(CloseTableCheckoutPage, {morose: user.debt});
+                      }else{
+                        this.nav.setRoot(CloseTableCheckoutPage, {bookDebt: user.bookingDebt});
+                      }
                     }else{
                       this.user = user;
                       user.emailVerified = true;
@@ -201,6 +212,7 @@ export class MyApp {
                   }
                 }
                 else {
+                  console.log("doing the logout")
                   Swal({
                     type: 'error',
                     title: 'Su usuario no ha sido verificado, por favor revise su mail.',
@@ -208,14 +220,24 @@ export class MyApp {
                     confirmButtonColor: '#4abdac',
                     confirmButtonText: 'Ok',
                   });
+                  console.log("doing the logout")
                   this.logout();
                 }
               if (user.notificationsEnabled) {
-                this.subNoti();
+                // this.subNoti();
               } else {
                 this.unSubNoti();
               }
             } else {
+              console.log("doing the logout")
+              Swal({
+                type: 'error',
+                title: 'No existe el usuario.',
+                showConfirmButton: true,
+                confirmButtonColor: '#4abdac',
+                confirmButtonText: 'Ok',
+              });
+              console.log("doing the logout")
               this.logout();
               this.nav.setRoot(LoginPage);
             }
@@ -234,9 +256,21 @@ export class MyApp {
       this.user = userphoto
     });
   }
+
+  menuClosed(){
+    this.events.publish('menu:closed', '');
+  }
+  menuOpened(){
+    this.events.publish('menu:opened', '');
+  }
+
   ionViewWillEnter() {
     this.menuCtrl.swipeEnable(true);
   }
+  ionViewDidEnter(){
+    let menu = this.menuCtrl.get('myMenu')
+    menu.swipeEnable(true);
+   }
   checkLocationPermission(){
     if(this.platform.is('android') || this.platform.is('ios')){
       let errorcallBack = (e) => console.log('error',e);
@@ -397,11 +431,11 @@ export class MyApp {
                 let subs= this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe( st => {
                   subs.unsubscribe();
                   let store = st;
-                  this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                  this.nav.push(CloseTablePage, { store: store, tableOpening: null, consumption: false })
                 })
               }
             });
-            this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
+            this.nav.push(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
           }
         });
       }else{
@@ -417,6 +451,7 @@ export class MyApp {
       this.serverStatus = serverstatus;
       if (serverstatus == false) {
         this.isLoggedIn = false;
+        console.log("doing the logout")
         this.userProvider.logout();
         this.nav.push(LoginPage);
         this.databaseError();
@@ -539,22 +574,24 @@ export class MyApp {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
     if(!(page.title=="Inicio" && this.tableProvider.getCurrentTableOpeningFamily())){
-      this.nav.setRoot(page.component);
+      this.nav.push(page.component);
     }else{
       this.checkTableOpeningFamily();
     }
   }
 
   viewAccount() {
-    this.nav.setRoot(SettingPage);
+    this.nav.push(SettingPage);
   }
 
   // logout
   logout() {
+    console.log("doing the logout wiwiwiwiw")
     this.userProvider.logout().then(() => {
       this.events.unsubscribe('FoundTableFamily');
       this.user = null;
       this.firstLoad = true;
+      this.firstLoadCheck = true;
       this.userSubscription.unsubscribe();
       this.unSubNoti();
     });
@@ -566,11 +603,11 @@ export class MyApp {
     this.notiSubcriber = this.notificationUserProvider.getCurrent().subscribe(n => {
       let msg = "";
       let order = n.order;
-      if (order != undefined && !this.firstLoad && !(this.prevOrder && (this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status))) {
-        if (order.status == "servido") {
+      if (order != undefined && !this.firstLoad && !(this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status)) {
+        if (order.status == "pronto") {
           msg = "¡Tu pedido está pronto!!"
-        } else if (order.status == "preparando") {
-          msg = "¡Tu pedido está siendo preparado!"
+        } else if (order.status == "aceptado") {
+          msg = "¡Tu pedido ha sido aceptado!"
         } else if (order.status == "cancelado") {
           msg = "Tu pedido ha sido cancelado por el restaurante"
         }

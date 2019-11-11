@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, LoadingController } from 'ionic-angular';
+import { NavController, LoadingController, MenuController } from 'ionic-angular';
 import { ShareAppPage } from "../shareApp/shareApp";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
@@ -24,7 +24,8 @@ export class HelpPage {
   store: Store;
   categoryPicture: any;
   isTakeAway:any;
-  constructor(public nav: NavController, public loadingCtrl: LoadingController) {
+  constructor(public nav: NavController, public loadingCtrl: LoadingController, public menuCtrl: MenuController) {
+    menuCtrl.enable(false);
   }
 
   goToShare(){

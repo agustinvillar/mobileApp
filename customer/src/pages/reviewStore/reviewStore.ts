@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams } from 'ionic-angular';
+import { NavController,NavParams, Platform } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { TableOpening } from "../../models/tableOpening";
@@ -7,6 +7,7 @@ import { StoreFeedback } from "../../models/storeFeedback";
 import { HomePage } from "../home/home";
 import moment from 'moment';
 import Swal from 'sweetalert2'
+import { GeneralProvider } from '../../providers/API/general/general';
 declare let swal: any;
 
 /*
@@ -22,8 +23,8 @@ declare let swal: any;
 })
 export class ReviewStorePage {
   userId: string;
-  tableNumber : any;
-  customerNumber : any;
+  tableNumber: any;
+  customerNumber: any;
   // working days
   myDate: any;
   store: any;
@@ -33,26 +34,28 @@ export class ReviewStorePage {
   storeHygiene: number = 1;
   storeScore: number = 1;
   customberObservations: string = "";
-  freeTables : any;
+  freeTables: any;
   tableOpening: TableOpening;
-
-  constructor(public nav: NavController,public navParams: NavParams, public tableProvider: TableProvider,
-  public storeProvider: StoreProvider) {
+  
+  constructor(public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
+    public storeProvider: StoreProvider, private generalProvider: GeneralProvider, public platform: Platform) {
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
-    let now = moment();
-    let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
-    this.myDate = currentTime;
-    this.freeTables = storeProvider.getFreeTables(this.store);
+    this.generalProvider.getServerTime().then(time => {
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
+      this.myDate = currentTime;
+      this.freeTables = storeProvider.getFreeTables(this.store);
+    });
   }
 
-  calculateStoreScore(){
-    this.storeScore = (this.foodQuality + this.serviceSpeed + this.storeHygiene + this.price)/4;
+  calculateStoreScore() {
+    this.storeScore = (this.foodQuality + this.serviceSpeed + this.storeHygiene + this.price) / 4;
   }
 
   // shows resto details
   submit() {
-  //guardar el puntaje
+    //guardar el puntaje
     let newFeedback: StoreFeedback = {
       storeId: this.store.id,
       userId: this.userId,
@@ -65,11 +68,11 @@ export class ReviewStorePage {
     };
     this.store.storeFeedbacks.push(newFeedback);
     this.store.feedbackCount++;
-    if (this.customberObservations != ""){
+    if (this.customberObservations != "") {
       this.store.commentNumber++;
     }
     this.store.rating = this.calculateTotalStoreScore();
-    this.store.price =  this.calculateTotalStorePrice();
+    this.store.price = this.calculateTotalStorePrice();
     this.storeProvider.update(this.store);
     Swal({
       type: 'success',
@@ -77,29 +80,35 @@ export class ReviewStorePage {
       showConfirmButton: false,
       timer: 1200
     });
-    this.nav.setRoot(HomePage);
+    this.nav.push(HomePage);
   }
 
-  calculateTotalStoreScore(){
+  calculateTotalStoreScore() {
     let score = 0;
-    for (let i = 0; i < this.store.storeFeedbacks.length; i++){
+    for (let i = 0; i < this.store.storeFeedbacks.length; i++) {
       score = score + this.store.storeFeedbacks[i].storeScore;
     }
     score = score / this.store.feedbackCount;
     return this.financial(score);
   }
 
-  financial(x){
+  financial(x) {
     return Number.parseFloat(x).toFixed(2);
   }
 
-  calculateTotalStorePrice(){
+  calculateTotalStorePrice() {
     let price = 0;
-    for (let i = 0; i < this.store.storeFeedbacks.length; i++){
+    for (let i = 0; i < this.store.storeFeedbacks.length; i++) {
       price = price + this.store.storeFeedbacks[i].price;
     }
     price = price / this.store.feedbackCount;
     return this.financial(price);
+  }
+
+  ionViewWillEnter(){
+    this.platform.registerBackButtonAction(() =>{
+      this.nav.pop();
+    })
   }
 
 }

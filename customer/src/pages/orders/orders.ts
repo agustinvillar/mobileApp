@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
+import { MenuController } from 'ionic-angular';
 
 /*
   Generated class for the LoginPage page.
@@ -15,8 +16,11 @@ import { Order } from "../../models/order";
 export class OrdersPage {
   public orders: Array<Order>;
 
-  constructor(public orderProvider: OrderProvider) {
+  constructor(public orderProvider: OrderProvider, public menuCtrl: MenuController) {
     // get list orders from firebase
-    orderProvider.all().subscribe(orders => this.orders = orders);
+    orderProvider.all().subscribe(ords => {
+      this.orders = ords;
+    });
+    menuCtrl.enable(false);
   }
 }
