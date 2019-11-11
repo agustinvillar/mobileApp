@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, Platform } from 'ionic-angular';
+import { NavController, NavParams, AlertController } from 'ionic-angular';
 import { ItemPage } from "../item/item";
 import { CartPage } from "../cart/cart";
 import { Item } from "../../models/item";
@@ -31,7 +31,7 @@ export class CategoryPage {
   tableOpeningFamily: TableOpeningFamily;
 
   constructor(public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider, 
-    public alertController: AlertController, public tableProvider: TableProvider, public platform: Platform) {
+    public alertController: AlertController, public tableProvider: TableProvider) {
 
     this.category = navParams.get('category');
     this.store = navParams.get('store');
@@ -40,12 +40,7 @@ export class CategoryPage {
     this.isBooking = this.navParams.get('isBooking');
     this.bookingRef = this.navParams.get('bookingRef');
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
-    itemProvider.findByCategoryId(this.category.categoryId, this.store.id, 'name', 'asc').subscribe(
-      items => {
-        this.items = items;
-        this.checkAvailableItems();
-      }
-    );
+    itemProvider.findByCategoryId(this.category.categoryId, this.store.id, 'name', 'asc').subscribe(items => this.items = items);
   }
 
   // view item detail
@@ -82,36 +77,13 @@ export class CategoryPage {
     this.tableProvider.askForWaiter(this.tableOpeningFamily);
 
     Swal({
-      title: 'Solicitud Mozo',
-      type: 'info',
-      html:"Enviarémos un mozo a su mesa!",
-      showCloseButton: true,
-      focusConfirm: false,
-      confirmButtonText:'OK',
-      confirmButtonColor: '#f14c13',
-    });
-  }
-  ionViewWillEnter(){
-    this.platform.registerBackButtonAction(() =>{
-      this.nav.pop();
-    })
-  }
-
-  checkAvailableItems() {
-    // check si no hay platos activos en la categoria
-    if (this.items.length === 0) {
-      Swal({
-        type: 'warning',
-        title: '¡Aviso!',
-        html: 'La categoría está momentáneamente no disponible.' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Ok' + '</button>',
-        showConfirmButton: false
-      });
-      let btn = document.getElementById("btnGiveOptionsOk");
-      btn.addEventListener("click", (e:Event) => {
-        Swal.close();
-        this.nav.pop();
-      });
-    }
-  }
+    title: 'Solicitud Mozo',
+    type: 'info',
+    html:"Enviarémos un mozo a su mesa!",
+    showCloseButton: true,
+    focusConfirm: false,
+    confirmButtonText:'OK',
+    confirmButtonColor: '#f14c13',
+  });
+}
 }

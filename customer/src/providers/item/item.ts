@@ -17,7 +17,7 @@ export class ItemProvider {
   private itemCollection: AngularFirestoreCollection<Item>;
 
   constructor(public afs: AngularFirestore, public userProvider: UserProvider) {
-    this.itemCollection = this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true).limit(12));
+    this.itemCollection = this.afs.collection<Item>('items', ref => ref.limit(12));
   }
 
   // get all items
@@ -31,9 +31,7 @@ export class ItemProvider {
       snapshot.forEach(doc => {
         item = doc.data();
         item.id = doc.id;
-        if (item.isActive === true) { 
-          items.push(item) 
-        };
+        items.push(item);
       });
       resolve(items);
     });
@@ -44,7 +42,6 @@ export class ItemProvider {
   findByCategoryId(categoryId, storeId, orderBy, orderDirection) {
     return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', categoryId)
       .where('storeId', '==', storeId)
-      .where('isActive', '==', true)
       .orderBy(orderBy, orderDirection))
       .snapshotChanges().map(actions => {
         return actions.map(a => {
@@ -72,9 +69,4 @@ export class ItemProvider {
   getReviews(itemId) {
     return this.afs.collection<ItemReview>('items/' + itemId + '/reviews').valueChanges();
   }
-
-  get(id: string) {
-    return this.afs.doc<Item>('items/' + id).valueChanges();
-  }
-  
 }

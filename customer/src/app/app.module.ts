@@ -3,7 +3,7 @@ import { CardsPage } from './../pages/cards/cards';
 import { MbscModule } from '@mobiscroll/angular';
 import { FormsModule } from '@angular/forms';
 import { NgModule } from '@angular/core';
-import { IonicApp, IonicModule} from 'ionic-angular';
+import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
@@ -115,8 +115,6 @@ import { LandingPage } from '../pages/landing/landing';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { PayPage } from '../pages/pay/pay';
-import { ModalqrPage } from '../pages/modalqr/modalqr';
-import { GeneralProvider } from '../providers/API/general/general';
 
 
 // end import pages
@@ -138,7 +136,6 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     MyApp,
     AboutPage,
     AboutTAPage,
-    ModalqrPage,
     AddressPage,
     CartPage,
     ModalOrderPage,
@@ -207,7 +204,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
       backButtonText: '',
       backButtonIcon: 'ios-arrow-back',
       iconMode: 'md',
-      swipeBackEnabled: false
+      swipeBackEnabled: true
     }),
     AngularFireModule.initializeApp(firebaseConfig),
     SweetAlert2Module.forRoot(),
@@ -229,7 +226,6 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     AboutPage,
     ModalOrderPage,
     AboutTAPage,
-    ModalqrPage,
     NetworkunavailablePage,
     AddressPage,
     CartPage,
@@ -320,7 +316,6 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     SettingsProvider,
     ApiStoreProvider,
     InAppBrowser,
-    GeneralProvider,
     /* import services */
   ]
 })

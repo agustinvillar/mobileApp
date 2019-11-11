@@ -15,7 +15,6 @@ import { User } from '../../models/user';
 import * as firebase from 'firebase/app';
 import { BookingProvider } from '../booking/booking';
 import { Transaction } from '@firebase/firestore-types';
-import { GeneralProvider } from '../API/general/general';
 
 @Injectable()
 export class TableProvider {
@@ -35,8 +34,7 @@ export class TableProvider {
 
   constructor(public afs: AngularFirestore, public storeProvider: StoreProvider,
     public events: Events, public orderProvider: OrderProvider,
-    public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider
-    , public generalProvider: GeneralProvider) {
+    public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider) {
 
   }
 
@@ -93,43 +91,31 @@ export class TableProvider {
 
   askForWaiter(tableOpeningFamily: TableOpeningFamily) {
     tableOpeningFamily.waiterNeeded = true;
-    //evaluate change time
-    return this.generalProvider.getServerTime().then(time => {
-      let mom = moment(time, 'YYYY-MM-DD HH:mm');
-      tableOpeningFamily.activityLog.push({
-        date: Date.now(),
-        message: mom.format('HH:mm') + ' se solicito mozo',
-        type: "waiter"
-      });
-      return this.generalProvider.getServerIncremental().then(incremental => {
-        let data = JSON.parse(JSON.stringify(tableOpeningFamily));
-        return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update({
-          waiterNeeded: true,
-          activityLog: tableOpeningFamily.activityLog,
-          updatedAt: incremental,
-        });
-      });
+    let mom = moment();
+    tableOpeningFamily.activityLog.push({
+      date: Date.now(),
+      message: mom.format('HH:mm') + ' se solicito mozo',
+      type: "waiter"
     });
+    let data = JSON.parse(JSON.stringify(tableOpeningFamily));
+    return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
   }
 
 
   async closeTableOpening(tableOpening: TableOpening, store: Store) {
-    //evaluate change time
-    return this.generalProvider.getServerTime().then(async time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-      tableOpening.closed = true;
-      tableOpening.closedAt = closedAt;
-      try {
-        await this.updateTableFamilyWithTableOpening(tableOpening, store, 0, null);
-        let data = JSON.parse(JSON.stringify(tableOpening));
-        this.setCurrentTableOpeningFamily(null);
-        this.setCurrentTableOpening(null);
-        return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
-      } catch (err) {
-        throw err;
-      }
-    });
+    let now = moment();
+    let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    tableOpening.closed = true;
+    tableOpening.closedAt = closedAt;
+    try {
+      await this.updateTableFamilyWithTableOpening(tableOpening, store, 0, null);
+      let data = JSON.parse(JSON.stringify(tableOpening));
+      this.setCurrentTableOpeningFamily(null);
+      this.setCurrentTableOpening(null);
+      return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
+    } catch (err) {
+      throw err;
+    }
   }
 
   getCurrentTableOpening() {
@@ -162,16 +148,14 @@ export class TableProvider {
   getTableByCode(numberId: number, storeId: string, tableOpeningFamily: TableOpeningFamily) {
     this.setCurrentTableOpeningFamily(tableOpeningFamily);
     let subs = this.storeProvider.get(storeId).subscribe(store => {
-      console.log(store);
       subs.unsubscribe();
       this.storeProvider.setCurrentStore(store);
-      this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId, store));
+      this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId));
     });
   }
 
   getTableByQRCode(code: string) {
-    let removeLink = code.split("?")
-    let codeDecoded = atob(removeLink[1]);
+    let codeDecoded = atob(code);
     let codeDecodedArray = codeDecoded.split("_");
     let storeId = "";
     if (codeDecodedArray[2] == "true") {
@@ -247,7 +231,7 @@ export class TableProvider {
     let data;
     this.storeProvider.currentStore = store;
 
-    let table = this.storeProvider.findTableInStoreById(tableOpening.tableNumber, store);
+    let table = this.storeProvider.findTableInStoreById(tableOpening.tableNumber);
     if (table) {
       if (tableOpeningFamily != null) {
         tableOpeningFamily.waiterNeeded = false;
@@ -262,43 +246,37 @@ export class TableProvider {
         }
         tableOpeningFamily.newUser = true;
         tableOpeningFamily.activeGuestQuantity++;
-        this.generalProvider.getServerTime().then(time => {
-          let mom = moment(time, 'YYYY-MM-DD HH:mm');
-          let name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un nuevo usuario'
-          tableOpeningFamily.activityLog.push({
-            date: Date.now(),
-            message: mom.format('HH:mm') + ' ' + name + ' se ha unido a la mesa',
-            type: "newUser"
-          });
-          this.generalProvider.getServerIncremental().then(time => {
-            tableOpeningFamily.updatedAt = time;
-            this.setId(tableOpeningFamily.id);
-            this.setCurrentTableOpeningFamily(tableOpeningFamily);
-            this.updateTableOpeningFamily(tableOpeningFamily);
-          });
+        let mom = moment();
+        let name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un nuevo usuario'
+        tableOpeningFamily.activityLog.push({
+          date: Date.now(),
+          message: mom.format('HH:mm') + ' ' + name + ' se ha unido a la mesa',
+          type: "newUser"
         });
+        tableOpeningFamily.updatedAt = Date.now();
+        this.setId(tableOpeningFamily.id);
+        this.setCurrentTableOpeningFamily(tableOpeningFamily);
+        this.updateTableOpeningFamily(tableOpeningFamily);
       } else {
         let tableOpenings = [{ tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, totalToPay: 0, userName: tableOpening.userName }];
         data = JSON.parse(JSON.stringify(tableOpenings));
         return new Promise((resolve, reject) => {
-          return this.generalProvider.getServerIncremental().then(time => {
-            this.afs.collection<TableOpeningFamily>('tableOpeningFamily').add({
-              storeId: store.id,
-              closed: false,
-              openedAt: tableOpening.openedAt,
-              hostUserId: tableOpening.userId,
-              createdAt: time,
-              updatedAt: time,
-              tableNumberId: tableOpening.tableNumber,
-              totalToPay: 0,
-              tableOpenings: data,
-              guestQuantity: tableOpening.guestQuantity,
-              tableCapacity: tableOpening.tableCapacity,
-              activeGuestQuantity: tableOpening.guestQuantity,
-              activityLog: new Array<ActivityLog>(),
-            });
-            resolve();
+          this.afs.collection<TableOpeningFamily>('tableOpeningFamily').add({
+            storeId: store.id,
+            closed: false,
+            openedAt: tableOpening.openedAt,
+            hostUserId: tableOpening.userId,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            tableNumberId: tableOpening.tableNumber,
+            totalToPay: 0,
+            tableOpenings: data,
+            guestQuantity: tableOpening.guestQuantity,
+            tableCapacity: tableOpening.tableCapacity,
+            activeGuestQuantity: tableOpening.guestQuantity,
+            activityLog: new Array<ActivityLog>(),
           });
+          resolve();
         });
       }
     }
@@ -342,32 +320,28 @@ export class TableProvider {
   setCurrentTableOpeningFamily(tableOpeningFamily: TableOpeningFamily) {
     this.currentTableFamily = tableOpeningFamily;
   }
-
-  setTableBusy(store, numberId, hasWaiter, time) {
+  setTableBusy(store,numberId, hasWaiter) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
-    return new Promise<any>((resolve, reject) => {
-      return firebase.firestore().runTransaction(t => {
-        return t.get(documentReference.ref)
-          .then(doc => {
-            let store = doc.data();
-            console.log("store is", store);
-            this.storeProvider.setCurrentStore(store);
-            store = store;
-            if (!store.tables[numberId - 1].isBusy) {
-              store.tables[numberId - 1].isBusy = true;
-              store.tables[numberId - 1].hasMovement = true;
-              store.tables[numberId - 1].hasWaiter = hasWaiter;
-              resolve(t.update(documentReference.ref, {
-                tables: store.tables,
-                updatedAt: time,
-              }));
-            } else {
-              reject("reservado");
-            }
-          });
-      });
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          store = store;
+          if (!store.tables[numberId - 1].isBusy) {
+            store.tables[numberId - 1].isBusy = true;
+            store.tables[numberId - 1].hasMovement = true;
+            store.tables[numberId - 1].hasWaiter = hasWaiter;
+            t.update(documentReference.ref, {
+              tables: store.tables,
+              updatedAt: Date.now(),
+            });
+          } else {
+            throw "reservado"
+          }
+        });
     });
+
   }
 
   setTableFree(store: Store, tableNumber: number) {
@@ -429,89 +403,85 @@ export class TableProvider {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + res[0].id);
       if (res != undefined || res != null) {
         // running the transaction
-        this.generalProvider.getServerIncremental().then(incre => {
-        this.generalProvider.getServerTime().then(time => {
-          return firebase.firestore().runTransaction(t => {
-            return t.get(documentReference.ref)
-              .then(doc => {
-                let tableFamily = doc.data();
-                let closed = true;
-                let changeHost = false;
-                let mom = moment(time, 'YYYY-MM-DD HH:mm');
-                let name;
-                tableFamily.totalToPay = 0;
-                if (tableFamily.hostUserId == tableOpening.userId && tableFamily.tableOpenings.length > 1
-                  && tableOpening.closed) {
-                  changeHost = true;
+        return firebase.firestore().runTransaction(t => {
+          return t.get(documentReference.ref)
+            .then(doc => {
+              let tableFamily = doc.data();
+              let closed = true;
+              let changeHost = false;
+              let mom = moment();
+              let name;
+              tableFamily.totalToPay = 0;
+              if (tableFamily.hostUserId == tableOpening.userId && tableFamily.tableOpenings.length > 1
+                && tableOpening.closed) {
+                changeHost = true;
+              }
+              name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un usuario';
+              if (tableOpening.closed) {
+                this.id = "";
+                this.updateCurrentFamily("");
+                this.setCurrentTableOpeningFamily(null);
+                tableFamily.activeGuestQuantity--;
+                if (!tableFamily.activityLog) {
+                  tableFamily.activityLog = new Array<ActivityLog>();
                 }
-                name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un usuario';
-                if (tableOpening.closed) {
-                  this.id = "";
-                  this.updateCurrentFamily("");
-                  this.setCurrentTableOpeningFamily(null);
-                  tableFamily.activeGuestQuantity--;
-                  if (!tableFamily.activityLog) {
-                    tableFamily.activityLog = new Array<ActivityLog>();
-                  }
-                  tableFamily.activityLog.push({
-                    date: Date.now(),
-                    message: mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa',
-                    type: "paidLeft"
-                  });
-                } else if (itemMessage) {
-                  tableFamily.activityLog.push({
-                    date: Date.now(),
-                    message: mom.format('HH:mm') + ' ' + name + ' ha ordenado un/a ' + itemMessage,
-                    type: "newOrder"
-                  });
-                }
-                for (let to of tableFamily.tableOpenings) {
+                tableFamily.activityLog.push({
+                  date: Date.now(),
+                  message: mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa',
+                  type: "paidLeft"
+                });
+              } else if (itemMessage) {
+                tableFamily.activityLog.push({
+                  date: Date.now(),
+                  message: mom.format('HH:mm') + ' ' + name + ' ha ordenado un/a ' + itemMessage,
+                  type: "newOrder"
+                });
+              }
+              for (let to of tableFamily.tableOpenings) {
 
-                  if (to.tableOpeningId == tableOpening.id) {
-                    if (tableOpening.closed && !to.closed) {
-                      to.closed = true;
-                      tableFamily.newUser = false;
-                    }
-                    to.totalToPay += totalToPay;
+                if (to.tableOpeningId == tableOpening.id) {
+                  if (tableOpening.closed && !to.closed) {
+                    to.closed = true;
+                    tableFamily.newUser = false;
                   }
-                  if (changeHost) {
-                    if (!to.closed) {
-                      tableFamily.hostUserId = to.userId;
-                      changeHost = false;
-                    }
-                  }
-                  closed = closed && to.closed;
-                  tableFamily.totalToPay += to.totalToPay;
+                  to.totalToPay += totalToPay;
                 }
-                if (closed) {
-                  let closedAt = moment(mom.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-                  tableFamily.closedAt = closedAt;
-                  tableFamily.closed = closed;
-                  let hasWaiter = tableFamily.hasWaiter;
-                  this.setTableFree(store, tableFamily.tableNumberId).then(res => {
-                    if (store.softIntegration) {
+                if (changeHost) {
+                  if (!to.closed) {
+                    tableFamily.hostUserId = to.userId;
+                    changeHost = false;
+                  }
+                }
+                closed = closed && to.closed;
+                tableFamily.totalToPay += to.totalToPay;
+              }
+              if (closed) {
+                let now = moment();
+                let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+                tableFamily.closedAt = closedAt;
+                tableFamily.closed = closed;
+                let hasWaiter = tableFamily.hasWaiter;
+                this.setTableFree(store, tableFamily.tableNumberId).then(res => {
+                  if (store.softIntegration) {
                       this.cancelIntervalsForOpening(store, tableFamily);
-                    }
-                  },
-                    err => {
-                      throw "cant set table free " + err;
-                    });
-                } else if (!tableOpening.closed) {
-                  this.setCurrentTableOpeningFamily(tableFamily);
-                }
-                tableFamily.updatedAt = incre;
-                let data = JSON.parse(JSON.stringify(tableFamily));
-                t.update(documentReference.ref, data);
-              });
-          });
-          
+                  }
+                },
+                  err => {
+                    throw "cant set table free "+err;
+                  });
+              } else if (!tableOpening.closed) {
+                this.setCurrentTableOpeningFamily(tableFamily);
+              }
+              tableFamily.updatedAt = Date.now();
+              let data = JSON.parse(JSON.stringify(tableFamily));
+              t.update(documentReference.ref, data);
+            });
         }).then(res => {
 
         },
           err => {
             throw err;
           });
-        });
       }
     });
   }
@@ -550,30 +520,28 @@ export class TableProvider {
   }
 
   cancelIntervalsForOpening(store, tableOpeningFamily) {
-    this.generalProvider.getServerTime().then(time => {
-      let date = moment(time, 'YYYY-MM-DD HH:mm');
-      let day = date.date();
-      let month = date.month() + 1;
-      this.bookingProvider.getBookingCalendarForDay(store.id, day, month, tableOpeningFamily.tableCapacity).then(cal => {
-        this.bookingProvider.getNextDayCalendar(cal[0], time).then(cal2 => {
-          if (this.bookingProvider.getIfTimeFits(store, moment(tableOpeningFamily.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"), cal[0], cal2[0], false, false)) {
-            if (this.bookingProvider.getTimeFitsSplit()) {
-              let miss = this.bookingProvider.getMissing();
-              this.bookingProvider.bookingTransactionSingle(store, moment(tableOpeningFamily.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"), cal[0].id, cal[0], cal2[0], false, false).then(res => {
-                this.bookingProvider.bookingTransactionSingle(store, moment(tableOpeningFamily.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"), cal2[0].id, cal[0], cal2[0], miss, false);
-              },
-                err => {
-                  throw "set intervals " + err;
-                });
-            } else {
-              this.bookingProvider.bookingTransactionSingle(store, moment(tableOpeningFamily.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"), cal[0].id, cal[0], false, false, false).then(res => {
-              },
-                err => {
-                  throw "set intervals " + err;
-                });
-            }
+    let date = moment();
+    let day = date.date();
+    let month = date.month() + 1;
+    this.bookingProvider.getBookingCalendarForDay(store.id, day, month, tableOpeningFamily.tableCapacity).then(cal => {
+      this.bookingProvider.getNextDayCalendar(cal[0]).then(cal2 => {
+        if (this.bookingProvider.getIfTimeFits(store, moment(tableOpeningFamily.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"), cal[0], cal2[0], false, false)) {
+          if (this.bookingProvider.getTimeFitsSplit()) {
+            let miss = this.bookingProvider.getMissing();
+            this.bookingProvider.bookingTransactionSingle(store, moment(tableOpeningFamily.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"), cal[0].id, cal[0], cal2[0], false, false).then(res => {
+              this.bookingProvider.bookingTransactionSingle(store, moment(tableOpeningFamily.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"), cal2[0].id, cal[0], cal2[0], miss, false);
+            },
+              err => {
+                throw "set intervals " + err;
+              });
+          } else {
+            this.bookingProvider.bookingTransactionSingle(store, moment(tableOpeningFamily.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"), cal[0].id, cal[0], false, false, false).then(res => {
+            },
+              err => {
+                throw "set intervals " + err;
+              });
           }
-        });
+        }
       });
     });
   }

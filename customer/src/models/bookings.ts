@@ -1,11 +1,10 @@
 import { Store } from "./store";
 import { Order } from "./order";
-import { Table } from "./table";
 
 export class Bookings {
   id?: string;
   userId: string;
-  tableNumber?: number;
+  table?: number;
   tableCapacity?:number;
   guestQuantity: number;
   bookingDate: string;
@@ -20,6 +19,5 @@ export class Bookings {
   store: Store;
   stayConfirmed?: boolean;
   bookingDisabled?: boolean;
-  tableOpened?:boolean;
   orders: Array<Order>;
 }

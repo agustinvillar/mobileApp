@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
-import { NavParams, ViewController, Platform, NavController } from 'ionic-angular';
-import { HomePage } from '../home/home';
+import { NavParams, ViewController } from 'ionic-angular';
 
 /*
  Generated class for the LoginPage page.
@@ -54,6 +53,7 @@ export class FiltersPage {
 
   filterOpen :any;
   filterAvailable : any;
+  filterTa: boolean;
   filterPriceRange: boolean;
   sort: any;
   dualValue2: any = {
@@ -64,16 +64,16 @@ export class FiltersPage {
 
 
 
-  constructor(public viewCtrl: ViewController, params: NavParams, platform: Platform, public navCtrl: NavController) {
+  constructor(public viewCtrl: ViewController, params: NavParams) {
     this.filterOpen = params.get('isOpenFilter');
     this.filterAvailable = params.get('hasAvailabilityFilter');
+    this.filterTa = params.get('taFilter');
     this.setSortActive(this.sort);
-    platform.registerBackButtonAction(() =>{
-        this.navCtrl.push(HomePage);
-    });
 
   }
-
+  changeRange(){
+    
+  }
   setSortActive(sortName){
     for (var i = 0; i < this.sorts.length; i++) {
       if (this.sorts[i].name == sortName) {
@@ -109,7 +109,9 @@ export class FiltersPage {
       this.filterAvailable = e.checked;
   }
 
-
+  takeAwayChanged(e:any){
+    this.filterTa = e.checked;
+  }
 
 
   // hide modal
@@ -119,7 +121,7 @@ export class FiltersPage {
 
   // apply and hide modal
   applyFilter() {
-    let data = {  'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'sort':this.sort, "price":this.filterPriceRange, 'priceRange':this.dualValue2};
+    let data = {  'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'sort':this.sort, 'takeAway': this.filterTa, "price":this.filterPriceRange, 'priceRange':this.dualValue2};
     this.viewCtrl.dismiss(data);
   }
 

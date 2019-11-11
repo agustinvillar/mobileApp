@@ -25,15 +25,15 @@ ion-text{
   background-color: color($colors, primary);
 }
 .secondary-bg {
-  background-color: color($colors, background-color);
+  background-color: color($colors, secondary);
 }
 
 .gray-bg {
-  background-color: color($colors, background-color);
+  background-color: color($colors, gray);
 }
 
 .light-bg {
-  background-color: color($colors, background-color);
+  background-color: color($colors, light);
 }
 
 .common-bg {
@@ -555,7 +555,6 @@ ion-slides[pager] {
 .orderModal{
   background: rgba(0, 0, 0, 0.5) !important;
   padding: 45% 10%  !important;
-  height: 100%;
 }
 .promotionModal{
   border-radius: 10px;

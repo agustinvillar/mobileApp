@@ -122,7 +122,7 @@ export class HomeSelectorPage {
 
     if (this.slides.isEnd()){
       this.userProvider.removeFirstLogin();
-      this.nav.push(HomePage);
+      this.nav.setRoot(HomePage);
     }
     else{
       this.slidesImgIndex++;

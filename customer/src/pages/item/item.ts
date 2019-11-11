@@ -1,10 +1,9 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Platform } from 'ionic-angular';
+import { NavController, AlertController, NavParams } from 'ionic-angular';
 import { CartPage } from "../cart/cart";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
 import { CartProvider } from "../../providers/cart/cart";
-import { ItemProvider } from "../../providers/item/item";
 import { WheelSelector } from '@ionic-native/wheel-selector';
 import Swal from 'sweetalert2'
 declare let swal: any;
@@ -22,7 +21,6 @@ declare let swal: any;
 export class ItemPage {
   item: Item;
   size: number;
-  enteredSwal: boolean = false;
   store: Store;
   categoryPicture: any;
   isTakeAway:any;
@@ -45,8 +43,7 @@ export class ItemPage {
   };
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-              public cartProvider: CartProvider,private selector: WheelSelector, public platform: Platform,
-              public itemProvider: ItemProvider) {
+              public cartProvider: CartProvider,private selector: WheelSelector) {
     this.item = navParams.get('item');
     console.log(this.item);
     this.store = navParams.get('store');
@@ -54,7 +51,6 @@ export class ItemPage {
     this.categoryPicture = navParams.get('categoryPicture');
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
-    this.checkAvailableItem();
 
     // if (this.item.images.length == 0){
     //   this.item.thumbnail = this.categoryPicture;
@@ -70,10 +66,6 @@ export class ItemPage {
 
   // add item to cart
   addCart() {
-    this.platform.registerBackButtonAction(() =>{
-      prompt.dismiss();
-      Swal.close();
-    })
     let prompt = this.alertController.create({
       title: 'Cantidad',
       message: "",
@@ -106,7 +98,6 @@ export class ItemPage {
             // add item to cart
             this.cartProvider.addItem(this.item, parseInt(data.quantity), this.store, size, variations);
             // then alert to user
-            this.enteredSwal = true;
             Swal({
               title: 'Listo!',
               text: "Plato agregado al pedido.",
@@ -115,7 +106,6 @@ export class ItemPage {
               showConfirmButton: true,
               cancelButtonColor: '#4abdac',
               confirmButtonColor: '#f14c13',
-              allowOutsideClick: false,
               cancelButtonText: 'Ver Pedido',
               confirmButtonText: 'Ok',
               buttonsStyling: false,
@@ -144,25 +134,8 @@ export class ItemPage {
       ]
     });
     prompt.present();
-    prompt.onDidDismiss(() =>{
-      if(this.enteredSwal == false){
-        this.platform.registerBackButtonAction(() =>{
-          this.nav.pop();
-        })
-      }
-      if(this.enteredSwal){
-        this.platform.registerBackButtonAction(() =>{
-          Swal.close(() =>{
-            this.platform.registerBackButtonAction(() =>{
-              this.nav.pop();
-            })
-          })
-        })
-      }
-    })
   }
   newAddCart() {
-    
     this.selector.show({
      title: "How Many?",
      items: [
@@ -183,7 +156,7 @@ export class ItemPage {
        // then alert to user
        let alert = this.alertController.create({
          title: 'Listo',
-         message: 'Plato agregado al pedidoxd',
+         message: 'Plato agregado al pedido',
          buttons: [
            {
              text: 'Pedido',
@@ -204,33 +177,10 @@ export class ItemPage {
            }
          ]
        });
+
        alert.present();
      },
      err => console.log('Error: ', err)
      );
-  }
-
-  // check si el plato sigue activo
-  checkAvailableItem() {
-    this.itemProvider.get(this.item.id).subscribe(
-      it => {
-        if (!it.isActive) {
-          Swal({
-            type: 'warning',
-            title: '¡Aviso!',
-            html: 'El plato está momentáneamente no disponible.' +
-            '<br><br><div class="swalButtonContainer">'+
-            '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">'+'Ok'+'</button>'+
-            '</div>',
-            showConfirmButton: false
-          });
-          let btn = document.getElementById("btnGiveOptionsOk");
-          btn.addEventListener("click", (e:Event) => {
-            Swal.close();
-            this.nav.pop();
-          });
-        }          
-      }
-    );
   }
 }

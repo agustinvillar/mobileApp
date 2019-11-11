@@ -94,13 +94,12 @@
   </div>
   <ion-grid *ngIf="store == undefined && cart.total == 0" style="height: 100%">
     <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
-      <div class=logo-back>
-        <img class="center" src="./assets/img/NotFoundImage.png" style="margin-bottom: -30%; margin-top: 20%;height: 180px;" width="200" height="200" alt="">
-    </div>   
+      <ion-icon class = "text-3x" name="ios-restaurant-outline" color = "green" ></ion-icon>
+      <br>
     </ion-row>
     <ion-row justify-content-center align-items-center style="height: 50%; padding-bottom: 30%;">
-      <div class="text-1xPrimary" >
-        No tienes nada ordenado aún.
+      <div class="text-08Gray" >
+        No tienes nada en tu pedido!
       </div>
     </ion-row>
   </ion-grid>

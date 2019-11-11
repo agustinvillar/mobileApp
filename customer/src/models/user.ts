@@ -1,7 +1,5 @@
 import { OfferCupon } from "./offerCupon";
 import { MoroseDebt } from "./moroseDebt";
-import { BookingDebt } from "./bookingDebt";
-
 
 export class User {
   uid?: string;
@@ -24,11 +22,6 @@ export class User {
   currentSession?:number;
   morose?:boolean;
   debt?:MoroseDebt;
-  bookingDebt?:Array<BookingDebt>;
-  testingUser?:boolean;
-  bookingAmount?:number;
-  bookingNotAssisted?:number;
-  bookingShowUpPercent?:number;
   constructor() {
   }
 }

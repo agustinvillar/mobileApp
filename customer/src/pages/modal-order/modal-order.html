@@ -17,15 +17,15 @@
 </ion-header>
 
 
-<ion-content scroll="true">
-      <div class="card light-bg" margin-top style="border-radius: 10px; height: 100%; vertical-align: middle; margin-top: 0%;" text-center>
+<ion-content no-bounce disable-scroll scrollY="false">
+    <div class="card light-bg" margin-top style="border-radius: 10px; height: 100%; display: block; vertical-align: middle; overflow-y: hidden; margin-top: 0%;" text-center>
         <div class="card-header text-1xPrimary" padding> {{ currentTA.store.name }}
           <!-- <span class="pull-left text-1xPrimary" ion-text >{{ order.store.name }} &nbsp;</span> -->
           <div>
             <span class="pull-left" ion-text color="light-dark">Orden Id: {{ currentTA.orderNumber }} &nbsp;</span>
             <ion-badge color="{{ currentTA.status }}">{{ currentTA.status }}</ion-badge>
           </div>
-          <span class="pull-left" ion-text color="light-dark" *ngIf="currentTA.address != 'Take Away'">Fecha: {{ currentTA.orderDate | date: 'dd/MM/yyyy H:mm'}}</span>
+          <span class="pull-left" ion-text color="light-dark" *ngIf="currentTA.address != 'Take Away'">Fecha: {{ currentTA.createdAt | date: 'y/MM/d H:mm'}}</span>
           <span class="pull-left" ion-text color="light-dark" *ngIf="currentTA.address == 'Take Away'">Take Away &bull; Retira: {{ currentTA.takeAwayHour }}</span>
         </div>
     
@@ -60,6 +60,8 @@
             <span *ngIf="currentTA.status != 'cancelado'" class="pull-right text-1xPrimary" ion-text color="primary">${{ currentTA.total }}</span>
             <div class="clear"></div>
           </div>
+    
+          <!-- Go to order review page -->
         </div>
       </div>
 </ion-content>

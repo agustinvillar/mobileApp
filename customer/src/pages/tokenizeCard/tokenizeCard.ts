@@ -206,11 +206,11 @@ export class TokenizeCardPage {
   }
 
   feedback(store) {
-    this.nav.push(ReviewStorePage, { store: store });
+    this.nav.setRoot(ReviewStorePage, { store: store });
   }
 
   backToStart() {
-    this.nav.push(HomePage);
+    this.nav.setRoot(HomePage);
   }
 
   changeSide() {

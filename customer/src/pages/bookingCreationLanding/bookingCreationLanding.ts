@@ -1,12 +1,11 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Platform } from 'ionic-angular';
+import { NavController, AlertController, NavParams } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CategoriesPage } from "../categories/categories";
 import { CloseTablePage } from "../closeTable/closeTable";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { DocumentReference } from '@firebase/firestore-types';
-import { LandingPage } from '../landing/landing';
 
 /*
  Generated class for the LoginPage page.
@@ -27,47 +26,39 @@ export class BookingCreationLandingPage {
   bookingRef: DocumentReference;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-              public cartProvider: CartProvider, public platform: Platform) {
-                platform.registerBackButtonAction(() =>{
-                });
+              public cartProvider: CartProvider) {
     this.cart = this.cartProvider.get();
     this.isEditing = true;
     this.store = this.navParams.get('store');
     this.bookingRef = this.navParams.get('bookingRef').id;
   }
 
-  ionViewWillEnter(){
-    this.platform.registerBackButtonAction(() =>{
-      console.log('asdsadasdasdasd');
-        });
-  }
   homePage(){
-          if (this.cart.total > 0)
-          {
-            let alert = this.alertController.create({
-              title: 'Atención',
-              message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
-              buttons: [
-                {
-                  text: 'Cancelar',
-                  handler: data => {
-                  }
-                },
-                {
-                  text: 'Salir',
-                  handler: data => {
-                    this.cartProvider.emptyCart();
-                    this.nav.setRoot(LandingPage);
-                  }
+        if (this.cart.total > 0)
+        {
+          let alert = this.alertController.create({
+            title: 'Atención',
+            message: 'Al salir del restaurante los items de su pedido se eliminarán',
+            buttons: [
+              {
+                text: 'Cancel',
+                handler: data => {
                 }
-              ]
-            });
-            return alert.present();
-          }
-          else{
-            this.nav.setRoot(LandingPage);
-          }
-    }
+              },
+              {
+                text: 'Salir',
+                handler: data => {
+                  this.cartProvider.emptyCart();
+                  this.nav.setRoot(HomePage);
+                }
+              }
+            ]
+          });
+          return alert.present();
+        }
+        this.nav.setRoot(HomePage);
+     }
+
   editOrder(store){
     this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef});
   }

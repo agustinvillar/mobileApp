@@ -6,7 +6,7 @@
 -->
 <ion-header>
 
-  <ion-navbar hideBackButton color="primary">
+  <ion-navbar color="primary">
     <button ion-button menuToggle>
       <ion-icon name="menu"></ion-icon>
     </button>
@@ -28,8 +28,8 @@
       <span  text-right style="text-align: center; font-size: 1em ; color:primary;" *ngIf="host">Administrador de la mesa</span>
   </div >
   <div class="card-footer" padding>
-      <button ion-button block outline (click)="editOrder()">Ver menu</button>
-      <button ion-button block outline (click)="goToCart()">Ir a carrito</button>
+      <button ion-button block outline (click)="editOrder()">Ver Comidas</button>
+      <button ion-button block outline (click)="goToCart()">Completar Pedido</button>
       <br>
       <button *ngIf="host" ion-button block outline (click)="shareTableQR()">Compartir la mesa</button>
       <button *ngIf="host && tableOpeningFamily.tableOpenings.length>1" ion-button block outline (click)="seeGuests()">Ver invitados</button>

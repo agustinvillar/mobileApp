@@ -21,7 +21,6 @@ import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
 import { take } from 'rxjs/operator/take';
 import { Events } from 'ionic-angular';
-import { GeneralProvider } from '../API/general/general';
 
 /*
  Generated class for the UserProvider provider.
@@ -48,9 +47,7 @@ export class UserProvider {
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
               public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
               public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
-              public takeAwayProvider: TakeAwayOpeningProvider, 
-              public paymentProvider: PaymentProvider, public events: Events,
-              public generalProvider:GeneralProvider) {
+              public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
   }
@@ -122,10 +119,7 @@ export class UserProvider {
           offerCupons: [],
           notificationsEnabled : true,
           mailSubscriptionEnabled : false,
-          emailVerified: false,
-          testingUser:false,
-          bookingAmount:0,
-          bookingNotAssisted:0,
+          emailVerified: false
         });
 
         authData.sendEmailVerification().then(function() {
@@ -166,50 +160,6 @@ export class UserProvider {
     this.currentUser = user;
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       currentSession:user.currentSession,
-    });
-  }
-
-  addBooking() {
-    const documentReference = this.afs.doc<User>('customers/' + this.authUser.uid);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let user = doc.data();
-          if( user.bookingAmount){
-            user.bookingAmount++;
-          }else{
-            user.bookingAmount = 1;
-          }
-          t.update(documentReference.ref, {
-            updatedAt: Date.now(),
-            bookingAmount: user.bookingAmount,
-          });
-        });
-    });
-  }
-
-
-  addNotAssistedBooking() {
-    const documentReference = this.afs.doc<User>('customers/' + this.authUser.uid);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let user = doc.data();
-          if( user.bookingNotAssisted){
-            user.bookingNotAssistedt++;
-          }else{
-            user.bookingNotAssisted = 1;
-          }
-          user.bookingShowUpPercent =  100 -(user.bookingNotAssisted * 100 /user.bookingAmount);
-
-          t.update(documentReference.ref, {
-            updatedAt: Date.now(),
-            bookingNotAssisted: user.bookingNotAssisted,
-            bookingShowUpPercent: user.bookingShowUpPercent,
-          });
-        });
     });
   }
 
@@ -277,11 +227,9 @@ export class UserProvider {
   }
 
   registerCurrentSession(){
-    return this.generalProvider.getServerIncremental().then(time => {
-      this.currentUser.currentSession = time;
-      console.log("Mi current session es",  this.currentUser.currentSession);
-      this.updateCurrentSession(this.currentUser);
-    });
+    this.currentUser.currentSession = Date.now();
+    console.log("Mi current session es",  this.currentUser.currentSession);
+    this.updateCurrentSession(this.currentUser);
   }
 
 
@@ -372,11 +320,4 @@ export class UserProvider {
       this.events.publish('takea', snapshot.didTakeAway);
     })
    }
-
-   updateCustomerDebt(customer){
-    let data = JSON.parse(JSON.stringify(customer.bookingDebt));
-    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      bookingDebt: data,
-    });
-  }
 }

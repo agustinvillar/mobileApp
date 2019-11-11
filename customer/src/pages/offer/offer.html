@@ -79,13 +79,12 @@
   </ion-list>
   <ion-grid  *ngIf="userCupons==undefined || userCupons.length==0" style="height: 100%">
     <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
-      <div class=logo-back>
-        <img class="center" src="./assets/img/NotFoundImage.png" style="margin-bottom: -30%; margin-top: 20%;height: 180px;" width="200" height="200" alt="">
-    </div>   
+      <ion-icon class = "text-3x" name="ios-sad-outline" color = "green" ></ion-icon>
+      <br>
     </ion-row>
-    <ion-row justify-content-center align-items-center style="height: 50%; padding-bottom: 30%;">
-      <div class="text-1xPrimary" >
-        No tienes cupones aún.
+    <ion-row justify-content-center align-items-center style="height: 50%, padding-bottom: 30%;">
+      <div class="text-08Gray" >
+        No tienes cupones.
       </div>
     </ion-row>
   </ion-grid>

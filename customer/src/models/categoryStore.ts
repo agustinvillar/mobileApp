@@ -5,7 +5,7 @@ export class CategoryStore {
   thumbnail?: string;
   photoThumb?: string;
   itemCount?: number;
-  itemActiveCount?: number;
+
   constructor() {
   }
 }

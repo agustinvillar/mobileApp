@@ -39,7 +39,7 @@ const mailTransport = nodemailer.createTransport({
     pass: 'M3n002019',
   },
 });
-const APP_NAME = 'Menoo';
+const APP_NAME = 'Morfi';
 
 
 // Thumbnail size
@@ -151,8 +151,32 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
 
   let orderToUpdate = original;
   let orderTableOpening = original.tableOpeningId;
+  let orderNewNumber;
+  let orderCreationDate;
   orderToUpdate.id = event.params.orderId;
   orderToUpdate.createdAt = Date.now();
+
+  // set status to pending
+  event.data.ref.set({status: STATUS_PENDING}, {merge: true});
+
+  // set order number
+  var orderSettingDocRef = admin.firestore().collection('settings').doc('order');
+  orderSettingDocRef.get().then(doc => {
+    let val = 2018000001;
+    if (doc.exists) {
+      val = doc.data().orderNumber + 1;
+      orderSettingDocRef.update({orderNumber: val});
+    } else {
+      orderSettingDocRef.set({orderNumber: val});
+    }
+    orderToUpdate.orderNumber = val;
+    event.data.ref.set({orderNumber: val}, {merge: true});
+  });
+
+  event.data.ref.set({
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  }, {merge: true});
 
   // calculate order data
   let total = 0;
@@ -189,9 +213,9 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
     let orderTa = 0;
     let orderTo = 0;
     let orderBook = 0;
-    if(original.orderType == "Mesa"){
+    if(original.address != "Take Away"){
       orderTo++;
-    }else if(original.orderType == "TakeAway"){
+    }else if(!original.isBooking){
      orderTa++;
     }else{
       orderBook++;
@@ -480,7 +504,18 @@ exports.tableFamilyUpdate = functions.firestore.document('tableOpeningFamily/{ta
   const previousValue = event.data.previous.data();
   var notificationBadgesDocRef = admin.firestore().collection('notificationBadges').doc(original.storeId);
 
+  if(original.closed){
+    var tableDocRef = admin.firestore().collection('stores').doc(original.storeId);
+    tableDocRef.get().then(store => {
+         let tables = store.data().tables;
+         tables[original.tableNumberId-1].isBusy = false;
+         tables[original.tableNumberId-1].hasMovement = false;
+         tables[original.tableNumberId-1].hasWaiter = false;
+         tableDocRef.update({tables:tables, updatedAt: Date.now()});
+    });
+  }
   
+
   if(previousValue && !previousValue.waiterNeeded && original.waiterNeeded){
 
     notificationBadgesDocRef.get().then(doc => {

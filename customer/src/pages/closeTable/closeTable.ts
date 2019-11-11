@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController } from 'ionic-angular';
+import { NavController, NavParams } from 'ionic-angular';
 import { User } from "../../models/user";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
@@ -23,7 +23,7 @@ export class CloseTablePage {
   consumption: boolean;
   paymentIsCredit: boolean = true;
 
-  constructor(public nav: NavController, public navParasm: NavParams, public menuCtrl: MenuController) {
+  constructor(public nav: NavController, public navParasm: NavParams) {
               this.tableOpening = this.navParasm.get('tableOpening');
               this.store = this.navParasm.get('store');
               this.consumption = this.navParasm.get('consumption');
@@ -40,12 +40,9 @@ export class CloseTablePage {
     }
     return this.totalToPay = totalToPay;
   }
-  ionViewWillEnter(){
-    this.menuCtrl.enable(false);
-  }
 
   feedback(store){
-    this.nav.push(ReviewStorePage, {store: store});
+    this.nav.setRoot(ReviewStorePage, {store: store});
   }
 
   backToStart(){

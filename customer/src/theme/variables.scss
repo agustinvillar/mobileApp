@@ -9,20 +9,8 @@
 // To view all the possible Ionic variables, see:
 // http://ionicframework.com/docs/v2/theming/overriding-ionic-variables/
 
-
-//fonts
-@font-face {
-  font-family: 'Isidora';
-  src: url('../assets/Fonts/Isidora-Regular.otf');//mine
-}
-
-* {
-  font-family: 'Isidora';
-}
-
 $text-color: #000;
-$background-colorOld: #fff;
-$background-color: #f7efe4;
+$background-color: #fff;
 $small-screen: 476px;
 $grey: #111;
 $blue: #5db6e8;
@@ -42,7 +30,6 @@ $bouncy: cubic-bezier(.20, 1.3, .7, 1);
 
 $colors: (
   primary: #f14c13,
-  background-color: #f7efe4,
   secondary: #3095C8,
   red: #d7305f,
   green: #4abdac,
@@ -65,7 +52,7 @@ $colors: (
   preparando: #0099C5,
   servido: #79AA00,
   cancelado: #A1002A,
-  bgColor: #f7efe4,
+  bgColor: #F7F7F7,
   caducada: #5c1f36,
 
 );
