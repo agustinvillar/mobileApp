@@ -1,3 +1,4 @@
+import { PayPage } from './../pay/pay';
 import { TokenizeCardPage } from './../tokenizeCard/tokenizeCard';
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams, ModalController } from 'ionic-angular';
@@ -132,12 +133,11 @@ export class PayTACheckoutPage {
   payWithCard() {
     console.log(this.takeAwayOpening);
 
-    const modal = this.modalCtrl.create(TokenizeCardPage,
+    const modal = this.modalCtrl.create(PayPage,
       {
-        takeAwayOpening: this.takeAwayOpening,
-        store: this.store,
-        user: this.user,
-        type: Action.PAY_TAKEAWAY
+        amount: this.takeAwayOpening.totalToPay,
+        type: 0, //TakeAway
+        store: this.store
       });
     modal.present();
     modal.onDidDismiss(data => {

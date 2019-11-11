@@ -7,7 +7,6 @@ import { NavController, ViewController, ModalController, AlertController } from 
 import { PaymentProvider } from "../../providers/payment/payment";
 import swal from 'sweetalert2';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
-import { InAppBrowserOptions } from 'ionic-native';
 
 @Component({
   selector: 'page-cards',
@@ -40,27 +39,6 @@ export class CardsPage {
         }
         this.cardsId = this.cardsId.substr(0, this.cardsId.length - 1);
         this.customerId = cards[0].CustomerId;
-
-        //Genero el html de las tarjetas, para que MP lo injecte.
-        let checkoutMercadoPago = document.createElement('script');
-        checkoutMercadoPago.setAttribute("src", "https://www.mercadopago.com.uy/integrations/v1/web-tokenize-checkout.js");
-        checkoutMercadoPago.setAttribute("data-public-key", MercadoPagoPublicKey);
-        checkoutMercadoPago.setAttribute("data-customer-id", this.customerId);
-        checkoutMercadoPago.setAttribute("data-card-ids", this.cardsId);
-        checkoutMercadoPago.setAttribute("data-transaction-amount", "100");
-        checkoutMercadoPago.setAttribute("data-elements-color", "#f14c13");
-        let form = document.getElementById('procesarPago') as HTMLFormElement;
-        form.appendChild(checkoutMercadoPago);
-        const html = 'data:text/html;base64,' + btoa(form.outerHTML);
-
-        const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'yes' };
-        const browser = this.iab.create(html, '_blank', options);
-
-        form.style.display = 'none'; //After opens browser, hidden the pay button
-
-        browser.on('exit').subscribe(() => {
-          console.log('cerro inappbrowser');
-        });
 
         this.loadingProvider.dismiss();
       }).catch(error => {

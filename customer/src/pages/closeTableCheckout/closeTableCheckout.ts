@@ -1,3 +1,4 @@
+import { PayPage } from './../pay/pay';
 import { Action, TokenizeCardPage } from '../tokenizeCard/tokenizeCard';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ModalController } from 'ionic-angular';
@@ -191,12 +192,21 @@ export class CloseTableCheckoutPage {
     toast.present();
   }
 
-  closeTableAndGoHome() {
+  closeTableAndGoHome(paymentId?) {
     this.user.hasTableOpened = false;
     this.tableProvider.closeTableOpening(this.tableOpening, this.store)
       .then(() => {
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null);
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+      })
+      .then(() => {
+        if (paymentId) {
+          this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(response => {
+            console.log(response);
+          }).catch(error => {
+            console.log(error);
+          });
+        }
       })
       .catch(err => {
         console.log(err.message);
@@ -204,23 +214,21 @@ export class CloseTableCheckoutPage {
   }
 
   payWithCash() {
-    this.paymentProvider.payTableOpening(this.tableOpening.id, this.store.id, undefined, this.tableOpening.offerCupon, this.propina, undefined, this.user.email, 1, false).then(response => {
-      this.closeTableAndGoHome();
-    }).catch(error => {
-      Swal('Error', 'Ocurrió un error, por favor intentelo nuevamente.', 'error');
-    });
+    //TODO TERMINAR EL PAGO EN EFECTIVO
+    // this.paymentProvider.payTableOpening(this.tableOpening.id, this.store.id, undefined, this.tableOpening.offerCupon, this.propina, undefined, this.user.email, 1, false).then(response => {
+    //   this.closeTableAndGoHome();
+    // }).catch(error => {
+    //   Swal('Error', 'Ocurrió un error, por favor intentelo nuevamente.', 'error');
+    // });
   }
 
   payWithCreditCard() {
     this.loading.dismiss();
-    const modal = this.modalCtrl.create(TokenizeCardPage,
+    const modal = this.modalCtrl.create(PayPage,
       {
-        tableOpeningId: this.tableOpening.id,
-        propina: this.propina,
-        cupon: this.tableOpening.offerCupon,
-        store: this.store,
-        user: this.user,
-        type: Action.PAY_TABLEOPENING
+        amount: this.totalToPay,
+        type: 1, //TableOpening
+        store: this.store
       });
 
     modal.onDidDismiss(data => {
@@ -232,7 +240,7 @@ export class CloseTableCheckoutPage {
           showConfirmButton: false,
           timer: 900
         });
-        this.closeTableAndGoHome();
+        this.closeTableAndGoHome(data.PaymentId);
       } else {
         Swal("Ups!", "No se ha podido realizar el pago", "error");
       }

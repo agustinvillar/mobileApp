@@ -1,3 +1,4 @@
+import { PaymentReference } from './../../models/paymentReference';
 import { API_URL } from './../../app/app.module';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
@@ -201,4 +202,17 @@ export class PaymentProvider {
       });
     });
   }
+
+  createPaymentReference() {
+    return new Promise<string>((resolve, reject) => {
+      const paymentReference: PaymentReference = { status: 'IN_PROCESS', paymentId: 0 };
+      this.afs.collection('paymentsReference').add(paymentReference).then((docRef) => {
+        return resolve(docRef.id);
+      }).catch(error => {
+        return reject(error);
+      });
+    });
+  }
+
+
 }

@@ -114,6 +114,7 @@ import { NetworkunavailablePage } from '../pages/networkunavailable/networkunava
 import { LandingPage } from '../pages/landing/landing';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
+import { PayPage } from '../pages/pay/pay';
 
 
 // end import pages
@@ -190,7 +191,8 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     AdminBookingCreatorPage,
     ModalGuestsPage,
     LandingPage,
-    CardsPage
+    CardsPage,
+    PayPage
   ],
   imports: [
     HttpModule,
@@ -278,7 +280,8 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     LandingPage,
     IoslocationerrorPage,
     LocationerrorPage,
-    CardsPage
+    CardsPage,
+    PayPage
   ],
   providers: [
     StatusBar,
