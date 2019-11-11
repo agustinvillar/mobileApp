@@ -396,7 +396,6 @@ export class MyApp {
     if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
       this.tableProvider.getTableFamilyFromId(this.user.currentFamilyOpened).take(1).subscribe(tf => {
         this.tableProvider.setId(this.user.currentFamilyOpened);
-        debugger;
         this.setTableFamilyAndRedirect(tf);
       });
     }else{
@@ -404,7 +403,6 @@ export class MyApp {
     }
       this.events.subscribe('FoundTableFamily', (tableFamily) => {
         this.events.unsubscribe('FoundTableFamily');
-        debugger;
         this.setTableFamilyAndRedirect(tableFamily);
       });
   }
