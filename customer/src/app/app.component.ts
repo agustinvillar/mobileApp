@@ -215,7 +215,7 @@ export class MyApp {
                   this.logout();
                 }
               if (user.notificationsEnabled) {
-                // this.subNoti();
+                 this.subNoti();
               } else {
                 this.unSubNoti();
               }

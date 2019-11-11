@@ -204,6 +204,7 @@ export class HomePage {
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
     loading.dismiss();
     this.events.subscribe("loadedRestos", restos => {
+      debugger;
       this.stores = restos;
       console.log(restos);
       this.storesInList = this.stores;
@@ -212,6 +213,7 @@ export class HomePage {
     });
     this.events.subscribe("restoLastUpdate", restoToAdd => {
       this.loadValuesForStore(restoToAdd);
+      debugger;
       if (this.user.favorites != undefined && this.user.favorites.length > 0) {
         restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);
       }
@@ -491,7 +493,7 @@ export class HomePage {
     this.stores = this.storeProvider.getStoresFromMemory();
     this.storesInList = this.stores;
 
-    this.applyViewToRestosList(this.generalProvider.getCalculatedTime());
+   
     this.categoriesFiltered = new Array<NewCategory>();
     this.itemProvider.all(this.itemList).then(items => {
       this.itemList = items;
@@ -508,6 +510,7 @@ export class HomePage {
       this.categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
 
     });
+    this.applyViewToRestosList(this.generalProvider.getCalculatedTime());
     this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
     if (loading != undefined) {
       loading.dismiss();
