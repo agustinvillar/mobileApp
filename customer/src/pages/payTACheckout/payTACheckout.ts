@@ -1,3 +1,4 @@
+import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams, ModalController } from 'ionic-angular';
 import { HomePage } from "../home/home";
@@ -56,7 +57,8 @@ export class PayTACheckoutPage {
     public userProvider: UserProvider, public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
     public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
     public orderProvider: OrderProvider, public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider,
-    public tableProvider: TableProvider, public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
+    public tableProvider: TableProvider, public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
+    private loadingProvider: LoadingProvider) {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -112,12 +114,7 @@ export class PayTACheckoutPage {
     modal.present();
     modal.onDidDismiss(data => {
       if (data !== undefined && data.Payment === true) {
-        Swal({
-          type: 'success',
-          title: 'Tu pago ha sido confirmado.',
-          showConfirmButton: false,
-          timer: 900
-        });
+
         this.completeTakeAway(data.PaymentId);
       } else {
         Swal("Ups!", "No se ha podido realizar el pago", "error");
@@ -126,6 +123,7 @@ export class PayTACheckoutPage {
   }
 
   completeTakeAway(paymentId) {
+    this.loadingProvider.present('Espere...');
     this.generalProvider.getServerTime().then(time => {
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
       this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening, time)
@@ -179,8 +177,18 @@ export class PayTACheckoutPage {
           this.userProvider.update(this.user)
           // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
           //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
+          this.loadingProvider.dismiss();
           this.nav.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
+          Swal({
+            type: 'success',
+            title: 'Tu pago ha sido confirmado.',
+            showConfirmButton: false,
+            timer: 900,
+            allowOutsideClick: false
+          });
         });
+    }).catch(error => {
+      this.loadingProvider.dismiss();
     });
   }
 

@@ -71,16 +71,16 @@ export class PayPage {
                     this.afs.collection("paymentsReference").doc(reference).valueChanges().subscribe(payment => {
                         const pay = payment as PaymentReference;
                         if (pay.status != 'IN_PROCESS' && pay.status == 'APPROVED' && pay.paymentId) {
+                            this.approved(pay.paymentId);
                             subs.unsubscribe();
                             browser.close();
                             browser = null;
-                            this.approved(pay.paymentId);
                         }
                         if (pay.status != 'IN_PROCESS' && pay.status == 'REJECTED' && pay.paymentId) {
+                            this.rejected();
                             subs.unsubscribe();
                             browser.close();
                             browser = null;
-                            this.rejected();
                         }
                     });
 
