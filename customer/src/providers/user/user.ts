@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs/Observable';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { User } from "../../models/user";
@@ -15,13 +14,11 @@ import { NotificationUserProvider } from '../notificationUser/notificationUser';
 import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
 import Swal from 'sweetalert2'
-declare let swal: any;
-
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
-import { take } from 'rxjs/operator/take';
 import { Events } from 'ionic-angular';
 import { GeneralProvider } from '../API/general/general';
+import { Observable } from 'rxjs';
 
 /*
  Generated class for the UserProvider provider.

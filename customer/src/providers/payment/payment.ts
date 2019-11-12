@@ -5,8 +5,10 @@ import { User } from "../../models/user";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { GeneralProvider } from '../API/general/general';
+import { API_URL } from '../../app/app.module';
+import { PaymentReference } from '../../models/paymentReference';
 
 @Injectable()
 export class PaymentProvider {
@@ -105,19 +107,134 @@ export class PaymentProvider {
       });
     });
   }
-  async addCreditCard(status, card): Promise<number> {
-    //* Add credit card to backend.
-    return new Promise<number>(resolve => {
-      if (status != 200)
-        return resolve(500);
-      //! Url API backend.
-      this.http.post("https://localhost:5001/api/cards/", card)
-        .subscribe(res => {
-          return resolve(200);
-        },
-          error => {
-            return resolve(500);
-          });
-    })
+  payTakeAwayOpening(takeAwayOpening, storeId, cardToken, paymentMethod, email, cuotas, isCreditCard) {
+    return new Promise((resolve, reject) => {
+      const body = {
+        TakeAwayOpening: takeAwayOpening,
+        CardToken: cardToken,
+        Email: email,
+        StoreId: storeId,
+        PaymentMethod: paymentMethod,
+        Cuotas: cuotas,
+        TakeAwayJson: JSON.stringify(takeAwayOpening),
+        Tipo: isCreditCard ? 1 : 0
+      };
+      const url = API_URL + 'api/Payments/TakeAway';
+
+      const options = {
+        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+      };
+
+      this.http.post(url, body, options).subscribe(response => {
+        return resolve(response);
+      }, error => {
+        if (error.status === 200) {
+          return resolve(error);
+        }
+        return reject(error);
+      });
+    });
+  }
+
+  payTableOpening(tableOpeningId, storeId, cardToken, cupon, propina, paymentMethod, email, cuotas, isCreditCard) {
+    return new Promise((resolve, reject) => {
+      const body = {
+        TableOpeningId: tableOpeningId,
+        CardToken: cardToken,
+        Email: email,
+        StoreId: storeId,
+        Cupon: cupon,
+        PorcentajePropina: propina,
+        PaymentMethod: paymentMethod,
+        Cuotas: cuotas,
+        Tipo: isCreditCard ? 1 : 0
+      };
+      const url = API_URL + 'api/Payments/TableOpening';
+
+      const options = {
+        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+      };
+
+      this.http.post(url, body, options).subscribe(response => {
+        return resolve();
+      }, error => {
+        if (error.status === 200) {
+          return resolve();
+        }
+        return reject(error);
+      });
+    });
+  }
+
+  saveCard(cardToken, email, userId) {
+    return new Promise((resolve, reject) => {
+      const body = { CardToken: cardToken, UserId: userId, Email: email };
+      const url = API_URL + 'api/Payments/SaveCard';
+      const options = {
+        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+      };
+      this.http.post(url, body, options).subscribe(response => {
+        return resolve(response);
+      }, error => {
+        if (error.status === 200) {
+          return resolve();
+        }
+        return reject(error);
+      })
+    });
+  }
+
+  getCards(email) {
+    return new Promise((resolve, reject) => {
+      const url = API_URL + 'api/Payments/GetCards';
+      this.http.get(url, { params: { email: email } }).subscribe(cards => {
+        return resolve(cards);
+      }, error => {
+        return reject(error);
+      });
+    });
+  }
+
+  deleteCard(cardId, email) {
+    return new Promise((resolve, reject) => {
+      const url = API_URL + 'api/Payments/DeleteCard';
+      this.http.delete(url, { params: { cardId: cardId, email: email } }).subscribe(response => {
+        return resolve();
+      }, error => {
+        if (error.status == 200)
+          return resolve();
+        return reject(error);
+      });
+    });
+  }
+  updateFirebaseIdPayment(firebaseId, paymentId) {
+    return new Promise((resolve, reject) => {
+      const url = API_URL + 'api/Payments/SetFirebaseId';
+      const body = {
+        FirebaseId: firebaseId,
+        PaymentId: paymentId
+      };
+      const options = {
+        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+      };
+      this.http.put(url, body, options).subscribe(response => {
+        return resolve();
+      }, error => {
+        if (error.status == 200)
+          return resolve();
+        return reject(error);
+      });
+    });
+  }
+
+  createPaymentReference() {
+    return new Promise<string>((resolve, reject) => {
+      const paymentReference: PaymentReference = { status: 'IN_PROCESS', paymentId: 0 };
+      this.afs.collection('paymentsReference').add(paymentReference).then((docRef) => {
+        return resolve(docRef.id);
+      }).catch(error => {
+        return reject(error);
+      });
+    });
   }
 }
