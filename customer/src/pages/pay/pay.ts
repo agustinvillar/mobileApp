@@ -61,6 +61,7 @@ export class PayPage {
 
                     const subs = browser.on('exit').subscribe(() => {
                         this.rejected();
+                        browser = null;
                     });
                     browser.on('loadstop').subscribe(() => {
                         setTimeout(() => {

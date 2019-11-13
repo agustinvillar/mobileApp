@@ -107,64 +107,6 @@ export class PaymentProvider {
       });
     });
   }
-  payTakeAwayOpening(takeAwayOpening, storeId, cardToken, paymentMethod, email, cuotas, isCreditCard) {
-    return new Promise((resolve, reject) => {
-      const body = {
-        TakeAwayOpening: takeAwayOpening,
-        CardToken: cardToken,
-        Email: email,
-        StoreId: storeId,
-        PaymentMethod: paymentMethod,
-        Cuotas: cuotas,
-        TakeAwayJson: JSON.stringify(takeAwayOpening),
-        Tipo: isCreditCard ? 1 : 0
-      };
-      const url = API_URL + 'api/Payments/TakeAway';
-
-      const options = {
-        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-      };
-
-      this.http.post(url, body, options).subscribe(response => {
-        return resolve(response);
-      }, error => {
-        if (error.status === 200) {
-          return resolve(error);
-        }
-        return reject(error);
-      });
-    });
-  }
-
-  payTableOpening(tableOpeningId, storeId, cardToken, cupon, propina, paymentMethod, email, cuotas, isCreditCard) {
-    return new Promise((resolve, reject) => {
-      const body = {
-        TableOpeningId: tableOpeningId,
-        CardToken: cardToken,
-        Email: email,
-        StoreId: storeId,
-        Cupon: cupon,
-        PorcentajePropina: propina,
-        PaymentMethod: paymentMethod,
-        Cuotas: cuotas,
-        Tipo: isCreditCard ? 1 : 0
-      };
-      const url = API_URL + 'api/Payments/TableOpening';
-
-      const options = {
-        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-      };
-
-      this.http.post(url, body, options).subscribe(response => {
-        return resolve();
-      }, error => {
-        if (error.status === 200) {
-          return resolve();
-        }
-        return reject(error);
-      });
-    });
-  }
 
   saveCard(cardToken, email, userId) {
     return new Promise((resolve, reject) => {
@@ -236,5 +178,24 @@ export class PaymentProvider {
         return reject(error);
       });
     });
+  }
+
+  payWithCash(email, amount, cardToken, payMethod, cuotas, storeId, tipo) {
+    const url = API_URL + 'api/Payments/Cash';
+    const body = {
+      Email: email,
+      Amount: amount,
+      CardToken: cardToken,
+      PaymentMethod: payMethod,
+      Cuotas: cuotas,
+      BinaryMode: true,
+      StoreId: storeId,
+      Tipo: tipo,
+      IsCreditCard: false
+    };
+    const options = {
+      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+    };
+    return this.http.post(url, body, options).toPromise();
   }
 }

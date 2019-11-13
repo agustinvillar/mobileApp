@@ -16,11 +16,8 @@ import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
 import { BookingProvider } from '../../providers/booking/booking';
-import moment from 'moment';
 import { TableOpening } from '../../models/tableOpening';
-import { Table } from '../../models/table';
 import { TableProvider } from '../../providers/table/table';
-declare let swal: any;
 import * as Enums from '../../providers/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
@@ -96,12 +93,12 @@ export class PayTACheckoutPage {
   }
 
   payWithCash() {
-    // this.paymentProvider.payTakeAwayOpening(this.takeAwayOpening, this.store.id, undefined, undefined, this.user.email, 1, false).then(paymentId => {
-    //   this.completeTakeAway(paymentId);
-    // }).catch(error => {
-    //   Swal('Ocurrió un error', 'No se pudo confirmar el Take Away por favor intentelo nuevamente.', 'error');
-    // });
-    //TODO HAY QUE AGREGAR EL PAGO CON EFECTIVO
+    this.paymentProvider.payWithCash(this.user.email, this.takeAwayOpening.totalToPay, null, null, 1, this.store.id, 0)
+      .then(paymentId => {
+        this.completeTakeAway(paymentId);
+      }).catch(error => {
+        console.log(error);
+      });
   }
 
   payWithCard() {

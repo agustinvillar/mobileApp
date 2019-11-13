@@ -261,30 +261,7 @@ export class TokenizeCardPage {
     setTimeout(() => {
       Mercadopago.createToken(form, (status, response) => {
         if (status == 200) {
-
-          if (this.type === Action.PAY_TABLEOPENING) {
-            this.paymentProvider.payTableOpening(this.tableOpeningId, this.store.id,
-              response.id, this.offerCupon,
-              this.propina, this.payment_method,
-              this.user.email, this.cuotas, true).then(paymentResponse => {
-                loading.dismiss();
-                this.viewCtrl.dismiss({ Payment: true });
-              }).catch(error => {
-                loading.dismiss();
-                this.viewCtrl.dismiss({ Payment: false, Error: error });
-              });
-          }
-          else if (this.type === Action.PAY_TAKEAWAY) {
-            this.paymentProvider.payTakeAwayOpening(this.takeAwayOpening, this.store.id, response.id,
-              this.payment_method, this.user.email, this.cuotas, true).then(paymentResponse => {
-                loading.dismiss();
-                this.viewCtrl.dismiss({ Payment: true, PaymentId: paymentResponse }); //Cuando es TakeAway, retorna el id del pago.
-              }).catch(error => {
-                loading.dismiss();
-                this.viewCtrl.dismiss({ Payment: false, Error: error });
-              });
-          }
-          else if (this.type === Action.ADD_CARD) {
+          if (this.type === Action.ADD_CARD) {
             this.paymentProvider.saveCard(response.id, this.user.email, this.user.id).then(response => {
               loading.dismiss();
               swal({
