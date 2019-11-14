@@ -309,6 +309,41 @@ export class BookingProvider {
     }
   }
 
+  bookSpecificTableForDate(date, store, table) {
+    let flag;
+    let diff;
+    let dateBook;
+    let dateTable;
+    let insertPos;
+    let time;
+    dateBook = moment(date);
+    let dateFormat = dateBook.format("YYYY-MM-DD HH:mm");
+      flag = true
+        if (table.bookingDates && table.bookingDates.length > 0) {
+          insertPos = table.bookingDates.length;
+          for (let i = 0; i < table.bookingDates.length; i++) {
+            time = table.bookingDates[i];
+            dateTable = moment(time);
+            diff = dateTable.diff(dateBook, 'minutes', true);
+            if (diff > 0) {
+              insertPos = i;
+              i =  table.bookingDates.length;
+            }
+            if (Math.abs(diff) < store.stay) {
+              flag = false;
+            }
+          }
+          if (flag) {
+            table.bookingDates.splice(insertPos, 0, dateFormat);
+            return true;
+          }
+        } else {
+          table.bookingDates = [];
+          table.bookingDates.push(dateFormat);
+          return true;
+        }
+  }
+
   findClosestTimeInArray(tableArray, time, start, finish) {
     let prevOne;
     let middleMinusOne;
@@ -323,6 +358,7 @@ export class BookingProvider {
         diffMiddle = middleMinusOne.diff(time, 'minutes', true);
         diffNextOne = nextOne.diff(time, 'minutes', true);
         if (diffMiddle > 0) {
+          debugger;
           return { hour: middleMinusOne, pos: start };
         } else {
           return { hour: nextOne, pos: start+1 };
@@ -338,6 +374,7 @@ export class BookingProvider {
         } else if (diffMiddle < 0 && diffNextOne < 0) {
           return this.findClosestTimeInArray(tableArray.slice(roundedMiddle, tableArray.length), time, Math.round(finish / 2), finish);
         } else {
+          debugger;
           return { hour: middleMinusOne, pos: start + roundedMiddle - 1 };
         }
       }
@@ -345,7 +382,10 @@ export class BookingProvider {
     return null;
   }
 
-  getCanceArray(tableArray, time){
+  getCancelArray(tableArray, time){
+    if(tableArray.length == 1 && time.format('YYYY-MM-DD HH:mm') == tableArray[0]){
+      return [];
+    }
     let item = this.findClosestTimeInArray(tableArray, time, 0, tableArray.length);
     if(item && item.hour.format('YYYY-MM-DD HH:mm') == time.format('YYYY-MM-DD HH:mm')){
       return tableArray.splice(item.pos,1);
@@ -360,7 +400,17 @@ export class BookingProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          this.getCanceArray(store.tables[tableId-1].bookingDates, time)
+          debugger;
+          let res = this.getCancelArray(store.tables[tableId-1].bookingDates, time)
+          if(res){
+            store.tables[tableId -1].bookingDates = res;
+            t.update(documentReference.ref, {
+              updatedAt: Date.now(),
+              tables: store.tables,
+            });
+          }else{
+            throw "nothing to delete";
+          }
         });
     });
   }
@@ -382,6 +432,14 @@ export class BookingProvider {
       return Math.abs(evaluateTime.diff(time, 'minutes', true)) >= stay;
     }
     return true;
+  }
+
+  checkSpecificTable(table, time, store){
+    if ((!table.bookingDates || table.bookingDates.length == 0 || this.searchAvailabilityInTimeArray(table.bookingDates, time, store.stay))) {
+      this.tableBook = table;
+      return true;
+    }
+    return false;
   }
 
   checkUntilAllTables(time, store, capacity) {

@@ -173,8 +173,6 @@ export class CloseTableCheckoutPage {
       this.tableOpening.payMethod = this.payMethod;
     }
     
-
-    
     this.cartProvider.clearCart();
 
     //this.presentPaymentConfirmation();

@@ -272,15 +272,16 @@ export class LandingPage {
               tableOpening.openedAt = createdAt;
               tableOpening.orders = [];
               tableOpening.totalToPay = 0;
-              this.tableProvider.registerTableOpening(store, tableOpening)
-                .then((res) => {
-                  // this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
-                }).then((res) => {
-                  this.navCtrl.push(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
-                })
-                .catch((err) => {
-                  console.log(err.message);
+              try{
+                this.tableProvider.registerTableOpeningAndFamily(tableOpening, store);
+              }catch(err){
+                Swal({
+                  type: 'warning',
+                  title: 'Error',
+                  text: 'No se ha podido abrir la mesa',
+                  showConfirmButton: true,
                 });
+              }
             } else {
               this.navCtrl.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
             }

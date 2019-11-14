@@ -81,6 +81,7 @@ export class SelectBookingPage {
 
         if (this.bookings[i].bookingState == "aceptada" && (now.isAfter(bookDateAdded))) {
           let bookingDateFormatted = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
+          this.bookingsProvider.deleteTimeTransaction(this.bookings[i].store,bookDate,this.bookings[i].tableNumber)
           this.freeTableTransaction(bookingDateFormatted, this.bookings[i].tableNumber, this.bookings[i].store);
           this.addDebt(this.bookings[i]);
         }
@@ -179,38 +180,18 @@ export class SelectBookingPage {
         tableOpening.openedAt = createdAt;
         tableOpening.orders = [];
         tableOpening.totalToPay = 0;
-        console.log("Open table without Dely");
-        // this.tableProvider.setTableBusy(book.store, book.tableNumber, false, incremental).then(res => {
-        //   let subs = this.storeProvider.get(book.store.id).subscribe(res => {
-        //     subs.unsubscribe();
-        //     this.store = res;
-        //     this.tableProvider.registerTableOpening(res, tableOpening).then((res) => {
-        //       this.registerTableOpeningFam(tableOpening, book);
-        //     });
-        //   });
-        // },
-        //   err => {
-        //     this.showErrorSwal('No se pudo abrir la mesa', "La mesa esta ocupada, contacte el servicio del restaurante por favor!", "error");
-        //     this.loader.dismiss();
-        //   });
+        try{
+          this.tableProvider.registerTableOpeningAndFamily(tableOpening, store);
+        }catch(err){
+          Swal({
+            type: 'warning',
+            title: 'Error',
+            text: 'No se ha podido abrir la mesa',
+            showConfirmButton: true,
+          });
+        }
       });
     });
-  }
-
-  registerTableOpeningFam(tableOpening, book) {
-
-    // this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null).then(res => {
-    //   this.tableProvider.returnTableFamByHost(book.userId).take(1).subscribe(f => {
-    //     this.tableProvider.updateCurrentFamily(f[0].id);
-    //     this.tableProvider.setId(f[0].id);
-    //     this.tableProvider.setCurrentTableOpeningFamily(f[0]);
-    //     this.loader.dismiss();
-    //     this.events.publish('FoundTableFamily', f[0]);
-    //     book.tableOpened = true;
-    //     this.bookingsProvider.update(book);
-    //     this.storeProvider.updateTableNotification(this.store, book.table.numberId);
-    //   });
-    // });
   }
 
   seeDetails(store) {

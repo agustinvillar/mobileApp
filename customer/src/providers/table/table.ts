@@ -125,6 +125,10 @@ export class TableProvider {
         let data = JSON.parse(JSON.stringify(tableOpening));
         this.setCurrentTableOpeningFamily(null);
         this.setCurrentTableOpening(null);
+        if(store.softIntegration){
+          let date =  moment(tableOpening.openedAt, 'DD-MM-YYYY HH:mm');
+          this.bookingProvider.deleteTimeTransaction(store,date,tableOpening.tableNumber);
+        }
         return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
       } catch (err) {
         throw err;
@@ -218,6 +222,22 @@ export class TableProvider {
       });
   }
 
+  getThisUsersTableOpeningInFamily() {
+    for (let tableOpening of this.currentTableFamily.tableOpenings) {
+      if (tableOpening.userId == this.userId && !tableOpening.closed) {
+        this.getCurrentTableOpeningById(tableOpening.tableOpeningId).take(1).subscribe(tOpening => {
+          tOpening.orders = [];
+          tOpening.id = tableOpening.tableOpeningId;
+          this.orderProvider.getOrdersForTable(tOpening).then(to => {
+            tOpening = to;
+            this.currentTableOpening = tOpening;
+            this.events.publish("FoundCurrentTableOpening", this.currentTableOpening);
+          });
+        });
+      }
+    }
+  }
+
   getTableFamilyFromId(id: string) {
     return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + id).valueChanges();
   }
@@ -235,14 +255,13 @@ export class TableProvider {
       this.generalProvider.getServerIncremental().then(incremental => {
         batch = this.registerTableOpening(tableOpening, batch);
         batch = this.registerTableOpeningFamily(store, tableOpening, null, time, incremental, batch);
-        this.setTableBusy(store, tableOpening.tableNumber, false, incremental, batch).then(t => {
+        this.setTableBusy(store, tableOpening.tableNumber, false, incremental,moment(time, "YYYY-MM-DD HH:mm")).then(t => {
           batch.commit().then(suc => {
-            debugger;
             this.setCurrentTableOpening(tableOpening);
             this.events.publish('FoundTableFamily', this.currentTableFamily);
             console.log("Exitoooo")
           }, err=> {
-            console.log("Failasoo")
+         throw "error"
           });
         }, err=> {
           throw "tableBusy"
@@ -365,7 +384,7 @@ export class TableProvider {
     this.currentTableFamily = tableOpeningFamily;
   }
 
-  setTableBusy(store, numberId, hasWaiter, time, batch) {
+  setTableBusy(store, numberId, hasWaiter, time, date) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
       return firebase.firestore().runTransaction(t => {
@@ -373,19 +392,41 @@ export class TableProvider {
           .then(doc => {
             let store = doc.data();
             console.log("store is", store);
-            debugger;
-            this.storeProvider.setCurrentStore(store);
-            store = store;
-            if (!store.tables[numberId - 1].isBusy) {
-              store.tables[numberId - 1].isBusy = true;
-              store.tables[numberId - 1].hasMovement = true;
-              store.tables[numberId - 1].hasWaiter = hasWaiter;
-              t.update(documentReference.ref, {
-                tables: store.tables,
-                updatedAt: time,
-              })
-            } else {
-              throw "Reservado"
+            if(store.softIntegration){
+              let result = this.bookingProvider.checkSpecificTable(store.tables[numberId -1],moment(date),store);
+              if (result) {
+                let table = this.bookingProvider.bookSpecificTableForDate(date,store,store.tables[numberId -1])
+                if (table && !store.tables[numberId - 1].isBusy) {
+                  store.tables[numberId - 1].isBusy = true;
+                  store.tables[numberId - 1].hasMovement = true;
+                  store.tables[numberId - 1].hasWaiter = hasWaiter;
+                  t.update(documentReference.ref, {
+                    updatedAt: Date.now(),
+                    tables: store.tables,
+                  });
+                } else {
+                  console.log("tables already booked for: " + date);
+                  throw "tables already booked for: " + date;
+                }
+    
+              } else {
+                console.log("tables already booked for: " + date);
+                throw "tables already booked for: " + date;
+              }
+            }else{
+              this.storeProvider.setCurrentStore(store);
+              store = store;
+              if (!store.tables[numberId - 1].isBusy) {
+                store.tables[numberId - 1].isBusy = true;
+                store.tables[numberId - 1].hasMovement = true;
+                store.tables[numberId - 1].hasWaiter = hasWaiter;
+                t.update(documentReference.ref, {
+                  tables: store.tables,
+                  updatedAt: time,
+                })
+              } else {
+                throw "Reservado"
+              }
             }
           });
       });
