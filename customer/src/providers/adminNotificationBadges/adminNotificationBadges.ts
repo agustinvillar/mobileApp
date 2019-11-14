@@ -33,10 +33,31 @@ export class AdminNotificationBadgesProvider {
             default:
               break;
           }
-        });
-    }).then(
-      err => console.error(err)
-    );
+        })
+    })
+    .catch(error => console.log("Transaction failed: ", error));
   }
 
+  addNotificationOrder(storeId: string, type: string) {
+    const documentReference = this.afs.doc<AdminNotificationBadges>('notificationBadges/' + storeId);
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let badge = {};
+          switch (type) {
+            case Enums.orderType.TakeAway:
+              badge = { 'orderTa' : doc.data().orderTa + 1 };
+              break;
+            case Enums.orderType.Reserva:
+              badge = { 'orderBook' : doc.data().orderBook + 1 };
+              break;
+            case Enums.orderType.Mesa: 
+              badge = { 'orderTo' : doc.data().orderTo + 1 };
+              break;
+          }
+          t.update(documentReference.ref, badge);
+        })
+    })
+    .catch(error => console.log("Transaction failed: ", error));
+  }
 }
