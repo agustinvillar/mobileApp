@@ -70,7 +70,7 @@ export class PayPage {
                     this.afs.collection("paymentsReference").doc(reference).valueChanges().subscribe(payment => {
                         const pay = payment as PaymentReference;
                         if (pay.status != 'IN_PROCESS' && pay.status == 'APPROVED' && pay.paymentId) {
-                            subs.remove(subs);
+                            subs.unsubscribe();
                             browser.close();
                             browser = undefined;
                             this.approved(pay.paymentId);
