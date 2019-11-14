@@ -266,7 +266,7 @@ export class HomePage {
             tableOpening.totalToPay = 0;
             this.tableProvider.registerTableOpening(store, tableOpening)
               .then((res) => {
-                this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
+                // this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
               }).then((res) => {
                 this.nav.push(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
               })

@@ -28,6 +28,7 @@ export class BookingProvider {
   private timeFitsSplit: boolean;
   private missing: number;
   private tableBook: Table;
+  private tableNum: number;
 
 
   constructor(public afs: AngularFirestore, private events: Events,
@@ -88,14 +89,19 @@ export class BookingProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          let table = this.bookTableForDate(date, guestQuantity, guestQuantity, store);
-          if (table) {
-            this.tableBook = table;
-            store.tables[table.numberId - 1] = table;
-            t.update(documentReference.ref, {
-              updatedAt: Date.now(),
-              tables: store.tables,
-            });
+          let result = this.checkUntilAllTables(moment(date), store, guestQuantity);
+          if (result) {
+            let table = this.bookTableForDate(date, guestQuantity, guestQuantity, store);
+            if (table) {
+              t.update(documentReference.ref, {
+                updatedAt: Date.now(),
+                tables: store.tables,
+              });
+            } else {
+              console.log("tables already booked for: " + date);
+              throw "tables already booked for: " + date;
+            }
+
           } else {
             console.log("tables already booked for: " + date);
             throw "tables already booked for: " + date;
@@ -111,24 +117,13 @@ export class BookingProvider {
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
     let status = 'creada';
-    this.tableBook = null;
     return new Promise<any>((resolve, reject) => {
       return this.generalProvider.getServerIncremental().then(incremental => {
         this.generalProvider.getServerTime().then(time => {
           if (store.softIntegration) {
             status = 'aceptada';
-            try {
-              this.occuppyTableTransaction(bookingDateHour, guestQuantity, store).then(res => {
-                if (this.tableBook) {
-                  resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental));
-                }
-              });
-            } catch (err) {
-              reject(err);
-            }
-          } else {
-            resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental));
           }
+          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental));
         });
       });
     });
@@ -173,39 +168,6 @@ export class BookingProvider {
       },
       orders: orders
     });
-  }
-
-  bookTableForDate(date, guestQuantity, quantity, store: Store) {
-    let flag;
-    let diff;
-    let dateBook;
-    let dateTable;
-    for (let table of store.tables) {
-      flag = true;
-      if (table.capacity == quantity) {
-        if (table.bookingDates && table.bookingDates.length > 0) {
-          dateBook = moment(date);
-          for (let time of table.bookingDates) {
-            dateTable = moment(time);
-            diff = Math.abs(dateTable.diff(dateBook, 'minutes', true));
-            if (diff < store.stay) {
-              flag = false;
-            }
-          }
-        } else {
-          table.bookingDates = [];
-        }
-        if (flag) {
-          table.bookingDates.push(date);
-          return table;
-        }
-      }
-    }
-    if (quantity <= guestQuantity + 2) {
-      return this.bookTableForDate(date, guestQuantity, quantity + 1, store);
-    } else {
-      return false;
-    }
   }
 
   async getStoreAsync(id: string) {
@@ -292,7 +254,7 @@ export class BookingProvider {
     }
     return arrayPos;
   }
-  
+
   // Returns bookings array sorted in ascending order
   sortUpcomingBookings(bookings) {
     return bookings.sort(function(a, b) {
@@ -301,4 +263,140 @@ export class BookingProvider {
       return 0;
     });
   }
+
+  //NEW BOOKING MODULE
+  bookTableForDate(date, guestQuantity, quantity, store) {
+    let flag;
+    let diff;
+    let dateBook;
+    let dateTable;
+    let insertPos;
+    let time;
+    dateBook = moment(date);
+    let dateFormat = dateBook.format("YYYY-MM-DD HH:mm");
+    for (let table of store.tables) {
+      flag = true;
+      if (table.capacity == quantity) {
+        if (table.bookingDates && table.bookingDates.length > 0) {
+          insertPos = table.bookingDates.length;
+          for (let i = 0; i < table.bookingDates.length; i++) {
+            time = table.bookingDates[i];
+            dateTable = moment(time);
+            diff = dateTable.diff(dateBook, 'minutes', true);
+            if (diff > 0) {
+              insertPos = i;
+              i =  table.bookingDates.length;
+            }
+            if (Math.abs(diff) < store.stay) {
+              flag = false;
+            }
+          }
+          if (flag) {
+            table.bookingDates.splice(insertPos, 0, dateFormat);
+            return true;
+          }
+        } else {
+          table.bookingDates = [];
+          table.bookingDates.push(dateFormat);
+          return true;
+        }
+      }
+    }
+    if (quantity <= guestQuantity + 2) {
+      return this.bookTableForDate(date, guestQuantity, quantity + 1, store);
+    } else {
+      return false;
+    }
+  }
+
+  findClosestTimeInArray(tableArray, time, start, finish) {
+    let prevOne;
+    let middleMinusOne;
+    let nextOne;
+    let diffMiddle;
+    let diffNextOne;
+    if (tableArray) {
+      let roundedMiddle = Math.round(tableArray.length/2);
+      if (tableArray.length == 2) {
+        middleMinusOne = moment(tableArray[0], 'YYYY-MM-DD HH:mm');
+        nextOne = moment(tableArray[1], 'YYYY-MM-DD HH:mm');
+        diffMiddle = middleMinusOne.diff(time, 'minutes', true);
+        diffNextOne = nextOne.diff(time, 'minutes', true);
+        if (diffMiddle > 0) {
+          return { hour: middleMinusOne, pos: start };
+        } else {
+          return { hour: nextOne, pos: start+1 };
+        }
+      } else {
+        prevOne = moment(tableArray[roundedMiddle - 2], 'YYYY-MM-DD HH:mm');
+        middleMinusOne = moment(tableArray[roundedMiddle - 1], 'YYYY-MM-DD HH:mm');
+        nextOne = moment(tableArray[roundedMiddle], 'YYYY-MM-DD HH:mm');
+        diffMiddle = middleMinusOne.diff(time, 'minutes', true);
+        diffNextOne = nextOne.diff(time, 'minutes', true);
+        if (diffMiddle > 0 && diffNextOne > 0) {
+          return this.findClosestTimeInArray(tableArray.slice(0, roundedMiddle), time, start, Math.round(finish/2));
+        } else if (diffMiddle < 0 && diffNextOne < 0) {
+          return this.findClosestTimeInArray(tableArray.slice(roundedMiddle, tableArray.length), time, Math.round(finish / 2), finish);
+        } else {
+          return { hour: middleMinusOne, pos: start + roundedMiddle - 1 };
+        }
+      }
+    }
+    return null;
+  }
+
+  getCanceArray(tableArray, time){
+    let item = this.findClosestTimeInArray(tableArray, time, 0, tableArray.length);
+    if(item && item.hour.format('YYYY-MM-DD HH:mm') == time.format('YYYY-MM-DD HH:mm')){
+      return tableArray.splice(item.pos,1);
+    }
+    return null;
+  }
+
+  deleteTimeTransaction(store,time,tableId){
+    const documentReference = this.afs.doc<Store>('stores/' + store.id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          this.getCanceArray(store.tables[tableId-1].bookingDates, time)
+        });
+    });
+  }
+
+
+  searchAvailabilityInTimeArray(tableArray, time, stay) {
+    let evaluateTime;
+    let closest = this.findClosestTimeInArray(tableArray, time,0, tableArray.length);
+    if (closest && closest.hour) {
+      let isAffected = Math.abs(closest.hour.diff(time, 'minutes', true)) >= stay;
+      isAffected = isAffected && this.checkAffected(tableArray, closest.pos - 1, time, stay);
+      return isAffected && this.checkAffected(tableArray, closest.pos + 1, time, stay);
+    }
+    return true;
+  }
+  checkAffected(tableArray, pos, time, stay) {
+    if (pos >= 0 && pos < tableArray.length) {
+      let evaluateTime = moment(tableArray[pos], 'YYYY-MM-DD HH:mm');
+      return Math.abs(evaluateTime.diff(time, 'minutes', true)) >= stay;
+    }
+    return true;
+  }
+
+  checkUntilAllTables(time, store, capacity) {
+    for (let table of store.tables) {
+      if (table.capacity == capacity && (!table.bookingDates || table.bookingDates.length == 0 || this.searchAvailabilityInTimeArray(table.bookingDates, time, store.stay))) {
+        this.tableBook = table;
+        return true;
+      }
+    }
+    this.tableBook = null;
+    return false;
+  }
+
 }
+
+
+
+

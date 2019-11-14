@@ -402,19 +402,20 @@ export class MyApp {
       this.nav.setRoot(LandingPage);
     }
       this.events.subscribe('FoundTableFamily', (tableFamily) => {
+        debugger;
         this.events.unsubscribe('FoundTableFamily');
         this.setTableFamilyAndRedirect(tableFamily);
       });
   }
 
   setTableFamilyAndRedirect(tableFamily) {
+    debugger;
     if (tableFamily && tableFamily != null) {
+      this.user.currentFamilyOpened = tableFamily.id;
+      this.userProvider.updateTableOpened(this.user);
       this.tableOpeningFamily = tableFamily;
       if (!this.tableOpeningFamily.closed) {
-        this.tableProvider.setCurrentTableOpeningFamily(tableFamily);
-        this.tableProvider.getThisUsersTableOpeningInFamily();
-        this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
-          this.events.unsubscribe('FoundCurrentTableOpening');
+          let openedTable = this.tableProvider.getCurrentTableOpening();
           if (openedTable != undefined && openedTable != null) {
             let sub = this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
               sub.unsubscribe();
@@ -428,7 +429,6 @@ export class MyApp {
             });
             this.nav.push(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
           }
-        });
       }else{
         this.nav.setRoot(LandingPage);
       }

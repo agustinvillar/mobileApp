@@ -49,7 +49,7 @@ export class SelectBookingPage {
   constructor(public afs: AngularFirestore, public nav: NavController, public bookingsProvider: BookingProvider, public alertController: AlertController,
     public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider,
     public events: Events, public platform: Platform, public navCtrl: NavController, public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public settingsProvider:SettingsProvider) {
+    public settingsProvider: SettingsProvider) {
     this.user = userProvider.getCurrentUser();
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
@@ -74,22 +74,22 @@ export class SelectBookingPage {
       for (let i = 0; i < this.bookings.length; i++) {
         let distanceCalulated = this.distance(this.user.lat, this.user.long, this.bookings[i].store.lat, this.bookings[i].store.long);
         this.bookings[i].store.distanceFromUser = Number(this.financial(distanceCalulated));
-          let now = this.generalProvider.getCalculatedTime();
-          let bookDate = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm");
-          let bookDateSubstracted = moment(this.bookings[i].bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
-          let bookDateAdded = moment(this.bookings[i].bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");;
+        let now = this.generalProvider.getCalculatedTime();
+        let bookDate = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm");
+        let bookDateSubstracted = moment(this.bookings[i].bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
+        let bookDateAdded = moment(this.bookings[i].bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");;
 
-          if (this.bookings[i].bookingState == "aceptada" && (now.isAfter(bookDateAdded))) {
-            let bookingDateFormatted = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
-            this.freeTableTransaction(bookingDateFormatted, this.bookings[i].tableNumber, this.bookings[i].store);
-              this.addDebt(this.bookings[i]);
-          }
-          if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
-            this.bookings[i].bookingDisabled = true;
-          }
-          else if (this.bookings[i].bookingState == "aceptada") {
-            this.bookings[i].bookingDisabled = false;
-          }
+        if (this.bookings[i].bookingState == "aceptada" && (now.isAfter(bookDateAdded))) {
+          let bookingDateFormatted = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
+          this.freeTableTransaction(bookingDateFormatted, this.bookings[i].tableNumber, this.bookings[i].store);
+          this.addDebt(this.bookings[i]);
+        }
+        if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
+          this.bookings[i].bookingDisabled = true;
+        }
+        else if (this.bookings[i].bookingState == "aceptada") {
+          this.bookings[i].bookingDisabled = false;
+        }
       }
     });
   }
@@ -180,37 +180,37 @@ export class SelectBookingPage {
         tableOpening.orders = [];
         tableOpening.totalToPay = 0;
         console.log("Open table without Dely");
-        this.tableProvider.setTableBusy(book.store, book.tableNumber, false, incremental).then(res => {
-          let subs = this.storeProvider.get(book.store.id).subscribe(res => {
-            subs.unsubscribe();
-            this.store = res;
-            this.tableProvider.registerTableOpening(res, tableOpening).then((res) => {
-              this.registerTableOpeningFam(tableOpening, book);
-            });
-          });
-        },
-          err => {
-            this.showErrorSwal('No se pudo abrir la mesa', "La mesa esta ocupada, contacte el servicio del restaurante por favor!", "error");
-            this.loader.dismiss();
-          });
+        // this.tableProvider.setTableBusy(book.store, book.tableNumber, false, incremental).then(res => {
+        //   let subs = this.storeProvider.get(book.store.id).subscribe(res => {
+        //     subs.unsubscribe();
+        //     this.store = res;
+        //     this.tableProvider.registerTableOpening(res, tableOpening).then((res) => {
+        //       this.registerTableOpeningFam(tableOpening, book);
+        //     });
+        //   });
+        // },
+        //   err => {
+        //     this.showErrorSwal('No se pudo abrir la mesa', "La mesa esta ocupada, contacte el servicio del restaurante por favor!", "error");
+        //     this.loader.dismiss();
+        //   });
       });
     });
   }
 
   registerTableOpeningFam(tableOpening, book) {
 
-    this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null).then(res => {
-      this.tableProvider.returnTableFamByHost(book.userId).take(1).subscribe(f => {
-        this.tableProvider.updateCurrentFamily(f[0].id);
-        this.tableProvider.setId(f[0].id);
-        this.tableProvider.setCurrentTableOpeningFamily(f[0]);
-        this.loader.dismiss();
-        this.events.publish('FoundTableFamily', f[0]);
-        book.tableOpened = true;
-        this.bookingsProvider.update(book);
-        this.storeProvider.updateTableNotification(this.store, book.table.numberId);
-      });
-    });
+    // this.tableProvider.registerTableOpeningFamily(this.store, tableOpening, null).then(res => {
+    //   this.tableProvider.returnTableFamByHost(book.userId).take(1).subscribe(f => {
+    //     this.tableProvider.updateCurrentFamily(f[0].id);
+    //     this.tableProvider.setId(f[0].id);
+    //     this.tableProvider.setCurrentTableOpeningFamily(f[0]);
+    //     this.loader.dismiss();
+    //     this.events.publish('FoundTableFamily', f[0]);
+    //     book.tableOpened = true;
+    //     this.bookingsProvider.update(book);
+    //     this.storeProvider.updateTableNotification(this.store, book.table.numberId);
+    //   });
+    // });
   }
 
   seeDetails(store) {
@@ -309,21 +309,9 @@ export class SelectBookingPage {
     let subs = this.storeProvider.get(booking.store.id).subscribe(store => {
       subs.unsubscribe();
       this.generalProvider.getServerTime().then(time => {
-        this.bookingsProvider.getBookingCalendarForDay(store.id, day, month, booking.guestQuantity).then(cal => {
-          this.bookingsProvider.getNextDayCalendar(cal[0], time).then(cal2 => {
-            if (this.bookingsProvider.getIfTimeFits(store, booking.bookingHour, cal[0], cal2[0], false, false)) {
-              if (this.bookingsProvider.getTimeFitsSplit()) {
-                let miss = this.bookingsProvider.getMissing();
-                this.bookingsProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], cal2[0], false, false);
-                this.bookingsProvider.bookingTransactionSingle(store, booking.bookingHour, cal2[0].id, cal[0], cal2[0], miss, false);
-              } else {
-                this.bookingsProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], false, false, false);
-              }
-              booking.bookingState = status;
-              this.bookingsProvider.update(booking);
-            }
-          });
-        });
+        this.bookingsProvider.deleteTimeTransaction(store, date, booking.tableNumber);
+        booking.bookingState = status;
+        this.bookingsProvider.update(booking);
       });
     })
   }
