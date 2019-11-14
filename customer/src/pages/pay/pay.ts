@@ -5,7 +5,7 @@ import { PaymentProvider } from './../../providers/payment/payment';
 import { UserProvider } from './../../providers/user/user';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController } from 'ionic-angular';
-import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser';
+import { InAppBrowserOptions, InAppBrowser, InAppBrowserObject } from '@ionic-native/in-app-browser';
 import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 
@@ -23,8 +23,6 @@ export class PayPage {
     amount: number;
     store: Store;
     type: number;
-    isFromPay: boolean;
-    hasOpenedPayment: boolean;
 
     constructor(public navCtrl: NavController, public navParams: NavParams, private iab: InAppBrowser,
         private userProvider: UserProvider, private paymentProvider: PaymentProvider,
@@ -61,8 +59,8 @@ export class PayPage {
 
                     const subs = browser.on('exit').subscribe(() => {
                         this.rejected();
-                        browser = null;
                     });
+
                     browser.on('loadstop').subscribe(() => {
                         setTimeout(() => {
                             browser.show();
@@ -72,17 +70,15 @@ export class PayPage {
                     this.afs.collection("paymentsReference").doc(reference).valueChanges().subscribe(payment => {
                         const pay = payment as PaymentReference;
                         if (pay.status != 'IN_PROCESS' && pay.status == 'APPROVED' && pay.paymentId) {
-                            this.approved(pay.paymentId);
-                            subs.unsubscribe();
+                            subs.remove(subs);
                             browser.close();
-                            browser = null;
+                            browser = undefined;
+                            this.approved(pay.paymentId);
                         }
                         if (pay.status != 'IN_PROCESS' && pay.status == 'REJECTED' && pay.paymentId) {
-                            this.rejected();
-                            subs.unsubscribe();
-                            browser.close();
-                            browser = null;
+
                         }
+
                     });
 
                 }).catch(error => {

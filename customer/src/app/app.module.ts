@@ -1,3 +1,4 @@
+import { TokenizeCardPage } from './../pages/tokenizeCard/tokenizeCard';
 import { PayPage } from './../pages/pay/pay';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
 import { CardsPage } from './../pages/cards/cards';
@@ -195,7 +196,8 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     ModalGuestsPage,
     LandingPage,
     CardsPage,
-    PayPage
+    PayPage,
+    TokenizeCardPage
   ],
   imports: [
     HttpModule,
@@ -285,7 +287,8 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     IoslocationerrorPage,
     LocationerrorPage,
     CardsPage,
-    PayPage
+    PayPage,
+    TokenizeCardPage
   ],
   providers: [
     StatusBar,
