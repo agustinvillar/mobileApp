@@ -37,7 +37,7 @@ export class PayPage {
         this.type = this.navParams.get('type');
         this.store = this.navParams.get('store');
 
-        this.userProvider.getCurrent().subscribe(user => {
+        this.userProvider.getCurrent().take(1).subscribe(user => {
             this.user = user;
             this.paymentProvider.getCards(user.email).then(cards => {
                 this.cards = cards;
@@ -55,10 +55,14 @@ export class PayPage {
 
                     const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
                     let browser = this.iab.create(html, '_blank', options);
+                   
                     browser.hide();
+                    
 
                     const subs = browser.on('exit').subscribe(() => {
                         this.rejected();
+                        browser.close();
+                        browser = null;
                     });
 
                     browser.on('loadstop').subscribe(() => {
@@ -72,11 +76,12 @@ export class PayPage {
                         if (pay.status != 'IN_PROCESS' && pay.status == 'APPROVED' && pay.paymentId) {
                             subs.unsubscribe();
                             browser.close();
-                            browser = undefined;
+                        browser = null;
                             this.approved(pay.paymentId);
                         }
                         if (pay.status != 'IN_PROCESS' && pay.status == 'REJECTED' && pay.paymentId) {
-
+                            browser.close();
+                            browser = null;
                         }
 
                     });
