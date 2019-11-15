@@ -204,16 +204,13 @@ export class HomePage {
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
     loading.dismiss();
     this.events.subscribe("loadedRestos", restos => {
-      debugger;
       this.stores = restos;
-      console.log(restos);
       this.storesInList = this.stores;
       this.initializeItems(null);
       this.setFilteredItems();
     });
     this.events.subscribe("restoLastUpdate", restoToAdd => {
       this.loadValuesForStore(restoToAdd);
-      debugger;
       if (this.user.favorites != undefined && this.user.favorites.length > 0) {
         restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);
       }
