@@ -113,7 +113,7 @@ export class OrderProvider {
             name: storeName,
           }
         }).then(() => {
-          this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType);
+          this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType, o.items.length);
         });
       } else {
         throw "no order error";
@@ -155,7 +155,7 @@ export class OrderProvider {
           name: storeName,
         }
       }).then(() => {  
-        this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType);
+        this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType, items.length);
       });
     } else {
       throw "no order error";
