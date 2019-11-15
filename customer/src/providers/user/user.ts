@@ -33,7 +33,7 @@ export enum ViewTypes {
 export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
-  private currentUser: User;
+  public currentUser: User;
   private loggedIn:boolean;
   public hasTakeAwayOpened: boolean;
   public takeAway: boolean;

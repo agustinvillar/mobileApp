@@ -55,7 +55,6 @@ export class CloseTableCheckoutPage {
     public modalCtrl: ModalController, public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, public bookingProvider: BookingProvider, private loading: LoadingProvider,
     private loadingCtrl: LoadingController) {
-
     this.tableOpening = this.navParasm.get('tableOpening');
     this.tableFamily = this.navParasm.get('tableFamily');
     this.moroseDebt = this.navParasm.get('morose');
@@ -88,17 +87,12 @@ export class CloseTableCheckoutPage {
       this.propina = 10;
       this.extrasTotal = 0;
       this.calculateTotalToPay(this.tableOpening);
-
-      this.totalToPayWithPropina = this.totalToPay;
-      this.propinaCalcuada = 0;
       this.segmentChanged();
     }
-    // this.loading.present('Confirmando Pago...');
-
   }
 
   payWithCash() {
-    this.paymentProvider.payWithCash(this.user.email, this.tableOpening.id, this.totalToPay, null, 1, this.store.id, 1)
+    this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1)
       .then(paymentId => {
         this.closeTableAndGoHome(paymentId);
       }).catch(error => {
@@ -109,7 +103,7 @@ export class CloseTableCheckoutPage {
   payWithCreditCard() {
     const modal = this.modalCtrl.create(PayPage,
       {
-        amount: this.totalToPay,
+        amount: this.totalToPayWithPropina,
         type: 1, //TableOpening
         store: this.store
       });
@@ -168,6 +162,8 @@ export class CloseTableCheckoutPage {
           this.extrasTotal += Number(extra.price);
         }
       }
+      this.propinaCalcuada = this.totalToPay * (this.propina / 100);
+      this.totalToPayWithPropina += this.propinaCalcuada;
     });
   }
 
@@ -180,16 +176,10 @@ export class CloseTableCheckoutPage {
   }
 
   segmentChanged() {
-    if (this.propina == 1) {
-      this.totalToPayWithPropina = this.totalToPay + this.extrasTotal;
-      this.propinaCalcuada = 0;
-    }
-    else {
-      let auxNumb = (this.totalToPay * this.propina) / 100;
-      auxNumb = Number(auxNumb.toFixed(2));
-      this.propinaCalcuada = auxNumb;
-      this.totalToPayWithPropina = this.totalToPay + auxNumb + this.extrasTotal;
-    }
+    let auxNumb = (this.totalToPay * this.propina) / 100;
+    auxNumb = Number(auxNumb.toFixed(2));
+    this.propinaCalcuada = auxNumb;
+    this.totalToPayWithPropina = this.totalToPay + auxNumb + this.extrasTotal;
   }
 
   closeTable() {
@@ -238,13 +228,6 @@ export class CloseTableCheckoutPage {
       this.tableOpening.discountAmmount = 0;
       this.tableOpening.subTotal = this.totalToPay;
     }
-    // this.loadingCtrl.create({
-    //   content: 'Cerrando Mesa...',
-    //   duration: 2000,
-    //   dismissOnPageChange: true
-    // });
-    // this.loading.present();
-
     this.tableOpening.propina = (this.totalToPay * this.propina) / 100;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     this.tableOpening.storeLogoImage = this.store.logoImage;
@@ -313,7 +296,6 @@ export class CloseTableCheckoutPage {
   addRut() {
     Swal({
       title: 'Ingresar RUT',
-      // html: "¿Desea crear una cuenta nueva?",
       input: 'text',
       showConfirmButton: true,
       showCancelButton: true,
@@ -342,7 +324,7 @@ export class CloseTableCheckoutPage {
   }
 
   payDebt() {
-    if (this.payMethod.length == 0 || this.payMethod == undefined) {
+    if (this.payMethod == undefined || this.payMethod.length == 0) {
       // show alert
       Swal({
         title: '<strong>Pago</strong>',
@@ -359,7 +341,41 @@ export class CloseTableCheckoutPage {
     else {
       this.tableOpening.payMethod = this.payMethod;
     }
-    this.paymentProvider.add(this.user, this.tableOpening, null, this.moroseDebt.totalToPay);
+    if (this.payMethod == 'EFECTIVO') {
+
+      this.paymentProvider.payWithCash(this.user.email, this.moroseDebt.totalToPay, this.store.id, 2) //2 is debt
+        .then(paymentId => {
+          this.solveDebt();
+        }).catch(error => {
+          this.loading.dismiss();
+        });
+    } else if (this.payMethod == 'TARJETA') {
+      const modal = this.modalCtrl.create(PayPage,
+        {
+          amount: this.moroseDebt.totalToPay,
+          type: 2, //Debt
+          store: this.store
+        });
+
+      modal.onDidDismiss(data => {
+        if (data !== undefined && data.Payment === true) {
+          Swal({
+            type: 'success',
+            title: 'Tu pago ha sido confirmado.',
+            showConfirmButton: false,
+            timer: 900
+          });
+          this.solveDebt();
+        } else {
+          Swal("Ups!", "No se ha podido realizar el pago", "error");
+        }
+      });
+      modal.present();
+    }
+    // this.paymentProvider.add(this.user, this.tableOpening, null, this.moroseDebt.totalToPay);
+  }
+
+  solveDebt() {
     this.userProvider.solveDebt(this.user);
     Swal({
       type: 'success',
@@ -367,10 +383,23 @@ export class CloseTableCheckoutPage {
       html: 'Gracias por saldar su deuda',
       showConfirmButton: true,
     });
+    this.nav.pop();
+  }
+  solveBookingDebt() {
+    this.user.bookingDebt = this.user.bookingDebt.slice(1);
+    this.userProvider.updateCustomerDebt(this.user);
+    this.paymentProvider.addBookingDebt(this.user, this.bookingDebt.debt, this.bookingDebt.bookingId, this.payMethod);
+    Swal({
+      type: 'success',
+      title: 'Deuda saldada!',
+      html: 'Gracias por saldar su deuda',
+      showConfirmButton: true,
+    });
+    this.nav.pop();
   }
 
   payBookingDebt() {
-    if (this.payMethod.length == 0 || this.payMethod == undefined) {
+    if (this.payMethod == undefined || this.payMethod.length == 0) {
       // show alert
       Swal({
         title: '<strong>Pago</strong>',
@@ -384,15 +413,38 @@ export class CloseTableCheckoutPage {
       });
       return false;
     }
-    this.user.bookingDebt = this.user.bookingDebt.slice(1);
-    this.userProvider.updateCustomerDebt(this.user);
-    this.paymentProvider.addBookingDebt(this.user, this.bookingDebt.debt, this.bookingDebt.bookingId, this.payMethod);
-    Swal({
-      type: 'success',
-      title: 'Deuda saldada!',
-      html: 'Gracias por saldar su deuda',
-      showConfirmButton: true,
-    });
+
+    if (this.payMethod == 'EFECTIVO') {
+
+      this.paymentProvider.payWithCash(this.user.email, this.bookingDebt.debt, this.store.id, 2) //2 is debt
+        .then(paymentId => {
+          this.solveBookingDebt();
+        }).catch(error => {
+          this.loading.dismiss();
+        });
+    } else if (this.payMethod == 'TARJETA') {
+      const modal = this.modalCtrl.create(PayPage,
+        {
+          amount: this.bookingDebt.debt,
+          type: 2, //Debt
+          store: this.store
+        });
+
+      modal.onDidDismiss(data => {
+        if (data !== undefined && data.Payment === true) {
+          Swal({
+            type: 'success',
+            title: 'Tu pago ha sido confirmado.',
+            showConfirmButton: false,
+            timer: 900
+          });
+          this.solveBookingDebt();
+        } else {
+          Swal("Ups!", "No se ha podido realizar el pago", "error");
+        }
+      });
+      modal.present();
+    }
   }
 
   debtSwal() {

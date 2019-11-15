@@ -87,13 +87,13 @@
         <h5 style="text-align: left;">Propina:</h5>
       </div>
       <ion-segment [(ngModel)]="propina" color="primary" (ionChange)="segmentChanged($event)">
-        <ion-segment-button value="1">
+        <ion-segment-button [value]="0">
           $0
         </ion-segment-button>
-        <ion-segment-button value="5">
+        <ion-segment-button [value]="5">
           5%
         </ion-segment-button>
-        <ion-segment-button value="10">
+        <ion-segment-button [value]="10">
           10%
         </ion-segment-button>
       </ion-segment>

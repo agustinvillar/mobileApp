@@ -180,15 +180,11 @@ export class PaymentProvider {
     });
   }
 
-  payWithCash(email, amount, cardToken, payMethod, cuotas, storeId, tipo) {
+  payWithCash(email, amount, storeId, tipo) {
     const url = API_URL + 'api/Payments/Cash';
     const body = {
       Email: email,
       Amount: amount,
-      CardToken: cardToken,
-      PaymentMethod: payMethod,
-      Cuotas: cuotas,
-      BinaryMode: true,
       StoreId: storeId,
       Tipo: tipo,
       IsCreditCard: false

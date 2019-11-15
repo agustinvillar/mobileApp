@@ -93,7 +93,7 @@ export class PayTACheckoutPage {
   }
 
   payWithCash() {
-    this.paymentProvider.payWithCash(this.user.email, this.takeAwayOpening.totalToPay, null, null, 1, this.store.id, 0)
+    this.paymentProvider.payWithCash(this.user.email, this.takeAwayOpening.totalToPay,this.store.id, 0)
       .then(paymentId => {
         this.completeTakeAway(paymentId);
       }).catch(error => {
