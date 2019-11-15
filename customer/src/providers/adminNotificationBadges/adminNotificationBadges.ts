@@ -1,21 +1,20 @@
 import { Injectable } from '@angular/core';
 import firebase from 'firebase';
-import { AngularFirestore } from "angularfire2/firestore";
+import { AngularFirestore, AngularFirestoreDocument } from "angularfire2/firestore";
 import { AdminNotificationBadges } from '../../models/adminNotificationBadges';
 import * as Enums from '../enums';
 
-/*
- Generated class for the NotificationProvider provider.
 
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class AdminNotificationBadgesProvider {
   constructor(public afs: AngularFirestore) { }
 
-  addNotificationBooking(storeId: string, status: string) {
-    const documentReference = this.afs.doc<AdminNotificationBadges>('notificationBadges/' + storeId);
+  getDocumentReference(storeId: string): AngularFirestoreDocument<AdminNotificationBadges> {
+    return this.afs.doc<AdminNotificationBadges>('notificationBadges/' + storeId);
+  }
+
+  addNotificationBooking(storeId: string, status: string): Promise<void> {
+    const documentReference = this.getDocumentReference(storeId);
     
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
@@ -35,11 +34,11 @@ export class AdminNotificationBadgesProvider {
           }
         })
     })
-    .catch(error => console.log("Transaction failed: ", error));
+    .catch(error => console.log("AddNotificationBooking Transaction failed: ", error));
   }
 
-  addNotificationOrder(storeId: string, type: string) {
-    const documentReference = this.afs.doc<AdminNotificationBadges>('notificationBadges/' + storeId);
+  addNotificationOrder(storeId: string, type: string): Promise<void> {
+    const documentReference = this.getDocumentReference(storeId);
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
@@ -58,6 +57,17 @@ export class AdminNotificationBadgesProvider {
           t.update(documentReference.ref, badge);
         })
     })
-    .catch(error => console.log("Transaction failed: ", error));
+    .catch(error => console.log("AddNotificationOrder Transaction failed: ", error));
+  }
+
+  addNotificationTableActivity(storeId: string): Promise<void> {
+    const documentReference = this.getDocumentReference(storeId);
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          t.update(documentReference.ref, { 'tableActivity' : doc.data().tableActivity + 1 });
+        })
+    })
+    .catch(error => console.log("AddNotificationTableActivity Transaction failed: ", error));
   }
 }
