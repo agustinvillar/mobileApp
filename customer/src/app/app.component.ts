@@ -406,14 +406,14 @@ export class MyApp {
       this.nav.setRoot(LandingPage);
     }
       this.events.subscribe('FoundTableFamily', (tableFamily) => {
+        this.user.currentFamilyOpened = tableFamily.id;
+        this.userProvider.updateTableOpened(this.user);
         this.setTableFamilyAndRedirect(tableFamily);
       });
   }
 
   setTableFamilyAndRedirect(tableFamily) {
     if (tableFamily && tableFamily != null) {
-      this.user.currentFamilyOpened = tableFamily.id;
-      this.userProvider.updateTableOpened(this.user);
       this.tableOpeningFamily = tableFamily;
       if (!this.tableOpeningFamily.closed) {
           let openedTable = this.tableProvider.getCurrentTableOpening();
