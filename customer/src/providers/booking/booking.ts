@@ -398,7 +398,7 @@ export class BookingProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          let res = this.getCancelArray(store.tables[tableId-1].bookingDates, time)
+          let res = this.getCancelArray(store.tables[tableId-1].bookingDates, time);
           if(res){
             store.tables[tableId -1].bookingDates = res;
             t.update(documentReference.ref, {

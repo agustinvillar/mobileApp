@@ -82,7 +82,6 @@ export class SelectBookingPage {
         if (this.bookings[i].bookingState == "aceptada" && (now.isAfter(bookDateAdded))) {
           let bookingDateFormatted = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
           this.bookingsProvider.deleteTimeTransaction(this.bookings[i].store,bookDate,this.bookings[i].tableNumber)
-          this.freeTableTransaction(bookingDateFormatted, this.bookings[i].tableNumber, this.bookings[i].store);
           this.addDebt(this.bookings[i]);
         }
         if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
