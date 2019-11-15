@@ -255,7 +255,7 @@ export class TableProvider {
       this.generalProvider.getServerIncremental().then(incremental => {
         batch = this.registerTableOpening(tableOpening, batch);
         batch = this.registerTableOpeningFamily(store, tableOpening, null, time, incremental, batch);
-        this.setTableBusy(store, tableOpening.tableNumber, false, incremental,moment(time, "YYYY-MM-DD HH:mm")).then(t => {
+        this.openTableTrasaction(store, tableOpening.tableNumber, false, incremental,moment(time, "YYYY-MM-DD HH:mm")).then(t => {
           batch.commit().then(suc => {
             this.setCurrentTableOpening(tableOpening);
             this.events.publish('FoundTableFamily', this.currentTableFamily);
@@ -384,14 +384,13 @@ export class TableProvider {
     this.currentTableFamily = tableOpeningFamily;
   }
 
-  setTableBusy(store, numberId, hasWaiter, time, date) {
+  openTableTrasaction(store, numberId, hasWaiter, time, date) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
       return firebase.firestore().runTransaction(t => {
         return t.get(documentReference.ref)
           .then(doc => {
             let store = doc.data();
-            console.log("store is", store);
             if(store.softIntegration){
               let result = this.bookingProvider.checkSpecificTable(store.tables[numberId -1],moment(date),store);
               if (result) {

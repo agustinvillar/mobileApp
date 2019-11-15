@@ -252,7 +252,10 @@ export class SelectBookingPage {
             });
             let btn2 = document.getElementById("btnGiveOptionsCancel");
             btn2.addEventListener("click", (e: Event) => {
-              this.cancelBookingScript(booking);
+              this.bookingsProvider.deleteTimeTransaction(res,date,booking.tableNumber).then( res=> {
+                booking.bookingState = status;
+                this.bookingsProvider.update(booking);
+              });
               Swal.close();
             });
           });
@@ -260,44 +263,6 @@ export class SelectBookingPage {
       }
     });
   }
-
-  cancelBookingScript(booking) {
-    let bookingDateFormatted = moment(booking.bookingDate, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
-    this.freeTableTransaction(bookingDateFormatted, booking.tableNumber, booking.store);
-    this.cancelIntervalsForBooking(booking, "cancelada");
-  }
-
-  freeTableTransaction(date, tableNum, store: Store) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          store.tables[tableNum - 1].bookingDates = store.tables[tableNum - 1].bookingDates.filter(d => d != date);
-          t.update(documentReference.ref, {
-            updatedAt: Date.now(),
-            tables: store.tables,
-          });
-        });
-    });
-  }
-
-  cancelIntervalsForBooking(booking, status) {
-    let date = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
-    let day = date.date();
-    let month = date.month() + 1;
-    let subs = this.storeProvider.get(booking.store.id).subscribe(store => {
-      subs.unsubscribe();
-      this.generalProvider.getServerTime().then(time => {
-        this.bookingsProvider.deleteTimeTransaction(store, date, booking.tableNumber);
-        booking.bookingState = status;
-        this.bookingsProvider.update(booking);
-      });
-    })
-  }
-
-
   goToMap(store) {
     this.nav.push(MapPage, { bookingStore: store });
   }

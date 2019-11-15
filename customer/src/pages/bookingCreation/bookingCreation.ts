@@ -103,7 +103,7 @@ export class BookingCreationPage {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
-      let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store, time);
+      let canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store,now);
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes, time) && canIopen;
       if (this.store.secondShift) {
         this.isOpen = (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses, time)) && canIopen;

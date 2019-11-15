@@ -412,7 +412,6 @@ export class BookingProvider {
     });
   }
 
-
   searchAvailabilityInTimeArray(tableArray, time, stay) {
     let evaluateTime;
     let closest = this.findClosestTimeInArray(tableArray, time,0, tableArray.length);
