@@ -205,7 +205,6 @@ export class HomePage {
     loading.dismiss();
     this.events.subscribe("loadedRestos", restos => {
       this.stores = restos;
-      console.log(restos);
       this.storesInList = this.stores;
       this.initializeItems(null);
       this.setFilteredItems();

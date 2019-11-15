@@ -358,7 +358,6 @@ export class BookingProvider {
         diffMiddle = middleMinusOne.diff(time, 'minutes', true);
         diffNextOne = nextOne.diff(time, 'minutes', true);
         if (diffMiddle > 0) {
-          debugger;
           return { hour: middleMinusOne, pos: start };
         } else {
           return { hour: nextOne, pos: start+1 };
@@ -374,7 +373,6 @@ export class BookingProvider {
         } else if (diffMiddle < 0 && diffNextOne < 0) {
           return this.findClosestTimeInArray(tableArray.slice(roundedMiddle, tableArray.length), time, Math.round(finish / 2), finish);
         } else {
-          debugger;
           return { hour: middleMinusOne, pos: start + roundedMiddle - 1 };
         }
       }
@@ -400,7 +398,6 @@ export class BookingProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          debugger;
           let res = this.getCancelArray(store.tables[tableId-1].bookingDates, time)
           if(res){
             store.tables[tableId -1].bookingDates = res;
