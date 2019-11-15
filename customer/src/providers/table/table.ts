@@ -14,8 +14,8 @@ import { CommonCodeProvider } from '../commonCode/commonCode';
 import { User } from '../../models/user';
 import * as firebase from 'firebase/app';
 import { BookingProvider } from '../booking/booking';
-import { Transaction } from '@firebase/firestore-types';
 import { GeneralProvider } from '../API/general/general';
+import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
 
 @Injectable()
 export class TableProvider {
@@ -36,7 +36,7 @@ export class TableProvider {
   constructor(public afs: AngularFirestore, public storeProvider: StoreProvider,
     public events: Events, public orderProvider: OrderProvider,
     public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider
-    , public generalProvider: GeneralProvider) {
+    , public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
 
   }
 
@@ -92,24 +92,29 @@ export class TableProvider {
 
 
   askForWaiter(tableOpeningFamily: TableOpeningFamily) {
-    tableOpeningFamily.waiterNeeded = true;
-    //evaluate change time
-    return this.generalProvider.getServerTime().then(time => {
-      let mom = moment(time, 'YYYY-MM-DD HH:mm');
-      tableOpeningFamily.activityLog.push({
-        date: Date.now(),
-        message: mom.format('HH:mm') + ' se solicito mozo',
-        type: "waiter"
-      });
-      return this.generalProvider.getServerIncremental().then(incremental => {
-        let data = JSON.parse(JSON.stringify(tableOpeningFamily));
-        return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update({
-          waiterNeeded: true,
-          activityLog: tableOpeningFamily.activityLog,
-          updatedAt: incremental,
+    if (!tableOpeningFamily.waiterNeeded) {      
+      tableOpeningFamily.waiterNeeded = true;
+      //evaluate change time
+      return this.generalProvider.getServerTime().then(time => {
+        let mom = moment(time, 'YYYY-MM-DD HH:mm');
+        tableOpeningFamily.activityLog.push({
+          date: Date.now(),
+          message: mom.format('HH:mm') + ' se solicito mozo',
+          type: "waiter"
+        });
+        return this.generalProvider.getServerIncremental().then(incremental => {
+          let data = JSON.parse(JSON.stringify(tableOpeningFamily));
+          return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update({
+            waiterNeeded: true,
+            activityLog: tableOpeningFamily.activityLog,
+            updatedAt: incremental,
+          })
+          .then(() => {
+            this.adminNotificationBadgesProvider.addNotificationTableActivity(tableOpeningFamily.storeId);
+          });
         });
       });
-    });
+    }
   }
 
 
@@ -238,7 +243,10 @@ export class TableProvider {
         tableOpening.id = docRef.id;
         this.currentTableOpening = tableOpening;
         data = JSON.parse(JSON.stringify(tableOpening));
-        this.afs.doc('tableOpenings/' + docRef.id).update(data);
+        this.afs.doc('tableOpenings/' + docRef.id).update(data)
+        .then(() => {
+          this.adminNotificationBadgesProvider.addNotificationTableActivity(store.id);
+        });
       });
   }
 
@@ -386,7 +394,7 @@ export class TableProvider {
           });
         });
     }).then(res => {
-      this.storeProvider.setStoreAvailabilityFromTable(store)
+      this.storeProvider.setStoreAvailabilityFromTable(store);
     },
       err => {
         throw err;
@@ -503,6 +511,9 @@ export class TableProvider {
                 let data = JSON.parse(JSON.stringify(tableFamily));
                 t.update(documentReference.ref, data);
               });
+          })
+          .then(() => {
+            this.adminNotificationBadgesProvider.addNotificationTableActivity(store.id);
           });
           
         }).then(res => {
