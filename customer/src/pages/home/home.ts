@@ -205,7 +205,6 @@ export class HomePage {
     loading.dismiss();
     this.events.subscribe("loadedRestos", restos => {
       this.stores = restos;
-      console.log(restos);
       this.storesInList = this.stores;
       this.initializeItems(null);
       this.setFilteredItems();
@@ -491,7 +490,7 @@ export class HomePage {
     this.stores = this.storeProvider.getStoresFromMemory();
     this.storesInList = this.stores;
 
-    this.applyViewToRestosList(this.generalProvider.getCalculatedTime());
+   
     this.categoriesFiltered = new Array<NewCategory>();
     this.itemProvider.all(this.itemList).then(items => {
       this.itemList = items;
@@ -508,6 +507,7 @@ export class HomePage {
       this.categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
 
     });
+    this.applyViewToRestosList(this.generalProvider.getCalculatedTime());
     this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
     if (loading != undefined) {
       loading.dismiss();
