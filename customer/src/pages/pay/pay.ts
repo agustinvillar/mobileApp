@@ -1,3 +1,4 @@
+import { API_URL } from './../../app/app.module';
 import { User } from './../../models/user';
 import { PaymentReference } from './../../models/paymentReference';
 import { StoreProvider } from './../../providers/store/store';
@@ -51,7 +52,7 @@ export class PayPage {
 
             this.paymentProvider.createPaymentReference().then(reference => {
 
-                const domain = 'https://10.90.0.148:44391/';
+                const domain = API_URL;
                 const html = domain + `Payment/New?cards=${this.cardsId}&email=${this.user.email}&amount=${this.amount}&customerId=${this.customerId}&reference=${reference}&storeId=${this.store.id}&tipo=${this.type}`;
 
                 const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
