@@ -244,10 +244,9 @@ export class BookingCreationPage {
   }
 
   getHoursFromDataBase() {
-    this.generalProvider.getServerTime().then(time => {
-      let date = moment(this.selectedDate);
-      let day = date.date();
-      let month = date.month();
+    this.generalProvider.getServerTime().then(time => {      
+      let day = this.selectedDate.date;
+      let month = this.selectedDate.months;
       let today = moment(time, 'YYYY-MM-DD HH:mm');
       let now = moment(today, "HH:mm");
       let closeHour;
