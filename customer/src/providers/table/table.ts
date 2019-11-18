@@ -125,10 +125,8 @@ export class TableProvider {
         let data = JSON.parse(JSON.stringify(tableOpening));
         this.setCurrentTableOpeningFamily(null);
         this.setCurrentTableOpening(null);
-        if(store.softIntegration){
-          let date =  moment(tableOpening.openedAt, 'DD-MM-YYYY HH:mm');
-          this.bookingProvider.deleteTimeTransaction(store,date,tableOpening.tableNumber);
-        }
+        let date =  moment(tableOpening.openedAt, 'DD-MM-YYYY HH:mm');
+        this.bookingProvider.deleteTimeTransaction(store,date,tableOpening.tableNumber);
         return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
       } catch (err) {
         throw err;
@@ -249,14 +247,12 @@ export class TableProvider {
     return this.currentTableFamily.hostUserId == this.userId;
   }
 
-  registerTableOpeningAndFamily(tableOpening, store){
+  registerTableOpeningAndFamily(tableOpening, store, time, incremental){
     let batch = firebase.firestore().batch();
-    this.generalProvider.getServerTime().then(time => {
-      this.generalProvider.getServerIncremental().then(incremental => {
         batch = this.registerTableOpening(tableOpening, batch);
         batch = this.registerTableOpeningFamily(store, tableOpening, null, time, incremental, batch);
-        this.openTableTrasaction(store, tableOpening.tableNumber, false, incremental,moment(time, "YYYY-MM-DD HH:mm")).then(t => {
-          batch.commit().then(suc => {
+        return this.openTableTrasaction(store, tableOpening.tableNumber, false, incremental,moment(time, "YYYY-MM-DD HH:mm")).then(t => {
+          return batch.commit().then(suc => {
             this.setCurrentTableOpening(tableOpening);
             this.events.publish('FoundTableFamily', this.currentTableFamily);
             console.log("Exitoooo")
@@ -266,8 +262,6 @@ export class TableProvider {
         }, err=> {
           throw "tableBusy"
         });
-      });
-    });
   }
   registerTableOpening(tableOpening: TableOpening, batch) {
     tableOpening.totalToPay = 0;
@@ -322,10 +316,15 @@ export class TableProvider {
         let tableOpenings = [{ tableOpeningId: tableOpening.id, closed: false, userId: tableOpening.userId, totalToPay: 0, userName: tableOpening.userName }];
         data = JSON.parse(JSON.stringify(tableOpenings));
         console.log("Im setting id by doc ref and its", docRef.id );
+        let now = this.generalProvider.getCalculatedTime();
+        let year = now.year();
+        let month = now.month();
+        let day = now.date();
         let tableOpeningFamily = new TableOpeningFamily();
         tableOpeningFamily.storeId = store.id;
         tableOpeningFamily.closed = false;
         tableOpeningFamily.openedAt =  tableOpening.openedAt;
+        tableOpeningFamily.openedAtNumber = Number(year+""+month+""+day);
         tableOpeningFamily.hostUserId = tableOpening.userId;
         tableOpeningFamily.createdAt = incremental;
         tableOpeningFamily.updatedAt = incremental;
@@ -391,7 +390,6 @@ export class TableProvider {
         return t.get(documentReference.ref)
           .then(doc => {
             let store = doc.data();
-            if(store.softIntegration){
               let result = this.bookingProvider.checkSpecificTable(store.tables[numberId -1],moment(date),store);
               if (result) {
                 let table = this.bookingProvider.bookSpecificTableForDate(date,store,store.tables[numberId -1])
@@ -407,26 +405,10 @@ export class TableProvider {
                   console.log("tables already booked for: " + date);
                   throw "tables already booked for: " + date;
                 }
-    
               } else {
                 console.log("tables already booked for: " + date);
                 throw "tables already booked for: " + date;
               }
-            }else{
-              this.storeProvider.setCurrentStore(store);
-              store = store;
-              if (!store.tables[numberId - 1].isBusy) {
-                store.tables[numberId - 1].isBusy = true;
-                store.tables[numberId - 1].hasMovement = true;
-                store.tables[numberId - 1].hasWaiter = hasWaiter;
-                t.update(documentReference.ref, {
-                  tables: store.tables,
-                  updatedAt: time,
-                })
-              } else {
-                throw "Reservado"
-              }
-            }
           });
       });
   }

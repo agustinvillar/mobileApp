@@ -245,16 +245,18 @@ export class TableOpeningPage {
     tableOpening.openedAt = createdAt;
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
-    if (store.softIntegration) {
-      // this.bookingCalendarTransaction(store, date.format("HH:mm"), tableOpening, time, incremental);
-    }
-    try{
-      this.tableProvider.registerTableOpeningAndFamily(tableOpening,store);
-      this.loader.dismiss();
-    }catch(err){
-      this.showErrorSwal('Hay una reserva proxima a la hora, no se puede abrir la mesa', null, "error");
-      this.loader.dismiss();
-    }
+      this.generalProvider.getServerTime().then(time => {
+        this.generalProvider.getServerIncremental().then(incremental => {
+          this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental).then(suc => {
+            this.loader.dismiss();
+          },err => {
+            this.loader.dismiss();
+            this.showErrorSwal('Hay una reserva proxima a la hora, no se puede abrir la mesa', null, "error");
+            this.loader.dismiss();
+            console.log("thro wer", err);
+          })
+        });
+      });
   }
 
   // shows resto details

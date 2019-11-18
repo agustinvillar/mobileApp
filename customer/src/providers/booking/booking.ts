@@ -379,16 +379,14 @@ export class BookingProvider {
     }
     return null;
   }
-
-  getCancelArray(tableArray, time){
-    if(tableArray.length == 1 && time.format('YYYY-MM-DD HH:mm') == tableArray[0]){
+  getCancelArray(tableArray, time) {
+    if (tableArray.length == 1 && time.format('YYYY-MM-DD HH:mm') == tableArray[0]) {
       return [];
     }
-    let item = this.findClosestTimeInArray(tableArray, time, 0, tableArray.length);
-    if(item && item.hour.format('YYYY-MM-DD HH:mm') == time.format('YYYY-MM-DD HH:mm')){
-      return tableArray.splice(item.pos,1);
-    }
-    return null;
+    tableArray = tableArray.filter(hour => {
+      return  hour != time.format('YYYY-MM-DD HH:mm')
+    });
+    return tableArray;
   }
 
   deleteTimeTransaction(store,time,tableId){

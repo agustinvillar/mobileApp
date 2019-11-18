@@ -41,8 +41,10 @@ export class CommonCodeProvider {
 
 
   checkIfDateIsWithinStoreTime(store, date){
-    var endTime = moment(store.closes, "YYYY-MM-DD HH:mm");
-    var startTime = moment(store.open,  "YYYY-MM-DD HH:mm");
+    if(store.open24Hours) return true;
+    var mom = moment().format('YYYY-MM-DD');
+    var endTime = moment(mom+" "+store.closes, "YYYY-MM-DD HH:mm");
+    var startTime = moment(mom+" "+store.open,  "YYYY-MM-DD HH:mm");
     if (!store.openTableMargin) {
       store.openTableMargin = 60;
     }
@@ -50,8 +52,8 @@ export class CommonCodeProvider {
     var resultOpen2 = -1;
     var resultEnd2 = -1;
     if (store.secondShift) {
-      var endTime2 = moment(store.secondCloses, "hh:mm");
-      var startTime2 = moment(store.secondOpen, "hh:mm");
+      var endTime2 = moment(mom+" "+store.secondCloses, "YYYY-MM-DD HH:mm");
+      var startTime2 = moment(mom+" "+store.secondOpen, "YYYY-MM-DD HH:mm");
 
       var maxTime2 = endTime2.subtract(store.openTableMargin, 'minutes');
       resultOpen2 = date.diff(startTime2, 'minutes', true);

@@ -263,16 +263,19 @@ export class HomePage {
             tableOpening.openedAt = createdAt;
             tableOpening.orders = [];
             tableOpening.totalToPay = 0;
-            try{
-              this.tableProvider.registerTableOpeningAndFamily(tableOpening, store);
-            }catch(err){
-              Swal({
-                type: 'warning',
-                title: 'Error',
-                text: 'No se ha podido abrir la mesa',
-                showConfirmButton: true,
+              this.generalProvider.getServerTime().then(time => {
+                this.generalProvider.getServerIncremental().then(incremental => {
+                  this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental).then(suc => {
+                  },err => {
+                    Swal({
+                      type: 'warning',
+                      title: 'Error',
+                      text: 'No se ha podido abrir la mesa',
+                      showConfirmButton: true,
+                    });
+                  })
+                });
               });
-            }
           } else {
             this.nav.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
           }
