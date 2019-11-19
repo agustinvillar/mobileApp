@@ -169,7 +169,6 @@ export class TableProvider {
   getTableByCode(numberId: number, storeId: string, tableOpeningFamily: TableOpeningFamily) {
     this.setCurrentTableOpeningFamily(tableOpeningFamily);
     let subs = this.storeProvider.get(storeId).subscribe(store => {
-      console.log(store);
       subs.unsubscribe();
       this.storeProvider.setCurrentStore(store);
       this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId, store));
@@ -266,6 +265,11 @@ export class TableProvider {
           });
         }, err=> {
           throw "tableBusy"
+        })
+        .then(() => {
+          this.adminNotificationBadgesProvider.addNotificationTableActivity(store.id);
+        }, err=> {
+          throw "Admin notification failed"
         });
   }
   registerTableOpening(tableOpening: TableOpening, batch) {
@@ -274,12 +278,7 @@ export class TableProvider {
     let docRef = this.afs.collection('tableOpenings').ref.doc();
     tableOpening.id = docRef.id;
     console.log("Im setting to id by doc ref and its", docRef );
-    console.log(tableOpening, docRef, 123)
-    return batch.set(docRef, data)
-    // .then(() => {
-    //   this.adminNotificationBadgesProvider.addNotificationTableActivity(store.id);
-    // });
-    ;
+    return batch.set(docRef, data);
   }
 
   registerTableOpeningFamily(store: Store, tableOpening: TableOpening, 
@@ -557,7 +556,7 @@ export class TableProvider {
               });
           })
           .then(() => {
-            this.adminNotificationBadgesProvider.addNotificationTableActivity(store.id);
+            this.adminNotificationBadgesProvider.addNotificationTableActivity(tableOpening.storeId);
           });
           
         }).then(res => {
