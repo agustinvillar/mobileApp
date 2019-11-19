@@ -61,29 +61,29 @@ export class LandingPage {
 
   checkBook() {
     this.generalProvider.getServerTime().then(time => {
-      // this.bookingProvider.checkBookingCalendars(time).then(res => {
-      //   if (res) {
-      //     this.blockBook = true;
-      //     Swal({
-      //       type: 'info',
-      //       title: 'Reserva cercana',
-      //       html: 'Deseas abrir una mesa ahora o confirmar estadia? si no confirma 30 minutos pasada la hora de la reserva se le cobraran cargos extra ' +
-      //         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Salir' + '</button>' +
-      //         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Ver mi reserva' + '</button><br></div>',
-      //       showCancelButton: false,
-      //       showConfirmButton: false,
-      //     });
-      //     let btn = document.getElementById("btnGiveOptionsOk");
-      //     btn.addEventListener("click", (e: Event) => {
-      //       this.navCtrl.push(SelectBookingPage);
-      //       Swal.close();
-      //     });
-      //     let btn2 = document.getElementById("btnGiveOptionsCancel");
-      //     btn2.addEventListener("click", (e: Event) => {
-      //       Swal.close();
-      //     });
-      //   }
-      // });
+      this.bookingProvider.checkForCloseBooking(this.userProvider.getUid(),time).then(res => {
+        if (res) {
+          this.blockBook = true;
+          Swal({
+            type: 'info',
+            title: 'Reserva cercana',
+            html: 'Deseas abrir una mesa ahora o confirmar estadia? si no confirma 30 minutos pasada la hora de la reserva se le cobraran cargos extra ' +
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Salir' + '</button>' +
+              '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Ver mi reserva' + '</button><br></div>',
+            showCancelButton: false,
+            showConfirmButton: false,
+          });
+          let btn = document.getElementById("btnGiveOptionsOk");
+          btn.addEventListener("click", (e: Event) => {
+            this.navCtrl.push(SelectBookingPage);
+            Swal.close();
+          });
+          let btn2 = document.getElementById("btnGiveOptionsCancel");
+          btn2.addEventListener("click", (e: Event) => {
+            Swal.close();
+          });
+        }
+      });
     });
   }
 
