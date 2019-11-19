@@ -61,7 +61,7 @@ export class LandingPage {
 
   checkBook() {
     this.generalProvider.getServerTime().then(time => {
-      this.bookingProvider.checkBookingCalendars(time).then(res => {
+      this.bookingProvider.checkForCloseBooking(this.userProvider.getUid(),time).then(res => {
         if (res) {
           this.blockBook = true;
           Swal({
@@ -252,7 +252,7 @@ export class LandingPage {
     let store: any;
     this.storeProvider.get(table.storeId).take(1).subscribe(store => {
       if (this.getIfOpen(store, time)) {
-        let result = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
+        let result = this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD'));;
         this.geolocation.getCurrentPosition().then((resp) => {
           this.user.lat = resp.coords.latitude;
           this.user.long = resp.coords.longitude;
@@ -272,15 +272,19 @@ export class LandingPage {
               tableOpening.openedAt = createdAt;
               tableOpening.orders = [];
               tableOpening.totalToPay = 0;
-              this.tableProvider.registerTableOpening(store, tableOpening)
-                .then((res) => {
-                  this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
-                }).then((res) => {
-                  this.navCtrl.push(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
-                })
-                .catch((err) => {
-                  console.log(err.message);
+              this.generalProvider.getServerTime().then(time => {
+                this.generalProvider.getServerIncremental().then(incremental => {
+                  this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental).then(suc => {
+                  },err => {
+                    Swal({
+                      type: 'warning',
+                      title: 'Error',
+                      text: 'No se ha podido abrir la mesa',
+                      showConfirmButton: true,
+                    });
+                  })
                 });
+              });
             } else {
               this.navCtrl.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
             }
@@ -327,7 +331,7 @@ export class LandingPage {
     if (store.open24Hours) {
       return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
     } else {
-      let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
+      let canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD'));
       // let firstShift = this.storeIsOpen(store.open, store.closes, store, time);
       if (store.secondShift) {
         return canIopen && (this.storeIsOpen(store.open, store.closes, store, time) || this.storeIsOpen(store.secondOpen, store.secondCloses, store, time));
