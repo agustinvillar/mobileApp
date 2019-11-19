@@ -161,8 +161,7 @@ export class BookingCreationPage {
     myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
       if (date) {
         this.selectedDate = date;
-        let removeMonth = moment(this.selectedDate).subtract(1, 'months');
-        this.displayedDate = moment(removeMonth).format("DD [de] MMM");
+        this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
         this.getHoursFromDataBase();
 
       } else {
@@ -249,15 +248,17 @@ export class BookingCreationPage {
       this.bookingListFlag = false;
       this.hourText = "Seleccione un día para ver horarios";
     } else {
-      let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
+      let day = moment(this.selectedDate.string).format('YYYY-MM-DD');
       let evaluateTime;
-      for (let hour of this.store.intervalsArray) {
-        evaluateTime = moment(day + " " + hour, 'YYYY-MM-DD HH:mm');
-
-        if (this.bookingsProvider.checkUntilAllTables(evaluateTime, this.store, this.customerNumber)) {
-          this.bookingHours.push(hour);
+      if (this.store.intervalsArray !== undefined) {
+        for (let hour of this.store.intervalsArray) {
+          evaluateTime = moment(day + " " + hour, 'YYYY-MM-DD HH:mm');
+  
+          if (this.bookingsProvider.checkUntilAllTables(evaluateTime, this.store, this.customerNumber)) {
+            this.bookingHours.push(hour);
+          }
         }
-      }
+      } 
       this.bookingListFlag = true;
     }
     // });
@@ -376,7 +377,7 @@ export class BookingCreationPage {
   }
 
   setDisplayedDate() {
-    this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
+    this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
     this.recalculateAvailableBookings();
   }
 
