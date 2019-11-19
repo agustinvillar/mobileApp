@@ -203,7 +203,7 @@ export class AboutPage {
 
   storeChecks() {
     this.generalProvider.getServerTime().then(time => {
-      this.canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store, time)
+      this.canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store,moment(time, 'YYYY-MM-DD'));
       this.isOpen = this.storeIsOpen(this.store.open, this.store.closes, time) && this.canIopen;
       if (this.store.secondShift) {
         this.isOpen = (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses, time)) && this.canIopen;
@@ -344,7 +344,7 @@ export class AboutPage {
 
   openTable(store) {
     this.generalProvider.getServerTime().then(time => {
-      if (this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store, time)) {
+      if (this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD'))) {
         this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
       } else {
         Swal({

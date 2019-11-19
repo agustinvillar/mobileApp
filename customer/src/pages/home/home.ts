@@ -246,7 +246,7 @@ export class HomePage {
     let subs = this.storeProvider.get(table.storeId).subscribe(store => {
       subs.unsubscribe();
       if (this.getIfOpen(store)) {
-        let result = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
+        let result = this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD'));
         store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
         if (result && store.distanceFromUser <= 4) {
           if (this.tableOpeningFamily != null) {
@@ -263,14 +263,18 @@ export class HomePage {
             tableOpening.openedAt = createdAt;
             tableOpening.orders = [];
             tableOpening.totalToPay = 0;
-            this.tableProvider.registerTableOpening(store, tableOpening)
-              .then((res) => {
-                this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
-              }).then((res) => {
-                this.nav.push(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
-              })
-              .catch((err) => {
-                console.log(err.message);
+              this.generalProvider.getServerTime().then(time => {
+                this.generalProvider.getServerIncremental().then(incremental => {
+                  this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental).then(suc => {
+                  },err => {
+                    Swal({
+                      type: 'warning',
+                      title: 'Error',
+                      text: 'No se ha podido abrir la mesa',
+                      showConfirmButton: true,
+                    });
+                  })
+                });
               });
           } else {
             this.nav.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
@@ -763,7 +767,7 @@ export class HomePage {
     if (store.open24Hours) {
       return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
     } else {
-      let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
+      let canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD'));
       // let firstShift = this.storeIsOpen(store.open, store.closes, store, time);
       if (store.secondShift) {
         return canIopen && (this.storeIsOpen(store.open, store.closes, store, time) || this.storeIsOpen(store.secondOpen, store.secondCloses, store, time));

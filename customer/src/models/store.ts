@@ -68,7 +68,7 @@ export class Store {
   canIopen?:boolean;
   softIntegration?:boolean;
   testingResto?:boolean;
-
+  intervalsArray?: Array<string>;
   constructor() {
   }
 }

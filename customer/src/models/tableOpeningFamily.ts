@@ -10,6 +10,7 @@ export class TableOpeningFamily {
   createdAt?:number;
   updatedAt?:number;
   openedAt?: string;
+  openedAtNumber?:number;
   closedAt?: string;
   guestQuantity?: number;
   activeGuestQuantity?: number;
