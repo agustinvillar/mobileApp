@@ -81,23 +81,20 @@
             <ion-item *ngIf="bookingListFlag">
                 <h1 style="color: gray; font-size: 17px;" *ngIf="showMore == undefined || showMore == false" (click)="showMore = true">Mostrar Mas Horarios &#11206;</h1>
                 <h1 style="color: gray; font-size: 17px;" *ngIf="showMore == true" (click)="showMore = false">Mostrar Menos Horarios &#11205;</h1>
-                <ion-row class = "foodRow">
-                
-                <ion-col col-4 *ngFor="let hour of bookingHours | slice:0:13">
-                  <button ion-button outline color="primary" *ngIf="hour!=selectedHour"(click)="selectHour(hour)">{{ hour }} hrs</button>
-                  <button ion-button solid color="primary" *ngIf="hour==selectedHour" (click)="selectHour(hour)">{{ hour}} hrs</button>
-                  
-                <!-- <ion-item class="margin-top">
-                  <button ion-button color="primary">{{ hour }} hrs</button>
-                </ion-item> -->
+                <ion-row>
+                <ion-col col-4 *ngFor="let hour of bookingHours | slice:0:18">
+                  <button ion-button outline color="primary" style="width: 100% !important;" *ngIf="hour!=selectedHour"(click)="selectHour(hour)">{{ hour }} hrs</button>
+                  <button ion-button solid color="primary" style="width: 100%" *ngIf="hour==selectedHour" (click)="selectHour(hour)">{{ hour}} hrs</button>
               </ion-col>
             </ion-row>
-              <ion-row class = "foodRow" *ngIf="showMore" style="margin-top: -102px">
-                  <ion-col col-4 *ngFor="let hour of bookingHours; let ndx = index">
-                      <button ion-button outline color="primary" *ngIf="hour!=selectedHour && ndx >= 13"(click)="selectHour(hour)" style="border-radius: 5px;">{{ hour }} hrs</button>
-                      <button ion-button solid color="primary" *ngIf="hour==selectedHour && ndx >= 13" (click)="selectHour(hour)" style="border-radius: 5px;">{{ hour }} hrs</button>
+            <ion-row *ngIf="showMore" style="margin-top: -60px !important; margin-right: 1% !important; margin-left: -1% !important;">
+              <div col-4 *ngFor="let hour of bookingHours; let ndx = index">
+                  <ion-col col-4 *ngIf="ndx >= 18">
+                      <button ion-button outline color="primary" style="width: 100% !important;" *ngIf="hour!=selectedHour && ndx >= 18"(click)="selectHour(hour)">{{ hour }} hrs</button>
+                      <button ion-button solid color="primary" style="width: 100% !important;" *ngIf="hour==selectedHour && ndx >= 18" (click)="selectHour(hour)">{{ hour }} hrs</button>
                   </ion-col>
-              </ion-row>
+                </div>
+            </ion-row>
           </ion-item>
           <ion-item *ngIf="!bookingListFlag">
             <span class = "text-1xPrimary" style="white-space:normal;">{{hourText}}</span>
