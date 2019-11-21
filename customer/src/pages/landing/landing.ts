@@ -19,6 +19,7 @@ import moment from 'moment';
 import { ModalqrPage } from '../modalqr/modalqr';
 import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { ModalcheckbookPage } from '../modalcheckbook/modalcheckbook';
 
 @Component({
   selector: 'page-landing',
@@ -64,24 +65,26 @@ export class LandingPage {
       this.bookingProvider.checkForCloseBooking(this.userProvider.getUid(),time).then(res => {
         if (res) {
           this.blockBook = true;
-          Swal({
-            type: 'info',
-            title: 'Reserva cercana',
-            html: 'Deseas abrir una mesa ahora o confirmar estadia? si no confirma 30 minutos pasada la hora de la reserva se le cobraran cargos extra ' +
-              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Salir' + '</button>' +
-              '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Ver mi reserva' + '</button><br></div>',
-            showCancelButton: false,
-            showConfirmButton: false,
-          });
-          let btn = document.getElementById("btnGiveOptionsOk");
-          btn.addEventListener("click", (e: Event) => {
-            this.navCtrl.push(SelectBookingPage);
-            Swal.close();
-          });
-          let btn2 = document.getElementById("btnGiveOptionsCancel");
-          btn2.addEventListener("click", (e: Event) => {
-            Swal.close();
-          });
+        let modalcheck = this.modalCtrl.create(ModalcheckbookPage)
+        modalcheck.present();
+          // Swal({
+          //   type: 'info',
+          //   title: 'Reserva cercana',
+          //   html: 'Deseas abrir una mesa ahora o confirmar estadia? si no confirma 30 minutos pasada la hora de la reserva se le cobraran cargos extra ' +
+          //     '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Salir' + '</button>' +
+          //     '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Ver mi reserva' + '</button><br></div>',
+          //   showCancelButton: false,
+          //   showConfirmButton: false,
+          // });
+          // let btn = document.getElementById("btnGiveOptionsOk");
+          // btn.addEventListener("click", (e: Event) => {
+          //   this.navCtrl.push(SelectBookingPage);
+          //   Swal.close();
+          // });
+          // let btn2 = document.getElementById("btnGiveOptionsCancel");
+          // btn2.addEventListener("click", (e: Event) => {
+          //   Swal.close();
+          // });
         }
       });
     });

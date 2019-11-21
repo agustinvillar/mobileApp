@@ -114,6 +114,7 @@ import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { ModalqrPage } from '../pages/modalqr/modalqr';
 import { GeneralProvider } from '../providers/API/general/general';
+import { ModalcheckbookPage } from '../pages/modalcheckbook/modalcheckbook';
 
 
 // end import pages
@@ -140,6 +141,7 @@ export const firebaseConfig = {
     SelectBookingPage,
     NetworkunavailablePage,
     BookingOpeningPage,
+    ModalcheckbookPage,
     BookingCreationPage,
     BookingCreationLandingPage,
     TableOpeningPage,
@@ -230,6 +232,7 @@ export const firebaseConfig = {
     BookingOpeningPage,
     BookingCreationPage,
     BookingCreationLandingPage,
+    ModalcheckbookPage,
     TableOpeningPage,
     PromotionmodalPage,
     StoreMapPage,
