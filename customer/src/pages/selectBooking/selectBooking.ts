@@ -12,7 +12,6 @@ import { Bookings } from "../../models/bookings";
 import { UserProvider } from "../../providers/user/user";
 import { CategoriesPage } from '../categories/categories';
 import moment from 'moment';
-import { BookingsCalendar } from '../../models/bookingsCalendar';
 import { AngularFirestore } from 'angularfire2/firestore';
 import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
@@ -80,9 +79,12 @@ export class SelectBookingPage {
         let bookDateAdded = moment(this.bookings[i].bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");;
 
         if (this.bookings[i].bookingState == "aceptada" && (now.isAfter(bookDateAdded))) {
-          let bookingDateFormatted = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
-          this.bookingsProvider.deleteTimeTransaction(this.bookings[i].store,bookDate,this.bookings[i].tableNumber)
-          this.addDebt(this.bookings[i]);
+          this.storeProvider.getStoreById(this.bookings[i].store.id).then( res => {
+            let store:any = res;
+            this.storeProvider.cancelBookingTransaction(bookDate,this.bookings[i].guestQuantity,store);
+            this.addDebt(this.bookings[i]);
+          })
+        
         }
         if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
           this.bookings[i].bookingDisabled = true;
@@ -254,10 +256,13 @@ export class SelectBookingPage {
             });
             let btn2 = document.getElementById("btnGiveOptionsCancel");
             btn2.addEventListener("click", (e: Event) => {
-              this.bookingsProvider.deleteTimeTransaction(res,date,booking.tableNumber).then( res=> {
-                booking.bookingState = status;
-                this.bookingsProvider.update(booking);
-              });
+              this.storeProvider.getStoreById(booking.store.id).then( res => {
+                let store:any = res;
+                this.storeProvider.cancelBookingTransaction(date,booking.guestQuantity,store).then( res=> {
+                  booking.bookingState = 'cancelada';
+                  this.bookingsProvider.update(booking);
+                });
+              })
               Swal.close();
             });
           });

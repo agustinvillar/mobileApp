@@ -18,7 +18,6 @@ import firebase from 'firebase';
 import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { User } from '../../models/user';
-import { BookingsCalendar } from '../../models/bookingsCalendar';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Calendar } from 'ionic-native';
 import { timeout } from 'rxjs/operators';
@@ -251,7 +250,7 @@ export class TableOpeningPage {
             this.loader.dismiss();
           },err => {
             this.loader.dismiss();
-            this.showErrorSwal('Hay una reserva proxima a la hora, no se puede abrir la mesa', null, "error");
+            this.showErrorSwal(err, null, "error");
             this.loader.dismiss();
             console.log("thro wer", err);
           })
