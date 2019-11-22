@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
-import { App } from 'ionic-angular';
+import { App, AlertController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
-import { NotificationUser } from "../../models/notificationUser";
 import { NotificationUserProvider } from "../../providers/notificationUser/notificationUser";
+import { NotificationUser } from "../../models/notificationUser";
+import { NotificationConfirmButton } from '../../models/notificationConfirmButton';
 import Swal from 'sweetalert2';
 import { OrdersPage } from '../../pages/orders/orders';
 
@@ -10,10 +11,15 @@ import { OrdersPage } from '../../pages/orders/orders';
   selector: 'notificationUserAlert',
   template: ''
 })
+
 export class NotificationUserAlert {
   notSubscription: Subscription;
 
-  constructor(private notificationUserProvider: NotificationUserProvider, public appCtrl: App) { }
+  constructor(
+    private notificationUserProvider: NotificationUserProvider, 
+    public appCtrl: App, 
+    public alertCtrl: AlertController
+    ) { }
 
   ngOnInit() {
     this.notSubscription = this.notificationUserProvider.getUserNotifications().subscribe(notifications => {      
@@ -23,11 +29,48 @@ export class NotificationUserAlert {
     });
   }
 
-
   displayNotification(notification: NotificationUser) {
-    let type = notification.type !== undefined ? notification.type : 'info';
     let confirmButton = this.getConfirmButton(notification);
+    this.showPrompt(notification, confirmButton);     
+  }
 
+  getConfirmButton(notification: NotificationUser) {
+    let btn : NotificationConfirmButton = { btnLabel: 'OK', btnAction: (() => {})};
+    switch (notification.redirectTo) {
+      case 'orders': {
+        btn = { btnLabel: 'Ver mis ordenes', btnAction: (() => this.appCtrl.getRootNav().push(OrdersPage)) };
+        break;        
+      }
+    }    
+    return btn;
+  }
+
+  showPrompt(notification: NotificationUser, confirmButton: NotificationConfirmButton) {
+    const prompt = this.alertCtrl.create({
+      title: 'Alerta',
+      message: notification.msg,
+      buttons: [
+        {
+          text: 'Cancelar',
+          handler: () => {
+            this.removeNotification(notification);
+          }
+        },
+        {
+          text: confirmButton.btnLabel,
+          handler: () => {
+            this.removeNotification(notification).then(() => {
+              confirmButton.btnAction();
+            });
+          }
+        }
+      ]
+    });
+    prompt.present();
+  }
+
+  showSwal(notification: NotificationUser, confirmButton: NotificationConfirmButton) {
+    let type = notification.type !== undefined ? notification.type : 'info';
     Swal({
       title: '',
       type: type,
@@ -41,18 +84,7 @@ export class NotificationUserAlert {
       this.removeNotification(notification).then(() => {
         if (e.value) { confirmButton.btnAction(); }
       });
-    });   
-  }
-
-  getConfirmButton(notification: NotificationUser) {
-    let btn = { btnLabel: 'OK', btnAction: (() => {})};
-    switch (notification.redirectTo) {
-      case 'orders': {
-        btn = { btnLabel: 'Ver mis ordenes', btnAction: (() => this.appCtrl.getRootNav().push(OrdersPage)) };
-        break;        
-      }
-    }    
-    return btn;
+    });  
   }
   
   removeNotification(notification: NotificationUser) {
