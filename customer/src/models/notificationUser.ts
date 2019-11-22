@@ -4,8 +4,8 @@ export class NotificationUser {
   id?: string;
   userId: string;
   msg: string;
-  type?: SweetAlertType;
   redirectTo?: string;
+  type?: SweetAlertType; // in case of using SweetAlerts instead of Ionic Alerts
 
   constructor() {
   }

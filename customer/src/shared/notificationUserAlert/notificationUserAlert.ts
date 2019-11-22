@@ -47,15 +47,9 @@ export class NotificationUserAlert {
 
   showPrompt(notification: NotificationUser, confirmButton: NotificationConfirmButton) {
     const prompt = this.alertCtrl.create({
-      title: 'Alerta',
+      title: 'Atención',
       message: notification.msg,
       buttons: [
-        {
-          text: 'Cancelar',
-          handler: () => {
-            this.removeNotification(notification);
-          }
-        },
         {
           text: confirmButton.btnLabel,
           handler: () => {
@@ -63,12 +57,19 @@ export class NotificationUserAlert {
               confirmButton.btnAction();
             });
           }
-        }
+        },
+        {
+          text: 'Volver',
+          handler: () => {
+            this.removeNotification(notification);
+          }
+        }        
       ]
     });
     prompt.present();
   }
 
+  //In case of wanting to use SweetAlerts instead of Ionic Alerts
   showSwal(notification: NotificationUser, confirmButton: NotificationConfirmButton) {
     let type = notification.type !== undefined ? notification.type : 'info';
     Swal({
@@ -78,7 +79,7 @@ export class NotificationUserAlert {
       showCancelButton: true,
       showConfirmButton: true,
       confirmButtonText: confirmButton.btnLabel,
-      cancelButtonText: "Cerrar"
+      cancelButtonText: "Volver"
     }).then(e => {
       Swal.close();
       this.removeNotification(notification).then(() => {
