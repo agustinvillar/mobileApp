@@ -159,8 +159,7 @@ export class BookingCreationPage {
     myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
       if (date) {
         this.selectedDate = date;
-        let removeMonth = moment(this.selectedDate).subtract(1, 'months');
-        this.displayedDate = moment(removeMonth).format("DD [de] MMM");
+        this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
         this.getHoursFromDataBase();
 
       } else {
@@ -249,7 +248,7 @@ export class BookingCreationPage {
       this.bookingListFlag = false;
       this.hourText = "Seleccione un día para ver horarios";
     } else {
-      let day = moment(this.selectedDate).add(-1, "months").format("YYYY-MM-DD");
+      let day = moment(this.selectedDate.string).format('YYYY-MM-DD');
       if(this.store.intervalsArray){
         for(let int of this.store.intervalsArray){
           momentEnd = moment( day+" " +int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm")
@@ -378,7 +377,7 @@ export class BookingCreationPage {
   }
 
   setDisplayedDate() {
-    this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
+    this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
     this.recalculateAvailableBookings();
   }
 
