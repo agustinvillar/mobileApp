@@ -12,7 +12,6 @@ import { Bookings } from "../../models/bookings";
 import { UserProvider } from "../../providers/user/user";
 import { CategoriesPage } from '../categories/categories';
 import moment from 'moment';
-import { BookingsCalendar } from '../../models/bookingsCalendar';
 import { AngularFirestore } from 'angularfire2/firestore';
 import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
@@ -22,6 +21,7 @@ import { User } from '../../models/user';
 import { nullSafeIsEquivalent } from '@angular/compiler/src/output/output_ast';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 
 
 /*
@@ -49,7 +49,7 @@ export class SelectBookingPage {
   constructor(public afs: AngularFirestore, public nav: NavController, public bookingsProvider: BookingProvider, public alertController: AlertController,
     public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider,
     public events: Events, public platform: Platform, public navCtrl: NavController, public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public settingsProvider: SettingsProvider) {
+    public settingsProvider:SettingsProvider, public adminNotificationBadgesProvider:AdminNotificationBadgesProvider) {
     this.user = userProvider.getCurrentUser();
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
@@ -80,8 +80,7 @@ export class SelectBookingPage {
         let bookDateAdded = moment(this.bookings[i].bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");;
 
         if (this.bookings[i].bookingState == "aceptada" && (now.isAfter(bookDateAdded))) {
-          let bookingDateFormatted = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
-          this.bookingsProvider.deleteTimeTransaction(this.bookings[i].store,bookDate,this.bookings[i].tableNumber)
+          this.storeProvider.cancelBookingTransaction(bookDate, this.bookings[i].guestQuantity, this.bookings[i].store.id);
           this.addDebt(this.bookings[i]);
         }
         if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
@@ -181,8 +180,8 @@ export class SelectBookingPage {
         tableOpening.totalToPay = 0;
         this.generalProvider.getServerTime().then(time => {
           this.generalProvider.getServerIncremental().then(incremental => {
-            this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental).then(suc => {
-            },err => {
+            this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental).then(suc => {
+            }, err => {
               Swal({
                 type: 'warning',
                 title: 'Error',
@@ -254,10 +253,10 @@ export class SelectBookingPage {
             });
             let btn2 = document.getElementById("btnGiveOptionsCancel");
             btn2.addEventListener("click", (e: Event) => {
-              this.bookingsProvider.deleteTimeTransaction(res,date,booking.tableNumber).then( res=> {
-                booking.bookingState = status;
-                this.bookingsProvider.update(booking);
-              });
+                this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, booking.store.id).then(res => {
+                  booking.bookingState = 'cancelada';
+                  this.bookingsProvider.update(booking);
+                });
               Swal.close();
             });
           });

@@ -252,12 +252,11 @@ export class LandingPage {
     let store: any;
     this.storeProvider.get(table.storeId).take(1).subscribe(store => {
       if (this.getIfOpen(store, time)) {
-        let result = this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD'));;
         this.geolocation.getCurrentPosition().then((resp) => {
           this.user.lat = resp.coords.latitude;
           this.user.long = resp.coords.longitude;
           store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
-          if (result && store.distanceFromUser <= 4) {
+          if (store.distanceFromUser <= 4) {
             if (this.tableOpeningFamily != null) {
               let now = moment(time, 'YYYY-MM-DD HH:mm');
               let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
@@ -288,13 +287,6 @@ export class LandingPage {
             } else {
               this.navCtrl.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
             }
-          } else if (!result) {
-            Swal({
-              type: 'warning',
-              title: '¡Cierra Pronto!',
-              text: 'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre.',
-              showConfirmButton: true,
-            });
           } else if (store.distanceFromUser >= 4) {
             Swal({
               type: 'warning',
@@ -308,7 +300,7 @@ export class LandingPage {
       } else {
         Swal({
           type: 'warning',
-          title: '¡El resto esta cerrado!',
+          title: '¡El resto esta cerrado o por cerrar!',
           showConfirmButton: true,
         });
       }

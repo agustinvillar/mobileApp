@@ -11,6 +11,7 @@ import { GeneralProvider } from '../API/general/general';
 import { OrderFamily } from '../../models/orderFamily';
 import { Item } from '../../models/item';
 import { CartItem } from '../../models/cart-item';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 
 @Injectable()
 export class OrderProvider {
@@ -19,9 +20,8 @@ export class OrderProvider {
 
   private orderCollection: AngularFirestoreCollection<Order>;
 
-  constructor(public afs: AngularFirestore, public events: Events, public generalProvider: GeneralProvider) {
-
-  }
+  constructor(public afs: AngularFirestore, public events: Events, public generalProvider: GeneralProvider,
+    public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) { }
 
   // find orders by userId, sort by created time
   init(userId) {
@@ -112,6 +112,8 @@ export class OrderProvider {
             id: storeId,
             name: storeName,
           }
+        }).then(() => {
+          this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType, o.items.length);
         });
       } else {
         throw "no order error";
@@ -152,6 +154,8 @@ export class OrderProvider {
           id: storeId,
           name: storeName,
         }
+      }).then(() => {  
+        this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType, items.length);
       });
     } else {
       throw "no order error";
