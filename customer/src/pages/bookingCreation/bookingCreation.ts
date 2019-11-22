@@ -7,7 +7,6 @@ import moment from 'moment';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
 import { ModalController } from 'ionic-angular';
 import Swal from 'sweetalert2'
-import { BookingsCalendar } from '../../models/bookingsCalendar';
 import { Store } from '../../models/store';
 declare let swal: any;
 import * as firebase from 'firebase';
@@ -42,7 +41,6 @@ export class BookingCreationPage {
   isOpen: boolean = true;
   selectedDate: any;
   _daysConfig: DayConfig[];
-  selectedCalendarRef: BookingsCalendar;
   displayedDate: any;
   selectedTime: any;
   selectedCustomers: any;
@@ -245,22 +243,25 @@ export class BookingCreationPage {
 
   getHoursFromDataBase() {
     this.bookingHours = [];
+    let momentStart;
+    let momentEnd;
     if (this.selectedDate == null) {
       this.bookingListFlag = false;
       this.hourText = "Seleccione un día para ver horarios";
     } else {
-      let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
-      let evaluateTime;
-      for (let hour of this.store.intervalsArray) {
-        evaluateTime = moment(day + " " + hour, 'YYYY-MM-DD HH:mm');
-
-        if (this.bookingsProvider.checkUntilAllTables(evaluateTime, this.store, this.customerNumber)) {
-          this.bookingHours.push(hour);
+      let day = moment(this.selectedDate).add(-1, "months").format("YYYY-MM-DD");
+      if(this.store.intervalsArray){
+        for(let int of this.store.intervalsArray){
+          momentEnd = moment( day+" " +int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm")
+          if(this.storeProvider.getAvailableIntervals(day,int.hour,momentEnd,this.store,this.customerNumber)){
+            this.bookingHours.push(int.hour);
+          }
         }
+      }else{
+        this.hourText = "El restaurante no tiene horarios para reserva"
       }
       this.bookingListFlag = true;
     }
-    // });
   }
 
   decrement() {
@@ -334,7 +335,7 @@ export class BookingCreationPage {
       content: 'Creando reserva...'
     });
     loading.present();
-    this.bookingsProvider.occuppyTableTransaction(date, guestQuantity, store).then(res => {
+    this.storeProvider.createBookingTransaction(date, guestQuantity, store.id).then(res => {
       this.generalProvider.getServerTime().then(t => {
         this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
           '', t).then((x) => {
@@ -358,9 +359,10 @@ export class BookingCreationPage {
           });
       });
     }, err => {
+      loading.dismiss();
       Swal({
         type: 'error',
-        title: err,
+        title: 'La hora no esta disponible para esa cantidad de personas',
         showConfirmButton: false,
         timer: 1200
       });

@@ -185,10 +185,19 @@ export class MyApp {
                     this.firstLoad = false;
                   }else{
                     if(user.morose || (user.bookingDebt && user.bookingDebt.length>0)){
-                      if(user.morose){
-                        this.nav.setRoot(CloseTableCheckoutPage, {morose: user.debt});
-                      }else{
-                        this.nav.setRoot(CloseTableCheckoutPage, {bookDebt: user.bookingDebt});
+                      // if(user.morose){
+                      //   this.nav.setRoot(CloseTableCheckoutPage, {morose: user.debt});
+                      // }else{
+                      //   this.nav.setRoot(CloseTableCheckoutPage, {bookDebt: user.bookingDebt});
+                      // }
+                      this.user = user;
+                      user.emailVerified = true;
+                      // this.userProvider.update(user);
+                      this.userProvider.setLoggedIn();
+                      this.userProvider.setCurrentUser(user);
+                      if(this.firstLoadCheck ){
+                        this.checkTableOpeningFamily();
+                        this.firstLoadCheck  = false;
                       }
                     }else{
                       this.user = user;

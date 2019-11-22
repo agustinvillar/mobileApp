@@ -319,7 +319,7 @@ export class AboutPage {
       this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true });
     }
   }
-
+  //Tal vez mostrar eso cuando van a reservar en un restaurante cercano 
   giveOptions(store) {
     Swal({
       type: 'info',
