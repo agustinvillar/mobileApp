@@ -49,6 +49,7 @@ import { NotificationProvider } from "../providers/notification/notification";
 import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
+import { AdminNotificationBadgesProvider } from '../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 
@@ -312,6 +313,7 @@ export const firebaseConfig = {
     SettingsProvider,
     ApiStoreProvider,
     GeneralProvider,
+    AdminNotificationBadgesProvider,
     /* import services */
   ]
 })
