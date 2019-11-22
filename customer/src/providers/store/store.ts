@@ -243,8 +243,8 @@ export class StoreProvider {
   }
 
   //NEW BOOKING MODULE 
-  createBookingTransaction(date, guestQuantity, store) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
+  createBookingTransaction(date, guestQuantity, storeId) {
+    const documentReference = this.afs.doc<Store>('stores/' + storeId);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
@@ -265,8 +265,8 @@ export class StoreProvider {
         });
     })
   }
-  cancelBookingTransaction(date, guestQuantity, store) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
+  cancelBookingTransaction(date, guestQuantity, storeId) {
+    const documentReference = this.afs.doc<Store>('stores/' + storeId);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
@@ -286,18 +286,29 @@ export class StoreProvider {
 
   searchInIntervals(dateToCheck, hourStart, hourEnd, store, qty) {
     if (Number(store.bookingQty) - qty >= 0) {
-      for (let int of store.intervalsArray) {
-        if (int.hour >= hourStart && int.hour < hourEnd) {
-          if (int.dateBook && int.dateBook.length > 0) {
-            if (!this.checkDatesOfDateBooks(int.dateBook, dateToCheck, store, qty)) {
+      let startInterval;
+      startInterval = false;
+      let length = store.intervalsArray.length;
+      for (let i = 0; i< length; i++) {
+        if (( store.intervalsArray[i].hour >= hourStart && store.intervalsArray[i].hour < hourEnd  && hourEnd>hourStart) || (store.intervalsArray[i].hour >= hourStart && hourEnd<hourStart) ) {
+          startInterval = true;
+          if ( store.intervalsArray[i].dateBooks && store.intervalsArray[i].dateBooks.length > 0) {
+            if (!this.checkDatesOfDateBooks( store.intervalsArray[i].dateBooks, dateToCheck, store, qty)) {
               return false;
             }
           } else {
-            int.dateBook = [];
-            int.dateBook.push({ date: dateToCheck, qty: Number(store.bookingQty) - qty })
+            store.intervalsArray[i].dateBooks = [];
+            store.intervalsArray[i].dateBooks.push({ date: dateToCheck, qty: Number(store.bookingQty) - qty })
           }
-        } else if (int.hour >= hourEnd) {
+        } else if (store.intervalsArray[i].hour >= hourEnd && hourEnd > hourStart) {
           return store.intervalsArray;
+        }
+        if(hourEnd<hourStart && i==length-1 && store.intervalsArray[i].hour=='23:45' && store.intervalsArray[0].hour=="00:00"){
+          i = 0;
+          hourStart = '00:00'
+          dateToCheck = moment(dateToCheck, 'YYYY-MM-DD').add(1,'day').format('YYYY-MM-DD');
+        }else if((store.intervalsArray[i].hour < hourEnd && startInterval) && (!store.intervalsArray[i+1] || moment(store.intervalsArray[i].hour, 'HH:mm').add(15, 'minutes').format('HH:mm')!=store.intervalsArray[i+1].hour)){
+          return false;
         }
       }
       return store.intervalsArray;
@@ -309,10 +320,10 @@ export class StoreProvider {
   getCancelIntervals(dateToCheck, hourStart, hourEnd, store, qty) {
     for (let int of store.intervalsArray) {
       if (int.hour >= hourStart && int.hour < hourEnd) {
-        if (int.dateBook && int.dateBook.length > 0) {
-          this.addToDateBooks(int.dateBook, dateToCheck, store, qty);
+        if (int.dateBooks && int.dateBooks.length > 0) {
+          this.addToDateBooks(int.dateBooks, dateToCheck, store, qty);
         } else {
-          int.dateBook = [];
+          int.dateBooks = [];
         }
       } else if (int.hour >= hourEnd) {
         return store.intervalsArray;
@@ -325,8 +336,8 @@ export class StoreProvider {
     if (Number(store.bookingQty) - qty >= 0) {
       for (let int of store.intervalsArray) {
         if (int.hour >= hourStart && int.hour < hourEnd) {
-          if (int.dateBook && int.dateBook.length > 0) {
-            if (!this.checkIfItFits(int.dateBook, dateToCheck, qty)) {
+          if (int.dateBooks && int.dateBooks.length > 0) {
+            if (!this.checkIfItFits(int.dateBooks, dateToCheck, qty)) {
               return false;
             }
           }

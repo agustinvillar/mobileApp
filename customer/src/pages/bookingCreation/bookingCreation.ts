@@ -335,7 +335,7 @@ export class BookingCreationPage {
       content: 'Creando reserva...'
     });
     loading.present();
-    this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
+    this.storeProvider.createBookingTransaction(date, guestQuantity, store.id).then(res => {
       this.generalProvider.getServerTime().then(t => {
         this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
           '', t).then((x) => {

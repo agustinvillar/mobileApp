@@ -79,12 +79,8 @@ export class SelectBookingPage {
         let bookDateAdded = moment(this.bookings[i].bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");;
 
         if (this.bookings[i].bookingState == "aceptada" && (now.isAfter(bookDateAdded))) {
-          this.storeProvider.getStoreById(this.bookings[i].store.id).then( res => {
-            let store:any = res;
-            this.storeProvider.cancelBookingTransaction(bookDate,this.bookings[i].guestQuantity,store);
-            this.addDebt(this.bookings[i]);
-          })
-        
+          this.storeProvider.cancelBookingTransaction(bookDate, this.bookings[i].guestQuantity, this.bookings[i].store.id);
+          this.addDebt(this.bookings[i]);
         }
         if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
           this.bookings[i].bookingDisabled = true;
@@ -183,8 +179,8 @@ export class SelectBookingPage {
         tableOpening.totalToPay = 0;
         this.generalProvider.getServerTime().then(time => {
           this.generalProvider.getServerIncremental().then(incremental => {
-            this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental).then(suc => {
-            },err => {
+            this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental).then(suc => {
+            }, err => {
               Swal({
                 type: 'warning',
                 title: 'Error',
@@ -256,13 +252,10 @@ export class SelectBookingPage {
             });
             let btn2 = document.getElementById("btnGiveOptionsCancel");
             btn2.addEventListener("click", (e: Event) => {
-              this.storeProvider.getStoreById(booking.store.id).then( res => {
-                let store:any = res;
-                this.storeProvider.cancelBookingTransaction(date,booking.guestQuantity,store).then( res=> {
+                this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, booking.store.id).then(res => {
                   booking.bookingState = 'cancelada';
                   this.bookingsProvider.update(booking);
                 });
-              })
               Swal.close();
             });
           });
