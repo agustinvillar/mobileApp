@@ -14,8 +14,8 @@ import { CommonCodeProvider } from '../commonCode/commonCode';
 import { User } from '../../models/user';
 import * as firebase from 'firebase/app';
 import { BookingProvider } from '../booking/booking';
-import { Transaction } from '@firebase/firestore-types';
 import { GeneralProvider } from '../API/general/general';
+import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
 
 @Injectable()
 export class TableProvider {
@@ -36,7 +36,7 @@ export class TableProvider {
   constructor(public afs: AngularFirestore, public storeProvider: StoreProvider,
     public events: Events, public orderProvider: OrderProvider,
     public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider
-    , public generalProvider: GeneralProvider) {
+    , public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
 
   }
 
@@ -92,24 +92,29 @@ export class TableProvider {
 
 
   askForWaiter(tableOpeningFamily: TableOpeningFamily) {
-    tableOpeningFamily.waiterNeeded = true;
-    //evaluate change time
-    return this.generalProvider.getServerTime().then(time => {
-      let mom = moment(time, 'YYYY-MM-DD HH:mm');
-      tableOpeningFamily.activityLog.push({
-        date: Date.now(),
-        message: mom.format('HH:mm') + ' se solicito mozo',
-        type: "waiter"
-      });
-      return this.generalProvider.getServerIncremental().then(incremental => {
-        let data = JSON.parse(JSON.stringify(tableOpeningFamily));
-        return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update({
-          waiterNeeded: true,
-          activityLog: tableOpeningFamily.activityLog,
-          updatedAt: incremental,
+    if (!tableOpeningFamily.waiterNeeded) {      
+      tableOpeningFamily.waiterNeeded = true;
+      //evaluate change time
+      return this.generalProvider.getServerTime().then(time => {
+        let mom = moment(time, 'YYYY-MM-DD HH:mm');
+        tableOpeningFamily.activityLog.push({
+          date: Date.now(),
+          message: mom.format('HH:mm') + ' se solicito mozo',
+          type: "waiter"
+        });
+        return this.generalProvider.getServerIncremental().then(incremental => {
+          let data = JSON.parse(JSON.stringify(tableOpeningFamily));
+          return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update({
+            waiterNeeded: true,
+            activityLog: tableOpeningFamily.activityLog,
+            updatedAt: incremental,
+          })
+          .then(() => {
+            this.adminNotificationBadgesProvider.addNotificationTableActivity(tableOpeningFamily.storeId);
+          });
         });
       });
-    });
+    }
   }
 
 
@@ -164,7 +169,6 @@ export class TableProvider {
   getTableByCode(numberId: number, storeId: string, tableOpeningFamily: TableOpeningFamily) {
     this.setCurrentTableOpeningFamily(tableOpeningFamily);
     let subs = this.storeProvider.get(storeId).subscribe(store => {
-      console.log(store);
       subs.unsubscribe();
       this.storeProvider.setCurrentStore(store);
       this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId, store));
@@ -249,19 +253,24 @@ export class TableProvider {
 
   registerTableOpeningAndFamily(tableOpening, store, time, incremental) {
     let batch = firebase.firestore().batch();
-    batch = this.registerTableOpening(tableOpening, batch);
-    batch = this.registerTableOpeningFamily(store, tableOpening, null, time, incremental, batch);
-    return this.openTableTrasaction(store, tableOpening.tableNumber, false, incremental).then(t => {
-      return batch.commit().then(suc => {
-        this.setCurrentTableOpening(tableOpening);
-        this.events.publish('FoundTableFamily', this.currentTableFamily);
-        console.log("Exitoooo")
-      }, err => {
-        throw "error"
-      });
-    }, err => {
-      throw "tableBusy"
-    });
+        batch = this.registerTableOpening(tableOpening, batch);
+        batch = this.registerTableOpeningFamily(store, tableOpening, null, time, incremental, batch);
+        return this.openTableTrasaction(store, tableOpening.tableNumber, false, incremental).then(t => {
+          return batch.commit().then(suc => {
+            this.setCurrentTableOpening(tableOpening);
+            this.events.publish('FoundTableFamily', this.currentTableFamily);
+            console.log("Exitoooo")
+          }, err=> {
+         throw "error"
+          });
+        }, err=> {
+          throw "tableBusy"
+        })
+        .then(() => {
+          this.adminNotificationBadgesProvider.addNotificationTableActivity(store.id);
+        }, err=> {
+          throw "Admin notification failed"
+        });
   }
   registerTableOpening(tableOpening: TableOpening, batch) {
     tableOpening.totalToPay = 0;
@@ -419,7 +428,7 @@ export class TableProvider {
           });
         });
     }).then(res => {
-      this.storeProvider.setStoreAvailabilityFromTable(store)
+      this.storeProvider.setStoreAvailabilityFromTable(store);
     },
       err => {
         throw err;
@@ -534,8 +543,10 @@ export class TableProvider {
                   let data = JSON.parse(JSON.stringify(tableFamily));
                   t.update(documentReference.ref, data);
                 });
-            });
-
+            }).then(() => {
+            this.adminNotificationBadgesProvider.addNotificationTableActivity(tableOpening.storeId);
+          });
+            
           }).then(res => {
 
           },
