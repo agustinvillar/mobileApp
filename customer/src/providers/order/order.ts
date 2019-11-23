@@ -42,7 +42,7 @@ export class OrderProvider {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let nowString = now.format("YYYY-MM-DD");
       let nowStringHours = now.format("YYYY-MM-DD HH:mm");
-      let nowFormatted = JSON.parse(JSON.stringify(nowString));\
+      let nowFormatted = JSON.parse(JSON.stringify(nowString));
       if (orderType == Enums.orderType.Mesa) {
         takeAwayHour = "Resto";
         orderDate = nowStringHours;
