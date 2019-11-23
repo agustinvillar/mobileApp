@@ -726,15 +726,9 @@ export class HomePage {
   getIfOpen(store) {
     let time = this.generalProvider.getCalculatedTime();
     if (store.open24Hours) {
-      return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
+      return true;
     } else {
-      let canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD'));
-      // let firstShift = this.storeIsOpen(store.open, store.closes, store, time);
-      if (store.secondShift) {
-        return canIopen && (this.storeIsOpen(store.open, store.closes, store, time) || this.storeIsOpen(store.secondOpen, store.secondCloses, store, time));
-      } else {
-        return canIopen && this.storeIsOpen(store.open, store.closes, store, time);
-      }
+      return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
     }
   }
 

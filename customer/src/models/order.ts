@@ -20,4 +20,5 @@ export class Order {
   orderType: string;
   bookingId?: any;
   orderDate?:string;
+  orderDateSimple?:string;
 }
