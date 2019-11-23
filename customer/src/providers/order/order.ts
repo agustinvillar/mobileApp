@@ -43,6 +43,7 @@ export class OrderProvider {
       let nowString = now.format("YYYY-MM-DD");
       let nowStringHours = now.format("YYYY-MM-DD HH:mm");
       let nowFormatted = JSON.parse(JSON.stringify(nowString));
+      let orderDateSimple =  nowStringHours;
       if (orderType == Enums.orderType.Mesa) {
         takeAwayHour = "Resto";
         orderDate = nowStringHours;
@@ -50,6 +51,7 @@ export class OrderProvider {
         nowString = moment(bookingDate).format("YYYY-MM-DD");
         let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
         orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
+        orderDateSimple = nowString
       }
       return this.generalProvider.getServerIncremental().then(time => {
         this.afs.collection<OrderFamily>('orderFamily').add({
@@ -63,6 +65,7 @@ export class OrderProvider {
           userName: userName,
           createdAt: time,
           orderDate: orderDate,
+          orderDateSimple: orderDateSimple,
           total: 0,
           items: items,
           storeId: storeId,

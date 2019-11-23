@@ -323,7 +323,7 @@ export class LandingPage {
     if (store.open24Hours) {
       return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
     } else {
-      let canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD'));
+      let canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time,'YYYY-MM-DD HH:mm'));
       // let firstShift = this.storeIsOpen(store.open, store.closes, store, time);
       if (store.secondShift) {
         return canIopen && (this.storeIsOpen(store.open, store.closes, store, time) || this.storeIsOpen(store.secondOpen, store.secondCloses, store, time));
