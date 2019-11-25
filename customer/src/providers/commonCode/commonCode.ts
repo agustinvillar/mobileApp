@@ -75,10 +75,12 @@ export class CommonCodeProvider {
 
   checkIfDateIsValid(store, date){
     let closedDate;
-    for(let day of store.closedDays){
-      closedDate = moment(day.day).format('YYYY-MM-DD')
-      if(closedDate == date.format('YYYY-MM-DD')){
-        return false;
+    if(store.closedDays){
+      for(let day of store.closedDays){
+        closedDate = moment(day.day).format('YYYY-MM-DD')
+        if(closedDate == date.format('YYYY-MM-DD')){
+          return false;
+        }
       }
     }
     return this.checkIfDateIsWithinStoreTime(store, date);
