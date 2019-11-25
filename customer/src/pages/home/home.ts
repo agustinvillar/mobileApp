@@ -13,7 +13,6 @@ import { CategoryProvider } from "../../providers/category/category";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { MapPage } from '../map/map';
 import { User } from "../../models/user";
-import { BookingInstance } from "../../models/BookingInstance";
 import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
@@ -205,7 +204,6 @@ export class HomePage {
     loading.dismiss();
     this.events.subscribe("loadedRestos", restos => {
       this.stores = restos;
-      console.log(restos);
       this.storesInList = this.stores;
       this.initializeItems(null);
       this.setFilteredItems();
@@ -247,9 +245,8 @@ export class HomePage {
     let subs = this.storeProvider.get(table.storeId).subscribe(store => {
       subs.unsubscribe();
       if (this.getIfOpen(store)) {
-        let result = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
         store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
-        if (result && store.distanceFromUser <= 4) {
+        if (store.distanceFromUser <= 4) {
           if (this.tableOpeningFamily != null) {
             let now = moment(time, 'YYYY-MM-DD HH:mm');
             let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
@@ -264,25 +261,22 @@ export class HomePage {
             tableOpening.openedAt = createdAt;
             tableOpening.orders = [];
             tableOpening.totalToPay = 0;
-            this.tableProvider.registerTableOpening(store, tableOpening)
-              .then((res) => {
-                this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
-              }).then((res) => {
-                this.nav.push(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
-              })
-              .catch((err) => {
-                console.log(err.message);
+              this.generalProvider.getServerTime().then(time => {
+                this.generalProvider.getServerIncremental().then(incremental => {
+                  this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental).then(suc => {
+                  },err => {
+                    Swal({
+                      type: 'warning',
+                      title: 'Error',
+                      text: 'No se ha podido abrir la mesa',
+                      showConfirmButton: true,
+                    });
+                  })
+                });
               });
           } else {
             this.nav.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
           }
-        } else if (!result) {
-          Swal({
-            type: 'warning',
-            title: '¡Cierra Pronto!',
-            text: 'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre.',
-            showConfirmButton: true,
-          });
         } else if (store.distanceFromUser >= 4) {
           Swal({
             type: 'warning',
@@ -294,7 +288,7 @@ export class HomePage {
       } else {
         Swal({
           type: 'warning',
-          title: '¡El resto esta cerrado!',
+          title: '¡El resto esta cerrado o por cerrar!',
           showConfirmButton: true,
         });
       }
@@ -491,7 +485,7 @@ export class HomePage {
     this.stores = this.storeProvider.getStoresFromMemory();
     this.storesInList = this.stores;
 
-    this.applyViewToRestosList(this.generalProvider.getCalculatedTime());
+   
     this.categoriesFiltered = new Array<NewCategory>();
     this.itemProvider.all(this.itemList).then(items => {
       this.itemList = items;
@@ -508,6 +502,7 @@ export class HomePage {
       this.categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
 
     });
+    this.applyViewToRestosList(this.generalProvider.getCalculatedTime());
     this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
     if (loading != undefined) {
       loading.dismiss();
@@ -559,38 +554,8 @@ export class HomePage {
     store.distanceFromUser = this.financial(distanceCalulated);
     // let storeLatLng = {lat: this.stores[key].lat, lng: this.stores[key].long};
     //bring favorites
-
-    this.calculateBookingHours(store);
   }
 
-  calculateBookingHours(store: Store) {
-    let timeIntervals = 0;
-    let hourDiference = moment.utc(moment(store.closes, "hh:mm").diff(moment(store.open, "hh:mm"))).format("HH:mm");
-    let hourDiferenceSplitted = hourDiference.split(":");
-    let myHash = {};
-    if (hourDiferenceSplitted[1] == "30") {
-      timeIntervals++;
-    }
-    timeIntervals = timeIntervals + Number(hourDiferenceSplitted[0]) * 2;
-
-    let tablesCapacity = [];
-    store.tables.forEach((value, key) => {
-      let foundedElements = tablesCapacity.find(e => e.tableCapacity === store.tables[key].capacity);
-      if (foundedElements != undefined) {
-        foundedElements.quantity++;
-        let newArray = tablesCapacity.filter(e => e.quantity === store.tables[key].capacity);
-        newArray.push(foundedElements);
-        tablesCapacity = newArray;
-      }
-      else {
-        let element: BookingInstance = {
-          tableCapacity: store.tables[key].capacity,
-          quantity: 1
-        };
-        tablesCapacity.push(element);
-      }
-    });
-  }
 
   distance(lat1, lon1, lat2, lon2) {
     let p = 0.017453292519943295;    // Math.PI / 180
@@ -761,15 +726,9 @@ export class HomePage {
   getIfOpen(store) {
     let time = this.generalProvider.getCalculatedTime();
     if (store.open24Hours) {
-      return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
+      return true;
     } else {
-      let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
-      // let firstShift = this.storeIsOpen(store.open, store.closes, store, time);
-      if (store.secondShift) {
-        return canIopen && (this.storeIsOpen(store.open, store.closes, store, time) || this.storeIsOpen(store.secondOpen, store.secondCloses, store, time));
-      } else {
-        return canIopen && this.storeIsOpen(store.open, store.closes, store, time);
-      }
+      return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
     }
   }
 

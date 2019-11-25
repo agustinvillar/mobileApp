@@ -53,6 +53,7 @@ import { NotificationProvider } from "../providers/notification/notification";
 import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
+import { AdminNotificationBadgesProvider } from '../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 
@@ -323,7 +324,8 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     SettingsProvider,
     ApiStoreProvider,
     GeneralProvider,
-    InAppBrowser
+    InAppBrowser,
+    AdminNotificationBadgesProvider,
     /* import services */
   ]
 })

@@ -3,6 +3,7 @@ import { StoreFeedback } from "./StoreFeedback";
 import { Table } from "./table";
 import { Extra } from "./extra";
 import { ClosedDay} from "./closedDay";
+import { Interval } from "./interval";
 
 export class Store {
   id?: string;
@@ -68,7 +69,8 @@ export class Store {
   canIopen?:boolean;
   softIntegration?:boolean;
   testingResto?:boolean;
-
+  intervalsArray?: Array<Interval>;
+  bookingQty?:number;
   constructor() {
   }
 }

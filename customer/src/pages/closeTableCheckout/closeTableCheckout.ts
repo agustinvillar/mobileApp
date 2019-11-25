@@ -215,7 +215,7 @@ export class CloseTableCheckoutPage {
     else {
       this.tableOpening.payMethod = this.payMethod;
     }
-
+      
     this.cartProvider.clearCart();
 
     if (this.promotionalCode != undefined) {
