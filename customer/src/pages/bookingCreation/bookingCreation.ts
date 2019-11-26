@@ -9,7 +9,6 @@ import { ModalController } from 'ionic-angular';
 import Swal from 'sweetalert2'
 import { Store } from '../../models/store';
 declare let swal: any;
-import * as firebase from 'firebase';
 import { StoreProvider } from '../../providers/store/store';
 import { HomePage } from '../home/home';
 import { AngularFirestore } from 'angularfire2/firestore';
@@ -18,6 +17,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { UserProvider } from '../../providers/user/user';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import * as Enums from '../../providers/enums';
 
 /*
  Generated class for the LoginPage page.
@@ -341,7 +341,7 @@ export class BookingCreationPage {
       this.generalProvider.getServerTime().then(t => {
         this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
           '', t).then((x) => {
-            this.adminNotificationBadgesProvider.addNotificationBooking(store.id, status)
+            this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
             loading.dismiss();
             Swal({
               type: 'success',
