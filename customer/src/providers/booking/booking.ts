@@ -9,7 +9,6 @@ import { Events, Tab } from 'ionic-angular';
 import firebase from 'firebase';
 import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
-import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 /*
  Generated class for the OrderProvider provider.
 
@@ -24,7 +23,7 @@ export class BookingProvider {
 
 
   constructor(public afs: AngularFirestore, private events: Events,
-    public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
+    public generalProvider: GeneralProvider) {
 
   }
 
@@ -131,8 +130,6 @@ export class BookingProvider {
         rating: store.rating
       },
       orders: orders
-    }).then(() => {
-      this.adminNotificationBadgesProvider.addNotificationBooking(store.id, status)
     });
   }
 
