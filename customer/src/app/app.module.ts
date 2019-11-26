@@ -1,7 +1,11 @@
+import { TokenizeCardPage } from './../pages/tokenizeCard/tokenizeCard';
+import { PayPage } from './../pages/pay/pay';
+import { InAppBrowser } from '@ionic-native/in-app-browser';
+import { CardsPage } from './../pages/cards/cards';
 import { MbscModule } from '@mobiscroll/angular';
 import { FormsModule } from '@angular/forms';
 import { NgModule } from '@angular/core';
-import { IonicApp, IonicModule} from 'ionic-angular';
+import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
@@ -128,6 +132,8 @@ export const firebaseConfig = {
   storageBucket: "comemosya.appspot.com",
   messagingSenderId: "713407117701"
 };
+export const API_URL = 'https://francisgerman.club/';
+export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
 
 @NgModule({
   declarations: [
@@ -189,7 +195,10 @@ export const firebaseConfig = {
     TableOpeningLandingPage,
     AdminBookingCreatorPage,
     ModalGuestsPage,
-    LandingPage
+    LandingPage,
+    CardsPage,
+    PayPage,
+    TokenizeCardPage
   ],
   imports: [
     HttpModule,
@@ -277,7 +286,10 @@ export const firebaseConfig = {
     ModalGuestsPage,
     LandingPage,
     IoslocationerrorPage,
-    LocationerrorPage
+    LocationerrorPage,
+    CardsPage,
+    PayPage,
+    TokenizeCardPage
   ],
   providers: [
     StatusBar,
@@ -312,6 +324,7 @@ export const firebaseConfig = {
     SettingsProvider,
     ApiStoreProvider,
     GeneralProvider,
+    InAppBrowser,
     AdminNotificationBadgesProvider,
     /* import services */
   ]

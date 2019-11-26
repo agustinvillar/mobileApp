@@ -11,6 +11,7 @@ import Swal from 'sweetalert2'
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { LandingPage } from '../landing/landing';
+import { CardsPage } from '../cards/cards';
 
 declare let swal: any;
 
@@ -28,11 +29,11 @@ declare let swal: any;
 export class SettingPage {
   user: User;
   payMethod: Array<string>;
-  settingsForm : FormGroup;
+  settingsForm: FormGroup;
 
 
   constructor(public nav: NavController, public userProvider: UserProvider, public loadingCtrl: LoadingController, public toastCtrl: ToastController,
-    public formBuilder: FormBuilder,public alertCtrl : AlertController, public menuCtrl: MenuController) {
+    public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController) {
 
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
@@ -56,7 +57,7 @@ export class SettingPage {
     this.settingsForm = formBuilder.group({});
   }
 
-  ionViewWillEnter(){
+  ionViewWillEnter() {
     this.menuCtrl.enable(false);
   }
   validateForm() {
@@ -82,11 +83,11 @@ export class SettingPage {
   }
 
 
-  addCreditCard(){
+  addCreditCard() {
     this.nav.push(CreditCardAddPage);
   }
 
-  save(){
+  save() {
     try {
       this.validateForm();
     } catch (error) {
@@ -99,21 +100,21 @@ export class SettingPage {
     Swal({
       title: '<strong>Cambios Guardados</strong>',
       type: 'info',
-      html:''+
-      '<div class="swalButtonContainer" style="margin-top: 1px; margin-left: -30px; margin-right: -30px;"><button id="btnKeepChanging" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'OK' + '</button>' +
-      '<div class="swalButtonContainer" style="margin-bottom: -20px;"><button id="btnAcceptChanges" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Inicio' + '</button>',
+      html: '' +
+        '<div class="swalButtonContainer" style="margin-top: 1px; margin-left: -30px; margin-right: -30px;"><button id="btnKeepChanging" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'OK' + '</button>' +
+        '<div class="swalButtonContainer" style="margin-bottom: -20px;"><button id="btnAcceptChanges" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Inicio' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
       customClass: 'customSwal',
     });
     this.userProvider.update(this.user).then(() => {
-    let btn = document.getElementById("btnAcceptChanges");
-    btn.addEventListener("click", (e:Event) => {
-      Swal.close();
+      let btn = document.getElementById("btnAcceptChanges");
+      btn.addEventListener("click", (e: Event) => {
+        Swal.close();
         this.nav.setRoot(LandingPage);
-    });
-    let btn2 = document.getElementById("btnKeepChanging");
-    btn2.addEventListener("click", (e:Event) => Swal.close());
+      });
+      let btn2 = document.getElementById("btnKeepChanging");
+      btn2.addEventListener("click", (e: Event) => Swal.close());
     })
   }
 
@@ -121,20 +122,20 @@ export class SettingPage {
     document.getElementById('avatar').click();
   }
 
-  seeMyReceipts(){
-   this.nav.push(ModalReceiptsPage);
+  seeMyReceipts() {
+    this.nav.push(ModalReceiptsPage);
   }
 
   uploadUserPhoto() {
     let storageRef = firebase.storage().ref();
     let file: File = (<HTMLInputElement>document.getElementById('avatar')).files[0];
     let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
-    if(!supported.some(t => t == file.type.trim().toLocaleLowerCase())){
+    if (!supported.some(t => t == file.type.trim().toLocaleLowerCase())) {
       Swal({
         type: 'error',
         title: 'Error',
-        html: 'La imagen sólo puede ser del tipo JPEG,  JPG o PNG' + 
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        html: 'La imagen sólo puede ser del tipo JPEG,  JPG o PNG' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
         showCancelButton: false,
         showConfirmButton: false,
       });
@@ -144,12 +145,15 @@ export class SettingPage {
       })
     }
 
-    for(let selectedFile of [(<HTMLInputElement>document.getElementById('avatar')).files[0]]) {
+    for (let selectedFile of [(<HTMLInputElement>document.getElementById('avatar')).files[0]]) {
       let path = `/images/${selectedFile.name}`;
       let iRef = storageRef.child(path);
-      iRef.put(selectedFile).then((snapshot) =>{
+      iRef.put(selectedFile).then((snapshot) => {
         this.user.photoUrl = snapshot.downloadURL;
       })
     }
- }
+  }
+  seeCards() {
+    this.nav.push(CardsPage);
+  }
 }

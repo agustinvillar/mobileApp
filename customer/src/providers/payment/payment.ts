@@ -5,8 +5,10 @@ import { User } from "../../models/user";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { GeneralProvider } from '../API/general/general';
+import { API_URL } from '../../app/app.module';
+import { PaymentReference } from '../../models/paymentReference';
 
 @Injectable()
 export class PaymentProvider {
@@ -105,19 +107,91 @@ export class PaymentProvider {
       });
     });
   }
-  async addCreditCard(status, card): Promise<number> {
-    //* Add credit card to backend.
-    return new Promise<number>(resolve => {
-      if (status != 200)
-        return resolve(500);
-      //! Url API backend.
-      this.http.post("https://localhost:5001/api/cards/", card)
-        .subscribe(res => {
-          return resolve(200);
-        },
-          error => {
-            return resolve(500);
-          });
-    })
+
+  saveCard(cardToken, email, userId) {
+    return new Promise((resolve, reject) => {
+      const body = { CardToken: cardToken, UserId: userId, Email: email };
+      const url = API_URL + 'api/Payments/SaveCard';
+      const options = {
+        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+      };
+      this.http.post(url, body, options).subscribe(response => {
+        return resolve(response);
+      }, error => {
+        if (error.status === 200) {
+          return resolve();
+        }
+        return reject(error);
+      })
+    });
+  }
+
+  getCards(email) {
+    return new Promise((resolve, reject) => {
+      const url = API_URL + 'api/Payments/GetCards';
+      this.http.get(url, { params: { email: email } }).subscribe(cards => {
+        return resolve(cards);
+      }, error => {
+        return reject(error);
+      });
+    });
+  }
+
+  deleteCard(cardId, email) {
+    return new Promise((resolve, reject) => {
+      const url = API_URL + 'api/Payments/DeleteCard';
+      this.http.delete(url, { params: { cardId: cardId, email: email } }).subscribe(response => {
+        return resolve();
+      }, error => {
+        if (error.status == 200)
+          return resolve();
+        return reject(error);
+      });
+    });
+  }
+  updateFirebaseIdPayment(firebaseId, paymentId) {
+    return new Promise((resolve, reject) => {
+      const url = API_URL + 'api/Payments/SetFirebaseId';
+      const body = {
+        FirebaseId: firebaseId,
+        PaymentId: paymentId
+      };
+      const options = {
+        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+      };
+      this.http.put(url, body, options).subscribe(response => {
+        return resolve();
+      }, error => {
+        if (error.status == 200)
+          return resolve();
+        return reject(error);
+      });
+    });
+  }
+
+  createPaymentReference() {
+    return new Promise<string>((resolve, reject) => {
+      const paymentReference: PaymentReference = { status: 'IN_PROCESS', paymentId: 0 };
+      this.afs.collection('paymentsReference').add(paymentReference).then((docRef) => {
+        return resolve(docRef.id);
+      }).catch(error => {
+        return reject(error);
+      });
+    });
+  }
+
+  payWithCash(email, amount, storeId, tipo) {
+    const url = API_URL + 'api/Payments/Cash';
+    const body = {
+      Email: email,
+      Amount: amount,
+      StoreId: storeId,
+      Tipo: tipo,
+      IsCreditCard: false
+    };
+    const options = {
+      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+    };
+    return this.http.post(url, body, options).toPromise();
   }
 }
