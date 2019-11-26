@@ -187,7 +187,6 @@ export class BookingCreationPage {
       let currentMonth = today.month() + 1;
       let nextMonth = currentMonth + 1;
       this._daysConfig = [];
-
       let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
       let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
       if (todayNum <= daysLength) {
@@ -247,6 +246,8 @@ export class BookingCreationPage {
     if (this.selectedDate == null) {
       this.bookingListFlag = false;
       this.hourText = "Seleccione un día para ver horarios";
+    }else if(!this.store.bookingQty || this.store.bookingQty==0){
+      this.hourText = "El restaurante no cupos para reserva"
     } else {
       let day = moment(this.selectedDate.string).format('YYYY-MM-DD');
       if(this.store.intervalsArray){
@@ -256,7 +257,8 @@ export class BookingCreationPage {
             this.bookingHours.push(int.hour);
           }
         }
-      }else{
+      }
+      if(!this.bookingHours ||  this.bookingHours.length == 0){
         this.hourText = "El restaurante no tiene horarios para reserva"
       }
       this.bookingListFlag = true;
