@@ -31,9 +31,6 @@ export class CommonCodeProvider {
 
   storeIsOpen(open, closes, store,time) {
     time = moment(time, 'YYYY-MM-DD HH:mm')
-    if (store.open24Hours) {
-      return true;
-    }
     return store.availability && this.checkIfDateIsValid(store, time);
   }
   
@@ -77,11 +74,9 @@ export class CommonCodeProvider {
   }
 
   checkIfDateIsValid(store, date){
-    let closedDate;
-    if(store.closedDays){
-      for(let day of store.closedDays){
-        closedDate = moment(day.day).format('YYYY-MM-DD')
-        if(closedDate == date.format('YYYY-MM-DD')){
+    if (store.closedDays && store.closedDays.length != 0) {
+      for (let mom of store.closedDays) {
+        if (date.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
           return false;
         }
       }

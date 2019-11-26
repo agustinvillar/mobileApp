@@ -419,8 +419,6 @@ export class HomePage {
     });
   }
 
-
-
   sign(precio: number) {
     precio = precio ? precio : 0;
     var sign: string;
@@ -484,8 +482,6 @@ export class HomePage {
   initializeItems(loading) {
     this.stores = this.storeProvider.getStoresFromMemory();
     this.storesInList = this.stores;
-
-   
     this.categoriesFiltered = new Array<NewCategory>();
     this.itemProvider.all(this.itemList).then(items => {
       this.itemList = items;
@@ -496,6 +492,7 @@ export class HomePage {
     this.stores.forEach((value, key) => {
       // TODO limit by 6 cats
       this.loadValuesForStore(this.stores[key]);
+    
       if (this.user.favorites != undefined && this.user.favorites.length > 0) {
         this.stores[key].isFav = this.user.favorites.includes(value.id);
       }
@@ -537,9 +534,8 @@ export class HomePage {
   }
 
   loadClosedOpenStatusForRestos() {
-    this.stores = this.storeProvider.getStoresFromMemory();
-    this.stores.forEach((value, key) => {
-      this.stores[key].canIopen = this.getIfOpen(this.stores[key]);
+    this.storesInList.forEach((store) => {
+      store.canIopen = this.getIfOpen(store);
     });
   }
 
@@ -725,11 +721,7 @@ export class HomePage {
 
   getIfOpen(store) {
     let time = this.generalProvider.getCalculatedTime();
-    if (store.open24Hours) {
-      return true;
-    } else {
-      return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
-    }
+    return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
   }
 
   onlyAvailable() {

@@ -43,36 +43,14 @@ export class StoreProvider {
         } else {
           this.allStores = res.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && !s.testingResto);
         }
-        this.generalProvider.getServerTime().then(time => {
-          this.allStores.forEach((value, key) => {
-            this.allStores[key].canIopen = this.getIfOpen(this.allStores[key], time);
-          });
-          this.events.publish("loadedRestos");
-        });
+        this.events.publish("loadedRestos");
         this.subscribeToLastUpdated().subscribe(snapshot => {
           let restoToAdd = snapshot[0];
           this.addUpdateStoreToMemory(restoToAdd);
-          this.generalProvider.getServerTime().then(time => {
-            restoToAdd.canIopen = this.getIfOpen(restoToAdd, time);
-            this.events.publish("restoLastUpdate", restoToAdd);
-          });
+          this.events.publish("restoLastUpdate", restoToAdd);
         });
       });
     });
-  }
-
-  getIfOpen(store, time) {
-    if (store.open24Hours) {
-      return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
-    } else {
-      let canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(store, moment(time, 'YYYY-MM-DD HH:mm'));;
-      // let firstShift = this.commonCodeProvider.storeIsOpen(store.open, store.secondCloses, store, time);
-      if (store.secondShift) {
-        return canIopen && (this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time) || this.commonCodeProvider.storeIsOpen(store.secondOpen, store.secondCloses, store, time));
-      } else {
-        return canIopen && this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
-      }
-    }
   }
 
   setCurrentStore(store: Store) {

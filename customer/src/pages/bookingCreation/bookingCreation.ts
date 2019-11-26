@@ -17,6 +17,7 @@ import { ClosedDay } from '../../models/closedDay';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { UserProvider } from '../../providers/user/user';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 
 /*
  Generated class for the LoginPage page.
@@ -59,7 +60,7 @@ export class BookingCreationPage {
     public bookingsProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, private events: Events,
     public platform: Platform, private generalProvider: GeneralProvider,
-    public settingsProvider: SettingsProvider, public userProvider: UserProvider) {
+    public settingsProvider: SettingsProvider, public userProvider: UserProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
 
     this.store = this.navParams.get('store');
     console.log("the store is", this.store);
@@ -340,6 +341,7 @@ export class BookingCreationPage {
       this.generalProvider.getServerTime().then(t => {
         this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
           '', t).then((x) => {
+            this.adminNotificationBadgesProvider.addNotificationBooking(store.id, status)
             loading.dismiss();
             Swal({
               type: 'success',
