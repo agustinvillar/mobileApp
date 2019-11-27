@@ -68,6 +68,6 @@ export class CheckoutLandingPage {
   }
 
   closeTable(){
-    this.nav.setRoot(TableOpeningLandingPage, {store: this.store, tableOpening: this.tableOpening});
+    this.nav.push(TableOpeningLandingPage, {store: this.store, tableOpening: this.tableOpening});
   }
 }

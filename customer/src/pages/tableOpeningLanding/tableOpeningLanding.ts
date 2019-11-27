@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Events, LoadingController } from 'ionic-angular';
+import { NavController, AlertController, NavParams, Events, LoadingController, MenuController, Platform } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CartPage } from "../cart/cart";
 import { CategoriesPage } from "../categories/categories";
@@ -55,9 +55,12 @@ export class TableOpeningLandingPage {
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events,
-    public storeProvider: StoreProvider, public toastCtrl: ToastController
-    , public loadingCtrl: LoadingController, public bookingProvider: BookingProvider,public logProvider:LogProvider) {
+    public storeProvider: StoreProvider, public toastCtrl: ToastController,
+    public logProvider:LogProvider, public loadingCtrl: LoadingController, public bookingProvider: BookingProvider, public menuCtrl: MenuController,
+    public platform: Platform) {
 
+
+      this.menuCtrl.enable(false);
     this.tableOpened = this.navParasm.get('tableOpening');
     this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
     ;
@@ -80,14 +83,19 @@ export class TableOpeningLandingPage {
     if (this.tableOpeningFamily && this.tableOpeningFamily != null) {
       this.evaluateTableFamilyAndSubscribeOrders();
     } else {
-      this.nav.setRoot(HomePage);
+      this.nav.push(HomePage);
     }
     let subs=this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe( st => {
       subs.unsubscribe();
       this.store = st;
     })
   }
+  ionViewWillEnter(){
+    this.platform.registerBackButtonAction(() =>{
 
+    })
+    this.menuCtrl.enable(false);
+  }
   evaluateTableFamilyAndSubscribeOrders() {
     this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
       if (!tf.closed) {
@@ -124,6 +132,11 @@ export class TableOpeningLandingPage {
   mozo() {
     this.tableProvider.askForWaiter(this.tableOpeningFamily);
     this.storeProvider.updateTableNotification(this.store, this.tableOpeningFamily.tableNumberId);
+    this.platform.registerBackButtonAction(() =>{
+      Swal.close(() =>{
+        this.platform.registerBackButtonAction(() => {})
+      })
+    })
     Swal({
       title: 'Solicitud de Mozo',
       type: 'info',
@@ -148,13 +161,13 @@ export class TableOpeningLandingPage {
   }
 
   closeTable() {
-
     this.countNotServed = 0;
     this.countTotalOrders = 0;
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
     this.tableProvider.getCurrentTableOpeningById(this.tableOpened.id).take(1).subscribe(to => {
+      to.id = this.tableOpened.id
       this.tableOpened = to;
       this.checkIfPendingOrders(this.tableOpened);
       this.events.subscribe("loadedOrdersReadyToClose", () => {
@@ -214,6 +227,11 @@ export class TableOpeningLandingPage {
   }
 
   presentCloseTableQuestionSwal() {
+    this.platform.registerBackButtonAction(() =>{
+      Swal.close(() =>{
+        this.platform.registerBackButtonAction(() =>{})
+      })
+    })
     Swal({
       type: 'question',
       title: 'Cierre de Mesa',
@@ -228,10 +246,7 @@ export class TableOpeningLandingPage {
     }).then((result) => {
       if (result.value) {
         this.cancelPendingOrders();
-        if(this.store.softIntegration){
-          this.cancelIntervalsForOpening();
-        }
-        this.nav.setRoot(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
+        this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
       }
     });
   }
@@ -250,6 +265,11 @@ export class TableOpeningLandingPage {
   }
 
   presentNoConsumptionSwal(orders) {
+    this.platform.registerBackButtonAction(() =>{
+      Swal.close(() =>{
+        this.platform.registerBackButtonAction(() =>{})
+      });
+    })
     Swal({
       type: 'question',
       title: 'Cierre de Mesa',
@@ -299,10 +319,7 @@ export class TableOpeningLandingPage {
         if (orders) {
           this.cancelPendingOrders();
         }
-        if(this.store.softIntegration){
-          this.cancelIntervalsForOpening();
-        }
-        this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })
+        this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })
       })
       .catch((err) => {
         this.logProvider.addError({
@@ -313,24 +330,5 @@ export class TableOpeningLandingPage {
           object:null,
         });
       });
-  }
-
-  cancelIntervalsForOpening() {
-    let date = moment();
-    let day = date.date();
-    let month = date.month()+1;
-    this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, this.tableOpened.tableCapacity).then(cal => {
-      this.bookingProvider.getNextDayCalendar(cal[0]).then(cal2 => {
-        if (this.bookingProvider.getIfTimeFits(this.store, moment(this.tableOpened.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"), cal[0], cal2[0],false,false)) {
-          if (this.bookingProvider.getTimeFitsSplit()){
-            let miss = this.bookingProvider.getMissing();
-            this.bookingProvider.bookingTransactionSingle(this.store,moment(this.tableOpened.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"),cal[0].id, cal[0], cal2[0],false,false);
-            this.bookingProvider.bookingTransactionSingle(this.store, moment(this.tableOpened.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"),cal2[0].id, cal[0], cal2[0],miss,false);
-          }else{
-            this.bookingProvider.bookingTransactionSingle(this.store, moment(this.tableOpened.openedAt, 'DD-MM-YYYY HH:mm').format("HH:mm"),cal[0].id, cal[0], false,false,false);
-          }
-        }
-      });
-    });
   }
 }

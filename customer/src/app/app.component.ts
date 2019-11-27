@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController, IonicApp } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController, Menu, Nav } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -15,7 +15,7 @@ declare let swal: any;
 
 // import provider
 import { UserProvider } from "../providers/user/user";
-import { BehaviorSubject } from "rxjs/Rx";
+import { BehaviorSubject, Subscription } from "rxjs/Rx";
 import { MessagingProvider } from "../providers/messagingProvider";
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
 
@@ -34,7 +34,6 @@ import { NotificationProvider } from '../providers/notification/notification';
 
 import * as firebase from 'firebase';
 import { timeInterval } from 'rxjs/operator/timeInterval';
-
 import { FirebaseDatabase } from '@firebase/database-types';
 import { providerDef } from '@angular/core/src/view';
 import { AngularFireAuth } from 'angularfire2/auth';
@@ -52,15 +51,16 @@ import { SplashPage } from '../pages/splash/splash';
 import { Geolocation } from '@ionic-native/geolocation';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic } from 'ionic-native';
-import { OpenNativeSettings } from '@ionic-native/open-native-settings/ngx';
 import { LogProvider } from '../providers/log/log';
+import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 
 // end import pages
 
 @Component({
   templateUrl: './app.html',
   queries: {
-    nav: new ViewChild('content')
+    nav: new ViewChild('content'),
+    navCtrl: new ViewChild(Nav)
   }
 })
 export class MyApp {
@@ -68,17 +68,21 @@ export class MyApp {
   user: any;
   showSplash = true;
   nav: any;
+  navCtrl: any;
   notiSubcriber: any;
   isShowing: boolean;
   public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
   private connectionToast: Toast;
   private subscribedToNetworkStatus: boolean = false;
   firstLoad: boolean;
+  firstLoadCheck:boolean;
   prevOrder: any;
   isLoggedIn: boolean;
   serverStatus: boolean;
   tableOpeningFamily: TableOpeningFamily;
   lastExecutedNotification:number;
+  userSubscription: Subscription;
+  currentTableSubscription: Subscription;
 
   public pages = [
     {
@@ -135,9 +139,10 @@ export class MyApp {
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, 
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController,public diagnostic: Diagnostic, public openNativeSettings: OpenNativeSettings,
+    public modalCtrl: ModalController,public diagnostic: Diagnostic,
     public logProvider: LogProvider) {
     platform.ready().then(() => {
+      this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
       statusBar.styleDefault();
       let splash = modalCtrl.create(SplashPage);
@@ -145,14 +150,17 @@ export class MyApp {
       // check for auth status
       this.isShowing = false;
       this.firstLoad = true;
+      this.firstLoadCheck = true;
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
           // set provider init data
           this.userProvider.initProviders(authData);
-          this.userProvider.getCurrent().subscribe(user => {
+          this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
             if (user) {
               // set current user
+              this.settingsProvider.setTestingEnvironment(user.testingUser);
+              this.events.publish("gotTestingQuestion");
               this.geolocation.getCurrentPosition().then((resp) => {
                 user.lat = resp.coords.latitude;
                 user.long = resp.coords.longitude;
@@ -165,115 +173,15 @@ export class MyApp {
                   object:null,
                 });
               });
-              let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
-            if(isAuthorized == false){
-              Swal({
-                type: 'info',
-                title: 'Activar Localizacion',
-                html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.'+
-                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Activar Ubicación' + '</button>' +
-                '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancel' + '</button><br></div>',
-                showCancelButton: false,
-                showConfirmButton: false,
-                allowOutsideClick: false,
-              });
-              let btn = document.getElementById("btnGiveOptionsOk");
-              if(this.openNativeSettings){
-             
-              }
-              btn.addEventListener("click", (e:Event) => {
-                this.openNativeSettings.open("application_details").then(res =>{
-               
-                },function(){
-                  this.logProvider.addError({
-                    error:"failed to open native settings",
-                    userId:user.id,
-                    page:"app components",
-                    function:"constructor 187",
-                    object:null,
-                  });
-                });
-                Swal.close();
-              });
-              let btn2 = document.getElementById("btnGiveOptionsCancel");
-              btn2.addEventListener("click", (e:Event) => {
-                this.nav.setRoot(LocationerrorPage);
-                Swal.close();
-              });
-            }
-            else{
-              Swal.close();
-            } 
-          }
-              let errorcallBack = (e) => console.log('error',e);
-              Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack=>{
-                this.logProvider.addError({
-                  error:errorcallBack,
-                  userId:this.user.id,
-                  page:"app components",
-                  function:"constructor L209",
-                  object:null,
-                });
-              });
-              platform.resume.subscribe(()=>{
-                let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
-                if(isAuthorized == false){
-                  Swal({
-                    type: 'info',
-                    title: 'Activar Localizacion',
-                    html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.'+
-                    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Activar Ubicación' + '</button>' +
-                    '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancel' + '</button><br></div>',
-                    showCancelButton: false,
-                    showConfirmButton: false,
-                    allowOutsideClick: false,
-                  });
-                  let btn = document.getElementById("btnGiveOptionsOk");
-                  if(this.openNativeSettings){
-                  }
-                  btn.addEventListener("click", (e:Event) => {
-                    this.openNativeSettings.open("application_details").then(res =>{
-                    },function(){
-                      this.logProvider.addError({
-                        error:"failed to open native settings",
-                        userId:user.id,
-                        page:"app components",
-                        function:"constructor 231",
-                        object:null,
-                      });
-                    });
-                    Swal.close();
-                  });
-                  let btn2 = document.getElementById("btnGiveOptionsCancel");
-                  btn2.addEventListener("click", (e:Event) => {
-                    this.nav.setRoot(LocationerrorPage);
-                    Swal.close();
-                  });
-                }
-                else{
-                  Swal.close();
-                }
-               }
-                  let errorcallBack = (e) => console.log('error',e);
-                  Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack=>{
-                    this.logProvider.addError({
-                      error:errorcallBack,
-                      userId:this.user.id,
-                      page:"app components",
-                      function:"constructor L258",
-                      object:null,
-                    });
-                  });
-              });
-
+              this.checkLocationPermission();
+              this.checkDatabase();
               if(this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession){
+                console.log("doing the logout")
                 this.logout();
               }
-
               this.userProvider.setCurrentUser(user);
 
               this.menuCtrl.swipeEnable(!user.morose);
-              if (!this.userProvider.isLoggedIn()) {
                 try {
                   this.msgService.initializeFirebase(user.id);
                 } catch (error) {
@@ -289,21 +197,37 @@ export class MyApp {
                   if(this.firstLoad){
                     this.userProvider.registerCurrentSession();
                     this.firstLoad = false;
-                  }
-                  this.user = user;
-                  user.emailVerified = true;
-                  // this.userProvider.update(user);
-                  this.userProvider.setLoggedIn();
-                  this.userProvider.setCurrentUser(user);
-                  if(user.morose){
-                    this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
                   }else{
-                    this.checkTableOpeningFamily();
-                    this.nav.setRoot(LandingPage);
-                    this.checkDatabase();
+                    if(user.morose || (user.bookingDebt && user.bookingDebt.length>0)){
+                      // if(user.morose){
+                      //   this.nav.setRoot(CloseTableCheckoutPage, {morose: user.debt});
+                      // }else{
+                      //   this.nav.setRoot(CloseTableCheckoutPage, {bookDebt: user.bookingDebt});
+                      // }
+                      this.user = user;
+                      user.emailVerified = true;
+                      // this.userProvider.update(user);
+                      this.userProvider.setLoggedIn();
+                      this.userProvider.setCurrentUser(user);
+                      if(this.firstLoadCheck ){
+                        this.checkTableOpeningFamily();
+                        this.firstLoadCheck  = false;
+                      }
+                    }else{
+                      this.user = user;
+                      user.emailVerified = true;
+                      // this.userProvider.update(user);
+                      this.userProvider.setLoggedIn();
+                      this.userProvider.setCurrentUser(user);
+                      if(this.firstLoadCheck ){
+                        this.checkTableOpeningFamily();
+                        this.firstLoadCheck  = false;
+                      }
+                    }
                   }
                 }
                 else {
+                  console.log("doing the logout")
                   Swal({
                     type: 'error',
                     title: 'Su usuario no ha sido verificado, por favor revise su mail.',
@@ -311,29 +235,24 @@ export class MyApp {
                     confirmButtonColor: '#4abdac',
                     confirmButtonText: 'Ok',
                   });
+                  console.log("doing the logout")
                   this.logout();
                 }
-              }else{
-                if(this.firstLoad){
-                  this.userProvider.registerCurrentSession();
-                  this.firstLoad = false;
-                }
-                if(user.morose){
-                  this.nav.push(CloseTableCheckoutPage, {morose: user.debt});
-                }
-                this.checkTableOpeningFamily();
-                this.user = user;
-                this.userProvider.setLoggedIn();
-                this.userProvider.setCurrentUser(user);
-                this.nav.setRoot(LandingPage);
-                this.firstLoad = false;
-              }
               if (user.notificationsEnabled) {
-                this.subNoti();
+                 this.subNoti();
               } else {
                 this.unSubNoti();
               }
             } else {
+              console.log("doing the logout")
+              Swal({
+                type: 'error',
+                title: 'No existe el usuario.',
+                showConfirmButton: true,
+                confirmButtonColor: '#4abdac',
+                confirmButtonText: 'Ok',
+              });
+              console.log("doing the logout")
               this.logout();
               this.nav.setRoot(LoginPage);
             }
@@ -352,18 +271,167 @@ export class MyApp {
       this.user = userphoto
     });
   }
+
+  menuClosed(){
+    this.events.publish('menu:closed', '');
+  }
+  menuOpened(){
+    this.events.publish('menu:opened', '');
+  }
+
   ionViewWillEnter() {
     this.menuCtrl.swipeEnable(true);
   }
+  ionViewDidEnter(){
+    let menu = this.menuCtrl.get('myMenu')
+    menu.swipeEnable(true);
+   }
+  checkLocationPermission(){
+    if(this.platform.is('android') || this.platform.is('ios')){
+      let errorcallBack = (e) => console.log('error',e);
+      let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
+      if(isAuthorized == false && this.platform.is('android')){
+        if(this.user){
+          Swal({
+            type: 'info',
+            title: 'Activar Localizacion',
+            html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.'+
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Activar Ubicación' + '</button>' +
+            '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancel' + '</button><br></div>',
+            showCancelButton: false,
+            showConfirmButton: false,
+            allowOutsideClick: false,
+          });
+          let btn = document.getElementById("btnGiveOptionsOk");
+          btn.addEventListener("click", (e:Event) => {
+              Diagnostic.requestLocationAuthorization();
+            Swal.close();
+          });
+          let btn2 = document.getElementById("btnGiveOptionsCancel");
+          btn2.addEventListener("click", (e:Event) => {
+            if(this.user){
+              this.nav.setRoot(LocationerrorPage);
+            }
+            Swal.close();
+          });
+        }
+        if(!this.user){
+          this.nav.setRoot(LoginPage);
+        }
+      }
+      if(isAuthorized){
+        Swal.close();
+      }
+      if(isAuthorized == false && this.platform.is('ios')){
+        if(this.user){
+          Swal({
+            type: 'info',
+            title: 'Activar Localizacion',
+            html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.'+
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Ok' + '</button>',
+            showCancelButton: false,
+            showConfirmButton: false,
+            allowOutsideClick: false,
+          });
+          let btn = document.getElementById("btnGiveOptionsOk");
+          btn.addEventListener("click", (e:Event) => {
+            if(this.user){
+              this.nav.setRoot(IoslocationerrorPage);
+            }
+            Swal.close();
+          });
+        }
+        if(!this.user){
+          this.nav.setRoot(LoginPage);
+        }
+      }
+      if(isAuthorized){
+        Swal.close();
+      } 
+    }
+        Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+        this.platform.resume.subscribe(()=>{
+          let errorcallBack = (e) => console.log('error',e);
+          let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
+          if(isAuthorized == false && this.platform.is('android')){
+            if(this.user){
+              Swal({
+                type: 'info',
+                title: 'Activar Localizacion',
+                html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc. Si se encuentra en iOS debe hacerlo manualmente desde configuracion!'+
+                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Activar Ubicación' + '</button>' +
+                '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancel' + '</button><br></div>',
+                showCancelButton: false,
+                showConfirmButton: false,
+                allowOutsideClick: false,
+              });
+              let btn = document.getElementById("btnGiveOptionsOk");
+              btn.addEventListener("click", (e:Event) => {
+                  Diagnostic.requestLocationAuthorization();
+              });
+              let btn2 = document.getElementById("btnGiveOptionsCancel");
+              btn2.addEventListener("click", (e:Event) => {
+                if(this.user){
+                  this.nav.setRoot(LocationerrorPage);
+                }
+                Swal.close();
+              });
+            }
+            if(!this.user){
+              this.nav.setRoot(LoginPage);
+            }
+          }
+          if(isAuthorized){
+            Swal.close();
+          }
+          if(isAuthorized == false && this.platform.is('ios')){
+            if(this.user){
+              Swal({
+                type: 'info',
+                title: 'Activar Localizacion',
+                html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.'+
+                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Ok' + '</button>',
+                showCancelButton: false,
+                showConfirmButton: false,
+                allowOutsideClick: false,
+              });
+              let btn = document.getElementById("btnGiveOptionsOk");
+              btn.addEventListener("click", (e:Event) => {
+                if(this.user){
+                  this.nav.setRoot(IoslocationerrorPage);
+                }
+                Swal.close();
+              });
+            }
+            if(!this.user){
+              this.nav.setRoot(LoginPage);
+            }
+            }
 
+          if(isAuthorized){
+            Swal.close();
+          }
+         }
+            Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+        });
+    }
+  }
   checkTableOpeningFamily() {
     if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
       this.tableProvider.getTableFamilyFromId(this.user.currentFamilyOpened).take(1).subscribe(tf => {
+        this.tableProvider.setCurrentTableOpeningFamily(tf);
+        this.tableProvider.getThisUsersTableOpeningInFamily();
         this.tableProvider.setId(this.user.currentFamilyOpened);
-        this.setTableFamilyAndRedirect(tf);
+        this.events.subscribe('FoundCurrentTableOpening', () => {
+          this.setTableFamilyAndRedirect(tf);
+        });
       });
+    }else{
+      this.nav.setRoot(LandingPage);
     }
       this.events.subscribe('FoundTableFamily', (tableFamily) => {
+        this.user.currentFamilyOpened = tableFamily.id;
+        this.userProvider.updateTableOpened(this.user);
         this.setTableFamilyAndRedirect(tableFamily);
       });
   }
@@ -372,23 +440,23 @@ export class MyApp {
     if (tableFamily && tableFamily != null) {
       this.tableOpeningFamily = tableFamily;
       if (!this.tableOpeningFamily.closed) {
-        this.tableProvider.setCurrentTableOpeningFamily(tableFamily);
-        this.tableProvider.getThisUsersTableOpeningInFamily();
-        this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
+          let openedTable = this.tableProvider.getCurrentTableOpening();
           if (openedTable != undefined && openedTable != null) {
-            this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
-              if (tf.closed) {
+            this.currentTableSubscription = this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
+              console.log("sub counter");
+              if (tf.closed || openedTable.closed) {
+                this.currentTableSubscription.unsubscribe();
                 let subs= this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe( st => {
                   subs.unsubscribe();
                   let store = st;
-                  this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                  this.nav.push(CloseTablePage, { store: store, tableOpening: null, consumption: false })
                 })
               }
             });
-            this.events.unsubscribe('FoundCurrentTableOpening');
-            this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
+            this.nav.push(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
           }
-        });
+      }else{
+        this.nav.setRoot(LandingPage);
       }
     } else {
       this.nav.setRoot(LandingPage);
@@ -400,6 +468,7 @@ export class MyApp {
       this.serverStatus = serverstatus;
       if (serverstatus == false) {
         this.isLoggedIn = false;
+        console.log("doing the logout")
         this.userProvider.logout();
         this.nav.push(LoginPage);
         this.databaseError();
@@ -528,21 +597,25 @@ export class MyApp {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
     if(!(page.title=="Inicio" && this.tableProvider.getCurrentTableOpeningFamily())){
-      this.nav.setRoot(page.component);
+      this.nav.push(page.component);
     }else{
       this.checkTableOpeningFamily();
     }
   }
 
   viewAccount() {
-    this.nav.setRoot(SettingPage);
+    this.nav.push(SettingPage);
   }
 
   // logout
   logout() {
+    console.log("doing the logout wiwiwiwiw")
     this.userProvider.logout().then(() => {
+      this.events.unsubscribe('FoundTableFamily');
       this.user = null;
       this.firstLoad = true;
+      this.firstLoadCheck = true;
+      this.userSubscription.unsubscribe();
       this.unSubNoti();
     });
   }
@@ -553,11 +626,11 @@ export class MyApp {
     this.notiSubcriber = this.notificationUserProvider.getCurrent().subscribe(n => {
       let msg = "";
       let order = n.order;
-      if (order != undefined && !this.firstLoad && !(this.prevOrder && (this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status))) {
-        if (order.status == "servido") {
+      if (order != undefined && !this.firstLoad && !(this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status)) {
+        if (order.status == "pronto") {
           msg = "¡Tu pedido está pronto!!"
-        } else if (order.status == "preparando") {
-          msg = "¡Tu pedido está siendo preparado!"
+        } else if (order.status == "aceptado") {
+          msg = "¡Tu pedido ha sido aceptado!"
         } else if (order.status == "cancelado") {
           msg = "Tu pedido ha sido cancelado por el restaurante"
         }

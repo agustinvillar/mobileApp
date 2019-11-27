@@ -1,3 +1,7 @@
+import { TokenizeCardPage } from './../pages/tokenizeCard/tokenizeCard';
+import { PayPage } from './../pages/pay/pay';
+import { InAppBrowser } from '@ionic-native/in-app-browser';
+import { CardsPage } from './../pages/cards/cards';
 import { MbscModule } from '@mobiscroll/angular';
 import { FormsModule } from '@angular/forms';
 import { NgModule } from '@angular/core';
@@ -7,8 +11,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
-import { Diagnostic } from '@ionic-native/diagnostic';
-import { OpenNativeSettings } from '@ionic-native/open-native-settings';
+import { Diagnostic } from 'ionic-native';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
@@ -50,6 +53,7 @@ import { NotificationProvider } from "../providers/notification/notification";
 import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
+import { AdminNotificationBadgesProvider } from '../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 
@@ -113,6 +117,9 @@ import { NetworkunavailablePage } from '../pages/networkunavailable/networkunava
 import { LandingPage } from '../pages/landing/landing';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { LogProvider } from '../providers/log/log';
+import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
+import { ModalqrPage } from '../pages/modalqr/modalqr';
+import { GeneralProvider } from '../providers/API/general/general';
 
 
 // end import pages
@@ -126,12 +133,15 @@ export const firebaseConfig = {
   storageBucket: "comemosya.appspot.com",
   messagingSenderId: "713407117701"
 };
+export const API_URL = 'https://francisgerman.club/';
+export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
 
 @NgModule({
   declarations: [
     MyApp,
     AboutPage,
     AboutTAPage,
+    ModalqrPage,
     AddressPage,
     CartPage,
     ModalOrderPage,
@@ -154,12 +164,13 @@ export const firebaseConfig = {
     CheckoutTAPage,
     CreditCardAddPage,
     FiltersPage,
-    LocationerrorPage,
     FavoritePage,
     MapPage,
     HomePage,
     HelpPage,
     PromotionmodalPage,
+    LocationerrorPage,
+    IoslocationerrorPage,
     HelpTakeAwayPage,
     HelpEatOnArrival,
     HomeSelectorPage,
@@ -185,7 +196,10 @@ export const firebaseConfig = {
     TableOpeningLandingPage,
     AdminBookingCreatorPage,
     ModalGuestsPage,
-    LandingPage
+    LandingPage,
+    CardsPage,
+    PayPage,
+    TokenizeCardPage
   ],
   imports: [
     HttpModule,
@@ -197,7 +211,7 @@ export const firebaseConfig = {
       backButtonText: '',
       backButtonIcon: 'ios-arrow-back',
       iconMode: 'md',
-      swipeBackEnabled: true
+      swipeBackEnabled: false
     }),
     AngularFireModule.initializeApp(firebaseConfig),
     SweetAlert2Module.forRoot(),
@@ -219,10 +233,10 @@ export const firebaseConfig = {
     AboutPage,
     ModalOrderPage,
     AboutTAPage,
+    ModalqrPage,
     NetworkunavailablePage,
     AddressPage,
     CartPage,
-    LocationerrorPage,
     SelectBookingPage,
     BookingOpeningPage,
     BookingCreationPage,
@@ -271,10 +285,16 @@ export const firebaseConfig = {
     ModalReceiptDetailsPage,
     AdminBookingCreatorPage,
     ModalGuestsPage,
-    LandingPage
+    LandingPage,
+    IoslocationerrorPage,
+    LocationerrorPage,
+    CardsPage,
+    PayPage,
+    TokenizeCardPage
   ],
   providers: [
     StatusBar,
+    Diagnostic,
     SplashScreen,
     Network,
     NewCategoryProvider,
@@ -305,6 +325,9 @@ export const firebaseConfig = {
     SettingsProvider,
     ApiStoreProvider,
     LogProvider,
+    GeneralProvider,
+    InAppBrowser,
+    AdminNotificationBadgesProvider,
     /* import services */
   ]
 })

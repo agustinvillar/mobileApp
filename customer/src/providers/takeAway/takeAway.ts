@@ -7,6 +7,7 @@ import { StoreProvider } from "../store/store";
 import moment from 'moment';
 import { User } from '../../models/user';
 import * as Enums from '../enums';
+import { GeneralProvider } from '../API/general/general';
 
 @Injectable()
 export class TakeAwayOpeningProvider {
@@ -16,7 +17,7 @@ export class TakeAwayOpeningProvider {
   private takeAwayOpeningCollection: AngularFirestoreCollection<TakeAwayOpening>;
 
 
-  constructor(public afs: AngularFirestore,public storeProvider: StoreProvider) {
+  constructor(public afs: AngularFirestore, public storeProvider: StoreProvider, private generalProvider: GeneralProvider) {
 
   }
 
@@ -26,60 +27,36 @@ export class TakeAwayOpeningProvider {
     this.takeAwayOpeningCollection = this.afs.collection<TakeAwayOpening>('takeAwayOpenings',
       ref => ref.where('userId', '==', this.userId));
   }
-  destroy(){
+  destroy() {
     this.userId = "";
     this.takeAwayOpeningCollection = null;
   }
 
-  getUserId(){
+  getUserId() {
     return this.userId;
   }
 
-  // setCurrentTableOpening(tableOpening: TableOpening){
-  //   this.currentTableOpening = tableOpening;
-  // }
-
-// //TODO: ESTO HAY QUE CORREGIRLO URGENTE. HAY QUE NOTIFICAR A LA APP ADMIN Y MANDARLE EL NUMERO DE MESA A ABRIR!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-//   setTableinUse(store: Store, tableNumber: number){
-//   console.log("voy a ocupar mesa ", store, tableNumber);
-//     store.tables[tableNumber-1].isBusy = true;
-//     this.afs.doc('stores/' + store.id).update(store).
-//       then((x) => this.storeProvider.setStoreAvailabilityFromTable(store));
-//   }
-//
-//   getCurrentTableOpening(){
-//     return this.currentTableOpening;
-//   }
-//
-//   setTableFree(store: Store, tableNumber: number){
-//     console.log("Liberar mesa ", store, tableNumber);
-//     store.tables[tableNumber-1].isBusy = false;
-//     this.afs.doc('stores/' + store.id).update(store).
-//       then((x) => this.storeProvider.setStoreAvailabilityFromTable(store));
-//   }
-
   //create new booking
-  registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening) {
+  registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening, time) {
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
-     return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
-    .then(docRef => {
-    let now = moment();
-    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-    takeAwayOpening.createdAt = createdAt;
-    takeAwayOpening.id = docRef.id;
-    data = JSON.parse(JSON.stringify(takeAwayOpening));
-    this.afs.doc('takeAwayOpenings/' + docRef.id).update(data);
-    });
-
+    return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
+      .then(docRef => {
+          let now = moment(time, 'YYYY-MM-DD HH:mm');
+          let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+          takeAwayOpening.createdAt = createdAt;
+          takeAwayOpening.id = docRef.id;
+          data = JSON.parse(JSON.stringify(takeAwayOpening));
+          this.afs.doc('takeAwayOpenings/' + docRef.id).update(data);
+        });
     // return takeAwayOpening;
   }
 
-  allTheOpenings(){
+  allTheOpenings() {
     return this.takeAwayOpeningCollection.snapshotChanges().map(actions => {
-      return actions.map(a =>  {
+      return actions.map(a => {
         const data = a.payload.doc.data() as TakeAwayOpening;
         const id = a.payload.doc.id;
-        return {id, ...data};
+        return { id, ...data };
       });
     });
   }
@@ -105,7 +82,7 @@ export class TakeAwayOpeningProvider {
     // return this.afs.doc('takeAwayOpenings/' + takeAwayOpening.id).update(data);
   }
 
-  setTakeAwayOpeningTotalToPay(takeAwayOpening: TakeAwayOpening, totalToPay: number){
+  setTakeAwayOpeningTotalToPay(takeAwayOpening: TakeAwayOpening, totalToPay: number) {
     takeAwayOpening.totalToPay = totalToPay;
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
     return this.afs.doc('takeAwayOpenings/' + takeAwayOpening.id).update(data);

@@ -8,10 +8,11 @@ import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { UserProvider } from "../../providers/user/user";
 import { AngularFirestore } from "angularfire2/firestore";
 import { BookingProvider } from "../../providers/booking/booking"
-import moment from 'moment';
+import moment, { Moment } from 'moment';
 import { firestore } from 'firebase';
 import Swal from 'sweetalert2'
 import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
 declare let swal: any;
 
 /*
@@ -32,9 +33,9 @@ export class CheckoutTAPage {
   orderHour: string;
   store: any;
   userId: any;
-  showCurrentTotal:number;
+  showCurrentTotal: number;
   extrasTotal: number;
-  extrasSeleccionados?:Array<Extra>;
+  extrasSeleccionados?: Array<Extra>;
   takeAwayOpening: TakeAwayOpening;
   isBooking: boolean = true;
   bookingRef: string;
@@ -44,10 +45,11 @@ export class CheckoutTAPage {
   maxTime: any;
   midnight: any;
   errorText: string;
+  orderDate: Moment
 
   constructor(public nav: NavController, public alertController: AlertController, public NavParams: NavParams,
               public bookingProvider: BookingProvider, public takeAwayProvider: TakeAwayOpeningProvider,
-              public userProvider: UserProvider, public afs: AngularFirestore, public logProvider: LogProvider) {
+              public userProvider: UserProvider, public afs: AngularFirestore, public logProvider: LogProvider, private generalProvider: GeneralProvider) {
     this.cart = NavParams.get('cart');
     this.isBooking = this.NavParams.get('isBooking') ? this.NavParams.get('isBooking') : false;
     this.bookingRef = this.isBooking ? this.NavParams.get('bookingRef') : false;
@@ -58,12 +60,14 @@ export class CheckoutTAPage {
     if (this.isBooking) {
       this.getHour(this.bookingRef);
     } else {
-      this.checkTime();
-      this.orderHour = this.minTime.format("HH:mm");
+      this.generalProvider.getServerTime().then(time => {
+        this.checkTime(time);
+        this.orderHour = this.minTime.format("HH:mm");
+      });
     }
     this.extrasTotal = 0;
     this.showCurrentTotal = this.cart.total;
-    var lang =navigator.language;
+    var lang = navigator.language;
     moment.locale(lang);
   }
 
@@ -71,24 +75,12 @@ export class CheckoutTAPage {
     var booking = this.afs.collection('bookings').doc(id).ref;
     booking.get().then(doc => {
       this.orderHour = doc.data().bookingHour;
-      let date = moment(doc.data().bookingDate, "DD-MM-YYYY HH:mm:ss");
-    }, e =>  {
+      this.orderDate = moment(doc.data().bookingDate, "YYYY-MM-DD HH:mm");
+
+    }, e => {
     })
   }
-  getMobileTime() {
-    return moment().startOf('minute');
-  }
-  getServerTime() {
-    return moment().startOf('minute');
-  }
-  // updateInput() {
-  //   setInterval(function () {
-  //     let time = moment(this.orderHour, 'HH:mm');
-  //     if (time.diff(this.getMobileTime(), 'minutes') < 5)
-  //       this.orderHour = this.getMinTime();
-  //   }.bind(this), 2000);
-  // }
-  // edit address
+
   editAddress() {
     let prompt = this.alertController.create({
       title: 'Address',
@@ -128,10 +120,10 @@ export class CheckoutTAPage {
       Swal({
         title: 'Atención',
         type: 'warning',
-        html:error,
+        html: error,
         showCloseButton: true,
         focusConfirm: false,
-        confirmButtonText:'OK',
+        confirmButtonText: 'OK',
         confirmButtonColor: '#f14c13',
       });	   
       this.logProvider.addError({
@@ -142,87 +134,91 @@ export class CheckoutTAPage {
         object:null,
       });   
     }
-    if(this.checkTime()){
+    this.generalProvider.getServerTime().then(time => {
+      if (this.checkTime(time)) {
         let takeAwayOpening = new TakeAwayOpening();
-        takeAwayOpening.userId= this.userId;
-        takeAwayOpening.storeId= this.store.id;
+        takeAwayOpening.userId = this.userId;
+        takeAwayOpening.storeId = this.store.id;
         takeAwayOpening.userName = this.userProvider.getCurrentUser().name;
-        takeAwayOpening.observations= this.guestComment;
-        takeAwayOpening.takeAwayHour= this.orderHour;
-        takeAwayOpening.extras= [];
-        for(let extra of this.extrasSeleccionados){
+        takeAwayOpening.observations = this.guestComment;
+        takeAwayOpening.takeAwayHour = this.orderHour;
+        takeAwayOpening.extras = [];
+        for (let extra of this.extrasSeleccionados) {
           takeAwayOpening.extras.push(extra);
         }
-        takeAwayOpening.orders= [];
+        takeAwayOpening.orders = [];
 
-      if (this.isBooking) {
-        this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
-        this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
-        this.nav.push(PayTACheckoutPage, {
-          store: this.store,
-          takeAwayOpening: this.takeAwayOpening,
-          cart: this.cart,
-          isBooking: this.isBooking,
-          bookingRef: this.bookingRef,
-        });
+        if (this.isBooking) {
+          this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
+          this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
+          this.nav.push(PayTACheckoutPage, {
+            store: this.store,
+            takeAwayOpening: this.takeAwayOpening,
+            cart: this.cart,
+            isBooking: this.isBooking,
+            bookingRef: this.bookingRef,
+            orderDate: this.orderDate,
+          });
+        } else {
+          this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
+          this.nav.push(PayTACheckoutPage, {
+            store: this.store,
+            takeAwayOpening: this.takeAwayOpening,
+            cart: this.cart,
+            bookingRef: this.bookingRef,
+          });
+        }
       } else {
-        this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
-        this.nav.push(PayTACheckoutPage, {
-          store: this.store,
-          takeAwayOpening: this.takeAwayOpening,
-          cart: this.cart,
-          bookingRef: this.bookingRef,
+        Swal({
+          title: 'Horario no permitido',
+          type: 'error',
+          html: this.errorText,
+          showCloseButton: true,
+          focusConfirm: false,
+          confirmButtonText: 'OK',
+          confirmButtonColor: '#f14c13',
         });
       }
-    }else{
-      Swal({
-        title: 'Horario no permitido',
-        type: 'error',
-        html: this.errorText,
-        showCloseButton: true,
-        focusConfirm: false,
-        confirmButtonText:'OK',
-        confirmButtonColor: '#f14c13',
-      });
-    }
+    });
   }
 
-  checkTime(){
-    if(this.isBooking){
+  checkTime(time) {
+    if (this.isBooking) {
       return true;
     }
     let retorno;
-    this.minTime = moment();
-    if(this.store.open24Hours){
-      if(this.store.takeAwayMargin){
+
+    this.minTime = moment(time, 'YYYY-MM-DD HH:mm');
+    if (this.store.open24Hours) {
+      if (this.store.takeAwayMargin) {
         this.minTime.add(this.store.takeAwayMargin, 'minute');
-      }else{
-          this.minTime.add(30, 'minute');
+      } else {
+        this.minTime.add(30, 'minute');
       }
-      let date = moment();
-      let day = date.date();
-      let month = date.month() + 1;
-      let year = date.year();
-      var orderHourMoment= moment(year +"-"+ month +"-"+ day +" "+ this.orderHour, "YYYY-MM-DD HH:mm");
-      this.errorText = "La hora debe ser mayor a "+this.minTime.format("HH:mm");
-      return orderHourMoment.diff(this.minTime, 'minutes', true)>-1;
-    }else{
-      retorno = this.checkIfTimeCorrect(this.store.open,this.store.closes);
-      this.errorText ="El horario para Take Away debe ser entre: "+this.minTime.format("HH:mm")+" y "+this.maxTime.format("HH:mm");
-      if(!retorno && this.store.secondShift){
-        retorno = retorno || this.checkIfTimeCorrect(this.store.secondOpen,this.store.secondCloses);
-        this.errorText += " o entre "+this.minTime.format("HH:mm")+" y "+this.maxTime.format("HH:mm");
+        let date = moment(time, 'YYYY-MM-DD HH:mm');
+        let day = date.date();
+        let month = date.month() + 1;
+        let year = date.year();
+        var orderHourMoment = moment(year + "-" + month + "-" + day + " " + this.orderHour, "YYYY-MM-DD HH:mm");
+        this.errorText = "La hora debe ser mayor a " + this.minTime.format("HH:mm");
+        return orderHourMoment.diff(this.minTime, 'minutes', true) > -1;
+    } else {
+      retorno = this.checkIfTimeCorrect(this.store.open, this.store.closes,time);
+      this.errorText = "El horario para Take Away debe ser entre: " + this.minTime.format("HH:mm") + " y " + this.maxTime.format("HH:mm");
+      if (!retorno && this.store.secondShift) {
+        retorno = retorno || this.checkIfTimeCorrect(this.store.secondOpen, this.store.secondCloses,time);
+        this.errorText += " o entre " + this.minTime.format("HH:mm") + " y " + this.maxTime.format("HH:mm");
       }
     }
     return retorno;
   }
-  
-  seleccioneExtras(){
+
+  seleccioneExtras() {
     this.extrasTotal = 0;
-    for(let extra of this.extrasSeleccionados){
+    for (let extra of this.extrasSeleccionados) {
       this.extrasTotal += Number(extra.price);
     }
-    this.showCurrentTotal = this.cart.total+this.extrasTotal;
+    this.showCurrentTotal = this.cart.total + this.extrasTotal;
   }
 
   // enable editing info
@@ -230,45 +226,45 @@ export class CheckoutTAPage {
     this.isEditing = true;
   }
 
-  checkIfTimeCorrect(open, closes){
-    var rightNow = moment();
+  checkIfTimeCorrect(open, closes, time) {
+      var rightNow = moment(time, 'YYYY-MM-DD HH:mm');
       rightNow = moment(rightNow, "DD HH:mm");
       this.midnight = moment("24:00:00", "hh:mm:ss").format();
       this.midnight = moment(this.midnight).subtract(30, 'minute');
-      this.openTime =  moment(open, "HH:mm");
-      this.closesTime =  moment(closes, "HH:mm");
-      if(this.closesTime < this.openTime){
-        this.closesTime =  moment(this.store.closes, "HH:mm").add(1, 'day');
+      this.openTime = moment(open, "HH:mm");
+      this.closesTime = moment(closes, "HH:mm");
+      if (this.closesTime < this.openTime) {
+        this.closesTime = moment(this.store.closes, "HH:mm").add(1, 'day');
       }
       var closesTonight = moment(this.midnight).diff(this.closesTime, 'minutes', true);
       var beforeClose = this.closesTime.diff(rightNow, 'minutes', true);
-      var afterOpen =  rightNow.diff(this.openTime, 'minutes', true);
-      if(beforeClose<=0){
+      var afterOpen = rightNow.diff(this.openTime, 'minutes', true);
+      if (beforeClose <= 0) {
         return false;
       }
-      if( afterOpen> 0){
+      if (afterOpen > 0) {
         this.minTime = rightNow;
-      }else{
+      } else {
         this.minTime = this.openTime;
       }
-      var orderHourMoment= moment(rightNow.format('YYYY-MM-DD') + ' ' + this.orderHour);
-      if(this.store.takeAwayMargin){
-          this.minTime.add(this.store.takeAwayMargin, 'minute');
-      }else{
-          this.minTime.add(30, 'minute');
+      var orderHourMoment = moment(rightNow.format('YYYY-MM-DD') + ' ' + this.orderHour);
+      if (this.store.takeAwayMargin) {
+        this.minTime.add(this.store.takeAwayMargin, 'minute');
+      } else {
+        this.minTime.add(30, 'minute');
       }
       this.maxTime = this.closesTime.subtract(30, 'minute');
       var canIorderBeforeClose = this.maxTime.diff(this.minTime, 'minutes', true);
       //si cierra denoche pero ya paso la hora.... no permitir
-      if(closesTonight>0 && canIorderBeforeClose<0){
+      if (closesTonight > 0 && canIorderBeforeClose < 0) {
         return -1;
-      //si no cierra esta noche setear 23:30
-      }else if(closesTonight <= 0){
-        this.maxTime =  this.midnight;
+        //si no cierra esta noche setear 23:30
+      } else if (closesTonight <= 0) {
+        this.maxTime = this.midnight;
       }
       var result1 = this.maxTime.diff(orderHourMoment, 'minutes', true);
       var result2 = orderHourMoment.diff(this.minTime, 'minutes', true);
-      return (result1>0 && result2>-1);
-    }
-  
+      return (result1 > 0 && result2 > -1);
+  }
+
 }

@@ -1,5 +1,8 @@
 import { Injectable } from '@angular/core';
 import moment from 'moment';
+import { GeneralProvider } from '../API/general/general';
+import { UserProvider } from '../user/user';
+import { Store } from '../../models/store';
 
 @Injectable()
 export class CommonCodeProvider {
@@ -9,76 +12,86 @@ export class CommonCodeProvider {
 
   }
 
-  capitalize(string){
+  capitalize(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
   }
 
-  checkIfTodayIsClosedDayCalendar(store){
-    let now = moment();
-    let dif;
-    if(store.closedDays && store.closedDays.length != 0){
-      for(let mom of store.closedDays){
-        if(now.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")){
-          return false;
+  checkIfTodayIsClosedDayCalendar(store, time) {
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      let dif;
+      if (store.closedDays && store.closedDays.length != 0) {
+        for (let mom of store.closedDays) {
+          if (now.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
+            return false;
+          }
         }
       }
-    }
-    return true;
+      return true;
   }
 
-  storeIsOpen(open, closes, store){
-    if(!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)){
-        return false;
-      }
+  storeIsOpen(open, closes, store,time) {
+    time = moment(time, 'YYYY-MM-DD HH:mm')
+    return store.availability && this.checkIfDateIsValid(store, time);
+  }
+  
+  checkIfDateIsWithinStoreTime(store, date){
+    let now = moment(date, 'YYYY-MM-DD');
+    let nowFormat = now.format('YYYY-MM-DD');
+    let nowFormatWithHour = now.format('YYYY-MM-DD HH:mm');
+    let storeOpen;
+    let storeCloses;
+    let openFormatted; 
+    let closesFormatted;
+    let zeroHourFormatted;
     if(store.open24Hours){
       return true;
+    }else if(store.secondShift){
+      storeOpen = moment(nowFormat+" "+store.secondOpen, 'YYYY-MM-DD HH:mm');
+      storeCloses = moment(nowFormat+" "+store.secondCloses, 'YYYY-MM-DD HH:mm');
+      if(store.closes < store.open){
+        storeCloses.add(1, 'day');
+      }
+      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
+      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
+      if(nowFormatWithHour>openFormatted && nowFormatWithHour<closesFormatted){
+       return true;
+      }
     }
-    if(open && closes){
-        let now = moment();
-        let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-        let beginningTime = moment(open,"HH:mm");
-        let endTime = moment(closes,"HH:mm");
-        if(endTime.isBefore(beginningTime)){
-          endTime.add(1,"day");
-        }
-        let currentTime = moment(currentTimeString,"HH:mm");
-        return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+    storeOpen = moment(nowFormat+" "+store.open, 'YYYY-MM-DD HH:mm');
+    storeCloses = moment(nowFormat+" "+store.closes, 'YYYY-MM-DD HH:mm');
+    zeroHourFormatted = moment(nowFormat+" "+'00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm'); 
+    if(store.closes < store.open){
+      storeCloses.add(1, 'day');
+    }
+    openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
+    closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
+    if(nowFormatWithHour>openFormatted &&nowFormatWithHour<closesFormatted){
+      return true;
+    }else if(nowFormatWithHour>zeroHourFormatted &&nowFormatWithHour<closesFormatted){
+      return true;
     }
     return false;
   }
 
-  checkifCurrentTimeIsBeforeRestaurantMarginTime(store){
-    if(store.open24Hours) return true;
-    var rightNow = moment();
-    rightNow = moment(rightNow, "HH:mm");
-    var endTime = moment(store.closes, "hh:mm");
-    var startTime = moment(store.open, "hh:mm");
-    if(!store.openTableMargin){
-      store.openTableMargin = 60;
-    }
-    var resultOpen2 = -1;
-    var resultEnd2 =-1;
-    if(store.secondShift){
-      var endTime2 = moment(store.secondCloses, "hh:mm");
-      var startTime2 = moment(store.secondOpen, "hh:mm");
-
-      var maxTime2 = endTime2.subtract(store.openTableMargin, 'minutes');
-      resultOpen2 = rightNow.diff(startTime2, 'minutes', true);
-      resultEnd2 = maxTime2.diff(rightNow, 'minutes', true);
-
-      if(store.secondCloses<store.secondOpen){
-        endTime2.add(1, 'day');
+  checkIfDateIsValid(store, date){
+    if (store.closedDays && store.closedDays.length != 0) {
+      for (let mom of store.closedDays) {
+        if (date.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
+          return false;
+        }
       }
     }
-    if(store.closes<store.open){
-      endTime.add(1, 'day');
-    }
-    
-    var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
-    var resultOpen =  rightNow.diff(startTime, 'minutes', true);
-    var resultEnd = maxTime.diff(rightNow, 'minutes', true);
-    
-    return (resultOpen> 0 && resultEnd >0) || (resultOpen2 > 0 && resultEnd2 > 0);
+    return this.checkIfDateIsWithinStoreTime(store, date);
   }
-  
+
+  storeHasActiveItems(store: Store) {
+    let hasActiveItems = false;
+    store.categoryStore.forEach(category => {
+      if (category.itemActiveCount > 0) {        
+        hasActiveItems = true;
+      }
+    });
+    return hasActiveItems;
+  }
+
 }

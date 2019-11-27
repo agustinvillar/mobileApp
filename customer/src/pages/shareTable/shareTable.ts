@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, Events, NavParams } from 'ionic-angular';
+import { NavController, Events, NavParams, Platform } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { TableProvider } from '../../providers/table/table';
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
@@ -21,14 +21,14 @@ export class ShareTablePage {
   private qrCode: string;
 
   constructor(public nav: NavController, public tableProvider: TableProvider, 
-    public navParams: NavParams, public settingsProvider:SettingsProvider) {
+    public navParams: NavParams, public settingsProvider:SettingsProvider, public platform: Platform) {
 
       this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
       if(this.tableOpeningFamily){
         let id = this.tableProvider.getCurrentFamilyOpenedId();
         this.settingsProvider.getShareNums().take(1).subscribe(nums => {
           let array:any = nums;
-          this.qrCode =  btoa(id +"_"+ this.tableOpeningFamily.tableNumberId+"_"+true);
+          this.qrCode =  "https://www.menoo.com.uy/download.html?" + btoa(id +"_"+ this.tableOpeningFamily.tableNumberId+"_"+true);
           this.shortCode = (Math.floor(Math.random()*900) + 100).toString();
           while(this.checkIfContained(nums, this.shortCode)){
             this.shortCode = (Math.floor(Math.random()*900) + 100).toString();
@@ -37,7 +37,7 @@ export class ShareTablePage {
           tableProvider.addCodeToFamily(this.shortCode,this.qrCode);
         });
       }else{
-        this.nav.setRoot(TableOpeningLandingPage);
+        this.nav.push(TableOpeningLandingPage);
       }
     }
 
@@ -46,6 +46,12 @@ export class ShareTablePage {
         if(i==Number(num)) return true;
       }
       return false;
+    }
+
+    ionViewWillEnter(){
+      this.platform.registerBackButtonAction(() =>{
+        this.nav.pop();
+      })
     }
   }
   

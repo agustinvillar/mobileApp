@@ -28,6 +28,7 @@
     <preference name="SplashScreenHeight" value="230" />
     <platform name="android">
         <allow-intent href="market:*" />
+        <allow-navigation href="*" />
         <icon density="ldpi" src="resources/android/icon/drawable-ldpi-icon.png" />
         <icon density="mdpi" src="resources/android/icon/drawable-mdpi-icon.png" />
         <icon density="hdpi" src="resources/android/icon/drawable-hdpi-icon.png" />
@@ -151,8 +152,14 @@
         <variable name="ANDROID_CRASHLYTICS_NDK_VERSION" value="2.1.0" />
         <variable name="ANDROID_SHORTCUTBADGER_VERSION" value="1.1.22" />
     </plugin>
+    <plugin name="cordova-plugin-buildinfo" spec="2.0.2" />
+    <plugin name="cordova-universal-links-plugin" spec="~1.2.1" />
+    <plugin name="cordova-plugin-browsertab" spec="0.2.0" />
+    <plugin name="cordova-plugin-inappbrowser" spec="3.0.0" />
+    <plugin name="phonegap-plugin-barcodescanner" spec="~8.0.1" />
+    <plugin name="kommunicate-cordova-plugin" spec="0.4.14" />
     <plugin name="cordova-plugin-splashscreen" spec="^5.0.3" />
-    <engine name="browser" spec="^5.0.4" />
+    <engine name="browser" spec="5.0.4" />
     <engine name="ios" spec="4.5.5" />
     <engine name="android" spec="7.0.0" />
 </widget>

@@ -17,5 +17,4 @@ export class LocationerrorPage {
   constructor(public navCtrl: NavController, public navParams: NavParams, public menuCtrl: MenuController) {
     this.menuCtrl.swipeEnable(false);
   }
-
 }

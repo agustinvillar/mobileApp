@@ -7,6 +7,11 @@ import moment from 'moment';
 import { Events } from 'ionic-angular';
 import * as Enums from '../enums';
 import * as firebase from 'firebase/app';
+import { GeneralProvider } from '../API/general/general';
+import { OrderFamily } from '../../models/orderFamily';
+import { Item } from '../../models/item';
+import { CartItem } from '../../models/cart-item';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 
 @Injectable()
 export class OrderProvider {
@@ -15,9 +20,8 @@ export class OrderProvider {
 
   private orderCollection: AngularFirestoreCollection<Order>;
 
-  constructor(public afs: AngularFirestore, public events: Events) {
-
-  }
+  constructor(public afs: AngularFirestore, public events: Events, public generalProvider: GeneralProvider,
+    public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) { }
 
   // find orders by userId, sort by created time
   init(userId) {
@@ -26,56 +30,141 @@ export class OrderProvider {
       ref => ref.where('userId', '==', this.userId).orderBy('createdAt', 'desc'));
   }
 
-  destroy(){
+  destroy() {
     this.userId = "";
     this.orderCollection = null;
   }
-
-  // create new order
-  add(stores: Array<CartStore>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string, isBooking?: boolean, bookingId?: any, bookingDate?:any, userName?:string, guestComment?: any) {
+  addOrderFamily(items: Array<Item>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
+    isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, storeId?: string, storeName?: string) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
-    let now = moment();
-    let nowString = now.format("YYYY-MM-DD");
-    let nowStringHours = now.format("YYYY-MM-DD HH:mm");
-    let nowFormatted = JSON.parse(JSON.stringify(nowString));
-    if(orderType== Enums.orderType.Mesa){
-      takeAwayHour = "Resto";
-      orderDate = nowStringHours;
-    }else{
-      if(orderType == Enums.orderType.Reserva){
-        nowString = moment(bookingDate).format("YYYY-MM-DD");
-        let orderMoment = moment(nowString+" "+takeAwayHour,"YYYY-MM-DD HH:mm"); 
-        orderDate =  orderMoment.format("YYYY-MM-DD HH:mm");
-      }else{
+    this.generalProvider.getServerTime().then(time => {
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      let nowString = now.format("YYYY-MM-DD");
+      let nowStringHours = now.format("YYYY-MM-DD HH:mm");
+      let nowFormatted = JSON.parse(JSON.stringify(nowString));
+      if (orderType == Enums.orderType.Mesa) {
+        takeAwayHour = "Resto";
         orderDate = nowStringHours;
+      } else {
+        nowString = moment(bookingDate).format("YYYY-MM-DD");
+        let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
+        orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
       }
-    }
-    for (let i in stores) {
-      if (stores[i] && stores[i].items && stores[i].items.length > 0) {
-        this.afs.collection<Order>('orders').add({
+      return this.generalProvider.getServerIncremental().then(time => {
+        this.afs.collection<OrderFamily>('orderFamily').add({
           userId: this.userId,
           address: address,
           tableOpeningId: tableOpeningId,
-          items: stores[i].items,
           takeAwayHour: takeAwayHour,
           orderType: orderType,
           bookingId: bookingId,
           madeAt: nowFormatted,
-          userName:userName,
-          updatedAt: Date.now(),
+          userName: userName,
+          createdAt: time,
           orderDate: orderDate,
-          store: {
-            id: stores[i].id,
-            name: stores[i].name
-          }
+          total: 0,
+          items: items,
+          storeId: storeId,
+          storeName: storeName,
+          printed: false,
         });
+      });
+    });
+  }
+  // create new order
+  add(orders: Array<Order>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
+    isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
+    incremental, time, storeId, storeName, orderNum) {
+    bookingId = bookingId ? bookingId : 0;
+    let orderDate;
+    console.log("mis ordenes en el add", orders);
+    let now = moment(time, 'YYYY-MM-DD HH:mm');
+    let nowString = now.format("YYYY-MM-DD");
+    let nowStringHours = now.format("YYYY-MM-DD HH:mm");
+    let nowFormatted = JSON.parse(JSON.stringify(nowString));
+    if (orderType == Enums.orderType.Mesa) {
+      takeAwayHour = "Resto";
+      orderDate = nowStringHours;
+    } else {
+      nowString = moment(bookingDate).format("YYYY-MM-DD");
+      let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
+      orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
+    }
+    for (let o of orders) {
+      this.generalProvider.getServerIncremental().then(increment => {
+      if (o && o.items && o.items.length > 0) {
+        this.afs.collection<Order>('orders').add({
+          userId: this.userId,
+          address: address,
+          tableOpeningId: tableOpeningId,
+          items: o.items,
+          takeAwayHour: takeAwayHour,
+          orderType: orderType,
+          bookingId: bookingId,
+          madeAt: nowFormatted,
+          userName: userName,
+          updatedAt: increment,
+          orderDate: orderDate,
+          orderNumber: orderNum,
+          status: 'pendiente',
+          store: {
+            id: storeId,
+            name: storeName,
+          }
+        }).then(() => {
+          this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType, o.items.length);
+        });
+      } else {
+        throw "no order error";
       }
+    });
+    }
+  }
+  addOrderTa(items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
+    isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
+    incremental, time, storeId, storeName, orderNum) {
+    bookingId = bookingId ? bookingId : 0;
+    let orderDate;
+    let now = moment(time, 'YYYY-MM-DD HH:mm');
+    let nowString = now.format("YYYY-MM-DD");
+    let nowStringHours =moment(nowString +" "+ takeAwayHour,'YYYY-MM-DD HH:mm');
+    let nowFormatted = JSON.parse(JSON.stringify(nowString));
+    if (orderType == Enums.orderType.TakeAway) {
+      orderDate = nowStringHours.format("YYYY-MM-DD HH:mm");
+    } else {
+      orderDate = bookingDate.format("YYYY-MM-DD HH:mm");
+    }
+    if (items && items.length > 0) {
+      this.afs.collection<Order>('orders').add({
+        userId: this.userId,
+        address: address,
+        tableOpeningId: tableOpeningId,
+        items: items,
+        takeAwayHour: takeAwayHour,
+        orderType: orderType,
+        bookingId: bookingId,
+        madeAt: nowFormatted,
+        userName: userName,
+        updatedAt: incremental,
+        orderDate: orderDate,
+        orderNumber: orderNum,
+        status: 'pendiente',
+        store: {
+          id: storeId,
+          name: storeName,
+        }
+      }).then(() => {  
+        this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType, items.length);
+      });
+    } else {
+      throw "no order error";
     }
   }
 
+
   getOrdersForTable(tableOpening: TableOpening) {
-    let order: any;const db = firebase.firestore();
+    let order: any; const db = firebase.firestore();
     const collection = db.collection('orders');
     let query = collection.where('tableOpeningId', '==', tableOpening.id);
     return new Promise((resolve, reject) => {
@@ -91,50 +180,83 @@ export class OrderProvider {
     });
   }
 
-  getOrdersForTableById(id){
+  getOrdersForTableById(id) {
     return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', id))
       .snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Order;
           const id = a.payload.doc.id;
-          return {id, ...data};
+          return { id, ...data };
         });
       });
   }
 
   // mark order as reviewed
   review(orderId) {
-    return this.afs.doc('orders/' + orderId).update({'isReviewed': true});
+    return this.afs.doc('orders/' + orderId).update({ 'isReviewed': true });
   }
 
   //change order status
   async updateStatus(orderId: string, status: string) {
-    if (status == "cancelado"){
-      await this.afs.doc<Order>('orders/' + orderId).update({
-        total: 0,
-        status: status,
-        updatedAt:  Date.now(),
+    if (status == "cancelado") {
+      return this.generalProvider.getServerIncremental().then(time => {
+        this.afs.doc<Order>('orders/' + orderId).update({
+          total: 0,
+          status: status,
+          updatedAt: time,
+        });
       });
-    }  
+    }
   }
 
   all() {
-    return this.orderCollection.snapshotChanges().map(actions => {
+    return this.afs.collection<Order>('orders',
+    ref => ref.where('userId', '==', this.userId)).snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Order;
         const id = a.payload.doc.id;
-        return {id, ...data};
+        return { id, ...data };
       });
     });
   }
 
-  getCurrentTA(userId){
+  getCurrenOrderList() {
+    let ta;
+    let tas = [];
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('userId', '==', this.userId);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          ta = doc.data();
+          ta.id = doc.id;
+          tas.push(ta);
+        });
+        resolve(tas);
+      });
+    });
+  }
+
+  getCurrentTA(userId) {
     return this.afs.collection<Order>('orders',
-    ref => ref.where('userId', '==', userId).where('orderType', '==', 'TakeAway')).snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Order;
-        const id = a.payload.doc.id;
-        return {id, ...data};
+      ref => ref.where('userId', '==', userId).where('orderType', '==', 'TakeAway')).snapshotChanges().map(actions => {
+      });
+  }
+  getCurrentTAList(userId) {
+    let ta;
+    let tas = [];
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('userId', '==', userId).where('orderType', '==', 'TakeAway');
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          ta = doc.data();
+          ta.id = doc.id;
+          tas.push(ta);
+        });
+        resolve(tas);
       });
     });
   }
