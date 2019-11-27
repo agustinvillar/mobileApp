@@ -20,9 +20,6 @@ export class AdminNotificationBadgesProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           switch (status) {
-            case Enums.bookingStatus.Creada:
-              t.update(documentReference.ref, { 'bookNew' : doc.data().bookNew + 1 });
-              break;
             case Enums.bookingStatus.Aceptada:
               t.update(documentReference.ref, { 'bookConf' : doc.data().bookConf + 1 });
               break;

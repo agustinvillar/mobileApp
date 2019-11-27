@@ -4,11 +4,12 @@ import { Bookings } from "../../models/bookings";
 import { CartStore } from '../../models/cart-store';
 import { Store } from '../../models/store';
 import moment from 'moment';
-import { Calendar } from 'ionic-native';
-import { Events, Tab } from 'ionic-angular';
+import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
+import * as Enums from '../enums';
+
 /*
  Generated class for the OrderProvider provider.
 
@@ -79,13 +80,10 @@ export class BookingProvider {
     let orders = [];
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
-    let status = 'creada';
+    let status = Enums.bookingStatus.Aceptada;
     return new Promise<any>((resolve, reject) => {
       return this.generalProvider.getServerIncremental().then(incremental => {
         this.generalProvider.getServerTime().then(time => {
-          if (store.softIntegration) {
-            status = 'aceptada';
-          }
           resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental));
         });
       });
