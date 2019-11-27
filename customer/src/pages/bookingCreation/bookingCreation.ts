@@ -183,9 +183,6 @@ export class BookingCreationPage {
         let today = moment(time, 'YYYY-MM-DD HH:mm');
         let todayNum = today.date();
         let daysLength = today.daysInMonth();
-        if (!store.softIntegration) {
-          todayNum++;
-        }
         let currentYear = today.year();
         let currentMonth = today.month() + 1;
         let nextMonth = currentMonth + 1;
@@ -207,7 +204,6 @@ export class BookingCreationPage {
 
   generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays: Array<ClosedDay>, startDay) {
     let flag = true;
-
     for (var i = startDay; i <= monthLength; i++) {
       let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
       if (closedDays && closedDays.length > 0) {
