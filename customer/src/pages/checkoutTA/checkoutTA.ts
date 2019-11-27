@@ -13,6 +13,7 @@ import { firestore } from 'firebase';
 import Swal from 'sweetalert2'
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { PercentPipe } from '@angular/common';
 declare let swal: any;
 
 /*
@@ -126,13 +127,16 @@ export class CheckoutTAPage {
         confirmButtonText: 'OK',
         confirmButtonColor: '#f14c13',
       });	   
-      this.logProvider.addError({
-        error:error,
-        userId:this.userProvider.getCurrentUser().id,
-        page:"checkoutTA",
-        function:"buy L127",
-        object:null,
-      });   
+      this.generalProvider.getServerIncremental().then(time =>{
+        this.logProvider.addError({
+          error:error,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"checkoutTA",
+          function:"buy L127",
+          date: time,
+          object:null,
+        }); 
+      });
     }
     this.generalProvider.getServerTime().then(time => {
       if (this.checkTime(time)) {

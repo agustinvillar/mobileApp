@@ -7,6 +7,8 @@ import { NavController, ViewController, ModalController, AlertController } from 
 import { PaymentProvider } from "../../providers/payment/payment";
 import swal from 'sweetalert2';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { LogProvider } from '../../providers/log/log';
 
 @Component({
   selector: 'page-cards',
@@ -22,7 +24,8 @@ export class CardsPage {
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public paymentProvider: PaymentProvider,
     private modalCtrl: ModalController, private userProvider: UserProvider, private loadingProvider: LoadingProvider,
-    private alertCtrl: AlertController, private iab: InAppBrowser) {
+    private alertCtrl: AlertController, private iab: InAppBrowser, public generalProvider: GeneralProvider,
+    public logProvider: LogProvider) {
 
     this.init();
   }
@@ -43,6 +46,16 @@ export class CardsPage {
         this.loadingProvider.dismiss();
       }).catch(error => {
         console.log(error);
+        this.generalProvider.getServerIncremental().then(time =>{
+          this.logProvider.addError({
+            error:error,
+            date: time,
+            userId:this.user.id,
+            page:"app components",
+            function:"constructor L279",
+            object:null,
+          });
+        });
 
         this.loadingProvider.dismiss();
       });
@@ -71,6 +84,16 @@ export class CardsPage {
             this.loadingProvider.dismiss();
             this.init();
           }).catch(error => {
+            this.generalProvider.getServerIncremental().then(time =>{
+              this.logProvider.addError({
+                error:error,
+                date: time,
+                userId:this.user.id,
+                page:"app components",
+                function:"constructor L279",
+                object:null,
+              });
+            });
             swal('No se borró la tarjeta', 'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 'error');
             this.loadingProvider.dismiss();
           });

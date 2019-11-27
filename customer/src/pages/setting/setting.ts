@@ -13,6 +13,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { LogProvider } from '../../providers/log/log';
 import { LandingPage } from '../landing/landing';
 import { CardsPage } from '../cards/cards';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 declare let swal: any;
 
@@ -34,7 +35,8 @@ export class SettingPage {
 
 
   constructor(public nav: NavController, public userProvider: UserProvider, public loadingCtrl: LoadingController, public toastCtrl: ToastController,
-    public logProvider: LogProvider, public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController) {
+    public logProvider: LogProvider, public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
+    public generalProvider: GeneralProvider) {
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
       this.payMethod = [];
@@ -95,12 +97,15 @@ export class SettingPage {
         message: error,
         buttons: ['OK']
       });
-      this.logProvider.addError({
-        error:error,
-        userId:this.userProvider.getCurrentUser().id,
-        page:"setting",
-        function:"save L89",
-        object:null,
+      this.generalProvider.getServerIncremental().then(time =>{
+        this.logProvider.addError({
+          error:error,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"setting",
+          function:"save L95",
+          date: time,
+          object:null,
+        }); 
       });
       return alert.present();
     }

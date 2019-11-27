@@ -13,6 +13,8 @@ import { TableProvider } from '../../providers/table/table';
 import { UserProvider } from '../../providers/user/user';
 import { HomePage } from '../home/home';
 import swal from 'sweetalert2';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { LogProvider } from '../../providers/log/log';
 declare var Mercadopago: any;
 
 export const enum Action {
@@ -56,7 +58,8 @@ export class TokenizeCardPage {
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public formBuilder: FormBuilder,
     public brMasker: BrMaskerIonicServices3, public alertCtrl: AlertController, public http: HttpClient,
-    public paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, private viewCtrl: ViewController) {
+    public paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, private viewCtrl: ViewController,
+    public generalProvider: GeneralProvider, public logProvider: LogProvider) {
 
     this.cuotas = 1;
     this.userProvider.getCurrent().subscribe(user => {
@@ -247,6 +250,16 @@ export class TokenizeCardPage {
     try {
       this.validateForm();
     } catch (error) {
+      this.generalProvider.getServerIncremental().then(time =>{
+        this.logProvider.addError({
+          error:error,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"tokenizeCard",
+          function:"handleSubmit L252",
+          date: time,
+          object:null,
+        }); 
+      });
       let alert = this.alertCtrl.create({
         message: error,
         buttons: ['OK']
@@ -274,6 +287,16 @@ export class TokenizeCardPage {
                 }
               });
             }).catch(error => {
+              this.generalProvider.getServerIncremental().then(time =>{
+                this.logProvider.addError({
+                  error:error,
+                  userId:this.userProvider.getCurrentUser().id,
+                  page:"tokenizeCard",
+                  function:"setTimeout L289",
+                  date: time,
+                  object:null,
+                }); 
+              });
               loading.dismiss();
               swal({
                 title: 'Ops...',

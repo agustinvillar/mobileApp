@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 import { LogProvider } from '../../providers/log/log';
 import { UserProvider } from '../../providers/user/user';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 
 declare var google;
@@ -16,7 +17,7 @@ export class StoreMapPage {
   map: any;
 
   constructor(
-    private geolocation: Geolocation,public logProvider:LogProvider, public userProvider:UserProvider
+    private geolocation: Geolocation,public logProvider:LogProvider, public userProvider:UserProvider, public generalProvider: GeneralProvider
   ) {}
 
   ionViewDidLoad(){
@@ -29,12 +30,15 @@ export class StoreMapPage {
       this.loadMap(response);
     })
     .catch(error =>{
-      this.logProvider.addError({
-        error:error,
-        userId:this.userProvider.getCurrentUser().id,
-        page:"storeMap",
-        function:"getPosition L31",
-        object:null,
+      this.generalProvider.getServerIncremental().then(time =>{
+        this.logProvider.addError({
+          error:error,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"storeMap",
+          function:"getPosition L32",
+          date: time,
+          object:null,
+        }); 
       });
     })
   }

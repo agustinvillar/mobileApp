@@ -53,6 +53,8 @@ import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic } from 'ionic-native';
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
+import moment from 'moment';
+import { GeneralProvider } from '../providers/API/general/general';
 
 // end import pages
 
@@ -140,7 +142,7 @@ export class MyApp {
     public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, 
     public storeProvider: StoreProvider, private geolocation: Geolocation,
     public modalCtrl: ModalController,public diagnostic: Diagnostic,
-    public logProvider: LogProvider) {
+    public logProvider: LogProvider, public generalProvider: GeneralProvider) {
     platform.ready().then(() => {
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
@@ -185,12 +187,15 @@ export class MyApp {
                 try {
                   this.msgService.initializeFirebase(user.id);
                 } catch (error) {
-                  this.logProvider.addError({
-                    error:error,
-                    userId:user.id,
-                    page:"app components",
-                    function:"constructor L279",
-                    object:null,
+                  generalProvider.getServerIncremental().then(time =>{
+                    this.logProvider.addError({
+                      error:error,
+                      date: time,
+                      userId:user.id,
+                      page:"app components",
+                      function:"constructor L279",
+                      object:null,
+                    });
                   });
                 }
                 if (this.userProvider.isMailVerified()) {
@@ -350,6 +355,16 @@ export class MyApp {
       } 
     }
         Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+        this.generalProvider.getServerIncremental().then(time =>{
+          this.logProvider.addError({
+            error:errorcallBack,
+            date: time,
+            userId:this.user.id,
+            page:"app components",
+            function:"constructor L279",
+            object:null,
+          });
+        });
         this.platform.resume.subscribe(()=>{
           let errorcallBack = (e) => console.log('error',e);
           let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
@@ -413,6 +428,16 @@ export class MyApp {
           }
          }
             Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+            this.generalProvider.getServerIncremental().then(time =>{
+              this.logProvider.addError({
+                error:errorcallBack,
+                date: time,
+                userId:this.user.id,
+                page:"app components",
+                function:"constructor L279",
+                object:null,
+              });
+            });
         });
     }
   }
@@ -534,13 +559,16 @@ export class MyApp {
         this.subscribeToPushNotifications();
       })
       .catch((error) => {
-        this.logProvider.addError({
-          error:error,
-          userId:this.user.id,
-          page:"app components",
-          function:"initializeFirebaseIOS L467",
-          object:null,
-        });
+        this.generalProvider.getServerIncremental().then(time =>{
+          this.logProvider.addError({
+            error:error,
+            userId:this.user.id,
+            date: time,
+            page:"app components",
+            function:"initializeFirebaseIOS L467",
+            object:null,
+          });
+        })
       });
   }
 

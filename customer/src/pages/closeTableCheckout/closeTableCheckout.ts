@@ -23,6 +23,7 @@ declare let swal: any;
 import { BookingProvider } from '../../providers/booking/booking';
 import { BookingDebt } from '../../models/bookingDebt';
 import { PayPage } from '../pay/pay';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -56,7 +57,7 @@ export class CloseTableCheckoutPage {
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, public bookingProvider: BookingProvider, private loading: LoadingProvider,
-    private loadingCtrl: LoadingController) {
+    private loadingCtrl: LoadingController, public generalProvider: GeneralProvider, public logProvider: LogProvider) {
     this.tableOpening = this.navParasm.get('tableOpening');
     this.tableFamily = this.navParasm.get('tableFamily');
     this.moroseDebt = this.navParasm.get('morose');
@@ -98,6 +99,16 @@ export class CloseTableCheckoutPage {
       .then(paymentId => {
         this.closeTableAndGoHome(paymentId);
       }).catch(error => {
+        this.generalProvider.getServerIncremental().then(time =>{
+          this.logProvider.addError({
+            error:error,
+            userId:this.userProvider.getCurrentUser().id,
+            page:"closeTableCheckout",
+            function:"payWithCash L101",
+            date: time,
+            object:null,
+          }); 
+        });
         this.loading.dismiss();
       });
   }
@@ -140,11 +151,31 @@ export class CloseTableCheckoutPage {
           this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(response => {
             this.loading.dismiss();
           }).catch(error => {
+            this.generalProvider.getServerIncremental().then(time =>{
+              this.logProvider.addError({
+                error:error,
+                userId:this.userProvider.getCurrentUser().id,
+                page:"checkoutTA",
+                function:"closeTableAndGoHome L153",
+                date: time,
+                object:null,
+              }); 
+            });
             this.loading.dismiss();
           });
         }
       })
       .catch((err) => {
+        this.generalProvider.getServerIncremental().then(time =>{
+          this.logProvider.addError({
+            error:err,
+            userId:this.userProvider.getCurrentUser().id,
+            page:"closeTableCheckout",
+            function:"closeTableAndGoHome L168",
+            date: time,
+            object:null,
+          }); 
+        });
         this.loading.dismiss();
       });
   }
@@ -349,6 +380,16 @@ export class CloseTableCheckoutPage {
         .then(paymentId => {
           this.solveDebt();
         }).catch(error => {
+          this.generalProvider.getServerIncremental().then(time =>{
+            this.logProvider.addError({
+              error:error,
+              userId:this.userProvider.getCurrentUser().id,
+              page:"closeTableCheckout",
+              function:"payDebt L382",
+              date: time,
+              object:null,
+            }); 
+          });
           this.loading.dismiss();
         });
     } else if (this.payMethod == 'TARJETA') {
@@ -422,6 +463,16 @@ export class CloseTableCheckoutPage {
         .then(paymentId => {
           this.solveBookingDebt();
         }).catch(error => {
+          this.generalProvider.getServerIncremental().then(time =>{
+            this.logProvider.addError({
+              error:error,
+              userId:this.userProvider.getCurrentUser().id,
+              page:"closeTableCheckout",
+              function:"payBookingDebt L465",
+              date: time,
+              object:null,
+            }); 
+          });
           this.loading.dismiss();
         });
     } else if (this.payMethod == 'TARJETA') {

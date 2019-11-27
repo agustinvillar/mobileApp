@@ -22,6 +22,7 @@ import { ModalGuestsPage } from '../modalGuests/modalGuests';
 import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
 import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
 declare let swal: any;
 
 
@@ -57,7 +58,7 @@ export class TableOpeningLandingPage {
     public tableProvider: TableProvider, public events: Events,
     public storeProvider: StoreProvider, public toastCtrl: ToastController,
     public logProvider:LogProvider, public loadingCtrl: LoadingController, public bookingProvider: BookingProvider, public menuCtrl: MenuController,
-    public platform: Platform) {
+    public platform: Platform, public generalProvider: GeneralProvider) {
 
 
       this.menuCtrl.enable(false);
@@ -322,12 +323,15 @@ export class TableOpeningLandingPage {
         this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })
       })
       .catch((err) => {
-        this.logProvider.addError({
-          error:err,
-          userId:this.user.id,
-          page:"tableOpeningLanding",
-          function:"closeTableWithOutOrders L307",
-          object:null,
+        this.generalProvider.getServerIncremental().then(time =>{
+          this.logProvider.addError({
+            error:err,
+            userId:this.userProvider.getCurrentUser().id,
+            page:"tableOpeningLanding",
+            function:"closeTableWithoutOrders L325",
+            date: time,
+            object:null,
+          }); 
         });
       });
   }

@@ -22,6 +22,7 @@ import * as Enums from '../../providers/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { PayPage } from '../pay/pay';
+import { LogProvider } from '../../providers/log/log';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -55,7 +56,7 @@ export class PayTACheckoutPage {
     public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
     public orderProvider: OrderProvider, public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
-    private loadingProvider: LoadingProvider) {
+    private loadingProvider: LoadingProvider, public logProvider: LogProvider) {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -97,6 +98,16 @@ export class PayTACheckoutPage {
       .then(paymentId => {
         this.completeTakeAway(paymentId);
       }).catch(error => {
+        this.generalProvider.getServerIncremental().then(time =>{
+          this.logProvider.addError({
+            error:error,
+            userId:this.userProvider.getCurrentUser().id,
+            page:"payTACheckout",
+            function:"payWithCash L100",
+            date: time,
+            object:null,
+          }); 
+        });
         console.log(error);
       });
   }
@@ -163,6 +174,16 @@ export class PayTACheckoutPage {
             this.paymentProvider.updateFirebaseIdPayment(this.takeAwayOpening.id, paymentId).then(response => {
               console.log(response);
             }).catch(error => {
+              this.generalProvider.getServerIncremental().then(time =>{
+                this.logProvider.addError({
+                  error:error,
+                  userId:this.userProvider.getCurrentUser().id,
+                  page:"payTACheckout",
+                  function:"buy L127",
+                  date: time,
+                  object:null,
+                }); 
+              });
               console.log(error);
             });
           }
@@ -185,6 +206,16 @@ export class PayTACheckoutPage {
           });
         });
     }).catch(error => {
+      this.generalProvider.getServerIncremental().then(time =>{
+        this.logProvider.addError({
+          error:error,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"payTACheckout",
+          function:"completeTakeAway L208",
+          date: time,
+          object:null,
+        }); 
+      });
       this.loadingProvider.dismiss();
     });
   }

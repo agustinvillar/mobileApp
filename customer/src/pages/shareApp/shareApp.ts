@@ -5,6 +5,7 @@ import { SocialSharing } from 'ionic-native';
 import Swal from 'sweetalert2'
 import { LogProvider } from '../../providers/log/log';
 import { UserProvider } from '../../providers/user/user';
+import { GeneralProvider } from '../../providers/API/general/general';
 declare let swal: any;
 
 /*
@@ -24,7 +25,8 @@ export class ShareAppPage {
    public image    : string	= 'https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/9a74aede-e247-42de-ba78-8c45630d9db8.jpg?alt=media&token=6b9417aa-6827-4d9f-9b46-2d81ceb744c1';
    public uri      : string	= 'https://comemosya.firebaseapp.com.';
   constructor(public loadingCtrl: LoadingController,
-                public platform   : Platform, public logProvider: LogProvider, public userProvider: UserProvider) {
+                public platform   : Platform, public logProvider: LogProvider, public userProvider: UserProvider,
+                public generalProvider: GeneralProvider) {
   }
 
   shareViaEmail()
@@ -48,25 +50,31 @@ export class ShareAppPage {
               })
               .catch((err) =>
               {
-               this.logProvider.addError({
-                  error:err,
-                  userId:this.userProvider.getCurrentUser().id,
-                  page:"shareApp",
-                  function:"shareViaEmail L49",
-                  object:null,
+                this.generalProvider.getServerIncremental().then(time =>{
+                  this.logProvider.addError({
+                    error:err,
+                    userId:this.userProvider.getCurrentUser().id,
+                    page:"shareApp",
+                    function:"shareViaEmail L51",
+                    date: time,
+                    object:null,
+                  }); 
                 });
               });
            })
            .catch((err) =>
            {
              loading.dismiss();
-             this.logProvider.addError({
-               error:err,
-               userId:this.userProvider.getCurrentUser().id,
-               page:"shareApp",
-               function:"shareViaEmail L60",
-               object:null,
-             });
+             this.generalProvider.getServerIncremental().then(time =>{
+              this.logProvider.addError({
+                error:err,
+                userId:this.userProvider.getCurrentUser().id,
+                page:"shareApp",
+                function:"shareViaEmail L65",
+                date: time,
+                object:null,
+              }); 
+            });
            });
         });
      }
@@ -109,13 +117,16 @@ export class ShareAppPage {
            .catch((err) =>
            {
              loading.dismiss();
-             this.logProvider.addError({
-               error:err,
-               userId:this.userProvider.getCurrentUser().id,
-               page:"shareApp",
-               function:"shareViaInstagram L109",
-               object:null,
-             });
+             this.generalProvider.getServerIncremental().then(time =>{
+              this.logProvider.addError({
+                error:err,
+                userId:this.userProvider.getCurrentUser().id,
+                page:"shareApp",
+                function:"shareViaInstagram L117",
+                date: time,
+                object:null,
+              }); 
+            });
            });
 
         });
@@ -142,13 +153,16 @@ export class ShareAppPage {
            .catch((err) =>
            {
              loading.dismiss();
-             this.logProvider.addError({
-               error:err,
-               userId:this.userProvider.getCurrentUser().id,
-               page:"shareApp",
-               function:"sharePicker L142",
-               object:null,
-             });
+             this.generalProvider.getServerIncremental().then(time =>{
+              this.logProvider.addError({
+                error:err,
+                userId:this.userProvider.getCurrentUser().id,
+                page:"shareApp",
+                function:"sharePicker L153",
+                date: time,
+                object:null,
+              }); 
+            });
            });
 
         });
@@ -174,12 +188,15 @@ export class ShareAppPage {
               })
               .catch((err) =>
               {
-               this.logProvider.addError({
-                  error:err,
-                  userId:this.userProvider.getCurrentUser().id,
-                  page:"shareApp",
-                  function:"shareViaTwitter L175",
-                  object:null,
+                this.generalProvider.getServerIncremental().then(time =>{
+                  this.logProvider.addError({
+                    error:err,
+                    userId:this.userProvider.getCurrentUser().id,
+                    page:"shareApp",
+                    function:"shareViaTwitter L189",
+                    date: time,
+                    object:null,
+                  }); 
                 });
               });
 
@@ -188,12 +205,15 @@ export class ShareAppPage {
         })
         .catch((err) =>
         {
-         this.logProvider.addError({
-            error:err,
-            userId:this.userProvider.getCurrentUser().id,
-            page:"shareApp",
-            function:"shareViaTwitter L189",
-            object:null,
+          this.generalProvider.getServerIncremental().then(time =>{
+            this.logProvider.addError({
+              error:err,
+              userId:this.userProvider.getCurrentUser().id,
+              page:"shareApp",
+              function:"shareViaTwitter L65",
+              date: time,
+              object:null,
+            }); 
           });
         });
      }

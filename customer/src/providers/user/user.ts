@@ -65,12 +65,15 @@ export class UserProvider {
       this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
         observer.next();
       }).catch(error => {
-        this.logProvider.addError({
-          error:error,
-          userId:this.userProvider.getCurrentUser().id,
-          page:"user",
-          function:"login L69",
-          object:null,
+        this.generalProvider.getServerIncremental().then(time =>{
+          this.logProvider.addError({
+            error:error,
+            userId:this.userProvider.getCurrentUser().id,
+            page:"user",
+            function:"login L67",
+            date: time,
+            object:null,
+          }); 
         });
       });
     });
@@ -140,23 +143,29 @@ export class UserProvider {
             timer: 1200
           });
         }).catch(function(error) {
-          this.logProvider.addError({
-            error:error,
-            userId:this.userProvider.getCurrentUser().id,
-            page:"user",
-            function:"register L141",
-            object:null,
+          this.generalProvider.getServerIncremental().then(time =>{
+            this.logProvider.addError({
+              error:error,
+              userId:this.userProvider.getCurrentUser().id,
+              page:"user",
+              function:"register L145",
+              date: time,
+              object:null,
+            }); 
           });
         });
         observer.next();
 
       }).catch(error => {
-        this.logProvider.addError({
-          error:error,
-          userId:this.userProvider.getCurrentUser().id,
-          page:"user",
-          function:"register L152",
-          object:null,
+        this.generalProvider.getServerIncremental().then(time =>{
+          this.logProvider.addError({
+            error:error,
+            userId:this.userProvider.getCurrentUser().id,
+            page:"user",
+            function:"register L159",
+            date: time,
+            object:null,
+          }); 
         });
       });
     });
@@ -328,12 +337,15 @@ export class UserProvider {
       });
 
 }).catch((error: any) => {
-  this.logProvider.addError({
-    error:error,
-    userId:this.userProvider.getCurrentUser().id,
-    page:"user",
-    function:"loginWithFacebook L284",
-    object:null,
+  this.generalProvider.getServerIncremental().then(time =>{
+    this.logProvider.addError({
+      error:error,
+      userId:this.userProvider.getCurrentUser().id,
+      page:"user",
+      function:"loginWithFacebook L339",
+      date: time,
+      object:null,
+    }); 
   });
 
       if (error.code == 'auth/account-exists-with-different-credential') {
@@ -368,12 +380,15 @@ export class UserProvider {
   // Handle Errors here.
   var errorCode = error.code;
   var errorMessage = error.message;
-  this.logProvider.addError({
-    error:error,
-    userId:this.userProvider.getCurrentUser().id,
-    page:"user",
-    function:"loginWithGoogle L321",
-    object:null,
+  this.generalProvider.getServerIncremental().then(time =>{
+    this.logProvider.addError({
+      error:error,
+      userId:this.userProvider.getCurrentUser().id,
+      page:"user",
+      function:"loginWithGoogle L379",
+      date: time,
+      object:null,
+    }); 
   });
 });
 }

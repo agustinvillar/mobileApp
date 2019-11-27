@@ -162,6 +162,16 @@ export class CheckoutPage {
                 });
               })
             }catch (err){
+              this.generalProvider.getServerIncremental().then(time =>{
+                this.logProvider.addError({
+                  error:err,
+                  date: time,
+                  userId:this.userProvider.getCurrentUser().id,
+                  page:"app components",
+                  function:"constructor L279",
+                  object:null,
+                });
+              });
               this.loader.dismiss();
               console.log(" no order error");
             }
@@ -169,12 +179,15 @@ export class CheckoutPage {
         });
       });
     }catch(err){
-      this.logProvider.addError({
-        error:err,
-        userId:this.userProvider.getCurrentUser().id,
-        page:"checkout",
-        function:"buy L126",
-        object:null,
+      this.generalProvider.getServerIncremental().then(time =>{
+        this.logProvider.addError({
+          error:err,
+          date: time,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"checkout",
+          function:"buy L126",
+          object:null,
+        });
       });
       this.loader.dismiss();
     }

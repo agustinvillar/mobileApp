@@ -5,6 +5,7 @@ import { Events } from 'ionic-angular';
 import { interval } from 'rxjs/observable/interval'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SettingsProvider } from '../../settings/settings';
+import { LogProvider } from '../../log/log';
 /*
   Generated class for the ChatProvider provider.
 
@@ -16,9 +17,11 @@ export class GeneralProvider {
   private testingEnvironment;
   private dontShowServerDate = false;
   private serverTime:string;
+  private errors: any;
 
 
-  constructor(private http: HttpClient, public events: Events, public settingsProvider:SettingsProvider) {
+  constructor(private http: HttpClient, public events: Events, public settingsProvider:SettingsProvider,
+    public logProvider: LogProvider) {
     this.testingEnvironment= this.settingsProvider.getTestingEnvironment();
 
     this.getServerTime().then(time => {
@@ -36,6 +39,7 @@ export class GeneralProvider {
   }
 
   getServerIncremental() {
+
       return new Promise<any>((resolve, reject) => {
         if(this.testingEnvironment && this.dontShowServerDate){
           resolve(Date.now);
@@ -47,6 +51,23 @@ export class GeneralProvider {
         });
       }
       });
+  }
+
+  logErrors(){
+    this.logProvider.getErrors().then(err =>{
+      this.errors = err;
+    })
+    return new Promise<any>((resolve,reject) =>{
+      if(this.testingEnvironment == false){
+        const body= {
+          Errores : this.errors
+        }
+        const options = {
+          headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+      };
+        this.http.post('https://francisgerman.club/api/Utils/ErrorLog',body, options);
+      }
+    })
   }
 
   getCalculatedTime(){

@@ -4,6 +4,7 @@ import {Firebase} from "@ionic-native/firebase";
 import {Platform} from "ionic-angular";
 import { LogProvider } from './log/log';
 import { UserProvider } from './user/user';
+import { GeneralProvider } from './API/general/general';
 
 @Injectable()
 export class MessagingProvider {
@@ -11,7 +12,7 @@ export class MessagingProvider {
  userUid: any;
 
   constructor(private firebase: Firebase,
-              public platform: Platform,public logProvider:LogProvider, public userProvider:UserProvider) {
+              public platform: Platform,public logProvider:LogProvider, public userProvider:UserProvider, public generalProvider: GeneralProvider) {
   }
 
   initializeFirebase(userUid) {
@@ -44,12 +45,15 @@ export class MessagingProvider {
         this.subscribeToPushNotifications();
       })
       .catch((error) => {
-        this.logProvider.addError({
-          error:error,
-          userId:this.userProvider.getCurrentUser().id,
-          page:"messagingProvider",
-          function:"initializeFirebaseIOS L46",
-          object:null,
+        this.generalProvider.getServerIncremental().then(time =>{
+          this.logProvider.addError({
+            error:error,
+            userId:this.userProvider.getCurrentUser().id,
+            page:"messagingProvider",
+            function:"initializeFirebaseIOS L47",
+            date: time,
+            object:null,
+          }); 
         });
       });
   }

@@ -16,6 +16,8 @@ import * as firebase from 'firebase/app';
 import { BookingProvider } from '../booking/booking';
 import { GeneralProvider } from '../API/general/general';
 import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
+import { LogProvider } from '../log/log';
+import { UserProvider } from '../user/user';
 
 @Injectable()
 export class TableProvider {
@@ -36,7 +38,8 @@ export class TableProvider {
   constructor(public afs: AngularFirestore, public storeProvider: StoreProvider,
     public events: Events, public orderProvider: OrderProvider,
     public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider
-    , public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
+    , public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
+    public logProvider: LogProvider, public userProvider: UserProvider) {
 
   }
 
@@ -134,6 +137,16 @@ export class TableProvider {
         this.setTableFree(store,tableOpening.tableNumber);
         return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
       } catch (err) {
+        this.generalProvider.getServerIncremental().then(time =>{
+          this.logProvider.addError({
+            error:err,
+            userId:this.userProvider.getCurrentUser().id,
+            page:"table",
+            function:"closeTableOpening L139",
+            date: time,
+            object:null,
+          }); 
+        });
         throw err;
       }
     });
@@ -457,6 +470,16 @@ export class TableProvider {
       let data = JSON.parse(JSON.stringify(tableOpening));
       return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
     } catch (err) {
+      this.generalProvider.getServerIncremental().then(time =>{
+        this.logProvider.addError({
+          error:err,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"table",
+          function:"setTableOpeningAddTotalToPay L472",
+          date: time,
+          object:null,
+        }); 
+      });
       throw err;
     }
   }

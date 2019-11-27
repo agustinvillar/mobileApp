@@ -10,6 +10,8 @@ import { NavController, NavParams, ViewController } from 'ionic-angular';
 import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser';
 import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { LogProvider } from '../../providers/log/log';
 
 @Component({
     selector: 'page-pay',
@@ -29,7 +31,7 @@ export class PayPage {
     constructor(public navCtrl: NavController, public navParams: NavParams, private iab: InAppBrowser,
         private userProvider: UserProvider, private paymentProvider: PaymentProvider,
         private loadingProvider: LoadingProvider, private viewCtrl: ViewController, private storeProvider: StoreProvider,
-        private afs: AngularFirestore) {
+        private afs: AngularFirestore, public generalProvider: GeneralProvider, public logProvider: LogProvider) {
         this.loadingProvider.present('Cargando...');
         this.init();
     }
@@ -86,9 +88,29 @@ export class PayPage {
                 });
 
             }).catch(error => {
+                this.generalProvider.getServerIncremental().then(time =>{
+                    this.logProvider.addError({
+                      error:error,
+                      userId:this.userProvider.getCurrentUser().id,
+                      page:"pay",
+                      function:"init L90",
+                      date: time,
+                      object:null,
+                    }); 
+                  });
                 this.rejected();
             });
         }).catch(error => {
+            this.generalProvider.getServerIncremental().then(time =>{
+                this.logProvider.addError({
+                  error:error,
+                  userId:this.userProvider.getCurrentUser().id,
+                  page:"pay",
+                  function:"init L103",
+                  date: time,
+                  object:null,
+                }); 
+              });
             this.rejected();
         });
     }

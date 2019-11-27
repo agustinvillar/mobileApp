@@ -52,6 +52,16 @@ export class PaymentProvider {
         type: "tableOpening"
       })
         .catch((err) => {
+          this.generalProvider.getServerIncremental().then(time =>{
+            this.logProvider.addError({
+              error:err,
+              userId:this.userProvider.getCurrentUser().id,
+              page:"payment",
+              function:"add L54",
+              date: time,
+              object:null,
+            }); 
+          });
           console.log(err.message);
         });
     });
@@ -73,6 +83,16 @@ export class PaymentProvider {
         type: "bookingDebt"
       })
         .catch((err) => {
+          this.generalProvider.getServerIncremental().then(time =>{
+            this.logProvider.addError({
+              error:err,
+              userId:this.userProvider.getCurrentUser().id,
+              page:"payment",
+              function:"addBookingDebt L85",
+              date: time,
+              object:null,
+            }); 
+          });
           console.log(err.message);
         });
     });
@@ -95,6 +115,16 @@ export class PaymentProvider {
         type: "takeAway"
       })
         .catch((err) => {
+          this.generalProvider.getServerIncremental().then(time =>{
+            this.logProvider.addError({
+              error:err,
+              userId:this.userProvider.getCurrentUser().id,
+              page:"payment",
+              function:"addTA L117",
+              date: time,
+              object:null,
+            }); 
+          });
           console.log(err.message);
         });
     });
@@ -177,6 +207,16 @@ export class PaymentProvider {
       this.afs.collection('paymentsReference').add(paymentReference).then((docRef) => {
         return resolve(docRef.id);
       }).catch(error => {
+        this.generalProvider.getServerIncremental().then(time =>{
+          this.logProvider.addError({
+            error:error,
+            userId:this.userProvider.getCurrentUser().id,
+            page:"payment",
+            function:"createPaymentReference L209",
+            date: time,
+            object:null,
+          }); 
+        });
         return reject(error);
       });
     });
