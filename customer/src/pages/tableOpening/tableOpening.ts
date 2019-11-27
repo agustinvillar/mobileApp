@@ -21,6 +21,7 @@ import { User } from '../../models/user';
 import { BookingsCalendar } from '../../models/bookingsCalendar';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Calendar } from 'ionic-native';
+import { LogProvider } from '../../providers/log/log';
 
 /*
  Generated class for the LoginPage page.
@@ -56,7 +57,7 @@ export class TableOpeningPage {
   constructor(public afs: AngularFirestore, public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
     , public commonCodeProvider: CommonCodeProvider, public events: Events, public bookingProvider: BookingProvider,
-    public loadingCtrl: LoadingController) {
+    public loadingCtrl: LoadingController, public logProvider: LogProvider) {
     this.userId = tableProvider.getUserId();
     this.user = this.userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
@@ -328,6 +329,13 @@ export class TableOpeningPage {
               }
             } catch (err) {
               this.showErrorSwal('No se pudo abrir la mesa', err, "error");
+              this.logProvider.addError({
+                error:err,
+                userId:this.userProvider.getCurrentUser().id,
+                page:"tableOpening",
+                function:"openTable L330",
+                object:null,
+              });
               this.loader.dismiss();
             }
           } else {

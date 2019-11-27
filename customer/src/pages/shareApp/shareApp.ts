@@ -52,7 +52,7 @@ export class ShareAppPage {
                   error:err,
                   userId:this.userProvider.getCurrentUser().id,
                   page:"shareApp",
-                  function:"shareViaEmail",
+                  function:"shareViaEmail L49",
                   object:null,
                 });
               });
@@ -64,7 +64,7 @@ export class ShareAppPage {
                error:err,
                userId:this.userProvider.getCurrentUser().id,
                page:"shareApp",
-               function:"shareViaEmail",
+               function:"shareViaEmail L60",
                object:null,
              });
            });
@@ -113,7 +113,7 @@ export class ShareAppPage {
                error:err,
                userId:this.userProvider.getCurrentUser().id,
                page:"shareApp",
-               function:"shareViaInstagram",
+               function:"shareViaInstagram L109",
                object:null,
              });
            });
@@ -146,7 +146,7 @@ export class ShareAppPage {
                error:err,
                userId:this.userProvider.getCurrentUser().id,
                page:"shareApp",
-               function:"sharePicker",
+               function:"sharePicker L142",
                object:null,
              });
            });
@@ -178,7 +178,7 @@ export class ShareAppPage {
                   error:err,
                   userId:this.userProvider.getCurrentUser().id,
                   page:"shareApp",
-                  function:"shareViaTwitter",
+                  function:"shareViaTwitter L175",
                   object:null,
                 });
               });
@@ -192,7 +192,7 @@ export class ShareAppPage {
             error:err,
             userId:this.userProvider.getCurrentUser().id,
             page:"shareApp",
-            function:"shareViaTwitter",
+            function:"shareViaTwitter L189",
             object:null,
           });
         });

@@ -10,6 +10,7 @@ import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { AngularFirestore } from 'angularfire2/firestore';
+import { LogProvider } from '../../providers/log/log';
 
 declare let swal: any;
 
@@ -31,7 +32,7 @@ export class SettingPage {
 
 
   constructor(public nav: NavController, public userProvider: UserProvider, public loadingCtrl: LoadingController, public toastCtrl: ToastController,
-    public formBuilder: FormBuilder,public alertCtrl : AlertController) {
+    public formBuilder: FormBuilder,public alertCtrl : AlertController, public logProvider: LogProvider) {
 
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
@@ -89,6 +90,13 @@ export class SettingPage {
       let alert = this.alertCtrl.create({
         message: error,
         buttons: ['OK']
+      });
+      this.logProvider.addError({
+        error:error,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"setting",
+        function:"save L89",
+        object:null,
       });
       return alert.present();
     }

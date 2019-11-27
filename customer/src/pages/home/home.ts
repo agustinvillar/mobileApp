@@ -260,7 +260,7 @@ export class HomePage {
                   error:err,
                   userId:this.userProvider.getCurrentUser().id,
                   page:"home",
-                  function:"openTable",
+                  function:"openTable L258",
                   object:JSON.stringify(tableOpening),
                 });
               });

@@ -198,7 +198,7 @@ export class CloseTableCheckoutPage {
             error:err,
             userId:this.userProvider.getCurrentUser().id,
             page:"closeTableCheckout",
-            function:"ccloseTable",
+            function:"closeTable L196",
             object:null,
           });
         });

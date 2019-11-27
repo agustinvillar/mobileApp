@@ -32,8 +32,8 @@ export class StoreMapPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"storemAP",
-        function:"getPosition",
+        page:"storeMap",
+        function:"getPosition L31",
         object:null,
       });
     })

@@ -8,6 +8,7 @@ import { RegisterPage } from "../register/register";
 import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { LogProvider } from '../../providers/log/log';
 
 /*
  Generated class for the LoginPage page.
@@ -26,7 +27,7 @@ export class LoginWithMailPage {
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
               public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder : FormBuilder,
-              public settingsProvider: SettingsProvider) {
+              public settingsProvider: SettingsProvider, public logProvider: LogProvider) {
                 this.menuCtrl.swipeEnable(false);
                 let emailRexExp : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
                 this.loginForm = formBuilder.group({
@@ -125,6 +126,13 @@ export class LoginWithMailPage {
       let alert = this.alertCtrl.create({
         message: error,
         buttons: ['OK']
+      });
+      this.logProvider.addError({
+        error:error,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"app components",
+        function:"constructor 260",
+        object:null,
       });
       return alert.present();
     }

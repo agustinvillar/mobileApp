@@ -232,8 +232,8 @@ export class LandingPage {
                   this.logProvider.addError({
                     error:err,
                     userId:this.userProvider.getCurrentUser().id,
-                    page:"home",
-                    function:"openTable",
+                    page:"landing",
+                    function:"openTable L231",
                     object:JSON.stringify(tableOpening),
                   });
                 });

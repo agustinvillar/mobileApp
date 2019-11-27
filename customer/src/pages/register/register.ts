@@ -4,6 +4,7 @@ import { LoginPage } from "../login/login";
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
 import { FormBuilder, Validators, FormControl, FormGroup, AbstractControl } from '@angular/forms';
+import { LogProvider } from '../../providers/log/log';
 
 /*
  Generated class for the LoginPage page.
@@ -24,7 +25,7 @@ export class RegisterPage {
   registerForm : FormGroup;
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
-              public loadingProvider: LoadingProvider, public formBuilder : FormBuilder) {
+              public loadingProvider: LoadingProvider, public formBuilder : FormBuilder, public logProvider: LogProvider) {
               
                 let emailPattern : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
                 let namePattern : RegExp = /^(([a-zA-Z]+)([ ]+)?)+$/;
@@ -81,6 +82,13 @@ export class RegisterPage {
       let alert = this.alertCtrl.create({
         message: error,
         buttons: ['OK']
+      });
+      this.logProvider.addError({
+        error:error,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"register",
+        function:"register L81",
+        object:null,
       });
       return alert.present();
     }

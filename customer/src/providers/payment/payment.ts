@@ -52,7 +52,7 @@ export class PaymentProvider {
           error:err,
           userId:this.userProvider.getCurrentUser().id,
           page:"payment",
-          function:"add",
+          function:"add L50",
           object:null,
         });
       });
@@ -78,7 +78,7 @@ export class PaymentProvider {
           error:err,
           userId:this.userProvider.getCurrentUser().id,
           page:"payment",
-          function:"addTA",
+          function:"addTA L76",
           object:null,
         });
       });

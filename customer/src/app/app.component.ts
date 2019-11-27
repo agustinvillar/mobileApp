@@ -211,7 +211,7 @@ export class MyApp {
                   error:errorcallBack,
                   userId:this.user.id,
                   page:"app components",
-                  function:"constructor 210",
+                  function:"constructor L209",
                   object:null,
                 });
               });
@@ -260,7 +260,7 @@ export class MyApp {
                       error:errorcallBack,
                       userId:this.user.id,
                       page:"app components",
-                      function:"constructor 260",
+                      function:"constructor L258",
                       object:null,
                     });
                   });
@@ -281,7 +281,7 @@ export class MyApp {
                     error:error,
                     userId:user.id,
                     page:"app components",
-                    function:"constructor 261",
+                    function:"constructor L279",
                     object:null,
                   });
                 }
@@ -469,7 +469,7 @@ export class MyApp {
           error:error,
           userId:this.user.id,
           page:"app components",
-          function:"initializeFirebaseIOS",
+          function:"initializeFirebaseIOS L467",
           object:null,
         });
       });

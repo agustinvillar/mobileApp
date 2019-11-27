@@ -48,7 +48,7 @@ export class MessagingProvider {
           error:error,
           userId:this.userProvider.getCurrentUser().id,
           page:"messagingProvider",
-          function:"initializeFirebaseIOS",
+          function:"initializeFirebaseIOS L46",
           object:null,
         });
       });

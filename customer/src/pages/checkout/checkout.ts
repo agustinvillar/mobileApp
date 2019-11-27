@@ -127,8 +127,8 @@ export class CheckoutPage {
       this.logProvider.addError({
         error:err,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"checkout",
+        function:"buy L126",
         object:null,
       });
     }

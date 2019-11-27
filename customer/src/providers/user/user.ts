@@ -71,7 +71,7 @@ export class UserProvider {
           error:error,
           userId:this.userProvider.getCurrentUser().id,
           page:"user",
-          function:"login",
+          function:"login L69",
           object:null,
         });
       });
@@ -143,7 +143,7 @@ export class UserProvider {
             error:error,
             userId:this.userProvider.getCurrentUser().id,
             page:"user",
-            function:"register",
+            function:"register L141",
             object:null,
           });
         });
@@ -154,7 +154,7 @@ export class UserProvider {
           error:error,
           userId:this.userProvider.getCurrentUser().id,
           page:"user",
-          function:"register",
+          function:"register L152",
           object:null,
         });
       });
@@ -286,7 +286,7 @@ export class UserProvider {
     error:error,
     userId:this.userProvider.getCurrentUser().id,
     page:"user",
-    function:"loginWithFacebook",
+    function:"loginWithFacebook L284",
     object:null,
   });
 
@@ -322,6 +322,13 @@ export class UserProvider {
   // Handle Errors here.
   var errorCode = error.code;
   var errorMessage = error.message;
+  this.logProvider.addError({
+    error:error,
+    userId:this.userProvider.getCurrentUser().id,
+    page:"user",
+    function:"loginWithGoogle L321",
+    object:null,
+  });
 });
 }
 

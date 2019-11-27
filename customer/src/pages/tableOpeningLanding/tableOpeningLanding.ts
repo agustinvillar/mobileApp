@@ -309,7 +309,7 @@ export class TableOpeningLandingPage {
           error:err,
           userId:this.user.id,
           page:"tableOpeningLanding",
-          function:"closeTableWithOutOrders",
+          function:"closeTableWithOutOrders L307",
           object:null,
         });
       });
