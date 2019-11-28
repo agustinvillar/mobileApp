@@ -156,20 +156,20 @@ export class BookingCreationPage {
         options: options
       });
       myCalendar.present();
-  
+
       myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
         if (date) {
           this.selectedDate = date;
           this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
           this.getHoursFromDataBase();
-  
+
         } else {
           this.selectedDate = null;
           this.displayedDate = "";
           this.bookingListFlag = false;
           this.hourText = "Seleccione un día para ver horarios";
         }
-  
+
         this.platform.registerBackButtonAction(() => {
           this.nav.pop();
         })
@@ -242,28 +242,34 @@ export class BookingCreationPage {
 
   getHoursFromDataBase() {
     this.bookingHours = [];
-    let momentStart;
     let momentEnd;
-    if (this.selectedDate == null) {
-      this.bookingListFlag = false;
-      this.hourText = "Seleccione un día para ver horarios";
-    } else if (!this.store.bookingQty || this.store.bookingQty == 0) {
-      this.hourText = "El restaurante no cupos para reserva"
-    } else {
-      let day = moment(this.selectedDate.string).format('YYYY-MM-DD');
-      if (this.store.intervalsArray) {
-        for (let int of this.store.intervalsArray) {
-          momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm")
-          if (this.storeProvider.getAvailableIntervals(day, int.hour, momentEnd, this.store, this.customerNumber)) {
-            this.bookingHours.push(int.hour);
+    let currentInterval;
+    this.generalProvider.getServerTime().then(time => {
+      let today = moment(time, 'YYYY-MM-DD HH:mm');
+      if (this.selectedDate == null) {
+        this.bookingListFlag = false;
+        this.hourText = "Seleccione un día para ver horarios";
+      } else if (!this.store.bookingQty || this.store.bookingQty == 0) {
+        this.hourText = "El restaurante no cupos para reserva"
+      } else {
+        let day = moment(this.selectedDate.string).format('YYYY-MM-DD');
+        if (this.store.intervalsArray) {
+          for (let int of this.store.intervalsArray) {
+            currentInterval = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(60, 'minutes');
+            momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
+            if(currentInterval>today){
+              if (this.storeProvider.getAvailableIntervals(day, int.hour, momentEnd, this.store, this.customerNumber)) {
+                this.bookingHours.push(int.hour);
+              }
+            }
           }
         }
+        if (!this.bookingHours || this.bookingHours.length == 0) {
+          this.hourText = "El restaurante no tiene horarios para reserva"
+        }
+        this.bookingListFlag = true;
       }
-      if (!this.bookingHours || this.bookingHours.length == 0) {
-        this.hourText = "El restaurante no tiene horarios para reserva"
-      }
-      this.bookingListFlag = true;
-    }
+    });
   }
 
   decrement() {
