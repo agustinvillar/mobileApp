@@ -428,11 +428,10 @@ export class MyApp {
       if (!this.tableOpeningFamily.closed) {
           let openedTable = this.tableProvider.getCurrentTableOpening();
           if (openedTable != undefined && openedTable != null) {
-            this.currentTableSubscription = this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
-              console.log("sub counter");
-              if (tf.closed || openedTable.closed) {
-                this.currentTableSubscription.unsubscribe();
+            let sub = this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
+            if (tf.closed || openedTable.closed) {
                 let subs= this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe( st => {
+                  sub.unsubscribe();
                   subs.unsubscribe();
                   let store = st;
                   this.nav.push(CloseTablePage, { store: store, tableOpening: null, consumption: false })
