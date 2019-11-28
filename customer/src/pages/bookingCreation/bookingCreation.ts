@@ -255,7 +255,7 @@ export class BookingCreationPage {
         let day = moment(this.selectedDate.string).format('YYYY-MM-DD');
         if (this.store.intervalsArray) {
           for (let int of this.store.intervalsArray) {
-            currentInterval = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(60, 'minutes');
+            currentInterval = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(-1, 'hour');
             momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
             if(currentInterval>today){
               if (this.storeProvider.getAvailableIntervals(day, int.hour, momentEnd, this.store, this.customerNumber)) {
