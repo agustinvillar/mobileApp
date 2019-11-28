@@ -24,6 +24,7 @@ export class TableProvider {
   private userId: string;
   private userName: string;
   private authUser: firebase.User;
+  private currentUser: User;
   private tableOpeningCollection: AngularFirestoreCollection<TableOpening>;
   private tableFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   private tableCollection: AngularFirestoreCollection<Table>;
@@ -39,7 +40,7 @@ export class TableProvider {
     public events: Events, public orderProvider: OrderProvider,
     public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider
     , public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public logProvider: LogProvider, public userProvider: UserProvider) {
+    public logProvider: LogProvider) {
 
   }
 
@@ -140,12 +141,29 @@ export class TableProvider {
         this.generalProvider.getServerIncremental().then(time =>{
           this.logProvider.addError({
             error:err,
-            userId:this.userProvider.getCurrentUser().id,
-            page:"table",
-            function:"closeTableOpening L139",
             date: time,
+            userId:this.userId,
+            page:"TableProvider",
+            function:"closeTableOpening L140",
             object:null,
-          }); 
+          }).then(a =>{
+            this.generalProvider.logErrors().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+            this.generalProvider.sendErrorViaEmail().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+          });
         });
         throw err;
       }
@@ -154,6 +172,9 @@ export class TableProvider {
 
   getCurrentTableOpening() {
     return this.currentTableOpening;
+  }
+  getCurrentUser(){
+    return this.currentUser;
   }
 
   getCurrentTableOpeningById(id) {
@@ -473,12 +494,29 @@ export class TableProvider {
       this.generalProvider.getServerIncremental().then(time =>{
         this.logProvider.addError({
           error:err,
-          userId:this.userProvider.getCurrentUser().id,
-          page:"table",
-          function:"setTableOpeningAddTotalToPay L472",
           date: time,
+          userId:this.userId,
+          page:"TableProvider",
+          function:"setTableOpeningAddTotalToPay L493",
           object:null,
-        }); 
+        }).then(a =>{
+          this.generalProvider.logErrors().then(res =>{
+            if(res){
+              return true;
+            }
+            else{
+              return false;
+            }
+          });
+          this.generalProvider.sendErrorViaEmail().then(res =>{
+            if(res){
+              return true;
+            }
+            else{
+              return false;
+            }
+          });
+        });
       });
       throw err;
     }

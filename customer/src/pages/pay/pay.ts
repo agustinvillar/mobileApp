@@ -91,12 +91,29 @@ export class PayPage {
                 this.generalProvider.getServerIncremental().then(time =>{
                     this.logProvider.addError({
                       error:error,
-                      userId:this.userProvider.getCurrentUser().id,
-                      page:"pay",
-                      function:"init L90",
                       date: time,
+                      userId:this.user.id,
+                      page:"PayPage",
+                      function:"init L90",
                       object:null,
-                    }); 
+                    }).then(a =>{
+                      this.generalProvider.logErrors().then(res =>{
+                        if(res){
+                          return true;
+                        }
+                        else{
+                          return false;
+                        }
+                      });
+                      this.generalProvider.sendErrorViaEmail().then(res =>{
+                        if(res){
+                          return true;
+                        }
+                        else{
+                          return false;
+                        }
+                      });
+                    });
                   });
                 this.rejected();
             });
@@ -104,12 +121,29 @@ export class PayPage {
             this.generalProvider.getServerIncremental().then(time =>{
                 this.logProvider.addError({
                   error:error,
-                  userId:this.userProvider.getCurrentUser().id,
-                  page:"pay",
-                  function:"init L103",
                   date: time,
+                  userId:this.user.id,
+                  page:"PayPage",
+                  function:"init L120",
                   object:null,
-                }); 
+                }).then(a =>{
+                  this.generalProvider.logErrors().then(res =>{
+                    if(res){
+                      return true;
+                    }
+                    else{
+                      return false;
+                    }
+                  });
+                  this.generalProvider.sendErrorViaEmail().then(res =>{
+                    if(res){
+                      return true;
+                    }
+                    else{
+                      return false;
+                    }
+                  });
+                });
               });
             this.rejected();
         });

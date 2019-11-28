@@ -252,16 +252,6 @@ export class CreditCardAddPage {
         message: error,
         buttons: ['OK']
       });
-      this.generalProvider.getServerIncremental().then(time =>{
-        this.logProvider.addError({
-          error:error,
-          userId:this.userProvider.getCurrentUser().id,
-          page:"creditCardAdd",
-          function:"handleSubmit L250",
-          date: time,
-          object:null,
-        }); 
-      });
       loading.dismiss();
       return alert.present();
     }

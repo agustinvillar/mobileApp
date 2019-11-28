@@ -16,8 +16,9 @@ import { PaymentReference } from '../../models/paymentReference';
 export class PaymentProvider {
   private userId: string;
   private paymentCollection: AngularFirestoreCollection<Payment>;
+  private currentUser: User;
 
-  constructor(public afs: AngularFirestore, public http: HttpClient,public logProvider:LogProvider, public userProvider:UserProvider, private generalProvider: GeneralProvider) { }
+  constructor(public afs: AngularFirestore, public http: HttpClient,public logProvider:LogProvider, private generalProvider: GeneralProvider) { }
 
   init(userId) {
     this.userId = userId;
@@ -27,6 +28,9 @@ export class PaymentProvider {
   destroy() {
     this.userId = "";
     this.paymentCollection = null;
+  }
+  getCurrentUser(){
+    return this.currentUser;
   }
 
 
@@ -55,14 +59,30 @@ export class PaymentProvider {
           this.generalProvider.getServerIncremental().then(time =>{
             this.logProvider.addError({
               error:err,
-              userId:this.userProvider.getCurrentUser().id,
-              page:"payment",
-              function:"add L54",
               date: time,
+              userId:this.userId,
+              page:"PaymentProvider",
+              function:"add L58",
               object:null,
-            }); 
+            }).then(a =>{
+              this.generalProvider.logErrors().then(res =>{
+                if(res){
+                  return true;
+                }
+                else{
+                  return false;
+                }
+              });
+              this.generalProvider.sendErrorViaEmail().then(res =>{
+                if(res){
+                  return true;
+                }
+                else{
+                  return false;
+                }
+              });
+            });
           });
-          console.log(err.message);
         });
     });
   }
@@ -86,14 +106,30 @@ export class PaymentProvider {
           this.generalProvider.getServerIncremental().then(time =>{
             this.logProvider.addError({
               error:err,
-              userId:this.userProvider.getCurrentUser().id,
-              page:"payment",
-              function:"addBookingDebt L85",
               date: time,
+              userId:this.userId,
+              page:"PaymentProvider",
+              function:"addBookingDebt L105",
               object:null,
-            }); 
+            }).then(a =>{
+              this.generalProvider.logErrors().then(res =>{
+                if(res){
+                  return true;
+                }
+                else{
+                  return false;
+                }
+              });
+              this.generalProvider.sendErrorViaEmail().then(res =>{
+                if(res){
+                  return true;
+                }
+                else{
+                  return false;
+                }
+              });
+            });
           });
-          console.log(err.message);
         });
     });
   }
@@ -118,14 +154,30 @@ export class PaymentProvider {
           this.generalProvider.getServerIncremental().then(time =>{
             this.logProvider.addError({
               error:err,
-              userId:this.userProvider.getCurrentUser().id,
-              page:"payment",
-              function:"addTA L117",
               date: time,
+              userId:this.userId,
+              page:"PaymentProvider",
+              function:"addTA L153",
               object:null,
-            }); 
+            }).then(a =>{
+              this.generalProvider.logErrors().then(res =>{
+                if(res){
+                  return true;
+                }
+                else{
+                  return false;
+                }
+              });
+              this.generalProvider.sendErrorViaEmail().then(res =>{
+                if(res){
+                  return true;
+                }
+                else{
+                  return false;
+                }
+              });
+            });
           });
-          console.log(err.message);
         });
     });
   }
@@ -210,12 +262,29 @@ export class PaymentProvider {
         this.generalProvider.getServerIncremental().then(time =>{
           this.logProvider.addError({
             error:error,
-            userId:this.userProvider.getCurrentUser().id,
-            page:"payment",
-            function:"createPaymentReference L209",
             date: time,
+            userId:this.userId,
+            page:"PaymentProvider",
+            function:"createPaymentReference L261",
             object:null,
-          }); 
+          }).then(a =>{
+            this.generalProvider.logErrors().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+            this.generalProvider.sendErrorViaEmail().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+          });
         });
         return reject(error);
       });

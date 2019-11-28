@@ -53,12 +53,29 @@ export class ShareAppPage {
                 this.generalProvider.getServerIncremental().then(time =>{
                   this.logProvider.addError({
                     error:err,
-                    userId:this.userProvider.getCurrentUser().id,
-                    page:"shareApp",
-                    function:"shareViaEmail L51",
                     date: time,
+                    userId:this.userProvider.getCurrentUser().id,
+                    page:"ShareAppPage",
+                    function:"shareViaEmail L51",
                     object:null,
-                  }); 
+                  }).then(a =>{
+                    this.generalProvider.logErrors().then(res =>{
+                      if(res){
+                        return true;
+                      }
+                      else{
+                        return false;
+                      }
+                    });
+                    this.generalProvider.sendErrorViaEmail().then(res =>{
+                      if(res){
+                        return true;
+                      }
+                      else{
+                        return false;
+                      }
+                    });
+                  });
                 });
               });
            })
@@ -68,12 +85,29 @@ export class ShareAppPage {
              this.generalProvider.getServerIncremental().then(time =>{
               this.logProvider.addError({
                 error:err,
-                userId:this.userProvider.getCurrentUser().id,
-                page:"shareApp",
-                function:"shareViaEmail L65",
                 date: time,
+                userId:this.userProvider.getCurrentUser().id,
+                page:"ShareAppPage",
+                function:"shareViaEmail L82",
                 object:null,
-              }); 
+              }).then(a =>{
+                this.generalProvider.logErrors().then(res =>{
+                  if(res){
+                    return true;
+                  }
+                  else{
+                    return false;
+                  }
+                });
+                this.generalProvider.sendErrorViaEmail().then(res =>{
+                  if(res){
+                    return true;
+                  }
+                  else{
+                    return false;
+                  }
+                });
+              });
             });
            });
         });
@@ -120,12 +154,29 @@ export class ShareAppPage {
              this.generalProvider.getServerIncremental().then(time =>{
               this.logProvider.addError({
                 error:err,
-                userId:this.userProvider.getCurrentUser().id,
-                page:"shareApp",
-                function:"shareViaInstagram L117",
                 date: time,
+                userId:this.userProvider.getCurrentUser().id,
+                page:"ShareAppPage",
+                function:"shareViaInstagram L151",
                 object:null,
-              }); 
+              }).then(a =>{
+                this.generalProvider.logErrors().then(res =>{
+                  if(res){
+                    return true;
+                  }
+                  else{
+                    return false;
+                  }
+                });
+                this.generalProvider.sendErrorViaEmail().then(res =>{
+                  if(res){
+                    return true;
+                  }
+                  else{
+                    return false;
+                  }
+                });
+              });
             });
            });
 
@@ -156,12 +207,29 @@ export class ShareAppPage {
              this.generalProvider.getServerIncremental().then(time =>{
               this.logProvider.addError({
                 error:err,
-                userId:this.userProvider.getCurrentUser().id,
-                page:"shareApp",
-                function:"sharePicker L153",
                 date: time,
+                userId:this.userProvider.getCurrentUser().id,
+                page:"ShareAppPage",
+                function:"sharePicker L204",
                 object:null,
-              }); 
+              }).then(a =>{
+                this.generalProvider.logErrors().then(res =>{
+                  if(res){
+                    return true;
+                  }
+                  else{
+                    return false;
+                  }
+                });
+                this.generalProvider.sendErrorViaEmail().then(res =>{
+                  if(res){
+                    return true;
+                  }
+                  else{
+                    return false;
+                  }
+                });
+              });
             });
            });
 
@@ -191,12 +259,29 @@ export class ShareAppPage {
                 this.generalProvider.getServerIncremental().then(time =>{
                   this.logProvider.addError({
                     error:err,
-                    userId:this.userProvider.getCurrentUser().id,
-                    page:"shareApp",
-                    function:"shareViaTwitter L189",
                     date: time,
+                    userId:this.userProvider.getCurrentUser().id,
+                    page:"ShareAppPage",
+                    function:"shareViaTwitter L257",
                     object:null,
-                  }); 
+                  }).then(a =>{
+                    this.generalProvider.logErrors().then(res =>{
+                      if(res){
+                        return true;
+                      }
+                      else{
+                        return false;
+                      }
+                    });
+                    this.generalProvider.sendErrorViaEmail().then(res =>{
+                      if(res){
+                        return true;
+                      }
+                      else{
+                        return false;
+                      }
+                    });
+                  });
                 });
               });
 
@@ -208,12 +293,29 @@ export class ShareAppPage {
           this.generalProvider.getServerIncremental().then(time =>{
             this.logProvider.addError({
               error:err,
-              userId:this.userProvider.getCurrentUser().id,
-              page:"shareApp",
-              function:"shareViaTwitter L65",
               date: time,
+              userId:this.userProvider.getCurrentUser().id,
+              page:"ShareAppPage",
+              function:"shareViaTwitter L291",
               object:null,
-            }); 
+            }).then(a =>{
+              this.generalProvider.logErrors().then(res =>{
+                if(res){
+                  return true;
+                }
+                else{
+                  return false;
+                }
+              });
+              this.generalProvider.sendErrorViaEmail().then(res =>{
+                if(res){
+                  return true;
+                }
+                else{
+                  return false;
+                }
+              });
+            });
           });
         });
      }

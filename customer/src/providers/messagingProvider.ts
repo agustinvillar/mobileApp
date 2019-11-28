@@ -48,12 +48,29 @@ export class MessagingProvider {
         this.generalProvider.getServerIncremental().then(time =>{
           this.logProvider.addError({
             error:error,
-            userId:this.userProvider.getCurrentUser().id,
-            page:"messagingProvider",
-            function:"initializeFirebaseIOS L47",
             date: time,
+            userId:this.userProvider.getCurrentUser().id,
+            page:"MessagingProvider",
+            function:"initializeFirebaseIOS",
             object:null,
-          }); 
+          }).then(a =>{
+            this.generalProvider.logErrors().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+            this.generalProvider.sendErrorViaEmail().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+          });
         });
       });
   }

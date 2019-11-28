@@ -192,9 +192,26 @@ export class MyApp {
                       error:error,
                       date: time,
                       userId:user.id,
-                      page:"app components",
+                      page:"AppComponent",
                       function:"constructor L279",
                       object:null,
+                    }).then(a =>{
+                      this.generalProvider.logErrors().then(res =>{
+                        if(res){
+                          return true;
+                        }
+                        else{
+                          return false;
+                        }
+                      });
+                      this.generalProvider.sendErrorViaEmail().then(res =>{
+                        if(res){
+                          return true;
+                        }
+                        else{
+                          return false;
+                        }
+                      });
                     });
                   });
                 }
@@ -360,7 +377,7 @@ export class MyApp {
             error:errorcallBack,
             date: time,
             userId:this.user.id,
-            page:"app components",
+            page:"AppComponent",
             function:"constructor L279",
             object:null,
           });
@@ -433,7 +450,7 @@ export class MyApp {
                 error:errorcallBack,
                 date: time,
                 userId:this.user.id,
-                page:"app components",
+                page:"AppComponent",
                 function:"constructor L279",
                 object:null,
               });
@@ -562,13 +579,30 @@ export class MyApp {
         this.generalProvider.getServerIncremental().then(time =>{
           this.logProvider.addError({
             error:error,
-            userId:this.user.id,
             date: time,
-            page:"app components",
-            function:"initializeFirebaseIOS L467",
+            userId:this.user.id,
+            page:"AppComponent",
+            function:"initializeFirebaseIOS L585",
             object:null,
+          }).then(a =>{
+            this.generalProvider.logErrors().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+            this.generalProvider.sendErrorViaEmail().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
           });
-        })
+        });
       });
   }
 

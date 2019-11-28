@@ -31,14 +31,33 @@ export class StoreMapPage {
     })
     .catch(error =>{
       this.generalProvider.getServerIncremental().then(time =>{
-        this.logProvider.addError({
-          error:error,
-          userId:this.userProvider.getCurrentUser().id,
-          page:"storeMap",
-          function:"getPosition L32",
-          date: time,
-          object:null,
-        }); 
+        this.generalProvider.getServerIncremental().then(time =>{
+          this.logProvider.addError({
+            error:error,
+            date: time,
+            userId:this.userProvider.getCurrentUser().id,
+            page:"StoreMapPage",
+            function:"getPosition L32",
+            object:null,
+          }).then(a =>{
+            this.generalProvider.logErrors().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+            this.generalProvider.sendErrorViaEmail().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+          });
+        });
       });
     })
   }

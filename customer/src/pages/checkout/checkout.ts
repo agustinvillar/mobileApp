@@ -167,13 +167,29 @@ export class CheckoutPage {
                   error:err,
                   date: time,
                   userId:this.userProvider.getCurrentUser().id,
-                  page:"app components",
-                  function:"constructor L279",
+                  page:"CheckoutPage",
+                  function:"buy L164",
                   object:null,
+                }).then(a =>{
+                  this.generalProvider.logErrors().then(res =>{
+                    if(res){
+                      return true;
+                    }
+                    else{
+                      return false;
+                    }
+                  });
+                  this.generalProvider.sendErrorViaEmail().then(res =>{
+                    if(res){
+                      return true;
+                    }
+                    else{
+                      return false;
+                    }
+                  });
                 });
               });
               this.loader.dismiss();
-              console.log(" no order error");
             }
           })
         });
@@ -184,9 +200,26 @@ export class CheckoutPage {
           error:err,
           date: time,
           userId:this.userProvider.getCurrentUser().id,
-          page:"checkout",
-          function:"buy L126",
+          page:"CheckoutPage",
+          function:"buy L197",
           object:null,
+        }).then(a =>{
+          this.generalProvider.logErrors().then(res =>{
+            if(res){
+              return true;
+            }
+            else{
+              return false;
+            }
+          });
+          this.generalProvider.sendErrorViaEmail().then(res =>{
+            if(res){
+              return true;
+            }
+            else{
+              return false;
+            }
+          });
         });
       });
       this.loader.dismiss();

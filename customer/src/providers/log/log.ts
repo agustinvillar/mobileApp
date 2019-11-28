@@ -20,22 +20,23 @@ export class LogProvider {
 
   // get all categories
   addError(error) {
-    this.afs.collection<ErrorLog>('errorLog').add(error);
+   return this.afs.collection<ErrorLog>('errorLog').add(error);
   }
 
-  getErrors(){
-    let error;
-    let errors = [];
-    const db =  firebase.firestore();
+  getLastError(){
+    let err;
+    let error = [];
+    const db = firebase.firestore();
     const collection = db.collection('errorLog');
-    return new Promise((resolve, reject) =>{
-      collection.get().then(snapshot =>{
+    let query = collection.limit(1).orderBy('date', 'desc');
+    return new Promise((resolve,reject) =>{
+      query.get().then(snapshot =>{
         snapshot.forEach(doc =>{
-          error = doc.data();
-          error.id = doc.id;
-          errors.push(error);
+          err = doc.data();
+          err.id = doc.id;
+          error.push(err);
         });
-        resolve(errors);
+        resolve(error);
       });
     });
   }

@@ -326,12 +326,29 @@ export class TableOpeningLandingPage {
         this.generalProvider.getServerIncremental().then(time =>{
           this.logProvider.addError({
             error:err,
-            userId:this.userProvider.getCurrentUser().id,
-            page:"tableOpeningLanding",
-            function:"closeTableWithoutOrders L325",
             date: time,
+            userId:this.userProvider.getCurrentUser().id,
+            page:"TableOpeningLandingPage",
+            function:"closeTableWithOutOrders L325",
             object:null,
-          }); 
+          }).then(a =>{
+            this.generalProvider.logErrors().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+            this.generalProvider.sendErrorViaEmail().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+          });
         });
       });
   }

@@ -45,15 +45,31 @@ export class CardsPage {
 
         this.loadingProvider.dismiss();
       }).catch(error => {
-        console.log(error);
         this.generalProvider.getServerIncremental().then(time =>{
           this.logProvider.addError({
             error:error,
             date: time,
-            userId:this.user.id,
-            page:"app components",
-            function:"constructor L279",
+            userId: this.user.id,
+            page:"CardsPage",
+            function:"init L47",
             object:null,
+          }).then(a =>{
+            this.generalProvider.logErrors().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+            this.generalProvider.sendErrorViaEmail().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
           });
         });
 
@@ -89,9 +105,26 @@ export class CardsPage {
                 error:error,
                 date: time,
                 userId:this.user.id,
-                page:"app components",
-                function:"constructor L279",
+                page:"CardsPage",
+                function:"deleteCard L102",
                 object:null,
+              }).then(a =>{
+                this.generalProvider.logErrors().then(res =>{
+                  if(res){
+                    return true;
+                  }
+                  else{
+                    return false;
+                  }
+                });
+                this.generalProvider.sendErrorViaEmail().then(res =>{
+                  if(res){
+                    return true;
+                  }
+                  else{
+                    return false;
+                  }
+                });
               });
             });
             swal('No se borró la tarjeta', 'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 'error');

@@ -85,16 +85,6 @@ export class RegisterPage {
         message: error,
         buttons: ['OK']
       });
-      this.generalProvider.getServerIncremental().then(time =>{
-        this.logProvider.addError({
-          error:error,
-          userId:this.userProvider.getCurrentUser().id,
-          page:"payTACheckout",
-          function:"buy L127",
-          date: time,
-          object:null,
-        }); 
-      });
       return alert.present();
     }
 

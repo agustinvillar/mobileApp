@@ -101,14 +101,30 @@ export class PayTACheckoutPage {
         this.generalProvider.getServerIncremental().then(time =>{
           this.logProvider.addError({
             error:error,
-            userId:this.userProvider.getCurrentUser().id,
-            page:"payTACheckout",
-            function:"payWithCash L100",
             date: time,
+            userId:this.user.id,
+            page:"PayTACheckoutPage",
+            function:"payWithCash L100",
             object:null,
-          }); 
+          }).then(a =>{
+            this.generalProvider.logErrors().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+            this.generalProvider.sendErrorViaEmail().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+          });
         });
-        console.log(error);
       });
   }
 
@@ -177,14 +193,30 @@ export class PayTACheckoutPage {
               this.generalProvider.getServerIncremental().then(time =>{
                 this.logProvider.addError({
                   error:error,
-                  userId:this.userProvider.getCurrentUser().id,
-                  page:"payTACheckout",
-                  function:"buy L127",
                   date: time,
+                  userId:this.user.id,
+                  page:"PayTACheckoutPage",
+                  function:"completeTakeAway L192",
                   object:null,
-                }); 
+                }).then(a =>{
+                  this.generalProvider.logErrors().then(res =>{
+                    if(res){
+                      return true;
+                    }
+                    else{
+                      return false;
+                    }
+                  });
+                  this.generalProvider.sendErrorViaEmail().then(res =>{
+                    if(res){
+                      return true;
+                    }
+                    else{
+                      return false;
+                    }
+                  });
+                });
               });
-              console.log(error);
             });
           }
         })
@@ -209,12 +241,29 @@ export class PayTACheckoutPage {
       this.generalProvider.getServerIncremental().then(time =>{
         this.logProvider.addError({
           error:error,
-          userId:this.userProvider.getCurrentUser().id,
-          page:"payTACheckout",
-          function:"completeTakeAway L208",
           date: time,
+          userId:this.user.id,
+          page:"PayTACheckoutPage",
+          function:"completeTakeAway L240",
           object:null,
-        }); 
+        }).then(a =>{
+          this.generalProvider.logErrors().then(res =>{
+            if(res){
+              return true;
+            }
+            else{
+              return false;
+            }
+          });
+          this.generalProvider.sendErrorViaEmail().then(res =>{
+            if(res){
+              return true;
+            }
+            else{
+              return false;
+            }
+          });
+        });
       });
       this.loadingProvider.dismiss();
     });

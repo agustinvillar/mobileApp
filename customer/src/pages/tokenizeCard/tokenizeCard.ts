@@ -250,16 +250,6 @@ export class TokenizeCardPage {
     try {
       this.validateForm();
     } catch (error) {
-      this.generalProvider.getServerIncremental().then(time =>{
-        this.logProvider.addError({
-          error:error,
-          userId:this.userProvider.getCurrentUser().id,
-          page:"tokenizeCard",
-          function:"handleSubmit L252",
-          date: time,
-          object:null,
-        }); 
-      });
       let alert = this.alertCtrl.create({
         message: error,
         buttons: ['OK']
@@ -290,12 +280,29 @@ export class TokenizeCardPage {
               this.generalProvider.getServerIncremental().then(time =>{
                 this.logProvider.addError({
                   error:error,
-                  userId:this.userProvider.getCurrentUser().id,
-                  page:"tokenizeCard",
-                  function:"setTimeout L289",
                   date: time,
+                  userId:this.userProvider.getCurrentUser().id,
+                  page:"TokenizeCardPage",
+                  function:"handleSubmit L279",
                   object:null,
-                }); 
+                }).then(a =>{
+                  this.generalProvider.logErrors().then(res =>{
+                    if(res){
+                      return true;
+                    }
+                    else{
+                      return false;
+                    }
+                  });
+                  this.generalProvider.sendErrorViaEmail().then(res =>{
+                    if(res){
+                      return true;
+                    }
+                    else{
+                      return false;
+                    }
+                  });
+                });
               });
               loading.dismiss();
               swal({

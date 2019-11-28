@@ -6,7 +6,6 @@ import { DEFAULT_AVATAR } from "../constants";
 import { CartProvider } from '../cart/cart';
 import { OrderProvider } from "../order/order";
 import { BookingProvider } from "../booking/booking";
-import { TableProvider } from "../table/table";
 import { TakeAwayOpeningProvider } from "../takeAway/takeAway";
 import { OfferCuponProvider } from "../offerCupon/offerCupon";
 import { PaymentProvider } from "../payment/payment";
@@ -20,6 +19,7 @@ import { Events } from 'ionic-angular';
 import { LogProvider } from '../log/log';
 import { GeneralProvider } from '../API/general/general';
 import { Observable } from 'rxjs';
+import { TableProvider } from '../table/table';
 
 /*
  Generated class for the UserProvider provider.
@@ -47,7 +47,7 @@ export class UserProvider {
               public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
               public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
               public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events,
-              public logProvider: LogProvider, public userProvider: UserProvider, public generalProvider:GeneralProvider) {
+              public logProvider: LogProvider, public generalProvider: GeneralProvider) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
   }
@@ -68,12 +68,29 @@ export class UserProvider {
         this.generalProvider.getServerIncremental().then(time =>{
           this.logProvider.addError({
             error:error,
-            userId:this.userProvider.getCurrentUser().id,
-            page:"user",
-            function:"login L67",
             date: time,
+            userId:this.getCurrentUser().id,
+            page:"UserProvider",
+            function:"login L67",
             object:null,
-          }); 
+          }).then(a =>{
+            this.generalProvider.logErrors().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+            this.generalProvider.sendErrorViaEmail().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+          });
         });
       });
     });
@@ -146,12 +163,29 @@ export class UserProvider {
           this.generalProvider.getServerIncremental().then(time =>{
             this.logProvider.addError({
               error:error,
-              userId:this.userProvider.getCurrentUser().id,
-              page:"user",
-              function:"register L145",
               date: time,
+              userId:this.getCurrentUser().id,
+              page:"UserProvider",
+              function:"register L162",
               object:null,
-            }); 
+            }).then(a =>{
+              this.generalProvider.logErrors().then(res =>{
+                if(res){
+                  return true;
+                }
+                else{
+                  return false;
+                }
+              });
+              this.generalProvider.sendErrorViaEmail().then(res =>{
+                if(res){
+                  return true;
+                }
+                else{
+                  return false;
+                }
+              });
+            });
           });
         });
         observer.next();
@@ -160,12 +194,29 @@ export class UserProvider {
         this.generalProvider.getServerIncremental().then(time =>{
           this.logProvider.addError({
             error:error,
-            userId:this.userProvider.getCurrentUser().id,
-            page:"user",
-            function:"register L159",
             date: time,
+            userId:this.getCurrentUser().id,
+            page:"UserProvider",
+            function:"register L193",
             object:null,
-          }); 
+          }).then(a =>{
+            this.generalProvider.logErrors().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+            this.generalProvider.sendErrorViaEmail().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+          });
         });
       });
     });
@@ -340,12 +391,29 @@ export class UserProvider {
   this.generalProvider.getServerIncremental().then(time =>{
     this.logProvider.addError({
       error:error,
-      userId:this.userProvider.getCurrentUser().id,
-      page:"user",
-      function:"loginWithFacebook L339",
       date: time,
+      userId:this.getCurrentUser().id,
+      page:"UserProvider",
+      function:"loginWithFacebook L390",
       object:null,
-    }); 
+    }).then(a =>{
+      this.generalProvider.logErrors().then(res =>{
+        if(res){
+          return true;
+        }
+        else{
+          return false;
+        }
+      });
+      this.generalProvider.sendErrorViaEmail().then(res =>{
+        if(res){
+          return true;
+        }
+        else{
+          return false;
+        }
+      });
+    });
   });
 
       if (error.code == 'auth/account-exists-with-different-credential') {
@@ -383,12 +451,29 @@ export class UserProvider {
   this.generalProvider.getServerIncremental().then(time =>{
     this.logProvider.addError({
       error:error,
-      userId:this.userProvider.getCurrentUser().id,
-      page:"user",
-      function:"loginWithGoogle L379",
       date: time,
+      userId:this.getCurrentUser().id,
+      page:"UserProvider",
+      function:"loginWithGoogle L447",
       object:null,
-    }); 
+    }).then(a =>{
+      this.generalProvider.logErrors().then(res =>{
+        if(res){
+          return true;
+        }
+        else{
+          return false;
+        }
+      });
+      this.generalProvider.sendErrorViaEmail().then(res =>{
+        if(res){
+          return true;
+        }
+        else{
+          return false;
+        }
+      });
+    });
   });
 });
 }

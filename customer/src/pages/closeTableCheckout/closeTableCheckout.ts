@@ -102,12 +102,29 @@ export class CloseTableCheckoutPage {
         this.generalProvider.getServerIncremental().then(time =>{
           this.logProvider.addError({
             error:error,
-            userId:this.userProvider.getCurrentUser().id,
-            page:"closeTableCheckout",
-            function:"payWithCash L101",
             date: time,
+            userId:this.user.id,
+            page:"CloseTableCheckoutPage",
+            function:"payWithCash L101",
             object:null,
-          }); 
+          }).then(a =>{
+            this.generalProvider.logErrors().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+            this.generalProvider.sendErrorViaEmail().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+          });
         });
         this.loading.dismiss();
       });
@@ -154,12 +171,29 @@ export class CloseTableCheckoutPage {
             this.generalProvider.getServerIncremental().then(time =>{
               this.logProvider.addError({
                 error:error,
-                userId:this.userProvider.getCurrentUser().id,
-                page:"checkoutTA",
-                function:"closeTableAndGoHome L153",
                 date: time,
+                userId:this.user.id,
+                page:"CloseTableCheckoutPage",
+                function:"closeTableAndGoHome L170",
                 object:null,
-              }); 
+              }).then(a =>{
+                this.generalProvider.logErrors().then(res =>{
+                  if(res){
+                    return true;
+                  }
+                  else{
+                    return false;
+                  }
+                });
+                this.generalProvider.sendErrorViaEmail().then(res =>{
+                  if(res){
+                    return true;
+                  }
+                  else{
+                    return false;
+                  }
+                });
+              });
             });
             this.loading.dismiss();
           });
@@ -169,12 +203,29 @@ export class CloseTableCheckoutPage {
         this.generalProvider.getServerIncremental().then(time =>{
           this.logProvider.addError({
             error:err,
-            userId:this.userProvider.getCurrentUser().id,
-            page:"closeTableCheckout",
-            function:"closeTableAndGoHome L168",
             date: time,
+            userId:this.user.id,
+            page:"CloseTableCheckoutPage",
+            function:"closeTableAndGoHome L202",
             object:null,
-          }); 
+          }).then(a =>{
+            this.generalProvider.logErrors().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+            this.generalProvider.sendErrorViaEmail().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+          });
         });
         this.loading.dismiss();
       });
@@ -383,12 +434,29 @@ export class CloseTableCheckoutPage {
           this.generalProvider.getServerIncremental().then(time =>{
             this.logProvider.addError({
               error:error,
-              userId:this.userProvider.getCurrentUser().id,
-              page:"closeTableCheckout",
-              function:"payDebt L382",
               date: time,
+              userId:this.user.id,
+              page:"CloseTableCheckoutPage",
+              function:"payDebt L433",
               object:null,
-            }); 
+            }).then(a =>{
+              this.generalProvider.logErrors().then(res =>{
+                if(res){
+                  return true;
+                }
+                else{
+                  return false;
+                }
+              });
+              this.generalProvider.sendErrorViaEmail().then(res =>{
+                if(res){
+                  return true;
+                }
+                else{
+                  return false;
+                }
+              });
+            });
           });
           this.loading.dismiss();
         });
@@ -466,12 +534,29 @@ export class CloseTableCheckoutPage {
           this.generalProvider.getServerIncremental().then(time =>{
             this.logProvider.addError({
               error:error,
-              userId:this.userProvider.getCurrentUser().id,
-              page:"closeTableCheckout",
-              function:"payBookingDebt L465",
               date: time,
+              userId:this.user.id,
+              page:"CloseTableCheckoutPage",
+              function:"payBookingDebt L533",
               object:null,
-            }); 
+            }).then(a =>{
+              this.generalProvider.logErrors().then(res =>{
+                if(res){
+                  return true;
+                }
+                else{
+                  return false;
+                }
+              });
+              this.generalProvider.sendErrorViaEmail().then(res =>{
+                if(res){
+                  return true;
+                }
+                else{
+                  return false;
+                }
+              });
+            });
           });
           this.loading.dismiss();
         });

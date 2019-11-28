@@ -127,16 +127,6 @@ export class CheckoutTAPage {
         confirmButtonText: 'OK',
         confirmButtonColor: '#f14c13',
       });	   
-      this.generalProvider.getServerIncremental().then(time =>{
-        this.logProvider.addError({
-          error:error,
-          userId:this.userProvider.getCurrentUser().id,
-          page:"checkoutTA",
-          function:"buy L127",
-          date: time,
-          object:null,
-        }); 
-      });
     }
     this.generalProvider.getServerTime().then(time => {
       if (this.checkTime(time)) {

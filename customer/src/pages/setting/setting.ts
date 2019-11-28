@@ -57,6 +57,7 @@ export class SettingPage {
     });
     menuCtrl.enable(false);
     this.settingsForm = formBuilder.group({});
+    console.log('usuario exide', this.user);
   }
 
   ionViewWillEnter() {
@@ -96,16 +97,6 @@ export class SettingPage {
       let alert = this.alertCtrl.create({
         message: error,
         buttons: ['OK']
-      });
-      this.generalProvider.getServerIncremental().then(time =>{
-        this.logProvider.addError({
-          error:error,
-          userId:this.userProvider.getCurrentUser().id,
-          page:"setting",
-          function:"save L95",
-          date: time,
-          object:null,
-        }); 
       });
       return alert.present();
     }
