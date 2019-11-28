@@ -61,7 +61,7 @@ export class LandingPage {
 
   checkBook() {
     this.generalProvider.getServerTime().then(time => {
-      this.bookingProvider.checkBookingCalendars(time).then(res => {
+      this.bookingProvider.checkForCloseBooking(this.userProvider.getUid(),time).then(res => {
         if (res) {
           this.blockBook = true;
           Swal({
@@ -252,12 +252,11 @@ export class LandingPage {
     let store: any;
     this.storeProvider.get(table.storeId).take(1).subscribe(store => {
       if (this.getIfOpen(store, time)) {
-        let result = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
         this.geolocation.getCurrentPosition().then((resp) => {
           this.user.lat = resp.coords.latitude;
           this.user.long = resp.coords.longitude;
           store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
-          if (result && store.distanceFromUser <= 4) {
+          if (store.distanceFromUser <= 4) {
             if (this.tableOpeningFamily != null) {
               let now = moment(time, 'YYYY-MM-DD HH:mm');
               let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
@@ -272,25 +271,22 @@ export class LandingPage {
               tableOpening.openedAt = createdAt;
               tableOpening.orders = [];
               tableOpening.totalToPay = 0;
-              this.tableProvider.registerTableOpening(store, tableOpening)
-                .then((res) => {
-                  this.tableProvider.registerTableOpeningFamily(store, tableOpening, this.tableOpeningFamily);
-                }).then((res) => {
-                  this.navCtrl.push(TableOpeningLandingPage, { store: store, tableOpening: tableOpening, tableOpeningFamily: this.tableOpeningFamily });
-                })
-                .catch((err) => {
-                  console.log(err.message);
+              this.generalProvider.getServerTime().then(time => {
+                this.generalProvider.getServerIncremental().then(incremental => {
+                  this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental).then(suc => {
+                  },err => {
+                    Swal({
+                      type: 'warning',
+                      title: 'Error',
+                      text: 'No se ha podido abrir la mesa',
+                      showConfirmButton: true,
+                    });
+                  })
                 });
+              });
             } else {
               this.navCtrl.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
             }
-          } else if (!result) {
-            Swal({
-              type: 'warning',
-              title: '¡Cierra Pronto!',
-              text: 'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre.',
-              showConfirmButton: true,
-            });
           } else if (store.distanceFromUser >= 4) {
             Swal({
               type: 'warning',
@@ -304,7 +300,7 @@ export class LandingPage {
       } else {
         Swal({
           type: 'warning',
-          title: '¡El resto esta cerrado!',
+          title: '¡El resto esta cerrado o por cerrar!',
           showConfirmButton: true,
         });
       }
@@ -327,7 +323,7 @@ export class LandingPage {
     if (store.open24Hours) {
       return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
     } else {
-      let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(store, time);
+      let canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time,'YYYY-MM-DD HH:mm'));
       // let firstShift = this.storeIsOpen(store.open, store.closes, store, time);
       if (store.secondShift) {
         return canIopen && (this.storeIsOpen(store.open, store.closes, store, time) || this.storeIsOpen(store.secondOpen, store.secondCloses, store, time));

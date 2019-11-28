@@ -81,6 +81,7 @@ export class MyApp {
   tableOpeningFamily: TableOpeningFamily;
   lastExecutedNotification:number;
   userSubscription: Subscription;
+  currentTableSubscription: Subscription;
 
   public pages = [
     {
@@ -184,10 +185,19 @@ export class MyApp {
                     this.firstLoad = false;
                   }else{
                     if(user.morose || (user.bookingDebt && user.bookingDebt.length>0)){
-                      if(user.morose){
-                        this.nav.setRoot(CloseTableCheckoutPage, {morose: user.debt});
-                      }else{
-                        this.nav.setRoot(CloseTableCheckoutPage, {bookDebt: user.bookingDebt});
+                      // if(user.morose){
+                      //   this.nav.setRoot(CloseTableCheckoutPage, {morose: user.debt});
+                      // }else{
+                      //   this.nav.setRoot(CloseTableCheckoutPage, {bookDebt: user.bookingDebt});
+                      // }
+                      this.user = user;
+                      user.emailVerified = true;
+                      // this.userProvider.update(user);
+                      this.userProvider.setLoggedIn();
+                      this.userProvider.setCurrentUser(user);
+                      if(this.firstLoadCheck ){
+                        this.checkTableOpeningFamily();
+                        this.firstLoadCheck  = false;
                       }
                     }else{
                       this.user = user;
@@ -215,7 +225,7 @@ export class MyApp {
                   this.logout();
                 }
               if (user.notificationsEnabled) {
-                // this.subNoti();
+                 this.subNoti();
               } else {
                 this.unSubNoti();
               }
@@ -395,14 +405,19 @@ export class MyApp {
   checkTableOpeningFamily() {
     if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
       this.tableProvider.getTableFamilyFromId(this.user.currentFamilyOpened).take(1).subscribe(tf => {
+        this.tableProvider.setCurrentTableOpeningFamily(tf);
+        this.tableProvider.getThisUsersTableOpeningInFamily();
         this.tableProvider.setId(this.user.currentFamilyOpened);
-        this.setTableFamilyAndRedirect(tf);
+        this.events.subscribe('FoundCurrentTableOpening', () => {
+          this.setTableFamilyAndRedirect(tf);
+        });
       });
     }else{
       this.nav.setRoot(LandingPage);
     }
       this.events.subscribe('FoundTableFamily', (tableFamily) => {
-        this.events.unsubscribe('FoundTableFamily');
+        this.user.currentFamilyOpened = tableFamily.id;
+        this.userProvider.updateTableOpened(this.user);
         this.setTableFamilyAndRedirect(tableFamily);
       });
   }
@@ -411,13 +426,10 @@ export class MyApp {
     if (tableFamily && tableFamily != null) {
       this.tableOpeningFamily = tableFamily;
       if (!this.tableOpeningFamily.closed) {
-        this.tableProvider.setCurrentTableOpeningFamily(tableFamily);
-        this.tableProvider.getThisUsersTableOpeningInFamily();
-        this.events.subscribe('FoundCurrentTableOpening', (openedTable) => {
-          this.events.unsubscribe('FoundCurrentTableOpening');
+          let openedTable = this.tableProvider.getCurrentTableOpening();
           if (openedTable != undefined && openedTable != null) {
             let sub = this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
-              if (tf.closed) {
+            if (tf.closed || openedTable.closed) {
                 let subs= this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe( st => {
                   sub.unsubscribe();
                   subs.unsubscribe();
@@ -428,7 +440,6 @@ export class MyApp {
             });
             this.nav.push(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
           }
-        });
       }else{
         this.nav.setRoot(LandingPage);
       }
