@@ -169,7 +169,7 @@ export class CheckoutPage {
                   userId:this.userProvider.getCurrentUser().id,
                   page:"CheckoutPage",
                   function:"buy L164",
-                  object:null,
+                  module:"mobileApp"
                 }).then(a =>{
                   this.generalProvider.logErrors().then(res =>{
                     if(res){
@@ -202,7 +202,7 @@ export class CheckoutPage {
           userId:this.userProvider.getCurrentUser().id,
           page:"CheckoutPage",
           function:"buy L197",
-          object:null,
+          module:"mobileApp"
         }).then(a =>{
           this.generalProvider.logErrors().then(res =>{
             if(res){

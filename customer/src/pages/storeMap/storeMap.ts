@@ -38,7 +38,7 @@ export class StoreMapPage {
             userId:this.userProvider.getCurrentUser().id,
             page:"StoreMapPage",
             function:"getPosition L32",
-            object:null,
+            module:"mobileApp"
           }).then(a =>{
             this.generalProvider.logErrors().then(res =>{
               if(res){

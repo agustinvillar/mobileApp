@@ -5,6 +5,7 @@ export class ErrorLog {
    page?:string;
    function?:string;
    object?:string;
+   module?: string;
   
     constructor() {
     }

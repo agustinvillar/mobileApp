@@ -330,7 +330,7 @@ export class TableOpeningLandingPage {
             userId:this.userProvider.getCurrentUser().id,
             page:"TableOpeningLandingPage",
             function:"closeTableWithOutOrders L325",
-            object:null,
+            module:"mobileApp"
           }).then(a =>{
             this.generalProvider.logErrors().then(res =>{
               if(res){

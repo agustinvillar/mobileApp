@@ -52,7 +52,7 @@ export class MessagingProvider {
             userId:this.userProvider.getCurrentUser().id,
             page:"MessagingProvider",
             function:"initializeFirebaseIOS",
-            object:null,
+            module:"mobileApp"
           }).then(a =>{
             this.generalProvider.logErrors().then(res =>{
               if(res){

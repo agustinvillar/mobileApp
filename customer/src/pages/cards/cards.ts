@@ -52,7 +52,7 @@ export class CardsPage {
             userId: this.user.id,
             page:"CardsPage",
             function:"init L47",
-            object:null,
+            module:"mobileApp"
           }).then(a =>{
             this.generalProvider.logErrors().then(res =>{
               if(res){
@@ -107,7 +107,7 @@ export class CardsPage {
                 userId:this.user.id,
                 page:"CardsPage",
                 function:"deleteCard L102",
-                object:null,
+                module:"mobileApp"
               }).then(a =>{
                 this.generalProvider.logErrors().then(res =>{
                   if(res){

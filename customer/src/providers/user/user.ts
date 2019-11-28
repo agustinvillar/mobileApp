@@ -72,7 +72,7 @@ export class UserProvider {
             userId:this.getCurrentUser().id,
             page:"UserProvider",
             function:"login L67",
-            object:null,
+            module:"mobileApp"
           }).then(a =>{
             this.generalProvider.logErrors().then(res =>{
               if(res){
@@ -167,7 +167,7 @@ export class UserProvider {
               userId:this.getCurrentUser().id,
               page:"UserProvider",
               function:"register L162",
-              object:null,
+              module:"mobileApp"
             }).then(a =>{
               this.generalProvider.logErrors().then(res =>{
                 if(res){
@@ -198,7 +198,7 @@ export class UserProvider {
             userId:this.getCurrentUser().id,
             page:"UserProvider",
             function:"register L193",
-            object:null,
+            module:"mobileApp"
           }).then(a =>{
             this.generalProvider.logErrors().then(res =>{
               if(res){
@@ -395,7 +395,7 @@ export class UserProvider {
       userId:this.getCurrentUser().id,
       page:"UserProvider",
       function:"loginWithFacebook L390",
-      object:null,
+      module:"mobileApp"
     }).then(a =>{
       this.generalProvider.logErrors().then(res =>{
         if(res){
@@ -455,7 +455,7 @@ export class UserProvider {
       userId:this.getCurrentUser().id,
       page:"UserProvider",
       function:"loginWithGoogle L447",
-      object:null,
+      module:"mobileApp"
     }).then(a =>{
       this.generalProvider.logErrors().then(res =>{
         if(res){

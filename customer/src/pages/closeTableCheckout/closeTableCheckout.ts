@@ -106,7 +106,7 @@ export class CloseTableCheckoutPage {
             userId:this.user.id,
             page:"CloseTableCheckoutPage",
             function:"payWithCash L101",
-            object:null,
+            module:"mobileApp"
           }).then(a =>{
             this.generalProvider.logErrors().then(res =>{
               if(res){
@@ -175,7 +175,7 @@ export class CloseTableCheckoutPage {
                 userId:this.user.id,
                 page:"CloseTableCheckoutPage",
                 function:"closeTableAndGoHome L170",
-                object:null,
+                module:"mobileApp"
               }).then(a =>{
                 this.generalProvider.logErrors().then(res =>{
                   if(res){
@@ -207,7 +207,7 @@ export class CloseTableCheckoutPage {
             userId:this.user.id,
             page:"CloseTableCheckoutPage",
             function:"closeTableAndGoHome L202",
-            object:null,
+            module:"mobileApp"
           }).then(a =>{
             this.generalProvider.logErrors().then(res =>{
               if(res){
@@ -438,7 +438,7 @@ export class CloseTableCheckoutPage {
               userId:this.user.id,
               page:"CloseTableCheckoutPage",
               function:"payDebt L433",
-              object:null,
+              module:"mobileApp"
             }).then(a =>{
               this.generalProvider.logErrors().then(res =>{
                 if(res){
@@ -538,7 +538,7 @@ export class CloseTableCheckoutPage {
               userId:this.user.id,
               page:"CloseTableCheckoutPage",
               function:"payBookingDebt L533",
-              object:null,
+              module:"mobileApp"
             }).then(a =>{
               this.generalProvider.logErrors().then(res =>{
                 if(res){

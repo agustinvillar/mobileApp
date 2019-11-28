@@ -95,7 +95,7 @@ export class PayPage {
                       userId:this.user.id,
                       page:"PayPage",
                       function:"init L90",
-                      object:null,
+                      module:"mobileApp"
                     }).then(a =>{
                       this.generalProvider.logErrors().then(res =>{
                         if(res){
@@ -125,7 +125,7 @@ export class PayPage {
                   userId:this.user.id,
                   page:"PayPage",
                   function:"init L120",
-                  object:null,
+                  module:"mobileApp"
                 }).then(a =>{
                   this.generalProvider.logErrors().then(res =>{
                     if(res){

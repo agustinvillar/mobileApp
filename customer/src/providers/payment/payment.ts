@@ -63,7 +63,7 @@ export class PaymentProvider {
               userId:this.userId,
               page:"PaymentProvider",
               function:"add L58",
-              object:null,
+              module:"mobileApp"
             }).then(a =>{
               this.generalProvider.logErrors().then(res =>{
                 if(res){
@@ -110,7 +110,7 @@ export class PaymentProvider {
               userId:this.userId,
               page:"PaymentProvider",
               function:"addBookingDebt L105",
-              object:null,
+              module:"mobileApp"
             }).then(a =>{
               this.generalProvider.logErrors().then(res =>{
                 if(res){
@@ -158,7 +158,7 @@ export class PaymentProvider {
               userId:this.userId,
               page:"PaymentProvider",
               function:"addTA L153",
-              object:null,
+              module:"mobileApp"
             }).then(a =>{
               this.generalProvider.logErrors().then(res =>{
                 if(res){
@@ -266,7 +266,7 @@ export class PaymentProvider {
             userId:this.userId,
             page:"PaymentProvider",
             function:"createPaymentReference L261",
-            object:null,
+            module:"mobileApp"
           }).then(a =>{
             this.generalProvider.logErrors().then(res =>{
               if(res){

@@ -57,7 +57,7 @@ export class ShareAppPage {
                     userId:this.userProvider.getCurrentUser().id,
                     page:"ShareAppPage",
                     function:"shareViaEmail L51",
-                    object:null,
+                    module:"mobileApp"
                   }).then(a =>{
                     this.generalProvider.logErrors().then(res =>{
                       if(res){
@@ -89,7 +89,7 @@ export class ShareAppPage {
                 userId:this.userProvider.getCurrentUser().id,
                 page:"ShareAppPage",
                 function:"shareViaEmail L82",
-                object:null,
+                module:"mobileApp"
               }).then(a =>{
                 this.generalProvider.logErrors().then(res =>{
                   if(res){
@@ -158,7 +158,6 @@ export class ShareAppPage {
                 userId:this.userProvider.getCurrentUser().id,
                 page:"ShareAppPage",
                 function:"shareViaInstagram L151",
-                object:null,
               }).then(a =>{
                 this.generalProvider.logErrors().then(res =>{
                   if(res){
@@ -211,7 +210,7 @@ export class ShareAppPage {
                 userId:this.userProvider.getCurrentUser().id,
                 page:"ShareAppPage",
                 function:"sharePicker L204",
-                object:null,
+                module:"mobileApp"
               }).then(a =>{
                 this.generalProvider.logErrors().then(res =>{
                   if(res){
@@ -263,7 +262,7 @@ export class ShareAppPage {
                     userId:this.userProvider.getCurrentUser().id,
                     page:"ShareAppPage",
                     function:"shareViaTwitter L257",
-                    object:null,
+                    module:"mobileApp"
                   }).then(a =>{
                     this.generalProvider.logErrors().then(res =>{
                       if(res){
@@ -297,7 +296,7 @@ export class ShareAppPage {
               userId:this.userProvider.getCurrentUser().id,
               page:"ShareAppPage",
               function:"shareViaTwitter L291",
-              object:null,
+              module:"mobileApp"
             }).then(a =>{
               this.generalProvider.logErrors().then(res =>{
                 if(res){

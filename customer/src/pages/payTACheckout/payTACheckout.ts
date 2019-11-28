@@ -105,7 +105,7 @@ export class PayTACheckoutPage {
             userId:this.user.id,
             page:"PayTACheckoutPage",
             function:"payWithCash L100",
-            object:null,
+            module:"mobileApp"
           }).then(a =>{
             this.generalProvider.logErrors().then(res =>{
               if(res){
@@ -197,7 +197,7 @@ export class PayTACheckoutPage {
                   userId:this.user.id,
                   page:"PayTACheckoutPage",
                   function:"completeTakeAway L192",
-                  object:null,
+                  module:"mobileApp"
                 }).then(a =>{
                   this.generalProvider.logErrors().then(res =>{
                     if(res){
@@ -245,7 +245,7 @@ export class PayTACheckoutPage {
           userId:this.user.id,
           page:"PayTACheckoutPage",
           function:"completeTakeAway L240",
-          object:null,
+          module:"mobileApp"
         }).then(a =>{
           this.generalProvider.logErrors().then(res =>{
             if(res){

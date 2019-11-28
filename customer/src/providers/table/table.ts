@@ -145,7 +145,7 @@ export class TableProvider {
             userId:this.userId,
             page:"TableProvider",
             function:"closeTableOpening L140",
-            object:null,
+            module:"mobileApp"
           }).then(a =>{
             this.generalProvider.logErrors().then(res =>{
               if(res){
@@ -498,7 +498,7 @@ export class TableProvider {
           userId:this.userId,
           page:"TableProvider",
           function:"setTableOpeningAddTotalToPay L493",
-          object:null,
+          module:"mobileApp"
         }).then(a =>{
           this.generalProvider.logErrors().then(res =>{
             if(res){

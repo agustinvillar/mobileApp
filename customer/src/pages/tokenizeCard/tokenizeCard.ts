@@ -284,7 +284,7 @@ export class TokenizeCardPage {
                   userId:this.userProvider.getCurrentUser().id,
                   page:"TokenizeCardPage",
                   function:"handleSubmit L279",
-                  object:null,
+                  module:"mobileApp"
                 }).then(a =>{
                   this.generalProvider.logErrors().then(res =>{
                     if(res){

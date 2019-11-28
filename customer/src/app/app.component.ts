@@ -194,7 +194,7 @@ export class MyApp {
                       userId:user.id,
                       page:"AppComponent",
                       function:"constructor L279",
-                      object:null,
+                      module:"mobileApp"
                     }).then(a =>{
                       this.generalProvider.logErrors().then(res =>{
                         if(res){
@@ -372,16 +372,6 @@ export class MyApp {
       } 
     }
         Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
-        this.generalProvider.getServerIncremental().then(time =>{
-          this.logProvider.addError({
-            error:errorcallBack,
-            date: time,
-            userId:this.user.id,
-            page:"AppComponent",
-            function:"constructor L279",
-            object:null,
-          });
-        });
         this.platform.resume.subscribe(()=>{
           let errorcallBack = (e) => console.log('error',e);
           let successCallBack = (isAuthorized) => { console.log('Autorizado ', isAuthorized);
@@ -445,16 +435,6 @@ export class MyApp {
           }
          }
             Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
-            this.generalProvider.getServerIncremental().then(time =>{
-              this.logProvider.addError({
-                error:errorcallBack,
-                date: time,
-                userId:this.user.id,
-                page:"AppComponent",
-                function:"constructor L279",
-                object:null,
-              });
-            });
         });
     }
   }
@@ -583,7 +563,7 @@ export class MyApp {
             userId:this.user.id,
             page:"AppComponent",
             function:"initializeFirebaseIOS L585",
-            object:null,
+            module:"mobileApp"
           }).then(a =>{
             this.generalProvider.logErrors().then(res =>{
               if(res){
