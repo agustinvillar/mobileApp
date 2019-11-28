@@ -23,21 +23,21 @@ export class LogProvider {
    return this.afs.collection<ErrorLog>('errorLog').add(error);
   }
 
-  getLastError(){
-    let err;
-    let error = [];
-    const db = firebase.firestore();
-    const collection = db.collection('errorLog');
-    let query = collection.limit(1).orderBy('date', 'desc');
-    return new Promise((resolve,reject) =>{
-      query.get().then(snapshot =>{
-        snapshot.forEach(doc =>{
-          err = doc.data();
-          err.id = doc.id;
-          error.push(err);
-        });
-        resolve(error);
-      });
-    });
-  }
+  // getLastError(){
+  //   let err;
+  //   let error = [];
+  //   const db = firebase.firestore();
+  //   const collection = db.collection('errorLog');
+  //   let query = collection.limit(1).orderBy('date', 'desc');
+  //   return new Promise((resolve,reject) =>{
+  //     query.get().then(snapshot =>{
+  //       snapshot.forEach(doc =>{
+  //         err = doc.data();
+  //         err.id = doc.id;
+  //         error.push(err);
+  //       });
+  //       resolve(error);
+  //     });
+  //   });
+  // }
 }

@@ -53,45 +53,35 @@ export class GeneralProvider {
     });
   }
 
-  logErrors() {
-    this.logProvider.getLastError().then(err => {
-      this.error = err;
-    })
-    if (this.testingEnvironment == false) {
+  logErrors(error) {
+    console.log('error', error)
+    let err = [];
+    err.push(error);
       const body = {
-        Errores: this.error
+        Errores: err
       }
       const options = {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };
       return this.http.post('https://francisgerman.club/api/Utils/ErrorLog', body, options).toPromise();
     }
-    else{
-      return new Promise((resolve, reject) =>{
-        return resolve();
-      })
-    }
-  }
 
-  sendErrorViaEmail(){
-    this.logProvider.getLastError().then(err =>{
-      this.error = err;
-    });
-    if(this.testingEnvironment == false){
+  sendErrorViaEmail(error){
+    // if(this.testingEnvironment){
       const body = {
-          "To" : [],
+          "To" : ["josebauzanboccardo@gmail.com"],
           "CC" : [],
           "CCO" : [],
-          "Title" : "Error en " + this.error.function + "Pagina " + this.error.page,
+          "Title" : "Error en " + error.function + "Pagina " + error.page,
           "Body" : "",
           "IsHtml" : false,
-          "DisplayName" : ""
+          "DisplayName" : "MenooError"
       }
       const options = {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };
       return this.http.post('https://francisgerman.club/api/Messaging/Email', body, options).toPromise();
-    }
+    // }
   }
 
   getCalculatedTime() {
