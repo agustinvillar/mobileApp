@@ -54,7 +54,6 @@ export class GeneralProvider {
   }
 
   logErrors(error) {
-    console.log('error', error)
     let err = [];
     err.push(error);
       const body = {
@@ -69,7 +68,7 @@ export class GeneralProvider {
   sendErrorViaEmail(error){
     // if(this.testingEnvironment){
       const body = {
-          "To" : ["josebauzanboccardo@gmail.com"],
+          "To" : [],
           "CC" : [],
           "CCO" : [],
           "Title" : `Error en Pagina ${error.module}`,
