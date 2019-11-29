@@ -102,7 +102,7 @@ export class PayTACheckoutPage {
           let errors = {
             error: error,
             date: time,
-            userId:'userId',
+            userId:this.user.email,
             page:"PayTACheckout",
             function:"payWithCash L100",
             module:"mobileApp"
@@ -186,7 +186,7 @@ export class PayTACheckoutPage {
                 let errors = {
                   error: error,
                   date: time,
-                  userId:'userId',
+                  userId:this.user.email,
                   page:"PayTACheckout",
                   function:"completeTakeAway L184",
                   module:"mobileApp"
@@ -226,7 +226,7 @@ export class PayTACheckoutPage {
         let errors = {
           error: error,
           date: time,
-          userId:'userId',
+          userId:this.user.email,
           page:"PayTACheckout",
           function:"completeTakeAway L224",
           module:"mobileApp"

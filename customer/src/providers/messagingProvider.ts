@@ -5,14 +5,19 @@ import {Platform} from "ionic-angular";
 import { LogProvider } from './log/log';
 import { UserProvider } from './user/user';
 import { GeneralProvider } from './API/general/general';
+import { User } from '../models/user';
 
 @Injectable()
 export class MessagingProvider {
 
  userUid: any;
+ user: User;
 
   constructor(private firebase: Firebase,
               public platform: Platform,public logProvider:LogProvider, public userProvider:UserProvider, public generalProvider: GeneralProvider) {
+                userProvider.getCurrent().subscribe(user =>{
+                  this.user = user;
+                })
   }
 
   initializeFirebase(userUid) {
@@ -49,7 +54,7 @@ export class MessagingProvider {
           let errors = {
             error: error,
             date: time,
-            userId:'userId',
+            userId:this.user.email,
             page:"MessagingProvider",
             function:"initializeFirebaseIOS L47",
             module:"mobileApp"

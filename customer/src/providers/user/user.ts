@@ -41,13 +41,17 @@ export class UserProvider {
   public navigation: ViewTypes;
 
   users: Observable<User[]>;
+  user: User;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
               public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
               public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
               public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events,
-              public logProvider: LogProvider, public generalProvider: GeneralProvider) {
+              public logProvider: LogProvider, public generalProvider: GeneralProvider, public userProvider: UserProvider) {
+                userProvider.getCurrent().subscribe(user =>{
+                  this.user = user;
+                })
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
   }
@@ -69,7 +73,7 @@ export class UserProvider {
           let errors = {
             error: error,
             date: time,
-            userId:'userId',
+            userId:this.user.email,
             page:"UserProvider",
             function:"login L67",
             module:"mobileApp"
@@ -156,7 +160,7 @@ export class UserProvider {
             let errors = {
               error: error,
               date: time,
-              userId:'userId',
+              userId:this.user.email,
               page:"UserProvider",
               function:"register L154",
               module:"mobileApp"
@@ -178,7 +182,7 @@ export class UserProvider {
           let errors = {
             error: error,
             date: time,
-            userId:'userId',
+            userId:this.user.email,
             page:"UserProvider",
             function:"register L176",
             module:"mobileApp"
@@ -368,7 +372,7 @@ export class UserProvider {
     let errors = {
       error: error,
       date: time,
-      userId:'userId',
+      userId:this.user.email,
       page:"UserProvider",
       function:"loginWithFacebook L366",
       module:"mobileApp"
@@ -420,7 +424,7 @@ export class UserProvider {
     let errors = {
       error: error,
       date: time,
-      userId:'userId',
+      userId:this.user.email,
       page:"UserProvider",
       function:"loginWithGoogle L415",
       module:"mobileApp"

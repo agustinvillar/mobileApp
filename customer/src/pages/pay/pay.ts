@@ -92,7 +92,7 @@ export class PayPage {
                 let errors = {
                   error: error,
                   date: time,
-                  userId:'userId',
+                  userId:this.user.email,
                   page:"PayPage",
                   function:"init L90",
                   module:"mobileApp"
@@ -114,7 +114,7 @@ export class PayPage {
             let errors = {
               error: error,
               date: time,
-              userId:'userId',
+              userId:this.user.email,
               page:"PayPage",
               function:"init L112",
               module:"mobileApp"

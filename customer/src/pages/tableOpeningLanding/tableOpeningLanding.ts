@@ -327,7 +327,7 @@ export class TableOpeningLandingPage {
           let errors = {
             error: err,
             date: time,
-            userId:'userId',
+            userId:this.user.email,
             page:"TableOpeningLandingPage",
             function:"closeTableWithoutOrders L325",
             module:"mobileApp"

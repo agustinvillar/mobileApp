@@ -33,6 +33,7 @@ export class TableProvider {
   currentTableOpening: TableOpening;
   currentTableFamily: TableOpeningFamily;
   id?: string;
+  user: User;
 
 
 
@@ -40,7 +41,10 @@ export class TableProvider {
     public events: Events, public orderProvider: OrderProvider,
     public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider
     , public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public logProvider: LogProvider) {
+    public logProvider: LogProvider, public userProvider: UserProvider) {
+      userProvider.getCurrent().subscribe(user =>{
+        this.user = user;
+      })
 
   }
 
@@ -142,7 +146,7 @@ export class TableProvider {
           let errors = {
             error: err,
             date: time,
-            userId:'userId',
+            userId:this.user.email,
             page:"TableProvider",
             function:"closeTableOpening L140",
             module:"mobileApp"
@@ -487,7 +491,7 @@ export class TableProvider {
         let errors = {
           error: err,
           date: time,
-          userId:'userId',
+          userId:this.user.email,
           page:"PaymentProvider",
           function:"setTableOpeningAddTotalToPay L485",
           module:"mobileApp"

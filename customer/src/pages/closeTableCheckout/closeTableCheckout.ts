@@ -103,7 +103,7 @@ export class CloseTableCheckoutPage {
           let errors = {
             error: error,
             date: time,
-            userId:'userId',
+            userId:this.user.email,
             page:"CloseTableCheckoutPage",
             function:"payWithCash L101",
             module:"mobileApp"
@@ -164,7 +164,7 @@ export class CloseTableCheckoutPage {
               let errors = {
                 error: error,
                 date: time,
-                userId:'userId',
+                userId:this.user.email,
                 page:"CloseTableCheckoutPage",
                 function:"closeTableAndGoHome L162",
                 module:"mobileApp"
@@ -188,7 +188,7 @@ export class CloseTableCheckoutPage {
           let errors = {
             error: err,
             date: time,
-            userId:'userId',
+            userId:this.user.email,
             page:"CloseTableCheckoutPage",
             function:"closeTableAndGoHome L186",
             module:"mobileApp"
@@ -411,7 +411,7 @@ export class CloseTableCheckoutPage {
             let errors = {
               error: error,
               date: time,
-              userId:'userId',
+              userId:this.user.email,
               page:"CloseTableCheckoutPage",
               function:"payDebt L409",
               module:"mobileApp"
@@ -503,7 +503,7 @@ export class CloseTableCheckoutPage {
             let errors = {
               error: error,
               date: time,
-              userId:'userId',
+              userId:this.user.email,
               page:"CloseTableCheckoutPage",
               function:"payBookingDebt L501",
               module:"mobileApp"

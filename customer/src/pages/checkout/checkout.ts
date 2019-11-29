@@ -15,6 +15,7 @@ import { LogProvider } from '../../providers/log/log';
 import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { User } from '../../models/user';
 declare let swal: any;
 
 /*
@@ -40,6 +41,7 @@ export class CheckoutPage {
   extrasTotal: number;
   extrasSeleccionados?:Array<Extra>;
   loader: Loading;
+  user: User;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public tableProvider: TableProvider,
@@ -50,6 +52,9 @@ export class CheckoutPage {
     this.orderTotal = navParasm.get('orderTotal');
     this.tableOpening = navParasm.get('tableOpening');
     this.isEditing = true;
+    this.userProvider.getCurrent().subscribe(user =>{
+      this.user = user;
+    })
     if(!this.tableOpening.extras){
       this.tableOpening.extras = new Array<Extra>();
     }
@@ -166,7 +171,7 @@ export class CheckoutPage {
                 let errors = {
                   error: err,
                   date: time,
-                  userId:'userId',
+                  userId:this.user.email,
                   page:"CheckoutPage",
                   function:"buy L164",
                   module:"mobileApp"
@@ -191,7 +196,7 @@ export class CheckoutPage {
         let errors = {
           error: err,
           date: time,
-          userId:'userId',
+          userId:this.user.email,
           page:"CheckoutPage",
           function:"buy L189",
           module:"mobileApp"

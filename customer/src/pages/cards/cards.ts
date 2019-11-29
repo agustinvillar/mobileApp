@@ -49,7 +49,7 @@ export class CardsPage {
           let errors = {
             error: error,
             date: time,
-            userId:'userId',
+            userId:user.email,
             page:"CardsPage",
             function:"init L47",
             module:"mobileApp"
@@ -96,7 +96,7 @@ export class CardsPage {
               let errors = {
                 error: error,
                 date: time,
-                userId:'userId',
+                userId:this.user.email,
                 page:"CardsPage",
                 function:"deleteCard L94",
                 module:"mobileApp"

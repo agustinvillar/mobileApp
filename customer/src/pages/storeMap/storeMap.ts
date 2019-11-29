@@ -3,6 +3,7 @@ import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 import { LogProvider } from '../../providers/log/log';
 import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { User } from '../../models/user';
 
 
 declare var google;
@@ -15,10 +16,15 @@ declare var google;
 export class StoreMapPage {
 
   map: any;
+  user: User;
 
   constructor(
     private geolocation: Geolocation,public logProvider:LogProvider, public userProvider:UserProvider, public generalProvider: GeneralProvider
-  ) {}
+  ) {
+    userProvider.getCurrent().subscribe(user =>{
+      this.user = user;
+    })
+  }
 
   ionViewDidLoad(){
     this.getPosition();
@@ -34,7 +40,7 @@ export class StoreMapPage {
         let errors = {
           error: error,
           date: time,
-          userId:'userId',
+          userId:this.user.email,
           page:"StoreMapPage",
           function:"getPosition L32",
           module:"mobileApp"

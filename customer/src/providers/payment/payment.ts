@@ -17,8 +17,14 @@ export class PaymentProvider {
   private userId: string;
   private paymentCollection: AngularFirestoreCollection<Payment>;
   private currentUser: User;
+  user: User;
 
-  constructor(public afs: AngularFirestore, public http: HttpClient,public logProvider:LogProvider, private generalProvider: GeneralProvider) { }
+  constructor(public afs: AngularFirestore, public http: HttpClient,public logProvider:LogProvider, private generalProvider: GeneralProvider,
+    public userProvider: UserProvider) { 
+    userProvider.getCurrent().subscribe(user =>{
+      this.user = user;
+    })
+  }
 
   init(userId) {
     this.userId = userId;
@@ -60,7 +66,7 @@ export class PaymentProvider {
             let errors = {
               error: err,
               date: time,
-              userId:'userId',
+              userId:this.user.email,
               page:"PaymentProvider",
               function:"add L58",
               module:"mobileApp"
@@ -99,7 +105,7 @@ export class PaymentProvider {
             let errors = {
               error: err,
               date: time,
-              userId:'userId',
+              userId:this.user.email,
               page:"PaymentProvider",
               function:"addBookingDebt L97",
               module:"mobileApp"
@@ -139,7 +145,7 @@ export class PaymentProvider {
             let errors = {
               error: err,
               date: time,
-              userId:'userId',
+              userId:this.user.email,
               page:"PaymentProvider",
               function:"addTA L137",
               module:"mobileApp"
@@ -239,7 +245,7 @@ export class PaymentProvider {
           let errors = {
             error: error,
             date: time,
-            userId:'userId',
+            userId:this.user.email,
             page:"PaymentProvider",
             function:"createPaymentReference L232",
             module:"mobileApp"

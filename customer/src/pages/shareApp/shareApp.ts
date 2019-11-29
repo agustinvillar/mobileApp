@@ -6,6 +6,7 @@ import Swal from 'sweetalert2'
 import { LogProvider } from '../../providers/log/log';
 import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { User } from '../../models/user';
 declare let swal: any;
 
 /*
@@ -20,6 +21,7 @@ declare let swal: any;
 })
 export class ShareAppPage {
   public sendTo   : any;
+  user: User;
    public subject  : string = 'Quiero que conozcas Menoo!';
    public message  : string = 'Pensando en salir a comer? Reservar una mesa? O pedir comida para llevar? Usa Menoo!';
    public image    : string	= 'https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/9a74aede-e247-42de-ba78-8c45630d9db8.jpg?alt=media&token=6b9417aa-6827-4d9f-9b46-2d81ceb744c1';
@@ -27,6 +29,9 @@ export class ShareAppPage {
   constructor(public loadingCtrl: LoadingController,
                 public platform   : Platform, public logProvider: LogProvider, public userProvider: UserProvider,
                 public generalProvider: GeneralProvider) {
+                  userProvider.getCurrent().subscribe(user =>{
+                    this.user = user;
+                  })
   }
 
   shareViaEmail()
@@ -54,7 +59,7 @@ export class ShareAppPage {
                   let errors = {
                     error: err,
                     date: time,
-                    userId:'userId',
+                    userId:this.user.email,
                     page:"ShareAppPage",
                     function:"shareViaEmail L51",
                     module:"mobileApp"
@@ -78,7 +83,7 @@ export class ShareAppPage {
               let errors = {
                 error: err,
                 date: time,
-                userId:'userId',
+                userId:this.user.email,
                 page:"ShareAppPage",
                 function:"payWithCash L100",
                 module:"mobileApp"
@@ -139,7 +144,7 @@ export class ShareAppPage {
               let errors = {
                 error: err,
                 date: time,
-                userId:'userId',
+                userId:this.user.email,
                 page:"ShareAppPage",
                 function:"shareViaInstagram L135",
                 module:"mobileApp"
@@ -184,7 +189,7 @@ export class ShareAppPage {
               let errors = {
                 error: err,
                 date: time,
-                userId:'userId',
+                userId:this.user.email,
                 page:"ShareAppPage",
                 function:"sharePicker L180",
                 module:"mobileApp"
@@ -228,7 +233,7 @@ export class ShareAppPage {
                   let errors = {
                     error: err,
                     date: time,
-                    userId:'userId',
+                    userId:this.user.email,
                     page:"ShareAppPage",
                     function:"shareViaTwitter L225",
                     module:"mobileApp"
@@ -254,7 +259,7 @@ export class ShareAppPage {
             let errors = {
               error: err,
               date: time,
-              userId:'userId',
+              userId:this.user.email,
               page:"ShareAppPage",
               function:"shareViaTwitter L251",
               module:"mobileApp"

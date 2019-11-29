@@ -545,7 +545,7 @@ export class MyApp {
           let errors = {
             error: error,
             date: time,
-            userId:'userId',
+            userId:this.user.email,
             page:"App Component",
             function:"initializeFirebaseIOS",
             module:"mobileApp"

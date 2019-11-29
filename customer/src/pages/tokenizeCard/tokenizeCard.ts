@@ -281,7 +281,7 @@ export class TokenizeCardPage {
                 let errors = {
                   error: error,
                   date: time,
-                  userId:'userId',
+                  userId:this.user.email,
                   page:"TokenizeCardPage",
                   function:"handleSubmit L279",
                   module:"mobileApp"
