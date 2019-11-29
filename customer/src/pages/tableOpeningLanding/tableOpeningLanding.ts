@@ -324,32 +324,24 @@ export class TableOpeningLandingPage {
       })
       .catch((err) => {
         this.generalProvider.getServerIncremental().then(time =>{
-          this.logProvider.addError({
-            error:err,
+          let errors = {
+            error: err,
             date: time,
-            userId:this.userProvider.getCurrentUser().id,
+            userId:'userId',
             page:"TableOpeningLandingPage",
-            function:"closeTableWithOutOrders L325",
+            function:"closeTableWithoutOrders L325",
             module:"mobileApp"
-          }).then(a =>{
-            this.generalProvider.logErrors().then(res =>{
-              if(res){
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
                 return true;
-              }
-              else{
-                return false;
-              }
             });
-            this.generalProvider.sendErrorViaEmail().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
             });
           });
-        });
       });
   }
 }

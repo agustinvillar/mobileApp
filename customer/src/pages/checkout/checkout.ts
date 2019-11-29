@@ -163,32 +163,24 @@ export class CheckoutPage {
               })
             }catch (err){
               this.generalProvider.getServerIncremental().then(time =>{
-                this.logProvider.addError({
-                  error:err,
+                let errors = {
+                  error: err,
                   date: time,
-                  userId:this.userProvider.getCurrentUser().id,
+                  userId:'userId',
                   page:"CheckoutPage",
                   function:"buy L164",
                   module:"mobileApp"
-                }).then(a =>{
-                  this.generalProvider.logErrors().then(res =>{
-                    if(res){
+                }
+                this.logProvider.addError(
+                  errors
+                )
+                  this.generalProvider.logErrors(errors).then(res =>{
                       return true;
-                    }
-                    else{
-                      return false;
-                    }
                   });
-                  this.generalProvider.sendErrorViaEmail().then(res =>{
-                    if(res){
-                      return true;
-                    }
-                    else{
-                      return false;
-                    }
+                  this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                    return true;
                   });
                 });
-              });
               this.loader.dismiss();
             }
           })
@@ -196,32 +188,24 @@ export class CheckoutPage {
       });
     }catch(err){
       this.generalProvider.getServerIncremental().then(time =>{
-        this.logProvider.addError({
-          error:err,
+        let errors = {
+          error: err,
           date: time,
-          userId:this.userProvider.getCurrentUser().id,
+          userId:'userId',
           page:"CheckoutPage",
-          function:"buy L197",
+          function:"buy L189",
           module:"mobileApp"
-        }).then(a =>{
-          this.generalProvider.logErrors().then(res =>{
-            if(res){
+        }
+        this.logProvider.addError(
+          errors
+        )
+          this.generalProvider.logErrors(errors).then(res =>{
               return true;
-            }
-            else{
-              return false;
-            }
           });
-          this.generalProvider.sendErrorViaEmail().then(res =>{
-            if(res){
-              return true;
-            }
-            else{
-              return false;
-            }
+          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+            return true;
           });
         });
-      });
       this.loader.dismiss();
     }
   

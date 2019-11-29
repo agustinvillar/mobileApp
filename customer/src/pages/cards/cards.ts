@@ -46,32 +46,24 @@ export class CardsPage {
         this.loadingProvider.dismiss();
       }).catch(error => {
         this.generalProvider.getServerIncremental().then(time =>{
-          this.logProvider.addError({
-            error:error,
+          let errors = {
+            error: error,
             date: time,
-            userId: this.user.id,
+            userId:'userId',
             page:"CardsPage",
             function:"init L47",
             module:"mobileApp"
-          }).then(a =>{
-            this.generalProvider.logErrors().then(res =>{
-              if(res){
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
                 return true;
-              }
-              else{
-                return false;
-              }
             });
-            this.generalProvider.sendErrorViaEmail().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
             });
           });
-        });
 
         this.loadingProvider.dismiss();
       });
@@ -101,32 +93,24 @@ export class CardsPage {
             this.init();
           }).catch(error => {
             this.generalProvider.getServerIncremental().then(time =>{
-              this.logProvider.addError({
-                error:error,
+              let errors = {
+                error: error,
                 date: time,
-                userId:this.user.id,
+                userId:'userId',
                 page:"CardsPage",
-                function:"deleteCard L102",
+                function:"deleteCard L94",
                 module:"mobileApp"
-              }).then(a =>{
-                this.generalProvider.logErrors().then(res =>{
-                  if(res){
+              }
+              this.logProvider.addError(
+                errors
+              )
+                this.generalProvider.logErrors(errors).then(res =>{
                     return true;
-                  }
-                  else{
-                    return false;
-                  }
                 });
-                this.generalProvider.sendErrorViaEmail().then(res =>{
-                  if(res){
-                    return true;
-                  }
-                  else{
-                    return false;
-                  }
+                this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                  return true;
                 });
               });
-            });
             swal('No se borró la tarjeta', 'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 'error');
             this.loadingProvider.dismiss();
           });

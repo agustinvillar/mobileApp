@@ -88,63 +88,47 @@ export class PayPage {
                 });
 
             }).catch(error => {
-                this.generalProvider.getServerIncremental().then(time =>{
-                    this.logProvider.addError({
-                      error:error,
-                      date: time,
-                      userId:this.user.id,
-                      page:"PayPage",
-                      function:"init L90",
-                      module:"mobileApp"
-                    }).then(a =>{
-                      this.generalProvider.logErrors().then(res =>{
-                        if(res){
-                          return true;
-                        }
-                        else{
-                          return false;
-                        }
-                      });
-                      this.generalProvider.sendErrorViaEmail().then(res =>{
-                        if(res){
-                          return true;
-                        }
-                        else{
-                          return false;
-                        }
-                      });
-                    });
+              this.generalProvider.getServerIncremental().then(time =>{
+                let errors = {
+                  error: error,
+                  date: time,
+                  userId:'userId',
+                  page:"PayPage",
+                  function:"init L90",
+                  module:"mobileApp"
+                }
+                this.logProvider.addError(
+                  errors
+                )
+                  this.generalProvider.logErrors(errors).then(res =>{
+                      return true;
                   });
+                  this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                    return true;
+                  });
+                });
                 this.rejected();
             });
         }).catch(error => {
-            this.generalProvider.getServerIncremental().then(time =>{
-                this.logProvider.addError({
-                  error:error,
-                  date: time,
-                  userId:this.user.id,
-                  page:"PayPage",
-                  function:"init L120",
-                  module:"mobileApp"
-                }).then(a =>{
-                  this.generalProvider.logErrors().then(res =>{
-                    if(res){
-                      return true;
-                    }
-                    else{
-                      return false;
-                    }
-                  });
-                  this.generalProvider.sendErrorViaEmail().then(res =>{
-                    if(res){
-                      return true;
-                    }
-                    else{
-                      return false;
-                    }
-                  });
-                });
+          this.generalProvider.getServerIncremental().then(time =>{
+            let errors = {
+              error: error,
+              date: time,
+              userId:'userId',
+              page:"PayPage",
+              function:"init L112",
+              module:"mobileApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+              this.generalProvider.logErrors(errors).then(res =>{
+                  return true;
               });
+              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                return true;
+              });
+            });
             this.rejected();
         });
     }

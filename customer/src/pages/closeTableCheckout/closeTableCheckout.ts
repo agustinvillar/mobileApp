@@ -100,32 +100,24 @@ export class CloseTableCheckoutPage {
         this.closeTableAndGoHome(paymentId);
       }).catch(error => {
         this.generalProvider.getServerIncremental().then(time =>{
-          this.logProvider.addError({
-            error:error,
+          let errors = {
+            error: error,
             date: time,
-            userId:this.user.id,
+            userId:'userId',
             page:"CloseTableCheckoutPage",
             function:"payWithCash L101",
             module:"mobileApp"
-          }).then(a =>{
-            this.generalProvider.logErrors().then(res =>{
-              if(res){
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
                 return true;
-              }
-              else{
-                return false;
-              }
             });
-            this.generalProvider.sendErrorViaEmail().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
             });
           });
-        });
         this.loading.dismiss();
       });
   }
@@ -169,64 +161,48 @@ export class CloseTableCheckoutPage {
             this.loading.dismiss();
           }).catch(error => {
             this.generalProvider.getServerIncremental().then(time =>{
-              this.logProvider.addError({
-                error:error,
+              let errors = {
+                error: error,
                 date: time,
-                userId:this.user.id,
+                userId:'userId',
                 page:"CloseTableCheckoutPage",
-                function:"closeTableAndGoHome L170",
+                function:"closeTableAndGoHome L162",
                 module:"mobileApp"
-              }).then(a =>{
-                this.generalProvider.logErrors().then(res =>{
-                  if(res){
+              }
+              this.logProvider.addError(
+                errors
+              )
+                this.generalProvider.logErrors(errors).then(res =>{
                     return true;
-                  }
-                  else{
-                    return false;
-                  }
                 });
-                this.generalProvider.sendErrorViaEmail().then(res =>{
-                  if(res){
-                    return true;
-                  }
-                  else{
-                    return false;
-                  }
+                this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                  return true;
                 });
               });
-            });
             this.loading.dismiss();
           });
         }
       })
       .catch((err) => {
         this.generalProvider.getServerIncremental().then(time =>{
-          this.logProvider.addError({
-            error:err,
+          let errors = {
+            error: err,
             date: time,
-            userId:this.user.id,
+            userId:'userId',
             page:"CloseTableCheckoutPage",
-            function:"closeTableAndGoHome L202",
+            function:"closeTableAndGoHome L186",
             module:"mobileApp"
-          }).then(a =>{
-            this.generalProvider.logErrors().then(res =>{
-              if(res){
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
                 return true;
-              }
-              else{
-                return false;
-              }
             });
-            this.generalProvider.sendErrorViaEmail().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
             });
           });
-        });
         this.loading.dismiss();
       });
   }
@@ -432,32 +408,24 @@ export class CloseTableCheckoutPage {
           this.solveDebt();
         }).catch(error => {
           this.generalProvider.getServerIncremental().then(time =>{
-            this.logProvider.addError({
-              error:error,
+            let errors = {
+              error: error,
               date: time,
-              userId:this.user.id,
+              userId:'userId',
               page:"CloseTableCheckoutPage",
-              function:"payDebt L433",
+              function:"payDebt L409",
               module:"mobileApp"
-            }).then(a =>{
-              this.generalProvider.logErrors().then(res =>{
-                if(res){
+            }
+            this.logProvider.addError(
+              errors
+            )
+              this.generalProvider.logErrors(errors).then(res =>{
                   return true;
-                }
-                else{
-                  return false;
-                }
               });
-              this.generalProvider.sendErrorViaEmail().then(res =>{
-                if(res){
-                  return true;
-                }
-                else{
-                  return false;
-                }
+              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                return true;
               });
             });
-          });
           this.loading.dismiss();
         });
     } else if (this.payMethod == 'TARJETA') {
@@ -532,32 +500,24 @@ export class CloseTableCheckoutPage {
           this.solveBookingDebt();
         }).catch(error => {
           this.generalProvider.getServerIncremental().then(time =>{
-            this.logProvider.addError({
-              error:error,
+            let errors = {
+              error: error,
               date: time,
-              userId:this.user.id,
+              userId:'userId',
               page:"CloseTableCheckoutPage",
-              function:"payBookingDebt L533",
+              function:"payBookingDebt L501",
               module:"mobileApp"
-            }).then(a =>{
-              this.generalProvider.logErrors().then(res =>{
-                if(res){
+            }
+            this.logProvider.addError(
+              errors
+            )
+              this.generalProvider.logErrors(errors).then(res =>{
                   return true;
-                }
-                else{
-                  return false;
-                }
               });
-              this.generalProvider.sendErrorViaEmail().then(res =>{
-                if(res){
-                  return true;
-                }
-                else{
-                  return false;
-                }
+              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                return true;
               });
             });
-          });
           this.loading.dismiss();
         });
     } else if (this.payMethod == 'TARJETA') {

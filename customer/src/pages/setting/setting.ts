@@ -94,25 +94,6 @@ export class SettingPage {
     try {
       this.validateForm();
     } catch (error) {
-      this.generalProvider.getServerIncremental().then(time =>{
-        let errors = {
-          error: error,
-          date: time,
-          userId:'userId',
-          page:"SettingPage",
-          function:"save L96",
-          module:"mobileApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-          this.generalProvider.logErrors(errors).then(res =>{
-              return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-            return true;
-          });
-        });
       let alert = this.alertCtrl.create({
         message: error,
         buttons: ['OK']

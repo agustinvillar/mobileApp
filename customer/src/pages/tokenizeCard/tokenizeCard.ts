@@ -278,32 +278,24 @@ export class TokenizeCardPage {
               });
             }).catch(error => {
               this.generalProvider.getServerIncremental().then(time =>{
-                this.logProvider.addError({
-                  error:error,
+                let errors = {
+                  error: error,
                   date: time,
-                  userId:this.userProvider.getCurrentUser().id,
+                  userId:'userId',
                   page:"TokenizeCardPage",
                   function:"handleSubmit L279",
                   module:"mobileApp"
-                }).then(a =>{
-                  this.generalProvider.logErrors().then(res =>{
-                    if(res){
+                }
+                this.logProvider.addError(
+                  errors
+                )
+                  this.generalProvider.logErrors(errors).then(res =>{
                       return true;
-                    }
-                    else{
-                      return false;
-                    }
                   });
-                  this.generalProvider.sendErrorViaEmail().then(res =>{
-                    if(res){
-                      return true;
-                    }
-                    else{
-                      return false;
-                    }
+                  this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                    return true;
                   });
                 });
-              });
               loading.dismiss();
               swal({
                 title: 'Ops...',

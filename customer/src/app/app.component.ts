@@ -187,33 +187,25 @@ export class MyApp {
                 try {
                   this.msgService.initializeFirebase(user.id);
                 } catch (error) {
-                  generalProvider.getServerIncremental().then(time =>{
-                    this.logProvider.addError({
-                      error:error,
+                  this.generalProvider.getServerIncremental().then(time =>{
+                    let errors = {
+                      error: error,
                       date: time,
-                      userId:user.id,
-                      page:"AppComponent",
-                      function:"constructor L279",
+                      userId:'userId',
+                      page:"App Component",
+                      function:"constructor L189",
                       module:"mobileApp"
-                    }).then(a =>{
-                      this.generalProvider.logErrors().then(res =>{
-                        if(res){
+                    }
+                    this.logProvider.addError(
+                      errors
+                    )
+                      this.generalProvider.logErrors(errors).then(res =>{
                           return true;
-                        }
-                        else{
-                          return false;
-                        }
                       });
-                      this.generalProvider.sendErrorViaEmail().then(res =>{
-                        if(res){
-                          return true;
-                        }
-                        else{
-                          return false;
-                        }
+                      this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                        return true;
                       });
                     });
-                  });
                 }
                 if (this.userProvider.isMailVerified()) {
                   if(this.firstLoad){
@@ -557,32 +549,24 @@ export class MyApp {
       })
       .catch((error) => {
         this.generalProvider.getServerIncremental().then(time =>{
-          this.logProvider.addError({
-            error:error,
+          let errors = {
+            error: error,
             date: time,
-            userId:this.user.id,
-            page:"AppComponent",
-            function:"initializeFirebaseIOS L585",
+            userId:'userId',
+            page:"App Component",
+            function:"initializeFirebaseIOS",
             module:"mobileApp"
-          }).then(a =>{
-            this.generalProvider.logErrors().then(res =>{
-              if(res){
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
                 return true;
-              }
-              else{
-                return false;
-              }
             });
-            this.generalProvider.sendErrorViaEmail().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
             });
           });
-        });
       });
   }
 

@@ -99,32 +99,24 @@ export class PayTACheckoutPage {
         this.completeTakeAway(paymentId);
       }).catch(error => {
         this.generalProvider.getServerIncremental().then(time =>{
-          this.logProvider.addError({
-            error:error,
+          let errors = {
+            error: error,
             date: time,
-            userId:this.user.id,
-            page:"PayTACheckoutPage",
+            userId:'userId',
+            page:"PayTACheckout",
             function:"payWithCash L100",
             module:"mobileApp"
-          }).then(a =>{
-            this.generalProvider.logErrors().then(res =>{
-              if(res){
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
                 return true;
-              }
-              else{
-                return false;
-              }
             });
-            this.generalProvider.sendErrorViaEmail().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
             });
           });
-        });
       });
   }
 
@@ -191,32 +183,24 @@ export class PayTACheckoutPage {
               console.log(response);
             }).catch(error => {
               this.generalProvider.getServerIncremental().then(time =>{
-                this.logProvider.addError({
-                  error:error,
+                let errors = {
+                  error: error,
                   date: time,
-                  userId:this.user.id,
-                  page:"PayTACheckoutPage",
-                  function:"completeTakeAway L192",
+                  userId:'userId',
+                  page:"PayTACheckout",
+                  function:"completeTakeAway L184",
                   module:"mobileApp"
-                }).then(a =>{
-                  this.generalProvider.logErrors().then(res =>{
-                    if(res){
+                }
+                this.logProvider.addError(
+                  errors
+                )
+                  this.generalProvider.logErrors(errors).then(res =>{
                       return true;
-                    }
-                    else{
-                      return false;
-                    }
                   });
-                  this.generalProvider.sendErrorViaEmail().then(res =>{
-                    if(res){
-                      return true;
-                    }
-                    else{
-                      return false;
-                    }
+                  this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                    return true;
                   });
                 });
-              });
             });
           }
         })
@@ -239,32 +223,24 @@ export class PayTACheckoutPage {
         });
     }).catch(error => {
       this.generalProvider.getServerIncremental().then(time =>{
-        this.logProvider.addError({
-          error:error,
+        let errors = {
+          error: error,
           date: time,
-          userId:this.user.id,
-          page:"PayTACheckoutPage",
-          function:"completeTakeAway L240",
+          userId:'userId',
+          page:"PayTACheckout",
+          function:"completeTakeAway L224",
           module:"mobileApp"
-        }).then(a =>{
-          this.generalProvider.logErrors().then(res =>{
-            if(res){
+        }
+        this.logProvider.addError(
+          errors
+        )
+          this.generalProvider.logErrors(errors).then(res =>{
               return true;
-            }
-            else{
-              return false;
-            }
           });
-          this.generalProvider.sendErrorViaEmail().then(res =>{
-            if(res){
-              return true;
-            }
-            else{
-              return false;
-            }
+          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+            return true;
           });
         });
-      });
       this.loadingProvider.dismiss();
     });
   }

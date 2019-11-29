@@ -139,32 +139,24 @@ export class TableProvider {
         return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
       } catch (err) {
         this.generalProvider.getServerIncremental().then(time =>{
-          this.logProvider.addError({
-            error:err,
+          let errors = {
+            error: err,
             date: time,
-            userId:this.userId,
+            userId:'userId',
             page:"TableProvider",
             function:"closeTableOpening L140",
             module:"mobileApp"
-          }).then(a =>{
-            this.generalProvider.logErrors().then(res =>{
-              if(res){
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
                 return true;
-              }
-              else{
-                return false;
-              }
             });
-            this.generalProvider.sendErrorViaEmail().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
             });
           });
-        });
         throw err;
       }
     });
@@ -492,32 +484,24 @@ export class TableProvider {
       return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
     } catch (err) {
       this.generalProvider.getServerIncremental().then(time =>{
-        this.logProvider.addError({
-          error:err,
+        let errors = {
+          error: err,
           date: time,
-          userId:this.userId,
-          page:"TableProvider",
-          function:"setTableOpeningAddTotalToPay L493",
+          userId:'userId',
+          page:"PaymentProvider",
+          function:"setTableOpeningAddTotalToPay L485",
           module:"mobileApp"
-        }).then(a =>{
-          this.generalProvider.logErrors().then(res =>{
-            if(res){
+        }
+        this.logProvider.addError(
+          errors
+        )
+          this.generalProvider.logErrors(errors).then(res =>{
               return true;
-            }
-            else{
-              return false;
-            }
           });
-          this.generalProvider.sendErrorViaEmail().then(res =>{
-            if(res){
-              return true;
-            }
-            else{
-              return false;
-            }
+          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+            return true;
           });
         });
-      });
       throw err;
     }
   }

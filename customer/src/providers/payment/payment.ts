@@ -57,32 +57,24 @@ export class PaymentProvider {
       })
         .catch((err) => {
           this.generalProvider.getServerIncremental().then(time =>{
-            this.logProvider.addError({
-              error:err,
+            let errors = {
+              error: err,
               date: time,
-              userId:this.userId,
+              userId:'userId',
               page:"PaymentProvider",
               function:"add L58",
               module:"mobileApp"
-            }).then(a =>{
-              this.generalProvider.logErrors().then(res =>{
-                if(res){
+            }
+            this.logProvider.addError(
+              errors
+            )
+              this.generalProvider.logErrors(errors).then(res =>{
                   return true;
-                }
-                else{
-                  return false;
-                }
               });
-              this.generalProvider.sendErrorViaEmail().then(res =>{
-                if(res){
-                  return true;
-                }
-                else{
-                  return false;
-                }
+              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                return true;
               });
             });
-          });
         });
     });
   }
@@ -104,32 +96,24 @@ export class PaymentProvider {
       })
         .catch((err) => {
           this.generalProvider.getServerIncremental().then(time =>{
-            this.logProvider.addError({
-              error:err,
+            let errors = {
+              error: err,
               date: time,
-              userId:this.userId,
+              userId:'userId',
               page:"PaymentProvider",
-              function:"addBookingDebt L105",
+              function:"addBookingDebt L97",
               module:"mobileApp"
-            }).then(a =>{
-              this.generalProvider.logErrors().then(res =>{
-                if(res){
+            }
+            this.logProvider.addError(
+              errors
+            )
+              this.generalProvider.logErrors(errors).then(res =>{
                   return true;
-                }
-                else{
-                  return false;
-                }
               });
-              this.generalProvider.sendErrorViaEmail().then(res =>{
-                if(res){
-                  return true;
-                }
-                else{
-                  return false;
-                }
+              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                return true;
               });
             });
-          });
         });
     });
   }
@@ -152,32 +136,24 @@ export class PaymentProvider {
       })
         .catch((err) => {
           this.generalProvider.getServerIncremental().then(time =>{
-            this.logProvider.addError({
-              error:err,
+            let errors = {
+              error: err,
               date: time,
-              userId:this.userId,
+              userId:'userId',
               page:"PaymentProvider",
-              function:"addTA L153",
+              function:"addTA L137",
               module:"mobileApp"
-            }).then(a =>{
-              this.generalProvider.logErrors().then(res =>{
-                if(res){
+            }
+            this.logProvider.addError(
+              errors
+            )
+              this.generalProvider.logErrors(errors).then(res =>{
                   return true;
-                }
-                else{
-                  return false;
-                }
               });
-              this.generalProvider.sendErrorViaEmail().then(res =>{
-                if(res){
-                  return true;
-                }
-                else{
-                  return false;
-                }
+              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                return true;
               });
             });
-          });
         });
     });
   }
@@ -260,32 +236,24 @@ export class PaymentProvider {
         return resolve(docRef.id);
       }).catch(error => {
         this.generalProvider.getServerIncremental().then(time =>{
-          this.logProvider.addError({
-            error:error,
+          let errors = {
+            error: error,
             date: time,
-            userId:this.userId,
+            userId:'userId',
             page:"PaymentProvider",
-            function:"createPaymentReference L261",
+            function:"createPaymentReference L232",
             module:"mobileApp"
-          }).then(a =>{
-            this.generalProvider.logErrors().then(res =>{
-              if(res){
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
                 return true;
-              }
-              else{
-                return false;
-              }
             });
-            this.generalProvider.sendErrorViaEmail().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
             });
           });
-        });
         return reject(error);
       });
     });

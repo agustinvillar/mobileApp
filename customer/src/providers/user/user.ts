@@ -66,32 +66,24 @@ export class UserProvider {
         observer.next();
       }).catch(error => {
         this.generalProvider.getServerIncremental().then(time =>{
-          this.logProvider.addError({
-            error:error,
+          let errors = {
+            error: error,
             date: time,
-            userId:this.getCurrentUser().id,
+            userId:'userId',
             page:"UserProvider",
             function:"login L67",
             module:"mobileApp"
-          }).then(a =>{
-            this.generalProvider.logErrors().then(res =>{
-              if(res){
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
                 return true;
-              }
-              else{
-                return false;
-              }
             });
-            this.generalProvider.sendErrorViaEmail().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
             });
           });
-        });
       });
     });
   }
@@ -161,66 +153,50 @@ export class UserProvider {
           });
         }).catch(function(error) {
           this.generalProvider.getServerIncremental().then(time =>{
-            this.logProvider.addError({
-              error:error,
+            let errors = {
+              error: error,
               date: time,
-              userId:this.getCurrentUser().id,
+              userId:'userId',
               page:"UserProvider",
-              function:"register L162",
+              function:"register L154",
               module:"mobileApp"
-            }).then(a =>{
-              this.generalProvider.logErrors().then(res =>{
-                if(res){
+            }
+            this.logProvider.addError(
+              errors
+            )
+              this.generalProvider.logErrors(errors).then(res =>{
                   return true;
-                }
-                else{
-                  return false;
-                }
               });
-              this.generalProvider.sendErrorViaEmail().then(res =>{
-                if(res){
-                  return true;
-                }
-                else{
-                  return false;
-                }
+              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                return true;
               });
             });
-          });
-        });
         observer.next();
 
       }).catch(error => {
         this.generalProvider.getServerIncremental().then(time =>{
-          this.logProvider.addError({
-            error:error,
+          let errors = {
+            error: error,
             date: time,
-            userId:this.getCurrentUser().id,
+            userId:'userId',
             page:"UserProvider",
-            function:"register L193",
+            function:"register L176",
             module:"mobileApp"
-          }).then(a =>{
-            this.generalProvider.logErrors().then(res =>{
-              if(res){
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
                 return true;
-              }
-              else{
-                return false;
-              }
             });
-            this.generalProvider.sendErrorViaEmail().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
             });
           });
-        });
       });
     });
-  }
+  });
+}
 
   isMailVerified(){
     this.authUser.reload();
@@ -389,32 +365,24 @@ export class UserProvider {
 
 }).catch((error: any) => {
   this.generalProvider.getServerIncremental().then(time =>{
-    this.logProvider.addError({
-      error:error,
+    let errors = {
+      error: error,
       date: time,
-      userId:this.getCurrentUser().id,
+      userId:'userId',
       page:"UserProvider",
-      function:"loginWithFacebook L390",
+      function:"loginWithFacebook L366",
       module:"mobileApp"
-    }).then(a =>{
-      this.generalProvider.logErrors().then(res =>{
-        if(res){
+    }
+    this.logProvider.addError(
+      errors
+    )
+      this.generalProvider.logErrors(errors).then(res =>{
           return true;
-        }
-        else{
-          return false;
-        }
       });
-      this.generalProvider.sendErrorViaEmail().then(res =>{
-        if(res){
-          return true;
-        }
-        else{
-          return false;
-        }
+      this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+        return true;
       });
     });
-  });
 
       if (error.code == 'auth/account-exists-with-different-credential') {
        // Save Facebook credential.
@@ -449,32 +417,24 @@ export class UserProvider {
   var errorCode = error.code;
   var errorMessage = error.message;
   this.generalProvider.getServerIncremental().then(time =>{
-    this.logProvider.addError({
-      error:error,
+    let errors = {
+      error: error,
       date: time,
-      userId:this.getCurrentUser().id,
+      userId:'userId',
       page:"UserProvider",
-      function:"loginWithGoogle L447",
+      function:"loginWithGoogle L415",
       module:"mobileApp"
-    }).then(a =>{
-      this.generalProvider.logErrors().then(res =>{
-        if(res){
+    }
+    this.logProvider.addError(
+      errors
+    )
+      this.generalProvider.logErrors(errors).then(res =>{
           return true;
-        }
-        else{
-          return false;
-        }
       });
-      this.generalProvider.sendErrorViaEmail().then(res =>{
-        if(res){
-          return true;
-        }
-        else{
-          return false;
-        }
+      this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+        return true;
       });
     });
-  });
 });
 }
 

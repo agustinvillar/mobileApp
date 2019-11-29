@@ -51,64 +51,48 @@ export class ShareAppPage {
               .catch((err) =>
               {
                 this.generalProvider.getServerIncremental().then(time =>{
-                  this.logProvider.addError({
-                    error:err,
+                  let errors = {
+                    error: err,
                     date: time,
-                    userId:this.userProvider.getCurrentUser().id,
+                    userId:'userId',
                     page:"ShareAppPage",
                     function:"shareViaEmail L51",
                     module:"mobileApp"
-                  }).then(a =>{
-                    this.generalProvider.logErrors().then(res =>{
-                      if(res){
+                  }
+                  this.logProvider.addError(
+                    errors
+                  )
+                    this.generalProvider.logErrors(errors).then(res =>{
                         return true;
-                      }
-                      else{
-                        return false;
-                      }
                     });
-                    this.generalProvider.sendErrorViaEmail().then(res =>{
-                      if(res){
-                        return true;
-                      }
-                      else{
-                        return false;
-                      }
+                    this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                      return true;
                     });
                   });
-                });
               });
            })
            .catch((err) =>
            {
              loading.dismiss();
              this.generalProvider.getServerIncremental().then(time =>{
-              this.logProvider.addError({
-                error:err,
+              let errors = {
+                error: err,
                 date: time,
-                userId:this.userProvider.getCurrentUser().id,
+                userId:'userId',
                 page:"ShareAppPage",
-                function:"shareViaEmail L82",
+                function:"payWithCash L100",
                 module:"mobileApp"
-              }).then(a =>{
-                this.generalProvider.logErrors().then(res =>{
-                  if(res){
+              }
+              this.logProvider.addError(
+                errors
+              )
+                this.generalProvider.logErrors(errors).then(res =>{
                     return true;
-                  }
-                  else{
-                    return false;
-                  }
                 });
-                this.generalProvider.sendErrorViaEmail().then(res =>{
-                  if(res){
-                    return true;
-                  }
-                  else{
-                    return false;
-                  }
+                this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                  return true;
                 });
               });
-            });
            });
         });
      }
@@ -152,31 +136,24 @@ export class ShareAppPage {
            {
              loading.dismiss();
              this.generalProvider.getServerIncremental().then(time =>{
-              this.logProvider.addError({
-                error:err,
+              let errors = {
+                error: err,
                 date: time,
-                userId:this.userProvider.getCurrentUser().id,
+                userId:'userId',
                 page:"ShareAppPage",
-                function:"shareViaInstagram L151",
-              }).then(a =>{
-                this.generalProvider.logErrors().then(res =>{
-                  if(res){
+                function:"shareViaInstagram L135",
+                module:"mobileApp"
+              }
+              this.logProvider.addError(
+                errors
+              )
+                this.generalProvider.logErrors(errors).then(res =>{
                     return true;
-                  }
-                  else{
-                    return false;
-                  }
                 });
-                this.generalProvider.sendErrorViaEmail().then(res =>{
-                  if(res){
-                    return true;
-                  }
-                  else{
-                    return false;
-                  }
+                this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                  return true;
                 });
               });
-            });
            });
 
         });
@@ -204,32 +181,24 @@ export class ShareAppPage {
            {
              loading.dismiss();
              this.generalProvider.getServerIncremental().then(time =>{
-              this.logProvider.addError({
-                error:err,
+              let errors = {
+                error: err,
                 date: time,
-                userId:this.userProvider.getCurrentUser().id,
+                userId:'userId',
                 page:"ShareAppPage",
-                function:"sharePicker L204",
+                function:"sharePicker L180",
                 module:"mobileApp"
-              }).then(a =>{
-                this.generalProvider.logErrors().then(res =>{
-                  if(res){
+              }
+              this.logProvider.addError(
+                errors
+              )
+                this.generalProvider.logErrors(errors).then(res =>{
                     return true;
-                  }
-                  else{
-                    return false;
-                  }
                 });
-                this.generalProvider.sendErrorViaEmail().then(res =>{
-                  if(res){
-                    return true;
-                  }
-                  else{
-                    return false;
-                  }
+                this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                  return true;
                 });
               });
-            });
            });
 
         });
@@ -256,32 +225,24 @@ export class ShareAppPage {
               .catch((err) =>
               {
                 this.generalProvider.getServerIncremental().then(time =>{
-                  this.logProvider.addError({
-                    error:err,
+                  let errors = {
+                    error: err,
                     date: time,
-                    userId:this.userProvider.getCurrentUser().id,
+                    userId:'userId',
                     page:"ShareAppPage",
-                    function:"shareViaTwitter L257",
+                    function:"shareViaTwitter L225",
                     module:"mobileApp"
-                  }).then(a =>{
-                    this.generalProvider.logErrors().then(res =>{
-                      if(res){
+                  }
+                  this.logProvider.addError(
+                    errors
+                  )
+                    this.generalProvider.logErrors(errors).then(res =>{
                         return true;
-                      }
-                      else{
-                        return false;
-                      }
                     });
-                    this.generalProvider.sendErrorViaEmail().then(res =>{
-                      if(res){
-                        return true;
-                      }
-                      else{
-                        return false;
-                      }
+                    this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                      return true;
                     });
                   });
-                });
               });
 
            });
@@ -290,32 +251,24 @@ export class ShareAppPage {
         .catch((err) =>
         {
           this.generalProvider.getServerIncremental().then(time =>{
-            this.logProvider.addError({
-              error:err,
+            let errors = {
+              error: err,
               date: time,
-              userId:this.userProvider.getCurrentUser().id,
+              userId:'userId',
               page:"ShareAppPage",
-              function:"shareViaTwitter L291",
+              function:"shareViaTwitter L251",
               module:"mobileApp"
-            }).then(a =>{
-              this.generalProvider.logErrors().then(res =>{
-                if(res){
+            }
+            this.logProvider.addError(
+              errors
+            )
+              this.generalProvider.logErrors(errors).then(res =>{
                   return true;
-                }
-                else{
-                  return false;
-                }
               });
-              this.generalProvider.sendErrorViaEmail().then(res =>{
-                if(res){
-                  return true;
-                }
-                else{
-                  return false;
-                }
+              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                return true;
               });
             });
-          });
         });
      }
  }

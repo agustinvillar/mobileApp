@@ -31,34 +31,24 @@ export class StoreMapPage {
     })
     .catch(error =>{
       this.generalProvider.getServerIncremental().then(time =>{
-        this.generalProvider.getServerIncremental().then(time =>{
-          this.logProvider.addError({
-            error:error,
-            date: time,
-            userId:this.userProvider.getCurrentUser().id,
-            page:"StoreMapPage",
-            function:"getPosition L32",
-            module:"mobileApp"
-          }).then(a =>{
-            this.generalProvider.logErrors().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
-            });
-            this.generalProvider.sendErrorViaEmail().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
-            });
+        let errors = {
+          error: error,
+          date: time,
+          userId:'userId',
+          page:"StoreMapPage",
+          function:"getPosition L32",
+          module:"mobileApp"
+        }
+        this.logProvider.addError(
+          errors
+        )
+          this.generalProvider.logErrors(errors).then(res =>{
+              return true;
+          });
+          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+            return true;
           });
         });
-      });
     })
   }
 
