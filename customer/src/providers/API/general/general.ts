@@ -72,9 +72,9 @@ export class GeneralProvider {
           "To" : ["josebauzanboccardo@gmail.com"],
           "CC" : [],
           "CCO" : [],
-          "Title" : "Error en " + error.function + "Pagina " + error.page,
-          "Body" : "",
-          "IsHtml" : false,
+          "Title" : `Error en Pagina ${error.module}`,
+          "Body" : `<h1>Ocurrio un error: </h1><br><p>Error en: ${error.page}</p> <br> <p>Funcion: ${error.function}</p> <br> <p>Detalle: ${error.error}</p><br><p>Usuario: ${error.userId}</p>`,
+          "IsHtml" : true,
           "DisplayName" : "MenooError"
       }
       const options = {

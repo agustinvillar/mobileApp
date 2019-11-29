@@ -167,13 +167,6 @@ export class MyApp {
                 user.lat = resp.coords.latitude;
                 user.long = resp.coords.longitude;
               },err =>{
-                this.logProvider.addError({
-                  error:err,
-                  userId:user.id,
-                  page:"app components",
-                  function:"constructor 159",
-                  object:null,
-                });
               });
               this.checkLocationPermission();
               this.checkDatabase();
@@ -191,7 +184,7 @@ export class MyApp {
                     let errors = {
                       error: error,
                       date: time,
-                      userId:'userId',
+                      userId:user.email,
                       page:"App Component",
                       function:"constructor L189",
                       module:"mobileApp"
