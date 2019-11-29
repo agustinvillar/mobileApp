@@ -66,9 +66,9 @@ export class GeneralProvider {
     }
 
   sendErrorViaEmail(error){
-    // if(this.testingEnvironment){
+    if(this.testingEnvironment ==  false){
       const body = {
-          "To" : [],
+          "To" : ["soporte@menoo.com.uy"],
           "CC" : [],
           "CCO" : [],
           "Title" : `Error en Pagina ${error.module}`,
@@ -80,7 +80,10 @@ export class GeneralProvider {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };
       return this.http.post('https://francisgerman.club/api/Messaging/Email', body, options).toPromise();
-    // }
+    }
+    else{
+      return false;
+    }
   }
 
   getCalculatedTime() {
