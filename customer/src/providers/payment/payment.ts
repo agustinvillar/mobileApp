@@ -82,14 +82,13 @@ export class PaymentProvider {
     });
   }
 
-  addBookingDebt(user: User, debt: number, bookingId: string, payMethod) {
+  addBookingDebt(user: User, debt: number, payMethod) {
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
       this.afs.collection<Payment>('payments').add({
         userId: this.userId,
         user: user,
-        bookingId: bookingId,
         mailSended: false,
         status: "Confirmed",
         totalToPay: debt,
@@ -269,5 +268,22 @@ export class PaymentProvider {
       headers: new HttpHeaders({ 'Content-Type': 'application/json' })
     };
     return this.http.post(url, body, options).toPromise();
+  }
+  payDebtWithCash(debt) {
+    // FRANKIE
+    // const url = API_URL + 'api/Payments/Cash';
+    // const body = {
+    //   Email: email,
+    //   Amount: amount,
+    //   StoreId: storeId,
+    //   Tipo: tipo,
+    //   IsCreditCard: false
+    // };
+    // const options = {
+    //   headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+    // };
+    return new Promise((resolve)=>{
+      resolve();
+    });
   }
 }
