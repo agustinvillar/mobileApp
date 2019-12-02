@@ -12,6 +12,8 @@ import { BrMaskerIonicServices3 } from 'brmasker-ionic-3';
 import { TableProvider } from '../../providers/table/table';
 import { UserProvider } from '../../providers/user/user';
 import { HomePage } from '../home/home';
+import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
 declare var Mercadopago: any;
 
 
@@ -47,7 +49,8 @@ export class CreditCardAddPage {
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public formBuilder: FormBuilder,
     public brMasker: BrMaskerIonicServices3, public alertCtrl: AlertController, public http: HttpClient,
-    public payment: PaymentProvider, public loadingCtrl: LoadingController) {
+    public payment: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider,
+    public generalProvider: GeneralProvider) {
 
     this.tableOpening = this.navParasm.get('tableOpening');
     this.store = this.navParasm.get('store');

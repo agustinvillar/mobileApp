@@ -13,6 +13,8 @@ import { TableProvider } from '../../providers/table/table';
 import { UserProvider } from '../../providers/user/user';
 import { HomePage } from '../home/home';
 import swal from 'sweetalert2';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { LogProvider } from '../../providers/log/log';
 declare var Mercadopago: any;
 
 export const enum Action {
@@ -56,7 +58,8 @@ export class TokenizeCardPage {
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public formBuilder: FormBuilder,
     public brMasker: BrMaskerIonicServices3, public alertCtrl: AlertController, public http: HttpClient,
-    public paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, private viewCtrl: ViewController) {
+    public paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, private viewCtrl: ViewController,
+    public generalProvider: GeneralProvider, public logProvider: LogProvider) {
 
     this.cuotas = 1;
     this.userProvider.getCurrent().subscribe(user => {
@@ -274,6 +277,25 @@ export class TokenizeCardPage {
                 }
               });
             }).catch(error => {
+              this.generalProvider.getServerIncremental().then(time =>{
+                let errors = {
+                  error: error,
+                  date: time,
+                  userId:this.user.email,
+                  page:"TokenizeCardPage",
+                  function:"handleSubmit L279",
+                  module:"mobileApp"
+                }
+                this.logProvider.addError(
+                  errors
+                )
+                  this.generalProvider.logErrors(errors).then(res =>{
+                      return true;
+                  });
+                  this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                    return true;
+                  });
+                });
               loading.dismiss();
               swal({
                 title: 'Ops...',

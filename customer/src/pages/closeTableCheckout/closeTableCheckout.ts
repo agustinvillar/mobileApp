@@ -18,9 +18,12 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { MoroseDebt } from '../../models/moroseDebt';
 import { StoreProvider } from '../../providers/store/store';
 import { OrderProvider } from '../../providers/order/order';
+import { LogProvider } from '../../providers/log/log';
+declare let swal: any;
 import { BookingProvider } from '../../providers/booking/booking';
 import { BookingDebt } from '../../models/bookingDebt';
 import { PayPage } from '../pay/pay';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -54,7 +57,7 @@ export class CloseTableCheckoutPage {
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, public bookingProvider: BookingProvider, private loading: LoadingProvider,
-    private loadingCtrl: LoadingController) {
+    private loadingCtrl: LoadingController, public generalProvider: GeneralProvider, public logProvider: LogProvider) {
     this.tableOpening = this.navParasm.get('tableOpening');
     this.tableFamily = this.navParasm.get('tableFamily');
     this.moroseDebt = this.navParasm.get('morose');
@@ -96,6 +99,25 @@ export class CloseTableCheckoutPage {
       .then(paymentId => {
         this.closeTableAndGoHome(paymentId);
       }).catch(error => {
+        this.generalProvider.getServerIncremental().then(time =>{
+          let errors = {
+            error: error,
+            date: time,
+            userId:this.user.email,
+            page:"CloseTableCheckoutPage",
+            function:"payWithCash L101",
+            module:"mobileApp"
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
+                return true;
+            });
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
+            });
+          });
         this.loading.dismiss();
       });
   }
@@ -138,11 +160,49 @@ export class CloseTableCheckoutPage {
           this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(response => {
             this.loading.dismiss();
           }).catch(error => {
+            this.generalProvider.getServerIncremental().then(time =>{
+              let errors = {
+                error: error,
+                date: time,
+                userId:this.user.email,
+                page:"CloseTableCheckoutPage",
+                function:"closeTableAndGoHome L162",
+                module:"mobileApp"
+              }
+              this.logProvider.addError(
+                errors
+              )
+                this.generalProvider.logErrors(errors).then(res =>{
+                    return true;
+                });
+                this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                  return true;
+                });
+              });
             this.loading.dismiss();
           });
         }
       })
       .catch((err) => {
+        this.generalProvider.getServerIncremental().then(time =>{
+          let errors = {
+            error: err,
+            date: time,
+            userId:this.user.email,
+            page:"CloseTableCheckoutPage",
+            function:"closeTableAndGoHome L186",
+            module:"mobileApp"
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
+                return true;
+            });
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
+            });
+          });
         this.loading.dismiss();
       });
   }
@@ -347,6 +407,25 @@ export class CloseTableCheckoutPage {
         .then(paymentId => {
           this.solveDebt();
         }).catch(error => {
+          this.generalProvider.getServerIncremental().then(time =>{
+            let errors = {
+              error: error,
+              date: time,
+              userId:this.user.email,
+              page:"CloseTableCheckoutPage",
+              function:"payDebt L409",
+              module:"mobileApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+              this.generalProvider.logErrors(errors).then(res =>{
+                  return true;
+              });
+              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                return true;
+              });
+            });
           this.loading.dismiss();
         });
     } else if (this.payMethod == 'TARJETA') {
@@ -420,6 +499,25 @@ export class CloseTableCheckoutPage {
         .then(paymentId => {
           this.solveBookingDebt();
         }).catch(error => {
+          this.generalProvider.getServerIncremental().then(time =>{
+            let errors = {
+              error: error,
+              date: time,
+              userId:this.user.email,
+              page:"CloseTableCheckoutPage",
+              function:"payBookingDebt L501",
+              module:"mobileApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+              this.generalProvider.logErrors(errors).then(res =>{
+                  return true;
+              });
+              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                return true;
+              });
+            });
           this.loading.dismiss();
         });
     } else if (this.payMethod == 'TARJETA') {

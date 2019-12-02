@@ -7,6 +7,8 @@ import { NavController, ViewController, ModalController, AlertController } from 
 import { PaymentProvider } from "../../providers/payment/payment";
 import swal from 'sweetalert2';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { LogProvider } from '../../providers/log/log';
 
 @Component({
   selector: 'page-cards',
@@ -22,7 +24,8 @@ export class CardsPage {
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public paymentProvider: PaymentProvider,
     private modalCtrl: ModalController, private userProvider: UserProvider, private loadingProvider: LoadingProvider,
-    private alertCtrl: AlertController, private iab: InAppBrowser) {
+    private alertCtrl: AlertController, private iab: InAppBrowser, public generalProvider: GeneralProvider,
+    public logProvider: LogProvider) {
 
     this.init();
   }
@@ -42,7 +45,25 @@ export class CardsPage {
 
         this.loadingProvider.dismiss();
       }).catch(error => {
-        console.log(error);
+        this.generalProvider.getServerIncremental().then(time =>{
+          let errors = {
+            error: error,
+            date: time,
+            userId:user.email,
+            page:"CardsPage",
+            function:"init L47",
+            module:"mobileApp"
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
+                return true;
+            });
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
+            });
+          });
 
         this.loadingProvider.dismiss();
       });
@@ -71,6 +92,25 @@ export class CardsPage {
             this.loadingProvider.dismiss();
             this.init();
           }).catch(error => {
+            this.generalProvider.getServerIncremental().then(time =>{
+              let errors = {
+                error: error,
+                date: time,
+                userId:this.user.email,
+                page:"CardsPage",
+                function:"deleteCard L94",
+                module:"mobileApp"
+              }
+              this.logProvider.addError(
+                errors
+              )
+                this.generalProvider.logErrors(errors).then(res =>{
+                    return true;
+                });
+                this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                  return true;
+                });
+              });
             swal('No se borró la tarjeta', 'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 'error');
             this.loadingProvider.dismiss();
           });

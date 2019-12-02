@@ -6,7 +6,6 @@ import { DEFAULT_AVATAR } from "../constants";
 import { CartProvider } from '../cart/cart';
 import { OrderProvider } from "../order/order";
 import { BookingProvider } from "../booking/booking";
-import { TableProvider } from "../table/table";
 import { TakeAwayOpeningProvider } from "../takeAway/takeAway";
 import { OfferCuponProvider } from "../offerCupon/offerCupon";
 import { PaymentProvider } from "../payment/payment";
@@ -17,8 +16,10 @@ import Swal from 'sweetalert2'
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
 import { Events } from 'ionic-angular';
+import { LogProvider } from '../log/log';
 import { GeneralProvider } from '../API/general/general';
 import { Observable } from 'rxjs';
+import { TableProvider } from '../table/table';
 
 /*
  Generated class for the UserProvider provider.
@@ -40,14 +41,17 @@ export class UserProvider {
   public navigation: ViewTypes;
 
   users: Observable<User[]>;
+  user: User;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
               public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
               public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
               public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
-              public takeAwayProvider: TakeAwayOpeningProvider, 
-              public paymentProvider: PaymentProvider, public events: Events,
-              public generalProvider:GeneralProvider) {
+              public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events,
+              public logProvider: LogProvider, public generalProvider: GeneralProvider, public userProvider: UserProvider) {
+                userProvider.getCurrent().subscribe(user =>{
+                  this.user = user;
+                })
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
   }
@@ -65,7 +69,25 @@ export class UserProvider {
       this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
         observer.next();
       }).catch(error => {
-        observer.error(error);
+        this.generalProvider.getServerIncremental().then(time =>{
+          let errors = {
+            error: error,
+            date: time,
+            userId:this.user.email,
+            page:"UserProvider",
+            function:"login L67",
+            module:"mobileApp"
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
+                return true;
+            });
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
+            });
+          });
       });
     });
   }
@@ -134,14 +156,51 @@ export class UserProvider {
             timer: 1200
           });
         }).catch(function(error) {
-        });
+          this.generalProvider.getServerIncremental().then(time =>{
+            let errors = {
+              error: error,
+              date: time,
+              userId:this.user.email,
+              page:"UserProvider",
+              function:"register L154",
+              module:"mobileApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+              this.generalProvider.logErrors(errors).then(res =>{
+                  return true;
+              });
+              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                return true;
+              });
+            });
         observer.next();
 
       }).catch(error => {
-        observer.error(error);
+        this.generalProvider.getServerIncremental().then(time =>{
+          let errors = {
+            error: error,
+            date: time,
+            userId:this.user.email,
+            page:"UserProvider",
+            function:"register L176",
+            module:"mobileApp"
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
+                return true;
+            });
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
+            });
+          });
       });
     });
-  }
+  });
+}
 
   isMailVerified(){
     this.authUser.reload();
@@ -309,13 +368,25 @@ export class UserProvider {
       });
 
 }).catch((error: any) => {
-      console.log(error);
-      // let alert = this.alertController.create({
-      //   title: 'Error',
-      //   subTitle: error,
-      //   buttons: ['OK']
-      // });
-      // alert.present();
+  this.generalProvider.getServerIncremental().then(time =>{
+    let errors = {
+      error: error,
+      date: time,
+      userId:this.user.email,
+      page:"UserProvider",
+      function:"loginWithFacebook L366",
+      module:"mobileApp"
+    }
+    this.logProvider.addError(
+      errors
+    )
+      this.generalProvider.logErrors(errors).then(res =>{
+          return true;
+      });
+      this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+        return true;
+      });
+    });
 
       if (error.code == 'auth/account-exists-with-different-credential') {
        // Save Facebook credential.
@@ -349,6 +420,25 @@ export class UserProvider {
   // Handle Errors here.
   var errorCode = error.code;
   var errorMessage = error.message;
+  this.generalProvider.getServerIncremental().then(time =>{
+    let errors = {
+      error: error,
+      date: time,
+      userId:this.user.email,
+      page:"UserProvider",
+      function:"loginWithGoogle L415",
+      module:"mobileApp"
+    }
+    this.logProvider.addError(
+      errors
+    )
+      this.generalProvider.logErrors(errors).then(res =>{
+          return true;
+      });
+      this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+        return true;
+      });
+    });
 });
 }
 

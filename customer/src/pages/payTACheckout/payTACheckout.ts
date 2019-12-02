@@ -22,6 +22,7 @@ import * as Enums from '../../providers/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { PayPage } from '../pay/pay';
+import { LogProvider } from '../../providers/log/log';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -55,7 +56,7 @@ export class PayTACheckoutPage {
     public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
     public orderProvider: OrderProvider, public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
-    private loadingProvider: LoadingProvider) {
+    private loadingProvider: LoadingProvider, public logProvider: LogProvider) {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -97,7 +98,25 @@ export class PayTACheckoutPage {
       .then(paymentId => {
         this.completeTakeAway(paymentId);
       }).catch(error => {
-        console.log(error);
+        this.generalProvider.getServerIncremental().then(time =>{
+          let errors = {
+            error: error,
+            date: time,
+            userId:this.user.email,
+            page:"PayTACheckout",
+            function:"payWithCash L100",
+            module:"mobileApp"
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
+                return true;
+            });
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
+            });
+          });
       });
   }
 
@@ -163,7 +182,25 @@ export class PayTACheckoutPage {
             this.paymentProvider.updateFirebaseIdPayment(this.takeAwayOpening.id, paymentId).then(response => {
               console.log(response);
             }).catch(error => {
-              console.log(error);
+              this.generalProvider.getServerIncremental().then(time =>{
+                let errors = {
+                  error: error,
+                  date: time,
+                  userId:this.user.email,
+                  page:"PayTACheckout",
+                  function:"completeTakeAway L184",
+                  module:"mobileApp"
+                }
+                this.logProvider.addError(
+                  errors
+                )
+                  this.generalProvider.logErrors(errors).then(res =>{
+                      return true;
+                  });
+                  this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                    return true;
+                  });
+                });
             });
           }
         })
@@ -185,6 +222,25 @@ export class PayTACheckoutPage {
           });
         });
     }).catch(error => {
+      this.generalProvider.getServerIncremental().then(time =>{
+        let errors = {
+          error: error,
+          date: time,
+          userId:this.user.email,
+          page:"PayTACheckout",
+          function:"completeTakeAway L224",
+          module:"mobileApp"
+        }
+        this.logProvider.addError(
+          errors
+        )
+          this.generalProvider.logErrors(errors).then(res =>{
+              return true;
+          });
+          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+            return true;
+          });
+        });
       this.loadingProvider.dismiss();
     });
   }

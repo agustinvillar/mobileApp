@@ -6,6 +6,8 @@ import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { LogProvider } from '../log/log';
+import { UserProvider } from '../user/user';
 import { GeneralProvider } from '../API/general/general';
 import { API_URL } from '../../app/app.module';
 import { PaymentReference } from '../../models/paymentReference';
@@ -14,8 +16,15 @@ import { PaymentReference } from '../../models/paymentReference';
 export class PaymentProvider {
   private userId: string;
   private paymentCollection: AngularFirestoreCollection<Payment>;
+  private currentUser: User;
+  user: User;
 
-  constructor(public afs: AngularFirestore, public http: HttpClient, private generalProvider: GeneralProvider) { }
+  constructor(public afs: AngularFirestore, public http: HttpClient,public logProvider:LogProvider, private generalProvider: GeneralProvider,
+    public userProvider: UserProvider) { 
+    userProvider.getCurrent().subscribe(user =>{
+      this.user = user;
+    })
+  }
 
   init(userId) {
     this.userId = userId;
@@ -25,6 +34,9 @@ export class PaymentProvider {
   destroy() {
     this.userId = "";
     this.paymentCollection = null;
+  }
+  getCurrentUser(){
+    return this.currentUser;
   }
 
 
@@ -50,7 +62,25 @@ export class PaymentProvider {
         type: "tableOpening"
       })
         .catch((err) => {
-          console.log(err.message);
+          this.generalProvider.getServerIncremental().then(time =>{
+            let errors = {
+              error: err,
+              date: time,
+              userId:this.user.email,
+              page:"PaymentProvider",
+              function:"add L58",
+              module:"mobileApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+              this.generalProvider.logErrors(errors).then(res =>{
+                  return true;
+              });
+              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                return true;
+              });
+            });
         });
     });
   }
@@ -71,7 +101,25 @@ export class PaymentProvider {
         type: "bookingDebt"
       })
         .catch((err) => {
-          console.log(err.message);
+          this.generalProvider.getServerIncremental().then(time =>{
+            let errors = {
+              error: err,
+              date: time,
+              userId:this.user.email,
+              page:"PaymentProvider",
+              function:"addBookingDebt L97",
+              module:"mobileApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+              this.generalProvider.logErrors(errors).then(res =>{
+                  return true;
+              });
+              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                return true;
+              });
+            });
         });
     });
   }
@@ -93,7 +141,25 @@ export class PaymentProvider {
         type: "takeAway"
       })
         .catch((err) => {
-          console.log(err.message);
+          this.generalProvider.getServerIncremental().then(time =>{
+            let errors = {
+              error: err,
+              date: time,
+              userId:this.user.email,
+              page:"PaymentProvider",
+              function:"addTA L137",
+              module:"mobileApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+              this.generalProvider.logErrors(errors).then(res =>{
+                  return true;
+              });
+              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                return true;
+              });
+            });
         });
     });
   }
@@ -175,6 +241,25 @@ export class PaymentProvider {
       this.afs.collection('paymentsReference').add(paymentReference).then((docRef) => {
         return resolve(docRef.id);
       }).catch(error => {
+        this.generalProvider.getServerIncremental().then(time =>{
+          let errors = {
+            error: error,
+            date: time,
+            userId:this.user.email,
+            page:"PaymentProvider",
+            function:"createPaymentReference L232",
+            module:"mobileApp"
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
+                return true;
+            });
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
+            });
+          });
         return reject(error);
       });
     });

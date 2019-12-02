@@ -16,12 +16,15 @@ import * as firebase from 'firebase/app';
 import { BookingProvider } from '../booking/booking';
 import { GeneralProvider } from '../API/general/general';
 import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
+import { LogProvider } from '../log/log';
+import { UserProvider } from '../user/user';
 
 @Injectable()
 export class TableProvider {
   private userId: string;
   private userName: string;
   private authUser: firebase.User;
+  private currentUser: User;
   private tableOpeningCollection: AngularFirestoreCollection<TableOpening>;
   private tableFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   private tableCollection: AngularFirestoreCollection<Table>;
@@ -30,13 +33,18 @@ export class TableProvider {
   currentTableOpening: TableOpening;
   currentTableFamily: TableOpeningFamily;
   id?: string;
+  user: User;
 
 
 
   constructor(public afs: AngularFirestore, public storeProvider: StoreProvider,
     public events: Events, public orderProvider: OrderProvider,
     public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider
-    , public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
+    , public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
+    public logProvider: LogProvider, public userProvider: UserProvider) {
+      userProvider.getCurrent().subscribe(user =>{
+        this.user = user;
+      })
 
   }
 
@@ -134,6 +142,25 @@ export class TableProvider {
         this.setTableFree(store,tableOpening.tableNumber);
         return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
       } catch (err) {
+        this.generalProvider.getServerIncremental().then(time =>{
+          let errors = {
+            error: err,
+            date: time,
+            userId:this.user.email,
+            page:"TableProvider",
+            function:"closeTableOpening L140",
+            module:"mobileApp"
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
+                return true;
+            });
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
+            });
+          });
         throw err;
       }
     });
@@ -141,6 +168,9 @@ export class TableProvider {
 
   getCurrentTableOpening() {
     return this.currentTableOpening;
+  }
+  getCurrentUser(){
+    return this.currentUser;
   }
 
   getCurrentTableOpeningById(id) {
@@ -457,6 +487,25 @@ export class TableProvider {
       let data = JSON.parse(JSON.stringify(tableOpening));
       return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
     } catch (err) {
+      this.generalProvider.getServerIncremental().then(time =>{
+        let errors = {
+          error: err,
+          date: time,
+          userId:this.user.email,
+          page:"PaymentProvider",
+          function:"setTableOpeningAddTotalToPay L485",
+          module:"mobileApp"
+        }
+        this.logProvider.addError(
+          errors
+        )
+          this.generalProvider.logErrors(errors).then(res =>{
+              return true;
+          });
+          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+            return true;
+          });
+        });
       throw err;
     }
   }

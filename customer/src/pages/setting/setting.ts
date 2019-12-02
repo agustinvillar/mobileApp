@@ -10,8 +10,10 @@ import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { AngularFirestore } from 'angularfire2/firestore';
+import { LogProvider } from '../../providers/log/log';
 import { LandingPage } from '../landing/landing';
 import { CardsPage } from '../cards/cards';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 declare let swal: any;
 
@@ -33,8 +35,8 @@ export class SettingPage {
 
 
   constructor(public nav: NavController, public userProvider: UserProvider, public loadingCtrl: LoadingController, public toastCtrl: ToastController,
-    public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController) {
-
+    public logProvider: LogProvider, public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
+    public generalProvider: GeneralProvider) {
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
       this.payMethod = [];
@@ -55,6 +57,7 @@ export class SettingPage {
     });
     menuCtrl.enable(false);
     this.settingsForm = formBuilder.group({});
+    console.log('usuario exide', this.user);
   }
 
   ionViewWillEnter() {

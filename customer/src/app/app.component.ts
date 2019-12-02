@@ -51,7 +51,10 @@ import { SplashPage } from '../pages/splash/splash';
 import { Geolocation } from '@ionic-native/geolocation';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic } from 'ionic-native';
+import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
+import moment from 'moment';
+import { GeneralProvider } from '../providers/API/general/general';
 
 // end import pages
 
@@ -138,7 +141,8 @@ export class MyApp {
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider, 
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController) {
+    public modalCtrl: ModalController,public diagnostic: Diagnostic,
+    public logProvider: LogProvider, public generalProvider: GeneralProvider) {
     platform.ready().then(() => {
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
@@ -163,7 +167,6 @@ export class MyApp {
                 user.lat = resp.coords.latitude;
                 user.long = resp.coords.longitude;
               },err =>{
-                console.log("geolocation err",err);
               });
               this.checkLocationPermission();
               this.checkDatabase();
@@ -177,7 +180,25 @@ export class MyApp {
                 try {
                   this.msgService.initializeFirebase(user.id);
                 } catch (error) {
-                  console.log('fire push erro= ' + error);
+                  this.generalProvider.getServerIncremental().then(time =>{
+                    let errors = {
+                      error: error,
+                      date: time,
+                      userId:user.email,
+                      page:"App Component",
+                      function:"constructor L189",
+                      module:"mobileApp"
+                    }
+                    this.logProvider.addError(
+                      errors
+                    )
+                      this.generalProvider.logErrors(errors).then(res =>{
+                          return true;
+                      });
+                      this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                        return true;
+                      });
+                    });
                 }
                 if (this.userProvider.isMailVerified()) {
                   if(this.firstLoad){
@@ -519,7 +540,25 @@ export class MyApp {
         this.subscribeToPushNotifications();
       })
       .catch((error) => {
-        this.firebase.logError(error);
+        this.generalProvider.getServerIncremental().then(time =>{
+          let errors = {
+            error: error,
+            date: time,
+            userId:this.user.email,
+            page:"App Component",
+            function:"initializeFirebaseIOS",
+            module:"mobileApp"
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
+                return true;
+            });
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
+            });
+          });
       });
   }
 

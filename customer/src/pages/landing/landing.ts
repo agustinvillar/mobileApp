@@ -16,6 +16,7 @@ import { TableOpening } from '../../models/tableOpening';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
+import { LogProvider } from '../../providers/log/log';
 import { ModalqrPage } from '../modalqr/modalqr';
 import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -36,9 +37,10 @@ export class LandingPage {
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, public storeProvider: StoreProvider,
-    public commonCodeProvider: CommonCodeProvider, public barcodeScanner: BarcodeScanner, public alertCtrl: AlertController,
+    public logProvider:LogProvider,    public commonCodeProvider: CommonCodeProvider, public barcodeScanner: BarcodeScanner, public alertCtrl: AlertController,
     public bookingProvider: BookingProvider, private geolocation: Geolocation, public menuCtrl: MenuController,
     public loadingCtrl: LoadingController, public modalCtrl: ModalController, public platform: Platform, private generalProvider: GeneralProvider) {
+
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
       this.blockBook = false;

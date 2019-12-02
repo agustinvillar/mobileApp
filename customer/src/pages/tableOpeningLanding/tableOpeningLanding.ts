@@ -21,6 +21,8 @@ import { CartProvider } from '../../providers/cart/cart';
 import { ModalGuestsPage } from '../modalGuests/modalGuests';
 import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
+import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
 declare let swal: any;
 
 
@@ -54,9 +56,11 @@ export class TableOpeningLandingPage {
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events,
-    public storeProvider: StoreProvider, public toastCtrl: ToastController
-    , public loadingCtrl: LoadingController, public bookingProvider: BookingProvider, public menuCtrl: MenuController,
-    public platform: Platform) {
+    public storeProvider: StoreProvider, public toastCtrl: ToastController,
+    public logProvider:LogProvider, public loadingCtrl: LoadingController, public bookingProvider: BookingProvider, public menuCtrl: MenuController,
+    public platform: Platform, public generalProvider: GeneralProvider) {
+
+
       this.menuCtrl.enable(false);
     this.tableOpened = this.navParasm.get('tableOpening');
     this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
@@ -319,7 +323,25 @@ export class TableOpeningLandingPage {
         this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })
       })
       .catch((err) => {
-        console.log(err.message); // something bad happened
+        this.generalProvider.getServerIncremental().then(time =>{
+          let errors = {
+            error: err,
+            date: time,
+            userId:this.user.email,
+            page:"TableOpeningLandingPage",
+            function:"closeTableWithoutOrders L325",
+            module:"mobileApp"
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
+                return true;
+            });
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
+            });
+          });
       });
   }
 }
