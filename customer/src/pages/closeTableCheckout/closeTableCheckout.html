@@ -242,12 +242,12 @@
 
 </ion-content>
 
-<ion-footer *ngIf="!debt" class="cart-footer" padding>
+<ion-footer *ngIf="!debt && !bookingDebt" class="cart-footer" padding>
   <button ion-button block outline (click)="closeTable()">Confirmar Cierre $ {{totalToPayWithPropina}}</button>
 </ion-footer>
 <ion-footer *ngIf="moroseDebt" class="cart-footer" padding>
   <button ion-button block outline (click)="payDebt()">Confirmar Cierre $ {{moroseDebt.totalToPay}}</button>
 </ion-footer>
 <ion-footer *ngIf="bookingDebt" class="cart-footer" padding>
-  <button ion-button block outline (click)="payBookingDebt()">Confirmar Cierre $ {{bookingDebt.debt}}</button>
+  <button ion-button block outline (click)="payBookingDebt()">Pagar deuda $ {{totalDebt}}</button>
 </ion-footer>
