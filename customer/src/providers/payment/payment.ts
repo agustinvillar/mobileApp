@@ -7,7 +7,6 @@ import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { LogProvider } from '../log/log';
-import { UserProvider } from '../user/user';
 import { GeneralProvider } from '../API/general/general';
 import { API_URL } from '../../app/app.module';
 import { PaymentReference } from '../../models/paymentReference';
@@ -19,23 +18,23 @@ export class PaymentProvider {
   private currentUser: User;
   user: User;
 
-  constructor(public afs: AngularFirestore, public http: HttpClient,public logProvider:LogProvider, private generalProvider: GeneralProvider,
-    public userProvider: UserProvider) { 
-    userProvider.getCurrent().subscribe(user =>{
-      this.user = user;
-    })
+  constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider, private generalProvider: GeneralProvider) {
+
   }
 
   init(userId) {
     this.userId = userId;
     this.paymentCollection = this.afs.collection<Payment>('payments',
       ref => ref.where('userId', '==', this.userId).orderBy('paymentDate', 'desc'));
+    this.afs.doc<User>('customers/' + this.userId).valueChanges().take(1).subscribe(user => {
+      this.user = user;
+    })
   }
   destroy() {
     this.userId = "";
     this.paymentCollection = null;
   }
-  getCurrentUser(){
+  getCurrentUser() {
     return this.currentUser;
   }
 
@@ -62,25 +61,23 @@ export class PaymentProvider {
         type: "tableOpening"
       })
         .catch((err) => {
-          this.generalProvider.getServerIncremental().then(time =>{
+          this.generalProvider.getServerIncremental().then(time => {
             let errors = {
               error: err,
               date: time,
-              userId:this.user.email,
-              page:"PaymentProvider",
-              function:"add L58",
-              module:"mobileApp"
+              userId: this.user.email,
+              page: "PaymentProvider",
+              function: "add L58",
+              module: "mobileApp"
             }
             this.logProvider.addError(
               errors
             )
-              this.generalProvider.logErrors(errors).then(res =>{
-                  return true;
-              });
-              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                return true;
-              });
+            this.generalProvider.logErrors(errors).then(res => {
+              return true;
             });
+            this.generalProvider.sendErrorViaEmail(errors);
+          });
         });
     });
   }
@@ -101,25 +98,23 @@ export class PaymentProvider {
         type: "bookingDebt"
       })
         .catch((err) => {
-          this.generalProvider.getServerIncremental().then(time =>{
+          this.generalProvider.getServerIncremental().then(time => {
             let errors = {
               error: err,
               date: time,
-              userId:this.user.email,
-              page:"PaymentProvider",
-              function:"addBookingDebt L97",
-              module:"mobileApp"
+              userId: this.user.email,
+              page: "PaymentProvider",
+              function: "addBookingDebt L97",
+              module: "mobileApp"
             }
             this.logProvider.addError(
               errors
             )
-              this.generalProvider.logErrors(errors).then(res =>{
-                  return true;
-              });
-              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                return true;
-              });
+            this.generalProvider.logErrors(errors).then(res => {
+              return true;
             });
+            this.generalProvider.sendErrorViaEmail(errors);
+          });
         });
     });
   }
@@ -141,25 +136,23 @@ export class PaymentProvider {
         type: "takeAway"
       })
         .catch((err) => {
-          this.generalProvider.getServerIncremental().then(time =>{
+          this.generalProvider.getServerIncremental().then(time => {
             let errors = {
               error: err,
               date: time,
-              userId:this.user.email,
-              page:"PaymentProvider",
-              function:"addTA L137",
-              module:"mobileApp"
+              userId: this.user.email,
+              page: "PaymentProvider",
+              function: "addTA L137",
+              module: "mobileApp"
             }
             this.logProvider.addError(
               errors
             )
-              this.generalProvider.logErrors(errors).then(res =>{
-                  return true;
-              });
-              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                return true;
-              });
+            this.generalProvider.logErrors(errors).then(res => {
+              return true;
             });
+            this.generalProvider.sendErrorViaEmail(errors);
+          });
         });
     });
   }
@@ -241,25 +234,23 @@ export class PaymentProvider {
       this.afs.collection('paymentsReference').add(paymentReference).then((docRef) => {
         return resolve(docRef.id);
       }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time =>{
+        this.generalProvider.getServerIncremental().then(time => {
           let errors = {
             error: error,
             date: time,
-            userId:this.user.email,
-            page:"PaymentProvider",
-            function:"createPaymentReference L232",
-            module:"mobileApp"
+            userId: this.user.email,
+            page: "PaymentProvider",
+            function: "createPaymentReference L232",
+            module: "mobileApp"
           }
           this.logProvider.addError(
             errors
           )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-              return true;
-            });
+          this.generalProvider.logErrors(errors).then(res => {
+            return true;
           });
+          this.generalProvider.sendErrorViaEmail(errors);
+        });
         return reject(error);
       });
     });

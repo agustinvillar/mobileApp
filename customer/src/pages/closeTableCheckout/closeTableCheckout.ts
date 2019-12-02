@@ -114,9 +114,7 @@ export class CloseTableCheckoutPage {
             this.generalProvider.logErrors(errors).then(res =>{
                 return true;
             });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-              return true;
-            });
+            this.generalProvider.sendErrorViaEmail(errors);
           });
         this.loading.dismiss();
       });
@@ -175,9 +173,7 @@ export class CloseTableCheckoutPage {
                 this.generalProvider.logErrors(errors).then(res =>{
                     return true;
                 });
-                this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                  return true;
-                });
+                this.generalProvider.sendErrorViaEmail(errors);
               });
             this.loading.dismiss();
           });
@@ -199,9 +195,7 @@ export class CloseTableCheckoutPage {
             this.generalProvider.logErrors(errors).then(res =>{
                 return true;
             });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-              return true;
-            });
+            this.generalProvider.sendErrorViaEmail(errors);
           });
         this.loading.dismiss();
       });
@@ -422,9 +416,7 @@ export class CloseTableCheckoutPage {
               this.generalProvider.logErrors(errors).then(res =>{
                   return true;
               });
-              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                return true;
-              });
+              this.generalProvider.sendErrorViaEmail(errors);
             });
           this.loading.dismiss();
         });
@@ -514,9 +506,7 @@ export class CloseTableCheckoutPage {
               this.generalProvider.logErrors(errors).then(res =>{
                   return true;
               });
-              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                return true;
-              });
+              this.generalProvider.sendErrorViaEmail(errors);
             });
           this.loading.dismiss();
         });

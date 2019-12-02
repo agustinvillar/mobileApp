@@ -70,9 +70,7 @@ export class ShareAppPage {
                     this.generalProvider.logErrors(errors).then(res =>{
                         return true;
                     });
-                    this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                      return true;
-                    });
+                    this.generalProvider.sendErrorViaEmail(errors);
                   });
               });
            })
@@ -94,9 +92,7 @@ export class ShareAppPage {
                 this.generalProvider.logErrors(errors).then(res =>{
                     return true;
                 });
-                this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                  return true;
-                });
+                this.generalProvider.sendErrorViaEmail(errors);
               });
            });
         });
@@ -155,9 +151,7 @@ export class ShareAppPage {
                 this.generalProvider.logErrors(errors).then(res =>{
                     return true;
                 });
-                this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                  return true;
-                });
+                this.generalProvider.sendErrorViaEmail(errors);
               });
            });
 
@@ -200,9 +194,7 @@ export class ShareAppPage {
                 this.generalProvider.logErrors(errors).then(res =>{
                     return true;
                 });
-                this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                  return true;
-                });
+                this.generalProvider.sendErrorViaEmail(errors);
               });
            });
 
@@ -244,9 +236,7 @@ export class ShareAppPage {
                     this.generalProvider.logErrors(errors).then(res =>{
                         return true;
                     });
-                    this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                      return true;
-                    });
+                    this.generalProvider.sendErrorViaEmail(errors);
                   });
               });
 
@@ -270,9 +260,7 @@ export class ShareAppPage {
               this.generalProvider.logErrors(errors).then(res =>{
                   return true;
               });
-              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                return true;
-              });
+              this.generalProvider.sendErrorViaEmail(errors);
             });
         });
      }

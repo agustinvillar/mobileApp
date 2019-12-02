@@ -15,9 +15,6 @@ export class MessagingProvider {
 
   constructor(private firebase: Firebase,
               public platform: Platform,public logProvider:LogProvider, public userProvider:UserProvider, public generalProvider: GeneralProvider) {
-                userProvider.getCurrent().subscribe(user =>{
-                  this.user = user;
-                })
   }
 
   initializeFirebase(userUid) {
@@ -26,6 +23,9 @@ export class MessagingProvider {
       this.firebase.subscribe("all");
       this.platform.is('android') ? this.initializeFirebaseAndroid() : this.initializeFirebaseIOS();
     }
+    this.userProvider.getCurrent().subscribe(user =>{
+      this.user = user;
+    })
   }
 
   initializeFirebaseAndroid() {
@@ -65,9 +65,7 @@ export class MessagingProvider {
             this.generalProvider.logErrors(errors).then(res =>{
                 return true;
             });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-              return true;
-            });
+            this.generalProvider.sendErrorViaEmail(errors);
           });
       });
   }

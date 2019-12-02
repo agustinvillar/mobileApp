@@ -41,10 +41,7 @@ export class TableProvider {
     public events: Events, public orderProvider: OrderProvider,
     public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider
     , public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public logProvider: LogProvider, public userProvider: UserProvider) {
-      userProvider.getCurrent().subscribe(user =>{
-        this.user = user;
-      })
+    public logProvider: LogProvider) {
 
   }
 
@@ -55,6 +52,9 @@ export class TableProvider {
     this.userName = authData.displayName;
     this.tableOpeningCollection = this.afs.collection<TableOpening>('tableOpenings',
       ref => ref.where('userId', '==', this.userId));
+    this.afs.doc<User>('customers/' + this.userId).valueChanges().take(1).subscribe(user => {
+      this.user = user;
+    })
   }
 
   getCurrentFamilyOpenedId() {
@@ -100,7 +100,7 @@ export class TableProvider {
 
 
   askForWaiter(tableOpeningFamily: TableOpeningFamily) {
-    if (!tableOpeningFamily.waiterNeeded) {      
+    if (!tableOpeningFamily.waiterNeeded) {
       tableOpeningFamily.waiterNeeded = true;
       //evaluate change time
       return this.generalProvider.getServerTime().then(time => {
@@ -117,9 +117,9 @@ export class TableProvider {
             activityLog: tableOpeningFamily.activityLog,
             updatedAt: incremental,
           })
-          .then(() => {
-            this.adminNotificationBadgesProvider.addNotificationTableActivity(tableOpeningFamily.storeId);
-          });
+            .then(() => {
+              this.adminNotificationBadgesProvider.addNotificationTableActivity(tableOpeningFamily.storeId);
+            });
         });
       });
     }
@@ -139,28 +139,26 @@ export class TableProvider {
         this.setCurrentTableOpeningFamily(null);
         this.setCurrentTableOpening(null);
         let date = moment(tableOpening.openedAt, 'DD-MM-YYYY HH:mm');
-        this.setTableFree(store,tableOpening.tableNumber);
+        this.setTableFree(store, tableOpening.tableNumber);
         return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
       } catch (err) {
-        this.generalProvider.getServerIncremental().then(time =>{
+        this.generalProvider.getServerIncremental().then(time => {
           let errors = {
             error: err,
             date: time,
-            userId:this.user.email,
-            page:"TableProvider",
-            function:"closeTableOpening L140",
-            module:"mobileApp"
+            userId: this.user.email,
+            page: "TableProvider",
+            function: "closeTableOpening L140",
+            module: "mobileApp"
           }
           this.logProvider.addError(
             errors
           )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-              return true;
-            });
+          this.generalProvider.logErrors(errors).then(res => {
+            return true;
           });
+          this.generalProvider.sendErrorViaEmail(errors);
+        });
         throw err;
       }
     });
@@ -169,7 +167,7 @@ export class TableProvider {
   getCurrentTableOpening() {
     return this.currentTableOpening;
   }
-  getCurrentUser(){
+  getCurrentUser() {
     return this.currentUser;
   }
 
@@ -283,24 +281,24 @@ export class TableProvider {
 
   registerTableOpeningAndFamily(tableOpening, store, time, incremental) {
     let batch = firebase.firestore().batch();
-        batch = this.registerTableOpening(tableOpening, batch);
-        batch = this.registerTableOpeningFamily(store, tableOpening, null, time, incremental, batch);
-        return this.openTableTrasaction(store, tableOpening.tableNumber, false, incremental).then(t => {
-          return batch.commit().then(suc => {
-            this.setCurrentTableOpening(tableOpening);
-            this.events.publish('FoundTableFamily', this.currentTableFamily);
-            console.log("Exitoooo")
-          }, err=> {
-         throw "error"
-          });
-        }, err=> {
-          throw "tableBusy"
-        })
-        .then(() => {
-          this.adminNotificationBadgesProvider.addNotificationTableActivity(store.id);
-        }, err=> {
-          throw "Admin notification failed"
-        });
+    batch = this.registerTableOpening(tableOpening, batch);
+    batch = this.registerTableOpeningFamily(store, tableOpening, null, time, incremental, batch);
+    return this.openTableTrasaction(store, tableOpening.tableNumber, false, incremental).then(t => {
+      return batch.commit().then(suc => {
+        this.setCurrentTableOpening(tableOpening);
+        this.events.publish('FoundTableFamily', this.currentTableFamily);
+        console.log("Exitoooo")
+      }, err => {
+        throw "error"
+      });
+    }, err => {
+      throw "La mesa ya fue ocupada"
+    })
+      .then(() => {
+        this.adminNotificationBadgesProvider.addNotificationTableActivity(store.id);
+      }, err => {
+        throw "La mesa ya fue ocupada"
+      });
   }
   registerTableOpening(tableOpening: TableOpening, batch) {
     tableOpening.totalToPay = 0;
@@ -487,25 +485,23 @@ export class TableProvider {
       let data = JSON.parse(JSON.stringify(tableOpening));
       return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
     } catch (err) {
-      this.generalProvider.getServerIncremental().then(time =>{
+      this.generalProvider.getServerIncremental().then(time => {
         let errors = {
           error: err,
           date: time,
-          userId:this.user.email,
-          page:"PaymentProvider",
-          function:"setTableOpeningAddTotalToPay L485",
-          module:"mobileApp"
+          userId: this.user.email,
+          page: "PaymentProvider",
+          function: "setTableOpeningAddTotalToPay L485",
+          module: "mobileApp"
         }
         this.logProvider.addError(
           errors
         )
-          this.generalProvider.logErrors(errors).then(res =>{
-              return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-            return true;
-          });
+        this.generalProvider.logErrors(errors).then(res => {
+          return true;
         });
+        this.generalProvider.sendErrorViaEmail(errors);
+      });
       throw err;
     }
   }
@@ -593,9 +589,9 @@ export class TableProvider {
                   t.update(documentReference.ref, data);
                 });
             }).then(() => {
-            this.adminNotificationBadgesProvider.addNotificationTableActivity(tableOpening.storeId);
-          });
-            
+              this.adminNotificationBadgesProvider.addNotificationTableActivity(tableOpening.storeId);
+            });
+
           }).then(res => {
 
           },

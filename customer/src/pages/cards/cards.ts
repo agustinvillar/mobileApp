@@ -60,9 +60,7 @@ export class CardsPage {
             this.generalProvider.logErrors(errors).then(res =>{
                 return true;
             });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-              return true;
-            });
+            this.generalProvider.sendErrorViaEmail(errors);
           });
 
         this.loadingProvider.dismiss();
@@ -107,9 +105,7 @@ export class CardsPage {
                 this.generalProvider.logErrors(errors).then(res =>{
                     return true;
                 });
-                this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                  return true;
-                });
+                this.generalProvider.sendErrorViaEmail(errors);
               });
             swal('No se borró la tarjeta', 'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 'error');
             this.loadingProvider.dismiss();

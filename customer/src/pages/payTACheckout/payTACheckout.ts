@@ -113,9 +113,7 @@ export class PayTACheckoutPage {
             this.generalProvider.logErrors(errors).then(res =>{
                 return true;
             });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-              return true;
-            });
+            this.generalProvider.sendErrorViaEmail(errors);
           });
       });
   }
@@ -197,9 +195,7 @@ export class PayTACheckoutPage {
                   this.generalProvider.logErrors(errors).then(res =>{
                       return true;
                   });
-                  this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                    return true;
-                  });
+                  this.generalProvider.sendErrorViaEmail(errors);
                 });
             });
           }
@@ -237,9 +233,7 @@ export class PayTACheckoutPage {
           this.generalProvider.logErrors(errors).then(res =>{
               return true;
           });
-          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-            return true;
-          });
+          this.generalProvider.sendErrorViaEmail(errors);
         });
       this.loadingProvider.dismiss();
     });

@@ -35,7 +35,7 @@ export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
   public currentUser: User;
-  private loggedIn:boolean;
+  private loggedIn: boolean;
   public hasTakeAwayOpened: boolean;
   public takeAway: boolean;
   public navigation: ViewTypes;
@@ -44,23 +44,21 @@ export class UserProvider {
   user: User;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
-              public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
-              public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
-              public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
-              public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events,
-              public logProvider: LogProvider, public generalProvider: GeneralProvider, public userProvider: UserProvider) {
-                userProvider.getCurrent().subscribe(user =>{
-                  this.user = user;
-                })
+    public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
+    public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
+    public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
+    public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events,
+    public logProvider: LogProvider, public generalProvider: GeneralProvider) {
+      
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
   }
 
-  setNavigation(ViewTypes){
+  setNavigation(ViewTypes) {
     this.navigation = ViewTypes;
   }
 
-  getNavigation(){
+  getNavigation() {
     return this.navigation;
   }
   // login by email and pw
@@ -69,41 +67,39 @@ export class UserProvider {
       this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
         observer.next();
       }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time =>{
+        this.generalProvider.getServerIncremental().then(time => {
           let errors = {
             error: error,
             date: time,
-            userId:this.user.email,
-            page:"UserProvider",
-            function:"login L67",
-            module:"mobileApp"
+            userId: this.currentUser.email,
+            page: "UserProvider",
+            function: "login L67",
+            module: "mobileApp"
           }
           this.logProvider.addError(
             errors
           )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-              return true;
-            });
+          this.generalProvider.logErrors(errors).then(res => {
+            return true;
           });
+          this.generalProvider.sendErrorViaEmail(errors);
+        });
       });
     });
   }
-  isLoggedIn(){
+  isLoggedIn() {
     return this.loggedIn;
   }
 
-  setLoggedIn(){
+  setLoggedIn() {
     this.loggedIn = true;
   }
 
-  isEmailUsed(email){
+  isEmailUsed(email) {
     return this.afAuth.auth.fetchSignInMethodsForEmail(email);
   }
 
-  forgotPassword(email: any){
+  forgotPassword(email: any) {
     return this.afAuth.auth.sendPasswordResetEmail(email);
   }
 
@@ -114,15 +110,15 @@ export class UserProvider {
     return this.afAuth.auth.signOut();
   }
 
-  getCurrentUser(){
+  getCurrentUser() {
     return this.currentUser;
   }
 
-  setCurrentUser(user: User){
+  setCurrentUser(user: User) {
     this.currentUser = user;
   }
 
-  removeFirstLogin(){
+  removeFirstLogin() {
     this.currentUser.firstLogin = false;
     this.update(this.currentUser);
   }
@@ -139,12 +135,12 @@ export class UserProvider {
           firstLogin: true,
           favorites: [],
           offerCupons: [],
-          notificationsEnabled : true,
-          mailSubscriptionEnabled : false,
+          notificationsEnabled: true,
+          mailSubscriptionEnabled: false,
           emailVerified: false,
-          testingUser:false,
-          bookingAmount:0,
-          bookingNotAssisted:0,
+          testingUser: false,
+          bookingAmount: 0,
+          bookingNotAssisted: 0,
         });
 
         authData.sendEmailVerification().then(function() {
@@ -156,53 +152,49 @@ export class UserProvider {
             timer: 1200
           });
         }).catch(function(error) {
-          this.generalProvider.getServerIncremental().then(time =>{
+          this.generalProvider.getServerIncremental().then(time => {
             let errors = {
               error: error,
               date: time,
-              userId:this.user.email,
-              page:"UserProvider",
-              function:"register L154",
-              module:"mobileApp"
+              userId: this.currentUser.email,
+              page: "UserProvider",
+              function: "register L154",
+              module: "mobileApp"
             }
             this.logProvider.addError(
               errors
             )
-              this.generalProvider.logErrors(errors).then(res =>{
-                  return true;
-              });
-              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                return true;
-              });
-            });
-        observer.next();
-
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time =>{
-          let errors = {
-            error: error,
-            date: time,
-            userId:this.user.email,
-            page:"UserProvider",
-            function:"register L176",
-            module:"mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+            this.generalProvider.logErrors(errors).then(res => {
               return true;
             });
+            this.generalProvider.sendErrorViaEmail(errors);
           });
+          observer.next();
+
+        }).catch(error => {
+          this.generalProvider.getServerIncremental().then(time => {
+            let errors = {
+              error: error,
+              date: time,
+              userId: this.currentUser.email,
+              page: "UserProvider",
+              function: "register L176",
+              module: "mobileApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+            this.generalProvider.logErrors(errors).then(res => {
+              return true;
+            });
+            this.generalProvider.sendErrorViaEmail(errors);
+          });
+        });
       });
     });
-  });
-}
+  }
 
-  isMailVerified(){
+  isMailVerified() {
     this.authUser.reload();
 
     return this.authUser.emailVerified;
@@ -221,7 +213,7 @@ export class UserProvider {
   updateCurrentSession(user) {
     this.currentUser = user;
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      currentSession:user.currentSession,
+      currentSession: user.currentSession,
     });
   }
 
@@ -232,9 +224,9 @@ export class UserProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let user = doc.data();
-          if( user.bookingAmount){
+          if (user.bookingAmount) {
             user.bookingAmount++;
-          }else{
+          } else {
             user.bookingAmount = 1;
           }
           t.update(documentReference.ref, {
@@ -253,12 +245,12 @@ export class UserProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let user = doc.data();
-          if( user.bookingNotAssisted){
+          if (user.bookingNotAssisted) {
             user.bookingNotAssistedt++;
-          }else{
+          } else {
             user.bookingNotAssisted = 1;
           }
-          user.bookingShowUpPercent =  100 -(user.bookingNotAssisted * 100 /user.bookingAmount);
+          user.bookingShowUpPercent = 100 - (user.bookingNotAssisted * 100 / user.bookingAmount);
 
           t.update(documentReference.ref, {
             updatedAt: Date.now(),
@@ -269,33 +261,33 @@ export class UserProvider {
     });
   }
 
-  updateTableOpened(user:User){
+  updateTableOpened(user: User) {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      hasTableOpened:user.hasTableOpened,
+      hasTableOpened: user.hasTableOpened,
     });
   }
 
   updateFavs(user: User) {
     this.currentUser = user;
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      favorites:user.favorites,
+      favorites: user.favorites,
     });
   }
 
   updateOfferCupons(user: User) {
     this.currentUser = user;
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      offerCupons:user.offerCupons,
+      offerCupons: user.offerCupons,
     });
   }
 
 
-  
-  
+
+
 
   solveDebt(user: User) {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      morose:false,
+      morose: false,
       // debt:null,
     });
   }
@@ -322,7 +314,7 @@ export class UserProvider {
     this.notificationProvider.init(authData.uid);
   }
 
-  destroyProviders(){
+  destroyProviders() {
     this.cartProvider.clearCart();
     this.orderProvider.destroy();
     this.tableProvider.destroy();
@@ -332,19 +324,19 @@ export class UserProvider {
     this.bookingProvider.destroy();
   }
 
-  registerCurrentSession(){
+  registerCurrentSession() {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentUser.currentSession = time;
-      console.log("Mi current session es",  this.currentUser.currentSession);
+      console.log("Mi current session es", this.currentUser.currentSession);
       this.updateCurrentSession(this.currentUser);
     });
   }
 
 
-  logOutIfNewSession(){
+  logOutIfNewSession() {
     this.getCurrent().subscribe(user => {
-      if(this.currentUser.currentSession != user.currentSession){
-        console.log("Mi current session cambio y es?",  user.currentSession);
+      if (this.currentUser.currentSession != user.currentSession) {
+        console.log("Mi current session cambio y es?", user.currentSession);
         this.logout();
       }
     });
@@ -354,93 +346,89 @@ export class UserProvider {
   // login with facebook
   loginWithFacebook() {
     return this.afAuth.auth.signInWithRedirect(new firebase.auth.FacebookAuthProvider()).then(function() {
-  return firebase.auth().getRedirectResult();
-}).then(function(result) {
-  // This gives you a Google Access Token.
-  // You can use it to access the Google API.
-  var token = result.credential.accessToken;
-  // The signed-in user info.
-  this.createUserIfNotExist(result.user.id, {
+      return firebase.auth().getRedirectResult();
+    }).then(function(result) {
+      // This gives you a Google Access Token.
+      // You can use it to access the Google API.
+      var token = result.credential.accessToken;
+      // The signed-in user info.
+      this.createUserIfNotExist(result.user.id, {
         email: result.user.email,
         name: result.user.displayName,
         photoUrl: result.user.photoURL,
         firstLogin: true
       });
 
-}).catch((error: any) => {
-  this.generalProvider.getServerIncremental().then(time =>{
-    let errors = {
-      error: error,
-      date: time,
-      userId:this.user.email,
-      page:"UserProvider",
-      function:"loginWithFacebook L366",
-      module:"mobileApp"
-    }
-    this.logProvider.addError(
-      errors
-    )
-      this.generalProvider.logErrors(errors).then(res =>{
+    }).catch((error: any) => {
+      this.generalProvider.getServerIncremental().then(time => {
+        let errors = {
+          error: error,
+          date: time,
+          userId: this.currentUser.email,
+          page: "UserProvider",
+          function: "loginWithFacebook L366",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(
+          errors
+        )
+        this.generalProvider.logErrors(errors).then(res => {
           return true;
+        });
+        this.generalProvider.sendErrorViaEmail(errors);
       });
-      this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-        return true;
-      });
-    });
 
       if (error.code == 'auth/account-exists-with-different-credential') {
-       // Save Facebook credential.
-       let facebookCred = error.credential;
-       // If you already know there is an existing Google account.
-       return this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
-       // Link Facebook credential to Google account.
-                   return result.user.linkWithCredential(facebookCred);
-       });
-        }
+        // Save Facebook credential.
+        let facebookCred = error.credential;
+        // If you already know there is an existing Google account.
+        return this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
+          // Link Facebook credential to Google account.
+          return result.user.linkWithCredential(facebookCred);
+        });
+      }
     });
   }
 
   // login with google
   loginWithGoogle() {
     return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function() {
-  return firebase.auth().getRedirectResult();
-}).then(function(result) {
-  // This gives you a Google Access Token.
-  // You can use it to access the Google API.
-  var token = result.credential.accessToken;
-  // The signed-in user info.
-  this.createUserIfNotExist(result.user.id, {
+      return firebase.auth().getRedirectResult();
+    }).then(function(result) {
+      // This gives you a Google Access Token.
+      // You can use it to access the Google API.
+      var token = result.credential.accessToken;
+      // The signed-in user info.
+      this.createUserIfNotExist(result.user.id, {
         email: result.user.email,
         name: result.user.displayName,
         photoUrl: result.user.photoURL,
         firstLogin: true
       });
-  // ...
-}).catch(function(error) {
-  // Handle Errors here.
-  var errorCode = error.code;
-  var errorMessage = error.message;
-  this.generalProvider.getServerIncremental().then(time =>{
-    let errors = {
-      error: error,
-      date: time,
-      userId:this.user.email,
-      page:"UserProvider",
-      function:"loginWithGoogle L415",
-      module:"mobileApp"
-    }
-    this.logProvider.addError(
-      errors
-    )
-      this.generalProvider.logErrors(errors).then(res =>{
+      // ...
+    }).catch(function(error) {
+      // Handle Errors here.
+      var errorCode = error.code;
+      var errorMessage = error.message;
+      this.generalProvider.getServerIncremental().then(time => {
+        let errors = {
+          error: error,
+          date: time,
+          userId: this.currentUser.email,
+          page: "UserProvider",
+          function: "loginWithGoogle L415",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(
+          errors
+        )
+        this.generalProvider.logErrors(errors).then(res => {
           return true;
-      });
-      this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-        return true;
+        });
+        this.generalProvider.sendErrorViaEmail(errors);
       });
     });
-});
-}
+  }
 
   // create new user if not exist
   createUserIfNotExist(uid, user: User) {
@@ -451,16 +439,16 @@ export class UserProvider {
       }
     });
   }
-  getUid(){
+  getUid() {
     return this.authUser.uid;
   }
-  getCurrentTakeAway(){
-    return this.afs.doc<User>('customers/' +this.authUser.uid).valueChanges().subscribe(snapshot =>{
+  getCurrentTakeAway() {
+    return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges().subscribe(snapshot => {
       this.events.publish('takea', snapshot.didTakeAway);
     })
-   }
+  }
 
-   updateCustomerDebt(customer){
+  updateCustomerDebt(customer) {
     let data = JSON.parse(JSON.stringify(customer.bookingDebt));
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       bookingDebt: data,

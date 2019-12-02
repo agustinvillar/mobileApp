@@ -182,9 +182,7 @@ export class CheckoutPage {
                   this.generalProvider.logErrors(errors).then(res =>{
                       return true;
                   });
-                  this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                    return true;
-                  });
+                  this.generalProvider.sendErrorViaEmail(errors);
                 });
               this.loader.dismiss();
             }
@@ -207,9 +205,7 @@ export class CheckoutPage {
           this.generalProvider.logErrors(errors).then(res =>{
               return true;
           });
-          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-            return true;
-          });
+          this.generalProvider.sendErrorViaEmail(errors);
         });
       this.loader.dismiss();
     }
