@@ -51,9 +51,7 @@ export class StoreMapPage {
           this.generalProvider.logErrors(errors).then(res =>{
               return true;
           });
-          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-            return true;
-          });
+          this.generalProvider.sendErrorViaEmail(errors);
         });
     })
   }

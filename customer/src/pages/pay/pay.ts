@@ -103,9 +103,7 @@ export class PayPage {
                   this.generalProvider.logErrors(errors).then(res =>{
                       return true;
                   });
-                  this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                    return true;
-                  });
+                  this.generalProvider.sendErrorViaEmail(errors);
                 });
                 this.rejected();
             });
@@ -125,9 +123,7 @@ export class PayPage {
               this.generalProvider.logErrors(errors).then(res =>{
                   return true;
               });
-              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                return true;
-              });
+              this.generalProvider.sendErrorViaEmail(errors);
             });
             this.rejected();
         });

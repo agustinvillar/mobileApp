@@ -195,9 +195,7 @@ export class MyApp {
                       this.generalProvider.logErrors(errors).then(res =>{
                           return true;
                       });
-                      this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                        return true;
-                      });
+                      this.generalProvider.sendErrorViaEmail(errors);
                     });
                 }
                 if (this.userProvider.isMailVerified()) {
@@ -555,9 +553,7 @@ export class MyApp {
             this.generalProvider.logErrors(errors).then(res =>{
                 return true;
             });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-              return true;
-            });
+            this.generalProvider.sendErrorViaEmail(errors);
           });
       });
   }
