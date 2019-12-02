@@ -38,14 +38,6 @@
         <span class="pull-right text-1xPrimary">Mesa Nro {{ tableOpening.tableNumber}}</span>
       </div>
     </ion-item>
-    <ion-item *ngIf="bookingDebt">
-      <div class="pull-left text-08Gray">
-        <h5 style="text-align: left;">Reserva para:</h5>
-      </div>
-      <div class="pull-right text-1xPrimary" text-right>
-        <span class="pull-right text-1xPrimary">{{ bookingDebt.guestQuantity}}</span>
-      </div>
-    </ion-item>
     <ion-item (click)="segmentChanged()">
       <ion-label stacked class="text-08Gray">Método de Pago:</ion-label>
       <ion-select text-right class="pull-right text-1xPrimary" title="Método de Pago" [(ngModel)]="payMethod"
@@ -99,13 +91,13 @@
       </ion-segment>
     </ion-item>
     <ion-item>
-      <div class="pull-left text-08Gray ">
+      <div *ngIf="!bookingDebt" class="pull-left text-08Gray ">
         <h5 style="text-align: left;">Detalle de Consumo:</h5>
       </div>
       <div class="pull-right text-08Gray" text-right (click)="showDetail()">
-        <span *ngIf="hideDetail" class="pull-right text-08Gray">Mostrar &nbsp;<ion-icon name="ios-arrow-down">
+        <span *ngIf="!bookingDebt && hideDetail" class="pull-right text-08Gray">Mostrar &nbsp;<ion-icon name="ios-arrow-down">
           </ion-icon></span>
-        <span *ngIf="!hideDetail" class="pull-right text-08Gray">Mostrar &nbsp;<ion-icon name="ios-arrow-up"></ion-icon>
+        <span *ngIf="!bookingDebt && !hideDetail" class="pull-right text-08Gray">Mostrar &nbsp;<ion-icon name="ios-arrow-up"></ion-icon>
         </span>
       </div>
       <ion-list class="list-form list-no-border" [hidden]="hideDetail && !bookingDebt">
@@ -192,7 +184,6 @@
               <p style="text-align: left; color:orangered">{{moroseDebt.overCharge}}%</p>
             </div>
           </div>
-
         </ion-item>
         <ion-item>
           <div *ngIf="bookingDebt" class="pull-left" style="width:100%;">
@@ -200,12 +191,17 @@
               <br>
               <p style="text-align: left;">Multa por reserva:</p>
             </div>
-            <div class="pull-right">
-              <br>
-              <p *ngIf="bookingDebt.guestQuantity>2" style="text-align: left;">{{bookingDebt.guestQuantity-1}} sillas x
-                %150</p>
-              <p *ngIf="bookingDebt.guestQuantity<2" style="text-align: left;">{{bookingDebt.guestQuantity}} sillas -
-                $150 </p>
+            <div *ngFor="let debt of bookingDebt">
+              <div class="pull-left" style="width:100%;">
+                <div class="pull-left">
+                  <br>
+                  <p style="text-align: left;">{{debt.storeName}}</p>
+                </div>
+                <div class="pull-right">
+                  <br>
+                  <p style="text-align: left;">$150 x {{debt.count}}</p>
+                </div>
+              </div>
             </div>
           </div>
         </ion-item>
@@ -235,7 +231,7 @@
               <h3 style=" font-weight: bold; ">TOTAL</h3>
             </div>
             <div class="pull-right" text-right>
-              <h3 style=" font-weight: bold; ">$ {{bookingDebt.debt}}</h3>
+              <h3 style=" font-weight: bold; ">$ {{totalDebt}}</h3>
             </div>
           </div>
 

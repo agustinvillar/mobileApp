@@ -49,7 +49,8 @@ export class CloseTableCheckoutPage {
   rut: string;
   culteryPrice: number = 0;
   moroseDebt: MoroseDebt;
-  bookingDebt: BookingDebt;
+  bookingDebt: any;
+  totalDebt: number;
   debt: boolean;
 
 
@@ -70,18 +71,13 @@ export class CloseTableCheckoutPage {
         this.store = sto;
       });
       this.debtSwal();
-    }
-    if (!this.moroseDebt && bookDebtArray) {
-
-      this.bookingDebt = bookDebtArray[0];
-      console.log(this.bookingDebt.debt);
-      this.storeProvider.get(this.bookingDebt.storeId).take(1).subscribe(sto => {
-        this.store = sto;
-      });
+    } else if (!this.moroseDebt && bookDebtArray) {
+      this.totalDebt = 0;
+      this.groupBookingDebtArrayByStore(bookDebtArray);
+      this.getStoreNames();
       this.debtSwal();
     } else {
       this.store = this.navParasm.get('store');
-
       this.rut = "";
       if (this.store && this.store.cultery && this.store.culteryPrice > 0) {
         this.culteryPrice = Number(this.store.culteryPrice);
@@ -94,28 +90,56 @@ export class CloseTableCheckoutPage {
     }
   }
 
+  getStoreNames() {
+    for (let d of this.bookingDebt) {
+      this.storeProvider.get(d.storeId).take(1).subscribe(sto => {
+        d.storeName = sto.name;
+      });
+    }
+  }
+
+  groupBookingDebtArrayByStore(bookDebtArray) {
+    this.bookingDebt = [];
+    for (let debt of bookDebtArray) {
+      this.findInArrayAndAdd(debt);
+    }
+  }
+
+  findInArrayAndAdd(debt) {
+    for (let d of this.bookingDebt) {
+      if (debt.storeId == d.storeId) {
+        d.total += 150;
+        d.count++;
+        this.totalDebt += 150;
+        return;
+      }
+    }
+    this.totalDebt += 150;
+    this.bookingDebt.push({ total: debt.debt, storeId: debt.storeId, storeName: debt.storeId, count: 1 });
+  }
+
   payWithCash() {
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1)
       .then(paymentId => {
         this.closeTableAndGoHome(paymentId);
       }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time =>{
+        this.generalProvider.getServerIncremental().then(time => {
           let errors = {
             error: error,
             date: time,
-            userId:this.user.email,
-            page:"CloseTableCheckoutPage",
-            function:"payWithCash L101",
-            module:"mobileApp"
+            userId: this.user.email,
+            page: "CloseTableCheckoutPage",
+            function: "payWithCash L101",
+            module: "mobileApp"
           }
           this.logProvider.addError(
             errors
           )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
+          this.generalProvider.logErrors(errors).then(res => {
+            return true;
           });
+          this.generalProvider.sendErrorViaEmail(errors);
+        });
         this.loading.dismiss();
       });
   }
@@ -158,45 +182,45 @@ export class CloseTableCheckoutPage {
           this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(response => {
             this.loading.dismiss();
           }).catch(error => {
-            this.generalProvider.getServerIncremental().then(time =>{
+            this.generalProvider.getServerIncremental().then(time => {
               let errors = {
                 error: error,
                 date: time,
-                userId:this.user.email,
-                page:"CloseTableCheckoutPage",
-                function:"closeTableAndGoHome L162",
-                module:"mobileApp"
+                userId: this.user.email,
+                page: "CloseTableCheckoutPage",
+                function: "closeTableAndGoHome L162",
+                module: "mobileApp"
               }
               this.logProvider.addError(
                 errors
               )
-                this.generalProvider.logErrors(errors).then(res =>{
-                    return true;
-                });
-                this.generalProvider.sendErrorViaEmail(errors);
+              this.generalProvider.logErrors(errors).then(res => {
+                return true;
               });
+              this.generalProvider.sendErrorViaEmail(errors);
+            });
             this.loading.dismiss();
           });
         }
       })
       .catch((err) => {
-        this.generalProvider.getServerIncremental().then(time =>{
+        this.generalProvider.getServerIncremental().then(time => {
           let errors = {
             error: err,
             date: time,
-            userId:this.user.email,
-            page:"CloseTableCheckoutPage",
-            function:"closeTableAndGoHome L186",
-            module:"mobileApp"
+            userId: this.user.email,
+            page: "CloseTableCheckoutPage",
+            function: "closeTableAndGoHome L186",
+            module: "mobileApp"
           }
           this.logProvider.addError(
             errors
           )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
+          this.generalProvider.logErrors(errors).then(res => {
+            return true;
           });
+          this.generalProvider.sendErrorViaEmail(errors);
+        });
         this.loading.dismiss();
       });
   }
@@ -269,7 +293,7 @@ export class CloseTableCheckoutPage {
     else {
       this.tableOpening.payMethod = this.payMethod;
     }
-      
+
     this.cartProvider.clearCart();
 
     if (this.promotionalCode != undefined) {
@@ -401,23 +425,23 @@ export class CloseTableCheckoutPage {
         .then(paymentId => {
           this.solveDebt();
         }).catch(error => {
-          this.generalProvider.getServerIncremental().then(time =>{
+          this.generalProvider.getServerIncremental().then(time => {
             let errors = {
               error: error,
               date: time,
-              userId:this.user.email,
-              page:"CloseTableCheckoutPage",
-              function:"payDebt L409",
-              module:"mobileApp"
+              userId: this.user.email,
+              page: "CloseTableCheckoutPage",
+              function: "payDebt L409",
+              module: "mobileApp"
             }
             this.logProvider.addError(
               errors
             )
-              this.generalProvider.logErrors(errors).then(res =>{
-                  return true;
-              });
-              this.generalProvider.sendErrorViaEmail(errors);
+            this.generalProvider.logErrors(errors).then(res => {
+              return true;
             });
+            this.generalProvider.sendErrorViaEmail(errors);
+          });
           this.loading.dismiss();
         });
     } else if (this.payMethod == 'TARJETA') {
@@ -457,9 +481,11 @@ export class CloseTableCheckoutPage {
     this.nav.pop();
   }
   solveBookingDebt() {
-    this.user.bookingDebt = this.user.bookingDebt.slice(1);
+    this.user.bookingDebt = [];
     this.userProvider.updateCustomerDebt(this.user);
-    this.paymentProvider.addBookingDebt(this.user, this.bookingDebt.debt, this.bookingDebt.bookingId, this.payMethod);
+    for(let debt of this.bookingDebt){
+      this.paymentProvider.addBookingDebt(this.user, debt.total, this.payMethod);
+    }
     Swal({
       type: 'success',
       title: 'Deuda saldada!',
@@ -486,38 +512,35 @@ export class CloseTableCheckoutPage {
     }
 
     if (this.payMethod == 'EFECTIVO') {
-
-      this.paymentProvider.payWithCash(this.user.email, this.bookingDebt.debt, this.store.id, 2) //2 is debt
+      this.paymentProvider.payDebtWithCash(this.bookingDebt) //2 is debt
         .then(paymentId => {
           this.solveBookingDebt();
         }).catch(error => {
-          this.generalProvider.getServerIncremental().then(time =>{
+          this.generalProvider.getServerIncremental().then(time => {
             let errors = {
               error: error,
               date: time,
-              userId:this.user.email,
-              page:"CloseTableCheckoutPage",
-              function:"payBookingDebt L501",
-              module:"mobileApp"
+              userId: this.user.email,
+              page: "CloseTableCheckoutPage",
+              function: "payBookingDebt L501",
+              module: "mobileApp"
             }
             this.logProvider.addError(
               errors
             )
-              this.generalProvider.logErrors(errors).then(res =>{
-                  return true;
-              });
-              this.generalProvider.sendErrorViaEmail(errors);
+            this.generalProvider.logErrors(errors).then(res => {
+              return true;
             });
+            this.generalProvider.sendErrorViaEmail(errors);
+          });
           this.loading.dismiss();
         });
     } else if (this.payMethod == 'TARJETA') {
       const modal = this.modalCtrl.create(PayPage,
         {
-          amount: this.bookingDebt.debt,
+          amount: this.totalDebt,
           type: 2, //Debt
-          store: this.store
         });
-
       modal.onDidDismiss(data => {
         if (data !== undefined && data.Payment === true) {
           Swal({
