@@ -20,7 +20,6 @@ import { CloseTablePage } from '../closeTable/closeTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { ModalGuestsPage } from '../modalGuests/modalGuests';
 import { BookingProvider } from '../../providers/booking/booking';
-import moment from 'moment';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 declare let swal: any;
@@ -59,12 +58,9 @@ export class TableOpeningLandingPage {
     public storeProvider: StoreProvider, public toastCtrl: ToastController,
     public logProvider:LogProvider, public loadingCtrl: LoadingController, public bookingProvider: BookingProvider, public menuCtrl: MenuController,
     public platform: Platform, public generalProvider: GeneralProvider) {
-
-
-      this.menuCtrl.enable(false);
+      
     this.tableOpened = this.navParasm.get('tableOpening');
-    this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
-    ;
+    this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');    
     this.user = userProvider.getCurrentUser();
     this.user.hasTableOpened = true;
     this.host = false;
@@ -91,11 +87,8 @@ export class TableOpeningLandingPage {
       this.store = st;
     })
   }
-  ionViewWillEnter(){
-    this.platform.registerBackButtonAction(() =>{
-
-    })
-    this.menuCtrl.enable(false);
+  ionViewWillEnter(){    
+    this.menuCtrl.enable(true);
   }
   evaluateTableFamilyAndSubscribeOrders() {
     this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
