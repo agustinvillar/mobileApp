@@ -85,6 +85,7 @@ export class MyApp {
   lastExecutedNotification: number;
   userSubscription: Subscription;
   currentTableSubscription: Subscription;
+  checkMorose: boolean = false;
 
   public pages = [
     {
@@ -203,27 +204,27 @@ export class MyApp {
                   this.firstLoad = false;
                 } else {
                   if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
-                    this.firstLoadCheck = true;
-                    if (user.morose) {
-                      this.nav.setRoot(CloseTableCheckoutPage, { morose: user.debt });
-                    } else {
-                      this.nav.setRoot(CloseTableCheckoutPage, { bookDebt: user.bookingDebt });
+                    if (!this.checkMorose) {
+                      this.checkMorose = true;
+                      if (user.morose) {
+                        this.nav.setRoot(CloseTableCheckoutPage, { morose: user.debt });
+                      } else {
+                        this.nav.setRoot(CloseTableCheckoutPage, { bookDebt: user.bookingDebt });
+                      }
+                      this.user = user;
+                      user.emailVerified = true;
+                      // this.userProvider.update(user);
+                      this.userProvider.setLoggedIn();
+                      this.userProvider.setCurrentUser(user);
                     }
-                    this.user = user;
-                    user.emailVerified = true;
-                    // this.userProvider.update(user);
-                    this.userProvider.setLoggedIn();
-                    this.userProvider.setCurrentUser(user);
                   } else {
                     this.user = user;
                     user.emailVerified = true;
                     // this.userProvider.update(user);
                     this.userProvider.setLoggedIn();
                     this.userProvider.setCurrentUser(user);
-                    if (this.firstLoadCheck) {
-                      this.checkTableOpeningFamily();
-                      this.firstLoadCheck = false;
-                    }
+                    this.checkTableOpeningFamily();
+                    this.checkMorose = false;
                   }
                 }
               } else {
@@ -421,6 +422,7 @@ export class MyApp {
         this.tableProvider.setCurrentTableOpeningFamily(tf);
         this.tableProvider.getThisUsersTableOpeningInFamily();
         this.tableProvider.setId(this.user.currentFamilyOpened);
+        this.events.unsubscribe('FoundCurrentTableOpening');
         this.events.subscribe('FoundCurrentTableOpening', () => {
           this.setTableFamilyAndRedirect(tf);
         });
@@ -428,6 +430,7 @@ export class MyApp {
     } else {
       this.nav.setRoot(LandingPage);
     }
+    this.events.unsubscribe('FoundTableFamily');
     this.events.subscribe('FoundTableFamily', (tableFamily) => {
       this.user.currentFamilyOpened = tableFamily.id;
       this.userProvider.updateTableOpened(this.user);
