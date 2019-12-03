@@ -38,6 +38,7 @@ export class CheckoutPage {
   store: Store;
   orderTotal : number;
   showCurrentTotal:number;
+  extrasAvailable: Array<Extra>;
   extrasTotal: number;
   extrasSeleccionados?:Array<Extra>;
   loader: Loading;
@@ -52,9 +53,13 @@ export class CheckoutPage {
     this.orderTotal = navParasm.get('orderTotal');
     this.tableOpening = navParasm.get('tableOpening');
     this.isEditing = true;
+    this.extrasSeleccionados = [];
     this.userProvider.getCurrent().subscribe(user =>{
       this.user = user;
     })
+    this.extrasAvailable = this.store.extras.filter(extra => {
+      return extra.type === 'Mesa';
+    });
     if(!this.tableOpening.extras){
       this.tableOpening.extras = new Array<Extra>();
     }
@@ -107,6 +112,8 @@ export class CheckoutPage {
       alert.present();
       return false;
     }
+
+    this.tableOpening.extras = new Array<Extra>();
     if(this.extrasSeleccionados){
       for(let extra of this.extrasSeleccionados){
         this.tableOpening.extras.push(extra);
@@ -114,6 +121,7 @@ export class CheckoutPage {
         totalToPay +=  Number(extra.price);
       }
     }
+
     try{ 
       this.address = ""+this.tableOpening.tableNumber;
       totalToPay += Number(this.cart.total);
@@ -132,6 +140,19 @@ export class CheckoutPage {
           }
         }
       }
+      
+      //agrego extra como orden para verlo en el admin, lo mejor seria manejarlo siempre como extra en OrderFamily
+      this.tableOpening.extras.forEach(extra => {
+        orders.push({
+          'items': [{
+              'name' : extra.name, 
+              'price': +extra.price,
+              'subTotal': +extra.price,
+              'quantity': 1
+            }]
+          });
+      });
+      
       if(items){
         if(items.length>1){
           
@@ -145,9 +166,8 @@ export class CheckoutPage {
         this.generalProvider.getServerIncremental().then(incremental => {
           this.settingsProvider.getOrderNumberAndIncrease().then( orderNum => {
             try{ 
-                console.log("mis ordenes", orders);
-              this.orderProvider.add(orders, this.address, this.tableOpening.id, 'Mesas',"", false, null, null, this.tableOpening.userName,"", incremental, time, storeId, storeName, orderNum);
-              this.orderProvider.addOrderFamily(items,this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName, this.cart.stores[0].id,storeName);
+                this.orderProvider.add(orders, this.address, this.tableOpening.id, 'Mesas',"", false, null, null, this.tableOpening.userName,"", incremental, time, storeId, storeName, orderNum);
+                this.orderProvider.addOrderFamily(items,this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName, this.cart.stores[0].id,storeName, this.tableOpening.extras);
               this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage, this.guestComment);
               this.storeProvider.updateTableNotification(this.store, this.address).then(()=>{
                 this.loader.dismiss();
