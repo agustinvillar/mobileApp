@@ -56,10 +56,14 @@ export class CheckoutPage {
     this.extrasSeleccionados = [];
     this.userProvider.getCurrent().subscribe(user =>{
       this.user = user;
-    })
-    this.extrasAvailable = this.store.extras.filter(extra => {
-      return extra.type === 'Mesa';
-    });
+    })    
+    if (this.store.extras) {
+      this.extrasAvailable = this.store.extras.filter(extra => {
+        return extra.type === 'Mesa';
+      });
+    } else {
+      this.extrasAvailable = [];
+    }
     if(!this.tableOpening.extras){
       this.tableOpening.extras = new Array<Extra>();
     }

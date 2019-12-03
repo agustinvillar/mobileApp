@@ -70,9 +70,13 @@ export class CheckoutTAPage {
         this.orderHour = this.minTime.format("HH:mm");
       });
     }
-    this.extrasAvailable = this.store.extras.filter(extra => {
-      return extra.type === extraType;
-    });
+    if (this.store.extras) {
+      this.extrasAvailable = this.store.extras.filter(extra => {
+        return extra.type === extraType;
+      });
+    } else {
+      this.extrasAvailable = [];
+    }
     this.extrasTotal = 0;
     this.showCurrentTotal = this.cart.total;
     var lang = navigator.language;
