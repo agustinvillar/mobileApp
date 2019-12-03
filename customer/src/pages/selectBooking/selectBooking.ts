@@ -64,7 +64,6 @@ export class SelectBookingPage {
   async getBookings(): Promise<void> {
     await this.bookingsProvider.all().subscribe(bookings => {
       this.bookings = bookings;
-      console.log(this.bookings);
       this.filterDeteledBookings();
       this.bookings.sort(function(a, b) {
         if (a.bookingDate > b.bookingDate) { return 1 }
@@ -77,7 +76,7 @@ export class SelectBookingPage {
         let now = this.generalProvider.getCalculatedTime();
         let bookDate = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm");
         let bookDateSubstracted = moment(this.bookings[i].bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
-        let bookDateAdded = moment(this.bookings[i].bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");;
+        let bookDateAdded = moment(this.bookings[i].bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");
 
         if (this.bookings[i].bookingState == "aceptada" && (now.isAfter(bookDateAdded))) {
           this.storeProvider.cancelBookingTransaction(bookDate, this.bookings[i].guestQuantity, this.bookings[i].store.id);
@@ -226,14 +225,10 @@ export class SelectBookingPage {
             let now = moment(time, 'YYYY-MM-DD HH:mm');
             let diff = date.diff(now, 'minutes', true);
             let potentialDebt = 150;
-            if (booking.guestQuantity > 2) {
-              potentialDebt += (150 * (booking.guestQuantity - 2));
-            }
             let title = 'Cancelar Reserva';
             let body = 'seguro que desea cancelar esta reserva?' +
               '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar reserva' + '</button>' +
               '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'No cancelar' + '</button><br></div>';
-
             if (diff < 60) {
               title = 'Multa!';
               body = 'Estas a menos de una hora de la reserva, si cancelas se te asignara una multa de: $' + potentialDebt +
