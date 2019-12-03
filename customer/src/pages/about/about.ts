@@ -203,8 +203,7 @@ export class AboutPage {
 
   storeChecks() {
     this.generalProvider.getServerTime().then(time => {
-      this.canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store,moment(time, 'YYYY-MM-DD'));
-      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes, time) && this.canIopen;
+      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes, time);
       if (this.store.secondShift) {
         this.isOpen = (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses, time)) && this.canIopen;
       }
@@ -232,8 +231,6 @@ export class AboutPage {
       this.nav.setRoot(HomePage);
     }
   }
-
-
 
   checkStoreHasAvailability() {
     if (this.store.tables) {
@@ -293,7 +290,6 @@ export class AboutPage {
     this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
   }
 
-
   storeIsOpen(open, close, time) {
     if (this.store.open24Hours) {
       this.isOpen = true;
@@ -319,7 +315,7 @@ export class AboutPage {
       this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true });
     }
   }
-
+  //Tal vez mostrar eso cuando van a reservar en un restaurante cercano 
   giveOptions(store) {
     Swal({
       type: 'info',
@@ -344,7 +340,7 @@ export class AboutPage {
 
   openTable(store) {
     this.generalProvider.getServerTime().then(time => {
-      if (this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD'))) {
+      if (this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD HH:mm'))) {
         this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
       } else {
         Swal({

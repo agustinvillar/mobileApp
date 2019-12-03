@@ -3,7 +3,6 @@ export class AdminNotificationBadges {
     orderTo?:number;
     orderBook?:number;
     tableActivity?:number;
-    bookNew?:number;
     bookConf?:number;
     bookCanc?:number;
   

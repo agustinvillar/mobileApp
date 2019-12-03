@@ -108,6 +108,7 @@ export class OrderProvider {
           orderDate: orderDate,
           orderNumber: orderNum,
           status: 'pendiente',
+          total:o.items[0].price,
           store: {
             id: storeId,
             name: storeName,

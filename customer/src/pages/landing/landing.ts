@@ -16,6 +16,7 @@ import { TableOpening } from '../../models/tableOpening';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
+import { LogProvider } from '../../providers/log/log';
 import { ModalqrPage } from '../modalqr/modalqr';
 import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -36,9 +37,10 @@ export class LandingPage {
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, public storeProvider: StoreProvider,
-    public commonCodeProvider: CommonCodeProvider, public barcodeScanner: BarcodeScanner, public alertCtrl: AlertController,
+    public logProvider:LogProvider,    public commonCodeProvider: CommonCodeProvider, public barcodeScanner: BarcodeScanner, public alertCtrl: AlertController,
     public bookingProvider: BookingProvider, private geolocation: Geolocation, public menuCtrl: MenuController,
     public loadingCtrl: LoadingController, public modalCtrl: ModalController, public platform: Platform, private generalProvider: GeneralProvider) {
+
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
       this.blockBook = false;
@@ -252,12 +254,11 @@ export class LandingPage {
     let store: any;
     this.storeProvider.get(table.storeId).take(1).subscribe(store => {
       if (this.getIfOpen(store, time)) {
-        let result = this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD'));;
         this.geolocation.getCurrentPosition().then((resp) => {
           this.user.lat = resp.coords.latitude;
           this.user.long = resp.coords.longitude;
           store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
-          if (result && store.distanceFromUser <= 4) {
+          if (store.distanceFromUser <= 4) {
             if (this.tableOpeningFamily != null) {
               let now = moment(time, 'YYYY-MM-DD HH:mm');
               let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
@@ -288,13 +289,6 @@ export class LandingPage {
             } else {
               this.navCtrl.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
             }
-          } else if (!result) {
-            Swal({
-              type: 'warning',
-              title: '¡Cierra Pronto!',
-              text: 'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre.',
-              showConfirmButton: true,
-            });
           } else if (store.distanceFromUser >= 4) {
             Swal({
               type: 'warning',
@@ -308,7 +302,7 @@ export class LandingPage {
       } else {
         Swal({
           type: 'warning',
-          title: '¡El resto esta cerrado!',
+          title: '¡El resto esta cerrado o por cerrar!',
           showConfirmButton: true,
         });
       }
@@ -331,7 +325,7 @@ export class LandingPage {
     if (store.open24Hours) {
       return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
     } else {
-      let canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD'));
+      let canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time,'YYYY-MM-DD HH:mm'));
       // let firstShift = this.storeIsOpen(store.open, store.closes, store, time);
       if (store.secondShift) {
         return canIopen && (this.storeIsOpen(store.open, store.closes, store, time) || this.storeIsOpen(store.secondOpen, store.secondCloses, store, time));

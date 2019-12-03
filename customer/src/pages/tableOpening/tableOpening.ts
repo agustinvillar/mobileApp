@@ -18,9 +18,9 @@ import firebase from 'firebase';
 import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { User } from '../../models/user';
-import { BookingsCalendar } from '../../models/bookingsCalendar';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Calendar } from 'ionic-native';
+import { LogProvider } from '../../providers/log/log';
 import { timeout } from 'rxjs/operators';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
@@ -60,8 +60,9 @@ export class TableOpeningPage {
   constructor(public afs: AngularFirestore, public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
     , public commonCodeProvider: CommonCodeProvider, public events: Events, public bookingProvider: BookingProvider,
-    public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
+    public logProvider: LogProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     public menuCtrl: MenuController, public platform: Platform) {
+
     this.userId = tableProvider.getUserId();
     this.user = this.userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
@@ -251,7 +252,7 @@ export class TableOpeningPage {
             this.loader.dismiss();
           },err => {
             this.loader.dismiss();
-            this.showErrorSwal('Hay una reserva proxima a la hora, no se puede abrir la mesa', null, "error");
+            this.showErrorSwal(err, null, "error");
             this.loader.dismiss();
             console.log("thro wer", err);
           })

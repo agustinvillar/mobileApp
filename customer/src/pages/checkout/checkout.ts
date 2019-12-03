@@ -11,8 +11,11 @@ import { CartProvider } from "../../providers/cart/cart";
 import Swal from 'sweetalert2'
 import { StoreProvider } from '../../providers/store/store';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { LogProvider } from '../../providers/log/log';
+import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { User } from '../../models/user';
 declare let swal: any;
 
 /*
@@ -38,17 +41,20 @@ export class CheckoutPage {
   extrasTotal: number;
   extrasSeleccionados?:Array<Extra>;
   loader: Loading;
+  user: User;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public tableProvider: TableProvider,
-              public cartProvider:CartProvider, public storeProvider:StoreProvider,
-               public generalProvider:GeneralProvider, public settingsProvider:SettingsProvider,
-               public loadingCtrl: LoadingController) {
+              public cartProvider:CartProvider, public storeProvider:StoreProvider, 
+              public logProvider:LogProvider, public userProvider: UserProvider, public generalProvider:GeneralProvider, public settingsProvider:SettingsProvider,public loadingCtrl: LoadingController) {
     this.cart = navParasm.get('cart');
     this.store = navParasm.get('store');
     this.orderTotal = navParasm.get('orderTotal');
     this.tableOpening = navParasm.get('tableOpening');
     this.isEditing = true;
+    this.userProvider.getCurrent().subscribe(user =>{
+      this.user = user;
+    })
     if(!this.tableOpening.extras){
       this.tableOpening.extras = new Array<Extra>();
     }
@@ -161,13 +167,46 @@ export class CheckoutPage {
                 });
               })
             }catch (err){
+              this.generalProvider.getServerIncremental().then(time =>{
+                let errors = {
+                  error: err,
+                  date: time,
+                  userId:this.user.email,
+                  page:"CheckoutPage",
+                  function:"buy L164",
+                  module:"mobileApp"
+                }
+                this.logProvider.addError(
+                  errors
+                )
+                  this.generalProvider.logErrors(errors).then(res =>{
+                      return true;
+                  });
+                  this.generalProvider.sendErrorViaEmail(errors);
+                });
               this.loader.dismiss();
-              console.log(" no order error");
             }
           })
         });
       });
     }catch(err){
+      this.generalProvider.getServerIncremental().then(time =>{
+        let errors = {
+          error: err,
+          date: time,
+          userId:this.user.email,
+          page:"CheckoutPage",
+          function:"buy L189",
+          module:"mobileApp"
+        }
+        this.logProvider.addError(
+          errors
+        )
+          this.generalProvider.logErrors(errors).then(res =>{
+              return true;
+          });
+          this.generalProvider.sendErrorViaEmail(errors);
+        });
       this.loader.dismiss();
     }
   
