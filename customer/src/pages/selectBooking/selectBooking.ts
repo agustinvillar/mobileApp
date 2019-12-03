@@ -49,12 +49,11 @@ export class SelectBookingPage {
   constructor(public afs: AngularFirestore, public nav: NavController, public bookingsProvider: BookingProvider, public alertController: AlertController,
     public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider,
     public events: Events, public platform: Platform, public navCtrl: NavController, public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public settingsProvider:SettingsProvider, public adminNotificationBadgesProvider:AdminNotificationBadgesProvider) {
+    public settingsProvider: SettingsProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
     this.user = userProvider.getCurrentUser();
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
     this.filterDeteledBookings();
-    let bookingsPromise = this.getBookings();
     setTimeout(function() {
     }, 2000);
     menuCtrl.enable(false);
@@ -63,57 +62,58 @@ export class SelectBookingPage {
 
   async getBookings(): Promise<void> {
     await this.bookingsProvider.all().subscribe(bookings => {
-      this.bookings = bookings;
-      this.filterDeteledBookings();
-      this.bookings.sort(function(a, b) {
-        if (a.bookingDate > b.bookingDate) { return 1 }
-        if (a.bookingDate < b.bookingDate) { return -1 }
-        return 0;
+      this.userProvider.getCurrent().take(1).subscribe(customer => {
+        this.bookings = bookings;
+        let prevDebt = customer.bookingDebt.length;
+        this.filterDeteledBookings();
+        this.bookings.sort(function(a, b) {
+          if (a.bookingDate > b.bookingDate) { return 1 }
+          if (a.bookingDate < b.bookingDate) { return -1 }
+          return 0;
+        });
+        for (let i = 0; i < this.bookings.length; i++) {
+          let distanceCalulated = this.distance(this.user.lat, this.user.long, this.bookings[i].store.lat, this.bookings[i].store.long);
+          this.bookings[i].store.distanceFromUser = Number(this.financial(distanceCalulated));
+          let now = this.generalProvider.getCalculatedTime();
+          let bookDate = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm");
+          let bookDateSubstracted = moment(this.bookings[i].bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
+          let bookDateAdded = moment(this.bookings[i].bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");
+          if (this.bookings[i].bookingState == "aceptada" && (now.isAfter(bookDateAdded))) {
+            this.storeProvider.cancelBookingTransaction(bookDate, this.bookings[i].guestQuantity, this.bookings[i].store.id);
+            this.addDebt(this.bookings[i], customer);
+            this.bookingsProvider.caduceBooking(this.bookings[i].id);
+          }
+          if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
+            this.bookings[i].bookingDisabled = true;
+          }
+          else if (this.bookings[i].bookingState == "aceptada") {
+            this.bookings[i].bookingDisabled = false;
+          }
+        }
+        if (customer.bookingDebt && customer.bookingDebt.length > 0 && customer.bookingDebt.length > prevDebt) {
+          this.userProvider.updateCustomerDebt(customer);
+          this.userProvider.addNotAssistedBooking();
+        }
       });
-      for (let i = 0; i < this.bookings.length; i++) {
-        let distanceCalulated = this.distance(this.user.lat, this.user.long, this.bookings[i].store.lat, this.bookings[i].store.long);
-        this.bookings[i].store.distanceFromUser = Number(this.financial(distanceCalulated));
-        let now = this.generalProvider.getCalculatedTime();
-        let bookDate = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm");
-        let bookDateSubstracted = moment(this.bookings[i].bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
-        let bookDateAdded = moment(this.bookings[i].bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");
-
-        if (this.bookings[i].bookingState == "aceptada" && (now.isAfter(bookDateAdded))) {
-          this.storeProvider.cancelBookingTransaction(bookDate, this.bookings[i].guestQuantity, this.bookings[i].store.id);
-          this.addDebt(this.bookings[i]);
-        }
-        if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
-          this.bookings[i].bookingDisabled = true;
-        }
-        else if (this.bookings[i].bookingState == "aceptada") {
-          this.bookings[i].bookingDisabled = false;
-        }
-      }
     });
   }
 
-  addDebt(book: Bookings) {
-    this.storeProvider.get(book.store.id).take(1).subscribe(store => {
-      this.userProvider.getCurrent().take(1).subscribe(customer => {
-        let penaltyFee = 150;
-        if (book.guestQuantity > 2) {
-          penaltyFee += (150 * book.guestQuantity - 2);
-        }
-        let bookingDebt = new BookingDebt();
-        bookingDebt.debt = penaltyFee;
-        bookingDebt.storeId = book.store.id;
-        bookingDebt.bookingId = book.id;
-        bookingDebt.guestQuantity = book.guestQuantity;
-        if (!customer.bookingDebt) {
-          customer.bookingDebt = [];
-        }
-        customer.id = book.userId;
-        customer.bookingDebt.push(bookingDebt);
-        console.log("updateUser");
-        this.userProvider.updateCustomerDebt(customer);
-        this.userProvider.addNotAssistedBooking();
-      });
-    });
+  addDebt(book: Bookings, customer) {
+    let penaltyFee = 150;
+    if (book.guestQuantity > 2) {
+      penaltyFee += (150 * book.guestQuantity - 2);
+    }
+    let bookingDebt = new BookingDebt();
+    bookingDebt.debt = penaltyFee;
+    bookingDebt.storeId = book.store.id;
+    bookingDebt.storeName = book.store.name;
+    bookingDebt.bookingId = book.id;
+    bookingDebt.guestQuantity = book.guestQuantity;
+    if (!customer.bookingDebt) {
+      customer.bookingDebt = [];
+    }
+    customer.id = book.userId;
+    customer.bookingDebt.push(bookingDebt);
   }
 
   ionViewDidLoad() {
@@ -248,10 +248,10 @@ export class SelectBookingPage {
             });
             let btn2 = document.getElementById("btnGiveOptionsCancel");
             btn2.addEventListener("click", (e: Event) => {
-                this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, booking.store.id).then(res => {
-                  booking.bookingState = 'cancelada';
-                  this.bookingsProvider.update(booking);
-                });
+              this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, booking.store.id).then(res => {
+                booking.bookingState = 'cancelada';
+                this.bookingsProvider.update(booking);
+              });
               Swal.close();
             });
           });
@@ -279,6 +279,7 @@ export class SelectBookingPage {
   //       return currentTime.isAfter(bookingHourAdded);
   //   }
   // }
+
   distance(lat1, lon1, lat2, lon2) {
     let p = 0.017453292519943295;    // Math.PI / 180
     let c = Math.cos;
