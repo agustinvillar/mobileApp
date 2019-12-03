@@ -203,6 +203,7 @@ export class MyApp {
                   this.firstLoad = false;
                 } else {
                   if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
+                    this.firstLoadCheck = true;
                     if (user.morose) {
                       this.nav.setRoot(CloseTableCheckoutPage, { morose: user.debt });
                     } else {

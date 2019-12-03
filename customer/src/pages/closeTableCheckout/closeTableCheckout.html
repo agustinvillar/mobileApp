@@ -197,9 +197,13 @@
                   <br>
                   <p style="text-align: left;">{{debt.storeName}}</p>
                 </div>
-                <div class="pull-right">
+                <div *ngIf="debt.count && debt.count>1" class="pull-right">
                   <br>
                   <p style="text-align: left;">$150 x {{debt.count}}</p>
+                </div>
+                <div *ngIf="debt.count && debt.count==1" class="pull-right">
+                  <br>
+                  <p style="text-align: left;">$150 </p>
                 </div>
               </div>
             </div>

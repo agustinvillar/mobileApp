@@ -481,11 +481,11 @@ export class CloseTableCheckoutPage {
     this.nav.pop();
   }
   solveBookingDebt() {
-    this.user.bookingDebt = [];
-    this.userProvider.updateCustomerDebt(this.user);
     for(let debt of this.bookingDebt){
       this.paymentProvider.addBookingDebt(this.user, debt.total, this.payMethod);
     }
+    this.user.bookingDebt = [];
+    this.userProvider.updateCustomerDebt(this.user);
     Swal({
       type: 'success',
       title: 'Deuda saldada!',
