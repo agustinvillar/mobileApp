@@ -53,6 +53,7 @@ export class SelectBookingPage {
     this.user = userProvider.getCurrentUser();
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
+    let bookingsPromise = this.getBookings();
     this.filterDeteledBookings();
     setTimeout(function() {
     }, 2000);
