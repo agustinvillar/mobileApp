@@ -122,7 +122,6 @@ import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror
 import { ModalqrPage } from '../pages/modalqr/modalqr';
 import { GeneralProvider } from '../providers/API/general/general';
 import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
-import { PhotoViewer } from '@ionic-native/photo-viewer';
 
 
 // end import pages
