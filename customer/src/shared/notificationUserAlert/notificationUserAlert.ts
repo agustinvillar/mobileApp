@@ -6,6 +6,7 @@ import { NotificationUser } from "../../models/notificationUser";
 import { NotificationConfirmButton } from '../../models/notificationConfirmButton';
 import Swal from 'sweetalert2';
 import { OrdersPage } from '../../pages/orders/orders';
+import { SelectBookingPage } from '../../pages/selectBooking/selectBooking';
 
 @Component({ 
   selector: 'notificationUserAlert',
@@ -38,7 +39,17 @@ export class NotificationUserAlert {
     let btn : NotificationConfirmButton = { btnLabel: 'OK', btnAction: (() => {})};
     switch (notification.redirectTo) {
       case 'orders': {
-        btn = { btnLabel: 'Ver mis ordenes', btnAction: (() => this.appCtrl.getRootNav().push(OrdersPage)) };
+        btn = { 
+          btnLabel: 'Ver mis ordenes', 
+          btnAction: (() => this.appCtrl.getRootNav().push(OrdersPage)) 
+        };
+        break;        
+      }
+      case 'bookings': {
+        btn = { 
+          btnLabel: 'Ver mis reservas', 
+          btnAction: (() => this.appCtrl.getRootNav().push(SelectBookingPage)) 
+        };
         break;        
       }
     }    
