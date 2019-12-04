@@ -300,7 +300,6 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
   providers: [
     StatusBar,
     Diagnostic,
-    PhotoViewer,
     SplashScreen,
     Network,
     NewCategoryProvider,

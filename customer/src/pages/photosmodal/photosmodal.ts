@@ -17,7 +17,7 @@ export class PhotosmodalPage {
 
   photos: any;
   store: Store;
-  constructor(public navCtrl: NavController, public navParams: NavParams, private photoViewer: PhotoViewer,
+  constructor(public navCtrl: NavController, public navParams: NavParams,
     private platform: Platform, private viewCtrl: ViewController) {
       platform.registerBackButtonAction(() =>{
         if(this.navCtrl.canGoBack()){
@@ -25,16 +25,6 @@ export class PhotosmodalPage {
         }
       })
     this.store = navParams.get('store');
-    console.log(this.store);
-    this.photos = [
-      {
-        src: 'store.logoImage',
-        sub: 'Subtitulo'
-      }
-    ]
-  }
-  viewPhoto(){
-    this.photoViewer.show('{{store.logoImage}}');
   }
   
   dismiss() {
