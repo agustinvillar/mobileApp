@@ -49,8 +49,8 @@ export class OrderProvider {
         takeAwayHour = "Resto";
         orderDate = nowStringHours;
       } else {
-        nowString = moment(bookingDate).format("YYYY-MM-DD");
-        let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
+        let bookingDateString = moment(bookingDate).format("YYYY-MM-DD");
+        let orderMoment = moment(bookingDateString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
         orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
       }
       return this.generalProvider.getServerIncremental().then(time => {
@@ -72,7 +72,10 @@ export class OrderProvider {
           printed: false,
           extras: extras
         }).then(() => {
-          this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType, 1);
+          //no notificar ordenes de reservas para dias posteriores al actual
+          if (orderType !== Enums.orderType.Reserva || moment(bookingDate).format("YYYY-MM-DD") === nowString) {
+            this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType);
+          }
         });
       });
     });
