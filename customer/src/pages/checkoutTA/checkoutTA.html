@@ -44,10 +44,10 @@
             cancelText ="Cancelar"required
             disabled></ion-datetime>
           </ion-item>
-           <ion-item *ngIf="store.extras && store.extras.length > 0">
+           <ion-item *ngIf="extrasAvailable && extrasAvailable.length > 0">
             <ion-label stacked><ion-icon name="list">  </ion-icon>&nbsp;   Extras</ion-label>
             <ion-select class="pull-right text-1xPrimary" [(ngModel)]="extrasSeleccionados"  multiple="true" okText="Ok" cancelText="Cancelar" (ionChange)="seleccioneExtras()">
-               <ion-option *ngFor="let extra of store.extras" [value] = "{id: extra.id, name: extra.name, price: extra.price}" selected-text="extra.name">
+               <ion-option *ngFor="let extra of extrasAvailable" [value] = "{name: extra.name, price: extra.price}" selected-text="extra.name">
                 <p *ngIf="extra.price>0"> {{extra.name+" - $"+extra.price}}</p>
                 <p *ngIf="!extra.price || extra.price==0"> {{extra.name}}</p>
                </ion-option>

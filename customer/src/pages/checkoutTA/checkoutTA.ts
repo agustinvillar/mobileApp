@@ -35,6 +35,7 @@ export class CheckoutTAPage {
   store: any;
   userId: any;
   showCurrentTotal: number;
+  extrasAvailable: Array<Extra>;
   extrasTotal: number;
   extrasSeleccionados?: Array<Extra>;
   takeAwayOpening: TakeAwayOpening;
@@ -56,15 +57,25 @@ export class CheckoutTAPage {
     this.bookingRef = this.isBooking ? this.NavParams.get('bookingRef') : false;
     this.store = NavParams.get('store');
     this.isEditing = true;
-    this.userId = this.userProvider.getCurrentUser().id;
+    this.userId = this.userProvider.getCurrentUser().id;    
     this.extrasSeleccionados = [];
+
+    let extraType = 'TakeAway';
     if (this.isBooking) {
+      extraType = 'Mesa';
       this.getHour(this.bookingRef);
     } else {
       this.generalProvider.getServerTime().then(time => {
         this.checkTime(time);
         this.orderHour = this.minTime.format("HH:mm");
       });
+    }
+    if (this.store.extras) {
+      this.extrasAvailable = this.store.extras.filter(extra => {
+        return extra.type === extraType;
+      });
+    } else {
+      this.extrasAvailable = [];
     }
     this.extrasTotal = 0;
     this.showCurrentTotal = this.cart.total;
@@ -207,7 +218,7 @@ export class CheckoutTAPage {
     return retorno;
   }
 
-  seleccioneExtras() {
+  seleccioneExtras() {    
     this.extrasTotal = 0;
     for (let extra of this.extrasSeleccionados) {
       this.extrasTotal += Number(extra.price);

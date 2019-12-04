@@ -12,6 +12,7 @@ import { OrderFamily } from '../../models/orderFamily';
 import { Item } from '../../models/item';
 import { CartItem } from '../../models/cart-item';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { Extra } from '../../models/extra';
 
 @Injectable()
 export class OrderProvider {
@@ -35,7 +36,8 @@ export class OrderProvider {
     this.orderCollection = null;
   }
   addOrderFamily(items: Array<Item>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
-    isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, storeId?: string, storeName?: string) {
+    isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, storeId?: string, storeName?: string, 
+    extras?: Array<Extra>) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     this.generalProvider.getServerTime().then(time => {
@@ -68,6 +70,9 @@ export class OrderProvider {
           storeId: storeId,
           storeName: storeName,
           printed: false,
+          extras: extras
+        }).then(() => {
+          this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType, 1);
         });
       });
     });
@@ -108,13 +113,11 @@ export class OrderProvider {
           orderDate: orderDate,
           orderNumber: orderNum,
           status: 'pendiente',
-          total:o.items[0].price,
+          total:o.items[0].price * o.items[0].quantity,
           store: {
             id: storeId,
             name: storeName,
           }
-        }).then(() => {
-          this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType, o.items.length);
         });
       } else {
         throw "no order error";
@@ -124,7 +127,7 @@ export class OrderProvider {
   }
   addOrderTa(items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
-    incremental, time, storeId, storeName, orderNum) {
+    incremental, time, storeId, storeName, orderNum, extras?: Array<Extra>) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -154,9 +157,8 @@ export class OrderProvider {
         store: {
           id: storeId,
           name: storeName,
-        }
-      }).then(() => {  
-        this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType, items.length);
+        },
+        extras: extras
       });
     } else {
       throw "no order error";
