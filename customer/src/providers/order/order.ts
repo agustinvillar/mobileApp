@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Order } from "../../models/order";
-import { CartStore } from '../../models/cart-store';
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { Events } from 'ionic-angular';
@@ -13,6 +12,7 @@ import { Item } from '../../models/item';
 import { CartItem } from '../../models/cart-item';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { Extra } from '../../models/extra';
+import { StoreProvider } from '../store/store';
 
 @Injectable()
 export class OrderProvider {
@@ -22,7 +22,7 @@ export class OrderProvider {
   private orderCollection: AngularFirestoreCollection<Order>;
 
   constructor(public afs: AngularFirestore, public events: Events, public generalProvider: GeneralProvider,
-    public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) { }
+    public storeProvider: StoreProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) { }
 
   // find orders by userId, sort by created time
   init(userId) {
@@ -49,8 +49,8 @@ export class OrderProvider {
         takeAwayHour = "Resto";
         orderDate = nowStringHours;
       } else {
-        nowString = moment(bookingDate).format("YYYY-MM-DD");
-        let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
+        let bookingDateString = moment(bookingDate).format("YYYY-MM-DD");
+        let orderMoment = moment(bookingDateString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
         orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
       }
       return this.generalProvider.getServerIncremental().then(time => {
@@ -72,7 +72,14 @@ export class OrderProvider {
           printed: false,
           extras: extras
         }).then(() => {
-          this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType, 1);
+          //no notificar ordenes de reservas para turnos posteriores al actual
+          let sub = this.storeProvider.get(storeId).subscribe(store => {
+            sub.unsubscribe();            
+            let shift = this.storeProvider.getCurrentShift(store);
+            if (orderType !== Enums.orderType.Reserva || orderDate <= shift.closes) {
+              this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType);
+            }
+          });
         });
       });
     });
@@ -263,5 +270,4 @@ export class OrderProvider {
       });
     });
   }
-
 }
