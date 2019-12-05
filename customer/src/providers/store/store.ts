@@ -368,6 +368,45 @@ export class StoreProvider {
     date.push({ date: dateToCheck, qty: Number(store.bookingQty) - qty })
     return true;
   }
+
+  checkClosedDaysAndGeneratArray(store) {
+    let closedDaysArray = new Array<Number>();
+    if (store.closedDay && store.closedDay != "") {
+      for (let day of store.closedDay) {
+        switch (day) {
+          case "Lunes": {
+           closedDaysArray.push(1);
+            break;
+          }
+          case "Martes": {
+            closedDaysArray.push(2);
+            break;
+          }
+          case "Miercoles": {
+           closedDaysArray.push(3);
+            break;
+          }
+          case "Jueves": {
+           closedDaysArray.push(4);
+            break;
+          }
+          case "Viernes": {
+           closedDaysArray.push(5);
+            break;
+          }
+          case "Sabado": {
+            closedDaysArray.push(6);
+            break;
+          }
+          case "Domingo": {
+            closedDaysArray.push(0);
+            break;
+          }
+        }
+      }
+    }
+    return closedDaysArray;
+  }
 }
 
 
