@@ -238,11 +238,6 @@ export class MyApp {
                 console.log("doing the logout")
                 this.logout();
               }
-              if (user.notificationsEnabled) {
-                this.subNoti();
-              } else {
-                this.unSubNoti();
-              }
             } else {
               Swal({
                 type: 'error',
@@ -260,7 +255,6 @@ export class MyApp {
           // no auth
           this.user = null;
           this.nav.setRoot(LoginPage);
-          this.unSubNoti();
         }
         settingsProvider.serverStatus();
       });
@@ -627,54 +621,6 @@ export class MyApp {
       this.firstLoad = true;
       this.firstLoadCheck = true;
       this.userSubscription.unsubscribe();
-      this.unSubNoti();
     });
-  }
-
-  // subscribe for notifications
-  subNoti() {
-    // subscribe to notifications
-    this.notiSubcriber = this.notificationUserProvider.getCurrent().subscribe(n => {
-      let msg = "";
-      let order = n.order;
-      if (order != undefined && !this.firstLoad && !(this.prevOrder.createdAt == order.createdAt && this.prevOrder.status == order.status)) {
-        if (order.status == "pronto") {
-          msg = "¡Tu pedido está pronto!!"
-        } else if (order.status == "aceptado") {
-          msg = "¡Tu pedido ha sido aceptado!"
-        } else if (order.status == "cancelado") {
-          msg = "Tu pedido ha sido cancelado por el restaurante"
-        }
-        // show the notifications
-        if (msg != "" && (!this.lastExecutedNotification || (Date.now() - this.lastExecutedNotification) > 5000)) {
-          Swal({
-            title: '<strong>' + msg + '</strong>',
-            type: 'info',
-            html: 'Para ver mas detalles de tu pedido ve a ordenes' +
-              '<br><br><div class="swalButtonContainer"><button id="btnSubNotiCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Salir' + '</button>' +
-              '<button id="btnSubNotiOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ver mis ordenes' + '</button><br></div>',
-            showCancelButton: false,
-            showConfirmButton: false,
-          });
-          let btn = document.getElementById("btnSubNotiOk");
-          btn.addEventListener("click", (e: Event) => {
-            Swal.close();
-            this.nav.push(OrdersPage);
-          });
-          let btn2 = document.getElementById("btnSubNotiCancel");
-          btn2.addEventListener("click", (e: Event) => Swal.close());
-          this.lastExecutedNotification = Date.now();
-        }
-      }
-      this.prevOrder = order;
-      this.firstLoad = false;
-    });
-  }
-
-
-  unSubNoti() {
-    if (this.notiSubcriber) {
-      this.notiSubcriber.unsubscribe();
-    }
   }
 }

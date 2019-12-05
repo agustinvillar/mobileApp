@@ -1,7 +1,11 @@
-import { Order } from "./order";
+import { SweetAlertType } from "sweetalert2";
 
 export class NotificationUser {
-  order?: Order
+  id?: string;
+  userId: string;
+  msg: string;
+  redirectTo?: string;
+  type?: SweetAlertType; // in case of using SweetAlerts instead of Ionic Alerts
 
   constructor() {
   }
