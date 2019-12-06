@@ -57,27 +57,42 @@ export class NotificationUserAlert {
   }
 
   showPrompt(notification: NotificationUser, confirmButton: NotificationConfirmButton) {
-    const prompt = this.alertCtrl.create({
-      title: 'Atención',
-      message: notification.msg,
-      buttons: [
-        {
-          text: confirmButton.btnLabel,
-          handler: () => {
-            this.removeNotification(notification).then(() => {
-              confirmButton.btnAction();
-            });
-          }
-        },
-        {
-          text: 'Volver',
-          handler: () => {
-            this.removeNotification(notification);
-          }
-        }        
-      ]
-    });
-    prompt.present();
+    // const prompt = this.alertCtrl.create({
+    //   title: 'Atención',
+    //   message: notification.msg,
+    //   buttons: [
+    //     {
+    //       text: confirmButton.btnLabel,
+    //       handler: () => {
+    //         this.removeNotification(notification).then(() => {
+    //           confirmButton.btnAction();
+    //         });
+    //       }
+    //     },
+    //     {
+    //       text: 'Volver',
+    //       handler: () => {
+    //         this.removeNotification(notification);
+    //       }
+    //     }        
+    //   ]
+    // });
+    // prompt.present();
+    let type = notification.type !== undefined ? notification.type : 'info';
+    Swal({
+      title: 'ATENCIÓN',
+      type: type,
+      html: notification.msg,
+      showCancelButton: true,
+      showConfirmButton: true,
+      confirmButtonText: confirmButton.btnLabel,
+      cancelButtonText: "Volver"
+    }).then(e => {
+      Swal.close();
+      this.removeNotification(notification).then(() => {
+        if (e.value) { confirmButton.btnAction(); }
+      });
+    });  
   }
 
   //In case of wanting to use SweetAlerts instead of Ionic Alerts
@@ -87,6 +102,7 @@ export class NotificationUserAlert {
       title: '',
       type: type,
       html: notification.msg,
+      heightAuto: false,
       showCancelButton: true,
       showConfirmButton: true,
       confirmButtonText: confirmButton.btnLabel,
