@@ -223,9 +223,12 @@ export class MyApp {
                     // this.userProvider.update(user);
                     this.userProvider.setLoggedIn();
                     this.userProvider.setCurrentUser(user);
-                    this.checkTableOpeningFamily();
+                    if(this.firstLoadCheck || this.checkMorose){
+                      this.checkTableOpeningFamily();
+                    }
                     this.checkMorose = false;
                   }
+                  this.firstLoadCheck = false;
                 }
               } else {
                 Swal({
