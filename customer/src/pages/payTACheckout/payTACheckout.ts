@@ -123,7 +123,7 @@ export class PayTACheckoutPage {
     const modal = this.modalCtrl.create(PayPage,
       {
         amount: this.takeAwayOpening.totalToPay,
-        type: 0, //TakeAway
+        type: this.isBooking ? 3 : 0, //TakeAway
         store: this.store
       });
     modal.present();
