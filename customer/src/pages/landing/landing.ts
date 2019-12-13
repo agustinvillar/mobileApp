@@ -215,18 +215,8 @@ export class LandingPage {
             handler: data => {
               let numberTest = number.test(data.Codigo);
               if (numberTest == false) {
-                let alert2 = this.alertCtrl.create({
-                  title: 'Debe ingresar solo números',
-                  buttons: [
-                    {
-                      text: 'Aceptar',
-                      role: 'cancel',
-                      handler: data => {
-                      }
-                    }
-                  ]
-                });
-                alert2.present();
+                alert.setMessage('Ingrese un número correcto');
+                return false;
               }
               else {
                 if (!this.clickedInputCode) {
