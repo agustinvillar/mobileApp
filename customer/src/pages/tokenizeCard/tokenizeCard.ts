@@ -40,6 +40,7 @@ export class TokenizeCardPage {
   cardCCV: number;
   isFlipped: boolean = false;
   creditCardForm: FormGroup;
+  validationMessages: any;
   ht: any;
   documents: any;
   payment_methods: any;
@@ -86,6 +87,33 @@ export class TokenizeCardPage {
       documentType: new FormControl('', Validators.compose([Validators.required])),
       docNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(onlyNumbers)]))
     });
+    this.validationMessages = {
+      'cardNumber': [
+        { type: 'required', message: 'Numero de tarjeta requerido' },
+        { type: 'pattern', message: 'Numero de tarjeta inválido' }
+      ],
+      'cardOwner' : [
+        { type: 'required', message: 'Ingrese un nombre de titular' },
+        { type: 'minLength', message: 'El nombre del titular no puede ser menor a 5 caracteres' },
+        { type: 'maxLength', message: 'Nombre de titular demasiado largo, ingrese menos de 30 caracteres' },
+        { type: 'pattern', message: 'El nombre de titular no puede contener números' }
+      ],
+      'cardExpires' : [
+        { type: 'required', message: 'Ingrese fecha de vencimiento de la tarjeta' },
+        { type: 'pattern', message: 'Fecha de vencimiento invalida, solo puede contener números' }
+      ],
+      'cardCCV' : [
+        { type: 'required', message: 'Codigo de Seguridad de la Tarjeta Requerido' },
+        { type: 'pattern', message: 'Codigo de Seguridad Invalido' }
+      ],
+      'documentType' : [
+        { type: 'required', message: 'Por favor, ingrese un tipo de documento' }
+      ],
+      'docNumber' : [
+        { type: 'required', message: 'Ingrese un número de documento' },
+        { type: 'pattern', message: 'Número de documento debe incluir solo números' }
+      ]
+    }
     this.initializeItems();
   }
   initializeItems() {

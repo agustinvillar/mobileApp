@@ -147,6 +147,13 @@
           </ion-option>
         </ion-select>
       </ion-item>
+      <div class="validation-errors">
+          <ng-container *ngFor="let validation of validationMessages.cardNumber">
+            <div class="error-message" *ngIf="creditCardForm.get('documentType').hasError(validation.type) && (creditCardForm.get('documentType').dirty || creditCardForm.get('documentType').touched)">
+                {{ validation.message }}
+            </div>
+          </ng-container>
+        </div>
       <ion-item>
         <ion-label stacked>Número Documento</ion-label>
         <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" inputmode="numeric"
