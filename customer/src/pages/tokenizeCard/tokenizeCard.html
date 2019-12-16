@@ -148,17 +148,24 @@
         </ion-select>
       </ion-item>
       <div class="validation-errors">
-          <ng-container *ngFor="let validation of validationMessages.cardNumber">
+          <div *ngFor="let validation of validationMessages.documentType">
             <div class="error-message" *ngIf="creditCardForm.get('documentType').hasError(validation.type) && (creditCardForm.get('documentType').dirty || creditCardForm.get('documentType').touched)">
                 {{ validation.message }}
             </div>
-          </ng-container>
+          </div>
         </div>
       <ion-item>
         <ion-label stacked>Número Documento</ion-label>
         <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" inputmode="numeric"
           formControlName="docNumber" maxlength="10"></ion-input>
       </ion-item>
+      <div class="validation-errors">
+          <div *ngFor="let validation of validationMessages.docNumber">
+            <div class="error-message" *ngIf="creditCardForm.get('docNumber').hasError(validation.type) && (creditCardForm.get('docNumber').dirty || creditCardForm.get('docNumber').touched)">
+                {{ validation.message }}
+            </div>
+          </div>
+      </div>
       <ion-item *ngIf="payment_methods.length == 1">
         <img [src]="payment_methods[0].secure_thumbnail">
       </ion-item>
@@ -169,6 +176,13 @@
           onpaste="return false" onCopy="return false" onCut="return false" onDrag="return false" onDrop="return false"
           autocomplete=off></ion-input>
       </ion-item>
+      <div class="validation-errors">
+          <div *ngFor="let validation of validationMessages.cardNumber">
+            <div class="error-message" *ngIf="creditCardForm.get('cardNumber').hasError(validation.type) && (creditCardForm.get('cardNumber').dirty || creditCardForm.get('cardNumber').touched)">
+                {{ validation.message }}
+            </div>
+          </div>
+        </div>
       <ion-item>
         <ion-label stacked>Nombre de Titular</ion-label>
         <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" name="owner name"
@@ -176,6 +190,13 @@
           onCopy="return false" onCut="return false" onDrag="return false" onDrop="return false" autocomplete=off>
         </ion-input>
       </ion-item>
+      <div class="validation-errors">
+          <div *ngFor="let validation of validationMessages.cardOwner">
+            <div class="error-message" *ngIf="creditCardForm.get('cardOwner').hasError(validation.type) && (creditCardForm.get('cardOwner').dirty || creditCardForm.get('cardOwner').touched)">
+                {{ validation.message }}
+            </div>
+          </div>
+        </div>
       <ion-item>
         <ion-label stacked>Vencimiento</ion-label>
         <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" inputmode="numeric" name="card expiration"
@@ -183,6 +204,13 @@
           onselectstart="return false" onpaste="return false" onCopy="return false" onCut="return false"
           onDrag="return false" onDrop="return false" autocomplete=off></ion-input>
       </ion-item>
+      <div class="validation-errors">
+          <div *ngFor="let validation of validationMessages.cardExpires">
+            <div class="error-message" *ngIf="creditCardForm.get('cardExpires').hasError(validation.type) && (creditCardForm.get('cardExpires').dirty || creditCardForm.get('cardExpires').touched)">
+                {{ validation.message }}
+            </div>
+          </div>
+        </div>
       <ion-item>
         <ion-label stacked>CVV</ion-label>
         <ion-input (ionFocus)="handleBackFocus()" class="text-08" type="text" inputmode="numeric" name="card ccv"
@@ -190,6 +218,13 @@
           onCopy="return false" onCut="return false" onDrag="return false" onDrop="return false" autocomplete=off>
         </ion-input>
       </ion-item>
+      <div class="validation-errors">
+          <div *ngFor="let validation of validationMessages.cardCCV">
+            <div class="error-message" *ngIf="creditCardForm.get('cardCCV').hasError(validation.type) && (creditCardForm.get('cardCCV').dirty || creditCardForm.get('cardCCV').touched)">
+                {{ validation.message }}
+            </div>
+          </div>
+        </div>
       <button *ngIf="this.type != 2" class="submit-btn roundedButton" type="submit" ion-button block outline
         color="primary">
         Pagar

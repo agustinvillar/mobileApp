@@ -94,13 +94,12 @@ export class TokenizeCardPage {
       ],
       'cardOwner' : [
         { type: 'required', message: 'Ingrese un nombre de titular' },
-        { type: 'minLength', message: 'El nombre del titular no puede ser menor a 5 caracteres' },
-        { type: 'maxLength', message: 'Nombre de titular demasiado largo, ingrese menos de 30 caracteres' },
+        { type: 'minlength', message: 'El nombre del titular no puede ser menor a 5 caracteres' },
+        { type: 'maxlength', message: 'Nombre de titular demasiado largo, ingrese menos de 30 caracteres' },
         { type: 'pattern', message: 'El nombre de titular no puede contener números' }
       ],
       'cardExpires' : [
         { type: 'required', message: 'Ingrese fecha de vencimiento de la tarjeta' },
-        { type: 'pattern', message: 'Fecha de vencimiento invalida, solo puede contener números' }
       ],
       'cardCCV' : [
         { type: 'required', message: 'Codigo de Seguridad de la Tarjeta Requerido' },
@@ -214,26 +213,9 @@ export class TokenizeCardPage {
       this.docType = controls.documentType.value.id;
       this.docNumber = controls.docNumber.value;
     }
-    else if (!controls.cardNumber.valid)
-      throw "Tarjeta de crédito no es válida";
-    else if (!controls.documentType.valid)
-      throw "Seleccione tipo de documento";
-    else if (!controls.docNumber.valid)
-      throw "Ingrese número de documento";
-    else if (!controls.cardOwner.valid) {
-      if (controls.cardOwner.hasError('required'))
-        throw "Nombre es requerido.";
-      if (controls.cardOwner.hasError('minlength'))
-        throw "Nombre debe tener mas de 5 letras";
-      if (controls.cardOwner.hasError('maxlength'))
-        throw "Nombre debe tener como máximo 30 letras";
-      if (controls.cardOwner.hasError('pattern'))
-        throw "Nombre debe tener solo letras.";
+    else{
+      throw 'Tarjeta no válida, revise los datos ingresados';
     }
-    else if (!controls.cardExpires.valid)
-      throw "Fecha vencimiento no es válida";
-    else if (!controls.cardCCV.valid)
-      throw "Codigo de seguridad no es válido";
   }
 
   feedback(store) {
