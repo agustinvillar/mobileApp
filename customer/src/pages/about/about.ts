@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, Events, ModalController, MenuController } from 'ionic-angular';
+import { Navbar, Events, ModalController, MenuController, LoadingController } from 'ionic-angular';
 import { NavController, NavParams, AlertController, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
@@ -54,7 +54,8 @@ export class AboutPage {
     public alertCtrl: AlertController, private geolocation: Geolocation,
     public cartProvider: CartProvider, public userProvider: UserProvider
     , public commonCodeProvider: CommonCodeProvider, private events: Events, public modalCtrl: ModalController
-    , public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
+    , public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider,
+    public loadingCtrl: LoadingController) {
       this.alertPresented = false;
       this.store = this.navParams.get('store');
       this.today = moment(moment.now()).format("DD [de] MMM");
@@ -339,6 +340,11 @@ export class AboutPage {
   }
 
   openTable(store) {
+    const loading = this.loadingCtrl.create({
+      content: 'Cargando...',
+      dismissOnPageChange: true,
+    })
+    loading.present();
     this.generalProvider.getServerTime().then(time => {
       if (this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD HH:mm'))) {
         this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
@@ -350,6 +356,7 @@ export class AboutPage {
           showConfirmButton: true,
         });
         this.isOpen = false;
+        loading.dismiss();
       }
     });
   }
