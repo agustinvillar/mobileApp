@@ -27,6 +27,7 @@ export class PayPage {
     store: Store;
     type: number;
     user: User;
+    service: number;
 
     constructor(public navCtrl: NavController, public navParams: NavParams, private iab: InAppBrowser,
         private userProvider: UserProvider, private paymentProvider: PaymentProvider,
@@ -41,6 +42,7 @@ export class PayPage {
         this.amount = this.navParams.get('amount');
         this.type = this.navParams.get('type');
         this.store = this.navParams.get('store');
+        this.service = this.navParams.get('service');
         this.user = this.userProvider.currentUser;
 
         this.paymentProvider.getCards(this.user.email).then(cards => {
@@ -55,7 +57,7 @@ export class PayPage {
             this.paymentProvider.createPaymentReference().then(reference => {
 
                 const domain = API_URL;
-                const html = domain + `Payment/New?cards=${this.cardsId}&email=${this.user.email}&amount=${this.amount}&customerId=${this.customerId}&reference=${reference}&storeId=${this.store.id}&tipo=${this.type}`;
+                const html = domain + `Payment/New?cards=${this.cardsId}&email=${this.user.email}&amount=${this.amount}&customerId=${this.customerId}&reference=${reference}&storeId=${this.store.id}&tipo=${this.type}&service=${this.service}`;
 
                 const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
                 const browser = this.iab.create(html, '_blank', options);
@@ -88,42 +90,42 @@ export class PayPage {
                 });
 
             }).catch(error => {
-              this.generalProvider.getServerIncremental().then(time =>{
-                let errors = {
-                  error: error,
-                  date: time,
-                  userId:this.user.email,
-                  page:"PayPage",
-                  function:"init L90",
-                  module:"mobileApp"
-                }
-                this.logProvider.addError(
-                  errors
-                )
-                  this.generalProvider.logErrors(errors).then(res =>{
-                      return true;
-                  });
-                  this.generalProvider.sendErrorViaEmail(errors);
+                this.generalProvider.getServerIncremental().then(time => {
+                    let errors = {
+                        error: error,
+                        date: time,
+                        userId: this.user.email,
+                        page: "PayPage",
+                        function: "init L90",
+                        module: "mobileApp"
+                    }
+                    this.logProvider.addError(
+                        errors
+                    )
+                    this.generalProvider.logErrors(errors).then(res => {
+                        return true;
+                    });
+                    this.generalProvider.sendErrorViaEmail(errors);
                 });
                 this.rejected();
             });
         }).catch(error => {
-          this.generalProvider.getServerIncremental().then(time =>{
-            let errors = {
-              error: error,
-              date: time,
-              userId:this.user.email,
-              page:"PayPage",
-              function:"init L112",
-              module:"mobileApp"
-            }
-            this.logProvider.addError(
-              errors
-            )
-              this.generalProvider.logErrors(errors).then(res =>{
-                  return true;
-              });
-              this.generalProvider.sendErrorViaEmail(errors);
+            this.generalProvider.getServerIncremental().then(time => {
+                let errors = {
+                    error: error,
+                    date: time,
+                    userId: this.user.email,
+                    page: "PayPage",
+                    function: "init L112",
+                    module: "mobileApp"
+                }
+                this.logProvider.addError(
+                    errors
+                )
+                this.generalProvider.logErrors(errors).then(res => {
+                    return true;
+                });
+                this.generalProvider.sendErrorViaEmail(errors);
             });
             this.rejected();
         });
