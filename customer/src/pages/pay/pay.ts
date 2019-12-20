@@ -43,6 +43,7 @@ export class PayPage {
         this.type = this.navParams.get('type');
         this.store = this.navParams.get('store');
         this.service = this.navParams.get('service');
+        this.service = this.service ? this.service : 0;
         this.user = this.userProvider.currentUser;
 
         this.paymentProvider.getCards(this.user.email).then(cards => {
