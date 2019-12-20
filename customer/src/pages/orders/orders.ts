@@ -23,7 +23,11 @@ export class OrdersPage {
     let tableOpening = this.navParams.get('tableOpening');
     if (tableOpening) {
       this.orderProvider.getOrdersForTable(tableOpening).then((to:TableOpening) => {
-        this.orders = to.orders;
+        this.orders = to.orders.sort(function(a, b) {
+          if (a.orderDate > b.orderDate) { return 1 }
+          if (a.orderDate < b.orderDate) { return -1 }
+          return 0;
+        });
       });
     } else {
       this.ordersSub = orderProvider.all().subscribe(ords => {
