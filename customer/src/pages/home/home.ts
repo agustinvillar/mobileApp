@@ -508,12 +508,17 @@ export class HomePage {
     }
   }
 
+  userInBlacklist(storeId: String) {
+    if (this.user.blacklistedInStores) { return this.user.blacklistedInStores.indexOf(storeId) !== -1; }      
+    return false;
+  }
+
   applyViewToRestosList(time) {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
         this.pageTitle = "Reservar"
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && !store.disableBookings && store.bookingQty && store.bookingQty >0);
+          return (store.isResto && !store.disableBookings && store.bookingQty && store.bookingQty >0 && !this.userInBlacklist(store.id));
         });
         break;
       }
