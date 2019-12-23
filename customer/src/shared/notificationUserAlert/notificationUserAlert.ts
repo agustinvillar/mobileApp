@@ -57,42 +57,31 @@ export class NotificationUserAlert {
   }
 
   showPrompt(notification: NotificationUser, confirmButton: NotificationConfirmButton) {
-    // const prompt = this.alertCtrl.create({
-    //   title: 'Atención',
-    //   message: notification.msg,
-    //   buttons: [
-    //     {
-    //       text: confirmButton.btnLabel,
-    //       handler: () => {
-    //         this.removeNotification(notification).then(() => {
-    //           confirmButton.btnAction();
-    //         });
-    //       }
-    //     },
-    //     {
-    //       text: 'Volver',
-    //       handler: () => {
-    //         this.removeNotification(notification);
-    //       }
-    //     }        
-    //   ]
-    // });
-    // prompt.present();
     let type = notification.type !== undefined ? notification.type : 'info';
     Swal({
       title: 'ATENCIÓN',
       type: type,
-      html: notification.msg,
-      showCancelButton: true,
-      showConfirmButton: true,
-      confirmButtonText: confirmButton.btnLabel,
-      cancelButtonText: "Volver"
-    }).then(e => {
-      Swal.close();
-      this.removeNotification(notification).then(() => {
-        if (e.value) { confirmButton.btnAction(); }
-      });
+      html: notification.msg + '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customButtonSwalNot">' + confirmButton.btnLabel + 
+      '</button>' + '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Volver' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    // }).then(e => {
+    //   Swal.close();
+    //   this.removeNotification(notification).then(() => {
+    //     if (e.value) { confirmButton.btnAction(); }
+    //   });
     });  
+    let btn1 = document.getElementById("btnGiveOptionsAccept");
+    btn1.addEventListener("click", e =>{
+      Swal.close();
+      this.removeNotification(notification).then(() =>{
+        confirmButton.btnAction();
+      })
+    });
+    let btn2 = document.getElementById("btnGiveOptionsCancel");
+    btn2.addEventListener("click", e =>{
+      Swal.close();
+    })
   }
 
   //In case of wanting to use SweetAlerts instead of Ionic Alerts
