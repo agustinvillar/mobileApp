@@ -161,7 +161,7 @@ export class HomePage {
     public tableProvider: TableProvider, public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
     private barcodeScanner: BarcodeScanner, public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public takeAwayProvider: TakeAwayOpeningProvider,
     public orderProvider: OrderProvider, public afs: AngularFirestore, public menuCtrl: MenuController,
-    public logProvider:LogProvider, public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
+    public logProvider: LogProvider, public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController) {
 
     let loading = this.loadingCtrl.create({
@@ -263,19 +263,19 @@ export class HomePage {
             tableOpening.openedAt = createdAt;
             tableOpening.orders = [];
             tableOpening.totalToPay = 0;
-              this.generalProvider.getServerTime().then(time => {
-                this.generalProvider.getServerIncremental().then(incremental => {
-                  this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental).then(suc => {
-                  },err => {
-                    Swal({
-                      type: 'warning',
-                      title: 'Error',
-                      text: 'No se ha podido abrir la mesa',
-                      showConfirmButton: true,
-                    });
-                  })
-                });
+            this.generalProvider.getServerTime().then(time => {
+              this.generalProvider.getServerIncremental().then(incremental => {
+                this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental).then(suc => {
+                }, err => {
+                  Swal({
+                    type: 'warning',
+                    title: 'Error',
+                    text: 'No se ha podido abrir la mesa',
+                    showConfirmButton: true,
+                  });
+                })
               });
+            });
           } else {
             this.nav.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
           }
@@ -346,7 +346,7 @@ export class HomePage {
   }
 
   storeIsOpen(open, close, store, time) {
-    return this.commonCodeProvider.storeIsOpen(open, close, store, time);
+    return this.commonCodeProvider.storeIsOpen(store, time) != false;
   }
 
   filterByFav() {
@@ -494,7 +494,7 @@ export class HomePage {
     this.stores.forEach((value, key) => {
       // TODO limit by 6 cats
       this.loadValuesForStore(this.stores[key]);
-    
+
       if (this.user.favorites != undefined && this.user.favorites.length > 0) {
         this.stores[key].isFav = this.user.favorites.includes(value.id);
       }
@@ -513,7 +513,7 @@ export class HomePage {
       case ViewTypes.BOOKING: {
         this.pageTitle = "Reservar"
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && !store.disableBookings && store.bookingQty && store.bookingQty >0);
+          return (store.isResto && !store.disableBookings && store.bookingQty && store.bookingQty > 0);
         });
         break;
       }
@@ -536,9 +536,9 @@ export class HomePage {
   }
 
   loadClosedOpenStatusForRestos() {
-    this.storesInList.forEach((store) => {
+    for (let store of this.storesInList) {
       store.canIopen = this.getIfOpen(store);
-    });
+    }
   }
 
   loadValuesForStore(store) {
@@ -723,7 +723,8 @@ export class HomePage {
 
   getIfOpen(store) {
     let time = this.generalProvider.getCalculatedTime();
-    return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
+    console.log(this.commonCodeProvider.storeIsOpen(store, time));
+    return this.commonCodeProvider.storeIsOpen(store, time) != false;
   }
 
   onlyAvailable() {
@@ -1114,7 +1115,7 @@ export class HomePage {
     });
   }
   getCurrentOrder2() {
-   this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot => {
+    this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot => {
       this.orderProvider.getCurrentTAList(this.userProvider.getUid()).then(res => {
         let orders: any = res;
         this.currentTA = orders;
@@ -1126,48 +1127,48 @@ export class HomePage {
   getTimeinHours() {
     this.arrayTakeAway = [];
     let time = this.generalProvider.getCalculatedTime();
-      for (var i = 0; i < this.currentTA.length; i++) {
-        let now = moment(time, 'YYYY-MM-DD HH:mm');
-        this.daynow = now.format('YYYY-MM-DD');
-        this.tanow = moment(this.currentTA[i].madeAt).format('YYYY-MM-DD');
-        let dayhours = moment(now.format('hh:mm'));
-        let rethour = moment(this.currentTA[i].takeAwayHour, 'hh:mm').format('hh:mm');
-        let tahourretdf = moment.duration(moment(rethour, 'hh:mm').diff(moment(dayhours, 'hh:mm'))).asMinutes();
-        var timeTA = moment(this.currentTA[i].orderDate);
-        var duration = moment.duration(timeTA.diff(now));
-        var hours = duration.asHours();
-        if (this.currentTA[i].status != "servido") {
-          if (this.daynow == this.tanow && hours > -12) {
-            this.arrayTakeAway.push(this.currentTA[i]);
-            this.arrayTakeAway.sort(function(a, b) {
-              if (a.takeAwayHour > b.takeAwayHour) {
-                return 1;
-              }
-              if (a.takeAwayHour < b.takeAwayHour) {
-                return -1;
-              }
-              return 0;
-            })
-          }
+    for (var i = 0; i < this.currentTA.length; i++) {
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      this.daynow = now.format('YYYY-MM-DD');
+      this.tanow = moment(this.currentTA[i].madeAt).format('YYYY-MM-DD');
+      let dayhours = moment(now.format('hh:mm'));
+      let rethour = moment(this.currentTA[i].takeAwayHour, 'hh:mm').format('hh:mm');
+      let tahourretdf = moment.duration(moment(rethour, 'hh:mm').diff(moment(dayhours, 'hh:mm'))).asMinutes();
+      var timeTA = moment(this.currentTA[i].orderDate);
+      var duration = moment.duration(timeTA.diff(now));
+      var hours = duration.asHours();
+      if (this.currentTA[i].status != "servido") {
+        if (this.daynow == this.tanow && hours > -12) {
+          this.arrayTakeAway.push(this.currentTA[i]);
+          this.arrayTakeAway.sort(function(a, b) {
+            if (a.takeAwayHour > b.takeAwayHour) {
+              return 1;
+            }
+            if (a.takeAwayHour < b.takeAwayHour) {
+              return -1;
+            }
+            return 0;
+          })
+        }
 
-        }
-        if (this.currentTA[i].status == "servido") {
-          console.log('dif', tahourretdf);
-          if (this.daynow == this.tanow && hours > -3) {
-            this.arrayTakeAway.push(this.currentTA[i]);
-          }
-        }
-        if (this.currentTA[i].status == "servido" || this.currentTA[i].status == "aceptado") {
-          if (tahourretdf < 15 && tahourretdf > 0 && this.daynow == this.tanow) {
-            Swal({
-              title: 'Tiene un TakeAway cercano',
-              html: 'Usted tiene un TakeAway cercano para retirar a la hora: ' + this.currentTA[i].takeAwayHour + 'en el restaurant: ' + this.currentTA[i].store.name + '.',
-              showConfirmButton: true,
-              showCancelButton: false,
-            });
-          }
+      }
+      if (this.currentTA[i].status == "servido") {
+        console.log('dif', tahourretdf);
+        if (this.daynow == this.tanow && hours > -3) {
+          this.arrayTakeAway.push(this.currentTA[i]);
         }
       }
+      if (this.currentTA[i].status == "servido" || this.currentTA[i].status == "aceptado") {
+        if (tahourretdf < 15 && tahourretdf > 0 && this.daynow == this.tanow) {
+          Swal({
+            title: 'Tiene un TakeAway cercano',
+            html: 'Usted tiene un TakeAway cercano para retirar a la hora: ' + this.currentTA[i].takeAwayHour + 'en el restaurant: ' + this.currentTA[i].store.name + '.',
+            showConfirmButton: true,
+            showCancelButton: false,
+          });
+        }
+      }
+    }
   }
   viewOrder(order) {
     let modal = this.modalCtrl.create(ModalOrderPage, { order: order }, { cssClass: 'orderModal' });

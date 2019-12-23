@@ -203,12 +203,10 @@ export class AboutPage {
 
   storeChecks() {
     this.generalProvider.getServerTime().then(time => {
-      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes, time);
-      if (this.store.secondShift) {
-        this.isOpen = (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses, time)) && this.canIopen;
-      }
+      let result = this.commonCodeProvider.storeIsOpen(this.store, time);
+      this.isOpen = result!=false;
+      this.openText = this.isOpen?result.toString():this.commonCodeProvider.getText();
       this.store.hasAvailability = this.checkStoreHasAvailability();
-
       this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
       this.checkTakeAwayAvailability();
       this.geolocation.getCurrentPosition().then((resp) => {
@@ -288,21 +286,6 @@ export class AboutPage {
   }
   checkTakeAwayAvailability() {
     this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
-  }
-
-  storeIsOpen(open, close, time) {
-    if (this.store.open24Hours) {
-      this.isOpen = true;
-      this.canIopen = true;
-      this.openText = "24 horas";
-    } else {
-      if (this.store.secondShift) {
-        this.openText = this.store.open + "h a " + this.store.closes + "h y de " + this.store.secondOpen + "h a " + this.store.secondCloses + "h";
-      } else {
-        this.openText = this.store.open + "h a " + this.store.closes + "h";
-      }
-    }
-    return this.commonCodeProvider.storeIsOpen(open, close, this.store, time);
   }
 
   createBooking(store) {

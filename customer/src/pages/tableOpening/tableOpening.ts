@@ -118,10 +118,9 @@ export class TableOpeningPage {
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
       this.openTableClicked = false;
-      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes, time);
-      if (this.store.secondShift) {
-        this.isOpen = (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses, time));
-      }
+      let result = this.commonCodeProvider.storeIsOpen(this.store, time);
+      this.isOpen = this.isOpen = result!=false;
+      this.openText = this.isOpen?result.toString():"";
       this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
       this.tableOpenClicked = false;
       if (this.isOpen == false) {
@@ -144,20 +143,6 @@ export class TableOpeningPage {
       });
       this.nav.push(HomePage);
     }
-  }
-
-  storeIsOpen(open, close, time) {
-    if (this.store.open24Hours) {
-      this.isOpen = true;
-      this.openText = "24 horas";
-    } else {
-      if (this.store.secondShift) {
-        this.openText = this.store.open + "h a " + this.store.closes + "h y de " + this.store.secondOpen + "h a " + this.store.secondCloses + "h";
-      } else {
-        this.openText = this.store.open + "h a " + this.store.closes + "h";
-      }
-    }
-    return this.commonCodeProvider.storeIsOpen(open, close, this.store, time);
   }
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store) {
