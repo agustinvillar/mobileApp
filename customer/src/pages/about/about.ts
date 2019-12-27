@@ -19,6 +19,7 @@ import { Store } from '../../models/store';
 import { PromotionmodalPage } from '../promotionmodal/promotionmodal';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { PhotosmodalPage } from '../photosmodal/photosmodal';
 declare var google: any;
 
 
@@ -34,10 +35,16 @@ export class AboutPage {
   store: Store;
   cart: Cart;
   isOpen: boolean = true;
+  slideOptsOne = {
+    initialSlide: 0,
+    slidesPerView: 1,
+    autoplay:true
+   };
   today: string;
   canIopen: boolean = false;
   alertPresented: any;
   hideElLugar : boolean = true;
+  hidePhotos: boolean = true;
   hideFoods: boolean = true;
   hideServices: boolean = true;
 
@@ -457,6 +464,15 @@ export class AboutPage {
 
   showElLugar() {
     this.hideElLugar = !this.hideElLugar;
+  }
+
+  showPhotos(){
+    this.hidePhotos = !this.hidePhotos;
+  }
+
+  openPhotosModal(){
+  const modalPhoto = this.modalCtrl.create(PhotosmodalPage, {store: this.store});
+  modalPhoto.present();
   }
 
   showFoods() {

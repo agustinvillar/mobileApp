@@ -447,7 +447,8 @@ export class MyApp {
                 sub.unsubscribe();
                 subs.unsubscribe();
                 let store = st;
-                this.nav.push(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                if (this.navCtrl.getActive().name !== 'CloseTablePage')
+                  this.nav.push(CloseTablePage, { store: store, tableOpening: null, consumption: false })
               })
             }
           });

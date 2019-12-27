@@ -46,7 +46,7 @@ export class BookingCreationPage {
   selectedCustomers: any;
   bookingObservations: string = "";
   openedHours: number[];
-  selectedHour: string = '22:00';
+  selectedHour: string;
   hourText: string = "Seleccione un día para ver horarios";
   selectedHourColor: string = '#ffffff';
   selectedHourText: string = '#ff8000';
@@ -309,6 +309,22 @@ export class BookingCreationPage {
       let alert = this.alertCtrl.create({
         title: 'Día',
         message: 'Elija un día por favor',
+        buttons: ['OK']
+      });
+      alert.onDidDismiss(() => {
+        this.platform.registerBackButtonAction(() => {
+          this.nav.pop();
+        })
+      })
+      return alert.present();
+    }
+    if(this.selectedHour == null){
+      this.platform.registerBackButtonAction(() => {
+        alert.dismiss();
+      })
+      let alert = this.alertCtrl.create({
+        title: 'Hora',
+        message: 'Elija un horario por favor',
         buttons: ['OK']
       });
       alert.onDidDismiss(() => {

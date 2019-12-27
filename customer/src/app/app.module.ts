@@ -5,6 +5,7 @@ import { CardsPage } from './../pages/cards/cards';
 import { MbscModule } from '@mobiscroll/angular';
 import { FormsModule } from '@angular/forms';
 import { NgModule } from '@angular/core';
+import { IonicImageViewerModule } from 'ionic-img-viewer';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
 import { BrowserModule } from '@angular/platform-browser';
@@ -120,6 +121,7 @@ import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { ModalqrPage } from '../pages/modalqr/modalqr';
 import { GeneralProvider } from '../providers/API/general/general';
+import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/NotificationUserAlert';
@@ -186,6 +188,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     ShareTablePage,
     SplashPage,
     HelpBooking,
+    PhotosmodalPage,
     HelpOpenTable,
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
@@ -206,6 +209,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     HttpModule,
     HttpClientModule,
     MbscModule,
+    IonicImageViewerModule,
     FormsModule,
     BrowserModule,
     IonicModule.forRoot(MyApp, {
@@ -271,6 +275,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     RegisterPage,
     ReviewStorePage,
     SettingPage,
+    PhotosmodalPage,
     ShareAppPage,
     ShareTablePage,
     SplashPage,
