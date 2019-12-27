@@ -94,51 +94,57 @@ export class ItemPage {
           text: 'Confirmar',
           handler: data => {
             let valid = new RegExp(/^[0-9]+$/);
-            if(valid.test(data.quantity)){
-            let variations = [];
-            let size = this.size == undefined ? null : this.item.sizes[this.size];
-
-            this.item.variations.forEach(vr => {
-              if (vr.checked) {
-                variations.push(vr);
-              }
-            });
-            // add item to cart
-            this.cartProvider.addItem(this.item, parseInt(data.quantity), this.store, size, variations);
-            // then alert to user
-            this.enteredSwal = true;
-            Swal({
-              title: 'Listo!',
-              text: "Plato agregado al pedido.",
-              type: 'success',
-              showCancelButton: true,
-              showConfirmButton: true,
-              cancelButtonColor: '#4abdac',
-              confirmButtonColor: '#f14c13',
-              allowOutsideClick: false,
-              cancelButtonText: 'Ver Pedido',
-              confirmButtonText: 'Ok',
-              buttonsStyling: false,
-              confirmButtonClass:'customSwalBtnRed roundedButton',
-              cancelButtonClass: 'customSwalBtnGreen roundedButton'
-            }).then((result) => {
-              if (result.value) {
-                this.nav.pop();
+            if(data.quantity > 1){
+              if(valid.test(data.quantity)){
+                let variations = [];
+                let size = this.size == undefined ? null : this.item.sizes[this.size];
+    
+                this.item.variations.forEach(vr => {
+                  if (vr.checked) {
+                    variations.push(vr);
+                  }
+                });
+                // add item to cart
+                this.cartProvider.addItem(this.item, parseInt(data.quantity), this.store, size, variations);
+                // then alert to user
+                this.enteredSwal = true;
+                Swal({
+                  title: 'Listo!',
+                  text: "Plato agregado al pedido.",
+                  type: 'success',
+                  showCancelButton: true,
+                  showConfirmButton: true,
+                  cancelButtonColor: '#4abdac',
+                  confirmButtonColor: '#f14c13',
+                  allowOutsideClick: false,
+                  cancelButtonText: 'Ver Pedido',
+                  confirmButtonText: 'Ok',
+                  buttonsStyling: false,
+                  confirmButtonClass:'customSwalBtnRed roundedButton',
+                  cancelButtonClass: 'customSwalBtnGreen roundedButton'
+                }).then((result) => {
+                  if (result.value) {
+                    this.nav.pop();
+                  }
+                  else{
+                    this.nav.push(CartPage,{
+                      isTakeAway: this.isTakeAway,
+                      store: this.store,
+                      isBooking: this.isBooking,
+                      bookingRef: this.bookingRef
+                      });
+                  }
+                });
               }
               else{
-                this.nav.push(CartPage,{
-                  isTakeAway: this.isTakeAway,
-                  store: this.store,
-                  isBooking: this.isBooking,
-                  bookingRef: this.bookingRef
-                  });
+                prompt.setMessage('Ingrese una cantidad valida');
+                return false;
               }
-            });
-          }
-          else{
-            prompt.setMessage('Ingrese una cantidad valida');
-            return false;
-          }
+            }
+            else{
+              prompt.setMessage('Ingrese una cantidad valida');
+              return false;
+            }
           }
         }
       ]
