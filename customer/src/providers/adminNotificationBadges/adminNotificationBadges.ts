@@ -34,7 +34,7 @@ export class AdminNotificationBadgesProvider {
     .catch(error => console.log("AddNotificationBooking Transaction failed: ", error));
   }
 
-  addNotificationOrder(storeId: string, type: string, quantity: number): Promise<void> {
+  addNotificationOrder(storeId: string, type: string): Promise<void> {
     const documentReference = this.getDocumentReference(storeId);
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
@@ -42,13 +42,13 @@ export class AdminNotificationBadgesProvider {
           let badge = {};
           switch (type) {
             case Enums.orderType.TakeAway:
-              badge = { 'orderTa' : doc.data().orderTa + quantity };
+              badge = { 'orderTa' : doc.data().orderTa + 1 };
               break;
             case Enums.orderType.Reserva:
-              badge = { 'orderBook' : doc.data().orderBook + quantity };
+              badge = { 'orderBook' : doc.data().orderBook + 1 };
               break;
             case Enums.orderType.Mesa: 
-              badge = { 'orderTo' : doc.data().orderTo + quantity };
+              badge = { 'orderTo' : doc.data().orderTo + 1 };
               break;
           }
           t.update(documentReference.ref, badge);

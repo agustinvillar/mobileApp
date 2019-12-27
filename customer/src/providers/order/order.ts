@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Order } from "../../models/order";
-import { CartStore } from '../../models/cart-store';
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { Events } from 'ionic-angular';
@@ -12,6 +11,8 @@ import { OrderFamily } from '../../models/orderFamily';
 import { Item } from '../../models/item';
 import { CartItem } from '../../models/cart-item';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { Extra } from '../../models/extra';
+import { StoreProvider } from '../store/store';
 
 @Injectable()
 export class OrderProvider {
@@ -21,7 +22,7 @@ export class OrderProvider {
   private orderCollection: AngularFirestoreCollection<Order>;
 
   constructor(public afs: AngularFirestore, public events: Events, public generalProvider: GeneralProvider,
-    public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) { }
+    public storeProvider: StoreProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) { }
 
   // find orders by userId, sort by created time
   init(userId) {
@@ -35,7 +36,8 @@ export class OrderProvider {
     this.orderCollection = null;
   }
   addOrderFamily(items: Array<Item>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
-    isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, storeId?: string, storeName?: string) {
+    isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, storeId?: string, storeName?: string, 
+    extras?: Array<Extra>) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     this.generalProvider.getServerTime().then(time => {
@@ -47,8 +49,8 @@ export class OrderProvider {
         takeAwayHour = "Resto";
         orderDate = nowStringHours;
       } else {
-        nowString = moment(bookingDate).format("YYYY-MM-DD");
-        let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
+        let bookingDateString = moment(bookingDate).format("YYYY-MM-DD");
+        let orderMoment = moment(bookingDateString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
         orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
       }
       return this.generalProvider.getServerIncremental().then(time => {
@@ -68,6 +70,16 @@ export class OrderProvider {
           storeId: storeId,
           storeName: storeName,
           printed: false,
+          extras: extras
+        }).then(() => {
+          //no notificar ordenes de reservas para turnos posteriores al actual
+          let sub = this.storeProvider.get(storeId).subscribe(store => {
+            sub.unsubscribe();            
+            let shift = this.storeProvider.getCurrentShift(store);
+            if (orderType !== Enums.orderType.Reserva || orderDate <= shift.closes) {
+              this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType);
+            }
+          });
         });
       });
     });
@@ -108,13 +120,11 @@ export class OrderProvider {
           orderDate: orderDate,
           orderNumber: orderNum,
           status: 'pendiente',
-          total:o.items[0].price,
+          total:o.items[0].price * o.items[0].quantity,
           store: {
             id: storeId,
             name: storeName,
           }
-        }).then(() => {
-          this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType, o.items.length);
         });
       } else {
         throw "no order error";
@@ -124,7 +134,7 @@ export class OrderProvider {
   }
   addOrderTa(items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
-    incremental, time, storeId, storeName, orderNum) {
+    incremental, time, storeId, storeName, orderNum, extras?: Array<Extra>) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -154,9 +164,8 @@ export class OrderProvider {
         store: {
           id: storeId,
           name: storeName,
-        }
-      }).then(() => {  
-        this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType, items.length);
+        },
+        extras: extras
       });
     } else {
       throw "no order error";
@@ -261,5 +270,4 @@ export class OrderProvider {
       });
     });
   }
-
 }

@@ -122,9 +122,9 @@ import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror
 import { ModalqrPage } from '../pages/modalqr/modalqr';
 import { GeneralProvider } from '../providers/API/general/general';
 import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
-
-
 // end import pages
+
+import { NotificationUserAlert } from '../shared/notificationUserAlert/NotificationUserAlert';
 
 // AF2 Settings
 export const firebaseConfig = {
@@ -200,6 +200,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     AdminBookingCreatorPage,
     ModalGuestsPage,
     LandingPage,
+    NotificationUserAlert,
     CardsPage,
     PayPage,
     TokenizeCardPage

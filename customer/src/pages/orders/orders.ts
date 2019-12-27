@@ -20,6 +20,13 @@ export class OrdersPage {
     // get list orders from firebase
     orderProvider.all().subscribe(ords => {
       this.orders = ords;
+      this.orders.sort(function(a,b) {
+        if(a.orderDate < b.orderDate)
+          return 1;
+        if(a.orderDate > b.orderDate)
+          return -1;
+        return 0;
+      })
     });
     menuCtrl.enable(false);
   }

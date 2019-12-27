@@ -368,6 +368,88 @@ export class StoreProvider {
     date.push({ date: dateToCheck, qty: Number(store.bookingQty) - qty })
     return true;
   }
+
+  getCurrentShift(store: Store){
+    let now = moment(moment(), 'YYYY-MM-DD');
+    let nowFormat = now.format('YYYY-MM-DD');
+    let nowFormatWithHour = now.format('YYYY-MM-DD HH:mm');
+    let storeOpen;
+    let storeCloses;
+    let openFormatted; 
+    let closesFormatted;
+    let zeroHourFormatted;
+    if(store.open24Hours){
+      storeOpen = moment(nowFormat+" 00:00", 'YYYY-MM-DD HH:mm').add(-2,'hours');
+      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
+      storeCloses = now.add(1, 'day');
+      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
+      return {open: openFormatted, closes:closesFormatted}
+    }else if(store.secondShift){
+      storeOpen = moment(nowFormat+" "+store.secondOpen, 'YYYY-MM-DD HH:mm').add(-2,'hours');
+      storeCloses = moment(nowFormat+" "+store.secondCloses, 'YYYY-MM-DD HH:mm');
+      if(store.closes < store.open){
+        storeCloses.add(1, 'day');
+      }
+      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
+      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
+      if(nowFormatWithHour>openFormatted && nowFormatWithHour<closesFormatted){
+        return {open: openFormatted, closes:closesFormatted}
+      }
+    }
+    storeOpen = moment(nowFormat+" "+store.open, 'YYYY-MM-DD HH:mm').add(-2,'hours');
+    storeCloses = moment(nowFormat+" "+store.closes, 'YYYY-MM-DD HH:mm');
+    zeroHourFormatted = moment(nowFormat+" "+'00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm'); 
+    if(store.closes < store.open){
+      storeCloses.add(1, 'day');
+    }
+    openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
+    closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
+    if(nowFormatWithHour>openFormatted &&nowFormatWithHour<closesFormatted){
+      return {open: openFormatted, closes:closesFormatted}
+    }else if(nowFormatWithHour>zeroHourFormatted &&nowFormatWithHour<closesFormatted){
+      return{open: zeroHourFormatted, closes:closesFormatted}
+    }
+    return {open: now.format('YYYY-MM-DD HH:mm'), closes: now.add(1, 'day').format('YYYY-MM-DD HH:mm')}
+  }
+
+  checkClosedDaysAndGeneratArray(store) {
+    let closedDaysArray = new Array<Number>();
+    if (store.closedDay && store.closedDay != "") {
+      for (let day of store.closedDay) {
+        switch (day) {
+          case "Lunes": {
+           closedDaysArray.push(1);
+            break;
+          }
+          case "Martes": {
+            closedDaysArray.push(2);
+            break;
+          }
+          case "Miercoles": {
+           closedDaysArray.push(3);
+            break;
+          }
+          case "Jueves": {
+           closedDaysArray.push(4);
+            break;
+          }
+          case "Viernes": {
+           closedDaysArray.push(5);
+            break;
+          }
+          case "Sabado": {
+            closedDaysArray.push(6);
+            break;
+          }
+          case "Domingo": {
+            closedDaysArray.push(0);
+            break;
+          }
+        }
+      }
+    }
+    return closedDaysArray;
+  }
 }
 
 

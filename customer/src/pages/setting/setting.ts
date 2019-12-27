@@ -147,13 +147,14 @@ export class SettingPage {
         Swal.close();
       })
     }
-
+    else{
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('avatar')).files[0]]) {
       let path = `/images/${selectedFile.name}`;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.user.photoUrl = snapshot.downloadURL;
       })
+    }
     }
   }
   seeCards() {

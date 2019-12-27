@@ -12,7 +12,6 @@ declare let swal: any;
 import { StoreProvider } from '../../providers/store/store';
 import { HomePage } from '../home/home';
 import { AngularFirestore } from 'angularfire2/firestore';
-import { ClosedDay } from '../../models/closedDay';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { UserProvider } from '../../providers/user/user';
@@ -47,7 +46,7 @@ export class BookingCreationPage {
   selectedCustomers: any;
   bookingObservations: string = "";
   openedHours: number[];
-  selectedHour: string = '22:00';
+  selectedHour: string;
   hourText: string = "Seleccione un día para ver horarios";
   selectedHourColor: string = '#ffffff';
   selectedHourText: string = '#ff8000';
@@ -187,28 +186,35 @@ export class BookingCreationPage {
         let currentMonth = today.month() + 1;
         let nextMonth = currentMonth + 1;
         this._daysConfig = [];
-        let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
-        let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
         if (todayNum <= daysLength) {
-          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, store.closedDays, todayNum);
+          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum,store,time);
         }
         if (currentMonth == 12) {
           nextMonth = 1;
           currentYear++;
         }
-        this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, store.closedDays, 1);
+        let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+        let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+        this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1,store,time);
         resolve();
       });
     });
   }
 
-  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays: Array<ClosedDay>, startDay) {
+  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, startDay, store, time) {
     let flag = true;
+    if (!this.store.availability) {
+      this._daysConfig.push({
+        date: new Date(moment(time, 'YYYY-MM-DD HH:mm').format()),
+        disable: true
+      })
+    }
     for (var i = startDay; i <= monthLength; i++) {
       let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
-      if (closedDays && closedDays.length > 0) {
-        for (let day of closedDays) {
-          if (moment(date).format("YYYY-MM-DD") == moment(day.day).format("YYYY-MM-DD")) {
+      let closedDay = this.storeProvider.checkClosedDaysAndGeneratArray(store);
+      if (closedDay && closedDay.length > 0) {
+        for (let day of closedDay) {
+          if (moment(date).day()== day) {
             flag = false;
             this._daysConfig.push({
               date: date.toDate(),
@@ -229,14 +235,25 @@ export class BookingCreationPage {
           disable: false
         })
       }
-    }
-    if (!this.store.availability) {
-      this.generalProvider.getServerTime().then(time => {
-        this._daysConfig.push({
-          date: new Date(moment(time, 'YYYY-MM-DD HH:mm').format()),
-          disable: true
-        })
-      });
+      if (store.customDates) {
+        for (let day of store.customDates) {
+          if (day.date == moment(date).format("YYYY-MM-DD")) {
+            if (day.state) {
+              this._daysConfig = this._daysConfig.filter(d => {
+                return moment(d.date).format('YYYY-MM-DD') != day.date;
+              });
+              this._daysConfig.push({
+                date: date.toDate(),
+                disable: false
+              });
+            } else {
+              this._daysConfig = this._daysConfig.filter(d => {
+                return moment(d.date).format('YYYY-MM-DD') != day.date;
+              });
+            }
+          }
+        }
+      }
     }
   }
 
@@ -292,6 +309,22 @@ export class BookingCreationPage {
       let alert = this.alertCtrl.create({
         title: 'Día',
         message: 'Elija un día por favor',
+        buttons: ['OK']
+      });
+      alert.onDidDismiss(() => {
+        this.platform.registerBackButtonAction(() => {
+          this.nav.pop();
+        })
+      })
+      return alert.present();
+    }
+    if(this.selectedHour == null){
+      this.platform.registerBackButtonAction(() => {
+        alert.dismiss();
+      })
+      let alert = this.alertCtrl.create({
+        title: 'Hora',
+        message: 'Elija un horario por favor',
         buttons: ['OK']
       });
       alert.onDidDismiss(() => {

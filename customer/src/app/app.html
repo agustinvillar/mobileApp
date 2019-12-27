@@ -21,7 +21,8 @@
         <ion-icon item-left name="ios-log-out-outline"></ion-icon>
         Salir
       </button>
-    </ion-list>
+    </ion-list>    
+    <notificationUserAlert *ngIf="user.notificationsEnabled"></notificationUserAlert>
   </ion-content>
 
 </ion-menu>

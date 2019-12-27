@@ -314,6 +314,7 @@ export class TableProvider {
     tableOpening.totalToPay = 0;
     let data;
     this.storeProvider.currentStore = store;
+    let openedAt = moment(tableOpening.openedAt, 'DD-MM-YYYY HH:mm').unix();
 
     let table = this.storeProvider.findTableInStoreById(tableOpening.tableNumber, store);
     if (table) {
@@ -342,6 +343,7 @@ export class TableProvider {
         let docRef = this.afs.collection('tableOpeningFamily').doc(tableOpeningFamily.id);
 
         tableOpeningFamily.updatedAt = incremental;
+        tableOpeningFamily.openedAtNumber = openedAt;
         this.setId(tableOpeningFamily.id);
         this.setCurrentTableOpeningFamily(tableOpeningFamily);
         let data = JSON.parse(JSON.stringify(tableOpeningFamily));
@@ -353,15 +355,11 @@ export class TableProvider {
         let tableOpenings = [{ tableOpeningId: tableOpening.id, closed: false, userId: tableOpening.userId, totalToPay: 0, userName: tableOpening.userName }];
         data = JSON.parse(JSON.stringify(tableOpenings));
         console.log("Im setting id by doc ref and its", docRef.id);
-        let now = this.generalProvider.getCalculatedTime();
-        let year = now.year();
-        let month = now.month();
-        let day = now.date();
         let tableOpeningFamily = new TableOpeningFamily();
         tableOpeningFamily.storeId = store.id;
         tableOpeningFamily.closed = false;
         tableOpeningFamily.openedAt = tableOpening.openedAt;
-        tableOpeningFamily.openedAtNumber = Number(year + "" + month + "" + day);
+        tableOpeningFamily.openedAtNumber = openedAt;
         tableOpeningFamily.hostUserId = tableOpening.userId;
         tableOpeningFamily.createdAt = incremental;
         tableOpeningFamily.updatedAt = incremental;

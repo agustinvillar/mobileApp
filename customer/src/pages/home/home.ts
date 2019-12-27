@@ -621,15 +621,23 @@ export class HomePage {
     }
   }
 
-  storeContainsFood(searchTerm) {
+  storeContainsFood(searchTerm: String) {
     let aux = this.itemList.filter((it) => {
+      let category;
+      if (typeof(it.category) === 'string') {
+        category = it.category;
+      } else if (it.category.name) {
+        category = it.category.name;
+      }
       return (it.name.toLowerCase().normalize('NFD')
         .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
         .toLowerCase()
-        .indexOf(searchTerm.toLowerCase()) > -1) || (it.category.toLowerCase().normalize('NFD')
+        .indexOf(searchTerm.toLowerCase()) > -1) 
+        || (category && category.toLowerCase().normalize('NFD')
           .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
           .toLowerCase()
-          .indexOf(searchTerm.toLowerCase()) > -1) || (it.description.toLowerCase().normalize('NFD')
+          .indexOf(searchTerm.toLowerCase()) > -1) 
+        || (it.description.toLowerCase().normalize('NFD')
             .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
             .toLowerCase()
             .indexOf(searchTerm.toLowerCase()) > -1);
