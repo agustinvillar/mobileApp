@@ -98,7 +98,6 @@ export class ItemPage {
               if (Number(data.quantity) < 100 && Number(data.quantity) > 0) {
                 let variations = [];
                 let size = this.size == undefined ? null : this.item.sizes[this.size];
-
                 this.item.variations.forEach(vr => {
                   if (vr.checked) {
                     variations.push(vr);

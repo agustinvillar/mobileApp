@@ -40,6 +40,10 @@ page-tokenizeCard {
 /*--------------------
 Buttons
 --------------------*/
+.error-message{
+  color: red;
+  font-size: small;
+}
 .btn {
   display: block;
   background: hsl(86, 76%, 71%);
