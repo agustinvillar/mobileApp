@@ -25,13 +25,13 @@ export class ItemPage {
   enteredSwal: boolean = false;
   store: Store;
   categoryPicture: any;
-  isTakeAway:any;
+  isTakeAway: any;
   isBooking: any;
   bookingRef: any;
 
   jsonData = {
     numbers: [
-     { description: "1" },
+      { description: "1" },
       { description: "2" },
       { description: "3" },
       { description: "4" },
@@ -45,8 +45,8 @@ export class ItemPage {
   };
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-              public cartProvider: CartProvider,private selector: WheelSelector, public platform: Platform,
-              public itemProvider: ItemProvider) {
+    public cartProvider: CartProvider, private selector: WheelSelector, public platform: Platform,
+    public itemProvider: ItemProvider) {
     this.item = navParams.get('item');
     console.log(this.item);
     this.store = navParams.get('store');
@@ -70,7 +70,7 @@ export class ItemPage {
 
   // add item to cart
   addCart() {
-    this.platform.registerBackButtonAction(() =>{
+    this.platform.registerBackButtonAction(() => {
       prompt.dismiss();
       Swal.close();
     })
@@ -81,7 +81,7 @@ export class ItemPage {
         {
           name: 'quantity',
           value: '1',
-          type: 'number'
+          type: 'number',
         },
       ],
       buttons: [
@@ -94,11 +94,10 @@ export class ItemPage {
           text: 'Confirmar',
           handler: data => {
             let valid = new RegExp(/^[0-9]+$/);
-            if(data.quantity > 1){
-              if(valid.test(data.quantity)){
+            if (valid.test(data.quantity)) {
+              if (Number(data.quantity) < 100 && Number(data.quantity) > 0) {
                 let variations = [];
                 let size = this.size == undefined ? null : this.item.sizes[this.size];
-    
                 this.item.variations.forEach(vr => {
                   if (vr.checked) {
                     variations.push(vr);
@@ -120,28 +119,28 @@ export class ItemPage {
                   cancelButtonText: 'Ver Pedido',
                   confirmButtonText: 'Ok',
                   buttonsStyling: false,
-                  confirmButtonClass:'customSwalBtnRed roundedButton',
+                  confirmButtonClass: 'customSwalBtnRed roundedButton',
                   cancelButtonClass: 'customSwalBtnGreen roundedButton'
                 }).then((result) => {
                   if (result.value) {
                     this.nav.pop();
                   }
-                  else{
-                    this.nav.push(CartPage,{
+                  else {
+                    this.nav.push(CartPage, {
                       isTakeAway: this.isTakeAway,
                       store: this.store,
                       isBooking: this.isBooking,
                       bookingRef: this.bookingRef
-                      });
+                    });
                   }
                 });
               }
               else{
-                prompt.setMessage('Ingrese una cantidad valida');
+                prompt.setMessage('Ingrese una cantidad entre 1 y 99');
                 return false;
               }
             }
-            else{
+            else {
               prompt.setMessage('Ingrese una cantidad valida');
               return false;
             }
@@ -150,16 +149,16 @@ export class ItemPage {
       ]
     });
     prompt.present();
-    prompt.onDidDismiss(() =>{
-      if(this.enteredSwal == false){
-        this.platform.registerBackButtonAction(() =>{
+    prompt.onDidDismiss(() => {
+      if (this.enteredSwal == false) {
+        this.platform.registerBackButtonAction(() => {
           this.nav.pop();
         })
       }
-      if(this.enteredSwal){
-        this.platform.registerBackButtonAction(() =>{
-          Swal.close(() =>{
-            this.platform.registerBackButtonAction(() =>{
+      if (this.enteredSwal) {
+        this.platform.registerBackButtonAction(() => {
+          Swal.close(() => {
+            this.platform.registerBackButtonAction(() => {
               this.nav.pop();
             })
           })
@@ -168,52 +167,52 @@ export class ItemPage {
     })
   }
   newAddCart() {
-    
-    this.selector.show({
-     title: "How Many?",
-     items: [
-       this.jsonData.numbers
-     ],
-   }).then(
-     result => {
-       let variations = [];
-       let size = this.size == undefined ? null : this.item.sizes[this.size];
 
-       this.item.variations.forEach(vr => {
-         if (vr.checked) {
-           variations.push(vr);
-         }
-       });
-       // add item to cart
-       this.cartProvider.addItem(this.item, parseInt(result[0].description), this.store, size, variations);
-       // then alert to user
-       let alert = this.alertController.create({
-         title: 'Listo',
-         message: 'Plato agregado al pedidoxd',
-         buttons: [
-           {
-             text: 'Pedido',
-             handler: data => {
-               this.nav.push(CartPage,{
-                isTakeAway: this.isTakeAway,
-                store: this.store,
-                bookingRef: this.bookingRef,
-                isBooking: this.isBooking
-              });
-             }
-           },
-           {
-             text: 'OK',
-             handler: data => {
-               this.nav.pop();
-             }
-           }
-         ]
-       });
-       alert.present();
-     },
-     err => console.log('Error: ', err)
-     );
+    this.selector.show({
+      title: "How Many?",
+      items: [
+        this.jsonData.numbers
+      ],
+    }).then(
+      result => {
+        let variations = [];
+        let size = this.size == undefined ? null : this.item.sizes[this.size];
+
+        this.item.variations.forEach(vr => {
+          if (vr.checked) {
+            variations.push(vr);
+          }
+        });
+        // add item to cart
+        this.cartProvider.addItem(this.item, parseInt(result[0].description), this.store, size, variations);
+        // then alert to user
+        let alert = this.alertController.create({
+          title: 'Listo',
+          message: 'Plato agregado al pedidoxd',
+          buttons: [
+            {
+              text: 'Pedido',
+              handler: data => {
+                this.nav.push(CartPage, {
+                  isTakeAway: this.isTakeAway,
+                  store: this.store,
+                  bookingRef: this.bookingRef,
+                  isBooking: this.isBooking
+                });
+              }
+            },
+            {
+              text: 'OK',
+              handler: data => {
+                this.nav.pop();
+              }
+            }
+          ]
+        });
+        alert.present();
+      },
+      err => console.log('Error: ', err)
+    );
   }
 
   // check si el plato sigue activo
@@ -225,17 +224,17 @@ export class ItemPage {
             type: 'warning',
             title: '¡Aviso!',
             html: 'El plato está momentáneamente no disponible.' +
-            '<br><br><div class="swalButtonContainer">'+
-            '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">'+'Ok'+'</button>'+
-            '</div>',
+              '<br><br><div class="swalButtonContainer">' +
+              '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Ok' + '</button>' +
+              '</div>',
             showConfirmButton: false
           });
           let btn = document.getElementById("btnGiveOptionsOk");
-          btn.addEventListener("click", (e:Event) => {
+          btn.addEventListener("click", (e: Event) => {
             Swal.close();
             this.nav.pop();
           });
-        }          
+        }
       }
     );
   }
