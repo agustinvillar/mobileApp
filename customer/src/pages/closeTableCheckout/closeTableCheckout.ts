@@ -384,7 +384,7 @@ export class CloseTableCheckoutPage {
       cancelButtonColor: '#f14c13'
     }).then((data) => {
       if (!data.dismiss) {
-        if (data.value != "" && Number(data.value)) {
+        if (Number(data.value) && data.value.length === 12) {
           this.rut = data.value;
         } else {
           Swal({
