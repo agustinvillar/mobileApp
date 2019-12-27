@@ -147,7 +147,6 @@ export class BookingCreationPage {
           this.selectedDate = date;
           this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
           this.getHoursFromDataBase();
-
         } else {
           this.selectedDate = null;
           this.displayedDate = "";
@@ -410,8 +409,6 @@ export class BookingCreationPage {
     });
     this.getHoursFromDataBase();
     loading.present();
-
-
     loading.dismiss();
   }
 

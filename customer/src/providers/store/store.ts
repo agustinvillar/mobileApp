@@ -238,7 +238,7 @@ export class StoreProvider {
           if (interval) {
             let res = this.searchInIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity);
             if (res) {
-              store.intervalsArray[dayOFweek-1].day = res;
+              store.intervalsArray[dayOFweek - 1].day = res;
               t.update(documentReference.ref, {
                 intervalsArray: store.intervalsArray,
               });
@@ -266,7 +266,7 @@ export class StoreProvider {
           let interval = store.intervalsArray[dayOFweek - 1].day;
           if (interval) {
             let res = this.getCancelIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity);
-            store.intervalsArray[dayOFweek-1] = res;
+            store.intervalsArray[dayOFweek - 1] = res;
             t.update(documentReference.ref, {
               intervalsArray: store.intervalsArray,
             });
@@ -281,43 +281,43 @@ export class StoreProvider {
       //makes sure the algorithm found the time
       startInterval = false;
       let length = intervalsArray.length;
-      let  qtyOfTwo = 0;
-      let qtyOfFour= 0;
+      let qtyOfTwo = 0;
+      let qtyOfFour = 0;
       let storeTableOfTwo;
       let storeTableOfFour;
-      let dayPos = moment(dateToCheck).day() -1;
+      let dayPos = moment(dateToCheck).day() - 1;
       for (let i = 0; i < length; i++) {
         if ((intervalsArray[i].hour >= hourStart && intervalsArray[i].hour < hourEnd && hourEnd > hourStart) || (intervalsArray[i].hour >= hourStart && hourEnd < hourStart)) {
           startInterval = true;
-          if(qty>2){
-            if(qty==3){
-             qtyOfFour = 1;
-            }else{
-             qtyOfFour = qty/4;
-             qtyOfTwo = qty%4;
+          if (qty > 2) {
+            if (qty == 3) {
+              qtyOfFour = 1;
+            } else {
+              qtyOfFour = qty / 4;
+              qtyOfTwo = qty % 4;
             }
-          }else{
-           qtyOfTwo = 1;
+          } else {
+            qtyOfTwo = 1;
           }
           if (intervalsArray[i].dateBooks && intervalsArray[i].dateBooks.length > 0) {
-            if (!this.checkDatesOfDateBooks(intervalsArray[i].dateBooks, dateToCheck, store, qtyOfTwo,qtyOfFour)) {
+            if (!this.checkDatesOfDateBooks(intervalsArray[i].dateBooks, dateToCheck, store, qtyOfTwo, qtyOfFour)) {
               return false;
             }
           } else {
-            if(store.daysSchedule[dayPos].tableOfTwoQty){
+            if (store.daysSchedule[dayPos].tableOfTwoQty) {
               storeTableOfTwo = Number(store.daysSchedule[dayPos].tableOfTwoQty);
             }
-            if(store.daysSchedule[dayPos].tableOfFourQty){
-              storeTableOfFour =Number(store.daysSchedule[dayPos].tableOfFourQty);
+            if (store.daysSchedule[dayPos].tableOfFourQty) {
+              storeTableOfFour = Number(store.daysSchedule[dayPos].tableOfFourQty);
             }
-            if(!storeTableOfTwo){
+            if (!storeTableOfTwo) {
               storeTableOfTwo = store.tableOfTwoQty;
             }
-            if(!storeTableOfFour){
+            if (!storeTableOfFour) {
               storeTableOfFour = store.tableOfFourQty;
             }
             intervalsArray[i].dateBooks = [];
-            intervalsArray[i].dateBooks.push({ date: dateToCheck, qtyTwo: storeTableOfTwo - qtyOfTwo, qtyFour:storeTableOfFour - qtyOfFour})
+            intervalsArray[i].dateBooks.push({ date: dateToCheck, qtyTwo: storeTableOfTwo - qtyOfTwo, qtyFour: storeTableOfFour - qtyOfFour })
           }
           //if the for loop continues but already checked all my hours and found them, return array
         } else if (startInterval && intervalsArray[i].hour >= hourEnd && hourEnd > hourStart) {
@@ -345,24 +345,24 @@ export class StoreProvider {
   }
 
   getCancelIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty) {
-    let  qtyOfTwo;
+    let qtyOfTwo;
     let qtyOfFour;
+    qtyOfTwo = 0;
+    qtyOfFour = 0;
+    if (qty > 2) {
+      if (qty == 3) {
+        qtyOfFour = 1;
+      } else {
+        qtyOfFour = qty / 4;
+        qtyOfTwo = qty % 4;
+      }
+    } else {
+      qtyOfTwo = 1;
+    }
     for (let int of intervalsArray) {
-      qtyOfTwo = 0;
-      qtyOfFour= 0;
       if (int.hour >= hourStart && int.hour < hourEnd) {
         if (int.dateBook && int.dateBook.length > 0) {
-          if(qty>2){
-            if(qty==3){
-             qtyOfFour = 1;
-            }else{
-             qtyOfFour = qty/4;
-             qtyOfTwo = qty%4;
-            }
-          }else{
-           qtyOfTwo = 1;
-          }
-          this.addToDateBooks(int.dateBook, dateToCheck, store, qtyOfTwo,qtyOfFour);
+          this.addToDateBooks(int.dateBook, dateToCheck, store, qtyOfTwo, qtyOfFour);
         } else {
           int.dateBook = [];
         }
@@ -393,9 +393,21 @@ export class StoreProvider {
   }
 
   checkIfItFits(date, dateToCheck, qty) {
+    let qtyOfTwo = 0;
+    let qtyOfFour = 0;
+    if (qty > 2) {
+      if (qty == 3) {
+        qtyOfFour = 1;
+      } else {
+        qtyOfFour = qty / 4;
+        qtyOfTwo = qty % 4;
+      }
+    } else {
+      qtyOfTwo = 1;
+    }
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
-        return date[i].qty - qty >= 0;
+        return date[i].qtyOfTwo - qtyOfTwo >= 0 && date[i].qtyOfFour - qtyOfFour >= 0;
       } else if (date[i].date > dateToCheck) {
         return true;
       }
@@ -404,35 +416,35 @@ export class StoreProvider {
   }
 
 
-  addToDateBooks(date, dateToCheck, store, qtyOfTwo,qtyOfFour) {
-    let i = (moment(dateToCheck).day()-1);
+  addToDateBooks(date, dateToCheck, store, qtyOfTwo, qtyOfFour) {
+    let i = (moment(dateToCheck).day() - 1);
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
         date[i].qtyTwo = date[i].qtyTwo + qtyOfTwo;
         date[i].qtyFour = date[i].qtyFour + qtyOfFour;
         return true;
       } else if (date[i].date > dateToCheck) {
-        date.splice(i, 0, { date: dateToCheck, qtyTwo: Number(store.daySchedule[i].tableOfTwoQty) - qtyOfTwo, qtyFour:Number(store.daySchedule[i].tableOfFourQty) - qtyOfFour })
+        date.splice(i, 0, { date: dateToCheck, qtyTwo: Number(store.daySchedule[i].tableOfTwoQty) - qtyOfTwo, qtyFour: Number(store.daySchedule[i].tableOfFourQty) - qtyOfFour })
         return true;
       }
     }
-    date.push({ date: dateToCheck, qtyTwo: Number(store.daySchedule[i].tableOfTwoQty) - qtyOfTwo, qtyFour:Number(store.daySchedule[i].tableOfFourQty) - qtyOfFour})
+    date.push({ date: dateToCheck, qtyTwo: Number(store.daySchedule[i].tableOfTwoQty) - qtyOfTwo, qtyFour: Number(store.daySchedule[i].tableOfFourQty) - qtyOfFour })
     return true;
   }
 
   checkDatesOfDateBooks(date, dateToCheck, store, qtyOfTwo, qtyOfFour) {
-    let i = (moment(dateToCheck).day()-1);
+    let i = (moment(dateToCheck).day() - 1);
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
         date[i].qtyTwo = date[i].qtyTwo - qtyOfTwo;
         date[i].qtyFour = date[i].qtyFour - qtyOfFour;
         return date[i].qtyTwo > 0 && date[i].qtyFour > 0;
       } else if (date[i].date > dateToCheck) {
-        date.splice(i, 0, { date: dateToCheck, qtyTwo: Number(store.daySchedule[i].tableOfTwoQty) - qtyOfTwo, qtyFour:Number(store.daySchedule[i].tableOfFourQty) - qtyOfFour})
+        date.splice(i, 0, { date: dateToCheck, qtyTwo: Number(store.daySchedule[i].tableOfTwoQty) - qtyOfTwo, qtyFour: Number(store.daySchedule[i].tableOfFourQty) - qtyOfFour })
         return true;
       }
     }
-    date.push({ date: dateToCheck, qtyTwo: Number(store.daySchedule[i].tableOfTwoQty) - qtyOfTwo, qtyFour:Number(store.daySchedule[i].tableOfFourQty) - qtyOfFour })
+    date.push({ date: dateToCheck, qtyTwo: Number(store.daySchedule[i].tableOfTwoQty) - qtyOfTwo, qtyFour: Number(store.daySchedule[i].tableOfFourQty) - qtyOfFour })
     return true;
   }
 
@@ -517,7 +529,7 @@ export class StoreProvider {
     }
     return closedDaysArray;
   }
-  getDaysArrayPos(day){
+  getDaysArrayPos(day) {
     let i;
     switch (day) {
       case "Lunes": {
