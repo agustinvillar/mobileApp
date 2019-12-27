@@ -120,6 +120,19 @@
         </ion-item>
 
         <ion-item>
+          <div class="pull-left strong text-1xPrimary" margin-bottom>Fotos</div>
+          <div class="pull-right text-08Gray" text-right (click)="showPhotos()">
+            <span *ngIf="hidePhotos" class="pull-right text-08Gray" >Más Detalles &nbsp;<ion-icon name="ios-arrow-down"></ion-icon></span>
+            <span *ngIf="!hidePhotos" class="pull-right text-08Gray" >Más Detalles &nbsp;<ion-icon name="ios-arrow-up"></ion-icon></span>
+          </div>
+          <ion-slides autoplay=3000 pager="true" loop="true" *ngIf="!hidePhotos">
+            <ion-slide *ngFor="let photo of store.photos">
+              <img class="restoSlideImage" style="width: 90% !important; height: 50% !important;" (click)="openPhotosModal()" src="{{ photo }}">
+            </ion-slide>
+          </ion-slides>
+        </ion-item>
+
+        <ion-item>
           <div class="pull-left strong text-1xPrimary" margin-bottom>Comidas</div>
           <div class="pull-right text-08Gray" text-right (click)="showFoods()">
             <span *ngIf="hideFoods" class="pull-right text-08Gray" >Más Detalles &nbsp;<ion-icon name="ios-arrow-down"></ion-icon></span>
