@@ -49,15 +49,15 @@
     </ion-row>
   </ion-grid>
 
-  <ion-list class="list-full-border" no-margin radio-group [(ngModel)]="size">
-    <ion-item-divider>Mas Tamaños</ion-item-divider>
+  <ion-list *ngIf="item.sizes && item.sizes.length > 0" class="list-full-border" no-margin radio-group [(ngModel)]="size">
+    <ion-item-divider>Más Tamaños</ion-item-divider>
     <ion-item *ngFor="let size of item.sizes, let i = index" style ="padding-left: 26px;">
       <ion-label>{{ size.name }}: ${{ size.price }} (Extra)</ion-label>
       <ion-radio value="{{ i }}"></ion-radio>
     </ion-item>
   </ion-list>
 
-  <ion-list class="list-full-border" no-margin>
+  <ion-list *ngIf="item.variations && item.variations.length > 0" class="list-full-border" no-margin>
     <ion-item-divider>Opciones</ion-item-divider>
     <ion-item *ngFor="let option of item.variations, let i = index" style ="padding-left: 26px;">
       <ion-label>{{ option.name }}: ${{ option.price }} (Extra)</ion-label>
