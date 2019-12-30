@@ -1,7 +1,7 @@
 import { MercadoPagoPublicKey } from './../../app/app.module';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, LoadingController, ViewController } from 'ionic-angular';
+import { NavController, AlertController, NavParams, LoadingController, ViewController, Platform } from 'ionic-angular';
 import { User } from "../../models/user";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
@@ -60,8 +60,10 @@ export class TokenizeCardPage {
     public tableProvider: TableProvider, public formBuilder: FormBuilder,
     public brMasker: BrMaskerIonicServices3, public alertCtrl: AlertController, public http: HttpClient,
     public paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, private viewCtrl: ViewController,
-    public generalProvider: GeneralProvider, public logProvider: LogProvider) {
-
+    public generalProvider: GeneralProvider, public logProvider: LogProvider, public platform: Platform) {
+      platform.registerBackButtonAction(() =>{
+        this.nav.pop();
+      })
     this.cuotas = 1;
     this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
