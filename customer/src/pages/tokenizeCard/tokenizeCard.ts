@@ -214,7 +214,20 @@ export class TokenizeCardPage {
       this.docNumber = controls.docNumber.value;
     }
     else{
-      throw 'Tarjeta no válida, revise los datos ingresados';
+      if(!controls.cardNumber.valid)
+        throw 'Número de Tarjeta no Válido';
+      else if(!controls.cardOwner.valid)
+        throw 'Nombre del Titular no Válido';
+      else if(!controls.cardCCV.valid)
+        throw 'Código de Seguridad no Válido';
+      else if(!controls.cardExpires.valid)
+        throw 'Fecha de Expiración no Válida';
+      else if(!controls.documentType.valid)
+        throw 'Ingrese un tipo de documento';
+      else if(!controls.docNumber.valid)
+        throw 'Número de Documento no Válido';
+      else
+        throw 'Tarjeta no válida, revise los datos';
     }
   }
 
