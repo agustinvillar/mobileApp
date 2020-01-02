@@ -3,7 +3,7 @@ import { LoadingProvider } from './../../providers/loading/loading';
 import { UserProvider } from './../../providers/user/user';
 import { TokenizeCardPage, Action } from '../tokenizeCard/tokenizeCard';
 import { Component } from '@angular/core';
-import { NavController, ViewController, ModalController, AlertController } from 'ionic-angular';
+import { NavController, ViewController, ModalController, AlertController, Platform } from 'ionic-angular';
 import { PaymentProvider } from "../../providers/payment/payment";
 import swal from 'sweetalert2';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
@@ -25,13 +25,15 @@ export class CardsPage {
   constructor(public nav: NavController, public viewCtrl: ViewController, public paymentProvider: PaymentProvider,
     private modalCtrl: ModalController, private userProvider: UserProvider, private loadingProvider: LoadingProvider,
     private alertCtrl: AlertController, private iab: InAppBrowser, public generalProvider: GeneralProvider,
-    public logProvider: LogProvider) {
-
+    public logProvider: LogProvider, public platform: Platform) {
     this.init();
   }
 
   init() {
     this.loadingProvider.present("Cargando...");
+    this.platform.registerBackButtonAction(() =>{
+      this.nav.pop();
+    })
     this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
       this.paymentProvider.getCards(user.email).then(cards => {
