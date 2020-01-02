@@ -24,11 +24,13 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { BookingDebt } from '../../models/bookingDebt';
 import { PayPage } from '../pay/pay';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { RUT_LENGTH } from "../../providers/constants";
 
 @Component({
   selector: 'page-closeTableCheckout',
   templateUrl: 'closeTableCheckout.html'
 })
+
 export class CloseTableCheckoutPage {
   isEditing = false;
   address: any;
@@ -51,8 +53,7 @@ export class CloseTableCheckoutPage {
   moroseDebt: MoroseDebt;
   bookingDebt: any;
   totalDebt: number;
-  debt: boolean;
-
+  debt: boolean;  
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -384,7 +385,7 @@ export class CloseTableCheckoutPage {
       cancelButtonColor: '#f14c13'
     }).then((data) => {
       if (!data.dismiss) {
-        if (data.value != "" && Number(data.value)) {
+        if (Number(data.value) && data.value.length === RUT_LENGTH) {
           this.rut = data.value;
         } else {
           Swal({
