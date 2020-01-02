@@ -194,9 +194,9 @@ export class BookingCreationPage {
         disable: true
       })
     }
+    let closedDay = this.storeProvider.checkClosedDaysAndGeneratArray(store);
     for (var i = startDay; i <= monthLength; i++) {
       let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
-      let closedDay = this.storeProvider.checkClosedDaysAndGeneratArray(store);
       if (closedDay && closedDay.length > 0) {
         for (let day of closedDay) {
           if (moment(date).day() == day) {

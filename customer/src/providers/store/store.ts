@@ -493,41 +493,20 @@ export class StoreProvider {
 
   checkClosedDaysAndGeneratArray(store) {
     let closedDaysArray = new Array<Number>();
-    if (store.closedDay && store.closedDay != "") {
-      for (let day of store.closedDay) {
-        switch (day) {
-          case "Lunes": {
-            closedDaysArray.push(1);
-            break;
-          }
-          case "Martes": {
-            closedDaysArray.push(2);
-            break;
-          }
-          case "Miercoles": {
-            closedDaysArray.push(3);
-            break;
-          }
-          case "Jueves": {
-            closedDaysArray.push(4);
-            break;
-          }
-          case "Viernes": {
-            closedDaysArray.push(5);
-            break;
-          }
-          case "Sabado": {
-            closedDaysArray.push(6);
-            break;
-          }
-          case "Domingo": {
-            closedDaysArray.push(0);
-            break;
-          }
-        }
+    if (store.daysSchedule && store.daysSchedule != "") {
+      for (let i = 0; i < store.daysSchedule.length; i++) {
+        this.evaluateAndPush(store.daysSchedule[i],closedDaysArray, i);
       }
     }
     return closedDaysArray;
+  }
+
+  evaluateAndPush(day, closedDaysArray, num) {
+    if (!day.open || day.disableBookings) {
+      num++;
+      if(num==7) num = 0;
+      closedDaysArray.push(num);
+    }
   }
   getDaysArrayPos(day) {
     let i;
