@@ -43,7 +43,7 @@ export class OfferPage {
 
   removeCoupon()
   {
-    this.viewCtrl.dismiss("quitar");
+    this.viewCtrl.dismiss();
   }
   addCupon() {
     this.platform.registerBackButtonAction(() =>{
