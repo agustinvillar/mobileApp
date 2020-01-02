@@ -125,6 +125,7 @@ import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/NotificationUserAlert';
+import { ModalbookorderPage } from '../pages/modalbookorder/modalbookorder';
 
 // AF2 Settings
 export const firebaseConfig = {
@@ -160,6 +161,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     CheckoutLandingPage,
     PayTACheckoutPage,
     CategoryPage,
+    ModalbookorderPage,
     ChatDetailPage,
     ChatsPage,
     CheckoutPage,
@@ -237,6 +239,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     MyApp,
     AboutPage,
     ModalOrderPage,
+    ModalbookorderPage,
     AboutTAPage,
     ModalqrPage,
     NetworkunavailablePage,
