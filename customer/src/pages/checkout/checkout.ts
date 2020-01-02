@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Loading, LoadingController } from 'ionic-angular';
+import { NavController, AlertController, NavParams, Loading, LoadingController, Platform } from 'ionic-angular';
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { Cart } from "../../models/cart";
 import { Store } from "../../models/store";
@@ -47,7 +47,8 @@ export class CheckoutPage {
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public tableProvider: TableProvider,
               public cartProvider:CartProvider, public storeProvider:StoreProvider, 
-              public logProvider:LogProvider, public userProvider: UserProvider, public generalProvider:GeneralProvider, public settingsProvider:SettingsProvider,public loadingCtrl: LoadingController) {
+              public logProvider:LogProvider, public userProvider: UserProvider, public generalProvider:GeneralProvider, public settingsProvider:SettingsProvider,public loadingCtrl: LoadingController,
+              public platform: Platform) {
     this.cart = navParasm.get('cart');
     this.store = navParasm.get('store');
     this.orderTotal = navParasm.get('orderTotal');
@@ -101,6 +102,9 @@ export class CheckoutPage {
   // place order button click
   buy() {
     // need to validate the address
+    this.platform.registerBackButtonAction(() =>{
+
+    })
     this.loader = this.loadingCtrl.create({
       content: 'haciendo el pedido...',
     });
@@ -114,6 +118,11 @@ export class CheckoutPage {
         buttons: ['OK']
       });
       alert.present();
+      alert.onDidDismiss(() =>{
+        this.platform.registerBackButtonAction(() =>{
+          
+        })
+      })
       return false;
     }
 
