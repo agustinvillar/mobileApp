@@ -258,7 +258,11 @@ export class TokenizeCardPage {
     let loading = this.loadingCtrl.create({
       content: 'Procesando...'
     });
-    loading.present();
+    loading.present().then(() =>{
+      this.platform.registerBackButtonAction(() =>{
+
+      });
+    });
     try {
       this.validateForm();
     } catch (error) {
@@ -267,6 +271,14 @@ export class TokenizeCardPage {
         buttons: ['OK']
       });
       loading.dismiss();
+      this.platform.registerBackButtonAction(() =>{
+        alert.dismiss();
+      });
+      alert.onDidDismiss(() =>{
+        this.platform.registerBackButtonAction(() =>{
+          this.nav.pop();
+        })
+      })
       return alert.present();
     }
     let form = document.querySelector('#pay');
@@ -287,6 +299,15 @@ export class TokenizeCardPage {
                 onClose: () => {
                   this.viewCtrl.dismiss();
                 }
+              }).then(a =>{
+                this.platform.registerBackButtonAction(() =>{
+                  this.viewCtrl.dismiss();
+                  this.viewCtrl.onDidDismiss(() =>{
+                    this.platform.registerBackButtonAction(() =>{
+                      this.nav.pop();
+                    })
+                  })
+                });
               });
             }).catch(error => {
               this.generalProvider.getServerIncremental().then(time =>{
@@ -315,6 +336,15 @@ export class TokenizeCardPage {
                 onClose: () => {
                   this.viewCtrl.dismiss();
                 }
+              }).then(a =>{
+                this.platform.registerBackButtonAction(() =>{
+                  this.viewCtrl.dismiss();
+                  this.viewCtrl.onDidDismiss(() =>{
+                    this.platform.registerBackButtonAction(() =>{
+                      this.nav.pop();
+                    })
+                  })
+                });
               });
             });
           }
