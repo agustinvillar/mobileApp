@@ -295,11 +295,7 @@ export class TableOpeningLandingPage {
     let btn = document.getElementById("btnNoConsumptionOk");
     btn.addEventListener("click", (e: Event) => {
       Swal.close();
-      if (orders) {
-        this.closeTableWithOutOrders(true);
-      } else {
-        this.closeTableWithOutOrders(false);
-      }
+      this.closeTableWithOutOrders(orders);     
     });
     let btn2 = document.getElementById("btnNoConsumptionCancel");
     btn2.addEventListener("click", (e: Event) => Swal.close());

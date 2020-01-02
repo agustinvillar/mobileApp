@@ -383,20 +383,23 @@ export class CloseTableCheckoutPage {
       cancelButtonText: 'Cancelar',
       cancelButtonColor: '#f14c13'
     }).then((data) => {
-      if (data.value != "" && Number(data.value)) {
-        this.rut = data.value;
-      } else {
-        Swal({
-          type: 'warning',
-          title: 'El RUT ingresado no es válido',
-          showCancelButton: true,
-          showConfirmButton: true,
-          reverseButtons: true,
-          cancelButtonText: 'Cancelar',
-          cancelButtonColor: '#f14c13',
-          confirmButtonColor: '#4abdac',
-          confirmButtonText: 'Continuar',
-        });
+      if (!data.dismiss) {
+        if (data.value != "" && Number(data.value)) {
+          this.rut = data.value;
+        } else {
+          Swal({
+            type: 'warning',
+            title: 'El RUT ingresado no es válido',
+            showCancelButton: false,
+            showConfirmButton: true,
+            reverseButtons: true,
+            cancelButtonColor: '#f14c13',
+            confirmButtonColor: '#4abdac',
+            confirmButtonText: 'Cerrar',
+          }).then(() => {
+            this.addRut();
+          });
+        }
       }
     });
   }

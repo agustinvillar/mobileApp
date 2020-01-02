@@ -24,12 +24,12 @@ export class CloseTablePage {
   paymentIsCredit: boolean = true;
 
   constructor(public nav: NavController, public navParasm: NavParams, public menuCtrl: MenuController) {
-              this.tableOpening = this.navParasm.get('tableOpening');
-              this.store = this.navParasm.get('store');
-              this.consumption = this.navParasm.get('consumption');
-              if (this.consumption && this.tableOpening.payMethod === 'efectivo'){
-                this.paymentIsCredit = false;
-              }
+    this.tableOpening = this.navParasm.get('tableOpening');
+    this.store = this.navParasm.get('store');
+    this.consumption = this.navParasm.get('consumption');
+    if (this.consumption && this.tableOpening.payMethod === 'efectivo'){
+      this.paymentIsCredit = false;
+    }
   }
 
   calculateTotalToPay(){
