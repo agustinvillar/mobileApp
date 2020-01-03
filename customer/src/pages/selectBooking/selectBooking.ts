@@ -164,7 +164,7 @@ export class SelectBookingPage {
     this.generalProvider.getServerTime().then(time => {
       this.generalProvider.getServerIncremental().then(incremental => {
         let now = moment(time, 'YYYY-MM-DD HH:mm');
-        let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+        let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
         let tableOpening = new TableOpening();
         tableOpening.userId = book.userId;
         tableOpening.userName = this.user.name;
