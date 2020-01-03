@@ -140,6 +140,9 @@ export class BookingCreationPage {
       this.platform.registerBackButtonAction(() => {
         myCalendar.dismiss();
       })
+    moment.locale('es-ES',{
+      monthsShort:'Ene_Feb_Mar_Abr_Mar_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
+  });
       const options: CalendarModalOptions = {
         monthFormat: 'MMM YYYY',
         weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
