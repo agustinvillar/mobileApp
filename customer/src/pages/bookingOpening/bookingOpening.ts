@@ -67,7 +67,7 @@ export class BookingOpeningPage {
       this.store = this.storeProvider.getStoreInUse();
       this.bookingsProvider.deleteBooking(this.booking.id);
       let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+      let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
       let tableOpening = new TableOpening();
       tableOpening.userId = this.userId;
       tableOpening.storeId = store.id;

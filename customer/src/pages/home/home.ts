@@ -251,7 +251,7 @@ export class HomePage {
         if (store.distanceFromUser <= 4) {
           if (this.tableOpeningFamily != null) {
             let now = moment(time, 'YYYY-MM-DD HH:mm');
-            let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+            let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
             let tableOpening = new TableOpening();
             tableOpening.userId = this.tableProvider.getUserId();
             tableOpening.storeId = store.id;
