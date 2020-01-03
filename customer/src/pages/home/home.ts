@@ -152,6 +152,7 @@ export class HomePage {
   categoriesFiltered: Array<NewCategory>;
   arrayTakeAway: any;
   navigation: number = 0;
+  arrayBookings: any;
   testingEnvironment: boolean;
 
 
@@ -1173,6 +1174,17 @@ export class HomePage {
               showConfirmButton: true,
               showCancelButton: false,
             });
+          }
+        }
+      }
+      if(this.userBookings){
+        this.arrayBookings = [];
+        for(let i=0; i<this.userBookings.length; i++){
+          let bookDate = moment(this.userBookings[i].bookingDate, 'YYYY-MM-DD HH:mm');
+          let today = moment(moment.now()).format('YYYY-MM-DD HH:mm');
+          let todayform = moment(today);
+          if(todayform.isBefore(bookDate)){
+            this.arrayBookings.push(this.userBookings[i]);
           }
         }
       }
