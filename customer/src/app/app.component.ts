@@ -261,72 +261,11 @@ export class MyApp {
         }
         settingsProvider.serverStatus();
       });
-
+    });
     events.subscribe('photo:Updated', (userphoto) => {
       this.user = userphoto
     });
-          // Log in to the service.
-client.login('google')
-    .then(function () {
-        // Create a table reference.
-        var todoItemTable = client.getTable('todoitem');
-
-        // Refresh the todoItems.
-        refreshDisplay();
-
-        // Wire up the UI Event Handler for the Add Item.
-        $('#add-item').submit(addItemHandler);
-        $('#refresh').on('click', refreshDisplay);
-
-            // Added to register for push notifications.
-        registerForPushNotifications();
-
-    }, handleError);
-    });
   }
-  // Register for push notifications. Requires that phonegap-plugin-push be installed.
-
-registerForPushNotifications() {
-  var pushRegistration = null;
-    pushRegistration = PushNotification.init({
-        android: { senderID: '713407117701' },
-        ios: { alert: 'true', badge: 'true', sound: 'true' },
-        wns: {}
-    });
-
-// Handle the registration event.
-pushRegistration.on('registration', function (data) {
-    // Get the native platform of the device.
-    var platform = device.platform;
-    // Get the handle returned during registration.
-    var handle = data.registrationId;
-    // Set the device-specific message template.
-    if (platform == 'android' || platform == 'Android') {
-        // Register for GCM notifications.
-        client.push.register('gcm', handle, {
-            mytemplate: { body: { data: { message: "{$(messageParam)}" } } }
-        });
-    } else if (device.platform === 'iOS') {
-        // Register for notifications.
-        client.push.register('apns', handle, {
-            mytemplate: { body: { aps: { alert: "{$(messageParam)}" } } }
-        });
-    } else if (device.platform === 'windows') {
-        // Register for WNS notifications.
-        client.push.register('wns', handle, {
-            myTemplate: {
-                body: '<toast><visual><binding template="ToastText01"><text id="1">$(messageParam)</text></binding></visual></toast>',
-                headers: { 'X-WNS-Type': 'wns/toast' } }
-        });
-    }
-});
-
-pushRegistration.on('notification', function (data, d2) {
-    alert('Push Received: ' + data.message);
-});
-
-pushRegistration.on('error', handleError);
-}
 
   menuClosed() {
     this.events.publish('menu:closed', '');
