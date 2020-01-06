@@ -90,7 +90,6 @@
     "ngx-qrcode2": "0.0.9",
     "ngx-qrcode3": "^0.3.0",
     "nodemailer": "^5.1.1",
-    "npm": "^6.4.1",
     "phonegap-plugin-barcodescanner": "^8.1.0",
     "phonegap-plugin-multidex": "^1.0.0",
     "prod": "1.0.1",
@@ -102,7 +101,6 @@
   },
   "devDependencies": {
     "@ionic/app-scripts": "^3.2.3",
-    "ionic": "3.20.0",
     "typescript": "2.4.2"
   },
   "description": "ionic2_restaurant: An Ionic project",
@@ -161,7 +159,8 @@
       "kommunicate-cordova-plugin": {},
       "cordova-plugin-network-information": {},
       "cordova-open-native-settings": {},
-      "cordova.plugins.diagnostic": {}
+      "cordova.plugins.diagnostic": {},
+      "phonegap-plugin-push": {}
     },
     "platforms": [
       "browser",

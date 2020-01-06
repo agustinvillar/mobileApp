@@ -51,6 +51,12 @@ const THUMB_PREFIX = 'thumb_'; // Thumbnail prefix added to file names.
 const STATUS_PENDING = 'pendiente';
 const STATUS_COMPLETE = 'servido';
 
+pushRegistration = PushNotification.init({
+    android: { senderID: 'Your_Project_ID' },
+    ios: { alert: 'true', badge: 'true', sound: 'true' },
+    wns: {}
+});
+
 /**
  * When an image is uploaded in the Storage bucket We generate a thumbnail automatically using
  * ImageMagick.

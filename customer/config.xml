@@ -177,4 +177,7 @@
     <engine name="browser" spec="5.0.4" />
     <engine name="ios" spec="4.5.5" />
     <engine name="android" spec="7.0.0" />
+    <plugin name="phonegap-plugin-push" src="https://github.com/phonegap/phonegap-plugin-push.git" version="1.7.1">
+        <variable name="SENDER_ID" value="713407117701" />
+    </plugin>
 </widget>
