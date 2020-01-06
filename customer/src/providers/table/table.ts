@@ -138,7 +138,6 @@ export class TableProvider {
         let data = JSON.parse(JSON.stringify(tableOpening));
         this.setCurrentTableOpeningFamily(null);
         this.setCurrentTableOpening(null);
-        let date = moment(tableOpening.openedAt, 'DD-MM-YYYY HH:mm');
         this.setTableFree(store, tableOpening.tableNumber);
         return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
       } catch (err) {
@@ -314,7 +313,6 @@ export class TableProvider {
     tableOpening.totalToPay = 0;
     let data;
     this.storeProvider.currentStore = store;
-    let openedAt = moment(tableOpening.openedAt, 'DD-MM-YYYY HH:mm').unix();
 
     let table = this.storeProvider.findTableInStoreById(tableOpening.tableNumber, store);
     if (table) {
@@ -343,7 +341,6 @@ export class TableProvider {
         let docRef = this.afs.collection('tableOpeningFamily').doc(tableOpeningFamily.id);
 
         tableOpeningFamily.updatedAt = incremental;
-        tableOpeningFamily.openedAtNumber = openedAt;
         this.setId(tableOpeningFamily.id);
         this.setCurrentTableOpeningFamily(tableOpeningFamily);
         let data = JSON.parse(JSON.stringify(tableOpeningFamily));
@@ -359,7 +356,6 @@ export class TableProvider {
         tableOpeningFamily.storeId = store.id;
         tableOpeningFamily.closed = false;
         tableOpeningFamily.openedAt = tableOpening.openedAt;
-        tableOpeningFamily.openedAtNumber = openedAt;
         tableOpeningFamily.hostUserId = tableOpening.userId;
         tableOpeningFamily.createdAt = incremental;
         tableOpeningFamily.updatedAt = incremental;
@@ -572,8 +568,6 @@ export class TableProvider {
                     let closedAt = moment(mom.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
                     tableFamily.closedAt = closedAt;
                     tableFamily.closed = closed;
-                    let hasWaiter = tableFamily.hasWaiter;
-                    let tableDate = moment(tableFamily.openedAt, 'DD-MM-YYYY HH:mm');
                     this.setTableFree(store, tableFamily.tableNumberId).then(res => {
                     },
                       err => {

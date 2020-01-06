@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Loading, LoadingController } from 'ionic-angular';
+import { NavController, AlertController, NavParams, Loading, LoadingController, Platform } from 'ionic-angular';
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { Cart } from "../../models/cart";
 import { Store } from "../../models/store";
@@ -43,11 +43,13 @@ export class CheckoutPage {
   extrasSeleccionados?:Array<Extra>;
   loader: Loading;
   user: User;
+  orderSwal: any;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
               public orderProvider: OrderProvider, public tableProvider: TableProvider,
               public cartProvider:CartProvider, public storeProvider:StoreProvider, 
-              public logProvider:LogProvider, public userProvider: UserProvider, public generalProvider:GeneralProvider, public settingsProvider:SettingsProvider,public loadingCtrl: LoadingController) {
+              public logProvider:LogProvider, public userProvider: UserProvider, public generalProvider:GeneralProvider, public settingsProvider:SettingsProvider,public loadingCtrl: LoadingController,
+              public platform: Platform) {
     this.cart = navParasm.get('cart');
     this.store = navParasm.get('store');
     this.orderTotal = navParasm.get('orderTotal');
@@ -101,6 +103,9 @@ export class CheckoutPage {
   // place order button click
   buy() {
     // need to validate the address
+    this.platform.registerBackButtonAction(() =>{
+
+    })
     this.loader = this.loadingCtrl.create({
       content: 'haciendo el pedido...',
     });
@@ -114,6 +119,11 @@ export class CheckoutPage {
         buttons: ['OK']
       });
       alert.present();
+      alert.onDidDismiss(() =>{
+        this.platform.registerBackButtonAction(() =>{
+          
+        })
+      })
       return false;
     }
 
@@ -175,7 +185,7 @@ export class CheckoutPage {
               this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage, this.guestComment);
               this.storeProvider.updateTableNotification(this.store, this.address).then(()=>{
                 this.loader.dismiss();
-                Swal({
+                this.orderSwal = Swal({
                   type: 'success',
                   title: 'Tu pedido fue realizado!',
                   html: '<p style="text-align: center;"><strong>Tu pedido ha sido creado y esta a la espera de confirmaci&oacute;n del restaurante!</strong></p>'+
@@ -186,8 +196,9 @@ export class CheckoutPage {
                   confirmButtonText: 'OK',
                 }).then((result) => {
                    this.cartProvider.emptyCart();
-                  this.nav.push(TableOpeningLandingPage, {store: this.store, tableOpening: this.tableOpening});
-                  // this.nav.setRoot(CheckoutLandingPage, {cart: this.cart, store: this.store, tableOpening: this.tableOpening});
+                   if(!this.tableOpening.closed){
+                    this.nav.push(TableOpeningLandingPage, {store: this.store, tableOpening: this.tableOpening});
+                   }
                 });
               })
             }catch (err){
@@ -235,6 +246,12 @@ export class CheckoutPage {
     }
   
   }
+ionViewWillLeave(){
+  this.loader = null;
+  this.orderSwal = null;
+  this.tableOpening.closed = true;
+}
+
 
   seleccioneExtras(){
     this.extrasTotal = 0;
