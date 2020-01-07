@@ -1,7 +1,8 @@
 {
   "name": "menoo",
   "integrations": {
-    "cordova": {}
+    "cordova": {},
+    "capacitor": {}
   },
   "type": "ionic-angular",
   "id": "84dd66c3"

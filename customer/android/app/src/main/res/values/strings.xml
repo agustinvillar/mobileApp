@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Menoo</string>
+    <string name="title_activity_main">Menoo</string>
+    <string name="package_name">com.menoo.menoo</string>
+    <string name="custom_url_scheme">com.menoo.menoo</string>
+</resources>

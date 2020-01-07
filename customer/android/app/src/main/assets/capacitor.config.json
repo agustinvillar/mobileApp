@@ -1,0 +1,29 @@
+{
+  "appId": "com.menoo.menoo",
+  "appName": "Menoo",
+  "bundledWebRuntime": false,
+  "npmClient": "npm",
+  "webDir": "www",
+  "cordova": {
+    "preferences": {
+      "Orientation": "portrait",
+      "ScrollEnabled": "false",
+      "android-minSdkVersion": "19",
+      "BackupWebStorage": "none",
+      "SplashMaintainAspectRatio": "true",
+      "ShowSplashScreenSpinner": "true",
+      "SplashScreenSpinnerColor": "#ff5809",
+      "SplashScreen": "screen",
+      "AutoHideSplashScreen": "false",
+      "FadeSplashScreen": "false",
+      "SplashScreenDelay": "0",
+      "SplashShowOnlyFirstTime": "false",
+      "ShowSplashScreen": "true",
+      "SplashScreenWidth": "230",
+      "SplashScreenHeight": "230",
+      "webviewbounce": "false",
+      "UIWebViewBounce": "false",
+      "DisallowOverscroll": "true"
+    }
+  }
+}
