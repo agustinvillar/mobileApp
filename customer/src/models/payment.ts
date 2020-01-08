@@ -16,7 +16,12 @@ export class Payment {
   paymentDate?: string;
   mailSended?: boolean;
   type?: string;
-  bookingId?:string;
+  bookingId?: string;
+  expirationMonth?: number;
+  expirationYear?: number;
+  firstSixDigits?: string;
+  lastFourDigits?: string;
+  paymentType?: string;
 
   constructor() {
   }

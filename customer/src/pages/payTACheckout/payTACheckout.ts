@@ -150,7 +150,7 @@ export class PayTACheckoutPage {
           this.cartProvider.emptyCart();
         })
         .then((res) => {
-          (this.paymentProvider.addTA(this.user, this.takeAwayOpening));
+          (this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId));
         })
         .then(res => {
           if (paymentId) {
