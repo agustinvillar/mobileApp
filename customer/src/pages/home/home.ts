@@ -513,7 +513,7 @@ export class HomePage {
       case ViewTypes.BOOKING: {
         this.pageTitle = "Reservar"
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && !store.disableBookings && store.bookingQty && store.bookingQty > 0);
+          return (store.isResto && !store.disableBookings);
         });
         break;
       }

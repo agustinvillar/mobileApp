@@ -223,7 +223,7 @@ export class BookingCreationPage {
       if (store.customDates) {
         for (let day of store.customDates) {
           if (day.date == moment(date).format("YYYY-MM-DD")) {
-            if (day.state) {
+            if (!day.state) {
               this._daysConfig = this._daysConfig.filter(d => {
                 return moment(d.date).format('YYYY-MM-DD') != day.date;
               });
