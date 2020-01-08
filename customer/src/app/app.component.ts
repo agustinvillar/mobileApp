@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController, Menu, Nav } from 'ionic-angular';
+import { FcmProvider } from '../providers/fcm/fcm';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -16,6 +17,8 @@ declare let swal: any;
 // import provider
 import { UserProvider } from "../providers/user/user";
 import { BehaviorSubject, Subscription } from "rxjs/Rx";
+import { Subject } from 'rxjs/Subject';
+import { tap } from 'rxjs/operators';
 import { MessagingProvider } from "../providers/messagingProvider";
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
 
@@ -143,7 +146,7 @@ export class MyApp {
     public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider,
     public storeProvider: StoreProvider, private geolocation: Geolocation,
     public modalCtrl: ModalController, public diagnostic: Diagnostic,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider) {
+    public logProvider: LogProvider, public generalProvider: GeneralProvider, public fcm: FcmProvider) {
     platform.ready().then(() => {
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
@@ -161,6 +164,7 @@ export class MyApp {
           this.userProvider.initProviders(authData);
           this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
             if (user) {
+              fcm.getToken(authData.uid);
               // set current user
               this.settingsProvider.setTestingEnvironment(user.testingUser);
               this.events.publish("gotTestingQuestion");
