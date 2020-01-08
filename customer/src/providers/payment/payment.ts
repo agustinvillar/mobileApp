@@ -49,8 +49,8 @@ export class PaymentProvider {
       let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
       let topening = JSON.parse(JSON.stringify(tableOpening));
 
-      this.getPaymentInfo(paymentId).then(payment => {
-        this.afs.collection<Payment>('payments').add({
+      this.getPaymentInfo(paymentId).then(pay => {
+        let payment = {
           userId: this.userId,
           user: user,
           tableOpening: topening,
@@ -60,13 +60,16 @@ export class PaymentProvider {
           paymentDate: createdAt,
           rut: rut,
           type: "tableOpening",
-          payMethod: payment.PaymentMethod,
-          paymentType: payment.PaymentType,
-          expirationMonth: payment.Card.ExpirationMonth,
-          expirationYear: payment.Card.ExpirationYear,
-          firstSixDigits: payment.Card.FirstSixDigits,
-          lastFourDigits: payment.Card.LastFourDigits
-        }).catch(err => { throw err; });
+          payMethod: pay.PaymentMethod,
+          paymentType: pay.PaymentType,
+        };
+        if (pay.Card) {
+          pay.expirationMonth = pay.Card.ExpirationMonth
+          pay.expirationYear = pay.Card.ExpirationYear
+          pay.firstSixDigits = pay.Card.FirstSixDigits
+          pay.lastFourDigits = pay.Card.LastFourDigits
+        }
+        this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
       }).catch(err => {
         this.generalProvider.getServerIncremental().then(time => {
           let errors = {
