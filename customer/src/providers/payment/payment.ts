@@ -50,7 +50,7 @@ export class PaymentProvider {
       let topening = JSON.parse(JSON.stringify(tableOpening));
 
       this.getPaymentInfo(paymentId).then(pay => {
-        let payment = {
+        let payment : Payment = {
           userId: this.userId,
           user: user,
           tableOpening: topening,
@@ -64,10 +64,10 @@ export class PaymentProvider {
           paymentType: pay.PaymentType,
         };
         if (pay.Card) {
-          pay.expirationMonth = pay.Card.ExpirationMonth
-          pay.expirationYear = pay.Card.ExpirationYear
-          pay.firstSixDigits = pay.Card.FirstSixDigits
-          pay.lastFourDigits = pay.Card.LastFourDigits
+          payment.expirationMonth = pay.Card.ExpirationMonth
+          payment.expirationYear = pay.Card.ExpirationYear
+          payment.firstSixDigits = pay.Card.FirstSixDigits
+          payment.lastFourDigits = pay.Card.LastFourDigits
         }
         this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
       }).catch(err => {
