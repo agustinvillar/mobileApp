@@ -178,7 +178,7 @@ Ionic pages and navigation.
 <div class="divblanco common-bg" *ngIf="navigation==0 && arrayBookings && arrayBookings.length >0">
   <div *ngIf="arrayBookings.length > 1">
   <ion-scroll class="otherscroll" scrollX>
-  <ion-card class="takeAway" *ngFor="let book of arrayBookings">
+  <ion-card class="takeAway" *ngFor="let book of userBookings" (click)="viewBookingOrder(book)">
     <ion-card-header>
       <ion-card-title class="tatitulo" style="background-color: transparent; border: 1px solid orangered; color: orangered">Reserva para {{book.guestQuantity}}</ion-card-title>
       <hr class="common-bg">
@@ -194,6 +194,7 @@ Ionic pages and navigation.
     <ion-scroll class="otherscroll" scrollX>
         <ion-grid style="height: 100%; margin-bottom: 50px;">
             <ion-row justify-content-center align-items-center>
+    <ion-card class="takeAway2" *ngFor="let book of userBookings" (click)="viewBookingOrder(book)"></ion-card>
     <ion-card class="takeAway2" *ngFor="let book of arrayBookings">
       <ion-card-header>
         <ion-card-title class="tatitulo" style="background-color: transparent; border: 1px solid orangered; color: orangered">Reserva para {{book.guestQuantity}}</ion-card-title>

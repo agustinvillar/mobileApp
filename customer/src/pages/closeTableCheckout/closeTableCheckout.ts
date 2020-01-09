@@ -118,7 +118,7 @@ export class CloseTableCheckoutPage {
   }
 
   payWithCash() {
-    this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1)
+    this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1, this.propinaCalcuada)
       .then(paymentId => {
         this.closeTableAndGoHome(paymentId);
       }).catch(error => {
@@ -148,7 +148,8 @@ export class CloseTableCheckoutPage {
       {
         amount: this.totalToPayWithPropina,
         type: 1, //TableOpening
-        store: this.store
+        store: this.store,
+        service : this.propinaCalcuada
       });
 
     modal.onDidDismiss(data => {
@@ -427,8 +428,8 @@ export class CloseTableCheckoutPage {
     }
     if (this.payMethod == 'EFECTIVO') {
       this.loading.present('Cerrando mesa ...');
-      this.paymentProvider.payWithCash(this.user.email, this.moroseDebt.totalToPay, this.store.id, 2) //2 is debt
-        .then(() => {
+      this.paymentProvider.payWithCash(this.user.email, this.moroseDebt.totalToPay, this.store.id, 2, this.propinaCalcuada) //2 is debt
+        .then(paymentId => {
           this.solveDebt();
         }).catch(error => {
           this.generalProvider.getServerIncremental().then(time => {

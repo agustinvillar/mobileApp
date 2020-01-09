@@ -154,8 +154,8 @@ export class PayTACheckoutPage {
         })
         .then(res => {
           if (paymentId) {
-            this.paymentProvider.updateFirebaseIdPayment(this.takeAwayOpening.id, paymentId).then(response => {
-              console.log(response);
+            const firebaseId = this.isBooking ? this.bookingId : this.takeAwayOpening.id
+            this.paymentProvider.updateFirebaseIdPayment(firebaseId, paymentId).then(response => {
             }).catch(error => {
               this.generalProvider.getServerIncremental().then(time => {
                 let errors = {

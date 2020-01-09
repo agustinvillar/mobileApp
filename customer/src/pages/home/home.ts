@@ -38,6 +38,7 @@ import { ModalqrPage } from '../modalqr/modalqr';
 import { LandingPage } from '../landing/landing';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { ModalbookorderPage } from '../modalbookorder/modalbookorder';
 
 @Component({
   selector: 'page-home',
@@ -1204,8 +1205,13 @@ export class HomePage {
     let modal = this.modalCtrl.create(ModalOrderPage, { order: order }, { cssClass: 'orderModal' });
     modal.present();
   }
+  viewBookingOrder(book){
+    let modal = this.modalCtrl.create(ModalbookorderPage, { booking: book}, {cssClass: 'orderModal' });
+    modal.present();
+  }
 
   addOrderBook(book) {
+    event.stopPropagation();
     let subs = this.storeProvider.get(book.store.id).subscribe(store => {
       subs.unsubscribe();
       this.nav.push(CategoriesPage, { store: store, isTakeAway: true, isBooking: true, bookingRef: book.id });
