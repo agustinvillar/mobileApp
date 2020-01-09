@@ -201,7 +201,6 @@ export class CloseTableCheckoutPage {
               });
               this.generalProvider.sendErrorViaEmail(errors);
             });
-            this.loading.dismiss();
           });
         }
       })

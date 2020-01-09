@@ -51,6 +51,9 @@ const THUMB_PREFIX = 'thumb_'; // Thumbnail prefix added to file names.
 const STATUS_PENDING = 'pendiente';
 const STATUS_COMPLETE = 'servido';
 
+const CREDIT_CARD = 'Tarjeta de Crédito';
+const CASH = 'Efectivo';
+
 /**
  * When an image is uploaded in the Storage bucket We generate a thumbnail automatically using
  * ImageMagick.
@@ -381,10 +384,9 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
   // });
 
 
-exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').onCreate(function (event) {
+exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').onCreate(function (event) {  
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();
-  const payMethod = original.payMethod;
   //check if it's a tableOpening or a TakeAwayOpening
   var taOrTo = "";
   if(original.tableOpening!=undefined){
@@ -401,7 +403,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const logoLink = "https://www.menoo.com.uy/"
   const color ="#ff5809";
   var header = `¡${displayName}, gracias por utilizar Menoo!`;
-  var detail = `Aqui esta la factura generada por la orden en: ${restaurant} el ${time}`;
+  var detail = `Aquí está el recibo generado por la orden en: ${restaurant} el ${time}`;
   var tableCol1 =  ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
   var tableCol12 =  ` <tr> <td left="5px" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 24px;">`;
   var tableCol2 = `</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
@@ -482,17 +484,16 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
         body+=  tableCol1 +`servicio:`+tableCol2+` $U`+original.tableOpening.propina+`</td></tr>`;
     }
     body+=`<hr color="#C8C1BF" align="left" width="100%" size="2">`+ tableCol1 +` <b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U`+taOrTo.totalToPay+`</b></span></td></tr>`;
-    var payMethodText = "";
-    if(payMethod == "credito"){
-      payMethodText = "Total pagado con tarjeta de crédito";
-    }else if(payMethod == "debito"){
-      payMethodText = "Total pagado con tarjeta de débito";
-    }else if(payMethod == "efectivo"){
-      payMethodText = "Total pagado en efectivo";
+    
+    var payMethodText;
+    if (original.paymentType === CASH) {
+      payMethodText = original.paymentType;
+    } else if (original.paymentType === CREDIT_CARD) {
+      payMethodText = original.payMethod.toUpperCase() + " terminada en " + original.lastFourDigits;  
     }
-    if(payMethodText!=""){
-      body+=`</table></div></td></tr><tr><td align="left" bgcolor="#ffffff" style="padding: 10%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 3%;"><table border="0" cellpadding="0" cellspacing="0" width="100%">`;
-      body+=tableCol1 +"<b>"+payMethodText+tableCol2+`</b><span style="color:#F55330;"><b> $U`+original.totalToPay+`</b></span></td></tr>`;
+    
+    if (payMethodText) {
+      body+=tableCol1 +`Método de pago:`+ tableCol2 +`<span>`+payMethodText+`</span></td></tr>`;
     }
 
     const mailOptions = {
@@ -511,4 +512,3 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   }
   return null;
 });
-
