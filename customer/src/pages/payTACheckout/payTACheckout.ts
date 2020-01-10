@@ -49,6 +49,7 @@ export class PayTACheckoutPage {
   bookingId: number;
   bookingDate: string;
   hourTakeAway: string;
+  bookingRef : any;
 
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
@@ -69,6 +70,7 @@ export class PayTACheckoutPage {
     this.calculateTotalToPay();
     this.isBooking = this.navParams.get('isBooking');
     this.bookingProvider.getBookingNumber(this.navParams.get('bookingRef')).then(e => this.bookingId = e);
+    this.bookingRef = this.navParams.get('bookingRef');
     if (this.takeAwayOpening.extras) {
       for (let extra of this.takeAwayOpening.extras) {
         this.totalToPay += Number(extra.price);
@@ -154,7 +156,7 @@ export class PayTACheckoutPage {
         })
         .then(res => {
           if (paymentId) {
-            const firebaseId = this.isBooking ? this.bookingId : this.takeAwayOpening.id
+            const firebaseId = this.isBooking ? this.bookingRef : this.takeAwayOpening.id
             this.paymentProvider.updateFirebaseIdPayment(firebaseId, paymentId).then(response => {
             }).catch(error => {
               this.generalProvider.getServerIncremental().then(time => {
