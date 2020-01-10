@@ -495,37 +495,6 @@ export class MyApp {
   }
 
 
-  pushsetup() {
-    const options: PushOptions = {
-      android: {
-        senderID: 'here you SENDER IR from FCM'
-      },
-      ios: {
-        alert: 'true',
-        badge: true,
-        sound: 'false'
-      },
-      windows: {}
-    };
-
-    const pushObject: PushObject = this.push.init(options);
-
-    pushObject.on('notification').subscribe((notification: any) => {
-      if (notification.additionalData.foreground) {
-        let youralert = this.alertCtrl.create({
-          title: 'New Push notification',
-          message: notification.message
-        });
-        youralert.present();
-      }
-    });
-
-    pushObject.on('registration').subscribe((registration: any) => {
-      //do whatever you want with the registration ID
-    });
-
-    pushObject.on('error').subscribe(error => alert('Error with Push plugin' + error));
-  }
 
 
   openPage(page) {
