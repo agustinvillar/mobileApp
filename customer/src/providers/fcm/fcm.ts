@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { Firebase } from '@ionic-native/firebase';
 import { Platform } from 'ionic-angular';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { UserProvider } from '../user/user';
@@ -9,7 +8,6 @@ import { UserProvider } from '../user/user';
 export class FcmProvider {
 
   constructor(
-    public firebaseNative: Firebase,
     public afs: AngularFirestore,
     private platform: Platform,
     private userProvider: UserProvider
@@ -19,12 +17,12 @@ export class FcmProvider {
     let token;
 
     if (this.platform.is('android')) {
-      token = await this.firebaseNative.getToken()
+      token = await (<any>window).FirebasePlugin.getToken()
     } 
   
     if (this.platform.is('ios')) {
-      token = await this.firebaseNative.getToken();
-      await this.firebaseNative.grantPermission();
+      token = await (<any>window).FirebasePlugin.getToken();
+      await (<any>window).FirebasePlugingrantPermission();
     } 
     
     return this.saveTokenToFirestore(token, userId)

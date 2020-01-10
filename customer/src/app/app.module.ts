@@ -14,7 +14,6 @@ import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Diagnostic } from 'ionic-native';
 import { Geolocation } from '@ionic-native/geolocation';
-import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -44,7 +43,6 @@ import { TakeAwayOpeningProvider } from '../providers/takeAway/takeAway';
 import { OrderProvider } from '../providers/order/order';
 import { BookingProvider } from '../providers/booking/booking';
 import { TableProvider } from "../providers/table/table";
-import { MessagingProvider } from "../providers/messagingProvider";
 import { StoreProvider } from '../providers/store/store';
 import { CartProvider } from '../providers/cart/cart';
 import { UserProvider } from '../providers/user/user';
@@ -315,7 +313,6 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     BookingProvider,
     OfferCuponProvider,
     TableProvider,
-    MessagingProvider,
     StoreProvider,
     CartProvider,
     TakeAwayOpeningProvider,
@@ -331,7 +328,6 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     WheelSelector,
     Push,
     BarcodeScanner,
-    Firebase,
     SettingsProvider,
     ApiStoreProvider,
     LogProvider,
