@@ -11,33 +11,35 @@ export class FcmProvider {
     public afs: AngularFirestore,
     private platform: Platform,
     private userProvider: UserProvider
-  ) {}
+  ) { }
 
-  async getToken(userId) { 
+  async getToken(userId) {
     let token;
 
     if (this.platform.is('android')) {
       token = await (<any>window).FirebasePlugin.getToken()
-    } 
-  
+      return this.saveTokenToFirestore(token, userId)
+    }
+
     if (this.platform.is('ios')) {
-      token = await (<any>window).FirebasePlugin.getToken();
-      await (<any>window).FirebasePlugingrantPermission();
-    } 
-    
-    return this.saveTokenToFirestore(token, userId)
+      await (<any>window).FirebasePlugin.grantPermission();
+      await (<any>window).FirebasePlugin.getToken((token) => {
+        return this.saveTokenToFirestore(token, userId)
+      }, function(error) {
+        console.error(error);
+      });
+    }
   }
 
   private saveTokenToFirestore(token, userId) {
     if (!token) return;
 
     const devicesRef = this.afs.collection('devices')
-  
-    const docData = { 
+
+    const docData = {
       token,
       userId: userId,
     }
-  
     return devicesRef.doc(token).set(docData)
   }
 }
