@@ -4,7 +4,6 @@ import { FcmProvider } from '../providers/fcm/fcm';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
-import { Firebase } from '@ionic-native/firebase';
 import { mobiscroll } from '@mobiscroll/angular';
 import { Storage } from '@ionic/storage';
 import { timer } from 'rxjs/observable/timer';
@@ -19,7 +18,6 @@ import { UserProvider } from "../providers/user/user";
 import { BehaviorSubject, Subscription } from "rxjs/Rx";
 import { Subject } from 'rxjs/Subject';
 import { tap } from 'rxjs/operators';
-import { MessagingProvider } from "../providers/messagingProvider";
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
 
 // import pages
@@ -140,9 +138,9 @@ export class MyApp {
 
   constructor(public platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public alertCtrl: AlertController,
     public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
-    public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase, private network: Network,
+    public notificationProvider: NotificationProvider, public push: Push, private network: Network,
 
-    public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
+    public toastCtrl: ToastController, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider,
     public storeProvider: StoreProvider, private geolocation: Geolocation,
     public modalCtrl: ModalController, public diagnostic: Diagnostic,
@@ -181,27 +179,6 @@ export class MyApp {
               this.userProvider.setCurrentUser(user);
 
               this.menuCtrl.swipeEnable(!user.morose);
-              try {
-                this.msgService.initializeFirebase(user.id);
-              } catch (error) {
-                this.generalProvider.getServerIncremental().then(time => {
-                  let errors = {
-                    error: error,
-                    date: time,
-                    userId: user.email,
-                    page: "App Component",
-                    function: "constructor L189",
-                    module: "mobileApp"
-                  }
-                  this.logProvider.addError(
-                    errors
-                  )
-                  this.generalProvider.logErrors(errors).then(res => {
-                    return true;
-                  });
-                  this.generalProvider.sendErrorViaEmail(errors);
-                });
-              }
               if (this.userProvider.isMailVerified()) {
                 if (this.firstLoad) {
                   this.userProvider.registerCurrentSession();
@@ -491,9 +468,7 @@ export class MyApp {
         this.connected.next(true);
 
       });
-      this.network.onchange().subscribe((val) => {
-        // console.log("Network onchange", val);
-      });
+      
       this.network.onDisconnect().subscribe((val) => {
         this.connected.next(false);
         this.nav.setRoot(NetworkunavailablePage);
@@ -516,94 +491,8 @@ export class MyApp {
       Swal.close();
     });
   }
-  initializeFirebase() {
-    if (!this.platform.is("core")) {
-      this.firebase.subscribe("all");
-      this.platform.is('android') ? this.initializeFirebaseAndroid() : this.initializeFirebaseIOS();
-    }
-  }
 
-  initializeFirebaseAndroid() {
-    this.firebase.getToken().then(token => { });
-    this.firebase.onTokenRefresh().subscribe(token => { })
-    this.subscribeToPushNotifications();
-  }
 
-  initializeFirebaseIOS() {
-    this.firebase.grantPermission()
-      .then(() => {
-        this.firebase.getToken().then(token => { });
-        this.firebase.onTokenRefresh().subscribe(token => { })
-        this.subscribeToPushNotifications();
-      })
-      .catch((error) => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: error,
-            date: time,
-            userId: this.user.email,
-            page: "App Component",
-            function: "initializeFirebaseIOS",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
-      });
-  }
-
-  subscribeToPushNotifications() {
-    this.firebase.onNotificationOpen().subscribe((response) => {
-      if (response.tap) {
-        //Received while app in background (this should be the callback when a system notification is tapped)
-        //This is empty for our app since we just needed the notification to open the app
-      } else {
-        //received while app in foreground (show a toast)
-        let toast = this.toastCtrl.create({
-          message: response.body,
-          duration: 3000
-        });
-        toast.present();
-      }
-    });
-  }
-
-  pushsetup() {
-    const options: PushOptions = {
-      android: {
-        senderID: 'here you SENDER IR from FCM'
-      },
-      ios: {
-        alert: 'true',
-        badge: true,
-        sound: 'false'
-      },
-      windows: {}
-    };
-
-    const pushObject: PushObject = this.push.init(options);
-
-    pushObject.on('notification').subscribe((notification: any) => {
-      if (notification.additionalData.foreground) {
-        let youralert = this.alertCtrl.create({
-          title: 'New Push notification',
-          message: notification.message
-        });
-        youralert.present();
-      }
-    });
-
-    pushObject.on('registration').subscribe((registration: any) => {
-      //do whatever you want with the registration ID
-    });
-
-    pushObject.on('error').subscribe(error => alert('Error with Push plugin' + error));
-  }
 
 
   openPage(page) {
