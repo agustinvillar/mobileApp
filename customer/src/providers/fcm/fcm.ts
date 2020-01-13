@@ -15,12 +15,10 @@ export class FcmProvider {
 
   async getToken(userId) {
     let token;
-
     if (this.platform.is('android')) {
       token = await (<any>window).FirebasePlugin.getToken()
       return this.saveTokenToFirestore(token, userId)
     }
-
     if (this.platform.is('ios')) {
       await (<any>window).FirebasePlugin.grantPermission();
       await (<any>window).FirebasePlugin.getToken((token) => {
