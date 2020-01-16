@@ -5,7 +5,7 @@ import { User } from "../../models/user";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { LogProvider } from '../log/log';
 import { GeneralProvider } from '../API/general/general';
 import { API_URL } from '../../app/app.module';
@@ -39,7 +39,7 @@ export class PaymentProvider {
   }
 
 
-  add(user: User, tableOpening: TableOpening, rut: string, debt: number) {
+  add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number) {
     let tot = tableOpening.totalToPay;
     if (debt) {
       tot = debt;
@@ -48,111 +48,123 @@ export class PaymentProvider {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
       let topening = JSON.parse(JSON.stringify(tableOpening));
-      this.afs.collection<Payment>('payments').add({
-        userId: this.userId,
-        user: user,
-        tableOpening: topening,
-        mailSended: false,
-        status: "Confirmed",
-        totalToPay: tot,
-        payMethod: tableOpening.payMethod,
-        paymentDate: createdAt,
-        rut: rut,
-        type: "tableOpening"
-      })
-        .catch((err) => {
-          this.generalProvider.getServerIncremental().then(time => {
-            let errors = {
-              error: err,
-              date: time,
-              userId: this.user.email,
-              page: "PaymentProvider",
-              function: "add L58",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(
-              errors
-            )
-            this.generalProvider.logErrors(errors).then(res => {
-              return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
-          });
+
+      this.getPaymentInfo(paymentId).then(pay => {
+        let payment : Payment = {
+          userId: this.userId,
+          user: user,
+          tableOpening: topening,
+          mailSended: false,
+          status: "Confirmed",
+          totalToPay: tot,
+          paymentDate: createdAt,
+          rut: rut,
+          type: "tableOpening",
+          payMethod: pay.PaymentMethod,
+          paymentType: pay.PaymentType,
+        };
+        if (pay.Card) {
+          payment.expirationMonth = pay.Card.ExpirationMonth
+          payment.expirationYear = pay.Card.ExpirationYear
+          payment.firstSixDigits = pay.Card.FirstSixDigits
+          payment.lastFourDigits = pay.Card.LastFourDigits
+        }
+        this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
+      }).catch(err => {
+        this.generalProvider.getServerIncremental().then(time => {
+          let errors = {
+            error: err,
+            date: time,
+            userId: this.user.email,
+            page: "PaymentProvider",
+            function: "add L58",
+            module: "mobileApp"
+          }
+          this.logProvider.addError(errors)
+          this.generalProvider.logErrors(errors).then(res => { return true; });
+          this.generalProvider.sendErrorViaEmail(errors);
         });
+      });
     });
   }
 
-  addBookingDebt(user: User, debt: number, payMethod) {
+  addBookingDebt(user: User, debt: number, payMethod, paymentId: number) {
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-      this.afs.collection<Payment>('payments').add({
-        userId: this.userId,
-        user: user,
-        mailSended: false,
-        status: "Confirmed",
-        totalToPay: debt,
-        payMethod: payMethod,
-        paymentDate: createdAt,
-        type: "bookingDebt"
-      })
-        .catch((err) => {
-          this.generalProvider.getServerIncremental().then(time => {
-            let errors = {
-              error: err,
-              date: time,
-              userId: this.user.email,
-              page: "PaymentProvider",
-              function: "addBookingDebt L97",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(
-              errors
-            )
-            this.generalProvider.logErrors(errors).then(res => {
-              return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
-          });
+
+      this.getPaymentInfo(paymentId).then(payment => {
+        this.afs.collection<Payment>('payments').add({
+          userId: this.userId,
+          user: user,
+          mailSended: false,
+          status: "Confirmed",
+          totalToPay: debt,
+          paymentDate: createdAt,
+          type: "bookingDebt",
+          payMethod: payment.PaymentMethod,
+          paymentType: payment.PaymentType,
+          expirationMonth: payment.Card.ExpirationMonth,
+          expirationYear: payment.Card.ExpirationYear,
+          firstSixDigits: payment.Card.FirstSixDigits,
+          lastFourDigits: payment.Card.LastFourDigits
+        }).catch((err) => { throw err; });
+      }).catch(err => {
+        this.generalProvider.getServerIncremental().then(time => {
+          let errors = {
+            error: err,
+            date: time,
+            userId: this.user.email,
+            page: "PaymentProvider",
+            function: "addBookingDebt L97",
+            module: "mobileApp"
+          }
+          this.logProvider.addError(errors)
+          this.generalProvider.logErrors(errors).then(res => { return true; });
+          this.generalProvider.sendErrorViaEmail(errors);
         });
+      });
     });
   }
 
-  addTA(user: User, taOpening: TakeAwayOpening) {
+  addTA(user: User, taOpening: TakeAwayOpening, paymentId: number) {
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
       let topening = JSON.parse(JSON.stringify(taOpening));
-      this.afs.collection<Payment>('payments').add({
-        userId: this.userId,
-        user: user,
-        taOpening: topening,
-        mailSended: false,
-        status: "Confirmed",
-        totalToPay: taOpening.totalToPay,
-        payMethod: taOpening.payMethod,
-        paymentDate: createdAt,
-        type: "takeAway"
-      })
-        .catch((err) => {
-          this.generalProvider.getServerIncremental().then(time => {
-            let errors = {
-              error: err,
-              date: time,
-              userId: this.user.email,
-              page: "PaymentProvider",
-              function: "addTA L137",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(
-              errors
-            )
-            this.generalProvider.logErrors(errors).then(res => {
-              return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
-          });
+
+      this.getPaymentInfo(paymentId).then(payment => {
+        this.afs.collection<Payment>('payments').add({
+          userId: this.userId,
+          user: user,
+          taOpening: topening,
+          mailSended: false,
+          status: "Confirmed",
+          totalToPay: taOpening.totalToPay,
+          paymentDate: createdAt,
+          type: "takeAway",
+          payMethod: payment.PaymentMethod,
+          paymentType: payment.PaymentType,
+          expirationMonth: payment.Card.ExpirationMonth,
+          expirationYear: payment.Card.ExpirationYear,
+          firstSixDigits: payment.Card.FirstSixDigits,
+          lastFourDigits: payment.Card.LastFourDigits
+        }).catch(error => { throw error; })
+      }).catch((err) => {
+        this.generalProvider.getServerIncremental().then(time => {
+          let errors = {
+            error: err,
+            date: time,
+            userId: this.user.email,
+            page: "PaymentProvider",
+            function: "addTA L137",
+            module: "mobileApp"
+          }
+          this.logProvider.addError(errors)
+          this.generalProvider.logErrors(errors).then(res => { return true; });
+          this.generalProvider.sendErrorViaEmail(errors);
         });
+      });
     });
   }
 
@@ -263,11 +275,9 @@ export class PaymentProvider {
       StoreId: storeId,
       Tipo: tipo,
       IsCreditCard: false,
-      Propina : propina
+      Propina: propina
     };
-    const options = {
-      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-    };
+    const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
     return this.http.post(url, body, options).toPromise();
   }
   payDebtWithCash(debt) {
@@ -283,8 +293,16 @@ export class PaymentProvider {
     // const options = {
     //   headers: new HttpHeaders({ 'Content-Type': 'application/json' })
     // };
-    return new Promise((resolve)=>{
-      resolve();
+    return new Promise<number>((resolve, reject) => {
+      reject();
     });
+  }
+
+  getPaymentInfo(paymentId: number) {
+    const url = API_URL + 'api/Payments/GetPaymentFromMercadoPago';
+    return this.http.get(url, {
+      params: new HttpParams().append('paymentId', paymentId + ''),
+      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+    }).toPromise<any>();
   }
 }
