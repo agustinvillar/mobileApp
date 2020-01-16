@@ -20,9 +20,7 @@ import { MoroseDebt } from '../../models/moroseDebt';
 import { StoreProvider } from '../../providers/store/store';
 import { OrderProvider } from '../../providers/order/order';
 import { LogProvider } from '../../providers/log/log';
-declare let swal: any;
 import { BookingProvider } from '../../providers/booking/booking';
-import { BookingDebt } from '../../models/bookingDebt';
 import { PayPage } from '../pay/pay';
 import { GeneralProvider } from '../../providers/API/general/general';
 
@@ -181,7 +179,7 @@ export class CloseTableCheckoutPage {
       })
       .then(() => {
         if (paymentId) {
-          this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(response => {
+          this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(() => {
             this.loading.dismiss();
           }).catch(error => {
             this.generalProvider.getServerIncremental().then(time => {
@@ -262,7 +260,7 @@ export class CloseTableCheckoutPage {
     this.totalToPayWithPropina = this.totalToPay + auxNumb + this.extrasTotal;
   }
 
-  closeTable() {
+  closeTable() {    
     this.segmentChanged();
     if (this.propina.length == 0 || this.propina == undefined) {
       // show alert
@@ -276,6 +274,7 @@ export class CloseTableCheckoutPage {
         confirmButtonText: 'OK',
         confirmButtonColor: '#f14c13',
       });
+      this.loading.dismiss();
       return false;
     }
     if (this.payMethod == undefined || this.payMethod.length == 0) {
@@ -290,6 +289,7 @@ export class CloseTableCheckoutPage {
         confirmButtonText: 'OK',
         confirmButtonColor: '#f14c13',
       });
+      this.loading.dismiss();
       return false;
     }
     else {
@@ -313,6 +313,7 @@ export class CloseTableCheckoutPage {
     this.tableOpening.storeLogoImage = this.store.logoImage;
 
     if (this.payMethod == "EFECTIVO") {
+      this.loading.present('Cerrando mesa ...');
       this.payWithCash();
     }
     else if (this.payMethod == 'TARJETA') {
@@ -406,7 +407,7 @@ export class CloseTableCheckoutPage {
     });
   }
 
-  payDebt() {
+  payDebt() {    
     if (this.payMethod == undefined || this.payMethod.length == 0) {
       // show alert
       Swal({
@@ -419,13 +420,14 @@ export class CloseTableCheckoutPage {
         confirmButtonText: 'OK',
         confirmButtonColor: '#f14c13',
       });
+      this.loading.dismiss();
       return false;
     }
     else {
       this.tableOpening.payMethod = this.payMethod;
     }
     if (this.payMethod == 'EFECTIVO') {
-
+      this.loading.present('Cerrando mesa ...');
       this.paymentProvider.payWithCash(this.user.email, this.moroseDebt.totalToPay, this.store.id, 2, this.propinaCalcuada) //2 is debt
         .then(paymentId => {
           this.solveDebt();
@@ -467,6 +469,7 @@ export class CloseTableCheckoutPage {
           });
           this.solveDebt();
         } else {
+          this.loading.dismiss();
           Swal("Ups!", "No se ha podido realizar el pago", "error");
         }
       });
@@ -483,6 +486,7 @@ export class CloseTableCheckoutPage {
       html: 'Gracias por saldar su deuda',
       showConfirmButton: true,
     });
+    this.loading.dismiss();
     this.nav.pop();
   }
   solveBookingDebt(paymentId) {
@@ -497,10 +501,11 @@ export class CloseTableCheckoutPage {
       html: 'Gracias por saldar su deuda',
       showConfirmButton: true,
     });
+    this.loading.dismiss();
     this.nav.pop();
   }
 
-  payBookingDebt() {
+  payBookingDebt() {    
     if (this.payMethod == undefined || this.payMethod.length == 0) {
       // show alert
       Swal({
@@ -513,10 +518,12 @@ export class CloseTableCheckoutPage {
         confirmButtonText: 'OK',
         confirmButtonColor: '#f14c13',
       });
+      this.loading.dismiss();
       return false;
     }
 
     if (this.payMethod == 'EFECTIVO') {
+      this.loading.present('Cerrando mesa ...');
       this.paymentProvider.payDebtWithCash(this.bookingDebt) //2 is debt
         .then(paymentId => {
           this.solveBookingDebt(paymentId);
@@ -557,6 +564,7 @@ export class CloseTableCheckoutPage {
           const paymentId = data.Payment.Id;
           this.solveBookingDebt(paymentId);
         } else {
+          this.loading.dismiss();
           Swal("Ups!", "No se ha podido realizar el pago", "error");
         }
       });
