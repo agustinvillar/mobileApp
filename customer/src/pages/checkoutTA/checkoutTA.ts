@@ -9,12 +9,10 @@ import { UserProvider } from "../../providers/user/user";
 import { AngularFirestore } from "angularfire2/firestore";
 import { BookingProvider } from "../../providers/booking/booking"
 import moment, { Moment } from 'moment';
-import { firestore } from 'firebase';
 import Swal from 'sweetalert2'
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { PercentPipe } from '@angular/common';
-declare let swal: any;
+import { LoadingProvider } from './../../providers/loading/loading';
 
 /*
  Generated class for the LoginPage page.
@@ -51,7 +49,8 @@ export class CheckoutTAPage {
 
   constructor(public nav: NavController, public alertController: AlertController, public NavParams: NavParams,
               public bookingProvider: BookingProvider, public takeAwayProvider: TakeAwayOpeningProvider,
-              public userProvider: UserProvider, public afs: AngularFirestore, public logProvider: LogProvider, private generalProvider: GeneralProvider) {
+              public userProvider: UserProvider, public afs: AngularFirestore, public logProvider: LogProvider, 
+              private generalProvider: GeneralProvider, private loading: LoadingProvider) {
     this.cart = NavParams.get('cart');
     this.isBooking = this.NavParams.get('isBooking') ? this.NavParams.get('isBooking') : false;
     this.bookingRef = this.isBooking ? this.NavParams.get('bookingRef') : false;
@@ -127,6 +126,7 @@ export class CheckoutTAPage {
   // place order button click
   buy() {
     try {
+      this.loading.present('Confirmando pedido ...');
       this.validate();
     } catch (error) {
       Swal({
@@ -138,6 +138,8 @@ export class CheckoutTAPage {
         confirmButtonText: 'OK',
         confirmButtonColor: '#f14c13',
       });	   
+      this.loading.dismiss();
+      return;
     }
     this.generalProvider.getServerTime().then(time => {
       if (this.checkTime(time)) {
@@ -184,6 +186,7 @@ export class CheckoutTAPage {
           confirmButtonColor: '#f14c13',
         });
       }
+      this.loading.dismiss();
     });
   }
 

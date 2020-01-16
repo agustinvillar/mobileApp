@@ -116,6 +116,7 @@ export class UserProvider {
 
   setCurrentUser(user: User) {
     this.currentUser = user;
+    this.events.publish("userUpdated");
   }
 
   removeFirstLogin() {

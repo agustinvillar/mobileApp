@@ -144,6 +144,37 @@ const CASH = 'Efectivo';
 // });
 
 // listen for new order created then calculate order value
+exports.newSubscriberNotification = functions.firestore.document('pushNotifications/{pushNotificationsId}').onCreate( function (event) {
+  const data = event.data.data();
+  const userId = data.userId;
+  const title = data.title;
+  const content = data.content;
+  const payload = {
+    notification: {
+        title: title,
+        body: content,
+    }
+  }
+  const db = admin.firestore()
+  const devicesRef  =  admin.firestore().collection('devices').where('userId', '==', userId);
+  return new Promise((resolve, reject)=>{
+    devicesRef.get()
+    .then(snapshot => {
+      if (snapshot.empty) {
+        reject("tooo mal");
+      }
+      var tokens = [];
+      snapshot.forEach(doc => {
+        const token =  doc.data().token;
+        tokens.push( token )
+      });
+      resolve(admin.messaging().sendToDevice(tokens, payload));
+    })
+    .catch(err => {
+      reject(err);
+    });
+  })
+});
 exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(function (event) {
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();
