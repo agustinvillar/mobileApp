@@ -15,7 +15,6 @@ import { MapPage } from '../map/map';
 import { User } from "../../models/user";
 import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
-import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
@@ -34,7 +33,6 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { ModalOrderPage } from '../modal-order/modal-order';
 import { ItemProvider } from '../../providers/item/item';
 import { BookingProvider } from '../../providers/booking/booking';
-import { Bookings } from '../../models/bookings';
 import { LogProvider } from '../../providers/log/log';
 import { ModalqrPage } from '../modalqr/modalqr';
 import { LandingPage } from '../landing/landing';
@@ -316,7 +314,11 @@ export class HomePage {
   }
 
   seeDetails(store) {
-    this.generalProvider.getServerTime().then(time => {
+    let loading = this.loadingCtrl.create({
+      content: 'Cargando restaurante ...'
+    });
+    loading.present();
+    this.generalProvider.getServerTime().then(() => {
       if (this.getIfOpen(store) || this.navigation != 1) {
         if (this.storeType == 'resto') {
           this.nav.push(AboutPage, { store: store, user: this.user });
@@ -327,11 +329,20 @@ export class HomePage {
       } else if (this.navigation == 1) {
         Swal({
           type: 'warning',
-          title: '¡Cerro!',
+          title: '¡Cerró!',
           text: 'El restaurante acaba de cerrar',
           showConfirmButton: true,
         });
       }
+      loading.dismiss();
+    }).catch(() => {
+      Swal({
+        type: 'warning',
+        title: '¡Error!',
+        text: 'Hubo un problema, vuelva a intentarlo',
+        showConfirmButton: true,
+      });
+      loading.dismiss();
     });
   }
 
