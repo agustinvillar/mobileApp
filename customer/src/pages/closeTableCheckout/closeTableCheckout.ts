@@ -1,3 +1,4 @@
+import { RUT_LENGTH } from './../../providers/constants';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ModalController } from 'ionic-angular';
@@ -22,7 +23,6 @@ import { LogProvider } from '../../providers/log/log';
 import { BookingProvider } from '../../providers/booking/booking';
 import { PayPage } from '../pay/pay';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { RUT_LENGTH } from "../../providers/constants";
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -172,7 +172,7 @@ export class CloseTableCheckoutPage {
     this.user.hasTableOpened = false;
     this.tableProvider.closeTableOpening(this.tableOpening, this.store)
       .then((res) => {
-        this.paymentProvider.add(this.user, this.tableOpening, this.rut, null);
+        this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
       })
       .then((res) => {
         this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
@@ -489,9 +489,9 @@ export class CloseTableCheckoutPage {
     this.loading.dismiss();
     this.nav.pop();
   }
-  solveBookingDebt() {
+  solveBookingDebt(paymentId) {
     for(let debt of this.bookingDebt){
-      this.paymentProvider.addBookingDebt(this.user, debt.total, this.payMethod);
+      this.paymentProvider.addBookingDebt(this.user, debt.total, this.payMethod, paymentId);
     }
     this.user.bookingDebt = [];
     this.userProvider.updateCustomerDebt(this.user);
@@ -525,8 +525,8 @@ export class CloseTableCheckoutPage {
     if (this.payMethod == 'EFECTIVO') {
       this.loading.present('Cerrando mesa ...');
       this.paymentProvider.payDebtWithCash(this.bookingDebt) //2 is debt
-        .then(() => {
-          this.solveBookingDebt();
+        .then(paymentId => {
+          this.solveBookingDebt(paymentId);
         }).catch(error => {
           this.generalProvider.getServerIncremental().then(time => {
             let errors = {
@@ -561,7 +561,8 @@ export class CloseTableCheckoutPage {
             showConfirmButton: false,
             timer: 900
           });
-          this.solveBookingDebt();
+          const paymentId = data.Payment.Id;
+          this.solveBookingDebt(paymentId);
         } else {
           this.loading.dismiss();
           Swal("Ups!", "No se ha podido realizar el pago", "error");
