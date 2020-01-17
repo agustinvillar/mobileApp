@@ -103,8 +103,8 @@ export class BookingCreationPage {
       this.myDate = currentTime;
       let canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store, now);
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = this.isOpen = result!=false;
-      this.openText = this.isOpen?result.toString():"";
+      this.isOpen = this.isOpen = result != false;
+      this.openText = this.isOpen ? result.toString() : "";
     });
   }
 
@@ -255,11 +255,16 @@ export class BookingCreationPage {
       } else {
         let day = moment(this.selectedDate.string).format('YYYY-MM-DD');
         let dayOFweek = moment(this.selectedDate.string, 'YYYY-MM-DD').day();
-        let interval = this.store.intervalsArray[dayOFweek - 1];
-        if (interval) {
+        let initialInterval = JSON.parse(JSON.stringify(this.store.intervalsArray[dayOFweek - 1])); 
+        let interval = JSON.parse(JSON.stringify(this.store.intervalsArray[dayOFweek - 1])); 
+        let interval2 = JSON.parse(JSON.stringify(this.store.intervalsArray[dayOFweek])); 
+        if (interval2) {
+          interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval.day, interval2.day);
+        } else {
           interval = interval.day;
-          for (let int of interval) {
-            currentInterval = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').subtract(60, "minutes");
+        }
+        if (interval && initialInterval) {
+          for (let int of initialInterval.day) {
             momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
             if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
               this.bookingHours.push(int.hour);
