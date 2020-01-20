@@ -258,7 +258,7 @@ export class BookingCreationPage {
         let initialInterval = JSON.parse(JSON.stringify(this.store.intervalsArray[dayOFweek - 1])); 
         let interval = JSON.parse(JSON.stringify(this.store.intervalsArray[dayOFweek - 1])); 
         let interval2 = JSON.parse(JSON.stringify(this.store.intervalsArray[dayOFweek])); 
-        if (interval2) {
+        if (interval2 && interval2.day && interval2.day.length>0) {
           interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval.day, interval2.day);
         } else {
           interval = interval.day;
