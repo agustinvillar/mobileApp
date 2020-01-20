@@ -1,4 +1,3 @@
-import { MercadoPagoPublicKey } from './../../app/app.module';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { UserProvider } from './../../providers/user/user';
 import { TokenizeCardPage, Action } from '../tokenizeCard/tokenizeCard';

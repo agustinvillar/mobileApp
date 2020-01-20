@@ -8,8 +8,8 @@ import moment from 'moment';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { LogProvider } from '../log/log';
 import { GeneralProvider } from '../API/general/general';
-import { API_URL } from '../../app/app.module';
 import { PaymentReference } from '../../models/paymentReference';
+import { API_URL } from '../constants';
 
 @Injectable()
 export class PaymentProvider {

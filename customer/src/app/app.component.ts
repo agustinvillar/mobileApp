@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController, Menu, Nav } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController, Menu, Nav, NavController } from 'ionic-angular';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
@@ -58,6 +58,7 @@ import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import moment from 'moment';
 import { GeneralProvider } from '../providers/API/general/general';
+import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
 
 // end import pages
 
@@ -72,7 +73,7 @@ export class MyApp {
   rootPage: any;
   user: any;
   showSplash = true;
-  nav: any;
+  nav: NavController;
   navCtrl: any;
   notiSubcriber: any;
   isShowing: boolean;
@@ -235,15 +236,20 @@ export class MyApp {
                   this.firstLoadCheck = false;
                 }
               } else {
-                Swal({
-                  type: 'error',
-                  title: 'Su usuario no ha sido verificado, por favor revise su mail.',
-                  showConfirmButton: true,
-                  confirmButtonColor: '#4abdac',
-                  confirmButtonText: 'Ok',
-                });
-                console.log("doing the logout")
-                this.logout();
+                if (user.firstLogin) {
+                  this.logout();
+                  this.nav.setRoot(LoginWithMailPage);
+                } else {
+                  Swal({
+                    type: 'error',
+                    title: 'Su usuario no ha sido verificado, por favor revise su mail.',
+                    showConfirmButton: true,
+                    confirmButtonColor: '#4abdac',
+                    confirmButtonText: 'Ok',
+                  });
+                  console.log("doing the logout")
+                  this.logout();
+                }
               }
             } else {
               Swal({
