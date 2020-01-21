@@ -39,6 +39,7 @@ import { LandingPage } from '../landing/landing';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { ModalbookorderPage } from '../modalbookorder/modalbookorder';
+import { Bookings } from '../../models/bookings';
 
 @Component({
   selector: 'page-home',
@@ -90,7 +91,7 @@ export class HomePage {
   tables: Array<Table>;
   listWithFilter: any;
   itemList: any;
-  userBookings: any;
+  userBookings: Array<Bookings>;
 
 
   //lisf of filters applied
@@ -192,14 +193,6 @@ export class HomePage {
     //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table    
     this.user = userProvider.getCurrentUser();
     this.applyNavigation();
-    this.bookingProvider.allCreatedBookingsFromUser(this.userProvider.getUid()).then((books) => {
-      this.userBookings = books;
-      if (this.userBookings) {
-        this.userBookings = this.userBookings.filter(book => {
-          return !book.stayConfirmed && !book.bookingDisabled && book.bookingState != "eliminada" && book.bookingState != "caducada" && book.bookingState != "cancelada" && !book.stayConfirmed && !book.tableOpened
-        });
-      }
-    });
     this.getCurrentOrder2();
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
     loading.dismiss();
@@ -221,6 +214,8 @@ export class HomePage {
       this.applyFilters();
     });
   }
+
+
   initStoreList() {
     this.initializeItems(null);
     this.setFilteredItems();
@@ -241,11 +236,26 @@ export class HomePage {
       }
     }
   }
+
+  ionViewWillEnter(){
+    this.bookingProvider.allCreatedBookingsFromUser(this.userProvider.getUid()).then((books) => {
+      let aux:any = books;
+      this.userBookings = aux;
+      if (this.userBookings) {
+        this.userBookings = this.userBookings.filter(book => {
+          return !book.stayConfirmed && !book.bookingDisabled && book.bookingState != "eliminada" && book.bookingState != "caducada" && book.bookingState != "cancelada" && !book.stayConfirmed && !book.tableOpened
+        });
+      }
+      console.log("im entering biotch", this.userBookings);
+    });
+  }
+
   ionViewDidEnter() {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
   }
+  
   openTable(table, time) {
     let store: any;
     let subs = this.storeProvider.get(table.storeId).subscribe(store => {
@@ -1195,17 +1205,6 @@ export class HomePage {
               showConfirmButton: true,
               showCancelButton: false,
             });
-          }
-        }
-      }
-      if(this.userBookings){
-        this.arrayBookings = [];
-        for(let i=0; i<this.userBookings.length; i++){
-          let bookDate = moment(this.userBookings[i].bookingDate, 'YYYY-MM-DD HH:mm');
-          let today = moment(moment.now()).format('YYYY-MM-DD HH:mm');
-          let todayform = moment(today);
-          if(todayform.isBefore(bookDate)){
-            this.arrayBookings.push(this.userBookings[i]);
           }
         }
       }

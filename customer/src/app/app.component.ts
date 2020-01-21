@@ -491,9 +491,9 @@ export class MyApp {
         this.connected.next(true);
 
       });
-      this.network.onchange().subscribe((val) => {
-        // console.log("Network onchange", val);
-      });
+      // this.network.onchange().subscribe((val) => {
+      //   // console.log("Network onchange", val);
+      // });
       this.network.onDisconnect().subscribe((val) => {
         this.connected.next(false);
         this.nav.setRoot(NetworkunavailablePage);
