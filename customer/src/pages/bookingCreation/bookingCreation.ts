@@ -102,26 +102,12 @@ export class BookingCreationPage {
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
       let canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store, now);
-      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes, time) && canIopen;
-      if (this.store.secondShift) {
-        this.isOpen = (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses, time)) && canIopen;
-      }
+      let result = this.commonCodeProvider.storeIsOpen(this.store, time);
+      this.isOpen = this.isOpen = result != false;
+      this.openText = this.isOpen ? result.toString() : "";
     });
   }
 
-  storeIsOpen(open, close, time) {
-    if (this.store.open24Hours) {
-      this.isOpen = true;
-      this.openText = "24 horas";
-    } else {
-      if (this.store.secondShift) {
-        this.openText = this.store.open + "h a " + this.store.closes + "h y de " + this.store.secondOpen + "h a " + this.store.secondCloses + "h";
-      } else {
-        this.openText = this.store.open + "h a " + this.store.closes + "h";
-      }
-    }
-    return this.commonCodeProvider.storeIsOpen(open, close, this.store, time);
-  }
   checkIfItsEditing(store) {
     if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto) || !store.inProduction || store.isBlocked) {
       Swal({
@@ -170,7 +156,6 @@ export class BookingCreationPage {
           this.selectedDate = date;
           this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
           this.getHoursFromDataBase();
-
         } else {
           this.selectedDate = null;
           this.displayedDate = "";
@@ -196,7 +181,7 @@ export class BookingCreationPage {
         let nextMonth = currentMonth + 1;
         this._daysConfig = [];
         if (todayNum <= daysLength) {
-          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum,store,time);
+          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, time);
         }
         if (currentMonth == 12) {
           nextMonth = 1;
@@ -204,7 +189,7 @@ export class BookingCreationPage {
         }
         let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
         let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-        this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1,store,time);
+        this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time);
         resolve();
       });
     });
@@ -218,12 +203,12 @@ export class BookingCreationPage {
         disable: true
       })
     }
+    let closedDay = this.storeProvider.checkClosedDaysAndGeneratArray(store);
     for (var i = startDay; i <= monthLength; i++) {
       let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
-      let closedDay = this.storeProvider.checkClosedDaysAndGeneratArray(store);
       if (closedDay && closedDay.length > 0) {
         for (let day of closedDay) {
-          if (moment(date).day()== day) {
+          if (moment(date).day() == day) {
             flag = false;
             this._daysConfig.push({
               date: date.toDate(),
@@ -247,7 +232,7 @@ export class BookingCreationPage {
       if (store.customDates) {
         for (let day of store.customDates) {
           if (day.date == moment(date).format("YYYY-MM-DD")) {
-            if (day.state) {
+            if (!day.state) {
               this._daysConfig = this._daysConfig.filter(d => {
                 return moment(d.date).format('YYYY-MM-DD') != day.date;
               });
@@ -271,7 +256,6 @@ export class BookingCreationPage {
     let momentEnd;
     let currentInterval;
     this.generalProvider.getServerTime().then(time => {
-      let today = moment(time, 'YYYY-MM-DD HH:mm');
       if (this.selectedDate == null) {
         this.bookingListFlag = false;
         this.hourText = "Seleccione un día para ver horarios";
@@ -279,16 +263,23 @@ export class BookingCreationPage {
         this.hourText = "El restaurante no cupos para reserva"
       } else {
         let day = moment(this.selectedDate.string).format('YYYY-MM-DD');
-        if (this.store.intervalsArray) {
-          for (let int of this.store.intervalsArray) {
-            currentInterval = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').subtract(60, "minutes");
+        let dayOFweek = moment(this.selectedDate.string, 'YYYY-MM-DD').day();
+        let initialInterval = JSON.parse(JSON.stringify(this.store.intervalsArray[dayOFweek - 1])); 
+        let interval = JSON.parse(JSON.stringify(this.store.intervalsArray[dayOFweek - 1])); 
+        let interval2 = JSON.parse(JSON.stringify(this.store.intervalsArray[dayOFweek])); 
+        if (interval2 && interval2.day && interval2.day.length>0) {
+          interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval.day, interval2.day);
+        } else {
+          interval = interval.day;
+        }
+        if (interval && initialInterval) {
+          for (let int of initialInterval.day) {
             momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
-            if(currentInterval>today){
-              if (this.storeProvider.getAvailableIntervals(day, int.hour, momentEnd, this.store, this.customerNumber)) {
-                this.bookingHours.push(int.hour);
-              }
+            if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
+              this.bookingHours.push(int.hour);
             }
           }
+          this.bookingListFlag = true;
         }
         if (!this.bookingHours || this.bookingHours.length == 0) {
           this.hourText = "El restaurante no tiene horarios para reserva"
@@ -370,8 +361,7 @@ export class BookingCreationPage {
     let btn = document.getElementById("btnCreateBookingOk");
     btn.addEventListener("click", (e: Event) => {
       Swal.close();
-      let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
-      let date = moment(day + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
+      let date = moment(this.selectedDate.string + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
       this.createBooking(date, this.customerNumber, this.store);
     });
     let btn2 = document.getElementById("btnCreateBookingCancel");
@@ -449,8 +439,6 @@ export class BookingCreationPage {
     });
     this.getHoursFromDataBase();
     loading.present();
-
-
     loading.dismiss();
   }
 

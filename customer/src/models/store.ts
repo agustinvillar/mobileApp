@@ -4,6 +4,7 @@ import { Table } from "./table";
 import { Extra } from "./extra";
 import { Interval } from "./interval";
 import { CustomDate } from "./customDate";
+import { DaySchedule } from "./daySchedule";
 
 export class Store {
   id?: string;
@@ -13,16 +14,6 @@ export class Store {
   neighborhood?: string;
   speciality?: string;
   costPerPerson?: number;
-  closes?: string;
-  open?: string;
-  open24Hours?: boolean;
-  secondShift?:boolean;
-  secondOpen?:string;
-  secondCloses?:string;
-  openDay?: number;
-  closesDay?: number;
-  openNight?: number;
-  closesNight?: number;
   closedDay?: string;
   itemCount?: number;
   photo?: string;
@@ -70,7 +61,9 @@ export class Store {
   softIntegration?:boolean;
   testingResto?:boolean;
   intervalsArray?: Array<Interval>;
-  bookingQty?:number;
+  daysSchedule?:Array<DaySchedule>;
+  tableOfTwoQty?:number;
+  tableOfFourQty?:number;
   constructor() {
   }
 }

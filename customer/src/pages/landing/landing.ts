@@ -312,20 +312,7 @@ export class LandingPage {
   }
 
   getIfOpen(store, time) {
-    if (store.open24Hours) {
-      return this.commonCodeProvider.storeIsOpen(store.open, store.closes, store, time);
-    } else {
-      let canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time,'YYYY-MM-DD HH:mm'));
-      // let firstShift = this.storeIsOpen(store.open, store.closes, store, time);
-      if (store.secondShift) {
-        return canIopen && (this.storeIsOpen(store.open, store.closes, store, time) || this.storeIsOpen(store.secondOpen, store.secondCloses, store, time));
-      } else {
-        return canIopen && this.storeIsOpen(store.open, store.closes, store, time);
-      }
-    }
-  }
-  storeIsOpen(open, close, store, time) {
-    return this.commonCodeProvider.storeIsOpen(open, close, store, time);
+    return this.commonCodeProvider.storeIsOpen(store, time)!=false;;
   }
 
   distance(lat1, lon1, lat2, lon2) {

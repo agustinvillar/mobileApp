@@ -119,11 +119,9 @@ export class BookingProvider {
         name: store.name,
         city: store.city,
         address: store.address,
-        closes: store.closes,
         hasAvailability: store.hasAvailability,
         lat: store.lat,
         long: store.long,
-        open: store.open,
         photo: store.photo,
         rating: store.rating
       },
