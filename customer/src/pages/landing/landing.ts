@@ -215,18 +215,8 @@ export class LandingPage {
             handler: data => {
               let numberTest = number.test(data.Codigo);
               if (numberTest == false) {
-                let alert2 = this.alertCtrl.create({
-                  title: 'Debe ingresar solo números',
-                  buttons: [
-                    {
-                      text: 'Aceptar',
-                      role: 'cancel',
-                      handler: data => {
-                      }
-                    }
-                  ]
-                });
-                alert2.present();
+                alert.setMessage('Ingrese un número correcto');
+                return false;
               }
               else {
                 if (!this.clickedInputCode) {
@@ -261,7 +251,7 @@ export class LandingPage {
           if (store.distanceFromUser <= 4) {
             if (this.tableOpeningFamily != null) {
               let now = moment(time, 'YYYY-MM-DD HH:mm');
-              let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+              let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
               let tableOpening = new TableOpening();
               tableOpening.userId = this.tableProvider.getUserId();
               tableOpening.storeId = store.id;

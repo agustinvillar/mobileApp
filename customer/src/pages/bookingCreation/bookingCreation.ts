@@ -46,7 +46,7 @@ export class BookingCreationPage {
   selectedCustomers: any;
   bookingObservations: string = "";
   openedHours: number[];
-  selectedHour: string = '22:00';
+  selectedHour: string;
   hourText: string = "Seleccione un día para ver horarios";
   selectedHourColor: string = '#ffffff';
   selectedHourText: string = '#ff8000';
@@ -122,10 +122,18 @@ export class BookingCreationPage {
   }
 
   openCalendar() {
+    let loading = this.loadingCtrl.create({
+      content: 'Cargando...'
+    });
+    loading.present();
+
     this.calculateOpenDays(this.store).then(res => {
       this.platform.registerBackButtonAction(() => {
         myCalendar.dismiss();
       })
+      moment.locale('es-ES',{
+          monthsShort:'Ene_Feb_Mar_Abr_Mar_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
+      });
       const options: CalendarModalOptions = {
         monthFormat: 'MMM YYYY',
         weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
@@ -141,6 +149,7 @@ export class BookingCreationPage {
         options: options
       });
       myCalendar.present();
+      loading.dismiss();
 
       myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
         if (date) {
@@ -158,7 +167,7 @@ export class BookingCreationPage {
           this.nav.pop();
         })
       });
-    });
+    }).catch(() => { loading.dismiss() });
   }
 
   calculateOpenDays(store: Store) {
@@ -300,6 +309,22 @@ export class BookingCreationPage {
       let alert = this.alertCtrl.create({
         title: 'Día',
         message: 'Elija un día por favor',
+        buttons: ['OK']
+      });
+      alert.onDidDismiss(() => {
+        this.platform.registerBackButtonAction(() => {
+          this.nav.pop();
+        })
+      })
+      return alert.present();
+    }
+    if(this.selectedHour == null){
+      this.platform.registerBackButtonAction(() => {
+        alert.dismiss();
+      })
+      let alert = this.alertCtrl.create({
+        title: 'Hora',
+        message: 'Elija un horario por favor',
         buttons: ['OK']
       });
       alert.onDidDismiss(() => {

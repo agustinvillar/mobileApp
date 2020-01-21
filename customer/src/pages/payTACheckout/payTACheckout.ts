@@ -39,7 +39,7 @@ export class PayTACheckoutPage {
   takeAwayOpening: TakeAwayOpening;
   totalToPay = 0;
   hideDetail: boolean;
-  payMethod: 'TARJETA' | 'EFECTIVO';
+  payMethod: 'TARJETA';
   tableOpening: TableOpening;
   orderType: string = Enums.orderType.TakeAway;
   promotionalCode: any;
@@ -49,6 +49,7 @@ export class PayTACheckoutPage {
   bookingId: number;
   bookingDate: string;
   hourTakeAway: string;
+  bookingRef : any;
 
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
@@ -69,6 +70,7 @@ export class PayTACheckoutPage {
     this.calculateTotalToPay();
     this.isBooking = this.navParams.get('isBooking');
     this.bookingProvider.getBookingNumber(this.navParams.get('bookingRef')).then(e => this.bookingId = e);
+    this.bookingRef = this.navParams.get('bookingRef');
     if (this.takeAwayOpening.extras) {
       for (let extra of this.takeAwayOpening.extras) {
         this.totalToPay += Number(extra.price);
@@ -76,6 +78,7 @@ export class PayTACheckoutPage {
     } else {
       this.takeAwayOpening.extras = [];
     }
+    this.payMethod = 'TARJETA';
   }
 
   calculateTotalToPay() {
@@ -94,36 +97,11 @@ export class PayTACheckoutPage {
     this.hideDetail = !this.hideDetail;
   }
 
-  payWithCash() {
-    this.paymentProvider.payWithCash(this.user.email, this.takeAwayOpening.totalToPay,this.store.id, 0)
-      .then(paymentId => {
-        this.completeTakeAway(paymentId);
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time =>{
-          let errors = {
-            error: error,
-            date: time,
-            userId:this.user.email,
-            page:"PayTACheckout",
-            function:"payWithCash L100",
-            module:"mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
-          });
-      });
-  }
-
   payWithCard() {
     const modal = this.modalCtrl.create(PayPage,
       {
         amount: this.takeAwayOpening.totalToPay,
-        type: 0, //TakeAway
+        type: this.isBooking ? 3 : 0, // Booking 3 / Takeaway 0
         store: this.store
       });
     modal.present();
@@ -165,7 +143,7 @@ export class PayTACheckoutPage {
             this.generalProvider.getServerIncremental().then(incremental => {
               this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
                 this.orderProvider.addOrderTa(items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName, "", incremental, time, storeId, storeName, orderNum, this.takeAwayOpening.extras)
-                this.orderProvider.addOrderFamily(items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName, storeId,storeName, this.takeAwayOpening.extras);
+                this.orderProvider.addOrderFamily(items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingId, this.bookingDate, this.takeAwayOpening.userName, storeId, storeName, this.takeAwayOpening.extras);
               });
             });
           });
@@ -174,30 +152,30 @@ export class PayTACheckoutPage {
           this.cartProvider.emptyCart();
         })
         .then((res) => {
-          (this.paymentProvider.addTA(this.user, this.takeAwayOpening));
+          (this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId));
         })
         .then(res => {
           if (paymentId) {
-            this.paymentProvider.updateFirebaseIdPayment(this.takeAwayOpening.id, paymentId).then(response => {
-              console.log(response);
+            const firebaseId = this.isBooking ? this.bookingRef : this.takeAwayOpening.id
+            this.paymentProvider.updateFirebaseIdPayment(firebaseId, paymentId).then(response => {
             }).catch(error => {
-              this.generalProvider.getServerIncremental().then(time =>{
+              this.generalProvider.getServerIncremental().then(time => {
                 let errors = {
                   error: error,
                   date: time,
-                  userId:this.user.email,
-                  page:"PayTACheckout",
-                  function:"completeTakeAway L184",
-                  module:"mobileApp"
+                  userId: this.user.email,
+                  page: "PayTACheckout",
+                  function: "completeTakeAway L184",
+                  module: "mobileApp"
                 }
                 this.logProvider.addError(
                   errors
                 )
-                  this.generalProvider.logErrors(errors).then(res =>{
-                      return true;
-                  });
-                  this.generalProvider.sendErrorViaEmail(errors);
+                this.generalProvider.logErrors(errors).then(res => {
+                  return true;
                 });
+                this.generalProvider.sendErrorViaEmail(errors);
+              });
             });
           }
         })
@@ -219,23 +197,23 @@ export class PayTACheckoutPage {
           });
         });
     }).catch(error => {
-      this.generalProvider.getServerIncremental().then(time =>{
+      this.generalProvider.getServerIncremental().then(time => {
         let errors = {
           error: error,
           date: time,
-          userId:this.user.email,
-          page:"PayTACheckout",
-          function:"completeTakeAway L224",
-          module:"mobileApp"
+          userId: this.user.email,
+          page: "PayTACheckout",
+          function: "completeTakeAway L224",
+          module: "mobileApp"
         }
         this.logProvider.addError(
           errors
         )
-          this.generalProvider.logErrors(errors).then(res =>{
-              return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
+        this.generalProvider.logErrors(errors).then(res => {
+          return true;
         });
+        this.generalProvider.sendErrorViaEmail(errors);
+      });
       this.loadingProvider.dismiss();
     });
   }
@@ -251,8 +229,6 @@ export class PayTACheckoutPage {
       alert.present();
       return false;
     }
-
-    // this.presentLoadingText();
 
     if (this.promotionalCode != undefined) {
       this.takeAwayOpening.discountAmmount = this.discountAmmount;
@@ -271,9 +247,7 @@ export class PayTACheckoutPage {
     this.takeAwayOpening.payMethod = this.payMethod;
     this.takeAwayOpening.storeLogoImage = this.store.logoImage;
 
-    if (this.payMethod == 'EFECTIVO') {
-      this.payWithCash();
-    } else if (this.payMethod == 'TARJETA') {
+    if (this.payMethod == 'TARJETA') {
       this.payWithCard();
     }
   }
@@ -281,33 +255,6 @@ export class PayTACheckoutPage {
   backToStart() {
     this.nav.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
-
-  // presentPaymentConfirmation() {
-  //   let toast = this.toastCtrl.create({
-  //     message: "Tu pago ha sido confirmado!",
-  //     duration: 2000,
-  //     closeButtonText: "X"
-  //   });
-  //   toast.present();
-  // }
-
-  // presentLoadingText() {
-  //   let loading = this.loadingCtrl.create({
-  //     content: 'Generando Pedido...'
-  //   });
-
-  //   loading.present();
-  //   setTimeout(() => {
-  //     loading.dismiss();
-  //     Swal({
-  //       type: 'success',
-  //       title: 'Tu pedido ha sido creado!',
-  //       showConfirmButton: false,
-  //       timer: 1200
-  //     });
-
-  //   }, 2200);
-  // }
 
   public handleRefusalToSetEmail(dismissMethod: string): void {
     // dismissMethod can be 'cancel', 'overlay', 'close', and 'timer'
@@ -319,7 +266,6 @@ export class PayTACheckoutPage {
       this.promotionalCode.active = false;
       this.userProvider.updateOfferCupons(this.user);
     }
-
   }
 
   setPromotionalCode() {

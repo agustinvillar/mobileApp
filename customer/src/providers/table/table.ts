@@ -138,7 +138,6 @@ export class TableProvider {
         let data = JSON.parse(JSON.stringify(tableOpening));
         this.setCurrentTableOpeningFamily(null);
         this.setCurrentTableOpening(null);
-        let date = moment(tableOpening.openedAt, 'DD-MM-YYYY HH:mm');
         this.setTableFree(store, tableOpening.tableNumber);
         return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
       } catch (err) {
@@ -353,15 +352,10 @@ export class TableProvider {
         let tableOpenings = [{ tableOpeningId: tableOpening.id, closed: false, userId: tableOpening.userId, totalToPay: 0, userName: tableOpening.userName }];
         data = JSON.parse(JSON.stringify(tableOpenings));
         console.log("Im setting id by doc ref and its", docRef.id);
-        let now = this.generalProvider.getCalculatedTime();
-        let year = now.year();
-        let month = now.month();
-        let day = now.date();
         let tableOpeningFamily = new TableOpeningFamily();
         tableOpeningFamily.storeId = store.id;
         tableOpeningFamily.closed = false;
         tableOpeningFamily.openedAt = tableOpening.openedAt;
-        tableOpeningFamily.openedAtNumber = Number(year + "" + month + "" + day);
         tableOpeningFamily.hostUserId = tableOpening.userId;
         tableOpeningFamily.createdAt = incremental;
         tableOpeningFamily.updatedAt = incremental;
@@ -574,8 +568,6 @@ export class TableProvider {
                     let closedAt = moment(mom.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
                     tableFamily.closedAt = closedAt;
                     tableFamily.closed = closed;
-                    let hasWaiter = tableFamily.hasWaiter;
-                    let tableDate = moment(tableFamily.openedAt, 'DD-MM-YYYY HH:mm');
                     this.setTableFree(store, tableFamily.tableNumberId).then(res => {
                     },
                       err => {

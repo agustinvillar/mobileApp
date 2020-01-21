@@ -1,7 +1,7 @@
 import { MercadoPagoPublicKey } from './../../app/app.module';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, LoadingController, ViewController } from 'ionic-angular';
+import { NavController, AlertController, NavParams, LoadingController, ViewController, Platform } from 'ionic-angular';
 import { User } from "../../models/user";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
@@ -40,6 +40,7 @@ export class TokenizeCardPage {
   cardCCV: number;
   isFlipped: boolean = false;
   creditCardForm: FormGroup;
+  validationMessages: any;
   ht: any;
   documents: any;
   payment_methods: any;
@@ -59,8 +60,10 @@ export class TokenizeCardPage {
     public tableProvider: TableProvider, public formBuilder: FormBuilder,
     public brMasker: BrMaskerIonicServices3, public alertCtrl: AlertController, public http: HttpClient,
     public paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, private viewCtrl: ViewController,
-    public generalProvider: GeneralProvider, public logProvider: LogProvider) {
-
+    public generalProvider: GeneralProvider, public logProvider: LogProvider, public platform: Platform) {
+      platform.registerBackButtonAction(() =>{
+        this.nav.pop();
+      })
     this.cuotas = 1;
     this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
@@ -86,6 +89,32 @@ export class TokenizeCardPage {
       documentType: new FormControl('', Validators.compose([Validators.required])),
       docNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(onlyNumbers)]))
     });
+    this.validationMessages = {
+      'cardNumber': [
+        { type: 'required', message: 'Numero de tarjeta requerido' },
+        { type: 'pattern', message: 'Numero de tarjeta inválido' }
+      ],
+      'cardOwner' : [
+        { type: 'required', message: 'Ingrese un nombre de titular' },
+        { type: 'minlength', message: 'El nombre del titular no puede ser menor a 5 caracteres' },
+        { type: 'maxlength', message: 'Nombre de titular demasiado largo, ingrese menos de 30 caracteres' },
+        { type: 'pattern', message: 'El nombre de titular no puede contener números' }
+      ],
+      'cardExpires' : [
+        { type: 'required', message: 'Ingrese fecha de vencimiento de la tarjeta' },
+      ],
+      'cardCCV' : [
+        { type: 'required', message: 'Codigo de Seguridad de la Tarjeta Requerido' },
+        { type: 'pattern', message: 'Codigo de Seguridad Invalido' }
+      ],
+      'documentType' : [
+        { type: 'required', message: 'Por favor, ingrese un tipo de documento' }
+      ],
+      'docNumber' : [
+        { type: 'required', message: 'Ingrese un número de documento' },
+        { type: 'pattern', message: 'Número de documento debe incluir solo números' }
+      ]
+    }
     this.initializeItems();
   }
   initializeItems() {
@@ -186,26 +215,22 @@ export class TokenizeCardPage {
       this.docType = controls.documentType.value.id;
       this.docNumber = controls.docNumber.value;
     }
-    else if (!controls.cardNumber.valid)
-      throw "Tarjeta de crédito no es válida";
-    else if (!controls.documentType.valid)
-      throw "Seleccione tipo de documento";
-    else if (!controls.docNumber.valid)
-      throw "Ingrese número de documento";
-    else if (!controls.cardOwner.valid) {
-      if (controls.cardOwner.hasError('required'))
-        throw "Nombre es requerido.";
-      if (controls.cardOwner.hasError('minlength'))
-        throw "Nombre debe tener mas de 5 letras";
-      if (controls.cardOwner.hasError('maxlength'))
-        throw "Nombre debe tener como máximo 30 letras";
-      if (controls.cardOwner.hasError('pattern'))
-        throw "Nombre debe tener solo letras.";
+    else{
+      if(!controls.cardNumber.valid)
+        throw 'Número de Tarjeta no Válido';
+      else if(!controls.cardOwner.valid)
+        throw 'Nombre del Titular no Válido';
+      else if(!controls.cardCCV.valid)
+        throw 'Código de Seguridad no Válido';
+      else if(!controls.cardExpires.valid)
+        throw 'Fecha de Expiración no Válida';
+      else if(!controls.documentType.valid)
+        throw 'Ingrese un tipo de documento';
+      else if(!controls.docNumber.valid)
+        throw 'Número de Documento no Válido';
+      else
+        throw 'Tarjeta no válida, revise los datos';
     }
-    else if (!controls.cardExpires.valid)
-      throw "Fecha vencimiento no es válida";
-    else if (!controls.cardCCV.valid)
-      throw "Codigo de seguridad no es válido";
   }
 
   feedback(store) {
@@ -246,7 +271,11 @@ export class TokenizeCardPage {
     let loading = this.loadingCtrl.create({
       content: 'Procesando...'
     });
-    loading.present();
+    loading.present().then(() =>{
+      this.platform.registerBackButtonAction(() =>{
+
+      });
+    });
     try {
       this.validateForm();
     } catch (error) {
@@ -255,6 +284,14 @@ export class TokenizeCardPage {
         buttons: ['OK']
       });
       loading.dismiss();
+      this.platform.registerBackButtonAction(() =>{
+        alert.dismiss();
+      });
+      alert.onDidDismiss(() =>{
+        this.platform.registerBackButtonAction(() =>{
+          this.nav.pop();
+        })
+      })
       return alert.present();
     }
     let form = document.querySelector('#pay');
@@ -275,6 +312,15 @@ export class TokenizeCardPage {
                 onClose: () => {
                   this.viewCtrl.dismiss();
                 }
+              }).then(a =>{
+                this.platform.registerBackButtonAction(() =>{
+                  this.viewCtrl.dismiss();
+                  this.viewCtrl.onDidDismiss(() =>{
+                    this.platform.registerBackButtonAction(() =>{
+                      this.nav.pop();
+                    })
+                  })
+                });
               });
             }).catch(error => {
               this.generalProvider.getServerIncremental().then(time =>{
@@ -303,6 +349,15 @@ export class TokenizeCardPage {
                 onClose: () => {
                   this.viewCtrl.dismiss();
                 }
+              }).then(a =>{
+                this.platform.registerBackButtonAction(() =>{
+                  this.viewCtrl.dismiss();
+                  this.viewCtrl.onDidDismiss(() =>{
+                    this.platform.registerBackButtonAction(() =>{
+                      this.nav.pop();
+                    })
+                  })
+                });
               });
             });
           }

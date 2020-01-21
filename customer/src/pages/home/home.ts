@@ -15,7 +15,6 @@ import { MapPage } from '../map/map';
 import { User } from "../../models/user";
 import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
-import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
@@ -34,12 +33,13 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { ModalOrderPage } from '../modal-order/modal-order';
 import { ItemProvider } from '../../providers/item/item';
 import { BookingProvider } from '../../providers/booking/booking';
-import { Bookings } from '../../models/bookings';
 import { LogProvider } from '../../providers/log/log';
 import { ModalqrPage } from '../modalqr/modalqr';
 import { LandingPage } from '../landing/landing';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { ModalbookorderPage } from '../modalbookorder/modalbookorder';
+import { Bookings } from '../../models/bookings';
 
 @Component({
   selector: 'page-home',
@@ -91,7 +91,7 @@ export class HomePage {
   tables: Array<Table>;
   listWithFilter: any;
   itemList: any;
-  userBookings: any;
+  userBookings: Array<Bookings>;
 
 
   //lisf of filters applied
@@ -152,6 +152,7 @@ export class HomePage {
   categoriesFiltered: Array<NewCategory>;
   arrayTakeAway: any;
   navigation: number = 0;
+  arrayBookings: any;
   testingEnvironment: boolean;
 
 
@@ -189,26 +190,18 @@ export class HomePage {
 
     this.viewType = this.userProvider.getNavigation();
 
-    //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table
-
+    //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table    
     this.user = userProvider.getCurrentUser();
     this.applyNavigation();
-    this.bookingProvider.allCreatedBookingsFromUser(this.userProvider.getUid()).then((books) => {
-      this.userBookings = books;
-      if (this.userBookings) {
-        this.userBookings = this.userBookings.filter(book => {
-          return !book.stayConfirmed && !book.bookingDisabled && book.bookingState != "eliminada" && book.bookingState != "caducada" && book.bookingState != "cancelada" && !book.stayConfirmed && !book.tableOpened
-        });
-      }
-    });
     this.getCurrentOrder2();
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
     loading.dismiss();
-    this.events.subscribe("loadedRestos", restos => {
-      this.stores = restos;
-      this.storesInList = this.stores;
-      this.initializeItems(null);
-      this.setFilteredItems();
+    this.events.subscribe("userUpdated", () => {      
+      this.user = userProvider.getCurrentUser();
+      this.initStoreList();
+    });
+    this.events.subscribe("loadedRestos", () => {          
+      this.initStoreList();
     });
     this.events.subscribe("restoLastUpdate", restoToAdd => {
       this.loadValuesForStore(restoToAdd);
@@ -220,6 +213,12 @@ export class HomePage {
       this.stores = storeProvider.getStoresFromMemory();
       this.applyFilters();
     });
+  }
+
+
+  initStoreList() {
+    this.initializeItems(null);
+    this.setFilteredItems();
   }
   applyNavigation() {
     switch (this.userProvider.getNavigation()) {
@@ -237,11 +236,26 @@ export class HomePage {
       }
     }
   }
+
+  ionViewWillEnter(){
+    this.bookingProvider.allCreatedBookingsFromUser(this.userProvider.getUid()).then((books) => {
+      let aux:any = books;
+      this.userBookings = aux;
+      if (this.userBookings) {
+        this.userBookings = this.userBookings.filter(book => {
+          return !book.stayConfirmed && !book.bookingDisabled && book.bookingState != "eliminada" && book.bookingState != "caducada" && book.bookingState != "cancelada" && !book.stayConfirmed && !book.tableOpened
+        });
+      }
+      console.log("im entering biotch", this.userBookings);
+    });
+  }
+
   ionViewDidEnter() {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
   }
+  
   openTable(table, time) {
     let store: any;
     let subs = this.storeProvider.get(table.storeId).subscribe(store => {
@@ -251,7 +265,7 @@ export class HomePage {
         if (store.distanceFromUser <= 4) {
           if (this.tableOpeningFamily != null) {
             let now = moment(time, 'YYYY-MM-DD HH:mm');
-            let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+            let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
             let tableOpening = new TableOpening();
             tableOpening.userId = this.tableProvider.getUserId();
             tableOpening.storeId = store.id;
@@ -310,7 +324,11 @@ export class HomePage {
   }
 
   seeDetails(store) {
-    this.generalProvider.getServerTime().then(time => {
+    let loading = this.loadingCtrl.create({
+      content: 'Cargando restaurante ...'
+    });
+    loading.present();
+    this.generalProvider.getServerTime().then(() => {
       if (this.getIfOpen(store) || this.navigation != 1) {
         if (this.storeType == 'resto') {
           this.nav.push(AboutPage, { store: store, user: this.user });
@@ -321,11 +339,20 @@ export class HomePage {
       } else if (this.navigation == 1) {
         Swal({
           type: 'warning',
-          title: '¡Cerro!',
+          title: '¡Cerró!',
           text: 'El restaurante acaba de cerrar',
           showConfirmButton: true,
         });
       }
+      loading.dismiss();
+    }).catch(() => {
+      Swal({
+        type: 'warning',
+        title: '¡Error!',
+        text: 'Hubo un problema, vuelva a intentarlo',
+        showConfirmButton: true,
+      });
+      loading.dismiss();
     });
   }
 
@@ -501,19 +528,24 @@ export class HomePage {
       this.categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
 
     });
-    this.applyViewToRestosList(this.generalProvider.getCalculatedTime());
+    this.applyViewToRestosList();
     this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
     if (loading != undefined) {
       loading.dismiss();
     }
   }
 
-  applyViewToRestosList(time) {
+  userInBlacklist(storeId: String) {
+    if (this.user.blacklistedInStores) { return this.user.blacklistedInStores.indexOf(storeId) !== -1; }      
+    return false;
+  }
+
+  applyViewToRestosList() {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
         this.pageTitle = "Reservar"
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && !store.disableBookings);
+          return (store.isResto && !store.disableBookings && store.bookingQty && store.bookingQty >0 && !this.userInBlacklist(store.id));
         });
         break;
       }
@@ -621,15 +653,23 @@ export class HomePage {
     }
   }
 
-  storeContainsFood(searchTerm) {
+  storeContainsFood(searchTerm: String) {
     let aux = this.itemList.filter((it) => {
+      let category;
+      if (typeof(it.category) === 'string') {
+        category = it.category;
+      } else if (it.category.name) {
+        category = it.category.name;
+      }
       return (it.name.toLowerCase().normalize('NFD')
         .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
         .toLowerCase()
-        .indexOf(searchTerm.toLowerCase()) > -1) || (it.category.toLowerCase().normalize('NFD')
+        .indexOf(searchTerm.toLowerCase()) > -1) 
+        || (category && category.toLowerCase().normalize('NFD')
           .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
           .toLowerCase()
-          .indexOf(searchTerm.toLowerCase()) > -1) || (it.description.toLowerCase().normalize('NFD')
+          .indexOf(searchTerm.toLowerCase()) > -1) 
+        || (it.description.toLowerCase().normalize('NFD')
             .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
             .toLowerCase()
             .indexOf(searchTerm.toLowerCase()) > -1);
@@ -904,7 +944,7 @@ export class HomePage {
     } else {
       this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && !s.testingResto);
     }
-    this.applyViewToRestosList(this.generalProvider.getCalculatedTime());
+    this.applyViewToRestosList();
     this.isFiltered();
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
@@ -1174,13 +1214,22 @@ export class HomePage {
     let modal = this.modalCtrl.create(ModalOrderPage, { order: order }, { cssClass: 'orderModal' });
     modal.present();
   }
+  viewBookingOrder(book){
+    let modal = this.modalCtrl.create(ModalbookorderPage, { booking: book}, {cssClass: 'orderModal' });
+    modal.present();
+  }
 
   addOrderBook(book) {
+    event.stopPropagation();
     let subs = this.storeProvider.get(book.store.id).subscribe(store => {
       subs.unsubscribe();
       this.nav.push(CategoriesPage, { store: store, isTakeAway: true, isBooking: true, bookingRef: book.id });
     })
 
+  }
+
+  ngOnDestroy() {
+    this.events.unsubscribe("userUpdated");
   }
 
 }

@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, Events, ModalController, MenuController } from 'ionic-angular';
+import { Navbar, Events, ModalController, MenuController, LoadingController } from 'ionic-angular';
 import { NavController, NavParams, AlertController, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { CategoriesPage } from "../categories/categories";
@@ -19,6 +19,7 @@ import { Store } from '../../models/store';
 import { PromotionmodalPage } from '../promotionmodal/promotionmodal';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { PhotosmodalPage } from '../photosmodal/photosmodal';
 declare var google: any;
 
 
@@ -34,10 +35,16 @@ export class AboutPage {
   store: Store;
   cart: Cart;
   isOpen: boolean = true;
+  slideOptsOne = {
+    initialSlide: 0,
+    slidesPerView: 1,
+    autoplay:true
+   };
   today: string;
   canIopen: boolean = false;
   alertPresented: any;
   hideElLugar : boolean = true;
+  hidePhotos: boolean = true;
   hideFoods: boolean = true;
   hideServices: boolean = true;
 
@@ -54,7 +61,8 @@ export class AboutPage {
     public alertCtrl: AlertController, private geolocation: Geolocation,
     public cartProvider: CartProvider, public userProvider: UserProvider
     , public commonCodeProvider: CommonCodeProvider, private events: Events, public modalCtrl: ModalController
-    , public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
+    , public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider,
+    public loadingCtrl: LoadingController) {
       this.alertPresented = false;
       this.store = this.navParams.get('store');
       this.today = moment(moment.now()).format("DD [de] MMM");
@@ -322,6 +330,11 @@ export class AboutPage {
   }
 
   openTable(store) {
+    const loading = this.loadingCtrl.create({
+      content: 'Cargando...',
+      dismissOnPageChange: true,
+    })
+    loading.present();
     this.generalProvider.getServerTime().then(time => {
       if (this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD HH:mm'))) {
         this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
@@ -333,6 +346,7 @@ export class AboutPage {
           showConfirmButton: true,
         });
         this.isOpen = false;
+        loading.dismiss();
       }
     });
   }
@@ -433,6 +447,15 @@ export class AboutPage {
 
   showElLugar() {
     this.hideElLugar = !this.hideElLugar;
+  }
+
+  showPhotos(){
+    this.hidePhotos = !this.hidePhotos;
+  }
+
+  openPhotosModal(){
+  const modalPhoto = this.modalCtrl.create(PhotosmodalPage, {store: this.store});
+  modalPhoto.present();
   }
 
   showFoods() {

@@ -56,6 +56,7 @@ export class TableOpeningPage {
   openText: string;
   loader: Loading;
   testingEnvironment: boolean;
+  distanceFromUser: any;
 
   constructor(public afs: AngularFirestore, public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
@@ -67,6 +68,8 @@ export class TableOpeningPage {
     this.user = this.userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
     this.table = this.navParams.get('table');
+    let distance = this.store.distanceFromUser;
+    this.distanceFromUser = Math.round(distance * 100 + Number.EPSILON) / 100;
     this.currentTable = this.table;
     this.customerNumber = 2;
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
@@ -217,7 +220,7 @@ export class TableOpeningPage {
     let date = moment(time, 'YYYY-MM-DD HH:mm');
 
     let now = moment(time, 'YYYY-MM-DD HH:mm');
-    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
     let tableOpening = new TableOpening();
     tableOpening.userId = this.userId;
     tableOpening.userName = this.user.name;

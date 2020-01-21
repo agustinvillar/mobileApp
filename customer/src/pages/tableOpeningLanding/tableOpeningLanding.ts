@@ -20,9 +20,9 @@ import { CloseTablePage } from '../closeTable/closeTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { ModalGuestsPage } from '../modalGuests/modalGuests';
 import { BookingProvider } from '../../providers/booking/booking';
-import moment from 'moment';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { OrdersPage } from '../orders/orders';
 declare let swal: any;
 
 
@@ -157,6 +157,13 @@ export class TableOpeningLandingPage {
     this.nav.push(CategoriesPage, { store: this.store, isTakeAway: false, tableOpeningFamily: this.tableOpeningFamily });
   }
 
+  viewTableOrders() {
+    if (this.store == undefined || this.store == null) {
+      this.store = this.storeProvider.getStoreInUse();
+    }
+    this.nav.push(OrdersPage, { tableOpening: this.tableOpened });
+  }
+
   seeGuests() {
     this.nav.push(ModalGuestsPage, { tableOpeningFamily: this.tableOpeningFamily });
   }
@@ -288,11 +295,7 @@ export class TableOpeningLandingPage {
     let btn = document.getElementById("btnNoConsumptionOk");
     btn.addEventListener("click", (e: Event) => {
       Swal.close();
-      if (orders) {
-        this.closeTableWithOutOrders(true);
-      } else {
-        this.closeTableWithOutOrders(false);
-      }
+      this.closeTableWithOutOrders(orders);     
     });
     let btn2 = document.getElementById("btnNoConsumptionCancel");
     btn2.addEventListener("click", (e: Event) => Swal.close());

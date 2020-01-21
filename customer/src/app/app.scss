@@ -544,6 +544,18 @@ ion-slides[pager] {
   font-weight: 500;
   padding: 10px 32px;
 }
+.customButtonSwalNot{
+  border: rgb(241, 76, 19) solid 1px;
+  box-shadow: none;
+  background-color: #ffff;
+  border-radius: 3px;
+  color: rgb(241, 76, 19);
+  cursor: pointer;
+  width:80%;
+  font-size: 1.0625em;
+  font-weight: 500;
+  padding: 10px 32px;
+}
 
 .swalButtonContainer{
   flex-wrap: wrap;
