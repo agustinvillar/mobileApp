@@ -1,3 +1,5 @@
+import { NewCategory } from "./NewCategory";
+
 export class CategoryStore {
   categoryId: string;
   storeId: string;
@@ -6,6 +8,8 @@ export class CategoryStore {
   photoThumb?: string;
   itemCount?: number;
   itemActiveCount?: number;
+  customCategory?: boolean;
+  systemCategories?: Array<NewCategory>;
   constructor() {
   }
 }
