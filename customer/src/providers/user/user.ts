@@ -416,4 +416,11 @@ export class UserProvider {
       bookingDebt: data,
     });
   }
+
+  verifyEmailDotNet() {
+    const url = API_URL + 'api/Login/VerifyEmail';
+    const body = { Email: this.currentUser.email };
+    const options = { headers: new HttpHeaders().append('content-type', 'application/json') };
+    return this.http.post(url, body, options).toPromise();
+  }
 }

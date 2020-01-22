@@ -219,6 +219,7 @@ export class MyApp {
                       this.user = user;
                       user.emailVerified = true;
                       // this.userProvider.update(user);
+                      this.userProvider.verifyEmailDotNet();
                       this.userProvider.setLoggedIn();
                       this.userProvider.setCurrentUser(user);
                     }
@@ -226,6 +227,7 @@ export class MyApp {
                     this.user = user;
                     user.emailVerified = true;
                     // this.userProvider.update(user);
+                    this.userProvider.verifyEmailDotNet();
                     this.userProvider.setLoggedIn();
                     this.userProvider.setCurrentUser(user);
                     if(this.firstLoadCheck || this.checkMorose){
