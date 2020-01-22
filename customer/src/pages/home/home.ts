@@ -748,7 +748,9 @@ export class HomePage {
     this.StarfilterButtonColor = "#ffffff";
     this.StarfilterButtonTextColor = "#ffa07a";
     this.storesInList.sort(function(a, b) {
-      return b.rating - a.rating;
+      if(a.rating > b.rating) { return -1 }
+      if(a.rating < b.rating) { return 1 }
+      return 0;
     });
 
   }
