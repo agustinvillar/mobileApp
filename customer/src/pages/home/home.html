@@ -44,12 +44,12 @@ Ionic pages and navigation.
         <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : promotionfilterButtonTextColor}">Descuentos</ion-label>
       </ion-chip>
 
-    <ion-chip  *ngIf="navigation!=1" [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}" (click)="evaluateFilters('open')">
+    <ion-chip  [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}" (click)="evaluateFilters('open')">
       <ion-icon name="time" [ngStyle]="{'background-color': OpenfilterButtonColor, 'color' : OpenfilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : OpenfilterButtonTextColor}" >Abiertos</ion-label>
     </ion-chip>
 
-    <ion-chip *ngIf="navigation==0" [ngStyle]="{'background-color': AvailablefilterButtonColor, 'color' : AvailablefilterButtonTextColor}" (click)="evaluateFilters('available')">
+    <ion-chip *ngIf="navigation!=2" [ngStyle]="{'background-color': AvailablefilterButtonColor, 'color' : AvailablefilterButtonTextColor}" (click)="evaluateFilters('available')">
       <ion-icon name="restaurant" [ngStyle]="{'background-color': AvailablefilterButtonColor, 'color' : AvailablefilterButtonTextColor}"></ion-icon>
       <ion-label style = "margin-left: 2px;" [ngStyle]="{'color' : AvailablefilterButtonTextColor}" >Con disponibilidad</ion-label>
     </ion-chip>
