@@ -1,0 +1,118 @@
+import { Component } from '@angular/core';
+import { IonicPage, NavController, NavParams, AlertController } from 'ionic-angular';
+import { UserProvider } from '../../providers/user/user';
+import Swal from 'sweetalert2'
+import { LoginPage } from '../login/login';
+import { RegisterPage } from '../register/register';
+import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
+
+/**
+ * Generated class for the ModalforgotpasswordPage page.
+ *
+ * See https://ionicframework.com/docs/components/#navigation for more info on
+ * Ionic pages and navigation.
+ */
+
+@Component({
+  selector: 'page-modalforgotpassword',
+  templateUrl: 'modalforgotpassword.html',
+})
+export class ModalforgotpasswordPage {
+
+  email: string;
+  loginForm: FormGroup;
+
+  constructor(public navParams: NavParams, public userProvider: UserProvider,
+    public nav: NavController, public formBuilder: FormBuilder, public alertCtrl: AlertController) {
+      let emailRexExp : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+      this.loginForm = formBuilder.group({
+        'email' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(emailRexExp)])),
+      });
+  }
+  forgotPassword(){
+    try{
+      this.validateForm();
+    }
+    catch(error){
+      let alert = this.alertCtrl.create({
+        message: error,
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
+    if(this.email){
+      this.userProvider.isEmailUsed(this.email).then(() => {
+        Swal({
+          title: '¿Solicitar cambio de contraseña?',
+          type: 'question',
+          html:'<br><br><div class="swalButtonContainer"><button id="btnforgotPasswordCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+          '<button id="btnforgotPasswordOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ok' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn = document.getElementById("btnforgotPasswordOk");
+        btn.addEventListener("click", (e:Event) => {
+          Swal.close();
+          this.userProvider.forgotPassword(this.email);
+          Swal({
+            type: 'success',
+            title: 'Por favor revise su mail.',
+            showConfirmButton: false,
+            timer: 1200
+          });
+        this.nav.setRoot(LoginPage);
+        });
+        let btn2 = document.getElementById("btnforgotPasswordCancel");
+        btn2.addEventListener("click", (e:Event) =>  Swal.close());
+
+      }).catch(() =>  {
+        Swal({
+          title: 'El email no esta registrado',
+          html: "¿Desea crear una cuenta nueva?"+
+          '<br><br><div class="swalButtonContainer"><button id="btnNewAccCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+          '<button id="btnNewAccOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear cuenta' + '</button><br></div>',
+          type: 'warning',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        
+
+        let btn = document.getElementById("btnNewAccOk");
+        btn.addEventListener("click", (e:Event) => {
+          Swal.close();
+          this.nav.setRoot(RegisterPage);
+        });
+        let btn2 = document.getElementById("btnNewAccCancel");
+        btn2.addEventListener("click", (e:Event) =>  Swal.close());
+      });
+    }else{
+      Swal({
+        title: 'Ingrese su correo por favor.',
+        type: 'warning',
+        showConfirmButton: true,
+        reverseButtons: true,
+        cancelButtonColor: '#f14c13',
+        confirmButtonColor: '#4abdac',
+        confirmButtonText: 'Ok',
+      });
+    }
+  }
+  validateForm(){
+    let controls = this.loginForm.controls;
+    if(this.loginForm.valid){
+      this.email = controls.email.value;
+    }else if(!controls.email.valid){
+      throw "El email no es válido";
+    }else if(!controls.password.valid){
+      throw "Ingrese su contraseña";
+    }
+  }
+  isControlOk(name : string, typeError : string){
+    let frmControl: AbstractControl = this.loginForm.get(name);
+    return !frmControl.hasError(typeError);
+  }
+  wasTouched(name : string){
+    let frmControl: AbstractControl = this.loginForm.get(name);
+    return frmControl.touched;
+  }
+}
