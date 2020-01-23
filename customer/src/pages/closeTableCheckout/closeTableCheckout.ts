@@ -1,4 +1,3 @@
-import { RUT_LENGTH } from './../../providers/constants';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ModalController } from 'ionic-angular';
@@ -23,6 +22,9 @@ import { LogProvider } from '../../providers/log/log';
 import { BookingProvider } from '../../providers/booking/booking';
 import { PayPage } from '../pay/pay';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { RUT_LENGTH } from "../../providers/constants";
+import { Order } from '../../models/order';
+import * as Enums from '../../providers/enums';
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -36,6 +38,7 @@ export class CloseTableCheckoutPage {
   user: User;
   tableOpening: TableOpening;
   tableFamily: TableOpeningFamily;
+  ordersTaken: Array<Order>;
   host: boolean;
   totalToPay = 0;
   hideDetail: boolean;
@@ -58,7 +61,7 @@ export class CloseTableCheckoutPage {
     public modalCtrl: ModalController, public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, public bookingProvider: BookingProvider, private loading: LoadingProvider,
     private loadingCtrl: LoadingController, public generalProvider: GeneralProvider, public logProvider: LogProvider) {
-    this.tableOpening = this.navParasm.get('tableOpening');
+    this.tableOpening = this.navParasm.get('tableOpening');    
     this.tableFamily = this.navParasm.get('tableFamily');
     this.moroseDebt = this.navParasm.get('morose');
     let bookDebtArray = this.navParasm.get('bookDebt');
@@ -86,7 +89,12 @@ export class CloseTableCheckoutPage {
       this.extrasTotal = 0;
       this.calculateTotalToPay(this.tableOpening);
       this.segmentChanged();
-    }
+    }    
+  }
+
+  orderTaken(order: Order) {
+    const orderTakenStatus = [ Enums.orderStatus.Preparando, Enums.orderStatus.Servido ];
+    return orderTakenStatus.indexOf(order.status) !== -1;
   }
 
   getStoreNames() {
@@ -226,10 +234,12 @@ export class CloseTableCheckoutPage {
 
   calculateTotalToPay(tableOpening) {
     this.totalToPay = 0;
+    this.ordersTaken = [];
     this.orderProvider.getOrdersForTable(tableOpening).then(to => {
       let tableo: any = to;
       for (let i = 0; i < tableo.orders.length; i++) {
-        if (tableo.orders[i].items.length > 0 && tableo.orders[i].status == "servido") {
+        if (tableo.orders[i].items.length > 0 && this.orderTaken(tableo.orders[i])) {
+          this.ordersTaken.push(tableo.orders[i]);
           this.totalToPay = this.totalToPay + tableo.orders[i].items[0].subTotal;
           this.totalToPayWithPropina = this.totalToPay;
         }

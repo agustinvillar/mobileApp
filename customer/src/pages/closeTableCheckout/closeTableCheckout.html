@@ -115,21 +115,19 @@
           </div>
         </ion-item>
         <ion-item *ngIf="!bookingDebt">
-          <div *ngFor="let order of tableOpening.orders">
-            <div *ngIf="order.status=='servido'">
-              <div *ngFor="let item of order.items">
-                <div class="pull-left">
-                  <p style="text-align: left;">{{ item.name}} &bull; {{ item.quantity}} Unidades</p>
-                </div>
-                <div class="pull-right" text-right>
-                  <p style="text-align: left;">$ {{ item.subTotal}}</p>
-                </div>
-                <br>
-                <div padding-left *ngIf="order.items.length > 0">
-                  <span class="text-sm" *ngFor="let variation of item.variations">
-                    <p style="text-align: left;font-style: italic;"> {{ variation.name }}</p>
-                  </span>
-                </div>
+          <div *ngFor="let order of ordersTaken">
+            <div *ngFor="let item of order.items">
+              <div class="pull-left">
+                <p style="text-align: left;">{{ item.name}} &bull; {{ item.quantity}} Unidades</p>
+              </div>
+              <div class="pull-right" text-right>
+                <p style="text-align: left;">$ {{ item.subTotal}}</p>
+              </div>
+              <br>
+              <div padding-left *ngIf="order.items.length > 0">
+                <span class="text-sm" *ngFor="let variation of item.variations">
+                  <p style="text-align: left;font-style: italic;"> {{ variation.name }}</p>
+                </span>
               </div>
             </div>
           </div>

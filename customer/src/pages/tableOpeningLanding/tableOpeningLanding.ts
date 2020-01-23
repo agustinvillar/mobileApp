@@ -23,7 +23,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { OrdersPage } from '../orders/orders';
-declare let swal: any;
+import * as Enums from '../../providers/enums';
 
 
 /*
@@ -182,7 +182,7 @@ export class TableOpeningLandingPage {
         if (this.countNotServed > 0) {
           Swal({
             type: 'warning',
-            title: 'Alguno de sus pedidos no ha sido servidos aún!',
+            title: 'Alguno de sus pedidos no se está preparando aún!',
             html: 'Si continua se cancelara' +
               '<br><br><div class="swalButtonContainer"><button id="btncheckCartCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
               '<button id="btncheckCartOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar' + '</button><br></div>',
@@ -214,13 +214,14 @@ export class TableOpeningLandingPage {
       });
     })
   }
+  
   checkIfPendingOrders(tableOpening: TableOpening) {
     tableOpening.orders = [];
     this.orderProvider.getOrdersForTable(tableOpening).then((to) => {
       tableOpening = to;
       if (tableOpening.orders && tableOpening.orders.length > 0) {
         for (let i = 0; i < tableOpening.orders.length; i++) {
-          if (tableOpening.orders[i].status != "servido") {
+          if (!this.orderTaken(tableOpening.orders[i])) {
             this.countNotServed++;
           }
           this.countTotalOrders++;
@@ -232,6 +233,11 @@ export class TableOpeningLandingPage {
         this.events.publish("loadedOrdersReadyToClose");
       }
     });
+  }
+
+  orderTaken(order: Order) {
+    const orderTakenStatus = [ Enums.orderStatus.Preparando, Enums.orderStatus.Servido ];
+    return orderTakenStatus.indexOf(order.status) !== -1;
   }
 
   presentCloseTableQuestionSwal() {
@@ -260,19 +266,19 @@ export class TableOpeningLandingPage {
   }
 
    cancelPendingOrders() {
-     this.tableOpened.orders = [];
+    this.tableOpened.orders = [];
     this.orderProvider.getOrdersForTable(this.tableOpened).then(res => {
       for (let order of this.tableOpened.orders) {
-        if (order.status != "servido") {
+        if (!this.orderTaken(order)) {
           this.tableOpened.totalToPay -= order.total;
-          this.orderProvider.updateStatus(order.id, "cancelado");
+          this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado);
         }
       }
       this.tableProvider.setTableOpeningTotalToPay(this.tableOpened, 0);
     });
   }
 
-  presentNoConsumptionSwal(orders) {
+  presentNoConsumptionSwal(hasOrders: Boolean) {
     this.platform.registerBackButtonAction(() =>{
       Swal.close(() =>{
         this.platform.registerBackButtonAction(() =>{})
@@ -285,17 +291,13 @@ export class TableOpeningLandingPage {
         '<br><br><div class="swalButtonContainer"><button id="btnNoConsumptionCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
         '<button id="btnNoConsumptionOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Cerrar Mesa' + '</button><br></div>',
       showCancelButton: false,
-      showConfirmButton: false,
-      cancelButtonText: 'Cancelar',
-      cancelButtonColor: '#f14c13',
-      confirmButtonColor: '#4abdac',
-      confirmButtonText: 'Cerrar Mesa',
+      showConfirmButton: false
     });
 
     let btn = document.getElementById("btnNoConsumptionOk");
     btn.addEventListener("click", (e: Event) => {
       Swal.close();
-      this.closeTableWithOutOrders(orders);     
+      this.closeTableWithOutOrders(hasOrders);     
     });
     let btn2 = document.getElementById("btnNoConsumptionCancel");
     btn2.addEventListener("click", (e: Event) => Swal.close());
@@ -309,18 +311,18 @@ export class TableOpeningLandingPage {
     toast.present();
   }
 
-  closeTableWithOutOrders(orders) {
+  closeTableWithOutOrders(hasOrders: Boolean) {
     this.user.hasTableOpened = false;
     this.userProvider.updateTableOpened(this.user)
-      .then((res) => {
+      .then(() => {
         this.cartProvider.clearCart();
       })
-      .then((res) => {
+      .then(() => {
         this.tableProvider.closeTableOpening(this.tableOpened, this.store);
       })
-      .then((res) => {
+      .then(() => {
         this.presentCloseTableConfirmation();
-        if (orders) {
+        if (hasOrders) {
           this.cancelPendingOrders();
         }
         this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })

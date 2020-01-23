@@ -14,6 +14,7 @@ import { AdminNotificationBadgesProvider } from '../../providers/adminNotificati
 import { Extra } from '../../models/extra';
 import { StoreProvider } from '../store/store';
 
+
 @Injectable()
 export class OrderProvider {
   private userId: string;
@@ -121,7 +122,7 @@ export class OrderProvider {
           updatedAt: increment,
           orderDate: orderDate,
           orderNumber: orderNum,
-          status: 'pendiente',
+          status: Enums.orderStatus.Pendiente,
           total:o.items[0].price * o.items[0].quantity,
           store: {
             id: storeId,
@@ -162,7 +163,7 @@ export class OrderProvider {
         updatedAt: incremental,
         orderDate: orderDate,
         orderNumber: orderNum,
-        status: 'pendiente',
+        status: Enums.orderStatus.Pendiente,
         store: {
           id: storeId,
           name: storeName,
@@ -210,7 +211,7 @@ export class OrderProvider {
 
   //change order status
   async updateStatus(orderId: string, status: string) {
-    if (status == "cancelado") {
+    if (status === Enums.orderStatus.Cancelado) {
       return this.generalProvider.getServerIncremental().then(time => {
         this.afs.doc<Order>('orders/' + orderId).update({
           total: 0,
