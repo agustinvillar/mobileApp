@@ -20,6 +20,7 @@ import { LogProvider } from '../log/log';
 import { GeneralProvider } from '../API/general/general';
 import { Observable } from 'rxjs';
 import { TableProvider } from '../table/table';
+import { LoadingProvider } from '../loading/loading';
 
 /*
  Generated class for the UserProvider provider.
@@ -48,7 +49,7 @@ export class UserProvider {
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider) {
+    public logProvider: LogProvider, public generalProvider: GeneralProvider, public loadingProvider: LoadingProvider) {
       
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
@@ -67,23 +68,12 @@ export class UserProvider {
       this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
         observer.next();
       }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: error,
-            date: time,
-            userId: this.currentUser.email,
-            page: "UserProvider",
-            function: "login L67",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
+        Swal({
+          title: 'Problema al Iniciar Sesion',
+          html: 'Usuario o Contraseña incorrecto, verifique e intente nuevamente',
+          type: 'error'  
         });
+        this.loadingProvider.dismiss();
       });
     });
   }
