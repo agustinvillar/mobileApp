@@ -27,6 +27,7 @@ export class User {
   bookingDebt?:Array<BookingDebt>;
   testingUser?:boolean;
   bookingAmount?:number;
+  phoneVerified?:boolean;
   bookingNotAssisted?:number;
   bookingShowUpPercent?:number;
   blacklistedInStores?: Array<String>;

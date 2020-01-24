@@ -1,6 +1,6 @@
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, ModalController } from 'ionic-angular';
+import { NavController, AlertController, NavParams, ModalController, ViewController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
@@ -22,6 +22,7 @@ import * as Enums from '../../providers/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { PayPage } from '../pay/pay';
+import { SendCodePhonePage } from '../verificate-number-phone/verificate-number-phone';
 import { LogProvider } from '../../providers/log/log';
 
 @Component({
@@ -57,7 +58,7 @@ export class PayTACheckoutPage {
     public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
     public orderProvider: OrderProvider, public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
-    private loadingProvider: LoadingProvider, public logProvider: LogProvider) {
+    private loadingProvider: LoadingProvider,private UserProvaider : UserProvider, public logProvider: LogProvider) {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -219,6 +220,7 @@ export class PayTACheckoutPage {
   }
 
   buy() {
+
     if (this.payMethod == undefined || this.payMethod.length == 0) {
       // show alert
       let alert = this.alertController.create({

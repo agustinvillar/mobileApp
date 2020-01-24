@@ -20,6 +20,9 @@ import { LogProvider } from '../log/log';
 import { GeneralProvider } from '../API/general/general';
 import { Observable } from 'rxjs';
 import { TableProvider } from '../table/table';
+import { API_URL } from '../../app/app.module';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+
 
 /*
  Generated class for the UserProvider provider.
@@ -43,7 +46,7 @@ export class UserProvider {
   users: Observable<User[]>;
   user: User;
 
-  constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
+  constructor(public afAuth: AngularFireAuth,private http : HttpClient  , public afs: AngularFirestore, public cartProvider: CartProvider,
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
@@ -454,5 +457,22 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       bookingDebt: data,
     });
+  }
+  verificateNumber(phoneNumber: string, code: string) {
+    return new Promise((resolve, reject) => {
+      let userifo = this.currentUser;
+      
+      this.http.post(API_URL + 'api/Login/ValidatePhoneCode', {
+        Phone: phoneNumber,
+        Code: code,
+        Email : userifo.email
+      }, { headers: new HttpHeaders().append('content-type', 'application/json') }).subscribe(() => {
+        return resolve();
+      }, (error) => {
+        if (error.status == 200)
+          return resolve();
+        return reject(error);
+      });
+    })
   }
 }

@@ -127,6 +127,7 @@ import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
 import { NotificationUserAlert } from '../shared/notificationUserAlert/NotificationUserAlert';
 import { ModalbookorderPage } from '../pages/modalbookorder/modalbookorder';
 import { FcmProvider } from '../providers/fcm/fcm';
+import { SendCodePhonePage } from '../pages/verificate-number-phone/verificate-number-phone';
 
 // AF2 Settings
 export const firebaseConfig = {
@@ -137,7 +138,7 @@ export const firebaseConfig = {
   storageBucket: "comemosya.appspot.com",
   messagingSenderId: "713407117701"
 };
-export const API_URL = 'https://francisgerman.club/';
+export const API_URL = 'https://localhost:44391/';
 export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
 
 @NgModule({
@@ -148,6 +149,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     ModalqrPage,
     AddressPage,
     CartPage,
+    SendCodePhonePage,
     ModalOrderPage,
     SelectBookingPage,
     NetworkunavailablePage,
@@ -240,6 +242,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     MyApp,
     AboutPage,
     ModalOrderPage,
+    SendCodePhonePage,
     ModalbookorderPage,
     AboutTAPage,
     ModalqrPage,

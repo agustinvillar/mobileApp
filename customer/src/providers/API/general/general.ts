@@ -6,6 +6,8 @@ import { interval } from 'rxjs/observable/interval'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SettingsProvider } from '../../settings/settings';
 import { LogProvider } from '../../log/log';
+import { API_URL } from '../../../app/app.module';
+import { UserProvider } from '../../user/user';
 /*
   Generated class for the ChatProvider provider.
 
@@ -20,7 +22,7 @@ export class GeneralProvider {
   private error: any;
 
 
-  constructor(private http: HttpClient, public events: Events, public settingsProvider: SettingsProvider,
+  constructor(private http: HttpClient,public events: Events, public settingsProvider: SettingsProvider,
     public logProvider: LogProvider) {
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
 
@@ -56,32 +58,32 @@ export class GeneralProvider {
   logErrors(error) {
     let err = [];
     err.push(error);
-      const body = {
-        Errores: err
-      }
-      const options = {
-        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-      };
-      return this.http.post('https://francisgerman.club/api/Utils/ErrorLog', body, options).toPromise();
+    const body = {
+      Errores: err
     }
+    const options = {
+      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+    };
+    return this.http.post('https://francisgerman.club/api/Utils/ErrorLog', body, options).toPromise();
+  }
 
-  sendErrorViaEmail(error){
-    if(this.testingEnvironment ==  false){
+  sendErrorViaEmail(error) {
+    if (this.testingEnvironment == false) {
       const body = {
-          "To" : ["soporte@menoo.com.uy"],
-          "CC" : [],
-          "CCO" : [],
-          "Title" : `Error en Pagina ${error.module}`,
-          "Body" : `<h1>Ocurrio un error: </h1><br><p>Error en: ${error.page}</p> <br> <p>Funcion: ${error.function}</p> <br> <p>Detalle: ${error.error}</p><br><p>Usuario: ${error.userId}</p>`,
-          "IsHtml" : true,
-          "DisplayName" : "MenooError"
+        "To": ["soporte@menoo.com.uy"],
+        "CC": [],
+        "CCO": [],
+        "Title": `Error en Pagina ${error.module}`,
+        "Body": `<h1>Ocurrio un error: </h1><br><p>Error en: ${error.page}</p> <br> <p>Funcion: ${error.function}</p> <br> <p>Detalle: ${error.error}</p><br><p>Usuario: ${error.userId}</p>`,
+        "IsHtml": true,
+        "DisplayName": "MenooError"
       }
       const options = {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };
       return this.http.post('https://francisgerman.club/api/Messaging/Email', body, options).toPromise();
     }
-    else{
+    else {
       return false;
     }
   }
@@ -103,6 +105,27 @@ export class GeneralProvider {
       return this.http.get(url, options).toPromise();
     }
   }
+
+  sendCodeNumber(phoneNumber) {
+    return new Promise((resolve, reject) => {
+      const body = {
+        Phone: phoneNumber,
+        Email: "userinfo",
+        SisOperative: "asdasdasd"
+      };
+      this.http.post(API_URL + "api/Login/SendPhoneAuthentication", body,
+      { headers: new HttpHeaders().append('content-type', 'application/json') }).subscribe(() => {
+        return resolve();
+      }, (error) => {
+        if (error.status == 200)
+        return resolve();
+        return reject(error);
+      });
+    });
+  }
+  
+ 
+
+
+
 }
-
-

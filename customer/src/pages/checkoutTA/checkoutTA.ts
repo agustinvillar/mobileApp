@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams } from 'ionic-angular';
+import { NavController, AlertController, NavParams, ModalController } from 'ionic-angular';
 import { PayTACheckoutPage } from "../payTACheckout/payTACheckout";
 import { Cart } from "../../models/cart";
 import { Extra } from "../../models/extra";
@@ -13,6 +13,9 @@ import Swal from 'sweetalert2'
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LoadingProvider } from './../../providers/loading/loading';
+import { SendCodePhonePage } from '../verificate-number-phone/verificate-number-phone';
+import firebase from 'firebase/app';
+
 
 /*
  Generated class for the LoginPage page.
@@ -47,10 +50,12 @@ export class CheckoutTAPage {
   errorText: string;
   orderDate: Moment
 
+
+
   constructor(public nav: NavController, public alertController: AlertController, public NavParams: NavParams,
               public bookingProvider: BookingProvider, public takeAwayProvider: TakeAwayOpeningProvider,
               public userProvider: UserProvider, public afs: AngularFirestore, public logProvider: LogProvider, 
-              private generalProvider: GeneralProvider, private loading: LoadingProvider) {
+              private generalProvider: GeneralProvider, private loading: LoadingProvider,private UserProvider : UserProvider , private modalCtrl: ModalController) {
     this.cart = NavParams.get('cart');
     this.isBooking = this.NavParams.get('isBooking') ? this.NavParams.get('isBooking') : false;
     this.bookingRef = this.isBooking ? this.NavParams.get('bookingRef') : false;
@@ -123,8 +128,19 @@ export class CheckoutTAPage {
     if (this.orderHour == undefined || this.orderHour == null)
       throw 'Ingrese un horario para su pedido';
   }
+  
+  
   // place order button click
   buy() {
+
+    
+    let userv = this.userProvider.getCurrentUser();
+    if(userv.phoneVerified != true)
+    {
+      let modal = this.modalCtrl.create(SendCodePhonePage,null,{enableBackdropDismiss:false,showBackdrop:true});
+      modal.present();
+    }
+
     try {
       this.loading.present('Confirmando pedido ...');
       this.validate();
