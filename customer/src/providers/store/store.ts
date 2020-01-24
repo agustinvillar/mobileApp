@@ -274,11 +274,14 @@ export class StoreProvider {
   }
   
   cancelBookingTransaction(date, guestQuantity, storeId) {
+    debugger;
     const documentReference = this.afs.doc<Store>('stores/' + storeId);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
+      debugger;
       return t.get(documentReference.ref)
         .then(doc => {
+          debugger;
           let store = doc.data();
           let dateOnly = date.format('YYYY-MM-DD');
           let hourStart = date.format('HH:mm');
@@ -308,8 +311,13 @@ export class StoreProvider {
             if (res2) {
               store.intervalsArray[dayOFweek].day = res2;
             }
+            console.log('t reference', t);
+            console.log('documentReference', documentReference);
+            console.log('ref', documentReference.ref);
+            console.log('intervalsarray', store.intervalsArray);
+            const intervals = store.intervalsArray.map((obj) => {return Object.assign({}, obj)});
             t.update(documentReference.ref, {
-              intervalsArray: store.intervalsArray,
+              intervalsArray: intervals,
             });
           }
         });

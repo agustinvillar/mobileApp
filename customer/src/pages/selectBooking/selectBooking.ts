@@ -207,57 +207,61 @@ export class SelectBookingPage {
 
   deleteBooking(booking) {
     let subs = this.storeProvider.get(booking.store.id).subscribe(res => {
+      debugger;
       subs.unsubscribe();
-      if (res.isEditing || (this.testingEnvironment && !res.testingResto) || (!this.testingEnvironment && res.testingResto) || !res.inProduction || res.isBlocked) {
-        Swal({
-          type: 'error',
-          title: 'Oops',
-          html: 'El restaurante esta en mantenimiento, intente nuevamente en unos minutos',
-          showConfirmButton: true,
-          confirmButtonColor: '#4abdac',
-          confirmButtonText: 'Ok',
-        });
-      } else {
         if (booking.bookingState == 'cancelada' || booking.bookingState == 'caducada') {
           this.bookingsProvider.deleteBooking(booking.id);
         } else {
-          this.generalProvider.getServerTime().then(time => {
-            let date = moment(booking.bookingDate);
-            let now = moment(time, 'YYYY-MM-DD HH:mm');
-            let diff = date.diff(now, 'minutes', true);
-            let potentialDebt = 150;
-            let title = 'Cancelar Reserva';
-            let body = 'seguro que desea cancelar esta reserva?' +
-              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar reserva' + '</button>' +
-              '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'No cancelar' + '</button><br></div>';
-            if (diff < 60) {
-              title = 'Multa!';
-              body = 'Estas a menos de una hora de la reserva, si cancelas se te asignara una multa de: $' + potentialDebt +
+          if (res.isEditing || (this.testingEnvironment && !res.testingResto) || (!this.testingEnvironment && res.testingResto) || !res.inProduction || res.isBlocked) {
+            Swal({
+              type: 'error',
+              title: 'Oops',
+              html: 'El restaurante esta en mantenimiento, intente nuevamente en unos minutos',
+              showConfirmButton: true,
+              confirmButtonColor: '#4abdac',
+              confirmButtonText: 'Ok',
+            });
+          }
+          else{
+            this.generalProvider.getServerTime().then(time => {
+              debugger;
+              let date = moment(booking.bookingDate);
+              let now = moment(time, 'YYYY-MM-DD HH:mm');
+              let diff = date.diff(now, 'minutes', true);
+              let potentialDebt = 150;
+              let title = 'Cancelar Reserva';
+              let body = 'seguro que desea cancelar esta reserva?' +
                 '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar reserva' + '</button>' +
                 '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'No cancelar' + '</button><br></div>';
-            }
-            Swal({
-              type: 'warning',
-              title: title,
-              html: body,
-              showCancelButton: false,
-              showConfirmButton: false,
-            });
-            let btn = document.getElementById("btnGiveOptionsOk");
-            btn.addEventListener("click", (e: Event) => {
-              Swal.close();
-            });
-            let btn2 = document.getElementById("btnGiveOptionsCancel");
-            btn2.addEventListener("click", (e: Event) => {
-              this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, booking.store.id).then(res => {
-                booking.bookingState = 'cancelada';
-                this.bookingsProvider.update(booking);
+              if (diff < 60) {
+                title = 'Multa!';
+                body = 'Estas a menos de una hora de la reserva, si cancelas se te asignara una multa de: $' + potentialDebt +
+                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar reserva' + '</button>' +
+                  '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'No cancelar' + '</button><br></div>';
+              }
+              Swal({
+                type: 'warning',
+                title: title,
+                html: body,
+                showCancelButton: false,
+                showConfirmButton: false,
               });
-              Swal.close();
+              let btn = document.getElementById("btnGiveOptionsOk");
+              btn.addEventListener("click", (e: Event) => {
+                Swal.close();
+              });
+              let btn2 = document.getElementById("btnGiveOptionsCancel");
+              btn2.addEventListener("click", (e: Event) => {
+                this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, booking.store.id).then(res => {
+                  debugger;
+                  booking.bookingState = 'cancelada';
+                  this.bookingsProvider.update(booking);
+                });
+                Swal.close();
+              });
             });
-          });
+          }
         }
-      }
     });
   }
   goToMap(store) {
