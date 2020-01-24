@@ -169,7 +169,17 @@ export class UserProvider {
 
   update(user: User) {
     this.currentUser = user;
+    this.updateUserDotNet(user);
     return this.afs.doc<User>('customers/' + this.authUser.uid).update(user);
+  }
+
+  updateUserDotNet(user: User) {
+    this.generalProvider.generateTokenAutentication().then(token => {
+      const url = API_URL + 'api/Login/SetUser';
+      const body = { UserName: user.name, Email: user.email, PhoneNumber: user.phone }
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) }
+      this.http.put(url, body, options).subscribe();
+    });
   }
 
   updateCurrentSession(user) {
