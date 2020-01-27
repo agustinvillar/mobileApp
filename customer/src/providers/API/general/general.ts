@@ -19,6 +19,7 @@ export class GeneralProvider {
   private dontShowServerDate = false;
   private serverTime: string;
   private error: any;
+  private options = {    headers: new HttpHeaders({ 'Content-Type': 'application/json' })  };
 
 
   constructor(private http: HttpClient, public events: Events, public settingsProvider: SettingsProvider,
@@ -108,17 +109,16 @@ export class GeneralProvider {
   generateTokenAutentication() {
     return new Promise<string>((resolve, reject) => {
       let isExpired = true;
-
       if (JWT && JWT.Expires)
-        isExpired = JWT.Expires.diff(moment(), 'seconds') <= 30
+        isExpired = moment(JWT.DateExpires).diff(moment(), 'seconds') <= 10
 
       if (isExpired) {
         const url = API_URL + 'api/Login/Authenticate';
         const body = API_SUPER_USER;
-        const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
-        this.http.post(url, body, options).subscribe(res => {
-          JWT.Token = res;
-          JWT.Expires = moment().add(JWT.Minutes, 'minutes');
+        this.http.post<any>(url, body, this.options).subscribe(res => {
+          JWT.Token = res.Token;
+          JWT.Expires = res.MinutesExpires;
+          JWT.DateExpires = moment(res.DateExpires, 'YYYY/MM/DD HH:mm:ss').toDate();
           return resolve(JWT.Token)
         }, error => {
           if (error.Status == 200)
