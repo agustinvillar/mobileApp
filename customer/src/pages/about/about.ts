@@ -336,7 +336,9 @@ export class AboutPage {
     })
     loading.present();
     this.generalProvider.getServerTime().then(time => {
-      if (this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD HH:mm'))) {
+      let now =moment(time, 'YYYY-MM-DD HH:mm');
+      let i = now.day();
+      if (this.store.daysSchedule && this.store.daysSchedule[i-1] && this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i-1], now)) {
         this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
       } else {
         Swal({
