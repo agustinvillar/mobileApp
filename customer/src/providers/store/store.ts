@@ -209,6 +209,7 @@ export class StoreProvider {
   }
 
   findTableInStoreById(id: Number, store) {
+    console.log('tiendita puteeee', store);
     for (let table of store.tables) {
       if (table.numberId == id) {
         return table;

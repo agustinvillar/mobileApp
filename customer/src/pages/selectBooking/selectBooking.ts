@@ -145,14 +145,18 @@ export class SelectBookingPage {
     btn.addEventListener("click", (e: Event) => {
       Swal.close();
       booking.stayConfirmed = true;
-      this.bookingDisabled = true;
       this.bookingsProvider.update(booking);
     });
     let btn2 = document.getElementById("btnConfirmTableOpening");
     btn2.addEventListener("click", (e: Event) => {
-      Swal.close();
-      this.storeProvider.getStore(store.id);
-      this.openTable(store, booking);
+      Swal({
+        type: 'info',
+        title: 'Seleccioneuna opcion',
+        html: '<br><br><div class="swalButtonContainer"><button ion-button round outline id="btnConfirmStay" type="button" role="button" class="customSwalBtnRed roundedButton" style="margin-bottom: -10px;">Escanear Codigo QR</button>' +
+        +
+        '<ion-input type="text" [(ngModel)]="qrnumber" placeholder="Codigo de Mesa"></ion-input>' +
+        '<br><br><button type="button" role="button" ion-button round outline id="btnConfirmTableOpening" round outline class="customSwalBtnGreen roundedButton" style="margin-bottom: -10px;">Confirmar Codigo</button>'
+      })
     });
 
   }
