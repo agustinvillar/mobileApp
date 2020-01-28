@@ -38,6 +38,16 @@
         <span class="pull-right text-1xPrimary">Mesa Nro {{ tableOpening.tableNumber}}</span>
       </div>
     </ion-item>
+
+    <ion-item>
+      <div class="pull-left text-08Gray">
+        <h5 style="text-align: left;">Agregar Tarjeta:</h5>
+      </div>
+      <div class="pull-center text-1xPrimary" text-right (click)="addCard()">
+        <h5 class="pull-center text-1xPrimary">+ Agregar Nueva Tarjeta</h5>
+      </div>
+    </ion-item>
+
     <ion-item (click)="segmentChanged()">
       <ion-label stacked class="text-08Gray">Método de Pago:</ion-label>
       <ion-select text-right class="pull-right text-1xPrimary" title="Método de Pago" [(ngModel)]="payMethod"
