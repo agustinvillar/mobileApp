@@ -249,7 +249,7 @@ export class CheckoutPage {
 ionViewWillLeave(){
   this.loader = null;
   this.orderSwal = null;
-  this.tableOpening.closed = true;
+  // this.tableOpening.closed = true;
 }
 
 
