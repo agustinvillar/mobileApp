@@ -111,7 +111,7 @@ export class GeneralProvider {
       const body = {
         Phone: phoneNumber,
         Email: "userinfo",
-        SisOperative: "asdasdasd"
+        SistemaOperativo : "asdasdasd"
       };
       this.http.post(API_URL + "api/Login/SendPhoneAuthentication", body,
       { headers: new HttpHeaders().append('content-type', 'application/json') }).subscribe(() => {
