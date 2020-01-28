@@ -94,10 +94,7 @@ export class CloseTableCheckoutPage {
       this.segmentChanged();
     }
     
-    this.paymentProvider.getCards(this.user.email).then(cards => {
-      this.cards = cards;
-     
-    });
+    this.paymentProvider.getCards(this.user.email).then(cards => { this.cards = cards; });
   }
 
   orderTaken(order: Order) {
