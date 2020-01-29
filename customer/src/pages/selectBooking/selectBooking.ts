@@ -22,6 +22,7 @@ import { nullSafeIsEquivalent } from '@angular/compiler/src/output/output_ast';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { AdministratebookPage } from '../administratebook/administratebook';
 
 
 /*
@@ -149,14 +150,8 @@ export class SelectBookingPage {
     });
     let btn2 = document.getElementById("btnConfirmTableOpening");
     btn2.addEventListener("click", (e: Event) => {
-      Swal({
-        type: 'info',
-        title: 'Seleccioneuna opcion',
-        html: '<br><br><div class="swalButtonContainer"><button ion-button round outline id="btnConfirmStay" type="button" role="button" class="customSwalBtnRed roundedButton" style="margin-bottom: -10px;">Escanear Codigo QR</button>' +
-        +
-        '<ion-input type="text" [(ngModel)]="qrnumber" placeholder="Codigo de Mesa"></ion-input>' +
-        '<br><br><button type="button" role="button" ion-button round outline id="btnConfirmTableOpening" round outline class="customSwalBtnGreen roundedButton" style="margin-bottom: -10px;">Confirmar Codigo</button>'
-      })
+      Swal.close();
+      this.nav.push(AdministratebookPage, { Store: store, Booking: booking });
     });
 
   }

@@ -128,6 +128,7 @@ import { NotificationUserAlert } from '../shared/notificationUserAlert/Notificat
 import { ModalbookorderPage } from '../pages/modalbookorder/modalbookorder';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgotpassword';
+import { AdministratebookPage } from '../pages/administratebook/administratebook';
 
 // AF2 Settings
 export const firebaseConfig = {
@@ -170,6 +171,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     CheckoutPage,
     CheckoutTAPage,
     CreditCardAddPage,
+    AdministratebookPage,
     FiltersPage,
     FavoritePage,
     MapPage,
@@ -264,6 +266,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     FiltersPage,
     CloseTablePage,
     CloseTableCheckoutPage,
+    AdministratebookPage,
     ChatDetailPage,
     ChatsPage,
     MapPage,
