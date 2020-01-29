@@ -156,7 +156,6 @@ export class CheckoutTAPage {
         takeAwayOpening.orders = [];
 
         if (this.isBooking) {
-          this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
           this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
           this.nav.push(PayTACheckoutPage, {
             store: this.store,
@@ -165,6 +164,7 @@ export class CheckoutTAPage {
             isBooking: this.isBooking,
             bookingRef: this.bookingRef,
             orderDate: this.orderDate,
+            guestComment : this.guestComment
           });
         } else {
           this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
