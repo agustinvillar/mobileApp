@@ -31,6 +31,7 @@ export class StoreProvider {
     public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
 
     this.events.subscribe("gotTestingQuestion", () => {      
+      this.events.unsubscribe("gotTestingQuestion");
       this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
       this.storesSubject = new BehaviorSubject<Array<Store>>([]);
       this.storesSubscription = this.getStores().subscribe((stores: Store[]) => {
