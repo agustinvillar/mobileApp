@@ -51,9 +51,9 @@ export class PayTACheckoutPage {
   bookingId: number;
   bookingDate: string;
   hourTakeAway: string;
-  bookingRef: any;
+  bookingRef : any;
+  guestComment : any;
   cards: any;
-
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public userProvider: UserProvider, public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
@@ -64,6 +64,7 @@ export class PayTACheckoutPage {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
+    this.guestComment = this.navParams.get('guestComment');
     this.bookingDate = this.navParams.get('orderDate');
     this.tableOpening = navParams.get('tableOpening');
     this.user = userProvider.getCurrentUser();
@@ -123,7 +124,6 @@ export class PayTACheckoutPage {
     modal.present();
     modal.onDidDismiss(data => {
       if (data !== undefined && data.Payment === true) {
-
         this.completeTakeAway(data.PaymentId);
       } else {
         Swal("Ups!", "No se ha podido realizar el pago", "error");
@@ -133,6 +133,7 @@ export class PayTACheckoutPage {
 
   completeTakeAway(paymentId) {
     this.loadingProvider.present('Espere...');
+    this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
     this.generalProvider.getServerTime().then(time => {
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
       this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening, time)
