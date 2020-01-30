@@ -214,8 +214,7 @@ export class HomePage {
       this.applyFilters();
     });
   }
-
-
+  
   initStoreList() {
     this.initializeItems(null);
     this.setFilteredItems();
@@ -246,7 +245,6 @@ export class HomePage {
           return !book.stayConfirmed && !book.bookingDisabled && book.bookingState != "eliminada" && book.bookingState != "caducada" && book.bookingState != "cancelada" && !book.stayConfirmed && !book.tableOpened
         });
       }
-      console.log("im entering biotch", this.userBookings);
     });
   }
 
@@ -765,6 +763,7 @@ export class HomePage {
 
   getIfOpen(store) {
     let time = this.generalProvider.getCalculatedTime();
+    console.log("resto es en ", store.name);
     console.log(this.commonCodeProvider.storeIsOpen(store, time));
     return this.commonCodeProvider.storeIsOpen(store, time) != false;
   }

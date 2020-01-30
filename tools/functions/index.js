@@ -175,6 +175,7 @@ exports.newSubscriberNotification = functions.firestore.document('pushNotificati
     });
   })
 });
+
 exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(function (event) {
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();

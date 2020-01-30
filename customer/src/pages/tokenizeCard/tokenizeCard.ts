@@ -1,4 +1,3 @@
-import { MercadoPagoPublicKey } from './../../app/app.module';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams, LoadingController, ViewController, Platform } from 'ionic-angular';
@@ -15,6 +14,7 @@ import { HomePage } from '../home/home';
 import swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
+import { MercadoPagoPublicKey } from '../../providers/constants';
 declare var Mercadopago: any;
 
 export const enum Action {

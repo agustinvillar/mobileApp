@@ -1,4 +1,3 @@
-import { API_URL } from './../../app/app.module';
 import { User } from './../../models/user';
 import { PaymentReference } from './../../models/paymentReference';
 import { StoreProvider } from './../../providers/store/store';
@@ -12,6 +11,7 @@ import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
+import { API_URL } from '../../providers/constants';
 
 @Component({
     selector: 'page-pay',
