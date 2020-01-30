@@ -106,12 +106,12 @@ export class GeneralProvider {
     }
   }
 
-  sendCodeNumber(phoneNumber) {
+  sendCodeNumber(phoneNumber,email) {
     return new Promise((resolve, reject) => {
       const body = {
         Phone: phoneNumber,
-        Email: "userinfo",
-        SistemaOperativo : "asdasdasd"
+        Email: email,
+        SistemaOperativo : ""
       };
       this.http.post(API_URL + "api/Login/SendPhoneAuthentication", body,
       { headers: new HttpHeaders().append('content-type', 'application/json') }).subscribe(() => {
@@ -123,8 +123,7 @@ export class GeneralProvider {
       });
     });
   }
-  
- 
+  2
 
 
 

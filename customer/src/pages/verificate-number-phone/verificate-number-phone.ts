@@ -26,20 +26,36 @@ export class SendCodePhonePage {
 
   sendCodeNumber() {
     const regular = /^09[0-9]{7}$/;
-    if (regular.test(this.phoneNumber)){
-
+    const regular1 = /^+598[0-9]{8}$/;
+    if (regular.test(this.phoneNumber) || regular1.test(this.phoneNumber)){
+      if (regular.test(this.phoneNumber)){
+        this.phoneNumber = "+598" + this.phoneNumber.substring(2,8)
+      }
       this.loader.present("Cargando...");
-      this.generalProvider.sendCodeNumber(this.phoneNumber).then(() => {
+      this.generalProvider.sendCodeNumber(this.phoneNumber, this.userProv.currentUser.email).then(() => {
         this.retrievedNumber = true;
         this.loader.dismiss();
       }).catch(error => {
         this.loader.dismiss();
+        Swal({
+          title: "Ocurrio un problema!",
+          html: 'Al parecer ocurrio un error desonocido. Intentelo mas tarde, nuestro equipo tecnico esta trabajando para solucionar el problema.' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsR" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'OK' + '</button>',
+          showCancelButton: false,
+          showConfirmButton: false,
+          allowOutsideClick: true,
+        });
+        let btn = document.getElementById("btnGiveOptionsR");
+        btn.addEventListener("click", (e: Event) => {
+          Swal.close();
+        });
       });
     }
     else{
+      
       Swal({
         title: "Usuario incorrecto!",
-        html: 'Por favor ingrese un numero telefonico valido.' +
+        html: 'Por favor ingrese un numero telefonico valido. <br> con formato: +598 xx xxx xxx o 09x xxx xxx. <br> Gracias!  ' +
           '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsR" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Reintentar' + '</button>',
         showCancelButton: false,
         showConfirmButton: false,
