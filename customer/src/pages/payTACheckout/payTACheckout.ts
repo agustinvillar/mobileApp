@@ -1,3 +1,4 @@
+import { TokenizeCardPage } from './../tokenizeCard/tokenizeCard';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams, ModalController } from 'ionic-angular';
@@ -23,6 +24,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { PayPage } from '../pay/pay';
 import { LogProvider } from '../../providers/log/log';
+import swal from 'sweetalert2';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -49,7 +51,8 @@ export class PayTACheckoutPage {
   bookingId: number;
   bookingDate: string;
   hourTakeAway: string;
-  bookingRef : any;
+  bookingRef: any;
+  cards: any;
 
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
@@ -79,6 +82,19 @@ export class PayTACheckoutPage {
       this.takeAwayOpening.extras = [];
     }
     this.payMethod = 'TARJETA';
+
+    this.paymentProvider.getCards(this.user.email).then(cards => {
+      this.cards = cards;
+      if (this.cards && this.cards.length == 0) {
+        swal({
+          showConfirmButton: true,
+          title: 'Recuerde!',
+          html: 'Para continuar con el pago debe agregar tarjetas.',
+          type: 'warning'
+        });
+      }
+    });
+
   }
 
   calculateTotalToPay() {
@@ -219,6 +235,18 @@ export class PayTACheckoutPage {
   }
 
   buy() {
+
+    if (this.cards.length == 0) {
+      // show alert
+      let alert = this.alertController.create({
+        title: 'Atención',
+        subTitle: 'No tiene tarjetas para pagar',
+        buttons: ['OK']
+      });
+      alert.present();
+      return false;
+    }
+
     if (this.payMethod == undefined || this.payMethod.length == 0) {
       // show alert
       let alert = this.alertController.create({
@@ -290,5 +318,13 @@ export class PayTACheckoutPage {
       }
     });
     filterModal.present();
+  }
+
+  addCard() {
+    const modal = this.modalCtrl.create(TokenizeCardPage, { type: 2 });
+    modal.present();
+    modal.onDidDismiss(() => {
+      this.paymentProvider.getCards(this.user.email).then(cards => this.cards = cards);
+    });
   }
 }
