@@ -6,6 +6,8 @@ import { LoadingProvider } from "../../providers/loading/loading";
 import { FormBuilder, Validators, FormControl, FormGroup, AbstractControl } from '@angular/forms';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { AngularFireAuth } from 'angularfire2/auth';
+import swal from 'sweetalert2';
 
 /*
  Generated class for the LoginPage page.
@@ -27,7 +29,7 @@ export class RegisterPage {
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
               public loadingProvider: LoadingProvider, public formBuilder : FormBuilder, public logProvider: LogProvider,
-              public generalProvider: GeneralProvider) {
+              public generalProvider: GeneralProvider,public afAuth: AngularFireAuth) {
               
                 let emailPattern : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
                 let namePattern : RegExp = /^(([a-zA-Z]+)([ ]+)?)+$/;
@@ -90,19 +92,25 @@ export class RegisterPage {
 
     this.loadingProvider.present('Cargando...');
 
-    this.userProvider.register(this.name, this.phone, this.email, this.password).subscribe(authData => {
-      this.loadingProvider.dismiss();
-    }, error => {
+    this.userProvider.register(this.name, this.phone, this.email, this.password).then(user => {
+      this.afAuth.auth.signInWithEmailAndPassword(this.email, this.password).then(authData => {
+        this.loadingProvider.dismiss();
+        swal({
+          type: 'success',
+          title: 'Cuenta Creada',
+          text: 'Revisa tu dirección de correo para validar tu cuenta Menoo',
+          showConfirmButton: true
+        });
+        authData.sendEmailVerification();
+      });
+    }).catch(error => {
       this.loadingProvider.dismiss();
       let alert = this.alertCtrl.create({
-        message: error.message,
+        message: error,
         buttons: ['OK']
       });
-
       alert.present();
     });
-    // this.userProvider.sendVerificationMail();
-    this.loadingProvider.dismiss();
   }
 
   // go to login page

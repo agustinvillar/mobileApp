@@ -138,8 +138,6 @@ export const firebaseConfig = {
   storageBucket: "comemosya.appspot.com",
   messagingSenderId: "713407117701"
 };
-export const API_URL = 'https://francisgerman.club/';
-export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
 
 @NgModule({
   declarations: [
@@ -208,7 +206,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     NotificationUserAlert,
     CardsPage,
     PayPage,
-    TokenizeCardPage
+    TokenizeCardPage,
   ],
   imports: [
     HttpModule,
@@ -303,7 +301,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     LocationerrorPage,
     CardsPage,
     PayPage,
-    TokenizeCardPage
+    TokenizeCardPage,
   ],
   providers: [
     StatusBar,
