@@ -340,6 +340,7 @@ export const firebaseConfig = {
     InAppBrowser,
     AdminNotificationBadgesProvider,
     FcmProvider,
+
     /* import services */
   ]
 })
