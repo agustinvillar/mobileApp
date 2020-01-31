@@ -25,11 +25,12 @@ export class SendCodePhonePage {
 
 
   sendCodeNumber() {
+    debugger;
     const regular = /^09[0-9]{7}$/;
     const regular1 = /^.+598[0-9]{8}$/;
     if (regular.test(this.phoneNumber) || regular1.test(this.phoneNumber)){
       if (regular.test(this.phoneNumber)){
-        this.phoneNumber = "+598" + this.phoneNumber.substring(2,8)
+        this.phoneNumber = "+598" + this.phoneNumber.substring(1,9)
       }
       this.loader.present("Cargando...");
       this.generalProvider.sendCodeNumber(this.phoneNumber, this.userProv.currentUser.email).then(() => {
