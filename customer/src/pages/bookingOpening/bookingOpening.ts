@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, Events } from 'ionic-angular';
+import { NavController, NavParams, AlertController } from 'ionic-angular';
 import moment from 'moment';
 import { BookingProvider } from "../../providers/booking/booking";
 import { TableProvider } from "../../providers/table/table";
@@ -8,7 +8,6 @@ import { StoreProvider } from "../../providers/store/store";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { GeneralProvider } from '../../providers/API/general/general';
-import { UserProvider } from '../../providers/user/user';
 
 /*
  Generated class for the LoginPage page.
@@ -35,7 +34,7 @@ export class BookingOpeningPage {
   constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
     public bookingsProvider: BookingProvider, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider,
-    public events: Events, private generalProvider: GeneralProvider, private userProvider:UserProvider) {
+    private generalProvider: GeneralProvider) {
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');

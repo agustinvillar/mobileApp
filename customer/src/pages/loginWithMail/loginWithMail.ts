@@ -6,10 +6,7 @@ import { LoadingProvider } from "../../providers/loading/loading";
 import { LoginPage } from "../login/login";
 import { RegisterPage } from "../register/register";
 import Swal from 'sweetalert2'
-import { HomePage } from '../home/home';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { LogProvider } from '../../providers/log/log';
-import { GeneralProvider } from '../../providers/API/general/general';
 import { ModalforgotpasswordPage } from '../modalforgotpassword/modalforgotpassword';
 
 /*
@@ -29,8 +26,7 @@ export class LoginWithMailPage {
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
               public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder : FormBuilder,
-              public settingsProvider: SettingsProvider, public logProvider: LogProvider,
-              public generalProvider: GeneralProvider, public modalCtrl: ModalController) {
+              public settingsProvider: SettingsProvider, public modalCtrl: ModalController) {
                 this.menuCtrl.swipeEnable(false);
                 let emailRexExp : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
                 this.loginForm = formBuilder.group({

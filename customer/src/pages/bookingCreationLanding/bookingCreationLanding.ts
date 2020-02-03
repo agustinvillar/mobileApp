@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams, Platform } from 'ionic-angular';
-import { HomePage } from "../home/home";
 import { CategoriesPage } from "../categories/categories";
 import { CloseTablePage } from "../closeTable/closeTable";
 import { Cart } from "../../models/cart";

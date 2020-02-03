@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
+import { NavParams, ViewController } from 'ionic-angular';
 import { Promotions } from '../../models/promotions';
 
 /**
@@ -17,7 +17,7 @@ export class PromotionmodalPage {
 
   currentPromotion: Promotions;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public viewCtrl: ViewController) {
+  constructor(public navParams: NavParams, public viewCtrl: ViewController) {
     this.currentPromotion = navParams.get('promotion');
   }
 

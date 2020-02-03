@@ -8,7 +8,6 @@ import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "
 import { ModalController } from 'ionic-angular';
 import Swal from 'sweetalert2'
 import { Store } from '../../models/store';
-declare let swal: any;
 import { StoreProvider } from '../../providers/store/store';
 import { HomePage } from '../home/home';
 import { AngularFirestore } from 'angularfire2/firestore';
@@ -55,7 +54,7 @@ export class BookingCreationPage {
   openText: string;
   testingEnvironment: boolean;
 
-  constructor(public afs: AngularFirestore, public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
+  constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
     public bookingsProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, private events: Events,
     public platform: Platform, private generalProvider: GeneralProvider,

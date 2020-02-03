@@ -7,7 +7,6 @@ import { CartProvider } from "../../providers/cart/cart";
 import { ItemProvider } from "../../providers/item/item";
 import { WheelSelector } from '@ionic-native/wheel-selector';
 import Swal from 'sweetalert2'
-declare let swal: any;
 
 /*
  Generated class for the LoginPage page.

@@ -3,7 +3,6 @@ import { AngularFirestore } from "angularfire2/firestore";
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import firebase from 'firebase';
-import { Table } from '../../models/table';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { GeneralProvider } from '../API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';

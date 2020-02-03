@@ -4,7 +4,6 @@ import { Bookings } from "../../models/bookings";
 import { CartStore } from '../../models/cart-store';
 import { Store } from '../../models/store';
 import moment from 'moment';
-import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
@@ -23,8 +22,7 @@ export class BookingProvider {
   private tableBook: Table;
 
 
-  constructor(public afs: AngularFirestore, private events: Events,
-    public generalProvider: GeneralProvider) {
+  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider) {
 
   }
 

@@ -139,15 +139,14 @@ export class MyApp {
   ];
 
 
-  constructor(public platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public alertCtrl: AlertController,
-    public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
-    public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase, private network: Network,
-
+  constructor(public platform: Platform, statusBar: StatusBar, public alertCtrl: AlertController,
+    public afAuth: AngularFireAuth, public userProvider: UserProvider,
+    public push: Push, public firebase: Firebase, private network: Network,
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
-    public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider,
+    public settingsProvider: SettingsProvider, private tableProvider: TableProvider,
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController, public diagnostic: Diagnostic,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider, public fcm: FcmProvider) {
+    public modalCtrl: ModalController, public logProvider: LogProvider, 
+    public generalProvider: GeneralProvider, public fcm: FcmProvider) {
     platform.ready().then(() => {
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
