@@ -580,3 +580,11 @@ ion-slides[pager] {
 .menu-left content content-md{
   width: 110%;
 }
+
+// new UI
+.button {
+  text-transform: lowercase;
+  font-weight: 900;
+  border-radius: 20px;
+  box-shadow: none;
+}
