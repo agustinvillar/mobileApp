@@ -256,9 +256,9 @@ export class StoreProvider {
           if (interval) {
             let res = this.searchInIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity);
             if (res) {
-              store.intervalsArray[dayOFweek - 1].day =  JSON.parse(JSON.stringify(res));
+              store.intervalsArray[dayOFweek - 1].day = JSON.parse(JSON.stringify(res));
               if (res2) {
-                store.intervalsArray[dayOFweek].day =  JSON.parse(JSON.stringify(res2));
+                store.intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res2));
               }
               t.update(documentReference.ref, {
                 intervalsArray: store.intervalsArray,
@@ -272,7 +272,7 @@ export class StoreProvider {
         });
     })
   }
-  
+
   cancelBookingTransaction(date, guestQuantity, storeId) {
     const documentReference = this.afs.doc<Store>('stores/' + storeId);
     // running the transaction
@@ -304,9 +304,9 @@ export class StoreProvider {
           }
           if (interval) {
             let res = this.getCancelIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity);
-            store.intervalsArray[dayOFweek - 1].day =  JSON.parse(JSON.stringify(res));
+            store.intervalsArray[dayOFweek - 1].day = JSON.parse(JSON.stringify(res));
             if (res2) {
-              store.intervalsArray[dayOFweek].day =  JSON.parse(JSON.stringify(res2));
+              store.intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res2));
             }
             t.update(documentReference.ref, {
               intervalsArray: store.intervalsArray,
@@ -340,23 +340,21 @@ export class StoreProvider {
           } else {
             qtyTwo = 1;
           }
+          if (store.daysSchedule[i].tableOfTwoQty) {
+            storeTableOfTwo = Number(store.daysSchedule[i].tableOfTwoQty);
+          } else {
+            storeTableOfTwo = store.tableOfTwoQty;
+          }
+          if (store.daysSchedule[i].tableOfFourQty) {
+            storeTableOfFour = Number(store.daysSchedule[i].tableOfFourQty);
+          } else {
+            storeTableOfFour = store.tableOfFourQty;
+          }
           if (intervalsArray[i].dateBooks && intervalsArray[i].dateBooks.length > 0) {
-            if (!this.checkDatesOfDateBooks(intervalsArray[i].dateBooks, dateToCheck, store, qtyTwo, qtyFour)) {
+            if (!this.checkDatesOfDateBooks(storeTableOfTwo, storeTableOfFour, intervalsArray[i].dateBooks, dateToCheck, qtyTwo, qtyFour)) {
               return false;
             }
           } else {
-            if (store.daysSchedule[dayPos].tableOfTwoQty) {
-              storeTableOfTwo = Number(store.daysSchedule[dayPos].tableOfTwoQty);
-            }
-            if (store.daysSchedule[dayPos].tableOfFourQty) {
-              storeTableOfFour = Number(store.daysSchedule[dayPos].tableOfFourQty);
-            }
-            if (!storeTableOfTwo) {
-              storeTableOfTwo = store.tableOfTwoQty;
-            }
-            if (!storeTableOfFour) {
-              storeTableOfFour = store.tableOfFourQty;
-            }
             intervalsArray[i].dateBooks = [];
             intervalsArray[i].dateBooks.push({ date: dateToCheck, qtyTwo: storeTableOfTwo - qtyTwo, qtyFour: storeTableOfFour - qtyFour })
           }
@@ -406,25 +404,23 @@ export class StoreProvider {
   }
 
   getAvailableIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty) {
-    if (Number(store.bookingQty) - qty >= 0) {
-      for (let int of intervalsArray) {
-        if (int.hour >= hourStart && int.hour < hourEnd) {
-          if (int.dateBooks && int.dateBooks.length > 0) {
-            if (!this.checkIfItFits(int.dateBooks, dateToCheck, qty)) {
-              return false;
-            }
+    for (let int of intervalsArray) {
+      if (int.hour >= hourStart && int.hour < hourEnd) {
+        if (int.dateBooks && int.dateBooks.length > 0) {
+          if (!this.checkIfItFits(int.dateBooks, dateToCheck, qty, store)) {
+            return false;
           }
-        } else if (int.hour >= hourEnd) {
-          return true;
         }
+      } else if (int.hour >= hourEnd) {
+        return true;
       }
-      return true;
-    } else {
-      return false;
     }
+    return true;
   }
 
-  checkIfItFits(date, dateToCheck, qty) {
+  checkIfItFits(date, dateToCheck, qty, store) {
+    let storeTableOfTwo;
+    let storeTableOfFour;
     let qtyTwo = 0;
     let qtyFour = 0;
     if (qty > 2) {
@@ -439,13 +435,17 @@ export class StoreProvider {
     }
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
-        var show1 = date[i].qtyTwo;
-        var show2 = date[i].qtyTwo - qtyTwo;
-        var show23 = date[i].qtyFour;
-        var show4 =  date[i].qtyFour - qtyFour;
-        var trys = date[i].qtyTwo - qtyTwo >= 0
-        var try3 = date[i].qtyFour - qtyFour >= 0;
-        return date[i].qtyTwo - qtyTwo >= 0 && date[i].qtyFour - qtyFour >= 0;
+        if (store.daysSchedule[i].tableOfTwoQty) {
+          storeTableOfTwo = Number(store.daysSchedule[i].tableOfTwoQty);
+        } else {
+          storeTableOfTwo = store.tableOfTwoQty;
+        }
+        if (store.daysSchedule[i].tableOfFourQty) {
+          storeTableOfFour = Number(store.daysSchedule[i].tableOfFourQty);
+        } else {
+          storeTableOfFour = store.tableOfFourQty;
+        }
+        return storeTableOfTwo - qtyTwo >= 0 && storeTableOfFour - qtyFour >= 0;
       } else if (date[i].date > dateToCheck) {
         return true;
       }
@@ -470,19 +470,19 @@ export class StoreProvider {
     return true;
   }
 
-  checkDatesOfDateBooks(date, dateToCheck, store, qtyTwo, qtyFour) {
+  checkDatesOfDateBooks(storeTableOfTwo, storeTableOfFour, date, dateToCheck, qtyTwo, qtyFour) {
     let i = (moment(dateToCheck).day() - 1);
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
-        date[i].qtyTwo = date[i].qtyTwo - qtyTwo;
-        date[i].qtyFour = date[i].qtyFour - qtyFour;
+        date[i].qtyTwo = storeTableOfTwo - qtyTwo;
+        date[i].qtyFour = storeTableOfFour - qtyFour;
         return date[i].qtyTwo > 0 && date[i].qtyFour > 0;
       } else if (date[i].date > dateToCheck) {
-        date.splice(i, 0, { date: dateToCheck, qtyTwo: Number(store.daysSchedule[i].tableOfTwoQty) - qtyTwo, qtyFour: Number(store.daysSchedule[i].tableOfFourQty) - qtyFour })
+        date.splice(i, 0, { date: dateToCheck, qtyTwo: Number(storeTableOfTwo) - qtyTwo, qtyFour: Number(storeTableOfFour) - qtyFour })
         return true;
       }
     }
-    date.push({ date: dateToCheck, qtyTwo: Number(store.daysSchedule[i].tableOfTwoQty) - qtyTwo, qtyFour: Number(store.daysSchedule[i].tableOfFourQty) - qtyFour })
+    date.push({ date: dateToCheck, qtyTwo: Number(storeTableOfTwo) - qtyTwo, qtyFour: Number(storeTableOfFour) - qtyFour })
     return true;
   }
 
