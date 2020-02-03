@@ -32,7 +32,7 @@ export class CommonCodeProvider {
 
   storeIsOpen(store, time) {
     time = moment(time, 'YYYY-MM-DD HH:mm');
-    return store.availability && this.checkIfDateIsValid(store, time);
+    return this.checkIfDateIsValid(store, time);
   }
 
   checkIfDateIsWithinStoreTime(day: DaySchedule, date) {

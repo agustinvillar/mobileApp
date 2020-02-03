@@ -763,8 +763,6 @@ export class HomePage {
 
   getIfOpen(store) {
     let time = this.generalProvider.getCalculatedTime();
-    console.log("resto es en ", store.name);
-    console.log(this.commonCodeProvider.storeIsOpen(store, time));
     return this.commonCodeProvider.storeIsOpen(store, time).status != false;
   }
 
