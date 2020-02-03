@@ -770,7 +770,7 @@ export class HomePage {
     this.AvailablefilterButtonColor = "#ffffff";
     this.AvailablefilterButtonTextColor = "#ffa07a";
     this.storesInList = this.storesInList.filter((store) => {
-      return (store.hasAvailability && this.getIfOpen(store));
+      return this.getIfOpen(store);
     });
   }
 
