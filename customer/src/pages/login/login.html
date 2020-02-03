@@ -1,28 +1,17 @@
-
-<ion-content class="auth-bg background">  
+<ion-content>  
   <ion-grid>
-    <ion-row class="img-row" align-items-center>
-      <ion-col class="img-col">
-        <img class="main-img" src="../assets/img/getStarted.png">
-      </ion-col>
-    </ion-row>
-    <ion-row class="btn-row" align-items-end>
-      <ion-col>
-        <ion-row>
-          <ion-col>
-            <button ion-button block class="loginButton button" border-color="primary" outline (click)="loginWithMail()">
-              iniciar sesión
-            </button>
-          </ion-col>
-        </ion-row>
-        <ion-row>
-          <ion-col>
-            <button ion-button block color="primary" class="button" (click)="loginWithMail()">
-              registrarse
-            </button>
-          </ion-col>
-        </ion-row>
-      </ion-col>
-    </ion-row>
+    <div class="img-div">
+      <img class="main-img" src="../assets/img/getStarted.png">
+    </div>
+    <div>
+      <button ion-button block border-color="primary" outline (click)="loginWithMail()">
+        iniciar sesión
+      </button>
+    </div>        
+    <div>
+      <button ion-button block color="primary" (click)="loginWithMail()">
+        registrarse
+      </button>
+    </div>
   </ion-grid>
 </ion-content>
