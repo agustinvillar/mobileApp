@@ -5,11 +5,12 @@ page-login,
   }  
   ion-grid {    
     height: 100%;
-    padding: 20px !important;
+    padding: 12px 20px !important;
   }    
   .button {
     border-radius: 20px;
     font-weight: 900;
+    text-transform: lowercase;
   }
   .img-div{
     flex-grow: 1;
