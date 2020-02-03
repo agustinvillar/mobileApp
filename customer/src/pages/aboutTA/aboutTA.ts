@@ -57,8 +57,8 @@ export class AboutTAPage {
     this.generalProvider.getServerTime().then(time => {
       this.checkIfItsEditing(this.store);
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = this.isOpen = result!=false;
-      this.openText = this.isOpen?result.toString():"";
+      this.isOpen = result.status!=false;
+      this.openText = result.text;
     });
   }
 

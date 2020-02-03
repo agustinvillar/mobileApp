@@ -312,7 +312,7 @@ export class LandingPage {
   }
 
   getIfOpen(store, time) {
-    return this.commonCodeProvider.storeIsOpen(store, time)!=false;;
+    return this.commonCodeProvider.storeIsOpen(store, time).status!=false;;
   }
 
   distance(lat1, lon1, lat2, lon2) {
