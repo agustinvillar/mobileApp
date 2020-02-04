@@ -581,3 +581,9 @@ ion-title {
   font-size : 0.8em;
   color:grey;
 }
+
+@media (min-width: 768px) {
+  ion-grid {    
+    padding: 60px 60px 40px 60px !important;
+  }  
+}
