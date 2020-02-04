@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, AlertController } from 'ionic-angular';
+import { NavController, NavParams, AlertController } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2'
 import { LoginPage } from '../login/login';
@@ -67,7 +67,7 @@ export class ModalforgotpasswordPage {
 
       }).catch(() =>  {
         Swal({
-          title: 'El email no esta registrado',
+          title: 'El correo electrónico no esta registrado',
           html: "¿Desea crear una cuenta nueva?"+
           '<br><br><div class="swalButtonContainer"><button id="btnNewAccCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
           '<button id="btnNewAccOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear cuenta' + '</button><br></div>',
@@ -102,7 +102,7 @@ export class ModalforgotpasswordPage {
     if(this.loginForm.valid){
       this.email = controls.email.value;
     }else if(!controls.email.valid){
-      throw "El email no es válido";
+      throw "El correo electrónico no es válido";
     }else if(!controls.password.valid){
       throw "Ingrese su contraseña";
     }

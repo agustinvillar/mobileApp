@@ -13,14 +13,14 @@
     <ion-list no-lines class="login-form" [formGroup]="loginForm">
       <ion-item>
         <ion-label stacked>Correo electrónico</ion-label>
-        <ion-input type="email" formControlName="email" text-center></ion-input>
+        <ion-input type="email" formControlName="email" placeholder="juan@juan.com" text-center></ion-input>
       </ion-item>
       <p class="error-msg" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">El correo electrónico es requerido</p>
       <p class="error-msg" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un correo electrónico válido</p>
 
       <ion-item>
         <ion-label stacked>Contraseña</ion-label>
-        <ion-input type="password" formControlName="password" text-center></ion-input>
+        <ion-input type="password" formControlName="password" placeholder="contraseña" text-center></ion-input>
       </ion-item>
       <p class="error-msg" *ngIf="!isControlOk('password', 'required') && wasTouched('password')">La contraseña es requerida</p>
     </ion-list>

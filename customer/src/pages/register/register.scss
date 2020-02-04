@@ -2,6 +2,16 @@ page-register,
 .register {
   .register-form {
     flex-grow: 1;
-    margin-bottom: 26px;
+    margin-bottom: 0px;
+  }
+  .registered {
+    margin-bottom: 20px;
+    font-size: 1.6rem;
+    font-weight: 900;
+    text-decoration: underline;
+  }   
+  .bottom-actions {
+    margin-top: 45px;
+    margin-bottom: 12px;
   }
 }

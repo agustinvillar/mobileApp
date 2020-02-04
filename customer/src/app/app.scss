@@ -293,59 +293,6 @@ img.profile-picture {
   }
 }
 
-// style for auth pages
-.auth-bg {
-  // background: url("../assets/img/bg.jpg") no-repeat center;
-  // background-size: 100% 100%;
-  // //position: static;
-  //  background-attachment:fixed;
-  // -webkit-background-size: 100% auto;
-
-  .scroll-content {
-    // justify-content: center;
-
-    .login-content {
-      width: 86%;
-      margin-left: 7%;
-
-      .logo {
-        margin: 20px auto 0;
-        padding: 0.2em 1.35em 0.1em 0.4em;
-        width: 1.5em;
-        border-radius: 10%;
-        font-size: 3em;
-      }
-
-      .list-form {
-        padding: 0;
-        margin-bottom: 0;
-
-        ion-item {
-          background: none;
-          padding: 0;
-
-          &:first-child {
-            border-top: none;
-          }
-
-          &:after {
-            display: none;
-          }
-
-          ion-label {
-            font-size: 1em;
-            color: color($colors, primary);
-          }
-
-          input {
-            color: color($colors, primary);
-          }
-        }
-      }
-    }
-  }
-}
-
 // list items style
 .list-items {
   .item-menu {
@@ -586,13 +533,25 @@ ion-grid {
   height: 100%;
   padding: 12px 20px !important;
 }  
+ion-label {
+  color: map-get($colors, black) !important;
+}
+.toolbar-title {
+  font-size: 1.8rem;
+  font-weight: 900;
+}
 .main-title {
+  margin-top: 12px;
   padding: 0 12px;
   font-size: 2em;
   font-weight: 900;
 }
+.list-md .item-input:last-child {
+  border: none;
+}
 .button {
   text-transform: lowercase;
+  font-size: 1.6rem;
   font-weight: 900;
   border-radius: 35px;
   box-shadow: none;
@@ -600,7 +559,7 @@ ion-grid {
 .text-input {
   padding: 8px;
   border-radius: 12px;
-  background: #F7EFE3;
+  background: map-get($colors, secondary);
 }
 .label {
   font-size: 1.5rem !important;

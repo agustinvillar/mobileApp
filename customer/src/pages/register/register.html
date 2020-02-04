@@ -13,41 +13,43 @@
     <ion-list no-lines class="register-form" [formGroup]="registerForm">
       <ion-item>
         <ion-label stacked>Nombre</ion-label>
-        <ion-input type="text" formControlName="name" text-center></ion-input>
+        <ion-input type="text" formControlName="name" placeholder="Juan" text-center></ion-input>
       </ion-item>
       <p class="error-msg" *ngIf="!isControlOk('name', 'required') && wasTouched('name')">El nombre es requerido</p>
       <p class="error-msg" *ngIf="!isControlOk('name', 'minlength') && wasTouched('name')">Mínimo 5 letras</p>
       <p class="error-msg" *ngIf="!isControlOk('name', 'maxlength') && wasTouched('name')">Máximo 50 letras</p>
       <p class="error-msg" *ngIf="!isControlOk('name', 'pattern') && wasTouched('name')">Ingrese un nombre válido</p>
 
-      <ion-item>
+      <ion-item>        
         <ion-label stacked>Correo electrónico</ion-label>
-        <ion-input type="email" formControlName="email" text-center></ion-input>
+        <ion-icon name="eye" slot="end"></ion-icon>
+        <ion-input type="email" formControlName="email" placeholder="juan@juan.com" text-center>
+        </ion-input>
       </ion-item>
       <p class="error-msg" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">El correo electrónico es requerido</p>
       <p class="error-msg" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un correo electrónico válido</p>
       
       <ion-item>
         <ion-label stacked>Teléfono</ion-label>
-        <ion-input type="string" formControlName="phone" text-center></ion-input>
+        <ion-input type="string" formControlName="phone" placeholder="099887766" text-center></ion-input>
       </ion-item>
       <p class="error-msg" *ngIf="!isControlOk('phone', 'required') && wasTouched('phone')">El teléfono es requerido</p>
       <p class="error-msg" *ngIf="!isControlOk('phone', 'pattern') && wasTouched('phone')">Solamente números</p>          
       
       <ion-item>
         <ion-label stacked>Contraseña</ion-label>
-        <ion-input type="password" formControlName="password" text-center></ion-input>
+        <ion-input type="password" formControlName="password" placeholder="contraseña" text-center></ion-input>
       </ion-item>
       
       <ion-item>
-        <ion-label stacked>Confirmar Contraseña</ion-label>
-        <ion-input type="password" formControlName="confirmPassword" text-center></ion-input>
+        <ion-label stacked>Repetir Contraseña</ion-label>
+        <ion-input type="password" formControlName="confirmPassword" placeholder="contraseña" text-center></ion-input>
       </ion-item>
     </ion-list>
 
-    <div>
+    <div class="bottom-actions">
+      <p ion-text text-center color="primary" class="registered" (click)="login()">ya estás registrado?</p>
       <button ion-button block color="primary" (click)="register()">registrarse</button>
-      <!-- <p ion-text text-center color="primary" (click)="login()">tengo una cuenta</p> -->
     </div>
   </ion-grid>
 </ion-content>

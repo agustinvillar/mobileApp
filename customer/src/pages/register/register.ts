@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController } from 'ionic-angular';
-import { LoginPage } from "../login/login";
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
 import { FormBuilder, Validators, FormControl, FormGroup, AbstractControl } from '@angular/forms';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { LoginWithMailPage } from '../loginWithMail/loginWithMail';
 
 /*
  Generated class for the LoginPage page.
@@ -107,6 +107,6 @@ export class RegisterPage {
 
   // go to login page
   login() {
-    this.nav.setRoot(LoginPage);
+    this.nav.push(LoginWithMailPage);
   }
 }
