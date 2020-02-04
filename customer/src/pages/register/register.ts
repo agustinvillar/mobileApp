@@ -65,13 +65,13 @@ export class RegisterPage {
       }
     }
     else if(!controls.name.valid){
-      throw "Nombre es incorrecto";
+      throw "El nombre no es válido";
     }
     else if(!controls.phone.valid){
-      throw "Telefono es incorrecto";
+      throw "El teléfono es incorrecto";
     }
     else if(!controls.email.valid){
-      throw "Email es incorrecto";
+      throw "El correo electrónico no es válido";
     }
   }
 
