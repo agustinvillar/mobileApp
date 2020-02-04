@@ -61,7 +61,7 @@ export class LoginWithMailPage {
       this.email = controls.email.value;
       this.password = controls.password.value;
     }else if(!controls.email.valid){
-      throw "El email no es válido";
+      throw "El correo electrónico no es válido";
     }else if(!controls.password.valid){
       throw "Ingrese su contraseña";
     }

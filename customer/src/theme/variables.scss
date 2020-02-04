@@ -21,8 +21,7 @@
 }
 
 $text-color: #000;
-$background-colorOld: #fff;
-$background-color: #f7efe4;
+$background-color: #FFFFFF;
 $small-screen: 476px;
 $grey: #111;
 $blue: #5db6e8;
@@ -60,12 +59,15 @@ $colors: (
   gray: #f8f8f8,
   border-color: #DDD,
   light-dark: #AAA,
-  white:  #FFFFFF,
+  white: (
+    base: #FFFFFF,
+    contrast: #FF580A
+  ),
   pendiente: #EF9701,
   preparando: #0099C5,
   servido: #79AA00,
   cancelado: #A1002A,
-  bgColor: #f7efe4,
+  bgColor: #FFFFFF,
   caducada: #5c1f36,
 
 );

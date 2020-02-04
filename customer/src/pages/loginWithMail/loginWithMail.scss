@@ -1,13 +1,12 @@
-page-login,
-.login {
-
-}
-.msgError{
-    font-size : 11px;
-    color:grey;
-}
-.center {
-    display: block !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
+page-loginWithMail,
+.loginWithMail {
+  .login-form {
+    flex-grow: 1;
   }
+  .forgot-password {
+    margin-bottom: 20px;
+    font-size: 1.6rem;
+    font-weight: 900;
+    text-decoration: underline;
+  }    
+}

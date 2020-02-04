@@ -1,12 +1,8 @@
 page-login,
 .login {  
   ion-content {
-    background-color: map-get($colors, white) !important;
-  }  
-  ion-grid {    
-    height: 100%;
-    padding: 12px 20px !important;
-  }      
+    background-color: map-get($colors, white[base]) !important;
+  }    
   .img-div{
     flex-grow: 1;
     text-align: center;
