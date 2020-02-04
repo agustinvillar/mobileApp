@@ -19,7 +19,6 @@ import { MoroseDebt } from '../../models/moroseDebt';
 import { StoreProvider } from '../../providers/store/store';
 import { OrderProvider } from '../../providers/order/order';
 import { LogProvider } from '../../providers/log/log';
-import { BookingProvider } from '../../providers/booking/booking';
 import { PayPage } from '../pay/pay';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { RUT_LENGTH } from "../../providers/constants";
@@ -62,7 +61,7 @@ export class CloseTableCheckoutPage {
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
-    private storeProvider: StoreProvider, public bookingProvider: BookingProvider, private loading: LoadingProvider,
+    private storeProvider: StoreProvider, private loading: LoadingProvider,
     private loadingCtrl: LoadingController, public generalProvider: GeneralProvider, public logProvider: LogProvider) {
     this.tableOpening = this.navParasm.get('tableOpening');    
     this.tableFamily = this.navParasm.get('tableFamily');

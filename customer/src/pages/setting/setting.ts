@@ -1,19 +1,14 @@
-import { FormBuilder, FormGroup, FormControl, Validator, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, LoadingController, ToastController, AlertController, MenuController } from 'ionic-angular';
+import { NavController, AlertController, MenuController } from 'ionic-angular';
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
-import { HomePage } from "../home/home";
 import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
-import { HomeSelectorPage } from '../homeSelector/homeSelector';
-import { AngularFirestore } from 'angularfire2/firestore';
-import { LogProvider } from '../../providers/log/log';
 import { LandingPage } from '../landing/landing';
 import { CardsPage } from '../cards/cards';
-import { GeneralProvider } from '../../providers/API/general/general';
 
 declare let swal: any;
 
@@ -34,9 +29,8 @@ export class SettingPage {
   settingsForm: FormGroup;
 
 
-  constructor(public nav: NavController, public userProvider: UserProvider, public loadingCtrl: LoadingController, public toastCtrl: ToastController,
-    public logProvider: LogProvider, public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
-    public generalProvider: GeneralProvider) {
+  constructor(public nav: NavController, public userProvider: UserProvider,
+    public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController) {
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
       //Regular Expressions

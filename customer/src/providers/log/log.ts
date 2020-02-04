@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import { AngularFirestore } from "angularfire2/firestore";
 import { ErrorLog } from '../../models/ErrorLog';
-import firebase from 'firebase'
 
 
 /*

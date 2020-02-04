@@ -7,10 +7,8 @@ import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { UserProvider } from "../../providers/user/user";
 import { AngularFirestore } from "angularfire2/firestore";
-import { BookingProvider } from "../../providers/booking/booking"
 import moment, { Moment } from 'moment';
 import Swal from 'sweetalert2'
-import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LoadingProvider } from './../../providers/loading/loading';
 
@@ -48,8 +46,8 @@ export class CheckoutTAPage {
   orderDate: Moment
 
   constructor(public nav: NavController, public alertController: AlertController, public NavParams: NavParams,
-              public bookingProvider: BookingProvider, public takeAwayProvider: TakeAwayOpeningProvider,
-              public userProvider: UserProvider, public afs: AngularFirestore, public logProvider: LogProvider, 
+              public takeAwayProvider: TakeAwayOpeningProvider,
+              public userProvider: UserProvider, public afs: AngularFirestore, 
               private generalProvider: GeneralProvider, private loading: LoadingProvider) {
     this.cart = NavParams.get('cart');
     this.isBooking = this.NavParams.get('isBooking') ? this.NavParams.get('isBooking') : false;

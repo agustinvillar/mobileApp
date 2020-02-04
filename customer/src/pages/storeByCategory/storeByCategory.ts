@@ -1,6 +1,5 @@
-import { CategoriesPage } from './../categories/categories';
 import { Component } from '@angular/core';
-import { NavController, AlertController, ViewController, NavParams, Refresher } from 'ionic-angular';
+import { NavController, ViewController, NavParams } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { NewCategory } from "../../models/NewCategory";
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
@@ -22,7 +21,7 @@ export class StoreByCategoryPage {
   searchTerm: string = '';
   filtered: string = '';
 
-  constructor(public nav: NavController, public alertController: AlertController, public newCategoryProvider: NewCategoryProvider,
+  constructor(public nav: NavController, public newCategoryProvider: NewCategoryProvider,
     public viewCtrl: ViewController, public navParams: NavParams) {
       this.categoriesSelected = navParams.get('categoriesFiltered');
       this.filtered = navParams.get('filter');

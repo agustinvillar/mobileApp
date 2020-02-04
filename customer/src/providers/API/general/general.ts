@@ -1,12 +1,9 @@
 import { API_URL, JWT, API_SUPER_USER } from './../../constants';
-import { Injectable, DebugElement } from '@angular/core';
+import { Injectable } from '@angular/core';
 import moment, { Moment } from 'moment';
-import firebase from 'firebase';
-import { Events } from 'ionic-angular';
 import { interval } from 'rxjs/observable/interval'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SettingsProvider } from '../../settings/settings';
-import { LogProvider } from '../../log/log';
 /*
   Generated class for the ChatProvider provider.
 
@@ -22,8 +19,7 @@ export class GeneralProvider {
   private options = {    headers: new HttpHeaders({ 'Content-Type': 'application/json' })  };
 
 
-  constructor(private http: HttpClient, public events: Events, public settingsProvider: SettingsProvider,
-    public logProvider: LogProvider) {
+  constructor(private http: HttpClient, public settingsProvider: SettingsProvider) {
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
 
     this.getServerTime().then(time => {

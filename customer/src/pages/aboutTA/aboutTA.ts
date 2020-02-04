@@ -2,18 +2,15 @@ import { Component } from '@angular/core';
 import { NavController, NavParams, Events } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { MapPage } from '../map/map';
-import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
 
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
-import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 
 declare var google: any;
 import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
-declare let swal: any;
 
 
 /*
