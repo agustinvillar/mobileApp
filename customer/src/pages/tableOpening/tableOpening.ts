@@ -122,8 +122,8 @@ export class TableOpeningPage {
       this.myDate = currentTime;
       this.openTableClicked = false;
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = this.isOpen = result!=false;
-      this.openText = this.isOpen?result.toString():"";
+      this.isOpen = this.isOpen = result.status!=false;
+      this.openText = result.text;
       this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
       this.tableOpenClicked = false;
       if (this.isOpen == false) {

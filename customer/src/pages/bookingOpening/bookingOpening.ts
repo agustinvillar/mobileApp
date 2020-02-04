@@ -43,7 +43,7 @@ export class BookingOpeningPage {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
-      this.isOpen = commonCodeProvider.storeIsOpen(this.store,time);
+      this.isOpen = commonCodeProvider.storeIsOpen(this.store,time).status;
       this.tableNumber = this.booking.table;
     });
 

@@ -212,8 +212,8 @@ export class AboutPage {
   storeChecks() {
     this.generalProvider.getServerTime().then(time => {
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = result!=false;
-      this.openText = this.isOpen?result.toString():this.commonCodeProvider.getText();
+      this.isOpen = result.status!=false;
+      this.openText = result.text;
       this.store.hasAvailability = this.checkStoreHasAvailability();
       this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
       this.checkTakeAwayAvailability();

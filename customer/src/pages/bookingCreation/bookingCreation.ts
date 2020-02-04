@@ -107,8 +107,8 @@ export class BookingCreationPage {
       //   canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i-1], now);
       // }
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = this.isOpen = result != false;
-      this.openText = this.isOpen ? result.toString() : "";
+      this.isOpen = result.status!=false;
+      this.openText = result.text;
     });
   }
 
