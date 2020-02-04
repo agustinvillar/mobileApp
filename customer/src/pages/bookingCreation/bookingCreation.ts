@@ -263,8 +263,6 @@ export class BookingCreationPage {
       if (this.selectedDate == null) {
         this.bookingListFlag = false;
         this.hourText = "Seleccione un día para ver horarios";
-      } else if (!this.store.bookingQty || this.store.bookingQty == 0) {
-        this.hourText = "El restaurante no cupos para reserva"
       } else {
         let day = moment(this.selectedDate.string).format('YYYY-MM-DD');
         let dayOFweek = moment(this.selectedDate.string, 'YYYY-MM-DD').day();
