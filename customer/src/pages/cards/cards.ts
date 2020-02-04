@@ -35,7 +35,7 @@ export class CardsPage {
     })
     this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
-      this.paymentProvider.getCards(user.email).then(cards => {
+      this.paymentProvider.getCards().then(cards => {
         this.cards = cards;
         this.cardsId = '';
         for (const card of this.cards) {
@@ -87,7 +87,7 @@ export class CardsPage {
       buttons: [{
         text: 'SI', handler: () => {
           this.loadingProvider.present('Borrando...');
-          this.paymentProvider.deleteCard(cardId, this.user.email).then(() => {
+          this.paymentProvider.deleteCard(cardId).then(() => {
             this.loadingProvider.dismiss();
             this.init();
           }).catch(error => {

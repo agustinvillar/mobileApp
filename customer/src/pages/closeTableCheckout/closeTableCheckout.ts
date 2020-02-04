@@ -94,7 +94,7 @@ export class CloseTableCheckoutPage {
       this.segmentChanged();
     }
     
-    this.paymentProvider.getCards(this.user.email).then(cards => { this.cards = cards; });
+    this.paymentProvider.getCards().then(cards => { this.cards = cards; });
   }
 
   orderTaken(order: Order) {
@@ -671,7 +671,7 @@ export class CloseTableCheckoutPage {
     const modal = this.modalCtrl.create(TokenizeCardPage, { type: 2 });
     modal.present();
     modal.onDidDismiss(() => {
-      this.paymentProvider.getCards(this.user.email).then(cards => this.cards = cards);
+      this.paymentProvider.getCards().then(cards => this.cards = cards);
     });
   }
 }

@@ -302,7 +302,7 @@ export class TokenizeCardPage {
       Mercadopago.createToken(form, (status, response) => {
         if (status == 200) {
           if (this.type === Action.ADD_CARD) {
-            this.paymentProvider.saveCard(response.id, this.user.email, this.user.id).then(response => {
+            this.paymentProvider.saveCard(response.id).then(response => {
               loading.dismiss();
               swal({
                 title: 'Tarjeta guardada',

@@ -84,7 +84,7 @@ export class PayTACheckoutPage {
     }
     this.payMethod = 'TARJETA';
 
-    this.paymentProvider.getCards(this.user.email).then(cards => {
+    this.paymentProvider.getCards().then(cards => {
       this.cards = cards;
       if (this.cards && this.cards.length == 0) {
         swal({
@@ -325,7 +325,7 @@ export class PayTACheckoutPage {
     const modal = this.modalCtrl.create(TokenizeCardPage, { type: 2 });
     modal.present();
     modal.onDidDismiss(() => {
-      this.paymentProvider.getCards(this.user.email).then(cards => this.cards = cards);
+      this.paymentProvider.getCards().then(cards => this.cards = cards);
     });
   }
 }

@@ -184,24 +184,17 @@ export class MyApp {
               this.menuCtrl.swipeEnable(!user.morose);
               try {
                 this.msgService.initializeFirebase(user.id);
-              } catch (error) {
-                this.generalProvider.getServerIncremental().then(time => {
-                  let errors = {
-                    error: error,
-                    date: time,
-                    userId: user.email,
-                    page: "App Component",
-                    function: "constructor L189",
-                    module: "mobileApp"
-                  }
-                  this.logProvider.addError(
-                    errors
-                  )
-                  this.generalProvider.logErrors(errors).then(res => {
-                    return true;
-                  });
-                  this.generalProvider.sendErrorViaEmail(errors);
-                });
+              } catch (e) {
+                let error = {
+                  error: JSON.stringify(e),
+                  userId: user.email,
+                  page: "App Component",
+                  function: "constructor L189",
+                  module: "mobileApp"
+                }
+                this.logProvider.addError(error)
+                this.generalProvider.logErrors(error);
+                this.generalProvider.sendErrorViaEmail(error);
               }
               if (this.userProvider.isMailVerified()) {
                 if (this.firstLoad) {
@@ -544,24 +537,17 @@ export class MyApp {
         this.firebase.onTokenRefresh().subscribe(token => { })
         this.subscribeToPushNotifications();
       })
-      .catch((error) => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: error,
-            date: time,
-            userId: this.user.email,
-            page: "App Component",
-            function: "initializeFirebaseIOS",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
+      .catch(e=> {
+        let error = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "App Component",
+          function: "initializeFirebaseIOS",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.generalProvider.logErrors(error);
+        this.generalProvider.sendErrorViaEmail(error);
       });
   }
 

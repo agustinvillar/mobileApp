@@ -19,7 +19,6 @@ export class PaymentProvider {
   user: User;
 
   constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider, private generalProvider: GeneralProvider) {
-
   }
 
   init(userId) {
@@ -178,63 +177,67 @@ export class PaymentProvider {
     });
   }
 
-  saveCard(cardToken, email, userId) {
+  saveCard(cardToken) {
     return new Promise((resolve, reject) => {
-      const body = { CardToken: cardToken, UserId: userId, Email: email };
-      const url = API_URL + 'api/Payments/SaveCard';
-      const options = {
-        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-      };
-      this.http.post(url, body, options).subscribe(response => {
-        return resolve(response);
-      }, error => {
-        if (error.status === 200) {
-          return resolve();
-        }
-        return reject(error);
+      this.generalProvider.getJsonWebToken().then(token => {
+        const url = API_URL + 'api/Payments/SaveCard';
+        const body = { CardToken: cardToken };
+        const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+        this.http.post(url, body, options).subscribe(response => {
+          return resolve(response);
+        }, error => {
+          if (error.status === 200) { return resolve(); }
+          return reject(error);
+        })
       })
     });
   }
 
-  getCards(email) {
+  getCards() {
     return new Promise((resolve, reject) => {
-      const url = API_URL + 'api/Payments/GetCards';
-      this.http.get(url, { params: { email: email } }).subscribe(cards => {
-        return resolve(cards);
-      }, error => {
-        return reject(error);
+      this.generalProvider.getJsonWebToken().then(token=>{
+        const url = API_URL + 'api/Payments/GetCards';
+        const options = { headers: new HttpHeaders().append('Authorization', token) };
+        this.http.get(url, options).subscribe(cards => {
+          return resolve(cards);
+        }, error => {
+          return reject(error);
+        });
       });
     });
   }
 
-  deleteCard(cardId, email) {
+  deleteCard(cardId) {
     return new Promise((resolve, reject) => {
-      const url = API_URL + 'api/Payments/DeleteCard';
-      this.http.delete(url, { params: { cardId: cardId, email: email } }).subscribe(response => {
-        return resolve();
-      }, error => {
-        if (error.status == 200)
+      this.generalProvider.getJsonWebToken().then(token=>{
+        const url = API_URL + 'api/Payments/DeleteCard';
+        const options = {
+          headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+          params: { cardId: cardId }
+        };
+        this.http.delete(url, options).subscribe(response => {
           return resolve();
-        return reject(error);
+        }, error => {
+          if (error.status == 200)
+          return resolve();
+          return reject(error);
+        });
       });
     });
   }
   updateFirebaseIdPayment(firebaseId, paymentId) {
     return new Promise((resolve, reject) => {
-      const url = API_URL + 'api/Payments/SetFirebaseId';
-      const body = {
-        FirebaseId: firebaseId,
-        PaymentId: paymentId
-      };
-      const options = {
-        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-      };
-      this.http.put(url, body, options).subscribe(response => {
-        return resolve();
+      this.generalProvider.getJsonWebToken().then(token=>{
+        const url = API_URL + 'api/Payments/SetFirebaseId';
+        const body = { FirebaseId: firebaseId, PaymentId: paymentId };
+        const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+        this.http.put(url, body, options).subscribe(response => {
+          return resolve();
       }, error => {
         if (error.status == 200)
           return resolve();
-        return reject(error);
+          return reject(error);
+        });
       });
     });
   }
@@ -268,17 +271,27 @@ export class PaymentProvider {
   }
 
   payWithCash(email, amount, storeId, tipo, propina) {
-    const url = API_URL + 'api/Payments/Cash';
-    const body = {
-      Email: email,
-      Amount: amount,
-      StoreId: storeId,
-      Tipo: tipo,
-      IsCreditCard: false,
-      Propina: propina
-    };
-    const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
-    return this.http.post(url, body, options).toPromise();
+    return new Promise<any>((resolve, reject) => {
+      this.generalProvider.getJsonWebToken().then(token => {
+        const url = API_URL + 'api/Payments/Cash';
+        const body = {
+          Email: email,
+          Amount: amount,
+          StoreId: storeId,
+          Tipo: tipo,
+          IsCreditCard: false,
+          Propina: propina
+        };
+        const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+        return this.http.post(url, body, options).subscribe(res => {
+          return resolve();
+        }, error => {
+          if (error.status == 200)
+            return resolve();
+          return reject();
+        });
+      });
+    });
   }
   payDebtWithCash(debt) {
     // FRANKIE
@@ -299,10 +312,20 @@ export class PaymentProvider {
   }
 
   getPaymentInfo(paymentId: number) {
-    const url = API_URL + 'api/Payments/GetPaymentFromMercadoPago';
-    return this.http.get(url, {
-      params: new HttpParams().append('paymentId', paymentId + ''),
-      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-    }).toPromise<any>();
+    return new Promise<any>((resolve, reject) => {
+      this.generalProvider.getJsonWebToken().then(token => {
+        const url = API_URL + 'api/Payments/GetPaymentFromMercadoPago';
+        return this.http.get(url, {
+          params: new HttpParams().append('paymentId', paymentId + ''),
+          headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token)
+        }).subscribe(res => {
+          return resolve(res);
+        }, error => {
+          if (error.status == 200)
+            return resolve(error);
+          return reject();
+        })
+      });
+    });
   }
 }

@@ -50,8 +50,7 @@ export class UserProvider {
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider, private http : HttpClient) {
-      
+    public logProvider: LogProvider, public generalProvider: GeneralProvider, private http: HttpClient) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
   }
@@ -66,26 +65,21 @@ export class UserProvider {
   // login by email and pw
   login(email, password) {
     return Observable.create(observer => {
-      this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
-        observer.next();
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: error,
-            date: time,
-            userId: this.currentUser.email,
-            page: "UserProvider",
-            function: "login L67",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
+      this.generalProvider.authenticateInDotNet(email, password).then(token => {
+        this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
+          observer.next();
         });
+      }).catch(error => {
+        let errors = {
+          error: JSON.stringify(error),
+          userId: this.currentUser.email,
+          page: "UserProvider",
+          function: "login L67",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(errors)
+        this.generalProvider.logErrors(errors);
+        this.generalProvider.sendErrorViaEmail(errors);
       });
     });
   }
@@ -129,15 +123,7 @@ export class UserProvider {
   // register user
   register(name, phone, email, password) {
     return new Promise<any>((resolve, reject) => {
-    
-    this.generalProvider.generateTokenAutentication().then(token => {
-
-      const options = {
-        headers: new HttpHeaders()
-          .append('Authorization', token)
-          .append('Content-Type', 'application/json')
-      };
-
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
       const url = API_URL + 'api/Login/CreateUser';
       const body = {
         "UserName": name,
@@ -146,13 +132,12 @@ export class UserProvider {
         "PhoneNumber": phone,
         "UserType": 2,
       };
-        this.http.post<any>(url, body, options).subscribe(user=> {
-          return resolve(user);
-        }, error => {
-          if (error.status == 200)
-            return resolve(error);
-          return reject(error.error);
-        });
+      this.http.post<any>(url, body, options).subscribe(user => {
+        return resolve(user);
+      }, error => {
+        if (error.status == 200)
+          return resolve(error);
+        return reject(error.error);
       });
     });
   }
@@ -175,7 +160,7 @@ export class UserProvider {
   }
 
   updateUserDotNet(user: User) {
-    this.generalProvider.generateTokenAutentication().then(token => {
+    this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Login/SetUser';
       const body = { UserName: user.name, Email: user.email, PhoneNumber: user.phone }
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) }
@@ -318,9 +303,9 @@ export class UserProvider {
 
   // login with facebook
   loginWithFacebook() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.FacebookAuthProvider()).then(function() {
+    return this.afAuth.auth.signInWithRedirect(new firebase.auth.FacebookAuthProvider()).then(function () {
       return firebase.auth().getRedirectResult();
-    }).then(function(result) {
+    }).then(function (result) {
       // This gives you a Google Access Token.
       // You can use it to access the Google API.
       var token = result.credential.accessToken;
@@ -332,28 +317,21 @@ export class UserProvider {
         firstLogin: true
       });
 
-    }).catch((error: any) => {
-      this.generalProvider.getServerIncremental().then(time => {
-        let errors = {
-          error: error,
-          date: time,
-          userId: this.currentUser.email,
-          page: "UserProvider",
-          function: "loginWithFacebook L366",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-        this.generalProvider.logErrors(errors).then(res => {
-          return true;
-        });
-        this.generalProvider.sendErrorViaEmail(errors);
-      });
+    }).catch(e => {
+      let errors = {
+        error: JSON.stringify(e),
+        userId: this.currentUser.email,
+        page: "UserProvider",
+        function: "loginWithFacebook L366",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(errors);
+      this.generalProvider.logErrors(errors);
+      this.generalProvider.sendErrorViaEmail(errors);
 
-      if (error.code == 'auth/account-exists-with-different-credential') {
+      if (e.code == 'auth/account-exists-with-different-credential') {
         // Save Facebook credential.
-        let facebookCred = error.credential;
+        let facebookCred = e.credential;
         // If you already know there is an existing Google account.
         return this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
           // Link Facebook credential to Google account.
@@ -365,9 +343,9 @@ export class UserProvider {
 
   // login with google
   loginWithGoogle() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function() {
+    return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function () {
       return firebase.auth().getRedirectResult();
-    }).then(function(result) {
+    }).then(function (result) {
       // This gives you a Google Access Token.
       // You can use it to access the Google API.
       var token = result.credential.accessToken;
@@ -379,7 +357,7 @@ export class UserProvider {
         firstLogin: true
       });
       // ...
-    }).catch(function(error) {
+    }).catch(function (error) {
       // Handle Errors here.
       var errorCode = error.code;
       var errorMessage = error.message;
@@ -429,9 +407,11 @@ export class UserProvider {
   }
 
   verifyEmailDotNet() {
-    const url = API_URL + 'api/Login/VerifyEmail';
-    const body = { Email: this.currentUser.email };
-    const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
-    return this.http.post(url, body, options).toPromise();
+    this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Login/VerifyEmail';
+      const body = { Email: this.currentUser.email };
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      return this.http.post(url, body, options).toPromise();
+    });
   }
 }
