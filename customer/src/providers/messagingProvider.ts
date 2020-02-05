@@ -49,24 +49,17 @@ export class MessagingProvider {
         });
         this.subscribeToPushNotifications();
       })
-      .catch((error) => {
-        this.generalProvider.getServerIncremental().then(time =>{
-          let errors = {
-            error: error,
-            date: time,
-            userId:this.user.email,
-            page:"MessagingProvider",
-            function:"initializeFirebaseIOS L47",
-            module:"mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
-          });
+      .catch(e => {
+        let error = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "MessagingProvider",
+          function: "initializeFirebaseIOS L47",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.generalProvider.logErrors(error);
+        this.generalProvider.sendErrorViaEmail(error);
       });
   }
 

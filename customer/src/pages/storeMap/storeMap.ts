@@ -35,25 +35,18 @@ export class StoreMapPage {
     .then(response => {
       this.loadMap(response);
     })
-    .catch(error =>{
-      this.generalProvider.getServerIncremental().then(time =>{
-        let errors = {
-          error: error,
-          date: time,
-          userId:this.user.email,
-          page:"StoreMapPage",
-          function:"getPosition L32",
-          module:"mobileApp"
+      .catch(e => {
+        const error = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "StoreMapPage",
+          function: "getPosition L32",
+          module: "mobileApp"
         }
-        this.logProvider.addError(
-          errors
-        )
-          this.generalProvider.logErrors(errors).then(res =>{
-              return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
-    })
+        this.logProvider.addError(error)
+        this.generalProvider.logErrors(error);
+        this.generalProvider.sendErrorViaEmail(error);
+      })
   }
 
   loadMap(position: Geoposition){

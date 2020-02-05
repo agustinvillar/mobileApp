@@ -53,48 +53,32 @@ export class ShareAppPage {
               {
                  console.log('Shared via Email');
               })
-              .catch((err) =>
-              {
-                this.generalProvider.getServerIncremental().then(time =>{
-                  let errors = {
-                    error: err,
-                    date: time,
-                    userId:this.user.email,
-                    page:"ShareAppPage",
-                    function:"shareViaEmail L51",
-                    module:"mobileApp"
-                  }
-                  this.logProvider.addError(
-                    errors
-                  )
-                    this.generalProvider.logErrors(errors).then(res =>{
-                        return true;
-                    });
-                    this.generalProvider.sendErrorViaEmail(errors);
-                  });
-              });
+               .catch((e) => {
+                 const error = {
+                   error: JSON.stringify(e),
+                   userId: this.user.email,
+                   page: "ShareAppPage",
+                   function: "shareViaEmail L51",
+                   module: "mobileApp"
+                 }
+                 this.logProvider.addError(error)
+                 this.generalProvider.logErrors(error);
+                 this.generalProvider.sendErrorViaEmail(error);
+               });
            })
-           .catch((err) =>
-           {
-             loading.dismiss();
-             this.generalProvider.getServerIncremental().then(time =>{
-              let errors = {
-                error: err,
-                date: time,
-                userId:this.user.email,
-                page:"ShareAppPage",
-                function:"payWithCash L100",
-                module:"mobileApp"
+            .catch(e => {
+              loading.dismiss();
+              const error = {
+                error: JSON.stringify(e),
+                userId: this.user.email,
+                page: "ShareAppPage",
+                function: "payWithCash L100",
+                module: "mobileApp"
               }
-              this.logProvider.addError(
-                errors
-              )
-                this.generalProvider.logErrors(errors).then(res =>{
-                    return true;
-                });
-                this.generalProvider.sendErrorViaEmail(errors);
-              });
-           });
+              this.logProvider.addError(error)
+              this.generalProvider.logErrors(error);
+              this.generalProvider.sendErrorViaEmail(error);
+            });
         });
      }
 
@@ -133,30 +117,21 @@ export class ShareAppPage {
              loading.dismiss();
               console.log('Shared via shareViaInstagram');
            })
-           .catch((err) =>
-           {
-             loading.dismiss();
-             this.generalProvider.getServerIncremental().then(time =>{
-              let errors = {
-                error: err,
-                date: time,
-                userId:this.user.email,
-                page:"ShareAppPage",
-                function:"shareViaInstagram L135",
-                module:"mobileApp"
+            .catch(e => {
+              loading.dismiss();
+              const error = {
+                error: JSON.stringify(e),
+                userId: this.user.email,
+                page: "ShareAppPage",
+                function: "shareViaInstagram L135",
+                module: "mobileApp"
               }
-              this.logProvider.addError(
-                errors
-              )
-                this.generalProvider.logErrors(errors).then(res =>{
-                    return true;
-                });
-                this.generalProvider.sendErrorViaEmail(errors);
-              });
-           });
-
+              this.logProvider.addError(error)
+              this.generalProvider.logErrors(error);
+              this.generalProvider.sendErrorViaEmail(error);
+            });
         });
-     }
+  }
 
 
 
@@ -176,28 +151,19 @@ export class ShareAppPage {
              loading.dismiss();
               console.log('Shared via SharePicker');
            })
-           .catch((err) =>
-           {
-             loading.dismiss();
-             this.generalProvider.getServerIncremental().then(time =>{
-              let errors = {
-                error: err,
-                date: time,
-                userId:this.user.email,
-                page:"ShareAppPage",
-                function:"sharePicker L180",
-                module:"mobileApp"
+            .catch(e => {
+              loading.dismiss();
+              const error = {
+                error: JSON.stringify(e),
+                userId: this.user.email,
+                page: "ShareAppPage",
+                function: "sharePicker L180",
+                module: "mobileApp"
               }
-              this.logProvider.addError(
-                errors
-              )
-                this.generalProvider.logErrors(errors).then(res =>{
-                    return true;
-                });
-                this.generalProvider.sendErrorViaEmail(errors);
-              });
-           });
-
+              this.logProvider.addError(error)
+              this.generalProvider.logErrors(error);
+              this.generalProvider.sendErrorViaEmail(error);
+            });
         });
      }
 
@@ -219,49 +185,31 @@ export class ShareAppPage {
               {
                  console.log('Shared via Twitter');
               })
-              .catch((err) =>
-              {
-                this.generalProvider.getServerIncremental().then(time =>{
-                  let errors = {
-                    error: err,
-                    date: time,
-                    userId:this.user.email,
-                    page:"ShareAppPage",
-                    function:"shareViaTwitter L225",
-                    module:"mobileApp"
-                  }
-                  this.logProvider.addError(
-                    errors
-                  )
-                    this.generalProvider.logErrors(errors).then(res =>{
-                        return true;
-                    });
-                    this.generalProvider.sendErrorViaEmail(errors);
-                  });
-              });
-
+               .catch(e => {
+                 const error = {
+                   error: JSON.stringify(e),
+                   userId: this.user.email,
+                   page: "ShareAppPage",
+                   function: "shareViaTwitter L225",
+                   module: "mobileApp"
+                 }
+                 this.logProvider.addError(error)
+                 this.generalProvider.logErrors(error);
+                 this.generalProvider.sendErrorViaEmail(error);
+               });
            });
-
         })
-        .catch((err) =>
-        {
-          this.generalProvider.getServerIncremental().then(time =>{
-            let errors = {
-              error: err,
-              date: time,
-              userId:this.user.email,
-              page:"ShareAppPage",
-              function:"shareViaTwitter L251",
-              module:"mobileApp"
-            }
-            this.logProvider.addError(
-              errors
-            )
-              this.generalProvider.logErrors(errors).then(res =>{
-                  return true;
-              });
-              this.generalProvider.sendErrorViaEmail(errors);
-            });
-        });
-     }
- }
+      .catch(e => {
+        const error = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "ShareAppPage",
+          function: "shareViaTwitter L251",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.generalProvider.logErrors(error);
+        this.generalProvider.sendErrorViaEmail(error);
+      });
+  }
+}

@@ -175,24 +175,17 @@ export class PayTACheckoutPage {
           if (paymentId) {
             const firebaseId = this.isBooking ? this.bookingRef : this.takeAwayOpening.id
             this.paymentProvider.updateFirebaseIdPayment(firebaseId, paymentId).then(response => {
-            }).catch(error => {
-              this.generalProvider.getServerIncremental().then(time => {
-                let errors = {
-                  error: error,
-                  date: time,
-                  userId: this.user.email,
-                  page: "PayTACheckout",
-                  function: "completeTakeAway L184",
-                  module: "mobileApp"
-                }
-                this.logProvider.addError(
-                  errors
-                )
-                this.generalProvider.logErrors(errors).then(res => {
-                  return true;
-                });
-                this.generalProvider.sendErrorViaEmail(errors);
-              });
+            }).catch(e => {
+              const error = {
+                error: JSON.stringify(e),
+                userId: this.user.email,
+                page: "PayTACheckout",
+                function: "completeTakeAway L184",
+                module: "mobileApp"
+              }
+              this.logProvider.addError(error)
+              this.generalProvider.logErrors(error);
+              this.generalProvider.sendErrorViaEmail(error);
             });
           }
         })
@@ -213,24 +206,17 @@ export class PayTACheckoutPage {
             allowOutsideClick: false
           });
         });
-    }).catch(error => {
-      this.generalProvider.getServerIncremental().then(time => {
-        let errors = {
-          error: error,
-          date: time,
-          userId: this.user.email,
-          page: "PayTACheckout",
-          function: "completeTakeAway L224",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-        this.generalProvider.logErrors(errors).then(res => {
-          return true;
-        });
-        this.generalProvider.sendErrorViaEmail(errors);
-      });
+    }).catch(e => {
+      const error = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "PayTACheckout",
+        function: "completeTakeAway L224",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.generalProvider.logErrors(error)
+      this.generalProvider.sendErrorViaEmail(error);
       this.loadingProvider.dismiss();
     });
   }

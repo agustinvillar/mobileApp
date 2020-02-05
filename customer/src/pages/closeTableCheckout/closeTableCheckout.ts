@@ -134,24 +134,17 @@ export class CloseTableCheckoutPage {
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1, this.propinaCalcuada)
       .then(paymentId => {
         this.closeTableAndGoHome(paymentId);
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: error,
-            date: time,
-            userId: this.user.email,
-            page: "CloseTableCheckoutPage",
-            function: "payWithCash L101",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
+      }).catch(e => {
+        const error = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "CloseTableCheckoutPage",
+          function: "payWithCash L101",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.generalProvider.logErrors(error);
+        this.generalProvider.sendErrorViaEmail(error);
         this.loading.dismiss();
       });
   }
@@ -194,45 +187,31 @@ export class CloseTableCheckoutPage {
         if (paymentId) {
           this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(() => {
             this.loading.dismiss();
-          }).catch(error => {
-            this.generalProvider.getServerIncremental().then(time => {
-              let errors = {
-                error: error,
-                date: time,
-                userId: this.user.email,
-                page: "CloseTableCheckoutPage",
-                function: "closeTableAndGoHome L162",
-                module: "mobileApp"
-              }
-              this.logProvider.addError(
-                errors
-              )
-              this.generalProvider.logErrors(errors).then(res => {
-                return true;
-              });
-              this.generalProvider.sendErrorViaEmail(errors);
-            });
+          }).catch(e => {
+            const error = {
+              error: JSON.stringify(e),
+              userId: this.user.email,
+              page: "CloseTableCheckoutPage",
+              function: "closeTableAndGoHome L162",
+              module: "mobileApp"
+            }
+            this.logProvider.addError(error)
+            this.generalProvider.logErrors(error);
+            this.generalProvider.sendErrorViaEmail(error);
           });
         }
       })
-      .catch((err) => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: err,
-            date: time,
-            userId: this.user.email,
-            page: "CloseTableCheckoutPage",
-            function: "closeTableAndGoHome L186",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
+      .catch((e) => {
+        const error = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "CloseTableCheckoutPage",
+          function: "closeTableAndGoHome L186",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.generalProvider.logErrors(error);
+        this.generalProvider.sendErrorViaEmail(error);
         this.loading.dismiss();
       });
   }
@@ -468,24 +447,17 @@ export class CloseTableCheckoutPage {
       this.paymentProvider.payWithCash(this.user.email, this.moroseDebt.totalToPay, this.store.id, 2, this.propinaCalcuada) //2 is debt
         .then(paymentId => {
           this.solveDebt();
-        }).catch(error => {
-          this.generalProvider.getServerIncremental().then(time => {
-            let errors = {
-              error: error,
-              date: time,
-              userId: this.user.email,
-              page: "CloseTableCheckoutPage",
-              function: "payDebt L409",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(
-              errors
-            )
-            this.generalProvider.logErrors(errors).then(res => {
-              return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
-          });
+        }).catch(e => {
+          const error = {
+            error: JSON.stringify(e),
+            userId: this.user.email,
+            page: "CloseTableCheckoutPage",
+            function: "payDebt L409",
+            module: "mobileApp"
+          }
+          this.logProvider.addError(error)
+          this.generalProvider.logErrors(error);
+          this.generalProvider.sendErrorViaEmail(error);
           this.loading.dismiss();
         });
     } else if (this.payMethod == 'TARJETA') {
@@ -575,24 +547,17 @@ export class CloseTableCheckoutPage {
       this.paymentProvider.payDebtWithCash(this.bookingDebt) //2 is debt
         .then(paymentId => {
           this.solveBookingDebt(paymentId);
-        }).catch(error => {
-          this.generalProvider.getServerIncremental().then(time => {
-            let errors = {
-              error: error,
-              date: time,
-              userId: this.user.email,
-              page: "CloseTableCheckoutPage",
-              function: "payBookingDebt L501",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(
-              errors
-            )
-            this.generalProvider.logErrors(errors).then(res => {
-              return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
-          });
+        }).catch(e => {
+          const error = {
+            error: JSON.stringify(e),
+            userId: this.user.email,
+            page: "CloseTableCheckoutPage",
+            function: "payBookingDebt L501",
+            module: "mobileApp"
+          }
+          this.logProvider.addError(error)
+          this.generalProvider.logErrors(error);
+          this.generalProvider.sendErrorViaEmail(error);
           this.loading.dismiss();
         });
     } else if (this.payMethod == 'TARJETA') {

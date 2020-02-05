@@ -69,20 +69,17 @@ export class PaymentProvider {
           payment.lastFourDigits = pay.Card.LastFourDigits
         }
         this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
-      }).catch(err => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: err,
-            date: time,
-            userId: this.user.email,
-            page: "PaymentProvider",
-            function: "add L58",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(errors)
-          this.generalProvider.logErrors(errors).then(res => { return true; });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
+      }).catch(e => {
+        let error = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "PaymentProvider",
+          function: "add L58",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.generalProvider.logErrors(error);
+        this.generalProvider.sendErrorViaEmail(error);
       });
     });
   }
@@ -108,20 +105,17 @@ export class PaymentProvider {
           firstSixDigits: payment.Card.FirstSixDigits,
           lastFourDigits: payment.Card.LastFourDigits
         }).catch((err) => { throw err; });
-      }).catch(err => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: err,
-            date: time,
+      }).catch(e => {
+          const error = {
+            error: JSON.stringify(e),
             userId: this.user.email,
             page: "PaymentProvider",
             function: "addBookingDebt L97",
             module: "mobileApp"
           }
-          this.logProvider.addError(errors)
-          this.generalProvider.logErrors(errors).then(res => { return true; });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
+          this.logProvider.addError(error)
+          this.generalProvider.logErrors(error);
+          this.generalProvider.sendErrorViaEmail(error);
       });
     });
   }
@@ -149,20 +143,17 @@ export class PaymentProvider {
           firstSixDigits: payment.Card.FirstSixDigits,
           lastFourDigits: payment.Card.LastFourDigits
         }).catch(error => { throw error; })
-      }).catch((err) => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: err,
-            date: time,
+      }).catch((e) => {
+          const error = {
+            error: JSON.stringify(e),
             userId: this.user.email,
             page: "PaymentProvider",
             function: "addTA L137",
             module: "mobileApp"
           }
-          this.logProvider.addError(errors)
-          this.generalProvider.logErrors(errors).then(res => { return true; });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
+          this.logProvider.addError(error)
+          this.generalProvider.logErrors(error);
+          this.generalProvider.sendErrorViaEmail(error);
       });
     });
   }
@@ -247,25 +238,18 @@ export class PaymentProvider {
       const paymentReference: PaymentReference = { status: 'IN_PROCESS', paymentId: 0 };
       this.afs.collection('paymentsReference').add(paymentReference).then((docRef) => {
         return resolve(docRef.id);
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: error,
-            date: time,
-            userId: this.user.email,
-            page: "PaymentProvider",
-            function: "createPaymentReference L232",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
-        return reject(error);
+      }).catch(e => {
+        let error = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "PaymentProvider",
+          function: "createPaymentReference L232",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.generalProvider.logErrors(error);
+        this.generalProvider.sendErrorViaEmail(error);
+        return reject(e);
       });
     });
   }

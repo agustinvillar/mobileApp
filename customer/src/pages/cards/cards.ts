@@ -45,25 +45,17 @@ export class CardsPage {
         this.customerId = cards[0].CustomerId;
 
         this.loadingProvider.dismiss();
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time =>{
-          let errors = {
-            error: error,
-            date: time,
-            userId:user.email,
-            page:"CardsPage",
-            function:"init L47",
-            module:"mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
-          });
-
+      }).catch(e => {
+        const error = {
+          error: JSON.stringify(e),
+          userId: user.email,
+          page: "CardsPage",
+          function: "init L47",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.generalProvider.logErrors(error);
+        this.generalProvider.sendErrorViaEmail(error);
         this.loadingProvider.dismiss();
       });
     });
@@ -90,27 +82,20 @@ export class CardsPage {
           this.paymentProvider.deleteCard(cardId).then(() => {
             this.loadingProvider.dismiss();
             this.init();
-          }).catch(error => {
-            this.generalProvider.getServerIncremental().then(time =>{
-              let errors = {
-                error: error,
-                date: time,
+          }).catch(e => {
+              const error = {
+                error: JSON.stringify(e),
                 userId:this.user.email,
                 page:"CardsPage",
                 function:"deleteCard L94",
                 module:"mobileApp"
               }
-              this.logProvider.addError(
-                errors
-              )
-                this.generalProvider.logErrors(errors).then(res =>{
-                    return true;
-                });
-                this.generalProvider.sendErrorViaEmail(errors);
-              });
+            this.logProvider.addError(error)
+            this.generalProvider.logErrors(error);
+            this.generalProvider.sendErrorViaEmail(error);
+          });
             swal('No se borró la tarjeta', 'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 'error');
             this.loadingProvider.dismiss();
-          });
         }
       }, { text: 'NO' }]
     });

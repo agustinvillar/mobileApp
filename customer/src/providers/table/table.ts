@@ -140,25 +140,18 @@ export class TableProvider {
         this.setCurrentTableOpening(null);
         this.setTableFree(store, tableOpening.tableNumber);
         return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
-      } catch (err) {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: err,
-            date: time,
-            userId: this.user.email,
-            page: "TableProvider",
-            function: "closeTableOpening L140",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
-        throw err;
+      } catch (e) {
+        const error = {
+          error: e,
+          userId: this.user.email,
+          page: "TableProvider",
+          function: "closeTableOpening L140",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.generalProvider.logErrors(error);
+        this.generalProvider.sendErrorViaEmail(error);
+        throw e;
       }
     });
   }
@@ -478,25 +471,18 @@ export class TableProvider {
       this.updateTableFamilyWithTableOpening(tableOpening, null, totalToPay, itemMessage);
       let data = JSON.parse(JSON.stringify(tableOpening));
       return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
-    } catch (err) {
-      this.generalProvider.getServerIncremental().then(time => {
-        let errors = {
-          error: err,
-          date: time,
-          userId: this.user.email,
-          page: "PaymentProvider",
-          function: "setTableOpeningAddTotalToPay L485",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-        this.generalProvider.logErrors(errors).then(res => {
-          return true;
-        });
-        this.generalProvider.sendErrorViaEmail(errors);
-      });
-      throw err;
+    } catch (e) {
+      const error = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "PaymentProvider",
+        function: "setTableOpeningAddTotalToPay L485",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.generalProvider.logErrors(error);
+      this.generalProvider.sendErrorViaEmail(error);
+      throw e;
     }
   }
 

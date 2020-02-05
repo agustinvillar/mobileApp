@@ -92,44 +92,30 @@ export class PayPage {
                 });
             });
                 
-            }).catch(error => {
-                this.generalProvider.getServerIncremental().then(time => {
-                    let errors = {
-                        error: error,
-                        date: time,
-                        userId: this.user.email,
-                        page: "PayPage",
-                        function: "init L90",
-                        module: "mobileApp"
-                    }
-                    this.logProvider.addError(
-                        errors
-                    )
-                    this.generalProvider.logErrors(errors).then(res => {
-                        return true;
-                    });
-                    this.generalProvider.sendErrorViaEmail(errors);
-                });
-                this.rejected();
-            });
-        }).catch(error => {
-            this.generalProvider.getServerIncremental().then(time => {
-                let errors = {
-                    error: error,
-                    date: time,
+            }).catch(e => {
+                const error = {
+                    error: JSON.stringify(e),
                     userId: this.user.email,
                     page: "PayPage",
-                    function: "init L112",
+                    function: "init L90",
                     module: "mobileApp"
                 }
-                this.logProvider.addError(
-                    errors
-                )
-                this.generalProvider.logErrors(errors).then(res => {
-                    return true;
-                });
-                this.generalProvider.sendErrorViaEmail(errors);
+                this.logProvider.addError(error)
+                this.generalProvider.logErrors(error);
+                this.generalProvider.sendErrorViaEmail(error)
+                this.rejected();
             });
+        }).catch(e => {
+            const error = {
+                error: JSON.stringify(e),
+                userId: this.user.email,
+                page: "PayPage",
+                function: "init L112",
+                module: "mobileApp"
+            }
+            this.logProvider.addError(error)
+            this.generalProvider.logErrors(error);
+            this.generalProvider.sendErrorViaEmail(error);
             this.rejected();
         });
     }

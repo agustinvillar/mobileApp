@@ -201,50 +201,36 @@ export class CheckoutPage {
                    }
                 });
               })
-            }catch (err){
-              this.generalProvider.getServerIncremental().then(time =>{
-                let errors = {
-                  error: err,
-                  date: time,
-                  userId:this.user.email,
-                  page:"CheckoutPage",
-                  function:"buy L164",
-                  module:"mobileApp"
-                }
-                this.logProvider.addError(
-                  errors
-                )
-                  this.generalProvider.logErrors(errors).then(res =>{
-                      return true;
-                  });
-                  this.generalProvider.sendErrorViaEmail(errors);
-                });
+            } catch (e) {
+              const error = {
+                error: JSON.stringify(e),
+                userId: this.user.email,
+                page: "CheckoutPage",
+                function: "buy L164",
+                module: "mobileApp"
+              }
+              this.logProvider.addError(error);
+              this.generalProvider.logErrors(error);
+              this.generalProvider.sendErrorViaEmail(error);
               this.loader.dismiss();
             }
           })
         });
       });
-    }catch(err){
-      this.generalProvider.getServerIncremental().then(time =>{
-        let errors = {
-          error: err,
-          date: time,
-          userId:this.user.email,
-          page:"CheckoutPage",
-          function:"buy L189",
-          module:"mobileApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-          this.generalProvider.logErrors(errors).then(res =>{
-              return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
+    } catch (e) {
+      let errors = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "CheckoutPage",
+        function: "buy L189",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(errors)
+      this.generalProvider.logErrors(errors);
+      this.generalProvider.sendErrorViaEmail(errors);
       this.loader.dismiss();
     }
-  
+
   }
 ionViewWillLeave(){
   this.loader = null;
