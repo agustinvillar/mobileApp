@@ -1,16 +1,15 @@
 import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, AlertController, MenuController, ModalController } from 'ionic-angular';
+import { NavController, AlertController, MenuController } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
 import { LoginPage } from "../login/login";
 import { RegisterPage } from "../register/register";
 import Swal from 'sweetalert2'
-import { HomePage } from '../home/home';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { ModalforgotpasswordPage } from '../modalforgotpassword/modalforgotpassword';
+import { forgotPasswordPage } from '../forgotPassword/forgotPassword';
 
 /*
  Generated class for the LoginPage page.
@@ -29,8 +28,7 @@ export class LoginWithMailPage {
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
               public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder : FormBuilder,
-              public settingsProvider: SettingsProvider, public logProvider: LogProvider,
-              public generalProvider: GeneralProvider, public modalCtrl: ModalController) {
+              public settingsProvider: SettingsProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider) {
                 this.menuCtrl.swipeEnable(false);
                 let emailRexExp : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
                 this.loginForm = formBuilder.group({
@@ -52,8 +50,7 @@ export class LoginWithMailPage {
     this.nav.push(RegisterPage);
   }
   forgotPassword(){
-    let modal = this.modalCtrl.create(ModalforgotpasswordPage);
-    modal.present();
+    this.nav.push(forgotPasswordPage);
   }
   validateForm(){
     let controls = this.loginForm.controls;

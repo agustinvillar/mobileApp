@@ -127,7 +127,7 @@ import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
 import { NotificationUserAlert } from '../shared/notificationUserAlert/NotificationUserAlert';
 import { ModalbookorderPage } from '../pages/modalbookorder/modalbookorder';
 import { FcmProvider } from '../providers/fcm/fcm';
-import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgotpassword';
+import { forgotPasswordPage } from '../pages/forgotPassword/forgotPassword';
 
 // AF2 Settings
 export const firebaseConfig = {
@@ -146,7 +146,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     MyApp,
     AboutPage,
     AboutTAPage,
-    ModalforgotpasswordPage,
+    forgotPasswordPage,
     ModalqrPage,
     AddressPage,
     CartPage,
@@ -248,7 +248,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     NetworkunavailablePage,
     AddressPage,
     CartPage,
-    ModalforgotpasswordPage,
+    forgotPasswordPage,
     SelectBookingPage,
     BookingOpeningPage,
     BookingCreationPage,

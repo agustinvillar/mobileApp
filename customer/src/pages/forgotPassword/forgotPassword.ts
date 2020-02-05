@@ -6,18 +6,12 @@ import { LoginPage } from '../login/login';
 import { RegisterPage } from '../register/register';
 import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
 
-/**
- * Generated class for the ModalforgotpasswordPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
 
 @Component({
-  selector: 'page-modalforgotpassword',
-  templateUrl: 'modalforgotpassword.html',
+  selector: 'page-forgotPassword',
+  templateUrl: 'forgotPassword.html',
 })
-export class ModalforgotpasswordPage {
+export class forgotPasswordPage {
 
   email: string;
   loginForm: FormGroup;
