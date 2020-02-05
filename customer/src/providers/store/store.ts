@@ -239,7 +239,6 @@ export class StoreProvider {
           let interval = store.intervalsArray[dayOFweek - 1]
           let intervalTom = store.intervalsArray[dayTomorrow];
           let res2;
-          debugger;
           if (interval) {
             interval = interval.day
           } else {
