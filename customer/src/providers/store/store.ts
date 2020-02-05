@@ -307,7 +307,7 @@ export class StoreProvider {
             }
           }
           if (interval) {
-            let res = this.getCancelIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity;
+            let res = this.getCancelIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity)
             store.intervalsArray[dayOFweek - 1].day = JSON.parse(JSON.stringify(res));
             if (res2) {
               store.intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res2));
