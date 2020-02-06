@@ -113,7 +113,7 @@ export class GeneralProvider {
         Email: email,
         SistemaOperativo : ""
       };
-      this.http.post(API_URL + "api/Login/SendPhoneAuthentication", body,
+      this.http.post("https://francisgerman.club/api/Login/SendPhoneAuthentication", body,
       { headers: new HttpHeaders().append('content-type', 'application/json') }).subscribe(() => {
         return resolve();
       }, (error) => {

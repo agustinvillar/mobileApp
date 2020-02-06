@@ -25,7 +25,6 @@ export class SendCodePhonePage {
 
 
   sendCodeNumber() {
-    debugger;
     const regular = /^09[0-9]{7}$/;
     const regular1 = /^.+598[0-9]{8}$/;
     if (regular.test(this.phoneNumber) || regular1.test(this.phoneNumber)){
@@ -37,6 +36,7 @@ export class SendCodePhonePage {
         this.retrievedNumber = true;
         this.loader.dismiss();
       }).catch(error => {
+        console.log('erororororooror', error);
         this.loader.dismiss();
         Swal({
           title: "Ocurrio un problema!",
@@ -87,7 +87,6 @@ export class SendCodePhonePage {
         this.viewCtrl.dismiss();
       });
       (err) => {
-        console.log(err);
         this.Authorized = false;
         Swal({
           title: "Usuario incorrecto!",

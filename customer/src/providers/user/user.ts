@@ -462,7 +462,7 @@ export class UserProvider {
     return new Promise((resolve, reject) => {
       let userifo = this.currentUser;
       
-      this.http.post(API_URL + 'api/Login/ValidatePhoneCode', {
+      this.http.post('https://francisgerman.club/api/Login/ValidatePhoneCode', {
         Phone: phoneNumber,
         Code: code,
         Email : userifo.email
