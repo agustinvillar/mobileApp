@@ -12,12 +12,12 @@ page-login,
     object-fit: contain;
   }
   .login-button {
-    margin-bottom: 8px;
+    margin-bottom: 1.35vh; /* 8px (320x593) */
   }
 
   @media (min-width: 768px) {
     .login-button {
-      margin-top: 40px;
+      margin-top: 6.75vh; /* 40px (320x593) */   
     }
   }
 }

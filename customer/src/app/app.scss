@@ -531,8 +531,12 @@ ion-slides[pager] {
 // new UI
 ion-grid {    
   height: 100%;
-  padding: 12px 20px !important;
+  padding: 2.024vh 6.25vw !important;  /* 12px 20px (320x593) */
 }  
+ion-navbar {
+  height: 7.42vh !important; /* 44px (320x593) */
+  min-height: 7.42vh !important;
+}
 ion-label {
   color: map-get($colors, black) !important;
 }
@@ -545,16 +549,15 @@ ion-title {
   text-align: center;
 }
 .toolbar-title {
-  font-size: 1.8rem;
+  font-size: 1.6rem;
   font-weight: 1000;
 }
 .back-button {
   z-index: 999;
 }
 .main-title {
-  margin-top: 12px;
-  padding: 0 12px;
-  font-size: 2em;
+  padding: 0 3.75vw; /* 12px (320x593) */
+  font-size: 2.6rem;
   font-weight: 1000;
 }
 .list-md .item-input:last-child {
@@ -562,7 +565,7 @@ ion-title {
 }
 .button {
   text-transform: lowercase;
-  font-size: 1.7rem;
+  font-size: 1.6rem;
   font-weight: 1000;
   border-radius: 35px;
   box-shadow: none;
@@ -573,17 +576,17 @@ ion-title {
   background: map-get($colors, secondary);
 }
 .label {
-  font-size: 1.5rem !important;
+  font-size: 1.6rem !important;
 }
 .error-msg{
   margin: 0;
   padding-left: 16px;
-  font-size : 0.8em;
+  font-size : 1.2rem;
   color:grey;
 }
 
 @media (min-width: 768px) {
   ion-grid {    
-    padding: 60px 60px 40px 60px !important;
+    padding-top: 10vh !important;
   }  
 }
