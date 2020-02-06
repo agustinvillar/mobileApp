@@ -36,32 +36,30 @@ page-landing,
   }
   .img-div {
     max-height: 8vh;
+    height: 100%;
   }
 
-  // .booking-img {
-  //   background-image: url(../assets/img/booking_landing_icon.png);
-  //   background-size: cover;
-  //   background-repeat: no-repeat;
-  //   background-position: center center;
-  //    width: 50%;
-  //    height: 100%;
-  // }
-  // .restaurant-img {
-  //   background-image: url(../assets/img/restaurant_landing_icon.png);
-  //   background-size: cover;
-  //   background-repeat: no-repeat;
-  //   background-position: center center;
-  //    width: 50%;
-  //    height: 100%;
-  // }
-  // .ta-img {
-  //   background-image: url(../assets/img/TA_landing_icon.png);
-  //   background-size: cover;
-  //   background-repeat: no-repeat;
-  //   background-position: center center;
-  //    width: 50%;
-  //    height: 100%;
-  // }
+  .booking-img {
+    height: 100%;
+    background-image: url(../assets/img/booking_landing_icon.png);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center center;     
+  }
+  .restaurant-img {
+    height: 100%;
+    background-image: url(../assets/img/restaurant_landing_icon.png);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center center;     
+  }
+  .ta-img {
+    height: 100%;
+    background-image: url(../assets/img/TA_landing_icon.png);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center center;     
+  }
 
   // .icono {
   //   font-size: 12vw;
