@@ -124,7 +124,7 @@ export class CommonCodeProvider {
     if(num==7){
       return 0;
     }
-    return num;
+    return num-1;
   }
 
 }

@@ -586,18 +586,13 @@ export class StoreProvider {
   checkIfIntrvalsContinueToNextDayAndConcatArray(intervalsToday, intervalsTomorrow) {
     let todayLength = intervalsToday.length;
     let lastToday = intervalsToday[todayLength - 1].hour;
-    let firstTomorrow = intervalsTomorrow[0].hour;
-    if (lastToday >= '23:45' && firstTomorrow == "00:00") {
-      return this.commonCodeProvider.concatArray(intervalsToday, intervalsTomorrow);
+    if(intervalsTomorrow && intervalsTomorrow.length>0){
+      let firstTomorrow = intervalsTomorrow[0].hour;
+      if (lastToday >= '23:45' && firstTomorrow == "OO:00") {
+        return this.commonCodeProvider.concatArray(intervalsToday, intervalsTomorrow);
+      }
     }
-    return null;
-  }
-
-  getDayOfWeek(num){
-    if(num==0){
-      return 6;
-    }
-    return num-1;
+    return intervalsToday;
   }
 
 }
