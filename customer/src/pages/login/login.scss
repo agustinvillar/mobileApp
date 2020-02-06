@@ -1,7 +1,7 @@
 page-login,
 .login {  
   ion-content {
-    background-color: map-get($colors, white[base]) !important;
+    background-color: color($colors, white, base) !important;
   }    
   .img-div{
     flex-grow: 1;

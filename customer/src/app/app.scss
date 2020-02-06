@@ -234,11 +234,6 @@ img.profile-picture {
   border-radius: 50%;
 }
 
-// card style
-.card {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
 // list style
 .list-no-border {
 
@@ -563,6 +558,7 @@ ion-title {
 .list-md .item-input:last-child {
   border: none;
 }
+
 .button {
   text-transform: lowercase;
   font-size: 1.6rem;
@@ -570,8 +566,12 @@ ion-title {
   border-radius: 35px;
   box-shadow: none;
 }
+.button-icon {
+  margin-right: 2.5vw; /* 8px (320x593) */
+}
+
 .text-input {
-  padding: 8px;
+  padding: 1.35vh 2.5vw; /* 8px 8px (320x593) */
   border-radius: 12px;
   background: map-get($colors, secondary);
 }
@@ -580,9 +580,35 @@ ion-title {
 }
 .error-msg{
   margin: 0;
-  padding-left: 16px;
+  padding-left: 5vw; /* 16px (320x593) */
   font-size : 1.2rem;
   color:grey;
+}
+
+.capitalize {
+  text-transform: capitalize;
+}
+
+.card {
+  width: 100%;
+  margin: 2.7vh 0px; /* 16px 0 (320x593) */
+  background-color: map-get($colors, secondary);
+  border-radius: 10px;
+  box-shadow: none;
+  font-size: 1.2rem;
+}
+.card-content{
+  padding: 0.5vh 1vw; /* 3px 3.2px (320x593) */
+}
+.card-secondary {
+  background-color: map-get($colors, primary);
+  color: color($colors, white, base) !important;
+}
+.card-title {
+  font-size: 1.6rem !important;
+}
+.card-description {
+  font-size: 1.2rem !important;
 }
 
 @media (min-width: 768px) {

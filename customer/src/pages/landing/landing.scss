@@ -1,57 +1,77 @@
 page-landing,
-.name{
-  text-transform: capitalize;
-}
-.background {
-  background-image: url('../assets/img/newLanding.png');
-  background-size: cover;
-}
+.landing {  
+  ion-content {
+    background-image: url('../assets/img/home_background.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+  }
+  .toolbar-background {
+    background-color: transparent;
+  }
+  .title-container{
+    margin: 3.37vh 0 5.56vh 0; /* 20px 0 33px 0 (320x593) */
+  }
+  .title {
+    margin: 0 0 1.35vh 0 !important; /* 8px (320x593) */
+    font-size: 3.6rem;
+    font-weight: 1000;
+  }
+  .subtitle {
+    width: 70vw;
+    margin: 0;
+    font-size: 2rem;
+  }
+  .card-title {
+    color: color($colors, primary) !important;
+    font-weight: 600;
+  }
+  .card-secondary .card-title {
+    color: color($colors, white, base) !important;
+  }
+  .card-secondary .card-description {
+    color: color($colors, white, base) !important;
+  }
+  .cards {
+    flex: 1;
+  }
+  .img-div {
+    max-height: 8vh;
+  }
 
-.icono {
-  font-size: 12vw;
-  background-color: #f14c13;
-  width: 15vw;
-  height: 15vw;
-  border-radius: 50vw;
-  text-align: center;
-  color: white;
-  padding: 2vw;
-}
+  // .booking-img {
+  //   background-image: url(../assets/img/booking_landing_icon.png);
+  //   background-size: cover;
+  //   background-repeat: no-repeat;
+  //   background-position: center center;
+  //    width: 50%;
+  //    height: 100%;
+  // }
+  // .restaurant-img {
+  //   background-image: url(../assets/img/restaurant_landing_icon.png);
+  //   background-size: cover;
+  //   background-repeat: no-repeat;
+  //   background-position: center center;
+  //    width: 50%;
+  //    height: 100%;
+  // }
+  // .ta-img {
+  //   background-image: url(../assets/img/TA_landing_icon.png);
+  //   background-size: cover;
+  //   background-repeat: no-repeat;
+  //   background-position: center center;
+  //    width: 50%;
+  //    height: 100%;
+  // }
 
-.fab-ios {
-  background-color: transparent;
-}
-
-.title {
-  font-size: 5vw;
-  font-weight: bold;
-  margin: 0px 0px;
-}
-
-.underIntro{
-  font-size: 4vw;
-}
-
-.subTitle {
-  font-size: 3.1vw;
-}
-
-.cards ion-card {
-  border-radius: 10px;
-  min-height:calc(90% / 3);
-  height:calc(90% / 3);
-  max-height:calc(90% / 3);
-}
-.cards{
-  max-height:55%;
-  margin-top:calc((90% / 3)*2);
-  bottom:0%;
-  margin-bottom:0px;
-}
-
-.oneCard{
-  background-color: #fffcf7;
-}
-.titleContainer{
-  margin-left:15px;
+  // .icono {
+  //   font-size: 12vw;
+  //   background-color: #f14c13;
+  //   width: 15vw;
+  //   height: 15vw;
+  //   border-radius: 50vw;
+  //   text-align: center;
+  //   color: white;
+  //   padding: 2vw;
+  // }  
+  
 }

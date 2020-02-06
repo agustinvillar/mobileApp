@@ -1,92 +1,80 @@
-<ion-header color="primary">
-    <ion-navbar hideBackButton color="primary">
-        <button ion-button menuToggle>
-          <ion-icon name="menu"></ion-icon>
-        </button>
-        <ion-title text-center>
-          <div style="float:left;font-size: 6vw">Menoo</div>
-        </ion-title>
-    
-    </ion-navbar>
+<ion-header no-border>
+  <ion-navbar hideBackButton>
+    <button ion-button menuToggle>
+      <!-- <ion-icon name="menu"></ion-icon> -->
+      <img src="../assets/img/menu_icon.png">
+    </button>    
+  </ion-navbar>
 </ion-header>
-<ion-content class=" common-bg rlt background">
 
-  <div class="head">
+<ion-content>
+  <ion-grid>    
+    <div class="title-container">
+      <p *ngIf="user" left class="title capitalize" color="primary">Hola {{user.name}}!</p>
+      <p left class="subtitle">En qué podemos ayudarte?</p>
+    </div>
 
+    <div class="cards" >
+      <ion-card (click)="booking()">
+        <ion-card-content>
+          <ion-row align-items-center>
+            <ion-col col-3>
+              <div class="img-div">
+                <img src="../assets/img/booking_landing_icon.png">              
+              </div>
+            </ion-col>
+            <ion-col col-9>
+              <p class="card-title">Reservas de Mesa</p>
+              <p class="card-description">Quieres salir a comer? Reserva aquí tu mesa</p>
+            </ion-col>
+          </ion-row>
+        </ion-card-content>
+      </ion-card>
 
-  <div >
-      <ion-fab style="margin-top:calc(((90% / 3)*1.8));right:10px;background-color: orangered; border-radius: 50%;top:14px;">
-          <button ion-fab block outline (click)="scanCode()">
-            <img src="assets/icon/icons8-qr-code-32.png">
-          </button>
-        </ion-fab>
-  </div>
+      <ion-card (click)="eatInRestaurant()">
+        <ion-card-content class="card-secondary">
+          <ion-row align-items-center>
+            <ion-col col-3 class="img-col">
+              <div class="img-div">
+                <img src="../assets/img/restaurant_landing_icon.png">     
+              </div>
+            </ion-col>
+            <ion-col col-9>
+              <p class="card-title">Comer en Restaurante</p>
+              <p class="card-description">Estás en el restaurante? Busca tu restaurante y abre una mesa</p>
+            </ion-col>
+          </ion-row>
+        </ion-card-content>
+      </ion-card>
 
-</div>
+      <ion-card (click)="takeAway()">
+        <ion-card-content align-items-center>
+          <ion-row>
+            <ion-col col-3 class="img-col">
+              <div class="img-div">
+                <!-- <img src="../assets/img/TA_landing_icon.png"> -->
+              </div>
+            </ion-col>
+            <ion-col col-9>
+              <p class="card-title">Take Away</p>
+              <p class="card-description">Quieres programar un pedido para ir a buscarlo?</p>
+            </ion-col>
+          </ion-row>
+        </ion-card-content>
+      </ion-card>
 
-  <div class="cards" >
-      <div class="titleContainer">
-          <ion-label *ngIf="!user"left class="title" color="primary">Hola,</ion-label>
-          <ion-label *ngIf="user" class="name"left class="title" color="primary">Hola {{user.name}}!</ion-label>
-          <ion-label left class="underIntro">¿En que podemos ayudarte?</ion-label>
-      
-        </div>
-  <ion-card (click)="booking()">
-    <ion-card-content class="oneCard">
-      <ion-row>
-        <ion-col col-3>
-          <ion-icon name="ios-book-outline" color="primary" class="icono"></ion-icon>
-        </ion-col>
-        <ion-col col-9>
-          <ion-label class="title" color="primary">Reservas de Mesa</ion-label>
-          <div class="subTitle">Quieres salir a comer? Ve nuestra lista de restaurantes y reserva tu mesa aqui</div>
-        </ion-col>
-      </ion-row>
-    </ion-card-content>
-  </ion-card>
-
-  <!-- <ion-card (click)="scheduledDish()">
-    <ion-card-content>
-      <ion-row>
-        <ion-col col-3>
-          <ion-icon name="ios-time-outline" color="primary" class="icono"></ion-icon>
-        </ion-col>
-        <ion-col col-9>
-          <ion-label class="title" color="primary">Plato Programado</ion-label>
-          <div class="subTitle">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</div>
-        </ion-col>
-      </ion-row>
-    </ion-card-content>
-  </ion-card> -->
-
-  <ion-card (click)="eatInRestaurant()">
-    <ion-card-content class="oneCard">
-      <ion-row>
-        <ion-col col-3>
-          <ion-icon name="ios-restaurant-outline" color="primary" class="icono"></ion-icon>
-        </ion-col>
-        <ion-col col-9>
-          <ion-label class="title" color="primary">Comer en Restaurante</ion-label>
-          <div class="subTitle">Quieres comer ahora? ve los restaurantes abiertos cercanos a ti donde puedes abrir una mesa y empezar a ordenar</div>
-        </ion-col>
-      </ion-row>
-    </ion-card-content>
-  </ion-card>
-
-  <ion-card (click)="takeAway()">
-    <ion-card-content class="oneCard">
-      <ion-row>
-        <ion-col col-3>
-          <ion-icon name="ios-car-outline" color="primary" class="icono"></ion-icon>
-        </ion-col>
-        <ion-col col-9>
-          <ion-label class="title" color="primary">Take Away</ion-label>
-          <div class="subTitle">Quieres programar un plato para pasarlo a buscar?</div>
-        </ion-col>
-      </ion-row>
-    </ion-card-content>
-  </ion-card>
-</div>
-
-
+    </div>
+    <div>
+      <button ion-button block color="primary" (click)="scanCode()">
+        <img src="assets/icon/icons8-qr-code-32.png" class="button-icon">
+        <span>unirte a una mesa</span>
+        <!-- <ion-row>
+          <ion-col align-self: center>
+          </ion-col>
+          <ion-col align-self: center>
+          </ion-col>
+        </ion-row> -->
+      </button>
+    </div>
+  </ion-grid>  
 </ion-content>
