@@ -230,13 +230,14 @@ export class StoreProvider {
         .then(doc => {
           let store = doc.data();
           let dateOnly = date.format('YYYY-MM-DD');
-          let tomorroDateOnly = date.add(1,'day').format('YYYY-MM-DD');
+          let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
           let hourStart = date.format('HH:mm');
           let dayOFweek = date.day();
+          dayOFweek = this.commonCodeProvider.getDayOfWeek(dayOFweek);
           let dateEnd = date.add(store.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
-          let dayTomorrow = this.getDayOfWeek(dayOFweek);
-          let interval = store.intervalsArray[dayOFweek - 1]
+          let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek + 1);
+          let interval = store.intervalsArray[dayOFweek]
           let intervalTom = store.intervalsArray[dayTomorrow];
           let res2;
           if (interval) {
@@ -283,13 +284,14 @@ export class StoreProvider {
         .then(doc => {
           let store = doc.data();
           let dateOnly = date.format('YYYY-MM-DD');
-          let tomorroDateOnly = date.add(1,'day').format('YYYY-MM-DD');
+          let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
           let hourStart = date.format('HH:mm');
+          let dayOFweek = date.day();
+          dayOFweek = this.commonCodeProvider.getDayOfWeek(dayOFweek);
           let dateEnd = date.add(store.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
-          let dayOFweek = date.day();
-          let dayTomorrow = this.getDayOfWeek(dayOFweek);
-          let interval = store.intervalsArray[dayOFweek - 1]
+          let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek + 1);
+          let interval = store.intervalsArray[dayOFweek]
           let intervalTom = store.intervalsArray[dayTomorrow];
           let res2;
           if (interval) {
@@ -592,11 +594,12 @@ export class StoreProvider {
   }
 
   getDayOfWeek(num){
-    if(num==7){
-      return 0;
+    if(num==0){
+      return 6;
     }
-    return num;
+    return num-1;
   }
+
 }
 
 
