@@ -321,7 +321,6 @@ export class StoreProvider {
   }
 
   searchInIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty, pos) {
-    if (Number(store.bookingQty) - qty >= 0) {
       let startInterval;
       //makes sure the algorithm found the time
 
@@ -373,9 +372,6 @@ export class StoreProvider {
       } else {
         return false;
       }
-    } else {
-      return false;
-    }
   }
 
   getCancelIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty) {
