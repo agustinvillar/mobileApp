@@ -58,8 +58,8 @@ export class MessagingProvider {
           module: "mobileApp"
         }
         this.logProvider.addError(error);
-        this.generalProvider.logErrors(error);
-        this.generalProvider.sendErrorViaEmail(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
   }
 

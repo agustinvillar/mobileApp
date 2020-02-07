@@ -54,8 +54,8 @@ export class CardsPage {
           module: "mobileApp"
         }
         this.logProvider.addError(error);
-        this.generalProvider.logErrors(error);
-        this.generalProvider.sendErrorViaEmail(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
         this.loadingProvider.dismiss();
       });
     });
@@ -91,8 +91,8 @@ export class CardsPage {
                 module:"mobileApp"
               }
             this.logProvider.addError(error)
-            this.generalProvider.logErrors(error);
-            this.generalProvider.sendErrorViaEmail(error);
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
           });
             swal('No se borró la tarjeta', 'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 'error');
             this.loadingProvider.dismiss();

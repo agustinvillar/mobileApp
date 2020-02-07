@@ -31,8 +31,8 @@ export class PayPage {
 
     constructor(public navCtrl: NavController, public navParams: NavParams, private iab: InAppBrowser,
         private userProvider: UserProvider, private paymentProvider: PaymentProvider,
-        private loadingProvider: LoadingProvider, private viewCtrl: ViewController, private storeProvider: StoreProvider,
-        private afs: AngularFirestore, public generalProvider: GeneralProvider, public logProvider: LogProvider) {
+        private loadingProvider: LoadingProvider, private viewCtrl: ViewController, private afs: AngularFirestore, 
+        public generalProvider: GeneralProvider, public logProvider: LogProvider) {
         this.loadingProvider.present('Cargando...');
         this.init();
     }
@@ -101,8 +101,8 @@ export class PayPage {
                     module: "mobileApp"
                 }
                 this.logProvider.addError(error)
-                this.generalProvider.logErrors(error);
-                this.generalProvider.sendErrorViaEmail(error)
+                this.logProvider.logErrors(error);
+                this.logProvider.sendErrorViaEmail(error)
                 this.rejected();
             });
         }).catch(e => {
@@ -114,8 +114,8 @@ export class PayPage {
                 module: "mobileApp"
             }
             this.logProvider.addError(error)
-            this.generalProvider.logErrors(error);
-            this.generalProvider.sendErrorViaEmail(error);
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
             this.rejected();
         });
     }

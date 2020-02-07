@@ -10,7 +10,6 @@ import { OrderProvider } from "../../providers/order/order";
 import { CartProvider } from "../../providers/cart/cart";
 import Swal from 'sweetalert2'
 import { StoreProvider } from '../../providers/store/store';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LogProvider } from '../../providers/log/log';
 import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -210,8 +209,8 @@ export class CheckoutPage {
                 module: "mobileApp"
               }
               this.logProvider.addError(error);
-              this.generalProvider.logErrors(error);
-              this.generalProvider.sendErrorViaEmail(error);
+              this.logProvider.logErrors(error);
+              this.logProvider.sendErrorViaEmail(error);
               this.loader.dismiss();
             }
           })
@@ -226,8 +225,8 @@ export class CheckoutPage {
         module: "mobileApp"
       }
       this.logProvider.addError(errors)
-      this.generalProvider.logErrors(errors);
-      this.generalProvider.sendErrorViaEmail(errors);
+      this.logProvider.logErrors(errors);
+      this.logProvider.sendErrorViaEmail(errors);
       this.loader.dismiss();
     }
 

@@ -143,8 +143,8 @@ export class CloseTableCheckoutPage {
           module: "mobileApp"
         }
         this.logProvider.addError(error)
-        this.generalProvider.logErrors(error);
-        this.generalProvider.sendErrorViaEmail(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
         this.loading.dismiss();
       });
   }
@@ -196,8 +196,8 @@ export class CloseTableCheckoutPage {
               module: "mobileApp"
             }
             this.logProvider.addError(error)
-            this.generalProvider.logErrors(error);
-            this.generalProvider.sendErrorViaEmail(error);
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
           });
         }
       })
@@ -210,8 +210,8 @@ export class CloseTableCheckoutPage {
           module: "mobileApp"
         }
         this.logProvider.addError(error)
-        this.generalProvider.logErrors(error);
-        this.generalProvider.sendErrorViaEmail(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
         this.loading.dismiss();
       });
   }
@@ -456,8 +456,8 @@ export class CloseTableCheckoutPage {
             module: "mobileApp"
           }
           this.logProvider.addError(error)
-          this.generalProvider.logErrors(error);
-          this.generalProvider.sendErrorViaEmail(error);
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
           this.loading.dismiss();
         });
     } else if (this.payMethod == 'TARJETA') {
@@ -556,8 +556,8 @@ export class CloseTableCheckoutPage {
             module: "mobileApp"
           }
           this.logProvider.addError(error)
-          this.generalProvider.logErrors(error);
-          this.generalProvider.sendErrorViaEmail(error);
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
           this.loading.dismiss();
         });
     } else if (this.payMethod == 'TARJETA') {

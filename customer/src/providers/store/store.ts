@@ -1,9 +1,9 @@
+import { UserProvider } from './../user/user';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import firebase from 'firebase';
-import { Table } from '../../models/table';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { GeneralProvider } from '../API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
@@ -27,8 +27,8 @@ export class StoreProvider {
   allStores: Array<Store>;
   testingEnvironment: boolean;
 
-  constructor(public afs: AngularFirestore, private events: Events,
-    public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
+  constructor(public afs: AngularFirestore, private events: Events, public commonCodeProvider: CommonCodeProvider,
+    public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
 
     this.items = [
       { title: 'Panta Rei' },

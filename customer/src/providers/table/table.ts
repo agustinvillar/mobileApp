@@ -17,7 +17,6 @@ import { BookingProvider } from '../booking/booking';
 import { GeneralProvider } from '../API/general/general';
 import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
 import { LogProvider } from '../log/log';
-import { UserProvider } from '../user/user';
 
 @Injectable()
 export class TableProvider {
@@ -149,8 +148,8 @@ export class TableProvider {
           module: "mobileApp"
         }
         this.logProvider.addError(error)
-        this.generalProvider.logErrors(error);
-        this.generalProvider.sendErrorViaEmail(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
         throw e;
       }
     });
@@ -480,8 +479,8 @@ export class TableProvider {
         module: "mobileApp"
       }
       this.logProvider.addError(error)
-      this.generalProvider.logErrors(error);
-      this.generalProvider.sendErrorViaEmail(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
       throw e;
     }
   }

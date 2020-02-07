@@ -336,8 +336,8 @@ export class TableOpeningLandingPage {
           module: "mobileApp"
         }
         this.logProvider.addError(errors)
-        this.generalProvider.logErrors(errors);
-        this.generalProvider.sendErrorViaEmail(errors);
+        this.logProvider.logErrors(errors);
+        this.logProvider.sendErrorViaEmail(errors);
       });
   }
 }

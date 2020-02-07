@@ -7,7 +7,6 @@ import { BookingProvider } from '../../providers/booking/booking';
 import Swal from 'sweetalert2'
 import { SelectBookingPage } from '../selectBooking/selectBooking';
 import { TableProvider } from '../../providers/table/table';
-import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { StoreProvider } from '../../providers/store/store';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
@@ -17,8 +16,6 @@ import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
 import { LogProvider } from '../../providers/log/log';
-import { ModalqrPage } from '../modalqr/modalqr';
-import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 
 @Component({
@@ -39,7 +36,8 @@ export class LandingPage {
     public tableProvider: TableProvider, public events: Events, public storeProvider: StoreProvider,
     public logProvider:LogProvider,    public commonCodeProvider: CommonCodeProvider, public barcodeScanner: BarcodeScanner, public alertCtrl: AlertController,
     public bookingProvider: BookingProvider, private geolocation: Geolocation, public menuCtrl: MenuController,
-    public loadingCtrl: LoadingController, public modalCtrl: ModalController, public platform: Platform, private generalProvider: GeneralProvider) {
+    public loadingCtrl: LoadingController, public modalCtrl: ModalController, public platform: Platform, 
+    private generalProvider: GeneralProvider) {
 
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;

@@ -1,3 +1,4 @@
+import { GeneralProvider } from './../API/general/general';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Order } from "../../models/order";
@@ -6,7 +7,6 @@ import moment from 'moment';
 import { Events } from 'ionic-angular';
 import * as Enums from '../enums';
 import * as firebase from 'firebase/app';
-import { GeneralProvider } from '../API/general/general';
 import { OrderFamily } from '../../models/orderFamily';
 import { Item } from '../../models/item';
 import { CartItem } from '../../models/cart-item';
@@ -22,9 +22,8 @@ export class OrderProvider {
 
   private orderCollection: AngularFirestoreCollection<Order>;
 
-  constructor(public afs: AngularFirestore, public events: Events, public generalProvider: GeneralProvider,
-    public storeProvider: StoreProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) { }
-
+  constructor(public afs: AngularFirestore, public events: Events, private adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
+    private generalProvider: GeneralProvider, private storeProvider: StoreProvider ) { }
   // find orders by userId, sort by created time
   init(userId) {
     this.userId = userId;

@@ -6,22 +6,16 @@ import { CartProvider } from "../../providers/cart/cart";
 import { Cart } from "../../models/cart";
 import { CartPage } from "../cart/cart";
 import { TableOpening } from "../../models/tableOpening";
-import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import Swal from 'sweetalert2'
-declare let swal: any;
 import moment from 'moment';
 import { Table } from '../../models/table';
 import { UserProvider } from '../../providers/user/user';
 import { HomePage } from '../home/home';
-import firebase from 'firebase';
-import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
-import { Calendar } from 'ionic-native';
 import { LogProvider } from '../../providers/log/log';
-import { timeout } from 'rxjs/operators';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 

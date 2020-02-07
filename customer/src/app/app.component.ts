@@ -193,8 +193,8 @@ export class MyApp {
                   module: "mobileApp"
                 }
                 this.logProvider.addError(error)
-                this.generalProvider.logErrors(error);
-                this.generalProvider.sendErrorViaEmail(error);
+                this.logProvider.logErrors(error);
+                this.logProvider.sendErrorViaEmail(error);
               }
               if (this.userProvider.isMailVerified()) {
                 if (this.firstLoad) {
@@ -546,8 +546,8 @@ export class MyApp {
           module: "mobileApp"
         }
         this.logProvider.addError(error)
-        this.generalProvider.logErrors(error);
-        this.generalProvider.sendErrorViaEmail(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
   }
 

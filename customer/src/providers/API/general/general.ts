@@ -1,12 +1,10 @@
-import { JsonWebToken } from './../../../models/jwt';
-import { API_URL, JWT } from './../../constants';
+import { API_URL } from './../../constants';
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { interval } from 'rxjs/observable/interval'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { SettingsProvider } from '../../settings/settings';
-import { LogProvider } from '../../log/log';
+import { JsonWebToken } from '../../../models/jwt';
 import { Storage } from '@ionic/storage';
 
 /*
@@ -20,12 +18,8 @@ export class GeneralProvider {
   private testingEnvironment;
   private dontShowServerDate = false;
   private serverTime: string;
-  private error: any;
 
-  constructor(private http: HttpClient, public events: Events, public settingsProvider: SettingsProvider,
-    public logProvider: LogProvider, private storage: Storage) {
-    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
-
+  constructor(private http: HttpClient, public events: Events, private storage : Storage) {
     this.getServerTime().then(time => {
       this.serverTime = time;
       interval(1000 * 60).subscribe(x => {
@@ -33,55 +27,6 @@ export class GeneralProvider {
           this.serverTime = time;
         });
       });
-    });
-  }
-
-  init() {
-
-  }
-
-  getServerIncremental() {
-    return new Promise<any>((resolve, reject) => {
-      this.getJsonWebToken().then(token => {
-        const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-        if (this.testingEnvironment && this.dontShowServerDate) {
-          resolve(Date.now);
-        } else {
-          const url = API_URL + 'api/Utils/Incremental';
-          const body = {};
-          this.http.post(url, body, options).subscribe(time => {
-            resolve(Number(time));
-          }, error => {
-            reject(error);
-          });
-        }
-      });
-    });
-  }
-
-  logErrors(error) {
-    this.getJsonWebToken().then(token => {
-      const body = { Error: error }
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      this.http.post(API_URL + 'api/Utils/ErrorLog', body, options);
-    });
-  }
-
-  sendErrorViaEmail(error) {
-    this.getJsonWebToken().then(token => {
-      if (!this.testingEnvironment) {
-        const body = {
-          "To": ["soporte@menoo.com.uy"],
-          "CC": [],
-          "CCO": [],
-          "Title": `Error en Pagina ${error.module}`,
-          "Body": `<h1>Ocurrio un error: </h1><br><p>Error en: ${error.page}</p> <br> <p>Funcion: ${error.function}</p> <br> <p>Detalle: ${error.error}</p><br><p>Usuario: ${error.userId}</p>`,
-          "IsHtml": true,
-          "DisplayName": "MenooError"
-        }
-        const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-        this.http.post(API_URL + 'api/Messaging/Email', body, options);
-      }
     });
   }
 
@@ -99,32 +44,18 @@ export class GeneralProvider {
     }
   }
 
-  authenticateInDotNet(email: string, password: string) {
-    return new Promise<string>((resolve, reject) => {
-      const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
-      const url = API_URL + 'api/Login/Authenticate';
-      const body = { Email: email, Password: password };
-      this.http.post<JsonWebToken>(url, body, options).subscribe(response => {
-        JWT.AccessToken = response.AccessToken;
-        JWT.RefreshToken = response.RefreshToken;
-        JWT.Expires = response.Expires;
-        JWT.DateExpires = moment(response.DateExpires, 'YYYY/MM/DD HH:mm:ss').toDate();
-        this.storage.set('token', JSON.stringify(JWT));
-        return resolve(JWT.AccessToken)
-      }, error => {
-        return reject(error);
-      });
-    });
-  }
-
   getJsonWebToken() {
     return new Promise<string>((resolve, reject) => {
       this.storage.get('token').then(token => {
-        const jwt = JSON.parse(token);
+
+        // if (!token)
+        //   return this.logout();
+
+        const jwt = JSON.parse(token) as JsonWebToken;
 
         let isExpired = true;
         if (jwt && jwt.Expires)
-          isExpired = moment(JWT.DateExpires).diff(moment(), 'seconds') <= 10
+          isExpired = moment(jwt.DateExpires).diff(moment(), 'seconds') <= 10
 
         if (isExpired) {
           const url = API_URL + 'api/Login/RefreshToken';
@@ -141,11 +72,28 @@ export class GeneralProvider {
             return reject(error);
           })
         } else {
-          return resolve(JWT.AccessToken);
+          return resolve(jwt.AccessToken);
         }
       })
     });
   }
+
+  getServerIncremental() {
+    return new Promise<any>((resolve, reject) => {
+      this.getJsonWebToken().then(token => {
+        const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+        const url = API_URL + 'api/Utils/Incremental';
+        const body = {};
+        this.http.post(url, body, options).subscribe(time => {
+          resolve(Number(time));
+        }, error => {
+          reject(error);
+        });
+      });
+    });
+  }
+
+
 }
 
 

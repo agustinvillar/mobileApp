@@ -1,3 +1,4 @@
+import { MERCADOPAGO_PUBLICKEY } from './../../providers/constants';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams, LoadingController, ViewController, Platform } from 'ionic-angular';
@@ -14,7 +15,6 @@ import { HomePage } from '../home/home';
 import swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
-import { MercadoPagoPublicKey } from '../../providers/constants';
 declare var Mercadopago: any;
 
 export const enum Action {
@@ -259,7 +259,7 @@ export class TokenizeCardPage {
   getIdentificationsTypes() {
     this.documents = [];
     let url = 'https://api.mercadopago.com/v1/identification_types';
-    let queryParam = { public_key: MercadoPagoPublicKey };
+    let queryParam = { public_key: MERCADOPAGO_PUBLICKEY };
 
     //Make the API call to get the documents type
     this.http.get(url, { params: queryParam })
@@ -296,7 +296,7 @@ export class TokenizeCardPage {
     }
     let form = document.querySelector('#pay');
 
-    Mercadopago.setPublishableKey(MercadoPagoPublicKey);
+    Mercadopago.setPublishableKey(MERCADOPAGO_PUBLICKEY);
 
     setTimeout(() => {
       Mercadopago.createToken(form, (status, response) => {
@@ -331,8 +331,8 @@ export class TokenizeCardPage {
                 module: "mobileApp"
               }
               this.logProvider.addError(error)
-              this.generalProvider.logErrors(error);
-              this.generalProvider.sendErrorViaEmail(error);
+              this.logProvider.logErrors(error);
+              this.logProvider.sendErrorViaEmail(error);
               loading.dismiss();
               swal({
                 title: 'Ops...',
@@ -372,7 +372,7 @@ export class TokenizeCardPage {
       this.payment_method = this.payment_methods[0].id;
   }
   getPaymentMethod(bin) {
-    Mercadopago.setPublishableKey(MercadoPagoPublicKey);
+    Mercadopago.setPublishableKey(MERCADOPAGO_PUBLICKEY);
     Mercadopago.getPaymentMethod({
       "bin": bin
     }, this.setPaymentMethodInfo.bind(this));

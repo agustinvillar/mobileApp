@@ -18,7 +18,8 @@ export class PaymentProvider {
   private currentUser: User;
   user: User;
 
-  constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider, private generalProvider: GeneralProvider) {
+  constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider, 
+    private generalProvider: GeneralProvider) {
   }
 
   init(userId) {
@@ -78,8 +79,8 @@ export class PaymentProvider {
           module: "mobileApp"
         }
         this.logProvider.addError(error);
-        this.generalProvider.logErrors(error);
-        this.generalProvider.sendErrorViaEmail(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
     });
   }
@@ -114,8 +115,8 @@ export class PaymentProvider {
             module: "mobileApp"
           }
           this.logProvider.addError(error)
-          this.generalProvider.logErrors(error);
-          this.generalProvider.sendErrorViaEmail(error);
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
       });
     });
   }
@@ -152,8 +153,8 @@ export class PaymentProvider {
             module: "mobileApp"
           }
           this.logProvider.addError(error)
-          this.generalProvider.logErrors(error);
-          this.generalProvider.sendErrorViaEmail(error);
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
       });
     });
   }
@@ -247,8 +248,8 @@ export class PaymentProvider {
           module: "mobileApp"
         }
         this.logProvider.addError(error)
-        this.generalProvider.logErrors(error);
-        this.generalProvider.sendErrorViaEmail(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
         return reject(e);
       });
     });
