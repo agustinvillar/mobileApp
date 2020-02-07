@@ -104,5 +104,14 @@ export class CommonCodeProvider {
     }
     return array1;
   }
+  getDayOfWeek(num){
+    if(num==0){
+      return 6;
+    }
+    if(num==7){
+      return 0;
+    }
+    return num-1;
+  }
 
 }

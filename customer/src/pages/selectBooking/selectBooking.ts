@@ -59,7 +59,10 @@ export class SelectBookingPage {
     await this.bookingsProvider.all().subscribe(bookings => {
       this.userProvider.getCurrent().take(1).subscribe(customer => {
         this.bookings = bookings;
-        let prevDebt = customer.bookingDebt.length;
+        let prevDebt;
+        if(customer.bookingDebt){
+          prevDebt = customer.bookingDebt.length;
+        }
         this.filterDeteledBookings();
         this.bookings.sort(function(a, b) {
           if (a.bookingDate > b.bookingDate) { return 1 }
@@ -85,7 +88,7 @@ export class SelectBookingPage {
             this.bookings[i].bookingDisabled = false;
           }
         }
-        if (customer.bookingDebt && customer.bookingDebt.length > 0 && customer.bookingDebt.length > prevDebt) {
+        if (customer.bookingDebt && customer.bookingDebt && customer.bookingDebt.length > 0 && customer.bookingDebt.length > prevDebt) {
           this.userProvider.updateCustomerDebt(customer);
           this.userProvider.addNotAssistedBooking();
         }
