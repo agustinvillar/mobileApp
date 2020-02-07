@@ -17,6 +17,7 @@ import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import { Table } from '../../models/table';
 import { Bookings } from '../../models/bookings';
+import { BookingProvider } from '../../providers/booking/booking';
 
 /**
  * Generated class for the AdministratebookPage page.
@@ -56,7 +57,8 @@ export class AdministratebookPage {
   constructor(public navParams: NavParams, public barcodeScanner: BarcodeScanner,
     public tableProvider: TableProvider, public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public commonCodeProvider: CommonCodeProvider, public cartProvider: CartProvider, public nav: NavController, 
-    public loadingCtrl: LoadingController, public userProvider: UserProvider) {
+    public loadingCtrl: LoadingController, public userProvider: UserProvider,
+    public bookingProvider: BookingProvider) {
 
     this.userId = tableProvider.getUserId();
     this.user = this.userProvider.getCurrentUser();
@@ -185,6 +187,9 @@ export class AdministratebookPage {
         this.loader.present();
         this.generalProvider.getServerTime().then(time => {
           this.generalProvider.getServerIncremental().then(incremental => {
+            this.booking.stayConfirmed = true;
+            this.bookingProvider.update(this.booking);
+            console.log(this.booking.stayConfirmed);
             this.openTable(store, time, incremental, table);
           });
         });
@@ -248,12 +253,16 @@ export class AdministratebookPage {
     tableOpening.openedAt = createdAt;
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
+    this.booking.stayConfirmed = true;
+    this.bookingProvider.update(this.booking);
       this.generalProvider.getServerTime().then(time => {
         this.generalProvider.getServerIncremental().then(incremental => {
           this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental).then(suc => {
             this.loader.dismiss();
           },err => {
             this.loader.dismiss();
+            this.booking.stayConfirmed = false;
+            this.bookingProvider.update(this.booking);
             this.showErrorSwal(err, null, "error");
             this.loader.dismiss();
             console.log("thro wer", err);
