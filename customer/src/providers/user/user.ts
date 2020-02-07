@@ -1,3 +1,4 @@
+import { LoadingProvider } from './../loading/loading';
 import { LogProvider } from './../log/log';
 import { GeneralProvider } from './../API/general/general';
 import { API_URL } from './../constants';
@@ -18,13 +19,14 @@ import { NotificationProvider } from "../notification/notification";
 import Swal from 'sweetalert2'
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
-import { Events } from 'ionic-angular';
+import { Events, AlertController } from 'ionic-angular';
 import { Observable } from 'rxjs';
 import { TableProvider } from '../table/table';
 import { HttpHeaders, HttpClient } from '@angular/common/http';
 import { Storage } from '@ionic/storage';
 import { JsonWebToken } from '../../models/jwt';
 import moment from 'moment';
+import swal from 'sweetalert2';
 
 /*
  Generated class for the UserProvider provider.
@@ -53,13 +55,22 @@ export class UserProvider {
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events,private generalProvider : GeneralProvider,
-    private http: HttpClient, private storage: Storage, private logProvider : LogProvider) {
+    private http: HttpClient, private storage: Storage, private logProvider : LogProvider, private loading : LoadingProvider) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
+    this.logoutDotNet();
   }
 
   setNavigation(ViewTypes) {
     this.navigation = ViewTypes;
+  }
+
+  logoutDotNet() {
+    this.events.subscribe('LogoutDotNet', () => {
+      swal({ title: 'Sesión  Expirada', html: '<p>La sesión ha expirado</p>', type: 'info' });
+      this.loading.dismiss();
+      this.logout();
+    });
   }
 
   getNavigation() {
@@ -103,6 +114,7 @@ export class UserProvider {
   }
 
   logout() {
+    this.storage.remove('token');
     this.currentUser = null;
     this.destroyProviders();
     this.loggedIn = false;

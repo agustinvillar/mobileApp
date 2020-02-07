@@ -83,19 +83,19 @@ export class CardsPage {
             this.loadingProvider.dismiss();
             this.init();
           }).catch(e => {
-              const error = {
-                error: JSON.stringify(e),
-                userId:this.user.email,
-                page:"CardsPage",
-                function:"deleteCard L94",
-                module:"mobileApp"
-              }
+            swal('No se borró la tarjeta', 'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 'error');
+            this.loadingProvider.dismiss();
+            const error = {
+              error: JSON.stringify(e),
+              userId: this.user.email,
+              page: "CardsPage",
+              function: "deleteCard L94",
+              module: "mobileApp"
+            }
             this.logProvider.addError(error)
             this.logProvider.logErrors(error);
             this.logProvider.sendErrorViaEmail(error);
           });
-            swal('No se borró la tarjeta', 'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 'error');
-            this.loadingProvider.dismiss();
         }
       }, { text: 'NO' }]
     });

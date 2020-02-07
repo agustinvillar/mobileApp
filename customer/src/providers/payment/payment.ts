@@ -201,7 +201,7 @@ export class PaymentProvider {
 
   deleteCard(cardId) {
     return new Promise((resolve, reject) => {
-      this.generalProvider.getJsonWebToken().then(token=>{
+      this.generalProvider.getJsonWebToken().then(token => {
         const url = API_URL + 'api/Payments/DeleteCard';
         const options = {
           headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
@@ -211,7 +211,7 @@ export class PaymentProvider {
           return resolve();
         }, error => {
           if (error.status == 200)
-          return resolve();
+            return resolve();
           return reject(error);
         });
       });
