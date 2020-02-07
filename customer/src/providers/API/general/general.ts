@@ -1,13 +1,14 @@
 import { Injectable, DebugElement } from '@angular/core';
 import moment, { Moment } from 'moment';
 import firebase from 'firebase';
-import { Events } from 'ionic-angular';
+import { Events, IonicApp } from 'ionic-angular';
 import { interval } from 'rxjs/observable/interval'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SettingsProvider } from '../../settings/settings';
 import { LogProvider } from '../../log/log';
 import { API_URL } from '../../../app/app.module';
 import { UserProvider } from '../../user/user';
+import {Device} from '@ionic-native/device';
 /*
   Generated class for the ChatProvider provider.
 
@@ -22,7 +23,7 @@ export class GeneralProvider {
   private error: any;
 
 
-  constructor(private http: HttpClient,public events: Events, public settingsProvider: SettingsProvider,
+  constructor(private device : Device,private http: HttpClient,public events: Events, public settingsProvider: SettingsProvider,
     public logProvider: LogProvider) {
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
 
@@ -111,7 +112,7 @@ export class GeneralProvider {
       const body = {
         Phone: phoneNumber,
         Email: email,
-        SistemaOperativo : ""
+        SistemaOperativo : this.device.version 
       };
       this.http.post("https://francisgerman.club/api/Login/SendPhoneAuthentication", body,
       { headers: new HttpHeaders().append('content-type', 'application/json') }).subscribe(() => {
