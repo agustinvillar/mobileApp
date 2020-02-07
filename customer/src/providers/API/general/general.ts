@@ -19,7 +19,7 @@ export class GeneralProvider {
   private dontShowServerDate = false;
   private serverTime: string;
 
-  constructor(private http: HttpClient, public events: Events, private storage : Storage) {
+  constructor(private http: HttpClient, public events: Events, private storage: Storage) {
     this.getServerTime().then(time => {
       this.serverTime = time;
       interval(1000 * 60).subscribe(x => {
@@ -46,37 +46,37 @@ export class GeneralProvider {
 
   getJsonWebToken() {
     return new Promise<string>((resolve, reject) => {
-      this.storage.ready().then(()=>{
-      this.storage.get('token').then(token => {
+      this.storage.ready().then(() => {
+        this.storage.get('token').then(token => {
 
-        if (!token)
-         return this.events.publish('LogoutDotNet');
+          if (!token)
+            return this.events.publish('LogoutDotNet');
 
-         const jwt = JSON.parse(token) as JsonWebToken;
+          const jwt = JSON.parse(token) as JsonWebToken;
 
-        let isExpired = true;
-        if (jwt && jwt.Expires)
-          isExpired = moment(jwt.DateExpires).diff(moment(), 'seconds') <= 10
+          let isExpired = true;
+          if (jwt && jwt.Expires)
+            isExpired = moment(jwt.DateExpires).diff(moment(), 'seconds') <= 10
 
-        if (isExpired) {
-          const url = API_URL + 'api/Login/RefreshToken';
-          const body = { "RefreshToken": jwt.RefreshToken, "AccessToken": jwt.AccessToken };
-          const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
-          this.http.post<JsonWebToken>(url, body, options).subscribe(response => {
-            this.storage.set('token', JSON.stringify(response));
-            return resolve(response.AccessToken);
-          }, error => {
-            if (error.status == 200) {
-              this.storage.set('token', JSON.stringify(error));
-              return resolve(error.AccessToken);
-            }
-            return reject(error);
-          })
-        } else {
-          return resolve(jwt.AccessToken);
-        }
-      })
-    });
+          if (isExpired) {
+            const url = API_URL + 'api/Login/RefreshToken';
+            const body = { "RefreshToken": jwt.RefreshToken, "AccessToken": jwt.AccessToken };
+            const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+            this.http.post<JsonWebToken>(url, body, options).subscribe(response => {
+              this.storage.set('token', JSON.stringify(response));
+              return resolve(response.AccessToken);
+            }, error => {
+              if (error.status == 200) {
+                this.storage.set('token', JSON.stringify(error));
+                return resolve(error.AccessToken);
+              }
+              return reject(error);
+            })
+          } else {
+            return resolve(jwt.AccessToken);
+          }
+        })
+      });
     });
   }
 
