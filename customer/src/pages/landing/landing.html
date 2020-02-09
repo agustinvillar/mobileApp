@@ -1,7 +1,6 @@
 <ion-header no-border>
   <ion-navbar hideBackButton>
     <button ion-button menuToggle>
-      <!-- <ion-icon name="menu"></ion-icon> -->
       <img src="../assets/img/menu_icon.png">
     </button>    
   </ion-navbar>
@@ -14,14 +13,12 @@
       <p left class="subtitle">En qué podemos ayudarte?</p>
     </div>
 
-    <div class="cards" >
+    <div>
       <ion-card (click)="booking()">
-        <ion-card-content align-items-center>
+        <ion-card-content>
           <ion-row>
             <ion-col col-3>
-              <div class="img-div booking-img">
-                <!-- <img src="../assets/img/booking_landing_icon.png">               -->
-              </div>
+              <div class="img-div booking-img"></div>
             </ion-col>
             <ion-col col-9>
               <p class="card-title">Reservas de Mesa</p>
@@ -31,13 +28,11 @@
         </ion-card-content>
       </ion-card>
 
-      <ion-card (click)="eatInRestaurant()">
-        <ion-card-content class="card-secondary">
+      <ion-card class="card-secondary" (click)="eatInRestaurant()">
+        <ion-card-content>
           <ion-row>
-            <ion-col col-3 class="img-col">
-              <div class="img-div restaurant-img">
-                <!-- <img src="../assets/img/restaurant_landing_icon.png">      -->
-              </div>
+            <ion-col col-3>
+              <div class="img-div restaurant-img"></div>
             </ion-col>
             <ion-col col-9>
               <p class="card-title">Comer en Restaurante</p>
@@ -48,12 +43,10 @@
       </ion-card>
 
       <ion-card (click)="takeAway()">
-        <ion-card-content align-items-center>
+        <ion-card-content>
           <ion-row>
-            <ion-col col-3 class="img-col">
-              <div class="img-div ta-img">
-                <!-- <img src="../assets/img/TA_landing_icon.png"> -->
-              </div>
+            <ion-col col-3>
+              <div class="img-div ta-img"></div>
             </ion-col>
             <ion-col col-9>
               <p class="card-title">Take Away</p>
@@ -64,16 +57,10 @@
       </ion-card>
 
     </div>
-    <div>
+    <div class="actions">
       <button ion-button block color="primary" (click)="scanCode()">
         <img src="assets/icon/icons8-qr-code-32.png" class="button-icon">
         <span>unirte a una mesa</span>
-        <!-- <ion-row>
-          <ion-col align-self: center>
-          </ion-col>
-          <ion-col align-self: center>
-          </ion-col>
-        </ion-row> -->
       </button>
     </div>
   </ion-grid>  

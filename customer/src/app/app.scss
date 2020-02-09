@@ -591,24 +591,36 @@ ion-title {
 
 .card {
   width: 100%;
-  margin: 2.7vh 0px; /* 16px 0 (320x593) */
+  margin: 5.5% 0;
   background-color: map-get($colors, secondary);
   border-radius: 10px;
   box-shadow: none;
   font-size: 1.2rem;
 }
 .card-content{
-  padding: 0.5vh 1vw; /* 3px 3.2px (320x593) */
-}
-.card-secondary {
-  background-color: map-get($colors, primary);
-  color: color($colors, white, base) !important;
+  padding: 2vh 1vw; /* 12px 3.2px (320x593) */
 }
 .card-title {
   font-size: 1.6rem !important;
 }
 .card-description {
   font-size: 1.2rem !important;
+}
+.card-secondary {
+  background-color: map-get($colors, primary);
+  color: color($colors, white, base) !important;
+}
+.card-secondary .card-title {
+  color: color($colors, white, base) !important;
+}
+.card-secondary .card-description {
+  color: color($colors, white, base) !important;
+}
+
+@media (max-width: 320px) {
+  ion-grid {    
+    padding-top: 0 !important;
+  }  
 }
 
 @media (min-width: 768px) {
