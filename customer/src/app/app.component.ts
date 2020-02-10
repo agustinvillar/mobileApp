@@ -176,15 +176,14 @@ export class MyApp {
               this.checkLocationPermission();
               this.checkDatabase();
               if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
-                this.logout();
-                Swal({
+               Swal({
                   type: 'info',
                   title: 'Se ha iniciado sesion en otro dispositivo, si no ha sido usted, comuniquese con soporte',
                   showConfirmButton: true,
                   confirmButtonColor: '#4abdac',
                   confirmButtonText: 'Ok',
                 });
-                
+                this.logout();
               }
               this.userProvider.setCurrentUser(user);
 
