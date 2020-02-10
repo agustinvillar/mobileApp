@@ -176,21 +176,26 @@ export class MyApp {
               this.checkLocationPermission();
               this.checkDatabase();
               if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
-                try{
-                  Swal({
-                    type: 'info',
-                    title: 'Se ha iniciado sesion en otro dispositivo, si no ha sido usted, comuniquese con soporte',
-                    showConfirmButton: true,
-                    confirmButtonColor: '#4abdac',
-                    confirmButtonText: 'Ok',
-                  }).then(result =>{
-                    console.log('resultado', result);
-                  });
+                const alert = alertCtrl.create({
+                  title: 'Se ha iniciado sesion desde otro dispositivo',
+                  message: 'Si no ha sido usted, recomendamos que cambie su contraseña',
+                  buttons: [
+                    {
+                    text: 'Cambiar Contraseña',
+                    handler: () =>{
+                      alert.dismiss();
+                    }
+                  },
+                  {
+                    text: 'Aceptar',
+                    handler: () =>{
+                      alert.dismiss();
+                    }
+                  }
+                ]
+                });
+                alert.present();
                   this.logout();
-                }
-                catch(err){
-                  console.log('error', err);
-                }
               }
               this.userProvider.setCurrentUser(user);
 
