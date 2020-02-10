@@ -23,15 +23,15 @@ export class LogProvider {
    return this.afs.collection<ErrorLog>('errorLog').add(error);
   }
 
-  logErrors(error) {
+  logErrors(error: ErrorLog) {
     this.generalProvider.getJsonWebToken().then(token => {
-      const body = { Error: error }
+      const body = error;
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      this.http.post(API_URL + 'api/Utils/ErrorLog', body, options);
+      this.http.post(API_URL + 'api/Utils/ErrorLog', body, options).subscribe();
     });
   }
 
-  sendErrorViaEmail(error) {
+  sendErrorViaEmail(error : ErrorLog) {
     this.generalProvider.getJsonWebToken().then(token => {
         const body = {
           "To": ["soporte@menoo.com.uy"],

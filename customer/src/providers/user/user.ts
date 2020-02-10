@@ -25,6 +25,7 @@ import { Storage } from '@ionic/storage';
 import { JsonWebToken } from '../../models/jwt';
 import moment from 'moment';
 import swal from 'sweetalert2';
+import { ErrorLog } from '../../models/ErrorLog';
 
 /*
  Generated class for the UserProvider provider.
@@ -81,17 +82,17 @@ export class UserProvider {
         this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
           observer.next();
         });
-      }).catch(error => {
-        let errors = {
-          error: JSON.stringify(error),
+      }).catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
           userId: this.currentUser.email,
           page: "UserProvider",
           function: "login L67",
           module: "mobileApp"
         }
-        this.logProvider.addError(errors)
-        this.logProvider.logErrors(errors);
-        this.logProvider.sendErrorViaEmail(errors);
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
     });
   }
@@ -331,16 +332,16 @@ export class UserProvider {
       });
 
     }).catch(e => {
-      let errors = {
+      const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.currentUser.email,
         page: "UserProvider",
         function: "loginWithFacebook L366",
         module: "mobileApp"
       }
-      this.logProvider.addError(errors);
-      this.logProvider.logErrors(errors);
-      this.logProvider.sendErrorViaEmail(errors);
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
 
       if (e.code == 'auth/account-exists-with-different-credential') {
         // Save Facebook credential.
@@ -371,7 +372,7 @@ export class UserProvider {
       });
       // ...
     }).catch(e => {
-      const error = {
+      const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.currentUser.email,
         page: "UserProvider",

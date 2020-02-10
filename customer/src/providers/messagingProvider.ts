@@ -6,6 +6,7 @@ import { LogProvider } from './log/log';
 import { UserProvider } from './user/user';
 import { GeneralProvider } from './API/general/general';
 import { User } from '../models/user';
+import { ErrorLog } from '../models/ErrorLog';
 
 @Injectable()
 export class MessagingProvider {
@@ -50,7 +51,7 @@ export class MessagingProvider {
         this.subscribeToPushNotifications();
       })
       .catch(e => {
-        let error = {
+        const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
           page: "MessagingProvider",

@@ -10,6 +10,7 @@ import { LogProvider } from '../log/log';
 import { GeneralProvider } from '../API/general/general';
 import { PaymentReference } from '../../models/paymentReference';
 import { API_URL } from '../constants';
+import { ErrorLog } from '../../models/ErrorLog';
 
 @Injectable()
 export class PaymentProvider {
@@ -71,7 +72,7 @@ export class PaymentProvider {
         }
         this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
       }).catch(e => {
-        let error = {
+        const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
           page: "PaymentProvider",
@@ -107,7 +108,7 @@ export class PaymentProvider {
           lastFourDigits: payment.Card.LastFourDigits
         }).catch((err) => { throw err; });
       }).catch(e => {
-          const error = {
+        const error: ErrorLog = {
             error: JSON.stringify(e),
             userId: this.user.email,
             page: "PaymentProvider",
@@ -145,7 +146,7 @@ export class PaymentProvider {
           lastFourDigits: payment.Card.LastFourDigits
         }).catch(error => { throw error; })
       }).catch((e) => {
-          const error = {
+        const error: ErrorLog = {
             error: JSON.stringify(e),
             userId: this.user.email,
             page: "PaymentProvider",
@@ -240,7 +241,7 @@ export class PaymentProvider {
       this.afs.collection('paymentsReference').add(paymentReference).then((docRef) => {
         return resolve(docRef.id);
       }).catch(e => {
-        let error = {
+        const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
           page: "PaymentProvider",

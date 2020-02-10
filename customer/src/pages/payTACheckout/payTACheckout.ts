@@ -22,6 +22,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { PayPage } from '../pay/pay';
 import { LogProvider } from '../../providers/log/log';
 import swal from 'sweetalert2';
+import { ErrorLog } from '../../models/ErrorLog';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -173,7 +174,7 @@ export class PayTACheckoutPage {
             const firebaseId = this.isBooking ? this.bookingRef : this.takeAwayOpening.id
             this.paymentProvider.updateFirebaseIdPayment(firebaseId, paymentId).then(response => {
             }).catch(e => {
-              const error = {
+              const error: ErrorLog = {
                 error: JSON.stringify(e),
                 userId: this.user.email,
                 page: "PayTACheckout",
@@ -204,7 +205,7 @@ export class PayTACheckoutPage {
           });
         });
     }).catch(e => {
-      const error = {
+      const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.user.email,
         page: "PayTACheckout",

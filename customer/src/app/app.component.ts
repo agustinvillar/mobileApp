@@ -59,6 +59,7 @@ import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror
 import moment from 'moment';
 import { GeneralProvider } from '../providers/API/general/general';
 import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
+import { ErrorLog } from '../models/ErrorLog';
 
 // end import pages
 
@@ -184,7 +185,7 @@ export class MyApp {
               try {
                 this.msgService.initializeFirebase(user.id);
               } catch (e) {
-                let error = {
+                const error: ErrorLog = {
                   error: JSON.stringify(e),
                   userId: user.email,
                   page: "App Component",
@@ -536,8 +537,8 @@ export class MyApp {
         this.firebase.onTokenRefresh().subscribe(token => { })
         this.subscribeToPushNotifications();
       })
-      .catch(e=> {
-        let error = {
+      .catch(e => {
+        const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
           page: "App Component",

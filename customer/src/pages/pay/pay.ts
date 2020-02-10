@@ -11,6 +11,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
 import { API_URL } from '../../providers/constants';
+import { ErrorLog } from '../../models/ErrorLog';
 
 @Component({
     selector: 'page-pay',
@@ -92,7 +93,7 @@ export class PayPage {
             });
                 
             }).catch(e => {
-                const error = {
+                const error: ErrorLog = {
                     error: JSON.stringify(e),
                     userId: this.user.email,
                     page: "PayPage",
@@ -105,7 +106,7 @@ export class PayPage {
                 this.rejected();
             });
         }).catch(e => {
-            const error = {
+            const error: ErrorLog = {
                 error: JSON.stringify(e),
                 userId: this.user.email,
                 page: "PayPage",

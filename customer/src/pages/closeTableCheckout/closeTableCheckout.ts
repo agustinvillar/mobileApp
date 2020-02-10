@@ -26,6 +26,7 @@ import { Order } from '../../models/order';
 import * as Enums from '../../providers/enums';
 import { TokenizeCardPage } from '../tokenizeCard/tokenizeCard';
 import swal from 'sweetalert2';
+import { ErrorLog } from '../../models/ErrorLog';
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -134,7 +135,7 @@ export class CloseTableCheckoutPage {
       .then(paymentId => {
         this.closeTableAndGoHome(paymentId);
       }).catch(e => {
-        const error = {
+        const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
           page: "CloseTableCheckoutPage",
@@ -187,7 +188,7 @@ export class CloseTableCheckoutPage {
           this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(() => {
             this.loading.dismiss();
           }).catch(e => {
-            const error = {
+            const error: ErrorLog = {
               error: JSON.stringify(e),
               userId: this.user.email,
               page: "CloseTableCheckoutPage",
@@ -201,7 +202,7 @@ export class CloseTableCheckoutPage {
         }
       })
       .catch((e) => {
-        const error = {
+        const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
           page: "CloseTableCheckoutPage",
@@ -447,7 +448,7 @@ export class CloseTableCheckoutPage {
         .then(paymentId => {
           this.solveDebt();
         }).catch(e => {
-          const error = {
+          const error: ErrorLog = {
             error: JSON.stringify(e),
             userId: this.user.email,
             page: "CloseTableCheckoutPage",
@@ -547,7 +548,7 @@ export class CloseTableCheckoutPage {
         .then(paymentId => {
           this.solveBookingDebt(paymentId);
         }).catch(e => {
-          const error = {
+          const error: ErrorLog = {
             error: JSON.stringify(e),
             userId: this.user.email,
             page: "CloseTableCheckoutPage",

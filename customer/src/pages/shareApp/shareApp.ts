@@ -5,6 +5,7 @@ import { LogProvider } from '../../providers/log/log';
 import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { User } from '../../models/user';
+import { ErrorLog } from '../../models/ErrorLog';
 
 /*
  Generated class for the LoginPage page.
@@ -51,7 +52,7 @@ export class ShareAppPage {
                  console.log('Shared via Email');
               })
                .catch((e) => {
-                 const error = {
+                const error: ErrorLog = {
                    error: JSON.stringify(e),
                    userId: this.user.email,
                    page: "ShareAppPage",
@@ -65,7 +66,7 @@ export class ShareAppPage {
            })
             .catch(e => {
               loading.dismiss();
-              const error = {
+              const error: ErrorLog = {
                 error: JSON.stringify(e),
                 userId: this.user.email,
                 page: "ShareAppPage",
@@ -116,7 +117,7 @@ export class ShareAppPage {
            })
             .catch(e => {
               loading.dismiss();
-              const error = {
+              const error: ErrorLog = {
                 error: JSON.stringify(e),
                 userId: this.user.email,
                 page: "ShareAppPage",
@@ -150,7 +151,7 @@ export class ShareAppPage {
            })
             .catch(e => {
               loading.dismiss();
-              const error = {
+              const error: ErrorLog = {
                 error: JSON.stringify(e),
                 userId: this.user.email,
                 page: "ShareAppPage",
@@ -183,7 +184,7 @@ export class ShareAppPage {
                  console.log('Shared via Twitter');
               })
                .catch(e => {
-                 const error = {
+                const error: ErrorLog = {
                    error: JSON.stringify(e),
                    userId: this.user.email,
                    page: "ShareAppPage",
@@ -197,7 +198,7 @@ export class ShareAppPage {
            });
         })
       .catch(e => {
-        const error = {
+        const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
           page: "ShareAppPage",

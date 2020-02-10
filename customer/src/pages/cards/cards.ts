@@ -1,3 +1,4 @@
+import { ErrorLog } from './../../models/ErrorLog';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { UserProvider } from './../../providers/user/user';
 import { TokenizeCardPage, Action } from '../tokenizeCard/tokenizeCard';
@@ -45,7 +46,7 @@ export class CardsPage {
 
         this.loadingProvider.dismiss();
       }).catch(e => {
-        const error = {
+        const error : ErrorLog = {
           error: JSON.stringify(e),
           userId: user.email,
           page: "CardsPage",
@@ -84,7 +85,7 @@ export class CardsPage {
           }).catch(e => {
             swal('No se borró la tarjeta', 'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 'error');
             this.loadingProvider.dismiss();
-            const error = {
+            const error: ErrorLog = {
               error: JSON.stringify(e),
               userId: this.user.email,
               page: "CardsPage",

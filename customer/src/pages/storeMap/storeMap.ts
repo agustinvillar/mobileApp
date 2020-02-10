@@ -4,6 +4,7 @@ import { LogProvider } from '../../providers/log/log';
 import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { User } from '../../models/user';
+import { ErrorLog } from '../../models/ErrorLog';
 
 
 declare var google;
@@ -36,7 +37,7 @@ export class StoreMapPage {
       this.loadMap(response);
     })
       .catch(e => {
-        const error = {
+        const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
           page: "StoreMapPage",

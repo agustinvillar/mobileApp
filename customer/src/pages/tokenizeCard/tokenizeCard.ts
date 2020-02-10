@@ -13,6 +13,7 @@ import { HomePage } from '../home/home';
 import swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
+import { ErrorLog } from '../../models/ErrorLog';
 declare var Mercadopago: any;
 
 export const enum Action {
@@ -321,7 +322,7 @@ export class TokenizeCardPage {
                 });
               });
             }).catch(e => {
-              const error = {
+              const error: ErrorLog = {
                 error: JSON.stringify(e),
                 userId: this.user.email,
                 page: "TokenizeCardPage",

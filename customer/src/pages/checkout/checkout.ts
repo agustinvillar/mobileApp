@@ -15,6 +15,7 @@ import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { User } from '../../models/user';
+import { ErrorLog } from '../../models/ErrorLog';
 
 /*
  Generated class for the LoginPage page.
@@ -200,7 +201,7 @@ export class CheckoutPage {
                 });
               })
             } catch (e) {
-              const error = {
+              const error: ErrorLog = {
                 error: JSON.stringify(e),
                 userId: this.user.email,
                 page: "CheckoutPage",
@@ -216,16 +217,16 @@ export class CheckoutPage {
         });
       });
     } catch (e) {
-      let errors = {
+      const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.user.email,
         page: "CheckoutPage",
         function: "buy L189",
         module: "mobileApp"
       }
-      this.logProvider.addError(errors)
-      this.logProvider.logErrors(errors);
-      this.logProvider.sendErrorViaEmail(errors);
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
       this.loader.dismiss();
     }
 

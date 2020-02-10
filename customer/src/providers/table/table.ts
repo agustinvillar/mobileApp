@@ -17,6 +17,7 @@ import { BookingProvider } from '../booking/booking';
 import { GeneralProvider } from '../API/general/general';
 import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
 import { LogProvider } from '../log/log';
+import { ErrorLog } from '../../models/ErrorLog';
 
 @Injectable()
 export class TableProvider {
@@ -140,7 +141,7 @@ export class TableProvider {
         this.setTableFree(store, tableOpening.tableNumber);
         return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
       } catch (e) {
-        const error = {
+        const error: ErrorLog = {
           error: e,
           userId: this.user.email,
           page: "TableProvider",
@@ -471,7 +472,7 @@ export class TableProvider {
       let data = JSON.parse(JSON.stringify(tableOpening));
       return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
     } catch (e) {
-      const error = {
+      const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.user.email,
         page: "PaymentProvider",

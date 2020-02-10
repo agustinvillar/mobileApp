@@ -23,6 +23,7 @@ import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { OrdersPage } from '../orders/orders';
 import * as Enums from '../../providers/enums';
+import { ErrorLog } from '../../models/ErrorLog';
 
 
 /*
@@ -327,16 +328,16 @@ export class TableOpeningLandingPage {
         this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })
       })
       .catch(e => {
-        let errors = {
+        const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
           page: "TableOpeningLandingPage",
           function: "closeTableWithoutOrders L325",
           module: "mobileApp"
         }
-        this.logProvider.addError(errors)
-        this.logProvider.logErrors(errors);
-        this.logProvider.sendErrorViaEmail(errors);
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
   }
 }
