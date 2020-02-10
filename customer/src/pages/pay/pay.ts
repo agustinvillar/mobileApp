@@ -1,11 +1,10 @@
 import { User } from './../../models/user';
 import { PaymentReference } from './../../models/paymentReference';
-import { StoreProvider } from './../../providers/store/store';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { UserProvider } from './../../providers/user/user';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController } from 'ionic-angular';
+import { NavParams, ViewController } from 'ionic-angular';
 import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser';
 import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
@@ -29,7 +28,7 @@ export class PayPage {
     user: User;
     service: number;
 
-    constructor(public navCtrl: NavController, public navParams: NavParams, private iab: InAppBrowser,
+    constructor(public navParams: NavParams, private iab: InAppBrowser,
         private userProvider: UserProvider, private paymentProvider: PaymentProvider,
         private loadingProvider: LoadingProvider, private viewCtrl: ViewController, private afs: AngularFirestore, 
         public generalProvider: GeneralProvider, public logProvider: LogProvider) {

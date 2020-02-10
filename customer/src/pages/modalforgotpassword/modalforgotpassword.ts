@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, AlertController } from 'ionic-angular';
+import { NavController, AlertController } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2'
 import { LoginPage } from '../login/login';
@@ -22,7 +22,7 @@ export class ModalforgotpasswordPage {
   email: string;
   loginForm: FormGroup;
 
-  constructor(public navParams: NavParams, public userProvider: UserProvider,
+  constructor(public userProvider: UserProvider,
     public nav: NavController, public formBuilder: FormBuilder, public alertCtrl: AlertController) {
       let emailRexExp : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
       this.loginForm = formBuilder.group({

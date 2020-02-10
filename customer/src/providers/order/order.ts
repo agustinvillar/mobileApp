@@ -4,7 +4,6 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { Order } from "../../models/order";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
-import { Events } from 'ionic-angular';
 import * as Enums from '../enums';
 import * as firebase from 'firebase/app';
 import { OrderFamily } from '../../models/orderFamily';
@@ -22,8 +21,9 @@ export class OrderProvider {
 
   private orderCollection: AngularFirestoreCollection<Order>;
 
-  constructor(public afs: AngularFirestore, public events: Events, private adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    private generalProvider: GeneralProvider, private storeProvider: StoreProvider ) { }
+  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider,
+    public storeProvider: StoreProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) { }
+
   // find orders by userId, sort by created time
   init(userId) {
     this.userId = userId;

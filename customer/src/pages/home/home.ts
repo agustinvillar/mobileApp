@@ -1,6 +1,6 @@
 import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController, NavParams, MenuController, Item, Platform, registerModeConfigs } from 'ionic-angular';
+import { NavController, ModalController, LoadingController, AlertController, MenuController, Platform } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -23,17 +23,12 @@ import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { FiltersPage } from '../filters/filters';
 import { TableOpeningPage } from '../tableOpening/tableOpening';
-import { BarcodeScanner } from '@ionic-native/barcode-scanner';
-import { SplashScreen } from '@ionic-native/splash-screen';
-import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { OrderProvider } from '../../providers/order/order';
 import { Order } from '../../models/order';
-import { AngularFirestore } from 'angularfire2/firestore';
 import { ModalOrderPage } from '../modal-order/modal-order';
 import { ItemProvider } from '../../providers/item/item';
 import { BookingProvider } from '../../providers/booking/booking';
-import { LogProvider } from '../../providers/log/log';
 import { ModalqrPage } from '../modalqr/modalqr';
 import { LandingPage } from '../landing/landing';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -157,12 +152,11 @@ export class HomePage {
 
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
-
-    public modalCtrl: ModalController, private splashScreen: SplashScreen, public userProvider: UserProvider, public navParams: NavParams,
+    public modalCtrl: ModalController, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
-    private barcodeScanner: BarcodeScanner, public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public takeAwayProvider: TakeAwayOpeningProvider,
-    public orderProvider: OrderProvider, public afs: AngularFirestore, public menuCtrl: MenuController,
-    public logProvider: LogProvider, public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
+    public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider,
+    public orderProvider: OrderProvider, public menuCtrl: MenuController,
+    public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController) {
 
     let loading = this.loadingCtrl.create({
@@ -371,7 +365,7 @@ export class HomePage {
   }
 
   storeIsOpen(open, close, store, time) {
-    return this.commonCodeProvider.storeIsOpen(store, time) != false;
+    return this.commonCodeProvider.storeIsOpen(store, time).status != false;
   }
 
   filterByFav() {
@@ -543,7 +537,7 @@ export class HomePage {
       case ViewTypes.BOOKING: {
         this.pageTitle = "Reservar"
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && !store.disableBookings && store.bookingQty && store.bookingQty >0 && !this.userInBlacklist(store.id));
+          return (store.isResto && !store.disableBookings && !this.userInBlacklist(store.id));
         });
         break;
       }
@@ -763,16 +757,14 @@ export class HomePage {
 
   getIfOpen(store) {
     let time = this.generalProvider.getCalculatedTime();
-    console.log("resto es en ", store.name);
-    console.log(this.commonCodeProvider.storeIsOpen(store, time));
-    return this.commonCodeProvider.storeIsOpen(store, time) != false;
+    return this.commonCodeProvider.storeIsOpen(store, time).status != false;
   }
 
   onlyAvailable() {
     this.AvailablefilterButtonColor = "#ffffff";
     this.AvailablefilterButtonTextColor = "#ffa07a";
     this.storesInList = this.storesInList.filter((store) => {
-      return (store.hasAvailability && this.getIfOpen(store));
+      return this.getIfOpen(store);
     });
   }
 

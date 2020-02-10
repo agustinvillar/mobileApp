@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { ViewController, NavParams } from 'ionic-angular';
-import * as moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 

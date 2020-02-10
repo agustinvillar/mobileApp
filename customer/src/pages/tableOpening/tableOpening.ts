@@ -52,10 +52,10 @@ export class TableOpeningPage {
   testingEnvironment: boolean;
   distanceFromUser: any;
 
-  constructor(public afs: AngularFirestore, public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController, public tableProvider: TableProvider,
-    public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
-    , public commonCodeProvider: CommonCodeProvider, public events: Events, public bookingProvider: BookingProvider,
-    public logProvider: LogProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
+  constructor(public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
+    public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider,
+    public commonCodeProvider: CommonCodeProvider, public events: Events,
+    public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     public menuCtrl: MenuController, public platform: Platform) {
 
     this.userId = tableProvider.getUserId();
@@ -116,8 +116,8 @@ export class TableOpeningPage {
       this.myDate = currentTime;
       this.openTableClicked = false;
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = this.isOpen = result!=false;
-      this.openText = this.isOpen?result.toString():"";
+      this.isOpen = this.isOpen = result.status!=false;
+      this.openText = result.text;
       this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
       this.tableOpenClicked = false;
       if (this.isOpen == false) {

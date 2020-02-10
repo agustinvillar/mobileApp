@@ -1,4 +1,3 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { Events } from 'ionic-angular';
@@ -18,7 +17,7 @@ export class SettingsProvider {
   private serverstatus: boolean;
   private testingEnvironment: boolean;
 
-  constructor(public http: HttpClient, public afs: AngularFirestore, public events: Events) {
+  constructor(public afs: AngularFirestore, public events: Events) {
   }
   serverStatus() {
     this.serverStatus2().subscribe(doc => {

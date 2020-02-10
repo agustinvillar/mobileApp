@@ -1,6 +1,6 @@
 import { HomePage } from './../home/home';
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, AlertController, MenuController, LoadingController, ModalController, Platform } from 'ionic-angular';
+import { NavController, Events, AlertController, MenuController, Platform } from 'ionic-angular';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -15,7 +15,6 @@ import { TableOpening } from '../../models/tableOpening';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
-import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 
 @Component({
@@ -32,12 +31,11 @@ export class LandingPage {
   menuOpened: boolean = false;
 
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
+  constructor(public navCtrl: NavController, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, public storeProvider: StoreProvider,
-    public logProvider:LogProvider,    public commonCodeProvider: CommonCodeProvider, public barcodeScanner: BarcodeScanner, public alertCtrl: AlertController,
+    public commonCodeProvider: CommonCodeProvider, public barcodeScanner: BarcodeScanner, public alertCtrl: AlertController,
     public bookingProvider: BookingProvider, private geolocation: Geolocation, public menuCtrl: MenuController,
-    public loadingCtrl: LoadingController, public modalCtrl: ModalController, public platform: Platform, 
-    private generalProvider: GeneralProvider) {
+    public platform: Platform, private generalProvider: GeneralProvider) {
 
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
@@ -310,7 +308,7 @@ export class LandingPage {
   }
 
   getIfOpen(store, time) {
-    return this.commonCodeProvider.storeIsOpen(store, time)!=false;;
+    return this.commonCodeProvider.storeIsOpen(store, time).status!=false;;
   }
 
   distance(lat1, lon1, lat2, lon2) {

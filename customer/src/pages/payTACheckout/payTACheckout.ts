@@ -12,13 +12,10 @@ import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { PaymentProvider } from "../../providers/payment/payment";
 import { CartProvider } from "../../providers/cart/cart";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
-import { LoadingController } from 'ionic-angular';
-import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
 import { BookingProvider } from '../../providers/booking/booking';
 import { TableOpening } from '../../models/tableOpening';
-import { TableProvider } from '../../providers/table/table';
 import * as Enums from '../../providers/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
@@ -57,9 +54,9 @@ export class PayTACheckoutPage {
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public userProvider: UserProvider, public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
-    public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
-    public orderProvider: OrderProvider, public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider,
-    public tableProvider: TableProvider, public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
+    public modalCtrl: ModalController, public orderProvider: OrderProvider, 
+    public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider,
+    public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     private loadingProvider: LoadingProvider, public logProvider: LogProvider) {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');

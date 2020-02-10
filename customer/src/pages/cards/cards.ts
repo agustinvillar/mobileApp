@@ -5,7 +5,6 @@ import { Component } from '@angular/core';
 import { NavController, ViewController, ModalController, AlertController, Platform } from 'ionic-angular';
 import { PaymentProvider } from "../../providers/payment/payment";
 import swal from 'sweetalert2';
-import { InAppBrowser } from '@ionic-native/in-app-browser';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
 
@@ -23,7 +22,7 @@ export class CardsPage {
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public paymentProvider: PaymentProvider,
     private modalCtrl: ModalController, private userProvider: UserProvider, private loadingProvider: LoadingProvider,
-    private alertCtrl: AlertController, private iab: InAppBrowser, public generalProvider: GeneralProvider,
+    private alertCtrl: AlertController, public generalProvider: GeneralProvider,
     public logProvider: LogProvider, public platform: Platform) {
     this.init();
   }

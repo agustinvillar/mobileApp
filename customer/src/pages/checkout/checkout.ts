@@ -15,7 +15,6 @@ import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { User } from '../../models/user';
-declare let swal: any;
 
 /*
  Generated class for the LoginPage page.

@@ -3,11 +3,9 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { Store } from '../../models/store';
 import { CartStore } from '../../models/cart-store';
-import { StoreProvider } from "../store/store";
 import moment from 'moment';
 import { User } from '../../models/user';
 import * as Enums from '../enums';
-import { GeneralProvider } from '../API/general/general';
 
 @Injectable()
 export class TakeAwayOpeningProvider {
@@ -17,7 +15,7 @@ export class TakeAwayOpeningProvider {
   private takeAwayOpeningCollection: AngularFirestoreCollection<TakeAwayOpening>;
 
 
-  constructor(public afs: AngularFirestore, public storeProvider: StoreProvider, private generalProvider: GeneralProvider) {
+  constructor(public afs: AngularFirestore) {
 
   }
 

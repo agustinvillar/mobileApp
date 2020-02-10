@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, Events, Loading, LoadingController, Platform, MenuController } from 'ionic-angular';
+import { NavController, Loading, LoadingController, MenuController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
@@ -11,13 +11,11 @@ import { Bookings } from "../../models/bookings";
 import { UserProvider } from "../../providers/user/user";
 import { CategoriesPage } from '../categories/categories';
 import moment from 'moment';
-import { AngularFirestore } from 'angularfire2/firestore';
 import Swal from 'sweetalert2'
 import { Store } from '../../models/store';
 import { BookingDebt } from '../../models/bookingDebt';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 
 
 /*
@@ -42,10 +40,10 @@ export class SelectBookingPage {
   loader: Loading;
   testingEnvironment: boolean;
 
-  constructor(public afs: AngularFirestore, public nav: NavController, public bookingsProvider: BookingProvider, public alertController: AlertController,
-    public userProvider: UserProvider, public tableProdiver: TableProvider, public storeProvider: StoreProvider,
-    public events: Events, public platform: Platform, public navCtrl: NavController, public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public settingsProvider: SettingsProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
+  constructor(public nav: NavController, public bookingsProvider: BookingProvider,
+    public userProvider: UserProvider, public storeProvider: StoreProvider,
+    public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
+    public settingsProvider: SettingsProvider) {
     this.user = userProvider.getCurrentUser();
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
@@ -61,7 +59,10 @@ export class SelectBookingPage {
     await this.bookingsProvider.all().subscribe(bookings => {
       this.userProvider.getCurrent().take(1).subscribe(customer => {
         this.bookings = bookings;
-        let prevDebt = customer.bookingDebt.length;
+        let prevDebt;
+        if(customer.bookingDebt){
+          prevDebt = customer.bookingDebt.length;
+        }
         this.filterDeteledBookings();
         this.bookings.sort(function(a, b) {
           if (a.bookingDate > b.bookingDate) { return 1 }
@@ -87,7 +88,7 @@ export class SelectBookingPage {
             this.bookings[i].bookingDisabled = false;
           }
         }
-        if (customer.bookingDebt && customer.bookingDebt.length > 0 && customer.bookingDebt.length > prevDebt) {
+        if (customer.bookingDebt && customer.bookingDebt && customer.bookingDebt.length > 0 && customer.bookingDebt.length > prevDebt) {
           this.userProvider.updateCustomerDebt(customer);
           this.userProvider.addNotAssistedBooking();
         }
