@@ -93,45 +93,46 @@ export class MyApp {
   public pages = [
     {
       title: 'Inicio',
-      icon: 'ios-home-outline',
+      icon: 'home_icon.svg',
       count: 0,
-      component: HomeSelectorPage
+      component: HomeSelectorPage,
+      role: 'title'
     },
-
+    {
+      title: 'Perfil y ajustes',
+      icon: 'profile_icon.svg',
+      count: 0,
+      component: SettingPage,
+      role: 'end-group'
+    },
     {
       title: 'Mis Reservas',
-      icon: 'ios-calendar-outline',
+      icon: 'bookings_icon.svg',
       count: 0,
       component: SelectBookingPage
     },
+    // {
+    //   title: 'Pedido Actual',
+    //   icon: 'ios-restaurant-outline',
+    //   count: 0,
+    //   component: CartPage
+    // },
     {
-      title: 'Pedido Actual',
-      icon: 'ios-restaurant-outline',
+      title: 'Historial de órdenes',
+      icon: 'history_icon.svg',
       count: 0,
-      component: CartPage
-    },
-    {
-      title: 'Ordenes Realizadas',
-      icon: 'ios-time-outline',
-      count: 0,
-      component: OrdersPage
+      component: OrdersPage,
+      role: 'end-group'
     },
     {
       title: 'Mis Cupones',
-      icon: 'ios-trophy-outline',
+      icon: 'coupons_icon.svg',
       count: 0,
       component: OfferPage
-    },
-
+    },    
     {
-      title: 'Ajustes',
-      icon: 'ios-construct-outline',
-      count: 0,
-      component: SettingPage
-    },
-    {
-      title: 'Ayuda?',
-      icon: 'ios-help-circle-outline',
+      title: 'Necesitas ayuda?',
+      icon: 'info_icon.svg',
       count: 0,
       component: HelpPage
     }

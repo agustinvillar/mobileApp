@@ -1,24 +1,30 @@
 <ion-menu [content]="content" persistent="true" id="myMenu" (ionOpen)="menuOpened()" (ionClose)="menuClosed()">
 
-
-  <ion-content *ngIf="user && user!=null" class="menu-left">
-    <!-- User profile -->
-    <div text-center padding-top padding-bottom class="primary-bg menu-left">
-       <h2 ion-text color="light" style="margin-top: 0px; margin-bottom: 20px;">Menoo</h2>
-      <a menuClose *ngIf="user" (click)="viewAccount()" >
-        <img class="profile-picture" src="{{ user.photoUrl }}">
-        <h4 ion-text color="light"  class="name">{{ user.name }}</h4>
-      </a>
-    </div>
-
-    <ion-list class="list-full-border">
-      <button ion-item menuClose *ngFor="let page of pages" (click)="openPage(page)">
-        <ion-icon item-left color="primary" name="{{ page.icon }}"></ion-icon>
+  <ion-content *ngIf="user && user!=null">
+    <ion-row class="menu-header">
+      <ion-col>
+        <img menuClose src="assets/icon/close_icon.svg">        
+      </ion-col>
+    </ion-row>
+    <ion-list>
+      <button 
+        *ngFor="let page of pages" 
+        ion-item 
+        menuClose 
+        [class.large-text]="page.role =='title'" 
+        [class.add-margin-bottom]="page.role =='end-group'" 
+        (click)="openPage(page)"
+      >
+        <span item-left class="icon-box-size">
+          <img src="{{ 'assets/icon/' + page.icon }}">
+        </span>
         {{ page.title }}
         <ion-badge danger item-right *ngIf="page.count">{{ page.count }}</ion-badge>
       </button>
-      <button ion-item menuClose (click)="logout()">
-        <ion-icon item-left name="ios-log-out-outline"></ion-icon>
+      <button ion-item menuClose class="underline" (click)="logout()">
+        <span item-left class="icon-box-size">
+          <img src="assets/icon/logout_icon.svg">
+        </span>
         Salir
       </button>
     </ion-list>    

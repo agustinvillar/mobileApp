@@ -519,11 +519,8 @@ ion-slides[pager] {
 .roundedButton{
   border-radius: 12px !important;
 }
-.menu-left content content-md{
-  width: 110%;
-}
 
-// new UI
+//********* NEW UI **********//
 ion-grid {    
   height: 100%;
   padding: 2.024vh 6.25vw !important;  /* 12px 20px (320x593) */
@@ -588,6 +585,9 @@ ion-title {
 .capitalize {
   text-transform: capitalize;
 }
+.underline {
+  text-decoration: underline;
+}
 
 .card {
   width: 100%;
@@ -615,6 +615,43 @@ ion-title {
 }
 .card-secondary .card-description {
   color: color($colors, white, base) !important;
+}
+
+ion-menu {
+  .menu-inner {
+    min-width: 100%;  
+  }
+  ion-content {
+    background-color: color($colors, secondary) !important;
+  }
+  ion-list {
+    padding: 5% 0 0 15%;
+  }
+  .item {
+    background-color: color($colors, secondary);
+    font-weight: 600;
+    margin-bottom: 1vh;
+  }
+  .item-inner {
+    border-bottom: none !important;
+  }
+  .label {
+    font-size: inherit !important;
+  }
+  .large-text {
+    font-size: 2rem !important;
+    font-weight: 1000;
+  }
+  .add-margin-bottom {
+    margin-bottom: 8vh;
+  }
+  .icon-box-size {
+    width: 12.5vw;
+  }
+  .menu-header {
+    text-align: end;
+    padding: 2.5vh 4vw 0 0;
+  }
 }
 
 @media (max-width: 320px) {
