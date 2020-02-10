@@ -70,7 +70,7 @@ export class GeneralProvider {
                 this.storage.set('token', JSON.stringify(error));
                 return resolve(error.AccessToken);
               }
-              return reject(error);
+              return this.events.publish('LogoutDotNet');
             })
           } else {
             return resolve(jwt.AccessToken);

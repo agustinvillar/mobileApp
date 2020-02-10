@@ -27,7 +27,7 @@ export class LogProvider {
     this.generalProvider.getJsonWebToken().then(token => {
       const body = error;
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      this.http.post(API_URL + 'api/Utils/ErrorLog', body, options).subscribe();
+      this.http.post(API_URL + 'api/Utils/ErrorLog', body, options).toPromise();
     });
   }
 
@@ -43,7 +43,7 @@ export class LogProvider {
           "DisplayName": "MenooError"
         }
         const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-        this.http.post(API_URL + 'api/Messaging/Email', body, options);
+        this.http.post(API_URL + 'api/Messaging/Email', body, options).toPromise();
     });
   }
 }
