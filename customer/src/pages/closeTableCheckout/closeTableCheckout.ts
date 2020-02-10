@@ -19,12 +19,13 @@ import { MoroseDebt } from '../../models/moroseDebt';
 import { StoreProvider } from '../../providers/store/store';
 import { OrderProvider } from '../../providers/order/order';
 import { LogProvider } from '../../providers/log/log';
-import { BookingProvider } from '../../providers/booking/booking';
 import { PayPage } from '../pay/pay';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { RUT_LENGTH } from "../../providers/constants";
 import { Order } from '../../models/order';
 import * as Enums from '../../providers/enums';
+import { TokenizeCardPage } from '../tokenizeCard/tokenizeCard';
+import swal from 'sweetalert2';
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -55,11 +56,12 @@ export class CloseTableCheckoutPage {
   bookingDebt: any;
   totalDebt: number;
   debt: boolean;  
+  cards: any;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
-    private storeProvider: StoreProvider, public bookingProvider: BookingProvider, private loading: LoadingProvider,
+    private storeProvider: StoreProvider, private loading: LoadingProvider,
     private loadingCtrl: LoadingController, public generalProvider: GeneralProvider, public logProvider: LogProvider) {
     this.tableOpening = this.navParasm.get('tableOpening');    
     this.tableFamily = this.navParasm.get('tableFamily');
@@ -89,7 +91,9 @@ export class CloseTableCheckoutPage {
       this.extrasTotal = 0;
       this.calculateTotalToPay(this.tableOpening);
       this.segmentChanged();
-    }    
+    }
+    
+    this.paymentProvider.getCards(this.user.email).then(cards => { this.cards = cards; });
   }
 
   orderTaken(order: Order) {
@@ -270,6 +274,17 @@ export class CloseTableCheckoutPage {
   }
 
   closeTable() {    
+
+    if (this.cards && this.payMethod == 'TARJETA' && this.cards.length == 0) {
+      swal({
+        showConfirmButton: true,
+        title: 'Recuerde!',
+        html: 'Para continuar con el pago debe agregar tarjetas.',
+        type: 'warning'
+      });
+      return false;
+    }
+
     this.segmentChanged();
     if (this.propina.length == 0 || this.propina == undefined) {
       // show alert
@@ -417,6 +432,18 @@ export class CloseTableCheckoutPage {
   }
 
   payDebt() {    
+
+    if (this.cards && this.payMethod == 'TARJETA' && this.cards.length == 0) {
+      swal({
+        showConfirmButton: true,
+        title: 'Recuerde!',
+        html: 'Para continuar con el pago debe agregar tarjetas.',
+        type: 'warning'
+      });
+      return false;
+    }
+
+
     if (this.payMethod == undefined || this.payMethod.length == 0) {
       // show alert
       Swal({
@@ -515,6 +542,17 @@ export class CloseTableCheckoutPage {
   }
 
   payBookingDebt() {    
+
+    if (this.cards && this.payMethod == 'TARJETA' && this.cards.length == 0) {
+      swal({
+        showConfirmButton: true,
+        title: 'Recuerde!',
+        html: 'Para continuar con el pago debe agregar tarjetas.',
+        type: 'warning'
+      });
+      return false;
+    }
+
     if (this.payMethod == undefined || this.payMethod.length == 0) {
       // show alert
       Swal({
@@ -626,6 +664,14 @@ export class CloseTableCheckoutPage {
 
     });
     loading.dismiss();
+  }
+
+  addCard() {
+    const modal = this.modalCtrl.create(TokenizeCardPage, { type: 2 });
+    modal.present();
+    modal.onDidDismiss(() => {
+      this.paymentProvider.getCards(this.user.email).then(cards => this.cards = cards);
+    });
   }
 }
 declare var kommunicate: any;

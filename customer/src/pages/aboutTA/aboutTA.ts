@@ -2,18 +2,15 @@ import { Component } from '@angular/core';
 import { NavController, NavParams, Events } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { MapPage } from '../map/map';
-import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
 
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
-import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 
 declare var google: any;
 import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
-declare let swal: any;
 
 
 /*
@@ -57,8 +54,8 @@ export class AboutTAPage {
     this.generalProvider.getServerTime().then(time => {
       this.checkIfItsEditing(this.store);
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = this.isOpen = result!=false;
-      this.openText = this.isOpen?result.toString():"";
+      this.isOpen = result.status!=false;
+      this.openText = result.text;
     });
   }
 

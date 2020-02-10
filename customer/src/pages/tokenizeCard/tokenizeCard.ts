@@ -1,4 +1,3 @@
-import { MercadoPagoPublicKey } from './../../app/app.module';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams, LoadingController, ViewController, Platform } from 'ionic-angular';
@@ -8,13 +7,12 @@ import { TableOpening } from "../../models/tableOpening";
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { PaymentProvider } from '../../providers/payment/payment';
-import { BrMaskerIonicServices3 } from 'brmasker-ionic-3';
-import { TableProvider } from '../../providers/table/table';
 import { UserProvider } from '../../providers/user/user';
 import { HomePage } from '../home/home';
 import swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
+import { MercadoPagoPublicKey } from '../../providers/constants';
 declare var Mercadopago: any;
 
 export const enum Action {
@@ -57,8 +55,8 @@ export class TokenizeCardPage {
   type: Action;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
-    public tableProvider: TableProvider, public formBuilder: FormBuilder,
-    public brMasker: BrMaskerIonicServices3, public alertCtrl: AlertController, public http: HttpClient,
+    public formBuilder: FormBuilder,
+    public alertCtrl: AlertController, public http: HttpClient,
     public paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, private viewCtrl: ViewController,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, public platform: Platform) {
       platform.registerBackButtonAction(() =>{

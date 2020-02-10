@@ -5,7 +5,6 @@ import { UserProvider } from "../../providers/user/user";
 import { HomePage } from '../home/home';
 import { User } from "../../models/user";
 import Swal from 'sweetalert2'
-declare let swal: any;
 /*
  Generated class for the LoginPage page.
 
