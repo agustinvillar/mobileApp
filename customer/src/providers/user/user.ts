@@ -135,25 +135,17 @@ export class UserProvider {
   }
 
   // register user
-  register(name, phone, email, password) {
-    return new Promise<any>((resolve, reject) => {
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
-      const url = API_URL + 'api/Login/CreateUser';
-      const body = {
-        "UserName": name,
-        "Password": password,
-        "Email": email,
-        "PhoneNumber": phone,
-        "UserType": 2,
-      };
-      this.http.post<any>(url, body, options).subscribe(user => {
-        return resolve(user);
-      }, error => {
-        if (error.status == 200)
-          return resolve(error);
-        return reject(error.error);
-      });
-    });
+  registerDotNet(name, phone, email, password) {
+    const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
+    const url = API_URL + 'api/Login/CreateUser';
+    const body = {
+      "UserName": name,
+      "Password": password,
+      "Email": email,
+      "PhoneNumber": phone,
+      "UserType": 2,
+    };
+    return this.http.post<any>(url, body, options).toPromise();
   }
 
   isMailVerified() {
