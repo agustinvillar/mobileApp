@@ -67,14 +67,11 @@ export class AboutPage {
       this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
       this.store = this.navParams.get('store');
       this.today = moment(moment.now()).format("DD [de] MMM");
-      console.log("Im subscribing to about");
       this.storeProvider.storesSubject.subscribe(res=>{
-        console.log("Im checking")
         let restoExist = res.find(sto =>{
           return sto.id == this.store.id;
         })
         if(restoExist && !restoExist.isEditing){
-          console.log("im checking and its store");
           this.store = restoExist; 
           this.storeChecks();
           this.checkIfItsEditing(this.store);
@@ -235,7 +232,6 @@ export class AboutPage {
         confirmButtonColor: '#4abdac',
         confirmButtonText: 'Ok',
       });
-      console.log("Im going to homepage from about")
       this.nav.setRoot(HomePage);
     }
   }

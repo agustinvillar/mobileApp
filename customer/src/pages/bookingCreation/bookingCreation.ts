@@ -115,7 +115,6 @@ export class BookingCreationPage {
         confirmButtonColor: '#4abdac',
         confirmButtonText: 'Ok',
       });
-      console.log("Im going to homepage from BOOKINGcREATION")
       this.nav.push(HomePage);
     }
   }

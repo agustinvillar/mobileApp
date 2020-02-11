@@ -41,7 +41,7 @@ export class AboutTAPage {
       let restoExist = res.find(sto =>{
         return sto.id == this.store.id;
       })
-      if(restoExist){
+      if(restoExist && !restoExist.isEditing){
         this.store = restoExist; 
         this.storeChecks();
       }
@@ -73,7 +73,6 @@ export class AboutTAPage {
         confirmButtonColor: '#4abdac',
         confirmButtonText: 'Ok',
       });
-      console.log("Im going to homepage from aboutta")
         this.nav.push(HomePage);
     }
   }
