@@ -535,7 +535,7 @@ export class HomePage {
   applyViewToRestosList() {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
-        this.pageTitle = "Reservar"
+        this.pageTitle = "Dónde querés reservar mesa?"
         this.storesInList = this.storesInList.filter((store) => {
           return (store.isResto && !store.disableBookings && !this.userInBlacklist(store.id));
         });

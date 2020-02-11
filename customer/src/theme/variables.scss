@@ -41,8 +41,13 @@ $bouncy: cubic-bezier(.20, 1.3, .7, 1);
 
 $colors: (
   primary: #FF580A,
+  primary-light: (
+    base: #FFCDB6,
+    contrast: #FF580A
+  ),
   background-color: #FFFFFF,
   secondary: #F7EFE3,
+  secondary-light: #FBF8F4,
   black: #000000,
   red: #d7305f,
   green: #4abdac,

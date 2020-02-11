@@ -521,9 +521,12 @@ ion-slides[pager] {
 }
 
 //********* NEW UI **********//
+html {
+  font-size: 10px; // base font size
+}
 ion-grid {    
   height: 100%;
-  padding: 2.024vh 6.25vw !important;  /* 12px 20px (320x593) */
+  padding: 0 6.25vw 2.024vh 6.25vw !important;  /* 12px 20px (320x593) */
 }  
 ion-navbar {
   height: 7.42vh !important; /* 44px (320x593) */
@@ -539,6 +542,9 @@ ion-title {
   width: 100%;
   height: 100%;
   text-align: center;
+}
+.toolbar-background {
+  background-color: transparent;
 }
 .toolbar-title {
   font-size: 1.6rem;
