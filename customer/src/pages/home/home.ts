@@ -194,19 +194,13 @@ export class HomePage {
       this.user = userProvider.getCurrentUser();
       this.initStoreList();
     });
-    this.events.subscribe("loadedRestos", () => {          
+    this.events.subscribe("loadedRestos", () => {   
       this.initStoreList();
     });
-    this.events.subscribe("restoLastUpdate", restoToAdd => {
-      this.loadValuesForStore(restoToAdd);
-      if (this.user.favorites != undefined && this.user.favorites.length > 0) {
-        restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);
-      }
-      restoToAdd.canIopen = this.getIfOpen(restoToAdd);
-      this.events.publish("restoUpdate", restoToAdd);
-      this.stores = storeProvider.getStoresFromMemory();
-      this.applyFilters();
-    });
+    this.storeProvider.storesSubject.subscribe(res=>{
+      this.stores = res;
+      this.initStoreList();
+    })
   }
   
   initStoreList() {
@@ -323,6 +317,7 @@ export class HomePage {
     this.generalProvider.getServerTime().then(() => {
       if (this.getIfOpen(store) || this.navigation != 1) {
         if (this.storeType == 'resto') {
+          console.log("PushingAboutPage");
           this.nav.push(AboutPage, { store: store, user: this.user });
         }
         else {
@@ -355,7 +350,6 @@ export class HomePage {
   ionViewDidLoad() {
     this.stores = this.storeProvider.getStoresFromMemory();
     this.storesInList = this.stores;
-    console.log(this.stores);
     this.initializeItems(null);
     this.setFilteredItems();
   }

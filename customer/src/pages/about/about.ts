@@ -18,6 +18,8 @@ import { Store } from '../../models/store';
 import { PromotionmodalPage } from '../promotionmodal/promotionmodal';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { PhotosmodalPage } from '../photosmodal/photosmodal';
+import { StoreProvider } from '../../providers/store/store';
+import { SettingsProvider } from '../../providers/settings/settings';
 declare var google: any;
 
 
@@ -60,25 +62,30 @@ export class AboutPage {
     public cartProvider: CartProvider, public userProvider: UserProvider
     , public commonCodeProvider: CommonCodeProvider, private events: Events, public modalCtrl: ModalController
     , public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider,
-    public loadingCtrl: LoadingController) {
+    public loadingCtrl: LoadingController, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider) {
       this.alertPresented = false;
+      this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
       this.store = this.navParams.get('store');
       this.today = moment(moment.now()).format("DD [de] MMM");
-      this.events.subscribe("restoUpdate", (res)=> {
-        if(res.id == this.store.id){
-          this.store = res; 
+      console.log("Im subscribing to about");
+      this.storeProvider.storesSubject.subscribe(res=>{
+        console.log("Im checking")
+        let restoExist = res.find(sto =>{
+          return sto.id == this.store.id;
+        })
+        if(restoExist && !restoExist.isEditing){
+          console.log("im checking and its store");
+          this.store = restoExist; 
           this.storeChecks();
           this.checkIfItsEditing(this.store);
         }
       });
       this.applyNavigation();
-
       this.user = this.navParams.get('user');
       if (this.user == null || this.user == undefined){
       this.user = userProvider.getCurrentUser();
       }
       this.cart = this.cartProvider.get();
-      this.storeChecks();
       platform.registerBackButtonAction(() =>{
         let view = this.nav.getActive();
         if(view.component.name == "AboutPage"){
@@ -118,7 +125,6 @@ export class AboutPage {
     }
     
     ionViewDidLeave(){
-      this.events.unsubscribe("restoUpdate");
       this.platform.registerBackButtonAction(() =>{
         if(this.navCtrl.canGoBack()) {
           this.navCtrl.pop();
@@ -132,9 +138,6 @@ export class AboutPage {
     this.storeChecks();
   }
 
-  ionViewWillLeave() {
-    this.events.unsubscribe("restoUpdate");
-  }
   applyNavigation() {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
@@ -232,6 +235,7 @@ export class AboutPage {
         confirmButtonColor: '#4abdac',
         confirmButtonText: 'Ok',
       });
+      console.log("Im going to homepage from about")
       this.nav.setRoot(HomePage);
     }
   }

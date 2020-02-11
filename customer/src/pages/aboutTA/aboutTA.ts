@@ -11,6 +11,7 @@ import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { StoreProvider } from '../../providers/store/store';
 
 
 /*
@@ -33,21 +34,21 @@ export class AboutTAPage {
 
   constructor(public nav: NavController, public navParams: NavParams,
     public commonCodeProvider: CommonCodeProvider, private events: Events,
-    public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
+    public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider, public storeProvider:StoreProvider) {
     this.store = this.navParams.get('store');
-    this.events.subscribe("restoUpdate", (res) => {
-      if (res.id == this.store) {
-        this.store = res;
+    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
+    this.storeProvider.storesSubject.subscribe(res=>{
+      let restoExist = res.find(sto =>{
+        return sto.id == this.store.id;
+      })
+      if(restoExist){
+        this.store = restoExist; 
         this.storeChecks();
       }
     });
     this.storeChecks();
-    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
+  
     // this.initializeMap();
-  }
-
-  ionViewWillLeave() {
-    this.events.unsubscribe("restoUpdate");
   }
 
   storeChecks() {
@@ -72,6 +73,7 @@ export class AboutTAPage {
         confirmButtonColor: '#4abdac',
         confirmButtonText: 'Ok',
       });
+      console.log("Im going to homepage from aboutta")
         this.nav.push(HomePage);
     }
   }

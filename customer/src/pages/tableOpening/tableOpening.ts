@@ -85,9 +85,12 @@ export class TableOpeningPage {
       }];
     this.loadChecks();
 
-    this.events.subscribe("restoUpdate", (res) => {
-      if (res.id == this.store) {
-        this.store = res;
+    this.storeProvider.storesSubject.subscribe(res=>{
+      let restoExist = res.find(sto =>{
+        return sto.id == this.store.id;
+      })
+      if(restoExist && !restoExist.isEditing){
+        this.store = restoExist; 
         this.loadChecks();
       }
     });
@@ -102,10 +105,6 @@ export class TableOpeningPage {
       this.nav.pop();
     })
     this.menuCtrl.enable(false);
-  }
-
-  ionViewWillLeave() {
-    this.events.unsubscribe("restoUpdate");
   }
 
   loadChecks() {
@@ -138,6 +137,7 @@ export class TableOpeningPage {
         confirmButtonColor: '#4abdac',
         confirmButtonText: 'Ok',
       });
+      console.log("Im going to homepage from TABLEOpening")
       this.nav.push(HomePage);
     }
   }

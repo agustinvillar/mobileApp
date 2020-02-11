@@ -8,6 +8,7 @@ import { GeneralProvider } from '../API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import moment from 'moment';
 import { DaySchedule } from '../../models/daySchedule';
+import { BehaviorSubject } from 'rxjs';
 
 
 /*
@@ -25,58 +26,30 @@ export class StoreProvider {
   currentStore: Store;
   allStores: Array<Store>;
   testingEnvironment: boolean;
+  firstLoad:boolean = true;
+  storesSubject: BehaviorSubject<Array<Store>> = new BehaviorSubject<Array<Store>>([]);
 
   constructor(public afs: AngularFirestore, private events: Events,
     public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
-
-    this.items = [
-      { title: 'Panta Rei' },
-      { title: 'Bar Rodo' }
-    ]
+      this.items = [];
     this.events.subscribe("gotTestingQuestion", () => {
       this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
-      this.all().then(stor => {
-        let res: any = stor;
-        this.storeCollection = res;
-        if (this.testingEnvironment) {
-          this.allStores = res.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.testingResto);
-        } else {
-          this.allStores = res.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && !s.testingResto);
+      this.all().subscribe(res=>{
+        if(this.firstLoad){
+          this.events.publish("loadedRestos");
         }
-        this.events.publish("loadedRestos");
-        this.subscribeToLastUpdated().subscribe(snapshot => {
-          let restoToAdd = snapshot[0];
-          this.addUpdateStoreToMemory(restoToAdd);
-          this.events.publish("restoLastUpdate", restoToAdd);
-        });
+        this.firstLoad = false;
+        this.allStores = res;
+        this.storesSubject.next(this.allStores);
       });
     });
   }
-
-  setCurrentStore(store: Store) {
-    console.log("setting current store", store);
-    this.currentStore = store;
-  }
-
-  setStoresMemory(stores) {
-    this.allStores = stores;
-  }
-
-  addUpdateStoreToMemory(storeUpdate) {
-    this.allStores = this.allStores.filter((store) => {
-      return store.id != storeUpdate.id;
-    });
-    if (!storeUpdate.isEditing && !storeUpdate.isBlocked && storeUpdate.inProduction) {
-      if ((!this.testingEnvironment && !storeUpdate.testingResto) || (this.testingEnvironment && storeUpdate.testingResto)) {
-        this.allStores.push(storeUpdate);
-      }
-    }
-  }
-
   getStoresFromMemory() {
     return this.allStores;
   }
-
+  setCurrentStore(store: Store) {
+    this.currentStore = store;
+  }
   getFreeTables(store: Store) {
     let tables = [];
     for (let i = 0; i < store.tables.length; i++) {
@@ -97,24 +70,7 @@ export class StoreProvider {
   }
 
   all() {
-    let store;
-    let stores = [];
-    const db = firebase.firestore();
-    const collection = db.collection('stores');
-    return new Promise((resolve, reject) => {
-      collection.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          store = doc.data();
-          store.id = doc.id;
-          stores.push(store);
-        });
-        resolve(stores);
-      });
-    });
-  }
-
-  subscribeToLastUpdated() {
-    return this.afs.collection<Store>('stores', ref => ref.orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
+    return this.afs.collection<Store>('stores').snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Store;
         const id = a.payload.doc.id;
