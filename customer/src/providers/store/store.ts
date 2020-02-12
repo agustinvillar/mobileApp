@@ -8,8 +8,7 @@ import { GeneralProvider } from '../API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import moment from 'moment';
 import { DaySchedule } from '../../models/daySchedule';
-import { BehaviorSubject } from 'rxjs';
-
+import { BehaviorSubject, Subscription } from 'rxjs';
 
 /*
  Generated class for the StoreProvider provider.
@@ -19,33 +18,54 @@ import { BehaviorSubject } from 'rxjs';
  */
 @Injectable()
 export class StoreProvider {
-  items: any;
   storeInUse: any;
-
-  storeCollection: Array<Store>;
   currentStore: Store;
-  allStores: Array<Store>;
+  stores: Array<Store>;
   testingEnvironment: boolean;
   firstLoad:boolean = true;
   storesSubject: BehaviorSubject<Array<Store>> = new BehaviorSubject<Array<Store>>([]);
 
+  private storesSubscription: Subscription;
+  public storesSubject: BehaviorSubject<Array<Store>>;
+
   constructor(public afs: AngularFirestore, private events: Events,
     public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
-      this.items = [];
-    this.events.subscribe("gotTestingQuestion", () => {
+
+    this.events.subscribe("gotTestingQuestion", () => {      
+      this.events.unsubscribe("gotTestingQuestion");
       this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
-      this.all().subscribe(res=>{
-        if(this.firstLoad){
-          this.events.publish("loadedRestos");
-        }
-        this.firstLoad = false;
-        this.allStores = res;
-        this.storesSubject.next(this.allStores);
+      this.storesSubject = new BehaviorSubject<Array<Store>>([]);
+      this.storesSubscription = this.getStores().subscribe((stores: Store[]) => {
+        this.filterStores(stores);
+        this.storesSubject.next(this.stores);
       });
     });
   }
+
+  getStores() {
+    return this.afs.collection<Store>('stores').snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Store;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
+  setCurrentStore(store: Store) {
+    this.currentStore = store;
+  }
+
+  filterStores(stores) {
+    if (this.testingEnvironment) {
+      this.stores = stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.testingResto);
+    } else {
+      this.stores = stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && !s.testingResto);
+    }
+  }
+  
   getStoresFromMemory() {
-    return this.allStores;
+    return this.stores;
   }
   setCurrentStore(store: Store) {
     this.currentStore = store;
@@ -69,16 +89,6 @@ export class StoreProvider {
     return tables;
   }
 
-  all() {
-    return this.afs.collection<Store>('stores').snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Store;
-        const id = a.payload.doc.id;
-        return { id, ...data };
-      });
-    });
-  }
-
   setStoreAvailability(storeId: string, available: boolean) {
     return this.afs.doc('stores/' + storeId).update({ 'hasAvailability': available });
   }
@@ -93,33 +103,8 @@ export class StoreProvider {
     return this.afs.doc('stores/' + store.id).update({ 'hasAvailability': hasAvailability });
   }
 
-  getDisabledBookings(store: Store) {
-    let disableBookings = false;
-    return this.afs.doc('stores/' + store.id).update({ 'disableBookings': disableBookings })
-  }
-
-  filterItems(searchTerm) {
-    return this.items.filter((item) => {
-      return item.title.toLowerCase().indexOf(searchTerm.toLowerCase()) > -1;
-    });
-  }
-
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
-  }
-
-  getStoreById(id) {
-    let store;
-    const db = firebase.firestore();
-    const collection = db.doc('stores/' + id);
-
-    return new Promise((resolve, reject) => {
-      collection.get().then(doc => {
-        store = doc.data();
-        store.id = doc.id;
-        resolve(store);
-      });
-    });
   }
 
 
@@ -436,9 +421,9 @@ export class StoreProvider {
     let i = (moment(dateToCheck).day() - 1);
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
-        date[i].qtyTwo = storeTableOfTwo - qtyTwo;
-        date[i].qtyFour = storeTableOfFour - qtyFour;
-        return date[i].qtyTwo > 0 && date[i].qtyFour > 0;
+        date[i].qtyTwo = date[i].qtyTwo - qtyTwo;
+        date[i].qtyFour = date[i].qtyFour - qtyFour;
+        return date[i].qtyTwo >= 0 && date[i].qtyFour >= 0;
       } else if (date[i].date > dateToCheck) {
         date.splice(i, 0, { date: dateToCheck, qtyTwo: Number(storeTableOfTwo) - qtyTwo, qtyFour: Number(storeTableOfFour) - qtyFour })
         return true;
@@ -508,40 +493,6 @@ export class StoreProvider {
       closedDaysArray.push(num);
     }
   }
-  getDaysArrayPos(day) {
-    let i;
-    switch (day) {
-      case "Lunes": {
-        i = 0;
-        break;
-      }
-      case "Martes": {
-        i = 1;
-        break;
-      }
-      case "Miercoles": {
-        i = 2;
-        break;
-      }
-      case "Jueves": {
-        i = 3;
-        break;
-      }
-      case "Viernes": {
-        i = 4;
-        break;
-      }
-      case "Sabado": {
-        i = 5;
-        break;
-      }
-      case "Domingo": {
-        i = 6;
-        break;
-      }
-    }
-    return i;
-  }
   checkIfIntrvalsContinueToNextDayAndConcatArray(intervalsToday, intervalsTomorrow) {
     let todayLength = intervalsToday.length;
     let lastToday = intervalsToday[todayLength - 1].hour;
@@ -554,6 +505,9 @@ export class StoreProvider {
     return intervalsToday;
   }
 
+  ionViewDidLeave() {
+    this.storesSubscription.unsubscribe();
+  }
 }
 
 
