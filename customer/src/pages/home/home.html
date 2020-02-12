@@ -140,7 +140,7 @@
       </ion-item>
     </div>
 
-    <div class="map-container">
+    <div *ngIf="!noStoresInList" class="map-container">
       <button ion-button block outline (click)="restauratsMap()">
         <img src="assets/icon/map_icon.svg" class="button-icon">
         <span>ver mapa de restaurantes</span>
