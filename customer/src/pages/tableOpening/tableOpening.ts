@@ -137,7 +137,6 @@ export class TableOpeningPage {
         confirmButtonColor: '#4abdac',
         confirmButtonText: 'Ok',
       });
-      console.log("Im going to homepage from TABLEOpening")
       this.nav.push(HomePage);
     }
   }
