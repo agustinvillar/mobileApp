@@ -67,7 +67,6 @@ export class AdministratebookPage {
     this.table = this.navParams.get('table');
     this.booking = navParams.get('Booking');
     this.customerNumber = this.booking.guestQuantity;
-    console.log('bokaso pederazo treee', this.booking);
     storeProvider.getStoreById(this.st.id).then(stor =>{
       this.store = stor
       this.updateTables()
@@ -189,7 +188,6 @@ export class AdministratebookPage {
           this.generalProvider.getServerIncremental().then(incremental => {
             this.booking.stayConfirmed = true;
             this.bookingProvider.update(this.booking);
-            console.log(this.booking.stayConfirmed);
             this.openTable(store, time, incremental, table);
           });
         });
@@ -216,9 +214,7 @@ export class AdministratebookPage {
 
   openTable(store, time, incremental, table){
     table = this.currentTable;
-    console.log('table tablita tablon', table);
     if (this.currentTable) {
-      console.log('aca sesupone que entra ixiii');
       if (!this.currentTable.numberId || !this.customerNumber) {
         this.openTableClicked = false;
         this.showErrorSwal('Atención', 'Ingrese su mesa y cantidad de personas', "warning");
@@ -265,7 +261,6 @@ export class AdministratebookPage {
             this.bookingProvider.update(this.booking);
             this.showErrorSwal(err, null, "error");
             this.loader.dismiss();
-            console.log("thro wer", err);
           })
         });
       });

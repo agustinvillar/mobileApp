@@ -242,7 +242,6 @@ export class TableOpeningPage {
             this.loader.dismiss();
             this.showErrorSwal(err, null, "error");
             this.loader.dismiss();
-            console.log("thro wer", err);
           })
         });
       });

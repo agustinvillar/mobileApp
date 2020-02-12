@@ -120,7 +120,6 @@ export class LandingPage {
   }
   scanCode() {
     this.events.subscribe('foundTableToOpenQR', (table) => {
-      console.log(table);
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
         if (this.tableOpeningFamily) {
