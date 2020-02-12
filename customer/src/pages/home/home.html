@@ -147,8 +147,8 @@
       </button>
     </div>
 
-    <!-- TAKE AWAY -->
-    <div class="divblanco common-bg" *ngIf="(navigation == 1 || navigation == 2) && arrayTakeAway && arrayTakeAway.length >0">
+    <!-- TAKE AWAY LIST -->
+    <!-- <div class="divblanco common-bg" *ngIf="(navigation == 1 || navigation == 2) && arrayTakeAway && arrayTakeAway.length >0">
       <div *ngIf="arrayTakeAway.length > 1">      
         <ion-scroll class="otherscroll" scrollX>
           <ion-card class="takeAway" *ngFor="let currentTA of arrayTakeAway" (click)="viewOrder(currentTA)">
@@ -190,10 +190,10 @@
           </ion-grid>
         </ion-scroll>
       </div>
-    </div>
+    </div> -->
   
-    <!-- RESERVAS -->
-    <div class="divblanco common-bg" *ngIf="navigation==0 && userBookings && userBookings.length >0">
+    <!-- BOOKINGS LIST -->
+    <!-- <div class="divblanco common-bg" *ngIf="navigation==0 && userBookings && userBookings.length >0">
       <div *ngIf="userBookings.length > 1">
         <ion-scroll class="otherscroll" scrollX>
           <ion-grid style="height: 100%; margin-bottom: 50px;">
@@ -229,22 +229,23 @@
           </ion-grid>
         </ion-scroll>
       </div>
-    </div>
+    </div> -->
   
     <!-- NO STORES -->
-    <div *ngIf="noStoresInList" style="height: 100%">
+    <div *ngIf="noStoresInList">
       <ion-row justify-content-center align-items-center >
         <div class=logo-back>
-          <img class="center" src="./assets/img/NotFoundImage.png" style="margin-bottom: -30%; margin-top: 20%;height: 180px;" width="200" height="200" alt="">
+          <img class="center" src="./assets/img/NotFoundImage.png" width="200" height="200">
         </div>   
       </ion-row>
-      <ion-row justify-content-center align-items-center style="height: 50%; padding-bottom: 30%;">
+      <ion-row justify-content-center align-items-center>
         <div class="text-1xPrimary" >
           ¡Ups... no encontramos restaurantes!
         </div>
       </ion-row>
     </div>
     
+    <!-- STORES LIST -->
     <ion-list *ngIf="!noStoresInList" no-lines class="stores-container">
       <div *ngFor="let store of storesInList">
         <ion-item (click)="seeDetails(store)">
