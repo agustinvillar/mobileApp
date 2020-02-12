@@ -261,7 +261,7 @@ export class BookingCreationPage {
     } else {
       let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
       let today = moment().format('YYYY-MM-DD');
-      let thisHour =  moment().add(90, "minutes").format('HH:mm');
+      let thisHour =  moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
       let evaluateTime;
       let dayOFweek = this.commonCodeProvider.getDayOfWeek(moment(this.selectedDate).add(-1, "months").day());
       let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek+1);
