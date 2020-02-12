@@ -185,7 +185,7 @@ export class CheckoutTAPage {
         Swal({
           title: 'Horario no permitido',
           type: 'error',
-          html: 'El horario que ha seleccionado es menor al actual',
+          html: 'Horario invalido o menor al actual!',
           showCloseButton: true,
           focusConfirm: false,
           confirmButtonText: 'OK',
@@ -214,15 +214,17 @@ export class CheckoutTAPage {
     }
     else {
       if(this.store.daysSchedule[todayday]){
-        this.minTimeStore = moment(this.store.daysSchedule[todayday].firstOpen, 'HH:mm');
+        this.minTimeStore = moment(this.store.daysSchedule[todayday].firstOpen, 'HH:mm').add(this.store.takeAwayMargin, 'minute');
         this.maxTimeStore = moment(this.store.daysSchedule[todayday].firstCloses, 'HH:mm');
         retorno = this.checkIfTimeCorrect(this.store.daysSchedule[todayday].firstOpen, this.store.daysSchedule[todayday].firstCloses, time);
         this.errorText = "El horario para Take Away debe ser entre: " + this.minTimeStore.format("HH:mm") + " y " + this.maxTimeStore.format("HH:mm");
-        if(this.store.daysSchedule[todayday].secondShift && !retorno){
-          this.minTimeStore2 = moment(this.store.daysSchedule[todayday].secondOpen, 'HH:mm');
+        if(this.store.daysSchedule[todayday].secondShift){
+          this.minTimeStore2 = moment(this.store.daysSchedule[todayday].secondOpen, 'HH:mm').add(this.store.takeAwayMargin, 'minute');
           this.maxTimeStore2 = moment(this.store.daysSchedule[todayday].secondCloses, 'HH:mm');
-          retorno = retorno || this.checkIfTimeCorrect(this.store.daysSchedule[todayday].secondOpen, this.store.daysSchedule[todayday].secondCloses,time);
           this.errorText += " o entre " + this.minTimeStore2.format("HH:mm") + " y " + this.maxTimeStore2.format("HH:mm");
+        }
+        if(this.store.daysSchedule[todayday].secondShift){
+          retorno = retorno || this.checkIfTimeCorrect(this.store.daysSchedule[todayday].secondOpen, this.store.daysSchedule[todayday].secondCloses,time);
         }
       }
     }
@@ -259,7 +261,7 @@ export class CheckoutTAPage {
       var closesTonight = moment(this.midnight).diff(this.closesTime, 'minutes', true);
       var orderHourMoment = moment(rightNow.format('YYYY-MM-DD') + ' ' + this.orderHour);
       if(orderHourMoment.isBefore(now)){
-        console.log('sasdasd');
+        return false;
       }
       var beforeClose = this.closesTime.diff(rightNow, 'minutes', true);
       var afterOpen = rightNow.diff(this.openTime, 'minutes', true);
