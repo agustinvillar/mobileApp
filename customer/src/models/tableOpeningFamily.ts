@@ -1,5 +1,4 @@
 import { TableOpeningRef } from "./tableOpeningRef";
-import { TableOpening } from "./tableOpening";
 import { ActivityLog } from "./activityLog";
 
 export class TableOpeningFamily {

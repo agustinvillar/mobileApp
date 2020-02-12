@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, Events, LoadingController, MenuController, Platform } from 'ionic-angular';
+import { NavController, NavParams, Events, LoadingController, MenuController, Platform } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CartPage } from "../cart/cart";
 import { CategoriesPage } from "../categories/categories";
@@ -19,7 +19,6 @@ import { ShareTablePage } from '../shareTable/shareTable';
 import { CloseTablePage } from '../closeTable/closeTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { ModalGuestsPage } from '../modalGuests/modalGuests';
-import { BookingProvider } from '../../providers/booking/booking';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { OrdersPage } from '../orders/orders';
@@ -53,11 +52,11 @@ export class TableOpeningLandingPage {
   currentFamilyPeopleCount: number;
   loading: any;
 
-  constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
+  constructor(public nav: NavController, public navParasm: NavParams,
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events,
     public storeProvider: StoreProvider, public toastCtrl: ToastController,
-    public logProvider:LogProvider, public loadingCtrl: LoadingController, public bookingProvider: BookingProvider, public menuCtrl: MenuController,
+    public logProvider:LogProvider, public loadingCtrl: LoadingController, public menuCtrl: MenuController,
     public platform: Platform, public generalProvider: GeneralProvider) {
 
 

@@ -1,6 +1,6 @@
 import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController, NavParams, MenuController, Item, Platform, registerModeConfigs, Loading } from 'ionic-angular';
+import { NavController, ModalController, LoadingController, AlertController, MenuController, Platform, Loading } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -514,7 +514,7 @@ export class HomePage {
       case ViewTypes.BOOKING: {
         this.pageTitle = "Reservar"
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && !store.disableBookings && store.bookingQty && store.bookingQty >0 && !this.userInBlacklist(store.id));
+          return (store.isResto && !store.disableBookings && !this.userInBlacklist(store.id));
         });
         break;
       }
@@ -730,14 +730,14 @@ export class HomePage {
 
   getIfOpen(store) {
     let time = this.generalProvider.getCalculatedTime();
-    return this.commonCodeProvider.storeIsOpen(store, time) != false;
+    return this.commonCodeProvider.storeIsOpen(store, time).status != false;
   }
 
   onlyAvailable() {
     this.AvailablefilterButtonColor = "#ffffff";
     this.AvailablefilterButtonTextColor = "#ffa07a";
     this.storesInList = this.storesInList.filter((store) => {
-      return (store.hasAvailability && this.getIfOpen(store));
+      return this.getIfOpen(store);
     });
   }
 
