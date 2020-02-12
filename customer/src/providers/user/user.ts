@@ -157,8 +157,7 @@ export class UserProvider {
 
   isMailVerified() {
     this.authUser.reload();
-return true;
-    // return this.authUser.emailVerified;
+    return this.authUser.emailVerified;
   }
 
 
