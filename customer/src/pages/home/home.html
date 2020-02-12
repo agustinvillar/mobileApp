@@ -251,30 +251,29 @@
           <ion-thumbnail item-start>
             <img src="{{ store.logoImage ? store.logoImage : './assets/img/ionic.png' }}" style="border-radius: 15%">
           </ion-thumbnail>
-          <ion-label>        
-            <h2 style="margin:2% 0"><b>{{ store.name }}</b></h2>
-            <p>{{ store.address }}</p>
-            <p *ngIf="!(store.distanceFromUser < 1)">{{ store.neighborhood ? store.neighborhood : store.city }} &bull; {{store.distanceFromUser | number:'1.1-1'}} km </p>
-            <p *ngIf="store.distanceFromUser < 1">{{ store.neighborhood ? store.neighborhood : store.city}} &bull; {{store.distanceFromUser * 1000}} m</p>
-            <p *ngIf="store.speciality">{{ store.speciality }} &bull; {{ store.costPerPersonSign }}</p>
-            <p *ngIf="!store.speciality">{{ store.costPerPersonSign }}</p>
+          <ion-label>   
+            <div class="store-title-container">
+              <span class="store-title">{{ store.name }}</span>
+              <span class="store-rating-container" *ngIf="store.rating > 0">
+                <span>{{ store.rating | number:'1.1-1' }}</span>
+                <ion-icon name="star" color="primary"></ion-icon>
+              </span>
+            </div>
+            <div class="store-description">
+              <div>
+                <img src="../assets/icon/map_description_icon.svg">{{ store.address }}
+              </div>
+              <div *ngIf="!(store.distanceFromUser < 1)">
+                <img src="../assets/icon/gps_description_icon.svg">{{ store.neighborhood ? store.neighborhood : store.city }} &bull; {{store.distanceFromUser | number:'1.1-1'}} km
+              </div>
+              <div *ngIf="store.distanceFromUser < 1">
+                <img src="../assets/icon/gps_description_icon.svg">{{ store.neighborhood ? store.neighborhood : store.city}} &bull; {{store.distanceFromUser * 1000}} m
+              </div>
+              <div *ngIf="store.speciality" class="store-speciality"> {{ store.speciality }}</div>
+            </div>
+            <!-- <p *ngIf="!store.speciality">{{ store.costPerPersonSign }}</p> -->
             <ion-badge *ngIf="!store.canIopen" color="red" >CERRADO AHORA</ion-badge>
           </ion-label>
-          <ion-chip style="margin-bottom: 30%; background-color:transparent; border:1px solid #4abdac;" outline *ngIf="store.rating > 3.5" item-end>
-            <ion-icon name="star" style="background-color: transparent; color:#4abdac; width:15px; margin-left:7px;"></ion-icon>
-            <ion-label style="color:#4abdac;">{{ store.rating | number:'1.1-1' }}</ion-label>
-          </ion-chip>
-          <ion-chip style="margin-bottom: 30%; background-color:transparent; border:1px solid #f7b733;" outline *ngIf="store.rating <= 3.5 && store.rating > 2" item-end>
-            <ion-icon name="star" style="background-color: transparent; color:#f7b733; width:15px; margin-left:7px;"></ion-icon>
-            <ion-label style="color: #f7b733;">{{ store.rating | number:'1.1-1' }}</ion-label>
-          </ion-chip>
-          <ion-chip style="margin-bottom: 30%; background-color:transparent; border:1px solid #d7305f;" outline *ngIf="store.rating <= 2 && store.rating > 0"  item-end>
-            <ion-icon name="star" style="background-color: transparent; color:#d7305f; width:15px; margin-left:7px;"></ion-icon>
-            <ion-label style ="color:#d7305f;">{{ store.rating | number:'1.1-1' }}</ion-label>
-          </ion-chip>
-          <ion-chip style="margin-bottom: 30%; background-color:transparent; border:1px solid orangered;" outline *ngIf="store.rating == 0"  item-end>
-            <ion-label style="color:orangered">Nuevo</ion-label>
-          </ion-chip>
         </ion-item>
       </div>
     </ion-list>

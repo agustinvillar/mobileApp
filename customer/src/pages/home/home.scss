@@ -118,6 +118,38 @@ page-home {
       background-color: color($colors, secondary);
       margin-top: 2.7vh;
     }
+    ion-label {
+      .store-title-container {
+        display: flex;
+        
+        .store-title {
+          font-size: 1.6rem;
+        }
+        .store-rating-container {
+          flex: 1;
+          text-align: end;
+          font-size: 1.2rem;
+          font-weight: 1000;
+          
+          ion-icon {
+            font-size: 1.2rem;          
+          }
+        }
+      }
+      .store-description {
+        font-size: 1.2rem;
+
+        img {
+          margin-right: 0.5rem;
+        }
+        .store-speciality {
+          margin-left: 1.7rem;
+        }
+      }
+    }
+    ion-badge {
+      margin-top: 1vh;
+    }
   }
 
   .place-detail {
