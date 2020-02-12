@@ -3,7 +3,6 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { Order } from "../../models/order";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
-import { Events } from 'ionic-angular';
 import * as Enums from '../enums';
 import * as firebase from 'firebase/app';
 import { GeneralProvider } from '../API/general/general';
@@ -14,6 +13,7 @@ import { AdminNotificationBadgesProvider } from '../../providers/adminNotificati
 import { Extra } from '../../models/extra';
 import { StoreProvider } from '../store/store';
 
+
 @Injectable()
 export class OrderProvider {
   private userId: string;
@@ -21,7 +21,7 @@ export class OrderProvider {
 
   private orderCollection: AngularFirestoreCollection<Order>;
 
-  constructor(public afs: AngularFirestore, public events: Events, public generalProvider: GeneralProvider,
+  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider,
     public storeProvider: StoreProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) { }
 
   // find orders by userId, sort by created time
@@ -42,6 +42,7 @@ export class OrderProvider {
     let orderDate;
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
+      let i = now.day();
       let nowString = now.format("YYYY-MM-DD");
       let nowStringHours = now.format("YYYY-MM-DD HH:mm");
       let nowFormatted = JSON.parse(JSON.stringify(nowString));
@@ -74,8 +75,9 @@ export class OrderProvider {
         }).then(() => {
           //no notificar ordenes de reservas para turnos posteriores al actual
           let sub = this.storeProvider.get(storeId).subscribe(store => {
-            sub.unsubscribe();            
-            let shift = this.storeProvider.getCurrentShift(store);
+            sub.unsubscribe();   
+            let day = store.daysSchedule[i-1];    
+            let shift = this.storeProvider.getCurrentShift(day);
             if (orderType !== Enums.orderType.Reserva || orderDate <= shift.closes) {
               this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType);
             }
@@ -119,7 +121,7 @@ export class OrderProvider {
           updatedAt: increment,
           orderDate: orderDate,
           orderNumber: orderNum,
-          status: 'pendiente',
+          status: Enums.orderStatus.Pendiente,
           total:o.items[0].price * o.items[0].quantity,
           store: {
             id: storeId,
@@ -160,7 +162,7 @@ export class OrderProvider {
         updatedAt: incremental,
         orderDate: orderDate,
         orderNumber: orderNum,
-        status: 'pendiente',
+        status: Enums.orderStatus.Pendiente,
         store: {
           id: storeId,
           name: storeName,
@@ -208,7 +210,7 @@ export class OrderProvider {
 
   //change order status
   async updateStatus(orderId: string, status: string) {
-    if (status == "cancelado") {
+    if (status === Enums.orderStatus.Cancelado) {
       return this.generalProvider.getServerIncremental().then(time => {
         this.afs.doc<Order>('orders/' + orderId).update({
           total: 0,

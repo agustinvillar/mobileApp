@@ -1,8 +1,8 @@
+import { API_URL } from './../constants';
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { User } from "../../models/user";
-import { DEFAULT_AVATAR } from "../constants";
 import { CartProvider } from '../cart/cart';
 import { OrderProvider } from "../order/order";
 import { BookingProvider } from "../booking/booking";
@@ -12,7 +12,6 @@ import { PaymentProvider } from "../payment/payment";
 import { NotificationUserProvider } from '../notificationUser/notificationUser';
 import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
-import Swal from 'sweetalert2'
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
 import { Events } from 'ionic-angular';
@@ -20,9 +19,7 @@ import { LogProvider } from '../log/log';
 import { GeneralProvider } from '../API/general/general';
 import { Observable } from 'rxjs';
 import { TableProvider } from '../table/table';
-import { API_URL } from '../../app/app.module';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-
+import { HttpHeaders, HttpClient } from '@angular/common/http';
 
 /*
  Generated class for the UserProvider provider.
@@ -129,70 +126,30 @@ export class UserProvider {
 
   // register user
   register(name, phone, email, password) {
-    return Observable.create(observer => {
-      this.afAuth.auth.createUserWithEmailAndPassword(email, password).then(authData => {
-        this.add(authData.uid, {
-          email: authData.email,
-          name: name,
-          phone: phone,
-          photoUrl: DEFAULT_AVATAR,
-          firstLogin: true,
-          favorites: [],
-          offerCupons: [],
-          notificationsEnabled: true,
-          mailSubscriptionEnabled: false,
-          emailVerified: false,
-          testingUser: false,
-          bookingAmount: 0,
-          bookingNotAssisted: 0,
-        });
+    return new Promise<any>((resolve, reject) => {
+    
+    this.generalProvider.generateTokenAutentication().then(token => {
 
-        authData.sendEmailVerification().then(function() {
-          Swal({
-            type: 'success',
-            title: 'Cuenta Creada',
-            text: 'Revisa tu dirección de correo para validar tu cuenta Menoo',
-            showConfirmButton: false,
-            timer: 1200
-          });
-        }).catch(function(error) {
-          this.generalProvider.getServerIncremental().then(time => {
-            let errors = {
-              error: error,
-              date: time,
-              userId: this.currentUser.email,
-              page: "UserProvider",
-              function: "register L154",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(
-              errors
-            )
-            this.generalProvider.logErrors(errors).then(res => {
-              return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
-          });
-          observer.next();
+      const options = {
+        headers: new HttpHeaders()
+          .append('Authorization', token)
+          .append('Content-Type', 'application/json')
+      };
 
-        }).catch(error => {
-          this.generalProvider.getServerIncremental().then(time => {
-            let errors = {
-              error: error,
-              date: time,
-              userId: this.currentUser.email,
-              page: "UserProvider",
-              function: "register L176",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(
-              errors
-            )
-            this.generalProvider.logErrors(errors).then(res => {
-              return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
-          });
+      const url = API_URL + 'api/Login/CreateUser';
+      const body = {
+        "UserName": name,
+        "Password": password,
+        "Email": email,
+        "PhoneNumber": phone,
+        "UserType": 2,
+      };
+        this.http.post<any>(url, body, options).subscribe(user=> {
+          return resolve(user);
+        }, error => {
+          if (error.status == 200)
+            return resolve(error);
+          return reject(error.error);
         });
       });
     });
@@ -211,7 +168,17 @@ export class UserProvider {
 
   update(user: User) {
     this.currentUser = user;
+    this.updateUserDotNet(user);
     return this.afs.doc<User>('customers/' + this.authUser.uid).update(user);
+  }
+
+  updateUserDotNet(user: User) {
+    this.generalProvider.generateTokenAutentication().then(token => {
+      const url = API_URL + 'api/Login/SetUser';
+      const body = { UserName: user.name, Email: user.email, PhoneNumber: user.phone }
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) }
+      this.http.put(url, body, options).subscribe();
+    });
   }
 
   updateCurrentSession(user) {
@@ -474,5 +441,11 @@ export class UserProvider {
         return reject(error);
       });
     })
+  }
+  verifyEmailDotNet() {
+    const url = API_URL + 'api/Login/VerifyEmail';
+    const body = { Email: this.currentUser.email };
+    const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
+    return this.http.post(url, body, options).toPromise();
   }
 }

@@ -6,22 +6,16 @@ import { CartProvider } from "../../providers/cart/cart";
 import { Cart } from "../../models/cart";
 import { CartPage } from "../cart/cart";
 import { TableOpening } from "../../models/tableOpening";
-import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import Swal from 'sweetalert2'
-declare let swal: any;
 import moment from 'moment';
 import { Table } from '../../models/table';
 import { UserProvider } from '../../providers/user/user';
 import { HomePage } from '../home/home';
-import firebase from 'firebase';
-import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
-import { Calendar } from 'ionic-native';
 import { LogProvider } from '../../providers/log/log';
-import { timeout } from 'rxjs/operators';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 
@@ -58,10 +52,10 @@ export class TableOpeningPage {
   testingEnvironment: boolean;
   distanceFromUser: any;
 
-  constructor(public afs: AngularFirestore, public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController, public tableProvider: TableProvider,
-    public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
-    , public commonCodeProvider: CommonCodeProvider, public events: Events, public bookingProvider: BookingProvider,
-    public logProvider: LogProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
+  constructor(public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
+    public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider,
+    public commonCodeProvider: CommonCodeProvider, public events: Events,
+    public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     public menuCtrl: MenuController, public platform: Platform) {
 
     this.userId = tableProvider.getUserId();
@@ -121,10 +115,9 @@ export class TableOpeningPage {
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
       this.openTableClicked = false;
-      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes, time);
-      if (this.store.secondShift) {
-        this.isOpen = (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses, time));
-      }
+      let result = this.commonCodeProvider.storeIsOpen(this.store, time);
+      this.isOpen = this.isOpen = result.status!=false;
+      this.openText = result.text;
       this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
       this.tableOpenClicked = false;
       if (this.isOpen == false) {
@@ -147,20 +140,6 @@ export class TableOpeningPage {
       });
       this.nav.push(HomePage);
     }
-  }
-
-  storeIsOpen(open, close, time) {
-    if (this.store.open24Hours) {
-      this.isOpen = true;
-      this.openText = "24 horas";
-    } else {
-      if (this.store.secondShift) {
-        this.openText = this.store.open + "h a " + this.store.closes + "h y de " + this.store.secondOpen + "h a " + this.store.secondCloses + "h";
-      } else {
-        this.openText = this.store.open + "h a " + this.store.closes + "h";
-      }
-    }
-    return this.commonCodeProvider.storeIsOpen(open, close, this.store, time);
   }
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store) {

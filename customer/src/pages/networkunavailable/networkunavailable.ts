@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams } from 'ionic-angular';
 import { MenuController } from 'ionic-angular';
 
 /**
@@ -15,7 +14,7 @@ import { MenuController } from 'ionic-angular';
 })
 export class NetworkunavailablePage {
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public menuCtrl: MenuController) {
+  constructor(public menuCtrl: MenuController) {
     this.menuCtrl.swipeEnable(false);
   }
 

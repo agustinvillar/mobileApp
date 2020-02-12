@@ -148,7 +148,7 @@ ion-scroll {
 }
 
 .divblanco{
-  height: 10em;
+  height: 13em;
 }
 
 hr {
@@ -173,8 +173,13 @@ hr {
 ion-scroll[scrollX] {
   white-space: nowrap;
   .scroll.item {
-    display: inline-block;
+    display: block;
   }
+}
+.scroll-zoom-wrapper .grid .row{
+  overflow: none;
+  overflow-x: auto;
+  display: block;
 }
 
 .otherscroll{

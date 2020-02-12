@@ -128,6 +128,7 @@ import { NotificationUserAlert } from '../shared/notificationUserAlert/Notificat
 import { ModalbookorderPage } from '../pages/modalbookorder/modalbookorder';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { SendCodePhonePage } from '../pages/verificate-number-phone/verificate-number-phone';
+import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgotpassword';
 
 // AF2 Settings
 export const firebaseConfig = {
@@ -138,14 +139,13 @@ export const firebaseConfig = {
   storageBucket: "comemosya.appspot.com",
   messagingSenderId: "713407117701"
 };
-export const API_URL = 'https://localhost:44391/';
-export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
 
 @NgModule({
   declarations: [
     MyApp,
     AboutPage,
     AboutTAPage,
+    ModalforgotpasswordPage,
     ModalqrPage,
     AddressPage,
     CartPage,
@@ -208,7 +208,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     NotificationUserAlert,
     CardsPage,
     PayPage,
-    TokenizeCardPage
+    TokenizeCardPage,
   ],
   imports: [
     HttpModule,
@@ -249,6 +249,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     NetworkunavailablePage,
     AddressPage,
     CartPage,
+    ModalforgotpasswordPage,
     SelectBookingPage,
     BookingOpeningPage,
     BookingCreationPage,
@@ -303,7 +304,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     LocationerrorPage,
     CardsPage,
     PayPage,
-    TokenizeCardPage
+    TokenizeCardPage,
   ],
   providers: [
     StatusBar,
@@ -342,6 +343,7 @@ export const MercadoPagoPublicKey = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
     InAppBrowser,
     AdminNotificationBadgesProvider,
     FcmProvider,
+
     /* import services */
   ]
 })

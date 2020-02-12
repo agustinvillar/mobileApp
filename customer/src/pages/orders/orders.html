@@ -58,19 +58,20 @@
             <span class="pull-right text-08Gray">${{ item.price }} x {{ item.quantity }}</span>
             <div class="clear"></div>
           </div>
-        </div>
-
+        </div>        
       </ion-item>
     </ion-list>
 
     <div class="card-footer" padding style ="padding-top: 0px;">
       <div>
         <span class="pull-left" ion-text color="light-dark">Total</span>
-        <span *ngIf="(order.status == 'cancelado')" class="pull-right text-1xPrimary" ion-text color="primary">Cancelado</span>
-        <span *ngIf="(order.status != 'cancelado')" class="pull-right text-1xPrimary" ion-text color="primary">${{ order.total }}</span>
+        <span *ngIf="(order.status === orderStatus.Cancelado)" class="pull-right text-1xPrimary" ion-text color="primary">Cancelado</span>
+        <span *ngIf="(order.status !== orderStatus.Cancelado)" class="pull-right text-1xPrimary" ion-text color="primary">${{ order.total }}</span>
         <div class="clear"></div>
       </div>
-
+      <div margin-bottom *ngIf="order.orderType === orderTypes.Mesa && order.status === orderStatus.Pendiente">
+        <button ion-button outline class="roundedButton cancelBtn" (click)="confirmCancelOrder(order)">Cancelar orden</button>
+      </div>
       <!-- Go to order review page -->
     </div>
   </div>

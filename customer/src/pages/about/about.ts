@@ -13,12 +13,10 @@ import { BookingCreationPage } from "../bookingCreation/bookingCreation";
 import { Geolocation } from '@ionic-native/geolocation';
 import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
-declare let swal: any;
 import * as moment from 'moment';
 import { Store } from '../../models/store';
 import { PromotionmodalPage } from '../promotionmodal/promotionmodal';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { SettingsProvider } from '../../providers/settings/settings';
 import { PhotosmodalPage } from '../photosmodal/photosmodal';
 declare var google: any;
 
@@ -61,7 +59,7 @@ export class AboutPage {
     public alertCtrl: AlertController, private geolocation: Geolocation,
     public cartProvider: CartProvider, public userProvider: UserProvider
     , public commonCodeProvider: CommonCodeProvider, private events: Events, public modalCtrl: ModalController
-    , public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider,
+    , public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider,
     public loadingCtrl: LoadingController) {
       this.alertPresented = false;
       this.store = this.navParams.get('store');
@@ -211,12 +209,10 @@ export class AboutPage {
 
   storeChecks() {
     this.generalProvider.getServerTime().then(time => {
-      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes, time);
-      if (this.store.secondShift) {
-        this.isOpen = (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses, time)) && this.canIopen;
-      }
+      let result = this.commonCodeProvider.storeIsOpen(this.store, time);
+      this.isOpen = result.status!=false;
+      this.openText = result.text;
       this.store.hasAvailability = this.checkStoreHasAvailability();
-
       this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
       this.checkTakeAwayAvailability();
       this.geolocation.getCurrentPosition().then((resp) => {
@@ -298,21 +294,6 @@ export class AboutPage {
     this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
   }
 
-  storeIsOpen(open, close, time) {
-    if (this.store.open24Hours) {
-      this.isOpen = true;
-      this.canIopen = true;
-      this.openText = "24 horas";
-    } else {
-      if (this.store.secondShift) {
-        this.openText = this.store.open + "h a " + this.store.closes + "h y de " + this.store.secondOpen + "h a " + this.store.secondCloses + "h";
-      } else {
-        this.openText = this.store.open + "h a " + this.store.closes + "h";
-      }
-    }
-    return this.commonCodeProvider.storeIsOpen(open, close, this.store, time);
-  }
-
   createBooking(store) {
     this.nav.push(BookingCreationPage, { store: store });
   }
@@ -353,7 +334,9 @@ export class AboutPage {
     })
     loading.present();
     this.generalProvider.getServerTime().then(time => {
-      if (this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD HH:mm'))) {
+      let now =moment(time, 'YYYY-MM-DD HH:mm');
+      let i = now.day();
+      if (this.store.daysSchedule && this.store.daysSchedule[i-1] && this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i-1], now)) {
         this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
       } else {
         Swal({

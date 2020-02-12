@@ -5,8 +5,6 @@ import { OfferCupon } from "../../models/offerCupon";
 import { UserProvider } from "../../providers/user/user";
 import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
 import Swal from 'sweetalert2'
-import { SendCodePhonePage } from '../verificate-number-phone/verificate-number-phone';
-declare let swal: any;
 
 
 /*

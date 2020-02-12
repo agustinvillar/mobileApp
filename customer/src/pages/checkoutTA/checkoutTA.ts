@@ -7,10 +7,8 @@ import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { UserProvider } from "../../providers/user/user";
 import { AngularFirestore } from "angularfire2/firestore";
-import { BookingProvider } from "../../providers/booking/booking"
 import moment, { Moment } from 'moment';
 import Swal from 'sweetalert2'
-import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { SendCodePhonePage } from '../verificate-number-phone/verificate-number-phone';
@@ -53,9 +51,10 @@ export class CheckoutTAPage {
 
 
   constructor(public nav: NavController, public alertController: AlertController, public NavParams: NavParams,
-              public bookingProvider: BookingProvider, public takeAwayProvider: TakeAwayOpeningProvider,
-              public userProvider: UserProvider, public afs: AngularFirestore, public logProvider: LogProvider, 
-              private generalProvider: GeneralProvider, private loading: LoadingProvider,private UserProvider : UserProvider , private modalCtrl: ModalController) {
+              public takeAwayProvider: TakeAwayOpeningProvider,
+              public userProvider: UserProvider, public afs: AngularFirestore, 
+              private generalProvider: GeneralProvider, private loading: LoadingProvider
+              ,private modalCtrl : ModalController) {
     this.cart = NavParams.get('cart');
     this.isBooking = this.NavParams.get('isBooking') ? this.NavParams.get('isBooking') : false;
     this.bookingRef = this.isBooking ? this.NavParams.get('bookingRef') : false;
@@ -172,7 +171,6 @@ export class CheckoutTAPage {
         takeAwayOpening.orders = [];
 
         if (this.isBooking) {
-          this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
           this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
           this.nav.push(PayTACheckoutPage, {
             store: this.store,
@@ -181,6 +179,7 @@ export class CheckoutTAPage {
             isBooking: this.isBooking,
             bookingRef: this.bookingRef,
             orderDate: this.orderDate,
+            guestComment : this.guestComment
           });
         } else {
           this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);

@@ -1,6 +1,7 @@
 
 export class DateBook {
     date?:string;
-    qty?:number;
+    qtyTwo?:number;
+    qtyFour?:number;
     }
     

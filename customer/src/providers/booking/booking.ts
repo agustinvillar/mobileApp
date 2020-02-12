@@ -4,7 +4,6 @@ import { Bookings } from "../../models/bookings";
 import { CartStore } from '../../models/cart-store';
 import { Store } from '../../models/store';
 import moment from 'moment';
-import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
@@ -23,8 +22,7 @@ export class BookingProvider {
   private tableBook: Table;
 
 
-  constructor(public afs: AngularFirestore, private events: Events,
-    public generalProvider: GeneralProvider) {
+  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider) {
 
   }
 
@@ -112,18 +110,14 @@ export class BookingProvider {
       bookingState: status,
       updatedAt: interval,
       createdAt: createdAt,
-      tableNumber: tableNumber,
-      tableCapacity: tableCapacity,
       store: {
         id: store.id,
         name: store.name,
         city: store.city,
         address: store.address,
-        closes: store.closes,
         hasAvailability: store.hasAvailability,
         lat: store.lat,
         long: store.long,
-        open: store.open,
         photo: store.photo,
         rating: store.rating
       },

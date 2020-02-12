@@ -10,13 +10,11 @@ import { OrderProvider } from "../../providers/order/order";
 import { CartProvider } from "../../providers/cart/cart";
 import Swal from 'sweetalert2'
 import { StoreProvider } from '../../providers/store/store';
-import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { LogProvider } from '../../providers/log/log';
 import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { User } from '../../models/user';
-declare let swal: any;
 
 /*
  Generated class for the LoginPage page.
@@ -249,7 +247,7 @@ export class CheckoutPage {
 ionViewWillLeave(){
   this.loader = null;
   this.orderSwal = null;
-  this.tableOpening.closed = true;
+  // this.tableOpening.closed = true;
 }
 
 

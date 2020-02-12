@@ -1,4 +1,5 @@
-import { Injectable, DebugElement } from '@angular/core';
+import { API_URL, JWT, API_SUPER_USER } from './../../constants';
+import { Injectable } from '@angular/core';
 import moment, { Moment } from 'moment';
 import firebase from 'firebase';
 import { Events, IonicApp } from 'ionic-angular';
@@ -6,7 +7,6 @@ import { interval } from 'rxjs/observable/interval'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SettingsProvider } from '../../settings/settings';
 import { LogProvider } from '../../log/log';
-import { API_URL } from '../../../app/app.module';
 import { UserProvider } from '../../user/user';
 import {Device} from '@ionic-native/device';
 /*
@@ -21,6 +21,7 @@ export class GeneralProvider {
   private dontShowServerDate = false;
   private serverTime: string;
   private error: any;
+  private options = {    headers: new HttpHeaders({ 'Content-Type': 'application/json' })  };
 
 
   constructor(private device : Device,private http: HttpClient,public events: Events, public settingsProvider: SettingsProvider,
@@ -47,7 +48,7 @@ export class GeneralProvider {
       if (this.testingEnvironment && this.dontShowServerDate) {
         resolve(Date.now);
       } else {
-        this.http.post('https://francisgerman.club/api/Utils/Incremental', '').subscribe(time => {
+        this.http.post(API_URL + 'api/Utils/Incremental', '').subscribe(time => {
           resolve(Number(time));
         }, error => {
           reject(error);
@@ -59,13 +60,14 @@ export class GeneralProvider {
   logErrors(error) {
     let err = [];
     err.push(error);
-    const body = {
-      Errores: err
-    }
-    const options = {
-      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-    };
-    return this.http.post('https://francisgerman.club/api/Utils/ErrorLog', body, options).toPromise();
+      const body = {
+        Errores: err
+      }
+      const options = {
+        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+      };
+    return this.http.post(API_URL + 'api/Utils/ErrorLog', body, options).toPromise();
+    
   }
 
   sendErrorViaEmail(error) {
@@ -82,7 +84,7 @@ export class GeneralProvider {
       const options = {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };
-      return this.http.post('https://francisgerman.club/api/Messaging/Email', body, options).toPromise();
+      return this.http.post(API_URL + 'api/Messaging/Email', body, options).toPromise();
     }
     else {
       return false;
@@ -99,13 +101,39 @@ export class GeneralProvider {
         resolve(moment())
       });
     } else {
-      const url = 'https://francisgerman.club/api/Utils/Date';
+      const url = API_URL + 'api/Utils/Date';
       const options = {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };
       return this.http.get(url, options).toPromise();
     }
   }
+
+  generateTokenAutentication() {
+    return new Promise<string>((resolve, reject) => {
+      let isExpired = true;
+      if (JWT && JWT.Expires)
+        isExpired = moment(JWT.DateExpires).diff(moment(), 'seconds') <= 10
+
+      if (isExpired) {
+        const url = API_URL + 'api/Login/Authenticate';
+        const body = API_SUPER_USER;
+        this.http.post<any>(url, body, this.options).subscribe(res => {
+          JWT.Token = res.Token;
+          JWT.Expires = res.MinutesExpires;
+          JWT.DateExpires = moment(res.DateExpires, 'YYYY/MM/DD HH:mm:ss').toDate();
+          return resolve(JWT.Token)
+        }, error => {
+          if (error.Status == 200)
+            return resolve(error);
+          return reject(error);
+        });
+      } else {
+        return resolve(JWT.Token);
+      }
+    });
+  }
+
 
   sendCodeNumber(phoneNumber,email) {
     return new Promise((resolve, reject) => {
@@ -124,7 +152,7 @@ export class GeneralProvider {
       });
     });
   }
-  2
+  
 
 
 

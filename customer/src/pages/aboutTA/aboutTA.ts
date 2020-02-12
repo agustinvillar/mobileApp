@@ -2,18 +2,15 @@ import { Component } from '@angular/core';
 import { NavController, NavParams, Events } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { MapPage } from '../map/map';
-import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
 
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
-import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 
 declare var google: any;
 import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
-declare let swal: any;
 
 
 /*
@@ -56,10 +53,9 @@ export class AboutTAPage {
   storeChecks() {
     this.generalProvider.getServerTime().then(time => {
       this.checkIfItsEditing(this.store);
-      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes, time);
-      if (this.store.secondShift) {
-        this.isOpen = this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses, time);
-      }
+      let result = this.commonCodeProvider.storeIsOpen(this.store, time);
+      this.isOpen = result.status!=false;
+      this.openText = result.text;
     });
   }
 
@@ -67,19 +63,6 @@ export class AboutTAPage {
     this.initializeMap();
   }
 
-  storeIsOpen(open, close, time) {
-    if (this.store.open24Hours) {
-      this.isOpen = true;
-      this.openText = "24 horas";
-    } else {
-      if (this.store.secondShift) {
-        this.openText = this.store.open + "h a " + this.store.closes + "h y de " + this.store.secondOpen + "h a " + this.store.secondCloses + "h";
-      } else {
-        this.openText = this.store.open + "h a " + this.store.closes + "h";
-      }
-    }
-    return this.commonCodeProvider.storeIsOpen(open, close, this.store, time);
-  }
   checkIfItsEditing(store) {
     if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto)  || !store.inProduction || store.isBlocked) {
       Swal({

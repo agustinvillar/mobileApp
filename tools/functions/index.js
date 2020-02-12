@@ -175,6 +175,7 @@ exports.newSubscriberNotification = functions.firestore.document('pushNotificati
     });
   })
 });
+
 exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(function (event) {
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();
@@ -528,7 +529,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     }
 
     const mailOptions = {
-      from: `${APP_NAME} <noreply@firebase.com>`,
+      from: `${APP_NAME} <noreply@menoo.com.uy>`,
       to: email,
     };
     var footerText = "Éste correo es autogenerado, por favor no responder. Por cualquier consulta, comuníquese a info@menoo.com.uy";
@@ -543,3 +544,22 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   }
   return null;
 });
+
+exports.sendResetPasswordMail = functions.firestore.document('resetPassowrd/{resetPasswordId}').onCreate(function (event) {  
+  // Grab the current value of what was written to the Realtime Database
+  const original = event.data.data();
+  const email = original.email; // The email of the user.
+  const body;
+  const mailOptions = {
+    from: `${APP_NAME} <noreply@menoo.com.uy>`,
+    to: email,
+  };
+
+  body += `</table></div></td> </tr><tr> <td align="center" bgcolor=${color} style="padding: 24px;"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"> <p style="margin: 0;">${footerText}</p> </td> </tr> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"><p style="margin: 0;">${line1}<br>${line2}<br>${line3}</p></td> </tr> </table> </td> </tr> </table></body>`;
+  mailOptions.subject = 'Reestablecer tu contraseña';
+  mailOptions.html = body;
+
+  return mailTransport.sendMail(mailOptions);
+
+});
+
