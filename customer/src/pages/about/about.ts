@@ -133,6 +133,7 @@ export class AboutPage {
     
     this.cart = this.cartProvider.get();
     this.storeChecks();
+    this.storeProvider.storesSubject.unsubscribe();
   }
 
   applyNavigation() {

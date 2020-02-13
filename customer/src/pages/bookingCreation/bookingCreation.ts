@@ -118,6 +118,9 @@ export class BookingCreationPage {
       this.nav.push(HomePage);
     }
   }
+  ionViewDidLeave(){
+    this.storeProvider.storesSubject.unsubscribe();
+  }
 
   openCalendar() {
     let loading = this.loadingCtrl.create({

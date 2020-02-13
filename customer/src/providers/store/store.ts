@@ -23,10 +23,8 @@ export class StoreProvider {
   stores: Array<Store>;
   testingEnvironment: boolean;
   firstLoad:boolean = true;
-  storesSubject: BehaviorSubject<Array<Store>> = new BehaviorSubject<Array<Store>>([]);
-
+  storesSubject: BehaviorSubject<Array<Store>>;
   private storesSubscription: Subscription;
-  public storesSubject: BehaviorSubject<Array<Store>>;
 
   constructor(public afs: AngularFirestore, private events: Events,
     public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
@@ -50,10 +48,6 @@ export class StoreProvider {
         return { id, ...data };
       });
     });
-  }
-
-  setCurrentStore(store: Store) {
-    this.currentStore = store;
   }
 
   filterStores(stores) {

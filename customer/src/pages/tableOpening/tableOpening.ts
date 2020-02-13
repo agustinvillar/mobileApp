@@ -96,6 +96,10 @@ export class TableOpeningPage {
     });
   }
 
+  ionViewDidLeave(){
+    this.storeProvider.storesSubject.unsubscribe();
+  }
+
   updateTables() {
     this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
   }
