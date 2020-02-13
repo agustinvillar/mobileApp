@@ -64,11 +64,7 @@ export class SelectBookingPage {
           prevDebt = customer.bookingDebt.length;
         }
         this.filterDeteledBookings();
-        this.bookings.sort(function(a, b) {
-          if (a.bookingDate > b.bookingDate) { return 1 }
-          if (a.bookingDate < b.bookingDate) { return -1 }
-          return 0;
-        });
+       
         for (let i = 0; i < this.bookings.length; i++) {
           let distanceCalulated = this.distance(this.user.lat, this.user.long, this.bookings[i].store.lat, this.bookings[i].store.long);
           this.bookings[i].store.distanceFromUser = Number(this.financial(distanceCalulated));

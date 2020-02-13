@@ -31,7 +31,7 @@ export class BookingProvider {
     this.userId = userId;
 
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
-      ref => ref.where('userId', '==', this.userId).orderBy('bookingDate', 'asc'));
+      ref => ref.where('userId', '==', this.userId).orderBy('bookingState','desc').orderBy('bookingDate', 'asc'));
 
   }
 
