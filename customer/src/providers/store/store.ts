@@ -10,7 +10,6 @@ import moment from 'moment';
 import { DaySchedule } from '../../models/daySchedule';
 import { BehaviorSubject, Subscription } from 'rxjs';
 
-
 /*
  Generated class for the StoreProvider provider.
 
@@ -23,9 +22,9 @@ export class StoreProvider {
   currentStore: Store;
   stores: Array<Store>;
   testingEnvironment: boolean;
-
+  firstLoad:boolean = true;
+  storesSubject: BehaviorSubject<Array<Store>>;
   private storesSubscription: Subscription;
-  public storesSubject: BehaviorSubject<Array<Store>>;
 
   constructor(public afs: AngularFirestore, private events: Events,
     public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
@@ -51,10 +50,6 @@ export class StoreProvider {
     });
   }
 
-  setCurrentStore(store: Store) {
-    this.currentStore = store;
-  }
-
   filterStores(stores) {
     if (this.testingEnvironment) {
       this.stores = stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.testingResto);
@@ -62,11 +57,13 @@ export class StoreProvider {
       this.stores = stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && !s.testingResto);
     }
   }
-
+  
   getStoresFromMemory() {
     return this.stores;
   }
-
+  setCurrentStore(store: Store) {
+    this.currentStore = store;
+  }
   getFreeTables(store: Store) {
     let tables = [];
     for (let i = 0; i < store.tables.length; i++) {
