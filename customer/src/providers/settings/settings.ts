@@ -15,7 +15,8 @@ import firebase from 'firebase';
 @Injectable()
 export class SettingsProvider {
   private serverstatus: boolean;
-  private testingEnvironment: boolean;
+  private numbers:Array<number>;
+  private testingEnvironment: boolean = true;
 
   constructor(public afs: AngularFirestore, public events: Events) {
   }
