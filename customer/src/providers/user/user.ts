@@ -83,6 +83,7 @@ export class UserProvider {
           observer.next();
         });
       }).catch(e => {
+        this.storage.remove('token');
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.currentUser.email,
