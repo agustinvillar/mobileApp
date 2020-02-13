@@ -6,22 +6,16 @@ import { CartProvider } from "../../providers/cart/cart";
 import { Cart } from "../../models/cart";
 import { CartPage } from "../cart/cart";
 import { TableOpening } from "../../models/tableOpening";
-import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import Swal from 'sweetalert2'
-declare let swal: any;
 import moment from 'moment';
 import { Table } from '../../models/table';
 import { UserProvider } from '../../providers/user/user';
 import { HomePage } from '../home/home';
-import firebase from 'firebase';
-import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
-import { Calendar } from 'ionic-native';
 import { LogProvider } from '../../providers/log/log';
-import { timeout } from 'rxjs/operators';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 
@@ -58,10 +52,10 @@ export class TableOpeningPage {
   testingEnvironment: boolean;
   distanceFromUser: any;
 
-  constructor(public afs: AngularFirestore, public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController, public tableProvider: TableProvider,
-    public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider
-    , public commonCodeProvider: CommonCodeProvider, public events: Events, public bookingProvider: BookingProvider,
-    public logProvider: LogProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
+  constructor(public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
+    public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider,
+    public commonCodeProvider: CommonCodeProvider, public events: Events,
+    public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     public menuCtrl: MenuController, public platform: Platform) {
 
     this.userId = tableProvider.getUserId();
@@ -91,12 +85,19 @@ export class TableOpeningPage {
       }];
     this.loadChecks();
 
-    this.events.subscribe("restoUpdate", (res) => {
-      if (res.id == this.store) {
-        this.store = res;
+    this.storeProvider.storesSubject.subscribe(res=>{
+      let restoExist = res.find(sto =>{
+        return sto.id == this.store.id;
+      })
+      if(restoExist && !restoExist.isEditing){
+        this.store = restoExist; 
         this.loadChecks();
       }
     });
+  }
+
+  ionViewWillLeave(){
+    this.storeProvider.storesSubject.unsubscribe();
   }
 
   updateTables() {
@@ -110,10 +111,6 @@ export class TableOpeningPage {
     this.menuCtrl.enable(false);
   }
 
-  ionViewWillLeave() {
-    this.events.unsubscribe("restoUpdate");
-  }
-
   loadChecks() {
     this.checkIfItsEditing(this.store);
     this.generalProvider.getServerTime().then(time => {
@@ -122,8 +119,8 @@ export class TableOpeningPage {
       this.myDate = currentTime;
       this.openTableClicked = false;
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = this.isOpen = result!=false;
-      this.openText = this.isOpen?result.toString():"";
+      this.isOpen = this.isOpen = result.status!=false;
+      this.openText = result.text;
       this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
       this.tableOpenClicked = false;
       if (this.isOpen == false) {

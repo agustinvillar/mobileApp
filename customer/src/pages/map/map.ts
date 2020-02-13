@@ -4,7 +4,6 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { AboutPage } from "../about/about";
 declare var google: any;
 import Swal from 'sweetalert2'
-declare let swal: any;
 /*
  Generated class for the LoginPage page.
 

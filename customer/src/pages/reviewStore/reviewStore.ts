@@ -9,7 +9,6 @@ import moment from 'moment';
 import Swal from 'sweetalert2'
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Geolocation } from '@ionic-native/geolocation';
-declare let swal: any;
 
 /*
  Generated class for the LoginPage page.

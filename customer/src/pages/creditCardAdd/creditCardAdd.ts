@@ -7,13 +7,7 @@ import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { PaymentProvider } from '../../providers/payment/payment';
-import { BrMaskerIonicServices3 } from 'brmasker-ionic-3';
-import { TableProvider } from '../../providers/table/table';
-import { UserProvider } from '../../providers/user/user';
 import { HomePage } from '../home/home';
-import { LogProvider } from '../../providers/log/log';
-import { GeneralProvider } from '../../providers/API/general/general';
 declare var Mercadopago: any;
 
 
@@ -46,11 +40,9 @@ export class CreditCardAddPage {
   docType: any;
   docNumber: string;
 
-  constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
-    public tableProvider: TableProvider, public formBuilder: FormBuilder,
-    public brMasker: BrMaskerIonicServices3, public alertCtrl: AlertController, public http: HttpClient,
-    public payment: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider,
-    public generalProvider: GeneralProvider) {
+  constructor(public nav: NavController, public navParasm: NavParams,
+    public formBuilder: FormBuilder, public alertCtrl: AlertController, public http: HttpClient,
+    public loadingCtrl: LoadingController) {
 
     this.tableOpening = this.navParasm.get('tableOpening');
     this.store = this.navParasm.get('store');

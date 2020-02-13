@@ -2,18 +2,16 @@ import { Component } from '@angular/core';
 import { NavController, NavParams, Events } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { MapPage } from '../map/map';
-import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
 
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
-import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 
 declare var google: any;
 import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
-declare let swal: any;
+import { StoreProvider } from '../../providers/store/store';
 
 
 /*
@@ -32,42 +30,45 @@ export class AboutTAPage {
   isOpen: boolean = true;
   openText: string;
   public map: any;
-  testingEnvironment:boolean;
+  testingEnvironment: boolean;
 
   constructor(public nav: NavController, public navParams: NavParams,
     public commonCodeProvider: CommonCodeProvider, private events: Events,
-    public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider) {
+    public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider, public storeProvider: StoreProvider) {
     this.store = this.navParams.get('store');
-    this.events.subscribe("restoUpdate", (res) => {
-      if (res.id == this.store) {
-        this.store = res;
+    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
+    this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
+        return sto.id == this.store.id;
+      })
+      if (restoExist && !restoExist.isEditing) {
+        this.store = restoExist;
         this.storeChecks();
       }
     });
     this.storeChecks();
-    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
-    // this.initializeMap();
-  }
 
-  ionViewWillLeave() {
-    this.events.unsubscribe("restoUpdate");
+    // this.initializeMap();
   }
 
   storeChecks() {
     this.generalProvider.getServerTime().then(time => {
       this.checkIfItsEditing(this.store);
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = this.isOpen = result!=false;
-      this.openText = this.isOpen?result.toString():"";
+      this.isOpen = result.status != false;
+      this.openText = result.text;
     });
   }
 
   ionViewDidLoad() {
     this.initializeMap();
   }
+  ionViewWillLeave() {
+    this.storeProvider.storesSubject.unsubscribe();
+  }
 
   checkIfItsEditing(store) {
-    if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto)  || !store.inProduction || store.isBlocked) {
+    if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto) || !store.inProduction || store.isBlocked) {
       Swal({
         type: 'error',
         title: 'El restaurante esta en mantenimiento lo sentimos',
@@ -75,7 +76,7 @@ export class AboutTAPage {
         confirmButtonColor: '#4abdac',
         confirmButtonText: 'Ok',
       });
-        this.nav.push(HomePage);
+      this.nav.push(HomePage);
     }
   }
 
