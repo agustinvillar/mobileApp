@@ -319,7 +319,6 @@ export class HomePage {
     this.generalProvider.getServerTime().then(() => {
       if (this.getIfOpen(store) || this.navigation != 1) {
         if (this.storeType == 'resto') {
-          console.log("PushingAboutPage");
           this.nav.push(AboutPage, { store: store, user: this.user });
         }
         else {
