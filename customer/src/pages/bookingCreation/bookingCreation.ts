@@ -61,11 +61,13 @@ export class BookingCreationPage {
     public settingsProvider: SettingsProvider, public userProvider: UserProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
 
     this.store = this.navParams.get('store');
-    console.log("the store is", this.store);
-    this.events.subscribe("restoUpdate", (res) => {
-      console.log("the store is", res);
-      if (res.id == this.store) {
-        this.store = res;
+    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
+    this.storeProvider.storesSubject.subscribe(res=>{
+      let restoExist = res.find(sto =>{
+        return sto.id == this.store.id;
+      })
+      if(restoExist && !restoExist.isEditing){
+        this.store = restoExist; 
         this.storeChecks();
       }
     });
@@ -76,8 +78,6 @@ export class BookingCreationPage {
     /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
         this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
-    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
-
     let _daysConfig: DayConfig[] = [];
     this.generalProvider.getServerTime().then(time => {
       let today = moment(time, 'YYYY-MM-DD HH:mm');
@@ -89,11 +89,6 @@ export class BookingCreationPage {
       this.storeChecks();
     });
   }
-
-  ionViewWillLeave() {
-    this.events.unsubscribe("restoUpdate");
-  }
-
   storeChecks() {
     this.checkIfItsEditing(this.store);
     this.generalProvider.getServerTime().then(time => {
@@ -122,6 +117,9 @@ export class BookingCreationPage {
       });
       this.nav.push(HomePage);
     }
+  }
+  ionViewWillLeave(){
+    this.storeProvider.storesSubject.unsubscribe();
   }
 
   openCalendar() {
