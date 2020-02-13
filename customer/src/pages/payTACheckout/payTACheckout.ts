@@ -1,7 +1,7 @@
 import { TokenizeCardPage } from './../tokenizeCard/tokenizeCard';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, ModalController } from 'ionic-angular';
+import { NavController, AlertController, NavParams, ModalController, ViewController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
@@ -20,6 +20,7 @@ import * as Enums from '../../providers/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { PayPage } from '../pay/pay';
+import { SendCodePhonePage } from '../verificate-number-phone/verificate-number-phone';
 import { LogProvider } from '../../providers/log/log';
 import swal from 'sweetalert2';
 

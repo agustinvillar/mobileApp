@@ -43,12 +43,12 @@ export class UserProvider {
   users: Observable<User[]>;
   user: User;
 
-  constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
+  constructor(public afAuth: AngularFireAuth,private http : HttpClient  , public afs: AngularFirestore, public cartProvider: CartProvider,
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider, private http : HttpClient) {
+    public logProvider: LogProvider, public generalProvider: GeneralProvider) {
       
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
@@ -425,7 +425,23 @@ export class UserProvider {
       bookingDebt: data,
     });
   }
-
+  verificateNumber(phoneNumber: string, code: string) {
+    return new Promise((resolve, reject) => {
+      let userifo = this.currentUser;
+      
+      this.http.post('https://francisgerman.club/api/Login/ValidatePhoneCode', {
+        Phone: phoneNumber,
+        Code: code,
+        Email : userifo.email
+      }, { headers: new HttpHeaders().append('content-type', 'application/json') }).subscribe(() => {
+        return resolve();
+      }, (error) => {
+        if (error.status == 200)
+          return resolve();
+        return reject(error);
+      });
+    })
+  }
   verifyEmailDotNet() {
     const url = API_URL + 'api/Login/VerifyEmail';
     const body = { Email: this.currentUser.email };

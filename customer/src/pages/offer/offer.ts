@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AlertController,ViewController,NavParams, MenuController, Platform, NavController } from 'ionic-angular';
+import { AlertController,ViewController,NavParams, MenuController, Platform, NavController, ModalController } from 'ionic-angular';
 import { User } from "../../models/user";
 import { OfferCupon } from "../../models/offerCupon";
 import { UserProvider } from "../../providers/user/user";
@@ -26,7 +26,7 @@ export class OfferPage {
   fromCheckout:boolean = false;
   selectedCupon : OfferCupon;
 
-  constructor(public userProvider: UserProvider,
+  constructor(public userProvider: UserProvider, public modalCtrl : ModalController,
     public offerCuponProvider: OfferCuponProvider, private alertController: AlertController,public viewCtrl: ViewController,
     public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public nav: NavController) {
     offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
@@ -45,6 +45,7 @@ export class OfferPage {
     this.viewCtrl.dismiss();
   }
   addCupon() {
+   
     this.platform.registerBackButtonAction(() =>{
       prompt.dismiss();
     })

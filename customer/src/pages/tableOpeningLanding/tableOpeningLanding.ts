@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, LoadingController, MenuController, Platform } from 'ionic-angular';
+import { NavController, NavParams, Events, LoadingController, MenuController, Platform, ModalController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CartPage } from "../cart/cart";
 import { CategoriesPage } from "../categories/categories";
@@ -23,6 +23,7 @@ import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { OrdersPage } from '../orders/orders';
 import * as Enums from '../../providers/enums';
+import { SendCodePhonePage } from '../verificate-number-phone/verificate-number-phone';
 
 
 /*
@@ -57,10 +58,10 @@ export class TableOpeningLandingPage {
     public tableProvider: TableProvider, public events: Events,
     public storeProvider: StoreProvider, public toastCtrl: ToastController,
     public logProvider:LogProvider, public loadingCtrl: LoadingController, public menuCtrl: MenuController,
-    public platform: Platform, public generalProvider: GeneralProvider) {
+    public platform: Platform, public generalProvider: GeneralProvider, private modalCtrl : ModalController) {
 
 
-      this.menuCtrl.enable(false);
+    this.menuCtrl.enable(false);
     this.tableOpened = this.navParasm.get('tableOpening');
     this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
     ;
@@ -68,7 +69,7 @@ export class TableOpeningLandingPage {
     this.user.hasTableOpened = true;
     this.host = false;
     userProvider.update(this.user);
-    if(!this.loading){
+    if (!this.loading) {
       this.loading = this.loadingCtrl.create({
         content: 'Cargando Mesa...'
       });
@@ -85,13 +86,13 @@ export class TableOpeningLandingPage {
     } else {
       this.nav.push(HomePage);
     }
-    let subs=this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe( st => {
+    let subs = this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe(st => {
       subs.unsubscribe();
       this.store = st;
     })
   }
-  ionViewWillEnter(){
-    this.platform.registerBackButtonAction(() =>{
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
 
     })
     this.menuCtrl.enable(false);
@@ -132,9 +133,9 @@ export class TableOpeningLandingPage {
   mozo() {
     this.tableProvider.askForWaiter(this.tableOpeningFamily);
     this.storeProvider.updateTableNotification(this.store, this.tableOpeningFamily.tableNumberId);
-    this.platform.registerBackButtonAction(() =>{
-      Swal.close(() =>{
-        this.platform.registerBackButtonAction(() => {})
+    this.platform.registerBackButtonAction(() => {
+      Swal.close(() => {
+        this.platform.registerBackButtonAction(() => { })
       })
     })
     Swal({
@@ -168,6 +169,7 @@ export class TableOpeningLandingPage {
   }
 
   closeTable() {
+
     this.countNotServed = 0;
     this.countTotalOrders = 0;
     if (this.store == undefined || this.store == null) {
@@ -240,9 +242,9 @@ export class TableOpeningLandingPage {
   }
 
   presentCloseTableQuestionSwal() {
-    this.platform.registerBackButtonAction(() =>{
-      Swal.close(() =>{
-        this.platform.registerBackButtonAction(() =>{})
+    this.platform.registerBackButtonAction(() => {
+      Swal.close(() => {
+        this.platform.registerBackButtonAction(() => { })
       })
     })
     Swal({
@@ -259,6 +261,11 @@ export class TableOpeningLandingPage {
     }).then((result) => {
       if (result.value) {
         this.cancelPendingOrders();
+            let userv = this.userProvider.getCurrentUser();
+              if (userv.phoneVerified != true || userv.phoneVerified == null) {
+                let modal = this.modalCtrl.create(SendCodePhonePage, null, { enableBackdropDismiss: false, showBackdrop: true });
+                modal.present();
+              }
         this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
       }
     });
@@ -327,23 +334,23 @@ export class TableOpeningLandingPage {
         this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })
       })
       .catch((err) => {
-        this.generalProvider.getServerIncremental().then(time =>{
+        this.generalProvider.getServerIncremental().then(time => {
           let errors = {
             error: err,
             date: time,
-            userId:this.user.email,
-            page:"TableOpeningLandingPage",
-            function:"closeTableWithoutOrders L325",
-            module:"mobileApp"
+            userId: this.user.email,
+            page: "TableOpeningLandingPage",
+            function: "closeTableWithoutOrders L325",
+            module: "mobileApp"
           }
           this.logProvider.addError(
             errors
           )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
+          this.generalProvider.logErrors(errors).then(res => {
+            return true;
           });
+          this.generalProvider.sendErrorViaEmail(errors);
+        });
       });
   }
 }

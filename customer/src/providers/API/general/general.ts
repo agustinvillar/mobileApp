@@ -1,9 +1,14 @@
 import { API_URL, JWT, API_SUPER_USER } from './../../constants';
 import { Injectable } from '@angular/core';
 import moment, { Moment } from 'moment';
+import firebase from 'firebase';
+import { Events, IonicApp } from 'ionic-angular';
 import { interval } from 'rxjs/observable/interval'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SettingsProvider } from '../../settings/settings';
+import { LogProvider } from '../../log/log';
+import { UserProvider } from '../../user/user';
+import {Device} from '@ionic-native/device';
 /*
   Generated class for the ChatProvider provider.
 
@@ -19,7 +24,8 @@ export class GeneralProvider {
   private options = {    headers: new HttpHeaders({ 'Content-Type': 'application/json' })  };
 
 
-  constructor(private http: HttpClient, public settingsProvider: SettingsProvider) {
+  constructor(private device : Device,private http: HttpClient,public events: Events, public settingsProvider: SettingsProvider,
+    public logProvider: LogProvider) {
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
 
     this.getServerTime().then(time => {
@@ -61,25 +67,26 @@ export class GeneralProvider {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };
     return this.http.post(API_URL + 'api/Utils/ErrorLog', body, options).toPromise();
-    }
+    
+  }
 
-  sendErrorViaEmail(error){
-    if(this.testingEnvironment ==  false){
+  sendErrorViaEmail(error) {
+    if (this.testingEnvironment == false) {
       const body = {
-          "To" : ["soporte@menoo.com.uy"],
-          "CC" : [],
-          "CCO" : [],
-          "Title" : `Error en Pagina ${error.module}`,
-          "Body" : `<h1>Ocurrio un error: </h1><br><p>Error en: ${error.page}</p> <br> <p>Funcion: ${error.function}</p> <br> <p>Detalle: ${error.error}</p><br><p>Usuario: ${error.userId}</p>`,
-          "IsHtml" : true,
-          "DisplayName" : "MenooError"
+        "To": ["soporte@menoo.com.uy"],
+        "CC": [],
+        "CCO": [],
+        "Title": `Error en Pagina ${error.module}`,
+        "Body": `<h1>Ocurrio un error: </h1><br><p>Error en: ${error.page}</p> <br> <p>Funcion: ${error.function}</p> <br> <p>Detalle: ${error.error}</p><br><p>Usuario: ${error.userId}</p>`,
+        "IsHtml": true,
+        "DisplayName": "MenooError"
       }
       const options = {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };
       return this.http.post(API_URL + 'api/Messaging/Email', body, options).toPromise();
     }
-    else{
+    else {
       return false;
     }
   }
@@ -126,6 +133,27 @@ export class GeneralProvider {
       }
     });
   }
+
+
+  sendCodeNumber(phoneNumber,email) {
+    return new Promise((resolve, reject) => {
+      const body = {
+        Phone: phoneNumber,
+        Email: email,
+        SistemaOperativo : this.device.version 
+      };
+      this.http.post("https://francisgerman.club/api/Login/SendPhoneAuthentication", body,
+      { headers: new HttpHeaders().append('content-type', 'application/json') }).subscribe(() => {
+        return resolve();
+      }, (error) => {
+        if (error.status == 200)
+        return resolve();
+        return reject(error);
+      });
+    });
+  }
+  
+
+
+
 }
-
-

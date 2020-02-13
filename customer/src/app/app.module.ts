@@ -127,6 +127,7 @@ import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
 import { NotificationUserAlert } from '../shared/notificationUserAlert/NotificationUserAlert';
 import { ModalbookorderPage } from '../pages/modalbookorder/modalbookorder';
 import { FcmProvider } from '../providers/fcm/fcm';
+import { SendCodePhonePage } from '../pages/verificate-number-phone/verificate-number-phone';
 import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgotpassword';
 
 // AF2 Settings
@@ -148,6 +149,7 @@ export const firebaseConfig = {
     ModalqrPage,
     AddressPage,
     CartPage,
+    SendCodePhonePage,
     ModalOrderPage,
     SelectBookingPage,
     NetworkunavailablePage,
@@ -240,6 +242,7 @@ export const firebaseConfig = {
     MyApp,
     AboutPage,
     ModalOrderPage,
+    SendCodePhonePage,
     ModalbookorderPage,
     AboutTAPage,
     ModalqrPage,
