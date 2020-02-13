@@ -16,6 +16,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { UserProvider } from '../../providers/user/user';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import * as Enums from '../../providers/enums';
+import { Subscription } from 'rxjs';
 
 /*
  Generated class for the LoginPage page.
@@ -53,6 +54,7 @@ export class BookingCreationPage {
   date: string;
   openText: string;
   testingEnvironment: boolean;
+  subscription:Subscription;
 
   constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
     public bookingsProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
@@ -119,7 +121,7 @@ export class BookingCreationPage {
     }
   }
   ionViewWillLeave(){
-    this.storeProvider.storesSubject.unsubscribe();
+    this.subscription.unsubscribe();
   }
 
   openCalendar() {
