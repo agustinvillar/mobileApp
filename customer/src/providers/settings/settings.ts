@@ -17,12 +17,11 @@ import { Constants } from '../../models/constants';
 export class SettingsProvider {
   private serverstatus: boolean;
   private numbers:Array<number>;
-  private testingEnvironment: boolean;
+  private testingEnvironment: boolean = true;
   private bookingTimeLimitFromNow:number;
 
   constructor(public afs: AngularFirestore, public events: Events) {
   }
-
 
 
   getConstantsOnce(){
