@@ -118,7 +118,7 @@ export class BookingCreationPage {
       this.nav.push(HomePage);
     }
   }
-  ionViewDidLeave(){
+  ionViewWillLeave(){
     this.storeProvider.storesSubject.unsubscribe();
   }
 

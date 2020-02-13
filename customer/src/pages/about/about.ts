@@ -133,6 +133,9 @@ export class AboutPage {
     
     this.cart = this.cartProvider.get();
     this.storeChecks();
+  }
+
+  ionViewWillLeave(){
     this.storeProvider.storesSubject.unsubscribe();
   }
 

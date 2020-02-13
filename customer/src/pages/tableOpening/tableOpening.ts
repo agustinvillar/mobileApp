@@ -96,7 +96,7 @@ export class TableOpeningPage {
     });
   }
 
-  ionViewDidLeave(){
+  ionViewWillLeave(){
     this.storeProvider.storesSubject.unsubscribe();
   }
 

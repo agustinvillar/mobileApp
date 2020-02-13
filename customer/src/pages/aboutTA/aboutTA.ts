@@ -63,7 +63,7 @@ export class AboutTAPage {
   ionViewDidLoad() {
     this.initializeMap();
   }
-  ionViewDidLeave() {
+  ionViewWillLeave() {
     this.storeProvider.storesSubject.unsubscribe();
   }
 
