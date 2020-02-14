@@ -64,8 +64,7 @@ export class SelectBookingPage {
     this.user = userProvider.getCurrentUser();
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
-    let bookingsPromise = this.getBookings();
-    this.filterDeteledBookings();
+    let bookingsPromise = this.getBookings();    
     setTimeout(function() {
     }, 2000);
     menuCtrl.enable(true);
@@ -82,8 +81,17 @@ export class SelectBookingPage {
     menu.swipeEnable(true);
   }
 
-  segmentChanged() {
-    console.log(this.bookingType)
+  filterBookings() {
+    this.generalProvider.getServerTime().then(time => {
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      this.filteredBookings = this.bookings.filter(booking => {
+        let momentDate = moment(booking.bookingDate, 'YYYY-MM-DD HH:mm');
+        if (this.bookingType == 'pasadas')
+          return now.diff(momentDate) > 0;
+        else 
+          return now.diff(momentDate) < 0;
+      });
+    });
   }
 
   async getBookings(): Promise<void> {
@@ -95,6 +103,7 @@ export class SelectBookingPage {
           prevDebt = customer.bookingDebt.length;
         }
         this.filterDeteledBookings();
+        this.filterBookings();
        
         for (let i = 0; i < this.bookings.length; i++) {
           let distanceCalulated = this.distance(this.user.lat, this.user.long, this.bookings[i].store.lat, this.bookings[i].store.long);
@@ -142,11 +151,16 @@ export class SelectBookingPage {
   }
 
   filterDeteledBookings() {
+    this.loader = this.loadingCtrl.create({
+      content: 'Cargando reservas...',
+    });
+    this.loader.present();
     if (this.bookings != null) {
       this.bookings = this.bookings.filter((book) => {
         return book.bookingState != "eliminada";
       });
     }
+    this.loader.dismiss();
   }
 
   confirmBookingOrStay(store, booking) {

@@ -8,7 +8,7 @@
 </ion-header>
 
 <ion-content>
-  <ion-segment [(ngModel)]="bookingType" (ionChange)="segmentChanged($event)" color="primary">
+  <ion-segment [(ngModel)]="bookingType" (ionChange)="filterBookings($event)" color="primary">
     <ion-segment-button value="pasadas">
       <ion-label>pasadas</ion-label>
     </ion-segment-button>
@@ -22,7 +22,7 @@
       <p>Aquí podés ver y gestionar tus reservas {{ bookingType }}.</p>
     </div>
 
-    <div *ngIf="bookings?.length == 0" style="height: 100%">
+    <div *ngIf="filteredBookings?.length == 0" style="height: 100%">
       <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
         <div class=logo-back>
           <img class="center" src="./assets/img/NotFoundImage.png" style="margin-bottom: -30%; margin-top: 20%;height: 180px;" width="200" height="200" alt="">
@@ -35,10 +35,10 @@
       </ion-row>
     </div>  
 
-    <div *ngIf="bookings?.length !== 0">
+    <div *ngIf="filteredBookings?.length !== 0">
       <div>
         <ion-list no-lines class="cards-container">
-          <ion-card *ngFor="let booking of bookings">
+          <ion-card *ngFor="let booking of filteredBookings">
             <ion-card-header 
               *ngIf="booking.bookingState == 'cancelada'"
               text-center
