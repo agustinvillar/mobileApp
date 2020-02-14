@@ -61,6 +61,9 @@ export class NotificationUserAlert {
     Swal({
       title: 'ATENCIÓN',
       type: type,
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      allowEnterKey: false,
       html: notification.msg + '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customButtonSwalNot">' + confirmButton.btnLabel + 
       '</button>' + '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Volver' + '</button>',
       showCancelButton: false,
