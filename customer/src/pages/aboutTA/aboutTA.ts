@@ -12,6 +12,7 @@ import { HomePage } from '../home/home';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { StoreProvider } from '../../providers/store/store';
+import { Subscription } from 'rxjs';
 
 
 /*
@@ -31,6 +32,7 @@ export class AboutTAPage {
   openText: string;
   public map: any;
   testingEnvironment: boolean;
+  subscription:Subscription;
 
   constructor(public nav: NavController, public navParams: NavParams,
     public commonCodeProvider: CommonCodeProvider, private events: Events,
@@ -63,8 +65,8 @@ export class AboutTAPage {
   ionViewDidLoad() {
     this.initializeMap();
   }
-  ionViewWillLeave() {
-    this.storeProvider.storesSubject.unsubscribe();
+  ionViewWillLeave(){
+    this.subscription.unsubscribe();
   }
 
   checkIfItsEditing(store) {
