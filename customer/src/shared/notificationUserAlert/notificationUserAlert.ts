@@ -65,12 +65,7 @@ export class NotificationUserAlert {
       '</button>' + '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Volver' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
-    // }).then(e => {
-    //   Swal.close();
-    //   this.removeNotification(notification).then(() => {
-    //     if (e.value) { confirmButton.btnAction(); }
-    //   });
-    });  
+    });
     let btn1 = document.getElementById("btnGiveOptionsAccept");
     btn1.addEventListener("click", e =>{
       Swal.close();
@@ -80,6 +75,7 @@ export class NotificationUserAlert {
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", e =>{
+      this.removeNotification(notification);
       Swal.close();
     })
   }
