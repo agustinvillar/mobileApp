@@ -524,17 +524,15 @@ ion-slides[pager] {
 html {
   font-size: 10px; // base font size
 }
-ion-grid {    
-  height: 100%;
-  padding: 0 6.25vw 2.024vh 6.25vw !important;  /* 12px 20px (320x593) */
-  
-  .label {
-    color: map-get($colors, black) !important;
-  }
-}  
 ion-navbar {
-  height: 7.42vh !important; /* 44px (320x593) */
+  height: 7.42vh !important; /* 44px (325x593) */
   min-height: 7.42vh !important;
+  padding: 1.2vw 1.2vw 1.2vw 0 !important; /* 4px (325x593) */
+
+  .bar-button {
+    margin: 0 1.85vw 0 0; /* 6px (325x593) */
+    padding: 0 0.6vw 0 0; /* 2px (325x593) */
+  }
 }
 ion-title { 
   position: absolute;
@@ -544,6 +542,14 @@ ion-title {
   height: 100%;
   text-align: center;
 }
+ion-grid {    
+  height: 100%;
+  padding: 0 6.15vw 2.024vh 6.15vw !important;  /* 12px 20px (325x593) */
+  
+  .label {
+    color: map-get($colors, black) !important;
+  }
+}  
 .toolbar-background {
   background-color: transparent;
 }
@@ -555,7 +561,7 @@ ion-title {
   z-index: 999;
 }
 .main-title {
-  padding: 0 3.75vw; /* 12px (320x593) */
+  padding: 0 3.75vw; /* 12px (325x593) */
   font-size: 2.6rem;
   font-weight: 1000;
 }
@@ -570,17 +576,17 @@ ion-title {
   box-shadow: none;
 }
 .button-icon {
-  margin-right: 2.5vw; /* 8px (320x593) */
+  margin-right: 2.5vw; /* 8px (325x593) */
 }
 
 .text-input {
-  padding: 1.35vh 2.5vw; /* 8px 8px (320x593) */
+  padding: 1.35vh 2.5vw; /* 8px 8px (325x593) */
   border-radius: 12px;
   background: map-get($colors, secondary);
 }
 .error-msg{
   margin: 0;
-  padding-left: 5vw; /* 16px (320x593) */
+  padding-left: 5vw; /* 16px (325x593) */
   font-size : 1.2rem;
   color:grey;
 }
@@ -601,7 +607,7 @@ ion-title {
   font-size: 1.2rem;
 }
 .card-content{
-  padding: 2vh 1vw; /* 12px 3.2px (320x593) */
+  padding: 2vh 1vw; /* 12px 3.2px (325x593) */
 }
 .card-title {
   font-size: 1.6rem !important;
