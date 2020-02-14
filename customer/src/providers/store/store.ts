@@ -52,9 +52,9 @@ export class StoreProvider {
 
   filterStores(stores) {
     if (this.testingEnvironment) {
-      this.stores = stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.testingResto);
+      this.stores = stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.testingResto && s.daysSchedule && s.daysSchedule.length>=7);
     } else {
-      this.stores = stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && !s.testingResto);
+      this.stores = stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && !s.testingResto && s.daysSchedule && s.daysSchedule.length>=7);
     }
   }
   

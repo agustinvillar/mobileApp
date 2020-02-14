@@ -20,6 +20,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { PhotosmodalPage } from '../photosmodal/photosmodal';
 import { StoreProvider } from '../../providers/store/store';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { Subscription } from 'rxjs';
 declare var google: any;
 
 
@@ -54,6 +55,7 @@ export class AboutPage {
   openText: string;
   navigation: number = 0;
   testingEnvironment:boolean;
+  subscription:Subscription;
 
   public map: any;
 
@@ -67,7 +69,7 @@ export class AboutPage {
       this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
       this.store = this.navParams.get('store');
       this.today = moment(moment.now()).format("DD [de] MMM");
-      this.storeProvider.storesSubject.subscribe(res=>{
+      this.subscription = this.storeProvider.storesSubject.subscribe(res=>{
         let restoExist = res.find(sto =>{
           return sto.id == this.store.id;
         })
@@ -136,7 +138,7 @@ export class AboutPage {
   }
 
   ionViewWillLeave(){
-    this.storeProvider.storesSubject.unsubscribe();
+    this.subscription.unsubscribe();
   }
 
   applyNavigation() {

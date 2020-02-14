@@ -5,6 +5,7 @@ import { settings } from '../../models/settings';
 import { platformstatus } from '../../models/platformstatus';
 import { ShareTableNumber } from '../../models/shareTableNumber';
 import firebase from 'firebase';
+import { Constants } from '../../models/constants';
 
 /*
   Generated class for the SettingsProvider provider.
@@ -17,9 +18,23 @@ export class SettingsProvider {
   private serverstatus: boolean;
   private numbers:Array<number>;
   private testingEnvironment: boolean = true;
+  private bookingTimeLimitFromNow:number;
 
   constructor(public afs: AngularFirestore, public events: Events) {
   }
+
+
+  getConstantsOnce(){
+    return this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res=>{
+      this.bookingTimeLimitFromNow = res.bookingTimeLimitFromNow;
+    });
+  }
+
+  getConstantBookingTimeLimit(){
+    return this.bookingTimeLimitFromNow;
+  }
+
+
   serverStatus() {
     this.serverStatus2().subscribe(doc => {
       this.serverstatus = doc.statusMobileApp;
