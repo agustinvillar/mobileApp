@@ -157,6 +157,7 @@ export class MyApp {
       this.isShowing = false;
       this.firstLoad = true;
       this.firstLoadCheck = true;
+      this.settingsProvider.getConstantsOnce();
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
