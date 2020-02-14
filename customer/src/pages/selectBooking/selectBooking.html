@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar color="white">
+  <ion-navbar color="white" hideBackButton>
     <button ion-button menuToggle>
       <img src="../assets/icon/menu_icon.svg">
     </button>    
@@ -8,7 +8,20 @@
 </ion-header>
 
 <ion-content>
+  <ion-segment [(ngModel)]="bookingType" (ionChange)="segmentChanged($event)" color="primary">
+    <ion-segment-button value="pasadas">
+      <ion-label>pasadas</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="futuras">
+      <ion-label>futuras</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
   <ion-grid>
+    <div class="page-text">
+      <p>Aquí podés ver y gestionar tus reservas {{ bookingType }}.</p>
+    </div>
+
     <div *ngIf="bookings?.length == 0" style="height: 100%">
       <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
         <div class=logo-back>
@@ -68,7 +81,7 @@
                 <div class="store-item-no-icon"> {{ booking.guestQuantity }} personas</div>
               </div>
             </ion-item>
-            <ion-item>
+            <div class="card-footer">
               <ion-badge [color]="booking.bookingState">{{ booking.bookingState }}</ion-badge>
   
               <!-- <div>
@@ -81,7 +94,7 @@
                   (click)="confirmBooking(booking.store, booking) || booking.store.distanceFromUser > 1" style="margin-bottom: -10px; width: 100%; height: 3em; margin-left: 0%; margin-top: 5%;">Administrar Reserva</button>
                 </div>
               </div> -->
-            </ion-item>
+            </div>
           </ion-card>
           <!-- <ion-item-options>
             <button *ngIf="booking.bookingState == 'aceptada'" ion-button color="danger" (click)="deleteBooking(booking)">Cancelar</button>

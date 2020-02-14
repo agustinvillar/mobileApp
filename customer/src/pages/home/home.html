@@ -276,9 +276,9 @@
               <!-- <p *ngIf="!store.speciality">{{ store.costPerPersonSign }}</p> -->
             </ion-label>
           </ion-item>
-          <ion-item>
-            <ion-badge *ngIf="!store.canIopen" color="red" >cerrado ahora</ion-badge>
-          </ion-item>
+          <div class="card-footer">
+            <ion-badge *ngIf="!store.canIopen" color="danger" >cerrado ahora</ion-badge>
+          </div>
         </ion-card>
       </div>
     </ion-list>
