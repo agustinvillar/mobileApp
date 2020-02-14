@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, Loading, LoadingController, MenuController } from 'ionic-angular';
+import { NavController, Loading, LoadingController, MenuController, Events, Platform } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
@@ -39,11 +39,28 @@ export class SelectBookingPage {
   tablesOpened: Array<TableOpening>;
   loader: Loading;
   testingEnvironment: boolean;
+  menuOpened: boolean = false;
+  bookingType: string = 'pasadas';
 
-  constructor(public nav: NavController, public bookingsProvider: BookingProvider,
-    public userProvider: UserProvider, public storeProvider: StoreProvider,
+  constructor(public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform,
+    public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
     public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider) {
+    events.subscribe('menu:closed', () => {
+      platform.registerBackButtonAction(() => {
+        this.navCtrl.pop();
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+    events.subscribe('menu:opened', () => {
+      platform.registerBackButtonAction(() => {
+        this.menuCtrl.close();
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+
     this.user = userProvider.getCurrentUser();
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
@@ -51,8 +68,22 @@ export class SelectBookingPage {
     this.filterDeteledBookings();
     setTimeout(function() {
     }, 2000);
-    menuCtrl.enable(false);
+    menuCtrl.enable(true);
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
+  }
+
+  ionViewDidLoad() {
+    this.stores = this.storeProvider.getStoresFromMemory();
+  }
+
+  ionViewDidEnter() {
+    this.menuCtrl.enable(true);
+    let menu = this.menuCtrl.get('myMenu')
+    menu.swipeEnable(true);
+  }
+
+  segmentChanged() {
+    console.log(this.bookingType)
   }
 
   async getBookings(): Promise<void> {
@@ -110,9 +141,6 @@ export class SelectBookingPage {
     customer.bookingDebt.push(bookingDebt);
   }
 
-  ionViewDidLoad() {
-    this.stores = this.storeProvider.getStoresFromMemory();
-  }
   filterDeteledBookings() {
     if (this.bookings != null) {
       this.bookings = this.bookings.filter((book) => {
