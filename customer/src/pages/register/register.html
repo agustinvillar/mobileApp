@@ -12,7 +12,7 @@
     <ion-list no-lines class="register-form" [formGroup]="registerForm">
       <ion-item>
         <ion-label stacked>Nombre</ion-label>
-        <ion-input type="text" formControlName="name" placeholder="Juan" text-center></ion-input>
+        <ion-input type="text" formControlName="name" placeholder="tu nombre" text-center></ion-input>
       </ion-item>
       <p class="error-msg" *ngIf="!isControlOk('name', 'required') && wasTouched('name')">El nombre es requerido</p>
       <p class="error-msg" *ngIf="!isControlOk('name', 'minlength') && wasTouched('name')">Mínimo 5 letras</p>
@@ -22,7 +22,7 @@
       <ion-item>        
         <ion-label stacked>Correo electrónico</ion-label>
         <ion-icon name="eye" slot="end"></ion-icon>
-        <ion-input type="email" formControlName="email" placeholder="juan@juan.com" text-center>
+        <ion-input type="email" formControlName="email" placeholder="nombre@ejemplo.com" text-center>
         </ion-input>
       </ion-item>
       <p class="error-msg" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">El correo electrónico es requerido</p>
