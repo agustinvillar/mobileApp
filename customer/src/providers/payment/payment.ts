@@ -171,67 +171,39 @@ export class PaymentProvider {
   }
 
   saveCard(cardToken) {
-    return new Promise((resolve, reject) => {
-      this.generalProvider.getJsonWebToken().then(token => {
-        const url = API_URL + 'api/Payments/SaveCard';
-        const body = { CardToken: cardToken };
-        const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-        this.http.post(url, body, options).subscribe(response => {
-          return resolve(response);
-        }, error => {
-          if (error.status === 200) { return resolve(); }
-          return reject(error);
-        })
-      })
-    });
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/SaveCard';
+      const body = { CardToken: cardToken };
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      return this.http.post(url, body, options).toPromise();
+    })
   }
 
   getCards() {
-    return new Promise((resolve, reject) => {
-      this.generalProvider.getJsonWebToken().then(token=>{
-        const url = API_URL + 'api/Payments/GetCards';
-        const options = { headers: new HttpHeaders().append('Authorization', token) };
-        this.http.get(url, options).subscribe(cards => {
-          return resolve(cards);
-        }, error => {
-          return reject(error);
-        });
-      });
+    this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/GetCards';
+      const options = { headers: new HttpHeaders().append('Authorization', token) };
+      this.http.get(url, options).toPromise();
     });
   }
 
   deleteCard(cardId) {
-    return new Promise((resolve, reject) => {
-      this.generalProvider.getJsonWebToken().then(token => {
-        const url = API_URL + 'api/Payments/DeleteCard';
-        const options = {
-          headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
-          params: { cardId: cardId }
-        };
-        this.http.delete(url, options).subscribe(response => {
-          return resolve();
-        }, error => {
-          if (error.status == 200)
-            return resolve();
-          return reject(error);
-        });
-      });
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/DeleteCard';
+      const options = {
+        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+        params: { cardId: cardId }
+      };
+      return this.http.delete(url, options).toPromise();
     });
   }
+
   updateFirebaseIdPayment(firebaseId, paymentId) {
-    return new Promise((resolve, reject) => {
-      this.generalProvider.getJsonWebToken().then(token=>{
-        const url = API_URL + 'api/Payments/SetFirebaseId';
-        const body = { FirebaseId: firebaseId, PaymentId: paymentId };
-        const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-        this.http.put(url, body, options).subscribe(response => {
-          return resolve();
-      }, error => {
-        if (error.status == 200)
-          return resolve();
-          return reject(error);
-        });
-      });
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/SetFirebaseId';
+      const body = { FirebaseId: firebaseId, PaymentId: paymentId };
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      return this.http.put(url, body, options).toPromise();
     });
   }
 
@@ -257,26 +229,18 @@ export class PaymentProvider {
   }
 
   payWithCash(email, amount, storeId, tipo, propina) {
-    return new Promise<any>((resolve, reject) => {
-      this.generalProvider.getJsonWebToken().then(token => {
-        const url = API_URL + 'api/Payments/Cash';
-        const body = {
-          Email: email,
-          Amount: amount,
-          StoreId: storeId,
-          Tipo: tipo,
-          IsCreditCard: false,
-          Propina: propina
-        };
-        const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-        return this.http.post(url, body, options).subscribe(res => {
-          return resolve();
-        }, error => {
-          if (error.status == 200)
-            return resolve();
-          return reject();
-        });
-      });
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/Cash';
+      const body = {
+        Email: email,
+        Amount: amount,
+        StoreId: storeId,
+        Tipo: tipo,
+        IsCreditCard: false,
+        Propina: propina
+      };
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      return this.http.post(url, body, options).toPromise();
     });
   }
   payDebtWithCash(debt) {
@@ -298,20 +262,13 @@ export class PaymentProvider {
   }
 
   getPaymentInfo(paymentId: number) {
-    return new Promise<any>((resolve, reject) => {
-      this.generalProvider.getJsonWebToken().then(token => {
-        const url = API_URL + 'api/Payments/GetPaymentFromMercadoPago';
-        return this.http.get(url, {
-          params: new HttpParams().append('paymentId', paymentId + ''),
-          headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token)
-        }).subscribe(res => {
-          return resolve(res);
-        }, error => {
-          if (error.status == 200)
-            return resolve(error);
-          return reject();
-        })
-      });
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/GetPaymentFromMercadoPago';
+      const options = {
+        params: new HttpParams().append('paymentId', paymentId + ''),
+        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token)
+      }
+      return this.http.get<any>(url, options).toPromise();
     });
   }
 }
