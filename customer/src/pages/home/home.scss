@@ -88,7 +88,7 @@ page-home {
         margin: 0;
         color: color($colors, primary) !important;
         font-size: 1.2rem !important;
-        font-weight: 1000;
+        font-weight: 600;
       }
       ion-chip {
         margin-left: 5.5vw;
@@ -105,6 +105,7 @@ page-home {
 
   .map-container {
     .button {
+      font-family: Poppins;
       margin-top: 2vh;
       border-radius: 6px;
     }

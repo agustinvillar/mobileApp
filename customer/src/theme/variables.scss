@@ -13,12 +13,16 @@
 //fonts
 @font-face {
   font-family: 'Isidora';
-  src: url('../assets/Fonts/Isidora-Regular.otf');//mine
+  src: url('../assets/Fonts/Isidora-Medium.otf');//mine
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('../assets/Fonts/Poppins-Light.ttf');
 }
 
-* {
-  font-family: 'Isidora';
-}
+// * {
+//   font-family: 'Poppins';
+// }
 
 $text-color: #000;
 $background-color: #FFFFFF;

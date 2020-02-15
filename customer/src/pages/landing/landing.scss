@@ -7,26 +7,28 @@ page-landing,
   }
   .title-container{
     margin: 5vh 0;
-  }
-  .title {
-    margin: 0 0 1.35vh 0 !important; /* 8px (320x593) */
-    font-size: 3.6rem;
-    font-weight: 1000;
-  }
-  .subtitle {
-    width: 70vw;
-    margin: 0;
-    font-size: 2rem;
+    .title {
+      margin: 0 0 1.35vh 0 !important; /* 8px (325x593) */
+      font-family: Isidora;
+      font-size: 3.6rem;
+      font-weight: 600;
+    }
+    .subtitle {
+      width: 70vw;
+      margin: 0;
+      font-size: 2rem;
+    }
   }
   .card-title {
     color: color($colors, primary) !important;
+    font-family: Isidora;
     font-weight: 600;
   }  
   .card {
     height: 26%; // dos lineas de descripcion
   }
   .card-content{
-    padding: 0 1vw; /* 3px 3.2px (320x593) */
+    padding: 0 1vw; /* 3px 3.2px (325x593) */
   }
   .img-div {
     height: 95%;

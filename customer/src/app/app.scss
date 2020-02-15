@@ -525,6 +525,7 @@ html {
   font-size: 10px; // base font size
 }
 ion-navbar {
+  font-family: Isidora;
   height: 7.42vh !important; /* 44px (325x593) */
   min-height: 7.42vh !important;
   padding: 1.2vw 1.2vw 1.2vw 0 !important; /* 4px (325x593) */
@@ -543,11 +544,17 @@ ion-title {
   text-align: center;
 }
 ion-grid {    
+  font-family: Poppins;
   height: 100%;
   padding: 0 6.15vw 2.024vh 6.15vw !important;  /* 12px 20px (325x593) */
   
   .label {
     color: map-get($colors, black) !important;
+  }
+  .form-list {
+    .label {
+      font-size: 1.6rem;
+    }
   }
 }  
 .toolbar-background {
@@ -555,23 +562,25 @@ ion-grid {
 }
 .toolbar-title {
   font-size: 1.6rem;
-  font-weight: 1000;
+  font-weight: 600;
 }
 .back-button {
   z-index: 999;
 }
 .main-title {
+  font-family: Isidora;
   padding: 0 3.75vw; /* 12px (325x593) */
   font-size: 2.6rem;
-  font-weight: 1000;
+  font-weight: 600;
 }
 .list-md .item-input:last-child {
   border: none;
 }
 .button {
+  font-family: Isidora;
   text-transform: lowercase;
   font-size: 1.6rem;
-  font-weight: 1000;
+  font-weight: 600;
   border-radius: 35px;
   box-shadow: none;
 }
@@ -627,6 +636,8 @@ ion-grid {
 }
 
 ion-menu {
+  font-family: Isidora;
+
   .menu-inner {
     min-width: 100%;  
   }
@@ -649,7 +660,7 @@ ion-menu {
   }
   .large-text {
     font-size: 2rem !important;
-    font-weight: 1000;
+    font-weight: 600;
   }
   .add-margin-bottom {
     margin-bottom: 8vh;
@@ -674,7 +685,8 @@ ion-menu {
       background-color: color($colors, 'cancelada');
     }
     ion-card-header {
-      font-weight: 1000;
+      font-family: Isidora;
+      font-weight: 600;
     }
   }
 
@@ -693,13 +705,15 @@ ion-menu {
         display: flex;
         
         .store-title {
+          margin-bottom: 0.675vh;
+          font-family: Isidora;
           font-size: 1.6rem;
         }
         .store-rating-container {
           flex: 1;
           text-align: end;
           font-size: 1.2rem;
-          font-weight: 1000;
+          font-weight: 600;
           
           ion-icon {
             font-size: 1.2rem;          
@@ -724,7 +738,8 @@ ion-menu {
     ion-badge {
       margin: 0 1.7vh 4.9vw;
       border-radius: 12px;
-      font-size: 1.2rem;        
+      font-size: 1.2rem;      
+      font-weight: normal;  
     }
   }
 }
@@ -738,7 +753,7 @@ ion-segment {
       margin-top: 1vh !important;
       text-transform: lowercase;
       font-size: 1.2rem !important;
-      font-weight: 1000;
+      font-weight: 600;
       color: color($colors, black);
     }
   }
