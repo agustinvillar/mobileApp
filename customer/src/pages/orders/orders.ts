@@ -69,9 +69,11 @@ export class OrdersPage {
   }
 
   cancelOrder(order: Order) {
-    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado).then(() => {
-      this.loader.dismiss();
-    });
+    if(order.status != Enums.orderStatus.Preparando){
+      this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado).then(() => {
+        this.loader.dismiss();
+      });
+    }
   }
 
   ionViewWillLeave() {
