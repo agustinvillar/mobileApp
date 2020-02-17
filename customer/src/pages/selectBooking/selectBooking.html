@@ -71,7 +71,8 @@
                     <img src="../assets/icon/map_description_icon.svg">
                   </ion-col>
                   <ion-col>
-                    {{ booking.store.address }}
+                    <span class="underline">{{ booking.store.address }}</span> 
+                    {{ booking.store.neighborhood ? booking.store.neighborhood : booking.store.city }}
                   </ion-col>
                 </ion-row>                
                 <ion-row (click)="goToMap(booking.store)">
@@ -80,10 +81,10 @@
                   </ion-col>
                   <ion-col>       
                     <span *ngIf="!(booking.store.distanceFromUser < 1)">
-                      {{ booking.store.neighborhood ? booking.store.neighborhood : booking.store.city }} &bull; {{ booking.store.distanceFromUser | number:'1.1-1'}} km
+                      {{ booking.store.distanceFromUser | number:'1.1-1'}} km de distancia
                     </span>           
                     <span *ngIf="booking.store.distanceFromUser < 1">
-                      {{ booking.store.neighborhood ? booking.store.neighborhood : booking.store.city}} &bull; {{booking.store.distanceFromUser * 1000}} m
+                      {{booking.store.distanceFromUser * 1000}} m de distancia
                     </span>           
                   </ion-col>
                 </ion-row>
@@ -92,7 +93,7 @@
                     <img src="../assets/icon/calendar_icon.svg">
                   </ion-col>
                   <ion-col>              
-                    {{ booking.bookingDate }}, {{ booking.bookingHour }} hrs    
+                    {{ booking.bookingDate | date: 'dd/MM/y, hh:mm' }} hrs    
                   </ion-col>
                 </ion-row>
                 <ion-row>

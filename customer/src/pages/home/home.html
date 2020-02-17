@@ -269,7 +269,8 @@
                     <img src="../assets/icon/map_description_icon.svg">
                   </ion-col>
                   <ion-col>
-                    {{ store.address }}
+                    {{ store.address }} 
+                    {{ store.neighborhood ? store.neighborhood : store.city }}
                   </ion-col>
                 </ion-row>                   
                 <ion-row>
@@ -278,10 +279,10 @@
                   </ion-col>
                   <ion-col>       
                     <span *ngIf="!(store.distanceFromUser < 1)">
-                      {{ store.neighborhood ? store.neighborhood : store.city }} &bull; {{ store.distanceFromUser | number:'1.1-1'}} km
+                      {{ store.distanceFromUser | number:'1.1-1'}} km de distancia
                     </span>           
                     <span *ngIf="store.distanceFromUser < 1">
-                      {{ store.neighborhood ? store.neighborhood : store.city}} &bull; {{store.distanceFromUser * 1000}} m
+                      {{store.distanceFromUser * 1000}} m de distancia
                     </span>           
                   </ion-col>
                 </ion-row>
