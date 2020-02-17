@@ -254,24 +254,43 @@
               <img src="{{ store.logoImage ? store.logoImage : './assets/img/ionic.png' }}">
             </ion-thumbnail>
             <ion-label>   
-              <div class="store-title-container">
-                <span class="store-title">{{ store.name }}</span>
-                <span class="store-rating-container" *ngIf="store.rating > 0">
+              <ion-row class="store-title-container">
+                <ion-col>
+                  {{ store.name }}
+                </ion-col>
+                <ion-col class="store-rating-container" *ngIf="store.rating > 0">
                   <span>{{ store.rating | number:'1.1-1' }}</span>
                   <ion-icon name="star" color="primary"></ion-icon>
-                </span>
-              </div>
+                </ion-col>
+              </ion-row>  
               <div class="store-description">
-                <div>
-                  <img src="../assets/icon/map_description_icon.svg">{{ store.address }}
-                </div>
-                <div *ngIf="!(store.distanceFromUser < 1)">
-                  <img src="../assets/icon/gps_description_icon.svg">{{ store.neighborhood ? store.neighborhood : store.city }} &bull; {{store.distanceFromUser | number:'1.1-1'}} km
-                </div>
-                <div *ngIf="store.distanceFromUser < 1">
-                  <img src="../assets/icon/gps_description_icon.svg">{{ store.neighborhood ? store.neighborhood : store.city}} &bull; {{store.distanceFromUser * 1000}} m
-                </div>
-                <div *ngIf="store.speciality" class="store-item-no-icon"> {{ store.speciality }}</div>
+                <ion-row>
+                  <ion-col class="img-col">
+                    <img src="../assets/icon/map_description_icon.svg">
+                  </ion-col>
+                  <ion-col>
+                    {{ store.address }}
+                  </ion-col>
+                </ion-row>                   
+                <ion-row>
+                  <ion-col class="img-col">
+                    <img src="../assets/icon/gps_description_icon.svg">
+                  </ion-col>
+                  <ion-col>       
+                    <span *ngIf="!(store.distanceFromUser < 1)">
+                      {{ store.neighborhood ? store.neighborhood : store.city }} &bull; {{ store.distanceFromUser | number:'1.1-1'}} km
+                    </span>           
+                    <span *ngIf="store.distanceFromUser < 1">
+                      {{ store.neighborhood ? store.neighborhood : store.city}} &bull; {{store.distanceFromUser * 1000}} m
+                    </span>           
+                  </ion-col>
+                </ion-row>
+                <ion-row *ngIf="store.speciality">
+                  <ion-col class="img-col"></ion-col>
+                  <ion-col>              
+                    {{ store.speciality }}
+                  </ion-col>
+                </ion-row>
               </div>
               <!-- <p *ngIf="!store.speciality">{{ store.costPerPersonSign }}</p> -->
             </ion-label>

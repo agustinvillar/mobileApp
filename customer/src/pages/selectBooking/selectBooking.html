@@ -60,25 +60,47 @@
               <ion-thumbnail item-start>
                 <img src="{{ booking.store.logoImage? booking.store.logoImage : '../assets/img/ionic.png' }}">
               </ion-thumbnail>   
-              <div class="store-title-container">
-                <span class="store-title">{{ booking.store.name }}</span>
-              </div>
+              <ion-row class="store-title-container">
+                <ion-col>
+                  {{ booking.store.name }}
+                </ion-col>
+              </ion-row>
               <div class="store-description">
-                <div>
-                  <img src="../assets/icon/map_description_icon.svg">{{ booking.store.address }}
-                </div>
-                <div (click)="goToMap(booking.store)">
-                  <div *ngIf="!(booking.store.distanceFromUser < 1)">
-                    <img src="../assets/icon/gps_description_icon.svg">{{ booking.store.neighborhood ? booking.store.neighborhood : booking.store.city }} &bull; {{ booking.store.distanceFromUser | number:'1.1-1'}} km
-                  </div>
-                  <div *ngIf="booking.store.distanceFromUser < 1">
-                    <img src="../assets/icon/gps_description_icon.svg">{{ booking.store.neighborhood ? booking.store.neighborhood : booking.store.city}} &bull; {{booking.store.distanceFromUser * 1000}} m
-                  </div>
-                </div>
-                <div>
-                  <img src="../assets/icon/calendar_icon.svg">{{ booking.bookingDate }}, {{ booking.bookingHour }} hrs
-                </div>
-                <div class="store-item-no-icon"> {{ booking.guestQuantity }} personas</div>
+                <ion-row>
+                  <ion-col class="img-col">
+                    <img src="../assets/icon/map_description_icon.svg">
+                  </ion-col>
+                  <ion-col>
+                    {{ booking.store.address }}
+                  </ion-col>
+                </ion-row>                
+                <ion-row (click)="goToMap(booking.store)">
+                  <ion-col class="img-col">
+                    <img src="../assets/icon/gps_description_icon.svg">
+                  </ion-col>
+                  <ion-col>       
+                    <span *ngIf="!(booking.store.distanceFromUser < 1)">
+                      {{ booking.store.neighborhood ? booking.store.neighborhood : booking.store.city }} &bull; {{ booking.store.distanceFromUser | number:'1.1-1'}} km
+                    </span>           
+                    <span *ngIf="booking.store.distanceFromUser < 1">
+                      {{ booking.store.neighborhood ? booking.store.neighborhood : booking.store.city}} &bull; {{booking.store.distanceFromUser * 1000}} m
+                    </span>           
+                  </ion-col>
+                </ion-row>
+                <ion-row>
+                  <ion-col class="img-col">
+                    <img src="../assets/icon/calendar_icon.svg">
+                  </ion-col>
+                  <ion-col>              
+                    {{ booking.bookingDate }}, {{ booking.bookingHour }} hrs    
+                  </ion-col>
+                </ion-row>
+                <ion-row>
+                  <ion-col class="img-col"></ion-col>
+                  <ion-col>              
+                    {{ booking.guestQuantity }} personas
+                  </ion-col>
+                </ion-row>
               </div>
             </ion-item>
             <div class="card-footer">
