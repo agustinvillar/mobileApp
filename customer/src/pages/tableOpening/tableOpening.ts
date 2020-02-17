@@ -18,6 +18,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { Subscription } from 'rxjs';
 
 /*
  Generated class for the LoginPage page.
@@ -51,6 +52,7 @@ export class TableOpeningPage {
   loader: Loading;
   testingEnvironment: boolean;
   distanceFromUser: any;
+  subscription:Subscription;
 
   constructor(public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider,
@@ -97,7 +99,7 @@ export class TableOpeningPage {
   }
 
   ionViewWillLeave(){
-    this.storeProvider.storesSubject.unsubscribe();
+    this.subscription.unsubscribe();
   }
 
   updateTables() {
