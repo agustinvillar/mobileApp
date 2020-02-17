@@ -140,7 +140,7 @@ export class OrderProvider {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     let now = moment(time, 'YYYY-MM-DD HH:mm');
-    let nowString = now.format("YYYY-MM-DD");
+    let nowString = now.format("YYYY-MM-DD HH:mm");
     let nowStringHours =moment(nowString +" "+ takeAwayHour,'YYYY-MM-DD HH:mm');
     let nowFormatted = JSON.parse(JSON.stringify(nowString));
     if (orderType == Enums.orderType.TakeAway) {
