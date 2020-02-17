@@ -180,10 +180,10 @@ export class PaymentProvider {
   }
 
   getCards() {
-    this.generalProvider.getJsonWebToken().then(token => {
+    return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/GetCards';
       const options = { headers: new HttpHeaders().append('Authorization', token) };
-      this.http.get(url, options).toPromise();
+      return this.http.get<any>(url, options).toPromise();
     });
   }
 
