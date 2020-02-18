@@ -1,5 +1,5 @@
 import { User } from './../../models/user';
-import { PaymentReference } from './../../models/paymentReference';
+import { PaymentReference, PaymentStatus } from './../../models/paymentReference';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { UserProvider } from './../../providers/user/user';
@@ -57,10 +57,8 @@ export class PayPage {
 
             this.paymentProvider.createPaymentReference().then(reference => {
                 this.generalProvider.getJsonWebToken().then(token=>{
-
-                    const domain = API_URL;
-                    const html = domain + `Payment/New?cards=${this.cardsId}&jwt=${token}&amount=${this.amount}&customerId=${this.customerId}&reference=${reference}&storeId=${this.store.id}&tipo=${this.type}&service=${this.service}`;
-                    
+                   
+                    const html = API_URL + `Payment/New?cards=${this.cardsId}&jwt=${token}&amount=${this.amount}&customerId=${this.customerId}&reference=${reference}&storeId=${this.store.id}&tipo=${this.type}&service=${this.service}`;
                     const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
                     const browser = this.iab.create(html, '_blank', options);
                     
@@ -78,12 +76,12 @@ export class PayPage {
                     
                     this.afs.collection("paymentsReference").doc(reference).valueChanges().subscribe(payment => {
                         const pay = payment as PaymentReference;
-                        if (pay.status != 'IN_PROCESS' && pay.status == 'APPROVED' && pay.paymentId) {
+                        if (pay.status != PaymentStatus.IN_PROCESS && pay.status == PaymentStatus.APPROVED && pay.paymentId) {
                             subs.unsubscribe();
                             browser.close();
                             this.approved(pay.paymentId);
                     }
-                    if (pay.status != 'IN_PROCESS' && pay.status == 'REJECTED' && pay.paymentId) {
+                    if (pay.status != PaymentStatus.IN_PROCESS && pay.status == PaymentStatus.REFECTED && pay.paymentId) {
                         subs.unsubscribe();
                         browser.close();
                         this.rejected();

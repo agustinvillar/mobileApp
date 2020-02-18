@@ -8,7 +8,7 @@ import moment from 'moment';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { LogProvider } from '../log/log';
 import { GeneralProvider } from '../API/general/general';
-import { PaymentReference } from '../../models/paymentReference';
+import { PaymentReference, PaymentStatus } from '../../models/paymentReference';
 import { API_URL } from '../constants';
 import { ErrorLog } from '../../models/ErrorLog';
 
@@ -209,7 +209,7 @@ export class PaymentProvider {
 
   createPaymentReference() {
     return new Promise<string>((resolve, reject) => {
-      const paymentReference: PaymentReference = { status: 'IN_PROCESS', paymentId: 0 };
+      const paymentReference: PaymentReference = { status: PaymentStatus.IN_PROCESS, paymentId: 0 };
       this.afs.collection('paymentsReference').add(paymentReference).then((docRef) => {
         return resolve(docRef.id);
       }).catch(e => {

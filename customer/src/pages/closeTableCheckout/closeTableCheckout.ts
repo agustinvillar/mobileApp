@@ -255,7 +255,6 @@ export class CloseTableCheckoutPage {
   }
 
   closeTable() {    
-debugger;
     if (this.cards && this.payMethod == PaymentType.TARJETA && this.cards.length == 0) {
       swal({
         showConfirmButton: true,

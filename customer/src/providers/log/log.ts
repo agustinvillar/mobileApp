@@ -34,7 +34,7 @@ export class LogProvider {
   sendErrorViaEmail(error : ErrorLog) {
     this.generalProvider.getJsonWebToken().then(token => {
         const body = {
-          "To": ["soporte@menoo.com.uy"],
+          "To": ["soporte@menoo.com.uy", "avillar@menoo.com.uy"],
           "CC": [],
           "CCO": [],
           "Title": `Error en Pagina ${error.module}`,
