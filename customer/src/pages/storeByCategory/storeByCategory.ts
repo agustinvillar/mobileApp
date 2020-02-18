@@ -16,8 +16,8 @@ import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 })
 export class StoreByCategoryPage {
   categoriesSelected: Array<NewCategory>;
-  catetories: Array<NewCategory>;
-  catogoriesInList: Array<NewCategory>;
+  categories: Array<NewCategory>;
+  categoriesInList: Array<NewCategory>;
   searchTerm: string = '';
   filtered: string = '';
 
@@ -25,9 +25,11 @@ export class StoreByCategoryPage {
     public viewCtrl: ViewController, public navParams: NavParams) {
       this.categoriesSelected = navParams.get('categoriesFiltered');
       this.filtered = navParams.get('filter');
-      newCategoryProvider.all().subscribe(catetories => {
-      this.catetories = catetories;
-      this.catogoriesInList = this.catetories;
+      newCategoryProvider.all().subscribe(categories => {
+      this.categories = categories.filter(category => {
+        return category.storesWithCat && category.storesWithCat.length > 0;
+      });
+      this.categoriesInList = this.categories;
       if(this.filtered && this.filtered!=""){
         this.addToFilter(this.filtered);
       }
@@ -37,8 +39,20 @@ export class StoreByCategoryPage {
     
   }
 
+  toogleFilter(categorieId: string) {
+    this.isAdded(categorieId) ? this.removeFilter(categorieId) : this.addToFilter(categorieId);
+  }
   isAdded(categorieId: string) {
     return this.categoriesSelected.some(c => c.id == categorieId);
+  }
+  addToFilter(categorieId: string) {
+    if (categorieId) {
+      let categorieAdded: NewCategory = this.categoriesInList
+        .filter(c => c.id === categorieId)[0]
+
+      if (categorieAdded)
+        this.categoriesSelected.push(categorieAdded);
+    }
   }
   removeFilter(categorieId: string) {
     if (categorieId) {
@@ -54,15 +68,6 @@ export class StoreByCategoryPage {
     return this.categoriesSelected == undefined || this.categoriesSelected == null ? false : this.categoriesSelected.length > 0;
   }
 
-  addToFilter(categorieId: string) {
-    if (categorieId) {
-      let categorieAdded: NewCategory = this.catogoriesInList
-        .filter(c => c.id === categorieId)[0]
-
-      if (categorieAdded)
-        this.categoriesSelected.push(categorieAdded);
-    }
-  }
 
   cleanAllFilters() {
     this.categoriesSelected = new Array<NewCategory>();
@@ -79,17 +84,17 @@ export class StoreByCategoryPage {
   }
 
   cancel() {
-    this.resetFilters();
+    // this.resetFilters();
     this.viewCtrl.dismiss(this.categoriesSelected);
   }
 
   resetFilters() {
-    this.catogoriesInList = this.catetories;
+    this.categoriesInList = this.categories;
     this.searchByName();
   }
 
   searchByName() {
-    this.catogoriesInList = this.catetories.filter((store) => {
+    this.categoriesInList = this.categories.filter((store) => {
       return (store.name
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes

@@ -1,84 +1,25 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-  <ion-navbar color="primary">
-    <ion-title>Comidas</ion-title>
+<ion-header no-border>
+  <ion-navbar color="white">
     <ion-buttons left>
       <button ion-button (click)="cancel()">
-        <ion-icon name="close"></ion-icon>
+        <ion-icon name="ios-arrow-back"></ion-icon>
       </button>
     </ion-buttons>
-    <ion-buttons start>
-      <button ion-button (click)="cleanAllFilters()" *ngIf="hasItems()">
-        <ion-label> Quitar Filtros </ion-label>
-      </button>
-    </ion-buttons>
-    <ion-buttons end>
-      <button ion-button (click)="applyFilters()">
-        <ion-label> Aplicar </ion-label>
-      </button>
-    </ion-buttons>
+    <ion-title>más opciones</ion-title> 
   </ion-navbar>
 </ion-header>
 
-<!-- <ion-content class="foodCategory">
-  <ion-list>
-    <ion-item class="margin-top" *ngFor="let category of catetories"
-              [ngStyle]="{'background-image': 'url(' + category.photo + ')'}">
-      <div class="item-info">
-        <h3 class="light" (click)="goToCategory(category.id)">{{ category.name }}</h3>
-      </div>
-    </ion-item>
-  </ion-list>
-</ion-content> -->
-
-<ion-content class="foodCategory">
-  <ion-searchbar
-    mode="ios"
-    placeholder="Buscar..."
-    style="background: white;"
-    [(ngModel)]="searchTerm"
-    (ionInput)="triggerInput($event)"
-    (ionClear)="onCancelSearch($event)"
-  >
-  </ion-searchbar>
-  <ng-container *ngFor="let category of catogoriesInList">
-    <ng-container
-      *ngIf="category&& isAdded(category.id) && (category.storesWithCat && category.storesWithCat.length > 0)"
-    >
-      <ion-row class="foodRow">
-          <ion-item
-            class="margin-top"
-            class="item-text-wrap added"
-            (click)="removeFilter(category.id)"
-            [ngStyle]="{'background-image': 'url(' + category.photo + ')'}"
-          >
-            <div class="item-info">
-              <h3 color="white" text-center>{{ category.name }}</h3>
-            </div>
-          </ion-item>
-      </ion-row>
-    </ng-container>
-
-    <ng-container
-      *ngIf="category && !isAdded(category.id) && (category.storesWithCat && category.storesWithCat.length > 0)"
-    >
-      <ion-row class="foodRow">
-          <ion-item
-            class="margin-top"
-            class="item-text-wrap"
-            (click)="addToFilter(category.id)"
-            [ngStyle]="{'background-image': 'url(' + category.photo + ')'}"
-          >
-            <div class="item-info">
-              <h3 color="white" text-center>{{ category.name }}</h3>
-            </div>
-          </ion-item>
-      </ion-row>
-    </ng-container>
-  </ng-container>
+<ion-content>
+  <ion-grid>
+    <ion-row class="categories-container">
+      <ion-col *ngFor="let category of categoriesInList">
+        <div class="category-button" [ngClass]="isAdded(category.id) ? 'border-primary' : ''">
+          <div class="category-image">
+            <img (click)="toogleFilter(category.id)" [src]="category.photo" [alt]="category.name">
+          </div>
+          <span class="category-title">{{ category.name }}</span>
+        </div>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
 </ion-content>
