@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController, ViewController, NavParams } from 'ionic-angular';
 import { HomePage } from "../home/home";
-import { NewCategory } from "../../models/NewCategory";
+import { NewCategory } from "../../models/newCategory";
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 
 /*
@@ -11,10 +11,10 @@ import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
  Ionic pages and navigation.
  */
 @Component({
-  selector: 'page-storeByCategory',
-  templateUrl: 'storeByCategory.html'
+  selector: 'page-filterByCategory',
+  templateUrl: 'filterByCategory.html'
 })
-export class StoreByCategoryPage {
+export class FilterByCategoryPage {
   categoriesSelected: Array<NewCategory>;
   categories: Array<NewCategory>;
   categoriesInList: Array<NewCategory>;

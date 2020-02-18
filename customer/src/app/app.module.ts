@@ -104,7 +104,7 @@ import { ShareTablePage } from '../pages/shareTable/shareTable';
 import { SplashPage } from '../pages/splash/splash';
 import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
-import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
+import { FilterByCategoryPage } from '../pages/filterByCategory/filterByCategory';
 import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 import { HelpBooking } from '../pages/helpBooking/helpBooking';
 import { HelpOpenTable } from '../pages/helpOpenTable/helpOpenTable';
@@ -198,7 +198,7 @@ export const firebaseConfig = {
     UserPage,
     OrdersPage,
     OrderEditPage,
-    StoreByCategoryPage,
+    FilterByCategoryPage,
     TableOpeningLandingPage,
     AdminBookingCreatorPage,
     ModalGuestsPage,
@@ -290,7 +290,7 @@ export const firebaseConfig = {
     OrderEditPage,
     UserPage,
     OrdersPage,
-    StoreByCategoryPage,
+    FilterByCategoryPage,
     TableOpeningLandingPage,
     ModalReceiptsPage,
     ModalReceiptDetailsPage,

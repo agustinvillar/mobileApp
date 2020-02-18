@@ -2,7 +2,7 @@ import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
 import { NavController, ModalController, LoadingController, AlertController, MenuController, Platform, Loading } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
-import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
+import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
 import { AboutPage } from "../about/about";
 import { AboutTAPage } from "../aboutTA/aboutTA";
 import { CategoriesPage } from "../categories/categories";
@@ -358,7 +358,7 @@ export class HomePage {
 
   async showCategoriesFilters() {
     this.filterSingleCategory = false;
-    let filterModal = this.modalCtrl.create(StoreByCategoryPage,
+    let filterModal = this.modalCtrl.create(FilterByCategoryPage,
       { filter: this.filtered, categoriesFiltered: this.categoriesFiltered });
 
     filterModal.onDidDismiss(categories => {
@@ -447,7 +447,7 @@ export class HomePage {
   }
 
   showStoresByCategories() {
-    this.nav.push(StoreByCategoryPage);
+    this.nav.push(FilterByCategoryPage);
   }
 
   showFilters() {
