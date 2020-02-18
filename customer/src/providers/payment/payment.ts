@@ -8,8 +8,9 @@ import moment from 'moment';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { LogProvider } from '../log/log';
 import { GeneralProvider } from '../API/general/general';
-import { PaymentReference } from '../../models/paymentReference';
+import { PaymentReference, PaymentStatus } from '../../models/paymentReference';
 import { API_URL } from '../constants';
+import { ErrorLog } from '../../models/ErrorLog';
 
 @Injectable()
 export class PaymentProvider {
@@ -18,8 +19,8 @@ export class PaymentProvider {
   private currentUser: User;
   user: User;
 
-  constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider, private generalProvider: GeneralProvider) {
-
+  constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider, 
+    private generalProvider: GeneralProvider) {
   }
 
   init(userId) {
@@ -70,20 +71,17 @@ export class PaymentProvider {
           payment.lastFourDigits = pay.Card.LastFourDigits
         }
         this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
-      }).catch(err => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: err,
-            date: time,
-            userId: this.user.email,
-            page: "PaymentProvider",
-            function: "add L58",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(errors)
-          this.generalProvider.logErrors(errors).then(res => { return true; });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
+      }).catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "PaymentProvider",
+          function: "add L58",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
     });
   }
@@ -109,20 +107,17 @@ export class PaymentProvider {
           firstSixDigits: payment.Card.FirstSixDigits,
           lastFourDigits: payment.Card.LastFourDigits
         }).catch((err) => { throw err; });
-      }).catch(err => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: err,
-            date: time,
+      }).catch(e => {
+        const error: ErrorLog = {
+            error: JSON.stringify(e),
             userId: this.user.email,
             page: "PaymentProvider",
             function: "addBookingDebt L97",
             module: "mobileApp"
           }
-          this.logProvider.addError(errors)
-          this.generalProvider.logErrors(errors).then(res => { return true; });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
+          this.logProvider.addError(error)
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
       });
     });
   }
@@ -150,20 +145,17 @@ export class PaymentProvider {
           firstSixDigits: payment.Card.FirstSixDigits,
           lastFourDigits: payment.Card.LastFourDigits
         }).catch(error => { throw error; })
-      }).catch((err) => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: err,
-            date: time,
+      }).catch((e) => {
+        const error: ErrorLog = {
+            error: JSON.stringify(e),
             userId: this.user.email,
             page: "PaymentProvider",
             function: "addTA L137",
             module: "mobileApp"
           }
-          this.logProvider.addError(errors)
-          this.generalProvider.logErrors(errors).then(res => { return true; });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
+          this.logProvider.addError(error)
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
       });
     });
   }
@@ -178,107 +170,78 @@ export class PaymentProvider {
     });
   }
 
-  saveCard(cardToken, email, userId) {
-    return new Promise((resolve, reject) => {
-      const body = { CardToken: cardToken, UserId: userId, Email: email };
+  saveCard(cardToken) {
+    return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/SaveCard';
-      const options = {
-        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-      };
-      this.http.post(url, body, options).subscribe(response => {
-        return resolve(response);
-      }, error => {
-        if (error.status === 200) {
-          return resolve();
-        }
-        return reject(error);
-      })
-    });
+      const body = { CardToken: cardToken };
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      return this.http.post(url, body, options).toPromise();
+    })
   }
 
-  getCards(email) {
-    return new Promise((resolve, reject) => {
+  getCards() {
+    return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/GetCards';
-      this.http.get(url, { params: { email: email } }).subscribe(cards => {
-        return resolve(cards);
-      }, error => {
-        return reject(error);
-      });
+      const options = { headers: new HttpHeaders().append('Authorization', token) };
+      return this.http.get<any>(url, options).toPromise();
     });
   }
 
-  deleteCard(cardId, email) {
-    return new Promise((resolve, reject) => {
+  deleteCard(cardId) {
+    return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/DeleteCard';
-      this.http.delete(url, { params: { cardId: cardId, email: email } }).subscribe(response => {
-        return resolve();
-      }, error => {
-        if (error.status == 200)
-          return resolve();
-        return reject(error);
-      });
+      const options = {
+        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+        params: { cardId: cardId }
+      };
+      return this.http.delete(url, options).toPromise();
     });
   }
+
   updateFirebaseIdPayment(firebaseId, paymentId) {
-    return new Promise((resolve, reject) => {
+    return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/SetFirebaseId';
-      const body = {
-        FirebaseId: firebaseId,
-        PaymentId: paymentId
-      };
-      const options = {
-        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-      };
-      this.http.put(url, body, options).subscribe(response => {
-        return resolve();
-      }, error => {
-        if (error.status == 200)
-          return resolve();
-        return reject(error);
-      });
+      const body = { FirebaseId: firebaseId, PaymentId: paymentId };
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      return this.http.put(url, body, options).toPromise();
     });
   }
 
   createPaymentReference() {
     return new Promise<string>((resolve, reject) => {
-      const paymentReference: PaymentReference = { status: 'IN_PROCESS', paymentId: 0 };
+      const paymentReference: PaymentReference = { status: PaymentStatus.IN_PROCESS, paymentId: 0 };
       this.afs.collection('paymentsReference').add(paymentReference).then((docRef) => {
         return resolve(docRef.id);
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: error,
-            date: time,
-            userId: this.user.email,
-            page: "PaymentProvider",
-            function: "createPaymentReference L232",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
-        return reject(error);
+      }).catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "PaymentProvider",
+          function: "createPaymentReference L232",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+        return reject(e);
       });
     });
   }
 
   payWithCash(email, amount, storeId, tipo, propina) {
-    const url = API_URL + 'api/Payments/Cash';
-    const body = {
-      Email: email,
-      Amount: amount,
-      StoreId: storeId,
-      Tipo: tipo,
-      IsCreditCard: false,
-      Propina: propina
-    };
-    const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
-    return this.http.post(url, body, options).toPromise();
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/Cash';
+      const body = {
+        Email: email,
+        Amount: amount,
+        StoreId: storeId,
+        Tipo: tipo,
+        IsCreditCard: false,
+        Tip: propina
+      };
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      return this.http.post(url, body, options).toPromise();
+    });
   }
   payDebtWithCash(debt) {
     // FRANKIE
@@ -299,10 +262,13 @@ export class PaymentProvider {
   }
 
   getPaymentInfo(paymentId: number) {
-    const url = API_URL + 'api/Payments/GetPaymentFromMercadoPago';
-    return this.http.get(url, {
-      params: new HttpParams().append('paymentId', paymentId + ''),
-      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-    }).toPromise<any>();
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/GetPaymentFromMercadoPago';
+      const options = {
+        params: new HttpParams().append('paymentId', paymentId + ''),
+        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token)
+      }
+      return this.http.get<any>(url, options).toPromise();
+    });
   }
 }
