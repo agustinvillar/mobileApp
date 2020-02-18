@@ -678,6 +678,9 @@ ion-menu {
   margin: 1.35vh 0 0.67vh;
 
   ion-card {  
+    .background-primary {
+      background-color: color($colors, primary);
+    }
     .background-caducada {
       background-color: color($colors, 'caducada');
     }
@@ -687,6 +690,22 @@ ion-menu {
     ion-card-header {
       font-family: Isidora;
       font-weight: 600;
+    }
+
+    .items-description {            
+      border-bottom: 0.1rem dashed color($colors, 'light-dark');
+      ion-label {
+        margin: 0;
+        font-size: 1.2rem;
+      }
+    }
+    .summary-row {
+      margin: 0.8rem;
+      .item-total{
+        flex-grow: unset;
+        font-size: 1.6rem;
+        font-weight: 600;
+      }
     }
   }
 
@@ -707,6 +726,9 @@ ion-menu {
         width: 100%;
         font-family: Isidora;
         
+        ion-col {
+          padding-left: 0;
+        }
         .store-rating-container { 
           flex-grow: unset;
           font-weight: 600;
@@ -722,7 +744,7 @@ ion-menu {
         }
         ion-col {
           flex: 1;
-          padding: 0 0.5rem;
+          padding: 0 0.5rem 0 0;
         }
         .img-col {
           flex: 0.1;
@@ -741,17 +763,24 @@ ion-menu {
       font-weight: normal;  
     }
   }
+  .card-action-container {
+    padding: 0 1.5rem 1rem;
+    .button {
+      width: 100%;
+    }
+  }
 }
 
 ion-segment {
   margin-bottom: 2vh;
-
+  
   .segment-button {
     height: 3.5rem;
     border-bottom-style: none !important;
     ion-label {
       margin-top: 0 !important;
       text-transform: lowercase;
+      // line-height: 1.8rem;
       font-size: 1.2rem !important;
       font-weight: 600;
       color: color($colors, black);
@@ -763,6 +792,23 @@ ion-segment {
       color: color($colors, primary);
     }
   }
+}
+
+.link {
+  color: color($colors, primary);
+  text-decoration: underline;
+}
+.text-bold {
+  font-weight: 600;
+}
+.unset-grow {
+  flex-grow: unset;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.align-end{
+  text-align: end;
 }
 
 @media (max-width: 320px) {

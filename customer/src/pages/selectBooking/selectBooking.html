@@ -8,7 +8,7 @@
 </ion-header>
 
 <ion-content>
-  <ion-segment [(ngModel)]="bookingType" (ionChange)="filterBookings($event)" color="primary">
+  <ion-segment [(ngModel)]="bookingFilter" (ionChange)="filterBookings($event)" color="primary">
     <ion-segment-button value="pasadas">
       <ion-label>pasadas</ion-label>
     </ion-segment-button>
@@ -19,7 +19,7 @@
 
   <ion-grid>
     <div class="page-text">
-      <p>Aquí podés ver y gestionar tus reservas {{ bookingType }}.</p>
+      <p>Aquí podés ver y gestionar tus reservas {{ bookingFilter }}.</p>
     </div>
 
     <div *ngIf="filteredBookings?.length == 0" style="height: 100%">
@@ -35,96 +35,92 @@
       </ion-row>
     </div>  
 
-    <div *ngIf="filteredBookings?.length !== 0">
-      <div>
-        <ion-list no-lines class="cards-container">
-          <ion-card *ngFor="let booking of filteredBookings">
-            <ion-card-header 
-              *ngIf="booking.bookingState == 'cancelada'"
-              text-center
-              color="white"
-              class="background-cancelada"
-            >
-              reserva cancelada
-            </ion-card-header>
-            <ion-card-header
-              *ngIf="booking.bookingState == 'caducada'"
-              text-center
-              color="white"
-              class="background-caducada"
-            >
-              reserva caducada
-            </ion-card-header>
+    <ion-list *ngIf="filteredBookings?.length !== 0" no-lines class="cards-container">
+      <ion-card *ngFor="let booking of filteredBookings">
+        <ion-card-header 
+          *ngIf="booking.bookingState == 'cancelada'"
+          text-center
+          color="white"
+          class="background-cancelada"
+        >
+          reserva cancelada
+        </ion-card-header>
+        <ion-card-header
+          *ngIf="booking.bookingState == 'caducada'"
+          text-center
+          color="white"
+          class="background-caducada"
+        >
+          reserva caducada
+        </ion-card-header>
 
-            <ion-item>
-              <ion-thumbnail item-start>
-                <img src="{{ booking.store.logoImage? booking.store.logoImage : '../assets/img/ionic.png' }}">
-              </ion-thumbnail>   
-              <ion-row class="store-title-container">
-                <ion-col>
-                  {{ booking.store.name }}
-                </ion-col>
-              </ion-row>
-              <div class="store-description">
-                <ion-row>
-                  <ion-col class="img-col">
-                    <img src="../assets/icon/map_description_icon.svg">
-                  </ion-col>
-                  <ion-col>
-                    <span class="underline">{{ booking.store.address }}</span> 
-                    {{ booking.store.neighborhood ? booking.store.neighborhood : booking.store.city }}
-                  </ion-col>
-                </ion-row>                
-                <ion-row (click)="goToMap(booking.store)">
-                  <ion-col class="img-col">
-                    <img src="../assets/icon/gps_description_icon.svg">
-                  </ion-col>
-                  <ion-col>       
-                    <span *ngIf="!(booking.store.distanceFromUser < 1)">
-                      {{ booking.store.distanceFromUser | number:'1.1-1'}} km de distancia
-                    </span>           
-                    <span *ngIf="booking.store.distanceFromUser < 1">
-                      {{booking.store.distanceFromUser * 1000}} m de distancia
-                    </span>           
-                  </ion-col>
-                </ion-row>
-                <ion-row>
-                  <ion-col class="img-col">
-                    <img src="../assets/icon/calendar_icon.svg">
-                  </ion-col>
-                  <ion-col>              
-                    {{ booking.bookingDate | date: 'dd/MM/y, hh:mm' }} hrs    
-                  </ion-col>
-                </ion-row>
-                <ion-row>
-                  <ion-col class="img-col"></ion-col>
-                  <ion-col>              
-                    {{ booking.guestQuantity }} personas
-                  </ion-col>
-                </ion-row>
-              </div>
-            </ion-item>
-            <div class="card-footer">
-              <ion-badge [color]="booking.bookingState">{{ booking.bookingState }}</ion-badge>
-  
-              <!-- <div>
-                <div *ngIf="booking.bookingState == 'aceptada'" margin-bottom>
-                  <button ion-button class="roundedButton" outline [disabled]="booking.bookingDisabled || booking.store.distanceFromUser > 1"
-                  (click)="confirmBookingOrStay(booking.store, booking)" style="margin-bottom: -10px; width: 100%; height: 3em; margin-left: 0%; margin-top: 5%;">Administrar Reserva</button>
-                </div>
-                <div *ngIf="booking.bookingState == 'cancelada' || bookingDisabled || booking.bookingState == 'caducada'" margin-bottom>
-                  <button ion-button class="roundedButton" outline [disabled]="true"
-                  (click)="confirmBooking(booking.store, booking) || booking.store.distanceFromUser > 1" style="margin-bottom: -10px; width: 100%; height: 3em; margin-left: 0%; margin-top: 5%;">Administrar Reserva</button>
-                </div>
-              </div> -->
+        <ion-item>
+          <ion-thumbnail item-start>
+            <img src="{{ booking.store.logoImage? booking.store.logoImage : '../assets/img/ionic.png' }}">
+          </ion-thumbnail>   
+          <ion-row class="store-title-container">
+            <ion-col>
+              {{ booking.store.name }}
+            </ion-col>
+          </ion-row>
+          <div class="store-description">
+            <ion-row>
+              <ion-col class="img-col">
+                <img src="../assets/icon/map_description_icon.svg">
+              </ion-col>
+              <ion-col>
+                <span class="underline">{{ booking.store.address }}</span> 
+                {{ booking.store.neighborhood ? booking.store.neighborhood : booking.store.city }}
+              </ion-col>
+            </ion-row>                
+            <ion-row (click)="goToMap(booking.store)">
+              <ion-col class="img-col">
+                <img src="../assets/icon/gps_description_icon.svg">
+              </ion-col>
+              <ion-col>       
+                <span *ngIf="!(booking.store.distanceFromUser < 1)">
+                  {{ booking.store.distanceFromUser | number:'1.1-1'}} km de distancia
+                </span>           
+                <span *ngIf="booking.store.distanceFromUser < 1">
+                  {{booking.store.distanceFromUser * 1000}} m de distancia
+                </span>           
+              </ion-col>
+            </ion-row>
+            <ion-row>
+              <ion-col class="img-col">
+                <img src="../assets/icon/calendar_icon.svg">
+              </ion-col>
+              <ion-col>              
+                {{ booking.bookingDate | date: 'dd/MM/y, hh:mm' }} hrs    
+              </ion-col>
+            </ion-row>
+            <ion-row>
+              <ion-col class="img-col"></ion-col>
+              <ion-col>              
+                {{ booking.guestQuantity }} personas
+              </ion-col>
+            </ion-row>
+          </div>
+        </ion-item>
+        <div class="card-footer">
+          <ion-badge [color]="booking.bookingState">{{ booking.bookingState }}</ion-badge>
+
+          <!-- <div>
+            <div *ngIf="booking.bookingState == 'aceptada'" margin-bottom>
+              <button ion-button class="roundedButton" outline [disabled]="booking.bookingDisabled || booking.store.distanceFromUser > 1"
+              (click)="confirmBookingOrStay(booking.store, booking)" style="margin-bottom: -10px; width: 100%; height: 3em; margin-left: 0%; margin-top: 5%;">Administrar Reserva</button>
             </div>
-          </ion-card>
-          <!-- <ion-item-options>
-            <button *ngIf="booking.bookingState == 'aceptada'" ion-button color="danger" (click)="deleteBooking(booking)">Cancelar</button>
-            <button *ngIf="booking.bookingState == 'cancelada' || bookingDisabled || booking.bookingState == 'caducada'" ion-button color="danger" (click)="deleteBooking(booking)">Borrar</button>
-          </ion-item-options>             -->
-        </ion-list>
-      </div>      
-    </div>
+            <div *ngIf="booking.bookingState == 'cancelada' || bookingDisabled || booking.bookingState == 'caducada'" margin-bottom>
+              <button ion-button class="roundedButton" outline [disabled]="true"
+              (click)="confirmBooking(booking.store, booking) || booking.store.distanceFromUser > 1" style="margin-bottom: -10px; width: 100%; height: 3em; margin-left: 0%; margin-top: 5%;">Administrar Reserva</button>
+            </div>
+          </div> -->
+        </div>
+      </ion-card>
+      <!-- <ion-item-options>
+        <button *ngIf="booking.bookingState == 'aceptada'" ion-button color="danger" (click)="deleteBooking(booking)">Cancelar</button>
+        <button *ngIf="booking.bookingState == 'cancelada' || bookingDisabled || booking.bookingState == 'caducada'" ion-button color="danger" (click)="deleteBooking(booking)">Borrar</button>
+      </ion-item-options>             -->
+    </ion-list>
   </ion-grid>
 </ion-content>

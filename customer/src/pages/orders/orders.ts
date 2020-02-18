@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
-import { MenuController, NavParams, LoadingController, Loading } from 'ionic-angular';
+import { MenuController, NavParams, LoadingController, Loading, Events, NavController, Platform } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../providers/enums';
@@ -19,13 +19,30 @@ import Swal from 'sweetalert2'
 })
 export class OrdersPage {
   public orders: Array<Order>;
+  public filteredOrders: Array<Order>;
   ordersSub: Subscription; 
   orderStatus = Enums.orderStatus;
   orderTypes = Enums.orderType;
   loader: Loading;
+  orderFilter: string = 'takeAway';
 
-  constructor(public orderProvider: OrderProvider, public menuCtrl: MenuController, 
-    public navParams: NavParams, public loadingCtrl: LoadingController) {
+  constructor(public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController, 
+    public navParams: NavParams, public loadingCtrl: LoadingController, public events: Events, public platform: Platform) {
+    events.subscribe('menu:closed', () => {
+      platform.registerBackButtonAction(() => {
+        this.navCtrl.pop();
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+    events.subscribe('menu:opened', () => {
+      platform.registerBackButtonAction(() => {
+        this.menuCtrl.close();
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+
     let tableOpening: TableOpening = this.navParams.get('tableOpening');
     if (tableOpening) {
       this.ordersSub = this.orderProvider.getOrdersForTableById(tableOpening.id).subscribe((orders: Order[]) => {
@@ -34,13 +51,29 @@ export class OrdersPage {
           if (a.orderDate < b.orderDate) { return -1 }
           return 0;
         });
+        this.filterOrders();
       });
     } else {
       this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
         this.orders = orders;
+        this.filterOrders();
       });
     }
-    menuCtrl.enable(false);
+  }
+
+  ionViewDidEnter() {
+    this.menuCtrl.enable(true);
+    let menu = this.menuCtrl.get('myMenu')
+    menu.swipeEnable(true);
+  }
+
+  filterOrders() {
+    this.filteredOrders = this.orders.filter(order => {
+      if (this.orderFilter == 'takeAway')
+        return order.orderType == this.orderTypes.TakeAway;
+      else
+        return order.orderType != this.orderTypes.TakeAway;
+    });
   }
 
   confirmCancelOrder(order: Order) {

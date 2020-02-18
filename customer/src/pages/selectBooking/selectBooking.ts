@@ -40,7 +40,7 @@ export class SelectBookingPage {
   loader: Loading;
   testingEnvironment: boolean;
   menuOpened: boolean = false;
-  bookingType: string = 'pasadas';
+  bookingFilter: string = 'pasadas';
 
   constructor(public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform,
     public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
@@ -67,7 +67,6 @@ export class SelectBookingPage {
     let bookingsPromise = this.getBookings();    
     setTimeout(function() {
     }, 2000);
-    menuCtrl.enable(true);
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
   }
 
@@ -86,7 +85,7 @@ export class SelectBookingPage {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       this.filteredBookings = this.bookings.filter(booking => {
         let momentDate = moment(booking.bookingDate, 'YYYY-MM-DD HH:mm');
-        if (this.bookingType == 'pasadas')
+        if (this.bookingFilter == 'pasadas')
           return now.diff(momentDate) > 0;
         else 
           return now.diff(momentDate) < 0;
