@@ -237,7 +237,7 @@ export class PaymentProvider {
         StoreId: storeId,
         Tipo: tipo,
         IsCreditCard: false,
-        Propina: propina
+        Tip: propina
       };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       return this.http.post(url, body, options).toPromise();
