@@ -796,14 +796,14 @@ ion-segment {
 
 .categories-container {
   margin: 0;
-
+    
   .category-button {
     padding: 1.5vh;
     border: 0.07rem solid color($colors, black);
     border-radius: 7px !important;
     background-color: color($colors, secondary-light);
     height: 100%;
-    text-align: center;
+    text-align: center;   
 
     .category-image {
       width: 5.7rem;
@@ -818,6 +818,9 @@ ion-segment {
       width: 100%;
       height: 100%;
     }
+  }
+  .border-primary {
+    border: 1px solid color($colors, primary);
   }
 }
 
@@ -836,9 +839,6 @@ ion-segment {
 }
 .align-end {
   text-align: end;
-}
-.border-primary {
-  border: 1px solid color($colors, primary);
 }
 
 @media (max-width: 320px) {

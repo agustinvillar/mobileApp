@@ -39,26 +39,27 @@ export class StoreByCategoryPage {
     
   }
 
-  toogleFilter(categorieId: string) {
-    this.isAdded(categorieId) ? this.removeFilter(categorieId) : this.addToFilter(categorieId);
+  toogleFilter(categoryId: string) {
+    console.log('categoryId', categoryId)
+    this.isAdded(categoryId) ? this.removeFilter(categoryId) : this.addToFilter(categoryId);
   }
-  isAdded(categorieId: string) {
-    return this.categoriesSelected.some(c => c.id == categorieId);
+  isAdded(categoryId: string) {
+    return this.categoriesSelected.some(c => c.id == categoryId);
   }
-  addToFilter(categorieId: string) {
-    if (categorieId) {
+  addToFilter(categoryId: string) {
+    if (categoryId) {
       let categorieAdded: NewCategory = this.categoriesInList
-        .filter(c => c.id === categorieId)[0]
+        .filter(c => c.id === categoryId)[0]
 
       if (categorieAdded)
         this.categoriesSelected.push(categorieAdded);
     }
   }
-  removeFilter(categorieId: string) {
-    if (categorieId) {
+  removeFilter(categoryId: string) {
+    if (categoryId) {
       for (let i = 0; i < this.categoriesSelected.length; i++) {
         const cat = this.categoriesSelected[i];
-        if (cat.id === categorieId)
+        if (cat.id === categoryId)
           this.categoriesSelected.splice(i, 1);
       }
     }

@@ -13,9 +13,13 @@
   <ion-grid>
     <ion-row class="categories-container">
       <ion-col *ngFor="let category of categoriesInList">
-        <div class="category-button" [ngClass]="isAdded(category.id) ? 'border-primary' : ''">
+        <div 
+          (click)="toogleFilter(category.id)"
+          class="category-button" 
+          [ngClass]="isAdded(category.id) ? 'border-primary' : ''"
+        >
           <div class="category-image">
-            <img (click)="toogleFilter(category.id)" [src]="category.photo" [alt]="category.name">
+            <img [src]="category.photo" [alt]="category.name">
           </div>
           <span class="category-title">{{ category.name }}</span>
         </div>
