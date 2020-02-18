@@ -181,8 +181,8 @@ export class TableOpeningLandingPage {
         if (this.countNotServed > 0) {
           Swal({
             type: 'warning',
-            title: 'Alguno de sus pedidos no se está preparando aún!',
-            html: 'Si continua se cancelara' +
+            title: 'Algunos de sus pedidos están siendo preparados aún!',
+            html: 'Si continua se cancelaran y le seran cobrados de todas formas' +
               '<br><br><div class="swalButtonContainer"><button id="btncheckCartCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
               '<button id="btncheckCartOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar' + '</button><br></div>',
             showCancelButton: false,
