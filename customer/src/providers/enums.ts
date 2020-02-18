@@ -19,3 +19,9 @@ export enum orderStatus {
     Aceptado = 'aceptado', 
     Pronto = 'pronto'
 }
+
+export enum cancelSource {
+    customer = 'cliente', 
+    restaurant = 'restaurante', 
+    system = 'sistema', 
+}

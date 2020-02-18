@@ -189,15 +189,6 @@ export class CreditCardAddPage {
       throw "Codigo de seguridad no es válido";
   }
 
-
-  calculateTotalToPay() {
-    let totalToPay = 0;
-    for (let i = 0; i < this.tableOpening.orders.length; i++) {
-      totalToPay = totalToPay + this.tableOpening.orders[i].items[0].subTotal;
-    }
-    return this.totalToPay = totalToPay;
-  }
-
   feedback(store) {
     this.nav.push(ReviewStorePage, { store: store });
   }

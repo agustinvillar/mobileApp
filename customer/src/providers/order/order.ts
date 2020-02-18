@@ -210,13 +210,14 @@ export class OrderProvider {
   }
 
   //change order status
-  async updateStatus(orderId: string, status: string) {
+  async updateStatus(orderId: string, status: string, cancelSource?:Enums.cancelSource) {
     if (status === Enums.orderStatus.Cancelado) {
       return this.generalProvider.getServerIncremental().then(time => {
         this.afs.doc<Order>('orders/' + orderId).update({
           total: 0,
           status: status,
           updatedAt: time,
+          cancelSource:cancelSource
         });
       });
     }

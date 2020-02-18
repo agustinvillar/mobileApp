@@ -71,6 +71,7 @@ export class CloseTableCheckoutPage {
     this.debt = this.moroseDebt || bookDebtArray;
     if (this.moroseDebt) {
       this.tableOpening = this.moroseDebt.tableOp;
+      this.calculateTotalToPay(this.tableOpening);
       this.storeProvider.get(this.tableOpening.storeId).take(1).subscribe(sto => {
         this.store = sto;
       });
@@ -97,8 +98,7 @@ export class CloseTableCheckoutPage {
   }
 
   orderTaken(order: Order) {
-    const orderTakenStatus = [ Enums.orderStatus.Preparando, Enums.orderStatus.Servido ];
-    return orderTakenStatus.indexOf(order.status) !== -1;
+    return order.status == Enums.orderStatus.Servido || (order.status == Enums.orderStatus.Cancelado && order.cancelSource && order.cancelSource == Enums.cancelSource.system)
   }
 
   getStoreNames() {
