@@ -28,11 +28,12 @@ import { TokenizeCardPage } from '../tokenizeCard/tokenizeCard';
 import swal from 'sweetalert2';
 import { ErrorLog } from '../../models/ErrorLog';
 
+export enum PaymentType { TARJETA, EFECTIVO }
+
 @Component({
   selector: 'page-closeTableCheckout',
   templateUrl: 'closeTableCheckout.html'
-})
-
+})  
 export class CloseTableCheckoutPage {
   isEditing = false;
   address: any;
@@ -44,7 +45,7 @@ export class CloseTableCheckoutPage {
   host: boolean;
   totalToPay = 0;
   hideDetail: boolean;
-  payMethod: 'TARJETA' | 'EFECTIVO';
+  payMethod: PaymentType;
   propina: any;
   extrasTotal: number = 0;
   propinaCalcuada: any;
@@ -254,8 +255,8 @@ export class CloseTableCheckoutPage {
   }
 
   closeTable() {    
-
-    if (this.cards && this.payMethod == 'TARJETA' && this.cards.length == 0) {
+debugger;
+    if (this.cards && this.payMethod == PaymentType.TARJETA && this.cards.length == 0) {
       swal({
         showConfirmButton: true,
         title: 'Recuerde!',
@@ -281,7 +282,7 @@ export class CloseTableCheckoutPage {
       this.loading.dismiss();
       return false;
     }
-    if (this.payMethod == undefined || this.payMethod.length == 0) {
+    if (this.payMethod == undefined) {
       // show alert
       Swal({
         title: '<strong>Pago</strong>',
@@ -297,7 +298,7 @@ export class CloseTableCheckoutPage {
       return false;
     }
     else {
-      this.tableOpening.payMethod = this.payMethod;
+      this.tableOpening.payMethod = this.payMethod.toString();
     }
 
     this.cartProvider.clearCart();
@@ -316,11 +317,11 @@ export class CloseTableCheckoutPage {
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     this.tableOpening.storeLogoImage = this.store.logoImage;
 
-    if (this.payMethod == "EFECTIVO") {
+    if (this.payMethod == PaymentType.EFECTIVO) {
       this.loading.present('Cerrando mesa ...');
       this.payWithCash();
     }
-    else if (this.payMethod == 'TARJETA') {
+    else if (this.payMethod == PaymentType.TARJETA) {
       this.payWithCreditCard();
     }
   }
@@ -413,7 +414,7 @@ export class CloseTableCheckoutPage {
 
   payDebt() {    
 
-    if (this.cards && this.payMethod == 'TARJETA' && this.cards.length == 0) {
+    if (this.cards && this.payMethod == PaymentType.TARJETA && this.cards.length == 0) {
       swal({
         showConfirmButton: true,
         title: 'Recuerde!',
@@ -424,7 +425,7 @@ export class CloseTableCheckoutPage {
     }
 
 
-    if (this.payMethod == undefined || this.payMethod.length == 0) {
+    if (this.payMethod == undefined) {
       // show alert
       Swal({
         title: '<strong>Pago</strong>',
@@ -440,9 +441,9 @@ export class CloseTableCheckoutPage {
       return false;
     }
     else {
-      this.tableOpening.payMethod = this.payMethod;
+      this.tableOpening.payMethod = this.payMethod.toString();
     }
-    if (this.payMethod == 'EFECTIVO') {
+    if (this.payMethod == PaymentType.EFECTIVO) {
       this.loading.present('Cerrando mesa ...');
       this.paymentProvider.payWithCash(this.user.email, this.moroseDebt.totalToPay, this.store.id, 2, this.propinaCalcuada) //2 is debt
         .then(paymentId => {
@@ -460,7 +461,7 @@ export class CloseTableCheckoutPage {
           this.logProvider.sendErrorViaEmail(error);
           this.loading.dismiss();
         });
-    } else if (this.payMethod == 'TARJETA') {
+    } else if (this.payMethod == PaymentType.TARJETA) {
       const modal = this.modalCtrl.create(PayPage,
         {
           amount: this.moroseDebt.totalToPay,
@@ -516,7 +517,7 @@ export class CloseTableCheckoutPage {
 
   payBookingDebt() {    
 
-    if (this.cards && this.payMethod == 'TARJETA' && this.cards.length == 0) {
+    if (this.cards && this.payMethod == PaymentType.TARJETA && this.cards.length == 0) {
       swal({
         showConfirmButton: true,
         title: 'Recuerde!',
@@ -526,7 +527,7 @@ export class CloseTableCheckoutPage {
       return false;
     }
 
-    if (this.payMethod == undefined || this.payMethod.length == 0) {
+    if (this.payMethod == undefined) {
       // show alert
       Swal({
         title: '<strong>Pago</strong>',
@@ -542,7 +543,7 @@ export class CloseTableCheckoutPage {
       return false;
     }
 
-    if (this.payMethod == 'EFECTIVO') {
+    if (this.payMethod == PaymentType.EFECTIVO) {
       this.loading.present('Cerrando mesa ...');
       this.paymentProvider.payDebtWithCash(this.bookingDebt) //2 is debt
         .then(paymentId => {
@@ -560,7 +561,7 @@ export class CloseTableCheckoutPage {
           this.logProvider.sendErrorViaEmail(error);
           this.loading.dismiss();
         });
-    } else if (this.payMethod == 'TARJETA') {
+    } else if (this.payMethod == PaymentType.TARJETA) {
       const modal = this.modalCtrl.create(PayPage,
         {
           amount: this.totalDebt,
