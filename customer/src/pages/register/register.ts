@@ -90,7 +90,7 @@ export class RegisterPage {
 
     this.loadingProvider.present('Cargando...');
 
-    this.userProvider.register(this.name, this.phone, this.email, this.password).then(user => {
+    this.userProvider.registerDotNet(this.name, this.phone, this.email, this.password).then(token => {
       this.afAuth.auth.signInWithEmailAndPassword(this.email, this.password).then(authData => {
         this.loadingProvider.dismiss();
         swal({

@@ -232,7 +232,10 @@ export const firebaseConfig = {
     BrMaskerModule,
     HttpClientModule,
     // CardModule,
-    IonicStorageModule.forRoot()
+    IonicStorageModule.forRoot({
+      name: '__menoo',
+      driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
+    })
     // CloudModule.forRoot(cloudSettings)
   ],
   bootstrap: [IonicApp],

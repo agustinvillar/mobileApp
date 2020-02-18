@@ -25,6 +25,7 @@ export class LoadingProvider {
 
   // hide the loading
   dismiss() {
-    this.loading.dismiss();
+    if (this.loading)
+      this.loading.dismiss();
   }
 }
