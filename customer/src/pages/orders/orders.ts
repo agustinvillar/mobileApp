@@ -25,6 +25,7 @@ export class OrdersPage {
   orderTypes = Enums.orderType;
   loader: Loading;
   orderFilter: string = 'takeAway';
+  shownDescriptions: Array<string> = [];
 
   constructor(public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController, 
     public navParams: NavParams, public loadingCtrl: LoadingController, public events: Events, public platform: Platform) {
@@ -65,6 +66,19 @@ export class OrdersPage {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+  }
+
+  toggleDescription(orderNumber: string) {
+    if (this.showDescription(orderNumber)) {
+      this.shownDescriptions = this.shownDescriptions.filter(order => {
+        return order !== orderNumber;
+      });
+    } else {
+      this.shownDescriptions.push(orderNumber);
+    }
+  };
+  showDescription(orderNumber: string) {
+    return this.shownDescriptions.indexOf(orderNumber) !== -1;
   }
 
   filterOrders() {
