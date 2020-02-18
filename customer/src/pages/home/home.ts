@@ -150,6 +150,25 @@ export class HomePage {
   testingEnvironment: boolean;
   loading: Loading;
 
+  filters = [
+    {
+      id: 'sn7X0Q96ylTtErwQvf08',
+      img: 'assets/img/categories/Originals/pizza.jpeg',
+      title: 'pizza' 
+    },
+    {
+      id: 'Two0skoQf9YVAKyKRlKI',
+      img: 'assets/img/categories/Originals/sushi.jpg',
+      title: 'sushi' 
+    },
+    {
+      id: 'auqDzzZ15jLwsrDgC3Mt',
+      img: 'assets/img/categories/Originals/drink.jpg',
+      title: 'bebida' 
+    }
+  ];
+  selectedFilters: Array<boolean> = [];
+
   storesSubscription: Subscription;
 
 
@@ -202,6 +221,7 @@ export class HomePage {
       this.initStores();
       this.hideLoader();
     });
+    this.initButtonFilters();
   }
 
   showLoader() {
@@ -229,6 +249,16 @@ export class HomePage {
         break;
       }
     }
+  }
+
+  initButtonFilters() {
+    this.filters.forEach(filter => {
+      this.selectedFilters[filter.id] = false;
+    });
+  }
+  activateFilter(id: string) {
+    this.initButtonFilters();
+    this.selectedFilters[id] = true;
   }
 
   ionViewWillEnter(){
@@ -357,6 +387,7 @@ export class HomePage {
   }
 
   async showCategoriesFilters() {
+    this.initButtonFilters();
     this.filterSingleCategory = false;
     let filterModal = this.modalCtrl.create(FilterByCategoryPage,
       { filter: this.filtered, categoriesFiltered: this.categoriesFiltered });
@@ -401,6 +432,7 @@ export class HomePage {
   }
 
   filterByButton(data) {
+    this.activateFilter(data);
     this.filterSingleCategory = true;
     this.filterCategories = false;
     if (data != this.filtered) {
@@ -812,7 +844,7 @@ export class HomePage {
     this.orderByDistance();
     this.applyFilters();
     this.searchByWord();
-    this.checkEmptyList();
+    this.checkEmptyList();    
   }
 
   deleteAllFilters() {
@@ -836,6 +868,7 @@ export class HomePage {
       lower: 100
     }
     this.resetFilters();
+    this.initButtonFilters();
   }
 
 

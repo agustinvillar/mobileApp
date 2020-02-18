@@ -93,28 +93,16 @@
     </ion-searchbar>
 
     <ion-row class="categories-container">
-      <ion-col>
-        <div class="category-button" (click)="filterByButton('sn7X0Q96ylTtErwQvf08')">
+      <ion-col *ngFor="let filter of filters">
+        <div 
+          (click)="filterByButton(filter.id)"
+          class="category-button" 
+          [ngClass]="selectedFilters[filter.id] ? 'border-primary' : ''"
+        >
           <div class="category-image">
-            <img src="assets/img/categories/Originals/pizza.jpeg" alt="Pizza">
+            <img [src]="filter.img" [alt]="filter.title">
           </div>
-          <span class="category-title">pizza</span>
-        </div>
-      </ion-col>
-      <ion-col>
-        <div class="category-button" (click)="filterByButton('Two0skoQf9YVAKyKRlKI')">
-          <div class="category-image">
-            <img src="assets/img/categories/Originals/sushi.jpg" alt="Sushi">
-          </div>
-          <span class="category-title">sushi</span>
-        </div>
-      </ion-col>
-      <ion-col>
-        <div class="category-button" (click)="filterByButton('auqDzzZ15jLwsrDgC3Mt')">
-          <div class="category-image">
-            <img src="assets/img/categories/Originals/drink.jpg" alt="Bebida">
-          </div>
-          <span class="category-title">bebida</span>
+          <span class="category-title">{{ filter.title }}</span>
         </div>
       </ion-col>
       <ion-col>
