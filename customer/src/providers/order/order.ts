@@ -141,8 +141,9 @@ export class OrderProvider {
     let orderDate;
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let nowString = now.format("YYYY-MM-DD");
+    let nownow = now.format("YYYY-MM-DD HH:mm");
     let nowStringHours =moment(nowString +" "+ takeAwayHour,'YYYY-MM-DD HH:mm');
-    let nowFormatted = JSON.parse(JSON.stringify(nowString));
+    let nowFormatted = JSON.parse(JSON.stringify(nownow));
     if (orderType == Enums.orderType.TakeAway) {
       orderDate = nowStringHours.format("YYYY-MM-DD HH:mm");
     } else {
