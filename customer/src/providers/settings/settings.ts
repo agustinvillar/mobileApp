@@ -34,7 +34,6 @@ export class SettingsProvider {
     return this.bookingTimeLimitFromNow;
   }
 
-
   serverStatus() {
     this.serverStatus2().subscribe(doc => {
       this.serverstatus = doc.statusMobileApp;
