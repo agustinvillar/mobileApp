@@ -44,6 +44,9 @@
             cancelText ="Cancelar"required
             disabled></ion-datetime>
           </ion-item>
+          <ion-item *ngIf="errorText">
+            <p text-wrap style="font-size: 0.7em;">{{ errorText }}</p>
+          </ion-item>
            <ion-item *ngIf="extrasAvailable && extrasAvailable.length > 0">
             <ion-label stacked><ion-icon name="list">  </ion-icon>&nbsp;   Extras</ion-label>
             <ion-select class="pull-right text-1xPrimary" [(ngModel)]="extrasSeleccionados"  multiple="true" okText="Ok" cancelText="Cancelar" (ionChange)="seleccioneExtras()">

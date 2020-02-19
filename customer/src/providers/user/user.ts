@@ -81,19 +81,22 @@ export class UserProvider {
       this.authenticateInDotNet(email, password).then(token => {
         this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
           observer.next();
+        }).catch(e =>{
+          swal({
+            title: 'Problema al Iniciar Sesion',
+            html: 'Usuario o Contraseña incorrecto, verifique e intente nuevamente',
+            type: 'error'  
+          });
+          this.loading.dismiss();
         });
       }).catch(e => {
         this.storage.remove('token');
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.currentUser.email,
-          page: "UserProvider",
-          function: "login L67",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
+        swal({
+          title: 'Problema al Iniciar Sesion',
+          html: 'Usuario o Contraseña incorrecto, verifique e intente nuevamente',
+          type: 'error'  
+        });
+        this.loading.dismiss();
       });
     });
   }
