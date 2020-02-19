@@ -5,6 +5,7 @@ import Swal from 'sweetalert2'
 import { LoginPage } from '../login/login';
 import { RegisterPage } from '../register/register';
 import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 /**
  * Generated class for the ModalforgotpasswordPage page.
@@ -20,10 +21,12 @@ import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from
 export class ModalforgotpasswordPage {
 
   email: string;
+  password: string;
   loginForm: FormGroup;
 
   constructor(public userProvider: UserProvider,
-    public nav: NavController, public formBuilder: FormBuilder, public alertCtrl: AlertController) {
+    public nav: NavController, public formBuilder: FormBuilder, public alertCtrl: AlertController,
+    public generalProvider: GeneralProvider) {
       let emailRexExp : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
       this.loginForm = formBuilder.group({
         'email' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(emailRexExp)])),
@@ -53,7 +56,7 @@ export class ModalforgotpasswordPage {
         let btn = document.getElementById("btnforgotPasswordOk");
         btn.addEventListener("click", (e:Event) => {
           Swal.close();
-          this.userProvider.forgotPassword(this.email);
+          this.generalProvider.resetPassword(this.email, this.password)
           Swal({
             type: 'success',
             title: 'Por favor revise su mail.',

@@ -85,6 +85,15 @@ export class GeneralProvider {
     });
   }
 
+  resetPassword(email, password){
+    const url = API_URL + 'api/POST-api-Login-ResetPasswordFirebaseUser';
+    const options = {
+      headers: new HttpHeaders().append("Content-Type", "application/json")
+    };
+    const body = { "Email": email, "NewPassword": password};
+    return this.http.post(url, body, options).toPromise();
+  }
+
 
 }
 
