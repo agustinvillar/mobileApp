@@ -181,7 +181,6 @@ export class CloseTableCheckoutPage {
   }
 
   closeTableAndGoHome(paymentId) {
-    this.user.hasTableOpened = false;
     this.tableProvider.closeTableOpening(this.tableOpening, this.store)
       .then((res) => {
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);

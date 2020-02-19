@@ -65,7 +65,6 @@ export class TableOpeningLandingPage {
     this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
     ;
     this.user = userProvider.getCurrentUser();
-    this.user.hasTableOpened = true;
     this.host = false;
     userProvider.update(this.user);
     if (!this.loading) {
@@ -309,7 +308,7 @@ export class TableOpeningLandingPage {
   }
 
   closeTableWithOutOrders() {
-    this.user.hasTableOpened = false;
+    this.user.currentFamilyOpened = "";
     this.userProvider.updateTableOpened(this.user)
       .then(() => {
         this.cartProvider.clearCart();

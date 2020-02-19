@@ -285,18 +285,16 @@ export class TableProvider {
       return batch.commit().then(suc => {
         this.setCurrentTableOpening(tableOpening);
         this.events.publish('FoundTableFamily', this.currentTableFamily);
-        console.log("Exitoooo")
       }, err => {
         throw "error"
       });
     }, err => {
       throw "La mesa ya fue ocupada"
-    })
-      .then(() => {
+    }).then(() => {
         this.adminNotificationBadgesProvider.addNotificationTableActivity(store.id);
       }, err => {
         throw "La mesa ya fue ocupada"
-      });
+   });
   }
   registerTableOpening(tableOpening: TableOpening, batch) {
     tableOpening.totalToPay = 0;
@@ -424,9 +422,8 @@ export class TableProvider {
             store.tables[numberId - 1].hasMovement = true;
             store.tables[numberId - 1].hasWaiter = hasWaiter;
             t.update(documentReference.ref, {
-              updatedAt: Date.now(),
               tables: store.tables,
-            });
+            })
           } else {
             throw "La mesa ya esta ocupada para: " + date;
           }
