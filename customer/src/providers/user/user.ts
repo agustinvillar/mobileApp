@@ -82,18 +82,6 @@ export class UserProvider {
         this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
           observer.next();
         });
-      }).catch(e => {
-        this.storage.remove('token');
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.currentUser.email,
-          page: "UserProvider",
-          function: "login L67",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
       });
     });
   }
