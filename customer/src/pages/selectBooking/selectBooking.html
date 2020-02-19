@@ -102,7 +102,7 @@
             </ion-row>
           </div>
         </ion-item>
-        <div class="card-footer">
+        <div class="card-badge-container">
           <ion-badge [color]="booking.bookingState">{{ booking.bookingState }}</ion-badge>
 
           <!-- <div>
@@ -116,11 +116,14 @@
             </div>
           </div> -->
         </div>
+        <div 
+          *ngIf="booking.bookingState == 'aceptada'"
+          class="card-action-container"
+        >
+          <button ion-button outline (click)="deleteBooking(booking)">cancelar reserva</button>
+        </div>
       </ion-card>
-      <!-- <ion-item-options>
-        <button *ngIf="booking.bookingState == 'aceptada'" ion-button color="danger" (click)="deleteBooking(booking)">Cancelar</button>
-        <button *ngIf="booking.bookingState == 'cancelada' || bookingDisabled || booking.bookingState == 'caducada'" ion-button color="danger" (click)="deleteBooking(booking)">Borrar</button>
-      </ion-item-options>             -->
+      <!-- <button *ngIf="booking.bookingState == 'cancelada' || bookingDisabled || booking.bookingState == 'caducada'" ion-button color="danger" (click)="deleteBooking(booking)">Borrar</button> -->
     </ion-list>
   </ion-grid>
 </ion-content>
