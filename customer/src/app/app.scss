@@ -555,6 +555,23 @@ ion-grid {
     .label {
       font-size: 1.6rem;
     }
+    input:focus {
+      background: color($colors, secondary-light);
+    }
+
+    //disable validation lines
+    .item-inner {
+      border-bottom-color: unset !important;
+      box-shadow: unset !important;
+    }
+    .ng-valid {
+      border-bottom-color: unset !important;
+      box-shadow: unset !important;
+    }
+    .ng-invalid {
+      border-bottom-color: unset !important;
+      box-shadow: unset !important;
+    }
   }
 }  
 .toolbar-background {
@@ -840,6 +857,7 @@ ion-segment {
 .align-end {
   text-align: end;
 }
+
 
 @media (max-width: 320px) {
   ion-grid {    
