@@ -185,7 +185,7 @@ export class CheckoutTAPage {
         Swal({
           title: 'Horario no permitido',
           type: 'error',
-          html: 'Horario invalido o menor al actual!',
+          html: 'Horario invalido o menor al actual! El horario debe ser ' + this.store.takeAwayMargin + ' minutos despues de la hora actual',
           showCloseButton: true,
           focusConfirm: false,
           confirmButtonText: 'OK',
