@@ -221,7 +221,7 @@ export class PayTACheckoutPage {
 
   buy() {
 
-    if (this.cards.length == 0) {
+    if (this.cards == undefined) {
       // show alert
       let alert = this.alertController.create({
         title: 'Atención',
