@@ -28,7 +28,7 @@
             </ion-thumbnail>   
             <h2 style="margin:2% 0"><b>{{ booking.store.name }}</b></h2>
             <p>{{ booking.store.address }}</p>
-            <p>{{ booking.store.neighborhood ? booking.store.neighborhood : booking.store.city }}</p>
+            <p>{{ booking.store.neighborhood.name ? booking.store.neighborhood.name : booking.store.city }}</p>
             <div class="pull-right" text-right style="margin-top: -60px;">
               <a class="btn-round" text-left (click)="goToMap(booking.store)">
                 <ion-icon name="ios-pin-outline" color="primary" ></ion-icon>
@@ -73,7 +73,7 @@
           </ion-thumbnail>   
           <h2 style="margin:2% 0"><b>{{ booking.store.name }}</b></h2>
           <p>{{ booking.store.address }}</p>
-          <p>{{ booking.store.neighborhood ? booking.store.neighborhood : booking.store.city }}</p>
+          <p>{{ booking.store.neighborhood.name ? booking.store.neighborhood.name : booking.store.city }}</p>
           <div class="pull-right" text-right style="margin-top: -60px;">
             <a class="btn-round" text-left (click)="goToMap(booking.store)">
               <ion-icon name="ios-pin-outline" color="primary" ></ion-icon>
@@ -108,7 +108,7 @@
           </ion-thumbnail>   
           <h2 style="margin:2% 0"><b>{{ booking.store.name }}</b></h2>
           <p>{{ booking.store.address }}</p>
-          <p>{{ booking.store.neighborhood ? booking.store.neighborhood : booking.store.city }}</p>
+          <p>{{ booking.store.neighborhood.name ? booking.store.neighborhood.name : booking.store.city }}</p>
           <div class="pull-right" text-right style="margin-top: -60px;">
             <a class="btn-round" text-left (click)="goToMap(booking.store)">
               <ion-icon name="ios-pin-outline" color="primary" ></ion-icon>
