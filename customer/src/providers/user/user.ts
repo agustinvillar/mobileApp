@@ -81,7 +81,7 @@ export class UserProvider {
       this.authenticateInDotNet(email, password).then(token => {
         this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
           observer.next();
-        }).catch(error =>{
+        }).catch(e =>{
           swal({
             title: 'Problema al Iniciar Sesion',
             html: 'Usuario o Contraseña incorrecto, verifique e intente nuevamente',
@@ -89,6 +89,14 @@ export class UserProvider {
           });
           this.loading.dismiss();
         });
+      }).catch(e => {
+        this.storage.remove('token');
+        swal({
+          title: 'Problema al Iniciar Sesion',
+          html: 'Usuario o Contraseña incorrecto, verifique e intente nuevamente',
+          type: 'error'  
+        });
+        this.loading.dismiss();
       });
     });
   }
