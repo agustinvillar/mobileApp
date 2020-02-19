@@ -199,17 +199,41 @@ export class CheckoutTAPage {
   checkTime(time) {
     let today = moment(moment.now());
     let todayday = this.commonCodeProvider.getDayOfWeek(today.day())
-    this.minTime = moment(time, 'YYYY-MM-DD HH:mm');
+    this.minTime = moment(time, "YYYY-MM-DD HH:mm");
+    let todayinDays = moment(moment.now(), 'YYYY-MM-DD HH:mm')
+    this.minTimeStore = moment(this.store.daysSchedule[todayday].firstOpen, 'HH:mm');
     if (this.isBooking){
       return true;
     }
     let retorno;
     if(this.store.daysSchedule[todayday].open24Hours){
+      let now = moment(moment(), 'YYYY-MM-DD HH:mm');
+      var rightNow = moment(time, 'YYYY-MM-DD HH:mm');
       if(this.store.takeAwayMargin){
-        this.minTime.add(this.store.takeAwayMargin, 'minute');
+        var orderHourMoment = moment(rightNow.format('YYYY-MM-DD') + ' ' + this.orderHour);
+        if (orderHourMoment.isBefore(now)) {
+          retorno = false;
+        } else {
+          this.minTime.add(this.store.takeAwayMargin, "minute");
+          if(orderHourMoment.isBefore(this.minTime)){
+            retorno = false
+          }
+          else{
+            retorno = true;
+          }
+        }
       }
       else {
-        this.minTime.add(30, 'minute');
+        if (orderHourMoment.isBefore(now)) {
+          retorno = false;
+        } else {
+          this.minTime.add(30, "minute");
+          if (orderHourMoment.isBefore(this.minTime)) {
+            retorno = false;
+          } else {
+            retorno = true;
+          }
+        }
       }
     }
     else {
