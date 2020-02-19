@@ -7,26 +7,12 @@
 </ion-header>
 <!-- 
 <ion-header color="primary">
-  <ion-navbar hideBackButton color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title text-center>
-      <div *ngIf="navigation!=1"style="float:left;font-size: 5vw">{{pageTitle}}</div>
-      <div *ngIf="navigation==1" style="float:left;font-size: 4vw">{{pageTitle}}</div>
-    </ion-title>
-   
+  <ion-navbar hideBackButton color="primary">       
     <ion-buttons end>
-      <button  ion-button (click)="restauratsMap()">
-        <ion-icon name="ios-map-outline"></ion-icon>
-      </button>
       <button  ion-button (click)="evaluateFilters('fav')">
         <ion-icon *ngIf="!this.favoritesFilter" name="heart-outline"></ion-icon>
         <ion-icon *ngIf="this.favoritesFilter" name="heart"></ion-icon>
       </button>
-    <button ion-button (click)="showFilters()">
-      <ion-icon name="options"></ion-icon>
-    </button>
   </ion-buttons>
 </ion-navbar>
 
@@ -116,16 +102,28 @@
     </ion-row>
 
     <div class="filters-container">      
-      <ion-item>
-        <ion-icon item-start>
-          <img src="assets/icon/filters_icon.svg" item-left> 
-        </ion-icon> 
-        filtros
-        <ion-chip *ngIf="filterCount>0" color="primary-light">
-          <ion-icon name="close" (click)=deleteAllFilters() color="primary-light"></ion-icon>
-          <ion-label> Filtros: {{filterCount}}</ion-label>
-        </ion-chip>      
-      </ion-item>
+      <ion-row>
+        <ion-col (click)="showFilters()">
+          <ion-item>
+            <ion-icon item-start>
+              <img src="assets/icon/filters_icon.svg" item-left> 
+            </ion-icon> 
+          </ion-item>
+        </ion-col>
+        <ion-col (click)="showFilters()">
+          <ion-item>           
+            filtros
+          </ion-item>
+        </ion-col>
+        <ion-col>
+          <ion-item>
+            <ion-chip *ngIf="filterCount>0" color="primary-light">
+              <ion-icon name="close" (click)=deleteAllFilters() color="primary-light"></ion-icon>
+              <ion-label> Filtros: {{filterCount}}</ion-label>
+            </ion-chip>      
+          </ion-item>
+        </ion-col>
+      </ion-row>
     </div>
 
     <div *ngIf="!noStoresInList" class="map-container">
