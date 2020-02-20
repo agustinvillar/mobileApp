@@ -93,12 +93,11 @@ export class CloseTableCheckoutPage {
       this.calculateTotalToPay(this.tableOpening);
       this.segmentChanged();
     }
-    
     this.paymentProvider.getCards(this.user.email).then(cards => { this.cards = cards; });
   }
 
   orderTaken(order: Order) {
-    return order.status == Enums.orderStatus.Servido || (order.status == Enums.orderStatus.Cancelado && order.cancelSource && order.cancelSource == Enums.cancelSource.system)
+    return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
   }
 
   getStoreNames() {
@@ -107,6 +106,20 @@ export class CloseTableCheckoutPage {
         d.storeName = sto.name;
       });
     }
+  }
+
+  cancelPendingOrders() {
+    this.tableOpening.orders = [];
+    let cancelSource;
+    this.orderProvider.getOrdersForTable(this.tableOpening).then(res => {
+      for (let order of this.tableOpening.orders) {
+        cancelSource = Enums.cancelSource.pending;
+        if (order.status == Enums.orderStatus.Preparando) {
+          cancelSource = Enums.cancelSource.system
+        }
+        this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, cancelSource);
+      }
+    });
   }
 
   groupBookingDebtArrayByStore(bookDebtArray) {
@@ -252,8 +265,12 @@ export class CloseTableCheckoutPage {
           this.extrasTotal += Number(extra.price);
         }
       }
-      this.propinaCalcuada = this.totalToPay * (this.propina / 100);
-      this.totalToPayWithPropina += this.propinaCalcuada;
+      if(this.moroseDebt){
+        this.totalToPay = this.totalToPay*(1+(this.moroseDebt.overCharge/100))
+      }else{
+        this.propinaCalcuada = this.totalToPay * (this.propina / 100);
+        this.totalToPayWithPropina += this.propinaCalcuada;
+      }
     });
   }
 
@@ -334,7 +351,7 @@ export class CloseTableCheckoutPage {
     this.tableOpening.propina = (this.totalToPay * this.propina) / 100;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     this.tableOpening.storeLogoImage = this.store.logoImage;
-
+    this.cancelPendingOrders();
     if (this.payMethod == "EFECTIVO") {
       this.loading.present('Cerrando mesa ...');
       this.payWithCash();
@@ -463,7 +480,7 @@ export class CloseTableCheckoutPage {
     }
     if (this.payMethod == 'EFECTIVO') {
       this.loading.present('Cerrando mesa ...');
-      this.paymentProvider.payWithCash(this.user.email, this.moroseDebt.totalToPay, this.store.id, 2, this.propinaCalcuada) //2 is debt
+      this.paymentProvider.payWithCash(this.user.email, this.totalToPay, this.store.id, 2, this.propinaCalcuada) //2 is debt
         .then(paymentId => {
           this.solveDebt();
         }).catch(error => {
@@ -489,7 +506,7 @@ export class CloseTableCheckoutPage {
     } else if (this.payMethod == 'TARJETA') {
       const modal = this.modalCtrl.create(PayPage,
         {
-          amount: this.moroseDebt.totalToPay,
+          amount: this.totalToPay,
           type: 2, //Debt
           store: this.store
         });

@@ -24,4 +24,5 @@ export enum cancelSource {
     customer = 'cliente', 
     restaurant = 'restaurante', 
     system = 'sistema', 
+    pending = 'pendiente'
 }
