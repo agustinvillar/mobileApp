@@ -193,10 +193,8 @@ export class TableOpeningLandingPage {
           btn.addEventListener("click", (e: Event) => {
             Swal.close();
             if (this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
-              debugger;
               this.presentCloseTableQuestionSwal();
             } else {
-              debugger;
               this.presentNoConsumptionSwal();
             }
           });
