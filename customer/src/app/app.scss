@@ -653,19 +653,19 @@ ion-grid {
 }
 
 ion-menu {
-  font-family: Isidora;
+  font-family: Isidora;  
 
   .menu-inner {
     min-width: 100%;  
   }
   ion-content {
-    background-color: color($colors, secondary) !important;
+    background-color: color($colors, blue) !important;
   }
   ion-list {
     padding: 5% 0 0 15%;
   }
   .item {
-    background-color: color($colors, secondary);
+    background-color: color($colors, blue);    
     font-weight: 600;
     margin-bottom: 1vh;
   }
@@ -673,6 +673,7 @@ ion-menu {
     border-bottom: none !important;
   }
   .label {
+    color: color($colors, white);
     font-size: inherit !important;
   }
   .large-text {
