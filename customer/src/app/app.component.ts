@@ -177,7 +177,7 @@ export class MyApp {
               this.checkDatabase();
               if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
                 const alert = alertCtrl.create({
-                  title: 'Se ha iniciado sesion desde otro dispositivo',
+                  title: 'Se ha iniciado sesión desde otro dispositivo',
                   message: 'Si no ha sido usted, recomendamos que cambie su contraseña',
                   buttons: [
                     {
