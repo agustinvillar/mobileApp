@@ -71,6 +71,7 @@ export class AdministratebookPage {
       this.store = stor
       this.updateTables()
     });
+
     this.simpleColumns = [
       {
         name: 'col1',
@@ -120,7 +121,7 @@ export class AdministratebookPage {
       this.myDate = currentTime;
       this.openTableClicked = false;
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = this.isOpen = result !=false;
+      this.isOpen = this.isOpen = result.status !=false;
       this.openText = this.isOpen?result.toString():"";
       this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
       this.tableOpenClicked = false;
@@ -154,6 +155,13 @@ export class AdministratebookPage {
   }
 
   sortTables() {
+    if(this.freeTables){
+      this.freeTables.sort((n1, n2) => {
+        if (n2.capacity < this.customerNumber && n1.capacity >= this.customerNumber) { return -1; }
+        if (n2.capacity >= this.customerNumber && n1.capacity < this.customerNumber) { return 1; }
+        return Math.abs(this.customerNumber - n1.capacity) - Math.abs(this.customerNumber - n2.capacity);
+      });
+    }
   }
 
   checkCart(store, table) {
