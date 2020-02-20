@@ -120,7 +120,7 @@ export class AdministratebookPage {
       this.myDate = currentTime;
       this.openTableClicked = false;
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = this.isOpen = result!=false;
+      this.isOpen = this.isOpen = result !=false;
       this.openText = this.isOpen?result.toString():"";
       this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
       this.tableOpenClicked = false;
@@ -138,7 +138,8 @@ export class AdministratebookPage {
     if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto) || !store.inProduction || store.isBlocked) {
       Swal({
         type: 'error',
-        title: 'El restaurante esta en mantenimiento lo sentimos',
+        title: 'Restaurante en Mantenimiento',
+        html: 'Vuelva a intentar en unos minutos',
         showConfirmButton: true,
         confirmButtonColor: '#4abdac',
         confirmButtonText: 'Ok',
@@ -153,11 +154,6 @@ export class AdministratebookPage {
   }
 
   sortTables() {
-    this.freeTables.sort((n1, n2) => {
-      if (n2.capacity < this.customerNumber && n1.capacity >= this.customerNumber) { return -1; }
-      if (n2.capacity >= this.customerNumber && n1.capacity < this.customerNumber) { return 1; }
-      return Math.abs(this.customerNumber - n1.capacity) - Math.abs(this.customerNumber - n2.capacity);
-    });
   }
 
   checkCart(store, table) {
@@ -222,7 +218,7 @@ export class AdministratebookPage {
         return;
       } else if (this.currentTable.numberId <= 0 || this.currentTable.numberId > this.store.tables.length) {
         this.openTableClicked = false;
-        this.showErrorSwal('Mesa Inválida', 'Su numero de mesa es inválido. Verifique el numero indicado en la mesa.', "warning");
+        this.showErrorSwal('Mesa Inválida', 'Su número de mesa es inválido. Verifique el número indicado en la mesa.', "warning");
         this.loader.dismiss();
         return;
       }

@@ -204,7 +204,7 @@ export class TableOpeningPage {
         return;
       } else if (this.currentTable.numberId <= 0 || this.currentTable.numberId > this.store.tables.length) {
         this.openTableClicked = false;
-        this.showErrorSwal('Mesa Inválida', 'Su numero de mesa es inválido. Verifique el numero indicado en la mesa.', "warning");
+        this.showErrorSwal('Mesa Inválida', 'Su número de mesa es inválido. Verifique el número indicado en la mesa.', "warning");
         this.loader.dismiss();
         return;
       }
@@ -237,8 +237,7 @@ export class TableOpeningPage {
             this.loader.dismiss();
           },err => {
             this.loader.dismiss();
-            this.showErrorSwal(err, null, "error");
-            this.loader.dismiss();
+            this.showErrorSwal(err, null, "error"); 
           })
         });
       });
