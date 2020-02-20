@@ -675,7 +675,7 @@ ion-menu {
     padding: 5% 0 0 15%;
   }
   .item {
-    background-color: color($colors, blue);    
+    background-color: inherit;    
     font-weight: 600;
     margin-bottom: 1vh;
   }
@@ -716,8 +716,20 @@ ion-menu {
       background-color: color($colors, 'cancelada');
     }
     ion-card-header {
-      font-family: Isidora;
-      font-weight: 600;
+      padding: 0;
+      
+      ion-item {
+        background: inherit;
+        ion-label {
+          text-align: center;
+          font-family: Isidora;
+          font-weight: 600;
+          color: color($colors, white) !important;
+        }
+        img {
+          width: auto;
+        }
+      }
     }
 
     .items-description {            

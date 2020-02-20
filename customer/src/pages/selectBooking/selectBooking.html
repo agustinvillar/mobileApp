@@ -42,8 +42,11 @@
           text-center
           color="white"
           class="background-cancelada"
-        >
-          reserva cancelada
+        >          
+          <ion-item>
+            reserva cancelada
+            <img src="../assets/icon/trash_white_icon.svg" item-right (click)="deleteBooking(booking)">
+          </ion-item>       
         </ion-card-header>
         <ion-card-header
           *ngIf="booking.bookingState == 'caducada'"
@@ -51,7 +54,10 @@
           color="white"
           class="background-caducada"
         >
-          reserva caducada
+          <ion-item>
+            reserva caducada
+            <img src="../assets/icon/trash_white_icon.svg" item-right (click)="deleteBooking(booking)">
+          </ion-item>
         </ion-card-header>
 
         <ion-item>
@@ -122,8 +128,7 @@
         >
           <button ion-button outline (click)="deleteBooking(booking)">cancelar reserva</button>
         </div>
-      </ion-card>
-      <!-- <button *ngIf="booking.bookingState == 'cancelada' || bookingDisabled || booking.bookingState == 'caducada'" ion-button color="danger" (click)="deleteBooking(booking)">Borrar</button> -->
+      </ion-card>      
     </ion-list>
   </ion-grid>
 </ion-content>
