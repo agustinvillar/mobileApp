@@ -23,6 +23,7 @@ import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { OrdersPage } from '../orders/orders';
 import * as Enums from '../../providers/enums';
+import { ErrorLog } from '../../models/ErrorLog';
 
 
 /*

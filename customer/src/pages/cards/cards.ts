@@ -1,3 +1,4 @@
+import { ErrorLog } from './../../models/ErrorLog';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { UserProvider } from './../../providers/user/user';
 import { TokenizeCardPage, Action } from '../tokenizeCard/tokenizeCard';
@@ -34,7 +35,7 @@ export class CardsPage {
     })
     this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
-      this.paymentProvider.getCards(user.email).then(cards => {
+      this.paymentProvider.getCards().then(cards => {
         this.cards = cards;
         this.cardsId = '';
         for (const card of this.cards) {
@@ -44,25 +45,17 @@ export class CardsPage {
         this.customerId = cards[0].CustomerId;
 
         this.loadingProvider.dismiss();
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time =>{
-          let errors = {
-            error: error,
-            date: time,
-            userId:user.email,
-            page:"CardsPage",
-            function:"init L47",
-            module:"mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
-          });
-
+      }).catch(e => {
+        const error : ErrorLog = {
+          error: JSON.stringify(e),
+          userId: user.email,
+          page: "CardsPage",
+          function: "init L47",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
         this.loadingProvider.dismiss();
       });
     });
@@ -86,29 +79,22 @@ export class CardsPage {
       buttons: [{
         text: 'SI', handler: () => {
           this.loadingProvider.present('Borrando...');
-          this.paymentProvider.deleteCard(cardId, this.user.email).then(() => {
+          this.paymentProvider.deleteCard(cardId).then(() => {
             this.loadingProvider.dismiss();
             this.init();
-          }).catch(error => {
-            this.generalProvider.getServerIncremental().then(time =>{
-              let errors = {
-                error: error,
-                date: time,
-                userId:this.user.email,
-                page:"CardsPage",
-                function:"deleteCard L94",
-                module:"mobileApp"
-              }
-              this.logProvider.addError(
-                errors
-              )
-                this.generalProvider.logErrors(errors).then(res =>{
-                    return true;
-                });
-                this.generalProvider.sendErrorViaEmail(errors);
-              });
+          }).catch(e => {
             swal('No se borró la tarjeta', 'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 'error');
             this.loadingProvider.dismiss();
+            const error: ErrorLog = {
+              error: JSON.stringify(e),
+              userId: this.user.email,
+              page: "CardsPage",
+              function: "deleteCard L94",
+              module: "mobileApp"
+            }
+            this.logProvider.addError(error)
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
           });
         }
       }, { text: 'NO' }]

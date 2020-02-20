@@ -1,5 +1,5 @@
 import { User } from './../../models/user';
-import { PaymentReference } from './../../models/paymentReference';
+import { PaymentReference, PaymentStatus } from './../../models/paymentReference';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { UserProvider } from './../../providers/user/user';
@@ -11,6 +11,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
 import { API_URL } from '../../providers/constants';
+import { ErrorLog } from '../../models/ErrorLog';
 
 @Component({
     selector: 'page-pay',
@@ -30,8 +31,8 @@ export class PayPage {
 
     constructor(public navParams: NavParams, private iab: InAppBrowser,
         private userProvider: UserProvider, private paymentProvider: PaymentProvider,
-        private loadingProvider: LoadingProvider, private viewCtrl: ViewController,
-        private afs: AngularFirestore, public generalProvider: GeneralProvider, public logProvider: LogProvider) {
+        private loadingProvider: LoadingProvider, private viewCtrl: ViewController, private afs: AngularFirestore, 
+        public generalProvider: GeneralProvider, public logProvider: LogProvider) {
         this.loadingProvider.present('Cargando...');
         this.init();
     }
@@ -45,7 +46,7 @@ export class PayPage {
         this.service = this.service ? this.service : 0;
         this.user = this.userProvider.currentUser;
 
-        this.paymentProvider.getCards(this.user.email).then(cards => {
+        this.paymentProvider.getCards().then(cards => {
             this.cards = cards;
             this.cardsId = '';
             for (const card of this.cards) {
@@ -55,78 +56,64 @@ export class PayPage {
             this.customerId = cards[0].CustomerId;
 
             this.paymentProvider.createPaymentReference().then(reference => {
+                this.generalProvider.getJsonWebToken().then(token=>{
+                   
+                    const html = API_URL + `Payment/New?cards=${this.cardsId}&jwt=${token}&amount=${this.amount}&customerId=${this.customerId}&reference=${reference}&storeId=${this.store.id}&tipo=${this.type}&service=${this.service}`;
+                    const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
+                    const browser = this.iab.create(html, '_blank', options);
+                    
+                    browser.hide();
+                    
+                    const subs = browser.on('exit').subscribe(() => {
+                        this.rejected();
+                    });
 
-                const domain = API_URL;
-                const html = domain + `Payment/New?cards=${this.cardsId}&email=${this.user.email}&amount=${this.amount}&customerId=${this.customerId}&reference=${reference}&storeId=${this.store.id}&tipo=${this.type}&service=${this.service}`;
-
-                const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
-                const browser = this.iab.create(html, '_blank', options);
-
-                browser.hide();
-
-                const subs = browser.on('exit').subscribe(() => {
-                    this.rejected();
-                });
-
-                browser.on('loadstop').subscribe(() => {
-                    setTimeout(() => {
-                        browser.show();
-                    }, 100);
-                });
-
-                this.afs.collection("paymentsReference").doc(reference).valueChanges().subscribe(payment => {
-                    const pay = payment as PaymentReference;
-                    if (pay.status != 'IN_PROCESS' && pay.status == 'APPROVED' && pay.paymentId) {
-                        subs.unsubscribe();
-                        browser.close();
-                        this.approved(pay.paymentId);
+                    browser.on('loadstop').subscribe(() => {
+                        setTimeout(() => {
+                            browser.show();
+                        }, 100);
+                    });
+                    
+                    this.afs.collection("paymentsReference").doc(reference).valueChanges().subscribe(payment => {
+                        const pay = payment as PaymentReference;
+                        if (pay.status != PaymentStatus.IN_PROCESS && pay.status == PaymentStatus.APPROVED && pay.paymentId) {
+                            subs.unsubscribe();
+                            browser.close();
+                            this.approved(pay.paymentId);
                     }
-                    if (pay.status != 'IN_PROCESS' && pay.status == 'REJECTED' && pay.paymentId) {
+                    if (pay.status != PaymentStatus.IN_PROCESS && pay.status == PaymentStatus.REFECTED && pay.paymentId) {
                         subs.unsubscribe();
                         browser.close();
                         this.rejected();
                     }
-
+                    
                 });
-
-            }).catch(error => {
-                this.generalProvider.getServerIncremental().then(time => {
-                    let errors = {
-                        error: error,
-                        date: time,
-                        userId: this.user.email,
-                        page: "PayPage",
-                        function: "init L90",
-                        module: "mobileApp"
-                    }
-                    this.logProvider.addError(
-                        errors
-                    )
-                    this.generalProvider.logErrors(errors).then(res => {
-                        return true;
-                    });
-                    this.generalProvider.sendErrorViaEmail(errors);
-                });
-                this.rejected();
             });
-        }).catch(error => {
-            this.generalProvider.getServerIncremental().then(time => {
-                let errors = {
-                    error: error,
-                    date: time,
+                
+            }).catch(e => {
+                const error: ErrorLog = {
+                    error: JSON.stringify(e),
                     userId: this.user.email,
                     page: "PayPage",
-                    function: "init L112",
+                    function: "init L90",
                     module: "mobileApp"
                 }
-                this.logProvider.addError(
-                    errors
-                )
-                this.generalProvider.logErrors(errors).then(res => {
-                    return true;
-                });
-                this.generalProvider.sendErrorViaEmail(errors);
+                this.logProvider.addError(error)
+                this.logProvider.logErrors(error);
+                this.logProvider.sendErrorViaEmail(error)
+                this.rejected();
             });
+        }).catch(e => {
+            const error: ErrorLog = {
+                error: JSON.stringify(e),
+                userId: this.user.email,
+                page: "PayPage",
+                function: "init L112",
+                module: "mobileApp"
+            }
+            this.logProvider.addError(error)
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
             this.rejected();
         });
     }

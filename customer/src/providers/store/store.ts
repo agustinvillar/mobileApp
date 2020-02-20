@@ -1,3 +1,4 @@
+import { UserProvider } from './../user/user';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { Store } from "../../models/store";
@@ -26,8 +27,8 @@ export class StoreProvider {
   storesSubject: BehaviorSubject<Array<Store>>;
   private storesSubscription: Subscription;
 
-  constructor(public afs: AngularFirestore, private events: Events,
-    public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
+  constructor(public afs: AngularFirestore, private events: Events, public commonCodeProvider: CommonCodeProvider,
+    public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
 
     this.events.subscribe("gotTestingQuestion", () => {      
       this.events.unsubscribe("gotTestingQuestion");

@@ -22,6 +22,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { PayPage } from '../pay/pay';
 import { LogProvider } from '../../providers/log/log';
 import swal from 'sweetalert2';
+import { ErrorLog } from '../../models/ErrorLog';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -81,7 +82,7 @@ export class PayTACheckoutPage {
     }
     this.payMethod = 'TARJETA';
 
-    this.paymentProvider.getCards(this.user.email).then(cards => {
+    this.paymentProvider.getCards().then(cards => {
       this.cards = cards;
       if (this.cards && this.cards.length == 0) {
         swal({
@@ -172,24 +173,17 @@ export class PayTACheckoutPage {
           if (paymentId) {
             const firebaseId = this.isBooking ? this.bookingRef : this.takeAwayOpening.id
             this.paymentProvider.updateFirebaseIdPayment(firebaseId, paymentId).then(response => {
-            }).catch(error => {
-              this.generalProvider.getServerIncremental().then(time => {
-                let errors = {
-                  error: error,
-                  date: time,
-                  userId: this.user.email,
-                  page: "PayTACheckout",
-                  function: "completeTakeAway L184",
-                  module: "mobileApp"
-                }
-                this.logProvider.addError(
-                  errors
-                )
-                this.generalProvider.logErrors(errors).then(res => {
-                  return true;
-                });
-                this.generalProvider.sendErrorViaEmail(errors);
-              });
+            }).catch(e => {
+              const error: ErrorLog = {
+                error: JSON.stringify(e),
+                userId: this.user.email,
+                page: "PayTACheckout",
+                function: "completeTakeAway L184",
+                module: "mobileApp"
+              }
+              this.logProvider.addError(error)
+              this.logProvider.logErrors(error);
+              this.logProvider.sendErrorViaEmail(error);
             });
           }
         })
@@ -210,31 +204,24 @@ export class PayTACheckoutPage {
             allowOutsideClick: false
           });
         });
-    }).catch(error => {
-      this.generalProvider.getServerIncremental().then(time => {
-        let errors = {
-          error: error,
-          date: time,
-          userId: this.user.email,
-          page: "PayTACheckout",
-          function: "completeTakeAway L224",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-        this.generalProvider.logErrors(errors).then(res => {
-          return true;
-        });
-        this.generalProvider.sendErrorViaEmail(errors);
-      });
+    }).catch(e => {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "PayTACheckout",
+        function: "completeTakeAway L224",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error)
+      this.logProvider.sendErrorViaEmail(error);
       this.loadingProvider.dismiss();
     });
   }
 
   buy() {
 
-    if (this.cards.length == 0) {
+    if (this.cards == undefined || this.cards.length == 0) {
       // show alert
       let alert = this.alertController.create({
         title: 'Atención',
@@ -322,7 +309,7 @@ export class PayTACheckoutPage {
     const modal = this.modalCtrl.create(TokenizeCardPage, { type: 2 });
     modal.present();
     modal.onDidDismiss(() => {
-      this.paymentProvider.getCards(this.user.email).then(cards => this.cards = cards);
+      this.paymentProvider.getCards().then(cards => this.cards = cards);
     });
   }
 }
