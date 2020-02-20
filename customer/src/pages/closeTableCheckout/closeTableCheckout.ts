@@ -73,6 +73,7 @@ export class CloseTableCheckoutPage {
     this.debt = this.moroseDebt || bookDebtArray;
     if (this.moroseDebt) {
       this.tableOpening = this.moroseDebt.tableOp;
+      this.calculateTotalToPay(this.tableOpening);
       this.storeProvider.get(this.tableOpening.storeId).take(1).subscribe(sto => {
         this.store = sto;
       });
@@ -94,13 +95,11 @@ export class CloseTableCheckoutPage {
       this.calculateTotalToPay(this.tableOpening);
       this.segmentChanged();
     }
-    
     this.paymentProvider.getCards().then(cards => { this.cards = cards; });
   }
 
   orderTaken(order: Order) {
-    const orderTakenStatus = [ Enums.orderStatus.Preparando, Enums.orderStatus.Servido ];
-    return orderTakenStatus.indexOf(order.status) !== -1;
+    return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
   }
 
   getStoreNames() {
@@ -109,6 +108,20 @@ export class CloseTableCheckoutPage {
         d.storeName = sto.name;
       });
     }
+  }
+
+  cancelPendingOrders() {
+    this.tableOpening.orders = [];
+    let cancelSource;
+    this.orderProvider.getOrdersForTable(this.tableOpening).then(res => {
+      for (let order of this.tableOpening.orders) {
+        cancelSource = Enums.cancelSource.pending;
+        if (order.status == Enums.orderStatus.Preparando) {
+          cancelSource = Enums.cancelSource.system
+        }
+        this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, cancelSource);
+      }
+    });
   }
 
   groupBookingDebtArrayByStore(bookDebtArray) {
@@ -176,7 +189,6 @@ export class CloseTableCheckoutPage {
   }
 
   closeTableAndGoHome(paymentId) {
-    this.user.hasTableOpened = false;
     this.tableProvider.closeTableOpening(this.tableOpening, this.store)
       .then((res) => {
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
@@ -234,8 +246,12 @@ export class CloseTableCheckoutPage {
           this.extrasTotal += Number(extra.price);
         }
       }
-      this.propinaCalcuada = this.totalToPay * (this.propina / 100);
-      this.totalToPayWithPropina += this.propinaCalcuada;
+      if(this.moroseDebt){
+        this.totalToPay = this.totalToPay*(1+(this.moroseDebt.overCharge/100))
+      }else{
+        this.propinaCalcuada = this.totalToPay * (this.propina / 100);
+        this.totalToPayWithPropina += this.propinaCalcuada;
+      }
     });
   }
 
@@ -315,7 +331,7 @@ export class CloseTableCheckoutPage {
     this.tableOpening.propina = (this.totalToPay * this.propina) / 100;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     this.tableOpening.storeLogoImage = this.store.logoImage;
-
+    this.cancelPendingOrders();
     if (this.payMethod == PaymentType.EFECTIVO) {
       this.loading.present('Cerrando mesa ...');
       this.payWithCash();
@@ -444,7 +460,7 @@ export class CloseTableCheckoutPage {
     }
     if (this.payMethod == PaymentType.EFECTIVO) {
       this.loading.present('Cerrando mesa ...');
-      this.paymentProvider.payWithCash(this.user.email, this.moroseDebt.totalToPay, this.store.id, 2, this.propinaCalcuada) //2 is debt
+      this.paymentProvider.payWithCash(this.user.email, this.totalToPay, this.store.id, 2, this.propinaCalcuada) //2 is debt
         .then(paymentId => {
           this.solveDebt();
         }).catch(e => {
@@ -463,7 +479,7 @@ export class CloseTableCheckoutPage {
     } else if (this.payMethod == PaymentType.TARJETA) {
       const modal = this.modalCtrl.create(PayPage,
         {
-          amount: this.moroseDebt.totalToPay,
+          amount: this.totalToPay,
           type: 2, //Debt
           store: this.store
         });

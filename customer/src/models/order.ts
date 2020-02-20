@@ -23,4 +23,5 @@ export class Order {
   bookingId?: any;
   orderDate?:string;
   extras?: Array<Extra>;
+  cancelSource?:Enums.cancelSource
 }
