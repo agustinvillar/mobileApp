@@ -323,10 +323,8 @@ export class TableOpeningLandingPage {
           this.logProvider.addError(
             errors
           )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
+          this.logProvider.logErrors(errors);
+          this.logProvider.sendErrorViaEmail(errors);
         });
       });
   }
