@@ -116,7 +116,7 @@ export class OrdersPage {
   }
 
   cancelOrder(order: Order) {
-    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado).then(() => {
+    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado,Enums.cancelSource.customer).then(() => {
       this.loader.dismiss();
     });
   }

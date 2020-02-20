@@ -209,7 +209,6 @@ export class HomePage {
     this.hideLoader();
 
     this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
-      this.showLoader();
       this.stores = stores;      
       this.initStores();
       this.hideLoader();

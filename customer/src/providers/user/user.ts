@@ -230,7 +230,7 @@ export class UserProvider {
 
   updateTableOpened(user: User) {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      hasTableOpened: user.hasTableOpened,
+      currentFamilyOpened: user.currentFamilyOpened,
     });
   }
 
