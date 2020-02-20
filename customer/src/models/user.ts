@@ -25,7 +25,6 @@ export class User {
   morose?:boolean;
   debt?:MoroseDebt;
   bookingDebt?:Array<BookingDebt>;
-  testingUser?:boolean;
   bookingAmount?:number;
   bookingNotAssisted?:number;
   bookingShowUpPercent?:number;

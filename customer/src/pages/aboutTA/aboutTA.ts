@@ -31,14 +31,12 @@ export class AboutTAPage {
   isOpen: boolean = true;
   openText: string;
   public map: any;
-  testingEnvironment: boolean;
   subscription:Subscription;
 
   constructor(public nav: NavController, public navParams: NavParams,
     public commonCodeProvider: CommonCodeProvider, private events: Events,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider, public storeProvider: StoreProvider) {
     this.store = this.navParams.get('store');
-    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
     this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
@@ -70,7 +68,7 @@ export class AboutTAPage {
   }
 
   checkIfItsEditing(store) {
-    if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto) || !store.inProduction || store.isBlocked) {
+    if (store.isEditing || !store.inProduction || store.isBlocked) {
       Swal({
         type: 'error',
         title: 'El restaurante esta en mantenimiento lo sentimos',
