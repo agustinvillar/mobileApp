@@ -53,7 +53,6 @@ export class BookingCreationPage {
   type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
   date: string;
   openText: string;
-  testingEnvironment: boolean;
   subscription:Subscription;
 
   constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
@@ -63,7 +62,6 @@ export class BookingCreationPage {
     public settingsProvider: SettingsProvider, public userProvider: UserProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
 
     this.store = this.navParams.get('store');
-    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
     this.storeProvider.storesSubject.subscribe(res=>{
       let restoExist = res.find(sto =>{
         return sto.id == this.store.id;
@@ -109,7 +107,7 @@ export class BookingCreationPage {
   }
 
   checkIfItsEditing(store) {
-    if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto) || !store.inProduction || store.isBlocked) {
+    if (store.isEditing || !store.inProduction || store.isBlocked) {
       Swal({
         type: 'error',
         title: 'El restaurante esta en mantenimiento lo sentimos',

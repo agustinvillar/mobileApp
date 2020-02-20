@@ -38,7 +38,6 @@ export class SelectBookingPage {
   user: any;
   tablesOpened: Array<TableOpening>;
   loader: Loading;
-  testingEnvironment: boolean;
 
   constructor(public nav: NavController, public bookingsProvider: BookingProvider,
     public userProvider: UserProvider, public storeProvider: StoreProvider,
@@ -52,7 +51,6 @@ export class SelectBookingPage {
     setTimeout(function() {
     }, 2000);
     menuCtrl.enable(false);
-    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
   }
 
   async getBookings(): Promise<void> {
@@ -205,7 +203,7 @@ export class SelectBookingPage {
   deleteBooking(booking) {
     let subs = this.storeProvider.get(booking.store.id).subscribe(res => {
       subs.unsubscribe();
-      if (res.isEditing || (this.testingEnvironment && !res.testingResto) || (!this.testingEnvironment && res.testingResto) || !res.inProduction || res.isBlocked) {
+      if (res.isEditing || !res.inProduction || res.isBlocked) {
         Swal({
           type: 'error',
           title: 'Oops',
