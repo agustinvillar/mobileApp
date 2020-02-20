@@ -1,141 +1,70 @@
-<!--
-  Generated template for the FiltersPage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<!-- <ion-toolbar color="primary" >
-  <ion-buttons start>
-    <button  ion-button (click)="dismiss()">
-      <ion-icon name="close"></ion-icon>
-    </button>
-  </ion-buttons>
-  <ion-title>
-    Filtros
-  </ion-title>
-
-  <ion-buttons end>
-    <button  ion-button (click)="dismiss()">
-      Aplicar
-    </button>
-  </ion-buttons>
-</ion-toolbar> -->
-
-<ion-header>
-  <ion-toolbar color="primary" >
-    <ion-buttons start>
-      <button  ion-button (click)="dismiss()">
-        <ion-icon name="close"></ion-icon>
+<ion-header no-border class="header-modal">
+  <ion-navbar color="white">
+    <ion-buttons left>
+      <button ion-button (click)="applyFilter()">
+        <ion-icon name="ios-arrow-back"></ion-icon>
       </button>
     </ion-buttons>
-    <ion-title>
-      Filtros
-    </ion-title>
-
-    <ion-buttons end>
-      <button  ion-button (click)="applyFilter()">
-        Aplicar
-      </button>
-    </ion-buttons>
-  </ion-toolbar>
-
+    <ion-title>filtros</ion-title> 
+  </ion-navbar>
 </ion-header>
+<button ion-button class="top-right" (click)="resetFilters()">
+  quitar
+</button>
 
-<ion-content class=" common-bg">
-  <div text-center margin-top margin-bottom class="secondary" >ORDENAR POR</div>
-  <ion-grid class="white-bg" >
-    <ion-row text-center>
-      <ion-col col-3 *ngFor="let sort of sorts" [class]="sort.active" (click)="chooseSort(sort)">
-        <ion-icon name="{{ sort.icon }}" class="text-lg"></ion-icon>
-        <ion-icon name="ios-arrow-round-up" class="text-lg" [hidden]="!sort.sortDirection || !sort.sortAsc"></ion-icon>
-        <ion-icon name="ios-arrow-round-down" class="text-lg" [hidden]="!sort.sortDirection || sort.sortAsc"></ion-icon>
-        <div>{{ sort.name }}</div>
-      </ion-col>
-    </ion-row>
+<ion-content>
+  <ion-grid>
+    <div class="order-by-container">
+      <p class="filter-title">Ordenar por:</p>
+      <ion-row radio-group [(ngModel)]="sort">
+        <ion-col col-6 *ngFor="let sort of sorts">
+          <ion-item >
+            <ion-radio name="sortSelected" value="{{ sort.sortName }}" item-left></ion-radio>
+            <ion-label>{{ sort.name }}</ion-label>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+    </div>
 
-  </ion-grid>
-
-  <div text-center margin-top margin-bottom class="secondary">FILTROS RÁPIDOS</div>
-  <ion-grid class="white-bg">
-    <ion-row text-center>
-      <ion-col>
-        <ion-checkbox color="green"  checked="false" [(ngModel)]="isOpen" (ionChange)="openChanged($event)"></ion-checkbox>
-        <div>Abierto</div>
-      </ion-col>
-      <ion-col>
-        <ion-checkbox color="green"  checked="false" [(ngModel)]="hasAvailability" (ionChange)="availabilityChanged($event)"></ion-checkbox>
-        <div>Disponible</div>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
-
-
-  <div text-center margin-top margin-bottom class="secondary">MÁS FILTROS</div>
-  <ion-list padding-bottom class="text-light">
+    <div class="price-range-container">
+      <p class="filter-title">Rango de precios:</p>
+      <ion-item text-center>
+          <ion-label color="primary">${{dualValue2.lower}} - ${{dualValue2.upper}}</ion-label>
+      </ion-item> 
       <ion-item>
-          <ion-label>Rango de Precios</ion-label>
-          <ion-checkbox color="secondary" [(ngModel)]="filterPriceRange" checked="false"></ion-checkbox>
-        </ion-item>
-      <ion-item *ngIf="filterPriceRange">
-          <ion-range dualKnobs="true" [(ngModel)]="dualValue2" min="100" max="2500" step="100" pin="true" (ionChange)="changeRange()">
-              <ion-icon small range-left name="logo-usd"></ion-icon>
-              <ion-icon range-right name="logo-usd"></ion-icon>
-          </ion-range>
-         
-        </ion-item>
-        <ion-item *ngIf="filterPriceRange">
-            <ion-label color="primary">${{dualValue2.lower}} - ${{dualValue2.upper}}</ion-label>
-        </ion-item>
-    <ion-item>
-      <ion-label>Tarjeta de Crédito en el Local</ion-label>
-      <ion-checkbox color="secondary" disabled="true"  checked="false"></ion-checkbox>
-    </ion-item>
+        <ion-range dualKnobs="true" [(ngModel)]="dualValue2" min="100" max="2500" step="100"></ion-range>        
+      </ion-item>
+      <ion-row class="range-labels">
+        <ion-col>$100</ion-col>
+        <ion-col text-end>$2500</ion-col>
+      </ion-row>
+    </div>
 
-
-    <ion-item>
-      <ion-label>Happy hours</ion-label>
-      <ion-checkbox color="secondary"  disabled="true" checked="false" ></ion-checkbox>
-    </ion-item>
-
-
-    <ion-item>
-      <ion-label>Wifi</ion-label>
-      <ion-checkbox color="secondary"  disabled="true" checked="false"></ion-checkbox>
-    </ion-item>
-
-
-    <ion-item>
-      <ion-label>Show en Vivo</ion-label>
-      <ion-checkbox color="secondary" disabled="true"  checked="false"></ion-checkbox>
-    </ion-item>
-
-
-    <ion-item>
-      <ion-label>Bar de Deportes</ion-label>
-      <ion-checkbox color="secondary" disabled="true" checked="false"></ion-checkbox>
-    </ion-item>
-
-
-  </ion-list>
-
-  <!-- <div text-center margin-top margin-bottom class="secondary">ORDENAR POR</div>
-  <ion-list padding-bottom class="text-light">
-
-    <ion-item>
-      <ion-label>Distancial</ion-label>
-      <ion-checkbox color="secondary" disabled="true"  checked="false"></ion-checkbox>
-    </ion-item>
-
-    <ion-item>
-      <ion-label>A-Z</ion-label>
-      <ion-checkbox color="secondary" disabled="true"  checked="false"></ion-checkbox>
-    </ion-item>
-
-    <ion-item>
-      <ion-label>Precio</ion-label>
-      <ion-checkbox color="secondary" disabled="true"  checked="false"></ion-checkbox>
-    </ion-item>
-
-
-  </ion-list> -->
+    <div>
+      <p class="filter-title">Filtros rápidos:</p>
+      <ion-item>
+        <ion-checkbox color="white" checked="false" [(ngModel)]="filterOpen"></ion-checkbox>
+        <ion-label item-left>abierto</ion-label>
+      </ion-item>
+      <ion-item>
+        <ion-checkbox color="white" checked="false" [(ngModel)]="filterAvailable"></ion-checkbox>
+        <ion-label item-left>disponible</ion-label>
+      </ion-item>
+    </div>   
+  </ion-grid>
+  
+  <ion-row class="results-button-container">
+    <ion-col>
+      <button ion-button (click)="applyFilter()">
+        <ion-row>
+          <ion-col class="icon-col">
+            <ion-icon name="ios-arrow-back" color="white"></ion-icon>
+          </ion-col>
+          <ion-col>
+            ver resultados
+          </ion-col>
+        </ion-row>
+      </button>
+    </ion-col>
+  </ion-row>
 </ion-content>

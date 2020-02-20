@@ -1,5 +1,8 @@
 page-login,
 .login {  
+  ion-grid {      
+    height: 100%;
+  }
   ion-content {
     background-color: color($colors, white, base) !important;
   }    

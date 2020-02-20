@@ -6,15 +6,11 @@
   </ion-navbar>
 </ion-header>
 <!-- 
-<ion-header color="primary">
-  <ion-navbar hideBackButton color="primary">       
-    <ion-buttons end>
-      <button  ion-button (click)="evaluateFilters('fav')">
-        <ion-icon *ngIf="!this.favoritesFilter" name="heart-outline"></ion-icon>
-        <ion-icon *ngIf="this.favoritesFilter" name="heart"></ion-icon>
-      </button>
-  </ion-buttons>
-</ion-navbar>
+  <ion-buttons end>
+    <button  ion-button (click)="evaluateFilters('fav')">
+      <ion-icon *ngIf="!this.favoritesFilter" name="heart-outline"></ion-icon>
+      <ion-icon *ngIf="this.favoritesFilter" name="heart"></ion-icon>
+    </button>
 
 <ion-scroll class="ion-scroll-chip" scrollX="true" style="height: 40px;">
   <div class="myItemContainer">

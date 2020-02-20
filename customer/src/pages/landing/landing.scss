@@ -1,5 +1,9 @@
 page-landing,
 .landing {  
+  ion-grid {
+    height: 100%;
+  }
+  
   ion-content {
     background-image: url('../assets/img/home_background.svg');
     background-size: contain;

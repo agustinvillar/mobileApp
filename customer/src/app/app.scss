@@ -535,6 +535,16 @@ ion-navbar {
     padding: 0 0.6vw 0 0; /* 2px (325x593) */
   }
 }
+.header-modal {
+  ion-navbar {
+    .bar-buttons {
+      .bar-button {
+        margin-left: 1.4rem;
+        font-size: 1.6rem;
+      }
+    }
+  }
+}
 ion-title { 
   position: absolute;
   top: 0;
@@ -545,7 +555,7 @@ ion-title {
 }
 ion-grid {    
   font-family: Poppins;
-  height: 100%;
+  height: auto;
   padding: 0 6.15vw 2.024vh 6.15vw !important;  /* 12px 20px (325x593) */
   
   .label {
