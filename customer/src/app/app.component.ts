@@ -219,6 +219,9 @@ export class MyApp {
                     }
                   } else {
                     this.user = user;
+                    if(this.user.firstLogin){
+                      this.nav.setRoot(HomeSelectorPage);
+                    }
                     user.emailVerified = true;
                     // this.userProvider.update(user);
                     this.userProvider.verifyEmailDotNet();
