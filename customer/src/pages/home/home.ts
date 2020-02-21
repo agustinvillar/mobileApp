@@ -195,8 +195,7 @@ export class HomePage {
       this.hideLoader();
     });
 
-    this.events.subscribe("userUpdated", () => {     
-      this.showLoader(); 
+    this.events.subscribe("userUpdated", () => { 
       this.user = userProvider.getCurrentUser();
       this.initStores();
       this.hideLoader();

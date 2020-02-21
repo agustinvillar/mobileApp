@@ -147,7 +147,13 @@ export class CloseTableCheckoutPage {
   payWithCash() {
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1, this.propinaCalcuada)
       .then(paymentId => {
-        this.closeTableAndGoHome(paymentId);
+        this.tableProvider.setTableOpeningFamilyConfirmationCash(this.tableOpening.id,this.tableFamily.id);
+        let subscription = this.tableProvider.getCurrentTableOpeningById(this.tableOpening.id).subscribe(res=>{
+          if(res.cashPaymentConfirmed){
+            subscription.unsubscribe();
+            this.closeTableAndGoHome(paymentId);
+          }
+        });
       }).catch(e => {
         const error: ErrorLog = {
           error: JSON.stringify(e),
@@ -333,7 +339,7 @@ export class CloseTableCheckoutPage {
     this.tableOpening.storeLogoImage = this.store.logoImage;
     this.cancelPendingOrders();
     if (this.payMethod == PaymentType.EFECTIVO) {
-      this.loading.present('Cerrando mesa ...');
+      this.loading.present('Confirmando pago en efectivo ...');
       this.payWithCash();
     }
     else if (this.payMethod == PaymentType.TARJETA) {

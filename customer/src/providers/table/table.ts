@@ -166,8 +166,8 @@ export class TableProvider {
   getCurrentTableOpeningById(id) {
     return this.afs.doc<TableOpening>('tableOpenings/' + id).valueChanges();
   }
-  getCurrentTableOpeningFireBase(tableOpening) {
-    return this.afs.doc<TableOpening>('tableOpenings/' + tableOpening.id).valueChanges();
+  getCurrentTableOpeningFamilyById(id) {
+    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + id).valueChanges();
   }
 
   getCurrentTableOpeningFamily() {
@@ -485,6 +485,19 @@ export class TableProvider {
 
   setId(id) {
     this.id = id;
+  }
+
+  setTableOpeningFamilyConfirmationCash(tOpeningId, tableOpeningFamilyId){
+    let batch = firebase.firestore().batch();
+    let docRefTOF = this.afs.collection('tableOpeningFamily').doc(tableOpeningFamilyId);
+    let docRefTO = this.afs.collection('tableOpenings').doc(tOpeningId);
+    batch.update(docRefTOF.ref, {
+      confirmationCash:true,
+    });
+    batch.update(docRefTO.ref, {
+      confirmationCash:true,
+    });
+    batch.commit()
   }
 
 
