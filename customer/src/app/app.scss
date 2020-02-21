@@ -754,6 +754,14 @@ ion-menu {
     background-color: color($colors, secondary);
     margin-top: 0;
 
+    .item-title {
+      white-space: normal;
+      font-size: 1.2rem;
+      font-weight: 600;
+      img {
+        width: 85%;
+      }
+    }
     ion-thumbnail {
       img {
         border-radius: 15%;
@@ -864,6 +872,27 @@ ion-segment {
   }
 }
 
+.button-with-icon {
+  padding: 0 1rem;
+  height: 4rem;
+
+  ion-row {
+    width: 100%;
+
+    ion-col {
+      align-self: center;
+    }
+    .icon-col {
+      text-align: start;
+      flex-grow: 0.1;
+      img {
+        height: 1.6rem;
+        vertical-align: middle;
+      }
+    }
+  }
+}
+
 .link {
   color: color($colors, primary);
   text-decoration: underline;
@@ -871,16 +900,28 @@ ion-segment {
 .text-bold {
   font-weight: 600;
 }
+.text-small {
+  font-size: 0.9rem;
+}
 .unset-grow {
   flex-grow: unset !important;
+}
+.small-grow {
+  flex-grow: 0.1;
 }
 .nowrap {
   white-space: nowrap;
 }
+
 .align-end {
   text-align: end;
 }
-
+.flex-stretch {
+  flex-grow: 1;
+}
+.no-margin {
+  margin: 0 !important;
+}
 
 @media (max-width: 320px) {
   ion-grid {    

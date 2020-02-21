@@ -1,98 +1,77 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-
-  <ion-navbar color="primary">
-    <ion-buttons *ngIf="fromCheckout" start>
-      <button  ion-button (click)="dismiss()">
-        <ion-icon name="close"></ion-icon>
+<ion-header no-border class="header-modal">
+  <ion-navbar color="white" hideBackButton>
+    <ion-buttons left>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="ios-arrow-back"></ion-icon>
       </button>
     </ion-buttons>
-    <button *ngIf="!fromCheckout" ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Mis Cupones</ion-title>
+    <ion-title>cupones</ion-title>
     <ion-buttons *ngIf="fromCheckout" end>
-    <button *ngIf="fromCheckout" ion-button end (click)="removeCoupon()">
-      <ion-icon name="trash"></ion-icon>
-    </button>
-  </ion-buttons>
+      <button ion-button (click)="removeCoupon()">
+        <ion-icon name="trash"></ion-icon>
+      </button>
+    </ion-buttons>
   </ion-navbar>
-
 </ion-header>
 
-<ion-content class=" gray-bg">
-  <ion-list>
-    <ion-item-sliding *ngFor="let cupon of userCupons" (click)="cuponInfo(cupon)" >
-      <ion-item *ngIf="fromCheckout"  (click)="selectCupon(cupon)">
-        <div class="pull-center text-12xSec" text-center>
-          <span class = "text-12xSec pull-center" text-center *ngIf="cupon.discountNumber != 0">$ {{cupon.discountNumber}}</span>
-          <span class = "text-12xSec pull-center" text-center *ngIf="cupon.discountPercent != 0">{{cupon.discountPercent}} %</span>
+<ion-content>
+  <ion-grid>
+    <div *ngIf="userCupons==undefined || userCupons.length==0" class="flex-stretch">
+      <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
+        <div class=logo-back>
+          <img class="center" src="./assets/img/NotFoundImage.png" style="margin-bottom: -30%; margin-top: 20%;height: 180px;" width="200" height="200" alt="">
+        </div>   
+      </ion-row>
+      <ion-row justify-content-center align-items-center style="height: 50%; padding-bottom: 30%;">
+        <div class="text-1xPrimary" >
+          No tienes cupones aún.
         </div>
-        <div class="pull-center" text-center>
-          <div class="pull-left text-12xSec" text-left>
-            <div class = "text-offer06Primary" >Código</div>
-            <div class = "text-offer06Gray" >{{cupon.code}}</div>
-          </div>
+      </ion-row>
+    </div>
 
-
-          <div class="pull-right text-12xSec" text-right>
-            <div class = "text-offer06Primary"  >Vence</div>
-            <div class = "text-offer06Gray" >{{cupon.validUntil}}</div>
-          </div>
-        </div>
-      </ion-item>
-      <ion-item *ngIf="!fromCheckout" >
-        <div class="pull-center text-12xSec" text-center>
-          <span class = "text-12xSec pull-center" text-center *ngIf="cupon.discountNumber != 0">$ {{cupon.discountNumber}}</span>
-          <span class = "text-12xSec pull-center" text-center *ngIf="cupon.discountPercent != 0">{{cupon.discountPercent}} %</span>
-        </div>
-
-        <div class="pull-center" text-center>
-          <div class="pull-left text-12xSec" text-left>
-            <div class = "text-offer06Primary" >Código</div>
-            <div class = "text-offer06Gray" >{{cupon.code}}</div>
-          </div>
-
-            <ion-icon text-center class ="text-offerIcon" name="ios-information-circle-outline"></ion-icon>
-
-
-          <div class="pull-right text-12xSec" text-right>
-            <div class = "text-offer06Primary"  >Vence</div>
-            <div class = "text-offer06Gray" >{{cupon.validUntil}}</div>
-          </div>
-        </div>
-
-      </ion-item>
-
-      <ion-item-options side="right">
-        <button ion-button outline color="danger" (click)="deleteCupon(cupon)" >
+    <ion-list *ngIf="userCupons.length > 0" class="cards-container flex-stretch">
+      <ion-card *ngFor="let cupon of userCupons">
+        <ion-item (click)="selectCupon(cupon)">
+          <ion-row class="item-title">
+            <ion-col *ngIf="cupon.discountNumber != 0">
+              <span class="coupon-title">$ {{ cupon.discountNumber }} - {{ cupon.description }}</span>
+            </ion-col>
+            <ion-col *ngIf="cupon.discountPercent != 0">
+              <span class="coupon-title">{{ cupon.discountPercent }} % - {{ cupon.description }}</span>
+            </ion-col>
+            <ion-col class="align-end small-grow" no-padding>
+              <img src="assets/icon/info_primary_icon.svg" (click)="cuponInfo(cupon)">  
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col class="text-small">Vence {{ cupon.validUntil }}</ion-col>            
+          </ion-row>
+        </ion-item>
+      </ion-card>
+        <!-- <button ion-button outline color="danger" (click)="deleteCupon(cupon)" >
           <ion-icon name="text"></ion-icon>
           Eliminar
-        </button>
-      </ion-item-options>
-    </ion-item-sliding>
-  </ion-list>
-  <ion-grid  *ngIf="userCupons==undefined || userCupons.length==0" style="height: 100%">
-    <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
-      <div class=logo-back>
-        <img class="center" src="./assets/img/NotFoundImage.png" style="margin-bottom: -30%; margin-top: 20%;height: 180px;" width="200" height="200" alt="">
-    </div>   
+        </button> -->
+    </ion-list>
+    
+    <ion-row text-center margin-bottom>
+      <ion-col class="link">cómo conseguir mas cupones</ion-col>
     </ion-row>
-    <ion-row justify-content-center align-items-center style="height: 50%; padding-bottom: 30%;">
-      <div class="text-1xPrimary" >
-        No tienes cupones aún.
-      </div>
-    </ion-row>
+
+    <button ion-button block
+      class="button-with-icon"
+      color="primary"  
+      [disabled]="offerCupons == undefined" 
+      (click)="addCupon()"
+    >
+      <ion-row>
+        <ion-col class="icon-col">
+          <img src="assets/icon/more_white_icon.svg">   
+        </ion-col>
+        <ion-col>
+          agregar un cupón
+        </ion-col>
+      </ion-row>
+    </button>
   </ion-grid>
 </ion-content>
-
-
-<ion-footer class="cart-footer" padding>
-
-  <button ion-button color="primary" [disabled]="offerCupons == undefined" class="roundedButton" block outline (click)="addCupon()">Agregar Cupón</button>
-</ion-footer>
