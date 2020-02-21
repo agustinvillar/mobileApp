@@ -788,9 +788,10 @@ ion-menu {
           padding: 0 0.5rem 0 0;
         }
         .img-col {
-          flex: 0.1;
+          flex-grow: unset;
           img {
             width: auto;
+            max-width: unset;
           }
         }
       }

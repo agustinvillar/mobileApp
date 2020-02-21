@@ -56,7 +56,16 @@ export class AboutPage {
   navigation: number = 0;
   testingEnvironment:boolean;
   subscription:Subscription;
-  infoFilter: string = 'menu';
+  
+  infoFilter: string = 'info';
+  showDescription = {
+    openingTime: false,
+    address: false,
+    food: false,
+    services: false,
+    social: false,
+    special_services: false
+  };
 
   public map: any;
 
@@ -212,6 +221,10 @@ export class AboutPage {
         }
       });
       this.menuCtrl.enable(false);
+  }
+
+  toggleDescription(name: string) {
+    this.showDescription[name] = !this.showDescription[name];
   }
 
   storeChecks() {
@@ -451,26 +464,10 @@ export class AboutPage {
   redirectTwitter() {
     window.open(this.store.twitter, '_system', 'location=no');
   }
-
-  showElLugar() {
-    this.hideElLugar = !this.hideElLugar;
-  }
-
-  showPhotos(){
-    this.hidePhotos = !this.hidePhotos;
-  }
-
+  
   openPhotosModal(){
   const modalPhoto = this.modalCtrl.create(PhotosmodalPage, {store: this.store});
   modalPhoto.present();
-  }
-
-  showFoods() {
-    this.hideFoods = !this.hideFoods;
-  }
-
-  showServices() {
-    this.hideServices = !this.hideServices;
   }
   showPromotionModal(promotion) {
     let modal = this.modalCtrl.create(PromotionmodalPage, { promotion: promotion }, { cssClass: 'promotionModal' });

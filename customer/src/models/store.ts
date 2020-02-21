@@ -1,3 +1,4 @@
+
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
 import { Table } from "./table";
@@ -17,6 +18,7 @@ export class Store {
   closedDay?: string;
   itemCount?: number;
   photo?: string;
+  photos?: Array<string>;
   phone?: string;
   hasAvailability?: boolean;
   lat?: number;
