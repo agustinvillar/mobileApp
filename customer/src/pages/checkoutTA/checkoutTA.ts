@@ -185,7 +185,7 @@ export class CheckoutTAPage {
         Swal({
           title: 'Horario no permitido',
           type: 'error',
-          html: 'Horario invalido o menor al actual! El horario debe ser ' + this.store.takeAwayMargin + ' minutos despues de la hora actual',
+          html: 'Horario invalido o menor al actual! El horario debe ser ' + this.store.takeAwayMargin + ' minutos despues de la hora actual o ' + this.store.takeAwayBeforeClose + ' minutos antes del cierre del restaurante',
           showCloseButton: true,
           focusConfirm: false,
           confirmButtonText: 'OK',
@@ -214,7 +214,10 @@ export class CheckoutTAPage {
         if (orderHourMoment.isBefore(now)) {
           retorno = false;
         } else {
-          this.minTime.add(this.store.takeAwayMargin, "minute");
+          this.minTime.add(this.store.takeAwayMargin, 'minute');
+          if(this.store.takeAwayBeforeClose){
+          this.maxTime.subtract(this.store.takeAwayBeforeClose, 'minute')
+          }
           if(orderHourMoment.isBefore(this.minTime)){
             retorno = false
           }
@@ -228,6 +231,9 @@ export class CheckoutTAPage {
           retorno = false;
         } else {
           this.minTime.add(30, "minute");
+          if(this.store.takeAwayBeforeClose){
+            this.maxTime.subtract(this.store.takeAwayBeforeClose, 'minute');
+          }
           if (orderHourMoment.isBefore(this.minTime)) {
             retorno = false;
           } else {
@@ -238,13 +244,33 @@ export class CheckoutTAPage {
     }
     else {
       if(this.store.daysSchedule[todayday]){
-        this.minTimeStore = moment(this.store.daysSchedule[todayday].firstOpen, 'HH:mm').add(this.store.takeAwayMargin, 'minute');
-        this.maxTimeStore = moment(this.store.daysSchedule[todayday].firstCloses, 'HH:mm');
+        if(this.store.takeAwayMargin){
+          this.minTimeStore = moment(this.store.daysSchedule[todayday].firstOpen, 'HH:mm').add(this.store.takeAwayMargin, 'minute');
+        }
+        else{
+          this.minTimeStore = moment(this.store.daysSchedule[todayday].firstOpen, 'HH:mm');
+        }
+        if(this.store.takeAwayBeforeClose){
+          this.maxTimeStore = moment(this.store.daysSchedule[todayday].firstCloses, 'HH:mm').subtract(this.store.takeAwayBeforeClose, 'minute');
+        }
+        else{
+          this.maxTimeStore = moment(this.store.daysSchedule[todayday].firstCloses, 'HH:mm');
+        }
         retorno = this.checkIfTimeCorrect(this.store.daysSchedule[todayday].firstOpen, this.store.daysSchedule[todayday].firstCloses, time);
         this.errorText = "El horario para Take Away debe ser entre: " + this.minTimeStore.format("HH:mm") + " y " + this.maxTimeStore.format("HH:mm");
         if(this.store.daysSchedule[todayday].secondShift){
-          this.minTimeStore2 = moment(this.store.daysSchedule[todayday].secondOpen, 'HH:mm').add(this.store.takeAwayMargin, 'minute');
-          this.maxTimeStore2 = moment(this.store.daysSchedule[todayday].secondCloses, 'HH:mm');
+          if(this.store.takeAwayMargin){
+            this.minTimeStore2 = moment(this.store.daysSchedule[todayday].secondOpen, 'HH:mm').add(this.store.takeAwayMargin, 'minute');
+          }
+          else{
+            this.minTimeStore2 = moment(this.store.daysSchedule[todayday].secondOpen, 'HH:mm');
+          }
+          if(this.store.takeAwayBeforeClose){
+            this.maxTimeStore2 = moment(this.store.daysSchedule[todayday].secondCloses, 'HH:mm').subtract(this.store.takeAwayBeforeClose, 'minute');
+          }
+          else{
+            this.maxTimeStore2 = moment(this.store.daysSchedule[todayday].secondCloses, 'HH:mm');
+          }
           this.errorText += " o entre " + this.minTimeStore2.format("HH:mm") + " y " + this.maxTimeStore2.format("HH:mm");
         }
         if(this.store.daysSchedule[todayday].secondShift){
