@@ -3,5 +3,5 @@ export class PaymentReference {
     paymentId: number;
 }
 export enum PaymentStatus {
-    IN_PROCESS, APPROVED, REFECTED
+    IN_PROCESS, APPROVED, REJECTED
 }
