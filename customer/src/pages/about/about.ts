@@ -56,6 +56,7 @@ export class AboutPage {
   navigation: number = 0;
   testingEnvironment:boolean;
   subscription:Subscription;
+  infoFilter: string = 'menu';
 
   public map: any;
 

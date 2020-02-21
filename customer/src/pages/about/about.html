@@ -1,18 +1,43 @@
-
-<ion-header>
-  <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Detalles Restaurante</ion-title>
+<ion-header no-border>
+  <ion-navbar color="white">
+    <ion-title>perfil del restaurante</ion-title>   
   </ion-navbar>
 </ion-header>
 
-<ion-content class=" common-bg rlt">
-
-  <!-- <ion-refresher (ionRefresh)="doRefresh($event)">
-    <ion-refresher-content></ion-refresher-content>
-  </ion-refresher> -->
+<ion-content>
+  <ion-segment [(ngModel)]="infoFilter" color="primary">
+    <ion-segment-button value="info">
+      <ion-label>Información</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="menu">
+      <ion-label text-wrap>Ver menú</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+  
+  <ion-grid>
+    <ion-row>
+      <ion-col class="store-name">{{ store.name}}</ion-col>
+      <ion-col class="unset-grow">
+        <ion-icon name="ios-heart-outline" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
+        <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
+      </ion-col>
+    </ion-row>
+    <div class="store-description">
+      <ion-row>
+        <ion-col class="img-col">
+          <img src="../assets/icon/gps_description_icon.svg">
+        </ion-col>
+        <ion-col>       
+          <span *ngIf="!(store.distanceFromUser < 1)">
+            {{ store.distanceFromUser | number:'1.1-1'}} km de distancia
+          </span>           
+          <span *ngIf="store.distanceFromUser < 1">
+            {{store.distanceFromUser * 1000}} m de distancia
+          </span>           
+        </ion-col>
+      </ion-row>   
+    </div>
+  </ion-grid>
 
   <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}" >
       <div class="bg-overlay" padding>
@@ -229,45 +254,5 @@
           Twitter
         </ion-item>
       </ion-list>
-
-      <!-- <ion-scroll scrollX="true" style="height: 60px;">
-        <div class="myItemContainerAbout">
-          <ion-chip >
-            <ion-icon name="ios-locate-outline" [ngStyle]="{ 'color' : ClosefilterButtonTextColor}"></ion-icon>
-            <ion-label style = "margin-left: 2px; width: 80px;" [ngStyle]="{'color' : ClosefilterButtonTextColor}">WiFi</ion-label>
-          </ion-chip>
-          <ion-chip >
-            <ion-icon name="ios-star-outline" [ngStyle]="{ 'color' : StarfilterButtonTextColor}"></ion-icon>
-            <ion-label style = "margin-left: 2px; width: 80px;" [ngStyle]="{'color' : StarfilterButtonTextColor}">Azotea Fumadores</ion-label>
-          </ion-chip>
-          <ion-chip >
-            <ion-icon name="ios-walk-outline" [ngStyle]="{ 'color' : TAfilterButtonTextColor}"></ion-icon>
-            <ion-label style = "margin-left: 2px; width: 80px;" [ngStyle]="{'color' : TAfilterButtonTextColor}" >Cumpleaños</ion-label>
-          </ion-chip>
-          <ion-chip >
-            <ion-icon name="ios-walk-outline" [ngStyle]="{ 'color' : TAfilterButtonTextColor}"></ion-icon>
-            <ion-label style = "margin-left: 2px; width: 80px;" [ngStyle]="{'color' : TAfilterButtonTextColor}" >After Office</ion-label>
-          </ion-chip>
-        </div>
-      </ion-scroll>
-      <br> -->
-      <!-- <ion-list class="list-full-border">
-        <ion-item *ngIf='store.webPageLink' (click)="redirectWebPage()">
-          <ion-icon name="cloud" item-left></ion-icon>
-          Página Web
-        </ion-item>
-         <ion-item *ngIf='store.facebook' (click)="redirectFacebook()">
-            <ion-icon name="logo-facebook" item-left></ion-icon>
-            Facebook
-        </ion-item>
-        <ion-item *ngIf='store.instagram' (click)="redirectInstagram()">
-          <ion-icon name="logo-instagram" item-left></ion-icon>
-          Instagram
-        </ion-item>
-        <ion-item *ngIf='store.twitter' (click)="redirectTwitter()">
-          <ion-icon name="logo-twitter" item-left></ion-icon>
-          Twitter
-        </ion-item>
-      </ion-list> -->
     </div>
 </ion-content>

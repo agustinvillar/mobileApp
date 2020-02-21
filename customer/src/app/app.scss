@@ -627,13 +627,6 @@ ion-grid {
   color:grey;
 }
 
-.capitalize {
-  text-transform: capitalize;
-}
-.underline {
-  text-decoration: underline;
-}
-
 .card {
   width: 100%;
   margin: 5.5% 0;
@@ -893,6 +886,13 @@ ion-segment {
   }
 }
 
+
+.capitalize {
+  text-transform: capitalize;
+}
+.underline {
+  text-decoration: underline;
+}
 .link {
   color: color($colors, primary);
   text-decoration: underline;
