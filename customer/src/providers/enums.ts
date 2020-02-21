@@ -10,3 +10,19 @@ export enum bookingStatus {
     Caducada = 'caducada', 
     Eliminada = 'eliminada'
 }
+
+export enum orderStatus {
+    Pendiente = 'pendiente', 
+    Preparando = 'preparando', 
+    Servido = 'servido', 
+    Cancelado = 'cancelado', 
+    Aceptado = 'aceptado', 
+    Pronto = 'pronto'
+}
+
+export enum cancelSource {
+    customer = 'cliente', 
+    restaurant = 'restaurante', 
+    system = 'sistema', 
+    pending = 'pendiente'
+}

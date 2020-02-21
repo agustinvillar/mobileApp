@@ -6,6 +6,7 @@ import { LogProvider } from './log/log';
 import { UserProvider } from './user/user';
 import { GeneralProvider } from './API/general/general';
 import { User } from '../models/user';
+import { ErrorLog } from '../models/ErrorLog';
 
 @Injectable()
 export class MessagingProvider {
@@ -49,24 +50,17 @@ export class MessagingProvider {
         });
         this.subscribeToPushNotifications();
       })
-      .catch((error) => {
-        this.generalProvider.getServerIncremental().then(time =>{
-          let errors = {
-            error: error,
-            date: time,
-            userId:this.user.email,
-            page:"MessagingProvider",
-            function:"initializeFirebaseIOS L47",
-            module:"mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
-          });
+      .catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "MessagingProvider",
+          function: "initializeFirebaseIOS L47",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
   }
 

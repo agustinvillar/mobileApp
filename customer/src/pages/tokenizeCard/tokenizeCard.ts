@@ -1,4 +1,4 @@
-import { MercadoPagoPublicKey } from './../../app/app.module';
+import { MERCADOPAGO_PUBLICKEY } from './../../providers/constants';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams, LoadingController, ViewController, Platform } from 'ionic-angular';
@@ -8,13 +8,12 @@ import { TableOpening } from "../../models/tableOpening";
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { PaymentProvider } from '../../providers/payment/payment';
-import { BrMaskerIonicServices3 } from 'brmasker-ionic-3';
-import { TableProvider } from '../../providers/table/table';
 import { UserProvider } from '../../providers/user/user';
 import { HomePage } from '../home/home';
 import swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
+import { ErrorLog } from '../../models/ErrorLog';
 declare var Mercadopago: any;
 
 export const enum Action {
@@ -57,8 +56,8 @@ export class TokenizeCardPage {
   type: Action;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
-    public tableProvider: TableProvider, public formBuilder: FormBuilder,
-    public brMasker: BrMaskerIonicServices3, public alertCtrl: AlertController, public http: HttpClient,
+    public formBuilder: FormBuilder,
+    public alertCtrl: AlertController, public http: HttpClient,
     public paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, private viewCtrl: ViewController,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, public platform: Platform) {
       platform.registerBackButtonAction(() =>{
@@ -259,7 +258,7 @@ export class TokenizeCardPage {
   getIdentificationsTypes() {
     this.documents = [];
     let url = 'https://api.mercadopago.com/v1/identification_types';
-    let queryParam = { public_key: MercadoPagoPublicKey };
+    let queryParam = { public_key: MERCADOPAGO_PUBLICKEY };
 
     //Make the API call to get the documents type
     this.http.get(url, { params: queryParam })
@@ -296,13 +295,13 @@ export class TokenizeCardPage {
     }
     let form = document.querySelector('#pay');
 
-    Mercadopago.setPublishableKey(MercadoPagoPublicKey);
+    Mercadopago.setPublishableKey(MERCADOPAGO_PUBLICKEY);
 
     setTimeout(() => {
       Mercadopago.createToken(form, (status, response) => {
         if (status == 200) {
           if (this.type === Action.ADD_CARD) {
-            this.paymentProvider.saveCard(response.id, this.user.email, this.user.id).then(response => {
+            this.paymentProvider.saveCard(response.id).then(response => {
               loading.dismiss();
               swal({
                 title: 'Tarjeta guardada',
@@ -322,24 +321,17 @@ export class TokenizeCardPage {
                   })
                 });
               });
-            }).catch(error => {
-              this.generalProvider.getServerIncremental().then(time =>{
-                let errors = {
-                  error: error,
-                  date: time,
-                  userId:this.user.email,
-                  page:"TokenizeCardPage",
-                  function:"handleSubmit L279",
-                  module:"mobileApp"
-                }
-                this.logProvider.addError(
-                  errors
-                )
-                  this.generalProvider.logErrors(errors).then(res =>{
-                      return true;
-                  });
-                  this.generalProvider.sendErrorViaEmail(errors);
-                });
+            }).catch(e => {
+              const error: ErrorLog = {
+                error: JSON.stringify(e),
+                userId: this.user.email,
+                page: "TokenizeCardPage",
+                function: "handleSubmit L279",
+                module: "mobileApp"
+              }
+              this.logProvider.addError(error)
+              this.logProvider.logErrors(error);
+              this.logProvider.sendErrorViaEmail(error);
               loading.dismiss();
               swal({
                 title: 'Ops...',
@@ -379,7 +371,7 @@ export class TokenizeCardPage {
       this.payment_method = this.payment_methods[0].id;
   }
   getPaymentMethod(bin) {
-    Mercadopago.setPublishableKey(MercadoPagoPublicKey);
+    Mercadopago.setPublishableKey(MERCADOPAGO_PUBLICKEY);
     Mercadopago.getPaymentMethod({
       "bin": bin
     }, this.setPaymentMethodInfo.bind(this));

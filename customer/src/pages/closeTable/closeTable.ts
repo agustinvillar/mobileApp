@@ -31,15 +31,6 @@ export class CloseTablePage {
       this.paymentIsCredit = false;
     }
   }
-
-  calculateTotalToPay(){
-    let totalToPay = 0;
-    for(let i = 0; i < this.tableOpening.orders.length; i++){
-      if(this.tableOpening.orders[i].status=="servido")
-      totalToPay= totalToPay + this.tableOpening.orders[i].items[0].subTotal;
-    }
-    return this.totalToPay = totalToPay;
-  }
   ionViewWillEnter(){
     this.menuCtrl.enable(false);
   }

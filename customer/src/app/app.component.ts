@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController, Menu, Nav } from 'ionic-angular';
+import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController, Menu, Nav, NavController } from 'ionic-angular';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
@@ -58,6 +58,8 @@ import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import moment from 'moment';
 import { GeneralProvider } from '../providers/API/general/general';
+import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
+import { ErrorLog } from '../models/ErrorLog';
 
 // end import pages
 
@@ -72,7 +74,7 @@ export class MyApp {
   rootPage: any;
   user: any;
   showSplash = true;
-  nav: any;
+  nav: NavController;
   navCtrl: any;
   notiSubcriber: any;
   isShowing: boolean;
@@ -138,15 +140,14 @@ export class MyApp {
   ];
 
 
-  constructor(public platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public alertCtrl: AlertController,
-    public afAuth: AngularFireAuth, public userProvider: UserProvider, public notificationUserProvider: NotificationUserProvider,
-    public notificationProvider: NotificationProvider, public push: Push, public firebase: Firebase, private network: Network,
-
+  constructor(public platform: Platform, statusBar: StatusBar, public alertCtrl: AlertController,
+    public afAuth: AngularFireAuth, public userProvider: UserProvider,
+    public push: Push, public firebase: Firebase, private network: Network,
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
-    public settingsProvider: SettingsProvider, public storage: Storage, private tableProvider: TableProvider,
+    public settingsProvider: SettingsProvider, private tableProvider: TableProvider,
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController, public diagnostic: Diagnostic,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider, public fcm: FcmProvider) {
+    public modalCtrl: ModalController, public logProvider: LogProvider, 
+    public generalProvider: GeneralProvider, public fcm: FcmProvider) {
     platform.ready().then(() => {
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
@@ -157,6 +158,7 @@ export class MyApp {
       this.isShowing = false;
       this.firstLoad = true;
       this.firstLoadCheck = true;
+      this.settingsProvider.getConstantsOnce();
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
@@ -183,24 +185,17 @@ export class MyApp {
               this.menuCtrl.swipeEnable(!user.morose);
               try {
                 this.msgService.initializeFirebase(user.id);
-              } catch (error) {
-                this.generalProvider.getServerIncremental().then(time => {
-                  let errors = {
-                    error: error,
-                    date: time,
-                    userId: user.email,
-                    page: "App Component",
-                    function: "constructor L189",
-                    module: "mobileApp"
-                  }
-                  this.logProvider.addError(
-                    errors
-                  )
-                  this.generalProvider.logErrors(errors).then(res => {
-                    return true;
-                  });
-                  this.generalProvider.sendErrorViaEmail(errors);
-                });
+              } catch (e) {
+                const error: ErrorLog = {
+                  error: JSON.stringify(e),
+                  userId: user.email,
+                  page: "App Component",
+                  function: "constructor L189",
+                  module: "mobileApp"
+                }
+                this.logProvider.addError(error)
+                this.logProvider.logErrors(error);
+                this.logProvider.sendErrorViaEmail(error);
               }
               if (this.userProvider.isMailVerified()) {
                 if (this.firstLoad) {
@@ -218,6 +213,7 @@ export class MyApp {
                       this.user = user;
                       user.emailVerified = true;
                       // this.userProvider.update(user);
+                      this.userProvider.verifyEmailDotNet();
                       this.userProvider.setLoggedIn();
                       this.userProvider.setCurrentUser(user);
                     }
@@ -225,6 +221,7 @@ export class MyApp {
                     this.user = user;
                     user.emailVerified = true;
                     // this.userProvider.update(user);
+                    this.userProvider.verifyEmailDotNet();
                     this.userProvider.setLoggedIn();
                     this.userProvider.setCurrentUser(user);
                     if(this.firstLoadCheck || this.checkMorose){
@@ -235,15 +232,20 @@ export class MyApp {
                   this.firstLoadCheck = false;
                 }
               } else {
-                Swal({
-                  type: 'error',
-                  title: 'Su usuario no ha sido verificado, por favor revise su mail.',
-                  showConfirmButton: true,
-                  confirmButtonColor: '#4abdac',
-                  confirmButtonText: 'Ok',
-                });
-                console.log("doing the logout")
-                this.logout();
+                if (user.firstLogin) {
+                  this.logout();
+                  this.nav.setRoot(LoginWithMailPage);
+                } else {
+                  Swal({
+                    type: 'error',
+                    title: 'Su usuario no ha sido verificado, por favor revise su mail.',
+                    showConfirmButton: true,
+                    confirmButtonColor: '#4abdac',
+                    confirmButtonText: 'Ok',
+                  });
+                  console.log("doing the logout")
+                  this.logout();
+                }
               }
             } else {
               Swal({
@@ -536,24 +538,17 @@ export class MyApp {
         this.firebase.onTokenRefresh().subscribe(token => { })
         this.subscribeToPushNotifications();
       })
-      .catch((error) => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: error,
-            date: time,
-            userId: this.user.email,
-            page: "App Component",
-            function: "initializeFirebaseIOS",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
+      .catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "App Component",
+          function: "initializeFirebaseIOS",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
   }
 

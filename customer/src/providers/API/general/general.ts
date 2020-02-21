@@ -1,11 +1,12 @@
-import { Injectable, DebugElement } from '@angular/core';
-import moment, { Moment } from 'moment';
-import firebase from 'firebase';
+import { API_URL } from './../../constants';
+import { Injectable } from '@angular/core';
+import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { interval } from 'rxjs/observable/interval'
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { SettingsProvider } from '../../settings/settings';
-import { LogProvider } from '../../log/log';
+import { JsonWebToken } from '../../../models/jwt';
+import { Storage } from '@ionic/storage';
+
 /*
   Generated class for the ChatProvider provider.
 
@@ -17,13 +18,8 @@ export class GeneralProvider {
   private testingEnvironment;
   private dontShowServerDate = false;
   private serverTime: string;
-  private error: any;
 
-
-  constructor(private http: HttpClient, public events: Events, public settingsProvider: SettingsProvider,
-    public logProvider: LogProvider) {
-    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
-
+  constructor(private http: HttpClient, public events: Events, private storage: Storage) {
     this.getServerTime().then(time => {
       this.serverTime = time;
       interval(1000 * 60).subscribe(x => {
@@ -34,75 +30,62 @@ export class GeneralProvider {
     });
   }
 
-  init() {
-
-  }
-
-  getServerIncremental() {
-
-    return new Promise<any>((resolve, reject) => {
-      if (this.testingEnvironment && this.dontShowServerDate) {
-        resolve(Date.now);
-      } else {
-        this.http.post('https://francisgerman.club/api/Utils/Incremental', '').subscribe(time => {
-          resolve(Number(time));
-        }, error => {
-          reject(error);
-        });
-      }
-    });
-  }
-
-  logErrors(error) {
-    let err = [];
-    err.push(error);
-      const body = {
-        Errores: err
-      }
-      const options = {
-        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-      };
-      return this.http.post('https://francisgerman.club/api/Utils/ErrorLog', body, options).toPromise();
-    }
-
-  sendErrorViaEmail(error){
-    if(this.testingEnvironment ==  false){
-      const body = {
-          "To" : ["soporte@menoo.com.uy"],
-          "CC" : [],
-          "CCO" : [],
-          "Title" : `Error en Pagina ${error.module}`,
-          "Body" : `<h1>Ocurrio un error: </h1><br><p>Error en: ${error.page}</p> <br> <p>Funcion: ${error.function}</p> <br> <p>Detalle: ${error.error}</p><br><p>Usuario: ${error.userId}</p>`,
-          "IsHtml" : true,
-          "DisplayName" : "MenooError"
-      }
-      const options = {
-        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-      };
-      return this.http.post('https://francisgerman.club/api/Messaging/Email', body, options).toPromise();
-    }
-    else{
-      return false;
-    }
-  }
-
   getCalculatedTime() {
     return moment(this.serverTime, 'YYYY-MM-DD HH:mm:ss');
   }
 
   getServerTime() {
+    const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
     if (this.testingEnvironment && this.dontShowServerDate) {
-      return new Promise<any>((resolve, reject) => {
-        resolve(moment())
-      });
+      return new Promise<any>(resolve => { resolve(moment()) });
     } else {
-      const url = 'https://francisgerman.club/api/Utils/Date';
-      const options = {
-        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-      };
+      const url = API_URL + 'api/Utils/Date';
       return this.http.get(url, options).toPromise();
     }
   }
+
+  getJsonWebToken() {
+    return new Promise<string>((resolve, reject) => {
+      this.storage.ready().then(() => {
+        this.storage.get('token').then(token => {
+
+          if (!token)
+            return this.events.publish('LogoutDotNet');
+
+          const jwt = JSON.parse(token) as JsonWebToken;
+
+          let isExpired = true;
+          if (jwt && jwt.Expires)
+            isExpired = moment(jwt.DateExpires).diff(moment(), 'seconds') <= 10
+
+          if (isExpired) {
+            const url = API_URL + 'api/Login/RefreshToken';
+            const body = { "RefreshToken": jwt.RefreshToken, "AccessToken": jwt.AccessToken };
+            const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+            this.http.post<JsonWebToken>(url, body, options).subscribe(response => {
+              this.storage.set('token', JSON.stringify(response));
+              return resolve(response.AccessToken);
+            }, error => {
+              return this.events.publish('LogoutDotNet');
+            })
+          } else {
+            return resolve(jwt.AccessToken);
+          }
+        })
+      });
+    });
+  }
+
+  getServerIncremental(): Promise<any> {
+    return this.getJsonWebToken().then(token => {
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      const url = API_URL + 'api/Utils/Incremental';
+      const body = {};
+      return this.http.post(url, body, options).toPromise();
+    });
+  }
+
+
 }
 
 

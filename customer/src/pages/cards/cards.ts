@@ -1,4 +1,4 @@
-import { MercadoPagoPublicKey } from './../../app/app.module';
+import { ErrorLog } from './../../models/ErrorLog';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { UserProvider } from './../../providers/user/user';
 import { TokenizeCardPage, Action } from '../tokenizeCard/tokenizeCard';
@@ -6,7 +6,6 @@ import { Component } from '@angular/core';
 import { NavController, ViewController, ModalController, AlertController, Platform } from 'ionic-angular';
 import { PaymentProvider } from "../../providers/payment/payment";
 import swal from 'sweetalert2';
-import { InAppBrowser } from '@ionic-native/in-app-browser';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
 
@@ -24,7 +23,7 @@ export class CardsPage {
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public paymentProvider: PaymentProvider,
     private modalCtrl: ModalController, private userProvider: UserProvider, private loadingProvider: LoadingProvider,
-    private alertCtrl: AlertController, private iab: InAppBrowser, public generalProvider: GeneralProvider,
+    private alertCtrl: AlertController, public generalProvider: GeneralProvider,
     public logProvider: LogProvider, public platform: Platform) {
     this.init();
   }
@@ -36,7 +35,7 @@ export class CardsPage {
     })
     this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
-      this.paymentProvider.getCards(user.email).then(cards => {
+      this.paymentProvider.getCards().then(cards => {
         this.cards = cards;
         this.cardsId = '';
         for (const card of this.cards) {
@@ -46,25 +45,17 @@ export class CardsPage {
         this.customerId = cards[0].CustomerId;
 
         this.loadingProvider.dismiss();
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time =>{
-          let errors = {
-            error: error,
-            date: time,
-            userId:user.email,
-            page:"CardsPage",
-            function:"init L47",
-            module:"mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
-          });
-
+      }).catch(e => {
+        const error : ErrorLog = {
+          error: JSON.stringify(e),
+          userId: user.email,
+          page: "CardsPage",
+          function: "init L47",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
         this.loadingProvider.dismiss();
       });
     });
@@ -88,29 +79,22 @@ export class CardsPage {
       buttons: [{
         text: 'SI', handler: () => {
           this.loadingProvider.present('Borrando...');
-          this.paymentProvider.deleteCard(cardId, this.user.email).then(() => {
+          this.paymentProvider.deleteCard(cardId).then(() => {
             this.loadingProvider.dismiss();
             this.init();
-          }).catch(error => {
-            this.generalProvider.getServerIncremental().then(time =>{
-              let errors = {
-                error: error,
-                date: time,
-                userId:this.user.email,
-                page:"CardsPage",
-                function:"deleteCard L94",
-                module:"mobileApp"
-              }
-              this.logProvider.addError(
-                errors
-              )
-                this.generalProvider.logErrors(errors).then(res =>{
-                    return true;
-                });
-                this.generalProvider.sendErrorViaEmail(errors);
-              });
+          }).catch(e => {
             swal('No se borró la tarjeta', 'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 'error');
             this.loadingProvider.dismiss();
+            const error: ErrorLog = {
+              error: JSON.stringify(e),
+              userId: this.user.email,
+              page: "CardsPage",
+              function: "deleteCard L94",
+              module: "mobileApp"
+            }
+            this.logProvider.addError(error)
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
           });
         }
       }, { text: 'NO' }]

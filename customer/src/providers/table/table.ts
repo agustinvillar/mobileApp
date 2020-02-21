@@ -17,7 +17,7 @@ import { BookingProvider } from '../booking/booking';
 import { GeneralProvider } from '../API/general/general';
 import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
 import { LogProvider } from '../log/log';
-import { UserProvider } from '../user/user';
+import { ErrorLog } from '../../models/ErrorLog';
 
 @Injectable()
 export class TableProvider {
@@ -39,8 +39,8 @@ export class TableProvider {
 
   constructor(public afs: AngularFirestore, public storeProvider: StoreProvider,
     public events: Events, public orderProvider: OrderProvider,
-    public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider
-    , public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
+    public commonCodeProvider: CommonCodeProvider, 
+    public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public logProvider: LogProvider) {
 
   }
@@ -140,25 +140,18 @@ export class TableProvider {
         this.setCurrentTableOpening(null);
         this.setTableFree(store, tableOpening.tableNumber);
         return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
-      } catch (err) {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: err,
-            date: time,
-            userId: this.user.email,
-            page: "TableProvider",
-            function: "closeTableOpening L140",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
-        throw err;
+      } catch (e) {
+        const error: ErrorLog = {
+          error: e,
+          userId: this.user.email,
+          page: "TableProvider",
+          function: "closeTableOpening L140",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+        throw e;
       }
     });
   }
@@ -286,18 +279,16 @@ export class TableProvider {
       return batch.commit().then(suc => {
         this.setCurrentTableOpening(tableOpening);
         this.events.publish('FoundTableFamily', this.currentTableFamily);
-        console.log("Exitoooo")
       }, err => {
         throw "error"
       });
     }, err => {
       throw "La mesa ya fue ocupada"
-    })
-      .then(() => {
+    }).then(() => {
         this.adminNotificationBadgesProvider.addNotificationTableActivity(store.id);
       }, err => {
         throw "La mesa ya fue ocupada"
-      });
+   });
   }
   registerTableOpening(tableOpening: TableOpening, batch) {
     tableOpening.totalToPay = 0;
@@ -425,9 +416,8 @@ export class TableProvider {
             store.tables[numberId - 1].hasMovement = true;
             store.tables[numberId - 1].hasWaiter = hasWaiter;
             t.update(documentReference.ref, {
-              updatedAt: Date.now(),
               tables: store.tables,
-            });
+            })
           } else {
             throw "La mesa ya esta ocupada para: " + date;
           }
@@ -478,25 +468,18 @@ export class TableProvider {
       this.updateTableFamilyWithTableOpening(tableOpening, null, totalToPay, itemMessage);
       let data = JSON.parse(JSON.stringify(tableOpening));
       return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
-    } catch (err) {
-      this.generalProvider.getServerIncremental().then(time => {
-        let errors = {
-          error: err,
-          date: time,
-          userId: this.user.email,
-          page: "PaymentProvider",
-          function: "setTableOpeningAddTotalToPay L485",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-        this.generalProvider.logErrors(errors).then(res => {
-          return true;
-        });
-        this.generalProvider.sendErrorViaEmail(errors);
-      });
-      throw err;
+    } catch (e) {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "PaymentProvider",
+        function: "setTableOpeningAddTotalToPay L485",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+      throw e;
     }
   }
 

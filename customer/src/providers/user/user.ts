@@ -1,8 +1,11 @@
+import { LoadingProvider } from './../loading/loading';
+import { LogProvider } from './../log/log';
+import { GeneralProvider } from './../API/general/general';
+import { API_URL } from './../constants';
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { User } from "../../models/user";
-import { DEFAULT_AVATAR } from "../constants";
 import { CartProvider } from '../cart/cart';
 import { OrderProvider } from "../order/order";
 import { BookingProvider } from "../booking/booking";
@@ -12,14 +15,17 @@ import { PaymentProvider } from "../payment/payment";
 import { NotificationUserProvider } from '../notificationUser/notificationUser';
 import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
-import Swal from 'sweetalert2'
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
-import { Events } from 'ionic-angular';
-import { LogProvider } from '../log/log';
-import { GeneralProvider } from '../API/general/general';
+import { Events, AlertController } from 'ionic-angular';
 import { Observable } from 'rxjs';
 import { TableProvider } from '../table/table';
+import { HttpHeaders, HttpClient } from '@angular/common/http';
+import { Storage } from '@ionic/storage';
+import { JsonWebToken } from '../../models/jwt';
+import moment from 'moment';
+import swal from 'sweetalert2';
+import { ErrorLog } from '../../models/ErrorLog';
 
 /*
  Generated class for the UserProvider provider.
@@ -47,15 +53,23 @@ export class UserProvider {
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
-    public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider) {
-      
+    public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events,private generalProvider : GeneralProvider,
+    private http: HttpClient, private storage: Storage, private logProvider : LogProvider, private loading : LoadingProvider) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
+    this.logoutDotNet();
   }
 
   setNavigation(ViewTypes) {
     this.navigation = ViewTypes;
+  }
+
+  logoutDotNet() {
+    this.events.subscribe('LogoutDotNet', () => {
+      swal({ title: 'Sesión  Expirada', html: '<p>La sesión ha expirado</p>', type: 'info' });
+      this.loading.dismiss();
+      this.logout();
+    });
   }
 
   getNavigation() {
@@ -64,26 +78,25 @@ export class UserProvider {
   // login by email and pw
   login(email, password) {
     return Observable.create(observer => {
-      this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
-        observer.next();
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: error,
-            date: time,
-            userId: this.currentUser.email,
-            page: "UserProvider",
-            function: "login L67",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
+      this.authenticateInDotNet(email, password).then(token => {
+        this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
+          observer.next();
+        }).catch(e =>{
+          swal({
+            title: 'Problema al Iniciar Sesion',
+            html: 'Usuario o Contraseña incorrecto, verifique e intente nuevamente',
+            type: 'error'  
           });
-          this.generalProvider.sendErrorViaEmail(errors);
+          this.loading.dismiss();
         });
+      }).catch(e => {
+        this.storage.remove('token');
+        swal({
+          title: 'Problema al Iniciar Sesion',
+          html: 'Usuario o Contraseña incorrecto, verifique e intente nuevamente',
+          type: 'error'  
+        });
+        this.loading.dismiss();
       });
     });
   }
@@ -104,6 +117,7 @@ export class UserProvider {
   }
 
   logout() {
+    this.storage.remove('token');
     this.currentUser = null;
     this.destroyProviders();
     this.loggedIn = false;
@@ -125,74 +139,17 @@ export class UserProvider {
   }
 
   // register user
-  register(name, phone, email, password) {
-    return Observable.create(observer => {
-      this.afAuth.auth.createUserWithEmailAndPassword(email, password).then(authData => {
-        this.add(authData.uid, {
-          email: authData.email,
-          name: name,
-          phone: phone,
-          photoUrl: DEFAULT_AVATAR,
-          firstLogin: true,
-          favorites: [],
-          offerCupons: [],
-          notificationsEnabled: true,
-          mailSubscriptionEnabled: false,
-          emailVerified: false,
-          testingUser: false,
-          bookingAmount: 0,
-          bookingNotAssisted: 0,
-        });
-
-        authData.sendEmailVerification().then(function() {
-          Swal({
-            type: 'success',
-            title: 'Cuenta Creada',
-            text: 'Revisa tu dirección de correo para validar tu cuenta Menoo',
-            showConfirmButton: false,
-            timer: 1200
-          });
-        }).catch(function(error) {
-          this.generalProvider.getServerIncremental().then(time => {
-            let errors = {
-              error: error,
-              date: time,
-              userId: this.currentUser.email,
-              page: "UserProvider",
-              function: "register L154",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(
-              errors
-            )
-            this.generalProvider.logErrors(errors).then(res => {
-              return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
-          });
-          observer.next();
-
-        }).catch(error => {
-          this.generalProvider.getServerIncremental().then(time => {
-            let errors = {
-              error: error,
-              date: time,
-              userId: this.currentUser.email,
-              page: "UserProvider",
-              function: "register L176",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(
-              errors
-            )
-            this.generalProvider.logErrors(errors).then(res => {
-              return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
-          });
-        });
-      });
-    });
+  registerDotNet(name, phone, email, password) {
+    const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
+    const url = API_URL + 'api/Login/CreateUser';
+    const body = {
+      "UserName": name,
+      "Password": password,
+      "Email": email,
+      "PhoneNumber": phone,
+      "UserType": 2,
+    };
+    return this.http.post<any>(url, body, options).toPromise();
   }
 
   isMailVerified() {
@@ -208,7 +165,17 @@ export class UserProvider {
 
   update(user: User) {
     this.currentUser = user;
+    this.updateUserDotNet(user);
     return this.afs.doc<User>('customers/' + this.authUser.uid).update(user);
+  }
+
+  updateUserDotNet(user: User) {
+    this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Login/SetUser';
+      const body = { UserName: user.name, Email: user.email, PhoneNumber: user.phone }
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) }
+      this.http.put(url, body, options).subscribe();
+    });
   }
 
   updateCurrentSession(user) {
@@ -264,7 +231,7 @@ export class UserProvider {
 
   updateTableOpened(user: User) {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      hasTableOpened: user.hasTableOpened,
+      currentFamilyOpened: user.currentFamilyOpened,
     });
   }
 
@@ -326,13 +293,14 @@ export class UserProvider {
   }
 
   registerCurrentSession() {
-    return this.generalProvider.getServerIncremental().then(time => {
-      this.currentUser.currentSession = time;
-      console.log("Mi current session es", this.currentUser.currentSession);
-      this.updateCurrentSession(this.currentUser);
+    return this.generalProvider.getJsonWebToken().then(token=>{
+      this.generalProvider.getServerIncremental().then(time => {
+        this.currentUser.currentSession = time;
+        console.log("Mi current session es", this.currentUser.currentSession);
+        this.updateCurrentSession(this.currentUser);
+      });
     });
   }
-
 
   logOutIfNewSession() {
     this.getCurrent().subscribe(user => {
@@ -343,12 +311,11 @@ export class UserProvider {
     });
   }
 
-
   // login with facebook
   loginWithFacebook() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.FacebookAuthProvider()).then(function() {
+    return this.afAuth.auth.signInWithRedirect(new firebase.auth.FacebookAuthProvider()).then(function () {
       return firebase.auth().getRedirectResult();
-    }).then(function(result) {
+    }).then(function (result) {
       // This gives you a Google Access Token.
       // You can use it to access the Google API.
       var token = result.credential.accessToken;
@@ -360,28 +327,21 @@ export class UserProvider {
         firstLogin: true
       });
 
-    }).catch((error: any) => {
-      this.generalProvider.getServerIncremental().then(time => {
-        let errors = {
-          error: error,
-          date: time,
-          userId: this.currentUser.email,
-          page: "UserProvider",
-          function: "loginWithFacebook L366",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-        this.generalProvider.logErrors(errors).then(res => {
-          return true;
-        });
-        this.generalProvider.sendErrorViaEmail(errors);
-      });
+    }).catch(e => {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.currentUser.email,
+        page: "UserProvider",
+        function: "loginWithFacebook L366",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
 
-      if (error.code == 'auth/account-exists-with-different-credential') {
+      if (e.code == 'auth/account-exists-with-different-credential') {
         // Save Facebook credential.
-        let facebookCred = error.credential;
+        let facebookCred = e.credential;
         // If you already know there is an existing Google account.
         return this.afAuth.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(result => {
           // Link Facebook credential to Google account.
@@ -393,9 +353,9 @@ export class UserProvider {
 
   // login with google
   loginWithGoogle() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function() {
+    return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function () {
       return firebase.auth().getRedirectResult();
-    }).then(function(result) {
+    }).then(function (result) {
       // This gives you a Google Access Token.
       // You can use it to access the Google API.
       var token = result.credential.accessToken;
@@ -407,27 +367,17 @@ export class UserProvider {
         firstLogin: true
       });
       // ...
-    }).catch(function(error) {
-      // Handle Errors here.
-      var errorCode = error.code;
-      var errorMessage = error.message;
-      this.generalProvider.getServerIncremental().then(time => {
-        let errors = {
-          error: error,
-          date: time,
-          userId: this.currentUser.email,
-          page: "UserProvider",
-          function: "loginWithGoogle L415",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-        this.generalProvider.logErrors(errors).then(res => {
-          return true;
-        });
-        this.generalProvider.sendErrorViaEmail(errors);
-      });
+    }).catch(e => {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.currentUser.email,
+        page: "UserProvider",
+        function: "loginWithGoogle L415",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
     });
   }
 
@@ -455,4 +405,30 @@ export class UserProvider {
       bookingDebt: data,
     });
   }
+
+  verifyEmailDotNet() {
+    this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Login/VerifyEmail';
+      const body = { Email: this.currentUser.email };
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      return this.http.post(url, body, options).toPromise();
+    });
+  }
+
+  authenticateInDotNet(email: string, password: string) {
+    return new Promise<string>((resolve, reject) => {
+      const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+      const url = API_URL + 'api/Login/Authenticate';
+      const body = { Email: email, Password: password };
+      this.http.post<JsonWebToken>(url, body, options).subscribe(response => {
+        this.storage.set('token', JSON.stringify(response));
+        return resolve(response.AccessToken)
+      }, error => {
+        return reject(error);
+      });
+    });
+  }
+
+ 
+ 
 }

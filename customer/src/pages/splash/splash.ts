@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController } from 'ionic-angular';
+import { ViewController } from 'ionic-angular';
 import { SplashScreen } from '@ionic-native/splash-screen';
 
 /**
@@ -14,8 +14,7 @@ import { SplashScreen } from '@ionic-native/splash-screen';
   templateUrl: 'splash.html',
 })
 export class SplashPage {
-  constructor(public navCtrl: NavController, public navParams: NavParams, public splashScreen: SplashScreen,
-    public viewCtrl: ViewController) {
+  constructor(public splashScreen: SplashScreen, public viewCtrl: ViewController) {
   }
 
   ionViewDidEnter() {

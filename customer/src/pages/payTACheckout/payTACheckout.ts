@@ -1,3 +1,4 @@
+import { TokenizeCardPage } from './../tokenizeCard/tokenizeCard';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams, ModalController } from 'ionic-angular';
@@ -11,18 +12,17 @@ import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { PaymentProvider } from "../../providers/payment/payment";
 import { CartProvider } from "../../providers/cart/cart";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
-import { LoadingController } from 'ionic-angular';
-import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
 import { BookingProvider } from '../../providers/booking/booking';
 import { TableOpening } from '../../models/tableOpening';
-import { TableProvider } from '../../providers/table/table';
 import * as Enums from '../../providers/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { PayPage } from '../pay/pay';
 import { LogProvider } from '../../providers/log/log';
+import swal from 'sweetalert2';
+import { ErrorLog } from '../../models/ErrorLog';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -50,17 +50,19 @@ export class PayTACheckoutPage {
   bookingDate: string;
   hourTakeAway: string;
   bookingRef : any;
-
+  guestComment : any;
+  cards: any;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public userProvider: UserProvider, public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
-    public loadingCtrl: LoadingController, public toastCtrl: ToastController, public modalCtrl: ModalController,
-    public orderProvider: OrderProvider, public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider,
-    public tableProvider: TableProvider, public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
+    public modalCtrl: ModalController, public orderProvider: OrderProvider, 
+    public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider,
+    public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     private loadingProvider: LoadingProvider, public logProvider: LogProvider) {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
+    this.guestComment = this.navParams.get('guestComment');
     this.bookingDate = this.navParams.get('orderDate');
     this.tableOpening = navParams.get('tableOpening');
     this.user = userProvider.getCurrentUser();
@@ -79,6 +81,19 @@ export class PayTACheckoutPage {
       this.takeAwayOpening.extras = [];
     }
     this.payMethod = 'TARJETA';
+
+    this.paymentProvider.getCards().then(cards => {
+      this.cards = cards;
+      if (this.cards && this.cards.length == 0) {
+        swal({
+          showConfirmButton: true,
+          title: 'Recuerde!',
+          html: 'Para continuar con el pago debe agregar tarjetas.',
+          type: 'warning'
+        });
+      }
+    });
+
   }
 
   calculateTotalToPay() {
@@ -107,7 +122,6 @@ export class PayTACheckoutPage {
     modal.present();
     modal.onDidDismiss(data => {
       if (data !== undefined && data.Payment === true) {
-
         this.completeTakeAway(data.PaymentId);
       } else {
         Swal("Ups!", "No se ha podido realizar el pago", "error");
@@ -117,6 +131,7 @@ export class PayTACheckoutPage {
 
   completeTakeAway(paymentId) {
     this.loadingProvider.present('Espere...');
+    this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
     this.generalProvider.getServerTime().then(time => {
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
       this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening, time)
@@ -158,24 +173,17 @@ export class PayTACheckoutPage {
           if (paymentId) {
             const firebaseId = this.isBooking ? this.bookingRef : this.takeAwayOpening.id
             this.paymentProvider.updateFirebaseIdPayment(firebaseId, paymentId).then(response => {
-            }).catch(error => {
-              this.generalProvider.getServerIncremental().then(time => {
-                let errors = {
-                  error: error,
-                  date: time,
-                  userId: this.user.email,
-                  page: "PayTACheckout",
-                  function: "completeTakeAway L184",
-                  module: "mobileApp"
-                }
-                this.logProvider.addError(
-                  errors
-                )
-                this.generalProvider.logErrors(errors).then(res => {
-                  return true;
-                });
-                this.generalProvider.sendErrorViaEmail(errors);
-              });
+            }).catch(e => {
+              const error: ErrorLog = {
+                error: JSON.stringify(e),
+                userId: this.user.email,
+                page: "PayTACheckout",
+                function: "completeTakeAway L184",
+                module: "mobileApp"
+              }
+              this.logProvider.addError(error)
+              this.logProvider.logErrors(error);
+              this.logProvider.sendErrorViaEmail(error);
             });
           }
         })
@@ -196,29 +204,34 @@ export class PayTACheckoutPage {
             allowOutsideClick: false
           });
         });
-    }).catch(error => {
-      this.generalProvider.getServerIncremental().then(time => {
-        let errors = {
-          error: error,
-          date: time,
-          userId: this.user.email,
-          page: "PayTACheckout",
-          function: "completeTakeAway L224",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-        this.generalProvider.logErrors(errors).then(res => {
-          return true;
-        });
-        this.generalProvider.sendErrorViaEmail(errors);
-      });
+    }).catch(e => {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "PayTACheckout",
+        function: "completeTakeAway L224",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error)
+      this.logProvider.sendErrorViaEmail(error);
       this.loadingProvider.dismiss();
     });
   }
 
   buy() {
+
+    if (this.cards == undefined || this.cards.length == 0) {
+      // show alert
+      let alert = this.alertController.create({
+        title: 'Atención',
+        subTitle: 'No tiene tarjetas para pagar',
+        buttons: ['OK']
+      });
+      alert.present();
+      return false;
+    }
+
     if (this.payMethod == undefined || this.payMethod.length == 0) {
       // show alert
       let alert = this.alertController.create({
@@ -290,5 +303,13 @@ export class PayTACheckoutPage {
       }
     });
     filterModal.present();
+  }
+
+  addCard() {
+    const modal = this.modalCtrl.create(TokenizeCardPage, { type: 2 });
+    modal.present();
+    modal.onDidDismiss(() => {
+      this.paymentProvider.getCards().then(cards => this.cards = cards);
+    });
   }
 }

@@ -13,13 +13,14 @@ import { BookingCreationPage } from "../bookingCreation/bookingCreation";
 import { Geolocation } from '@ionic-native/geolocation';
 import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
-declare let swal: any;
 import * as moment from 'moment';
 import { Store } from '../../models/store';
 import { PromotionmodalPage } from '../promotionmodal/promotionmodal';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { SettingsProvider } from '../../providers/settings/settings';
 import { PhotosmodalPage } from '../photosmodal/photosmodal';
+import { StoreProvider } from '../../providers/store/store';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { Subscription } from 'rxjs';
 declare var google: any;
 
 
@@ -54,6 +55,7 @@ export class AboutPage {
   openText: string;
   navigation: number = 0;
   testingEnvironment:boolean;
+  subscription:Subscription;
 
   public map: any;
 
@@ -61,26 +63,28 @@ export class AboutPage {
     public alertCtrl: AlertController, private geolocation: Geolocation,
     public cartProvider: CartProvider, public userProvider: UserProvider
     , public commonCodeProvider: CommonCodeProvider, private events: Events, public modalCtrl: ModalController
-    , public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider, public settingsProvider:SettingsProvider,
-    public loadingCtrl: LoadingController) {
+    , public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider,
+    public loadingCtrl: LoadingController, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider) {
       this.alertPresented = false;
+      this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
       this.store = this.navParams.get('store');
       this.today = moment(moment.now()).format("DD [de] MMM");
-      this.events.subscribe("restoUpdate", (res)=> {
-        if(res.id == this.store.id){
-          this.store = res; 
+      this.subscription = this.storeProvider.storesSubject.subscribe(res=>{
+        let restoExist = res.find(sto =>{
+          return sto.id == this.store.id;
+        })
+        if(restoExist && !restoExist.isEditing){
+          this.store = restoExist; 
           this.storeChecks();
           this.checkIfItsEditing(this.store);
         }
       });
       this.applyNavigation();
-
       this.user = this.navParams.get('user');
       if (this.user == null || this.user == undefined){
       this.user = userProvider.getCurrentUser();
       }
       this.cart = this.cartProvider.get();
-      this.storeChecks();
       platform.registerBackButtonAction(() =>{
         let view = this.nav.getActive();
         if(view.component.name == "AboutPage"){
@@ -120,7 +124,6 @@ export class AboutPage {
     }
     
     ionViewDidLeave(){
-      this.events.unsubscribe("restoUpdate");
       this.platform.registerBackButtonAction(() =>{
         if(this.navCtrl.canGoBack()) {
           this.navCtrl.pop();
@@ -134,9 +137,10 @@ export class AboutPage {
     this.storeChecks();
   }
 
-  ionViewWillLeave() {
-    this.events.unsubscribe("restoUpdate");
+  ionViewWillLeave(){
+    this.subscription.unsubscribe();
   }
+
   applyNavigation() {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
@@ -212,8 +216,8 @@ export class AboutPage {
   storeChecks() {
     this.generalProvider.getServerTime().then(time => {
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = result!=false;
-      this.openText = this.isOpen?result.toString():this.commonCodeProvider.getText();
+      this.isOpen = result.status!=false;
+      this.openText = result.text;
       this.store.hasAvailability = this.checkStoreHasAvailability();
       this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
       this.checkTakeAwayAvailability();
@@ -336,7 +340,9 @@ export class AboutPage {
     })
     loading.present();
     this.generalProvider.getServerTime().then(time => {
-      if (this.commonCodeProvider.checkIfDateIsWithinStoreTime(store,moment(time, 'YYYY-MM-DD HH:mm'))) {
+      let now =moment(time, 'YYYY-MM-DD HH:mm');
+      let i = now.day();
+      if (this.store.daysSchedule && this.store.daysSchedule[i-1] && this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i-1], now)) {
         this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
       } else {
         Swal({
