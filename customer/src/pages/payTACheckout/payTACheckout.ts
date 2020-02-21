@@ -39,7 +39,7 @@ export class PayTACheckoutPage {
   takeAwayOpening: TakeAwayOpening;
   totalToPay = 0;
   hideDetail: boolean;
-  payMethod: 'TARJETA';
+  payMethod: 'TARJETA' | 'CASH';
   tableOpening: TableOpening;
   orderType: string = Enums.orderType.TakeAway;
   promotionalCode: any;
@@ -262,6 +262,13 @@ export class PayTACheckoutPage {
 
     if (this.payMethod == 'TARJETA') {
       this.payWithCard();
+    }
+    if (this.payMethod == 'CASH') {
+      this.paymentProvider.payWithCash(this.user.email, this.takeAwayOpening.totalToPay, this.store.id, this.isBooking ? 3 : 0, 0).then(paymentId => {
+        this.completeTakeAway(paymentId);
+      }).catch(error => {
+        Swal("Ups!", "No se ha podido realizar el pago", "error");
+      });
     }
   }
 
