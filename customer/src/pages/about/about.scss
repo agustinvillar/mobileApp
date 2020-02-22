@@ -1,9 +1,17 @@
 page-about {
+  .scroll-content {
+    display: flex;
+    flex-direction: column;
+  }
+  ion-grid {
+    flex: 1;
+  }
   ion-slides {
     height: auto;
   }
 
   ion-segment {
+    flex-grow: unset;
     .segment-button { 
       ion-label {
         font-size: 16px !important;
