@@ -5,6 +5,7 @@ import Swal from 'sweetalert2'
 import { LoginPage } from '../login/login';
 import { RegisterPage } from '../register/register';
 import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 
 @Component({
@@ -14,13 +15,16 @@ import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from
 export class forgotPasswordPage {
 
   email: string;
+  newPassword: string;
   loginForm: FormGroup;
 
   constructor(public userProvider: UserProvider,
-    public nav: NavController, public formBuilder: FormBuilder, public alertCtrl: AlertController) {
+    public nav: NavController, public formBuilder: FormBuilder, public alertCtrl: AlertController,
+    public generalProvider: GeneralProvider) {
       let emailRexExp : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
       this.loginForm = formBuilder.group({
         'email' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(emailRexExp)])),
+        'newPassword' : new FormControl('', Validators.compose([Validators.required])),
       });
   }
   forgotPassword(){
@@ -47,7 +51,7 @@ export class forgotPasswordPage {
         let btn = document.getElementById("btnforgotPasswordOk");
         btn.addEventListener("click", (e:Event) => {
           Swal.close();
-          this.userProvider.forgotPassword(this.email);
+          this.generalProvider.resetPassword(this.email, this.newPassword)
           Swal({
             type: 'success',
             title: 'Por favor revise su mail.',
@@ -95,9 +99,10 @@ export class forgotPasswordPage {
     let controls = this.loginForm.controls;
     if(this.loginForm.valid){
       this.email = controls.email.value;
+      this.newPassword = controls.newPassword.value
     }else if(!controls.email.valid){
       throw "El correo electrónico no es válido";
-    }else if(!controls.password.valid){
+    }else if(!controls.newPassword.valid){
       throw "Ingrese su contraseña";
     }
   }

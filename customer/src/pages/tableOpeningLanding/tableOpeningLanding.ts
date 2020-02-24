@@ -308,7 +308,16 @@ export class TableOpeningLandingPage {
       })
       .then(() => {
         this.presentCloseTableConfirmation();
-        this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false })
+        if (hasOrders) {
+          this.cancelPendingOrders();
+        }
+        this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false }).then(a =>{
+          const load = this.loadingCtrl.create({
+          duration: 1000,
+          content: 'Cargando...'
+          })
+          load.present();
+        })
       })
       .catch((err) => {
         this.generalProvider.getServerIncremental().then(time => {

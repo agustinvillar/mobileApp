@@ -16,6 +16,8 @@ import { Store } from '../../models/store';
 import { BookingDebt } from '../../models/bookingDebt';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { AdministratebookPage } from '../administratebook/administratebook';
 
 
 /*
@@ -179,14 +181,12 @@ export class SelectBookingPage {
     btn.addEventListener("click", (e: Event) => {
       Swal.close();
       booking.stayConfirmed = true;
-      this.bookingDisabled = true;
       this.bookingsProvider.update(booking);
     });
     let btn2 = document.getElementById("btnConfirmTableOpening");
     btn2.addEventListener("click", (e: Event) => {
       Swal.close();
-      this.storeProvider.getStore(store.id);
-      this.openTable(store, booking);
+      this.nav.push(AdministratebookPage, { Store: store, Booking: booking });
     });
 
   }
