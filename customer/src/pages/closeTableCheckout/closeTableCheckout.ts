@@ -94,6 +94,16 @@ export class CloseTableCheckoutPage {
       this.extrasTotal = 0;
       this.calculateTotalToPay(this.tableOpening);
       this.segmentChanged();
+      if(this.tableOpening.confirmationCash){
+        this.loading.present('Esperando confirmacion del restaurante ...');
+        let subscription = this.tableProvider.getCurrentTableOpeningById(this.tableOpening.id).subscribe(res=>{
+          if(res.cashPaymentConfirmed){
+            subscription.unsubscribe();
+            this.loading.dismiss()
+            this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+          }
+        });
+      }
     }
     this.paymentProvider.getCards().then(cards => { this.cards = cards; });
   }
@@ -147,12 +157,14 @@ export class CloseTableCheckoutPage {
   payWithCash() {
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1, this.propinaCalcuada)
       .then(paymentId => {
-        this.tableProvider.setTableOpeningFamilyConfirmationCash(this.tableOpening.id,this.tableFamily.id);
-        let subscription = this.tableProvider.getCurrentTableOpeningById(this.tableOpening.id).subscribe(res=>{
-          if(res.cashPaymentConfirmed){
-            subscription.unsubscribe();
-            this.closeTableAndGoHome(paymentId);
-          }
+        this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(res=>{ 
+          this.tableProvider.setTableOpeningFamilyConfirmationCash(this.tableOpening.id,this.tableFamily.id);
+          let subscription = this.tableProvider.getCurrentTableOpeningById(this.tableOpening.id).subscribe(res=>{
+            if(res.cashPaymentConfirmed){
+              subscription.unsubscribe();
+              this.closeTableAndGoHome(paymentId);
+            }
+          });
         });
       }).catch(e => {
         const error: ErrorLog = {
@@ -339,7 +351,7 @@ export class CloseTableCheckoutPage {
     this.tableOpening.storeLogoImage = this.store.logoImage;
     this.cancelPendingOrders();
     if (this.payMethod == PaymentType.EFECTIVO) {
-      this.loading.present('Confirmando pago en efectivo ...');
+      this.loading.present('Esperando confirmacion del restaurante ...');
       this.payWithCash();
     }
     else if (this.payMethod == PaymentType.TARJETA) {
@@ -444,8 +456,6 @@ export class CloseTableCheckoutPage {
       });
       return false;
     }
-
-
     if (this.payMethod == undefined) {
       // show alert
       Swal({

@@ -90,6 +90,9 @@ export class TableOpeningLandingPage {
       subs.unsubscribe();
       this.store = st;
     })
+    if(this.tableOpeningFamily.confirmationCash){
+      this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
+    }
   }
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {

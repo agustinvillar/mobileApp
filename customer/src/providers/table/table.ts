@@ -39,7 +39,7 @@ export class TableProvider {
 
   constructor(public afs: AngularFirestore, public storeProvider: StoreProvider,
     public events: Events, public orderProvider: OrderProvider,
-    public commonCodeProvider: CommonCodeProvider, 
+    public commonCodeProvider: CommonCodeProvider,
     public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public logProvider: LogProvider) {
 
@@ -271,11 +271,15 @@ export class TableProvider {
     return this.currentTableFamily.hostUserId == this.userId;
   }
 
-  registerTableOpeningAndFamily(tableOpening, store, time, incremental) {
+  registerTableOpeningAndFamily(tableOpening, store, time, incremental, table, tableOpeningFamily) {
     let batch = firebase.firestore().batch();
     batch = this.registerTableOpening(tableOpening, batch);
-    batch = this.registerTableOpeningFamily(store, tableOpening, null, time, incremental, batch);
-    return this.openTableTrasaction(store, tableOpening.tableNumber, false, incremental).then(t => {
+    batch = this.registerTableOpeningFamily(store, tableOpening, tableOpeningFamily, time, incremental, batch, table);
+    let ignoreBusy = false;
+    if(tableOpeningFamily){
+      ignoreBusy = true;
+    }
+    return this.openTableTrasaction(store, tableOpening.tableNumber, false, incremental, ignoreBusy).then(t => {
       return batch.commit().then(suc => {
         this.setCurrentTableOpening(tableOpening);
         this.events.publish('FoundTableFamily', this.currentTableFamily);
@@ -285,11 +289,12 @@ export class TableProvider {
     }, err => {
       throw "La mesa ya fue ocupada"
     }).then(() => {
-        this.adminNotificationBadgesProvider.addNotificationTableActivity(store.id);
-      }, err => {
-        throw "La mesa ya fue ocupada"
-   });
+      this.adminNotificationBadgesProvider.addNotificationTableActivity(store.id);
+    }, err => {
+      throw "La mesa ya fue ocupada"
+    });
   }
+
   registerTableOpening(tableOpening: TableOpening, batch) {
     tableOpening.totalToPay = 0;
     let data = JSON.parse(JSON.stringify(tableOpening));
@@ -300,69 +305,67 @@ export class TableProvider {
   }
 
   registerTableOpeningFamily(store: Store, tableOpening: TableOpening,
-    tableOpeningFamily: TableOpeningFamily, time, incremental, batch) {
+    tableOpeningFamily: TableOpeningFamily, time, incremental, batch, table) {
     tableOpening.totalToPay = 0;
     let data;
     this.storeProvider.currentStore = store;
-
-    let table = this.storeProvider.findTableInStoreById(tableOpening.tableNumber, store);
-    if (table) {
-      if (tableOpeningFamily != null) {
-        tableOpeningFamily.waiterNeeded = false;
-        tableOpeningFamily.tableOpenings[tableOpeningFamily.tableOpenings.length] =
-          { tableOpeningId: this.currentTableOpening.id, closed: false, userId: tableOpening.userId, userName: tableOpening.userName, totalToPay: 0 };
-        let alreadyInList = false;
-        for (let to of tableOpeningFamily.tableOpenings) {
-          if (to.userId == tableOpening.userId) { alreadyInList = true; }
-        }
-        if (!alreadyInList && tableOpeningFamily.guestQuantity < tableOpeningFamily.tableOpenings.length) {
-          tableOpeningFamily.guestQuantity = tableOpeningFamily.tableOpenings.length;
-        }
-        tableOpeningFamily.newUser = true;
-        tableOpeningFamily.activeGuestQuantity++;
-
-        let mom = moment(time, 'YYYY-MM-DD HH:mm');
-        let name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un nuevo usuario'
-        tableOpeningFamily.activityLog.push({
-          date: Date.now(),
-          message: mom.format('HH:mm') + ' ' + name + ' se ha unido a la mesa',
-          type: "newUser"
-        });
-
-        let docRef = this.afs.collection('tableOpeningFamily').doc(tableOpeningFamily.id);
-
-        tableOpeningFamily.updatedAt = incremental;
-        this.setId(tableOpeningFamily.id);
-        this.setCurrentTableOpeningFamily(tableOpeningFamily);
-        let data = JSON.parse(JSON.stringify(tableOpeningFamily));
-        batch.update(docRef.ref, data);
-        return batch;
-      } else {
-
-        let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
-        let tableOpenings = [{ tableOpeningId: tableOpening.id, closed: false, userId: tableOpening.userId, totalToPay: 0, userName: tableOpening.userName }];
-        data = JSON.parse(JSON.stringify(tableOpenings));
-        console.log("Im setting id by doc ref and its", docRef.id);
-        let tableOpeningFamily = new TableOpeningFamily();
-        tableOpeningFamily.storeId = store.id;
-        tableOpeningFamily.closed = false;
-        tableOpeningFamily.openedAt = tableOpening.openedAt;
-        tableOpeningFamily.hostUserId = tableOpening.userId;
-        tableOpeningFamily.createdAt = incremental;
-        tableOpeningFamily.updatedAt = incremental;
-        tableOpeningFamily.tableNumberId = tableOpening.tableNumber;
-        tableOpeningFamily.totalToPay = 0;
-        tableOpeningFamily.tableOpenings = data;
-        tableOpeningFamily.guestQuantity = tableOpening.guestQuantity;
-        tableOpeningFamily.tableCapacity = tableOpening.tableCapacity;
-        tableOpeningFamily.activeGuestQuantity = tableOpening.guestQuantity;
-        tableOpeningFamily.activityLog = new Array<ActivityLog>();
-        tableOpeningFamily.id = docRef.id;
-        this.setCurrentTableOpeningFamily(tableOpeningFamily);
-        let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
-        this.setId(docRef.id);
-        return batch.set(docRef, data2);
+    if (!table) {
+      table = this.storeProvider.findTableInStoreById(tableOpening.tableNumber, store);
+    }
+    if (tableOpeningFamily != null) {
+      tableOpeningFamily.waiterNeeded = false;
+      tableOpeningFamily.tableOpenings[tableOpeningFamily.tableOpenings.length] =
+        { tableOpeningId: tableOpening.id, closed: false, userId: tableOpening.userId, userName: tableOpening.userName, totalToPay: 0 };
+      let alreadyInList = false;
+      for (let to of tableOpeningFamily.tableOpenings) {
+        if (to.userId == tableOpening.userId) { alreadyInList = true; }
       }
+      if (!alreadyInList && tableOpeningFamily.guestQuantity < tableOpeningFamily.tableOpenings.length) {
+        tableOpeningFamily.guestQuantity = tableOpeningFamily.tableOpenings.length;
+      }
+      tableOpeningFamily.newUser = true;
+      tableOpeningFamily.activeGuestQuantity++;
+
+      let mom = moment(time, 'YYYY-MM-DD HH:mm');
+      let name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un nuevo usuario'
+      tableOpeningFamily.activityLog.push({
+        date: Date.now(),
+        message: mom.format('HH:mm') + ' ' + name + ' se ha unido a la mesa',
+        type: "newUser"
+      });
+
+      let docRef = this.afs.collection('tableOpeningFamily').doc(tableOpeningFamily.id);
+
+      tableOpeningFamily.updatedAt = incremental;
+      this.setId(tableOpeningFamily.id);
+      this.setCurrentTableOpeningFamily(tableOpeningFamily);
+      let data = JSON.parse(JSON.stringify(tableOpeningFamily));
+      batch.update(docRef.ref, data);
+      return batch;
+    } else {
+      let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
+      let tableOpenings = [{ tableOpeningId: tableOpening.id, closed: false, userId: tableOpening.userId, totalToPay: 0, userName: tableOpening.userName }];
+      data = JSON.parse(JSON.stringify(tableOpenings));
+      console.log("Im setting id by doc ref and its", docRef.id);
+      let tableOpeningFamily = new TableOpeningFamily();
+      tableOpeningFamily.storeId = store.id;
+      tableOpeningFamily.closed = false;
+      tableOpeningFamily.openedAt = tableOpening.openedAt;
+      tableOpeningFamily.hostUserId = tableOpening.userId;
+      tableOpeningFamily.createdAt = incremental;
+      tableOpeningFamily.updatedAt = incremental;
+      tableOpeningFamily.tableNumberId = tableOpening.tableNumber;
+      tableOpeningFamily.totalToPay = 0;
+      tableOpeningFamily.tableOpenings = data;
+      tableOpeningFamily.guestQuantity = tableOpening.guestQuantity;
+      tableOpeningFamily.tableCapacity = tableOpening.tableCapacity;
+      tableOpeningFamily.activeGuestQuantity = tableOpening.guestQuantity;
+      tableOpeningFamily.activityLog = new Array<ActivityLog>();
+      tableOpeningFamily.id = docRef.id;
+      this.setCurrentTableOpeningFamily(tableOpeningFamily);
+      let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
+      this.setId(docRef.id);
+      return batch.set(docRef, data2);
     }
   }
 
@@ -404,14 +407,14 @@ export class TableProvider {
     this.currentTableFamily = tableOpeningFamily;
   }
 
-  openTableTrasaction(store, numberId, hasWaiter, date) {
+  openTableTrasaction(store, numberId, hasWaiter, date, ignoreBusy) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          if (!store.tables[numberId - 1].isBusy) {
+          if (ignoreBusy || !store.tables[numberId - 1].isBusy) {
             store.tables[numberId - 1].isBusy = true;
             store.tables[numberId - 1].hasMovement = true;
             store.tables[numberId - 1].hasWaiter = hasWaiter;
@@ -487,15 +490,15 @@ export class TableProvider {
     this.id = id;
   }
 
-  setTableOpeningFamilyConfirmationCash(tOpeningId, tableOpeningFamilyId){
+  setTableOpeningFamilyConfirmationCash(tOpeningId, tableOpeningFamilyId) {
     let batch = firebase.firestore().batch();
     let docRefTOF = this.afs.collection('tableOpeningFamily').doc(tableOpeningFamilyId);
     let docRefTO = this.afs.collection('tableOpenings').doc(tOpeningId);
     batch.update(docRefTOF.ref, {
-      confirmationCash:true,
+      confirmationCash: true,
     });
     batch.update(docRefTO.ref, {
-      confirmationCash:true,
+      confirmationCash: true,
     });
     batch.commit()
   }
