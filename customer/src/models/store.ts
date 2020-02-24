@@ -6,6 +6,7 @@ import { Extra } from "./extra";
 import { Interval } from "./interval";
 import { CustomDate } from "./customDate";
 import { DaySchedule } from "./daySchedule";
+import { Promotions } from "./promotions";
 
 export class Store {
   id?: string;
@@ -66,7 +67,8 @@ export class Store {
   daysSchedule?:Array<DaySchedule>;
   tableOfTwoQty?:number;
   tableOfFourQty?:number;
-  promotions?: Array<any>;
+  promotions?: Array<Promotions>;
+  hasActivePromotions?: boolean;
   constructor() {
   }
 }

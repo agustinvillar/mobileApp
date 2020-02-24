@@ -634,6 +634,17 @@ ion-grid {
   font-size: 1.6rem;
 }
 
+ion-chip {
+  background-color: color($colors, primary-light) !important;
+  line-height: 2.4rem !important;
+  height: 2.4rem !important;
+
+  .label {
+    color: color($colors, primary) !important;
+    font-size: 1.2rem;
+  }
+}
+
 .card {
   width: 100%;
   margin: 5.5% 0;

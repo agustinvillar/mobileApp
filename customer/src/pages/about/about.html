@@ -129,7 +129,7 @@
           <ion-col>{{ store.speciality }}</ion-col>
         </ion-row>    
         <ion-row *ngIf="store.categoryStore && store.categoryStore.length > 0">
-          <ion-col *ngFor="let cat of store.categoryStore">
+          <ion-col *ngFor="let cat of store.categoryStore" class="unset-grow">
             <ion-chip>
               <ion-label>{{ cat.name }}</ion-label>
             </ion-chip>
