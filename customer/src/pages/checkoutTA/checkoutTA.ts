@@ -12,6 +12,7 @@ import Swal from 'sweetalert2'
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { SettingsProvider } from '../../providers/settings/settings';
 
 /*
  Generated class for the LoginPage page.
@@ -56,7 +57,7 @@ export class CheckoutTAPage {
               public takeAwayProvider: TakeAwayOpeningProvider,
               public userProvider: UserProvider, public afs: AngularFirestore, 
               private generalProvider: GeneralProvider, private loading: LoadingProvider,
-              public commonCodeProvider: CommonCodeProvider) {
+              public commonCodeProvider: CommonCodeProvider, public settingProvider: SettingsProvider) {
     this.cart = NavParams.get('cart');
     this.isBooking = this.NavParams.get('isBooking') ? this.NavParams.get('isBooking') : false;
     this.bookingRef = this.isBooking ? this.NavParams.get('bookingRef') : false;
@@ -185,7 +186,7 @@ export class CheckoutTAPage {
         Swal({
           title: 'Horario no permitido',
           type: 'error',
-          html: 'Horario invalido o menor al actual! El horario debe ser ' + this.store.takeAwayMargin + ' minutos despues de la hora actual o ' + this.store.takeAwayBeforeClose + ' minutos antes del cierre del restaurante',
+          html: 'Horario inválido o menor al actual! El horario debe ser ' + this.store.takeAwayMargin + ' minutos después de la hora actual o ' + this.store.takeAwayBeforeClose + ' minutos antes del cierre del restaurante',
           showCloseButton: true,
           focusConfirm: false,
           confirmButtonText: 'OK',
@@ -230,7 +231,7 @@ export class CheckoutTAPage {
         if (orderHourMoment.isBefore(now)) {
           retorno = false;
         } else {
-          this.minTime.add(30, "minute");
+          this.minTime.add(this.settingProvider.getDefaultTAMaring(), "minute");
           if(this.store.takeAwayBeforeClose){
             this.maxTime.subtract(this.store.takeAwayBeforeClose, 'minute');
           }
@@ -326,7 +327,7 @@ export class CheckoutTAPage {
       if (this.store.takeAwayMargin) {
         this.minTime.add(this.store.takeAwayMargin, 'minute');
       } else {
-        this.minTime.add(30, 'minute');
+        this.minTime.add(this.settingProvider.getDefaultTAMaring(), 'minute');
       }
       this.maxTime = this.closesTime.subtract(30, 'minute');
       var canIorderBeforeClose = this.maxTime.diff(this.minTime, 'minutes', true);
