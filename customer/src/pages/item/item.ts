@@ -47,7 +47,6 @@ export class ItemPage {
     public cartProvider: CartProvider, private selector: WheelSelector, public platform: Platform,
     public itemProvider: ItemProvider) {
     this.item = navParams.get('item');
-    console.log(this.item);
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.categoryPicture = navParams.get('categoryPicture');
@@ -61,6 +60,9 @@ export class ItemPage {
   }
 
 
+  goBack() {
+    this.nav.pop();
+  }
 
   // toggle favorite
   toggleFav(item) {

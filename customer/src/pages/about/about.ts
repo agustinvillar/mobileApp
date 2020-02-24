@@ -161,15 +161,16 @@ export class AboutPage {
   applyNavigation() {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
-        this.navigation = 0
+        this.navigation = 0;
         break;
       }
       case ViewTypes.EAT_IN_RESTAURANT: {
-        this.navigation = 1
+        this.navigation = 1;
         break;
       }
       case ViewTypes.TAKE_AWAY: {
-        this.navigation = 2
+        this.navigation = 2;
+        this.infoFilter = 'menu';
         break;
       }
     }
