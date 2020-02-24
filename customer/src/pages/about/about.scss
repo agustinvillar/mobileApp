@@ -25,13 +25,29 @@ page-about {
     }
   }
 
+  .menu-container {
+    flex: 1;
+    margin-bottom: 2rem;
+    font-size: 1.2rem;
+
+    .category-container {
+      margin-bottom: 1rem;
+    }
+
+    .item-title {
+      font-family: Isidora;
+      font-size: 1.6rem;
+      font-weight: 600;
+    }
+  }
+
   .store-name {
     align-self: center;
     font-family: Isidora;
     font-size: 2rem;
     font-weight: 600;
   }
-  .store-description {
+  .store-info {
     flex: 1;
     font-size: 1.2rem;
     margin-bottom: 2rem;
@@ -50,6 +66,41 @@ page-about {
     }
     .mapCanvas {
       height: 34vh;
+    }
+  }
+
+  ion-card {
+    ion-item {
+      background-color: color($colors, secondary) !important;
+      padding: 0 !important;
+      
+      ion-thumbnail {
+        margin: 0 0.8rem 0 0 !important;
+      }
+      ion-label {
+        margin: 0 0.8rem 0 0 !important;
+        white-space: normal;
+      }
+      .store-title-container {
+        font-size: 1.2rem;
+        font-weight: 600;
+        .add-icon-container {
+          flex-grow: unset;
+          img {
+            width: unset;
+            max-width: unset;
+            height: 1.6rem;
+          }
+        }
+      }
+      .store-description {
+        font-size: 0.9rem;
+        .item-price {
+          flex-grow: unset;
+          align-self: flex-end;
+          font-size: 1.6rem;          
+        }
+      }
     }
   }
 }

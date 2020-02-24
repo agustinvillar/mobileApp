@@ -1,9 +1,8 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, Events, ModalController, MenuController, LoadingController } from 'ionic-angular';
+import { Navbar, ModalController, MenuController, LoadingController, Loading } from 'ionic-angular';
 import { NavController, NavParams, AlertController, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
-import { CategoriesPage } from "../categories/categories";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { UserProvider, ViewTypes } from "../../providers/user/user";
@@ -15,12 +14,16 @@ import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
 import * as moment from 'moment';
 import { Store } from '../../models/store';
+import { Item } from '../../models/item';
 import { PromotionmodalPage } from '../promotionmodal/promotionmodal';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { PhotosmodalPage } from '../photosmodal/photosmodal';
 import { StoreProvider } from '../../providers/store/store';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { Subscription } from 'rxjs';
+import { ItemProvider } from '../../providers/item/item';
+import { ItemPage } from '../item/item';
+import { CartPage } from '../cart/cart';
 declare var google: any;
 
 
@@ -32,6 +35,7 @@ declare var google: any;
 
 export class AboutPage {
   @ViewChild(Navbar) navBar: Navbar;
+  loader: Loading;
   user: any;
   store: Store;
   cart: Cart;
@@ -56,6 +60,8 @@ export class AboutPage {
   navigation: number = 0;
   testingEnvironment:boolean;
   subscription:Subscription;
+  itemsSubs: Array<Subscription> = [];
+  menu: Array<{name: string, items: Array<Item>}> = [];
   
   infoFilter: string = 'info';
   showDescription = {
@@ -70,10 +76,9 @@ export class AboutPage {
   public map: any;
 
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,
-    public alertCtrl: AlertController, private geolocation: Geolocation,
-    public cartProvider: CartProvider, public userProvider: UserProvider
-    , public commonCodeProvider: CommonCodeProvider, private events: Events, public modalCtrl: ModalController
-    , public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider,
+    public alertCtrl: AlertController, private geolocation: Geolocation, public itemProvider: ItemProvider, 
+    public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, 
+    public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider,
     public loadingCtrl: LoadingController, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider) {
       this.alertPresented = false;
       this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
@@ -87,6 +92,7 @@ export class AboutPage {
           this.store = restoExist; 
           this.storeChecks();
           this.checkIfItsEditing(this.store);
+          this.initItemsSubs();
         }
       });
       this.applyNavigation();
@@ -149,6 +155,7 @@ export class AboutPage {
 
   ionViewWillLeave(){
     this.subscription.unsubscribe();
+    this.itemsSubs.forEach(sub => sub.unsubscribe());
   }
 
   applyNavigation() {
@@ -223,8 +230,37 @@ export class AboutPage {
       this.menuCtrl.enable(false);
   }
 
+  showSegment() {
+    if (this.infoFilter === 'menu') {
+      if (this.itemsSubs.length === 0) {
+        this.initItemsSubs();     
+      }
+    }
+  }
+
   toggleDescription(name: string) {
     this.showDescription[name] = !this.showDescription[name];
+  }
+
+  initItemsSubs() {
+    this.loader = this.loadingCtrl.create({
+      content: 'Cargando menú...',
+    });
+
+    this.menu = [];
+    this.store.categoryStore.forEach(category => {
+      this.loader.present();
+      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').subscribe(
+        items => {
+          this.menu.push({
+            name: category.name,
+            items: items
+          });
+          this.loader.dismiss();
+        }
+      );
+      this.itemsSubs.push(sub);
+    })
   }
 
   storeChecks() {
@@ -275,6 +311,9 @@ export class AboutPage {
     }
     else {
       //add
+      if (!this.user.favorites) {
+        this.user.favorites = [];
+      }
       this.user.favorites.push(this.store.id);
     }
     this.store.isFav = !this.store.isFav;
@@ -318,12 +357,6 @@ export class AboutPage {
     this.nav.push(BookingCreationPage, { store: store });
   }
 
-  openTakeAway(store) {
-    this.checkTakeAwayAvailability()
-    if (this.isTakeAwayOpen) {
-      this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true });
-    }
-  }
   //Tal vez mostrar eso cuando van a reservar en un restaurante cercano 
   giveOptions(store) {
     Swal({
@@ -472,5 +505,19 @@ export class AboutPage {
   showPromotionModal(promotion) {
     let modal = this.modalCtrl.create(PromotionmodalPage, { promotion: promotion }, { cssClass: 'promotionModal' });
     modal.present();
+  }
+
+  viewItem(item) {
+    this.nav.push(ItemPage, {
+      item: item,
+      store: this.store,
+      isTakeAway: true
+    })
+  }
+
+  goToCart(){   
+    this.nav.push(CartPage, {
+      isTakeAway: true, store: this.store
+    });
   }
 }
