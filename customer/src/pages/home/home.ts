@@ -1040,6 +1040,10 @@ export class HomePage {
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Escanear QR' + '</button><br></div>',
       showCancelButton: false,
       showConfirmButton: false,
+    }).then(r =>{
+      this.platform.registerBackButtonAction(() =>{
+        this.nav.pop();
+      })
     });
     this.platform.registerBackButtonAction(() => {
       Swal.close(() => {
