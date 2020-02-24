@@ -25,6 +25,7 @@ export class StoreProvider {
   testingEnvironment: boolean;
   firstLoad:boolean = true;
   storesSubject: BehaviorSubject<Array<Store>>;
+  allStores: Array<Store>;
   private storesSubscription: Subscription;
 
   constructor(public afs: AngularFirestore, private events: Events, public commonCodeProvider: CommonCodeProvider,
@@ -41,6 +42,25 @@ export class StoreProvider {
     });
   }
 
+  getStoreById(id) {
+    let store;
+    const db = firebase.firestore();
+    const collection = db.doc('stores/' + id);
+
+    return new Promise((resolve, reject) => {
+      collection.get().then(doc => {
+        store = doc.data();
+        store.id = doc.id;
+        resolve(store);
+      });
+    });
+  }
+
+
+  setStoresMemory(stores) {
+    this.allStores = stores;
+  }
+  
   getStores() {
     return this.afs.collection<Store>('stores').snapshotChanges().map(actions => {
       return actions.map(a => {
