@@ -10,24 +10,7 @@
       <img (click)="openPhotosModal()" src="{{ photo }}">
     </ion-slide>
   </ion-slides>
-      <!-- <div margin-top>
-        <ion-badge *ngIf="isOpen" color="favorite" >ABIERTO AHORA</ion-badge>
-        <ion-badge *ngIf="!isOpen" color="red" >CERRADO AHORA</ion-badge>
-        <ion-badge *ngIf="store.hasAvailability == true && isOpen" color="#69BB7B"  >Tiene Disponibilidad</ion-badge>
-        <ion-badge *ngIf="store.hasAvailability == false && isOpen" color="red"  >Sin Disponibilidad de Momento </ion-badge>
-        
-        <div *ngFor="let promotions of store.promotions">
-          <div *ngIf="store.hasActivePromotions">
-            <div *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo">
-        <ion-chip (click)="showPromotionModal(promotions)">
-          <ion-icon name="flame" color="primary"></ion-icon>
-          <ion-label  style="color: white;">{{ promotions.title }}</ion-label>
-        </ion-chip>
-      </div>
-      </div>
-    </div>
-    </div>     -->
-  
+
   <ion-segment [(ngModel)]="infoFilter" color="primary">
     <ion-segment-button value="info">
       <ion-label>Información</ion-label>
@@ -38,6 +21,20 @@
   </ion-segment>
 
   <ion-grid>
+    <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">CERRADO</ion-badge>
+    <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen" class="info-badge" color="danger">
+      SIN DISPONIBILIDAD
+    </ion-badge>
+
+    <ion-row *ngFor="let promotions of store.promotions">
+      <ion-col *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo">
+        <ion-chip (click)="showPromotionModal(promotions)">
+          <ion-icon name="flame" color="primary-light"></ion-icon>
+          <ion-label>{{ promotions.title }}</ion-label>
+        </ion-chip>
+      </ion-col>
+    </ion-row>
+
     <ion-row>
       <ion-col class="store-name">{{ store.name}}</ion-col>
       <ion-col class="unset-grow">
@@ -132,11 +129,10 @@
           <ion-col>{{ store.speciality }}</ion-col>
         </ion-row>    
         <ion-row *ngIf="store.categoryStore && store.categoryStore.length > 0">
-          <ion-col class="img-col">
-            <img src="../assets/icon/cutlery_icon.svg">
-          </ion-col>
-          <ion-col>
-            <p *ngFor="let cat of store.categoryStore">{{ cat.name }}</p>
+          <ion-col *ngFor="let cat of store.categoryStore">
+            <ion-chip>
+              <ion-label>{{ cat.name }}</ion-label>
+            </ion-chip>
           </ion-col>
         </ion-row>
       </div>

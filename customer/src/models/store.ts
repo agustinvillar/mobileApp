@@ -66,6 +66,7 @@ export class Store {
   daysSchedule?:Array<DaySchedule>;
   tableOfTwoQty?:number;
   tableOfFourQty?:number;
+  promotions?: Array<any>;
   constructor() {
   }
 }

@@ -6,8 +6,13 @@ page-about {
   ion-grid {
     flex: 1;
   }
+
   ion-slides {
-    height: auto;
+    height: 35vh;
+    .swiper-container {
+      border-radius: 12px 12px 0 0;
+      overflow-x: hidden;
+    }
   }
 
   ion-segment {
@@ -17,6 +22,13 @@ page-about {
         font-size: 16px !important;
         text-transform: capitalize;
       }
+    }
+  }
+
+  ion-chip {
+    background-color: color($colors, primary-light) !important;
+    .label {
+      color: color($colors, primary) !important;
     }
   }
 
