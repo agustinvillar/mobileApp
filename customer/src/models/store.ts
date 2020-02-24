@@ -28,6 +28,7 @@ export class Store {
   commentNumber?: number;
   feedbackCount?: number;
   disableBookings?: boolean;
+  takeAwayBeforeClose?: number;
   rating?: number;
   isFav?:boolean;
   categoryStore?: Array<CategoryStore>;
