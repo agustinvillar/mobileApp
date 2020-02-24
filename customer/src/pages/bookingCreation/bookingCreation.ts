@@ -16,6 +16,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { UserProvider } from '../../providers/user/user';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import * as Enums from '../../providers/enums';
+import { Subscription } from 'rxjs';
 
 /*
  Generated class for the LoginPage page.
@@ -53,6 +54,7 @@ export class BookingCreationPage {
   date: string;
   openText: string;
   testingEnvironment: boolean;
+  subscription:Subscription;
 
   constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
     public bookingsProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
@@ -61,11 +63,13 @@ export class BookingCreationPage {
     public settingsProvider: SettingsProvider, public userProvider: UserProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
 
     this.store = this.navParams.get('store');
-    console.log("the store is", this.store);
-    this.events.subscribe("restoUpdate", (res) => {
-      console.log("the store is", res);
-      if (res.id == this.store) {
-        this.store = res;
+    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
+    this.storeProvider.storesSubject.subscribe(res=>{
+      let restoExist = res.find(sto =>{
+        return sto.id == this.store.id;
+      })
+      if(restoExist && !restoExist.isEditing){
+        this.store = restoExist; 
         this.storeChecks();
       }
     });
@@ -76,8 +80,6 @@ export class BookingCreationPage {
     /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
         this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
-    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
-
     let _daysConfig: DayConfig[] = [];
     this.generalProvider.getServerTime().then(time => {
       let today = moment(time, 'YYYY-MM-DD HH:mm');
@@ -89,11 +91,6 @@ export class BookingCreationPage {
       this.storeChecks();
     });
   }
-
-  ionViewWillLeave() {
-    this.events.unsubscribe("restoUpdate");
-  }
-
   storeChecks() {
     this.checkIfItsEditing(this.store);
     this.generalProvider.getServerTime().then(time => {
@@ -122,6 +119,9 @@ export class BookingCreationPage {
       });
       this.nav.push(HomePage);
     }
+  }
+  ionViewWillLeave(){
+    this.subscription.unsubscribe();
   }
 
   openCalendar() {
@@ -262,6 +262,8 @@ export class BookingCreationPage {
       this.hourText = "Seleccione un día para ver horarios";
     } else {
       let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
+      let today = moment().format('YYYY-MM-DD');
+      let thisHour =  moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
       let evaluateTime;
       let dayOFweek = this.commonCodeProvider.getDayOfWeek(moment(this.selectedDate).add(-1, "months").day());
       let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek+1);
@@ -274,9 +276,11 @@ export class BookingCreationPage {
       }
       if (interval) {
         for (let int of interval) {
-          momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
-          if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
-            this.bookingHours.push(int.hour);
+          if(day!=today || int.hour>=thisHour){
+            momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
+            if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
+              this.bookingHours.push(int.hour);
+            }
           }
         }
         this.bookingListFlag = true;

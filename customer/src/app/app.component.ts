@@ -59,6 +59,7 @@ import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror
 import moment from 'moment';
 import { GeneralProvider } from '../providers/API/general/general';
 import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
+import { ErrorLog } from '../models/ErrorLog';
 
 // end import pages
 
@@ -157,6 +158,7 @@ export class MyApp {
       this.isShowing = false;
       this.firstLoad = true;
       this.firstLoadCheck = true;
+      this.settingsProvider.getConstantsOnce();
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
@@ -176,31 +178,43 @@ export class MyApp {
               this.checkLocationPermission();
               this.checkDatabase();
               if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
-                this.logout();
+                const alert = alertCtrl.create({
+                  title: 'Se ha iniciado sesión desde otro dispositivo',
+                  message: 'Si no ha sido usted, recomendamos que cambie su contraseña',
+                  buttons: [
+                    {
+                    text: 'Cambiar Contraseña',
+                    handler: () =>{
+                      alert.dismiss();
+                    }
+                  },
+                  {
+                    text: 'Aceptar',
+                    handler: () =>{
+                      alert.dismiss();
+                    }
+                  }
+                ]
+                });
+                alert.present();
+                  this.logout();
               }
               this.userProvider.setCurrentUser(user);
 
               this.menuCtrl.swipeEnable(!user.morose);
               try {
                 this.msgService.initializeFirebase(user.id);
-              } catch (error) {
-                this.generalProvider.getServerIncremental().then(time => {
-                  let errors = {
-                    error: error,
-                    date: time,
-                    userId: user.email,
-                    page: "App Component",
-                    function: "constructor L189",
-                    module: "mobileApp"
-                  }
-                  this.logProvider.addError(
-                    errors
-                  )
-                  this.generalProvider.logErrors(errors).then(res => {
-                    return true;
-                  });
-                  this.generalProvider.sendErrorViaEmail(errors);
-                });
+              } catch (e) {
+                const error: ErrorLog = {
+                  error: JSON.stringify(e),
+                  userId: user.email,
+                  page: "App Component",
+                  function: "constructor L189",
+                  module: "mobileApp"
+                }
+                this.logProvider.addError(error)
+                this.logProvider.logErrors(error);
+                this.logProvider.sendErrorViaEmail(error);
               }
               if (this.userProvider.isMailVerified()) {
                 if (this.firstLoad) {
@@ -543,24 +557,17 @@ export class MyApp {
         this.firebase.onTokenRefresh().subscribe(token => { })
         this.subscribeToPushNotifications();
       })
-      .catch((error) => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: error,
-            date: time,
-            userId: this.user.email,
-            page: "App Component",
-            function: "initializeFirebaseIOS",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
+      .catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "App Component",
+          function: "initializeFirebaseIOS",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
   }
 

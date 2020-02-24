@@ -52,11 +52,11 @@
       <ion-label stacked class="text-08Gray">Método de Pago:</ion-label>
       <ion-select text-right class="pull-right text-1xPrimary" title="Método de Pago" [(ngModel)]="payMethod"
         multiple="false" okText="Ok" cancelText="Cancelar">
-        <ion-option value="EFECTIVO">
-          <ion-icon name="cash"></ion-icon>&nbsp; Efectivo
-        </ion-option>
-        <ion-option value="TARJETA">
+        <ion-option value="0">
           <ion-icon name="card"></ion-icon>&nbsp; Tarjeta
+        </ion-option>
+        <ion-option value="1">
+          <ion-icon name="cash"></ion-icon>&nbsp; Efectivo
         </ion-option>
       </ion-select>
 
@@ -235,7 +235,7 @@
               <h3 style=" font-weight: bold; ">TOTAL</h3>
             </div>
             <div class="pull-right" text-right>
-              <h3 style=" font-weight: bold; ">$ {{moroseDebt.totalToPay}}</h3>
+              <h3 style=" font-weight: bold; ">$ {{totalToPay}}</h3>
             </div>
           </div>
           <div *ngIf="bookingDebt" class="total">
@@ -258,7 +258,7 @@
   <button ion-button block outline (click)="closeTable()">Confirmar Cierre $ {{totalToPayWithPropina}}</button>
 </ion-footer>
 <ion-footer *ngIf="moroseDebt" class="cart-footer" padding>
-  <button ion-button block outline (click)="payDebt()">Confirmar Cierre $ {{moroseDebt.totalToPay}}</button>
+  <button ion-button block outline (click)="payDebt()">Confirmar Cierre $ {{totalToPay}}</button>
 </ion-footer>
 <ion-footer *ngIf="bookingDebt" class="cart-footer" padding>
   <button ion-button block outline (click)="payBookingDebt()">Pagar deuda $ {{totalDebt}}</button>

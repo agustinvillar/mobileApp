@@ -23,6 +23,7 @@ import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { OrdersPage } from '../orders/orders';
 import * as Enums from '../../providers/enums';
+import { ErrorLog } from '../../models/ErrorLog';
 
 
 /*
@@ -47,7 +48,8 @@ export class TableOpeningLandingPage {
   tableOpeningsHost: Array<TableOpening>;
   ordersToPay: Array<Order>;
   tableOpeningFamily: TableOpeningFamily;
-  countNotServed: number;
+  countPreparing: number;
+  countsPending: number;
   countTotalOrders: number;
   currentFamilyPeopleCount: number;
   loading: any;
@@ -56,19 +58,18 @@ export class TableOpeningLandingPage {
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events,
     public storeProvider: StoreProvider, public toastCtrl: ToastController,
-    public logProvider:LogProvider, public loadingCtrl: LoadingController, public menuCtrl: MenuController,
+    public logProvider: LogProvider, public loadingCtrl: LoadingController, public menuCtrl: MenuController,
     public platform: Platform, public generalProvider: GeneralProvider) {
 
 
-      this.menuCtrl.enable(false);
+    this.menuCtrl.enable(false);
     this.tableOpened = this.navParasm.get('tableOpening');
     this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
     ;
     this.user = userProvider.getCurrentUser();
-    this.user.hasTableOpened = true;
     this.host = false;
     userProvider.update(this.user);
-    if(!this.loading){
+    if (!this.loading) {
       this.loading = this.loadingCtrl.create({
         content: 'Cargando Mesa...'
       });
@@ -85,13 +86,13 @@ export class TableOpeningLandingPage {
     } else {
       this.nav.push(HomePage);
     }
-    let subs=this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe( st => {
+    let subs = this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe(st => {
       subs.unsubscribe();
       this.store = st;
     })
   }
-  ionViewWillEnter(){
-    this.platform.registerBackButtonAction(() =>{
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
 
     })
     this.menuCtrl.enable(false);
@@ -132,9 +133,9 @@ export class TableOpeningLandingPage {
   mozo() {
     this.tableProvider.askForWaiter(this.tableOpeningFamily);
     this.storeProvider.updateTableNotification(this.store, this.tableOpeningFamily.tableNumberId);
-    this.platform.registerBackButtonAction(() =>{
-      Swal.close(() =>{
-        this.platform.registerBackButtonAction(() => {})
+    this.platform.registerBackButtonAction(() => {
+      Swal.close(() => {
+        this.platform.registerBackButtonAction(() => { })
       })
     })
     Swal({
@@ -168,7 +169,8 @@ export class TableOpeningLandingPage {
   }
 
   closeTable() {
-    this.countNotServed = 0;
+    this.countPreparing = 0;
+    this.countsPending = 0
     this.countTotalOrders = 0;
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
@@ -178,11 +180,11 @@ export class TableOpeningLandingPage {
       this.tableOpened = to;
       this.checkIfPendingOrders(this.tableOpened);
       this.events.subscribe("loadedOrdersReadyToClose", () => {
-        if (this.countNotServed > 0) {
+        if (this.countPreparing > 0) {
           Swal({
             type: 'warning',
-            title: 'Alguno de sus pedidos no se está preparando aún!',
-            html: 'Si continua se cancelara' +
+            title: 'Algunos de sus pedidos están siendo preparados aún!',
+            html: 'Si continua se cancelarán y se les serán cobrados de todas formas' +
               '<br><br><div class="swalButtonContainer"><button id="btncheckCartCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
               '<button id="btncheckCartOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar' + '</button><br></div>',
             showCancelButton: false,
@@ -191,39 +193,43 @@ export class TableOpeningLandingPage {
           let btn = document.getElementById("btncheckCartOk");
           btn.addEventListener("click", (e: Event) => {
             Swal.close();
-            if (this.countTotalOrders != this.countNotServed) {
+            if (this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
               this.presentCloseTableQuestionSwal();
             } else {
-              this.presentNoConsumptionSwal(true);
+              this.presentNoConsumptionSwal();
             }
           });
           let btn2 = document.getElementById("btncheckCartCancel");
           btn2.addEventListener("click", (e: Event) => {
             Swal.close();
           });
-
         } else {
           if (this.countTotalOrders) {
             this.presentCloseTableQuestionSwal();
           } else {
-            this.presentNoConsumptionSwal(false);
+            this.presentNoConsumptionSwal();
           }
         }
         this.events.unsubscribe("loadedOrdersReadyToClose");
       });
     })
   }
-  
+
   checkIfPendingOrders(tableOpening: TableOpening) {
     tableOpening.orders = [];
     this.orderProvider.getOrdersForTable(tableOpening).then((to) => {
       tableOpening = to;
       if (tableOpening.orders && tableOpening.orders.length > 0) {
         for (let i = 0; i < tableOpening.orders.length; i++) {
-          if (!this.orderTaken(tableOpening.orders[i])) {
-            this.countNotServed++;
+          if (tableOpening.orders[i].status != Enums.orderStatus.Cancelado) {
+            if (tableOpening.orders[i].status == Enums.orderStatus.Preparando) {
+              this.countPreparing++;
+            }
+            if (tableOpening.orders[i].status == Enums.orderStatus.Pendiente) {
+              this.countsPending++;
+            }
+            this.countTotalOrders++;
           }
-          this.countTotalOrders++;
           if (i == tableOpening.orders.length - 1) {
             this.events.publish("loadedOrdersReadyToClose");
           }
@@ -234,15 +240,10 @@ export class TableOpeningLandingPage {
     });
   }
 
-  orderTaken(order: Order) {
-    const orderTakenStatus = [ Enums.orderStatus.Preparando, Enums.orderStatus.Servido ];
-    return orderTakenStatus.indexOf(order.status) !== -1;
-  }
-
   presentCloseTableQuestionSwal() {
-    this.platform.registerBackButtonAction(() =>{
-      Swal.close(() =>{
-        this.platform.registerBackButtonAction(() =>{})
+    this.platform.registerBackButtonAction(() => {
+      Swal.close(() => {
+        this.platform.registerBackButtonAction(() => { })
       })
     })
     Swal({
@@ -258,29 +259,15 @@ export class TableOpeningLandingPage {
       confirmButtonText: 'Cerrar Mesa',
     }).then((result) => {
       if (result.value) {
-        this.cancelPendingOrders();
         this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
       }
     });
   }
 
-   cancelPendingOrders() {
-    this.tableOpened.orders = [];
-    this.orderProvider.getOrdersForTable(this.tableOpened).then(res => {
-      for (let order of this.tableOpened.orders) {
-        if (!this.orderTaken(order)) {
-          this.tableOpened.totalToPay -= order.total;
-          this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado);
-        }
-      }
-      this.tableProvider.setTableOpeningTotalToPay(this.tableOpened, 0);
-    });
-  }
-
-  presentNoConsumptionSwal(hasOrders: Boolean) {
-    this.platform.registerBackButtonAction(() =>{
-      Swal.close(() =>{
-        this.platform.registerBackButtonAction(() =>{})
+  presentNoConsumptionSwal() {
+    this.platform.registerBackButtonAction(() => {
+      Swal.close(() => {
+        this.platform.registerBackButtonAction(() => { })
       });
     })
     Swal({
@@ -296,7 +283,7 @@ export class TableOpeningLandingPage {
     let btn = document.getElementById("btnNoConsumptionOk");
     btn.addEventListener("click", (e: Event) => {
       Swal.close();
-      this.closeTableWithOutOrders(hasOrders);     
+      this.closeTableWithOutOrders();
     });
     let btn2 = document.getElementById("btnNoConsumptionCancel");
     btn2.addEventListener("click", (e: Event) => Swal.close());
@@ -310,8 +297,8 @@ export class TableOpeningLandingPage {
     toast.present();
   }
 
-  closeTableWithOutOrders(hasOrders: Boolean) {
-    this.user.hasTableOpened = false;
+  closeTableWithOutOrders() {
+    this.user.currentFamilyOpened = "";
     this.userProvider.updateTableOpened(this.user)
       .then(() => {
         this.cartProvider.clearCart();
@@ -333,23 +320,21 @@ export class TableOpeningLandingPage {
         })
       })
       .catch((err) => {
-        this.generalProvider.getServerIncremental().then(time =>{
+        this.generalProvider.getServerIncremental().then(time => {
           let errors = {
             error: err,
             date: time,
-            userId:this.user.email,
-            page:"TableOpeningLandingPage",
-            function:"closeTableWithoutOrders L325",
-            module:"mobileApp"
+            userId: this.user.email,
+            page: "TableOpeningLandingPage",
+            function: "closeTableWithoutOrders L325",
+            module: "mobileApp"
           }
           this.logProvider.addError(
             errors
           )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors);
-          });
+          this.logProvider.logErrors(errors);
+          this.logProvider.sendErrorViaEmail(errors);
+        });
       });
   }
 }

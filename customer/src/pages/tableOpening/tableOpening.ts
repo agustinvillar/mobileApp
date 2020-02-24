@@ -18,6 +18,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { Subscription } from 'rxjs';
 
 /*
  Generated class for the LoginPage page.
@@ -51,6 +52,7 @@ export class TableOpeningPage {
   loader: Loading;
   testingEnvironment: boolean;
   distanceFromUser: any;
+  subscription:Subscription;
 
   constructor(public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider,
@@ -85,12 +87,19 @@ export class TableOpeningPage {
       }];
     this.loadChecks();
 
-    this.events.subscribe("restoUpdate", (res) => {
-      if (res.id == this.store) {
-        this.store = res;
+    this.storeProvider.storesSubject.subscribe(res=>{
+      let restoExist = res.find(sto =>{
+        return sto.id == this.store.id;
+      })
+      if(restoExist && !restoExist.isEditing){
+        this.store = restoExist; 
         this.loadChecks();
       }
     });
+  }
+
+  ionViewWillLeave(){
+    this.subscription.unsubscribe();
   }
 
   updateTables() {
@@ -102,10 +111,6 @@ export class TableOpeningPage {
       this.nav.pop();
     })
     this.menuCtrl.enable(false);
-  }
-
-  ionViewWillLeave() {
-    this.events.unsubscribe("restoUpdate");
   }
 
   loadChecks() {
@@ -196,18 +201,18 @@ export class TableOpeningPage {
     if (this.currentTable) {
       if (!this.currentTable.numberId || !this.customerNumber) {
         this.openTableClicked = false;
-        this.showErrorSwal('Atención', 'Ingrese su mesa y cantidad de personas', "Warning");
+        this.showErrorSwal('Atención', 'Ingrese su mesa y cantidad de personas', "warning");
         this.loader.dismiss();
         return;
       } else if (this.currentTable.numberId <= 0 || this.currentTable.numberId > this.store.tables.length) {
         this.openTableClicked = false;
-        this.showErrorSwal('Mesa Inválida', 'Su numero de mesa es inválido. Verifique el numero indicado en la mesa.', "Warning");
+        this.showErrorSwal('Mesa Inválida', 'Su número de mesa es inválido. Verifique el número indicado en la mesa.', "warning");
         this.loader.dismiss();
         return;
       }
     } else {
       this.openTableClicked = false;
-      this.showErrorSwal('Atención', 'Ingrese su mesa y cantidad de personas', "Warning");
+      this.showErrorSwal('Atención', 'Ingrese su mesa y cantidad de personas', "warning");
       this.loader.dismiss();
       return;
     }
@@ -234,9 +239,7 @@ export class TableOpeningPage {
             this.loader.dismiss();
           },err => {
             this.loader.dismiss();
-            this.showErrorSwal(err, null, "error");
-            this.loader.dismiss();
-            console.log("thro wer", err);
+            this.showErrorSwal(err, null, "error"); 
           })
         });
       });

@@ -1,6 +1,6 @@
 import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController, MenuController, Platform } from 'ionic-angular';
+import { NavController, ModalController, LoadingController, AlertController, MenuController, Platform, Loading } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { StoreByCategoryPage } from "../storeByCategory/storeByCategory";
 import { AboutPage } from "../about/about";
@@ -35,6 +35,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { ModalbookorderPage } from '../modalbookorder/modalbookorder';
 import { Bookings } from '../../models/bookings';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'page-home',
@@ -115,8 +116,6 @@ export class HomePage {
     lower: 100
   }
 
-
-
   ClosefilterButtonColor: string = '#ffa07a';
   ClosefilterButtonTextColor: string = '#ffffff';
   StarfilterButtonColor: string = '#ffa07a';
@@ -149,20 +148,19 @@ export class HomePage {
   navigation: number = 0;
   arrayBookings: any;
   testingEnvironment: boolean;
+  loading: Loading;
+
+  storesSubscription: Subscription;
 
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
-    public modalCtrl: ModalController, public userProvider: UserProvider,
-    public tableProvider: TableProvider, public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController,
-    public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider,
-    public orderProvider: OrderProvider, public menuCtrl: MenuController,
+    public modalCtrl: ModalController, public userProvider: UserProvider, public tableProvider: TableProvider, 
+    public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController, public menuCtrl: MenuController,
+    public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public orderProvider: OrderProvider, 
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController) {
 
-    let loading = this.loadingCtrl.create({
-      content: 'Cargando restaurantes ...'
-    });
-    loading.present();
+    this.showLoader();
     platform.registerBackButtonAction(() => {
       this.navCtrl.setRoot(LandingPage);
     });
@@ -187,32 +185,34 @@ export class HomePage {
     //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table    
     this.user = userProvider.getCurrentUser();
     this.applyNavigation();
-    this.getCurrentOrder2();
+    this.getCurrentOrder();
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
-    loading.dismiss();
-    this.events.subscribe("userUpdated", () => {      
+    this.hideLoader();
+
+    this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
+      this.stores = stores;      
+      this.initStores();
+      this.hideLoader();
+    });
+
+    this.events.subscribe("userUpdated", () => {     
+      this.showLoader(); 
       this.user = userProvider.getCurrentUser();
-      this.initStoreList();
-    });
-    this.events.subscribe("loadedRestos", () => {          
-      this.initStoreList();
-    });
-    this.events.subscribe("restoLastUpdate", restoToAdd => {
-      this.loadValuesForStore(restoToAdd);
-      if (this.user.favorites != undefined && this.user.favorites.length > 0) {
-        restoToAdd.isFav = this.user.favorites.includes(restoToAdd.id);
-      }
-      restoToAdd.canIopen = this.getIfOpen(restoToAdd);
-      this.events.publish("restoUpdate", restoToAdd);
-      this.stores = storeProvider.getStoresFromMemory();
-      this.applyFilters();
+      this.initStores();
+      this.hideLoader();
     });
   }
-  
-  initStoreList() {
-    this.initializeItems(null);
-    this.setFilteredItems();
+
+  showLoader() {
+    this.loading = this.loadingCtrl.create({
+      content: 'Cargando restaurantes ...'
+    });
+    this.loading.present();
   }
+  hideLoader() {
+    if (this.loading) { this.loading.dismiss(); }
+  }
+
   applyNavigation() {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
@@ -249,7 +249,6 @@ export class HomePage {
   }
   
   openTable(table, time) {
-    let store: any;
     let subs = this.storeProvider.get(table.storeId).subscribe(store => {
       subs.unsubscribe();
       if (this.getIfOpen(store)) {
@@ -310,16 +309,12 @@ export class HomePage {
     });
   }
 
-
   viewRestaurant(store) {
     this.nav.push(CategoriesPage, { store: store, isTakeAway: false });
   }
 
   seeDetails(store) {
-    let loading = this.loadingCtrl.create({
-      content: 'Cargando restaurante ...'
-    });
-    loading.present();
+    this.showLoader();
     this.generalProvider.getServerTime().then(() => {
       if (this.getIfOpen(store) || this.navigation != 1) {
         if (this.storeType == 'resto') {
@@ -336,7 +331,7 @@ export class HomePage {
           showConfirmButton: true,
         });
       }
-      loading.dismiss();
+      this.hideLoader();
     }).catch(() => {
       Swal({
         type: 'warning',
@@ -344,28 +339,12 @@ export class HomePage {
         text: 'Hubo un problema, vuelva a intentarlo',
         showConfirmButton: true,
       });
-      loading.dismiss();
+      this.hideLoader();
     });
   }
 
   goToMap() {
     this.nav.push(MapPage);
-  }
-
-  ionViewDidLoad() {
-    this.stores = this.storeProvider.getStoresFromMemory();
-    this.storesInList = this.stores;
-    console.log(this.stores);
-    this.initializeItems(null);
-    this.setFilteredItems();
-  }
-
-  setFilteredItems() {
-    this.items = this.storeProvider.filterItems(this.searchTerm);
-  }
-
-  storeIsOpen(open, close, store, time) {
-    return this.commonCodeProvider.storeIsOpen(store, time).status != false;
   }
 
   filterByFav() {
@@ -415,8 +394,6 @@ export class HomePage {
       }
     );
   }
-
-
 
   isFiltered() {
     this.filterCategories = this.categoriesFiltered && this.categoriesFiltered.length > 0;
@@ -496,35 +473,34 @@ export class HomePage {
     });
 
     filterModal.present();
-    this.initializeItems(undefined);
+    this.initStores();
     this.resetFilters();
   }
 
-  initializeItems(loading) {
-    this.stores = this.storeProvider.getStoresFromMemory();
+  initStores() {    
     this.storesInList = this.stores;
     this.categoriesFiltered = new Array<NewCategory>();
     this.itemProvider.all(this.itemList).then(items => {
       this.itemList = items;
-    })
-    // let userLatLng = {lat: this.user.lat, lng: this.user.long};
-    // convert children categories to array
+    });
     this.loadClosedOpenStatusForRestos();
+    this.setStoreUserData();
+    this.applyFilters();
+  }
+
+  checkEmptyList() {
+    this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
+  }
+
+  setStoreUserData() {
     this.stores.forEach((value, key) => {
       // TODO limit by 6 cats
       this.loadValuesForStore(this.stores[key]);
 
-      if (this.user.favorites != undefined && this.user.favorites.length > 0) {
+      if (this.user.favorites && this.user.favorites.length > 0) {
         this.stores[key].isFav = this.user.favorites.includes(value.id);
       }
-      this.categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
-
     });
-    this.applyViewToRestosList();
-    this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
-    if (loading != undefined) {
-      loading.dismiss();
-    }
   }
 
   userInBlacklist(storeId: String) {
@@ -556,7 +532,7 @@ export class HomePage {
         break;
       }
     }
-    this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
+    this.checkEmptyList();
   }
 
   loadClosedOpenStatusForRestos() {
@@ -629,7 +605,7 @@ export class HomePage {
 
   triggerInput(ev: any) {
     // Reset items back to all of the items
-    //this.initializeItems(this.staticStoreProvider,this.staticCategoryProvider);
+    //this.initStores(this.staticStoreProvider,this.staticCategoryProvider);
     // set val to the value of the searchbar
     let val = ev.target.value;
     this.searchTerm = val;
@@ -685,14 +661,10 @@ export class HomePage {
   }
 
   doRefresh(refresher) {
-    // let loading = this.loadingCtrl.create({
-    //   content: 'Actualizando Restaurantes...'
-    // });
-    // loading.present();
     this.geolocation.getCurrentPosition().then((resp) => {
       this.user.lat = resp.coords.latitude;
       this.user.long = resp.coords.longitude;
-      this.initializeItems(undefined);
+      this.initStores();
     });
     setTimeout(() => {
       refresher.complete();
@@ -839,7 +811,7 @@ export class HomePage {
     this.orderByDistance();
     this.applyFilters();
     this.searchByWord();
-    this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
+    this.checkEmptyList();
   }
 
   deleteAllFilters() {
@@ -995,7 +967,7 @@ export class HomePage {
       this.OrderByPromotion();
       this.filterCount++;
     }
-    this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
+    this.checkEmptyList();
   }
 
 
@@ -1084,7 +1056,6 @@ export class HomePage {
       let modal = this.modalCtrl.create(ModalqrPage);
       modal.onDidDismiss((data: any) => {
         this.barcodeData = data.barcodeData;
-        console.log('text', this.barcodeData.text);
         if (this.barcodeData.text) {
           this.tableProvider.getTableByQRCode(this.barcodeData.text);
         }
@@ -1147,7 +1118,7 @@ export class HomePage {
       })
     });
   }
-  getCurrentOrder2() {
+  getCurrentOrder() {
     this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot => {
       this.orderProvider.getCurrentTAList(this.userProvider.getUid()).then(res => {
         let orders: any = res;
@@ -1186,7 +1157,6 @@ export class HomePage {
 
       }
       if (this.currentTA[i].status == "servido") {
-        console.log('dif', tahourretdf);
         if (this.daynow == this.tanow && hours > -3) {
           this.arrayTakeAway.push(this.currentTA[i]);
         }
@@ -1223,6 +1193,7 @@ export class HomePage {
 
   ngOnDestroy() {
     this.events.unsubscribe("userUpdated");
+    this.storesSubscription.unsubscribe();
   }
 
 }

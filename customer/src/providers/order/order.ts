@@ -1,3 +1,4 @@
+import { GeneralProvider } from './../API/general/general';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Order } from "../../models/order";
@@ -5,7 +6,6 @@ import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import * as Enums from '../enums';
 import * as firebase from 'firebase/app';
-import { GeneralProvider } from '../API/general/general';
 import { OrderFamily } from '../../models/orderFamily';
 import { Item } from '../../models/item';
 import { CartItem } from '../../models/cart-item';
@@ -141,8 +141,9 @@ export class OrderProvider {
     let orderDate;
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let nowString = now.format("YYYY-MM-DD");
+    let nownow = now.format("YYYY-MM-DD HH:mm");
     let nowStringHours =moment(nowString +" "+ takeAwayHour,'YYYY-MM-DD HH:mm');
-    let nowFormatted = JSON.parse(JSON.stringify(nowString));
+    let nowFormatted = JSON.parse(JSON.stringify(nownow));
     if (orderType == Enums.orderType.TakeAway) {
       orderDate = nowStringHours.format("YYYY-MM-DD HH:mm");
     } else {
@@ -209,13 +210,14 @@ export class OrderProvider {
   }
 
   //change order status
-  async updateStatus(orderId: string, status: string) {
+  async updateStatus(orderId: string, status: string, cancelSource?:Enums.cancelSource) {
     if (status === Enums.orderStatus.Cancelado) {
       return this.generalProvider.getServerIncremental().then(time => {
         this.afs.doc<Order>('orders/' + orderId).update({
           total: 0,
           status: status,
           updatedAt: time,
+          cancelSource:cancelSource
         });
       });
     }

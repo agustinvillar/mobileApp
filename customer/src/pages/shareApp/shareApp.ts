@@ -5,6 +5,7 @@ import { LogProvider } from '../../providers/log/log';
 import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { User } from '../../models/user';
+import { ErrorLog } from '../../models/ErrorLog';
 
 /*
  Generated class for the LoginPage page.
@@ -50,48 +51,32 @@ export class ShareAppPage {
               {
                  console.log('Shared via Email');
               })
-              .catch((err) =>
-              {
-                this.generalProvider.getServerIncremental().then(time =>{
-                  let errors = {
-                    error: err,
-                    date: time,
-                    userId:this.user.email,
-                    page:"ShareAppPage",
-                    function:"shareViaEmail L51",
-                    module:"mobileApp"
-                  }
-                  this.logProvider.addError(
-                    errors
-                  )
-                    this.generalProvider.logErrors(errors).then(res =>{
-                        return true;
-                    });
-                    this.generalProvider.sendErrorViaEmail(errors);
-                  });
-              });
+               .catch((e) => {
+                const error: ErrorLog = {
+                   error: JSON.stringify(e),
+                   userId: this.user.email,
+                   page: "ShareAppPage",
+                   function: "shareViaEmail L51",
+                   module: "mobileApp"
+                 }
+                 this.logProvider.addError(error)
+                 this.logProvider.logErrors(error);
+                 this.logProvider.sendErrorViaEmail(error);
+               });
            })
-           .catch((err) =>
-           {
-             loading.dismiss();
-             this.generalProvider.getServerIncremental().then(time =>{
-              let errors = {
-                error: err,
-                date: time,
-                userId:this.user.email,
-                page:"ShareAppPage",
-                function:"payWithCash L100",
-                module:"mobileApp"
+            .catch(e => {
+              loading.dismiss();
+              const error: ErrorLog = {
+                error: JSON.stringify(e),
+                userId: this.user.email,
+                page: "ShareAppPage",
+                function: "payWithCash L100",
+                module: "mobileApp"
               }
-              this.logProvider.addError(
-                errors
-              )
-                this.generalProvider.logErrors(errors).then(res =>{
-                    return true;
-                });
-                this.generalProvider.sendErrorViaEmail(errors);
-              });
-           });
+              this.logProvider.addError(error)
+              this.logProvider.logErrors(error);
+              this.logProvider.sendErrorViaEmail(error);
+            });
         });
      }
 
@@ -130,30 +115,21 @@ export class ShareAppPage {
              loading.dismiss();
               console.log('Shared via shareViaInstagram');
            })
-           .catch((err) =>
-           {
-             loading.dismiss();
-             this.generalProvider.getServerIncremental().then(time =>{
-              let errors = {
-                error: err,
-                date: time,
-                userId:this.user.email,
-                page:"ShareAppPage",
-                function:"shareViaInstagram L135",
-                module:"mobileApp"
+            .catch(e => {
+              loading.dismiss();
+              const error: ErrorLog = {
+                error: JSON.stringify(e),
+                userId: this.user.email,
+                page: "ShareAppPage",
+                function: "shareViaInstagram L135",
+                module: "mobileApp"
               }
-              this.logProvider.addError(
-                errors
-              )
-                this.generalProvider.logErrors(errors).then(res =>{
-                    return true;
-                });
-                this.generalProvider.sendErrorViaEmail(errors);
-              });
-           });
-
+              this.logProvider.addError(error)
+              this.logProvider.logErrors(error);
+              this.logProvider.sendErrorViaEmail(error);
+            });
         });
-     }
+  }
 
 
 
@@ -173,28 +149,19 @@ export class ShareAppPage {
              loading.dismiss();
               console.log('Shared via SharePicker');
            })
-           .catch((err) =>
-           {
-             loading.dismiss();
-             this.generalProvider.getServerIncremental().then(time =>{
-              let errors = {
-                error: err,
-                date: time,
-                userId:this.user.email,
-                page:"ShareAppPage",
-                function:"sharePicker L180",
-                module:"mobileApp"
+            .catch(e => {
+              loading.dismiss();
+              const error: ErrorLog = {
+                error: JSON.stringify(e),
+                userId: this.user.email,
+                page: "ShareAppPage",
+                function: "sharePicker L180",
+                module: "mobileApp"
               }
-              this.logProvider.addError(
-                errors
-              )
-                this.generalProvider.logErrors(errors).then(res =>{
-                    return true;
-                });
-                this.generalProvider.sendErrorViaEmail(errors);
-              });
-           });
-
+              this.logProvider.addError(error)
+              this.logProvider.logErrors(error);
+              this.logProvider.sendErrorViaEmail(error);
+            });
         });
      }
 
@@ -216,49 +183,31 @@ export class ShareAppPage {
               {
                  console.log('Shared via Twitter');
               })
-              .catch((err) =>
-              {
-                this.generalProvider.getServerIncremental().then(time =>{
-                  let errors = {
-                    error: err,
-                    date: time,
-                    userId:this.user.email,
-                    page:"ShareAppPage",
-                    function:"shareViaTwitter L225",
-                    module:"mobileApp"
-                  }
-                  this.logProvider.addError(
-                    errors
-                  )
-                    this.generalProvider.logErrors(errors).then(res =>{
-                        return true;
-                    });
-                    this.generalProvider.sendErrorViaEmail(errors);
-                  });
-              });
-
+               .catch(e => {
+                const error: ErrorLog = {
+                   error: JSON.stringify(e),
+                   userId: this.user.email,
+                   page: "ShareAppPage",
+                   function: "shareViaTwitter L225",
+                   module: "mobileApp"
+                 }
+                 this.logProvider.addError(error)
+                 this.logProvider.logErrors(error);
+                 this.logProvider.sendErrorViaEmail(error);
+               });
            });
-
         })
-        .catch((err) =>
-        {
-          this.generalProvider.getServerIncremental().then(time =>{
-            let errors = {
-              error: err,
-              date: time,
-              userId:this.user.email,
-              page:"ShareAppPage",
-              function:"shareViaTwitter L251",
-              module:"mobileApp"
-            }
-            this.logProvider.addError(
-              errors
-            )
-              this.generalProvider.logErrors(errors).then(res =>{
-                  return true;
-              });
-              this.generalProvider.sendErrorViaEmail(errors);
-            });
-        });
-     }
- }
+      .catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "ShareAppPage",
+          function: "shareViaTwitter L251",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+      });
+  }
+}
