@@ -35,6 +35,8 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { ModalbookorderPage } from '../modalbookorder/modalbookorder';
 import { Bookings } from '../../models/bookings';
+import { Item } from '../../models/item';
+import { CategoryStore } from '../../models/categoryStore';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -411,8 +413,11 @@ export class HomePage {
           hasOne = false;
           const category = this.categoriesFiltered[j];
           for (let i = 0; i < store.categoryStore.length; i++) {
-            const categorieInStore = store.categoryStore[i];
-            if (categorieInStore.categoryId === category.id) {
+            const categoryInStore: CategoryStore = store.categoryStore[i];
+            if (
+              (!categoryInStore.customCategory && categoryInStore.categoryId === category.id) 
+              || (categoryInStore.customCategory && this.searchInCategoryFiltersById(category.id, categoryInStore))
+            ) {
               hasOne = true;
             }
           }
@@ -443,7 +448,10 @@ export class HomePage {
   filterBySingleCat() {
     this.storesInList = this.storesInList.filter((store) => {
       if (store.categoryStore) {
-        return (store.categoryStore.find(e => e.categoryId === this.filtered));
+        return (store.categoryStore.find((cat: CategoryStore) => 
+          (!cat.customCategory && cat.categoryId === this.filtered)
+          || (cat.customCategory && this.searchInCategoryFiltersById(this.filtered, cat))
+        ));
       }
       return false;
     });
@@ -649,42 +657,58 @@ export class HomePage {
       // this.storesInList =  this.storesInList.filter((store) => {
       //   return (store.name.toLowerCase().indexOf(this.searchTerm.toLowerCase()) > -1  ) ;
       // });
-      this.storeContainsFood(this.searchTerm);
+      this.filterBySearchTerm(this.searchTerm);
     }
   }
 
-  storeContainsFood(searchTerm: String) {
-    let aux = this.itemList.filter((it) => {
+  filterBySearchTerm(searchTerm: String) {
+    let aux = this.itemList.filter((item: Item) => {
+      // fix para items viejos con category como Object en vez de String
       let category;
-      if (typeof(it.category) === 'string') {
-        category = it.category;
-      } else if (it.category.name) {
-        category = it.category.name;
+      let auxOldItem: any = item;
+      if (typeof(item.category) === 'string') {
+        category = item.category;
+      } else if (auxOldItem.category.name) {
+        category = auxOldItem.category.name;
       }
-      return (it.name.toLowerCase().normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
-        .toLowerCase()
-        .indexOf(searchTerm.toLowerCase()) > -1) 
-        || (category && category.toLowerCase().normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
-          .toLowerCase()
-          .indexOf(searchTerm.toLowerCase()) > -1) 
-        || (it.description.toLowerCase().normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
-            .toLowerCase()
-            .indexOf(searchTerm.toLowerCase()) > -1);
+      
+      return this.compareSearchStrings(item.name, searchTerm)
+        || this.compareSearchStrings(category, searchTerm)
+        || this.compareSearchStrings(item.description, searchTerm)
+        || (item.customCategory && this.searchInCategoryFilters(item, searchTerm));
     });
     this.storesInList = this.storesInList.filter((store) => {
       let ret
       for (let au of aux) {
         ret = ret || (au.storeId == store.id);
       }
-      return ret || (store.name.toLowerCase().normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
-        .toLowerCase()
-        .indexOf(this.searchTerm.toLowerCase()) > -1)
+      return ret || this.compareSearchStrings(store.name, searchTerm);      
     });
+  }
 
+  searchInCategoryFilters(item: Item, searchTerm: String) {
+    for (let catFilter of item.categoryFilters) {
+      if (this.compareSearchStrings(catFilter.name, searchTerm)) { return true; }
+    }
+    return false;    
+  }
+
+  searchInCategoryFiltersById(categoryId: String, category: CategoryStore) {
+    for (let systemCategory of category.systemCategories) {
+      if (systemCategory.id === categoryId) { return true; }
+    }
+    return false;    
+  }
+
+  compareSearchStrings(compareTo: String, searchTerm: String) {
+    if (searchTerm && compareTo && 
+      compareTo.toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
+      .toLowerCase()
+      .indexOf(searchTerm.toLowerCase()) > -1
+    ) { return true; }
+    return false;
   }
 
   onCancelSearch(ev: any) {
