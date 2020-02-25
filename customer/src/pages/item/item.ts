@@ -70,7 +70,10 @@ export class ItemPage {
     });
     // add item to cart
     this.cartProvider.addItem(this.item, this.quantity, this.store, size, variations);    
+    this.nav.pop();   
+  }
 
+  showConfirmation() {
     Swal({
       title: 'Listo!',
       text: "Plato agregado al pedido.",

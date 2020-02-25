@@ -43,10 +43,10 @@
       </ion-row>
 
       <div *ngIf="item.sizes && item.sizes.length > 0" margin-bottom>
-        <ion-row [(ngModel)]="size" radio-group>
+        <ion-row>
           <ion-col><h3>Tamaños:</h3></ion-col>
         </ion-row>
-        <ion-row>
+        <ion-row [(ngModel)]="size" radio-group>
           <ion-item *ngFor="let size of item.sizes, let i = index">
             <ion-label class="options-text">
               <ion-row>
