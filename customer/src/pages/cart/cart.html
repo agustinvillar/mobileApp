@@ -1,122 +1,95 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-
-  <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Pedido Actual</ion-title>
+<ion-header no-border>
+  <ion-navbar color="white">
+    <ion-title>pedido actual</ion-title>   
   </ion-navbar>
-
 </ion-header>
 
-<ion-content *ngIf="cart.stores.length > 0" class="cart gray-bg">
-  <div class="pull-center text-1xPrimary" text-center margin-top >
+<ion-content>
+  <!-- <div class="pull-center text-1xPrimary" text-center margin-top >
     <span class="pull-center text-1xPrimary" (click)="emptyCart()" *ngIf="store != undefined || cart.total > 0">
       <ion-icon name="close"></ion-icon>&nbsp; Limpiar Carrito
     </span>
-  </div>
-  <div  class="card" margin-top *ngFor="let store of cart.stores; let storeIndex = index"
-       [hidden]="!store.items.length">
-    <div class="card-header text-12xSec" padding style ="padding-bottom: 0px;">
-      {{ store.name }}
-    </div>
+  </div> -->
 
-    <ion-list class="list-full-border" no-margin>
-      <ion-item class="product" *ngFor="let item of store.items; let i = index">
-        <ion-thumbnail item-left>
-          <img class = "profile-picture circle" src="{{ item.thumbnail }}">
-        </ion-thumbnail>
-        <!--item's information-->
-        <div>
-          <div text-wrap>{{ item.name }}</div>
-          <span *ngFor="let variation of item.variations, let i = index">
-            <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-            <span ion-text class="text-orderSm" >{{ variation.name }}</span>
-          </span>
-          <div  *ngIf="item.size">
-            <span ion-text class="text-orderSm">{{ item.size.name }}</span>
-          </div>
-          <div padding-bottom>
-            <span class="pull-right">${{ item.price }}</span>
-            <div class="clear"></div>
-          </div>
-          <div>
-            <div >
-              <ion-icon class ="text-2x" name="ios-remove-circle-outline" color="primary" (click)="minusQty(item)"></ion-icon>&nbsp;
-              <!-- <input type="text" [(ngModel)]="item.quantity"> -->
-              <span class="pull-center text-12xSec" style ="margin-right: 5px;">{{ item.quantity }}</span>
-              <ion-icon class ="text-2x" name="ios-add-circle-outline" color="primary" (click)="addQty(item)"></ion-icon>
-              <!-- <span class="btn" (click)="minusQty(item)">
-                <ion-icon name="ios-remove" color="primary"></ion-icon>
-              </span>
-                <input type="text" [(ngModel)]="item.quantity">
-                <span class="btn" (click)="addQty(item)">
-                <ion-icon name="ios-add" color="primary"></ion-icon>
-              </span>
-                <div class="clear"></div> -->
-                <div class="pull-right bottom-info text-lg trash-btn">
-                  <ion-icon name="trash" color="primary" class="pull-right" (click)="remove(item)"></ion-icon>
-                  <div class="clear"></div>
-                </div>
-            </div>
-
-          </div>
+  <ion-grid> 
+    <div *ngIf="store == undefined && cart.total == 0" style="height: 100%">
+      <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
+        <div class=logo-back>
+          <img class="center" src="./assets/img/NotFoundImage.png" style="margin-bottom: -30%; margin-top: 20%;height: 180px;" width="200" height="200" alt="">
+      </div>   
+      </ion-row>
+      <ion-row justify-content-center align-items-center style="height: 50%; padding-bottom: 30%;">
+        <div class="text-1xPrimary" >
+          No tienes nada ordenado aún.
         </div>
-      </ion-item>
-    </ion-list>
-
-
-    <div *ngIf="cart.stores.length > 0"  class="card-footer" padding>
-      <!--
-     <div>
-       <span class="pull-left" ion-text color="light-dark">Subtotal</span>
-       <span class="pull-right" ion-text color="light-dark">{{ store.subtotal | currency:'USD':true }}</span>
-       <div class="clear"></div>
-     </div>
-     <div>
-       <span class="pull-left" ion-text color="light-dark">Shipping</span>
-       <span class="pull-right" ion-text color="light-dark">{{ store.shipping | currency:'USD':true }}</span>
-       <div class="clear"></div>
-     </div>
-     -->
-      <div>
-        <span class="pull-left" ion-text color="light-dark">Total</span>
-        <span class="pull-right bold" ion-text color="danger">${{ store.subTotal }}</span>
-        <div class="clear"></div>
-      </div>
+      </ion-row>
     </div>
-  </div>
-  <ion-grid *ngIf="store == undefined && cart.total == 0" style="height: 100%">
-    <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
-      <div class=logo-back>
-        <img class="center" src="./assets/img/NotFoundImage.png" style="margin-bottom: -30%; margin-top: 20%;height: 180px;" width="200" height="200" alt="">
-    </div>   
-    </ion-row>
-    <ion-row justify-content-center align-items-center style="height: 50%; padding-bottom: 30%;">
-      <div class="text-1xPrimary" >
-        No tienes nada ordenado aún.
+
+    <div class="info-container">
+      <div class="cards-container">
+        <div class="card" *ngFor="let store of cart.stores; let storeIndex = index"
+            [hidden]="!store.items.length">
+    
+          <ion-card *ngFor="let item of store.items; let i = index">
+            <ion-item>
+              <ion-label>   
+                <ion-row class="store-title-container">
+                  <ion-col>
+                    {{ item.name }}
+                  </ion-col>
+                  <ion-col (click)="remove(item)" class="add-icon-container">
+                    <img src="./assets/icon/trash_icon.svg"/>
+                  </ion-col>
+                </ion-row>  
+                <div class="store-description">
+                  <ion-row>
+                    <ion-col>
+                      {{ item.quantity }} unidad<span *ngIf="item.quantity > 1">es</span>
+                    </ion-col>
+                    <ion-col class="item-price">${{ item.price }}</ion-col>
+                  </ion-row>  
+                  <ion-row *ngIf="item.variations && item.variations.length > 0">
+                    <ion-col *ngFor="let variation of item.variations, let i = index">
+                      <span *ngIf="i > 0">, </span>
+                      <span>{{ variation.name }}</span>
+                    </ion-col>
+                  </ion-row>  
+                  <ion-row *ngIf="item.size">
+                    <ion-col>{{ item.size.name }}</ion-col>
+                  </ion-row>  
+                  <ion-row text-center margin-top>
+                    <ion-col class="link-lg">editar plato</ion-col>
+                  </ion-row>  
+                </div>
+              </ion-label>
+            </ion-item>
+          </ion-card>
+        </div>        
       </div>
-    </ion-row>
+
+      <ion-row text-end>
+        <ion-col class="total">
+          total: ${{ cart.total }}
+        </ion-col>
+      </ion-row>
+
+      <ion-row>
+        <ion-col><h3>Comentarios:</h3></ion-col>
+      </ion-row>
+      <ion-row text-center margin-bottom>
+        <ion-col>
+          <ion-textarea></ion-textarea>
+        </ion-col>
+      </ion-row>   
+    </div>
+
+    <ion-row>
+      <button ion-button block color="primary"
+        [disabled]="store == undefined || cart.total == 0" 
+        (click)="buy()"
+      >
+        pagar pedido
+      </button>
+    </ion-row>     
   </ion-grid>
 </ion-content>
-
-<!--Footer button-->
-<ion-footer class="cart-footer" padding>
-
-  <ion-title>
-    <span ion-text color="dark">Total</span>
-    <br/>
-    <span class="bold" ion-text color="danger">${{ cart.total }}</span>
-  </ion-title>
-  <ion-buttons end>
-    <button ion-button [disabled]="store == undefined || cart.total == 0" (click)="buy()" class="roundedButton" color="primary"  outline >
-      COMPLETAR PEDIDO
-    </button>
-  </ion-buttons>
-</ion-footer>
