@@ -308,9 +308,6 @@ export class TableOpeningLandingPage {
       })
       .then(() => {
         this.presentCloseTableConfirmation();
-        if (hasOrders) {
-          this.cancelPendingOrders();
-        }
         this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false }).then(a =>{
           const load = this.loadingCtrl.create({
           duration: 1000,
