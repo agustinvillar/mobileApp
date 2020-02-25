@@ -118,8 +118,8 @@ export class CloseTableCheckoutPage {
         cancelSource = Enums.cancelSource.pending;
         if (order.status == Enums.orderStatus.Preparando) {
           cancelSource = Enums.cancelSource.system
+          this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, cancelSource);
         }
-        this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, cancelSource);
       }
     });
   }
