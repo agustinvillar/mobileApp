@@ -128,8 +128,8 @@ export class CloseTableCheckoutPage {
         cancelSource = Enums.cancelSource.pending;
         if (order.status == Enums.orderStatus.Preparando) {
           cancelSource = Enums.cancelSource.system
+          this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, cancelSource);
         }
-        this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, cancelSource);
       }
     });
   }
@@ -547,7 +547,6 @@ export class CloseTableCheckoutPage {
   }
 
   payBookingDebt() {    
-
     if (this.cards && this.payMethod == PaymentType.TARJETA && this.cards.length == 0) {
       swal({
         showConfirmButton: true,
@@ -557,7 +556,6 @@ export class CloseTableCheckoutPage {
       });
       return false;
     }
-
     if (this.payMethod == undefined) {
       // show alert
       Swal({
@@ -573,7 +571,6 @@ export class CloseTableCheckoutPage {
       this.loading.dismiss();
       return false;
     }
-
     if (this.payMethod == PaymentType.EFECTIVO) {
       this.loading.present('Cerrando mesa ...');
       this.paymentProvider.payDebtWithCash(this.bookingDebt) //2 is debt
