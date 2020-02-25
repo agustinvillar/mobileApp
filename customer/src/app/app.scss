@@ -634,8 +634,8 @@ h3 {
 
 textarea {
   background: color($colors, white) !important;
-  margin: 0;
-  width: 100%;
+  margin: 0 !important;
+  width: 100% !important;
   height: 16vh;  
   border-radius: 12px;
   font-size: 1.2rem;

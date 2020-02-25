@@ -49,9 +49,10 @@
                     <ion-col class="item-price">${{ item.price }}</ion-col>
                   </ion-row>  
                   <ion-row *ngIf="item.variations && item.variations.length > 0">
-                    <ion-col *ngFor="let variation of item.variations, let i = index">
-                      <span *ngIf="i > 0">, </span>
-                      <span>{{ variation.name }}</span>
+                    <ion-col>
+                      <span *ngFor="let variation of item.variations, let i = index">
+                        <span *ngIf="i > 0">, </span>{{ variation.name }}
+                      </span>
                     </ion-col>
                   </ion-row>  
                   <ion-row *ngIf="item.size">

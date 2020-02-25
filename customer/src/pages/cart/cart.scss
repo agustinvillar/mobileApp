@@ -19,6 +19,7 @@ page-cart,
           .store-title-container {
             font-size: 1.2rem;
             font-weight: 600;
+            white-space: normal;
             .add-icon-container {
               flex-grow: unset;
               img {
@@ -40,7 +41,6 @@ page-cart,
       }
     }
 
-
     .total {
       font-size: 1.6rem;
     }
@@ -48,6 +48,7 @@ page-cart,
 
   textarea {
     border: solid 1px color($colors, light-dark) !important;
+    height: 12vh;
   }
 
 }
