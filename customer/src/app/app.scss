@@ -600,10 +600,16 @@ ion-grid {
   font-size: 2.6rem;
   font-weight: 600;
 }
-.main-title-small {
+h2 {
   font-family: Isidora;
   font-size: 2.0rem;
   font-weight: 600;
+  margin: 0.8rem 0;
+}
+h3 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin: 0.8rem 0;
 }
 .list-md .item-input:last-child {
   border: none;

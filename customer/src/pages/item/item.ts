@@ -27,6 +27,7 @@ export class ItemPage {
   isTakeAway: any;
   isBooking: any;
   bookingRef: any;
+  quantity: number = 1;
 
   jsonData = {
     numbers: [
@@ -62,6 +63,17 @@ export class ItemPage {
 
   goBack() {
     this.nav.pop();
+  }
+
+  addQuantity() {
+    if (this.quantity <= 100) {
+      this.quantity++;
+    }
+  }
+  substractQuantity() {
+    if (this.quantity > 1) {
+      this.quantity--;
+    }
   }
 
   // toggle favorite
