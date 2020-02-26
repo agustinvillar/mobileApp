@@ -4,7 +4,7 @@ export let DEFAULT_ITEM_THUMB = 'assets/imgs/default-thumbnail.jpg';
 export const RUT_LENGTH = 12;
 export const API_URL = 'https://francisgerman.club/';
 export const MERCADOPAGO_PUBLICKEY = 'TEST-92377258-bf25-4cfb-8fd6-ab0bf1c3707a';
-export let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,16}$/;
+export let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;
 export let emailPattern : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 export let namePattern : RegExp = /^(([a-zA-Z]+)([ ]+)?)+$/;
 export let phonePattern : RegExp = /^[0-9]+$/;
