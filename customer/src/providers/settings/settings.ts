@@ -19,6 +19,7 @@ export class SettingsProvider {
   private numbers:Array<number>;
   private testingEnvironment: boolean = true;
   private bookingTimeLimitFromNow:number;
+  private defaultTAMaring: number;
 
   constructor(public afs: AngularFirestore, public events: Events) {
   }
@@ -27,6 +28,7 @@ export class SettingsProvider {
   getConstantsOnce(){
     return this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res=>{
       this.bookingTimeLimitFromNow = res.bookingTimeLimitFromNow;
+      this.defaultTAMaring = res.defaultTAMaring;
     });
   }
 
@@ -34,6 +36,9 @@ export class SettingsProvider {
     return this.bookingTimeLimitFromNow;
   }
 
+  getDefaultTAMaring(){
+    return this.defaultTAMaring;
+  }
 
   serverStatus() {
     this.serverStatus2().subscribe(doc => {
