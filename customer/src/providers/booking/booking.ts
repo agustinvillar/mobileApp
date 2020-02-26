@@ -207,6 +207,13 @@ export class BookingProvider {
     return this.afs.doc<Bookings>('bookings/' + booking.id).update(booking);
   }
 
+  updateStayConfirmed(bookingId: string) {
+    return this.afs.doc<Bookings>('bookings/' + bookingId).update({
+      bookingState:Enums.bookingStatus.asistida,
+      stayConfirmed:true
+    });
+  }
+
   returnArrayPos(hourStart, minuteStart, hourEnd, minuteEnd) {
     if (hourStart > hourEnd) {
       hourEnd = hourEnd + 24;
