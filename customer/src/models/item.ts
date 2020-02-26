@@ -1,13 +1,16 @@
 import { Variation } from "./variation";
-import { Category } from "./category";
 import { Image } from "./image";
 import { ItemReview } from "./item-review";
 import { Size } from "./size";
+import { NewCategory } from "./NewCategory";
 
 export class Item {
   id?: string;
   storeId: string;
-  category: Category;
+  categoryId: string;
+  category: string;
+  categoryFilters?: Array<NewCategory>;
+  customCategory?: boolean;
   description: string;
   name: string;
   price?: number;

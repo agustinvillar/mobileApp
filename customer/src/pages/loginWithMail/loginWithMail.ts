@@ -48,8 +48,7 @@ export class LoginWithMailPage {
     this.nav.push(RegisterPage);
   }
   forgotPassword(){
-    let modal = this.modalCtrl.create(ModalforgotpasswordPage);
-    modal.present();
+    this.nav.push(ModalforgotpasswordPage);
   }
   validateForm(){
     let controls = this.loginForm.controls;

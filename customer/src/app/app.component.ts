@@ -178,7 +178,26 @@ export class MyApp {
               this.checkLocationPermission();
               this.checkDatabase();
               if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
-                this.logout();
+                const alert = alertCtrl.create({
+                  title: 'Se ha iniciado sesión desde otro dispositivo',
+                  message: 'Si no ha sido usted, recomendamos que cambie su contraseña',
+                  buttons: [
+                    {
+                    text: 'Cambiar Contraseña',
+                    handler: () =>{
+                      alert.dismiss();
+                    }
+                  },
+                  {
+                    text: 'Aceptar',
+                    handler: () =>{
+                      alert.dismiss();
+                    }
+                  }
+                ]
+                });
+                alert.present();
+                  this.logout();
               }
               this.userProvider.setCurrentUser(user);
 

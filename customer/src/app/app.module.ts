@@ -128,6 +128,7 @@ import { NotificationUserAlert } from '../shared/notificationUserAlert/Notificat
 import { ModalbookorderPage } from '../pages/modalbookorder/modalbookorder';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgotpassword';
+import { AdministratebookPage } from '../pages/administratebook/administratebook';
 
 // AF2 Settings
 export const firebaseConfig = {
@@ -168,6 +169,7 @@ export const firebaseConfig = {
     CheckoutPage,
     CheckoutTAPage,
     CreditCardAddPage,
+    AdministratebookPage,
     FiltersPage,
     FavoritePage,
     MapPage,
@@ -265,6 +267,7 @@ export const firebaseConfig = {
     FiltersPage,
     CloseTablePage,
     CloseTableCheckoutPage,
+    AdministratebookPage,
     ChatDetailPage,
     ChatsPage,
     MapPage,

@@ -24,7 +24,7 @@
         <ion-item-sliding *ngFor="let booking of bookings" style ="padding-left: 0px;padding-right: 0px;">
           <ion-item *ngIf="booking.bookingState == 'aceptada'">
             <ion-thumbnail item-start style="margin-top: 0px">
-              <img src="{{ booking.store.logoImage? booking.store.logoImage : '../assets/img/ionic.png' }}" style="border-radius: 15%;">
+              <img src="{{ booking.store.photo? booking.store.photo : '../assets/img/ionic.png' }}" style="border-radius: 15%;">
             </ion-thumbnail>   
             <h2 style="margin:2% 0"><b>{{ booking.store.name }}</b></h2>
             <p>{{ booking.store.address }}</p>
@@ -42,7 +42,7 @@
             <ion-badge *ngIf="booking.bookingState == 'aceptada'" color="aceptada"  >aceptada</ion-badge>
             <div>
               <div margin-bottom>
-                <button ion-button class="roundedButton" outline [disabled]="booking.bookingDisabled || booking.store.distanceFromUser > 1"
+                <button ion-button class="roundedButton" outline [disabled]="booking.stayConfirmed || booking.store.distanceFromUser > 1"
                 (click)="confirmBookingOrStay(booking.store, booking)" style="margin-bottom: -10px; width: 100%; height: 3em; margin-left: 0%; margin-top: 5%;">Administrar Reserva</button>
               </div>
             </div>
@@ -69,7 +69,7 @@
       <ion-item-sliding *ngFor="let booking of bookings" style ="padding-left: 0px;padding-right: 0px;">
         <ion-item *ngIf="booking.bookingState == 'cancelada'">
           <ion-thumbnail item-start style="margin-top: 0px">
-            <img src="{{ booking.store.logoImage? booking.store.logoImage : '../assets/img/ionic.png' }}" style="border-radius: 15%;">
+            <img src="{{ booking.store.photo? booking.store.photo : '../assets/img/ionic.png' }}" style="border-radius: 15%;">
           </ion-thumbnail>   
           <h2 style="margin:2% 0"><b>{{ booking.store.name }}</b></h2>
           <p>{{ booking.store.address }}</p>
@@ -104,7 +104,7 @@
       <ion-item-sliding *ngFor="let booking of bookings" style ="padding-left: 0px;padding-right: 0px;">
         <ion-item *ngIf="booking.bookingState == 'caducada'">
           <ion-thumbnail item-start style="margin-top: 0px">
-            <img src="{{ booking.store.logoImage? booking.store.logoImage : '../assets/img/ionic.png' }}" style="border-radius: 15%;">
+            <img src="{{ booking.store.photo? booking.store.photo : '../assets/img/ionic.png' }}" style="border-radius: 15%;">
           </ion-thumbnail>   
           <h2 style="margin:2% 0"><b>{{ booking.store.name }}</b></h2>
           <p>{{ booking.store.address }}</p>
