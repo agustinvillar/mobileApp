@@ -21,11 +21,11 @@
         {{ page.title }}
         <ion-badge danger item-right *ngIf="page.count">{{ page.count }}</ion-badge>
       </button>
-      <button ion-item menuClose class="underline" (click)="logout()">
+      <button ion-item menuClose (click)="logout()">
         <span item-left class="icon-box-size">
           <img src="assets/icon/logout_icon.svg">
         </span>
-        Salir
+        <span class="underline" >Salir</span>
       </button>
     </ion-list>    
     <notificationUserAlert *ngIf="user.notificationsEnabled"></notificationUserAlert>
