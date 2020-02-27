@@ -564,6 +564,7 @@ ion-grid {
   .form-list {
     .label {
       font-size: 1.6rem;
+      white-space: normal;
     }
     input:focus {
       background: color($colors, secondary-light);

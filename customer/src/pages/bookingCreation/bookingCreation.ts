@@ -31,8 +31,7 @@ import { Subscription } from 'rxjs';
 export class BookingCreationPage {
 
   bookingHours: any;
-  tableNumber: any;
-  customerNumber: number = 2;
+  tableNumber: any;  
   bookingNumber: any;
   bookingListFlag: boolean;
   myDate: any;
@@ -56,6 +55,10 @@ export class BookingCreationPage {
   testingEnvironment: boolean;
   subscription:Subscription;
 
+  customerNumber: number = 2;
+  MAX_CUSTOMERS: number = 10;
+  availableCustomers: Array<number> = [];
+
   constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
     public bookingsProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, private events: Events,
@@ -77,6 +80,7 @@ export class BookingCreationPage {
     this.displayedDate = "";
     this.selectedDate = null;
     this.bookingListFlag = false;
+    this.initAvailableCustomers();
     /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
         this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
@@ -90,6 +94,11 @@ export class BookingCreationPage {
       this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
       this.storeChecks();
     });
+  }
+  initAvailableCustomers() {
+    for (let i = 1; i <= this.MAX_CUSTOMERS; i++) {
+      this.availableCustomers.push(i);
+    }
   }
   storeChecks() {
     this.checkIfItsEditing(this.store);
@@ -122,6 +131,12 @@ export class BookingCreationPage {
   }
   ionViewWillLeave(){
     this.subscription.unsubscribe();
+  }
+
+  showHours() {
+    if (this.displayedDate) {
+      this.bookingListFlag = !this.bookingListFlag;
+    }
   }
 
   openCalendar() {
@@ -283,25 +298,13 @@ export class BookingCreationPage {
             }
           }
         }
-        this.bookingListFlag = true;
+        // this.bookingListFlag = true;
       }
     }
     if (this.bookingHours.length == 0) {
       this.bookingListFlag = false;
       this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
     }
-  }
-
-  decrement() {
-    if (this.customerNumber > 1) {
-      this.customerNumber--;
-      this.recalculateAvailableBookings();
-    }
-  }
-
-  increment() {
-    this.customerNumber++;
-    this.recalculateAvailableBookings();
   }
 
   checkBeforeSaveBooking() {
@@ -434,6 +437,7 @@ export class BookingCreationPage {
     }
     let day = moment(moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD') + " " + hour, "YYYY-MM-DD HH:mm");
     // let result = this.bookingsProvider.findClosestTimeInArray(this.store.tables[0].bookingDates, day);
+    this.bookingListFlag = false;
   }
 
   recalculateAvailableBookings() {
