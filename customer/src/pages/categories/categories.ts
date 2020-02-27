@@ -54,7 +54,6 @@ export class CategoriesPage {
     this.bookingRef = this.navParams.get('bookingRef');
     this.storeIdForDemo = 1;
     menuCtrl.enable(false);
-    console.log("Va a cargar el menu...");
     this.apiStoreProvider.getItemListFromStore(this.storeIdForDemo);
     this.platform.registerBackButtonAction(() =>{
       let view = this.nav.getActive();

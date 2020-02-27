@@ -71,8 +71,7 @@ export class PayTACheckoutPage {
     }
     this.calculateTotalToPay();
     this.isBooking = this.navParams.get('isBooking');
-    this.bookingProvider.getBookingNumber(this.navParams.get('bookingRef')).then(e => this.bookingId = e);
-    this.bookingRef = this.navParams.get('bookingRef');
+    this.bookingId = this.navParams.get('bookingRef');
     if (this.takeAwayOpening.extras) {
       for (let extra of this.takeAwayOpening.extras) {
         this.totalToPay += Number(extra.price);
