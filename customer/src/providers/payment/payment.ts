@@ -194,7 +194,7 @@ export class PaymentProvider {
         headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
         params: { cardId: cardId }
       };
-      return this.http.delete(url, options).toPromise();
+      return this.http.delete<any>(url, options).toPromise();
     });
   }
 
