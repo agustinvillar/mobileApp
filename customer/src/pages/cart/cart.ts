@@ -27,6 +27,7 @@ export class CartPage {
   store: any;
   isBooking: boolean;
   bookingRef: string;
+  guestComment: string;
 
   constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
     public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public itemProvider: ItemProvider) {
@@ -68,14 +69,19 @@ export class CartPage {
 
   // click buy button
   buy() {
+    let data = {cart: this.cart, store: this.store, guestComment: this.guestComment};
     if (!this.isTakeAway){
-      this.nav.push(CheckoutPage, {cart: this.cart, tableOpening: this.currentTableOpening, store: this.store, orderTotal: this.cart.total });
+      data["tableOpening"]= this.currentTableOpening;
+      data["orderTotal"]= this.cart.total;
+      this.nav.push(CheckoutPage, data);
       }
     if (this.isBooking) {
-      this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store, isBooking: this.isBooking, bookingRef: this.bookingRef})
+      data["isBooking"]= this.isBooking;
+      data["bookingRef"]= this.bookingRef;
+      this.nav.push(CheckoutTAPage, data);
     }
     if (this.isTakeAway && !this.isBooking) {
-      this.nav.push(CheckoutTAPage, {cart: this.cart, store: this.store});
+      this.nav.push(CheckoutTAPage, data);
     }
   }
 

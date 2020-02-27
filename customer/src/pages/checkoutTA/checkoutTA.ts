@@ -62,6 +62,7 @@ export class CheckoutTAPage {
     this.isBooking = this.NavParams.get('isBooking') ? this.NavParams.get('isBooking') : false;
     this.bookingRef = this.isBooking ? this.NavParams.get('bookingRef') : false;
     this.store = NavParams.get('store');
+    this.guestComment = NavParams.get('guestComment');
     this.isEditing = true;
     this.userId = this.userProvider.getCurrentUser().id;    
     this.extrasSeleccionados = [];
