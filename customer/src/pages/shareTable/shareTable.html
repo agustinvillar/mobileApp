@@ -1,43 +1,28 @@
-<ion-header>
+<ion-header no-border>
+  <ion-navbar color="white">
+    <ion-title>compartir mesa</ion-title>   
+  </ion-navbar>
+</ion-header>
 
-    <ion-navbar color="primary">
-      <button ion-button menuToggle>
-        <ion-icon name="menu"></ion-icon>
-      </button>
-      <ion-title>Compartir Mesa</ion-title>
-    </ion-navbar>
-  
-  </ion-header>
-  
-  <ion-content padding >
+<ion-content>
+  <ion-grid>
+    <ion-row>
+      <h1>comparte mesa</h1>
+    </ion-row>
+    <ion-row>
+      <p>Las personas que escaneen éste código QR con su celular o 
+        ingresen el siguiente código podrán ingresar a tu mesa</p>
+    </ion-row>
 
-  
-    <ion-card class="infoCard infoCenter">
-        <h1 color="primary"  style = "color: orangered; padding-top:5%;">Comparte tu mesa</h1>
-        <h2 color="primary"style = "padding:5%;">Las personas que escaneen éste código QR con su celular o ingresen el siguiente código podrán ingresar a tu mesa</h2>
-    </ion-card>
-  <ion-card class="infoCard">
-      <ion-row >
-        <div style="text-align: center; width: 100%;">
-            <h1 color="primary"  style = "color: orangered; padding:5%;">Código Numérico:</h1>
-        </div>
-      </ion-row>
-      <ion-row style="margin-left: 10%;  padding-bottom: 10%;">
-        <ion-col col-3>
-          <ion-icon name="key" color="primary" class="iconShare"></ion-icon>
-        </ion-col>
-        <ion-col col-9>
-          <h1 color="primary"  style = "color: black; padding:5%;">{{ shortCode}}</h1>
-        </ion-col>
-      </ion-row>
-  </ion-card>
-
-    <ion-card class="shareCard" *ngIf="tableOpeningFamily && qrCode" >
-        <h1 color="primary"  style = "color: orangered; padding:5%;">Código QR:</h1>
-            <ngx-qrcode [qrc-value]="qrCode" style="text-align:center;height:100%">
-           
-            </ngx-qrcode>
+    <ion-card class="number-card" text-center>
+      <h2>Código Numérico</h2>
+      <h3>{{ shortCode }}</h3>
     </ion-card>
   
-  </ion-content>
+    <ion-card *ngIf="tableOpeningFamily && qrCode" class="qr-card" text-center>
+      <h2>Código QR</h2>
+      <ngx-qrcode [qrc-value]="qrCode"></ngx-qrcode>
+    </ion-card>
+  </ion-grid>
+</ion-content>
   
