@@ -1,39 +1,56 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-  <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>{{ store?.name }}</ion-title>
+<ion-header no-border>
+  <ion-navbar color="white">
+    <ion-title *ngIf="isBooking">reservar orden</ion-title>
+    <ion-title *ngIf="tableOpeningFamily">menú</ion-title>
   </ion-navbar>
 </ion-header>
+<button ion-button class="top-right" *ngIf="tableOpeningFamily" (click)="mozo()">
+  <img src="assets/icon/bell_icon.svg"/>
+</button>
 
-<ion-content class="foodCategory">
-  <ion-row class = "foodRow">
-    <ion-col col-6 *ngFor="let category of categories">
-    <ion-item class="margin-top" (click)="viewCategory(category)" [ngStyle]="{'background-image': 'url(' + category.thumbnail + ')'}">
-      <div class="item-info">
-        <h3 color="white" text-center >{{ category.name }}</h3>
+<ion-content>
+  <ion-grid>
+    <div class="menu-container">
+      <div *ngFor="let category of menu" class="category-container">
+        <ion-row class="item-title">
+          <ion-col>{{ category.name }}</ion-col>
+        </ion-row>        
+        <div>
+          <ion-card *ngFor="let item of category.items">
+            <ion-item (click)="viewItem(item)">
+              <ion-thumbnail item-start>
+                <img src="{{ item.thumbnail ? item.thumbnail : './assets/img/ionic.png' }}">
+              </ion-thumbnail>
+              <ion-label>   
+                <ion-row class="store-title-container">
+                  <ion-col>
+                    {{ item.name }}
+                  </ion-col>
+                  <ion-col class="add-icon-container">
+                    <img src="../assets/icon/more_icon.svg">
+                  </ion-col>
+                </ion-row>  
+                <div class="store-description">
+                  <ion-row>
+                    <ion-col>{{ item.description }}</ion-col>
+                    <ion-col class="item-price">${{ item.price }}</ion-col>
+                  </ion-row>  
+                </div>
+              </ion-label>
+            </ion-item>
+          </ion-card>
+        </div>
       </div>
-    </ion-item>
-  </ion-col>
-</ion-row>
-
+    </div>
+  
+    <ion-row>
+      <button
+        (click)="goToCart()"
+        ion-button block color="primary"
+        [disabled]="!(cart.total > 0)">
+        ver pedido
+        <span *ngIf="cart.total > 0">&nbsp;(${{ cart.total }})</span>
+      </button>
+    </ion-row>
+  </ion-grid>
 </ion-content>
-
-<ion-footer class="cart-footer" padding>
-  <div *ngIf="!isTakeAway" class="pull-left" style ="width: 10em;">
-    <button  class="pull-left roundedButton" ion-button block outline (click)="mozo()">Solicitar Mozo</button>
-  </div>
-
-  <div *ngIf="!isTakeAway" class="pull-right" text-right style ="width: 10em;">
-    <button class="pull-right roundedButton" ion-button block outline (click)="goToCart()">Ver Pedido</button>
-  </div>
-
-  <button *ngIf="isTakeAway"  class="pull-right roundedButton" ion-button block outline (click)="goToCart()">Ver Pedido</button>
-</ion-footer>

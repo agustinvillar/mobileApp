@@ -1,9 +1,8 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController, Platform, AlertController } from 'ionic-angular';
-import { CategoryPage } from "../category/category";
+import { NavController, NavParams, MenuController, Platform, AlertController, LoadingController, Loading } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { ApiStoreProvider } from "../../providers/API/apiStoreProvider";
-import { CategoryStore } from "../../models/categoryStore";
+import { Item } from "../../models/item";
 import { CartPage } from "../cart/cart";
 import Swal from 'sweetalert2'
 import { DocumentReference } from '@firebase/firestore-types';
@@ -11,6 +10,9 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Cart } from '../../models/cart';
 import { CartProvider } from '../../providers/cart/cart';
 import { StoreProvider } from "../../providers/store/store";
+import { Subscription } from 'rxjs';
+import { ItemProvider } from '../../providers/item/item';
+import { ItemPage } from '../item/item';
 
 /*
  Generated class for the LoginPage page.
@@ -23,8 +25,8 @@ import { StoreProvider } from "../../providers/store/store";
   templateUrl: 'categories.html'
 })
 export class CategoriesPage {
+  loader: Loading;
   store: any;
-  categories: Array<CategoryStore> = [];
   isTakeAway: boolean = false;
   isBooking: boolean;
   bookingRef: DocumentReference;
@@ -33,20 +35,20 @@ export class CategoriesPage {
   cart: Cart;
   public alertPresented: any;
 
-  constructor(public nav: NavController, public navParams: NavParams,
+  storeSub: Subscription;
+  itemsSubs: Array<Subscription> = [];
+  menu: Array<{name: string, items: Array<Item>}> = [];
+
+  constructor(public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
               public tableProvider: TableProvider, public apiStoreProvider: ApiStoreProvider, public menuCtrl: MenuController,
               public platform: Platform, public cartProvider: CartProvider, public alertController: AlertController,
-              public storeProvider: StoreProvider) {
+              public storeProvider: StoreProvider, public loadingCtrl: LoadingController) {
                 this.alertPresented = false;
     this.cart = this.cartProvider.get();    
     let storeId = this.navParams.get('store').id;
-    let subs= this.storeProvider.get(storeId).subscribe( st => {
+    this.storeSub = this.storeProvider.get(storeId).subscribe( st => {
       this.store = st;
-      this.categories = this.store.categoryStore.filter(function(category){
-        return category.itemActiveCount > 0;
-      });    
-      // check si no hay categorias con platos activos
-      this.checkAvailableCategories();
+      this.initItemsSubs();
     });
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.isBooking = this.navParams.get('isBooking') ? this.navParams.get('isBooking') : false;    
@@ -54,7 +56,7 @@ export class CategoriesPage {
     this.bookingRef = this.navParams.get('bookingRef');
     this.storeIdForDemo = 1;
     menuCtrl.enable(false);
-    console.log("Va a cargar el menu...");
+    
     this.apiStoreProvider.getItemListFromStore(this.storeIdForDemo);
     this.platform.registerBackButtonAction(() =>{
       let view = this.nav.getActive();
@@ -94,18 +96,38 @@ export class CategoriesPage {
     });
   }
 
-  // view a category
-  viewCategory(category) {
-    this.nav.push(CategoryPage, {
+  initItemsSubs() {
+    this.loader = this.loadingCtrl.create({
+      content: 'Cargando menú...',
+    });
+
+    this.menu = [];
+    this.store.categoryStore.forEach(category => {
+      this.loader.present();
+      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').subscribe(
+        items => {
+          this.menu.push({
+            name: category.name,
+            items: items
+          });
+          this.loader.dismiss();
+        }
+      );
+      this.itemsSubs.push(sub);
+    })
+  }
+
+  viewItem(item) {
+    this.nav.push(ItemPage, {
+      item: item,
       store: this.store,
-      category: category,
-      categoryPicture: category.thumbnail,
       isTakeAway: this.isTakeAway,
       isBooking: this.isBooking,
       bookingRef: this.bookingRef,
       tableOpeningFamily: this.tableOpeningFamily
-    });
+    })
   }
+
   ionViewWillEnter(){
    this.platform.registerBackButtonAction(() =>{
       let view = this.nav.getActive();
@@ -168,14 +190,17 @@ export class CategoriesPage {
   //   });
   // }
   goToCart(){
+    let data = {isTakeAway: this.isTakeAway, store: this.store};
     if (this.isTakeAway) {
       if (this.isBooking) {
-        this.nav.push(CartPage,{isTakeAway: this.isTakeAway, isBooking: true, store:this.store, bookingRef: this.bookingRef});
+        data["isBooking"]= true;
+        data["bookingRef"]= this.bookingRef;
+        this.nav.push(CartPage, data);
       } else {
-        this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
+        this.nav.push(CartPage, data);
       }
     } else {
-      this.nav.push(CartPage,{isTakeAway: this.isTakeAway, store: this.store});
+      this.nav.push(CartPage, data);
     }
   }
 
@@ -192,20 +217,8 @@ export class CategoriesPage {
     });
   }
 
-  checkAvailableCategories() {
-    if (this.categories.length === 0) {
-      Swal({
-        type: 'warning',
-        title: '¡Aviso!',
-        html: 'El restaurante está momentáneamente no disponible.' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Ok' + '</button>',
-        showConfirmButton: false
-      });
-      let btn = document.getElementById("btnGiveOptionsOk");
-      btn.addEventListener("click", (e:Event) => {
-        Swal.close();
-        this.nav.pop();
-      });
-    }
+  ionViewWillLeave(){
+    this.storeSub.unsubscribe();
+    this.itemsSubs.forEach(sub => sub.unsubscribe());
   }
 }
