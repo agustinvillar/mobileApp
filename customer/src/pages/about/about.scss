@@ -25,6 +25,10 @@ page-about {
     }
   }
 
+  .info-container {
+    flex: 1;
+  }
+
   .menu-container {
     flex: 1;
     margin-bottom: 2rem;
@@ -48,7 +52,6 @@ page-about {
     font-weight: 600;
   }
   .store-info {
-    flex: 1;
     font-size: 1.2rem;
     margin-bottom: 2rem;
 
