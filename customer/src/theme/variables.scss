@@ -52,6 +52,10 @@ $colors: (
   background-color: #FFFFFF,
   secondary: #F7EFE3,
   secondary-light: #F7EFE4, 
+  secondary-alternative: (
+    base: #F7EFE3,
+    contrast: #FF580A
+  ),
   blue: #371FDD,
   black: #000000,
   red: #d7305f,
