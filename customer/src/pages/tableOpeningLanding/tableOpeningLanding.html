@@ -25,18 +25,13 @@
           <ion-col class="unset-grow"><ion-icon name="ios-arrow-forward"></ion-icon></ion-col>
         </ion-row>
       </button>
-      <button ion-button block (click)="goToCart()" color="secondary-alternative" class="squared-button">                  
+      <button ion-button block (click)="viewTableOrders()" color="secondary-alternative" class="squared-button">                  
         <ion-row>
           <ion-col class="unset-grow"><img src="../assets/icon/money_icon.svg"></ion-col>
           <ion-col>ver pedido</ion-col>
           <ion-col class="unset-grow"><ion-icon name="ios-arrow-forward"></ion-icon></ion-col>
         </ion-row>
       </button>
-      <!-- <button ion-button block (click)="viewTableOrders()" color="secondary-alternative" class="squared-button">      
-        <ion-row>
-          <ion-col>ver consumo</ion-col>
-        </ion-row>
-      </button> -->
     </ion-row>
     <ion-row class="secondary-actions-container">
       <button *ngIf="host" ion-button block (click)="shareTableQR()" color="secondary-alternative" class="squared-button">

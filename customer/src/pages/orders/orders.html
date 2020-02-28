@@ -1,15 +1,24 @@
 <ion-header no-border>
   <ion-navbar color="white" hideBackButton>
-    <button ion-button menuToggle>
-      <img src="../assets/icon/menu_icon.svg">
-    </button>    
-    <ion-title>historial de órdenes</ion-title>
+    <div *ngIf="!isTable">
+      <button ion-button menuToggle>
+        <img src="../assets/icon/menu_icon.svg">
+      </button>  
+      <ion-title>historial de órdenes</ion-title>
+    </div>
+    <div *ngIf="isTable">
+      <ion-title>pedido actual</ion-title>
+      <ion-buttons end>
+        <button ion-button (click)="goBack()">
+          <img src="../assets/icon/close_icon.svg"/>
+        </button>  
+      </ion-buttons>
+    </div>
   </ion-navbar>
 </ion-header>
 
-
 <ion-content>
-  <ion-segment [(ngModel)]="orderFilter" (ionChange)="filterOrders($event)" color="primary">
+  <ion-segment *ngIf="!isTable" [(ngModel)]="orderFilter" (ionChange)="filterOrders($event)" color="primary">
     <ion-segment-button value="takeAway">
       <ion-label>take away</ion-label>
     </ion-segment-button>
@@ -19,7 +28,7 @@
   </ion-segment>
 
   <ion-grid>
-    <div class="page-text">
+    <div *ngIf="!isTable" class="page-text">
       <p>Aquí podés ver lo que consumiste en el restaurante.</p>
     </div>
 
@@ -38,7 +47,7 @@
     <ion-list *ngIf="filteredOrders?.length !== 0" no-lines class="cards-container">
       <ion-card *ngFor="let order of filteredOrders">
         <ion-card-header 
-          *ngIf="orderFilter == 'takeAway' && order.status === orderStatus.Pendiente"
+          *ngIf="orderFilter == 'takeAway' && order.status === orderStatus.Pendiente && !isTable"
           text-center
           color="white"
           class="background-primary"

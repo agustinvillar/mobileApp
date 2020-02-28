@@ -7,12 +7,7 @@ import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../providers/enums';
 import Swal from 'sweetalert2'
 
-/*
-  Generated class for the LoginPage page.
 
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
-*/
 @Component({
   selector: 'page-orders',
   templateUrl: 'orders.html',
@@ -26,6 +21,7 @@ export class OrdersPage {
   loader: Loading;
   orderFilter: string = 'takeAway';
   shownDescriptions: Array<string> = [];
+  isTable: boolean = false;
 
   constructor(public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController, 
     public navParams: NavParams, public loadingCtrl: LoadingController, public events: Events, public platform: Platform) {
@@ -46,13 +42,13 @@ export class OrdersPage {
 
     let tableOpening: TableOpening = this.navParams.get('tableOpening');
     if (tableOpening) {
+      this.isTable = true;
       this.ordersSub = this.orderProvider.getOrdersForTableById(tableOpening.id).subscribe((orders: Order[]) => {
-        this.orders = orders.sort(function(a, b) {
+        this.filteredOrders = orders.sort(function(a, b) {
           if (a.orderDate > b.orderDate) { return 1 }
           if (a.orderDate < b.orderDate) { return -1 }
           return 0;
         });
-        this.filterOrders();
       });
     } else {
       this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
@@ -66,6 +62,10 @@ export class OrdersPage {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+  }
+
+  goBack() {
+    this.navCtrl.pop();
   }
 
   toggleDescription(orderNumber: string) {
