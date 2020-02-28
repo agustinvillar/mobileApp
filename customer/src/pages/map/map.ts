@@ -125,7 +125,8 @@ export class MapPage {
       position:  myLatLng,
       map: this.map,
       zIdex:-1,
-      icon: "assets/icon/icons8-toddler-60.png",
+      // icon: "assets/icon/icons8-toddler-60.png",
+      icon: "assets/icon/map_marker_icon.svg",
       animation:google.maps.Animation.DROP
     });
     marker.setMap(this.map);
