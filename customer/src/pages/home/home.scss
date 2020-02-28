@@ -91,4 +91,12 @@ page-home {
       border-radius: 6px;
     }
   }
+
+  .cards-container {
+    .card-badge-container{
+      ion-badge {
+        margin: 0.4rem auto;
+      }
+    }
+  }
 }

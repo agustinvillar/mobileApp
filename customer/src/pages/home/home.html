@@ -54,7 +54,7 @@
         <ion-col (click)="showFilters()">
           <ion-item>
             <ion-icon item-start>
-              <img src="assets/icon/filters_icon.svg" item-left> 
+              <img src="assets/icon/filters_icon.svg" item-left>
             </ion-icon> 
           </ion-item>
         </ion-col>
@@ -185,7 +185,12 @@
         <ion-card (click)="seeDetails(store)">
           <ion-item>
             <ion-thumbnail item-start>
-              <img src="{{ store.logoImage ? store.logoImage : './assets/img/ionic.png' }}">
+              <ion-row>
+                <img src="{{ store.logoImage ? store.logoImage : './assets/img/ionic.png' }}">
+              </ion-row>
+              <ion-row *ngIf="!store.canIopen" class="card-badge-container">
+                <ion-badge color="danger">cerrado</ion-badge>
+              </ion-row>
             </ion-thumbnail>
             <ion-label>   
               <ion-row class="store-title-container">
@@ -230,9 +235,6 @@
               <!-- <p *ngIf="!store.speciality">{{ store.costPerPersonSign }}</p> -->
             </ion-label>
           </ion-item>
-          <div class="card-footer">
-            <ion-badge *ngIf="!store.canIopen" color="danger" >cerrado</ion-badge>
-          </div>
         </ion-card>
       </div>
     </ion-list>
