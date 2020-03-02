@@ -6,6 +6,7 @@ import { LoginPage } from '../login/login';
 import { RegisterPage } from '../register/register';
 import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { passRegex } from '../../providers/constants';
 
 /**
  * Generated class for the ModalforgotpasswordPage page.
@@ -30,7 +31,7 @@ export class ModalforgotpasswordPage {
       let emailRexExp : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
       this.loginForm = formBuilder.group({
         'email' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(emailRexExp)])),
-        'newPassword' : new FormControl('', Validators.compose([Validators.required])),
+        'newPassword' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)])),
       });
   }
   forgotPassword(){
@@ -109,7 +110,10 @@ export class ModalforgotpasswordPage {
     }else if(!controls.email.valid){
       throw "El email no es válido";
     }else if(!controls.newPassword.valid){
-      throw "Ingrese su contraseña";
+      if(controls.newPassword.errors.pattern)
+      throw "La contraseña debe tener un largo de 6 a 18 caracteres, al menos una mayúscula y una minúscula";
+      if(controls.newPassword.errors.required)
+      throw "Ingrese una contraseña";
     }
   }
   isControlOk(name : string, typeError : string){
