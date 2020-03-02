@@ -35,8 +35,6 @@ export class TableProvider {
   id?: string;
   user: User;
 
-
-
   constructor(public afs: AngularFirestore, public storeProvider: StoreProvider,
     public events: Events, public orderProvider: OrderProvider,
     public commonCodeProvider: CommonCodeProvider,
@@ -45,7 +43,6 @@ export class TableProvider {
 
   }
 
-  // find orders by userId, sort by created time
   init(authData) {
     this.authUser = authData;
     this.userId = authData.uid;
@@ -64,7 +61,6 @@ export class TableProvider {
   getCurrent() {
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges();
   }
-
 
   updateCurrentFamily(id) {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
@@ -87,7 +83,6 @@ export class TableProvider {
     this.tableOpeningCollection = null;
   }
 
-
   allTheOpenings() {
     return this.tableOpeningCollection.snapshotChanges().map(actions => {
       return actions.map(a => {
@@ -98,16 +93,14 @@ export class TableProvider {
     });
   }
 
-
   askForWaiter(tableOpeningFamily: TableOpeningFamily) {
     if (!tableOpeningFamily.waiterNeeded) {
       tableOpeningFamily.waiterNeeded = true;
-      //evaluate change time
       return this.generalProvider.getServerTime().then(time => {
         let mom = moment(time, 'YYYY-MM-DD HH:mm');
         tableOpeningFamily.activityLog.push({
           date: Date.now(),
-          message: mom.format('HH:mm') + ' se solicito mozo',
+          message: mom.format('HH:mm') + ' se solicitó mozo.',
           type: "waiter"
         });
         return this.generalProvider.getServerIncremental().then(incremental => {
@@ -124,7 +117,6 @@ export class TableProvider {
       });
     }
   }
-
 
   async closeTableOpening(tableOpening: TableOpening, store: Store) {
     //evaluate change time
@@ -287,11 +279,11 @@ export class TableProvider {
         throw "error"
       });
     }, err => {
-      throw "La mesa ya fue ocupada"
+      throw "La mesa ha sido ocupada."
     }).then(() => {
       this.adminNotificationBadgesProvider.addNotificationTableActivity(store.id);
     }, err => {
-      throw "La mesa ya fue ocupada"
+      throw "La mesa ha sido ocupada."
     });
   }
 
@@ -300,7 +292,6 @@ export class TableProvider {
     let data = JSON.parse(JSON.stringify(tableOpening));
     let docRef = this.afs.collection('tableOpenings').ref.doc();
     tableOpening.id = docRef.id;
-    console.log("Im setting to id by doc ref and its", docRef);
     return batch.set(docRef, data);
   }
 
@@ -330,7 +321,7 @@ export class TableProvider {
       let name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un nuevo usuario'
       tableOpeningFamily.activityLog.push({
         date: Date.now(),
-        message: mom.format('HH:mm') + ' ' + name + ' se ha unido a la mesa',
+        message: mom.format('HH:mm') + ' ' + name + ' se ha unido a la mesa!',
         type: "newUser"
       });
 
@@ -346,7 +337,6 @@ export class TableProvider {
       let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
       let tableOpenings = [{ tableOpeningId: tableOpening.id, closed: false, userId: tableOpening.userId, totalToPay: 0, userName: tableOpening.userName }];
       data = JSON.parse(JSON.stringify(tableOpenings));
-      console.log("Im setting id by doc ref and its", docRef.id);
       let tableOpeningFamily = new TableOpeningFamily();
       tableOpeningFamily.storeId = store.id;
       tableOpeningFamily.closed = false;
@@ -409,7 +399,6 @@ export class TableProvider {
 
   openTableTrasaction(store, numberId, hasWaiter, date, ignoreBusy) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
@@ -422,7 +411,7 @@ export class TableProvider {
               tables: store.tables,
             })
           } else {
-            throw "La mesa ya esta ocupada para: " + date;
+            throw "Mesa ocupada para: " + date;
           }
         });
     });
@@ -535,7 +524,7 @@ export class TableProvider {
                     }
                     tableFamily.activityLog.push({
                       date: Date.now(),
-                      message: mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa',
+                      message: mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa.',
                       type: "paidLeft"
                     });
                   } else if (itemMessage) {
