@@ -19,6 +19,9 @@ import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { Subscription } from 'rxjs';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
+import { PayTACheckoutPage } from '../payTACheckout/payTACheckout';
 
 
 @Component({
@@ -29,6 +32,7 @@ export class CartPage {
   // cart data
   cart: Cart;
   currentTableOpening : TableOpening;
+  takeAwayOpening: TakeAwayOpening;
   isTakeAway: boolean = false;
   store: any;
   isBooking: boolean;
@@ -47,7 +51,7 @@ export class CartPage {
     public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public itemProvider: ItemProvider,
     public logProvider: LogProvider, public loadingCtrl: LoadingController, public generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider, 
-    public userProvider: UserProvider) {
+    public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.store = this.navParams.get('store');
@@ -109,19 +113,23 @@ export class CartPage {
 
   // click buy button
   buy() {
-    let data = {cart: this.cart, store: this.store, guestComment: this.guestComment};
-    if (!this.isTakeAway){
+    if (this.isTakeAway || this.isBooking) {    
+      this.confirmTA();
+    } else {
+      this.confirmTableOrder();
+    }
+    // let data = {cart: this.cart, store: this.store, guestComment: this.guestComment};  
+    // if (!this.isTakeAway){
       // data["tableOpening"]= this.currentTableOpening;
       // data["orderTotal"]= this.cart.total;
       // this.nav.push(CheckoutPage, data);
-      this.confirmTableOrder();
-    } else if (this.isBooking) {
-      data["isBooking"]= this.isBooking;
-      data["bookingRef"]= this.bookingRef;
-      this.nav.push(CheckoutTAPage, data);
-    } else if (this.isTakeAway && !this.isBooking) {
-      this.nav.push(CheckoutTAPage, data);
-    }
+    // } else if (this.isBooking) {
+    //   data["isBooking"]= this.isBooking;
+    //   data["bookingRef"]= this.bookingRef;
+    //   this.nav.push(CheckoutTAPage, data);
+    // } else if (this.isTakeAway && !this.isBooking) {
+    //   this.nav.push(CheckoutTAPage, data);
+    // }
   }
 
   confirmTableOrder() {
@@ -234,7 +242,49 @@ export class CartPage {
       this.logProvider.sendErrorViaEmail(error);
       this.loader.dismiss();
     }
+  }
 
+  confirmTA() {    
+    this.loader = this.loadingCtrl.create({
+      content: 'creando pedido...',
+    });
+    this.loader.present();
+
+    this.generalProvider.getServerTime().then(() => {
+      let takeAwayOpening = new TakeAwayOpening();
+      takeAwayOpening.userId = this.user.id;
+      takeAwayOpening.storeId = this.store.id;
+      takeAwayOpening.userName = this.user.name;
+      takeAwayOpening.observations = this.guestComment;
+      // takeAwayOpening.takeAwayHour = this.orderHour;
+      takeAwayOpening.extras = [];
+      for (let extra of this.extrasSeleccionados) {
+        takeAwayOpening.extras.push(extra);
+      }
+      takeAwayOpening.orders = [];
+
+      if (this.isBooking) {
+        this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
+        this.nav.push(PayTACheckoutPage, {
+          store: this.store,
+          takeAwayOpening: this.takeAwayOpening,
+          cart: this.cart,
+          isBooking: this.isBooking,
+          bookingRef: this.bookingRef,
+          // orderDate: this.orderDate,
+          guestComment : this.guestComment
+        });
+      } else {
+        this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
+        this.nav.push(PayTACheckoutPage, {
+          store: this.store,
+          takeAwayOpening: this.takeAwayOpening,
+          cart: this.cart,
+          bookingRef: this.bookingRef,
+        });
+      }      
+      this.loader.dismiss();
+    });
   }
 
   seleccioneExtras(){
