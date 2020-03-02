@@ -41,9 +41,11 @@ page-home {
     }    
     .category-button {
       .category-image-options {
-        width: 9vw;
-        height: 9vw;        
-        margin: 1.5vh;
+        img {
+          margin: auto;
+          width: 60%;
+          height: 60%;        
+        }
       }
     }
   }

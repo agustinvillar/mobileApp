@@ -25,7 +25,7 @@ ion-text{
   background-color: color($colors, primary);
 }
 .secondary-bg {
-  background-color: color($colors, background-color);
+  background-color: color($colors, secondary);
 }
 
 .gray-bg {
@@ -928,7 +928,7 @@ ion-segment {
       margin-bottom: 1.5vh;
     }
     .category-title {
-      font-size: 0.9rem;
+      font-size: 1.2rem;
     }
     img {
       width: 100%;
