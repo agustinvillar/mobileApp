@@ -16,18 +16,16 @@
 
 <ion-content>
   <ion-grid>
-    <div *ngIf="userCupons==undefined || userCupons.length==0" class="flex-stretch">
-      <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
-        <div class=logo-back>
-          <img class="center" src="./assets/img/NotFoundImage.png" style="margin-bottom: -30%; margin-top: 20%;height: 180px;" width="200" height="200" alt="">
-        </div>   
-      </ion-row>
-      <ion-row justify-content-center align-items-center style="height: 50%; padding-bottom: 30%;">
-        <div class="text-1xPrimary" >
-          No tienes cupones aún.
-        </div>
-      </ion-row>
-    </div>
+    <ion-row *ngIf="userCupons==undefined || userCupons.length==0" class="no-info-container">
+      <ion-col align-self-center> 
+        <ion-row justify-content-center>
+          <img src="../assets/img/unavailabe_image.svg"/>
+        </ion-row>
+        <ion-row text-center>
+          <ion-col><h2>no tienes cupones disponibles</h2></ion-col>
+        </ion-row>
+      </ion-col>
+    </ion-row>
 
     <ion-list *ngIf="userCupons.length > 0" class="cards-container flex-stretch">
       <ion-card *ngFor="let cupon of userCupons">
@@ -55,7 +53,7 @@
     </ion-list>
     
     <ion-row text-center margin-bottom>
-      <ion-col class="link">cómo conseguir mas cupones</ion-col>
+      <ion-col class="link">cómo conseguir más cupones</ion-col>
     </ion-row>
 
     <button ion-button block

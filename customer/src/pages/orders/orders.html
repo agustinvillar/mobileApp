@@ -32,17 +32,16 @@
       <p>Aquí podés ver lo que consumiste en el restaurante.</p>
     </div>
 
-    <div *ngIf="filteredOrders?.length == 0" style="height: 100%">
-      <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
-        <ion-icon class = "text-3x" name="ios-clock-outline" color = "green" ></ion-icon>
-        <br>
-      </ion-row>
-      <ion-row justify-content-center align-items-center style="height: 50%, padding-bottom: 30%;">
-        <div class="text-08Gray" >
-          No tienes órdenes realizadas.
-        </div>
-      </ion-row>
-    </div>
+    <ion-row *ngIf="filteredOrders?.length == 0" class="no-info-container">
+      <ion-col align-self-center> 
+        <ion-row justify-content-center>
+          <img src="../assets/img/unavailabe_image.svg"/>
+        </ion-row>
+        <ion-row text-center>
+          <ion-col><h2>tu historial de órdenes está vacío</h2></ion-col>
+        </ion-row>
+      </ion-col>
+    </ion-row>
     
     <ion-list *ngIf="filteredOrders?.length !== 0" no-lines class="cards-container">
       <ion-card *ngFor="let order of filteredOrders">
