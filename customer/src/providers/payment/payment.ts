@@ -243,6 +243,7 @@ export class PaymentProvider {
       return this.http.post(url, body, options).toPromise();
     });
   }
+
   payDebtWithCash(debt) {
     // FRANKIE
     // const url = API_URL + 'api/Payments/Cash';

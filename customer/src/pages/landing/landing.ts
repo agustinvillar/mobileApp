@@ -263,7 +263,7 @@ export class LandingPage {
               tableOpening.totalToPay = 0;
               this.generalProvider.getServerTime().then(time => {
                 this.generalProvider.getServerIncremental().then(incremental => {
-                  this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental).then(suc => {
+                  this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental, table, this.tableOpeningFamily).then(suc => {
                   },err => {
                     Swal({
                       type: 'warning',

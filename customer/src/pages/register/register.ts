@@ -77,7 +77,6 @@ export class RegisterPage {
 
   // register and go to home page
   register() {
-
     try {
       this.validateForm();
     } catch (error) {
@@ -100,6 +99,13 @@ export class RegisterPage {
           showConfirmButton: true
         });
         authData.sendEmailVerification();
+      }).catch(error => {
+        this.loadingProvider.dismiss();
+        let alert = this.alertCtrl.create({
+          message: error,
+          buttons: ['OK']
+        });
+        alert.present();
       });
     }).catch(error => {
       this.loadingProvider.dismiss();

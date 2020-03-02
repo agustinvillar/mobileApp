@@ -23,4 +23,7 @@ export class TableOpeningFamily {
   newUser?:boolean;
   tableOpenings?:Array<TableOpeningRef>;
   activityLog?:Array<ActivityLog>;
+  confirmationCash?:boolean;
+  confirmationReceipt?:boolean;
+  receiptNumber?:string;
 }
