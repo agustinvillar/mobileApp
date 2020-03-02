@@ -197,8 +197,7 @@ export class HomePage {
       this.hideLoader();
     });
 
-    this.events.subscribe("userUpdated", () => {     
-      this.showLoader(); 
+    this.events.subscribe("userUpdated", () => { 
       this.user = userProvider.getCurrentUser();
       this.initStores();
       this.hideLoader();
@@ -272,7 +271,7 @@ export class HomePage {
             tableOpening.totalToPay = 0;
             this.generalProvider.getServerTime().then(time => {
               this.generalProvider.getServerIncremental().then(incremental => {
-                this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental).then(suc => {
+                this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental,table,this.tableOpeningFamily).then(suc => {
                 }, err => {
                   Swal({
                     type: 'warning',
