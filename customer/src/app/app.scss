@@ -724,13 +724,13 @@ ion-menu {
   font-family: Isidora;  
 
   .menu-inner {
-    min-width: 100%;  
+    min-width: 80%;  
   }
   ion-content {
     background-color: color($colors, blue) !important;
   }
   ion-list {
-    padding: 5% 0 0 15%;
+    padding: 5% 0 0 8%;
   }
   .item {
     background-color: inherit;    
