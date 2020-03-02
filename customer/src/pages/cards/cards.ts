@@ -79,9 +79,9 @@ export class CardsPage {
       buttons: [{
         text: 'SI', handler: () => {
           this.loadingProvider.present('Borrando...');
-          this.paymentProvider.deleteCard(cardId).then(() => {
+          this.paymentProvider.deleteCard(cardId).then(cards => {
+            this.cards = cards;
             this.loadingProvider.dismiss();
-            this.init();
           }).catch(e => {
             swal('No se borró la tarjeta', 'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 'error');
             this.loadingProvider.dismiss();

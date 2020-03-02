@@ -27,4 +27,6 @@ export class TableOpening {
   payMethod?: string;
   culteryPricePerHead?:number;
   storeLogoImage?: string;
+  confirmationCash?:boolean;
+  cashPaymentConfirmed?:boolean;
 }

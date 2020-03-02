@@ -74,20 +74,18 @@ export class PayPage {
                         }, 100);
                     });
                     
-                    this.afs.collection("paymentsReference").doc(reference).valueChanges().subscribe(payment => {
-                        const pay = payment as PaymentReference;
-                        if (pay.status != PaymentStatus.IN_PROCESS && pay.status == PaymentStatus.APPROVED && pay.paymentId) {
+                    this.afs.collection("paymentsReference").doc<PaymentReference>(reference).valueChanges().subscribe(pay => {
+                        if (pay.status != PaymentStatus.IN_PROCESS && pay.status == PaymentStatus.APPROVED) {
                             subs.unsubscribe();
                             browser.close();
                             this.approved(pay.paymentId);
-                    }
-                    if (pay.status != PaymentStatus.IN_PROCESS && pay.status == PaymentStatus.REFECTED && pay.paymentId) {
-                        subs.unsubscribe();
-                        browser.close();
-                        this.rejected();
-                    }
-                    
-                });
+                        }
+                        if (pay.status != PaymentStatus.IN_PROCESS && pay.status == PaymentStatus.REJECTED) {
+                            subs.unsubscribe();
+                            browser.close();
+                            this.rejected();
+                        }
+                    });
             });
                 
             }).catch(e => {

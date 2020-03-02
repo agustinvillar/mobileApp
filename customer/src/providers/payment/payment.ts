@@ -194,7 +194,7 @@ export class PaymentProvider {
         headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
         params: { cardId: cardId }
       };
-      return this.http.delete(url, options).toPromise();
+      return this.http.delete<any>(url, options).toPromise();
     });
   }
 
@@ -243,6 +243,7 @@ export class PaymentProvider {
       return this.http.post(url, body, options).toPromise();
     });
   }
+
   payDebtWithCash(debt) {
     // FRANKIE
     // const url = API_URL + 'api/Payments/Cash';

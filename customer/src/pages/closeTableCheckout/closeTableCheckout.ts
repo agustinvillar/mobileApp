@@ -94,6 +94,16 @@ export class CloseTableCheckoutPage {
       this.extrasTotal = 0;
       this.calculateTotalToPay(this.tableOpening);
       this.segmentChanged();
+      if(this.tableOpening.confirmationCash){
+        this.loading.present('Esperando confirmación del restaurante ...');
+        let subscription = this.tableProvider.getCurrentTableOpeningById(this.tableOpening.id).subscribe(res=>{
+          if(res.cashPaymentConfirmed){
+            subscription.unsubscribe();
+            this.loading.dismiss()
+            this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+          }
+        });
+      }
     }
     this.paymentProvider.getCards().then(cards => { this.cards = cards; });
   }
@@ -118,8 +128,8 @@ export class CloseTableCheckoutPage {
         cancelSource = Enums.cancelSource.pending;
         if (order.status == Enums.orderStatus.Preparando) {
           cancelSource = Enums.cancelSource.system
+          this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, cancelSource);
         }
-        this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, cancelSource);
       }
     });
   }
@@ -147,7 +157,15 @@ export class CloseTableCheckoutPage {
   payWithCash() {
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1, this.propinaCalcuada)
       .then(paymentId => {
-        this.closeTableAndGoHome(paymentId);
+        this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(res=>{ 
+          this.tableProvider.setTableOpeningFamilyConfirmationCash(this.tableOpening.id,this.tableFamily.id);
+          let subscription = this.tableProvider.getCurrentTableOpeningById(this.tableOpening.id).subscribe(res=>{
+            if(res.cashPaymentConfirmed){
+              subscription.unsubscribe();
+              this.closeTableAndGoHome(paymentId);
+            }
+          });
+        });
       }).catch(e => {
         const error: ErrorLog = {
           error: JSON.stringify(e),
@@ -167,7 +185,7 @@ export class CloseTableCheckoutPage {
     const modal = this.modalCtrl.create(PayPage,
       {
         amount: this.totalToPayWithPropina,
-        type: 1, //TableOpening
+        type: 1, //TODO: use enum in here
         store: this.store,
         service : this.propinaCalcuada
       });
@@ -176,13 +194,13 @@ export class CloseTableCheckoutPage {
       if (data !== undefined && data.Payment === true) {
         Swal({
           type: 'success',
-          title: 'Tu pago ha sido confirmado.',
+          title: 'Tu pago ha sido confirmado!',
           showConfirmButton: false,
           timer: 900
         });
         this.closeTableAndGoHome(data.PaymentId);
       } else {
-        Swal("Ups!", "No se ha podido realizar el pago", "error");
+        Swal("Ups!", "No se ha podido realizar el pago.", "error");
       }
     });
     modal.present();
@@ -274,8 +292,8 @@ export class CloseTableCheckoutPage {
     if (this.cards && this.payMethod == PaymentType.TARJETA && this.cards.length == 0) {
       swal({
         showConfirmButton: true,
-        title: 'Recuerde!',
-        html: 'Para continuar con el pago debe agregar tarjetas.',
+        title: 'Atención!',
+        html: 'Para continuar con el pago debe agregar una tarjeta.',
         type: 'warning'
       });
       return false;
@@ -285,7 +303,7 @@ export class CloseTableCheckoutPage {
     if (this.propina.length == 0 || this.propina == undefined) {
       // show alert
       Swal({
-        title: '<strong>Propina</strong>',
+        title: '<strong>Servicio</strong>',
         type: 'warning',
         html:
           'Seleccione propina por favor.',
@@ -333,7 +351,7 @@ export class CloseTableCheckoutPage {
     this.tableOpening.storeLogoImage = this.store.logoImage;
     this.cancelPendingOrders();
     if (this.payMethod == PaymentType.EFECTIVO) {
-      this.loading.present('Cerrando mesa ...');
+      this.loading.present('Esperando confirmación del restaurante ...');
       this.payWithCash();
     }
     else if (this.payMethod == PaymentType.TARJETA) {
@@ -402,7 +420,7 @@ export class CloseTableCheckoutPage {
       showCancelButton: true,
       reverseButtons: true,
       confirmButtonColor: '#4abdac',
-      confirmButtonText: 'Ingresar',
+      confirmButtonText: 'Confirmar',
       cancelButtonText: 'Cancelar',
       cancelButtonColor: '#f14c13'
     }).then((data) => {
@@ -432,14 +450,12 @@ export class CloseTableCheckoutPage {
     if (this.cards && this.payMethod == PaymentType.TARJETA && this.cards.length == 0) {
       swal({
         showConfirmButton: true,
-        title: 'Recuerde!',
-        html: 'Para continuar con el pago debe agregar tarjetas.',
+        title: 'Atención!',
+        html: 'Para continuar con el pago debe agregar una tarjeta.',
         type: 'warning'
       });
       return false;
     }
-
-
     if (this.payMethod == undefined) {
       // show alert
       Swal({
@@ -500,15 +516,14 @@ export class CloseTableCheckoutPage {
       });
       modal.present();
     }
-    // this.paymentProvider.add(this.user, this.tableOpening, null, this.moroseDebt.totalToPay);
   }
 
   solveDebt() {
     this.userProvider.solveDebt(this.user);
     Swal({
       type: 'success',
-      title: 'Deuda saldada!',
-      html: 'Gracias por saldar su deuda',
+      title: 'Pago Confirmado!',
+      html: 'Su deuda ha sido saldada.',
       showConfirmButton: true,
     });
     this.loading.dismiss();
@@ -522,8 +537,8 @@ export class CloseTableCheckoutPage {
     this.userProvider.updateCustomerDebt(this.user);
     Swal({
       type: 'success',
-      title: 'Deuda saldada!',
-      html: 'Gracias por saldar su deuda',
+      title: 'Pago Confirmado!',
+      html: 'Su deuda ha sido saldada.',
       showConfirmButton: true,
     });
     this.loading.dismiss();
@@ -531,17 +546,15 @@ export class CloseTableCheckoutPage {
   }
 
   payBookingDebt() {    
-
     if (this.cards && this.payMethod == PaymentType.TARJETA && this.cards.length == 0) {
       swal({
         showConfirmButton: true,
-        title: 'Recuerde!',
-        html: 'Para continuar con el pago debe agregar tarjetas.',
+        title: 'Atención!',
+        html: 'Para continuar con el pago debe agregar una tarjeta.',
         type: 'warning'
       });
       return false;
     }
-
     if (this.payMethod == undefined) {
       // show alert
       Swal({
@@ -557,7 +570,6 @@ export class CloseTableCheckoutPage {
       this.loading.dismiss();
       return false;
     }
-
     if (this.payMethod == PaymentType.EFECTIVO) {
       this.loading.present('Cerrando mesa ...');
       this.paymentProvider.payDebtWithCash(this.bookingDebt) //2 is debt
@@ -580,7 +592,7 @@ export class CloseTableCheckoutPage {
       const modal = this.modalCtrl.create(PayPage,
         {
           amount: this.totalDebt,
-          type: 2, //Debt
+          type: 2, //TODO:use enums in here
         });
       modal.onDidDismiss(data => {
         if (data !== undefined && data.Payment === true) {
@@ -602,16 +614,16 @@ export class CloseTableCheckoutPage {
   }
 
   debtSwal() {
-    let text = "El sistema detecto que no confirmo un pago previo, para seguir usando la aplicacion por favor salde su deuda";
+    let text = "El sistema detectó que no confirmó un pago previo, para seguir usando la aplicación por favor salde su deuda";
     if (this.bookingDebt) {
-      text = " El sistema detecto que no asistio a una reserva programada, en estos casos se cobra $150 por las primeras dos sillas y $150 mas por cada una mas que haya sido reservada.  "
+      text = " El sistema detectó que no asistió a una reserva programada, por lo que se ha generado la multa correspondiente."
     }
     Swal({
       title: '<strong>Pago pendiente</strong>',
       type: 'warning',
       html:
         text +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Contactar servicio de usuario' + '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Atención al usuario' + '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ok' + '</button><br></div>',
       showCancelButton: false,
       showConfirmButton: false,
