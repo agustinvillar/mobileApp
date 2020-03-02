@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController, Platform } from 'ionic-angular';
+import { NavController, NavParams, MenuController, Platform, Loading, LoadingController } from 'ionic-angular';
 import { CheckoutPage } from "../checkout/checkout";
 import { CheckoutTAPage } from "../checkoutTA/checkoutTA";
 import { Cart } from "../../models/cart";
@@ -8,13 +8,19 @@ import { TableOpening } from "../../models/tableOpening";
 import { TableProvider } from "../../providers/table/table";
 import { ItemProvider } from "../../providers/item/item";
 import Swal from 'sweetalert2'
+import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { Extra } from '../../models/extra';
+import { ErrorLog } from '../../models/ErrorLog';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { OrderProvider } from '../../providers/order/order';
+import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
+import { StoreProvider } from '../../providers/store/store';
+import { UserProvider } from '../../providers/user/user';
+import { User } from '../../models/user';
+import { Subscription } from 'rxjs';
 
-/*
- Generated class for the LoginPage page.
 
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-cart',
   templateUrl: 'cart.html'
@@ -28,19 +34,53 @@ export class CartPage {
   isBooking: boolean;
   bookingRef: string;
   guestComment: string;
+  showCurrentTotal: number;
+  extrasAvailable: Array<Extra>;
+  extrasTotal: number;
+  extrasSeleccionados?:Array<Extra>;
+  user: User;
+  userSubscription: Subscription;
+  loader: Loading;
+  orderSwal: any;
 
   constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
-    public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public itemProvider: ItemProvider) {
+    public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public itemProvider: ItemProvider,
+    public logProvider: LogProvider, public loadingCtrl: LoadingController, public generalProvider: GeneralProvider,
+    public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider, 
+    public userProvider: UserProvider) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.store = this.navParams.get('store');
     this.bookingRef = this.navParams.get('bookingRef');
     this.isBooking = this.navParams.get('isBooking');
+    this.userSubscription = this.userProvider.getCurrent().subscribe(user =>{
+      this.user = user;
+    })    
     if (!this.isTakeAway){
       this.currentTableOpening = tableProvider.getCurrentTableOpening();
     }
     menuCtrl.enable(false);   
     this.checkActiveItems(); 
+    this.initExtras();
+    this.showCurrentTotal = this.cart.total;
+  }
+
+  initExtras() {
+    this.extrasSeleccionados = [];
+    if (this.store.extras) {      
+      this.extrasAvailable = this.store.extras.filter(extra => {
+        if (this.isTakeAway && !this.isBooking) {
+          return extra.type === 'TakeAway'
+        } else { 
+          return extra.type === 'Mesa'
+        }
+      });
+    } else {
+      this.extrasAvailable = [];
+    }
+    if(!this.isTakeAway && !this.currentTableOpening.extras){
+      this.currentTableOpening.extras = new Array<Extra>();
+    }
   }
 
   // plus quantity
@@ -71,18 +111,138 @@ export class CartPage {
   buy() {
     let data = {cart: this.cart, store: this.store, guestComment: this.guestComment};
     if (!this.isTakeAway){
-      data["tableOpening"]= this.currentTableOpening;
-      data["orderTotal"]= this.cart.total;
-      this.nav.push(CheckoutPage, data);
-      }
-    if (this.isBooking) {
+      // data["tableOpening"]= this.currentTableOpening;
+      // data["orderTotal"]= this.cart.total;
+      // this.nav.push(CheckoutPage, data);
+      this.confirmTableOrder();
+    } else if (this.isBooking) {
       data["isBooking"]= this.isBooking;
       data["bookingRef"]= this.bookingRef;
       this.nav.push(CheckoutTAPage, data);
-    }
-    if (this.isTakeAway && !this.isBooking) {
+    } else if (this.isTakeAway && !this.isBooking) {
       this.nav.push(CheckoutTAPage, data);
     }
+  }
+
+  confirmTableOrder() {
+    this.loader = this.loadingCtrl.create({
+      content: 'haciendo el pedido...',
+    });
+    this.loader.present();
+    let totalToPay = 0;
+
+    this.currentTableOpening.extras = new Array<Extra>();
+    if(this.extrasSeleccionados){
+      for(let extra of this.extrasSeleccionados){
+        this.currentTableOpening.extras.push(extra);
+        this.cart.total +=  Number(extra.price);
+        totalToPay +=  Number(extra.price);
+      }
+    }
+
+    try{ 
+      let address: any = ""+this.currentTableOpening.tableNumber;
+      totalToPay += Number(this.cart.total);
+      let items =[];
+      let itemMessage = "";
+      let orders = [];
+      let storeId = '';
+      let storeName = "";
+      for (let i in this.cart.stores) {
+        if (this.cart.stores[i] && this.cart.stores[i].items && this.cart.stores[i].items.length) {
+          if(this.cart.stores[i].items[0]){
+            items.push(this.cart.stores[i].items[0]);
+            orders.push(this.cart.stores[i]);
+            storeId = this.cart.stores[i].id;
+            storeName = this.cart.stores[i].name;
+          }
+        }
+      }
+      
+      //agrego extra como orden para verlo en el admin, lo mejor seria manejarlo siempre como extra en OrderFamily
+      this.currentTableOpening.extras.forEach(extra => {
+        orders.push({
+          'items': [{
+              'name' : extra.name, 
+              'price': +extra.price,
+              'subTotal': +extra.price,
+              'quantity': 1
+            }]
+          });
+      });
+      
+      if(items){
+        if(items.length>1){
+          
+          itemMessage =  items[0].name+" y "+(items.length-1)+" items mas";
+        }else{
+          itemMessage = items[0].name+"";
+        }
+      }
+      
+      this.generalProvider.getServerTime().then(time => {
+        this.generalProvider.getServerIncremental().then(incremental => {
+          this.settingsProvider.getOrderNumberAndIncrease().then( orderNum => {
+            try{ 
+                this.orderProvider.add(orders, address, this.currentTableOpening.id, 'Mesas',"", false, null, null, this.currentTableOpening.userName,"", incremental, time, storeId, storeName, orderNum);
+                this.orderProvider.addOrderFamily(items,address, this.currentTableOpening.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, this.cart.stores[0].id,storeName, this.currentTableOpening.extras);
+              this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay,itemMessage, this.guestComment);
+              this.storeProvider.updateTableNotification(this.store, address).then(()=>{
+                this.loader.dismiss();
+                this.orderSwal = Swal({
+                  type: 'success',
+                  title: 'Tu pedido fue realizado!',
+                  html: '<p style="text-align: center;"><strong>Tu pedido ha sido creado y esta a la espera de confirmaci&oacute;n del restaurante!</strong></p>'+
+                '<p style="text-align: center;">Podras ver los cambios de estado de tu pedido bajo la seccion de Tus Ordenes. De todas formas, te enviaremos notificaciones cuando el estado sea actualizado.&nbsp;</p>'+
+                '<p style="text-align: center;">Recuerda que siempre puedes pedir asistencia de un mozo!</p>',
+                  showConfirmButton: true,
+                  confirmButtonColor: '#4abdac',
+                  confirmButtonText: 'OK',
+                }).then((result) => {
+                   this.cartProvider.emptyCart();
+                   if(!this.currentTableOpening.closed){
+                    this.nav.push(TableOpeningLandingPage, {store: this.store, tableOpening: this.currentTableOpening});
+                   }
+                });
+              })
+            } catch (e) {
+              const error: ErrorLog = {
+                error: JSON.stringify(e),
+                userId: this.user.email,
+                page: "CheckoutPage",
+                function: "buy L164",
+                module: "mobileApp"
+              }
+              this.logProvider.addError(error);
+              this.logProvider.logErrors(error);
+              this.logProvider.sendErrorViaEmail(error);
+              this.loader.dismiss();
+            }
+          })
+        });
+      });
+    } catch (e) {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "CheckoutPage",
+        function: "buy L189",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+      this.loader.dismiss();
+    }
+
+  }
+
+  seleccioneExtras(){
+    this.extrasTotal = 0;
+    for(let extra of this.extrasSeleccionados){
+      this.extrasTotal += Number(extra.price);
+    }
+    this.showCurrentTotal = this.cart.total+this.extrasTotal;
   }
 
   purgeCart(){
@@ -136,5 +296,9 @@ export class CartPage {
         this.nav.push(CartPage);
       Swal.close();
     });
+  }
+
+  ionViewWillLeave(){
+    this.userSubscription.unsubscribe();
   }
 }

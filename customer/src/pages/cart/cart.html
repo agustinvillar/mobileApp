@@ -1,6 +1,7 @@
 <ion-header no-border>
   <ion-navbar color="white">
-    <ion-title>pedido actual</ion-title>   
+    <ion-title *ngIf="this.isTakeAway">pedido actual</ion-title>
+    <ion-title *ngIf="!this.isTakeAway">confirmar pedido</ion-title>
   </ion-navbar>
 </ion-header>
 
@@ -70,9 +71,20 @@
 
       <ion-row text-end>
         <ion-col class="total">
-          total: ${{ cart.total }}
+          total: ${{ showCurrentTotal }}
         </ion-col>
       </ion-row>
+
+      <!-- <ion-item *ngIf="extrasAvailable && extrasAvailable.length > 0">
+
+        <ion-label stacked><ion-icon name="list">  </ion-icon>&nbsp;   Extras</ion-label>
+        <ion-select class="pull-right text-1xPrimary" [(ngModel)]="extrasSeleccionados"  multiple="true" okText="Ok" cancelText="Cancelar" (ionChange)="seleccioneExtras()">
+          <ion-option *ngFor="let extra of extrasAvailable" [value] = "{name: extra.name, price: extra.price}" selected-text="extra.name">
+           <p *ngIf="extra.price>0"> {{extra.name+" - $"+extra.price}}</p>
+           <p *ngIf="!extra.price || extra.price==0"> {{extra.name}}</p>
+          </ion-option>
+        </ion-select>
+      </ion-item> -->
 
       <ion-row>
         <ion-col><h3>Comentarios:</h3></ion-col>
@@ -89,7 +101,8 @@
         [disabled]="store == undefined || cart.total == 0" 
         (click)="buy()"
       >
-        pagar pedido
+        <span *ngIf="this.isTakeAway">pagar pedido</span>
+        <span *ngIf="!this.isTakeAway">confirmar pedido</span>
       </button>
     </ion-row>     
   </ion-grid>
