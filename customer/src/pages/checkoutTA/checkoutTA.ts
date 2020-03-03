@@ -65,7 +65,6 @@ export class CheckoutTAPage {
     this.isEditing = true;
     this.userId = this.userProvider.getCurrentUser().id;    
     this.extrasSeleccionados = [];
-
     let extraType = 'TakeAway';
     if (this.isBooking) {
       extraType = 'Mesa';
@@ -94,7 +93,6 @@ export class CheckoutTAPage {
     booking.get().then(doc => {
       this.orderHour = doc.data().bookingHour;
       this.orderDate = moment(doc.data().bookingDate, "YYYY-MM-DD HH:mm");
-
     }, e => {
     })
   }
