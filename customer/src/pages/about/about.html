@@ -10,6 +10,9 @@
       <img (click)="openPhotosModal()" src="{{ photo }}">
     </ion-slide>
   </ion-slides>
+  <ion-row *ngIf="!store.photos">
+    <ion-col no-padding text-center><img src="../assets/img/no_gallery_img.svg"></ion-col>
+  </ion-row>
 
   <ion-segment [(ngModel)]="infoFilter" (click)="showSegment()" color="primary">
     <ion-segment-button value="info">
