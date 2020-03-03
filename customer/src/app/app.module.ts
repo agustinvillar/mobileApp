@@ -129,6 +129,7 @@ import { ModalbookorderPage } from '../pages/modalbookorder/modalbookorder';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgotpassword';
 import { AdministratebookPage } from '../pages/administratebook/administratebook';
+import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
 
 // AF2 Settings
 export const firebaseConfig = {
@@ -170,6 +171,7 @@ export const firebaseConfig = {
     CheckoutTAPage,
     CreditCardAddPage,
     AdministratebookPage,
+    ResetpasswordPage,
     FiltersPage,
     FavoritePage,
     MapPage,
@@ -252,6 +254,7 @@ export const firebaseConfig = {
     AddressPage,
     CartPage,
     ModalforgotpasswordPage,
+    ResetpasswordPage,
     SelectBookingPage,
     BookingOpeningPage,
     BookingCreationPage,
