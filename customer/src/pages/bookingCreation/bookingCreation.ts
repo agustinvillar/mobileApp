@@ -391,7 +391,7 @@ export class BookingCreationPage {
               timer: 1200
             });
             this.userProvider.addBooking();
-            this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x });
+            this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
           }, (x) => {
             loading.dismiss();
             Swal({
