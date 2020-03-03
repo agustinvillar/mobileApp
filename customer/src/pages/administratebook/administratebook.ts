@@ -254,10 +254,9 @@ export class AdministratebookPage {
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
     this.booking.stayConfirmed = true;
-    this.bookingProvider.update(this.booking);
       this.generalProvider.getServerTime().then(time => {
         this.generalProvider.getServerIncremental().then(incremental => {
-          this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental, this.currentTable, null).then(suc => {
+          this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental, this.currentTable, null,this.booking.id).then(suc => {
             this.loader.dismiss();
           },err => {
             this.loader.dismiss();
