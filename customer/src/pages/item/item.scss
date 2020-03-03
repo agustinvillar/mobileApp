@@ -38,6 +38,11 @@ page-item {
       white-space: normal;
       font-size: 1.2rem !important;
       margin: 0 0.8rem 0 0;
+
+      .price-col {
+        flex-grow: unset;
+        padding-right: 2.2rem;
+      }
     }
 
     .radio-icon {
