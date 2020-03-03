@@ -239,6 +239,7 @@ Ionic pages and navigation.
 </div>
 <ion-list *ngIf="!noStoresInList">
   <div *ngFor="let store of storesInList">
+    <div>
     <ion-item (click)="seeDetails(store)">
       <!--<ion-ripple-effect></ion-ripple-effect>-->
       <ion-thumbnail item-start>
@@ -270,5 +271,6 @@ Ionic pages and navigation.
       </ion-chip>
     </ion-item>
   </div>
+</div>
 </ion-list>
 </ion-content>
