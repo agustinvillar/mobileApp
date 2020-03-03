@@ -235,7 +235,7 @@ export class TableOpeningPage {
     tableOpening.totalToPay = 0;
       this.generalProvider.getServerTime().then(time => {
         this.generalProvider.getServerIncremental().then(incremental => {
-          this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental).then(suc => {
+          this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental,null, null).then(suc => {
             this.loader.dismiss();
           },err => {
             this.loader.dismiss();
