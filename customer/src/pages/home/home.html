@@ -31,7 +31,7 @@
         <div 
           (click)="filterByButton(filter.id)"
           class="category-button" 
-          [ngClass]="selectedFilters[filter.id] ? 'border-primary' : ''"
+          [ngClass]="selectedFilters[filter.id] ? 'background-primary' : ''"
         >
           <div class="category-image">
             <img [src]="filter.img" [alt]="filter.title">

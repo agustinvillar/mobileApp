@@ -3,7 +3,12 @@ page-filterByCategory {
     margin: 0;
 
     ion-col {
-      padding: 1rem 0.5rem;
+      padding: 0.8rem;
+      .category-button {
+        .category-title {
+          font-size: 1.6rem;
+        }
+      }
     }
   }
 }

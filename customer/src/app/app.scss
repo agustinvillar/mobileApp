@@ -935,6 +935,9 @@ ion-segment {
       height: 100%;
     }
   }
+  .background-primary {
+    background-color: color($colors, primary);
+  }
   .border-primary {
     border: 1px solid color($colors, primary);
   }
