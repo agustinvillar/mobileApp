@@ -8,6 +8,7 @@ import moment from 'moment';
 import firebase from 'firebase';
 import { Table } from '../../models/table';
 import * as Enums from '../enums';
+import { DEFAULT_STORE_LOGO } from '../constants';
 
 /*
  Generated class for the OrderProvider provider.
@@ -99,6 +100,9 @@ export class BookingProvider {
     if (this.tableBook) {
       tableNumber = this.tableBook.numberId;
       tableCapacity = this.tableBook.capacity;
+    }
+    if(!store.logoImage){
+      store.logoImage = DEFAULT_STORE_LOGO;
     }
     return this.afs.collection<Bookings>('bookings').add({
       userId: this.userId,
