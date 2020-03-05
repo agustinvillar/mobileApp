@@ -181,8 +181,7 @@ export class TableOpeningLandingPage {
     this.tableProvider.getCurrentTableOpeningById(this.tableOpened.id).take(1).subscribe(to => {
       to.id = this.tableOpened.id
       this.tableOpened = to;
-      this.checkIfPendingOrders(this.tableOpened);
-      this.events.subscribe("loadedOrdersReadyToClose", () => {
+      this.checkIfPendingOrders(this.tableOpened).then(res=>{
         if (this.countPreparing > 0) {
           Swal({
             type: 'warning',
@@ -207,39 +206,40 @@ export class TableOpeningLandingPage {
             Swal.close();
           });
         } else {
-          if (this.countTotalOrders) {
+          if (this.countTotalOrders && this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
             this.presentCloseTableQuestionSwal();
           } else {
             this.presentNoConsumptionSwal();
           }
         }
-        this.events.unsubscribe("loadedOrdersReadyToClose");
-      });
+      })
     })
   }
 
   checkIfPendingOrders(tableOpening: TableOpening) {
     tableOpening.orders = [];
-    this.orderProvider.getOrdersForTable(tableOpening).then((to) => {
-      tableOpening = to;
-      if (tableOpening.orders && tableOpening.orders.length > 0) {
-        for (let i = 0; i < tableOpening.orders.length; i++) {
-          if (tableOpening.orders[i].status != Enums.orderStatus.Cancelado) {
-            if (tableOpening.orders[i].status == Enums.orderStatus.Preparando) {
-              this.countPreparing++;
+    return new Promise<any>((resolve, reject) => {
+      this.orderProvider.getOrdersForTable(tableOpening).then((to) => {
+        tableOpening = to;
+        if (tableOpening.orders && tableOpening.orders.length > 0) {
+          for (let i = 0; i < tableOpening.orders.length; i++) {
+            if (tableOpening.orders[i].status != Enums.orderStatus.Cancelado) {
+              if (tableOpening.orders[i].status == Enums.orderStatus.Preparando) {
+                this.countPreparing++;
+              }
+              if (tableOpening.orders[i].status == Enums.orderStatus.Pendiente) {
+                this.countsPending++;
+              }
+              this.countTotalOrders++;
             }
-            if (tableOpening.orders[i].status == Enums.orderStatus.Pendiente) {
-              this.countsPending++;
+            if (i == tableOpening.orders.length - 1) {
+              resolve();
             }
-            this.countTotalOrders++;
           }
-          if (i == tableOpening.orders.length - 1) {
-            this.events.publish("loadedOrdersReadyToClose");
-          }
+        } else {
+          resolve();
         }
-      } else {
-        this.events.publish("loadedOrdersReadyToClose");
-      }
+      });
     });
   }
 
