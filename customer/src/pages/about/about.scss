@@ -1,12 +1,4 @@
 page-about {
-  .scroll-content {
-    display: flex;
-    flex-direction: column;
-  }
-  ion-grid {
-    flex: 1;
-  }
-
   ion-slides {
     height: 35vh;
     .swiper-container {

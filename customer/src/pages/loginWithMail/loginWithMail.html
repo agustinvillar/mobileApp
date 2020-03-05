@@ -23,10 +23,10 @@
       </ion-item>
       <p class="error-msg" *ngIf="!isControlOk('password', 'required') && wasTouched('password')">La contraseña es requerida</p>
     </ion-list>
-
-    <div>
-      <p text-center ion-text color="primary" class="forgot-password" (click)="forgotPassword()">olvidaste tu contraseña?</p>  
-      <button ion-button block color="primary" (click)="login()">iniciar sesión</button>
-    </div>
   </ion-grid>
+
+  <div class="footer-fixed">
+    <p text-center ion-text color="primary" class="forgot-password" (click)="forgotPassword()">olvidaste tu contraseña?</p>  
+    <button ion-button block color="primary" (click)="login()">iniciar sesión</button>
+  </div>
 </ion-content>

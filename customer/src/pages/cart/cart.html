@@ -96,14 +96,14 @@
       </ion-row>   
     </div>
 
-    <ion-row>
-      <button ion-button block color="primary"
-        [disabled]="store == undefined || cart.total == 0" 
-        (click)="buy()"
-      >
-        <span *ngIf="this.isTakeAway">pagar pedido</span>
-        <span *ngIf="!this.isTakeAway">confirmar pedido</span>
-      </button>
-    </ion-row>     
   </ion-grid>
+  <ion-row class="footer-fixed">
+    <button ion-button block color="primary"
+      [disabled]="store == undefined || cart.total == 0" 
+      (click)="buy()"
+    >
+      <span *ngIf="this.isTakeAway">pagar pedido</span>
+      <span *ngIf="!this.isTakeAway">confirmar pedido</span>
+    </button>
+  </ion-row>     
 </ion-content>

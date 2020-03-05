@@ -1,14 +1,5 @@
 page-filters,
-.filters {
-  .scroll-content {
-    display: flex;
-    flex-direction: column;
-  }
-
-  ion-grid {
-    height: auto;
-  }
-
+.filters {  
   .filter-title {
     margin: 1.4rem 0 0 0.4rem;
     font-size: 1.6rem;
@@ -53,9 +44,6 @@ page-filters,
   }
 
   .results-button-container {
-    flex: 1;
-    align-content: flex-end;
-
     ion-col {
       padding: 0.5rem 0;
       

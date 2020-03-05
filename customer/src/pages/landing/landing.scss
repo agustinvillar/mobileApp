@@ -1,9 +1,5 @@
 page-landing,
-.landing {  
-  ion-grid {
-    height: 100%;
-  }
-  
+.landing {    
   ion-content {
     background-image: url('../assets/img/home_background.svg');
     background-size: contain;
@@ -56,15 +52,5 @@ page-landing,
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center center;     
-  }
-
-  .actions {
-    flex: 1;
-    display: flex;
-  }
-  .actions button {
-    align-self: flex-end;
-    height: 4.6rem;
-  }
-  
+  }  
 }

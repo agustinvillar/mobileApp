@@ -553,10 +553,30 @@ ion-title {
   height: 100%;
   text-align: center;
 }
+
+.main-content {
+  flex: 1;
+  overflow-y: scroll;
+}
+.footer-fixed {
+  padding: 0 6vw 1.6vh 6vw;  
+  .button {
+    font-size: 2rem;
+    height: 4.6rem;
+  }
+}
+
+.scroll-content {
+  display: flex;
+  flex-direction: column;
+}
 ion-grid {    
   font-family: Poppins;
   height: auto;
-  padding: 0 6.15vw 2.024vh 6.15vw !important;  /* 12px 20px (325x593) */
+  // padding: 0 6.15vw 2.024vh 6.15vw !important;  /* 12px 20px (325x593) */
+  padding: 0 6.15vw !important;  /* 20px (325x593) */
+  flex: 1;
+  overflow-y: scroll;
   
   .label {
     color: map-get($colors, black) !important;
@@ -913,6 +933,7 @@ ion-segment {
 
 .categories-container {
   margin: 0;
+  min-height: fit-content;
     
   .category-button {
     padding: 1.5vh;
