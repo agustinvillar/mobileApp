@@ -996,7 +996,6 @@ export class HomePage {
 
 
   resetChipFilters() {
-
     this.ClosefilterButtonColor = '#ffa07a';
     this.ClosefilterButtonTextColor = '#ffffff';
     this.StarfilterButtonColor = '#ffa07a';
@@ -1017,7 +1016,6 @@ export class HomePage {
     this.AvailablefilterButtonTextColor = "#ffffff";
     this.promotionfilterButtonColor = "#ffa07a";
     this.promotionfilterButtonTextColor = "#ffffff";
-
   }
 
   scanCode() {

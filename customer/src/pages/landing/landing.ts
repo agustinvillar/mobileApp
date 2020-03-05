@@ -278,6 +278,7 @@ export class LandingPage {
                   })
                 });
               });
+            }
           } else if (store.distanceFromUser >= 4) {
             Swal({
               type: 'warning',
@@ -287,7 +288,6 @@ export class LandingPage {
             });
           }
         });
-
       } else {
         Swal({
           type: 'warning',

@@ -238,19 +238,25 @@ export class TableProvider {
   }
 
   getThisUsersTableOpeningInFamily() {
+    return new Promise<any>((resolve, reject) => {
     for (let tableOpening of this.currentTableFamily.tableOpenings) {
       if (tableOpening.userId == this.userId && !tableOpening.closed) {
         this.getCurrentTableOpeningById(tableOpening.tableOpeningId).take(1).subscribe(tOpening => {
-          tOpening.orders = [];
-          tOpening.id = tableOpening.tableOpeningId;
-          this.orderProvider.getOrdersForTable(tOpening).then(to => {
-            tOpening = to;
-            this.currentTableOpening = tOpening;
-            this.events.publish("FoundCurrentTableOpening", this.currentTableOpening);
-          });
+          if(tOpening){
+            tOpening.orders = [];
+            tOpening.id = tableOpening.tableOpeningId;
+            this.orderProvider.getOrdersForTable(tOpening).then(to => {
+              tOpening = to;
+              this.currentTableOpening = tOpening;
+              resolve(this.currentTableOpening);
+            });
+          }else{
+            resolve(null);
+          }
         });
       }
     }
+  });
   }
 
   getTableFamilyFromId(id: string) {
