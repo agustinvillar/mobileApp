@@ -201,11 +201,14 @@ export class CheckoutTAPage {
     this.minTime = moment(time, "YYYY-MM-DD HH:mm");
     let todayinDays = moment(moment.now(), 'YYYY-MM-DD HH:mm')
     this.minTimeStore = moment(this.store.daysSchedule[todayday].firstOpen, 'HH:mm');
+    this.midnight = moment("24:00:00", "hh:mm:ss").format();
+    this.midnight = moment(this.midnight).subtract(30, 'minute');
     if (this.isBooking){
       return true;
     }
     let retorno;
     if(this.store.daysSchedule[todayday].open24Hours){
+      this.maxTime = this.midnight;
       let now = moment(moment(), 'YYYY-MM-DD HH:mm');
       var rightNow = moment(time, 'YYYY-MM-DD HH:mm');
       if(this.store.takeAwayMargin){
