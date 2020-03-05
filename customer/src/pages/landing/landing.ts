@@ -254,12 +254,8 @@ export class LandingPage {
               tableOpening.userId = this.tableProvider.getUserId();
               tableOpening.storeId = store.id;
               tableOpening.bookingId = '';
-              tableOpening.tableNumber = table.numberId;
-              tableOpening.tableCapacity = table.capacity;
-              if (this.tableOpeningFamily != null) {
-                tableOpening.tableNumber = this.tableOpeningFamily.tableNumberId;
-                tableOpening.tableCapacity = this.tableOpeningFamily.tableCapacity;
-              }
+              tableOpening.tableNumber = this.tableOpeningFamily.tableNumberId;
+              tableOpening.tableCapacity = this.tableOpeningFamily.tableCapacity;
               tableOpening.userName = this.user.name;
               tableOpening.closed = false;
               tableOpening.openedAt = createdAt;
@@ -267,8 +263,8 @@ export class LandingPage {
               tableOpening.totalToPay = 0;
               this.generalProvider.getServerTime().then(time => {
                 this.generalProvider.getServerIncremental().then(incremental => {
-                  this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental,table,this.tableOpeningFamily).then(suc => {
-                  }, err => {
+                  this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental, table, this.tableOpeningFamily).then(suc => {
+                  },err => {
                     Swal({
                       type: 'warning',
                       title: 'Error',
@@ -278,6 +274,9 @@ export class LandingPage {
                   })
                 });
               });
+            } else {
+              this.navCtrl.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
+            }
           } else if (store.distanceFromUser >= 4) {
             Swal({
               type: 'warning',
