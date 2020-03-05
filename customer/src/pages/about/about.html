@@ -5,14 +5,55 @@
 </ion-header>
 
 <ion-content>
-  <ion-slides *ngIf="store.photos" autoplay=3000 pager="true" loop="true">
-    <ion-slide *ngFor="let photo of store.photos">
-      <img (click)="openPhotosModal()" src="{{ photo }}">
+  <ion-slides 
+    loop="true" 
+    [autoplay]="store.photos && store.photos.length > 1 ? 3000 : false" 
+    [pager]="store.photos && store.photos.length > 1"
+    >
+    <ion-slide *ngFor="let photo of store.photos" [ngStyle]="{'background-image': 'url(' + photo + ')'}">
+      <!-- <img (click)="openPhotosModal()" src="{{ photo }}"> -->
+      <ion-row class="slide-header">
+        <ion-col><h1>{{ store.name}}</h1></ion-col>
+        <ion-col class="unset-grow">
+          <img (click)="openPhotosModal()" src="../assets/icon/open_img_icon.svg">
+        </ion-col>
+      </ion-row>
+      <ion-row class="slide-main">
+        <ion-col>
+          <ion-icon name="ios-heart-outline" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
+          <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
+        </ion-col>
+      </ion-row>
+      <ion-row class="slide-footer">
+        <ion-col>
+          <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
+          <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen" class="info-badge" color="danger">
+            sin disponibilidad
+          </ion-badge>
+        </ion-col>
+      </ion-row> 
+    </ion-slide>
+
+    <ion-slide *ngIf="!store.photos" class="no-photos">
+      <ion-row class="slide-header">
+        <ion-col><h1>{{ store.name}}</h1></ion-col>
+      </ion-row>
+      <ion-row class="slide-main">
+        <ion-col>
+          <ion-icon name="ios-heart-outline" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
+          <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
+        </ion-col>
+      </ion-row>
+      <ion-row class="slide-footer">
+        <ion-col>
+          <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
+          <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen" class="info-badge" color="danger">
+            sin disponibilidad
+          </ion-badge>
+        </ion-col>
+      </ion-row> 
     </ion-slide>
   </ion-slides>
-  <ion-row *ngIf="!store.photos">
-    <ion-col no-padding text-center><img src="../assets/img/no_gallery_img.svg"></ion-col>
-  </ion-row>
 
   <ion-segment [(ngModel)]="infoFilter" (click)="showSegment()" color="primary">
     <ion-segment-button value="info">
@@ -23,12 +64,7 @@
     </ion-segment-button>
   </ion-segment>
 
-  <ion-grid>
-    <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">CERRADO</ion-badge>
-    <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen" class="info-badge" color="danger">
-      SIN DISPONIBILIDAD
-    </ion-badge>
-
+  <ion-grid>    
     <div *ngIf="infoFilter == 'info'" class="info-container">
       <ion-row *ngFor="let promotions of store.promotions">
         <ion-col *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo">
@@ -39,13 +75,13 @@
         </ion-col>
       </ion-row>
 
-      <ion-row>
+      <!-- <ion-row>
         <ion-col class="store-name">{{ store.name}}</ion-col>
         <ion-col class="unset-grow">
           <ion-icon name="ios-heart-outline" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
           <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
         </ion-col>
-      </ion-row>
+      </ion-row> -->
       <div class="store-info">
         <!-- TITLE ROW -->
         <ion-row>
@@ -300,8 +336,8 @@
         <div *ngIf="navigation==2 && isTakeAwayOpen">
           <ion-card *ngFor="let item of category.items">
             <ion-item (click)="viewItem(item)">
-              <ion-thumbnail item-start>
-                <img src="{{ item.thumbnail ? item.thumbnail : './assets/img/ionic.png' }}">
+              <ion-thumbnail no-margin item-start *ngIf="item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg'">
+                <img src="{{ item.thumbnail }}">
               </ion-thumbnail>
               <ion-label>   
                 <ion-row class="store-title-container">
