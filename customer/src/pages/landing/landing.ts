@@ -1,6 +1,6 @@
 import { HomePage } from './../home/home';
 import { Component } from '@angular/core';
-import { NavController, Events, AlertController, MenuController, Platform } from 'ionic-angular';
+import { NavController, Events, AlertController, MenuController, Platform, LoadingController, Loading } from 'ionic-angular';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -29,13 +29,14 @@ export class LandingPage {
   blockBook: boolean;
   barcodeData: any;
   menuOpened: boolean = false;
+  loading: Loading;
 
 
   constructor(public navCtrl: NavController, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, public storeProvider: StoreProvider,
     public commonCodeProvider: CommonCodeProvider, public barcodeScanner: BarcodeScanner, public alertCtrl: AlertController,
     public bookingProvider: BookingProvider, private geolocation: Geolocation, public menuCtrl: MenuController,
-    public platform: Platform, private generalProvider: GeneralProvider) {
+    public platform: Platform, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider) {
 
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
@@ -123,6 +124,7 @@ export class LandingPage {
           this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
         }
         if (table.isBusy && this.tableOpeningFamily == null) {
+          this.hideLoader();
           Swal({
             type: 'warning',
             title: 'Mesa Abierta',
@@ -135,6 +137,7 @@ export class LandingPage {
           });
         }
       } else {
+        this.hideLoader();
         Swal({
           type: 'warning',
           title: 'Código Inválido',
@@ -169,6 +172,7 @@ export class LandingPage {
       }
       this.barcodeScanner.scan().then(barcodeData => {
         if (barcodeData.text) {
+          this.showOpenLoader();
           this.tableProvider.getTableByQRCode(barcodeData.text);
         } else {
           Swal({
@@ -218,6 +222,7 @@ export class LandingPage {
               }
               else {
                 if (!this.clickedInputCode) {
+                  this.showOpenLoader();
                   this.clickedInputCode = true;
                   this.tableProvider.getTableByShortCode(data.Codigo);
                   this.clickedScanCode = false;
@@ -237,6 +242,16 @@ export class LandingPage {
     });
   }
 
+  hideLoader() {
+    if (this.loading) { this.loading.dismiss(); }
+  }
+  showOpenLoader() {
+    this.loading = this.loadingCtrl.create({
+      content: 'Procesando codigo ...'
+    });
+    this.loading.present();
+  }
+
 
   openTable(table, time) {
     let store: any;
@@ -247,7 +262,6 @@ export class LandingPage {
           this.user.long = resp.coords.longitude;
           store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
           if (store.distanceFromUser <= 4) {
-            if (this.tableOpeningFamily != null) {
               let now = moment(time, 'YYYY-MM-DD HH:mm');
               let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
               let tableOpening = new TableOpening();
@@ -268,7 +282,9 @@ export class LandingPage {
               this.generalProvider.getServerTime().then(time => {
                 this.generalProvider.getServerIncremental().then(incremental => {
                   this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental,table,this.tableOpeningFamily).then(suc => {
+                    this.hideLoader();
                   }, err => {
+                    this.hideLoader();
                     Swal({
                       type: 'warning',
                       title: 'Error',
@@ -278,8 +294,8 @@ export class LandingPage {
                   })
                 });
               });
-            }
           } else if (store.distanceFromUser >= 4) {
+            this.hideLoader();
             Swal({
               type: 'warning',
               title: '¿Fuera del Restaurante?',
@@ -289,6 +305,7 @@ export class LandingPage {
           }
         });
       } else {
+        this.hideLoader();
         Swal({
           type: 'warning',
           title: '¡El resto esta cerrado o por cerrar!',

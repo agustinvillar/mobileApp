@@ -213,6 +213,12 @@ export class HomePage {
   hideLoader() {
     if (this.loading) { this.loading.dismiss(); }
   }
+  showOpenLoader() {
+    this.loading = this.loadingCtrl.create({
+      content: 'Procesando codigo ...'
+    });
+    this.loading.present();
+  }
 
   applyNavigation() {
     switch (this.userProvider.getNavigation()) {
@@ -275,7 +281,9 @@ export class HomePage {
           this.generalProvider.getServerTime().then(time => {
             this.generalProvider.getServerIncremental().then(incremental => {
               this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental,table,this.tableOpeningFamily).then(suc => {
+                this.hideLoader();
               }, err => {
+                this.hideLoader();
                 Swal({
                   type: 'warning',
                   title: 'Error',
@@ -286,6 +294,7 @@ export class HomePage {
             });
           });
         } else if (store.distanceFromUser >= 4) {
+          this.hideLoader();
           Swal({
             type: 'warning',
             title: '¿Fuera del Restaurante?',
@@ -294,6 +303,7 @@ export class HomePage {
           });
         }
       } else {
+        this.hideLoader();
         Swal({
           type: 'warning',
           title: '¡El resto esta cerrado o por cerrar!',
@@ -1020,6 +1030,7 @@ export class HomePage {
 
   scanCode() {
     this.events.subscribe('foundTableToOpenQR', (table) => {
+     
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
         if (this.tableOpeningFamily) {
@@ -1027,6 +1038,7 @@ export class HomePage {
           this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
         }
         if (table.isBusy && this.tableOpeningFamily == null) {
+          this.hideLoader();
           Swal({
             type: 'warning',
             title: 'Mesa Abierta',
@@ -1039,6 +1051,7 @@ export class HomePage {
           });
         }
       } else {
+        this.hideLoader();
         Swal({
           type: 'warning',
           title: 'Código Inválido',
@@ -1082,6 +1095,7 @@ export class HomePage {
       modal.onDidDismiss((data: any) => {
         this.barcodeData = data.barcodeData;
         if (this.barcodeData.text) {
+          this.showOpenLoader();
           this.tableProvider.getTableByQRCode(this.barcodeData.text);
         }
         if (this.barcodeData.text == "") {
@@ -1120,6 +1134,7 @@ export class HomePage {
             text: 'Ingresar',
             handler: data => {
               if (!this.clickedInputCode) {
+                this.showOpenLoader();
                 this.clickedInputCode = true;
                 this.tableProvider.getTableByShortCode(data.Codigo);
                 this.clickedScanCode = false;
