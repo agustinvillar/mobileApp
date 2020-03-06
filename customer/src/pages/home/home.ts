@@ -1157,8 +1157,7 @@ export class HomePage {
 
   getIfDayClosed(){
     let today = moment(moment.now());
-    let todayday = this.commonCodeProvider.getDayOfWeek(today.day());
-    return todayday;
+    return this.commonCodeProvider.getDayOfWeek(today.day())
   }
 
   getTimeinHours() {
