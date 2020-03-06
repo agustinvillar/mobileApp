@@ -281,7 +281,9 @@ export class HomePage {
           this.generalProvider.getServerTime().then(time => {
             this.generalProvider.getServerIncremental().then(incremental => {
               this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental,table,this.tableOpeningFamily).then(suc => {
+                this.hideLoader();
               }, err => {
+                this.hideLoader();
                 Swal({
                   type: 'warning',
                   title: 'Error',
@@ -292,6 +294,7 @@ export class HomePage {
             });
           });
         } else if (store.distanceFromUser >= 4) {
+          this.hideLoader();
           Swal({
             type: 'warning',
             title: '¿Fuera del Restaurante?',
@@ -300,6 +303,7 @@ export class HomePage {
           });
         }
       } else {
+        this.hideLoader();
         Swal({
           type: 'warning',
           title: '¡El resto esta cerrado o por cerrar!',
@@ -1026,7 +1030,7 @@ export class HomePage {
 
   scanCode() {
     this.events.subscribe('foundTableToOpenQR', (table) => {
-      this.hideLoader();
+     
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
         if (this.tableOpeningFamily) {
@@ -1034,6 +1038,7 @@ export class HomePage {
           this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
         }
         if (table.isBusy && this.tableOpeningFamily == null) {
+          this.hideLoader();
           Swal({
             type: 'warning',
             title: 'Mesa Abierta',
@@ -1046,6 +1051,7 @@ export class HomePage {
           });
         }
       } else {
+        this.hideLoader();
         Swal({
           type: 'warning',
           title: 'Código Inválido',
