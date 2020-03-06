@@ -252,7 +252,9 @@ export class HomePage {
   openTable(table:Table, time) {
     let subs = this.storeProvider.get(table.storeId).subscribe(store => {
       subs.unsubscribe();
+      debugger;
       if (this.getIfOpen(store)) {
+        debugger;
         store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
         if (store.distanceFromUser <= 4) {
           let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -263,6 +265,7 @@ export class HomePage {
           tableOpening.bookingId = '';
           tableOpening.tableNumber = table.numberId;
           tableOpening.tableCapacity = table.capacity;
+          debugger;
           if (this.tableOpeningFamily != null) {
             tableOpening.tableNumber = this.tableOpeningFamily.tableNumberId;
             tableOpening.tableCapacity = this.tableOpeningFamily.tableCapacity;
@@ -1020,8 +1023,10 @@ export class HomePage {
 
   scanCode() {
     this.events.subscribe('foundTableToOpenQR', (table) => {
+      debugger;
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+        debugger;
         if (this.tableOpeningFamily) {
           this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
           this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
@@ -1035,6 +1040,7 @@ export class HomePage {
           });
         } else {
           this.generalProvider.getServerTime().then(time => {
+            debugger;
             this.openTable(table, time);
           });
         }

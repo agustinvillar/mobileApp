@@ -116,6 +116,7 @@ export class LandingPage {
   }
   scanCode() {
     this.events.subscribe('foundTableToOpenQR', (table) => {
+      debugger;
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
         if (this.tableOpeningFamily) {
@@ -131,6 +132,7 @@ export class LandingPage {
           });
         } else {
           this.generalProvider.getServerTime().then(time => {
+            debugger;
             this.openTable(table, time);
           });
         }
