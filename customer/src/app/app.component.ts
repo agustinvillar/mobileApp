@@ -439,7 +439,6 @@ export class MyApp {
     }
   }
   checkTableOpeningFamily() {
-    debugger;
     if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
       this.tableProvider.getTableFamilyFromId(this.user.currentFamilyOpened).take(1).subscribe(tf => {
         if(tf){
@@ -461,7 +460,6 @@ export class MyApp {
     }
     this.events.unsubscribe('FoundTableFamily');
     this.events.subscribe('FoundTableFamily', (tableFamily) => {
-      debugger;
       this.user.currentFamilyOpened = tableFamily.id;
       this.userProvider.updateTableOpened(this.user);
       this.setTableFamilyAndRedirect(tableFamily);
@@ -469,17 +467,14 @@ export class MyApp {
   }
 
   setTableFamilyAndRedirect(tableFamily) {
-    debugger;
     if (tableFamily && tableFamily != null) {
       this.tableOpeningFamily = tableFamily;
       if (!this.tableOpeningFamily.closed) {
         let openedTable = this.tableProvider.getCurrentTableOpening();
         if (openedTable != undefined && openedTable != null) {
           let sub = this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
-            debugger;
             if (tf.closed || openedTable.closed) {
               let subs = this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe(st => {
-                debugger;
                 sub.unsubscribe();
                 subs.unsubscribe();
                 let store = st;

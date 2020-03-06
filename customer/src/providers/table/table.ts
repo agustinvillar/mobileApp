@@ -272,7 +272,6 @@ export class TableProvider {
   
   registerTableOpeningAndFamily(tableOpening, store, time, incremental, table, tableOpeningFamily, bookId?) {
     let batch = firebase.firestore().batch();
-    debugger;
     batch = this.registerTableOpening(tableOpening, batch);
     if(bookId){
      batch = this.registerTableOpeningFamily(store, tableOpening, tableOpeningFamily, time, incremental, batch, table, bookId);
@@ -284,9 +283,7 @@ export class TableProvider {
       ignoreBusy = true;
     }
     return this.openTableTrasaction(store, tableOpening.tableNumber, false, incremental, ignoreBusy).then(t => {
-      debugger;
       return batch.commit().then(suc => {
-        debugger;
         this.setCurrentTableOpening(tableOpening);
         this.events.publish('FoundTableFamily', this.currentTableFamily);
       }, err => {

@@ -1,6 +1,6 @@
 import { HomePage } from './../home/home';
 import { Component } from '@angular/core';
-import { NavController, Events, AlertController, MenuController, Platform } from 'ionic-angular';
+import { NavController, Events, AlertController, MenuController, Platform, LoadingController, Loading } from 'ionic-angular';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -29,13 +29,14 @@ export class LandingPage {
   blockBook: boolean;
   barcodeData: any;
   menuOpened: boolean = false;
+  loading: Loading;
 
 
   constructor(public navCtrl: NavController, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, public storeProvider: StoreProvider,
     public commonCodeProvider: CommonCodeProvider, public barcodeScanner: BarcodeScanner, public alertCtrl: AlertController,
     public bookingProvider: BookingProvider, private geolocation: Geolocation, public menuCtrl: MenuController,
-    public platform: Platform, private generalProvider: GeneralProvider) {
+    public platform: Platform, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider) {
 
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
@@ -116,7 +117,7 @@ export class LandingPage {
   }
   scanCode() {
     this.events.subscribe('foundTableToOpenQR', (table) => {
-      debugger;
+      this.hideLoader();
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
         if (this.tableOpeningFamily) {
@@ -132,7 +133,6 @@ export class LandingPage {
           });
         } else {
           this.generalProvider.getServerTime().then(time => {
-            debugger;
             this.openTable(table, time);
           });
         }
@@ -171,6 +171,7 @@ export class LandingPage {
       }
       this.barcodeScanner.scan().then(barcodeData => {
         if (barcodeData.text) {
+          this.showOpenLoader();
           this.tableProvider.getTableByQRCode(barcodeData.text);
         } else {
           Swal({
@@ -220,6 +221,7 @@ export class LandingPage {
               }
               else {
                 if (!this.clickedInputCode) {
+                  this.showOpenLoader();
                   this.clickedInputCode = true;
                   this.tableProvider.getTableByShortCode(data.Codigo);
                   this.clickedScanCode = false;
@@ -237,6 +239,16 @@ export class LandingPage {
         return;
       });
     });
+  }
+
+  hideLoader() {
+    if (this.loading) { this.loading.dismiss(); }
+  }
+  showOpenLoader() {
+    this.loading = this.loadingCtrl.create({
+      content: 'Procesando codigo ...'
+    });
+    this.loading.present();
   }
 
 
