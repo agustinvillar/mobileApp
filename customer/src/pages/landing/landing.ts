@@ -249,7 +249,6 @@ export class LandingPage {
           this.user.long = resp.coords.longitude;
           store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
           if (store.distanceFromUser <= 4) {
-            if (this.tableOpeningFamily != null) {
               let now = moment(time, 'YYYY-MM-DD HH:mm');
               let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
               let tableOpening = new TableOpening();
@@ -280,7 +279,6 @@ export class LandingPage {
                   })
                 });
               });
-            }
           } else if (store.distanceFromUser >= 4) {
             Swal({
               type: 'warning',
