@@ -441,13 +441,19 @@ export class MyApp {
   checkTableOpeningFamily() {
     if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
       this.tableProvider.getTableFamilyFromId(this.user.currentFamilyOpened).take(1).subscribe(tf => {
-        this.tableProvider.setCurrentTableOpeningFamily(tf);
-        this.tableProvider.getThisUsersTableOpeningInFamily();
-        this.tableProvider.setId(this.user.currentFamilyOpened);
-        this.events.unsubscribe('FoundCurrentTableOpening');
-        this.events.subscribe('FoundCurrentTableOpening', () => {
-          this.setTableFamilyAndRedirect(tf);
-        });
+        if(tf){
+          this.tableProvider.setCurrentTableOpeningFamily(tf);
+          this.tableProvider.getThisUsersTableOpeningInFamily().then(res=>{
+            if(res){
+              this.tableProvider.setId(this.user.currentFamilyOpened);
+              this.setTableFamilyAndRedirect(tf);
+            }else{
+              this.nav.setRoot(LandingPage);
+            }
+          });
+        }else{
+          this.nav.setRoot(LandingPage);
+        }
       });
     } else {
       this.nav.setRoot(LandingPage);
@@ -478,6 +484,8 @@ export class MyApp {
             }
           });
           this.nav.push(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
+        }else{
+          this.nav.setRoot(LandingPage);
         }
       } else {
         this.nav.setRoot(LandingPage);
