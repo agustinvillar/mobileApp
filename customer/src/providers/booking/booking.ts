@@ -8,6 +8,7 @@ import moment from 'moment';
 import firebase from 'firebase';
 import { Table } from '../../models/table';
 import * as Enums from '../enums';
+import { DEFAULT_STORE_LOGO } from '../constants';
 
 /*
  Generated class for the OrderProvider provider.
@@ -100,6 +101,9 @@ export class BookingProvider {
       tableNumber = this.tableBook.numberId;
       tableCapacity = this.tableBook.capacity;
     }
+    if(!store.logoImage){
+      store.logoImage = DEFAULT_STORE_LOGO;
+    }
     return this.afs.collection<Bookings>('bookings').add({
       userId: this.userId,
       bookingDate: bookingDateHour,
@@ -135,12 +139,6 @@ export class BookingProvider {
     let booking = await this.afs.collection("bookings")
       .doc(bookingRef).ref.get()
     return booking.data();
-  }
-
-  async getBookingNumber(bookingRef: string) {
-    let booking = await this.afs.collection("bookings")
-      .doc(bookingRef).ref.get()
-    return booking.get("bookingNumber");
   }
 
   async addOrderToBooking(stores: Array<CartStore>, bookingRef: string) {
@@ -205,6 +203,13 @@ export class BookingProvider {
   }
   update(booking: Bookings) {
     return this.afs.doc<Bookings>('bookings/' + booking.id).update(booking);
+  }
+
+  updateStayConfirmed(bookingId: string) {
+    return this.afs.doc<Bookings>('bookings/' + bookingId).update({
+      bookingState:Enums.bookingStatus.asistida,
+      stayConfirmed:true
+    });
   }
 
   returnArrayPos(hourStart, minuteStart, hourEnd, minuteEnd) {

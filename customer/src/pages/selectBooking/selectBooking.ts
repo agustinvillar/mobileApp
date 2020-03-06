@@ -18,6 +18,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { AdministratebookPage } from '../administratebook/administratebook';
+import * as Enums from '../../providers/enums';
 
 
 /*
@@ -158,7 +159,7 @@ export class SelectBookingPage {
     this.loader.present();
     if (this.bookings != null) {
       this.bookings = this.bookings.filter((book) => {
-        return book.bookingState != "eliminada";
+        return book.bookingState != Enums.bookingStatus.Eliminada;
       });
     }
     this.loader.dismiss();
@@ -180,15 +181,13 @@ export class SelectBookingPage {
     let btn = document.getElementById("btnConfirmStay");
     btn.addEventListener("click", (e: Event) => {
       Swal.close();
-      booking.stayConfirmed = true;
-      this.bookingsProvider.update(booking);
+      this.bookingsProvider.updateStayConfirmed(booking.id);
     });
     let btn2 = document.getElementById("btnConfirmTableOpening");
     btn2.addEventListener("click", (e: Event) => {
       Swal.close();
       this.nav.push(AdministratebookPage, { Store: store, Booking: booking });
     });
-
   }
   openTable(store, book) {
     this.loader = this.loadingCtrl.create({

@@ -305,6 +305,9 @@ export class AboutPage {
   }
 
   bookmark() {
+    if(!this.user.favorites){
+      this.user.favorites = [];
+    }
     if (this.store.isFav) {
       //remove
       let newFav = this.user.favorites.filter(e => e !== this.store.id);

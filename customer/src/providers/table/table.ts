@@ -18,6 +18,7 @@ import { GeneralProvider } from '../API/general/general';
 import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
 import { LogProvider } from '../log/log';
 import { ErrorLog } from '../../models/ErrorLog';
+import * as Enums from '../../providers/enums';
 
 @Injectable()
 export class TableProvider {
@@ -262,11 +263,15 @@ export class TableProvider {
   istHost() {
     return this.currentTableFamily.hostUserId == this.userId;
   }
-
-  registerTableOpeningAndFamily(tableOpening, store, time, incremental, table, tableOpeningFamily) {
+  
+  registerTableOpeningAndFamily(tableOpening, store, time, incremental, table, tableOpeningFamily, bookId?) {
     let batch = firebase.firestore().batch();
     batch = this.registerTableOpening(tableOpening, batch);
-    batch = this.registerTableOpeningFamily(store, tableOpening, tableOpeningFamily, time, incremental, batch, table);
+    if(bookId){
+     batch = this.registerTableOpeningFamily(store, tableOpening, tableOpeningFamily, time, incremental, batch, table, bookId);
+    }else{
+      batch = this.registerTableOpeningFamily(store, tableOpening, tableOpeningFamily, time, incremental, batch, table);
+    }
     let ignoreBusy = false;
     if(tableOpeningFamily){
       ignoreBusy = true;
@@ -296,7 +301,7 @@ export class TableProvider {
   }
 
   registerTableOpeningFamily(store: Store, tableOpening: TableOpening,
-    tableOpeningFamily: TableOpeningFamily, time, incremental, batch, table) {
+    tableOpeningFamily: TableOpeningFamily, time, incremental, batch,table,bookId?) {
     tableOpening.totalToPay = 0;
     let data;
     this.storeProvider.currentStore = store;
@@ -324,7 +329,6 @@ export class TableProvider {
         message: mom.format('HH:mm') + ' ' + name + ' se ha unido a la mesa!',
         type: "newUser"
       });
-
       let docRef = this.afs.collection('tableOpeningFamily').doc(tableOpeningFamily.id);
 
       tableOpeningFamily.updatedAt = incremental;
@@ -355,6 +359,13 @@ export class TableProvider {
       this.setCurrentTableOpeningFamily(tableOpeningFamily);
       let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
       this.setId(docRef.id);
+      if(bookId){
+          let bookDocRef =  this.afs.collection('bookings').doc(bookId);
+          batch.update(bookDocRef.ref, {
+            bookingState:Enums.bookingStatus.asistida,
+            tableOpened:tableOpeningFamily.id
+          });
+        }
       return batch.set(docRef, data2);
     }
   }

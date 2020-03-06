@@ -6,6 +6,7 @@ import { FormBuilder, Validators, FormControl, FormGroup, AbstractControl } from
 import { LoginWithMailPage } from '../loginWithMail/loginWithMail';
 import { AngularFireAuth } from 'angularfire2/auth';
 import swal from 'sweetalert2';
+import { passRegex, emailPattern, phonePattern, namePattern } from '../../providers/constants';
 
 /*
  Generated class for the LoginPage page.
@@ -29,13 +30,10 @@ export class RegisterPage {
               public loadingProvider: LoadingProvider, public formBuilder : FormBuilder,
               public afAuth: AngularFireAuth) {
               
-                let emailPattern : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-                let namePattern : RegExp = /^(([a-zA-Z]+)([ ]+)?)+$/;
-                let phonePattern : RegExp = /^[0-9]+$/;
 
                 this.registerForm = formBuilder.group({
                   'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
-                  'password' :  new FormControl('', Validators.required),
+                  'password' :  new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]) ),
                   'confirmPassword' : new FormControl('', Validators.required),
                   'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
                   'phone' :  new FormControl('',Validators.compose([Validators.required, Validators.pattern(phonePattern)]))
@@ -72,6 +70,15 @@ export class RegisterPage {
     }
     else if(!controls.email.valid){
       throw "El correo electrónico no es válido";
+    }
+    else if(!controls.password.valid){
+      if(controls.password.errors.pattern)
+      throw "La contraseña debe tener un largo de 6 a 18 caracteres, al menos una mayúscula y una minúscula";
+      if(controls.password.errors.required)
+      throw "Ingrese una contraseña";
+    }
+    else if(!controls.confirmPassword.valid){
+      throw 'Ingrese su constraseña nuevamente';
     }
   }
 
