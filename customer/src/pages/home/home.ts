@@ -249,42 +249,42 @@ export class HomePage {
     menu.swipeEnable(true);
   }
   
-  openTable(table, time) {
+  openTable(table:Table, time) {
     let subs = this.storeProvider.get(table.storeId).subscribe(store => {
       subs.unsubscribe();
       if (this.getIfOpen(store)) {
         store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
         if (store.distanceFromUser <= 4) {
+          let now = moment(time, 'YYYY-MM-DD HH:mm');
+          let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+          let tableOpening = new TableOpening();
+          tableOpening.userId = this.tableProvider.getUserId();
+          tableOpening.storeId = store.id;
+          tableOpening.bookingId = '';
+          tableOpening.tableNumber = table.numberId;
+          tableOpening.tableCapacity = table.capacity;
           if (this.tableOpeningFamily != null) {
-            let now = moment(time, 'YYYY-MM-DD HH:mm');
-            let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-            let tableOpening = new TableOpening();
-            tableOpening.userId = this.tableProvider.getUserId();
-            tableOpening.storeId = store.id;
-            tableOpening.bookingId = '';
             tableOpening.tableNumber = this.tableOpeningFamily.tableNumberId;
             tableOpening.tableCapacity = this.tableOpeningFamily.tableCapacity;
-            tableOpening.userName = this.user.name;
-            tableOpening.closed = false;
-            tableOpening.openedAt = createdAt;
-            tableOpening.orders = [];
-            tableOpening.totalToPay = 0;
-            this.generalProvider.getServerTime().then(time => {
-              this.generalProvider.getServerIncremental().then(incremental => {
-                this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental,table,this.tableOpeningFamily).then(suc => {
-                }, err => {
-                  Swal({
-                    type: 'warning',
-                    title: 'Error',
-                    text: 'No se ha podido abrir la mesa',
-                    showConfirmButton: true,
-                  });
-                })
-              });
-            });
-          } else {
-            this.nav.push(TableOpeningPage, { store: store, isTakeAway: false, table: table });
           }
+          tableOpening.userName = this.user.name;
+          tableOpening.closed = false;
+          tableOpening.openedAt = createdAt;
+          tableOpening.orders = [];
+          tableOpening.totalToPay = 0;
+          this.generalProvider.getServerTime().then(time => {
+            this.generalProvider.getServerIncremental().then(incremental => {
+              this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental,table,this.tableOpeningFamily).then(suc => {
+              }, err => {
+                Swal({
+                  type: 'warning',
+                  title: 'Error',
+                  text: 'No se ha podido abrir la mesa',
+                  showConfirmButton: true,
+                });
+              })
+            });
+          });
         } else if (store.distanceFromUser >= 4) {
           Swal({
             type: 'warning',
@@ -996,7 +996,6 @@ export class HomePage {
 
 
   resetChipFilters() {
-
     this.ClosefilterButtonColor = '#ffa07a';
     this.ClosefilterButtonTextColor = '#ffffff';
     this.StarfilterButtonColor = '#ffa07a';
@@ -1017,7 +1016,6 @@ export class HomePage {
     this.AvailablefilterButtonTextColor = "#ffffff";
     this.promotionfilterButtonColor = "#ffa07a";
     this.promotionfilterButtonTextColor = "#ffffff";
-
   }
 
   scanCode() {
