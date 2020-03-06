@@ -12,20 +12,7 @@
     </span>
   </div> -->
 
-  <ion-grid> 
-    <div *ngIf="store == undefined || cart.total == 0" style="height: 100%">
-      <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
-        <div class=logo-back>
-          <img class="center" src="./assets/img/NotFoundImage.png" style="margin-bottom: -30%; margin-top: 20%;height: 180px;" width="200" height="200" alt="">
-      </div>   
-      </ion-row>
-      <ion-row justify-content-center align-items-center style="height: 50%; padding-bottom: 30%;">
-        <div class="text-1xPrimary" >
-          No tienes nada ordenado aún.
-        </div>
-      </ion-row>
-    </div>
-
+  <ion-grid>     
     <div class="info-container" *ngIf="cart.total > 0">
       <div class="cards-container">
         <div class="card" *ngFor="let store of cart.stores; let storeIndex = index"

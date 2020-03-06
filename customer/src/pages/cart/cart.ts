@@ -109,6 +109,9 @@ export class CartPage {
   // remove item from cart
   remove(restId, index) {
     this.cartProvider.removeItem(restId, index);
+    if (this.cartProvider.calculateItemsCount() == 0) {
+      this.nav.pop();
+    }
   }
 
   // click buy button
