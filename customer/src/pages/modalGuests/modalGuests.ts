@@ -16,9 +16,16 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 })
 export class ModalGuestsPage {
 tableFamily:TableOpeningFamily;
+usersInTable: number = 0;
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams) {
     this.tableFamily = this.navParams.get('tableOpeningFamily');
+    for(let top of this.tableFamily.tableOpenings){
+      if(!top.closed){
+        this.usersInTable = this.usersInTable + 1;
+      }
+    }
+
   }
 
   // dismiss modal
