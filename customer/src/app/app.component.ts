@@ -473,6 +473,7 @@ export class MyApp {
         let openedTable = this.tableProvider.getCurrentTableOpening();
         if (openedTable != undefined && openedTable != null) {
           let sub = this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
+            openedTable = this.tableProvider.getCurrentTableOpening();
             if (tf.closed || openedTable.closed) {
               let subs = this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe(st => {
                 sub.unsubscribe();
