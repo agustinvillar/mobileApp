@@ -181,15 +181,28 @@ export class CheckoutTAPage {
           });
         }
       } else {
-        Swal({
-          title: 'Horario no permitido',
-          type: 'error',
-          html: 'Horario inválido o menor al actual! El horario debe ser ' + this.store.takeAwayMargin + ' minutos después de la hora actual o ' + this.store.takeAwayBeforeClose + ' minutos antes del cierre del restaurante',
-          showCloseButton: true,
-          focusConfirm: false,
-          confirmButtonText: 'OK',
-          confirmButtonColor: '#f14c13',
-        });
+        if(this.store.takeAwayBeforeClose){
+          Swal({
+            title: 'Horario no permitido',
+            type: 'error',
+            html: 'Horario inválido o menor al actual! El horario debe ser ' + this.store.takeAwayMargin + ' minutos después de la hora actual o ' + this.store.takeAwayBeforeClose + ' minutos antes del cierre del restaurante',
+            showCloseButton: true,
+            focusConfirm: false,
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#f14c13',
+          });
+        }
+        else{
+          Swal({
+            title: 'Horario no permitido',
+            type: 'error',
+            html: 'Horario inválido o menor al actual! El horario debe ser ' + this.store.takeAwayMargin + ' minutos después de la hora actual.',
+            showCloseButton: true,
+            focusConfirm: false,
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#f14c13',
+          });
+        }
       }
       this.loading.dismiss();
     });
