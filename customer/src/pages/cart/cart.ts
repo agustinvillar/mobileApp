@@ -1,7 +1,5 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, MenuController, Platform, Loading, LoadingController } from 'ionic-angular';
-import { CheckoutPage } from "../checkout/checkout";
-import { CheckoutTAPage } from "../checkoutTA/checkoutTA";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { TableOpening } from "../../models/tableOpening";
@@ -259,7 +257,6 @@ export class CartPage {
       takeAwayOpening.storeId = this.store.id;
       takeAwayOpening.userName = this.user.name;
       takeAwayOpening.observations = this.guestComment;
-      // takeAwayOpening.takeAwayHour = this.orderHour;
       takeAwayOpening.extras = [];
       for (let extra of this.extrasSeleccionados) {
         takeAwayOpening.extras.push(extra);
@@ -274,7 +271,6 @@ export class CartPage {
           cart: this.cart,
           isBooking: this.isBooking,
           bookingRef: this.bookingRef,
-          // orderDate: this.orderDate,
           guestComment : this.guestComment
         });
       } else {
@@ -284,6 +280,7 @@ export class CartPage {
           takeAwayOpening: this.takeAwayOpening,
           cart: this.cart,
           bookingRef: this.bookingRef,
+          guestComment : this.guestComment
         });
       }      
       this.loader.dismiss();

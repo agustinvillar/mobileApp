@@ -1,7 +1,11 @@
 page-payTACheckout {
   .text-input {
+    opacity: 1 !important;
     width: 100%;
     margin: 0.4rem 0;
+  }
+  .text-error {
+    color: color($colors, danger);
   }
   .link {
     font-size: 1.6rem;

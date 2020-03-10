@@ -15,10 +15,28 @@
           <ion-input 
             type="text" 
             placeholder="retirar pedido a las 13:30hs" 
-            value="{{takeAwayOpening.takeAwayHour}}" 
-            text-center>
+            value="{{ orderHour }}"
+            (click)="picker.open()"
+            disabled
+            text-center
+            >
           </ion-input>
+          <!-- value="{{takeAwayOpening.takeAwayHour}}"  -->
+
+          <ion-datetime           
+            displayFormat="HH:mm"
+            doneText = "aceptar" 
+            cancelText = "cancelar" 
+            [(ngModel)]="orderHour"
+            (ionChange)="checkTime()" 
+            #picker
+            required
+            hidden>
+          </ion-datetime>
         </ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col class="text-error">{{ errorText }}</ion-col>
       </ion-row>
     </div>
 
