@@ -1030,7 +1030,6 @@ export class HomePage {
 
   scanCode() {
     this.events.subscribe('foundTableToOpenQR', (table) => {
-     
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
         if (this.tableOpeningFamily) {

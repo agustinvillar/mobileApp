@@ -1,6 +1,5 @@
-import { Variation } from "./variation";
 import { ItemReview } from "./item-review";
-import { Size } from "./size";
+import { DishOption } from "./dishOption";
 
 export class CartItem {
   id?: string;
@@ -8,8 +7,7 @@ export class CartItem {
   price: number;
   quantity: number;
   thumbnail: string;
-  variations: Array<Variation>;
-  size: Size;
+  options: Array<DishOption>;
   subTotal: number;
   review?: ItemReview;
 
