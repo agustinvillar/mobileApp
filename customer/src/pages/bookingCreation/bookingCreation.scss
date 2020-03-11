@@ -2,20 +2,25 @@ page-bookingCreation {
   .store-name {
     align-self: center;
     font-family: Isidora;
-    font-size: 2rem;
+    font-size: 2.6rem;
     font-weight: 600;
   }
   .icon-col { 
     flex-grow: unset;
     white-space: nowrap;
     font-weight: 600;
-    font-size: 1.2rem;
+    font-size: 1.6rem;
+  }
+  .text-input {
+    font-weight: 600;
+  }
+  .multi-picker-text {
+    font-weight: 600;
   }
   
   .store-info {
     flex: 1;
     font-size: 1.2rem;
-    margin-bottom: 2rem;
 
     .img-col {
       flex-grow: unset;
@@ -35,6 +40,15 @@ page-bookingCreation {
     flex: 1;
     input[type="text"]:disabled {
       opacity: inherit;
+    }
+  }
+
+  .booking-hours {
+    .button {
+      font-family: Poppins;
+      border: 1px solid color($colors, primary);
+      // box-sizing: border-box;
+      border-radius: 6px;
     }
   }
 }
