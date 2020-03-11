@@ -16,18 +16,16 @@ import { UserProvider } from '../../providers/user/user';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import * as Enums from '../../providers/enums';
 import { Subscription } from 'rxjs';
+import { HoursModalPage } from '../hoursModal/hoursModal';
 
 
 @Component({
   selector: 'page-bookingCreation',
   templateUrl: 'bookingCreation.html'
 })
-export class BookingCreationPage {
 
+export class BookingCreationPage {
   bookingHours: any;
-  tableNumber: any;  
-  bookingNumber: any;
-  bookingListFlag: boolean;
   myDate: any;
   nextMonth: string;
   store: any;
@@ -35,20 +33,13 @@ export class BookingCreationPage {
   selectedDate: any;
   _daysConfig: DayConfig[];
   displayedDate: any;
-  selectedTime: any;
-  selectedCustomers: any;
-  bookingObservations: string = "";
   openedHours: number[];
   selectedHour: string;
   hourText: string = "Seleccione un día para ver horarios";
-  selectedHourColor: string = '#ffffff';
-  selectedHourText: string = '#ff8000';
-  type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
   date: string;
   openText: string;
   testingEnvironment: boolean;
   subscription:Subscription;
-  showMore: boolean = false;
 
   customerNumber: number = 2;
   MAX_CUSTOMERS: number = 10;
@@ -74,7 +65,6 @@ export class BookingCreationPage {
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
     this.selectedDate = null;
-    this.bookingListFlag = false;
     this.initAvailableCustomers();
     /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
         this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
@@ -132,8 +122,20 @@ export class BookingCreationPage {
 
   showHours() {
     if (this.displayedDate) {
-      this.bookingListFlag = !this.bookingListFlag;
-    }
+      const hoursModal = this.modalCtrl.create(
+        HoursModalPage, 
+        {
+          hours: this.bookingHours,
+          selectedHour: this.selectedHour
+        }
+      );
+      hoursModal.present();
+
+      hoursModal.onDidDismiss((selectedHour: string) => {
+        console.log('selectedHour', selectedHour)
+        this.selectedHour = selectedHour;
+      });
+    };
   }
 
   openCalendar() {
@@ -141,7 +143,8 @@ export class BookingCreationPage {
       content: 'Cargando...'
     });
     loading.present();
-
+    
+    this.selectedHour = '';
     this.calculateOpenDays(this.store).then(res => {
       this.platform.registerBackButtonAction(() => {
         myCalendar.dismiss();
@@ -174,7 +177,6 @@ export class BookingCreationPage {
         } else {
           this.selectedDate = null;
           this.displayedDate = "";
-          this.bookingListFlag = false;
           this.hourText = "Seleccione un día para ver horarios";
         }
 
@@ -270,7 +272,6 @@ export class BookingCreationPage {
     this.bookingHours = [];    
     let momentEnd;
     if (this.selectedDate == null) {
-      this.bookingListFlag = false;
       this.hourText = "Seleccione un día para ver horarios";
     } else {
       let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
@@ -295,11 +296,9 @@ export class BookingCreationPage {
             }
           }
         }
-        // this.bookingListFlag = true;
       }
     }
     if (this.bookingHours.length == 0) {
-      this.bookingListFlag = false;
       this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
     }
   }
@@ -321,7 +320,7 @@ export class BookingCreationPage {
       })
       return alert.present();
     }
-    if(this.selectedHour == null){
+    if(this.selectedHour == null || this.selectedHour == ''){
       this.platform.registerBackButtonAction(() => {
         alert.dismiss();
       })
@@ -345,18 +344,8 @@ export class BookingCreationPage {
       });
     });
     Swal({
-      title: 'Confirmar Reserva?',
-      //  html: "",
-      html: "<div style = 'display: block;padding-left: 5.5em;'> <p ><div  class='pull-left'><img src='assets/icon/icons8-restaurant-table-50.png'></div>" +
-        "<div class='pull-rigth'>" +
-        "<img src='assets/icon/icons8-schedule-50.png'></div></p>" +
-        "<p><div  class='pull-left'>" + this.customerNumber + " Personas</div>" +
-        "<div  class='pull-rigth'>" + this.displayedDate + ", " + this.selectedHour + " hrs</div></p></div>" +
-        '<br><br><div class="swalButtonContainer"><button id="btnCreateBookingCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-        '<button id="btnCreateBookingOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear Reserva' + '</button><br></div>',
-
-      //text: 'Mesa Para '+ this.customerNumber +' personas, '+ this.displayedDate +', '+ this.selectedHour + 'hrs.',
-      type: 'question',
+      title: '',
+      html: this.getConfirmHtml(),
       showCancelButton: false,
       showConfirmButton: false,
     });
@@ -426,24 +415,45 @@ export class BookingCreationPage {
     this.recalculateAvailableBookings();
   }
 
-  selectHour(hour) {
-    if (this.selectedHour == hour) {
-      this.selectedHour = null;
-    } else {
-      this.selectedHour = hour;
-    }
-    let day = moment(moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD') + " " + hour, "YYYY-MM-DD HH:mm");
-    // let result = this.bookingsProvider.findClosestTimeInArray(this.store.tables[0].bookingDates, day);
-    this.bookingListFlag = false;
-  }
-
   recalculateAvailableBookings() {
     let loading = this.loadingCtrl.create({
       content: 'Cargando Horarios...'
     });
+    this.selectedHour = '';
     this.getHoursFromDataBase();
     loading.present();
     loading.dismiss();
+  }
+
+  getConfirmHtml() {
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/question_img.svg'></ion-col>"+
+    "</ion-row>"+        
+    "<ion-row class='swal-header'>"+
+      "<ion-col>confirmas la reserva?</ion-col>"+
+    "</ion-row>"+        
+    "<div class='main-content'>"+
+    "<ion-row>"+
+      "<ion-col><img src='assets/icon/calendar_swal_icon.svg'></ion-col>" +
+      "<ion-col>" + this.displayedDate + "</ion-col>" +
+    "</ion-row>"+
+    "<ion-row>"+
+      "<ion-col><img src='assets/icon/clock_swal_icon.svg'></ion-col>" +
+      "<ion-col>" + this.selectedHour + " hrs</ion-col>" +
+    "</ion-row>"+
+    "<ion-row>"+
+      "<ion-col><img src='assets/icon/people_swal_icon.svg'></ion-col>" +
+      "<ion-col>" + this.customerNumber + " personas</ion-col>" +
+    "</ion-row>"+    
+    "</div>"+
+    "<div class='footer'>"+
+    "<ion-row>"+    
+      '<button id="btnCreateBookingCancel" type="button" role="button"" class="button secondary-button">cancelar</button>' +
+      '<button id="btnCreateBookingOk" type="button" role="button"" class="button primary-button">crear reserva</button>' +
+    "</ion-row>"+
+    "</div>"+
+    "</div>";
   }
 
 }

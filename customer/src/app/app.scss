@@ -1025,6 +1025,55 @@ ion-segment {
   }
 }
 
+.swal2-modal {
+  border-radius: 12px !important;
+  .swal-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: Poppins;
+    color: color($colors, black);
+  
+    .swal-header {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin: 0 20%;
+      ion-row {
+        margin: 1rem 0;
+        ion-col {
+          vertical-align: middle;
+          margin: 0 0.5rem;        
+          font-size: 1.6rem;        
+        }
+      }
+    }
+    .footer {
+      width: 75%;
+  
+      .button {
+        width: 100%;
+        font-size: 2rem;
+        padding: 1rem 0.2rem;
+        margin: 0.5rem 0;
+      }
+      .primary-button {
+        color: color($colors, white);
+        background: color($colors, primary);
+      }
+      .secondary-button {
+        color: color($colors, primary);
+        background: color($colors, white);
+        border: solid 1px color($colors, primary);
+      }
+    }
+  }
+}
 
 .capitalize {
   text-transform: capitalize;

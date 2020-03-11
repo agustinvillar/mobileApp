@@ -122,6 +122,7 @@ import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror
 import { ModalqrPage } from '../pages/modalqr/modalqr';
 import { GeneralProvider } from '../providers/API/general/general';
 import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
+import { HoursModalPage } from '../pages/hoursModal/hoursModal';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/NotificationUserAlert';
@@ -193,7 +194,7 @@ export const firebaseConfig = {
     ShareTablePage,
     SplashPage,
     HelpBooking,
-    PhotosmodalPage,
+    PhotosmodalPage,    
     HelpOpenTable,
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
@@ -209,6 +210,7 @@ export const firebaseConfig = {
     CardsPage,
     PayPage,
     TokenizeCardPage,
+    HoursModalPage
   ],
   imports: [
     HttpModule,
@@ -286,7 +288,7 @@ export const firebaseConfig = {
     RegisterPage,
     ReviewStorePage,
     SettingPage,
-    PhotosmodalPage,
+    PhotosmodalPage,    
     ShareAppPage,
     ShareTablePage,
     SplashPage,
@@ -308,6 +310,7 @@ export const firebaseConfig = {
     CardsPage,
     PayPage,
     TokenizeCardPage,
+    HoursModalPage
   ],
   providers: [
     StatusBar,
