@@ -7,7 +7,7 @@
 <ion-content>
   <ion-grid>
     <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">CERRADO</ion-badge>
-    <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen" class="info-badge" color="danger">
+    <ion-badge *ngIf="isOpen && !store.hasAvailability" class="info-badge" color="danger">
       SIN DISPONIBILIDAD
     </ion-badge>
     

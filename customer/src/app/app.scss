@@ -637,6 +637,7 @@ h2 {
   margin: 0.8rem 0;
 }
 h3 {
+  font-family: Isidora;
   font-size: 1.6rem;
   font-weight: 600;
   margin: 0.8rem 0;
@@ -702,6 +703,9 @@ ion-multi-picker {
   text-align: center;
 
   .multi-picker-text {
+    line-height: inherit;
+  }
+  .multi-picker-placeholder {
     line-height: inherit;
   }
 }

@@ -1,82 +1,56 @@
-page-tableOpening,
-
-.place-detail {
-
-ion-slides {
-    height: auto;
+page-tableOpening {
+  .store-name {
+    align-self: center;
+    font-family: Isidora;
+    font-size: 2.6rem;
+    font-weight: 600;
   }
-
-  ion-col {
-
-    img {
-      padding: 0 1px;
-    }
+  .icon-col { 
+    flex-grow: unset;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 1.6rem;
   }
-
-  .strong {
-  font-weight: bold;
+  .text-input {
+    font-weight: 600;
   }
+  .multi-picker-text {
+    font-weight: 600;
+  }
+  
+  .store-info {
+    flex: 1;
+    font-size: 1.2rem;
 
-  .bg-overlay {
-    background: rgba(0, 0, 0, 0.5);
-    color: color($colors, light);
-
-    .rating {
-      font-size: 1.2em;
-      padding: 4px 8px;
-      margin-bottom: 5px;
-    }
-
-    .line {
-      width: 100%;
-      border-top: 1px solid color($colors, secondary);
-    }
-
-    .btn-round {
-      display: inline-block;
-      padding: 10px 15px;
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.6);
-      font-size: 2em;
-    }
-
-    a {
-      ion-icon {
-
+    .opening-time {
+      h3 {
+        color: color($colors, primary);
       }
     }
-  }
 
-  ion-badge {
-    font-size: 0.8em;
-  }
+    .img-col {
+      flex-grow: unset;
+      img {
+        max-width: unset;
+      }
+    }
 
-  .menu-title {
-    border-bottom: 1px solid color($colors, bgColor);
-    margin-bottom: 5px;
-    padding-bottom: 5px;
-  }
+    .form-list {
+      flex: 1;
+    }
 
-textarea {
-    min-height: 6em;
-    width: 100%;
-    border: none;
-  }
-
-  labelDetail{
-    font-weight: bold;
-    padding: 4px 8px;
-  }
-
+    .comments-label {
+      h3 {
+        font-family: Poppins;
+        margin: 0;
+      }
+    }    
+    ion-textarea {
+      border: 1px solid color($colors, light-dark);
+      border-radius: 6px;
+      textarea {
+        height: 12vh;
+      }
+    }
+  }  
 }
-
-.checkout {
-
-  textarea {
-    min-height: 6em;
-    width: 100%;
-    border: none;
-  }
-  }

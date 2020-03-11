@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, Events, LoadingController, Loading, MenuController, Platform } from 'ionic-angular';
+import { NavController, NavParams, Events, LoadingController, Loading, MenuController, Platform } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { CartProvider } from "../../providers/cart/cart";
@@ -12,20 +12,12 @@ import moment from 'moment';
 import { Table } from '../../models/table';
 import { UserProvider } from '../../providers/user/user';
 import { HomePage } from '../home/home';
-import { AngularFirestore } from 'angularfire2/firestore';
 import { User } from '../../models/user';
-import { BookingProvider } from '../../providers/booking/booking';
-import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { Subscription } from 'rxjs';
 
-/*
- Generated class for the LoginPage page.
 
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-tableOpening',
   templateUrl: 'tableOpening.html'
@@ -34,7 +26,8 @@ import { Subscription } from 'rxjs';
 export class TableOpeningPage {
   userId: string;
   user: User;
-  currentTable: any;
+  currentTable: Table;
+  tableId: number;
   customerNumber: any;
   cart: Cart;
   // working days
@@ -42,10 +35,9 @@ export class TableOpeningPage {
   myDate: any;
   store: any;
   isOpen: boolean = true;
-  customberObservations: string = "";
-  freeTables: any;
+  customerObservations: string = "";
+  freeTables: Array<Table> = [];
   tableOpening: TableOpening;
-  simpleColumns: any;
   tableOpenClicked: boolean;
   openTableClicked: boolean;
   openText: string;
@@ -53,6 +45,9 @@ export class TableOpeningPage {
   testingEnvironment: boolean;
   distanceFromUser: any;
   subscription:Subscription;
+  availableCustomers: Object[] = [];
+  availableTables: Object[] = [];
+  MAX_CUSTOMERS: number = 10;
 
   constructor(public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider,
@@ -67,24 +62,13 @@ export class TableOpeningPage {
     let distance = this.store.distanceFromUser;
     this.distanceFromUser = Math.round(distance * 100 + Number.EPSILON) / 100;
     this.currentTable = this.table;
+    if (this.currentTable) {
+      this.tableId = this.currentTable.numberId;
+    }
     this.customerNumber = 2;
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
-    this.simpleColumns = [
-      {
-        name: 'col1',
-        options: [
-          { text: '1', value: '1' },
-          { text: '2', value: '2' },
-          { text: '3', value: '3' },
-          { text: '4', value: '4' },
-          { text: '5', value: '5' },
-          { text: '6', value: '6' },
-          { text: '7', value: '7' },
-          { text: '8', value: '8' },
-          { text: '9', value: '9' },
-          { text: '10', value: '10' }
-        ]
-      }];
+    this.initAvailableCustomers();
+    this.initAvailableTables();
     this.loadChecks();
 
     this.storeProvider.storesSubject.subscribe(res=>{
@@ -102,15 +86,41 @@ export class TableOpeningPage {
     this.subscription.unsubscribe();
   }
 
-  updateTables() {
-    this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
-  }
-
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
       this.nav.pop();
     })
     this.menuCtrl.enable(false);
+  }
+
+  initAvailableCustomers() {
+    let customers = [];
+    for (let i = 1; i <= this.MAX_CUSTOMERS; i++) {
+      customers.push({text: i.toString(), value: i.toString()})
+    }
+    this.availableCustomers.push({name: 'customers', options: customers}) ;
+  }
+  initAvailableTables() {
+    this.availableTables = [];
+    this.currentTable = null;
+    this.tableId = null;
+
+    this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
+    let tables = [];
+    this.freeTables.forEach(table => {
+      tables.push({
+        text: 'Mesa Nro ' + table.numberId + ' - ' + table.capacity + ' persona/s', 
+        value: table.numberId
+      })
+    });
+    this.availableTables.push({name: 'tables', options: tables});
+  }
+
+  // necesario porque el plugin de multi-picker solo se puede usar con strings
+  setTable() {
+    this.freeTables.forEach(table => {
+      if (table.numberId == this.tableId) { this.currentTable = table; }
+    })  
   }
 
   loadChecks() {
@@ -216,8 +226,6 @@ export class TableOpeningPage {
       this.loader.dismiss();
       return;
     }
-    let date = moment(time, 'YYYY-MM-DD HH:mm');
-
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
     let tableOpening = new TableOpening();
@@ -228,7 +236,7 @@ export class TableOpeningPage {
     tableOpening.tableNumber = this.currentTable.numberId;
     tableOpening.tableCapacity = this.currentTable.capacity;
     tableOpening.guestQuantity = this.currentTable.capacity;
-    tableOpening.bookingObservations = this.customberObservations;
+    tableOpening.bookingObservations = this.customerObservations;
     tableOpening.closed = false;
     tableOpening.openedAt = createdAt;
     tableOpening.orders = [];
@@ -256,8 +264,8 @@ export class TableOpeningPage {
     });
   }
 
-  checkAvaliableTabelSize(customerNumber) {
-    this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
+  checkAvailableTableSize() {
+    this.initAvailableTables();
     this.sortTables();
   }
 
