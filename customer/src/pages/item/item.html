@@ -57,7 +57,7 @@
       <ion-label lass="pull-left">{{option.title}}</ion-label>
       <ion-select [(ngModel)]="slectedOptions[i]" *ngIf="!item.options[i].selectMultiple" class="pull-right text-1xPrimary" multiple="false" okText="Ok"
         cancelText="Cancelar" (ionChange)='selectItems(i)'>
-        <ion-option [value]="{name:ninguno, price:0}" selected-text="(ninguno)">
+        <ion-option *ngIf="item.options[i].optionalSelect" [value]="{name:ninguno, price:0}" selected-text="(ninguno)">
           <span> (ninguno) </span>
         </ion-option>
         <ion-option *ngFor="let opt of option.options" [value]="{name:opt.name, price:opt.price}"
