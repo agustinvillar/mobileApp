@@ -1,8 +1,8 @@
 page-payTACheckout {
-  .text-input {
-    opacity: 1 !important;
-    width: 100%;
+  ion-datetime { 
     margin: 0.4rem 0;
+    width: 100% !important;
+    font-weight: 600;
   }
   .text-error {
     color: color($colors, danger);

@@ -706,6 +706,26 @@ ion-multi-picker {
   }
 }
 
+ion-datetime {
+  margin-top: 8px;
+  margin-bottom: 8px;
+  width: calc(100% - 8px) !important;
+  align-self: flex-start;
+  
+  padding: 1.35vh 2.5vw !important;
+  background: color($colors, secondary);
+  border-radius: 12px;
+  text-align: center;
+
+  .datetime-text {
+    line-height: inherit;
+  }
+  .datetime-placeholder {
+    font-weight: normal;
+    color: color($colors, light-dark) !important;
+  }
+}
+
 .error-msg{
   margin: 0;
   padding-left: 5vw; /* 16px (325x593) */
