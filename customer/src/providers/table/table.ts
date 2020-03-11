@@ -351,6 +351,7 @@ export class TableProvider {
       tableOpeningFamily.storeId = store.id;
       tableOpeningFamily.closed = false;
       tableOpeningFamily.openedAt = tableOpening.openedAt;
+      tableOpeningFamily.openedAtNumber = moment(tableOpening.openedAt, 'YYYY-MM-DD HH:mm').unix();
       tableOpeningFamily.hostUserId = tableOpening.userId;
       tableOpeningFamily.createdAt = incremental;
       tableOpeningFamily.updatedAt = incremental;
