@@ -264,7 +264,9 @@ export class ItemPage {
         if (this.slectedOptions[i].length) {
           for (let j = 0; j < this.slectedOptions[i].length; j++) {
             item = this.slectedOptions[i][j];
-            this.optionsToSave.push(item);
+            if(item.name!='ninguno'){
+              this.optionsToSave.push(item);
+            }
           }
         } else {
           this.optionsToSave.push(item);
