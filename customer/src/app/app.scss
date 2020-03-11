@@ -690,6 +690,21 @@ textarea {
   font-size: 1.2rem;
 }
 
+ion-multi-picker {
+  margin-top: 8px;
+  margin-bottom: 8px;
+  width: calc(100% - 8px) !important;
+  
+  padding: 1.35vh 2.5vw !important;
+  background: color($colors, secondary);
+  border-radius: 12px;
+  text-align: center;
+
+  .multi-picker-text {
+    line-height: inherit;
+  }
+}
+
 .error-msg{
   margin: 0;
   padding-left: 5vw; /* 16px (325x593) */

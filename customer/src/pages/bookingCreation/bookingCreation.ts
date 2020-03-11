@@ -10,7 +10,6 @@ import Swal from 'sweetalert2'
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { HomePage } from '../home/home';
-import { AngularFirestore } from 'angularfire2/firestore';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { UserProvider } from '../../providers/user/user';
@@ -18,12 +17,7 @@ import { AdminNotificationBadgesProvider } from '../../providers/adminNotificati
 import * as Enums from '../../providers/enums';
 import { Subscription } from 'rxjs';
 
-/*
- Generated class for the LoginPage page.
 
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-bookingCreation',
   templateUrl: 'bookingCreation.html'
@@ -54,15 +48,16 @@ export class BookingCreationPage {
   openText: string;
   testingEnvironment: boolean;
   subscription:Subscription;
+  showMore: boolean = false;
 
   customerNumber: number = 2;
   MAX_CUSTOMERS: number = 10;
-  availableCustomers: Array<number> = [];
+  availableCustomers: Object[] = [];
 
   constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
     public bookingsProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
-    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, private events: Events,
-    public platform: Platform, private generalProvider: GeneralProvider,
+    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, 
+    public platform: Platform, private generalProvider: GeneralProvider, 
     public settingsProvider: SettingsProvider, public userProvider: UserProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
 
     this.store = this.navParams.get('store');
@@ -96,9 +91,11 @@ export class BookingCreationPage {
     });
   }
   initAvailableCustomers() {
+    let customers = [];
     for (let i = 1; i <= this.MAX_CUSTOMERS; i++) {
-      this.availableCustomers.push(i);
+      customers.push({text: i.toString(), value: i.toString()})
     }
+    this.availableCustomers.push({name: 'customers', options: customers}) ;
   }
   storeChecks() {
     this.checkIfItsEditing(this.store);

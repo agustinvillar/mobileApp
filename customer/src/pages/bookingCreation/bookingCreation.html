@@ -61,9 +61,12 @@
         </ion-item>
         <ion-item>
           <ion-label stacked>Cuántas personas van a ser?</ion-label>
-          <ion-select text-center multiple="false" [(ngModel)]="customerNumber" (ionChange)="recalculateAvailableBookings()">
-            <ion-option *ngFor="let customers of availableCustomers" value="{{ customers }}">{{ customers }}</ion-option>
-          </ion-select>
+          <ion-multi-picker 
+            item-content 
+            [(ngModel)]="customerNumber" 
+            [multiPickerColumns]="availableCustomers" 
+            (ionChange)="recalculateAvailableBookings()">
+          </ion-multi-picker>
         </ion-item>
       </ion-list>
     </div>  
