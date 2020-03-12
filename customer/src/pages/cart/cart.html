@@ -53,13 +53,19 @@
               </ion-label>
             </ion-item>
           </ion-card>
-        </div>        
+        </div>  
+
+        <ion-row margin-bottom>
+          <button ion-button block outline (click)="goBack()">agregar otro plato</button>
+        </ion-row>      
       </div>
 
       <ion-row text-end>
-        <ion-col class="total">
-          total: ${{ showCurrentTotal }}
-        </ion-col>
+        <ion-col class="total">total: ${{ showCurrentTotal }}</ion-col>
+      </ion-row>
+
+      <ion-row text-center *ngIf="extrasAvailable && extrasAvailable.length > 0">
+        <ion-col class="link-lg" (click)="selectExtras()">añadir extras</ion-col>
       </ion-row>
 
       <!-- <ion-item *ngIf="extrasAvailable && extrasAvailable.length > 0">

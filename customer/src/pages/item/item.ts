@@ -4,8 +4,6 @@ import { Item } from "../../models/item";
 import { Store } from "../../models/store";
 import { CartProvider } from "../../providers/cart/cart";
 import { ItemProvider } from "../../providers/item/item";
-import { WheelSelector } from '@ionic-native/wheel-selector';
-import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
 
 
@@ -24,7 +22,7 @@ export class ItemPage {
   quantity: number = 1;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-    public cartProvider: CartProvider, private selector: WheelSelector, public platform: Platform,
+    public cartProvider: CartProvider, public platform: Platform,
     public itemProvider: ItemProvider, private swalProvider: SwalProvider) {
     this.item = navParams.get('item');
     this.store = navParams.get('store');

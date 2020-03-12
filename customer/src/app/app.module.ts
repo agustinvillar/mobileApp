@@ -124,6 +124,7 @@ import { ModalqrPage } from '../pages/modalqr/modalqr';
 import { GeneralProvider } from '../providers/API/general/general';
 import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
 import { HoursModalPage } from '../pages/hoursModal/hoursModal';
+import { ExtrasModalPage } from '../pages/extrasModal/extrasModal';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/NotificationUserAlert';
@@ -211,7 +212,8 @@ export const firebaseConfig = {
     CardsPage,
     PayPage,
     TokenizeCardPage,
-    HoursModalPage
+    HoursModalPage,
+    ExtrasModalPage
   ],
   imports: [
     HttpModule,
@@ -311,7 +313,8 @@ export const firebaseConfig = {
     CardsPage,
     PayPage,
     TokenizeCardPage,
-    HoursModalPage
+    HoursModalPage,
+    ExtrasModalPage
   ],
   providers: [
     StatusBar,

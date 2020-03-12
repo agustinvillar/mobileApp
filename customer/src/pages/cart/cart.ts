@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController, Platform, Loading, LoadingController } from 'ionic-angular';
+import { NavController, NavParams, MenuController, Platform, Loading, LoadingController, ModalController } from 'ionic-angular';
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { TableOpening } from "../../models/tableOpening";
@@ -20,6 +20,7 @@ import { Subscription } from 'rxjs';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { PayTACheckoutPage } from '../payTACheckout/payTACheckout';
+import { ExtrasModalPage } from '../extrasModal/extrasModal';
 
 
 @Component({
@@ -49,7 +50,7 @@ export class CartPage {
     public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public itemProvider: ItemProvider,
     public logProvider: LogProvider, public loadingCtrl: LoadingController, public generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider, 
-    public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider) {
+    public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.store = this.navParams.get('store');
@@ -95,6 +96,10 @@ export class CartPage {
     })
   }
 
+  goBack() {
+    this.nav.pop();    
+  }
+
   // minus quantity
   minusQty(item) {
     if (item.quantity < 2) {
@@ -111,6 +116,23 @@ export class CartPage {
     if (this.cartProvider.calculateItemsCount() == 0) {
       this.nav.pop();
     }
+  }
+
+  selectExtras() {
+    const extrasModal = this.modalCtrl.create(
+      ExtrasModalPage, 
+      {
+        extras: this.extrasAvailable,
+        selectedExtras: this.extrasSeleccionados
+      }
+    );
+    extrasModal.present();
+
+    extrasModal.onDidDismiss((selectedExtras: Array<any>) => {
+      console.log('selectedExtras', selectedExtras)
+      this.extrasSeleccionados = selectedExtras;
+      this.seleccioneExtras();
+    });  
   }
 
   // click buy button
@@ -289,6 +311,7 @@ export class CartPage {
   }
 
   seleccioneExtras(){
+    console.log('extrasSeleccionados', this.extrasSeleccionados)
     this.extrasTotal = 0;
     for(let extra of this.extrasSeleccionados){
       this.extrasTotal += Number(extra.price);
