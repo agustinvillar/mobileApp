@@ -253,8 +253,8 @@ export class ItemPage {
     this.optionsToSave = [];
     for (let i = 0; i < this.item.options.length; i++) {
       item = this.item.options[i];
-      if (!item.optionalSelect && (!this.slectedOptions[i] || !this.slectedOptions[i].length)) {
-        if (item.selectMinQty) {
+      if (!item.optionalSelect && this.slectedOptions.length==0) {
+        if (item.selectMultiple && item.selectMinQty) {
           min = item.selectMinQty;
         }
         this.errorSwal("Debe elegir al menos " + min + " item/s en la opcion " + item.title);
