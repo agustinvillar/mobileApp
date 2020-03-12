@@ -25,9 +25,15 @@ export class SwalProvider {
     });
   }
 
-  showInfo(content: string, type: string, timer: any = false) {  
+  showInfo(
+    content: string, 
+    type: string, 
+    timer: any = false, 
+    showCancelButton: boolean = false, 
+    showConfirmButton: boolean = true
+  ) {  
     let message = this.getInfoHtml(content, type);
-    this.show(message, timer, '', false, true, '', 'volver');
+    this.show(message, timer, '', showCancelButton, showConfirmButton, '', 'volver');
   }
 
   showCancelTA() {  
