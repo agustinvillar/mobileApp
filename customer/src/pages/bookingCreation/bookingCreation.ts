@@ -25,7 +25,7 @@ import { HoursModalPage } from '../hoursModal/hoursModal';
 })
 
 export class BookingCreationPage {
-  bookingHours: any;
+  bookingHours: Array<string>;
   myDate: any;
   nextMonth: string;
   store: any;
@@ -35,7 +35,6 @@ export class BookingCreationPage {
   displayedDate: any;
   openedHours: number[];
   selectedHour: string;
-  hourText: string = "Seleccione un día para ver horarios";
   date: string;
   openText: string;
   testingEnvironment: boolean;
@@ -117,26 +116,36 @@ export class BookingCreationPage {
     }
   }
   ionViewWillLeave(){
-    this.subscription.unsubscribe();
+    if (this.subscription) { this.subscription.unsubscribe(); }      
   }
 
   showHours() {
-    if (this.displayedDate) {
-      const hoursModal = this.modalCtrl.create(
-        HoursModalPage, 
-        {
-          hours: this.bookingHours,
-          selectedHour: this.selectedHour
-        }
+    if (!this.displayedDate) {
+      return this.alert(
+        'Día',
+        "Seleccione un día para ver horarios"
+      );      
+    }
+    if (this.bookingHours.length < 1) {
+      return this.alert(
+        'Día',
+        'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.'
       );
-      hoursModal.present();
+    }
 
-      hoursModal.onDidDismiss((selectedHour: string) => {
-        console.log('selectedHour', selectedHour)
-        this.selectedHour = selectedHour;
-      });
-    };
-  }
+    const hoursModal = this.modalCtrl.create(
+      HoursModalPage, 
+      {
+        hours: this.bookingHours,
+        selectedHour: this.selectedHour
+      }
+    );
+    hoursModal.present();
+
+    hoursModal.onDidDismiss((selectedHour: string) => {
+      this.selectedHour = selectedHour;
+    });    
+  }  
 
   openCalendar() {
     let loading = this.loadingCtrl.create({
@@ -177,7 +186,6 @@ export class BookingCreationPage {
         } else {
           this.selectedDate = null;
           this.displayedDate = "";
-          this.hourText = "Seleccione un día para ver horarios";
         }
 
         this.platform.registerBackButtonAction(() => {
@@ -271,20 +279,17 @@ export class BookingCreationPage {
   getHoursFromDataBase() {
     this.bookingHours = [];    
     let momentEnd;
-    if (this.selectedDate == null) {
-      this.hourText = "Seleccione un día para ver horarios";
-    } else {
+    if (this.selectedDate) {
       let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
       let today = moment().format('YYYY-MM-DD');
       let thisHour =  moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
-      let evaluateTime;
       let dayOFweek = this.commonCodeProvider.getDayOfWeek(moment(this.selectedDate).add(-1, "months").day());
       let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek+1);
       let interval = this.store.intervalsArray[dayOFweek];
       let interval2 = this.store.intervalsArray[dayTomorrow];
-      if(interval2){
+      if (interval2) {
         interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval.day, interval2.day);
-      }else{
+      } else if (interval) {
         interval = interval.day;
       }
       if (interval) {
@@ -299,42 +304,19 @@ export class BookingCreationPage {
       }
     }
     if (this.bookingHours.length == 0) {
-      this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
+      this.alert(
+        'Día',
+        'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.'
+      );
     }
   }
 
   checkBeforeSaveBooking() {
     if (this.selectedDate == null) {
-      this.platform.registerBackButtonAction(() => {
-        alert.dismiss();
-      })
-      let alert = this.alertCtrl.create({
-        title: 'Día',
-        message: 'Elija un día por favor',
-        buttons: ['OK']
-      });
-      alert.onDidDismiss(() => {
-        this.platform.registerBackButtonAction(() => {
-          this.nav.pop();
-        })
-      })
-      return alert.present();
+      return this.alert('Día', 'Elija un día por favor');
     }
     if(this.selectedHour == null || this.selectedHour == ''){
-      this.platform.registerBackButtonAction(() => {
-        alert.dismiss();
-      })
-      let alert = this.alertCtrl.create({
-        title: 'Hora',
-        message: 'Elija un horario por favor',
-        buttons: ['OK']
-      });
-      alert.onDidDismiss(() => {
-        this.platform.registerBackButtonAction(() => {
-          this.nav.pop();
-        })
-      })
-      return alert.present();
+      return this.alert('Hora', 'Elija un horario por favor');      
     }
     this.platform.registerBackButtonAction(() => {
       Swal.close(() => {
@@ -351,13 +333,13 @@ export class BookingCreationPage {
     });
 
     let btn = document.getElementById("btnCreateBookingOk");
-    btn.addEventListener("click", (e: Event) => {
+    btn.addEventListener("click", () => {
       Swal.close();
       let date = moment(this.selectedDate.string + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
       this.createBooking(date, this.customerNumber, this.store);
     });
     let btn2 = document.getElementById("btnCreateBookingCancel");
-    btn2.addEventListener("click", (e: Event) => {
+    btn2.addEventListener("click", () => {
       Swal.close();
     });
   }
@@ -423,6 +405,20 @@ export class BookingCreationPage {
     this.getHoursFromDataBase();
     loading.present();
     loading.dismiss();
+  }
+
+  alert(title: string, message: string) {
+    let alert = this.alertCtrl.create({
+      title: title,
+      message: message,
+      buttons: ['OK']
+    });
+    alert.onDidDismiss(() => {
+      this.platform.registerBackButtonAction(() => {
+        this.nav.pop();
+      })
+    })
+    return alert.present();
   }
 
   getConfirmHtml() {
