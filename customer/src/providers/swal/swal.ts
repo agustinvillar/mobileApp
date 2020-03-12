@@ -29,6 +29,12 @@ export class SwalProvider {
     let message = this.getInfoHtml(content, type);
     this.show(message, timer, '', false, true, '', 'volver');
   }
+
+  showCancelTA() {  
+    return this.show(
+      this.getCancelTAHtml()
+    );
+  }
   
   showBookingConfirm(displayedDate: string, selectedHour: string, customerNumber: number) {
     return this.show(
@@ -46,6 +52,28 @@ export class SwalProvider {
     "<ion-row class='swal-header'>"+
       "<ion-col>" + content + "</ion-col>"+
     "</ion-row>"+       
+    "</div>";
+  }
+
+  getCancelTAHtml() {
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/" + this.getTypeImg('warning') + "'></ion-col>"+
+    "</ion-row>"+            
+    "<ion-row class='swal-header'>"+
+      "<ion-col>se eliminaran sus pedidos</ion-col>"+
+    "</ion-row>"+    
+    "<div class='main-content main-content-wide'>"+
+    "<ion-row>"+
+      "<ion-col>Si sale de esta pantalla sus pedidos serán eliminados</ion-col>" +
+    "</ion-row>"+ 
+    "</div>"+
+    "<div class='footer'>"+
+    "<ion-row>"+    
+      '<button id="btnTakeAwayConfirm" type="button" role="button"" class="button secondary-button">eliminar pedidos</button>' +
+      '<button id="btnTakeAwayDismiss" type="button" role="button"" class="button primary-button">volver</button>' +
+    "</ion-row>"+
+    "</div>"+   
     "</div>";
   }
 

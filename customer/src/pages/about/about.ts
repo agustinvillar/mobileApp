@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
 import { Navbar, ModalController, MenuController, LoadingController, Loading } from 'ionic-angular';
-import { NavController, NavParams, AlertController, Platform } from 'ionic-angular';
+import { NavController, NavParams, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
@@ -24,6 +24,7 @@ import { Subscription } from 'rxjs';
 import { ItemProvider } from '../../providers/item/item';
 import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
+import { SwalProvider } from '../../providers/swal/swal';
 declare var google: any;
 
 
@@ -76,10 +77,11 @@ export class AboutPage {
   public map: any;
 
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,
-    public alertCtrl: AlertController, private geolocation: Geolocation, public itemProvider: ItemProvider, 
+    private geolocation: Geolocation, public itemProvider: ItemProvider, 
     public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, 
     public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider,
-    public loadingCtrl: LoadingController, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider) {
+    public loadingCtrl: LoadingController, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider,
+    private swalProvider: SwalProvider) {
       this.alertPresented = false;
       this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
       this.store = this.navParams.get('store');
@@ -107,26 +109,7 @@ export class AboutPage {
           if(this.navCtrl.canGoBack()) {
             if (this.cart.total > 0)
             {
-              let alert = this.alertCtrl.create({
-                enableBackdropDismiss: false,
-                title: 'Atención',
-                message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
-                buttons: [
-                  {
-                    text: 'Cancelar',
-                    handler: data => {
-                    }
-                  },
-                  {
-                    text: 'Salir',
-                    handler: data => {
-                      this.cartProvider.emptyCart();
-                      this.nav.pop();
-                    }
-                  }
-                ]
-              });
-              return alert.present();
+              this.confirmLeaving();
             }
             else{
               this.nav.pop();
@@ -139,7 +122,7 @@ export class AboutPage {
       });
     }
     
-    ionViewDidLeave(){
+  ionViewDidLeave(){
       this.platform.registerBackButtonAction(() =>{
         if(this.navCtrl.canGoBack()) {
           this.navCtrl.pop();
@@ -156,6 +139,21 @@ export class AboutPage {
   ionViewWillLeave(){
     this.subscription.unsubscribe();
     this.itemsSubs.forEach(sub => sub.unsubscribe());
+  }
+
+  confirmLeaving() {
+    this.swalProvider.showCancelTA();
+      
+    let btn = document.getElementById("btnTakeAwayConfirm");
+    btn.addEventListener("click", () => {
+      Swal.close();
+      this.cartProvider.emptyCart();
+      this.nav.pop();
+    });
+    let btn2 = document.getElementById("btnTakeAwayDismiss");
+    btn2.addEventListener("click", () => {
+      Swal.close();
+    });
   }
 
   applyNavigation() {
@@ -182,46 +180,11 @@ export class AboutPage {
           if(this.navCtrl.canGoBack()) {
             if (this.cart.total > 0)
             {
-              if(this.alertPresented == false){
-                this.alertPresented = true;
-                let alert = this.alertCtrl.create({
-                  enableBackdropDismiss: false,
-                  title: 'Atención',
-                  message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
-                  buttons: [
-                    {
-                      text: 'Cancelar',
-                      handler: data => {
-                        this.alertPresented = false;
-                        this.platform.registerBackButtonAction(() =>{
-                          this.cartProvider.emptyCart();
-                          this.nav.pop();
-                        })
-                      }
-                    },
-                    {
-                      text: 'Salir',
-                      handler: data => {
-                        this.cartProvider.emptyCart();
-                        this.nav.pop();
-                        this.alertPresented = false;
-                      }
-                    }
-                  ]
-                });
-                return alert.present().then(() =>{
-                  this.platform.registerBackButtonAction(() =>{
-                    alert.dismiss();
-                    alert.onDidDismiss(() =>{
-                      this.platform.registerBackButtonAction(() =>{
-                        this.cartProvider.emptyCart();
-                        this.nav.pop();
-                      });
-                    });
-                  });
-                });
-              }
-              }
+              this.confirmLeaving();
+              // if(this.alertPresented == false){
+                // this.alertPresented = true;
+              // }
+            }
             else{
               this.nav.pop();
             }
@@ -282,13 +245,7 @@ export class AboutPage {
   }
   checkIfItsEditing(store) {
     if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto) || !store.inProduction || store.isBlocked) {
-      Swal({
-        type: 'error',
-        title: 'El restaurante esta en mantenimiento lo sentimos',
-        showConfirmButton: true,
-        confirmButtonColor: '#4abdac',
-        confirmButtonText: 'Ok',
-      });
+      this.swalProvider.showInfo('El restaurante esta en mantenimiento lo sentimos', 'error');
       this.nav.setRoot(HomePage);
     }
   }
@@ -329,26 +286,7 @@ export class AboutPage {
     this.initializeMap();
     this.navBar.backButtonClick = (e: UIEvent) => {
       if (this.cart.total > 0) {
-        let alert = this.alertCtrl.create({
-          enableBackdropDismiss: false,
-          title: 'Atención',
-          message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
-          buttons: [
-            {
-              text: 'Cancelar',
-              handler: data => {
-              }
-            },
-            {
-              text: 'Salir',
-              handler: data => {
-                this.cartProvider.emptyCart();
-                this.nav.pop();
-              }
-            }
-          ]
-        });
-        return alert.present();
+        this.confirmLeaving();
       }
       this.nav.pop();
     }
@@ -396,12 +334,10 @@ export class AboutPage {
       if (this.store.daysSchedule && this.store.daysSchedule[i-1] && this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i-1], now)) {
         this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
       } else {
-        Swal({
-          type: 'warning',
-          title: 'Cierra proximamente!',
-          text: 'El restaurante no acepta mas aperturas de mesa dado que está proximo a la hora de cierre',
-          showConfirmButton: true,
-        });
+        this.swalProvider.showInfo(
+          'El restaurante no acepta mas aperturas de mesa dado que está proximo a la hora de cierre', 
+          'error'
+        );
         this.isOpen = false;
         loading.dismiss();
       }
