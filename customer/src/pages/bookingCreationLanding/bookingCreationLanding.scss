@@ -1,27 +1,23 @@
 page-bookingCreationLanding {
-  ion-grid {
-    height: 100%;
-    
-    .main-content-container {
-      flex: 1;
-      h1 {
-        margin: 0;
-      }
-      p {
-        font-size: 1.2rem;
-        margin: 0 0 0.8rem 0;
-      }
-      .screenshot-container {
-        text-align: center;
-        margin: 1.6rem 0;
-        
-        img {
-          vertical-align: middle;
-        }
+  .main-content-container {
+    flex: 1;
+    h1 {
+      margin: 0;
+    }
+    p {
+      font-size: 1.2rem;
+      margin: 0 0 0.8rem 0;
+    }
+    .screenshot-container {
+      text-align: center;
+      margin: 1.6rem 0;
+      
+      img {
+        vertical-align: middle;
       }
     }
-    .button {
-      margin-top: 1rem;
-    }
+  }
+  .button {
+    margin-top: 1rem;
   }
 }

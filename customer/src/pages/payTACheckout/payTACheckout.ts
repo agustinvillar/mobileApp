@@ -47,7 +47,6 @@ export class PayTACheckoutPage {
   promotionalCode: any;
   discountAmmount: number = 0;
   isBooking: boolean;
-  booking: any;
   bookingDate: string;
   hourTakeAway: string;
   bookingRef : any;
@@ -103,8 +102,10 @@ export class PayTACheckoutPage {
     });
 
     if (this.isBooking) {
-      this.orderHour= this.booking.bookingHour;
-      this.bookingDate= moment(this.booking.bookingDate, "YYYY-MM-DD HH:mm").toString();
+      this.bookingProvider.getBooking(this.bookingRef).then(booking => {
+        this.orderHour= booking.bookingHour;
+        this.bookingDate= moment(booking.bookingDate, "YYYY-MM-DD HH:mm").toString();
+      });
     }
   }
 
