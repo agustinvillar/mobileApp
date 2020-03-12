@@ -355,12 +355,6 @@ export class BookingCreationPage {
           '', t).then((x) => {
             this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
             loading.dismiss();
-            Swal({
-              type: 'success',
-              title: 'Tu reserva fue creada exitosamente.',
-              showConfirmButton: false,
-              timer: 1200
-            });
             this.userProvider.addBooking();
             this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
           }, (x) => {
