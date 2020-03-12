@@ -1,7 +1,7 @@
 import { TokenizeCardPage } from './../tokenizeCard/tokenizeCard';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, ModalController } from 'ionic-angular';
+import { NavController, NavParams, ModalController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
@@ -13,7 +13,6 @@ import { PaymentProvider } from "../../providers/payment/payment";
 import { CartProvider } from "../../providers/cart/cart";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { OfferPage } from "../offer/offer";
-import Swal from 'sweetalert2'
 import { BookingProvider } from '../../providers/booking/booking';
 import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../providers/enums';
@@ -21,10 +20,10 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { PayPage } from '../pay/pay';
 import { LogProvider } from '../../providers/log/log';
-import swal from 'sweetalert2';
 import { ErrorLog } from '../../models/ErrorLog';
 import moment from 'moment';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { SwalProvider } from '../../providers/swal/swal';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -65,10 +64,10 @@ export class PayTACheckoutPage {
   midnight: any;
   errorText: string;
 
-  constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-    public userProvider: UserProvider, public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
+  constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider, 
+    public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
     public modalCtrl: ModalController, public orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
-    public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider,
+    public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     private loadingProvider: LoadingProvider, public logProvider: LogProvider) {
     this.cart = navParams.get('cart');
@@ -92,12 +91,7 @@ export class PayTACheckoutPage {
     this.paymentProvider.getCards().then(cards => {
       this.cards= cards;
       if (this.cards && this.cards.length == 0) {
-        swal({
-          showConfirmButton: true,
-          title: 'Recuerde!',
-          html: 'Para continuar con el pago debe agregar tarjetas.',
-          type: 'warning'
-        });
+        this.swalProvider.showInfo('Para continuar con el pago debe agregar tarjetas', 'warning');       
       }
     });
 
@@ -137,7 +131,7 @@ export class PayTACheckoutPage {
       if (data !== undefined && data.Payment === true) {
         this.completeTakeAway(data.PaymentId);
       } else {
-        Swal("Ups!", "No se ha podido realizar el pago", "error");
+        this.swalProvider.showInfo('Ups! No se ha podido realizar el pago', 'error');
       }
     });
   }
@@ -209,13 +203,7 @@ export class PayTACheckoutPage {
           //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
           this.loadingProvider.dismiss();
           this.nav.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
-          Swal({
-            type: 'success',
-            title: 'Tu pago ha sido confirmado.',
-            showConfirmButton: false,
-            timer: 900,
-            allowOutsideClick: false
-          });
+          this.swalProvider.showInfo('Tu pago ha sido confirmado', 'success', 900);
         });
     }).catch(e => {
       const error: ErrorLog = {
@@ -234,25 +222,11 @@ export class PayTACheckoutPage {
 
   buy() {
     if (this.cards && this.cards.length == 0) {
-      // show alert
-      let alert = this.alertController.create({
-        title: 'Atención',
-        subTitle: 'No tiene tarjetas para pagar',
-        buttons: ['OK']
-      });
-      alert.present();
-      return false;
+      return this.swalProvider.showInfo('No tiene tarjetas para pagar', 'error');      
     }    
 
     if (this.payMethod == undefined || this.payMethod.length == 0) {
-      // show alert
-      let alert = this.alertController.create({
-        title: 'Atención',
-        subTitle: 'Seleccione método de pago por favor',
-        buttons: ['OK']
-      });
-      alert.present();
-      return false;
+      return this.swalProvider.showInfo('Seleccione método de pago por favor', 'error');      
     }
 
     this.generalProvider.getServerTime().then(time => {
@@ -279,15 +253,12 @@ export class PayTACheckoutPage {
           this.payWithCard();
         }
       } else {
-        Swal({
-          title: 'Horario no permitido',
-          type: 'error',
-          html: 'Horario inválido o menor al actual! El horario debe ser ' + this.store.takeAwayMargin + ' minutos después de la hora actual o ' + this.store.takeAwayBeforeClose + ' minutos antes del cierre del restaurante',
-          showCloseButton: true,
-          focusConfirm: false,
-          confirmButtonText: 'OK',
-          confirmButtonColor: '#f14c13',
-        });
+        this.swalProvider.showInfo(
+          'Horario inválido o menor al actual! El horario debe ser ' + this.store.takeAwayMargin 
+            + ' minutos después de la hora actual o ' + this.store.takeAwayBeforeClose 
+            + ' minutos antes del cierre del restaurante'
+          , 'error'
+        );
       }
     });
 

@@ -25,9 +25,9 @@ export class SwalProvider {
     });
   }
 
-  showInfo(content: string, type: string) {  
+  showInfo(content: string, type: string, timer: any = false) {  
     let message = this.getInfoHtml(content, type);
-    this.show(message, false, '', false, true, '', 'volver');
+    this.show(message, timer, '', false, true, '', 'volver');
   }
   
   showBookingConfirm(displayedDate: string, selectedHour: string, customerNumber: number) {
