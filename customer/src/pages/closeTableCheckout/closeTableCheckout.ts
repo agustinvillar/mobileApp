@@ -274,7 +274,7 @@ export class CloseTableCheckoutPage {
   }
 
   feedback(store) {
-    this.nav.push(ReviewStorePage, { store: store });
+    this.nav.setRoot(ReviewStorePage, { store: store });
   }
 
   showDetail() {

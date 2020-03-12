@@ -146,7 +146,7 @@ export class MyApp {
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider,
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController, public logProvider: LogProvider, 
+    public modalCtrl: ModalController, public logProvider: LogProvider,
     public generalProvider: GeneralProvider, public fcm: FcmProvider) {
     platform.ready().then(() => {
       this.nav.swipeBackEnabled = false;
@@ -183,21 +183,21 @@ export class MyApp {
                   message: 'Si no ha sido usted, recomendamos que cambie su contraseña',
                   buttons: [
                     {
-                    text: 'Cambiar Contraseña',
-                    handler: () =>{
-                      alert.dismiss();
+                      text: 'Cambiar Contraseña',
+                      handler: () => {
+                        alert.dismiss();
+                      }
+                    },
+                    {
+                      text: 'Aceptar',
+                      handler: () => {
+                        alert.dismiss();
+                      }
                     }
-                  },
-                  {
-                    text: 'Aceptar',
-                    handler: () =>{
-                      alert.dismiss();
-                    }
-                  }
-                ]
+                  ]
                 });
                 alert.present();
-                  this.logout();
+                this.logout();
               }
               this.userProvider.setCurrentUser(user);
 
@@ -243,7 +243,7 @@ export class MyApp {
                     this.userProvider.verifyEmailDotNet();
                     this.userProvider.setLoggedIn();
                     this.userProvider.setCurrentUser(user);
-                    if(this.firstLoadCheck || this.checkMorose){
+                    if (this.firstLoadCheck || this.checkMorose) {
                       this.checkTableOpeningFamily();
                     }
                     this.checkMorose = false;
@@ -441,17 +441,17 @@ export class MyApp {
   checkTableOpeningFamily() {
     if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
       this.tableProvider.getTableFamilyFromId(this.user.currentFamilyOpened).take(1).subscribe(tf => {
-        if(tf){
+        if (tf) {
           this.tableProvider.setCurrentTableOpeningFamily(tf);
-          this.tableProvider.getThisUsersTableOpeningInFamily().then(res=>{
-            if(res){
+          this.tableProvider.getThisUsersTableOpeningInFamily().then(res => {
+            if (res) {
               this.tableProvider.setId(this.user.currentFamilyOpened);
               this.setTableFamilyAndRedirect(tf);
-            }else{
+            } else {
               this.nav.setRoot(LandingPage);
             }
           });
-        }else{
+        } else {
           this.nav.setRoot(LandingPage);
         }
       });
@@ -479,12 +479,12 @@ export class MyApp {
                 subs.unsubscribe();
                 let store = st;
                 if (this.navCtrl.getActive().name !== 'CloseTablePage')
-                  this.nav.push(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                  this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
               })
             }
           });
-          this.nav.push(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
-        }else{
+          this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
+        } else {
           this.nav.setRoot(LandingPage);
         }
       } else {
