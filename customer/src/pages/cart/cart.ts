@@ -107,6 +107,7 @@ export class CartPage {
   // remove item from cart
   remove(restId, index) {
     this.cartProvider.removeItem(restId, index);
+    this.updateCartTotal();
     if (this.cartProvider.calculateItemsCount() == 0) {
       this.nav.pop();
     }
@@ -292,6 +293,11 @@ export class CartPage {
     for(let extra of this.extrasSeleccionados){
       this.extrasTotal += Number(extra.price);
     }
+    this.updateCartTotal();
+  }
+
+  updateCartTotal() {
+    this.extrasTotal = this.extrasTotal || 0;
     this.showCurrentTotal = this.cart.total+this.extrasTotal;
   }
 
