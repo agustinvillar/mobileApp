@@ -1,0 +1,92 @@
+import { Injectable } from '@angular/core';
+import Swal from 'sweetalert2'
+
+@Injectable()
+export class SwalProvider {
+  constructor() { }
+
+  show(
+      content: string, 
+      timer: any = false, 
+      title: string = '', 
+      showCancelButton: any = false, 
+      showConfirmButton: any = false,
+      cancelButtonText: string = '',
+      confirmButtonText: string = ''
+  ) {          
+    return Swal({
+      html: content,      
+      timer: timer,      
+      title: title,
+      showCancelButton: showCancelButton,
+      showConfirmButton: showConfirmButton,
+      cancelButtonText: cancelButtonText,
+      confirmButtonText: confirmButtonText
+    });
+  }
+
+  showInfo(content: string, type: string) {  
+    let message = this.getInfoHtml(content, type);
+    this.show(message, false, '', false, true, '', 'volver');
+  }
+  
+  showBookingConfirm(displayedDate: string, selectedHour: string, customerNumber: number) {
+    return this.show(
+      this.getBookingConfirmHtml(displayedDate, selectedHour, customerNumber)
+    );
+  }
+
+  getInfoHtml(content: string, type: string) {
+    let img = this.getTypeImg(type);
+
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/" + img + "'></ion-col>"+
+    "</ion-row>"+            
+    "<ion-row class='swal-header'>"+
+      "<ion-col>" + content + "</ion-col>"+
+    "</ion-row>"+       
+    "</div>";
+  }
+
+  getBookingConfirmHtml(displayedDate: string, selectedHour: string, customerNumber: number) {
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/question_img.svg'></ion-col>"+
+    "</ion-row>"+        
+    "<ion-row class='swal-header'>"+
+      "<ion-col>confirmas la reserva?</ion-col>"+
+    "</ion-row>"+        
+    "<div class='main-content'>"+
+    "<ion-row>"+
+      "<ion-col><img src='assets/icon/calendar_swal_icon.svg'></ion-col>" +
+      "<ion-col>" + displayedDate + "</ion-col>" +
+    "</ion-row>"+
+    "<ion-row>"+
+      "<ion-col><img src='assets/icon/clock_swal_icon.svg'></ion-col>" +
+      "<ion-col>" + selectedHour + " hrs</ion-col>" +
+    "</ion-row>"+
+    "<ion-row>"+
+      "<ion-col><img src='assets/icon/people_swal_icon.svg'></ion-col>" +
+      "<ion-col>" + customerNumber + " personas</ion-col>" +
+    "</ion-row>"+    
+    "</div>"+
+    "<div class='footer'>"+
+    "<ion-row>"+    
+      '<button id="btnCreateBookingCancel" type="button" role="button"" class="button secondary-button">cancelar</button>' +
+      '<button id="btnCreateBookingOk" type="button" role="button"" class="button primary-button">crear reserva</button>' +
+    "</ion-row>"+
+    "</div>"+
+    "</div>";
+  }
+
+  getTypeImg(type: string) {
+    switch (type) {
+      case 'info': return 'info_img.svg';
+      case 'success': return 'success_img.svg';
+      case 'error': return 'error_img.svg';
+      case 'warning': return 'warning_img.svg';
+      case 'question': return 'question_img.svg';
+    }    
+  }
+}

@@ -17,6 +17,7 @@ import { AdminNotificationBadgesProvider } from '../../providers/adminNotificati
 import * as Enums from '../../providers/enums';
 import { Subscription } from 'rxjs';
 import { HoursModalPage } from '../hoursModal/hoursModal';
+import { SwalProvider } from '../../providers/swal/swal';
 
 
 @Component({
@@ -47,7 +48,7 @@ export class BookingCreationPage {
   constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
     public bookingsProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, 
-    public platform: Platform, private generalProvider: GeneralProvider, 
+    public platform: Platform, private generalProvider: GeneralProvider, private swalProvider: SwalProvider,
     public settingsProvider: SettingsProvider, public userProvider: UserProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
 
     this.store = this.navParams.get('store');
@@ -105,13 +106,7 @@ export class BookingCreationPage {
 
   checkIfItsEditing(store) {
     if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto) || !store.inProduction || store.isBlocked) {
-      Swal({
-        type: 'error',
-        title: 'El restaurante esta en mantenimiento lo sentimos',
-        showConfirmButton: true,
-        confirmButtonColor: '#4abdac',
-        confirmButtonText: 'Ok',
-      });
+      this.swalProvider.showInfo('El restaurante esta en mantenimiento lo sentimos', 'error');      
       this.nav.push(HomePage);
     }
   }
@@ -121,15 +116,12 @@ export class BookingCreationPage {
 
   showHours() {
     if (!this.displayedDate) {
-      return this.alert(
-        'Día',
-        "Seleccione un día para ver horarios"
-      );      
+      return this.swalProvider.showInfo("Seleccione un día para ver horarios", 'info');  
     }
     if (this.bookingHours.length < 1) {
-      return this.alert(
-        'Día',
-        'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.'
+      return this.swalProvider.showInfo(
+        'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.', 
+        'error'
       );
     }
 
@@ -304,19 +296,19 @@ export class BookingCreationPage {
       }
     }
     if (this.bookingHours.length == 0) {
-      this.alert(
-        'Día',
-        'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.'
-      );
+      return this.swalProvider.showInfo(
+        'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.', 
+        'error'
+      );         
     }
   }
 
   checkBeforeSaveBooking() {
     if (this.selectedDate == null) {
-      return this.alert('Día', 'Elija un día por favor');
+      return this.swalProvider.showInfo('Elija un día por favor', 'error');
     }
     if(this.selectedHour == null || this.selectedHour == ''){
-      return this.alert('Hora', 'Elija un horario por favor');      
+      return this.swalProvider.showInfo('Elija un horario por favor', 'error');  
     }
     this.platform.registerBackButtonAction(() => {
       Swal.close(() => {
@@ -325,12 +317,7 @@ export class BookingCreationPage {
         })
       });
     });
-    Swal({
-      title: '',
-      html: this.getConfirmHtml(),
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
+    this.swalProvider.showBookingConfirm(this.displayedDate, this.selectedHour, this.customerNumber);
 
     let btn = document.getElementById("btnCreateBookingOk");
     btn.addEventListener("click", () => {
@@ -359,22 +346,12 @@ export class BookingCreationPage {
             this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
           }, (x) => {
             loading.dismiss();
-            Swal({
-              type: 'error',
-              title: 'Ocurrió un problema con tu reserva',
-              showConfirmButton: false,
-              timer: 1200
-            });
+            this.swalProvider.showInfo('Ocurrió un problema con tu reserva', 'error');
           });
       });
     }, err => {
       loading.dismiss();
-      Swal({
-        type: 'error',
-        title: 'La hora no esta disponible para esa cantidad de personas',
-        showConfirmButton: false,
-        timer: 1200
-      });
+      this.swalProvider.showInfo('La hora no esta disponible para esa cantidad de personas', 'error');      
     });
   }
 
@@ -399,51 +376,6 @@ export class BookingCreationPage {
     this.getHoursFromDataBase();
     loading.present();
     loading.dismiss();
-  }
-
-  alert(title: string, message: string) {
-    let alert = this.alertCtrl.create({
-      title: title,
-      message: message,
-      buttons: ['OK']
-    });
-    alert.onDidDismiss(() => {
-      this.platform.registerBackButtonAction(() => {
-        this.nav.pop();
-      })
-    })
-    return alert.present();
-  }
-
-  getConfirmHtml() {
-    return "<div class='swal-container'>"+
-    "<ion-row class='swal-img'>"+
-      "<ion-col><img src='assets/img/question_img.svg'></ion-col>"+
-    "</ion-row>"+        
-    "<ion-row class='swal-header'>"+
-      "<ion-col>confirmas la reserva?</ion-col>"+
-    "</ion-row>"+        
-    "<div class='main-content'>"+
-    "<ion-row>"+
-      "<ion-col><img src='assets/icon/calendar_swal_icon.svg'></ion-col>" +
-      "<ion-col>" + this.displayedDate + "</ion-col>" +
-    "</ion-row>"+
-    "<ion-row>"+
-      "<ion-col><img src='assets/icon/clock_swal_icon.svg'></ion-col>" +
-      "<ion-col>" + this.selectedHour + " hrs</ion-col>" +
-    "</ion-row>"+
-    "<ion-row>"+
-      "<ion-col><img src='assets/icon/people_swal_icon.svg'></ion-col>" +
-      "<ion-col>" + this.customerNumber + " personas</ion-col>" +
-    "</ion-row>"+    
-    "</div>"+
-    "<div class='footer'>"+
-    "<ion-row>"+    
-      '<button id="btnCreateBookingCancel" type="button" role="button"" class="button secondary-button">cancelar</button>' +
-      '<button id="btnCreateBookingOk" type="button" role="button"" class="button primary-button">crear reserva</button>' +
-    "</ion-row>"+
-    "</div>"+
-    "</div>";
-  }
+  }  
 
 }

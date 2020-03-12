@@ -1077,6 +1077,32 @@ ion-segment {
       }
     }
   }
+
+  .swal2-actions {
+    width: 75%; 
+    margin: 0;
+
+    button {    
+      width: 100%;
+      font-family: Isidora;
+      text-transform: lowercase;
+      font-size: 2rem !important;
+      font-weight: 600;
+      border-radius: 35px !important;
+      box-shadow: none;
+      padding: 1rem 0.2rem !important;
+      margin: 0.5rem 0 !important;
+    }
+    .swal2-confirm {
+      color: color($colors, white) !important;
+      background: color($colors, primary) !important;
+    }
+    .swal2-cancel {
+      color: color($colors, primary) !important;
+      background: color($colors, white) !important;
+      border: solid 1px color($colors, primary) !important;
+    }
+  }
 }
 
 .capitalize {

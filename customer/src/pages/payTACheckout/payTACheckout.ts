@@ -256,9 +256,9 @@ export class PayTACheckoutPage {
     }
 
     this.generalProvider.getServerTime().then(time => {
-      if (this.orderHour && this.checkTime(time)) {
+      if (this.isBooking || (this.orderHour && !this.checkTime(time)) ) {         
         this.takeAwayOpening.takeAwayHour = this.orderHour;
-
+  
         if (this.promotionalCode != undefined) {
           this.takeAwayOpening.discountAmmount = this.discountAmmount;
     
