@@ -7,7 +7,6 @@ import { NavParams, ViewController } from 'ionic-angular';
 })
 export class ExtrasModalPage {
   extras: Array<any>;
-  selectedExtras: string = '';
 
   constructor(public navParams: NavParams, private viewCtrl: ViewController) {
     this.extras = navParams.get('extras');
@@ -20,6 +19,6 @@ export class ExtrasModalPage {
         selectedExtras.push(extra);
       }
     });
-    this.viewCtrl.dismiss(this.selectedExtras);
+    this.viewCtrl.dismiss(selectedExtras);
   }
 }

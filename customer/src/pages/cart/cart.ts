@@ -38,7 +38,7 @@ export class CartPage {
   bookingRef: string;
   guestComment: string;
   showCurrentTotal: number;
-  extrasAvailable: Array<Extra>;
+  extrasAvailable: Array<any>;
   extrasTotal: number;
   extrasSeleccionados?:Array<Extra>;
   user: User;
@@ -81,6 +81,10 @@ export class CartPage {
     } else {
       this.extrasAvailable = [];
     }
+    this.extrasAvailable.forEach(extra => {
+      extra.checked = false;
+    });
+
     if(!this.isTakeAway && !this.currentTableOpening.extras){
       this.currentTableOpening.extras = new Array<Extra>();
     }
@@ -122,14 +126,12 @@ export class CartPage {
     const extrasModal = this.modalCtrl.create(
       ExtrasModalPage, 
       {
-        extras: this.extrasAvailable,
-        selectedExtras: this.extrasSeleccionados
+        extras: this.extrasAvailable
       }
     );
     extrasModal.present();
 
     extrasModal.onDidDismiss((selectedExtras: Array<any>) => {
-      console.log('selectedExtras', selectedExtras)
       this.extrasSeleccionados = selectedExtras;
       this.seleccioneExtras();
     });  
@@ -310,8 +312,7 @@ export class CartPage {
     });
   }
 
-  seleccioneExtras(){
-    console.log('extrasSeleccionados', this.extrasSeleccionados)
+  seleccioneExtras(){    
     this.extrasTotal = 0;
     for(let extra of this.extrasSeleccionados){
       this.extrasTotal += Number(extra.price);
