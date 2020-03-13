@@ -135,7 +135,7 @@ export class ItemPage {
                 });
               }
               else{
-                prompt.setMessage('Ingrese una cantidad entre 1 y 99');
+                prompt.setMessage('Ingrese una cantidad desde 1 hasta 99');
                 return false;
               }
             }
