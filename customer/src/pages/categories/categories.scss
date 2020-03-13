@@ -19,6 +19,10 @@ page-categories {
     ion-item {
       background-color: color($colors, secondary) !important;
       padding: 0 !important;
+
+      .item-inner {
+        padding: 0 !important;
+      }
       
       ion-thumbnail {
         margin: 0 !important;
