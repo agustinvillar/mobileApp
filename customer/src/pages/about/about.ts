@@ -65,14 +65,7 @@ export class AboutPage {
   menu: Array<{name: string, items: Array<Item>}> = [];
   
   infoFilter: string = 'info';
-  showDescription = {
-    openingTime: false,
-    address: false,
-    food: false,
-    services: false,
-    social: false,
-    special_services: false
-  };
+  showDescription: string = '';
 
   public map: any;
 
@@ -203,7 +196,7 @@ export class AboutPage {
   }
 
   toggleDescription(name: string) {
-    this.showDescription[name] = !this.showDescription[name];
+    this.showDescription= (this.showDescription !== name) ? name : '';
   }
 
   initItemsSubs() {

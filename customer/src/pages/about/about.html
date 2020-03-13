@@ -110,11 +110,11 @@
               {{ openText }}          
             </ion-col>
             <!-- <ion-col class="icon-col" (click)="toggleDescription('openingTime')">
-              <ion-icon *ngIf="!showDescription.openingTime" name="ios-arrow-up"></ion-icon>
-              <ion-icon *ngIf="showDescription.openingTime" name="ios-arrow-down"></ion-icon>
+              <ion-icon *ngIf="showDescription !== 'openingTime'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'openingTime'" name="ios-arrow-down"></ion-icon>
             </ion-col> -->
           </ion-row> 
-          <!-- <ion-row *ngIf="showDescription.openingTime">
+          <!-- <ion-row *ngIf="showDescription == 'openingTime'">
             <ion-col></ion-col>
           </ion-row>    -->
 
@@ -124,8 +124,8 @@
               El lugar:
             </ion-col>
             <ion-col class="icon-col" (click)="toggleDescription('address')">
-              <ion-icon *ngIf="!showDescription.address" name="ios-arrow-up"></ion-icon>
-              <ion-icon *ngIf="showDescription.address" name="ios-arrow-down"></ion-icon>
+              <ion-icon *ngIf="showDescription !== 'address'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'address'" name="ios-arrow-down"></ion-icon>
             </ion-col>
           </ion-row>
           <ion-row>
@@ -136,7 +136,7 @@
               {{ store.address }}. {{ store.neighborhood ? store.neighborhood : store.city }}
             </ion-col>        
           </ion-row> 
-          <div *ngIf="showDescription.address">
+          <div *ngIf="showDescription == 'address'">
             <ion-row>
               <ion-col class="img-col">
                 <img src="../assets/icon/phone_icon.svg">
@@ -148,7 +148,7 @@
             <ion-row>
             </ion-row>   
           </div>
-          <div [hidden]="!showDescription.address" class="block-footer" margin-top margin-bottom>
+          <div [hidden]="showDescription !== 'address'" class="block-footer" margin-top margin-bottom>
             <div id="map_canvas_store" class="mapCanvas"></div>
           </div>
 
@@ -158,11 +158,11 @@
               Comida:
             </ion-col>
             <ion-col class="icon-col" (click)="toggleDescription('food')">
-              <ion-icon *ngIf="!showDescription.food" name="ios-arrow-up"></ion-icon>
-              <ion-icon *ngIf="showDescription.food" name="ios-arrow-down"></ion-icon>
+              <ion-icon *ngIf="showDescription !== 'food'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'food'" name="ios-arrow-down"></ion-icon>
             </ion-col>
           </ion-row>
-          <div *ngIf="showDescription.food">
+          <div *ngIf="showDescription == 'food'">
             <ion-row *ngIf="store.speciality">
               <ion-col class="img-col">
                 <img src="../assets/icon/cutlery_icon.svg">
@@ -185,11 +185,11 @@
               Servicios:
             </ion-col>
             <ion-col class="icon-col" (click)="toggleDescription('services')">
-              <ion-icon *ngIf="!showDescription.services" name="ios-arrow-up"></ion-icon>
-              <ion-icon *ngIf="showDescription.services" name="ios-arrow-down"></ion-icon>
+              <ion-icon *ngIf="showDescription !== 'services'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'services'" name="ios-arrow-down"></ion-icon>
             </ion-col>
           </ion-row>
-          <div *ngIf="showDescription.services">
+          <div *ngIf="showDescription == 'services'">
             <ion-row *ngIf="store.costPerPerson && store.costPerPerson > 0">
               <ion-col class="img-col">
                 <img src="../assets/icon/dot_yellow_icon.svg">
@@ -248,11 +248,11 @@
               Servicios especiales:
             </ion-col>
             <ion-col class="icon-col" (click)="toggleDescription('special_services')">
-              <ion-icon *ngIf="!showDescription.special_services" name="ios-arrow-up"></ion-icon>
-              <ion-icon *ngIf="showDescription.special_services" name="ios-arrow-down"></ion-icon>
+              <ion-icon *ngIf="showDescription !== 'special_services'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'special_services'" name="ios-arrow-down"></ion-icon>
             </ion-col>
           </ion-row>
-          <div *ngIf="showDescription.special_services">
+          <div *ngIf="showDescription == 'special_services'">
             <ion-row *ngIf="store.isCeliac">
               <ion-col class="img-col">
                 <img src="../assets/icon/dot_yellow_icon.svg">
@@ -279,11 +279,11 @@
               Social:
             </ion-col>
             <ion-col class="icon-col" (click)="toggleDescription('social')">
-              <ion-icon *ngIf="!showDescription.social" name="ios-arrow-up"></ion-icon>
-              <ion-icon *ngIf="showDescription.social" name="ios-arrow-down"></ion-icon>
+              <ion-icon *ngIf="showDescription !== 'social'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'social'" name="ios-arrow-down"></ion-icon>
             </ion-col>
           </ion-row>
-          <div *ngIf="showDescription.social">
+          <div *ngIf="showDescription == 'social'">
             <ion-row>
               <ion-col class="img-col">
                 <ion-icon name="star" color="primary"></ion-icon>
