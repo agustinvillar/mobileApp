@@ -137,6 +137,11 @@ export class CartPage {
     });  
   }
 
+  removeExtras() {
+    this.initExtras();
+    this.seleccioneExtras();
+  }
+
   // click buy button
   buy() {
     if (this.isTakeAway || this.isBooking) {    

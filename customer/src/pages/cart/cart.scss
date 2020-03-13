@@ -9,9 +9,11 @@ page-cart,
       ion-card {
         ion-item {
           .store-title-container {
+            font-family: Poppins;
             font-size: 1.2rem;
             font-weight: 600;
             white-space: normal;
+
             .add-icon-container {
               flex-grow: unset;
               img {
@@ -20,13 +22,19 @@ page-cart,
                 height: 1.6rem;
               }
             }
+            .extras-title {
+              font-size: 1.6rem;
+            }
           }
           .store-description {
-            font-size: 0.9rem;
+            font-size: 1.2rem;
             .item-price {
               flex-grow: unset;
               align-self: flex-end;
               font-size: 1.6rem;          
+            }
+            .link-lg {
+              margin-top: 1rem;
             }
           }
         }

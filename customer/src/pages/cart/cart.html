@@ -46,9 +46,34 @@
                   <ion-row *ngIf="item.size">
                     <ion-col>{{ item.size.name }}</ion-col>
                   </ion-row>  
-                  <ion-row text-center margin-top>
+                  <ion-row text-center>
                     <ion-col class="link-lg">editar plato</ion-col>
                   </ion-row>  
+                </div>
+              </ion-label>
+            </ion-item>
+          </ion-card>
+        </div>  
+
+        <div class="card" *ngIf="extrasSeleccionados.length > 0">
+          <ion-card>
+            <ion-item>
+              <ion-label>   
+                <ion-row class="store-title-container">
+                  <ion-col class="extras-title">
+                    Extras
+                  </ion-col>
+                  <ion-col (click)="removeExtras()" class="add-icon-container">
+                    <img src="./assets/icon/trash_icon.svg"/>
+                  </ion-col>
+                </ion-row>
+                <div class="store-description">
+                  <ion-row *ngFor="let extra of extrasSeleccionados;">
+                    <ion-col class="text-bold">
+                      {{ extra.name }}
+                    </ion-col>
+                    <ion-col class="item-price">${{ extra.price }}</ion-col>
+                  </ion-row>
                 </div>
               </ion-label>
             </ion-item>
