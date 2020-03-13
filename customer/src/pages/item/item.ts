@@ -61,11 +61,13 @@ export class ItemPage {
   addCart() {
     let variations = [];
     let size = this.size == undefined ? null : this.item.sizes[this.size];
-    this.item.variations.forEach(vr => {
-      if (vr.checked) {
-        variations.push(vr);
-      }
-    });
+    if (this.item.variations) {
+      this.item.variations.forEach(vr => {
+        if (vr.checked) {
+          variations.push(vr);
+        }
+      });
+    }
     // add item to cart
     this.cartProvider.addItem(this.item, this.quantity, this.store, size, variations);
     this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, false);
