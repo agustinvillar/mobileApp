@@ -132,12 +132,13 @@ import { AdministratebookPage } from '../pages/administratebook/administratebook
 
 // AF2 Settings
 export const firebaseConfig = {
-  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-  authDomain: "comemosya.firebaseapp.com",
-  databaseURL: "https://comemosya.firebaseio.com",
-  projectId: "comemosya",
-  storageBucket: "comemosya.appspot.com",
-  messagingSenderId: "713407117701"
+  apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
+  authDomain: "menootest-9fa5a.firebaseapp.com",
+  databaseURL: "https://menootest-9fa5a.firebaseio.com",
+  projectId: "menootest-9fa5a",
+  storageBucket: "menootest-9fa5a.appspot.com",
+  messagingSenderId: "152369353977",
+  appId: "1:152369353977:web:713eecbc2f9db9786d3e28"
 };
 
 @NgModule({
