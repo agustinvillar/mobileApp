@@ -203,16 +203,6 @@ export class MyApp {
               try {
                 this.msgService.initializeFirebase(user.id);
               } catch (e) {
-                const error: ErrorLog = {
-                  error: JSON.stringify(e),
-                  userId: user.email,
-                  page: "App Component",
-                  function: "constructor L189",
-                  module: "mobileApp"
-                }
-                this.logProvider.addError(error)
-                this.logProvider.logErrors(error);
-                this.logProvider.sendErrorViaEmail(error);
               }
               if (this.userProvider.isMailVerified()) {
                 if (this.firstLoad) {
@@ -637,7 +627,6 @@ export class MyApp {
 
   // logout
   logout() {
-    console.log("doing the logout wiwiwiwiw")
     this.userProvider.logout().then(() => {
       this.events.unsubscribe('FoundTableFamily');
       this.user = null;
