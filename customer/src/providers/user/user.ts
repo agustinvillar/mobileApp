@@ -134,8 +134,9 @@ export class UserProvider {
   }
 
   removeFirstLogin() {
-    this.currentUser.firstLogin = false;
-    this.update(this.currentUser);
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      firstLogin:false,
+    });
   }
 
   // register user
@@ -248,11 +249,7 @@ export class UserProvider {
       offerCupons: user.offerCupons,
     });
   }
-
-
-
-
-
+  
   solveDebt(user: User) {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       morose: false,
@@ -293,19 +290,13 @@ export class UserProvider {
   }
 
   registerCurrentSession() {
-    return this.generalProvider.getJsonWebToken().then(token=>{
-      this.generalProvider.getServerIncremental().then(time => {
-        this.currentUser.currentSession = time;
-        console.log("Mi current session es", this.currentUser.currentSession);
-        this.updateCurrentSession(this.currentUser);
-      });
-    });
+      this.currentUser.currentSession = Date.now();
+      this.updateCurrentSession(this.currentUser);
   }
 
   logOutIfNewSession() {
     this.getCurrent().subscribe(user => {
       if (this.currentUser.currentSession != user.currentSession) {
-        console.log("Mi current session cambio y es?", user.currentSession);
         this.logout();
       }
     });
@@ -368,16 +359,16 @@ export class UserProvider {
       });
       // ...
     }).catch(e => {
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        userId: this.currentUser.email,
-        page: "UserProvider",
-        function: "loginWithGoogle L415",
-        module: "mobileApp"
-      }
-      this.logProvider.addError(error)
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
+      // const error: ErrorLog = {
+      //   error: JSON.stringify(e),
+      //   userId: this.currentUser.email,
+      //   page: "UserProvider",
+      //   function: "loginWithGoogle L415",
+      //   module: "mobileApp"
+      // }
+      // this.logProvider.addError(error)
+      // this.logProvider.logErrors(error);
+      // this.logProvider.sendErrorViaEmail(error);
     });
   }
 

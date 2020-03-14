@@ -3,8 +3,11 @@ export let DEFAULT_CAT_THUMB = 'assets/imgs/default-thumbnail.jpg';
 export let DEFAULT_ITEM_THUMB = 'assets/imgs/default-thumbnail.jpg';
 export let DEFAULT_STORE_LOGO = './assets/img/ionic.png';
 export const RUT_LENGTH = 12;
-export const API_URL = 'https://francisgerman.club/';
+//TOGGLE TESTING PRODUCTION
+// export const API_URL = 'https://francisgerman.club/';
 export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
+export const API_URL = 'http://ec2-54-166-134-222.compute-1.amazonaws.com/';
+// export const MERCADOPAGO_PUBLICKEY = 'TEST-70478729-a1d9-4f6f-9611-428397399b6d';
 export let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;
 export let emailPattern : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 export let namePattern : RegExp = /^(([a-zA-Z]+)([ ]+)?)+$/;

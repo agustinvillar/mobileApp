@@ -22,7 +22,6 @@ export class StoreProvider {
   storeInUse: any;
   currentStore: Store;
   stores: Array<Store>;
-  testingEnvironment: boolean;
   firstLoad:boolean = true;
   storesSubject: BehaviorSubject<Array<Store>>;
   allStores: Array<Store>;
@@ -33,7 +32,6 @@ export class StoreProvider {
 
     this.events.subscribe("gotTestingQuestion", () => {      
       this.events.unsubscribe("gotTestingQuestion");
-      this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
       this.storesSubject = new BehaviorSubject<Array<Store>>([]);
       this.storesSubscription = this.getStores().subscribe((stores: Store[]) => {
         this.filterStores(stores);
@@ -72,11 +70,7 @@ export class StoreProvider {
   }
 
   filterStores(stores) {
-    if (this.testingEnvironment) {
-      this.stores = stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.testingResto && s.daysSchedule && s.daysSchedule.length>=7);
-    } else {
-      this.stores = stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && !s.testingResto && s.daysSchedule && s.daysSchedule.length>=7);
-    }
+    this.stores = stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.daysSchedule && s.daysSchedule.length>=7);
   }
   
   getStoresFromMemory() {
