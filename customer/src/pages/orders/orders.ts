@@ -42,7 +42,11 @@ export class OrdersPage {
       });
     } else {
       this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
-        this.orders = orders;
+        this.orders = orders.sort(function(a,b) {
+          if (a.orderDate > b.orderDate) {return 1}
+          if (a.orderDate < b.orderDate) {return -1}
+          return 0;
+        });
       });
     }
     menuCtrl.enable(false);
