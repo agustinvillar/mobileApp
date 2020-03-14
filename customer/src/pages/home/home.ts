@@ -537,14 +537,14 @@ export class HomePage {
       case ViewTypes.EAT_IN_RESTAURANT: {
         this.pageTitle = "Comer en Restaurante"
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store));
+          return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store) && store.daysSchedule[this.getIfDayClosed()].open);
         });
         break;
       }
       case ViewTypes.TAKE_AWAY: {
         this.pageTitle = "Take Away"
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isTakeAway);
+          return (store.isTakeAway && store.daysSchedule[this.getIfDayClosed()].open);
         });
         break;
       }
@@ -1166,6 +1166,10 @@ export class HomePage {
         this.getTimeinHours();
       });
     });
+  }
+
+  getIfDayClosed(){
+    return this.commonCodeProvider.getDayOfWeek(moment(moment.now()).day());
   }
 
   getTimeinHours() {
