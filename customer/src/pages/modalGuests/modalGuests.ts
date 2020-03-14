@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ViewController, NavParams } from 'ionic-angular';
+import { ViewController, NavParams, Platform, Nav } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 
@@ -17,13 +17,27 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 export class ModalGuestsPage {
 tableFamily:TableOpeningFamily;
 
-  constructor(public viewCtrl: ViewController, public navParams: NavParams) {
+  constructor(public viewCtrl: ViewController, public navParams: NavParams, public platform: Platform,
+    public nav: Nav) {
+      this.platform.registerBackButtonAction(()=>{
+        this.viewCtrl.dismiss();
+      })
     this.tableFamily = this.navParams.get('tableOpeningFamily');
   }
 
   // dismiss modal
   dismiss() {
     this.viewCtrl.dismiss();
+  }
+  ionViewWillEnter(){
+    this.platform.registerBackButtonAction(()=>{
+      this.viewCtrl.dismiss();
+    })
+  }
+  ionViewDidEnter(){
+    this.platform.registerBackButtonAction(()=>{
+      this.viewCtrl.dismiss();
+    })
   }
   
 }
