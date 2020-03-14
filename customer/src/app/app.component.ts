@@ -99,7 +99,6 @@ export class MyApp {
       count: 0,
       component: HomeSelectorPage
     },
-
     {
       title: 'Mis Reservas',
       icon: 'ios-calendar-outline',
@@ -250,20 +249,15 @@ export class MyApp {
                   this.firstLoadCheck = false;
                 }
               } else {
-                if (user.firstLogin) {
-                  this.logout();
-                  this.nav.setRoot(LoginWithMailPage);
-                } else {
-                  Swal({
-                    type: 'error',
-                    title: 'Su usuario no ha sido verificado, por favor revise su mail.',
-                    showConfirmButton: true,
-                    confirmButtonColor: '#4abdac',
-                    confirmButtonText: 'Ok',
-                  });
-                  console.log("doing the logout")
-                  this.logout();
-                }
+                Swal({
+                  type: 'error',
+                  title: 'Su usuario no ha sido verificado, por favor revise su mail.',
+                  showConfirmButton: true,
+                  confirmButtonColor: '#4abdac',
+                  confirmButtonText: 'Ok',
+                });
+                console.log("doing the logout")
+                this.logout();
               }
             } else {
               Swal({
@@ -447,15 +441,15 @@ export class MyApp {
               this.tableProvider.setId(this.user.currentFamilyOpened);
               this.setTableFamilyAndRedirect(tf);
             }else{
-              this.nav.setRoot(LandingPage);
+              this.nav.setRoot(HomeSelectorPage);
             }
           });
         }else{
-          this.nav.setRoot(LandingPage);
+          this.nav.setRoot(HomeSelectorPage);
         }
       });
     } else {
-      this.nav.setRoot(LandingPage);
+      this.nav.setRoot(HomeSelectorPage);
     }
     this.events.unsubscribe('FoundTableFamily');
     this.events.subscribe('FoundTableFamily', (tableFamily) => {
@@ -484,13 +478,13 @@ export class MyApp {
           });
           this.nav.push(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
         }else{
-          this.nav.setRoot(LandingPage);
+          this.nav.setRoot(HomeSelectorPage);
         }
       } else {
-        this.nav.setRoot(LandingPage);
+        this.nav.setRoot(HomeSelectorPage);
       }
     } else {
-      this.nav.setRoot(LandingPage);
+      this.nav.setRoot(HomeSelectorPage);
     }
   }
 

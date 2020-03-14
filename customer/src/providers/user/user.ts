@@ -134,8 +134,9 @@ export class UserProvider {
   }
 
   removeFirstLogin() {
-    this.currentUser.firstLogin = false;
-    this.update(this.currentUser);
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      firstLogin:false,
+    });
   }
 
   // register user
