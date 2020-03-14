@@ -5,12 +5,8 @@ import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Firebase } from '@ionic-native/firebase';
-import { mobiscroll } from '@mobiscroll/angular';
 import { Storage } from '@ionic/storage';
 import { timer } from 'rxjs/observable/timer';
-mobiscroll.settings = {
-  theme: 'ios'
-};
 import Swal from 'sweetalert2'
 declare let swal: any;
 

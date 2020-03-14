@@ -2,7 +2,6 @@ import { TokenizeCardPage } from './../pages/tokenizeCard/tokenizeCard';
 import { PayPage } from './../pages/pay/pay';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
 import { CardsPage } from './../pages/cards/cards';
-import { MbscModule } from '@mobiscroll/angular';
 import { FormsModule } from '@angular/forms';
 import { NgModule } from '@angular/core';
 import { IonicImageViewerModule } from 'ionic-img-viewer';
@@ -213,7 +212,6 @@ export const firebaseConfig = {
   imports: [
     HttpModule,
     HttpClientModule,
-    MbscModule,
     IonicImageViewerModule,
     FormsModule,
     BrowserModule,
