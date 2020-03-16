@@ -182,15 +182,28 @@ export class CheckoutTAPage {
           });
         }
       } else {
-        Swal({
-          title: 'Horario no permitido',
-          type: 'error',
-          html: 'Horario inválido o menor al actual! El horario debe ser ' + this.store.takeAwayMargin + ' minutos después de la hora actual o ' + this.store.takeAwayBeforeClose + ' minutos antes del cierre del restaurante',
-          showCloseButton: true,
-          focusConfirm: false,
-          confirmButtonText: 'OK',
-          confirmButtonColor: '#f14c13',
-        });
+        if(this.store.takeAwayBeforeClose){
+          Swal({
+            title: 'Horario no permitido',
+            type: 'error',
+            html: 'Horario inválido o menor al actual! El horario debe ser ' + this.store.takeAwayMargin + ' minutos después de la hora actual o ' + this.store.takeAwayBeforeClose + ' minutos antes del cierre del restaurante',
+            showCloseButton: true,
+            focusConfirm: false,
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#f14c13',
+          });
+        }
+        else{
+          Swal({
+            title: 'Horario no permitido',
+            type: 'error',
+            html: 'Horario inválido o menor al actual! El horario debe ser ' + this.store.takeAwayMargin + ' minutos después de la hora actual.',
+            showCloseButton: true,
+            focusConfirm: false,
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#f14c13',
+          });
+        }
       }
       this.loading.dismiss();
     });
@@ -202,11 +215,14 @@ export class CheckoutTAPage {
     this.minTime = moment(time, "YYYY-MM-DD HH:mm");
     let todayinDays = moment(moment.now(), 'YYYY-MM-DD HH:mm')
     this.minTimeStore = moment(this.store.daysSchedule[todayday].firstOpen, 'HH:mm');
+    this.midnight = moment("24:00:00", "hh:mm:ss").format();
+    this.midnight = moment(this.midnight).subtract(30, 'minute');
     if (this.isBooking){
       return true;
     }
     let retorno;
     if(this.store.daysSchedule[todayday].open24Hours){
+      this.maxTime = this.midnight;
       let now = moment(moment(), 'YYYY-MM-DD HH:mm');
       var rightNow = moment(time, 'YYYY-MM-DD HH:mm');
       if(this.store.takeAwayMargin){

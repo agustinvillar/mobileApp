@@ -5,12 +5,8 @@ import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Firebase } from '@ionic-native/firebase';
-import { mobiscroll } from '@mobiscroll/angular';
 import { Storage } from '@ionic/storage';
 import { timer } from 'rxjs/observable/timer';
-mobiscroll.settings = {
-  theme: 'ios'
-};
 import Swal from 'sweetalert2'
 declare let swal: any;
 
@@ -169,7 +165,6 @@ export class MyApp {
             if (user) {
               fcm.getToken(authData.uid);
               // set current user
-              this.settingsProvider.setTestingEnvironment(user.testingUser);
               this.events.publish("gotTestingQuestion");
               this.geolocation.getCurrentPosition().then((resp) => {
                 user.lat = resp.coords.latitude;
@@ -206,16 +201,6 @@ export class MyApp {
               try {
                 this.msgService.initializeFirebase(user.id);
               } catch (e) {
-                const error: ErrorLog = {
-                  error: JSON.stringify(e),
-                  userId: user.email,
-                  page: "App Component",
-                  function: "constructor L189",
-                  module: "mobileApp"
-                }
-                this.logProvider.addError(error)
-                this.logProvider.logErrors(error);
-                this.logProvider.sendErrorViaEmail(error);
               }
               if (this.userProvider.isMailVerified()) {
                 if (this.firstLoad) {
@@ -252,20 +237,15 @@ export class MyApp {
                   this.firstLoadCheck = false;
                 }
               } else {
-                if (user.firstLogin) {
-                  this.logout();
-                  this.nav.setRoot(LoginWithMailPage);
-                } else {
-                  Swal({
-                    type: 'error',
-                    title: 'Su usuario no ha sido verificado, por favor revise su mail.',
-                    showConfirmButton: true,
-                    confirmButtonColor: '#4abdac',
-                    confirmButtonText: 'Ok',
-                  });
-                  console.log("doing the logout")
-                  this.logout();
-                }
+                Swal({
+                  type: 'error',
+                  title: 'Su usuario no ha sido verificado, por favor revise su mail.',
+                  showConfirmButton: true,
+                  confirmButtonColor: '#4abdac',
+                  confirmButtonText: 'Ok',
+                });
+                console.log("doing the logout")
+                this.logout();
               }
             } else {
               Swal({
@@ -449,15 +429,15 @@ export class MyApp {
               this.tableProvider.setId(this.user.currentFamilyOpened);
               this.setTableFamilyAndRedirect(tf);
             }else{
-              this.nav.setRoot(LandingPage);
+              this.nav.setRoot(HomeSelectorPage);
             }
           });
         }else{
-          this.nav.setRoot(LandingPage);
+          this.nav.setRoot(HomeSelectorPage);
         }
       });
     } else {
-      this.nav.setRoot(LandingPage);
+      this.nav.setRoot(HomeSelectorPage);
     }
     this.events.unsubscribe('FoundTableFamily');
     this.events.subscribe('FoundTableFamily', (tableFamily) => {
@@ -474,6 +454,7 @@ export class MyApp {
         let openedTable = this.tableProvider.getCurrentTableOpening();
         if (openedTable != undefined && openedTable != null) {
           let sub = this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
+            openedTable = this.tableProvider.getCurrentTableOpening();
             if (tf.closed || openedTable.closed) {
               let subs = this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe(st => {
                 sub.unsubscribe();
@@ -486,13 +467,13 @@ export class MyApp {
           });
           this.nav.push(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
         }else{
-          this.nav.setRoot(LandingPage);
+          this.nav.setRoot(HomeSelectorPage);
         }
       } else {
-        this.nav.setRoot(LandingPage);
+        this.nav.setRoot(HomeSelectorPage);
       }
     } else {
-      this.nav.setRoot(LandingPage);
+      this.nav.setRoot(HomeSelectorPage);
     }
   }
 
@@ -645,7 +626,6 @@ export class MyApp {
 
   // logout
   logout() {
-    console.log("doing the logout wiwiwiwiw")
     this.userProvider.logout().then(() => {
       this.events.unsubscribe('FoundTableFamily');
       this.user = null;

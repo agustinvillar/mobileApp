@@ -7,7 +7,6 @@ import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../providers/enums';
 import Swal from 'sweetalert2'
 
-
 @Component({
   selector: 'page-orders',
   templateUrl: 'orders.html',
@@ -52,7 +51,11 @@ export class OrdersPage {
       });
     } else {
       this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
-        this.orders = orders;
+        this.orders = orders.sort(function(a,b) {
+          if (a.orderDate > b.orderDate) {return 1}
+          if (a.orderDate < b.orderDate) {return -1}
+          return 0;
+        });
         this.filterOrders();
       });
     }
@@ -90,6 +93,16 @@ export class OrdersPage {
     });
   }
 
+  ionViewWillEnter(){
+    this.platform.registerBackButtonAction(()=>{
+      this.nav.pop();
+    })
+  }
+  ionViewDidEnter(){
+    this.platform.registerBackButtonAction(()=>{
+      this.nav.pop();
+    })
+  }
   confirmCancelOrder(order: Order) {
     Swal({
       title: "¿Está seguro que quiere cancelar la orden?",

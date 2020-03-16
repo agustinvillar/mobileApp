@@ -35,7 +35,7 @@ export class BookingCreationLandingPage {
     this.cart = this.cartProvider.get();
     this.isEditing = true;
     this.store = this.navParams.get('store');
-    this.bookingRef = this.navParams.get('bookingRef').id;
+    this.bookingRef = this.navParams.get('bookingRef');
   }
 
   homePage() {

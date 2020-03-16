@@ -41,8 +41,6 @@ export class SelectBookingPage {
   user: any;
   tablesOpened: Array<TableOpening>;
   loader: Loading;
-  testingEnvironment: boolean;
-  menuOpened: boolean = false;
   bookingFilter: string = 'pasadas';
 
   constructor(public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform,
@@ -70,7 +68,6 @@ export class SelectBookingPage {
     let bookingsPromise = this.getBookings();    
     setTimeout(function() {
     }, 2000);
-    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
   }
 
   ionViewDidLoad() {
@@ -241,7 +238,7 @@ export class SelectBookingPage {
   deleteBooking(booking) {
     let subs = this.storeProvider.get(booking.store.id).subscribe(res => {
       subs.unsubscribe();
-      if (res.isEditing || (this.testingEnvironment && !res.testingResto) || (!this.testingEnvironment && res.testingResto) || !res.inProduction || res.isBlocked) {
+      if (res.isEditing || !res.inProduction || res.isBlocked) {
         Swal({
           type: 'error',
           title: 'Oops',

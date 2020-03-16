@@ -42,7 +42,6 @@ export class TableOpeningPage {
   openTableClicked: boolean;
   openText: string;
   loader: Loading;
-  testingEnvironment: boolean;
   distanceFromUser: any;
   subscription:Subscription;
   availableCustomers: Object[] = [];
@@ -66,7 +65,6 @@ export class TableOpeningPage {
       this.tableId = this.currentTable.numberId;
     }
     this.customerNumber = 2;
-    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
     this.initAvailableCustomers();
     this.initAvailableTables();
     this.loadChecks();
@@ -145,7 +143,7 @@ export class TableOpeningPage {
     });
   }
   checkIfItsEditing(store) {
-    if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto) || !store.inProduction || store.isBlocked) {
+    if (store.isEditing || !store.inProduction || store.isBlocked) {
       Swal({
         type: 'error',
         title: 'El restaurante esta en mantenimiento lo sentimos',

@@ -38,7 +38,6 @@ export class BookingCreationPage {
   selectedHour: string;
   date: string;
   openText: string;
-  testingEnvironment: boolean;
   subscription:Subscription;
 
   customerNumber: number = 2;
@@ -52,7 +51,6 @@ export class BookingCreationPage {
     public settingsProvider: SettingsProvider, public userProvider: UserProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
 
     this.store = this.navParams.get('store');
-    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
     this.storeProvider.storesSubject.subscribe(res=>{
       let restoExist = res.find(sto =>{
         return sto.id == this.store.id;
@@ -105,7 +103,7 @@ export class BookingCreationPage {
   }
 
   checkIfItsEditing(store) {
-    if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto) || !store.inProduction || store.isBlocked) {
+    if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showInfo('El restaurante esta en mantenimiento lo sentimos', 'error');      
       this.nav.push(HomePage);
     }
