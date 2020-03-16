@@ -17,12 +17,22 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 export class ModalGuestsPage {
 tableFamily:TableOpeningFamily;
 usersInTable: number = 0;
+tableGuests: any = [];
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams) {
     this.tableFamily = this.navParams.get('tableOpeningFamily');
-    for(let top of this.tableFamily.tableOpenings){
-      if(!top.closed){
+    for(let i = 0; i < this.tableFamily.tableOpenings.length; i++){
+      if(!this.tableFamily.tableOpenings[i].closed){
         this.usersInTable = this.usersInTable + 1;
+      }
+      if(i != 0){
+        if(this.tableFamily.tableOpenings[i].userId != this.tableFamily.tableOpenings[i - 1].userId){
+          this.tableGuests.push(this.tableFamily.tableOpenings[i]);
+          console.log('Invitadossssssss',this.tableGuests);
+        }
+      }
+      else{
+        this.tableGuests.push(this.tableFamily.tableOpenings[i]);
       }
     }
 
