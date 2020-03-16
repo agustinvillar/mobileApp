@@ -4,8 +4,8 @@ import { Item } from '../../models/item';
 import { Cart } from '../../models/cart';
 import { Store } from '../../models/store';
 import { CartItem } from "../../models/cart-item";
-import { DishOptions } from '../../models/dishOptions';
-import { DishOption } from '../../models/dishOption';
+import { ItemVariable } from '../../models/itemVariable';
+import { ItemVariableDetail } from '../../models/itemVariableDetail';
 
 /*
  Generated class for the CartProvider provider.
@@ -46,7 +46,7 @@ export class CartProvider {
   }
 
   // add item to cart
-  addItem(item: Item, quantity: number, store: Store, options: Array<DishOption>) {
+  addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>) {
     let itemFound = false;
     let cartItem;
 
@@ -100,7 +100,7 @@ export class CartProvider {
   }
 
   // increase the quantity for item
-  addQty(itemId: string, quantity: number, options: Array<DishOptions>) {
+  addQty(itemId: string, quantity: number, options: Array<ItemVariable>) {
     let cartItem;
     options = (options && options.length) ? options : null;
 
