@@ -92,17 +92,7 @@ export class OrdersPage {
         return order.orderType != this.orderTypes.TakeAway;
     });
   }
-
-  ionViewWillEnter(){
-    this.platform.registerBackButtonAction(()=>{
-      this.nav.pop();
-    })
-  }
-  ionViewDidEnter(){
-    this.platform.registerBackButtonAction(()=>{
-      this.nav.pop();
-    })
-  }
+  
   confirmCancelOrder(order: Order) {
     Swal({
       title: "¿Está seguro que quiere cancelar la orden?",
