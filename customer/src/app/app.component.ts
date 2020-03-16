@@ -1,26 +1,19 @@
 import { Component } from '@angular/core';
-import { Platform, AlertController, ToastController, MenuController, Events, Toast, ModalController, Menu, Nav, NavController } from 'ionic-angular';
+import { Platform, ToastController, MenuController, Events, Toast, ModalController, Nav, NavController } from 'ionic-angular';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
-import { SplashScreen } from '@ionic-native/splash-screen';
 import { Firebase } from '@ionic-native/firebase';
-import { Storage } from '@ionic/storage';
-import { timer } from 'rxjs/observable/timer';
 import Swal from 'sweetalert2'
 declare let swal: any;
 
 // import provider
 import { UserProvider } from "../providers/user/user";
 import { BehaviorSubject, Subscription } from "rxjs/Rx";
-import { Subject } from 'rxjs/Subject';
-import { tap } from 'rxjs/operators';
 import { MessagingProvider } from "../providers/messagingProvider";
-import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
 
 // import pages
 import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
-import { CartPage } from '../pages/cart/cart';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
 import { OfferPage } from '../pages/offer/offer';
 import { HelpPage } from '../pages/help/help';
@@ -29,33 +22,25 @@ import { LoginPage } from '../pages/login/login';
 import { OrdersPage } from '../pages/orders/orders';
 import { Push, PushObject, PushOptions } from '@ionic-native/push';
 import { SettingsProvider } from '../providers/settings/settings';
-import { NotificationProvider } from '../providers/notification/notification';
 
-import * as firebase from 'firebase';
-import { timeInterval } from 'rxjs/operator/timeInterval';
-import { FirebaseDatabase } from '@firebase/database-types';
-import { providerDef } from '@angular/core/src/view';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { TableProvider } from '../providers/table/table';
 import { TableOpeningFamily } from '../models/tableOpeningFamily';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 import { Network } from '@ionic-native/network';
-import { LandingPage } from '../pages/landing/landing';
 import { StoreProvider } from '../providers/store/store';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
-import { HomePage } from '../pages/home/home';
 import { SplashPage } from '../pages/splash/splash';
 import { Geolocation } from '@ionic-native/geolocation';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic } from 'ionic-native';
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
-import moment from 'moment';
 import { GeneralProvider } from '../providers/API/general/general';
-import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
 import { ErrorLog } from '../models/ErrorLog';
+import { SwalProvider } from '../providers/swal/swal';
 
 // end import pages
 
@@ -75,7 +60,6 @@ export class MyApp {
   notiSubcriber: any;
   isShowing: boolean;
   public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
-  private connectionToast: Toast;
   private subscribedToNetworkStatus: boolean = false;
   firstLoad: boolean;
   firstLoadCheck: boolean;
@@ -137,14 +121,14 @@ export class MyApp {
   ];
 
 
-  constructor(public platform: Platform, statusBar: StatusBar, public alertCtrl: AlertController,
+  constructor(public platform: Platform, statusBar: StatusBar,
     public afAuth: AngularFireAuth, public userProvider: UserProvider,
     public push: Push, public firebase: Firebase, private network: Network,
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider,
     public storeProvider: StoreProvider, private geolocation: Geolocation,
     public modalCtrl: ModalController, public logProvider: LogProvider, 
-    public generalProvider: GeneralProvider, public fcm: FcmProvider) {
+    public generalProvider: GeneralProvider, public fcm: FcmProvider, private swalProvider: SwalProvider) {
     platform.ready().then(() => {
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
@@ -173,26 +157,11 @@ export class MyApp {
               });
               this.checkLocationPermission();
               this.checkDatabase();
-              if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
-                const alert = alertCtrl.create({
-                  title: 'Se ha iniciado sesión desde otro dispositivo',
-                  message: 'Si no ha sido usted, recomendamos que cambie su contraseña',
-                  buttons: [
-                    {
-                    text: 'Cambiar Contraseña',
-                    handler: () =>{
-                      alert.dismiss();
-                    }
-                  },
-                  {
-                    text: 'Aceptar',
-                    handler: () =>{
-                      alert.dismiss();
-                    }
-                  }
-                ]
-                });
-                alert.present();
+              if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {                
+                this.swalProvider.showInfo(
+                  'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
+                  'warning'
+                );
                   this.logout();
               }
               this.userProvider.setCurrentUser(user);
@@ -237,24 +206,11 @@ export class MyApp {
                   this.firstLoadCheck = false;
                 }
               } else {
-                Swal({
-                  type: 'error',
-                  title: 'Su usuario no ha sido verificado, por favor revise su mail.',
-                  showConfirmButton: true,
-                  confirmButtonColor: '#4abdac',
-                  confirmButtonText: 'Ok',
-                });
-                console.log("doing the logout")
+                this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
                 this.logout();
               }
             } else {
-              Swal({
-                type: 'error',
-                title: 'No existe el usuario.',
-                showConfirmButton: true,
-                confirmButtonColor: '#4abdac',
-                confirmButtonText: 'Ok',
-              });
+              this.swalProvider.showInfo('No existe el usuario.', 'error');
               this.logout();
               this.nav.setRoot(LoginPage);
             }
@@ -513,19 +469,8 @@ export class MyApp {
 
   }
 
-  databaseError() {
-    Swal({
-      type: 'info',
-      title: 'Problema con Base de Datos',
-      html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn3 = document.getElementById("btnGiveOptionsAccept");
-    btn3.addEventListener("click", (e: Event) => {
-      Swal.close();
-    });
+  databaseError() {    
+    this.swalProvider.showInfo('Error al conectarse con la base de datos. Intente mas tarde.', 'error');
   }
   initializeFirebase() {
     if (!this.platform.is("core")) {
@@ -593,12 +538,8 @@ export class MyApp {
     const pushObject: PushObject = this.push.init(options);
 
     pushObject.on('notification').subscribe((notification: any) => {
-      if (notification.additionalData.foreground) {
-        let youralert = this.alertCtrl.create({
-          title: 'New Push notification',
-          message: notification.message
-        });
-        youralert.present();
+      if (notification.additionalData.foreground) {        
+        this.swalProvider.showInfo(notification.message, 'info');
       }
     });
 

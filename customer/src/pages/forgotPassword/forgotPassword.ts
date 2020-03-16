@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController } from 'ionic-angular';
+import { NavController } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2'
 import { LoginPage } from '../login/login';
@@ -7,6 +7,7 @@ import { RegisterPage } from '../register/register';
 import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { passRegex } from '../../providers/constants';
+import { SwalProvider } from '../../providers/swal/swal';
 
 
 @Component({
@@ -20,8 +21,8 @@ export class forgotPasswordPage {
   loginForm: FormGroup;
 
   constructor(public userProvider: UserProvider,
-    public nav: NavController, public formBuilder: FormBuilder, public alertCtrl: AlertController,
-    public generalProvider: GeneralProvider) {
+    public nav: NavController, public formBuilder: FormBuilder,
+    public generalProvider: GeneralProvider, private swalProvider: SwalProvider) {
       let emailRexExp : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
       this.loginForm = formBuilder.group({
         'email' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(emailRexExp)])),
@@ -33,11 +34,7 @@ export class forgotPasswordPage {
       this.validateForm();
     }
     catch(error){
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
-      });
-      return alert.present();
+      this.swalProvider.showInfo(error, 'error');
     }
     if(this.email){
       this.userProvider.isEmailUsed(this.email).then(() => {
@@ -53,13 +50,8 @@ export class forgotPasswordPage {
         btn.addEventListener("click", (e:Event) => {
           Swal.close();
           this.generalProvider.resetPassword(this.email, this.newPassword)
-          Swal({
-            type: 'success',
-            title: 'Por favor revise su mail.',
-            showConfirmButton: false,
-            timer: 1200
-          });
-        this.nav.setRoot(LoginPage);
+          this.swalProvider.showInfo('Por favor revise su mail.', 'success', 1200, false, false);
+          this.nav.setRoot(LoginPage);
         });
         let btn2 = document.getElementById("btnforgotPasswordCancel");
         btn2.addEventListener("click", (e:Event) =>  Swal.close());
@@ -85,15 +77,7 @@ export class forgotPasswordPage {
         btn2.addEventListener("click", (e:Event) =>  Swal.close());
       });
     }else{
-      Swal({
-        title: 'Ingrese su correo por favor.',
-        type: 'warning',
-        showConfirmButton: true,
-        reverseButtons: true,
-        cancelButtonColor: '#f14c13',
-        confirmButtonColor: '#4abdac',
-        confirmButtonText: 'Ok',
-      });
+      this.swalProvider.showInfo('Ingrese su correo por favor.', 'warning');
     }
   }
   validateForm(){
