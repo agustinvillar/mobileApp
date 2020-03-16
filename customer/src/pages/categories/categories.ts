@@ -156,6 +156,57 @@ export class CategoriesPage {
       }
     });
   }
+  ionViewDidEnter(){
+    this.platform.registerBackButtonAction(() =>{
+      let view = this.nav.getActive();
+      if(view.component.name == "CategoriesPage"){
+          if (this.cart.total > 0)
+          {
+            if(this.alertPresented == false){
+              this.alertPresented = true;
+              let alert = this.alertController.create({
+                title: 'Atención',
+                message: 'Si sale de las categorias los pedidos realizados se eliminarán.',
+                buttons: [
+                  {
+                    text: 'Cancelar',
+                    handler: data => {
+                      this.alertPresented = false;
+                      this.platform.registerBackButtonAction(() =>{
+                        this.cartProvider.emptyCart();
+                        this.nav.pop();
+                      })
+                    }
+                  },
+                  {
+                    text: 'Salir',
+                    handler: data => {
+                      this.cartProvider.emptyCart();
+                      this.nav.pop();
+                      this.alertPresented = false;
+                    }
+                  }
+                ]
+              });
+              return alert.present().then(() =>{
+                this.platform.registerBackButtonAction(() =>{
+                  alert.dismiss();
+                  alert.onDidDismiss(() =>{
+                    this.platform.registerBackButtonAction(() =>{
+                      this.cartProvider.emptyCart();
+                      this.nav.pop();
+                    });
+                  });
+                });
+              });
+            }
+          }
+          else{
+            this.nav.pop();
+          }
+      }
+    });
+  }
   // ionViewDidLeave(){
   //   this.platform.registerBackButtonAction(() =>{
   //     if(this.nav.canGoBack()) {

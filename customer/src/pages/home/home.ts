@@ -149,7 +149,6 @@ export class HomePage {
   arrayTakeAway: any;
   navigation: number = 0;
   arrayBookings: any;
-  testingEnvironment: boolean;
   loading: Loading;
 
   storesSubscription: Subscription;
@@ -188,7 +187,6 @@ export class HomePage {
     this.user = userProvider.getCurrentUser();
     this.applyNavigation();
     this.getCurrentOrder();
-    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
     this.hideLoader();
 
     this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
@@ -537,14 +535,14 @@ export class HomePage {
       case ViewTypes.EAT_IN_RESTAURANT: {
         this.pageTitle = "Comer en Restaurante"
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store));
+          return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store) && store.daysSchedule[this.getIfDayClosed()].open);
         });
         break;
       }
       case ViewTypes.TAKE_AWAY: {
         this.pageTitle = "Take Away"
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isTakeAway);
+          return (store.isTakeAway && store.daysSchedule[this.getIfDayClosed()].open);
         });
         break;
       }
@@ -937,11 +935,7 @@ export class HomePage {
   }
 
   applyFilters() {
-    if (this.testingEnvironment) {
-      this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.testingResto);
-    } else {
-      this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && !s.testingResto);
-    }
+    this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
     this.applyViewToRestosList();
     this.isFiltered();
     if (this.filterSingleCategory) {
@@ -1165,6 +1159,10 @@ export class HomePage {
         this.getTimeinHours();
       });
     });
+  }
+
+  getIfDayClosed(){
+    return this.commonCodeProvider.getDayOfWeek(moment(moment.now()).day());
   }
 
   getTimeinHours() {
