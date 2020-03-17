@@ -6,7 +6,7 @@
 
 <ion-content>
   <ion-grid>
-    <ion-slides pager #slides zoom="false" >
+    <ion-slides *ngIf="this.user.firstLogin" pager #slides zoom="false">
       <ion-slide *ngFor="let slide of slidesData">             
         <ion-row>
           <ion-col>
