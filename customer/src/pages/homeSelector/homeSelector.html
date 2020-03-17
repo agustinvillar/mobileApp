@@ -1,4 +1,4 @@
-<ion-header no-border>
+<ion-header  *ngIf="this.user.firstLogin" no-border>
   <ion-navbar hideBackButton text-end>    
     <p class="skip-link" (click)="skip()">omitir</p>
   </ion-navbar>
