@@ -1,76 +1,44 @@
-page-homeSelector,
-
-.place-detail {
-
-ion-slides {
-    height: auto;
+page-homeSelector {
+  
+  .skip-link {
+    font-family: Isidora;
+    padding-right: 2rem;
+    font-size: 1.6rem;
+    font-weight: 600;
+    text-decoration: underline;
   }
+  
+  ion-grid {
+    padding: 0 0 6% 0 !important;
+    
+    .swiper-slide {      
+      ion-col {
+        padding: 0 !important;
 
-  ion-col {
-
-    img {
-      padding: 0 1px;
-    }
-  }
-
-  .bg-overlay {
-    background: rgba(0, 0, 0, 0.5);
-    color: color($colors, light);
-
-    .rating {
-      font-size: 1.2em;
-      padding: 4px 8px;
-      margin-bottom: 5px;
-    }
-
-    .line {
-      width: 100%;
-      border-top: 1px solid color($colors, primary);
-    }
-
-    .btn-round {
-      display: inline-block;
-      padding: 10px 15px;
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.6);
-      font-size: 2em;
-    }
-
-    a {
-      ion-icon {
-
+        img {
+          margin-top: -10%;
+          width: 90%;
+        }
+      }
+  
+      .content-row {
+        padding: 0 7.5% 3% 7.5%;
+        p {        
+          font-family: Isidora;
+          font-size: 2rem;
+          margin-top: 6%;
+        }
       }
     }
-  }
 
-  ion-badge {
-    font-size: 0.8em;
-  }
-
-  .menu-title {
-    border-bottom: 1px solid color($colors, bgColor);
-    margin-bottom: 5px;
-    padding-bottom: 5px;
-  }
-
-  .availability{
-    font-size: 1.3em;
-  }
-
-  .content{
-    width: 100%;
-    height: 100%;
-    display:inline-block;
-    position:relative;
-}
-
- .content a {
-    position:absolute;
-    bottom:10%;
-    right:38%;
-
-    color:color($colors, primary);
-}
+    .swiper-pagination-bullet {
+      background: color($colors, blue) !important;
+    }    
+    .swiper-pagination-bullet-active {
+      color: color($colors, blue) !important;
+      vertical-align: middle;
+      width: 14px;
+      height: 14px;
+    }
+  }  
 }

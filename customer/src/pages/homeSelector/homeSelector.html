@@ -1,13 +1,25 @@
+<ion-header no-border>
+  <ion-navbar hideBackButton text-end>    
+    <p class="skip-link" (click)="skip()">omitir</p>
+  </ion-navbar>
+</ion-header>
 
 <ion-content>
-  <ion-slides *ngIf="this.user.firstLogin"  pager #slides style="height: 100%;" zoom="false" >
-  <!-- <ion-slides  pager #slides style="height: 100%;" zoom="false" > -->
-    <ion-slide *ngFor="let img of slidesImg" style="height: 100%;">
-      <div class="content" style="height: 100%;width: 100%;">
-        <img class="full-image" src="{{ img }}" alt="" style="height: 100%;width: 100%;"/>
-        <a href="#" (click)="next()">Comprendo</a>
-    </div>
-    </ion-slide>
-
-  </ion-slides>
+  <ion-grid>
+    <ion-slides pager #slides zoom="false" >
+      <ion-slide *ngFor="let slide of slidesData">             
+        <ion-row>
+          <ion-col>
+            <img class="full-image" src="../assets/img/{{ slide.img }}" alt=""/>
+          </ion-col>
+        </ion-row>
+        <ion-row class="content-row">
+          <ion-col>
+            <h1>{{ slide.title }}</h1>
+            <p>{{ slide.description }}</p>
+          </ion-col>
+        </ion-row>                    
+      </ion-slide>
+    </ion-slides>
+  </ion-grid>
 </ion-content>
