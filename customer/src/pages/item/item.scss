@@ -2,12 +2,27 @@ page-item {
   ion-content {
     background-color: color($colors, secondary) !important;
   }
+
+  ion-title {
+    .toolbar-title {
+      font-size: 2rem;
+    }
+  }
+
+  .img-row {
+    margin: 0 -6.15vw;
+  }
+
   .main-title-small {
     margin-top: 1.2rem;
   }
   .selections-container {
     flex: 1;
     margin-top: 0.4rem;
+
+    h3 {
+      font-family: Poppins;
+    }
 
     ion-item {
       background-color: inherit;
@@ -17,18 +32,22 @@ page-item {
     }
 
     .quantity-container {
-      margin: 1.8rem 0;
+      margin: 1.4rem 0 1.8rem 0;
       font-size: 1.6rem;
-
-      img {
-        vertical-align: sub;
-        margin: 0 3.2rem;
+      ion-col {
+        span {
+          vertical-align: text-bottom;
+        }
+        img {
+          vertical-align: text-bottom;
+          margin: 0 3.2rem;
+        }
       }
     }
 
     .options-text {
       white-space: normal;
-      font-size: 1.2rem !important;
+      font-size: 1.6rem !important;
       margin: 0 0.8rem 0 0;
 
       .price-col {
@@ -37,15 +56,27 @@ page-item {
       }
     }
 
-    .radio-icon {
-      border-color: color($colors, black);
+    .radio {
+      margin: 6px 10px 9px 0;
+      .radio-icon {
+        border-color: color($colors, black);
+        height: 2.4rem; 
+        width: 2.4rem;
+      }    
+      .radio-checked {
+        border-color: color($colors, primary);
+      }
+      .radio-inner {
+        width: 1.6rem;
+        height: 1.6rem;
+      }
     }
-    .radio-checked {
-      border-color: color($colors, primary);
-    }
+
     .checkbox-icon {
       border-color: color($colors, black);
       background-color: inherit;
+      height: 2.4rem; 
+      width: 2.4rem;
     }
     .checkbox-checked {
       border-color: color($colors, primary);

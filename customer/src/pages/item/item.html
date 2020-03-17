@@ -1,5 +1,6 @@
 <ion-header no-border>
   <ion-navbar hideBackButton>
+    <ion-title *ngIf="item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg'">{{ item.name }}</ion-title>
     <ion-buttons end>
       <button ion-button (click)="goBack()">
         <img src="assets/icon/close_icon.svg"/>
@@ -8,25 +9,15 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content>
-  <!-- <div class="cover pull-center light-bg">
-    <div id="over" color="light" style="position:block; width:100%; height:100%; background-color: 'light'">
-      <img *ngIf="item.thumbnail != 'assets/img/default-thumbnail.jpg'" class="full-image" src="{{ item.thumbnail }}" alt=""/>
-      <img *ngIf="item.thumbnail == 'assets/img/default-thumbnail.jpg'" class="full-image center" src="{{ categoryPicture }}" alt=""/>
-      <div class="overlay">
-        <div class="pull-left" ion-text color="light">
-          {{ item.description }}
-        </div>
-        <span class="pull-right price" ion-text color="light">
-          ${{ item.price }}
-        </span>
-      </div>
-    </div>
-  </div> -->
-  
-  <!-- Buttons -->
+<ion-content>  
   <ion-grid>
-    <ion-row text-center>
+    <ion-row *ngIf="item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg'" class="img-row">
+      <ion-col no-padding>
+        <img src="{{ item.thumbnail }}">
+      </ion-col>
+    </ion-row>
+    
+    <ion-row *ngIf="!(item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg')" text-center>
       <ion-col><h2>{{ item.name }}</h2></ion-col>
     </ion-row>
 
