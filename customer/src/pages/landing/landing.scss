@@ -60,7 +60,15 @@ page-landing,
 
         }
 
-        @media (min-height: 670px) {
+      }
+    }
+
+    @media (min-height: 670px) {
+      .title-container{ 
+        margin: 4vh 0 2vh 0;
+      }
+      .main-cards-container { 
+        ion-item { 
           .item-inner { 
             ion-label {
               .card-title { 
@@ -69,13 +77,6 @@ page-landing,
               .card-description { 
                 font-size: 1.6rem; 
               }
-            }
-          }
-
-          ion-thumbnail {
-            img {
-              width: 70px;
-              height: 70px;
             }
           }
         }
