@@ -545,7 +545,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   return null;
 });
 
-exports.sendResetPasswordMail = functions.firestore.document('resetPassowrd/{resetPasswordId}').onCreate(function (event) {  
+exports.sendResetPasswordMail = functions.firestore.document('resetPassword/{resetPasswordId}').onCreate(function (event) {  
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();
   const email = original.email; // The email of the user.
