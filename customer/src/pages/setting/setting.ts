@@ -6,16 +6,13 @@ import { UserProvider } from "../../providers/user/user";
 import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import * as firebase from 'firebase';
-import Swal from 'sweetalert2'
-import { LandingPage } from '../landing/landing';
 import { CardsPage } from '../cards/cards';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { LogProvider } from '../../providers/log/log';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ErrorLog } from './../../models/ErrorLog';
 import { TokenizeCardPage, Action } from '../tokenizeCard/tokenizeCard';
-
-declare let swal: any;
+import { SwalProvider } from '../../providers/swal/swal';
 
 
 @Component({
@@ -31,7 +28,8 @@ export class SettingPage {
 
   constructor(public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController,
     public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
-    public paymentProvider: PaymentProvider, public logProvider: LogProvider, private loadingProvider: LoadingProvider) {
+    public paymentProvider: PaymentProvider, public logProvider: LogProvider, private loadingProvider: LoadingProvider,
+    private swalProvider: SwalProvider) {
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
 
@@ -104,30 +102,10 @@ export class SettingPage {
     try {
       this.validateForm();
     } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
-      });
-      return alert.present();
+      return this.swalProvider.showInfo(error, 'error');
     }
-    Swal({
-      title: '<strong>Cambios Guardados</strong>',
-      type: 'info',
-      html: '' +
-        '<div class="swalButtonContainer" style="margin-top: 1px; margin-left: -30px; margin-right: -30px;"><button id="btnKeepChanging" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'OK' + '</button>' +
-        '<div class="swalButtonContainer" style="margin-bottom: -20px;"><button id="btnAcceptChanges" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Inicio' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-      customClass: 'customSwal',
-    });
     this.userProvider.update(this.user).then(() => {
-      let btn = document.getElementById("btnAcceptChanges");
-      btn.addEventListener("click", (e: Event) => {
-        Swal.close();
-        this.nav.setRoot(LandingPage);
-      });
-      let btn2 = document.getElementById("btnKeepChanging");
-      btn2.addEventListener("click", (e: Event) => Swal.close());
+      this.swalProvider.showInfo('Cambios guardados!', 'success');
     })
   }
 
@@ -144,18 +122,10 @@ export class SettingPage {
     let file: File = (<HTMLInputElement>document.getElementById('avatar')).files[0];
     let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
     if (!supported.some(t => t == file.type.trim().toLocaleLowerCase())) {
-      Swal({
-        type: 'error',
-        title: 'Error',
-        html: 'La imagen sólo puede ser del tipo JPEG,  JPG o PNG' +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn = document.getElementById("btnGiveOptionsAccept");
-      btn.addEventListener("click", (e: Event) => {
-        Swal.close();
-      })
+      this.swalProvider.showInfo(
+        'La imagen sólo puede ser del tipo JPEG,  JPG o PNG', 
+        'error'
+      );
     }
     else{
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('avatar')).files[0]]) {
@@ -182,7 +152,10 @@ export class SettingPage {
             this.cards = cards;
             this.loadingProvider.dismiss();
           }).catch(e => {
-            swal('No se borró la tarjeta', 'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 'error');
+            this.swalProvider.showInfo(
+              'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 
+              'error'
+            );
             this.loadingProvider.dismiss();
             const error: ErrorLog = {
               error: JSON.stringify(e),
