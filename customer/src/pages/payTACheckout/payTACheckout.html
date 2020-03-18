@@ -80,7 +80,7 @@
       </ion-col>
     </ion-row>
 
-    <div [hidden]="hideDetail">
+    <div [hidden]="hideDetail" class="details-div">
       <ion-row>
         <ion-col><h2>{{ store.name}}</h2></ion-col>
       </ion-row>
@@ -107,7 +107,7 @@
       </div>      
     </div>        
     <ion-row text-end>
-      <ion-col><h3>total: $ {{totalToPay}}</h3></ion-col>
+      <ion-col><h2>total: $ {{totalToPay}}</h2></ion-col>
     </ion-row>
   </ion-grid>
 
