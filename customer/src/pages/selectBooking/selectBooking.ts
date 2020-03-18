@@ -81,16 +81,18 @@ export class SelectBookingPage {
   }
 
   filterBookings() {
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      this.filteredBookings = this.bookings.filter(booking => {
-        let momentDate = moment(booking.bookingDate, 'YYYY-MM-DD HH:mm');
-        if (this.bookingFilter == 'pasadas')
-          return now.diff(momentDate) > 0;
-        else 
-          return now.diff(momentDate) < 0;
+    if (this.bookings) {
+      this.generalProvider.getServerTime().then(time => {
+        let now = moment(time, 'YYYY-MM-DD HH:mm');
+        this.filteredBookings = this.bookings.filter(booking => {
+          let momentDate = moment(booking.bookingDate, 'YYYY-MM-DD HH:mm');
+          if (this.bookingFilter == 'pasadas')
+            return now.diff(momentDate) > 0;
+          else 
+            return now.diff(momentDate) < 0;
+        });
       });
-    });
+    }
   }
 
   async getBookings(): Promise<void> {
