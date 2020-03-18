@@ -16,7 +16,7 @@
 
 <ion-content>
   <ion-grid>
-    <ion-row *ngIf="userCupons==undefined || userCupons.length==0" class="no-info-container">
+    <ion-row *ngIf="!userCupons || userCupons.length === 0" class="no-info-container">
       <ion-col align-self-center> 
         <ion-row justify-content-center>
           <img src="../assets/img/unavailabe_image.svg"/>
@@ -27,7 +27,7 @@
       </ion-col>
     </ion-row>
 
-    <ion-list *ngIf="userCupons.length > 0" class="cards-container flex-stretch">
+    <ion-list *ngIf="userCupons && userCupons.length > 0" class="cards-container flex-stretch">
       <ion-card *ngFor="let cupon of userCupons">
         <ion-item (click)="selectCupon(cupon)">
           <ion-row class="item-title">
