@@ -1,7 +1,7 @@
 import { MERCADOPAGO_PUBLICKEY } from './../../providers/constants';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, LoadingController, ViewController, Platform } from 'ionic-angular';
+import { NavController, NavParams, LoadingController, ViewController, Platform } from 'ionic-angular';
 import { User } from "../../models/user";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
@@ -10,10 +10,10 @@ import { HttpClient } from '@angular/common/http';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { UserProvider } from '../../providers/user/user';
 import { HomePage } from '../home/home';
-import swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
 import { ErrorLog } from '../../models/ErrorLog';
+import { SwalProvider } from '../../providers/swal/swal';
 declare var Mercadopago: any;
 
 export const enum Action {
@@ -56,8 +56,7 @@ export class TokenizeCardPage {
   type: Action;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
-    public formBuilder: FormBuilder,
-    public alertCtrl: AlertController, public http: HttpClient,
+    public formBuilder: FormBuilder, private swalProvider: SwalProvider, public http: HttpClient,
     public paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, private viewCtrl: ViewController,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, public platform: Platform) {
       platform.registerBackButtonAction(() =>{
@@ -281,20 +280,8 @@ export class TokenizeCardPage {
     try {
       this.validateForm();
     } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
-      });
       loading.dismiss();
-      this.platform.registerBackButtonAction(() =>{
-        alert.dismiss();
-      });
-      alert.onDidDismiss(() =>{
-        this.platform.registerBackButtonAction(() =>{
-          this.nav.pop();
-        })
-      })
-      return alert.present();
+      this.swalProvider.showInfo(error, 'error'); 
     }
     let form = document.querySelector('#pay');
 
@@ -306,24 +293,7 @@ export class TokenizeCardPage {
           if (this.type === Action.ADD_CARD) {
             this.paymentProvider.saveCard(response.id).then(response => {
               loading.dismiss();
-              swal({
-                title: 'Tarjeta guardada',
-                text: 'Se guardó la tarjeta correctamente.',
-                type: 'success',
-                showConfirmButton: true,
-                onClose: () => {
-                  this.viewCtrl.dismiss();
-                }
-              }).then(a =>{
-                this.platform.registerBackButtonAction(() =>{
-                  this.viewCtrl.dismiss();
-                  this.viewCtrl.onDidDismiss(() =>{
-                    this.platform.registerBackButtonAction(() =>{
-                      this.nav.pop();
-                    })
-                  })
-                });
-              });
+              this.swalProvider.showInfo('Se guardó la tarjeta correctamente.', 'success');
             }).catch(e => {
               const error: ErrorLog = {
                 error: JSON.stringify(e),
@@ -335,25 +305,8 @@ export class TokenizeCardPage {
               this.logProvider.addError(error)
               this.logProvider.logErrors(error);
               this.logProvider.sendErrorViaEmail(error);
-              loading.dismiss();
-              swal({
-                title: 'Ops...',
-                text: 'Ocurrio un error al guardar la tarjeta.',
-                type: 'error',
-                showConfirmButton: true,
-                onClose: () => {
-                  this.viewCtrl.dismiss();
-                }
-              }).then(a =>{
-                this.platform.registerBackButtonAction(() =>{
-                  this.viewCtrl.dismiss();
-                  this.viewCtrl.onDidDismiss(() =>{
-                    this.platform.registerBackButtonAction(() =>{
-                      this.nav.pop();
-                    })
-                  })
-                });
-              });
+              loading.dismiss();              
+              this.swalProvider.showInfo('Ocurrió un error al guardar la tarjeta. Intente nuevamente.', 'error');
             });
           }
 
