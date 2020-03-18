@@ -28,7 +28,6 @@ tableGuests: any = [];
       if(i != 0){
         if(this.tableFamily.tableOpenings[i].userId != this.tableFamily.tableOpenings[i - 1].userId){
           this.tableGuests.push(this.tableFamily.tableOpenings[i]);
-          console.log('Invitadossssssss',this.tableGuests);
         }
       }
       else{
@@ -38,7 +37,6 @@ tableGuests: any = [];
 
   }
 
-  // dismiss modal
   dismiss() {
     this.viewCtrl.dismiss();
   }
