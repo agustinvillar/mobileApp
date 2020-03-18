@@ -1,6 +1,6 @@
 import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, AlertController, MenuController } from 'ionic-angular';
+import { NavController, AlertController, MenuController, ModalController } from 'ionic-angular';
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
@@ -9,16 +9,15 @@ import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
 import { LandingPage } from '../landing/landing';
 import { CardsPage } from '../cards/cards';
+import { PaymentProvider } from '../../providers/payment/payment';
+import { LogProvider } from '../../providers/log/log';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { ErrorLog } from './../../models/ErrorLog';
+import { TokenizeCardPage, Action } from '../tokenizeCard/tokenizeCard';
 
 declare let swal: any;
 
 
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-setting',
   templateUrl: 'setting.html'
@@ -28,11 +27,31 @@ export class SettingPage {
   payMethod: Array<string>;
   settingsForm: FormGroup;
 
+  cards: any;
 
-  constructor(public nav: NavController, public userProvider: UserProvider,
-    public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController) {
+  constructor(public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController,
+    public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
+    public paymentProvider: PaymentProvider, public logProvider: LogProvider, private loadingProvider: LoadingProvider) {
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
+
+      this.paymentProvider.getCards().then(cards => {
+        this.cards = cards;
+        this.loadingProvider.dismiss();
+      }).catch(e => {
+        const error : ErrorLog = {
+          error: JSON.stringify(e),
+          userId: user.email,
+          page: "CardsPage",
+          function: "init L47",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+        this.loadingProvider.dismiss();
+      });
+
       //Regular Expressions
       let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
       let phonePattern: RegExp = /^[0-9]+$/;
@@ -150,5 +169,42 @@ export class SettingPage {
   }
   seeCards() {
     this.nav.push(CardsPage);
+  }
+
+  deleteCard(cardId, firtsDigits, lastDigits) {
+    const cardNumber = firtsDigits + '********' + lastDigits;
+    const alert = this.alertCtrl.create({
+      message: '¿Eliminar la tarjeta ' + cardNumber + '?',
+      buttons: [{
+        text: 'SI', handler: () => {
+          this.loadingProvider.present('Borrando...');
+          this.paymentProvider.deleteCard(cardId).then(cards => {
+            this.cards = cards;
+            this.loadingProvider.dismiss();
+          }).catch(e => {
+            swal('No se borró la tarjeta', 'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 'error');
+            this.loadingProvider.dismiss();
+            const error: ErrorLog = {
+              error: JSON.stringify(e),
+              userId: this.user.email,
+              page: "CardsPage",
+              function: "deleteCard L94",
+              module: "mobileApp"
+            }
+            this.logProvider.addError(error)
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
+          });
+        }
+      }, { text: 'NO' }]
+    });
+    alert.present();
+  }
+  addCard() {
+    const modal = this.modalCtrl.create(TokenizeCardPage, { type: Action.ADD_CARD });
+    modal.present();
+    modal.onDidDismiss(() => {
+      // this.init();
+    });
   }
 }

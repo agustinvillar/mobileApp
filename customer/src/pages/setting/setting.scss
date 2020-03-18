@@ -1,9 +1,59 @@
 page-setting,
 .setting {
-  #avatar {
-    display: none;
+  .top-right-button {
+    border-radius: 0px 0px 0px 12px;
+    padding: 1rem 1.6rem;
   }
-}
-.customSwal{
-  width: 250px !important;
+
+  .profile-img-row {
+    margin-bottom: 1.8rem;
+
+    img.profile-picture {
+      width: 7em;
+      height: 7em;
+      margin-top: 0.75em;
+      border-radius: 50%;
+    }
+  }
+
+  .data-block {
+    margin-bottom: 2.4rem;
+
+    .data-title {
+      font-size: 1.6rem;
+      font-weight: 600;
+    }
+
+    .content-margin {
+      margin: 0 2rem;
+      ion-row {
+        margin-top: 1rem;
+        ion-col {
+          padding: 0;
+        }
+      }
+    }
+    .no-padding-bottom {
+      padding-bottom: 0;
+    }
+    .margin-top {
+      margin-top: 1rem;
+    }
+  
+    .list-no-border {
+      .label {
+        font-size: 1.4rem;
+        white-space: normal;
+        margin: 0.4rem;
+      }
+    }
+
+    .unset-grow {
+      img {
+        height: 2rem;
+        max-width: unset;
+        vertical-align: middle;
+      }
+    }
+  }
 }

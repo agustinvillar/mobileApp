@@ -1,88 +1,102 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-
-  <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Ajustes</ion-title>
+<ion-header no-border>
+  <ion-navbar color="white">
+    <ion-title>perfil y ajustes</ion-title>
   </ion-navbar>
-
 </ion-header>
+<button ion-button class="top-right-button" (click)="save()">
+  guardar
+</button>
 
 <ion-content>
-  <!-- Cover and profile picture -->
-  <div class="profile-cover">
-    <ion-grid>
-      <ion-row>
-        <ion-col col-4 text-center>
-          <img class="profile-picture circle" src="{{ user?.photoUrl }}" (click)="chooseFileUserPhoto()">
-          <form ngNoForm>
-            <input id="avatar" name="file" type="file" (change)="uploadUserPhoto()">
-          </form>
-          <span class="text-orderSm" ion-text color="light">Click para cambiar imagen</span>
-        </ion-col>
-        <ion-col width-66>
-          <h4 padding no-margin ion-text color="green">Hola {{ user?.name }}!</h4>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  </div>
-
-  <!-- User settings -->
-  <div [formGroup]="settingsForm">
-    <ion-list class="list-full-border">
-
-      <ion-item>
-        <ion-label color="primary">Notificaciones</ion-label>
-        <ion-toggle *ngIf="user != undefined" formControlName="notificationsEnabled"></ion-toggle>
-      </ion-item>
-      <ion-item>
-        <ion-label color="primary">Noticias por Correo</ion-label>
-        <ion-toggle *ngIf="user != undefined" formControlName="mailSubscriptionEnabled"></ion-toggle>
-      </ion-item>
-
-      <ion-item>
-        <ion-label stacked color="primary">Nombre</ion-label>
-        <ion-input *ngIf="user != undefined" type="text" formControlName="name"></ion-input>
-      </ion-item>
-
-      <ion-item>
-        <ion-label stacked color="primary">Correo</ion-label>
-        <ion-input *ngIf="user != undefined" type="text" formControlName="email"></ion-input>
-      </ion-item>
-      <ion-item>
-        <ion-label stacked color="primary">Teléfono</ion-label>
-        <ion-input *ngIf="user != undefined" type="text" formControlName="phone"></ion-input>
-      </ion-item>
-      <ion-item>
-        <ion-label color="primary">Mis Facturas</ion-label>
-        <ion-label color="primary" style="text-align: right;" (click)="seeMyReceipts()">Ver</ion-label>
-      </ion-item>
-
-      <ion-item>
-        <ion-label color="primary">Tarjetas</ion-label>
-        <ion-label color="primary" style="text-align: right;" (click)="seeCards()">Ver</ion-label>
-      </ion-item>
-
-    </ion-list>
-  </div>
-</ion-content>
-
-<!--bottom buttons-->
-<ion-footer>
-  <ion-grid no-padding>
-    <ion-row class="item-button-group" no-padding>
-      <ion-col no-padding>
-        <button ion-button block id="savechanges" (click)="save()">
-          <ion-icon name="checkmark-circle-outline" style="margin-right: 10px;"></ion-icon> Guardar
-        </button>
+  <ion-grid>
+    <ion-row text-center class="profile-img-row">
+      <ion-col>
+        <img class="profile-picture" src="{{ user?.photoUrl }}" (click)="chooseFileUserPhoto()">
+        <form ngNoForm>
+          <input id="avatar" name="file" type="file" (change)="uploadUserPhoto()" hidden>
+        </form>
       </ion-col>
     </ion-row>
+
+    <div [formGroup]="settingsForm">
+      <div class="data-block">
+        <ion-row>
+          <ion-col class="data-title no-padding-bottom">Datos personales</ion-col>
+        </ion-row>
+        <ion-list class="data-form">
+          <ion-item>
+            <ion-label stacked color="primary">Nombre</ion-label>
+            <ion-input *ngIf="user" type="text" formControlName="name"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked color="primary">Correo</ion-label>
+            <ion-input *ngIf="user" type="text" formControlName="email"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked color="primary">Teléfono</ion-label>
+            <ion-input *ngIf="user" type="text" formControlName="phone"></ion-input>
+          </ion-item>
+        </ion-list>
+      </div>
+      
+      <div class="data-block">
+        <ion-row>
+          <ion-col class="data-title">Tus tarjetas</ion-col>
+        </ion-row>
+        
+        <ion-list *ngIf="this.cards && this.cards.length > 0" class="list-no-border">
+          <ion-item *ngFor="let card of this.cards">
+            <ion-avatar item-start><img [src]="card.PaymentMethod.SecureThumbnail"
+              style="border-radius: 0%;height: 100%;margin-top: 10px;">
+            </ion-avatar>
+            <ion-icon name="trash" item-end color="primary"
+              (click)="deleteCard(card.Id, card.FirstSixDigits, card.LastFourDigits)"></ion-icon>
+            <ion-label>
+              <h2>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h2>
+              <p>Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+
+        <div class="content-margin">
+          <ion-row *ngIf="!this.cards || this.cards.length == 0">
+            <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
+          </ion-row>
+          <ion-row (click)="addCard()">
+            <ion-col class="link">agregar tarjeta</ion-col>
+            <ion-col class="unset-grow"><img src="../assets/icon/add_icon.svg"></ion-col>
+          </ion-row>
+        </div>
+      </div>
+
+      <div class="data-block">      
+        <ion-row>
+          <ion-col class="data-title">Tus recibos</ion-col>
+        </ion-row>
+        <div class="content-margin">
+          <ion-row (click)="seeMyReceipts()">
+            <ion-col class="link">ver recibos</ion-col>
+            <ion-col class="unset-grow"><img src="../assets/icon/ticket_icon.svg"></ion-col>
+          </ion-row>
+        </div>
+      </div>
+
+      <div class="data-block">        
+        <ion-row>
+          <ion-col class="data-title">Gestionar notificaciones</ion-col>
+        </ion-row>
+        <ion-list class="list-no-border margin-top">
+          <ion-item>
+            <ion-label color="primary">Permitir notificaciones de Menoo</ion-label>
+            <ion-toggle *ngIf="user" formControlName="notificationsEnabled"></ion-toggle>
+          </ion-item>
+          <ion-item>
+            <ion-label color="primary">Permitir que Menoo te envíe correos con noticias y actualizaciones</ion-label>
+            <ion-toggle *ngIf="user" formControlName="mailSubscriptionEnabled"></ion-toggle>
+          </ion-item>
+        </ion-list>
+      </div>
+
+    </div>
   </ion-grid>
-</ion-footer>
+</ion-content>

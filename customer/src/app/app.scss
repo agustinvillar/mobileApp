@@ -226,14 +226,6 @@ ion-text{
   overflow: hidden;
 }
 
-// profile picture style
-img.profile-picture {
-  width: 7em;
-  height: 7em;
-  margin-top: 0.75em;
-  border-radius: 50%;
-}
-
 // list style
 .list-no-border {
 
@@ -246,6 +238,7 @@ img.profile-picture {
 
   .item-inner {
     border: none;
+    border-bottom: none !important;
   }
 }
 
@@ -1029,6 +1022,32 @@ ion-segment {
   }
 }
 
+.data-form {  
+  margin: 0 2rem;
+
+  ion-item {
+    padding-left: 0;
+    border-bottom: none;
+    // box-shadow: none !important;
+
+    .item-inner {
+      border-bottom: solid 1px color($colors, light-dark) !important;
+      box-shadow: none !important;
+    }
+  }
+  .label {
+    font-size: 1.4rem;
+    font-weight: 600;    
+  }
+  input {
+    font-size: 1.4rem;
+    color: color($colors, black);
+    margin: 0 !important;
+    padding: 0;
+    background: none;      
+  }
+}
+
 .swal2-modal {
   border-radius: 12px !important;
   .swal-container {
@@ -1128,6 +1147,12 @@ ion-segment {
 .text-bold {
   font-weight: 600;
 }
+.text-light {
+  color: color($colors, light-dark);
+}
+.text-large {
+  font-size: 1.6rem;
+}
 .text-small {
   font-size: 0.9rem;
 }
@@ -1150,7 +1175,7 @@ ion-segment {
 .no-margin {
   margin: 0 !important;
 }
-.top-right {
+.top-right-button {
   z-index: 99999;
   position: absolute;
   top: 0;

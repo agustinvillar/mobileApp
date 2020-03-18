@@ -4,21 +4,7 @@ page-tokenizeCard {
     font-size: small;
   }
   
-  .form {  
-    margin: 0 2rem;
-
-    ion-item {
-      padding-left: 0;
-    }
-    .label {
-      font-size: 1.6rem;
-    }
-    input {
-      color: color($colors, black);
-      margin: 0 !important;
-      padding-left: 0;
-      background: none;      
-    }
+  .data-form {  
     .CVV-item {
       input {
         width: 40%;
