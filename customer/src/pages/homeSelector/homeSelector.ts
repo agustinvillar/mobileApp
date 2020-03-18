@@ -34,12 +34,6 @@ export class HomeSelectorPage {
 
   constructor(public nav: NavController,public userProvider: UserProvider) {
       this.user = userProvider.getCurrentUser();
-      // if (this.user.firstLogin){
-      //   userProvider.removeFirstLogin();
-      // }
-      // else{
-      //   this.goHome();
-      // }
       if (!this.user.firstLogin)
       {
         this.goHome();
@@ -121,7 +115,7 @@ export class HomeSelectorPage {
 
     if (this.slides.isEnd()){
       this.userProvider.removeFirstLogin();
-      this.nav.push(HomePage);
+      this.nav.setRoot(LandingPage);
     }
     else{
       this.slidesImgIndex++;

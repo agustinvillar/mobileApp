@@ -97,11 +97,13 @@ export class ItemPage {
               if (Number(data.quantity) < 100 && Number(data.quantity) > 0) {
                 let variations = [];
                 let size = this.size == undefined ? null : this.item.sizes[this.size];
-                this.item.variations.forEach(vr => {
-                  if (vr.checked) {
-                    variations.push(vr);
-                  }
-                });
+                if(this.item.variations){
+                  this.item.variations.forEach(vr => {
+                    if (vr.checked) {
+                      variations.push(vr);
+                    }
+                  });
+                }
                 // add item to cart
                 this.cartProvider.addItem(this.item, parseInt(data.quantity), this.store, size, variations);
                 // then alert to user
@@ -135,7 +137,7 @@ export class ItemPage {
                 });
               }
               else{
-                prompt.setMessage('Ingrese una cantidad entre 1 y 99');
+                prompt.setMessage('Ingrese una cantidad desde 1 hasta 99');
                 return false;
               }
             }

@@ -1,6 +1,6 @@
 import { HomePage } from './../home/home';
 import { Component } from '@angular/core';
-import { NavController, Events, AlertController, MenuController, Platform, LoadingController, Loading } from 'ionic-angular';
+import { NavController, Events, AlertController, MenuController, Platform, LoadingController, Loading, ModalController } from 'ionic-angular';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -16,6 +16,7 @@ import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { ModalqrPage } from '../modalqr/modalqr';
 
 @Component({
   selector: 'page-landing',
@@ -36,7 +37,7 @@ export class LandingPage {
     public tableProvider: TableProvider, public events: Events, public storeProvider: StoreProvider,
     public commonCodeProvider: CommonCodeProvider, public barcodeScanner: BarcodeScanner, public alertCtrl: AlertController,
     public bookingProvider: BookingProvider, private geolocation: Geolocation, public menuCtrl: MenuController,
-    public platform: Platform, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider) {
+    public platform: Platform, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public modalCtrl: ModalController) {
 
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
@@ -77,7 +78,6 @@ export class LandingPage {
             let btn = document.getElementById("btnGiveOptionsOk");
             btn.addEventListener("click", (e: Event) => {
               this.navCtrl.push(SelectBookingPage);
-              Swal.close();
             });
             let btn2 = document.getElementById("btnGiveOptionsCancel");
             btn2.addEventListener("click", (e: Event) => {
@@ -117,6 +117,7 @@ export class LandingPage {
   }
   scanCode() {
     this.events.subscribe('foundTableToOpenQR', (table) => {
+     
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
         if (this.tableOpeningFamily) {
@@ -144,6 +145,9 @@ export class LandingPage {
           text: 'Vuelve a intentarlo o espera unos segundos.',
           showConfirmButton: true,
         });
+        this.platform.registerBackButtonAction(() => {
+          this.navCtrl.setRoot(LandingPage);
+        });
       }
       this.clickedScanCode = false;
       this.clickedInputCode = false;
@@ -151,57 +155,58 @@ export class LandingPage {
     });
     Swal({
       title: 'Unirme a una mesa',
+      text: 'Escanea el codigo QR o ingresa el código debajo.',
       html: 'Escanea el codigo QR o ingresa el código debajo ' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Ingresar código' + '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Escanear QR' + '</button><br></div>',
       showCancelButton: false,
       showConfirmButton: false,
+    }).then(r =>{
+      this.platform.registerBackButtonAction(() =>{
+        this.navCtrl.pop();
+      })
     });
     this.platform.registerBackButtonAction(() => {
       Swal.close(() => {
         this.platform.registerBackButtonAction(() => {
-          this.platform.exitApp();
+          this.navCtrl.pop();
         })
       })
     })
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", (e: Event) => {
-      Swal.close();
       if (!this.clickedScanCode) {
         this.clickedScanCode = true;
       }
-      this.barcodeScanner.scan().then(barcodeData => {
-        if (barcodeData.text) {
+      let modal = this.modalCtrl.create(ModalqrPage);
+      modal.onDidDismiss((data: any) => {
+        this.barcodeData = data.barcodeData;
+        if (this.barcodeData.text) {
           this.showOpenLoader();
-          this.tableProvider.getTableByQRCode(barcodeData.text);
-        } else {
-          Swal({
-            type: 'warning',
-            title: '¡Código Inválido!',
-            text: 'Intenta nuevamente.',
-            showConfirmButton: true,
+          this.tableProvider.getTableByQRCode(this.barcodeData.text);
+        }
+        if (this.barcodeData.text == "") {
+          this.platform.registerBackButtonAction(() => {
+            this.navCtrl.setRoot(LandingPage);
           });
         }
       });
+      modal.present();
+      Swal.close();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
-      let number: RegExp = /^[0-9]+$/;
       Swal.close();
       this.platform.registerBackButtonAction(() => {
-        alert.dismiss().then(() => {
-          this.platform.registerBackButtonAction(() => {
-            this.platform.exitApp();
-          })
-        });
+        alert.dismiss();
       })
       let alert = this.alertCtrl.create({
         title: 'Ingresa el Código',
         inputs: [
           {
             name: 'Codigo',
-            placeholder: 'codigo',
-          },
+            placeholder: 'codigo'
+          }
         ],
         buttons: [
           {
@@ -215,19 +220,13 @@ export class LandingPage {
           {
             text: 'Ingresar',
             handler: data => {
-              let numberTest = number.test(data.Codigo);
-              if (numberTest == false) {
-                alert.setMessage('Ingrese un número correcto');
-                return false;
+              if (!this.clickedInputCode) {
+                this.showOpenLoader();
+                this.clickedInputCode = true;
+                this.tableProvider.getTableByShortCode(data.Codigo);
+                this.clickedScanCode = false;
               }
-              else {
-                if (!this.clickedInputCode) {
-                  this.showOpenLoader();
-                  this.clickedInputCode = true;
-                  this.tableProvider.getTableByShortCode(data.Codigo);
-                  this.clickedScanCode = false;
-                }
-              }
+
             }
           }
         ]

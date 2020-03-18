@@ -2,7 +2,6 @@ import { TokenizeCardPage } from './../pages/tokenizeCard/tokenizeCard';
 import { PayPage } from './../pages/pay/pay';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
 import { CardsPage } from './../pages/cards/cards';
-import { MbscModule } from '@mobiscroll/angular';
 import { FormsModule } from '@angular/forms';
 import { NgModule } from '@angular/core';
 import { IonicImageViewerModule } from 'ionic-img-viewer';
@@ -131,13 +130,23 @@ import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgo
 import { AdministratebookPage } from '../pages/administratebook/administratebook';
 
 // AF2 Settings
+//TOGGLE TESTING PRODUCTION
+// export const firebaseConfig = {
+//   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
+//   authDomain: "comemosya.firebaseapp.com",
+//   databaseURL: "https://comemosya.firebaseio.com",
+//   projectId: "comemosya",
+//   storageBucket: "comemosya.appspot.com",
+//   messagingSenderId: "713407117701"
+// };
 export const firebaseConfig = {
-  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-  authDomain: "comemosya.firebaseapp.com",
-  databaseURL: "https://comemosya.firebaseio.com",
-  projectId: "comemosya",
-  storageBucket: "comemosya.appspot.com",
-  messagingSenderId: "713407117701"
+  apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
+  authDomain: "menootest-9fa5a.firebaseapp.com",
+  databaseURL: "https://menootest-9fa5a.firebaseio.com",
+  projectId: "menootest-9fa5a",
+  storageBucket: "menootest-9fa5a.appspot.com",
+  messagingSenderId: "152369353977",
+  appId: "1:152369353977:web:713eecbc2f9db9786d3e28"
 };
 
 @NgModule({
@@ -213,7 +222,6 @@ export const firebaseConfig = {
   imports: [
     HttpModule,
     HttpClientModule,
-    MbscModule,
     IonicImageViewerModule,
     FormsModule,
     BrowserModule,

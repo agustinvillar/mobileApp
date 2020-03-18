@@ -54,7 +54,6 @@ export class AboutPage {
 
   openText: string;
   navigation: number = 0;
-  testingEnvironment:boolean;
   subscription:Subscription;
 
   public map: any;
@@ -66,7 +65,6 @@ export class AboutPage {
     , public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider,
     public loadingCtrl: LoadingController, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider) {
       this.alertPresented = false;
-      this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
       this.store = this.navParams.get('store');
       this.today = moment(moment.now()).format("DD [de] MMM");
       this.subscription = this.storeProvider.storesSubject.subscribe(res=>{
@@ -230,7 +228,7 @@ export class AboutPage {
     });
   }
   checkIfItsEditing(store) {
-    if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto) || !store.inProduction || store.isBlocked) {
+    if (store.isEditing || !store.inProduction || store.isBlocked) {
       Swal({
         type: 'error',
         title: 'El restaurante esta en mantenimiento lo sentimos',

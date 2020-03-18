@@ -38,7 +38,6 @@ export class PayPage {
     }
 
     init() {
-
         this.amount = this.navParams.get('amount');
         this.type = this.navParams.get('type');
         this.store = this.navParams.get('store');
