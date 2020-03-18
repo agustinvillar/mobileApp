@@ -22,7 +22,7 @@
       <p>Aquí podés ver y gestionar tus reservas {{ bookingFilter }}.</p>
     </div>
 
-    <ion-row *ngIf="filteredBookings?.length == 0" class="no-info-container">
+    <ion-row *ngIf="!filteredBookings || filteredBookings?.length == 0" class="no-info-container">
       <ion-col align-self-center> 
         <ion-row justify-content-center>
           <img src="../assets/img/unavailabe_image.svg"/>
