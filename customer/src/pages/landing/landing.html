@@ -13,49 +13,42 @@
       <p left class="subtitle">En qué podemos ayudarte?</p>
     </div>
 
-    <div>
-      <ion-card (click)="booking()">
-        <ion-card-content>
+    <div class="main-cards-container">     
+      <ion-item (click)="booking()" color="secondary">
+        <ion-thumbnail no-margin item-start>
+          <img src="../assets/icon/booking_landing_icon.svg">
+        </ion-thumbnail>
+        <ion-label>   
           <ion-row>
-            <ion-col col-3>
-              <div class="img-div booking-img"></div>
-            </ion-col>
-            <ion-col col-9>
-              <p class="card-title">Reservas de Mesa</p>
-              <p class="card-description">Quieres salir a comer? Reserva aquí tu mesa</p>
-            </ion-col>
-          </ion-row>
-        </ion-card-content>
-      </ion-card>
+            <p class="card-title">Reservas de Mesa</p>
+            <p class="card-description">Quieres salir a comer? Reserva aquí tu mesa</p>
+          </ion-row>  
+        </ion-label>
+      </ion-item>
 
-      <ion-card class="card-secondary" (click)="eatInRestaurant()">
-        <ion-card-content>
+      <ion-item (click)="eatInRestaurant()" color="primary">
+        <ion-thumbnail no-margin item-start>
+          <img src="../assets/icon/restaurant_landing_icon.svg">
+        </ion-thumbnail>
+        <ion-label>   
+          <ion-row class="text-white">
+            <p class="card-title">Comer en Restaurante</p>
+            <p class="card-description">Estás en el restaurante? Busca tu restaurante y abre una mesa</p>
+          </ion-row>  
+        </ion-label>
+      </ion-item>
+
+      <ion-item (click)="takeAway()" color="secondary">
+        <ion-thumbnail no-margin item-start>
+          <img src="../assets/icon/TA_landing_icon.svg">
+        </ion-thumbnail>
+        <ion-label>   
           <ion-row>
-            <ion-col col-3>
-              <div class="img-div restaurant-img"></div>
-            </ion-col>
-            <ion-col col-9>
-              <p class="card-title">Comer en Restaurante</p>
-              <p class="card-description">Estás en el restaurante? Busca tu restaurante y abre una mesa</p>
-            </ion-col>
-          </ion-row>
-        </ion-card-content>
-      </ion-card>
-
-      <ion-card (click)="takeAway()">
-        <ion-card-content>
-          <ion-row>
-            <ion-col col-3>
-              <div class="img-div ta-img"></div>
-            </ion-col>
-            <ion-col col-9>
-              <p class="card-title">Take Away</p>
-              <p class="card-description">Quieres programar un pedido para ir a buscarlo?</p>
-            </ion-col>
-          </ion-row>
-        </ion-card-content>
-      </ion-card>
-
+            <p class="card-title">Take Away</p>
+            <p class="card-description">Quieres programar un pedido para ir a buscarlo?</p>
+          </ion-row>  
+        </ion-label>
+      </ion-item>
     </div>
   </ion-grid>  
   <div class="footer-fixed">

@@ -756,25 +756,6 @@ ion-chip {
   box-shadow: none;
   font-size: 1.2rem;
 }
-.card-content{
-  padding: 2vh 1vw; /* 12px 3.2px (325x593) */
-}
-.card-title {
-  font-size: 1.6rem !important;
-}
-.card-description {
-  font-size: 1.2rem !important;
-}
-.card-secondary {
-  background-color: map-get($colors, primary);
-  color: color($colors, white, base) !important;
-}
-.card-secondary .card-title {
-  color: color($colors, white, base) !important;
-}
-.card-secondary .card-description {
-  color: color($colors, white, base) !important;
-}
 
 ion-menu {
   font-family: Isidora;  

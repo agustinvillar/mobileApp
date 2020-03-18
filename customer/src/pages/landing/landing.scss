@@ -4,53 +4,82 @@ page-landing,
     background-image: url('../assets/img/home_background.svg');
     background-size: contain;
     background-repeat: no-repeat;
-  }
-  .title-container{
-    margin: 5vh 0;
-    .title {
-      margin: 0 0 1.35vh 0 !important; /* 8px (325x593) */
-      font-family: Isidora;
-      font-size: 3.6rem;
-      font-weight: 600;
-    }
-    .subtitle {
-      width: 70vw;
-      margin: 0;
-      font-size: 2rem;
-    }
-  }
-  .card-title {
-    color: color($colors, primary) !important;
-    font-family: Isidora;
-    font-weight: 600;
-  }  
-  .card {
-    height: 26%; // dos lineas de descripcion
-  }
-  .card-content{
-    padding: 0 1vw; /* 3px 3.2px (325x593) */
-  }
-  .img-div {
-    height: 95%;
-    margin: 2.5% 0;
-  }
 
-  .booking-img {    
-    background-image: url(../assets/icon/booking_landing_icon.svg);
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center center;     
+    .title-container{
+      margin: 2vh 0 0 0;
+      .title {
+        margin: 0 0 1.35vh 0 !important; /* 8px (325x593) */
+        font-family: Isidora;
+        font-size: 3.6rem;
+        font-weight: 600;
+      }
+      .subtitle {
+        width: 70vw;
+        margin: 0;
+        font-size: 2rem;
+      }
+    }
+
+    .main-cards-container {
+      display: flex;
+      flex-direction: row;
+      flex-flow: wrap;
+      align-content: space-evenly;
+      flex: 1;
+
+      ion-row {
+        width: 100%;
+        align-items: center;
+      }
+
+      ion-item {
+        min-height: 25%;
+        padding-left: 0.8rem;
+        border-radius: 12px;
+        
+        .item-inner {
+          border-bottom: none !important;
+
+          ion-label {
+            white-space: normal;
+            margin-right: 0;
+            
+            .card-title {
+              font-size: 1.6rem;
+              color: color($colors, primary);
+              font-family: Isidora;
+              font-weight: 600;
+
+            }
+            .text-white {
+              p {
+                color: color($colors, white);
+              }
+            }
+          }
+
+        }
+
+        @media (min-height: 670px) {
+          .item-inner { 
+            ion-label {
+              .card-title { 
+                font-size: 2rem; 
+              }
+              .card-description { 
+                font-size: 1.6rem; 
+              }
+            }
+          }
+
+          ion-thumbnail {
+            img {
+              width: 70px;
+              height: 70px;
+            }
+          }
+        }
+      }
+    }
   }
-  .restaurant-img {    
-    background-image: url(../assets/icon/restaurant_landing_icon.svg);
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center center;     
-  }
-  .ta-img {    
-    background-image: url(../assets/icon/TA_landing_icon.svg);
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center center;     
-  }  
 }
