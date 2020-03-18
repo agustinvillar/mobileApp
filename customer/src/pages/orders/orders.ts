@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
-import { MenuController, NavParams, LoadingController, Loading } from 'ionic-angular';
+import { MenuController, NavParams, LoadingController, Loading, Nav } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../providers/enums';
 import Swal from 'sweetalert2'
+import { Platform } from 'ionic-angular/platform/platform';
 
 /*
   Generated class for the LoginPage page.
@@ -25,7 +26,11 @@ export class OrdersPage {
   loader: Loading;
 
   constructor(public orderProvider: OrderProvider, public menuCtrl: MenuController, 
-    public navParams: NavParams, public loadingCtrl: LoadingController) {
+    public navParams: NavParams, public loadingCtrl: LoadingController, public platform: Platform,
+    public nav: Nav) {
+    this.platform.registerBackButtonAction(()=>{
+      this.nav.pop();
+    });
     let tableOpening: TableOpening = this.navParams.get('tableOpening');
     if (tableOpening) {
       this.ordersSub = this.orderProvider.getOrdersForTableById(tableOpening.id).subscribe((orders: Order[]) => {
@@ -37,12 +42,26 @@ export class OrdersPage {
       });
     } else {
       this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
-        this.orders = orders;
+        this.orders = orders.sort(function(a,b) {
+          if (a.orderDate > b.orderDate) {return 1}
+          if (a.orderDate < b.orderDate) {return -1}
+          return 0;
+        });
       });
     }
     menuCtrl.enable(false);
   }
 
+  ionViewWillEnter(){
+    this.platform.registerBackButtonAction(()=>{
+      this.nav.pop();
+    })
+  }
+  ionViewDidEnter(){
+    this.platform.registerBackButtonAction(()=>{
+      this.nav.pop();
+    })
+  }
   confirmCancelOrder(order: Order) {
     Swal({
       title: "¿Está seguro que quiere cancelar la orden?",

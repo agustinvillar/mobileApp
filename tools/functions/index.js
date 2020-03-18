@@ -549,7 +549,7 @@ exports.sendResetPasswordMail = functions.firestore.document('resetPassowrd/{res
   // Grab the current value of what was written to the Realtime Database
   const original = event.data.data();
   const email = original.email; // The email of the user.
-  const body;
+  const body = "";
   const mailOptions = {
     from: `${APP_NAME} <noreply@menoo.com.uy>`,
     to: email,

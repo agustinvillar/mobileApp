@@ -22,7 +22,7 @@
       <ion-icon class = "text-3x" name="ios-clock-outline" color = "green" ></ion-icon>
       <br>
     </ion-row>
-    <ion-row justify-content-center align-items-center style="height: 50%, padding-bottom: 30%;">
+    <ion-row justify-content-center align-items-center style="height: 50%; padding-bottom: 30%;">
       <div class="text-08Gray" >
         No tienes ordenes realizadas.
       </div>
@@ -35,7 +35,7 @@
         <span class="pull-left" ion-text color="light-dark">Orden Id: {{ order.orderNumber }} &nbsp;</span>
         <ion-badge color="{{ order.status }}">{{ order.status }}</ion-badge>
       </div>
-      <span class="pull-left" ion-text color="light-dark" *ngIf="order.address != 'Take Away'">Fecha: {{ order.orderDate | date: 'd/MM/y H:mm'}}</span>
+      <span class="pull-left" ion-text color="light-dark" *ngIf="order.address != 'Take Away'">Fecha: {{ order.orderDate }}</span>
       <span class="pull-left" ion-text color="light-dark" *ngIf="order.address == 'Take Away'">Take Away &bull; Retira: {{ order.takeAwayHour }}</span>
     </div>
 

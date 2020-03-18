@@ -50,7 +50,6 @@ export class TableOpeningPage {
   openTableClicked: boolean;
   openText: string;
   loader: Loading;
-  testingEnvironment: boolean;
   distanceFromUser: any;
   subscription:Subscription;
 
@@ -68,7 +67,6 @@ export class TableOpeningPage {
     this.distanceFromUser = Math.round(distance * 100 + Number.EPSILON) / 100;
     this.currentTable = this.table;
     this.customerNumber = 2;
-    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
     this.simpleColumns = [
       {
         name: 'col1',
@@ -135,7 +133,7 @@ export class TableOpeningPage {
     });
   }
   checkIfItsEditing(store) {
-    if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto) || !store.inProduction || store.isBlocked) {
+    if (store.isEditing || !store.inProduction || store.isBlocked) {
       Swal({
         type: 'error',
         title: 'El restaurante esta en mantenimiento lo sentimos',

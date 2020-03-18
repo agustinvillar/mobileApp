@@ -52,7 +52,6 @@ export class AdministratebookPage {
   booking: Bookings;
   openText: string;
   cart: Cart;
-  testingEnvironment: boolean;
 
   constructor(public navParams: NavParams, public barcodeScanner: BarcodeScanner,
     public tableProvider: TableProvider, public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
@@ -136,7 +135,7 @@ export class AdministratebookPage {
   }
 
   checkIfItsEditing(store) {
-    if (store.isEditing || (this.testingEnvironment && !store.testingResto) || (!this.testingEnvironment && store.testingResto) || !store.inProduction || store.isBlocked) {
+    if (store.isEditing || !store.inProduction || store.isBlocked) {
       Swal({
         type: 'error',
         title: 'Restaurante en Mantenimiento',

@@ -21,9 +21,9 @@
 <ion-content padding class="modalReceiptBody">
         <ion-chip style="right:0px;background-color:#ffffff; color:#e81717;">
          
-                <ion-label style = "margin-left: 2px;" >&nbsp; Invitados: {{tableFamily.tableOpenings.length-1}}</ion-label>
+                <ion-label style = "margin-left: 2px;" >&nbsp; Invitados: {{usersInTable - 1}}</ion-label>
             </ion-chip>
-  <div *ngFor="let to of tableFamily.tableOpenings">
+  <div *ngFor="let to of tableGuests">
     <ion-card  class="guestName" style="text-align:center; margin-top:2%;margin-bottom:10%; padding:5%;" *ngIf="to.userId != tableFamily.hostUserId">
             <h1 color="primary" *ngIf="to.closed" style = "color: grey;">{{to.userName}} - Pago</h1>
             <h1 color="primary" *ngIf="!to.closed" style = "color: orangered;" >{{to.userName}} - En mesa</h1>

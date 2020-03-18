@@ -17,7 +17,6 @@ import { Constants } from '../../models/constants';
 export class SettingsProvider {
   private serverstatus: boolean;
   private numbers:Array<number>;
-  private testingEnvironment: boolean = true;
   private bookingTimeLimitFromNow:number;
   private defaultTAMaring: number;
 
@@ -51,13 +50,6 @@ export class SettingsProvider {
   }
   serverStatus2() {
     return this.afs.collection('settings').doc<platformstatus>('PlatformStatus').valueChanges();
-  }
-
-  setTestingEnvironment(val){
-    this.testingEnvironment = val;
-  }
-  getTestingEnvironment(){
-    return this.testingEnvironment;
   }
 
   getOrderNumberAndIncrease(){
