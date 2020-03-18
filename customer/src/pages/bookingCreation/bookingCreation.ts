@@ -303,6 +303,22 @@ export class BookingCreationPage {
   }
 
   checkBeforeSaveBooking() {
+    if(this.customerNumber > this.store.maxUsQty){
+      this.platform.registerBackButtonAction(() => {
+        alert.dismiss();
+      });
+      let alert = this.alertCtrl.create({
+        title: 'Maximo de Personas Excedido',
+        message: 'El Maximo de personas por Reserva ha sido excedido, en este local, el maximo de personas por reserva es de ' + this.store.maxUsQty + ' personas.',
+        buttons: ['OK']
+      });
+      alert.onDidDismiss(() =>{
+        this.platform.registerBackButtonAction(() =>{
+          this.nav.pop();
+        });
+      });
+      return alert.present();
+    }
     if (this.selectedDate == null) {
       this.platform.registerBackButtonAction(() => {
         alert.dismiss();
