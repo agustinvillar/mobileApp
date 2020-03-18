@@ -193,7 +193,10 @@ export class TokenizeCardPage {
     return this.creditCardForm.controls.cardOwner.value;
   }
   getCardNumber() {
-    return this.creditCardForm.controls.cardNumber.value;
+    return (this.creditCardForm.controls.cardNumber.value);
+  }
+  getFormattedCardNumber() {
+    return this.getCardNumber().replace(/(\d{4})/g, '$1 ').replace(/(^\s+|\s+$)/,'');
   }
   getCardExpires() {
     return this.creditCardForm.controls.cardExpires.value;
