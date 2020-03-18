@@ -198,7 +198,7 @@ export class MyApp {
                     this.userProvider.verifyEmailDotNet();
                     this.userProvider.setLoggedIn();
                     this.userProvider.setCurrentUser(user);
-                    if(this.firstLoadCheck || this.checkMorose){
+                    if (this.firstLoadCheck || this.checkMorose) {
                       this.checkTableOpeningFamily();
                     }
                     this.checkMorose = false;
@@ -378,10 +378,10 @@ export class MyApp {
   checkTableOpeningFamily() {
     if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
       this.tableProvider.getTableFamilyFromId(this.user.currentFamilyOpened).take(1).subscribe(tf => {
-        if(tf){
+        if (tf) {
           this.tableProvider.setCurrentTableOpeningFamily(tf);
-          this.tableProvider.getThisUsersTableOpeningInFamily().then(res=>{
-            if(res){
+          this.tableProvider.getThisUsersTableOpeningInFamily().then(res => {
+            if (res) {
               this.tableProvider.setId(this.user.currentFamilyOpened);
               this.setTableFamilyAndRedirect(tf);
             }else{
@@ -417,11 +417,11 @@ export class MyApp {
                 subs.unsubscribe();
                 let store = st;
                 if (this.navCtrl.getActive().name !== 'CloseTablePage')
-                  this.nav.push(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                  this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
               })
             }
           });
-          this.nav.push(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
+          this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
         }else{
           this.nav.setRoot(HomeSelectorPage);
         }
