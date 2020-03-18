@@ -46,7 +46,6 @@ export class CategoriesPage {
         return category.itemActiveCount > 0;
       });    
       // check si no hay categorias con platos activos
-      this.checkAvailableCategories();
     });
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.isBooking = this.navParams.get('isBooking') ? this.navParams.get('isBooking') : false;    
@@ -240,22 +239,5 @@ export class CategoriesPage {
       confirmButtonText:'OK',
       confirmButtonColor: '#f14c13',
     });
-  }
-
-  checkAvailableCategories() {
-    if (this.categories.length === 0) {
-      Swal({
-        type: 'warning',
-        title: '¡Aviso!',
-        html: 'El restaurante está momentáneamente no disponible.' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Ok' + '</button>',
-        showConfirmButton: false
-      });
-      let btn = document.getElementById("btnGiveOptionsOk");
-      btn.addEventListener("click", (e:Event) => {
-        Swal.close();
-        this.nav.pop();
-      });
-    }
   }
 }
