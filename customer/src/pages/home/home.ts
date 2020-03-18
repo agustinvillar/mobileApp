@@ -542,7 +542,7 @@ export class HomePage {
       case ViewTypes.TAKE_AWAY: {
         this.pageTitle = "Take Away"
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isTakeAway && store.categoryStore && store.categoryStore.length>0);
+          return (store.isTakeAway && store.daysSchedule[this.getIfDayClosed()].open && store.categoryStore && store.categoryStore.length>0);
         });
         break;
       }
