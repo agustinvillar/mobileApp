@@ -19,6 +19,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { AdministratebookPage } from '../administratebook/administratebook';
 import * as Enums from '../../providers/enums';
+import { SwalProvider } from '../../providers/swal/swal';
 
 
 /*
@@ -46,7 +47,7 @@ export class SelectBookingPage {
   constructor(public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform,
     public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
     public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public settingsProvider: SettingsProvider) {
+    public settingsProvider: SettingsProvider, private swalProvider: SwalProvider) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
         this.navCtrl.pop();
@@ -213,13 +214,8 @@ export class SelectBookingPage {
         this.generalProvider.getServerTime().then(time => {
           this.generalProvider.getServerIncremental().then(incremental => {
             this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental, null ,null).then(suc => {
-            }, err => {
-              Swal({
-                type: 'warning',
-                title: 'Error',
-                text: 'No se ha podido abrir la mesa',
-                showConfirmButton: true,
-              });
+            }, () => {
+              this.swalProvider.showInfo('No se ha podido abrir la mesa', 'error');
             })
           });
         });
@@ -241,14 +237,10 @@ export class SelectBookingPage {
     let subs = this.storeProvider.get(booking.store.id).subscribe(res => {
       subs.unsubscribe();
       if (res.isEditing || !res.inProduction || res.isBlocked) {
-        Swal({
-          type: 'error',
-          title: 'Oops',
-          html: 'El restaurante esta en mantenimiento, intente nuevamente en unos minutos',
-          showConfirmButton: true,
-          confirmButtonColor: '#4abdac',
-          confirmButtonText: 'Ok',
-        });
+        this.swalProvider.showInfo(
+          'El restaurante esta en mantenimiento, intente nuevamente en unos minutos', 
+          'error'
+        );
       } else {
         if (booking.bookingState == 'cancelada' || booking.bookingState == 'caducada') {
           this.bookingsProvider.deleteBooking(booking.id);
@@ -258,30 +250,20 @@ export class SelectBookingPage {
             let now = moment(time, 'YYYY-MM-DD HH:mm');
             let diff = date.diff(now, 'minutes', true);
             let potentialDebt = 150;
-            let title = 'Cancelar Reserva';
-            let body = 'seguro que desea cancelar esta reserva?' +
-              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar reserva' + '</button>' +
-              '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'No cancelar' + '</button><br></div>';
+                      
+            let debt;
             if (diff < 60) {
-              title = 'Multa!';
-              body = 'Estas a menos de una hora de la reserva, si cancelas se te asignara una multa de: $' + potentialDebt +
-                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar reserva' + '</button>' +
-                '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'No cancelar' + '</button><br></div>';
+              debt = potentialDebt;
             }
-            Swal({
-              type: 'warning',
-              title: title,
-              html: body,
-              showCancelButton: false,
-              showConfirmButton: false,
-            });
-            let btn = document.getElementById("btnGiveOptionsOk");
-            btn.addEventListener("click", (e: Event) => {
+            this.swalProvider.showCancelBooking(debt);
+
+            let btn = document.getElementById("btnBookingDismiss");
+            btn.addEventListener("click", () => {
               Swal.close();
             });
-            let btn2 = document.getElementById("btnGiveOptionsCancel");
-            btn2.addEventListener("click", (e: Event) => {
-              this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, booking.store.id).then(res => {
+            let btn2 = document.getElementById("btnBookingConfirm");
+            btn2.addEventListener("click", () => {
+              this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, booking.store.id).then(() => {
                 booking.bookingState = 'cancelada';
                 this.bookingsProvider.update(booking);
               });
@@ -324,13 +306,5 @@ export class SelectBookingPage {
   }
   financial(x) {
     return Number.parseFloat(x).toFixed(2);
-  }
-  showErrorSwal(title, msg, type) {
-    Swal({
-      title: title,
-      html: msg,
-      type: type,
-      showConfirmButton: true,
-    });
   }
 }

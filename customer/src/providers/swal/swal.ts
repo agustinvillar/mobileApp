@@ -36,6 +36,12 @@ export class SwalProvider {
     this.show(message, timer, '', showCancelButton, showConfirmButton, '', 'volver');
   }
 
+  showCancelBooking(debt) {  
+    return this.show(
+      this.getCancelBookingHtml(debt)
+    );
+  }
+
   showCancelTA() {  
     return this.show(
       this.getCancelTAHtml()
@@ -78,6 +84,34 @@ export class SwalProvider {
     "<ion-row>"+    
       '<button id="btnTakeAwayConfirm" type="button" role="button"" class="button secondary-button">eliminar pedidos</button>' +
       '<button id="btnTakeAwayDismiss" type="button" role="button"" class="button primary-button">volver</button>' +
+    "</ion-row>"+
+    "</div>"+   
+    "</div>";
+  }
+
+  getCancelBookingHtml(debt) {
+    let debtMsg = "<div class='main-content main-content-wide'>";
+    if (debt) {
+      debtMsg += "<ion-row>"+
+        "<ion-col>" + 
+          "Estás a menos de una hora de la reserva, si cancelas se te asignará una multa de: $" + debt + 
+        "</ion-col>" +
+      "</ion-row>";
+    }
+    debtMsg += "</div>";
+
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/" + this.getTypeImg('warning') + "'></ion-col>"+
+    "</ion-row>"+            
+    "<ion-row class='swal-header swal-header-narrow'>"+
+      "<ion-col>se cancelará su reserva</ion-col>"+
+    "</ion-row>"+     
+    debtMsg +   
+    "<div class='footer'>"+
+    "<ion-row>"+    
+      '<button id="btnBookingConfirm" type="button" role="button"" class="button secondary-button">cancelar reserva</button>' +
+      '<button id="btnBookingDismiss" type="button" role="button"" class="button primary-button">salir</button>' +
     "</ion-row>"+
     "</div>"+   
     "</div>";
