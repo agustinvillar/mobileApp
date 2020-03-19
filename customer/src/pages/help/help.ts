@@ -1,19 +1,14 @@
 import { Component } from '@angular/core';
-import { NavController, LoadingController, MenuController } from 'ionic-angular';
+import { NavController, LoadingController, MenuController, NavParams } from 'ionic-angular';
 import { ShareAppPage } from "../shareApp/shareApp";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
-import {HelpTakeAwayPage} from '../helpTakeAway/helpTakeAway';
+import { HelpTakeAwayPage } from '../helpTakeAway/helpTakeAway';
 import { HelpOpenTable } from '../helpOpenTable/helpOpenTable';
 import { HelpBooking } from '../helpBooking/helpBooking';
 import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
+import * as faqQuestions from '../../providers/faqQuestions';
 
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-help',
   templateUrl: 'help.html'
@@ -24,8 +19,19 @@ export class HelpPage {
   store: Store;
   categoryPicture: any;
   isTakeAway:any;
-  constructor(public nav: NavController, public loadingCtrl: LoadingController, public menuCtrl: MenuController) {
-    menuCtrl.enable(false);
+  showDescription: number = 0;
+  faq: Array<any> = faqQuestions.data;
+  
+  constructor(
+    public nav: NavController, public loadingCtrl: LoadingController, public menuCtrl: MenuController,
+    public navParams: NavParams
+  ) {
+    menuCtrl.enable(true);
+    if (this.navParams.get('liveChat')) { this.goToLiveService(); }
+  }
+
+  toggleDescription(name: number) {
+    this.showDescription= (this.showDescription !== name) ? name : 0;
   }
 
   goToShare(){
