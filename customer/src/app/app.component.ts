@@ -113,10 +113,17 @@ export class MyApp {
       component: OfferPage
     },    
     {
-      title: 'Necesitas ayuda?',
+      title: 'Preguntas frecuentes',
       icon: 'info_icon.svg',
       count: 0,
       component: HelpPage
+    },
+    {
+      title: 'Contáctanos',
+      icon: 'contact_us_icon.svg',
+      count: 0,
+      component: HelpPage,
+      role: 'end-group'
     }
   ];
 
@@ -553,11 +560,15 @@ export class MyApp {
 
   openPage(page) {
     // Reset the content nav to have just this page
-    // we wouldn't want the back button to show in this scenario
-    if (!(page.title == "Inicio" && this.tableProvider.getCurrentTableOpeningFamily())) {
-      this.nav.push(page.component);
+    // we wouldn't want the back button to show in this scenario    
+    if (page.title === 'Contáctanos') {
+      this.nav.push(page.component, {liveChat: true});
     } else {
-      this.checkTableOpeningFamily();
+      if (!(page.title == "Inicio" && this.tableProvider.getCurrentTableOpeningFamily())) {
+        this.nav.push(page.component);
+      } else {
+        this.checkTableOpeningFamily();
+      }
     }
   }
 

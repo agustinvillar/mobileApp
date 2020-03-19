@@ -761,7 +761,7 @@ ion-menu {
   font-family: Isidora;  
 
   .menu-inner {
-    min-width: 80%;  
+    min-width: 85%;  
   }
   ion-content {
     background-color: color($colors, blue) !important;
@@ -786,14 +786,25 @@ ion-menu {
     font-weight: 600;
   }
   .add-margin-bottom {
-    margin-bottom: 8vh;
-  }
+    margin-bottom: 5vh;
+  }  
   .icon-box-size {
     width: 12.5vw;
   }
   .menu-header {
     text-align: end;
     padding: 2.5vh 4vw 0 0;
+  }
+  @media (min-height: 670px) {
+    .add-margin-bottom {
+      margin-bottom: 7vh;
+    }
+    .label {
+      font-size: 2rem !important;
+    }
+    .large-text {
+      font-size: 2.4rem !important;
+    }
   }
 }
 
