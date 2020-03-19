@@ -521,11 +521,11 @@ ion-navbar {
   font-family: Isidora;
   height: 7.42vh !important; /* 44px (325x593) */
   min-height: 7.42vh !important;
-  padding: 1.2vw 1.2vw 1.2vw 0 !important; /* 4px (325x593) */
+  padding: 1.2vw 1.2vw 1.2vw 0 !important; 
 
   .bar-button {
-    margin: 0 1.85vw 0 0; /* 6px (325x593) */
-    padding: 0 0.6vw 0 0; /* 2px (325x593) */
+    margin: 0 1.85vw 0 0; 
+    padding: 0 0.6vw 0 0; 
   }
 }
 .header-modal {
@@ -538,6 +538,13 @@ ion-navbar {
     }
   }
 }
+.fixed-content {
+  margin-top: 7.42vh !important;
+}
+.scroll-content {
+  margin-top: 7.42vh !important;
+}
+
 ion-title { 
   position: absolute;
   top: 0;
@@ -790,10 +797,6 @@ ion-menu {
   }  
   .icon-box-size {
     width: 12.5vw;
-  }
-  .menu-header {
-    text-align: end;
-    padding: 2.5vh 4vw 0 0;
   }
   @media (min-height: 670px) {
     .add-margin-bottom {
@@ -1184,11 +1187,5 @@ ion-segment {
 @media (max-width: 320px) {
   ion-grid {    
     padding-top: 0 !important;
-  }  
-}
-
-@media (min-width: 768px) {
-  ion-grid {    
-    padding-top: 10vh !important;
   }  
 }

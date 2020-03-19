@@ -1,11 +1,15 @@
 <ion-menu [content]="content" persistent="true" id="myMenu" (ionOpen)="menuOpened()" (ionClose)="menuClosed()">
+  <ion-header no-border>
+    <ion-navbar hideBackButton>
+      <ion-buttons end>
+        <button menuClose ion-button>
+          <img src="assets/icon/close_icon_white.svg"/>
+        </button>
+      </ion-buttons>
+    </ion-navbar>
+  </ion-header>
 
   <ion-content *ngIf="user && user!=null">
-    <ion-row class="menu-header">
-      <ion-col>
-        <img menuClose src="assets/icon/close_icon_white.svg">        
-      </ion-col>
-    </ion-row>
     <ion-list>
       <button 
         *ngFor="let page of pages" 
