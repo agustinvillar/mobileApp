@@ -944,6 +944,7 @@ ion-segment {
   .segment-button {
     height: 3.5rem;
     border-bottom-style: none !important;
+
     ion-label {
       margin-top: 0 !important;
       text-transform: lowercase;
@@ -1072,7 +1073,12 @@ ion-segment {
         ion-col {
           vertical-align: middle;
           margin: 0 0.5rem;        
-          font-size: 1.6rem;        
+          font-size: 1.6rem;
+          
+          p {
+            margin-top: 0;
+            font-size: 1.4rem;
+          }
         }
       }
     }

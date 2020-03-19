@@ -47,6 +47,12 @@ export class SwalProvider {
       this.getCancelTAHtml()
     );
   }
+
+  showManageBooking() {  
+    return this.show(
+      this.getManageBookingHtml()
+    );
+  }
   
   showBookingConfirm(displayedDate: string, selectedHour: string, customerNumber: number) {
     return this.show(
@@ -82,8 +88,8 @@ export class SwalProvider {
     "</div>"+
     "<div class='footer'>"+
     "<ion-row>"+    
-      '<button id="btnTakeAwayConfirm" type="button" role="button"" class="button secondary-button">eliminar pedidos</button>' +
-      '<button id="btnTakeAwayDismiss" type="button" role="button"" class="button primary-button">volver</button>' +
+      '<button id="btnTakeAwayConfirm" type="button" role="button" class="button secondary-button">eliminar pedidos</button>' +
+      '<button id="btnTakeAwayDismiss" type="button" role="button" class="button primary-button">volver</button>' +
     "</ion-row>"+
     "</div>"+   
     "</div>";
@@ -110,8 +116,34 @@ export class SwalProvider {
     debtMsg +   
     "<div class='footer'>"+
     "<ion-row>"+    
-      '<button id="btnBookingConfirm" type="button" role="button"" class="button secondary-button">cancelar reserva</button>' +
-      '<button id="btnBookingDismiss" type="button" role="button"" class="button primary-button">salir</button>' +
+      '<button id="btnBookingConfirm" type="button" role="button" class="button secondary-button">cancelar reserva</button>' +
+      '<button id="btnBookingDismiss" type="button" role="button" class="button primary-button">salir</button>' +
+    "</ion-row>"+
+    "</div>"+   
+    "</div>";
+  }
+
+  getManageBookingHtml() {
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/" + this.getTypeImg('info') + "'></ion-col>"+
+    "</ion-row>"+      
+    "<div class='main-content main-content-wide'>"+
+    "<ion-row>"+
+      "<ion-col>" + 
+        "<p>" + 
+          "Al confirmar estadia, todos los pedidos que realices en el restaurante se haran por fuera de Menoo." + 
+          "Si confirmas estadia y no te presentas el restaurant podria incluir costos por no presencia" + 
+        "</p>" + 
+        "<p>Si quieres seguir utilizando Menoo por favor selecciona Abrir Mesa en el apartado anterior.</p>" + 
+        "</ion-col>" +
+    "</ion-row>"+ 
+    "</div>"+
+    "<div class='footer'>"+
+    "<ion-row>"+    
+      '<button id="btnBookingConfirm" type="button" role="button" class="button secondary-button">confirmar estadía</button>' +
+      '<button id="btnBookingOpen" type="button" role="button" class="button secondary-button">abrir mesa</button>' +
+      '<button id="btnBookingDismiss" type="button" role="button" class="button primary-button">salir</button>' +
     "</ion-row>"+
     "</div>"+   
     "</div>";
@@ -141,8 +173,8 @@ export class SwalProvider {
     "</div>"+
     "<div class='footer'>"+
     "<ion-row>"+    
-      '<button id="btnCreateBookingCancel" type="button" role="button"" class="button secondary-button">cancelar</button>' +
-      '<button id="btnCreateBookingOk" type="button" role="button"" class="button primary-button">crear reserva</button>' +
+      '<button id="btnCreateBookingCancel" type="button" role="button" class="button secondary-button">cancelar</button>' +
+      '<button id="btnCreateBookingOk" type="button" role="button" class="button primary-button">crear reserva</button>' +
     "</ion-row>"+
     "</div>"+
     "</div>";

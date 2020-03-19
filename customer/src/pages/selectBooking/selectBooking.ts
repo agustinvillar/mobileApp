@@ -166,29 +166,24 @@ export class SelectBookingPage {
   }
 
   confirmBookingOrStay(store, booking) {
-    let twoButtons = 'Al confirmar estadia, todos los pedidos que realices en el restaurant se haran por fuera de Menoo. Si confirmas estadia y no te presentas el restaurant podria incluir costos por no presencia. Si quieres seguir utilizando Menoo por favor selecciona Abrir Mesa en el apartado anterior' +
-      '<br><br><div class="swalButtonContainer"><button ion-button round outline id="btnConfirmStay" type="button" role="button" class="customSwalBtnRed roundedButton" style="margin-bottom: -10px;">Confirmar Estadia</button>' +
-      '<br><br><button type="button" role="button" ion-button round outline id="btnConfirmTableOpening" round outline class="customSwalBtnGreen roundedButton" style="margin-bottom: -10px;">Abrir Mesa</button>';
-    let html;
-    html = twoButtons;
-    Swal({
-      type: 'info',
-      title: 'Seleccione una opcion',
-      html: html,
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnConfirmStay");
-    btn.addEventListener("click", (e: Event) => {
+    this.swalProvider.showManageBooking();
+    
+    let btn = document.getElementById("btnBookingConfirm");
+    btn.addEventListener("click", () => {
       Swal.close();
       this.bookingsProvider.updateStayConfirmed(booking.id);
     });
-    let btn2 = document.getElementById("btnConfirmTableOpening");
-    btn2.addEventListener("click", (e: Event) => {
+    let btn2 = document.getElementById("btnBookingOpen");
+    btn2.addEventListener("click", () => {
       Swal.close();
       this.nav.push(AdministratebookPage, { Store: store, Booking: booking });
     });
+    let btn3 = document.getElementById("btnBookingDismiss");
+    btn3.addEventListener("click", () => {
+      Swal.close();
+    });
   }
+  
   openTable(store, book) {
     this.loader = this.loadingCtrl.create({
       content: 'Abriendo mesa...',
