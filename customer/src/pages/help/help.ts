@@ -28,6 +28,16 @@ export class HelpPage {
   ) {
     menuCtrl.enable(true);
     if (this.navParams.get('liveChat')) { this.goToLiveService(); }
+
+    this.initFAQ();
+  }
+
+  initFAQ() {
+    let i = 1;
+    this.faq.forEach(question => {
+      question.id = i;
+      i++;
+    });
   }
 
   toggleDescription(name: number) {

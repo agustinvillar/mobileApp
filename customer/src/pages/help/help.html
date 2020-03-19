@@ -13,8 +13,8 @@
    
     <div class="questions-container">
       
-      <div *ngFor="let question of faq">
-        <ion-row (click)="toggleDescription(question.id)" class="question-row">
+      <div *ngFor="let question of faq" class="question-row">
+        <ion-row (click)="toggleDescription(question.id)">
           <ion-col><h2>{{ question.title }}</h2></ion-col>
           <ion-col class="unset-grow">
             <ion-icon *ngIf="showDescription == question.id" name="ios-arrow-up"></ion-icon>

@@ -5,13 +5,16 @@ page-help {
     background-size: cover;
     background-repeat: no-repeat;
     margin-top: 2.5vh !important;
+    height: 100%;
   }
 
   .questions-container {
-    margin-top: 76%;
+    background-color: #FF580A;
+    margin: 76% -6.15vw 0 -6.15vw;
+    padding: 0 6.15vw;
 
     .question-row {
-      margin-bottom :1.2rem;
+      margin-bottom: 1.2rem;
 
       h2 {
         margin: 0;
