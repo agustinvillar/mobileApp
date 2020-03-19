@@ -131,7 +131,6 @@ export class TableProvider {
         let data = JSON.parse(JSON.stringify(tableOpening));
         this.setCurrentTableOpeningFamily(null);
         this.setCurrentTableOpening(null);
-        this.setTableFree(store, tableOpening.tableNumber);
         return this.afs.doc('tableOpenings/' + tableOpening.id).update(data);
       } catch (e) {
         const error: ErrorLog = {
@@ -445,6 +444,7 @@ export class TableProvider {
           storeT.tables[tableNumber - 1].isBusy = false;
           storeT.tables[tableNumber - 1].hasMovement = false;
           storeT.tables[tableNumber - 1].hasWaiter = false;
+          console.log("doing the set table free");
           t.update(documentReference.ref, {
             tables: storeT.tables
           });
@@ -501,11 +501,10 @@ export class TableProvider {
     let batch = firebase.firestore().batch();
     let docRefTOF = this.afs.collection('tableOpeningFamily').doc(tableOpeningFamilyId);
     let docRefTO = this.afs.collection('tableOpenings').doc(tOpeningId);
-    batch.update(docRefTOF.ref, {
-      confirmationCash: true,
-    });
     batch.update(docRefTO.ref, {
       confirmationCash: true,
+      cashPaymentConfirmed: false,
+      tableOpeningFamilyId:tableOpeningFamilyId,
     });
     batch.commit()
   }

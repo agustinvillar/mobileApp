@@ -97,7 +97,9 @@ export class TableOpeningPage {
   }
 
   ionViewWillLeave(){
-    this.subscription.unsubscribe();
+    if(this.subscription){
+      this.subscription.unsubscribe();
+    }
   }
 
   updateTables() {
