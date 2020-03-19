@@ -33,12 +33,15 @@ page-landing,
       }
 
       ion-item {
-        min-height: 25%;
+        min-height: 22.5%;
         padding-left: 0.8rem;
         border-radius: 12px;
+        padding-left: 0.8rem;
         
         .thumbnail {
-          margin-right: 1rem;
+          margin-right: 0.8rem;
+          min-width: unset;
+          width: 20%;
         }
         .item-inner {
           border-bottom: none !important;
@@ -53,6 +56,9 @@ page-landing,
               font-family: Isidora;
               font-weight: 600;
 
+            }
+            .card-description { 
+              font-size: 1.3rem; 
             }
             .text-white {
               p {
