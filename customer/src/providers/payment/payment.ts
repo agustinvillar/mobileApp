@@ -61,6 +61,7 @@ export class PaymentProvider {
           paymentDate: createdAt,
           rut: rut,
           type: "tableOpening",
+          storeId: topening.storeId,
           payMethod: pay.PaymentMethod,
           paymentType: pay.PaymentType,
         };
