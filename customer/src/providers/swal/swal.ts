@@ -12,7 +12,10 @@ export class SwalProvider {
       showCancelButton: any = false, 
       showConfirmButton: any = false,
       cancelButtonText: string = '',
-      confirmButtonText: string = ''
+      confirmButtonText: string = '',
+      allowOutsideClick: boolean = false,
+      allowEscapeKey: boolean = false,
+      allowEnterKey: boolean = false
   ) {          
     return Swal({
       html: content,      
@@ -21,7 +24,10 @@ export class SwalProvider {
       showCancelButton: showCancelButton,
       showConfirmButton: showConfirmButton,
       cancelButtonText: cancelButtonText,
-      confirmButtonText: confirmButtonText
+      confirmButtonText: confirmButtonText,
+      allowOutsideClick: allowOutsideClick,
+      allowEscapeKey: allowEscapeKey,
+      allowEnterKey: allowEnterKey
     });
   }
 
@@ -35,6 +41,12 @@ export class SwalProvider {
     let message = this.getInfoHtml(content, type);
     this.show(message, timer, '', showCancelButton, showConfirmButton, '', 'volver');
   }
+
+  showNotification(msg: string, confirmLabel: string, type: string) {
+    return this.show(
+      this.getNotificationHtml(msg, confirmLabel, type)
+    );
+  }  
 
   showCancelBooking(debt) {  
     return this.show(
@@ -70,6 +82,25 @@ export class SwalProvider {
     "<ion-row class='swal-header'>"+
       "<ion-col>" + content + "</ion-col>"+
     "</ion-row>"+       
+    "</div>";
+  }
+
+  getNotificationHtml(msg: string, confirmLabel: string, type: string) { 
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/" + this.getTypeImg(type) + "'></ion-col>"+
+    "</ion-row>"+            
+    "<div class='main-content main-content-wide'>"+
+    "<ion-row>"+
+      "<ion-col>" + msg + "</ion-col>" +
+    "</ion-row>"+ 
+    "</div>"+
+    "<div class='footer'>"+
+    "<ion-row>"+    
+      '<button id="btnGiveOptionsAccept" type="button" role="button" class="button secondary-button">' + confirmLabel + '</button>' +
+      '<button id="btnGiveOptionsCancel" type="button" role="button" class="button primary-button">volver</button>' +
+    "</ion-row>"+
+    "</div>"+   
     "</div>";
   }
 
