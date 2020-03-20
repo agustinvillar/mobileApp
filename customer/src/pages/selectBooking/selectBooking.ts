@@ -86,6 +86,12 @@ export class SelectBookingPage {
           else 
             return now.diff(momentDate) < 0;
         });
+
+        this.filteredBookings.sort(function(a, b) {
+          if (a.bookingDate > b.bookingDate) { return 1 }
+          if (a.bookingDate < b.bookingDate) { return -1 }
+          return 0;
+        })
       });
     }
   }
