@@ -235,11 +235,11 @@ export class ItemPage {
       if (this.item.options[index].selectMultiple) {
         if (this.slectedOptions[index].length < this.item.options[index].selectMinQty) {
           this.slectedOptions[index] = {};
-          throw "La cantidad minima para seleccionar es de " + this.item.options[index].selectMinQty;
+          throw "La cantidad mnínima para seleccionar es de " + this.item.options[index].selectMinQty;
         }
         if (this.slectedOptions[index].length > this.item.options[index].selectMaxQty) {
           this.slectedOptions[index] = {};
-          throw "La cantidad maxima para seleccionar es de " + this.item.options[index].selectMaxQty;
+          throw "La cantidad máxima para seleccionar es de " + this.item.options[index].selectMaxQty;
         }
       }
     } catch (err) {
@@ -257,7 +257,7 @@ export class ItemPage {
         if (item.selectMultiple && item.selectMinQty) {
           min = item.selectMinQty;
         }
-        this.errorSwal("Debe elegir al menos " + min + " item/s en la opcion " + item.title);
+        this.errorSwal("Debe elegir al menos " + min + " item/s en la opción " + item.title);
         return false;
       } else if (this.slectedOptions[i]) {
         let item = this.slectedOptions[i];
@@ -275,20 +275,6 @@ export class ItemPage {
     }
     return true;
   }
-
-  // getPreviousSelectedAndInitializeAray() {
-  //   this.optionsToSave = [];
-  //   for (let option of this.item.options) {
-  //     this.optionsToSave.push({
-  //       title: option.title,
-  //       optionalSelect: option.optionalSelect,
-  //       selectMultiple: option.selectMultiple,
-  //       selectMaxQty: option.selectMaxQty,
-  //       selectMinQty: option.selectMinQty,
-  //       options: [],
-  //     })
-  //   }
-  // }
 
   errorSwal(error) {
     Swal({
