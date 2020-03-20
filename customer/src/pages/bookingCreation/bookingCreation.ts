@@ -119,7 +119,9 @@ export class BookingCreationPage {
     }
   }
   ionViewWillLeave(){
-    this.subscription.unsubscribe();
+    if(this.subscription){
+      this.subscription.unsubscribe();
+    }
   }
 
   openCalendar() {

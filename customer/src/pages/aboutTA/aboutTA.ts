@@ -64,7 +64,9 @@ export class AboutTAPage {
     this.initializeMap();
   }
   ionViewWillLeave(){
-    this.subscription.unsubscribe();
+    if(this.subscription){
+      this.subscription.unsubscribe();
+    }
   }
 
   checkIfItsEditing(store) {

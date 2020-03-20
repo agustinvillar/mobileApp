@@ -136,7 +136,9 @@ export class AboutPage {
   }
 
   ionViewWillLeave(){
-    this.subscription.unsubscribe();
+    if(this.subscription){
+      this.subscription.unsubscribe();
+    }
   }
 
   applyNavigation() {
