@@ -235,6 +235,10 @@ export class HomePage {
     }
   }
 
+  ionViewWillLeave(){
+    this.storesSubscription.unsubscribe();
+  }
+
   ionViewWillEnter(){
     this.bookingProvider.allCreatedBookingsFromUser(this.userProvider.getUid()).then((books) => {
       let aux:any = books;

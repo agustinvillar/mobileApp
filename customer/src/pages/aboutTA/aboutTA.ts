@@ -37,7 +37,7 @@ export class AboutTAPage {
     public commonCodeProvider: CommonCodeProvider, private events: Events,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider, public storeProvider: StoreProvider) {
     this.store = this.navParams.get('store');
-    this.storeProvider.storesSubject.subscribe(res => {
+    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
       })
