@@ -54,9 +54,15 @@ export class SwalProvider {
     );
   }
 
-  showCancelTA() {  
+  showUpcomingBooking() {
     return this.show(
-      this.getCancelTAHtml()
+      this.getUpcomingBookingHtml()
+    );
+  }
+
+  showClearCart() {  
+    return this.show(
+      this.getClearCartHtml()
     );
   }
 
@@ -104,7 +110,28 @@ export class SwalProvider {
     "</div>";
   }
 
-  getCancelTAHtml() {
+  getUpcomingBookingHtml() {
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/" + this.getTypeImg('info') + "'></ion-col>"+
+    "</ion-row>"+            
+    "<ion-row class='swal-header'>"+
+      "<ion-col>reserva próxima</ion-col>"+
+    "</ion-row>"+    
+    "<div class='main-content main-content-wide'>"+
+      "<p>¿Desea abrir una mesa o confirmar la estadía?</p>" + 
+      "<p>Si no confirma 30 minutos pasada la hora de la reserva se le cobraran cargos extra</p>"+ 
+    "</div>"+
+    "<div class='footer'>"+
+    "<ion-row>"+    
+      '<button id="btnShowBookingsConfirm" type="button" role="button" class="button secondary-button">ver reservas</button>' +
+      '<button id="btnShowBookingsDismiss" type="button" role="button" class="button primary-button">volver</button>' +
+    "</ion-row>"+
+    "</div>"+   
+    "</div>";
+  }
+
+  getClearCartHtml() {
     return "<div class='swal-container'>"+
     "<ion-row class='swal-img'>"+
       "<ion-col><img src='assets/img/" + this.getTypeImg('warning') + "'></ion-col>"+
@@ -160,15 +187,11 @@ export class SwalProvider {
       "<ion-col><img src='assets/img/" + this.getTypeImg('info') + "'></ion-col>"+
     "</ion-row>"+      
     "<div class='main-content main-content-wide'>"+
-    "<ion-row>"+
-      "<ion-col>" + 
-        "<p>" + 
+      "<p>" + 
           "Al confirmar estadia, todos los pedidos que realices en el restaurante se haran por fuera de Menoo." + 
           "Si confirmas estadia y no te presentas el restaurant podria incluir costos por no presencia" + 
-        "</p>" + 
-        "<p>Si quieres seguir utilizando Menoo por favor selecciona Abrir Mesa en el apartado anterior.</p>" + 
-        "</ion-col>" +
-    "</ion-row>"+ 
+      "</p>" + 
+      "<p>Si quieres seguir utilizando Menoo por favor selecciona Abrir Mesa en el apartado anterior.</p>" +         
     "</div>"+
     "<div class='footer'>"+
     "<ion-row>"+    

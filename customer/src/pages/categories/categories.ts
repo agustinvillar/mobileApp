@@ -142,7 +142,7 @@ export class CategoriesPage {
   // }
 
   confirmLeaving() {
-    this.swalProvider.showCancelTA();
+    this.swalProvider.showClearCart();
       
     let btn = document.getElementById("btnTakeAwayConfirm");
     btn.addEventListener("click", () => {

@@ -18,6 +18,7 @@ import { UserProvider } from '../../providers/user/user';
 import { Table } from '../../models/table';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
+import { SwalProvider } from '../../providers/swal/swal';
 
 
 @Component({
@@ -50,7 +51,7 @@ export class AdministratebookPage {
     public tableProvider: TableProvider, public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public commonCodeProvider: CommonCodeProvider, public cartProvider: CartProvider, public nav: NavController, 
     public loadingCtrl: LoadingController, public userProvider: UserProvider,
-    public bookingProvider: BookingProvider) {
+    public bookingProvider: BookingProvider, private swalProvider: SwalProvider) {
 
     this.userId = tableProvider.getUserId();
     this.user = this.userProvider.getCurrentUser();
@@ -74,12 +75,7 @@ export class AdministratebookPage {
       if (barcodeData.text) {
         this.tableProvider.getTableByQRCode(barcodeData.text);
       } else {
-        Swal({
-          type: 'warning',
-          title: '¡Código Inválido!',
-          text: 'Intenta nuevamente.',
-          showConfirmButton: true,
-        });
+        this.swalProvider.showInfo('¡Código Inválido! Intenta nuevamente.', 'error');
       }
     });
   }
@@ -111,10 +107,7 @@ export class AdministratebookPage {
       this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
       this.tableOpenClicked = false;
       if (this.isOpen == false) {
-        Swal({
-          title: 'El restaurante se encuentra cerrado!',
-          type: 'warning'
-        });
+        this.swalProvider.showInfo('El restaurante se encuentra cerrado!', 'error');
       }
       this.cart = this.cartProvider.get();
     });
@@ -122,14 +115,7 @@ export class AdministratebookPage {
 
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
-      Swal({
-        type: 'error',
-        title: 'Restaurante en Mantenimiento',
-        html: 'Vuelva a intentar en unos minutos',
-        showConfirmButton: true,
-        confirmButtonColor: '#4abdac',
-        confirmButtonText: 'Ok',
-      });
+      this.swalProvider.showInfo('Restaurante en mantenimiento. Vuelve a intentar en unos minutos.', 'error');
       this.nav.push(HomePage);
     }
   }
@@ -206,18 +192,18 @@ export class AdministratebookPage {
     if (this.currentTable) {
       if (!this.currentTable.numberId || !this.customerNumber) {
         this.openTableClicked = false;
-        this.showErrorSwal('Atención', 'Ingrese su mesa y cantidad de personas', "warning");
+        this.swalProvider.showInfo('Ingrese su mesa y cantidad de personas', 'error');
         this.loader.dismiss();
         return;
       } else if (this.currentTable.numberId <= 0 || this.currentTable.numberId > this.store.tables.length) {
         this.openTableClicked = false;
-        this.showErrorSwal('Mesa Inválida', 'Su número de mesa es inválido. Verifique el número indicado en la mesa.', "warning");
+        this.swalProvider.showInfo('Su número de mesa es inválido. Verifique el número indicado en la mesa.', 'error');
         this.loader.dismiss();
         return;
       }
     } else {
       this.openTableClicked = false;
-      this.showErrorSwal('Atención', 'Ingrese su mesa y cantidad de personas', "warning");
+      this.swalProvider.showInfo('Ingrese su mesa y cantidad de personas', 'error');
       this.loader.dismiss();
       return;
     }
@@ -246,22 +232,12 @@ export class AdministratebookPage {
           },err => {
             this.loader.dismiss();
             this.booking.stayConfirmed = false;
-            this.bookingProvider.update(this.booking);
-            this.showErrorSwal(err, null, "error");
+            this.bookingProvider.update(this.booking);            
+            this.swalProvider.showInfo(err, 'error');
             this.loader.dismiss();
           })
         });
       });
   }
-
-  showErrorSwal(title, msg, type) {
-    Swal({
-      title: title,
-      html: msg,
-      type: type,
-      showConfirmButton: true,
-    });
-  }
-
 
 }
