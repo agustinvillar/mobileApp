@@ -303,6 +303,22 @@ export class BookingCreationPage {
   }
 
   checkBeforeSaveBooking() {
+    if(this.customerNumber > this.store.maxUsQty){
+      this.platform.registerBackButtonAction(() => {
+        alert.dismiss();
+      });
+      let alert = this.alertCtrl.create({
+        title: 'Máximo de reservas alcanzado',
+        message: 'Éste restaurante no acepta más reservas de momento.',
+        buttons: ['OK']
+      });
+      alert.onDidDismiss(() =>{
+        this.platform.registerBackButtonAction(() =>{
+          this.nav.pop();
+        });
+      });
+      return alert.present();
+    }
     if (this.selectedDate == null) {
       this.platform.registerBackButtonAction(() => {
         alert.dismiss();
