@@ -308,8 +308,8 @@ export class BookingCreationPage {
         alert.dismiss();
       });
       let alert = this.alertCtrl.create({
-        title: 'Maximo de Personas Excedido',
-        message: 'El Maximo de personas por Reserva ha sido excedido, en este local, el maximo de personas por reserva es de ' + this.store.maxUsQty + ' personas.',
+        title: 'Máximo de reservas alcanzado',
+        message: 'Éste restaurante no acepta más reservas de momento.',
         buttons: ['OK']
       });
       alert.onDidDismiss(() =>{
