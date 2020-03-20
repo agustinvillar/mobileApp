@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, Loading, LoadingController } from 'ionic-angular';
+import { Component, ViewChild } from '@angular/core';
+import { NavController, NavParams, Loading, LoadingController, Select } from 'ionic-angular';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { TableProvider } from '../../providers/table/table';
 import Swal from 'sweetalert2';
@@ -19,19 +19,12 @@ import { Table } from '../../models/table';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
 
-/**
- * Generated class for the AdministratebookPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
 
 @Component({
   selector: 'page-administratebook',
   templateUrl: 'administratebook.html',
 })
 export class AdministratebookPage {
-
   clickedScanCode = false;
   tableCode: string;
   freeTables: any;
@@ -46,12 +39,12 @@ export class AdministratebookPage {
   currentTable: any;
   st: Store;
   table: Table;
-  simpleColumns: any;
   store: Store;
   isOpen: boolean = true;
   booking: Bookings;
   openText: string;
   cart: Cart;
+  @ViewChild('tableInput') selectRef: Select;
 
   constructor(public navParams: NavParams, public barcodeScanner: BarcodeScanner,
     public tableProvider: TableProvider, public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
@@ -70,23 +63,6 @@ export class AdministratebookPage {
       this.store = stor
       this.updateTables()
     });
-
-    this.simpleColumns = [
-      {
-        name: 'col1',
-        options: [
-          { text: '1', value: '1' },
-          { text: '2', value: '2' },
-          { text: '3', value: '3' },
-          { text: '4', value: '4' },
-          { text: '5', value: '5' },
-          { text: '6', value: '6' },
-          { text: '7', value: '7' },
-          { text: '8', value: '8' },
-          { text: '9', value: '9' },
-          { text: '10', value: '10' }
-        ]
-      }];
 
   }
 
@@ -108,8 +84,18 @@ export class AdministratebookPage {
     });
   }
 
+  openSelect() {
+    this.selectRef.open();
+    this.updateTables();
+  }
+  
   updateTables() {
     this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
+  }
+
+  tableSelected() {
+    this.table = this.currentTable;
+    this.checkCart(this.store, this.table);
   }
 
   loadChecks() {
