@@ -105,9 +105,11 @@
         <h5 style="text-align: left;">Detalle de Consumo:</h5>
       </div>
       <div class="pull-right text-08Gray" text-right (click)="showDetail()">
-        <span *ngIf="!bookingDebt && hideDetail" class="pull-right text-08Gray">Mostrar &nbsp;<ion-icon name="ios-arrow-down">
+        <span *ngIf="!bookingDebt && hideDetail" class="pull-right text-08Gray">Mostrar &nbsp;<ion-icon
+            name="ios-arrow-down">
           </ion-icon></span>
-        <span *ngIf="!bookingDebt && !hideDetail" class="pull-right text-08Gray">Mostrar &nbsp;<ion-icon name="ios-arrow-up"></ion-icon>
+        <span *ngIf="!bookingDebt && !hideDetail" class="pull-right text-08Gray">Mostrar &nbsp;<ion-icon
+            name="ios-arrow-up"></ion-icon>
         </span>
       </div>
       <ion-list class="list-form list-no-border" [hidden]="hideDetail && !bookingDebt">
@@ -135,8 +137,8 @@
               </div>
               <br>
               <div padding-left *ngIf="order.items.length > 0">
-                <span class="text-sm" *ngFor="let variation of item.variations">
-                  <p style="text-align: left;font-style: italic;"> {{ variation.name }}</p>
+                <span class="text-sm" *ngFor="let option of item.options">
+                  <p style="text-align: left;font-style: italic;"> {{ option.name }}</p>
                 </span>
               </div>
             </div>
@@ -160,7 +162,7 @@
             </div>
             <div class="pull-left" *ngIf="(culteryPrice>0)&&tableOpening.guestQuantity>1">
               <br>
-              <p style="text-align: left;">Costo por cubiertos {{tableOpening.guestQuantity}} unidades</p>
+              <p style="text-align: left;">Costo por cubiertos x {{tableOpening.guestQuantity}}</p>
             </div>
             <div class="pull-right" *ngIf="(culteryPrice>0)&&tableOpening.guestQuantity==1">
               <br>

@@ -464,20 +464,16 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
         itemPrice = item.subTotal;
         //check the variations of the order.item, if there is any, set the html string to var to add to body later (to keep hierarchy in the table).
         //this is done first because I need to discount the price from the subtotal, since its already added beforehand and I need the original number.
-        if(orders[i].items[j].variations!=null){
-          for(var h = 0; h< item.variations.length;h++){
-            variations+=  tableCol12 +` -`+ item.variations[h].name+tableCol2+` $U`+ item.variations[h].price+`</td></tr>`;
-            itemPrice -= item.variations[h].price;
+        if(orders[i].items[j].options!=null){
+          for(var h = 0; h< item.options.length;h++){
+            variations+=  tableCol12 +` -`+ item.options[h].name+tableCol2+` $U`+ item.options[h].price+`</td></tr>`;
+            itemPrice -= item.options[h].price;
           }
         }else{
           variations="";
         }
-        //check the sizes, adds the rows to body, now with the price updated!
-        if(orders[i].items[j].size!=null){
-          body+= tableCol1 + item.name+` x`+item.quantity+` <i>`+item.size.name+`</i>`+tableCol2+` $U`+itemPrice+`</td></tr>`;
-        }else{
-          body+=  tableCol1 +  item.name+` x`+item.quantity+tableCol2+` $U`+itemPrice+`</td></tr>`;
-        }
+        //adds the rows to body, now with the price updated!
+        body+=  tableCol1 +  item.name+` x`+item.quantity+tableCol2+` $U`+itemPrice+`</td></tr>`;
         body+= variations;
       }
     }
