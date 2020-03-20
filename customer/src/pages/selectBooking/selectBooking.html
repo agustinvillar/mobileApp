@@ -111,7 +111,12 @@
         </div>
 
         <div *ngIf="booking.bookingState == 'aceptada'" class="card-action-container">
-          <button ion-button (click)="confirmBookingOrStay(booking.store, booking)">confirmar reserva</button>
+          <button ion-button 
+            (click)="confirmBookingOrStay(booking.store, booking)"
+            [disabled]="booking.store.distanceFromUser > 1 || booking.bookingDisabled"
+          >
+            confirmar reserva
+          </button>
           <button ion-button outline (click)="deleteBooking(booking)">cancelar reserva</button>
         </div>
       </ion-card>      
