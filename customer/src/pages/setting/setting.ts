@@ -9,6 +9,7 @@ import * as firebase from 'firebase';
 import Swal from 'sweetalert2'
 import { LandingPage } from '../landing/landing';
 import { CardsPage } from '../cards/cards';
+import { ResetpasswordPage } from '../resetpassword/resetpassword';
 
 declare let swal: any;
 
@@ -54,6 +55,11 @@ export class SettingPage {
   ionViewWillEnter() {
     this.menuCtrl.enable(false);
   }
+
+  resetPassword(){
+    this.nav.push(ResetpasswordPage);
+  }
+
   validateForm() {
     let controls = this.settingsForm.controls;
     if (this.settingsForm.valid) {
