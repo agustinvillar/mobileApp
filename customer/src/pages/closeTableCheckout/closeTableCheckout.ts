@@ -126,7 +126,7 @@ export class CloseTableCheckoutPage {
     this.orderProvider.getOrdersForTable(this.tableOpening).then(res => {
       for (let order of this.tableOpening.orders) {
         cancelSource = Enums.cancelSource.pending;
-        if (order.status == Enums.orderStatus.Preparando) {
+        if (order.status == Enums.orderStatus.Preparando || order.status == Enums.orderStatus.Pendiente) {
           cancelSource = Enums.cancelSource.system
           this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, cancelSource);
         }
@@ -274,7 +274,7 @@ export class CloseTableCheckoutPage {
   }
 
   feedback(store) {
-    this.nav.push(ReviewStorePage, { store: store });
+    this.nav.setRoot(ReviewStorePage, { store: store });
   }
 
   showDetail() {

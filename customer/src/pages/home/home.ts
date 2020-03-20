@@ -235,6 +235,10 @@ export class HomePage {
     }
   }
 
+  ionViewWillLeave(){
+    this.storesSubscription.unsubscribe();
+  }
+
   ionViewWillEnter(){
     this.bookingProvider.allCreatedBookingsFromUser(this.userProvider.getUid()).then((books) => {
       let aux:any = books;
@@ -528,21 +532,21 @@ export class HomePage {
       case ViewTypes.BOOKING: {
         this.pageTitle = "Reservar"
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && !store.disableBookings && !this.userInBlacklist(store.id));
+          return (store.isResto && !store.disableBookings && !this.userInBlacklist(store.id) && store.categoryStore && store.categoryStore.length>0);
         });
         break;
       }
       case ViewTypes.EAT_IN_RESTAURANT: {
         this.pageTitle = "Comer en Restaurante"
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store) && store.daysSchedule[this.getIfDayClosed()].open);
+          return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store) && store.categoryStore && store.categoryStore.length>0 && store.tables && store.tables.length>0);
         });
         break;
       }
       case ViewTypes.TAKE_AWAY: {
         this.pageTitle = "Take Away"
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isTakeAway && store.daysSchedule[this.getIfDayClosed()].open);
+          return (store.isTakeAway && store.daysSchedule[this.getIfDayClosed()].open && store.categoryStore && store.categoryStore.length>0);
         });
         break;
       }
