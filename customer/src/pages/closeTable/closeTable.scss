@@ -7,12 +7,13 @@ page-closeTable {
     ion-grid {
       .info-container {
         flex: 1;
-        padding-top: 52%;
+        padding-top: 33%;
 
         .title-row {
           width: 60%;
         }
         p {
+          font-size: 1.4rem;
           margin-top: 0;
         }
       }

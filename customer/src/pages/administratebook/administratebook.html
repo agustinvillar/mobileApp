@@ -22,11 +22,17 @@
   </ion-grid>
   
   <ion-row class="footer-fixed" text-center>
-    <ion-select [(ngModel)]="currentTable" (ionChange)="tableSelected()" multiple="false" hidden #tableInput>
+    <ion-select 
+      [(ngModel)]="currentTable" 
+      (ionChange)="tableSelected()" 
+      okText="confirmar" cancelText="volver" 
+      multiple="false" 
+      hidden #tableInput
+    >
       <ion-option title="Mesas Libres" *ngFor="let table of freeTables" [value]="table">Mesa Nro {{ table.numberId }} - {{ table.capacity }} persona/s</ion-option>
     </ion-select>
 
-    <ion-col class="link-lg">¿cómo abrir una mesa?</ion-col>
+    <ion-col class="link">¿cómo abrir una mesa?</ion-col>
     <button ion-button outline block color="primary" (click)="openSelect()">seleccionar la mesa</button>
     <button ion-button block color="primary" (click)="scanQR()">escanea el QR</button>
   </ion-row>

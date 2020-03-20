@@ -1133,6 +1133,18 @@ ion-segment {
   }
 }
 
+.alert-wrapper {
+  border-radius: 12px !important;
+  padding: 1rem 0 0 0.8rem;
+  
+  .alert-head {
+    display: none;
+  }
+  .alert-radio-group {
+    border: none;
+  }
+}
+
 .capitalize {
   text-transform: capitalize;
 }
