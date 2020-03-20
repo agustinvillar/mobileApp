@@ -22,12 +22,6 @@ import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
 
 
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-selectBooking',
   templateUrl: 'selectBooking.html'
@@ -42,7 +36,7 @@ export class SelectBookingPage {
   user: any;
   tablesOpened: Array<TableOpening>;
   loader: Loading;
-  bookingFilter: string = 'pasadas';
+  bookingFilter: string = 'futuras';
 
   constructor(public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform,
     public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
