@@ -11,7 +11,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
-import { Diagnostic } from 'ionic-native';
+import { Diagnostic, Keyboard } from 'ionic-native';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
@@ -236,7 +236,9 @@ export const firebaseConfig = {
       backButtonText: '',
       backButtonIcon: 'ios-arrow-back',
       iconMode: 'md',
-      swipeBackEnabled: false
+      swipeBackEnabled: false,
+      scrollAssist: false,
+      autoFocusAssist: false
     }),
     AngularFireModule.initializeApp(firebaseConfig),
     SweetAlert2Module.forRoot(),
@@ -334,6 +336,7 @@ export const firebaseConfig = {
     Network,
     NewCategoryProvider,
     CategoryProvider,
+    Keyboard,
     CategoryStoreProvider,
     ItemProvider,
     OrderProvider,
