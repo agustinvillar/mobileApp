@@ -246,7 +246,7 @@ export class SelectBookingPage {
             });
             let btn2 = document.getElementById("btnGiveOptionsCancel");
             btn2.addEventListener("click", (e: Event) => {
-              this.storeProvider.getStoreAsync(this.bookings[i].store.id).then(st => {
+              this.storeProvider.getStoreAsync(booking.store.id).then(st => {
                 let store: any = st;
                 this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(res => {
                   booking.bookingState = 'cancelada';
