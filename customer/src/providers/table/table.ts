@@ -444,7 +444,6 @@ export class TableProvider {
           storeT.tables[tableNumber - 1].isBusy = false;
           storeT.tables[tableNumber - 1].hasMovement = false;
           storeT.tables[tableNumber - 1].hasWaiter = false;
-          console.log("doing the set table free");
           t.update(documentReference.ref, {
             tables: storeT.tables
           });
