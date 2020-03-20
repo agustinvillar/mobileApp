@@ -10,6 +10,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import moment from 'moment';
 import { DaySchedule } from '../../models/daySchedule';
 import { BehaviorSubject, Subscription } from 'rxjs';
+import { Interval } from '../../models/interval';
 
 /*
  Generated class for the StoreProvider provider.
@@ -129,9 +130,16 @@ export class StoreProvider {
   }
 
   async getStoreAsync(id: string) {
-    let store = await this.afs.collection("stores")
-      .doc(id).ref.get()
-    return store;
+    let store;
+    const db = firebase.firestore();
+    const doc = db.collection('intervals').doc(id);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        store = doc.data();
+        store.id = doc.id;
+        resolve(store);
+      });
+    });
   }
 
   updateTableNotification(store: Store, tableNum: number) {
@@ -169,15 +177,36 @@ export class StoreProvider {
   update(store: Store) {
     return this.afs.doc('stores/' + store.id).update(store);
   }
+  
 
   //NEW BOOKING MODULE 
-  createBookingTransaction(date, guestQuantity, storeId) {
-    const documentReference = this.afs.doc<Store>('stores/' + storeId);
+
+  updateIntervals(storeId, intervalsArray){
+    if (intervalsArray) {
+      intervalsArray = JSON.parse(JSON.stringify(intervalsArray));
+    }
+    return this.afs.doc('intervals/' + storeId).set(intervalsArray);
+  }
+  getIntervalsOnce(storeId){
+    let interval;
+    const db = firebase.firestore();
+    const doc = db.collection('intervals').doc(storeId);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        interval = doc.data();
+        interval.id = doc.id;
+        resolve(interval);
+      });
+    });
+  }
+
+  createBookingTransaction(date, guestQuantity, store) {
+    const documentReference = this.afs.doc<Interval>('intervals/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
-          let store = doc.data();
+          let intervalsArray = doc.data();
           let dateOnly = date.format('YYYY-MM-DD');
           let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
           let hourStart = date.format('HH:mm');
@@ -186,8 +215,8 @@ export class StoreProvider {
           let dateEnd = moment(date).add(store.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
           let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek + 1);
-          let interval = store.intervalsArray[dayOFweek]
-          let intervalTom = store.intervalsArray[dayTomorrow];
+          let interval = intervalsArray[dayOFweek]
+          let intervalTom = intervalsArray[dayTomorrow];
           let res2;
           if (interval) {
             interval = interval.day
@@ -199,22 +228,20 @@ export class StoreProvider {
           }
           if (hourEnd < hourStart) {
             if (intervalTom && interval[interval.length - 1].hour == "23:45" && intervalTom[0].hour == "00:00") {
-              res2 = this.searchInIntervals(intervalTom, tomorroDateOnly, '00:00', hourEnd, store, guestQuantity,dayOFweek)
+              res2 = this.searchInIntervals(intervalTom, tomorroDateOnly, '00:00', hourEnd, store, guestQuantity, dayOFweek)
               hourEnd = '24:00';
             } else {
               throw "booked";
             }
           }
           if (interval) {
-            let res = this.searchInIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity,dayOFweek);
+            let res = this.searchInIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity, dayOFweek);
             if (res) {
-              store.intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res));
+              intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res));
               if (res2) {
-                store.intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
+                intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
               }
-              t.update(documentReference.ref, {
-                intervalsArray: store.intervalsArray,
-              });
+              t.update(documentReference.ref, {intervalsArray});
             } else {
               throw "booked";
             }
@@ -222,16 +249,16 @@ export class StoreProvider {
             throw "booked";
           }
         });
-    });
+    })
   }
 
-  cancelBookingTransaction(date, guestQuantity, storeId) {
-    const documentReference = this.afs.doc<Store>('stores/' + storeId);
+  cancelBookingTransaction(date, guestQuantity, store) {
+    const documentReference = this.afs.doc<Interval>('intervals/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
-          let store = doc.data();
+          let intervalsArray = doc.data();
           let dateOnly = date.format('YYYY-MM-DD');
           let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
           let hourStart = date.format('HH:mm');
@@ -240,8 +267,8 @@ export class StoreProvider {
           let dateEnd = moment(date).add(store.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
           let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek + 1);
-          let interval = store.intervalsArray[dayOFweek]
-          let intervalTom = store.intervalsArray[dayTomorrow];
+          let interval = intervalsArray[dayOFweek]
+          let intervalTom = intervalsArray[dayTomorrow];
           let res2;
           if (interval) {
             interval = interval.day
@@ -258,14 +285,12 @@ export class StoreProvider {
             }
           }
           if (interval) {
-            let res = this.getCancelIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity)
-            store.intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res));
+            let res = this.getCancelIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity);
+            intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res));
             if (res2) {
-              store.intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
+              intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
             }
-            t.update(documentReference.ref, {
-              intervalsArray: store.intervalsArray,
-            });
+            t.update(documentReference.ref, {intervalsArray});
           }
         });
     })

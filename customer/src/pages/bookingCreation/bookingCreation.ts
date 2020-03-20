@@ -253,36 +253,39 @@ export class BookingCreationPage {
   }
 
   getHoursFromDataBase() {
-    this.bookingHours = [];    
+    this.bookingHours = [];
     let momentEnd;
     if (this.selectedDate == null) {
       this.bookingListFlag = false;
       this.hourText = "Seleccione un día para ver horarios";
     } else {
-      let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
-      let today = moment().format('YYYY-MM-DD');
-      let thisHour =  moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
-      let evaluateTime;
-      let dayOFweek = this.commonCodeProvider.getDayOfWeek(moment(this.selectedDate).add(-1, "months").day());
-      let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek+1);
-      let interval = this.store.intervalsArray[dayOFweek];
-      let interval2 = this.store.intervalsArray[dayTomorrow];
-      if(interval2){
-        interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval.day, interval2.day);
-      }else{
-        interval = interval.day;
-      }
-      if (interval) {
-        for (let int of interval) {
-          if(day!=today || int.hour>=thisHour){
-            momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
-            if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
-              this.bookingHours.push(int.hour);
+      this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
+        let intervalsArray: any = intervals;
+        let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
+        let today = moment().format('YYYY-MM-DD');
+        let thisHour = moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
+        let evaluateTime;
+        let dayOFweek = this.commonCodeProvider.getDayOfWeek(moment(this.selectedDate).add(-1, "months").day());
+        let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek + 1);
+        let interval = intervalsArray[dayOFweek];
+        let interval2 = intervalsArray[dayTomorrow];
+        if (interval2) {
+          interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval.day, interval2.day);
+        } else {
+          interval = interval.day;
+        }
+        if (interval) {
+          for (let int of interval) {
+            if (day != today || int.hour >= thisHour) {
+              momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
+              if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
+                this.bookingHours.push(int.hour);
+              }
             }
           }
+          this.bookingListFlag = true;
         }
-        this.bookingListFlag = true;
-      }
+      });
     }
     if (this.bookingHours.length == 0) {
       this.bookingListFlag = false;
@@ -392,7 +395,7 @@ export class BookingCreationPage {
       content: 'Creando reserva...'
     });
     loading.present();
-    this.storeProvider.createBookingTransaction(date, guestQuantity, store.id).then(res => {
+    this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
       this.generalProvider.getServerTime().then(t => {
         this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
           '', t).then((x) => {

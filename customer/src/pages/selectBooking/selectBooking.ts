@@ -61,7 +61,7 @@ export class SelectBookingPage {
       this.userProvider.getCurrent().take(1).subscribe(customer => {
         this.bookings = bookings;
         let prevDebt;
-        if(customer.bookingDebt){
+        if (customer.bookingDebt) {
           prevDebt = customer.bookingDebt.length;
         }
         this.filterDeteledBookings();
@@ -78,9 +78,12 @@ export class SelectBookingPage {
           let bookDateSubstracted = moment(this.bookings[i].bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
           let bookDateAdded = moment(this.bookings[i].bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");
           if (this.bookings[i].bookingState == "aceptada" && (now.isAfter(bookDateAdded))) {
-            this.storeProvider.cancelBookingTransaction(bookDate, this.bookings[i].guestQuantity, this.bookings[i].store.id);
-            this.addDebt(this.bookings[i], customer);
-            this.bookingsProvider.caduceBooking(this.bookings[i].id);
+            this.storeProvider.getStoreAsync(this.bookings[i].store.id).then(st => {
+              let store: any = st;
+              this.storeProvider.cancelBookingTransaction(bookDate, this.bookings[i].guestQuantity, store);
+              this.addDebt(this.bookings[i], customer);
+              this.bookingsProvider.caduceBooking(this.bookings[i].id);
+            });
           }
           if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
             this.bookings[i].bookingDisabled = true;
@@ -174,7 +177,7 @@ export class SelectBookingPage {
         tableOpening.totalToPay = 0;
         this.generalProvider.getServerTime().then(time => {
           this.generalProvider.getServerIncremental().then(incremental => {
-            this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental, null ,null).then(suc => {
+            this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental, null, null).then(suc => {
             }, err => {
               Swal({
                 type: 'warning',
@@ -243,11 +246,14 @@ export class SelectBookingPage {
             });
             let btn2 = document.getElementById("btnGiveOptionsCancel");
             btn2.addEventListener("click", (e: Event) => {
-              this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, booking.store.id).then(res => {
-                booking.bookingState = 'cancelada';
-                this.bookingsProvider.update(booking);
+              this.storeProvider.getStoreAsync(this.bookings[i].store.id).then(st => {
+                let store: any = st;
+                this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(res => {
+                  booking.bookingState = 'cancelada';
+                  this.bookingsProvider.update(booking);
+                });
+                Swal.close();
               });
-              Swal.close();
             });
           });
         }
