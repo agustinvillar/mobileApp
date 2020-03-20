@@ -35,7 +35,7 @@ import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
 import { Geolocation } from '@ionic-native/geolocation';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
-import { Diagnostic } from 'ionic-native';
+import { Diagnostic, Keyboard } from 'ionic-native';
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { GeneralProvider } from '../providers/API/general/general';
@@ -137,6 +137,7 @@ export class MyApp {
     public modalCtrl: ModalController, public logProvider: LogProvider, 
     public generalProvider: GeneralProvider, public fcm: FcmProvider, private swalProvider: SwalProvider) {
     platform.ready().then(() => {
+      Keyboard.disableScroll(true);
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
       statusBar.styleDefault();
@@ -249,7 +250,15 @@ export class MyApp {
   ionViewDidEnter() {
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+    this.platform.ready().then(() => {
+      Keyboard.disableScroll(true);
+    });
   }
+  ionViewWillLeave() {
+    this.platform.ready().then(() => {
+      Keyboard.disableScroll(false);
+    });
+}
   checkLocationPermission() {
     if (this.platform.is('android') || this.platform.is('ios')) {
       let errorcallBack = (e) => console.log('error', e);
