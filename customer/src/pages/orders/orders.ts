@@ -20,45 +20,48 @@ import { Platform } from 'ionic-angular/platform/platform';
 })
 export class OrdersPage {
   public orders: Array<Order>;
-  ordersSub: Subscription; 
+  public countItems: number = 0;
+  ordersSub: Subscription;
   orderStatus = Enums.orderStatus;
   orderTypes = Enums.orderType;
   loader: Loading;
 
-  constructor(public orderProvider: OrderProvider, public menuCtrl: MenuController, 
+  constructor(public orderProvider: OrderProvider, public menuCtrl: MenuController,
     public navParams: NavParams, public loadingCtrl: LoadingController, public platform: Platform,
     public nav: Nav) {
-    this.platform.registerBackButtonAction(()=>{
+    this.platform.registerBackButtonAction(() => {
       this.nav.pop();
     });
     let tableOpening: TableOpening = this.navParams.get('tableOpening');
     if (tableOpening) {
       this.ordersSub = this.orderProvider.getOrdersForTableById(tableOpening.id).subscribe((orders: Order[]) => {
-        this.orders = orders.sort(function(a, b) {
+        this.orders = orders.sort(function (a, b) {
+          if (a.orderDate > b.orderDate) { return 1 }
+          if (a.orderDate < b.orderDate) { return -1 }
+          return 0;
+        });
+
+      });
+    } else {
+      this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
+        this.orders = orders.sort(function (a, b) {
           if (a.orderDate > b.orderDate) { return 1 }
           if (a.orderDate < b.orderDate) { return -1 }
           return 0;
         });
       });
-    } else {
-      this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
-        this.orders = orders.sort(function(a,b) {
-          if (a.orderDate > b.orderDate) {return 1}
-          if (a.orderDate < b.orderDate) {return -1}
-          return 0;
-        });
-      });
     }
     menuCtrl.enable(false);
+    this.initializeCountItems();
   }
 
-  ionViewWillEnter(){
-    this.platform.registerBackButtonAction(()=>{
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
       this.nav.pop();
     })
   }
-  ionViewDidEnter(){
-    this.platform.registerBackButtonAction(()=>{
+  ionViewDidEnter() {
+    this.platform.registerBackButtonAction(() => {
       this.nav.pop();
     })
   }
@@ -78,7 +81,7 @@ export class OrdersPage {
         content: 'Cancelando orden...'
       });
       this.loader.present();
-      this.cancelOrder(order);      
+      this.cancelOrder(order);
       Swal.close();
     });
     let backBtn = document.getElementById("backBtn");
@@ -88,12 +91,28 @@ export class OrdersPage {
   }
 
   cancelOrder(order: Order) {
-    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado,Enums.cancelSource.customer).then(() => {
+    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
       this.loader.dismiss();
     });
   }
 
   ionViewWillLeave() {
-    if (this.ordersSub) { this.ordersSub.unsubscribe(); }      
+    if (this.ordersSub) { this.ordersSub.unsubscribe(); }
+  }
+
+  initializeCountItems() {
+    var aux = this.navParams.get('tableOpening');
+    if (aux) {
+      var orders = aux.orders;
+      if (orders) {
+        orders.forEach(order => {
+          if (order.items) {
+            order.items.forEach(item => {
+              this.countItems += item.quantity;
+            });
+          }
+        });
+      }
+    }
   }
 }

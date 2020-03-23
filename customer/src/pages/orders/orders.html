@@ -15,8 +15,11 @@
 
 </ion-header>
 
-
 <ion-content class="white-bg" padding>
+  <ion-chip style="right:0px;background-color:#ffffff; color:#e81717;">
+    <ion-label style = "margin-left: 2px;" *ngIf="countItems == 1">&nbsp; Se pidió 1 plato</ion-label>
+    <ion-label style = "margin-left: 2px;" *ngIf="countItems > 1">&nbsp; Se pidieron {{countItems}} platos</ion-label>
+  </ion-chip>
   <ion-grid *ngIf="orders?.length == 0" style="height: 100%">
     <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
       <ion-icon class="text-3x" name="ios-clock-outline" color="green"></ion-icon>
