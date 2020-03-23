@@ -180,13 +180,7 @@ export class StoreProvider {
   
 
   //NEW BOOKING MODULE 
-
-  updateIntervals(storeId, intervalsArray){
-    return this.afs.doc('intervals/' + storeId).set({
-      intervals:intervalsArray
-    });
-  }
-
+  
   getIntervalsOnce(storeId){
     let interval;
     const db = firebase.firestore();
