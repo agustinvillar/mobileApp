@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ViewController, NavParams } from 'ionic-angular';
+import { NavController, ViewController, NavParams, Platform } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { NewCategory } from "../../models/NewCategory";
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
@@ -22,7 +22,10 @@ export class StoreByCategoryPage {
   filtered: string = '';
 
   constructor(public nav: NavController, public newCategoryProvider: NewCategoryProvider,
-    public viewCtrl: ViewController, public navParams: NavParams) {
+    public viewCtrl: ViewController, public navParams: NavParams, private platform: Platform) {
+      platform.registerBackButtonAction(() =>{
+        viewCtrl.dismiss();
+      })
       this.categoriesSelected = navParams.get('categoriesFiltered');
       this.filtered = navParams.get('filter');
       newCategoryProvider.all().subscribe(catetories => {

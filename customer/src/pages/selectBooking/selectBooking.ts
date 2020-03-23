@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, Loading, LoadingController, MenuController } from 'ionic-angular';
+import { NavController, Loading, LoadingController, MenuController, Platform } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
@@ -45,7 +45,10 @@ export class SelectBookingPage {
   constructor(public nav: NavController, public bookingsProvider: BookingProvider,
     public userProvider: UserProvider, public storeProvider: StoreProvider,
     public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public settingsProvider: SettingsProvider) {
+    public settingsProvider: SettingsProvider, public platform: Platform) {
+      platform.registerBackButtonAction(() =>{
+        this.nav.pop();
+      })
     this.user = userProvider.getCurrentUser();
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);

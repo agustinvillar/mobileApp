@@ -30,7 +30,9 @@ export class OfferPage {
     public offerCuponProvider: OfferCuponProvider, private alertController: AlertController,public viewCtrl: ViewController,
     public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public nav: NavController) {
     offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
-
+    platform.registerBackButtonAction(() =>{
+      this.nav.pop();
+    })
     this.user = userProvider.getCurrentUser();
     this.userCupons = this.user.offerCupons;
     if(this.userCupons){

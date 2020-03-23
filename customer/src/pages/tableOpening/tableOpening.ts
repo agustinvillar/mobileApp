@@ -58,7 +58,6 @@ export class TableOpeningPage {
     public commonCodeProvider: CommonCodeProvider, public events: Events,
     public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     public menuCtrl: MenuController, public platform: Platform) {
-
     this.userId = tableProvider.getUserId();
     this.user = this.userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
@@ -112,7 +111,28 @@ export class TableOpeningPage {
     })
     this.menuCtrl.enable(false);
   }
+  getBackAction(){
+    this.platform.registerBackButtonAction(()=>{
 
+    })
+  }
+  ionViewDidLoad(){
+    let plat = this.platform;
+    let nav = this.nav;
+    let selectTable = document.getElementById('selectTable') as HTMLSelectElement;
+    selectTable.addEventListener('click', function(){
+      plat.registerBackButtonAction(()=>{
+      });
+    });
+  }
+
+  blurEvent(ev){
+    if(ev){
+      this.platform.registerBackButtonAction(() =>{
+        this.nav.pop();
+      })
+    }
+  }
   loadChecks() {
     this.checkIfItsEditing(this.store);
     this.generalProvider.getServerTime().then(time => {
@@ -170,7 +190,11 @@ export class TableOpeningPage {
           content: 'Abriendo mesa...',
           dismissOnPageChange: true
         });
-        this.loader.present();
+        this.loader.present().then(() =>{
+          this.platform.registerBackButtonAction(()=>{
+
+          })
+        });
         this.generalProvider.getServerTime().then(time => {
           this.generalProvider.getServerIncremental().then(incremental => {
             this.openTable(store, time, incremental);
@@ -188,7 +212,11 @@ export class TableOpeningPage {
         content: 'Abriendo mesa...',
         dismissOnPageChange: true
       });
-      this.loader.present();
+      this.loader.present().then(()=>{
+        this.platform.registerBackButtonAction(()=>{
+
+        });
+      });
       this.generalProvider.getServerTime().then(time => {
         this.generalProvider.getServerIncremental().then(incremental => {
           this.openTable(store, time, incremental);

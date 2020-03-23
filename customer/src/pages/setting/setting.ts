@@ -1,6 +1,6 @@
 import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, AlertController, MenuController } from 'ionic-angular';
+import { NavController, AlertController, MenuController, Platform } from 'ionic-angular';
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
@@ -31,9 +31,13 @@ export class SettingPage {
 
 
   constructor(public nav: NavController, public userProvider: UserProvider,
-    public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController) {
+    public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
+    public platform: Platform) {
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
+      platform.registerBackButtonAction(() =>{
+        this.nav.pop();
+      })
       //Regular Expressions
       let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
       let phonePattern: RegExp = /^[0-9]+$/;

@@ -163,7 +163,7 @@ export class HomePage {
 
     this.showLoader();
     platform.registerBackButtonAction(() => {
-      this.navCtrl.setRoot(LandingPage);
+      nav.pop();
     });
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -201,6 +201,7 @@ export class HomePage {
       this.hideLoader();
     });
   }
+
 
   showLoader() {
     this.loading = this.loadingCtrl.create({
@@ -380,6 +381,11 @@ export class HomePage {
       this.resetFilters();
     });
     filterModal.present();
+    filterModal.onDidDismiss(()=>{
+      this.platform.registerBackButtonAction(()=>{
+        this.nav.pop();
+      })
+    })
   };
 
 

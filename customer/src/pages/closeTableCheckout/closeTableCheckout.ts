@@ -1,6 +1,6 @@
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ModalController } from 'ionic-angular';
+import { NavController, NavParams, ModalController, Platform } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
@@ -64,7 +64,11 @@ export class CloseTableCheckoutPage {
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, private loading: LoadingProvider,
-    private loadingCtrl: LoadingController, public generalProvider: GeneralProvider, public logProvider: LogProvider) {
+    private loadingCtrl: LoadingController, public generalProvider: GeneralProvider, public logProvider: LogProvider,
+    private platform: Platform) {
+    platform.registerBackButtonAction(()=>{
+      nav.pop();
+    })
     this.tableOpening = this.navParasm.get('tableOpening');
     this.tableFamily = this.navParasm.get('tableFamily');
     this.moroseDebt = this.navParasm.get('morose');
@@ -409,8 +413,30 @@ export class CloseTableCheckoutPage {
       this.userProvider.updateOfferCupons(this.user);
     }
   }
+  ionViewDidLoad(){
+    let plat = this.platform;
+    let nav = this.nav;
+    let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
+    selectTable.addEventListener('click', function(){
+      plat.registerBackButtonAction(()=>{
+      });
+    });
+  }
 
+  blurEvent(ev){
+    if(ev){
+      this.platform.registerBackButtonAction(() =>{
+        this.nav.pop();
+      })
+    }
+  }
   addRut() {
+    this.platform.registerBackButtonAction(()=>{
+      Swal.close();
+      this.platform.registerBackButtonAction(()=>{
+        this.nav.pop();
+      })
+    });
     Swal({
       title: 'Ingresar RUT',
       input: 'text',
@@ -420,12 +446,17 @@ export class CloseTableCheckoutPage {
       confirmButtonColor: '#4abdac',
       confirmButtonText: 'Confirmar',
       cancelButtonText: 'Cancelar',
-      cancelButtonColor: '#f14c13'
+      cancelButtonColor: '#f14c13',
+      allowOutsideClick: false
     }).then((data) => {
+      console.log('swal data', data);
       if (!data.dismiss) {
         if (Number(data.value) && data.value.length === RUT_LENGTH) {
           this.rut = data.value;
         } else {
+          this.platform.registerBackButtonAction(()=>{
+            Swal.close();
+          });
           Swal({
             type: 'warning',
             title: 'El RUT ingresado no es válido',
@@ -437,6 +468,9 @@ export class CloseTableCheckoutPage {
             confirmButtonText: 'Cerrar',
           }).then(() => {
             this.addRut();
+            this.platform.registerBackButtonAction(()=>{
+              this.nav.pop();
+            })
           });
         }
       }

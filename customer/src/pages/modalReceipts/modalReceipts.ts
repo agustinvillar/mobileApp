@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ViewController } from 'ionic-angular';
+import { NavController, ViewController, Platform } from 'ionic-angular';
 import { PaymentProvider } from "../../providers/payment/payment";
 import { Payment } from "../../models/payment";
 import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
@@ -20,12 +20,15 @@ import * as moment from 'moment';
 export class ModalReceiptsPage {
   myPayments: Array<Payment>;
 
-  constructor(public nav: NavController, public viewCtrl: ViewController, public paymentProvider: PaymentProvider) {
+  constructor(public nav: NavController, public viewCtrl: ViewController, public paymentProvider: PaymentProvider,
+    public platform: Platform) {
 
                 paymentProvider.all().subscribe(records => {
                   this.myPayments = records;
                 });
-
+                platform.registerBackButtonAction(() =>{
+                  this.nav.pop();
+                })
 
   }
 
