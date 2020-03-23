@@ -92,7 +92,7 @@ export class CartPage {
 
   // plus quantity
   addQty(item) {
-    this.cartProvider.addQty(item.id, 1, item.variations, item.size);
+    this.cartProvider.addQty(item.id, 1, item.options);
   }
   ionViewWillEnter(){
     this.platform.registerBackButtonAction(() =>{

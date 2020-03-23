@@ -1,8 +1,7 @@
-import { Variation } from "./variation";
 import { Image } from "./image";
 import { ItemReview } from "./item-review";
-import { Size } from "./size";
 import { NewCategory } from "./NewCategory";
+import { ItemVariable } from "./itemVariable";
 
 export class Item {
   id?: string;
@@ -19,8 +18,7 @@ export class Item {
   rating?: number;
   thumbnail: string;
   images: Array<Image>;
-  variations: Array<Variation>;
-  sizes: Array<Size>;
+  options: Array<ItemVariable>;
   review?: Array<ItemReview>;
   isActive: boolean;
   constructor() {

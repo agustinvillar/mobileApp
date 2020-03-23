@@ -1060,7 +1060,6 @@ export class HomePage {
 
   scanCode() {
     this.events.subscribe('foundTableToOpenQR', (table) => {
-     
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
         if (this.tableOpeningFamily) {
@@ -1265,9 +1264,8 @@ export class HomePage {
 
   }
 
-  ngOnDestroy() {
+  ionViewWillLeave(){
     this.events.unsubscribe("userUpdated");
     this.storesSubscription.unsubscribe();
   }
-
 }

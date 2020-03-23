@@ -13,6 +13,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { ErrorLog } from './../../models/ErrorLog';
 import { TokenizeCardPage, Action } from '../tokenizeCard/tokenizeCard';
 import { SwalProvider } from '../../providers/swal/swal';
+import { ResetpasswordPage } from '../resetpassword/resetpassword';
 
 
 @Component({
@@ -71,6 +72,11 @@ export class SettingPage {
   ionViewWillEnter() {
     this.menuCtrl.enable(false);
   }
+
+  resetPassword(){
+    this.nav.push(ResetpasswordPage);
+  }
+
   validateForm() {
     let controls = this.settingsForm.controls;
     if (this.settingsForm.valid) {

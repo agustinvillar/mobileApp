@@ -36,16 +36,13 @@
                     </ion-col>
                     <ion-col class="item-price">${{ item.price }}</ion-col>
                   </ion-row>  
-                  <ion-row *ngIf="item.variations && item.variations.length > 0">
+                  <ion-row *ngIf="item.options && item.options.length > 0">
                     <ion-col>
-                      <span *ngFor="let variation of item.variations, let i = index">
-                        <span *ngIf="i > 0">, </span>{{ variation.name }}
+                      <span *ngFor="let option of item.options, let i = index">
+                        <span *ngIf="i > 0">, </span>{{ option.name }}
                       </span>
                     </ion-col>
-                  </ion-row>  
-                  <ion-row *ngIf="item.size">
-                    <ion-col>{{ item.size.name }}</ion-col>
-                  </ion-row>  
+                  </ion-row> 
                   <ion-row text-center>
                     <ion-col class="link-lg">editar plato</ion-col>
                   </ion-row>  

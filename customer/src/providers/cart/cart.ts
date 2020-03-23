@@ -2,10 +2,10 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { Item } from '../../models/item';
 import { Cart } from '../../models/cart';
-import { Variation } from '../../models/variation';
 import { Store } from '../../models/store';
 import { CartItem } from "../../models/cart-item";
-import { Size } from "../../models/size";
+import { ItemVariable } from '../../models/itemVariable';
+import { ItemVariableDetail } from '../../models/itemVariableDetail';
 
 /*
  Generated class for the CartProvider provider.
@@ -21,7 +21,7 @@ export class CartProvider {
   constructor(public afs: AngularFirestore) {
     this.clearCart();
   }
-  
+
   // clear cart item
   clearCart() {
     this.cart = {
@@ -32,7 +32,7 @@ export class CartProvider {
   }
 
 
-  getCartUserId(){
+  getCartUserId() {
     return this.userId;
   }
   //calculate amount of items in carts
@@ -46,11 +46,11 @@ export class CartProvider {
   }
 
   // add item to cart
-  addItem(item: Item, quantity: number, store: Store, size: Size, variations: Array<Variation>) {
+  addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>) {
     let itemFound = false;
     let cartItem;
 
-    variations = (variations && variations.length) ? variations : null;
+    options = (options && options.length) ? options : null;
 
     // group item by store
     for (let i in this.cart.stores) {
@@ -59,7 +59,7 @@ export class CartProvider {
 
         // if item has found, just minus the qty
         if ((cartItem.id == item.id)) {
-          if (this.isSame(cartItem.variations, variations) && (cartItem.size == size)) {
+          if (this.isSame(cartItem.options, options)) {
             cartItem.quantity += quantity;
             itemFound = true;
             break;
@@ -67,18 +67,12 @@ export class CartProvider {
         }
       }
     }
-
     // if item can not be found, add item object to cart
     if (!itemFound) {
       let price = item.price;
-
-      if (size) {
-        price += size.price;
-      }
-
-      if (variations && variations.length) {
-        variations.forEach(vr => {
-          price += vr.price;
+      if (options && options.length) {
+        options.forEach(opt => {
+          price += Number(opt.price);
         });
       }
 
@@ -92,8 +86,7 @@ export class CartProvider {
             price: price,
             quantity: quantity,
             thumbnail: item.thumbnail,
-            variations: variations,
-            size: size,
+            options: options,
             subTotal: 0.0
           }
         ],
@@ -107,16 +100,16 @@ export class CartProvider {
   }
 
   // increase the quantity for item
-  addQty(itemId: string, quantity: number, variations: Array<Variation>, size: Size) {
+  addQty(itemId: string, quantity: number, options: Array<ItemVariable>) {
     let cartItem;
-    variations = (variations && variations.length) ? variations : null;
+    options = (options && options.length) ? options : null;
 
     for (let i in this.cart.stores) {
       for (let j in this.cart.stores[i].items) {
         cartItem = this.cart.stores[i].items[j];
 
         if (cartItem.id == itemId) {
-          if (this.isSame(cartItem.variations, variations) && (cartItem.size == size)) {
+          if (this.isSame(cartItem.options, options)) {
             cartItem.quantity += quantity;
             break;
           }
@@ -136,14 +129,13 @@ export class CartProvider {
         cartItem = this.cart.stores[i].items[j];
 
         if (cartItem.id == item.id) {
-          if (this.isSame(cartItem.variations, item.variations) && (cartItem.size == item.size)) {
+          if (this.isSame(cartItem.options, item.options)) {
             let qty = cartItem.quantity - quantity;
             if (qty > 0) {
               cartItem.quantity -= quantity;
             } else {
               this.cart.stores[i].items.splice(parseInt(j), 1);
             }
-
             break;
           }
         }
@@ -199,7 +191,7 @@ export class CartProvider {
     return x == y || JSON.stringify(x) == JSON.stringify(y);
   }
 
-  emptyCart(){
+  emptyCart() {
     for (let i in this.cart.stores) {
       this.cart.stores[i].items = [];
     }

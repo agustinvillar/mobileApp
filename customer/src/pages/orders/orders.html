@@ -84,11 +84,8 @@
               <ion-col class="unset-grow">{{ item.quantity }}x ${{ item.price }}</ion-col>              
             </ion-row>
             <div margin-left>
-              <ion-row *ngFor="let variation of item.variations">
-                <ion-col>{{ variation.name }}</ion-col>
-              </ion-row>
-              <ion-row *ngIf="item.size">
-                <ion-col>{{ item.size.name }}</ion-col>
+              <ion-row *ngFor="let option of item.options">
+                <ion-col>{{ option.name }}</ion-col>
               </ion-row>
             </div>
             <ion-row class="align-end text-bold">

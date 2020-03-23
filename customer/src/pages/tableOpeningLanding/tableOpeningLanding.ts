@@ -90,7 +90,7 @@ export class TableOpeningLandingPage {
       subs.unsubscribe();
       this.store = st;
     })
-    if(this.tableOpeningFamily.confirmationCash){
+    if(this.tableOpened.confirmationCash){
       this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
     }
   }
