@@ -19,4 +19,5 @@ export class Bookings {
   bookingDisabled?: boolean;
   tableOpened?:string;
   orders: Array<Order>;
+  observations: string;
 }

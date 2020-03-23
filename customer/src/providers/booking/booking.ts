@@ -110,7 +110,7 @@ export class BookingProvider {
       bookingHour: bookingHour,
       bookingNumber: this.randomise(10000, 99999),
       guestQuantity: Number(guestQuantity),
-      bookingObservations: observations,
+      observations: observations,
       bookingState: status,
       updatedAt: interval,
       createdAt: createdAt,
