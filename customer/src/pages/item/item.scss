@@ -25,10 +25,12 @@ page-item {
 
     h3 {
       font-family: Poppins;
+      font-size: 1.6rem;
+      font-weight: 600;
     }
 
     ion-item {
-      background-color: inherit;
+      background-color: inherit;     
       .item-inner {
         border: none !important;
       }
@@ -53,36 +55,48 @@ page-item {
       font-size: 1.6rem !important;
       margin: 0 0.8rem 0 0;
 
-      .price-col {
-        flex-grow: unset;
-        padding-right: 2.2rem;
-      }
-    }
+      .option-row {
+        margin-bottom: 0.6rem;
 
-    .radio {
-      margin: 6px 10px 9px 0;
-      .radio-icon {
-        border-color: color($colors, black);
-        height: 2.4rem; 
-        width: 2.4rem;
-      }    
-      .radio-checked {
-        border-color: color($colors, primary);
+        .price-col {
+          flex-grow: unset;
+          padding-right: 2.2rem;
+        }
+        .radio {
+          margin: 0;
+    
+          .radio-icon {
+            border-color: color($colors, black);
+            height: 2.4rem; 
+            width: 2.4rem;
+          }    
+          .radio-checked {
+            border-color: color($colors, primary);
+          }
+          .radio-inner {
+            width: 1.6rem;
+            height: 1.6rem;
+          }
+        }    
+        .checkbox {
+          margin: 0 !important;
+    
+          .checkbox-icon {
+            border-color: color($colors, black);
+            background-color: inherit;
+            height: 2.4rem; 
+            width: 2.4rem;
+          }
+          .checkbox-checked {
+            border-color: color($colors, primary);
+            .checkbox-inner {
+              height: 1.5rem;
+              width: 0.6rem;
+              left: 0.7rem;
+            }
+          }
+        }
       }
-      .radio-inner {
-        width: 1.6rem;
-        height: 1.6rem;
-      }
-    }
-
-    .checkbox-icon {
-      border-color: color($colors, black);
-      background-color: inherit;
-      height: 2.4rem; 
-      width: 2.4rem;
-    }
-    .checkbox-checked {
-      border-color: color($colors, primary);
     }
 
     .comments-container {

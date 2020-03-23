@@ -5,6 +5,8 @@ import { Store } from "../../models/store";
 import { CartProvider } from "../../providers/cart/cart";
 import { ItemProvider } from "../../providers/item/item";
 import { SwalProvider } from '../../providers/swal/swal';
+import { ItemVariable } from '../../models/itemVariable';
+import { ItemVariableDetail } from '../../models/itemVariableDetail';
 
 
 @Component({
@@ -20,14 +22,14 @@ export class ItemPage {
   bookingRef: any;
   quantity: number = 1;
   selectedOptions: any;
-  optionsToSave: any;
+  optionsToSave: Array<ItemVariableDetail>;
 
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform,
     public itemProvider: ItemProvider, private swalProvider: SwalProvider) {
     this.item = navParams.get('item');
-    this.selectedOptions = [];
+    this.initSelectedOptions();
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.categoryPicture = navParams.get('categoryPicture');
@@ -40,9 +42,15 @@ export class ItemPage {
     // }
   }
 
-
   goBack() {
     this.nav.pop();
+  }
+
+  initSelectedOptions() {
+    this.selectedOptions = [];
+    for (let i = 0; i < this.item.options.length; i++) { 
+      this.selectedOptions[i] = [];
+    }
   }
 
   addQuantity() {
@@ -56,19 +64,24 @@ export class ItemPage {
     }
   }
 
-  // toggle favorite
-  toggleFav(item) {
-    item.faved = !item.faved;
-  }
-
   addCart() {
-    try {
+    try {      
       this.updateOptions();
       this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave);
       this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, false);
       this.nav.pop();
     } catch (error) {
       this.swalProvider.showInfo(error, 'error');
+    }
+  }
+
+  multiSelectOptions(index: number, option: any) {
+    if (option.checked == true) {
+      this.selectedOptions[index].push(option);
+    } else {
+      this.selectedOptions[index] = this.selectedOptions[index].filter(function(opt) {
+        return opt.name !== option.name;
+      });
     }
   }
 
@@ -83,47 +96,54 @@ export class ItemPage {
     );
   }
 
-  selectItems(index) {
-    try {
-      if (this.item.options[index].selectMultiple) {
-        if (this.selectedOptions[index].length < this.item.options[index].selectMinQty) {
-          this.selectedOptions[index] = {};
-          throw "La cantidad mínima para seleccionar es de " + this.item.options[index].selectMinQty;
-        }
-        if (this.selectedOptions[index].length > this.item.options[index].selectMaxQty) {
-          this.selectedOptions[index] = {};
-          throw "La cantidad máxima para seleccionar es de " + this.item.options[index].selectMaxQty;
-        }
-      }
-    } catch (error) {
-      this.swalProvider.showInfo(error, 'error');
+  updateOptions() {
+    let option;    
+    this.optionsToSave = [];
+
+    for (let i = 0; i < this.item.options.length; i++) {
+      option = this.item.options[i];
+      this.checkOptionsRestrictions(option, i);
+      this.addSelections(i);
     }
   }
 
-  updateOptions() {
-    let item;
-    let min = 1;
-    this.optionsToSave = [];
-    for (let i = 0; i < this.item.options.length; i++) {
-      item = this.item.options[i];
-      if (!item.optionalSelect && this.selectedOptions.length==0) {
-        if (item.selectMultiple && item.selectMinQty) {
-          min = item.selectMinQty;
-        }
-        throw("Debe elegir al menos " + min + " item/s en la opción " + item.title);
-      } else if (this.selectedOptions[i]) {
-        let item = this.selectedOptions[i];
-        if (this.selectedOptions[i].length) {
-          for (let j = 0; j < this.selectedOptions[i].length; j++) {
-            item = this.selectedOptions[i][j];
-            if(item.name!='ninguno'){
-              this.optionsToSave.push(item);
-            }
-          }
-        } else {
-          this.optionsToSave.push(item);
-        }
+  addSelections(index: number) {
+    let selectedOption = this.selectedOptions[index];
+
+    if (Array.isArray(selectedOption)) {
+      for (let j = 0; j < selectedOption.length; j++) {
+        this.optionsToSave.push({
+          name: selectedOption[j].name,
+          price: selectedOption[j].price
+        });
+        // if(selectedOption[j].name!='ninguno'){
+        // }
       }
+    } else if (selectedOption) {
+      this.optionsToSave.push(selectedOption);
+    }
+  }
+
+  checkOptionsRestrictions(option: ItemVariable, index: number) {
+    if (option.selectMultiple) { 
+      this.checkMultiSelectOption(option, index); 
+    } else if (!option.optionalSelect) {
+      this.checkRequiredOption(option, index);
+    }
+  }
+
+  checkRequiredOption(option: ItemVariable, index: number) {
+    if (this.selectedOptions[index].length == 0) {      
+      throw("Debes seleccionar al menos 1 item de '" + option.title + "'");
+    }
+  }
+
+  checkMultiSelectOption(option: ItemVariable, index: number) {
+    if (this.selectedOptions[index].length < option.selectMinQty) {      
+      throw "Debes seleccionar al menos " + option.selectMinQty + " item/s de '" + option.title + "'";
+    }
+    if (this.selectedOptions[index].length > option.selectMaxQty) {      
+      throw "Debes seleccionar a lo sumo " + option.selectMaxQty + "' item/s de '" + option.title + "'";
     }
   }
 }
