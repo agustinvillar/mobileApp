@@ -50,6 +50,11 @@ export class ItemPage {
     this.selectedOptions = [];
     for (let i = 0; i < this.item.options.length; i++) { 
       this.selectedOptions[i] = [];
+      if (this.item.options[i].selectMultiple) {
+        this.item.options[i].options.forEach(opt => {
+          opt.checked = false;
+        })
+      }
     }
   }
 
