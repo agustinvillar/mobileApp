@@ -449,7 +449,6 @@ export class CloseTableCheckoutPage {
       cancelButtonColor: '#f14c13',
       allowOutsideClick: false
     }).then((data) => {
-      console.log('swal data', data);
       if (!data.dismiss) {
         if (Number(data.value) && data.value.length === RUT_LENGTH) {
           this.rut = data.value;

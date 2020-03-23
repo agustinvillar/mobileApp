@@ -53,7 +53,6 @@ export class SettingPage {
     });
     menuCtrl.enable(false);
     this.settingsForm = formBuilder.group({});
-    console.log('usuario exide', this.user);
   }
 
   ionViewWillEnter() {
