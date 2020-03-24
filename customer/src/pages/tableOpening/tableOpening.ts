@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, Events, LoadingController, Loading, MenuController, Platform } from 'ionic-angular';
+import { Component, ViewChild } from '@angular/core';
+import { NavController, NavParams, AlertController, Events, LoadingController, Loading, MenuController, Platform, Select } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { CartProvider } from "../../providers/cart/cart";
@@ -32,6 +32,7 @@ import { Subscription } from 'rxjs';
 
 })
 export class TableOpeningPage {
+  @ViewChild('selectTable') select: Select;
   userId: string;
   user: User;
   currentTable: any;
@@ -118,10 +119,12 @@ export class TableOpeningPage {
   }
   ionViewDidLoad(){
     let plat = this.platform;
+    let select = this.select
     let nav = this.nav;
     let selectTable = document.getElementById('selectTable') as HTMLSelectElement;
     selectTable.addEventListener('click', function(){
       plat.registerBackButtonAction(()=>{
+        select.close()
       });
     });
   }
