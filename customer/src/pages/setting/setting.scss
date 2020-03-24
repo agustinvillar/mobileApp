@@ -46,6 +46,22 @@ page-setting,
         white-space: normal;
         margin: 0.4rem;
       }
+      ion-item {
+        padding: 0 2rem;
+
+        .item-inner {
+          padding: 0;
+          ion-icon {
+            margin: 0 0 0 1rem;
+          }
+        }
+        ion-avatar {
+          img {
+            border-radius: unset;
+            height: 100%;
+          }
+        }
+      }
     }
 
     .unset-grow {

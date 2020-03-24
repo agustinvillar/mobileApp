@@ -46,15 +46,17 @@
         
         <ion-list *ngIf="this.cards && this.cards.length > 0" class="list-no-border">
           <ion-item *ngFor="let card of this.cards">
-            <ion-avatar item-start><img [src]="card.PaymentMethod.SecureThumbnail"
-              style="border-radius: 0%;height: 100%;margin-top: 10px;">
+            <ion-avatar item-start>
+              <img [src]="card.PaymentMethod.SecureThumbnail">
             </ion-avatar>
-            <ion-icon name="trash" item-end color="primary"
-              (click)="deleteCard(card.Id, card.FirstSixDigits, card.LastFourDigits)"></ion-icon>
             <ion-label>
-              <h2>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h2>
-              <p>Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
+              <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>
+              <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
             </ion-label>
+            <ion-icon 
+              name="trash" color="primary" item-end
+              (click)="deleteCard(card.Id, card.FirstSixDigits, card.LastFourDigits)">
+            </ion-icon>
           </ion-item>
         </ion-list>
 
