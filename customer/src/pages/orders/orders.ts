@@ -6,6 +6,7 @@ import { Subscription } from 'rxjs';
 import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../providers/enums';
 import Swal from 'sweetalert2'
+import { SwalProvider } from '../../providers/swal/swal';
 
 @Component({
   selector: 'page-orders',
@@ -22,8 +23,11 @@ export class OrdersPage {
   shownDescriptions: Array<string> = [];
   isTable: boolean = false;
 
-  constructor(public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController, 
-    public navParams: NavParams, public loadingCtrl: LoadingController, public events: Events, public platform: Platform) {
+  constructor(
+    public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController, 
+    public navParams: NavParams, public loadingCtrl: LoadingController, public events: Events, 
+    public platform: Platform, private swalProvider: SwalProvider
+  ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
         this.navCtrl.pop();
@@ -94,28 +98,27 @@ export class OrdersPage {
   }
   
   confirmCancelOrder(order: Order) {
-    Swal({
-      title: "¿Está seguro que quiere cancelar la orden?",
-      type: "warning",
-      html:
-        '<br><br><div class="swalButtonContainer"><button id="confirmBtn" type="button" role="button"" class="customSwalBtnRed">' + 'Confirmar' + '</button>' +
-        '<button id="backBtn" type="button" role="button" class="customSwalBtnGreen" >' + 'Volver' + '</button><br></div>',
-      showCancelButton: false,
-      showConfirmButton: false
-    });
+    this.swalProvider.showConfirm(
+      'cancelar pedido', 
+      'confirmBtn', 
+      'volver', 
+      'backBtn',
+      '¿Está seguro que quiere cancelar el pedido?',
+      '',
+      'warning'
+    );
+
     let confirmBtn = document.getElementById("confirmBtn");
     confirmBtn.addEventListener("click", () => {
       this.loader = this.loadingCtrl.create({
-        content: 'Cancelando orden...'
+        content: 'Cancelando pedido...'
       });
       this.loader.present();
       this.cancelOrder(order);      
       Swal.close();
     });
     let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => {
-      Swal.close();
-    });
+    backBtn.addEventListener("click", () => Swal.close());
   }
 
   cancelOrder(order: Order) {
