@@ -21,9 +21,13 @@ export class LoginPage {
   constructor(public nav: NavController, public userProvider: UserProvider,
               private menuCtrl: MenuController, private platform: Platform) {
                 this.menuCtrl.swipeEnable(false);
-                platform.registerBackButtonAction(()=>{
-                  platform.exitApp();
-                })
+  }
+
+
+  ionViewDidEnter(){
+    this.platform.registerBackButtonAction(()=>{
+      this.platform.exitApp();
+    })
   }
 
   // go to register page

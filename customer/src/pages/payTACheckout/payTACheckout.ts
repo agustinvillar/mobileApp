@@ -1,7 +1,7 @@
 import { TokenizeCardPage } from './../tokenizeCard/tokenizeCard';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, ModalController } from 'ionic-angular';
+import { NavController, AlertController, NavParams, ModalController, Platform } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
@@ -57,7 +57,7 @@ export class PayTACheckoutPage {
     public modalCtrl: ModalController, public orderProvider: OrderProvider, 
     public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
-    private loadingProvider: LoadingProvider, public logProvider: LogProvider) {
+    private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform) {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -125,6 +125,24 @@ export class PayTACheckoutPage {
         Swal("Ups!", "No se ha podido realizar el pago", "error");
       }
     });
+  }
+
+  ionViewDidLoad(){
+    let plat = this.platform;
+    let nav = this.nav;
+    let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
+    selectTable.addEventListener('click', function(){
+      plat.registerBackButtonAction(()=>{
+      });
+    });
+  }
+
+  blurEvent(ev){
+    if(ev){
+      this.platform.registerBackButtonAction(() =>{
+        this.nav.pop();
+      })
+    }
   }
 
   completeTakeAway(paymentId) {
