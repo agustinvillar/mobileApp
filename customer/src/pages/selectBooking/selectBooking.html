@@ -74,7 +74,7 @@
               </ion-col>
               <ion-col>
                 <span class="underline">{{ booking.store.address }}</span> 
-                {{ booking.store.neighborhood ? booking.store.neighborhood : booking.store.city }}
+                {{ booking.store.neighborhood ? booking.store.neighborhood.name : booking.store.city }}
               </ion-col>
             </ion-row>                
             <ion-row (click)="goToMap(booking.store)">

@@ -133,7 +133,7 @@
               <img src="assets/icon/map_description_icon.svg">
             </ion-col>
             <ion-col>
-              {{ store.address }}. {{ store.neighborhood ? store.neighborhood : store.city }}
+              {{ store.address }}. {{ store.neighborhood ? store.neighborhood.name : store.city }}
             </ion-col>        
           </ion-row> 
           <div *ngIf="showDescription == 'address'">
