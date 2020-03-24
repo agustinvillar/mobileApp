@@ -1,12 +1,17 @@
 page-orders {  
   .page-text {
     margin-bottom: 0;
-    font-size: 1.2rem;    
+    font-size: 1.4rem;    
     p {
       margin-bottom: 0;
     }
   }
+
   .items-description { 
     transition: 0.09s all;
+  }
+  .link-lg {
+    font-family: Poppins;
+    align-self: flex-end;
   }
 }

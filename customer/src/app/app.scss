@@ -853,13 +853,13 @@ ion-menu {
       border-bottom: 0.1rem dashed color($colors, 'light-dark');
       ion-label {
         margin: 0;
-        font-size: 1.2rem;
+        font-size: 1.4rem;
       }
     }
     .summary-row {
       margin: 0.8rem;
       .item-total{
-        flex-grow: unset;
+        text-align: end;
         font-size: 1.6rem;
         font-weight: 600;
       }
@@ -873,7 +873,7 @@ ion-menu {
 
     .item-title {
       white-space: normal;
-      font-size: 1.2rem;
+      font-size: 1.4rem;
       font-weight: 600;
       img {
         width: 85%;
@@ -897,11 +897,11 @@ ion-menu {
         .store-rating-container { 
           flex-grow: unset;
           font-weight: 600;
-          font-size: 1.2rem;
+          font-size: 1.4rem;
         }
       }
       .store-description {
-        font-size: 1.2rem;
+        font-size: 1.4rem;
 
         ion-row {
           flex-wrap: nowrap;
@@ -925,7 +925,7 @@ ion-menu {
     ion-badge {
       margin: 0 1.7vh 4.9vw;
       border-radius: 12px;
-      font-size: 1.2rem;      
+      font-size: 1.4rem;      
       font-weight: 500;  
     }
   }
