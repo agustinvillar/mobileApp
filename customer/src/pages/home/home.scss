@@ -80,7 +80,7 @@ page-home {
       ion-label {
         margin: 0;
         color: color($colors, primary) !important;
-        font-size: 1.2rem;
+        font-size: 1.4rem;
         font-weight: 600;
       }
       ion-chip {
@@ -100,6 +100,7 @@ page-home {
 
   .map-container {
     .button {
+      height: 4.2rem;
       font-family: Poppins;
       border-radius: 6px;
     }

@@ -824,7 +824,7 @@ ion-menu {
 
   ion-card {  
     .background-primary {
-      background-color: color($colors, primary);
+      background-color: color($colors, primary);      
     }
     .background-caducada {
       background-color: color($colors, 'caducada');
@@ -991,6 +991,7 @@ ion-segment {
   }
   .background-primary {
     background-color: color($colors, primary);
+    color: white;
   }
   .border-primary {
     border: 1px solid color($colors, primary);
