@@ -234,7 +234,9 @@ export class StoreProvider {
               if (res2) {
                 intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
               }
-              t.update(documentReference.ref, {intervalsArray});
+              t.update(documentReference.ref, {
+                intervals:intervalsArray,
+              });
             } else {
               throw "booked";
             }
@@ -283,7 +285,9 @@ export class StoreProvider {
             if (res2) {
               intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
             }
-            t.update(documentReference.ref, {intervalsArray});
+            t.update(documentReference.ref, {
+              intervals:intervalsArray,
+            });
           }
         });
     })
