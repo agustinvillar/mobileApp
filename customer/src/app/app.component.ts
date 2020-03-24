@@ -259,138 +259,63 @@ export class MyApp {
       Keyboard.disableScroll(false);
     });
 }
-  checkLocationPermission() {
-    if (this.platform.is('android') || this.platform.is('ios')) {
-      let errorcallBack = (e) => console.log('error', e);
-      let successCallBack = (isAuthorized) => {
-        console.log('Autorizado ', isAuthorized);
-        if (isAuthorized == false && this.platform.is('android')) {
-          if (this.user) {
-            Swal({
-              type: 'info',
-              title: 'Activar Localizacion',
-              html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.' +
-                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Activar Ubicación' + '</button>' +
-                '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancel' + '</button><br></div>',
-              showCancelButton: false,
-              showConfirmButton: false,
-              allowOutsideClick: false,
-            });
-            let btn = document.getElementById("btnGiveOptionsOk");
-            btn.addEventListener("click", (e: Event) => {
-              Diagnostic.requestLocationAuthorization();
-              Swal.close();
-            });
-            let btn2 = document.getElementById("btnGiveOptionsCancel");
-            btn2.addEventListener("click", (e: Event) => {
-              if (this.user) {
-                this.nav.setRoot(LocationerrorPage);
-              }
-              Swal.close();
-            });
+
+  activateLocationSwalAndroid() {
+    this.swalProvider.showActivateLocation();
+
+    let btn = document.getElementById("btnGiveOptionsOk");
+    btn.addEventListener("click", () => {
+      Diagnostic.requestLocationAuthorization();
+      Swal.close();
+    });
+    let btn2 = document.getElementById("btnGiveOptionsCancel");
+    btn2.addEventListener("click", () => {
+      this.nav.setRoot(LocationerrorPage);
+      Swal.close();
+    });
+  }
+  activateLocationSwalIos() {
+    this.swalProvider.showActivateLocation();
+
+    let btn = document.getElementById("btnGiveOptionsOk");
+    btn.addEventListener("click", () => {
+      this.nav.setRoot(IoslocationerrorPage);
+      Swal.close();
+    });
+    let btn2 = document.getElementById("btnGiveOptionsCancel");
+    btn2.addEventListener("click", () => { Swal.close(); });
+  }
+
+  activateLocationCheck() {
+    let errorcallBack = (e) => console.log('error', e);
+    let successCallBack = (isAuthorized) => {
+      if (isAuthorized == false) {
+        if (this.user) {
+          if (this.platform.is('android')) {
+            this.activateLocationSwalAndroid();
+          } else if (this.platform.is('ios')) {
+            this.activateLocationSwalIos(); 
           }
-          if (!this.user) {
-            this.nav.setRoot(LoginPage);
-          }
-        }
-        if (isAuthorized) {
-          Swal.close();
-        }
-        if (isAuthorized == false && this.platform.is('ios')) {
-          if (this.user) {
-            Swal({
-              type: 'info',
-              title: 'Activar Localizacion',
-              html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.' +
-                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Ok' + '</button>',
-              showCancelButton: false,
-              showConfirmButton: false,
-              allowOutsideClick: false,
-            });
-            let btn = document.getElementById("btnGiveOptionsOk");
-            btn.addEventListener("click", (e: Event) => {
-              if (this.user) {
-                this.nav.setRoot(IoslocationerrorPage);
-              }
-              Swal.close();
-            });
-          }
-          if (!this.user) {
-            this.nav.setRoot(LoginPage);
-          }
-        }
-        if (isAuthorized) {
-          Swal.close();
+        } else {
+          this.nav.setRoot(LoginPage);
         }
       }
-      Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
-      this.platform.resume.subscribe(() => {
-        let errorcallBack = (e) => console.log('error', e);
-        let successCallBack = (isAuthorized) => {
-          console.log('Autorizado ', isAuthorized);
-          if (isAuthorized == false && this.platform.is('android')) {
-            if (this.user) {
-              Swal({
-                type: 'info',
-                title: 'Activar Localizacion',
-                html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc. Si se encuentra en iOS debe hacerlo manualmente desde configuracion!' +
-                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Activar Ubicación' + '</button>' +
-                  '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancel' + '</button><br></div>',
-                showCancelButton: false,
-                showConfirmButton: false,
-                allowOutsideClick: false,
-              });
-              let btn = document.getElementById("btnGiveOptionsOk");
-              btn.addEventListener("click", (e: Event) => {
-                Diagnostic.requestLocationAuthorization();
-              });
-              let btn2 = document.getElementById("btnGiveOptionsCancel");
-              btn2.addEventListener("click", (e: Event) => {
-                if (this.user) {
-                  this.nav.setRoot(LocationerrorPage);
-                }
-                Swal.close();
-              });
-            }
-            if (!this.user) {
-              this.nav.setRoot(LoginPage);
-            }
-          }
-          if (isAuthorized) {
-            Swal.close();
-          }
-          if (isAuthorized == false && this.platform.is('ios')) {
-            if (this.user) {
-              Swal({
-                type: 'info',
-                title: 'Activar Localizacion',
-                html: 'Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación. Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc.' +
-                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Ok' + '</button>',
-                showCancelButton: false,
-                showConfirmButton: false,
-                allowOutsideClick: false,
-              });
-              let btn = document.getElementById("btnGiveOptionsOk");
-              btn.addEventListener("click", (e: Event) => {
-                if (this.user) {
-                  this.nav.setRoot(IoslocationerrorPage);
-                }
-                Swal.close();
-              });
-            }
-            if (!this.user) {
-              this.nav.setRoot(LoginPage);
-            }
-          }
+      if (isAuthorized) {
+        Swal.close();
+      }
+    }
+    Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+  }
 
-          if (isAuthorized) {
-            Swal.close();
-          }
-        }
-        Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
+  checkLocationPermission() {
+    if (this.platform.is('android') || this.platform.is('ios')) {
+      this.activateLocationCheck();
+      this.platform.resume.subscribe(() => {
+        this.activateLocationCheck();
       });
     }
   }
+
   checkTableOpeningFamily() {
     if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
       this.tableProvider.getTableFamilyFromId(this.user.currentFamilyOpened).take(1).subscribe(tf => {

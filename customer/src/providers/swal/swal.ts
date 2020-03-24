@@ -80,6 +80,12 @@ export class SwalProvider {
     );
   }
 
+  showActivateLocation() {  
+    return this.show(
+      this.getActivateLocationHtml()
+    );
+  }
+
   showManageBooking() {  
     return this.show(
       this.getManageBookingHtml()
@@ -277,6 +283,31 @@ export class SwalProvider {
       '<button id="btnCreateBookingOk" type="button" role="button" class="button primary-button">crear reserva</button>' +
     "</ion-row>"+
     "</div>"+
+    "</div>";
+  }
+
+  getActivateLocationHtml() {
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/" + this.getTypeImg('info') + "'></ion-col>"+
+    "</ion-row>"+            
+    "<ion-row class='swal-header'>"+
+      "<ion-col>activar localización</ion-col>"+
+    "</ion-row>"+    
+    "<div class='main-content main-content-wide'>"+
+    "<ion-row>"+
+      "<ion-col>" + 
+        "Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación." + 
+        "Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc." + 
+      "</ion-col>" +
+    "</ion-row>"+ 
+    "</div>"+
+    "<div class='footer'>"+
+    "<ion-row>"+    
+      '<button id="btnGiveOptionsOk" type="button" role="button" class="button secondary-button">activar ubicación</button>' +
+      '<button id="btnGiveOptionsCancel" type="button" role="button" class="button primary-button">volver</button>' +
+    "</ion-row>"+
+    "</div>"+   
     "</div>";
   }
 
