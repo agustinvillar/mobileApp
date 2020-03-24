@@ -1,7 +1,7 @@
 <ion-header no-border>
   <ion-navbar color="white" hideBackButton>
     <button ion-button menuToggle>
-      <img src="../assets/icon/menu_icon.svg">
+      <img src="assets/icon/menu_icon.svg">
     </button>    
     <ion-title>mis reservas</ion-title>
   </ion-navbar>
@@ -25,7 +25,7 @@
     <ion-row *ngIf="!filteredBookings || filteredBookings?.length == 0" class="no-info-container">
       <ion-col align-self-center> 
         <ion-row justify-content-center>
-          <img src="../assets/img/unavailabe_image.svg"/>
+          <img src="assets/img/unavailabe_image.svg"/>
         </ion-row>
         <ion-row text-center>
           <ion-col><h2>no tienes reservas programadas</h2></ion-col>
@@ -43,7 +43,7 @@
         >          
           <ion-item>
             reserva cancelada
-            <img src="../assets/icon/trash_white_icon.svg" item-right (click)="deleteBooking(booking)">
+            <img src="assets/icon/trash_white_icon.svg" item-right (click)="deleteBooking(booking)">
           </ion-item>       
         </ion-card-header>
         <ion-card-header
@@ -54,13 +54,13 @@
         >
           <ion-item>
             reserva caducada
-            <img src="../assets/icon/trash_white_icon.svg" item-right (click)="deleteBooking(booking)">
+            <img src="assets/icon/trash_white_icon.svg" item-right (click)="deleteBooking(booking)">
           </ion-item>
         </ion-card-header>
 
         <ion-item>
           <ion-thumbnail item-start>
-            <img src="{{ booking.store.logoImage? booking.store.logoImage : '../assets/img/ionic.png' }}">
+            <img src="{{ booking.store.logoImage? booking.store.logoImage : 'assets/img/ionic.png' }}">
           </ion-thumbnail>   
           <ion-row class="store-title-container">
             <ion-col>
@@ -70,7 +70,7 @@
           <div class="store-description">
             <ion-row>
               <ion-col class="img-col">
-                <img src="../assets/icon/map_description_icon.svg">
+                <img src="assets/icon/map_description_icon.svg">
               </ion-col>
               <ion-col>
                 <span class="underline">{{ booking.store.address }}</span> 
@@ -79,7 +79,7 @@
             </ion-row>                
             <ion-row (click)="goToMap(booking.store)">
               <ion-col class="img-col">
-                <img src="../assets/icon/gps_description_icon.svg">
+                <img src="assets/icon/gps_description_icon.svg">
               </ion-col>
               <ion-col>       
                 <span *ngIf="!(booking.store.distanceFromUser < 1)">
@@ -92,7 +92,7 @@
             </ion-row>
             <ion-row>
               <ion-col class="img-col">
-                <img src="../assets/icon/calendar_icon.svg">
+                <img src="assets/icon/calendar_icon.svg">
               </ion-col>
               <ion-col>              
                 {{ booking.bookingDate | date: 'dd/MM/y, hh:mm' }} hrs    

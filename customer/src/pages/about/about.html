@@ -16,7 +16,7 @@
         <ion-row class="slide-header">
           <ion-col><h1>{{ store.name}}</h1></ion-col>
           <ion-col class="unset-grow">
-            <img (click)="openPhotosModal()" src="../assets/icon/open_img_icon.svg">
+            <img (click)="openPhotosModal()" src="assets/icon/open_img_icon.svg">
           </ion-col>
         </ion-row>
         <ion-row class="slide-main">
@@ -87,7 +87,7 @@
           <!-- TITLE ROW -->
           <ion-row>
             <ion-col class="img-col">
-              <img src="../assets/icon/gps_description_icon.svg">
+              <img src="assets/icon/gps_description_icon.svg">
             </ion-col>
             <ion-col *ngIf="!(store.distanceFromUser < 1)">
               {{ store.distanceFromUser | number:'1.1-1'}} km de distancia
@@ -104,7 +104,7 @@
           <!-- OPENING TIME -->
           <ion-row>
             <ion-col class="img-col">
-              <img src="../assets/icon/clock_icon.svg">
+              <img src="assets/icon/clock_icon.svg">
             </ion-col>
             <ion-col>
               {{ openText }}          
@@ -130,7 +130,7 @@
           </ion-row>
           <ion-row>
             <ion-col class="img-col">
-              <img src="../assets/icon/map_description_icon.svg">
+              <img src="assets/icon/map_description_icon.svg">
             </ion-col>
             <ion-col>
               {{ store.address }}. {{ store.neighborhood ? store.neighborhood : store.city }}
@@ -139,7 +139,7 @@
           <div *ngIf="showDescription == 'address'">
             <ion-row>
               <ion-col class="img-col">
-                <img src="../assets/icon/phone_icon.svg">
+                <img src="assets/icon/phone_icon.svg">
               </ion-col>
               <ion-col>
                 {{ store.phone }}
@@ -165,7 +165,7 @@
           <div *ngIf="showDescription == 'food'">
             <ion-row *ngIf="store.speciality">
               <ion-col class="img-col">
-                <img src="../assets/icon/cutlery_icon.svg">
+                <img src="assets/icon/cutlery_icon.svg">
               </ion-col>
               <ion-col>{{ store.speciality }}</ion-col>
             </ion-row>    
@@ -192,13 +192,13 @@
           <div *ngIf="showDescription == 'services'">
             <ion-row *ngIf="store.costPerPerson && store.costPerPerson > 0">
               <ion-col class="img-col">
-                <img src="../assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_yellow_icon.svg">
               </ion-col>
               <ion-col>En el entorno de ${{ store.costPerPerson }} por persona</ion-col>
             </ion-row>   
             <ion-row *ngIf="store.payMethods && store.payMethods.length > 0">
               <ion-col class="img-col">
-                <img src="../assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_yellow_icon.svg">
               </ion-col>
               <ion-col>
                 Métodos de pago: <p><span>{{ store.payMethods.join(", ") }}</span></p>
@@ -206,7 +206,7 @@
             </ion-row>
             <ion-row *ngIf="store.hasActivePromotions">
               <ion-col class="img-col">
-                <img src="../assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_yellow_icon.svg">
               </ion-col>
               <ion-col>
                 Descuentos: <p><span>{{ store.promotions.join(", ") }}</span></p>
@@ -214,7 +214,7 @@
             </ion-row>
             <ion-row *ngIf="store.acceptedCards && store.acceptedCards.length > 0">
               <ion-col class="img-col">
-                <img src="../assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_yellow_icon.svg">
               </ion-col>
               <ion-col>
                 Tarjetas: <p><span>{{ store.acceptedCards.join(", ") }}</span></p>
@@ -222,7 +222,7 @@
             </ion-row>
             <ion-row *ngIf="store.moodInPlace">
               <ion-col class="img-col">
-                <img src="../assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_yellow_icon.svg">
               </ion-col>
               <ion-col>
                 Ambiente: <p>{{ store.moodInPlace }}</p>
@@ -230,13 +230,13 @@
             </ion-row>
             <ion-row *ngIf="store.publicInPlace">
               <ion-col class="img-col">
-                <img src="../assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_yellow_icon.svg">
               </ion-col>
               <ion-col>Público: {{ store.publicInPlace }} </ion-col>
             </ion-row>  
             <ion-row *ngIf="store.culteryPrice">
               <ion-col class="img-col">
-                <img src="../assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_yellow_icon.svg">
               </ion-col>
               <ion-col>Costo cubierto: ${{ store.culteryPrice }} </ion-col>
             </ion-row>                
@@ -255,19 +255,19 @@
           <div *ngIf="showDescription == 'special_services'">
             <ion-row *ngIf="store.isCeliac">
               <ion-col class="img-col">
-                <img src="../assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_yellow_icon.svg">
               </ion-col>
               <ion-col>Celíacos</ion-col>
             </ion-row>  
             <ion-row *ngIf="store.isDiabetic">
               <ion-col class="img-col">
-                <img src="../assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_yellow_icon.svg">
               </ion-col>
               <ion-col>Diabéticos</ion-col>
             </ion-row>  
             <ion-row *ngIf="store.isHyperTense">
               <ion-col class="img-col">
-                <img src="../assets/icon/dot_yellow_icon.svg">
+                <img src="assets/icon/dot_yellow_icon.svg">
               </ion-col>
               <ion-col>Hipertensos</ion-col>
             </ion-row>  
@@ -346,7 +346,7 @@
                       {{ item.name }}
                     </ion-col>
                     <ion-col class="add-icon-container">
-                      <img src="../assets/icon/more_icon.svg">
+                      <img src="assets/icon/more_icon.svg">
                     </ion-col>
                   </ion-row>  
                   <div class="store-description">

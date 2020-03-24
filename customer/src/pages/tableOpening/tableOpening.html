@@ -22,7 +22,7 @@
     <div class="store-info">
       <ion-row>
         <ion-col class="img-col">
-          <img src="../assets/icon/map_description_icon.svg">
+          <img src="assets/icon/map_description_icon.svg">
         </ion-col>
         <ion-col>
           {{ store.address }}. {{ store.neighborhood ? store.neighborhood : store.city }}
@@ -30,7 +30,7 @@
       </ion-row> 
       <ion-row>
         <ion-col class="img-col">
-          <img src="../assets/icon/gps_description_icon.svg">
+          <img src="assets/icon/gps_description_icon.svg">
         </ion-col>
         <ion-col *ngIf="!(store.distanceFromUser < 1)">
           {{ store.distanceFromUser | number:'1.1-1'}} km de distancia
@@ -42,7 +42,7 @@
   
       <ion-row>
         <ion-col class="img-col">
-          <img src="../assets/icon/clock_icon.svg">
+          <img src="assets/icon/clock_icon.svg">
         </ion-col>
         <ion-col>
           {{ openText }}          

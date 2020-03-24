@@ -21,7 +21,7 @@
               <ion-thumbnail item-start 
               *ngIf="item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg'"
               >
-                <img src="{{ item.thumbnail ? item.thumbnail : './assets/img/ionic.png' }}">
+                <img src="{{ item.thumbnail ? item.thumbnail : 'assets/img/ionic.png' }}">
               </ion-thumbnail>
               <ion-label>   
                 <ion-row class="store-title-container">
@@ -29,7 +29,7 @@
                     {{ item.name }}
                   </ion-col>
                   <ion-col class="add-icon-container">
-                    <img src="../assets/icon/more_icon.svg">
+                    <img src="assets/icon/more_icon.svg">
                   </ion-col>
                 </ion-row>  
                 <div class="store-description">
