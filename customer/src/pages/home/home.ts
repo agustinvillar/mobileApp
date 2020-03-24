@@ -22,7 +22,6 @@ import { Table } from '../../models/table';
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { FiltersPage } from '../filters/filters';
-import { TableOpeningPage } from '../tableOpening/tableOpening';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { OrderProvider } from '../../providers/order/order';
 import { Order } from '../../models/order';
@@ -38,6 +37,7 @@ import { Bookings } from '../../models/bookings';
 import { Item } from '../../models/item';
 import { CategoryStore } from '../../models/categoryStore';
 import { Subscription } from 'rxjs';
+import { SwalProvider } from '../../providers/swal/swal';
 
 @Component({
   selector: 'page-home',
@@ -176,12 +176,14 @@ export class HomePage {
   storesSubscription: Subscription;
 
 
-  constructor(public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
+  constructor(
+    public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController, public userProvider: UserProvider, public tableProvider: TableProvider, 
     public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController, public menuCtrl: MenuController,
     public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public orderProvider: OrderProvider, 
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
-    public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController) {
+    public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider
+  ) {
 
     this.showLoader();
     platform.registerBackButtonAction(() => {
@@ -313,33 +315,19 @@ export class HomePage {
             this.generalProvider.getServerIncremental().then(incremental => {
               this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental,table,this.tableOpeningFamily).then(suc => {
                 this.hideLoader();
-              }, err => {
+              }, () => {
                 this.hideLoader();
-                Swal({
-                  type: 'warning',
-                  title: 'Error',
-                  text: 'No se ha podido abrir la mesa',
-                  showConfirmButton: true,
-                });
+                this.swalProvider.showInfo('no se ha podido abrir la mesa', 'error');             
               })
             });
           });
         } else if (store.distanceFromUser >= 4) {
           this.hideLoader();
-          Swal({
-            type: 'warning',
-            title: '¿Fuera del Restaurante?',
-            text: 'Para abrir una mesa debe encontrarse dentro del restaurante.',
-            showConfirmButton: true,
-          });
+          this.swalProvider.showInfo('para abrir una mesa debe encontrarse dentro del restaurante.', 'error');
         }
       } else {
         this.hideLoader();
-        Swal({
-          type: 'warning',
-          title: '¡El resto esta cerrado o por cerrar!',
-          showConfirmButton: true,
-        });
+        this.swalProvider.showInfo('el restaurante esta cerrado o por cerrar.', 'error');        
       }
     });
   }
@@ -366,21 +354,11 @@ export class HomePage {
           this.nav.push(AboutTAPage, { store: store });
         }
       } else if (this.navigation == 1) {
-        Swal({
-          type: 'warning',
-          title: '¡Cerró!',
-          text: 'El restaurante acaba de cerrar',
-          showConfirmButton: true,
-        });
+        this.swalProvider.showInfo('el restaurante acaba de cerrar', 'error');
       }
       this.hideLoader();
     }).catch(() => {
-      Swal({
-        type: 'warning',
-        title: '¡Error!',
-        text: 'Hubo un problema, vuelva a intentarlo',
-        showConfirmButton: true,
-      });
+      this.swalProvider.showInfo('hubo un problema, vuelva a intentarlo', 'error');      
       this.hideLoader();
     });
   }
@@ -1068,12 +1046,10 @@ export class HomePage {
         }
         if (table.isBusy && this.tableOpeningFamily == null) {
           this.hideLoader();
-          Swal({
-            type: 'warning',
-            title: 'Mesa Abierta',
-            text: 'Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa',
-            showConfirmButton: true,
-          });
+          this.swalProvider.showInfo(
+            'Mesa Abierta. Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa.', 
+            'warning'
+          );
         } else {
           this.generalProvider.getServerTime().then(time => {
             this.openTable(table, time);
@@ -1081,12 +1057,7 @@ export class HomePage {
         }
       } else {
         this.hideLoader();
-        Swal({
-          type: 'warning',
-          title: 'Código Inválido',
-          text: 'Vuelve a intentarlo o espera unos segundos.',
-          showConfirmButton: true,
-        });
+        this.swalProvider.showInfo('Código Inválido. Vuelve a intentarlo o espera unos segundos.', 'error');        
         this.platform.registerBackButtonAction(() => {
           this.nav.setRoot(LandingPage);
         });
@@ -1236,12 +1207,11 @@ export class HomePage {
       }
       if (this.currentTA[i].status == "servido" || this.currentTA[i].status == "aceptado") {
         if (tahourretdf < 15 && tahourretdf > 0 && this.daynow == this.tanow) {
-          Swal({
-            title: 'Tiene un TakeAway cercano',
-            html: 'Usted tiene un TakeAway cercano para retirar a la hora: ' + this.currentTA[i].takeAwayHour + 'en el restaurant: ' + this.currentTA[i].store.name + '.',
-            showConfirmButton: true,
-            showCancelButton: false,
-          });
+          this.swalProvider.showInfo(
+            "Tienes un Take Away para retirar a la hora: " + this.currentTA[i].takeAwayHour + 
+            "en '" + this.currentTA[i].store.name + "'.", 
+            'warning'
+          );
         }
       }
     }

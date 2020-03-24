@@ -361,27 +361,7 @@ export class CartPage {
   }
 
   alertCartChanges() {
-    Swal({
-      type: 'warning',
-      title: '¡Aviso!',
-      html: 'Un producto de tu carrito ya no está disponible' +
-      '<br><br><div class="swalButtonContainer">'+
-      '<button id="btnOk" type="button" role="button" class="customSwalBtnRed roundedButton">'+ 
-      'Ok'+'</button>'+
-      '<button id="btnCart" type="button" role="button" class="customSwalBtnGreen roundedButton">'+
-      'Ver pedido'+'</button><br></div>',
-      showConfirmButton: false
-    });
-    let btn = document.getElementById("btnOk");
-    btn.addEventListener("click", (e:Event) => {
-      Swal.close();
-    });
-    let btn2 = document.getElementById("btnCart");
-    btn2.addEventListener("click", (e:Event) => {
-      if (this.nav.getActive().name !== 'CartPage')
-        this.nav.push(CartPage);
-      Swal.close();
-    });
+    this.swalProvider.showInfo('Un producto de tu carrito ya no está disponible.', 'warning');
   }
 
   ionViewWillLeave(){

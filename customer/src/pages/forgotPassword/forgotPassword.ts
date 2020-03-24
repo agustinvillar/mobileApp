@@ -38,43 +38,44 @@ export class forgotPasswordPage {
     }
     if(this.email){
       this.userProvider.isEmailUsed(this.email).then(() => {
-        Swal({
-          title: '¿Solicitar cambio de contraseña?',
-          type: 'question',
-          html:'<br><br><div class="swalButtonContainer"><button id="btnforgotPasswordCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-          '<button id="btnforgotPasswordOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ok' + '</button><br></div>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
+        this.swalProvider.showConfirm(
+          'confirmar', 
+          'btnforgotPasswordOk', 
+          'volver', 
+          'btnforgotPasswordCancel',
+          '¿Solicitar cambio de contraseña?',
+          '',
+          'question'
+        );
+
         let btn = document.getElementById("btnforgotPasswordOk");
-        btn.addEventListener("click", (e:Event) => {
+        btn.addEventListener("click", () => {
           Swal.close();
           this.generalProvider.resetPassword(this.email, this.newPassword)
           this.swalProvider.showInfo('Por favor revise su mail.', 'success', 1200, false, false);
           this.nav.setRoot(LoginPage);
         });
         let btn2 = document.getElementById("btnforgotPasswordCancel");
-        btn2.addEventListener("click", (e:Event) =>  Swal.close());
+        btn2.addEventListener("click", () =>  Swal.close());
 
       }).catch(() =>  {
-        Swal({
-          title: 'El correo electrónico no esta registrado',
-          html: "¿Desea crear una cuenta nueva?"+
-          '<br><br><div class="swalButtonContainer"><button id="btnNewAccCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-          '<button id="btnNewAccOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear cuenta' + '</button><br></div>',
-          type: 'warning',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        
+        this.swalProvider.showConfirm(
+          'crear cuenta', 
+          'btnNewAccOk', 
+          'volver', 
+          'btnNewAccCancel',
+          'El correo electrónico no está registrado',
+          '¿Desea crear una cuenta nueva?',
+          'error'
+        );              
 
         let btn = document.getElementById("btnNewAccOk");
-        btn.addEventListener("click", (e:Event) => {
+        btn.addEventListener("click", () => {
           Swal.close();
           this.nav.setRoot(RegisterPage);
         });
         let btn2 = document.getElementById("btnNewAccCancel");
-        btn2.addEventListener("click", (e:Event) =>  Swal.close());
+        btn2.addEventListener("click", () =>  Swal.close());
       });
     }else{
       this.swalProvider.showInfo('Ingrese su correo por favor.', 'warning');
