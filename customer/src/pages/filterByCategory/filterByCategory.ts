@@ -4,12 +4,7 @@ import { HomePage } from "../home/home";
 import { NewCategory } from "../../models/newCategory";
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 
-/*
- Generated class for the LoginPage page.
 
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-filterByCategory',
   templateUrl: 'filterByCategory.html'
@@ -40,7 +35,6 @@ export class FilterByCategoryPage {
   }
 
   toogleFilter(categoryId: string) {
-    console.log('categoryId', categoryId)
     this.isAdded(categoryId) ? this.removeFilter(categoryId) : this.addToFilter(categoryId);
   }
   isAdded(categoryId: string) {

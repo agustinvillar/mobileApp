@@ -33,7 +33,7 @@ export class HomeSelectorPage {
     {
       img: "tutorial_4.svg",
       title: "Take Away",
-      description: "Hace tu pedido para la hora que vos quieras y pasa a buscarla, ahora tu comida espera por vos."
+      description: "Hacé tu pedido para la hora que vos quieras y pasá a buscarla, ahora tu comida espera por vos."
     }
   ];
 

@@ -128,8 +128,10 @@ export class AboutPage {
   }
 
   ionViewWillLeave(){
-    this.subscription.unsubscribe();
-    this.itemsSubs.forEach(sub => sub.unsubscribe());
+    if (this.subscription) { this.subscription.unsubscribe(); }    
+    this.itemsSubs.forEach(sub => {
+      if (sub) {  sub.unsubscribe(); }
+    });
   }
 
   confirmLeaving() {
@@ -169,16 +171,7 @@ export class AboutPage {
         let view = this.nav.getActive();
         if(view.component.name == "AboutPage"){
           if(this.navCtrl.canGoBack()) {
-            if (this.cart.total > 0)
-            {
-              this.confirmLeaving();
-              // if(this.alertPresented == false){
-                // this.alertPresented = true;
-              // }
-            }
-            else{
-              this.nav.pop();
-            }
+            this.cart.total > 0 ? this.confirmLeaving() : this.nav.pop();
           }
         }
       });

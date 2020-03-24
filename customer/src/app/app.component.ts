@@ -486,7 +486,7 @@ export class MyApp {
   }
 
   databaseError() {    
-    this.swalProvider.showInfo('Error al conectarse con la base de datos. Intente mas tarde.', 'error');
+    this.swalProvider.showInfo('Error al conectarse con la base de datos. Intente más tarde.', 'error');
   }
   initializeFirebase() {
     if (!this.platform.is("core")) {

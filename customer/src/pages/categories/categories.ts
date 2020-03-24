@@ -103,16 +103,7 @@ export class CategoriesPage {
    this.platform.registerBackButtonAction(() =>{
       let view = this.nav.getActive();
       if(view.component.name == "CategoriesPage"){
-          if (this.cart.total > 0)
-          {
-            this.confirmLeaving();
-            // if(this.alertPresented == false){
-            //   this.alertPresented = true;              
-            // }
-          }
-          else{
-            this.nav.pop();
-          }
+        this.cart.total > 0 ? this.confirmLeaving() : this.nav.pop();
       }
     });
   }
