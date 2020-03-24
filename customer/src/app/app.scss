@@ -15,19 +15,6 @@
 // 	height:100px;
 // }
 
-ion-text{
-  font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif !important;
-}
-.name{
-  text-transform: capitalize;
-}
-.primary-bg {
-  background-color: color($colors, primary);
-}
-.secondary-bg {
-  background-color: color($colors, secondary);
-}
-
 .gray-bg {
   background-color: color($colors, background-color);
 }
@@ -38,14 +25,6 @@ ion-text{
 
 .common-bg {
   background: color($colors, bgColor);
-}
-
-.white-bg {
-  background-color: color($colors, white);
-}
-
-.padding-xs {
-  padding: 10px;
 }
 
 .pull-left {
@@ -60,14 +39,6 @@ ion-text{
   float: right;
 }
 
-.float_center {
-  float: right;
-
-  position: relative;
-  left: -50%; /* or right 50% */
-  text-align: left;
-}
-
 .rlt {
   position: relative;
 }
@@ -76,154 +47,16 @@ ion-text{
   clear: both;
 }
 
-.round {
-  border-radius: 3px;
-}
-
-.full-width {
-  width: 100%;
-}
-
 .uppercase {
   text-transform: uppercase;
 }
 
-.border-bottom {
-  border-bottom: 1px solid color($colors, border-color);
-}
-
-.vertical-align-content > *
-{
-     display: flex!important;
-     align-content: center!important;
-     align-items: center!important;
-}
-
-
-// text size
-.text-2x {
-  font-size: 2em;
-}
-
-.text-3x {
-  font-size: 3em;
-}
-
-.text-1x {
-  font-size: 1em;
-}
-
-.text-1xPrimary {
-  font-size: 1em;
-  color: color($colors, primary);
-}
-
-.text-1xSec {
-  font-size: 1em;
-  color: color($colors, green);
-}
-
-.text-12xSec {
-  font-size: 1.2em;
-  color: color($colors, green);
-}
-
-.text-12xGreenBold {
-  font-size: 1.2em;
-  font-weight: bold;
-  color: color($colors, green);
-}
-.text-12xYellowBold {
-  font-size: 1.2em;
-  font-weight: bold;
-  color: color($colors, yellow);
-}
-.text-12xRedBold {
-  font-size: 1.2em;
-  font-weight: bold;
-  color: color($colors, red);
-}
-
-.text-1.1xPrimary {
-  font-size: 1.1em;
-  color: color($colors, primary);
-}
-
-.text-1.6xPrimary {
-  font-size: 2.2em;
-  color: color($colors, primary);
-}
-
-
-.iconHeart
-  {
+.iconHeart {
     font-size: 2.2em;
-  }
-
-
-.text-1.1xGreen{
-  font-size: 1.1em;
-  color: color($colors, green);
-}
-
-.margin-homeCards{
-    margin-top: 0.3em;
-}
-
-.text-08Gray {
-  font-size: 0.9em;
-  color: color($colors, tunned-gray);
-}
-
-.text-08 {
-  font-size: 0.8em;
-  color: color($colors, primary);
-}
-
-.text-offer06Primary {
-  font-size: 0.6em;
-  color: color($colors, primary);
-}
-
-.text-offer06Gray {
-  font-size: 0.6em;
-  color: color($colors, tunned-gray);
 }
 
 .text-sm {
   font-size: 1.2em;
-}
-
-.text-orderSm {
-  font-size: 0.8em;
-  padding-left: 10px;
-  color: color($colors, tunned-gray);
-
-}
-
-.text-offerIcon{
-  font-size: 1em;
-  padding-left: 10px;
-  padding-top: 10px;
-  color: color($colors, tunned-gray);
-
-}
-
-.searchBox{
-  padding-bottom: 3px;
-  background-color: color($colors, primary);
-}
-
-.text-about {
-  font-size: 0.9em;
-  padding-left: 25px;
-  color: color($colors, light-dark);
-}
-
-.descriptionContainer{
-  position: relative;
-  height: auto;
-  overflow: hidden;
 }
 
 // list style
@@ -242,24 +75,6 @@ ion-text{
   }
 }
 
-.list-horizontal-align {
-  display: inline;
-  list-style-type: none;
-}
-
-.list-full-border {
-  @extend .list-no-border;
-
-  .item,
-  .item:first-child,
-  .item:last-child {
-    border-bottom: 1px solid color($colors, border-color);
-
-    .item-inner {
-      border: none;
-    }
-  }
-}
 
 .list-ios[no-margin],
 .list-md[no-margin],
@@ -273,93 +88,13 @@ ion-text{
   margin: 16px;
 }
 
-// item style
-.item.no-border {
-
-  .item-inner {
-    border: none;
-  }
-}
-
-// list items style
-.list-items {
-  .item-menu {
-    position: relative;
-
-    img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-
-    .overlay {
-      bottom: 0;
-      // padding: 10px;
-      position: absolute;
-      width: 100%;
-      font-size: 1.5em;
-      background: rgba(0, 0, 0, 0.7);
-    }
-  }
-}
-
-// cart button group
-.item-button-group {
-  border-bottom: 1px solid color($colors, border-color);
-
-  button {
-    margin: 0;
-    border-radius: 0;
-
-    .text-2x {
-      font-size: 2em;
-    }
-  }
-}
-
-// user profile
-.profile-cover {
-  padding-top: 1em;
-  min-height: 160px;
-  background: url("./assets/img/bg.jpg") no-repeat center;
-  background-size: 100% auto;
-
-  .profile-picture {
-    width: 80px;
-    height: 80px;
-  }
-}
-
 // input style
 ion-label[stacked] {
   font-size: 1.6rem;
 }
 
-// quantity input buttons
-.input-qty {
-  display: inline-block;
-  border-top: 1px solid color($colors, border-color);
-  border-bottom: 1px solid color($colors, border-color);
-
-  .btn {
-    border-left: 1px solid color($colors, border-color);
-    border-right: 1px solid color($colors, border-color);
-    padding: 6px 12px;
-    float: left;
-  }
-
-  input {
-    padding: 6px;
-    float: left;
-    border: none;
-    text-align: center;
-    max-width: 64px;
-  }
-}
-
 // fix slider bug
 ion-slides[pager] {
-
   .swiper-pagination {
     display: block !important;
   }
@@ -374,140 +109,14 @@ ion-slides[pager] {
   height: 100%;
 }
 
-// place style
-.ratingGreen {
-  display: inline-block;
-  padding: 3px 5px;
-  border-radius: 5px 5px 5px 5px;
-  color: color($colors, light);
-  border-style: solid;
-  border-width: thin;
-  border-color: color($colors, green);
-
-  background: transparent;
-
-}
-.ratingOrange {
-  display: inline-block;
-  padding: 3px 5px;
-  border-radius: 5px 5px 5px 5px;
-  color: color($colors, light);
-  border-color: color($colors, yellow);
-  background: transparent;
-  border-style: solid;
-  border-width: thin;
-}
-.ratingRed {
-  display: inline-block;
-  padding: 3px 5px;
-  border-radius: 5px 5px 5px 5px;
-  color: color($colors, light);
-   border-color: color($colors, red);
-   border-style: solid;
-   border-width: thin;
-   background: transparent;
-}
-
-.ratingNew {
-  font-size: 0.8em;
-  display: inline-block;
-  padding: 3px 5px;
-  border-radius: 5px 5px 5px 5px;
-  color: color($colors, light);
-   border-color: color($colors, white);
-   border-style: solid;
-   border-width: thin;
-   background: transparent;
-}
-
-.item-rating {
-  @extend .rating;
-  padding: 4px;
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  border-radius: 15px 15px 15px 15px;
-}
-
 .block-footer {
   border-top: 1px solid color($colors, bgColor);
   background: #FDFBFD;
 }
 
-.search-form {
-  margin-bottom: 1px;
-  padding-left: 40px;
-  position: relative;
-
-  ion-icon {
-    position: absolute;
-    top: 12px;
-    left: 18px;
-    color: #999999;
-  }
-}
-
 ::-webkit-scrollbar,
 *::-webkit-scrollbar {
   display: none;
-}
-.customSwalBtnGreen{
-  background-color: rgb(74, 189, 172); 
-  border-left-color: rgb(74, 189, 172); 
-  border-right-color: rgb(74, 189, 172);
-  border-radius: 3px;
-  box-shadow: none;
-  color: #fff;
-  cursor: pointer;
-  width:80%;
-  font-size: 1.0625em;
-  font-weight: 500;
-  margin-top: 10px;
-  padding: 10px 32px;
-}
-
-.customSwalBtnRed{
-  background-color:rgb(241, 76, 19); 
-  border-left-color: rgb(241, 76, 19); 
-  border-right-color:rgb(241, 76, 19);
-  border-radius: 3px;
-  box-shadow: none;
-  color: #fff;
-  cursor: pointer;
-  width:80%;
-  font-size: 1.0625em;
-  font-weight: 500;
-  padding: 10px 32px;
-}
-.customButtonSwalNot{
-  border: rgb(241, 76, 19) solid 1px;
-  box-shadow: none;
-  background-color: #ffff;
-  border-radius: 3px;
-  color: rgb(241, 76, 19);
-  cursor: pointer;
-  width:80%;
-  font-size: 1.0625em;
-  font-weight: 500;
-  padding: 10px 32px;
-}
-
-.swalButtonContainer{
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  margin: 1.25em auto 0;
-  padding-bottom: 10px;
-}
-.orderModal{
-  background: rgba(0, 0, 0, 0.5) !important;
-  padding: 45% 10%  !important;
-  height: 100%;
-}
-.promotionModal{
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.5) !important;
-  padding: 46% 10%  !important;
 }
 .roundedButton{
   border-radius: 12px !important;
