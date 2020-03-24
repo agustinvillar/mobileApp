@@ -50,7 +50,7 @@
 
     <ion-item (click)="segmentChanged()">
       <ion-label stacked class="text-08Gray">Método de Pago:</ion-label>
-      <ion-select id="selectPayMethod" (ionBlur)="blurEvent($event)" text-right class="pull-right text-1xPrimary" title="Método de Pago" [(ngModel)]="payMethod"
+      <ion-select #selectPayMethod id="selectPayMethod" (ionBlur)="blurEvent($event)" text-right class="pull-right text-1xPrimary" title="Método de Pago" [(ngModel)]="payMethod"
         multiple="false" okText="Ok" cancelText="Cancelar">
         <ion-option value="0">
           <ion-icon name="card"></ion-icon>&nbsp; Tarjeta

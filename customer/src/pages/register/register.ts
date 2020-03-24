@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController } from 'ionic-angular';
+import { NavController, AlertController, Platform } from 'ionic-angular';
 import { LoginPage } from "../login/login";
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
@@ -28,7 +28,7 @@ export class RegisterPage {
 
   constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
               public loadingProvider: LoadingProvider, public formBuilder : FormBuilder,
-              public afAuth: AngularFireAuth) {
+              public afAuth: AngularFireAuth, private platform: Platform) {
               
 
                 this.registerForm = formBuilder.group({
@@ -47,6 +47,11 @@ export class RegisterPage {
   wasTouched(name : string){
     let frmControl: AbstractControl = this.registerForm.get(name);
     return frmControl.touched;
+  }
+  ionViewDidEnter(){
+    this.platform.registerBackButtonAction(()=>{
+      this.nav.pop();
+    })
   }
   validateForm(){
     let controls : any  = this.registerForm.controls;

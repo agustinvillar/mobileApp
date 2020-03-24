@@ -1,6 +1,6 @@
 import { LoadingProvider } from './../../providers/loading/loading';
-import { Component } from '@angular/core';
-import { NavController, NavParams, ModalController, Platform } from 'ionic-angular';
+import { Component, ViewChild } from '@angular/core';
+import { NavController, NavParams, ModalController, Platform, Select } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
@@ -35,6 +35,7 @@ export enum PaymentType { TARJETA, EFECTIVO }
   templateUrl: 'closeTableCheckout.html'
 })
 export class CloseTableCheckoutPage {
+  @ViewChild('selectPayMethod') select: Select;
   isEditing = false;
   address: any;
   store: any;
@@ -416,9 +417,11 @@ export class CloseTableCheckoutPage {
   ionViewDidLoad(){
     let plat = this.platform;
     let nav = this.nav;
+    let select = this.select;
     let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
     selectTable.addEventListener('click', function(){
       plat.registerBackButtonAction(()=>{
+        select.close();
       });
     });
   }

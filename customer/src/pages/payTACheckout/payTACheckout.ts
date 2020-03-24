@@ -1,7 +1,7 @@
 import { TokenizeCardPage } from './../tokenizeCard/tokenizeCard';
 import { LoadingProvider } from './../../providers/loading/loading';
-import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, ModalController, Platform } from 'ionic-angular';
+import { Component, ViewChild } from '@angular/core';
+import { NavController, AlertController, NavParams, ModalController, Platform, Select } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
@@ -29,6 +29,7 @@ import { ErrorLog } from '../../models/ErrorLog';
   templateUrl: 'payTACheckout.html'
 })
 export class PayTACheckoutPage {
+  @ViewChild('selectPayMethod') select: Select;
   isEditing = false;
   address: any;
   store: any;
@@ -129,10 +130,12 @@ export class PayTACheckoutPage {
 
   ionViewDidLoad(){
     let plat = this.platform;
+    let select = this.select;
     let nav = this.nav;
     let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
     selectTable.addEventListener('click', function(){
       plat.registerBackButtonAction(()=>{
+        select.close();
       });
     });
   }
