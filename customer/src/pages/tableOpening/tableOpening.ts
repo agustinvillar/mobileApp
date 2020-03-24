@@ -16,6 +16,7 @@ import { User } from '../../models/user';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { Subscription } from 'rxjs';
+import { SwalProvider } from '../../providers/swal/swal';
 
 
 @Component({
@@ -52,7 +53,7 @@ export class TableOpeningPage {
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider,
     public commonCodeProvider: CommonCodeProvider, public events: Events,
     public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
-    public menuCtrl: MenuController, public platform: Platform) {
+    public menuCtrl: MenuController, public platform: Platform, private swalProvider: SwalProvider) {
 
     this.userId = tableProvider.getUserId();
     this.user = this.userProvider.getCurrentUser();
@@ -136,41 +137,32 @@ export class TableOpeningPage {
       this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
       this.tableOpenClicked = false;
       if (this.isOpen == false) {
-        Swal({
-          title: 'El restaurante se encuentra cerrado!',
-          type: 'warning'
-        });
+        this.swalProvider.showInfo('El restaurante se encuentra cerrado', 'error');
       }
       this.cart = this.cartProvider.get();
     });
   }
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
-      Swal({
-        type: 'error',
-        title: 'El restaurante esta en mantenimiento lo sentimos',
-        showConfirmButton: true,
-        confirmButtonColor: '#4abdac',
-        confirmButtonText: 'Ok',
-      });
+      this.swalProvider.showInfo('El restaurante esta en mantenimiento', 'error');
       this.nav.push(HomePage);
     }
   }
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store) {
-
     if (this.cartProvider.calculateItemsCount() > 0) {
-      Swal({
-        title: "Abrir Mesa?",
-        type: "warning",
-        html: 'Tiene pedidos sin hacer en su carrito, si continua seran eliminados!' +
-          '<br><br><div class="swalButtonContainer"><button id="btncheckCartCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-          '<button id="btncheckCartOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar' + '</button><br></div>',
-        showCancelButton: false,
-        showConfirmButton: false
-      });
+      this.swalProvider.showConfirm(
+        'abrir mesa', 
+        'btncheckCartOk', 
+        'volver', 
+        'btncheckCartCancel',
+        '¿Seguro de abrir una mesa?',
+        'Tiene pedidos sin finalizar en su carrito, si continua serán eliminados.',
+        'warning'
+      );
+     
       let btn = document.getElementById("btncheckCartOk");
-      btn.addEventListener("click", (e: Event) => {
+      btn.addEventListener("click", () => {
         Swal.close();
         this.cartProvider.emptyCart();
         for (let i = 0; i < this.cart.stores.length; i++) {
@@ -188,7 +180,7 @@ export class TableOpeningPage {
         });
       });
       let btn2 = document.getElementById("btncheckCartCancel");
-      btn2.addEventListener("click", (e: Event) => {
+      btn2.addEventListener("click", () => {
         Swal.close();
         this.nav.setRoot(CartPage);
       });
@@ -211,18 +203,21 @@ export class TableOpeningPage {
     if (this.currentTable) {
       if (!this.currentTable.numberId || !this.customerNumber) {
         this.openTableClicked = false;
-        this.showErrorSwal('Atención', 'Ingrese su mesa y cantidad de personas', "warning");
+        this.swalProvider.showInfo('Seleccione mesa y cantidad de personas', 'error');
         this.loader.dismiss();
         return;
       } else if (this.currentTable.numberId <= 0 || this.currentTable.numberId > this.store.tables.length) {
         this.openTableClicked = false;
-        this.showErrorSwal('Mesa Inválida', 'Su número de mesa es inválido. Verifique el número indicado en la mesa.', "warning");
+        this.swalProvider.showInfo(
+          'Número de mesa inválido. Verifique el número indicado en la mesa.', 
+          'error'
+        );
         this.loader.dismiss();
         return;
       }
     } else {
       this.openTableClicked = false;
-      this.showErrorSwal('Atención', 'Ingrese su mesa y cantidad de personas', "warning");
+      this.swalProvider.showInfo('Seleccione mesa y cantidad de personas', 'error');
       this.loader.dismiss();
       return;
     }
@@ -247,21 +242,10 @@ export class TableOpeningPage {
             this.loader.dismiss();
           },err => {
             this.loader.dismiss();
-            this.showErrorSwal(err, null, "error"); 
+            this.swalProvider.showInfo(err, 'error');
           })
         });
       });
-  }
-
-  // shows resto details
-
-  showErrorSwal(title, msg, type) {
-    Swal({
-      title: title,
-      html: msg,
-      type: type,
-      showConfirmButton: true,
-    });
   }
 
   checkAvailableTableSize() {

@@ -42,6 +42,20 @@ export class SwalProvider {
     this.show(message, timer, '', showCancelButton, showConfirmButton, '', 'volver');
   }
 
+  showConfirm(
+      confirmLabel: string, 
+      confirmId: string, 
+      cancelLabel: string, 
+      cancelId: string,
+      title: string,
+      msg: string,
+      type: string
+  ) {
+    return this.show(
+      this.getConfirmHtml(confirmLabel, confirmId, cancelLabel, cancelId, title, msg, type)
+    );
+  } 
+
   showNotification(msg: string, confirmLabel: string, type: string) {
     return this.show(
       this.getNotificationHtml(msg, confirmLabel, type)
@@ -88,6 +102,38 @@ export class SwalProvider {
     "<ion-row class='swal-header'>"+
       "<ion-col>" + content + "</ion-col>"+
     "</ion-row>"+       
+    "</div>";
+  }
+
+  getConfirmHtml(
+    confirmLabel: string, 
+    confirmId: string, 
+    cancelLabel: string, 
+    cancelId: string,
+    title: string,
+    msg: string,
+    type: string
+  ) {
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/" + this.getTypeImg(type) + "'></ion-col>"+
+    "</ion-row>"+            
+    "<ion-row class='swal-header'>"+
+      "<ion-col>" + title + "</ion-col>"+
+    "</ion-row>"+    
+    "<div class='main-content main-content-wide'>"+
+      "<p>" + msg + "</p>"+ 
+    "</div>"+
+    "<div class='footer'>"+
+    "<ion-row>"+    
+      '<button id="' + confirmId + '" type="button" role="button" class="button secondary-button">'+
+        confirmLabel +
+      '</button>' +
+      '<button id="' + cancelId + '" type="button" role="button" class="button primary-button">'+
+        cancelLabel +
+      '</button>' +
+    "</ion-row>"+
+    "</div>"+   
     "</div>";
   }
 

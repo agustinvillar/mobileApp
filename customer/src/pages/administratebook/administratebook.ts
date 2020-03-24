@@ -136,17 +136,17 @@ export class AdministratebookPage {
   }
 
   checkCart(store, table) {
-
     if (this.cartProvider.calculateItemsCount() > 0) {
-      Swal({
-        title: "Abrir Mesa?",
-        type: "warning",
-        html: 'Tiene pedidos sin hacer en su carrito, si continua seran eliminados!' +
-          '<br><br><div class="swalButtonContainer"><button id="btncheckCartCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-          '<button id="btncheckCartOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar' + '</button><br></div>',
-        showCancelButton: false,
-        showConfirmButton: false
-      });
+      this.swalProvider.showConfirm(
+        'abrir mesa', 
+        'btncheckCartOk', 
+        'volver', 
+        'btncheckCartCancel',
+        '¿Seguro de abrir una mesa?',
+        'Tiene pedidos sin finalizar en su carrito, si continua serán eliminados.',
+        'warning'
+      );     
+
       let btn = document.getElementById("btncheckCartOk");
       btn.addEventListener("click", (e: Event) => {
         Swal.close();
@@ -168,7 +168,7 @@ export class AdministratebookPage {
         });
       });
       let btn2 = document.getElementById("btncheckCartCancel");
-      btn2.addEventListener("click", (e: Event) => {
+      btn2.addEventListener("click", () => {
         Swal.close();
         this.nav.setRoot(CartPage);
       });
