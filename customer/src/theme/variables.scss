@@ -78,10 +78,14 @@ $colors: (
     base: #FFFFFF,
     contrast: #FF580A
   ),
-  pendiente: #EF9701,
+  pendiente: (
+    base: #FFCDB6,
+    contrast: #FF580A
+  ),
   preparando: #0099C5,
-  servido: #79AA00,
+  servido: #00A650,
   bgColor: #FFFFFF,
+  cancelado: #FF0000,
   cancelada: #FF0000,
   aceptada: #00A650,
   caducada: #5c1f36,

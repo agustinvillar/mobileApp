@@ -94,17 +94,22 @@
             </ion-row>            
           </ion-item>          
         </ion-row>
+        
         <div class="summary-row">
           <ion-row class="nowrap">
-            <ion-col *ngIf="(order.status !== orderStatus.Cancelado) && !isTable" class="link-lg">
-              ver ticket
-            </ion-col>
-            <ion-col *ngIf="(order.status === orderStatus.Cancelado)">
-              <ion-badge color="cancelada">{{ order.status }}</ion-badge>
+            <ion-col class="card-badge-container">
+              <ion-badge [color]="order.status">{{ order.status }}</ion-badge>
             </ion-col>
             <ion-col class="item-total">Total: ${{ order.total }}</ion-col>
           </ion-row>
+          
+          <ion-row>
+            <ion-col *ngIf="(order.status !== orderStatus.Cancelado) && !isTable" class="link-lg">
+              ver ticket
+            </ion-col>
+          </ion-row>
         </div>
+
         <div 
           *ngIf="order.orderType === orderTypes.Mesa && order.status === orderStatus.Pendiente"
           class="card-action-container"
