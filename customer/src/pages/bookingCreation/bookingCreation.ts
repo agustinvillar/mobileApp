@@ -104,7 +104,7 @@ export class BookingCreationPage {
 
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
-      this.swalProvider.showInfo('El restaurante esta en mantenimiento lo sentimos', 'error');      
+      this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');      
       this.nav.push(HomePage);
     }
   }
@@ -365,7 +365,7 @@ export class BookingCreationPage {
       });
     }, err => {
       loading.dismiss();
-      this.swalProvider.showInfo('La hora no esta disponible para esa cantidad de personas', 'error');      
+      this.swalProvider.showInfo('La hora no está disponible para esa cantidad de personas', 'error');      
     });
   }
 

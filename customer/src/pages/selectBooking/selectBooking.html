@@ -9,10 +9,10 @@
 
 <ion-content>
   <ion-segment [(ngModel)]="bookingFilter" (ionChange)="filterBookings($event)" color="primary">
-    <ion-segment-button value="pasadas">
+    <ion-segment-button [value]="filters.pasadas">
       <ion-label>pasadas</ion-label>
     </ion-segment-button>
-    <ion-segment-button value="futuras">
+    <ion-segment-button [value]="filters.futuras">
       <ion-label>futuras</ion-label>
     </ion-segment-button>
   </ion-segment>

@@ -8,6 +8,7 @@ import * as Enums from '../../providers/enums';
 import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
 
+
 @Component({
   selector: 'page-orders',
   templateUrl: 'orders.html',
@@ -19,7 +20,11 @@ export class OrdersPage {
   orderStatus = Enums.orderStatus;
   orderTypes = Enums.orderType;
   loader: Loading;
-  orderFilter: string = 'takeAway';
+  readonly filters = {
+    takeAway: 'takeAway',
+    restaurant: 'restaurant'
+  };
+  orderFilter: string = this.filters.takeAway;  
   shownDescriptions: Array<string> = [];
   isTable: boolean = false;
 
@@ -90,7 +95,7 @@ export class OrdersPage {
 
   filterOrders() {
     this.filteredOrders = this.orders.filter(order => {
-      if (this.orderFilter == 'takeAway')
+      if (this.orderFilter == this.filters.takeAway)
         return order.orderType == this.orderTypes.TakeAway;
       else
         return order.orderType != this.orderTypes.TakeAway;

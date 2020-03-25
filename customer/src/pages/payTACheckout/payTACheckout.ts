@@ -40,7 +40,7 @@ export class PayTACheckoutPage {
   takeAwayOpening: TakeAwayOpening;
   totalToPay = 0;
   hideDetail: boolean = true;
-  payMethod: 'TARJETA';
+  payMethod: Enums.PaymentType = Enums.PaymentType.TARJETA;
   tableOpening: TableOpening;
   orderType: string = Enums.orderType.TakeAway;
   promotionalCode: any;
@@ -86,7 +86,7 @@ export class PayTACheckoutPage {
     } else {
       this.takeAwayOpening.extras = [];
     }
-    this.payMethod = 'TARJETA';
+    this.payMethod = Enums.PaymentType.TARJETA;
 
     this.paymentProvider.getCards().then(cards => {
       this.cards= cards;
@@ -249,7 +249,7 @@ export class PayTACheckoutPage {
         this.takeAwayOpening.payMethod = this.payMethod;
         this.takeAwayOpening.storeLogoImage = this.store.logoImage;
     
-        if (this.payMethod == 'TARJETA') {
+        if (this.payMethod == Enums.PaymentType.TARJETA) {
           this.payWithCard();
         }
       } else {

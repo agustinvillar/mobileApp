@@ -229,7 +229,7 @@ export class AboutPage {
   }
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
-      this.swalProvider.showInfo('El restaurante esta en mantenimiento lo sentimos', 'error');
+      this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');
       this.nav.setRoot(HomePage);
     }
   }
@@ -319,7 +319,7 @@ export class AboutPage {
         this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
       } else {
         this.swalProvider.showInfo(
-          'El restaurante no acepta mas aperturas de mesa dado que está proximo a la hora de cierre', 
+          'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre', 
           'error'
         );
         this.isOpen = false;

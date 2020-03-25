@@ -5,7 +5,6 @@ import { CartProvider } from "../../providers/cart/cart";
 import { TableOpening } from "../../models/tableOpening";
 import { TableProvider } from "../../providers/table/table";
 import { ItemProvider } from "../../providers/item/item";
-import Swal from 'sweetalert2'
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Extra } from '../../models/extra';
@@ -22,7 +21,7 @@ import { TakeAwayOpeningProvider } from '../../providers/takeAway/takeAway';
 import { PayTACheckoutPage } from '../payTACheckout/payTACheckout';
 import { ExtrasModalPage } from '../extrasModal/extrasModal';
 import { SwalProvider } from '../../providers/swal/swal';
-
+import * as Enums from '../../providers/enums';
 
 @Component({
   selector: 'page-cart',
@@ -76,9 +75,9 @@ export class CartPage {
     if (this.store.extras) {      
       this.extrasAvailable = this.store.extras.filter(extra => {
         if (this.isTakeAway && !this.isBooking) {
-          return extra.type === 'TakeAway'
+          return extra.type === Enums.extraType.TakeAway
         } else { 
-          return extra.type === 'Mesa'
+          return extra.type === Enums.extraType.Mesa
         }
       });
     } else {
@@ -152,23 +151,11 @@ export class CartPage {
     } else {
       this.confirmTableOrder();
     }
-    // let data = {cart: this.cart, store: this.store, guestComment: this.guestComment};  
-    // if (!this.isTakeAway){
-      // data["tableOpening"]= this.currentTableOpening;
-      // data["orderTotal"]= this.cart.total;
-      // this.nav.push(CheckoutPage, data);
-    // } else if (this.isBooking) {
-    //   data["isBooking"]= this.isBooking;
-    //   data["bookingRef"]= this.bookingRef;
-    //   this.nav.push(CheckoutTAPage, data);
-    // } else if (this.isTakeAway && !this.isBooking) {
-    //   this.nav.push(CheckoutTAPage, data);
-    // }
   }
 
   confirmTableOrder() {
     this.loader = this.loadingCtrl.create({
-      content: 'haciendo el pedido...',
+      content: 'creando el pedido...',
     });
     this.loader.present();
     let totalToPay = 0;
@@ -216,7 +203,7 @@ export class CartPage {
       if(items){
         if(items.length>1){
           
-          itemMessage =  items[0].name+" y "+(items.length-1)+" items mas";
+          itemMessage =  items[0].name+" y "+(items.length-1)+" items más";
         }else{
           itemMessage = items[0].name+"";
         }

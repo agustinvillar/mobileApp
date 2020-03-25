@@ -125,7 +125,6 @@ export class MapPage {
       position:  myLatLng,
       map: this.map,
       zIdex:-1,
-      // icon: "assets/icon/icons8-toddler-60.png",
       icon: "assets/icon/map_marker_icon.svg",
       animation:google.maps.Animation.DROP
     });
@@ -135,17 +134,6 @@ export class MapPage {
   createCustomFindMyLocation(controlDiv, map, myLatLng){
     var controlUI = document.createElement('img');
     controlUI.src = 'assets/icon/map_location_icon.svg';
-    // var controlUI = document.createElement('button');
-    // controlUI.style.backgroundImage = ' url(assets/icon/map_location_icon.svg)';
-    // controlUI.style.backgroundColor = '#fff';
-    // controlUI.style.minWidth = '46px';
-    // controlUI.style.minHeight = '46px';
-    // controlUI.style.backgroundSize ='cover';
-    // controlUI.style.border = '2px solid #fff';
-    // controlUI.style.borderRadius = '50%';
-    // controlUI.style.boxShadow = '0px 2px 4px rgba(0, 0, 0, 0.25)';
-    // controlUI.style.cursor = 'pointer';
-    // controlUI.style.marginBottom = '22px';
     controlUI.style.marginRight = '5vw';
     controlDiv.appendChild(controlUI);
 

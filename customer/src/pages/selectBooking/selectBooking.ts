@@ -36,7 +36,11 @@ export class SelectBookingPage {
   user: any;
   tablesOpened: Array<TableOpening>;
   loader: Loading;
-  bookingFilter: string = 'futuras';
+  readonly filters = {
+    futuras: 'futuras',
+    pasadas: 'pasadas'
+  };
+  bookingFilter: string = this.filters.futuras;
 
   constructor(public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform,
     public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
@@ -81,7 +85,7 @@ export class SelectBookingPage {
         let now = moment(time, 'YYYY-MM-DD HH:mm');
         this.filteredBookings = this.bookings.filter(booking => {
           let momentDate = moment(booking.bookingDate, 'YYYY-MM-DD HH:mm');
-          if (this.bookingFilter == 'pasadas')
+          if (this.bookingFilter == this.filters.pasadas)
             return now.diff(momentDate) > 0;
           else 
             return now.diff(momentDate) < 0;
@@ -114,7 +118,7 @@ export class SelectBookingPage {
           let bookDate = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm");
           let bookDateSubstracted = moment(this.bookings[i].bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
           let bookDateAdded = moment(this.bookings[i].bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");
-          if (this.bookings[i].bookingState == "aceptada" && (now.isAfter(bookDateAdded))) {
+          if (this.bookings[i].bookingState == Enums.bookingStatus.Aceptada && (now.isAfter(bookDateAdded))) {
             this.storeProvider.cancelBookingTransaction(bookDate, this.bookings[i].guestQuantity, this.bookings[i].store.id);
             this.addDebt(this.bookings[i], customer);
             this.bookingsProvider.caduceBooking(this.bookings[i].id);
@@ -122,7 +126,7 @@ export class SelectBookingPage {
           if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
             this.bookings[i].bookingDisabled = true;
           }
-          else if (this.bookings[i].bookingState == "aceptada") {
+          else if (this.bookings[i].bookingState == Enums.bookingStatus.Aceptada) {
             this.bookings[i].bookingDisabled = false;
           }
         }
@@ -233,11 +237,11 @@ export class SelectBookingPage {
       subs.unsubscribe();
       if (res.isEditing || !res.inProduction || res.isBlocked) {
         this.swalProvider.showInfo(
-          'El restaurante esta en mantenimiento, intente nuevamente en unos minutos', 
+          'El restaurante está en mantenimiento, intente nuevamente en unos minutos', 
           'error'
         );
       } else {
-        if (booking.bookingState == 'cancelada' || booking.bookingState == 'caducada') {
+        if (booking.bookingState == Enums.bookingStatus.Cancelada || booking.bookingState == Enums.bookingStatus.Caducada) {
           this.bookingsProvider.deleteBooking(booking.id);
         } else {
           this.generalProvider.getServerTime().then(time => {
@@ -259,7 +263,7 @@ export class SelectBookingPage {
             let btn2 = document.getElementById("btnBookingConfirm");
             btn2.addEventListener("click", () => {
               this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, booking.store.id).then(() => {
-                booking.bookingState = 'cancelada';
+                booking.bookingState = Enums.bookingStatus.Cancelada;
                 this.bookingsProvider.update(booking);
               });
               Swal.close();

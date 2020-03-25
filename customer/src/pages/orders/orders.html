@@ -19,10 +19,10 @@
 
 <ion-content>
   <ion-segment *ngIf="!isTable" [(ngModel)]="orderFilter" (ionChange)="filterOrders($event)" color="primary">
-    <ion-segment-button value="takeAway">
+    <ion-segment-button [value]="filters.takeAway">
       <ion-label>take away</ion-label>
     </ion-segment-button>
-    <ion-segment-button value="restaurant">
+    <ion-segment-button [value]="filters.restaurant">
       <ion-label text-wrap>restaurante</ion-label>
     </ion-segment-button>
   </ion-segment>
@@ -46,7 +46,7 @@
     <ion-list *ngIf="filteredOrders?.length !== 0" no-lines class="cards-container">
       <ion-card *ngFor="let order of filteredOrders">
         <ion-card-header 
-          *ngIf="orderFilter == 'takeAway' && order.status === orderStatus.Pendiente && !isTable"
+          *ngIf="orderFilter == filters.takeAway && order.status === orderStatus.Pendiente && !isTable"
           text-center
           color="white"
           class="background-primary"

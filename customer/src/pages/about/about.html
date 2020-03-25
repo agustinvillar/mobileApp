@@ -12,7 +12,6 @@
       [pager]="store.photos && store.photos.length > 1"
       >
       <ion-slide *ngFor="let photo of store.photos" [ngStyle]="{'background-image': 'url(' + photo + ')'}">
-        <!-- <img (click)="openPhotosModal()" src="{{ photo }}"> -->
         <ion-row class="slide-header">
           <ion-col><h1>{{ store.name}}</h1></ion-col>
           <ion-col class="unset-grow">
@@ -76,13 +75,6 @@
           </ion-col>
         </ion-row>
 
-        <!-- <ion-row>
-          <ion-col class="store-name">{{ store.name}}</ion-col>
-          <ion-col class="unset-grow">
-            <ion-icon name="ios-heart-outline" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
-            <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
-          </ion-col>
-        </ion-row> -->
         <div class="store-info">
           <!-- TITLE ROW -->
           <ion-row>
@@ -196,28 +188,12 @@
               </ion-col>
               <ion-col>En el entorno de ${{ store.costPerPerson }} por persona</ion-col>
             </ion-row>   
-            <ion-row *ngIf="store.payMethods && store.payMethods.length > 0">
-              <ion-col class="img-col">
-                <img src="assets/icon/dot_yellow_icon.svg">
-              </ion-col>
-              <ion-col>
-                Métodos de pago: <p><span>{{ store.payMethods.join(", ") }}</span></p>
-              </ion-col>
-            </ion-row>
             <ion-row *ngIf="store.hasActivePromotions">
               <ion-col class="img-col">
                 <img src="assets/icon/dot_yellow_icon.svg">
               </ion-col>
               <ion-col>
                 Descuentos: <p><span>{{ store.promotions.join(", ") }}</span></p>
-              </ion-col>
-            </ion-row>
-            <ion-row *ngIf="store.acceptedCards && store.acceptedCards.length > 0">
-              <ion-col class="img-col">
-                <img src="assets/icon/dot_yellow_icon.svg">
-              </ion-col>
-              <ion-col>
-                Tarjetas: <p><span>{{ store.acceptedCards.join(", ") }}</span></p>
               </ion-col>
             </ion-row>
             <ion-row *ngIf="store.moodInPlace">

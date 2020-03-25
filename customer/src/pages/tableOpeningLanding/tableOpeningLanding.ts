@@ -163,7 +163,7 @@ export class TableOpeningLandingPage {
             'volver', 
             'btncheckCartCancel',
             '¡Algunos de sus pedidos están siendo preparados aún!',
-            'Si continua se cancelarán y se les serán cobrados de todas formas',
+            'Si continuas los pedidos se cancelarán y seran facturados.',
             'warning'
           );
           let btn = document.getElementById("btncheckCartOk");

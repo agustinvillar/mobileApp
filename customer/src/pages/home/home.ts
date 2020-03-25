@@ -1047,7 +1047,7 @@ export class HomePage {
         if (table.isBusy && this.tableOpeningFamily == null) {
           this.hideLoader();
           this.swalProvider.showInfo(
-            'Mesa Abierta. Si quieres unirte a la misma, pidele a la persona que la abrió que comparta la mesa.', 
+            'Mesa Abierta. Si quieres unirte a la misma, pídele a la persona que la abrió que comparta la mesa.', 
             'warning'
           );
         } else {

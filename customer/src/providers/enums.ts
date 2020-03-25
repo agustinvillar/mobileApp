@@ -1,7 +1,12 @@
-export enum orderType{
+export enum orderType {
     TakeAway = "TakeAway",
     Reserva = "Reserva",
     Mesa = "Mesas"
+}
+
+export enum extraType {
+    TakeAway = "TakeAway",
+    Mesa = "Mesa"
 }
 
 export enum bookingStatus {
@@ -26,4 +31,9 @@ export enum cancelSource {
     restaurant = 'restaurante', 
     system = 'sistema', 
     pending = 'pendiente'
+}
+
+export enum PaymentType { 
+    TARJETA = 'TARJETA', 
+    EFECTIVO = 'EFECTIVO' 
 }

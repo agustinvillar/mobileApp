@@ -79,7 +79,6 @@ export class FilterByCategoryPage {
   }
 
   cancel() {
-    // this.resetFilters();
     this.viewCtrl.dismiss(this.categoriesSelected);
   }
 

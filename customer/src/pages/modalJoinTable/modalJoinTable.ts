@@ -26,6 +26,7 @@ export class ModalJoinTablePage {
   tableOpeningFamily: TableOpeningFamily;
   barcodeData: any;
   loading: Loading;
+  readonly MAX_DISTANCE_FROM_STORE: number = 4;
 
   constructor(
     public viewCtrl: ViewController, public modalCtrl: ModalController, public navCtrl: NavController, 
@@ -48,7 +49,7 @@ export class ModalJoinTablePage {
           if (table.isBusy && this.tableOpeningFamily == null) {
             this.hideLoader();
             this.swalProvider.showInfo(
-              'Mesa ya abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.',
+              'Mesa abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.',
               'warning'
             );
           } else {
@@ -68,7 +69,7 @@ export class ModalJoinTablePage {
 
   showOpenLoader() {
     this.loading = this.loadingCtrl.create({
-      content: 'Procesando codigo ...'
+      content: 'Procesando código ...'
     });
     this.loading.present();
   }
@@ -99,7 +100,7 @@ export class ModalJoinTablePage {
       inputs: [
         {
           name: 'Codigo',
-          placeholder: 'codigo'
+          placeholder: 'código'
         }
       ],
       buttons: [
@@ -141,7 +142,7 @@ export class ModalJoinTablePage {
           this.user.lat = resp.coords.latitude;
           this.user.long = resp.coords.longitude;
           store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
-          if (store.distanceFromUser <= 4) {
+          if (store.distanceFromUser <= this.MAX_DISTANCE_FROM_STORE) {
               let now = moment(time, 'YYYY-MM-DD HH:mm');
               let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
               let tableOpening = new TableOpening();
@@ -169,7 +170,7 @@ export class ModalJoinTablePage {
                   })
                 });
               });
-          } else if (store.distanceFromUser >= 4) {
+          } else {
             this.hideLoader();
             this.swalProvider.showInfo('Para abrir una mesa debe encontrarse dentro del restaurante.', 'error');
           }

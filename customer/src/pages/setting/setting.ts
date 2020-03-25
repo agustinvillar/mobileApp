@@ -159,7 +159,7 @@ export class SettingPage {
             this.loadingProvider.dismiss();
           }).catch(e => {
             this.swalProvider.showInfo(
-              'Ocurrió un error al borrar la tarjeta por favor, intentelo nuevamente.', 
+              'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.', 
               'error'
             );
             this.loadingProvider.dismiss();
@@ -180,10 +180,6 @@ export class SettingPage {
     alert.present();
   }
   addCard() {
-    const modal = this.modalCtrl.create(TokenizeCardPage, { type: Action.ADD_CARD });
-    modal.present();
-    modal.onDidDismiss(() => {
-      // this.init();
-    });
+    this.modalCtrl.create(TokenizeCardPage, { type: Action.ADD_CARD }).present();
   }
 }

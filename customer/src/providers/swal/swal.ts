@@ -171,8 +171,8 @@ export class SwalProvider {
       "<ion-col>reserva próxima</ion-col>"+
     "</ion-row>"+    
     "<div class='main-content main-content-wide'>"+
-      "<p>¿Desea abrir una mesa o confirmar la estadía?</p>" + 
-      "<p>Si no confirma 30 minutos pasada la hora de la reserva se le cobraran cargos extra</p>"+ 
+      "<p>¿deseas abrir una mesa o confirmar la estadía?</p>" + 
+      "<p>si no confirmas 30 minutos pasada la hora de la reserva se te cobrarán cargos extra</p>"+ 
     "</div>"+
     "<div class='footer'>"+
     "<ion-row>"+    
@@ -189,11 +189,11 @@ export class SwalProvider {
       "<ion-col><img src='assets/img/" + this.getTypeImg('warning') + "'></ion-col>"+
     "</ion-row>"+            
     "<ion-row class='swal-header'>"+
-      "<ion-col>se eliminaran sus pedidos</ion-col>"+
+      "<ion-col>se eliminarán sus pedidos</ion-col>"+
     "</ion-row>"+    
     "<div class='main-content main-content-wide'>"+
     "<ion-row>"+
-      "<ion-col>Si sale de esta pantalla sus pedidos serán eliminados</ion-col>" +
+      "<ion-col>si sales de esta pantalla tus pedidos serán eliminados</ion-col>" +
     "</ion-row>"+ 
     "</div>"+
     "<div class='footer'>"+
@@ -210,7 +210,7 @@ export class SwalProvider {
     if (debt) {
       debtMsg += "<ion-row>"+
         "<ion-col>" + 
-          "Estás a menos de una hora de la reserva, si cancelas se te asignará una multa de: $" + debt + 
+          "estás a menos de una hora de la reserva, si cancelas se te asignará una multa de: $" + debt + 
         "</ion-col>" +
       "</ion-row>";
     }
@@ -240,10 +240,10 @@ export class SwalProvider {
     "</ion-row>"+      
     "<div class='main-content main-content-wide'>"+
       "<p>" + 
-          "Al confirmar estadia, todos los pedidos que realices en el restaurante se haran por fuera de Menoo." + 
-          "Si confirmas estadia y no te presentas el restaurant podria incluir costos por no presencia" + 
+          "Al confirmar estadía, todos los pedidos que realices en el restaurante se harán por fuera de Menoo." + 
+          "Si confirmas estadía y no te presentas el restaurante podría incluir costos por no presencia" + 
       "</p>" + 
-      "<p>Si quieres seguir utilizando Menoo por favor selecciona Abrir Mesa en el apartado anterior.</p>" +         
+      "<p>Si quieres seguir utilizando Menoo, por favor selecciona 'Abrir Mesa' en el apartado anterior.</p>" +         
     "</div>"+
     "<div class='footer'>"+
     "<ion-row>"+    
@@ -297,8 +297,8 @@ export class SwalProvider {
     "<div class='main-content main-content-wide'>"+
     "<ion-row>"+
       "<ion-col>" + 
-        "Para poder usar la aplicación debe de dar permisos de ubicación, actívelos en opciones de la aplicación." + 
-        "Esto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc." + 
+        "Para poder usar la aplicación debes dar permisos de ubicación, actívalos en opciones de la aplicación." + 
+        "Ésto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc." + 
       "</ion-col>" +
     "</ion-row>"+ 
     "</div>"+
