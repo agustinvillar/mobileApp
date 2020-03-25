@@ -147,6 +147,9 @@ export class CheckoutTAPage {
       this.loading.dismiss();
       return;
     }
+    this.generalProvider.getServerTime().then(time => {
+      let checkTime = this.checkTime(time);
+      if (checkTime.result) {
         let takeAwayOpening = new TakeAwayOpening();
         takeAwayOpening.userId = this.userId;
         takeAwayOpening.storeId = this.store.id;
@@ -178,7 +181,26 @@ export class CheckoutTAPage {
             bookingRef: this.bookingRef,
           });
         }
+      } else {
+        Swal({
+          title: 'Horario no permitido',
+          type: 'error',
+          html: checkTime.message,
+          showCloseButton: true,
+          focusConfirm: false,
+          confirmButtonText: 'OK',
+          confirmButtonColor: '#f14c13',
+        });
+      }
       this.loading.dismiss();
+    });
+  }
+
+  checkTime(time) {
+    if (this.isBooking){
+      return {result:true, message:""};
+    }
+    return this.commonCodeProvider.checkTaTime(time, this.store, this.orderHour);
   }
 
   seleccioneExtras() {    
