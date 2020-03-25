@@ -1,34 +1,39 @@
-<!--
-  Generated template for the AdministratebookPage page.
-
-  See http://ionicframework.com/docs/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-
-  <ion-navbar color="primary">
-    <ion-title>Abrir Mesa</ion-title>
+<ion-header no-border>
+  <ion-navbar color="white">
+    <ion-title>unirte a una mesa</ion-title>   
   </ion-navbar>
-
 </ion-header>
 
 
 <ion-content>
-  <div style="text-align: center !important; margin-top: 30%;">
-    <p>Escanee el Codigo QR de la Mesa</p>
-    <br>
-    <br>
-    <button ion-button style="width: 50%;" (click)="scanQR()">ESCANEAR QR</button>
-  </div>
-  <div style="text-align: center !important; margin-top: 20%;">
-    <p>O Seleccione una Mesa Manualmente</p>
-    <ion-item>
-      <ion-label>Seleccione Mesa</ion-label>
-      <ion-select [(ngModel)]="currentTable" multiple="false" (click)="updateTables()">
-        <ion-option title="Mesas Libres" *ngFor="let table of freeTables" [value]="table">Mesa Nro {{ table.numberId }} - {{ table.capacity }} persona/s</ion-option>
-      </ion-select>
-    </ion-item>
-    <button ion-button style="width: 60%; margin-top: 10%;"
-    (click)="checkCart(store, table)">ABRIR MESA</button>
-  </div>
+  <ion-grid>
+    <ion-row class="img-row">
+      <ion-col>
+        <img src="assets/img/join_table_img.svg">
+      </ion-col>
+    </ion-row>
+
+    <ion-row class="text-row">
+      <ion-col>
+        <p>Para compartir mesa con tus amigos y disfrutar de todas las ventajas de Menoo, 
+        como hacer tu pedido online o pagar a través de la app</p>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+  
+  <ion-row class="footer-fixed" text-center>
+    <ion-select 
+      [(ngModel)]="currentTable" 
+      (ionChange)="tableSelected()" 
+      okText="confirmar" cancelText="volver" 
+      multiple="false" 
+      hidden #tableInput
+    >
+      <ion-option title="Mesas Libres" *ngFor="let table of freeTables" [value]="table">Mesa Nro {{ table.numberId }} - {{ table.capacity }} persona/s</ion-option>
+    </ion-select>
+
+    <ion-col class="link">¿cómo abrir una mesa?</ion-col>
+    <button ion-button outline block color="primary" (click)="openSelect()">seleccionar la mesa</button>
+    <button ion-button block color="primary" (click)="scanQR()">escanea el QR</button>
+  </ion-row>
 </ion-content>

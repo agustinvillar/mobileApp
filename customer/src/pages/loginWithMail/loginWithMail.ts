@@ -1,13 +1,13 @@
 import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, AlertController, MenuController, ModalController } from 'ionic-angular';
+import { NavController, MenuController } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
 import { LoginPage } from "../login/login";
 import { RegisterPage } from "../register/register";
-import Swal from 'sweetalert2'
 import { SettingsProvider } from '../../providers/settings/settings';
-import { ModalforgotpasswordPage } from '../modalforgotpassword/modalforgotpassword';
+import { forgotPasswordPage } from '../forgotPassword/forgotPassword';
+import { SwalProvider } from '../../providers/swal/swal';
 
 /*
  Generated class for the LoginPage page.
@@ -24,9 +24,9 @@ export class LoginWithMailPage {
   password: any;
   loginForm : FormGroup;
 
-  constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
+  constructor(public nav: NavController, public userProvider: UserProvider,
               public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder : FormBuilder,
-              public settingsProvider: SettingsProvider, public modalCtrl: ModalController) {
+              public settingsProvider: SettingsProvider, private swalProvider: SwalProvider) {
                 this.menuCtrl.swipeEnable(false);
                 let emailRexExp : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
                 this.loginForm = formBuilder.group({
@@ -48,7 +48,7 @@ export class LoginWithMailPage {
     this.nav.push(RegisterPage);
   }
   forgotPassword(){
-    this.nav.push(ModalforgotpasswordPage);
+    this.nav.push(forgotPasswordPage);
   }
   validateForm(){
     let controls = this.loginForm.controls;
@@ -56,7 +56,7 @@ export class LoginWithMailPage {
       this.email = controls.email.value;
       this.password = controls.password.value;
     }else if(!controls.email.valid){
-      throw "El email no es válido";
+      throw "El correo electrónico no es válido";
     }else if(!controls.password.valid){
       throw "Ingrese su contraseña";
     }
@@ -66,11 +66,7 @@ export class LoginWithMailPage {
     try {
       this.validateForm();
     } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
-      });
-      return alert.present();
+      this.swalProvider.showInfo(error, 'error');
     }
     if(this.settingsProvider.getServerStatus()){
       this.loadingProvider.present('Ingresando...');
@@ -78,30 +74,18 @@ export class LoginWithMailPage {
         this.loadingProvider.dismiss();
       }, error => {
         this.loadingProvider.dismiss();
-        let alert = this.alertCtrl.create({
-          message: "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.",
-          buttons: ['OK']
-        });
-        alert.present();
+        this.swalProvider.showInfo(
+          "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.", 
+          'error'
+        );
       });
     }else{
       this.databaseError();
     }
   }
 
-  databaseError(){
-    Swal({
-      type: 'info',
-      title: 'Problema con Base de Datos',
-      html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn3 = document.getElementById("btnGiveOptionsAccept");
-    btn3.addEventListener("click", (e: Event) => {
-      Swal.close();
-    });
+  databaseError(){    
+    this.swalProvider.showInfo('Error al conectarse con la base de datos. Intente mas tarde.', 'error');
   }
 
   // go to login page

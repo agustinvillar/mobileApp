@@ -1,80 +1,94 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-
-  <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>{{ item.name }}</ion-title>
+<ion-header no-border>
+  <ion-navbar hideBackButton>
+    <ion-title *ngIf="item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg'">{{ item.name }}</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="goBack()">
+        <img src="assets/icon/close_icon.svg"/>
+      </button>
+    </ion-buttons>
   </ion-navbar>
-
 </ion-header>
 
-<ion-content>
-
-  <!-- Item cover -->
-  <div class="cover pull-center light-bg">
-    <div id="over" color="light" style="position:block; width:100%; height:100%; background-color: 'light'">
-      <img *ngIf="item.thumbnail != 'assets/img/default-thumbnail.jpg'" class="full-image" src="{{ item.thumbnail }}"
-        alt="" />
-      <img *ngIf="item.thumbnail == 'assets/img/default-thumbnail.jpg'" class="full-image center"
-        src="{{ categoryPicture }}" alt="" />
-      <div class="overlay">
-        <div class="pull-left" ion-text color="light">
-          {{ item.description }}
-        </div>
-
-        <span class="pull-right price" ion-text color="light">
-          ${{ item.price }}
-        </span>
-      </div>
-    </div>
-
-
-
-  </div>
-
-  <!-- Buttons -->
-  <ion-grid no-padding>
-    <ion-row class="item-button-group" no-padding>
+<ion-content>  
+  <ion-grid>
+    <ion-row *ngIf="item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg'" class="img-row">
       <ion-col no-padding>
-        <button ion-button block outline (click)="addCart()">
-          <ion-icon class="text-2x" name="ios-cart-outline"></ion-icon>&nbsp;&nbsp;
-          <span class="text-sm">AGREGAR AL PEDIDO</span>
-        </button>
+        <img src="{{ item.thumbnail }}">
       </ion-col>
     </ion-row>
+    
+    <ion-row *ngIf="!(item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg')" text-center>
+      <ion-col><h2>{{ item.name }}</h2></ion-col>
+    </ion-row>
+
+    <div class="selections-container">
+      <ion-row>
+        <ion-col><h3>Cantidad:</h3></ion-col>
+      </ion-row>
+      <ion-row class="quantity-container" text-center>
+        <ion-col>
+          <img (click)="substractQuantity()" src="assets/icon/substract_icon.svg">
+          <span>{{ quantity }}</span>
+          <img (click)="addQuantity()" src="assets/icon/add_icon.svg">
+        </ion-col>
+      </ion-row>
+
+      <div *ngIf="item.options && item.options.length > 0" margin-bottom>
+        <ion-row>
+          <ion-col><h3>Extras:</h3></ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-item *ngFor="let option of item.options, let i = index">
+            <ion-label class="options-text">
+              <ion-row>
+                <ion-col><h3>{{ option.title }}</h3></ion-col>
+              </ion-row>
+
+              <div *ngFor="let opt of option.options">
+                <ion-row *ngIf="item.options[i].selectMultiple" class="option-row">               
+                  <ion-col>{{ opt.name }}</ion-col>
+                  <ion-col *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</ion-col>
+                  <ion-col class="unset-grow">
+                    <ion-checkbox                       
+                      [(ngModel)]="opt.checked"
+                      (click)="multiSelectOptions(i, opt)"
+                      color="white" 
+                      item-right>
+                    </ion-checkbox>
+                  </ion-col>
+                </ion-row>  
+
+                <ion-row *ngIf="!item.options[i].selectMultiple" 
+                  [(ngModel)]="selectedOptions[i]" 
+                  radio-group 
+                  class="option-row"
+                >
+                  <ion-col>{{ opt.name }}</ion-col>
+                  <ion-col *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</ion-col>
+                  <ion-col class="unset-grow">
+                    <ion-radio [value]="{ name:opt.name, price:opt.price }"></ion-radio>
+                  </ion-col>
+                </ion-row>   
+              </div>
+            </ion-label>
+          </ion-item>                              
+        </ion-row>
+      </div>
+
+      <ion-row>
+        <ion-col><h3>Comentarios:</h3></ion-col>
+      </ion-row>
+      <ion-row class="comments-container" text-center margin-bottom>
+        <ion-col>
+          <ion-textarea></ion-textarea>
+        </ion-col>
+      </ion-row>      
+    </div>
   </ion-grid>
 
-  <ion-list *ngIf="item.options && item.options.length > 0" class="list-full-border" no-margin>
-    <ion-item-divider>Opciones</ion-item-divider>
-    <ion-item *ngFor="let option of item.options, let i = index">
-      <ion-label lass="pull-left">{{option.title}}</ion-label>
-      <ion-select [(ngModel)]="slectedOptions[i]" *ngIf="!item.options[i].selectMultiple" class="pull-right text-1xPrimary" multiple="false" okText="Ok"
-        cancelText="Cancelar" (ionChange)='selectItems(i)'>
-        <ion-option *ngIf="item.options[i].optionalSelect" [value]="{name:ninguno, price:0}" selected-text="(ninguno)">
-          <span> (ninguno) </span>
-        </ion-option>
-        <ion-option *ngFor="let opt of option.options" [value]="{name:opt.name, price:opt.price}"
-          selected-text="opt.name">
-          <span *ngIf="opt.price == 0 "> {{opt.name}}</span>
-          <span *ngIf="opt.price != 0 "> {{opt.name}}: ${{opt.price}}</span>
-        </ion-option>
-      </ion-select>
-      <ion-select [(ngModel)]="slectedOptions[i]" *ngIf="item.options[i].selectMultiple" class="pull-right text-1xPrimary" multiple="true" okText="Ok"
-        cancelText="Cancelar" (ionChange)='selectItems(i)'>
-        <ion-option *ngFor="let opt of option.options" [value]="{name:opt.name, price:opt.price}"
-          selected-text="opt.name">
-          <span *ngIf="opt.price == 0 "> {{opt.name}}</span>
-          <span *ngIf="opt.price != 0 "> {{opt.name}}: ${{opt.price}}</span>
-        </ion-option>
-      </ion-select>
-    </ion-item>
-  </ion-list>
-
+  <ion-row class="footer-fixed add-button-container">
+    <ion-col>
+      <button (click)="addCart()" ion-button color="primary">añadir plato</button>
+    </ion-col>
+  </ion-row>
 </ion-content>

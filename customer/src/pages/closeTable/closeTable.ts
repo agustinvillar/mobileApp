@@ -3,8 +3,8 @@ import { NavController, NavParams, MenuController } from 'ionic-angular';
 import { User } from "../../models/user";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
-import Swal from 'sweetalert2'
 import { LandingPage } from '../landing/landing';
+import { SwalProvider } from '../../providers/swal/swal';
 
 
 @Component({
@@ -23,10 +23,13 @@ export class CloseTablePage {
   consumption: boolean;
   paymentIsCredit: boolean = true;
 
-  constructor(public nav: NavController, public navParasm: NavParams, public menuCtrl: MenuController) {
-    this.tableOpening = this.navParasm.get('tableOpening');
-    this.store = this.navParasm.get('store');
-    this.consumption = this.navParasm.get('consumption');
+  constructor(
+    public nav: NavController, public navParams: NavParams, public menuCtrl: MenuController, 
+    private swalProvider: SwalProvider
+  ) {
+    this.tableOpening = this.navParams.get('tableOpening');
+    this.store = this.navParams.get('store');
+    this.consumption = this.navParams.get('consumption');
     if (this.consumption && this.tableOpening.payMethod === 'efectivo'){
       this.paymentIsCredit = false;
     }
@@ -40,12 +43,7 @@ export class CloseTablePage {
   }
 
   backToStart(){
-    Swal({
-      type: 'success',
-      title: 'Gracias por usar Menoo!',
-      showConfirmButton: false,
-      timer: 1200
-    });
+    this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, false);
     this.nav.setRoot(LandingPage);
   }
 }

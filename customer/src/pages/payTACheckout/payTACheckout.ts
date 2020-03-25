@@ -1,7 +1,7 @@
 import { TokenizeCardPage } from './../tokenizeCard/tokenizeCard';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
-import { NavController, AlertController, NavParams, ModalController } from 'ionic-angular';
+import { NavController, NavParams, ModalController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
@@ -13,7 +13,6 @@ import { PaymentProvider } from "../../providers/payment/payment";
 import { CartProvider } from "../../providers/cart/cart";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { OfferPage } from "../offer/offer";
-import Swal from 'sweetalert2'
 import { BookingProvider } from '../../providers/booking/booking';
 import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../providers/enums';
@@ -21,8 +20,10 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { PayPage } from '../pay/pay';
 import { LogProvider } from '../../providers/log/log';
-import swal from 'sweetalert2';
 import { ErrorLog } from '../../models/ErrorLog';
+import moment from 'moment';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { SwalProvider } from '../../providers/swal/swal';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -38,36 +39,43 @@ export class PayTACheckoutPage {
   takeAway: boolean;
   takeAwayOpening: TakeAwayOpening;
   totalToPay = 0;
-  hideDetail: boolean;
-  payMethod: 'TARJETA';
+  hideDetail: boolean = true;
+  payMethod: Enums.PaymentType = Enums.PaymentType.TARJETA;
   tableOpening: TableOpening;
   orderType: string = Enums.orderType.TakeAway;
   promotionalCode: any;
   discountAmmount: number = 0;
   isBooking: boolean;
-  booking: any;
   bookingDate: string;
   hourTakeAway: string;
   bookingRef : any;
   guestComment : any;
   cards: any;
 
-  constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-    public userProvider: UserProvider, public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
-    public modalCtrl: ModalController, public orderProvider: OrderProvider, 
-    public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider,
+  orderHour: string;
+  openTime: any;
+  closesTime: any;
+  minTime: any;  
+  maxTime: any;
+  minTimeStore: any;
+  maxTimeStore: any;
+  minTimeStore2: any;
+  maxTimeStore2: any;
+  midnight: any;
+  errorText: string;
+
+  constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider, 
+    public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
+    public modalCtrl: ModalController, public orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
+    public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     private loadingProvider: LoadingProvider, public logProvider: LogProvider) {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
     this.guestComment = this.navParams.get('guestComment');
-    this.bookingDate = this.navParams.get('orderDate');
     this.tableOpening = navParams.get('tableOpening');
     this.user = userProvider.getCurrentUser();
-    enum orderType {
-
-    }
     this.calculateTotalToPay();
     this.isBooking = this.navParams.get('isBooking');
     this.bookingRef = this.navParams.get('bookingRef');
@@ -78,20 +86,21 @@ export class PayTACheckoutPage {
     } else {
       this.takeAwayOpening.extras = [];
     }
-    this.payMethod = 'TARJETA';
+    this.payMethod = Enums.PaymentType.TARJETA;
 
     this.paymentProvider.getCards().then(cards => {
-      this.cards = cards;
+      this.cards= cards;
       if (this.cards && this.cards.length == 0) {
-        swal({
-          showConfirmButton: true,
-          title: 'Recuerde!',
-          html: 'Para continuar con el pago debe agregar tarjetas.',
-          type: 'warning'
-        });
+        this.swalProvider.showInfo('Para continuar con el pago debe agregar tarjetas', 'warning');       
       }
     });
 
+    if (this.isBooking) {
+      this.bookingProvider.getBooking(this.bookingRef).then(booking => {
+        this.orderHour= booking.bookingHour;
+        this.bookingDate= moment(booking.bookingDate, "YYYY-MM-DD HH:mm").toString();
+      });
+    }
   }
 
   calculateTotalToPay() {
@@ -122,7 +131,7 @@ export class PayTACheckoutPage {
       if (data !== undefined && data.Payment === true) {
         this.completeTakeAway(data.PaymentId);
       } else {
-        Swal("Ups!", "No se ha podido realizar el pago", "error");
+        this.swalProvider.showInfo('Ups! No se ha podido realizar el pago', 'error');
       }
     });
   }
@@ -194,13 +203,7 @@ export class PayTACheckoutPage {
           //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
           this.loadingProvider.dismiss();
           this.nav.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
-          Swal({
-            type: 'success',
-            title: 'Tu pago ha sido confirmado.',
-            showConfirmButton: false,
-            timer: 900,
-            allowOutsideClick: false
-          });
+          this.swalProvider.showInfo('Tu pago ha sido confirmado', 'success', 900);
         });
     }).catch(e => {
       const error: ErrorLog = {
@@ -218,49 +221,47 @@ export class PayTACheckoutPage {
   }
 
   buy() {
-
     if (this.cards && this.cards.length == 0) {
-      // show alert
-      let alert = this.alertController.create({
-        title: 'Atención',
-        subTitle: 'No tiene tarjetas para pagar',
-        buttons: ['OK']
-      });
-      alert.present();
-      return false;
-    }
+      return this.swalProvider.showInfo('No tiene tarjetas para pagar', 'error');      
+    }    
 
     if (this.payMethod == undefined || this.payMethod.length == 0) {
-      // show alert
-      let alert = this.alertController.create({
-        title: 'Atención',
-        subTitle: 'Seleccione método de pago por favor',
-        buttons: ['OK']
-      });
-      alert.present();
-      return false;
+      return this.swalProvider.showInfo('Seleccione método de pago por favor', 'error');      
     }
 
-    if (this.promotionalCode != undefined) {
-      this.takeAwayOpening.discountAmmount = this.discountAmmount;
+    this.generalProvider.getServerTime().then(time => {
+      if (this.isBooking || (this.orderHour && !this.checkTime(time)) ) {         
+        this.takeAwayOpening.takeAwayHour = this.orderHour;
+  
+        if (this.promotionalCode != undefined) {
+          this.takeAwayOpening.discountAmmount = this.discountAmmount;
+    
+          this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
+          this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
+          this.takeAwayOpening.offerCupon = this.promotionalCode;
+    
+        } else {
+          this.takeAwayOpening.discountAmmount = 0;
+          this.takeAwayOpening.subTotal = this.totalToPay;
+          this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
+        }
+    
+        this.takeAwayOpening.payMethod = this.payMethod;
+        this.takeAwayOpening.storeLogoImage = this.store.logoImage;
+    
+        if (this.payMethod == Enums.PaymentType.TARJETA) {
+          this.payWithCard();
+        }
+      } else {
+        this.swalProvider.showInfo(
+          'Horario inválido o menor al actual! El horario debe ser ' + this.store.takeAwayMargin 
+            + ' minutos después de la hora actual o ' + this.store.takeAwayBeforeClose 
+            + ' minutos antes del cierre del restaurante'
+          , 'error'
+        );
+      }
+    });
 
-      this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
-      this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
-      this.takeAwayOpening.offerCupon = this.promotionalCode;
-
-    }
-    else {
-      this.takeAwayOpening.discountAmmount = 0;
-      this.takeAwayOpening.subTotal = this.totalToPay;
-      this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
-    }
-
-    this.takeAwayOpening.payMethod = this.payMethod;
-    this.takeAwayOpening.storeLogoImage = this.store.logoImage;
-
-    if (this.payMethod == 'TARJETA') {
-      this.payWithCard();
-    }
   }
 
   backToStart() {
@@ -309,5 +310,137 @@ export class PayTACheckoutPage {
     modal.onDidDismiss(() => {
       this.paymentProvider.getCards().then(cards => this.cards = cards);
     });
+  }
+
+  checkTime(time) {
+    let today = moment(moment.now());
+    let todayday = this.commonCodeProvider.getDayOfWeek(today.day())
+    this.minTime = moment(time, "YYYY-MM-DD HH:mm");
+    this.minTimeStore = moment(this.store.daysSchedule[todayday].firstOpen, 'HH:mm');
+    if (this.isBooking){
+      return true;
+    }
+    let retorno;
+    if(this.store.daysSchedule[todayday].open24Hours){
+      let now = moment(moment(), 'YYYY-MM-DD HH:mm');
+      var rightNow = moment(time, 'YYYY-MM-DD HH:mm');
+      if(this.store.takeAwayMargin){
+        var orderHourMoment = moment(rightNow.format('YYYY-MM-DD') + ' ' + this.orderHour);
+        if (orderHourMoment.isBefore(now)) {
+          retorno = false;
+        } else {
+          this.minTime.add(this.store.takeAwayMargin, 'minute');
+          if(this.store.takeAwayBeforeClose){
+          this.maxTime.subtract(this.store.takeAwayBeforeClose, 'minute')
+          }
+          if(orderHourMoment.isBefore(this.minTime)){
+            retorno = false
+          }
+          else{
+            retorno = true;
+          }
+        }
+      }
+      else {
+        if (orderHourMoment.isBefore(now)) {
+          retorno = false;
+        } else {
+          this.minTime.add(this.settingsProvider.getDefaultTAMaring(), "minute");
+          if(this.store.takeAwayBeforeClose){
+            this.maxTime.subtract(this.store.takeAwayBeforeClose, 'minute');
+          }
+          if (orderHourMoment.isBefore(this.minTime)) {
+            retorno = false;
+          } else {
+            retorno = true;
+          }
+        }
+      }
+    }
+    else {
+      if(this.store.daysSchedule[todayday]){
+        if(this.store.takeAwayMargin){
+          this.minTimeStore = moment(this.store.daysSchedule[todayday].firstOpen, 'HH:mm').add(this.store.takeAwayMargin, 'minute');
+        }
+        else{
+          this.minTimeStore = moment(this.store.daysSchedule[todayday].firstOpen, 'HH:mm');
+        }
+        if(this.store.takeAwayBeforeClose){
+          this.maxTimeStore = moment(this.store.daysSchedule[todayday].firstCloses, 'HH:mm').subtract(this.store.takeAwayBeforeClose, 'minute');
+        }
+        else{
+          this.maxTimeStore = moment(this.store.daysSchedule[todayday].firstCloses, 'HH:mm');
+        }
+        retorno = this.checkIfTimeCorrect(this.store.daysSchedule[todayday].firstOpen, this.store.daysSchedule[todayday].firstCloses, time);
+        this.errorText = "El horario para Take Away debe ser entre: " + this.minTimeStore.format("HH:mm") + " y " + this.maxTimeStore.format("HH:mm");
+        if(this.store.daysSchedule[todayday].secondShift){
+          if(this.store.takeAwayMargin){
+            this.minTimeStore2 = moment(this.store.daysSchedule[todayday].secondOpen, 'HH:mm').add(this.store.takeAwayMargin, 'minute');
+          }
+          else{
+            this.minTimeStore2 = moment(this.store.daysSchedule[todayday].secondOpen, 'HH:mm');
+          }
+          if(this.store.takeAwayBeforeClose){
+            this.maxTimeStore2 = moment(this.store.daysSchedule[todayday].secondCloses, 'HH:mm').subtract(this.store.takeAwayBeforeClose, 'minute');
+          }
+          else{
+            this.maxTimeStore2 = moment(this.store.daysSchedule[todayday].secondCloses, 'HH:mm');
+          }
+          this.errorText += " o entre " + this.minTimeStore2.format("HH:mm") + " y " + this.maxTimeStore2.format("HH:mm");
+        }
+        if(this.store.daysSchedule[todayday].secondShift){
+          retorno = retorno || this.checkIfTimeCorrect(this.store.daysSchedule[todayday].secondOpen, this.store.daysSchedule[todayday].secondCloses,time);
+        }
+      }
+    }
+    return retorno;
+  }
+
+  checkIfTimeCorrect(open, closes, time) {
+    let now = moment(moment(), 'YYYY-MM-DD HH:mm');
+    let nowFormat = now.format('YYYY-MM-DD');
+      let today = moment(moment.now());
+      let todayday = this.commonCodeProvider.getDayOfWeek(today.day())
+      var rightNow = moment(time, 'YYYY-MM-DD HH:mm');
+      rightNow = moment(rightNow, "DD HH:mm");
+      this.midnight = moment("24:00:00", "hh:mm:ss").format();
+      this.midnight = moment(this.midnight).subtract(30, 'minute');
+      this.openTime = moment(nowFormat + "" + open , 'YYYY-MM-DD HH:mm');
+      this.closesTime = moment(nowFormat + "" + closes, 'YYYY-MM-DD HH:mm');
+      if (this.closesTime < this.openTime) {
+        this.closesTime = moment(this.store.daysSchedule[todayday].firstCloses, "HH:mm").add(1, 'day');
+      }
+      var closesTonight = moment(this.midnight).diff(this.closesTime, 'minutes', true);
+      var orderHourMoment = moment(rightNow.format('YYYY-MM-DD') + ' ' + this.orderHour);
+      if(orderHourMoment.isBefore(now)){
+        return false;
+      }
+      var beforeClose = this.closesTime.diff(rightNow, 'minutes', true);
+      var afterOpen = rightNow.diff(this.openTime, 'minutes', true);
+      if (beforeClose <= 0) {
+        return false;
+      }
+      if (afterOpen > 0) {
+        this.minTime = rightNow;
+      } else {
+        this.minTime = this.openTime;
+      }
+      if (this.store.takeAwayMargin) {
+        this.minTime.add(this.store.takeAwayMargin, 'minute');
+      } else {
+        this.minTime.add(this.settingsProvider.getDefaultTAMaring(), 'minute');
+      }
+      this.maxTime = this.closesTime.subtract(30, 'minute');
+      var canIorderBeforeClose = this.maxTime.diff(this.minTime, 'minutes', true);
+      //si cierra denoche pero ya paso la hora.... no permitir
+      if (closesTonight > 0 && canIorderBeforeClose < 0) {
+        return -1;
+        //si no cierra esta noche setear 23:30
+      } else if (closesTonight <= 0) {
+        this.maxTime = this.midnight;
+      }
+      var result1 = this.maxTime.diff(orderHourMoment, 'minutes', true);
+      var result2 = orderHourMoment.diff(this.minTime, 'minutes', true);
+      return (result1 > 0 && result2 > -1);
   }
 }

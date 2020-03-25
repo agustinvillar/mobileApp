@@ -1,0 +1,14 @@
+page-filterByCategory {  
+  .categories-container {
+    margin: 0;
+
+    ion-col {
+      padding: 0.8rem;
+      .category-button {
+        .category-title {
+          font-size: 1.6rem;
+        }
+      }
+    }
+  }
+}
