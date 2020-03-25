@@ -40,7 +40,7 @@ export class OrdersPage {
           if (a.orderDate < b.orderDate) { return -1 }
           return 0;
         });
-
+        this.initializeCountItems();
       });
     } else {
       this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
@@ -49,10 +49,11 @@ export class OrdersPage {
           if (a.orderDate < b.orderDate) { return -1 }
           return 0;
         });
+        this.initializeCountItems();
       });
     }
     menuCtrl.enable(false);
-    this.initializeCountItems();
+
   }
 
   ionViewWillEnter() {
@@ -101,18 +102,14 @@ export class OrdersPage {
   }
 
   initializeCountItems() {
-    var aux = this.navParams.get('tableOpening');
-    if (aux) {
-      var orders = aux.orders;
-      if (orders) {
-        orders.forEach(order => {
-          if (order.items) {
-            order.items.forEach(item => {
-              this.countItems += item.quantity;
-            });
-          }
-        });
-      }
+    if (this.orders) {
+      this.orders.forEach(order => {
+        if (order.items) {
+          order.items.forEach(item => {
+            this.countItems += item.quantity;
+          });
+        }
+      });
     }
   }
 }
