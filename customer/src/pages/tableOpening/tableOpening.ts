@@ -114,13 +114,10 @@ export class TableOpeningPage {
   }
   
   ionViewDidLoad(){
-    let plat = this.platform;
-    let select = this.select
-    let nav = this.nav;
     let selectTable = document.getElementById('selectTable') as HTMLSelectElement;
-    selectTable.addEventListener('click', function(){
-      plat.registerBackButtonAction(()=>{
-        select.close()
+    selectTable.addEventListener('click', (ev)=>{
+      this.platform.registerBackButtonAction(() =>{
+        this.select.close();
       });
     });
   }
