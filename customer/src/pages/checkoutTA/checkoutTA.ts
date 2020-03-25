@@ -147,8 +147,6 @@ export class CheckoutTAPage {
       this.loading.dismiss();
       return;
     }
-    this.generalProvider.getServerTime().then(time => {
-      if (this.checkTime(time)) {
         let takeAwayOpening = new TakeAwayOpening();
         takeAwayOpening.userId = this.userId;
         takeAwayOpening.storeId = this.store.id;
@@ -180,120 +178,7 @@ export class CheckoutTAPage {
             bookingRef: this.bookingRef,
           });
         }
-      } else {
-        if(this.store.takeAwayBeforeClose){
-          Swal({
-            title: 'Horario no permitido',
-            type: 'error',
-            html: 'Horario inválido o menor al actual! El horario debe ser ' + this.store.takeAwayMargin + ' minutos después de la hora actual o ' + this.store.takeAwayBeforeClose + ' minutos antes del cierre del restaurante',
-            showCloseButton: true,
-            focusConfirm: false,
-            confirmButtonText: 'OK',
-            confirmButtonColor: '#f14c13',
-          });
-        }
-        else{
-          Swal({
-            title: 'Horario no permitido',
-            type: 'error',
-            html: 'Horario inválido o menor al actual! El horario debe ser ' + this.store.takeAwayMargin + ' minutos después de la hora actual.',
-            showCloseButton: true,
-            focusConfirm: false,
-            confirmButtonText: 'OK',
-            confirmButtonColor: '#f14c13',
-          });
-        }
-      }
       this.loading.dismiss();
-    });
-  }
-
-  checkTime(time) {
-    let today = moment(moment.now());
-    let todayday = this.commonCodeProvider.getDayOfWeek(today.day())
-    this.minTime = moment(time, "YYYY-MM-DD HH:mm");
-    let todayinDays = moment(moment.now(), 'YYYY-MM-DD HH:mm')
-    this.minTimeStore = moment(this.store.daysSchedule[todayday].firstOpen, 'HH:mm');
-    this.midnight = moment("24:00:00", "hh:mm:ss").format();
-    this.midnight = moment(this.midnight).subtract(30, 'minute');
-    if (this.isBooking){
-      return true;
-    }
-    let retorno;
-    if(this.store.daysSchedule[todayday].open24Hours){
-      this.maxTime = this.midnight;
-      let now = moment(moment(), 'YYYY-MM-DD HH:mm');
-      var rightNow = moment(time, 'YYYY-MM-DD HH:mm');
-      if(this.store.takeAwayMargin){
-        var orderHourMoment = moment(rightNow.format('YYYY-MM-DD') + ' ' + this.orderHour);
-        if (orderHourMoment.isBefore(now)) {
-          retorno = false;
-        } else {
-          this.minTime.add(this.store.takeAwayMargin, 'minute');
-          if(this.store.takeAwayBeforeClose){
-          this.maxTime.subtract(this.store.takeAwayBeforeClose, 'minute')
-          }
-          if(orderHourMoment.isBefore(this.minTime)){
-            retorno = false
-          }
-          else{
-            retorno = true;
-          }
-        }
-      }
-      else {
-        if (orderHourMoment.isBefore(now)) {
-          retorno = false;
-        } else {
-          this.minTime.add(this.settingProvider.getDefaultTAMaring(), "minute");
-          if(this.store.takeAwayBeforeClose){
-            this.maxTime.subtract(this.store.takeAwayBeforeClose, 'minute');
-          }
-          if (orderHourMoment.isBefore(this.minTime)) {
-            retorno = false;
-          } else {
-            retorno = true;
-          }
-        }
-      }
-    }
-    else {
-      if(this.store.daysSchedule[todayday]){
-        if(this.store.takeAwayMargin){
-          this.minTimeStore = moment(this.store.daysSchedule[todayday].firstOpen, 'HH:mm').add(this.store.takeAwayMargin, 'minute');
-        }
-        else{
-          this.minTimeStore = moment(this.store.daysSchedule[todayday].firstOpen, 'HH:mm');
-        }
-        if(this.store.takeAwayBeforeClose){
-          this.maxTimeStore = moment(this.store.daysSchedule[todayday].firstCloses, 'HH:mm').subtract(this.store.takeAwayBeforeClose, 'minute');
-        }
-        else{
-          this.maxTimeStore = moment(this.store.daysSchedule[todayday].firstCloses, 'HH:mm');
-        }
-        retorno = this.checkIfTimeCorrect(this.store.daysSchedule[todayday].firstOpen, this.store.daysSchedule[todayday].firstCloses, time);
-        this.errorText = "El horario para Take Away debe ser entre: " + this.minTimeStore.format("HH:mm") + " y " + this.maxTimeStore.format("HH:mm");
-        if(this.store.daysSchedule[todayday].secondShift){
-          if(this.store.takeAwayMargin){
-            this.minTimeStore2 = moment(this.store.daysSchedule[todayday].secondOpen, 'HH:mm').add(this.store.takeAwayMargin, 'minute');
-          }
-          else{
-            this.minTimeStore2 = moment(this.store.daysSchedule[todayday].secondOpen, 'HH:mm');
-          }
-          if(this.store.takeAwayBeforeClose){
-            this.maxTimeStore2 = moment(this.store.daysSchedule[todayday].secondCloses, 'HH:mm').subtract(this.store.takeAwayBeforeClose, 'minute');
-          }
-          else{
-            this.maxTimeStore2 = moment(this.store.daysSchedule[todayday].secondCloses, 'HH:mm');
-          }
-          this.errorText += " o entre " + this.minTimeStore2.format("HH:mm") + " y " + this.maxTimeStore2.format("HH:mm");
-        }
-        if(this.store.daysSchedule[todayday].secondShift){
-          retorno = retorno || this.checkIfTimeCorrect(this.store.daysSchedule[todayday].secondOpen, this.store.daysSchedule[todayday].secondCloses,time);
-        }
-      }
-    }
-    return retorno;
   }
 
   seleccioneExtras() {    
@@ -307,54 +192,6 @@ export class CheckoutTAPage {
   // enable editing info
   enableEditing() {
     this.isEditing = true;
-  }
-
-  checkIfTimeCorrect(open, closes, time) {
-    let now = moment(moment(), 'YYYY-MM-DD HH:mm');
-    let nowFormat = now.format('YYYY-MM-DD');
-      let today = moment(moment.now());
-      let todayday = this.commonCodeProvider.getDayOfWeek(today.day())
-      var rightNow = moment(time, 'YYYY-MM-DD HH:mm');
-      rightNow = moment(rightNow, "DD HH:mm");
-      this.midnight = moment("24:00:00", "hh:mm:ss").format();
-      this.midnight = moment(this.midnight).subtract(30, 'minute');
-      this.openTime = moment(nowFormat + "" + open , 'YYYY-MM-DD HH:mm');
-      this.closesTime = moment(nowFormat + "" + closes, 'YYYY-MM-DD HH:mm');
-      if (this.closesTime < this.openTime) {
-        this.closesTime = moment(this.store.daysSchedule[todayday].firstCloses, "HH:mm").add(1, 'day');
-      }
-      var closesTonight = moment(this.midnight).diff(this.closesTime, 'minutes', true);
-      var orderHourMoment = moment(rightNow.format('YYYY-MM-DD') + ' ' + this.orderHour);
-      if(orderHourMoment.isBefore(now)){
-        return false;
-      }
-      var beforeClose = this.closesTime.diff(rightNow, 'minutes', true);
-      var afterOpen = rightNow.diff(this.openTime, 'minutes', true);
-      if (beforeClose <= 0) {
-        return false;
-      }
-      if (afterOpen > 0) {
-        this.minTime = rightNow;
-      } else {
-        this.minTime = this.openTime;
-      }
-      if (this.store.takeAwayMargin) {
-        this.minTime.add(this.store.takeAwayMargin, 'minute');
-      } else {
-        this.minTime.add(this.settingProvider.getDefaultTAMaring(), 'minute');
-      }
-      this.maxTime = this.closesTime.subtract(30, 'minute');
-      var canIorderBeforeClose = this.maxTime.diff(this.minTime, 'minutes', true);
-      //si cierra denoche pero ya paso la hora.... no permitir
-      if (closesTonight > 0 && canIorderBeforeClose < 0) {
-        return -1;
-        //si no cierra esta noche setear 23:30
-      } else if (closesTonight <= 0) {
-        this.maxTime = this.midnight;
-      }
-      var result1 = this.maxTime.diff(orderHourMoment, 'minutes', true);
-      var result2 = orderHourMoment.diff(this.minTime, 'minutes', true);
-      return (result1 > 0 && result2 > -1);
   }
 
 }

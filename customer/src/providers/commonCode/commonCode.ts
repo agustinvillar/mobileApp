@@ -5,6 +5,7 @@ import { DaySchedule } from '../../models/daySchedule';
 
 @Injectable()
 export class CommonCodeProvider {
+takeAwayTimes:any;
 
 
   constructor() {
@@ -48,6 +49,7 @@ export class CommonCodeProvider {
     }
     if (day.open24Hours) {
       dayOpenStatusText = '24 Horas'
+      this.takeAwayTimes = {close:"24:00"};
       return {text:dayOpenStatusText, status:true};
     } else if (day.secondShift) {
       storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
@@ -58,9 +60,13 @@ export class CommonCodeProvider {
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
       closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
       dayOpenStatusText = day.firstOpen + "h a " + day.firstCloses + "h y de " + day.secondOpen + "h a " + day.secondCloses + "h";
+      this.takeAwayTimes = {close:day.firstCloses, sOpen:day.secondOpen, sClose: day.secondCloses};
       if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
+        this.takeAwayTimes = {close:day.secondCloses};
         return {text:dayOpenStatusText, status:true};
       }
+    }else{
+      this.takeAwayTimes = {close:day.firstCloses};
     }
     storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
@@ -76,6 +82,26 @@ export class CommonCodeProvider {
       return {text:dayOpenStatusText, status:false};
     }
     return {text:dayOpenStatusText, status:false};
+  }
+
+  checkTaTime(time, store:Store, orderHour){
+    let todayFormatted = moment(time).format('YYYY-MM-DD');
+    let todayNum = this.getDayOfWeek(moment().day());
+    let day = store.daysSchedule[todayNum];
+    let nowPlusLimit = store.takeAwayMargin?moment(time).add(store.takeAwayMargin,'minutes'):moment().add(30,'minutes');
+    let takeAwayHour = moment(todayFormatted+" "+orderHour, "YYYY-MM-DD HH:mm");
+    let result = this.checkIfDateIsWithinStoreTime(day, takeAwayHour);
+    let storeCloseWithCloseMargin = store.takeAwayBeforeClose? moment(todayFormatted+" "+this.takeAwayTimes.close).subtract(store.takeAwayBeforeClose,'minutes'):moment(todayFormatted+" "+this.takeAwayTimes.close);
+    let message = "El horario debe estar entre las "+nowPlusLimit.format('HH:mm')+ " y las "+storeCloseWithCloseMargin.format('HH:mm');
+    if(this.takeAwayTimes.sOpen){
+      let secondOplusLimit =store.takeAwayMargin?moment(todayFormatted+" "+this.takeAwayTimes.sOpen).add(store.takeAwayMargin,'minutes'):moment().add(30,'minutes');
+      let secondCWithMargin =store.takeAwayBeforeClose? moment(todayFormatted+" "+this.takeAwayTimes.sClose).subtract(store.takeAwayBeforeClose,'minutes'):moment(todayFormatted+" "+this.takeAwayTimes.sClose);
+      message += " o entre las "+secondOplusLimit.format('HH:mm')+" y las "+secondCWithMargin.format('HH:mm');
+    }
+    if(result.status){
+      return {result: moment(storeCloseWithCloseMargin.format('YYYY-MM-DD HH:mm')) >=takeAwayHour && takeAwayHour>=moment(nowPlusLimit.format('YYYY-MM-DD HH:mm')), message:message};
+    }
+    return {result:false, message:message};
   }
 
   checkIfDateIsValid(store, date) {
