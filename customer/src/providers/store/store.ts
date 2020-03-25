@@ -219,7 +219,7 @@ export class StoreProvider {
           if (intervalTom) {
             intervalTom = intervalTom.day;
           }
-          if (hourEnd < hourStart) {
+          if (this.commonCodeProvider.checkIfIneedToAddOneDay(dateOnly,hourStart,hourEnd)) {
             if (intervalTom && interval[interval.length - 1].hour == "23:45" && intervalTom[0].hour == "00:00") {
               res2 = this.searchInIntervals(intervalTom, tomorroDateOnly, '00:00', hourEnd, store, guestQuantity, dayOFweek)
               hourEnd = '24:00';
@@ -273,7 +273,7 @@ export class StoreProvider {
           if (intervalTom) {
             intervalTom = intervalTom.day;
           }
-          if (hourEnd < hourStart) {
+          if (this.commonCodeProvider.checkIfIneedToAddOneDay(dateOnly,hourStart,hourEnd)) {
             if (intervalTom && interval[interval.length - 1].hour == "23:45" && intervalTom[0].hour == "00:00") {
               res2 = this.getCancelIntervals(intervalTom, tomorroDateOnly, '00:00', hourEnd, store, guestQuantity)
               hourEnd = '24:00';
@@ -294,81 +294,50 @@ export class StoreProvider {
   }
 
   searchInIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty, pos) {
-      let startInterval;
-      //makes sure the algorithm found the time
-      startInterval = false;
-      let length = intervalsArray.length;
-      let qtyTwo = 0;
-      let qtyFour = 0;
-      let storeTableOfTwo;
-      let storeTableOfFour;
-      for (let i = 0; i < length; i++) {
-        if ((intervalsArray[i].hour >= hourStart && intervalsArray[i].hour < hourEnd && hourEnd > hourStart) || (intervalsArray[i].hour >= hourStart && hourEnd < hourStart)) {
-          startInterval = true;
-          if (qty > 2) {
-            if (qty == 3) {
-              qtyFour = 1;
-            } else {
-              qtyFour = qty / 4;
-              qtyTwo = qty % 4;
-            }
-          } else {
-            qtyTwo = 1;
-          }
-          if (store.daysSchedule[pos].tableOfTwoQty) {
-            storeTableOfTwo = Number(store.daysSchedule[pos].tableOfTwoQty);
-          } else {
-            storeTableOfTwo = Number(store.tableOfTwoQty);
-          }
-          if (store.daysSchedule[pos].tableOfFourQty) {
-            storeTableOfFour = Number(store.daysSchedule[pos].tableOfFourQty);
-          } else {
-            storeTableOfFour = Number(store.tableOfFourQty);
-          }
-          if (intervalsArray[i].dateBooks && intervalsArray[i].dateBooks.length > 0) {
-            if (!this.checkDatesOfDateBooks(storeTableOfTwo, storeTableOfFour, intervalsArray[i].dateBooks, dateToCheck, qtyTwo, qtyFour)) {
-              return false;
-            }
-          } else {
-            intervalsArray[i].dateBooks = [];
-            if(storeTableOfTwo - qtyTwo>=0 && storeTableOfFour - qtyFour>=0){
-              intervalsArray[i].dateBooks.push({ date: dateToCheck, qtyTwo: storeTableOfTwo - qtyTwo, qtyFour: storeTableOfFour - qtyFour })
-            }else{
-              return false;
-            }
-          }
-          //if the for loop continues but already checked all my hours and found them, return array
-        } else if (startInterval && intervalsArray[i].hour >= hourEnd && hourEnd > hourStart) {
-          return intervalsArray;
+    let startInterval;
+    //makes sure the algorithm found the time
+
+    startInterval = false;
+    let length = intervalsArray.length;
+    let storeBookingGuestQty;
+    for (let i = 0; i < length; i++) {
+      if ((intervalsArray[i].hour >= hourStart && intervalsArray[i].hour < hourEnd && hourEnd > hourStart) || (intervalsArray[i].hour >= hourStart && hourEnd < hourStart)) {
+        startInterval = true;
+        if (store.daysSchedule[pos].bookingGuestQty) {
+          storeBookingGuestQty = Number(store.daysSchedule[pos].bookingGuestQty);
+        } else {
+          storeBookingGuestQty = Number(store.bookingGuestQty);
         }
-      }
-      //if the algorithm found the time once and the loop ended without toruble, it returns the arrray
-      if (startInterval) {
+        if (intervalsArray[i].dateBooks && intervalsArray[i].dateBooks.length > 0) {
+          if (!this.checkDatesOfDateBooks(storeBookingGuestQty,intervalsArray[i].dateBooks, dateToCheck, qty)) {
+            return false;
+          }
+        } else {
+          intervalsArray[i].dateBooks = [];
+          if (storeBookingGuestQty - qty >= 0) {
+            intervalsArray[i].dateBooks.push({ date: dateToCheck, qty: storeBookingGuestQty - qty})
+          } else {
+            return false;
+          }
+        }
+        //if the for loop continues but already checked all my hours and found them, return array
+      } else if (startInterval && intervalsArray[i].hour >= hourEnd && hourEnd > hourStart) {
         return intervalsArray;
-      } else {
-        return false;
       }
+    }
+    //if the algorithm found the time once and the loop ended without toruble, it returns the arrray
+    if (startInterval) {
+      return intervalsArray;
+    } else {
+      return false;
+    }
   }
 
   getCancelIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty) {
-    let qtyTwo;
-    let qtyFour;
-    qtyTwo = 0;
-    qtyFour = 0;
-    if (qty > 2) {
-      if (qty == 3) {
-        qtyFour = 1;
-      } else {
-        qtyFour = qty / 4;
-        qtyTwo = qty % 4;
-      }
-    } else {
-      qtyTwo = 1;
-    }
     for (let int of intervalsArray) {
       if (int.hour >= hourStart && int.hour < hourEnd) {
         if (int.dateBooks && int.dateBooks.length > 0) {
-          this.addToDateBooks(int.dateBooks, dateToCheck, store, qtyTwo, qtyFour);
+          this.addToDateBooks(int.dateBooks, dateToCheck, store, qty);
         } else {
           int.dateBooks = [];
         }
@@ -388,78 +357,55 @@ export class StoreProvider {
           }
         }
       } else if (int.hour >= hourEnd) {
-        return true;
+        return store.bookingGuestQty - qty > 0;
       }
     }
-    return true;
+    return  store.bookingGuestQty - qty > 0;
   }
 
   checkIfItFits(date, dateToCheck, qty, store) {
-    let storeTableOfTwo;
-    let storeTableOfFour;
-     let dayPos = moment(dateToCheck).day() - 1;
-    let qtyTwo = 0;
-    let qtyFour = 0;
-    if (qty > 2) {
-      if (qty == 3) {
-        qtyFour = 1;
-      } else {
-        qtyFour = qty / 4;
-        qtyTwo = qty % 4;
-      }
+    let storeBookingGuestQty;
+    let dayPos =this.commonCodeProvider.getDayOfWeek(moment(dateToCheck).day());
+    if (store.daysSchedule[dayPos].bookingGuestQty) {
+      storeBookingGuestQty = Number(store.daysSchedule[dayPos].bookingGuestQty);
     } else {
-      qtyTwo = 1;
+      storeBookingGuestQty = Number(store.bookingGuestQty);
     }
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
-        if (store.daysSchedule[dayPos].tableOfTwoQty) {
-          storeTableOfTwo = Number(store.daysSchedule[dayPos].tableOfTwoQty);
-        } else {
-          storeTableOfTwo = Number(store.tableOfTwoQty);
-        }
-        if (store.daysSchedule[dayPos].tableOfFourQty) {
-          storeTableOfFour = Number(store.daysSchedule[dayPos].tableOfFourQty);
-        } else {
-          storeTableOfFour = Number(store.tableOfFourQty);
-        }
-        return storeTableOfTwo - qtyTwo >= 0 && storeTableOfFour - qtyFour >= 0;
+        return date[i].qty - qty >= 0;
       } else if (date[i].date > dateToCheck) {
-        return true;
+        return storeBookingGuestQty - qty >= 0;
       }
     }
-    return true;
+    return storeBookingGuestQty - qty >= 0;
   }
 
 
-  addToDateBooks(date, dateToCheck, store, qtyTwo, qtyFour) {
+  addToDateBooks(date, dateToCheck, store, qty) {
     let i = (moment(dateToCheck).day() - 1);
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
-        date[i].qtyTwo = date[i].qtyTwo + qtyTwo;
-        date[i].qtyFour = date[i].qtyFour + qtyFour;
-        return true;
-      } else if (date[i].date > dateToCheck) {
-        date.splice(i, 0, { date: dateToCheck, qtyTwo: Number(store.daysSchedule[i].tableOfTwoQty) - qtyTwo, qtyFour: Number(store.daysSchedule[i].tableOfFourQty) - qtyFour })
+        date[i].qty = date[i].qty + Number(qty);
         return true;
       }
     }
-    date.push({ date: dateToCheck, qtyTwo: Number(store.daysSchedule[i].tableOfTwoQty) - qtyTwo, qtyFour: Number(store.daysSchedule[i].tableOfFourQty) - qtyFour })
+    date.push({ date: dateToCheck, qty: Number(store.daysSchedule[i].bookingGuestQty)})
     return true;
   }
 
-  checkDatesOfDateBooks(storeTableOfTwo, storeTableOfFour, date, dateToCheck, qtyTwo, qtyFour) {
+  checkDatesOfDateBooks(storeBookingGuestQty, date, dateToCheck, qty) {
     let i = (moment(dateToCheck).day() - 1);
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
-        date[i].qtyTwo = date[i].qtyTwo - qtyTwo;
-        date[i].qtyFour = date[i].qtyFour - qtyFour;
-        return date[i].qtyTwo >= 0 && date[i].qtyFour >= 0;
+        date[i].qty= date[i].qty - qty;
+        return date[i].qty >= 0;
       } else if (date[i].date > dateToCheck) {
-        date.splice(i, 0, { date: dateToCheck, qtyTwo: Number(storeTableOfTwo) - qtyTwo, qtyFour: Number(storeTableOfFour) - qtyFour })
+        date.splice(i, 0, { date: dateToCheck, qty: Number(storeBookingGuestQty) - qty})
         return true;
       }
     }
-    date.push({ date: dateToCheck, qtyTwo: Number(storeTableOfTwo) - qtyTwo, qtyFour: Number(storeTableOfFour) - qtyFour })
+    date.push({ date: dateToCheck, qty: Number(storeBookingGuestQty) - qty })
     return true;
   }
 
@@ -472,6 +418,7 @@ export class StoreProvider {
     let openFormatted;
     let closesFormatted;
     let zeroHourFormatted;
+    let diff;
     if (day.open24Hours) {
       storeOpen = moment(nowFormat + " 00:00", 'YYYY-MM-DD HH:mm').add(-2, 'hours');
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -481,7 +428,7 @@ export class StoreProvider {
     } else if (day.secondShift) {
       storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm').add(-2, 'hours');
       storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
-      if (day.firstCloses < day.firstOpen) {
+      if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,day.secondOpen, day.secondCloses)) {
         storeCloses.add(1, 'day');
       }
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -493,7 +440,7 @@ export class StoreProvider {
     storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm').add(-2, 'hours');
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
     zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
-    if (day.firstCloses < day.firstOpen) {
+    if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,day.firstOpen, day.firstCloses)) {
       storeCloses.add(1, 'day');
     }
     openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');

@@ -319,7 +319,7 @@ export class CheckoutTAPage {
       this.midnight = moment(this.midnight).subtract(30, 'minute');
       this.openTime = moment(nowFormat + "" + open , 'YYYY-MM-DD HH:mm');
       this.closesTime = moment(nowFormat + "" + closes, 'YYYY-MM-DD HH:mm');
-      if (this.closesTime < this.openTime) {
+      if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,open, closes)) {
         this.closesTime = moment(this.store.daysSchedule[todayday].firstCloses, "HH:mm").add(1, 'day');
       }
       var closesTonight = moment(this.midnight).diff(this.closesTime, 'minutes', true);

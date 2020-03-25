@@ -285,8 +285,13 @@ export class BookingCreationPage {
           }
           this.bookingListFlag = true;
         }
+        if (this.bookingHours.length == 0) {
+          this.bookingListFlag = false;
+          this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
+        }
       });
     }
+ 
     if (this.bookingHours.length == 0) {
       this.bookingListFlag = false;
       this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."

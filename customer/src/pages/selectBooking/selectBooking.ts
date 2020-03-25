@@ -44,8 +44,8 @@ export class SelectBookingPage {
 
   constructor(public nav: NavController, public bookingsProvider: BookingProvider,
     public userProvider: UserProvider, public storeProvider: StoreProvider,
-    public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public settingsProvider: SettingsProvider) {
+    public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, 
+    private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
     this.user = userProvider.getCurrentUser();
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
@@ -248,9 +248,16 @@ export class SelectBookingPage {
             btn2.addEventListener("click", (e: Event) => {
               this.storeProvider.getStoreAsync(booking.store.id).then(st => {
                 let store: any = st;
+                this.loader = this.loadingCtrl.create({
+                  content: 'Cancelando reserva...',
+                });
+                this.loader.present();
                 this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(res => {
                   booking.bookingState = 'cancelada';
                   this.bookingsProvider.update(booking);
+                  this.loader.dismiss();
+                }, err => {
+                  this.loader.dismiss();
                 });
                 Swal.close();
               });

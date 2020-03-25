@@ -43,6 +43,7 @@ export class CommonCodeProvider {
     let closesFormatted;
     let zeroHourFormatted;
     let dayOpenStatusText;
+    let diff;
     if (day.firstOpen) {
       dayOpenStatusText = day.firstOpen + "h a " + day.firstCloses + "h";
     }
@@ -52,7 +53,7 @@ export class CommonCodeProvider {
     } else if (day.secondShift) {
       storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
       storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
-      if (day.firstCloses < day.firstOpen && now > storeOpen) {
+      if ((this.checkIfIneedToAddOneDay(nowFormat,day.secondOpen, day.secondCloses)) && now > storeOpen) {
         storeCloses.add(1, 'day');
       }
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -65,7 +66,8 @@ export class CommonCodeProvider {
     storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
     zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
-    if (day.firstCloses < day.firstOpen && now > storeOpen) {
+    diff = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm').diff(storeCloses, 'hours');
+    if (this.checkIfIneedToAddOneDay(nowFormat,day.firstOpen, day.firstCloses) && now > storeOpen) {
       storeCloses.add(1, 'day');
     }
     openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -113,5 +115,10 @@ export class CommonCodeProvider {
     }
     return num-1;
   }
+
+  checkIfIneedToAddOneDay(now, firstDate, secondDate){
+    let diff = moment(now + " " + secondDate, 'YYYY-MM-DD HH:mm').add(1, 'day').diff( moment(now + " " + firstDate, 'YYYY-MM-DD HH:mm'), 'hours');
+    return secondDate < firstDate || diff > 24
+   }
 
 }
