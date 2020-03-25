@@ -248,28 +248,30 @@ export class ItemPage {
   }
 
   updateOptions() {
-    let item;
-    let min = 1;
-    this.optionsToSave = [];
-    for (let i = 0; i < this.item.options.length; i++) {
-      item = this.item.options[i];
-      if (!item.optionalSelect && this.slectedOptions.length==0) {
-        if (item.selectMultiple && item.selectMinQty) {
-          min = item.selectMinQty;
-        }
-        this.errorSwal("Debe elegir al menos " + min + " item/s en la opción " + item.title);
-        return false;
-      } else if (this.slectedOptions[i]) {
-        let item = this.slectedOptions[i];
-        if (this.slectedOptions[i].length) {
-          for (let j = 0; j < this.slectedOptions[i].length; j++) {
-            item = this.slectedOptions[i][j];
-            if(item.name!='ninguno'){
-              this.optionsToSave.push(item);
-            }
+    if(this.item.options){
+      let item;
+      let min = 1;
+      this.optionsToSave = [];
+      for (let i = 0; i < this.item.options.length; i++) {
+        item = this.item.options[i];
+        if (!item.optionalSelect && this.slectedOptions.length==0) {
+          if (item.selectMultiple && item.selectMinQty) {
+            min = item.selectMinQty;
           }
-        } else {
-          this.optionsToSave.push(item);
+          this.errorSwal("Debe elegir al menos " + min + " item/s en la opción " + item.title);
+          return false;
+        } else if (this.slectedOptions[i]) {
+          let item = this.slectedOptions[i];
+          if (this.slectedOptions[i].length) {
+            for (let j = 0; j < this.slectedOptions[i].length; j++) {
+              item = this.slectedOptions[i][j];
+              if(item.name!='ninguno'){
+                this.optionsToSave.push(item);
+              }
+            }
+          } else {
+            this.optionsToSave.push(item);
+          }
         }
       }
     }
