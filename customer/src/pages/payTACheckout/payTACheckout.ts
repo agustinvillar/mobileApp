@@ -257,6 +257,7 @@ export class PayTACheckoutPage {
           this.payWithCard();
         }
       } else {
+        this.errorText = checkTime.message;
         this.swalProvider.showInfo(checkTime.message,'error');
       }
     });
