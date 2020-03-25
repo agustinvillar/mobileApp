@@ -302,12 +302,6 @@ export class BookingCreationPage {
         }
       });
     }
-    if (this.bookingHours.length == 0) {
-      return this.swalProvider.showInfo(
-        'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.',
-        'error'
-      );
-    }
   }
 
   checkBeforeSaveBooking() {
