@@ -44,6 +44,7 @@ takeAwayTimes:any;
     let closesFormatted;
     let zeroHourFormatted;
     let dayOpenStatusText;
+    this.takeAwayTimes = {close:""};
     if (day.firstOpen) {
       dayOpenStatusText = day.firstOpen + "h a " + day.firstCloses + "h";
     }
@@ -88,20 +89,27 @@ takeAwayTimes:any;
     let todayFormatted = moment(time).format('YYYY-MM-DD');
     let todayNum = this.getDayOfWeek(moment().day());
     let day = store.daysSchedule[todayNum];
-    let nowPlusLimit = store.takeAwayMargin?moment(time).add(store.takeAwayMargin,'minutes'):moment().add(30,'minutes');
+   
     let takeAwayHour = moment(todayFormatted+" "+orderHour, "YYYY-MM-DD HH:mm");
-    let result = this.checkIfDateIsWithinStoreTime(day, takeAwayHour);
+    let result = this.checkIfDateIsWithinStoreTime(day, time);
     let storeCloseWithCloseMargin = store.takeAwayBeforeClose? moment(todayFormatted+" "+this.takeAwayTimes.close).subtract(store.takeAwayBeforeClose,'minutes'):moment(todayFormatted+" "+this.takeAwayTimes.close);
+    let nowPlusLimit = store.takeAwayMargin?moment(time).add(store.takeAwayMargin,'minutes'):moment().add(30,'minutes');
+    
     let message = "El horario debe estar entre las "+nowPlusLimit.format('HH:mm')+ " y las "+storeCloseWithCloseMargin.format('HH:mm');
     if(this.takeAwayTimes.sOpen){
-      let secondOplusLimit =store.takeAwayMargin?moment(todayFormatted+" "+this.takeAwayTimes.sOpen).add(store.takeAwayMargin,'minutes'):moment().add(30,'minutes');
       let secondCWithMargin =store.takeAwayBeforeClose? moment(todayFormatted+" "+this.takeAwayTimes.sClose).subtract(store.takeAwayBeforeClose,'minutes'):moment(todayFormatted+" "+this.takeAwayTimes.sClose);
-      message += " o entre las "+secondOplusLimit.format('HH:mm')+" y las "+secondCWithMargin.format('HH:mm');
+      if(storeCloseWithCloseMargin<nowPlusLimit){
+        nowPlusLimit =store.takeAwayMargin?moment(todayFormatted+" "+this.takeAwayTimes.sOpen).add(store.takeAwayMargin,'minutes'):moment().add(30,'minutes');
+        storeCloseWithCloseMargin = store.takeAwayBeforeClose? moment(todayFormatted+" "+this.takeAwayTimes.sClose).subtract(store.takeAwayBeforeClose,'minutes'):moment(todayFormatted+" "+this.takeAwayTimes.sClose);
+        message = "El horario debe estar entre las "+nowPlusLimit.format('HH:mm')+ " y las "+storeCloseWithCloseMargin.format('HH:mm');
+      }else{
+        let secondOplusLimit =store.takeAwayMargin?moment(todayFormatted+" "+this.takeAwayTimes.sOpen).add(store.takeAwayMargin,'minutes'):moment().add(30,'minutes');
+        message += " o entre las "+secondOplusLimit.format('HH:mm')+" y las "+secondCWithMargin.format('HH:mm');
+      }
+    }else if(storeCloseWithCloseMargin<nowPlusLimit){
+      return {result:false, message:"Ya es pasada la hora para realizar Take Away"};
     }
-    if(result.status){
-      return {result: moment(storeCloseWithCloseMargin.format('YYYY-MM-DD HH:mm')) >=takeAwayHour && takeAwayHour>=moment(nowPlusLimit.format('YYYY-MM-DD HH:mm')), message:message};
-    }
-    return {result:false, message:message};
+    return {result: moment(storeCloseWithCloseMargin.format('YYYY-MM-DD HH:mm')) >=takeAwayHour && takeAwayHour>=moment(nowPlusLimit.format('YYYY-MM-DD HH:mm')), message:message};
   }
 
   checkIfDateIsValid(store, date) {

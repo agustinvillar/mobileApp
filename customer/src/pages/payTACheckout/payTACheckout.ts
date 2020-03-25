@@ -48,14 +48,14 @@ export class PayTACheckoutPage {
   isBooking: boolean;
   bookingDate: string;
   hourTakeAway: string;
-  bookingRef : any;
-  guestComment : any;
+  bookingRef: any;
+  guestComment: any;
   cards: any;
 
   orderHour: string;
   openTime: any;
   closesTime: any;
-  minTime: any;  
+  minTime: any;
   maxTime: any;
   minTimeStore: any;
   maxTimeStore: any;
@@ -63,9 +63,9 @@ export class PayTACheckoutPage {
   maxTimeStore2: any;
   midnight: any;
   errorText: string;
-  hourValues:string[];
+  hourValues: string[];
 
-  constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider, 
+  constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
     public modalCtrl: ModalController, public orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
     public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
@@ -90,18 +90,18 @@ export class PayTACheckoutPage {
     this.payMethod = Enums.PaymentType.TARJETA;
 
     this.paymentProvider.getCards().then(cards => {
-      this.cards= cards;
+      this.cards = cards;
       if (this.cards && this.cards.length == 0) {
-        this.swalProvider.showInfo('Para continuar con el pago debe agregar tarjetas', 'warning');       
+        this.swalProvider.showInfo('Para continuar con el pago debe agregar tarjetas', 'warning');
       }
     });
     if (this.isBooking) {
       this.bookingProvider.getBooking(this.bookingRef).then(booking => {
-        this.orderHour= booking.bookingHour;
-        this.bookingDate= moment(booking.bookingDate, "YYYY-MM-DD HH:mm").toString();
+        this.orderHour = booking.bookingHour;
+        this.bookingDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm").toString();
       });
-    }else{
-      this.orderHour =  this.store.takeAwayMargin?moment().add(this.store.takeAwayMargin,'minutes').format('HH:mm'):moment().add(30,'minutes').format('HH:mm');
+    } else {
+      this.orderHour = this.store.takeAwayMargin ? moment().add(this.store.takeAwayMargin, 'minutes').format('HH:mm') : moment().add(30, 'minutes').format('HH:mm');
     }
     this.generateHourValues(this.orderHour);
   }
@@ -225,39 +225,37 @@ export class PayTACheckoutPage {
 
   buy() {
     if (this.cards && this.cards.length == 0) {
-      return this.swalProvider.showInfo('No tiene tarjetas para pagar', 'error');      
-    }    
-
-    if (this.payMethod == undefined || this.payMethod.length == 0) {
-      return this.swalProvider.showInfo('Seleccione método de pago por favor', 'error');      
+      return this.swalProvider.showInfo('No tiene tarjetas para pagar', 'error');
     }
-
-    this.generalProvider.getServerTime().then(time => {
-      let checkTime = this.checkTime(time);
-      if (this.isBooking || (this.orderHour && checkTime) ) {         
+    if (this.payMethod == undefined || this.payMethod.length == 0) {
+      return this.swalProvider.showInfo('Seleccione método de pago por favor', 'error');
+    }
+    this.checkTime().then(res => {
+      let checkTime = res;
+      if (this.isBooking || (this.orderHour && checkTime)) {
         this.takeAwayOpening.takeAwayHour = this.orderHour;
-  
+
         if (this.promotionalCode != undefined) {
           this.takeAwayOpening.discountAmmount = this.discountAmmount;
-    
+
           this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
           this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
           this.takeAwayOpening.offerCupon = this.promotionalCode;
-    
+
         } else {
           this.takeAwayOpening.discountAmmount = 0;
           this.takeAwayOpening.subTotal = this.totalToPay;
           this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
         }
-    
+
         this.takeAwayOpening.payMethod = this.payMethod;
         this.takeAwayOpening.storeLogoImage = this.store.logoImage;
-    
+
         if (this.payMethod == Enums.PaymentType.TARJETA) {
           this.payWithCard();
         }
       } else {
-        this.swalProvider.showInfo(this.errorText,'error');
+        this.swalProvider.showInfo(this.errorText, 'error');
       }
     });
   }
@@ -310,23 +308,35 @@ export class PayTACheckoutPage {
     });
   }
 
-  checkTime(time) {
-    if (this.isBooking){
-      return true;;
-    }
-    this.errorText ="";
-    let res = this.commonCodeProvider.checkTaTime(time, this.store, this.orderHour)
-    if(!res.result){
-      this.errorText = res.message;
-    }
-    return res.result;
+  checkTime() {
+    return new Promise<any>((resolve, reject) => {
+      this.generalProvider.getServerTime().then(time => {
+        if (this.isBooking) {
+          resolve(true);
+        }
+        this.errorText = "";
+        let res = this.commonCodeProvider.checkTaTime(time, this.store, this.orderHour)
+        if (!res.result) {
+          this.errorText = res.message;
+        }
+        resolve(res.result);
+      });
+    });
   }
 
-  generateHourValues(startTime){
+  generateHourValues(startTime) {
     let getHourNum = Number(startTime.split(":")[0]);
     this.hourValues = [];
-    for(let i = getHourNum; i<24;i++){
-      this.hourValues.push("0"+i);
+    let i = this.commonCodeProvider.getDayOfWeek(moment().day());
+    let date = this.store.daysSchedule[i];
+    let closes = 25; 
+    if(date.secondShift && date.secondCloses){
+      closes = Number(date.secondCloses.split(":")[0]);
+    }else if(!date.open24Hours){
+      closes = Number(date.firstCloses.split(":")[0]);
+    }
+    for (let i = getHourNum; i <= closes; i++) {
+      this.hourValues.push("0" + i);
     }
   }
 
