@@ -57,7 +57,6 @@
     <div class="common-bg rlt" >
       <div class="pull-center" color="primary" text-center margin>
         <span class="pull-center bold text-sm " ion-text color="primary">Hora de Apertura {{ myDate }}</span>
-        <!-- <h6 class="pull-center"color="favorite" >Finalizar Pedido</h6> -->
       </div>
         <div margin>
 
@@ -76,11 +75,9 @@
               cancelText ="Cancelar"
               (ionChange)="checkAvaliableTabelSize(customerNumber)"
               required></ion-multi-picker>
-              <!-- <ion-input class="pull-right text-1xPrimary" type="number" [(ngModel)]="customerNumber" required></ion-input> -->
             </ion-item>
             <ion-item *ngIf="table==null">
               <ion-label stacked>Ingrese la mesa a utilizar</ion-label>
-              <!-- <ion-input type="number" [(ngModel)]="tableNumber" required></ion-input> -->
               <ion-select #selectTable id="selectTable" (ionBlur)="blurEvent($event);" class="pull-right text-1xPrimary" title= "Mesas libres" [(ngModel)]="currentTable" multiple="false"
               okText="Ok" cancelText="Cancelar" (click)="updateTables()">
               <ion-option id="optTable" title= "Mesas libres" *ngFor="let table of freeTables" [value] = "table">

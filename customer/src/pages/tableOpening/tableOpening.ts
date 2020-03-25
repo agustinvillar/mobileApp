@@ -112,11 +112,7 @@ export class TableOpeningPage {
     })
     this.menuCtrl.enable(false);
   }
-  getBackAction(){
-    this.platform.registerBackButtonAction(()=>{
-
-    })
-  }
+  
   ionViewDidLoad(){
     let plat = this.platform;
     let select = this.select
