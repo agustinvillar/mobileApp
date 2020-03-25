@@ -1,9 +1,8 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, Events, ModalController, MenuController, LoadingController } from 'ionic-angular';
-import { NavController, NavParams, AlertController, Platform } from 'ionic-angular';
+import { Navbar, ModalController, MenuController, LoadingController, Loading } from 'ionic-angular';
+import { NavController, NavParams, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
-import { CategoriesPage } from "../categories/categories";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { UserProvider, ViewTypes } from "../../providers/user/user";
@@ -15,12 +14,17 @@ import Swal from 'sweetalert2'
 import { HomePage } from '../home/home';
 import * as moment from 'moment';
 import { Store } from '../../models/store';
+import { Item } from '../../models/item';
 import { PromotionmodalPage } from '../promotionmodal/promotionmodal';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { PhotosmodalPage } from '../photosmodal/photosmodal';
 import { StoreProvider } from '../../providers/store/store';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { Subscription } from 'rxjs';
+import { ItemProvider } from '../../providers/item/item';
+import { ItemPage } from '../item/item';
+import { CartPage } from '../cart/cart';
+import { SwalProvider } from '../../providers/swal/swal';
 declare var google: any;
 
 
@@ -32,6 +36,7 @@ declare var google: any;
 
 export class AboutPage {
   @ViewChild(Navbar) navBar: Navbar;
+  loader: Loading;
   user: any;
   store: Store;
   cart: Cart;
@@ -55,15 +60,20 @@ export class AboutPage {
   openText: string;
   navigation: number = 0;
   subscription:Subscription;
+  itemsSubs: Array<Subscription> = [];
+  menu: Array<{name: string, items: Array<Item>}> = [];
+  
+  infoFilter: string = 'info';
+  showDescription: string = '';
 
   public map: any;
 
   constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,
-    public alertCtrl: AlertController, private geolocation: Geolocation,
-    public cartProvider: CartProvider, public userProvider: UserProvider
-    , public commonCodeProvider: CommonCodeProvider, private events: Events, public modalCtrl: ModalController
-    , public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider,
-    public loadingCtrl: LoadingController, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider) {
+    private geolocation: Geolocation, public itemProvider: ItemProvider, 
+    public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, 
+    public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider,
+    public loadingCtrl: LoadingController, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider,
+    private swalProvider: SwalProvider) {
       this.alertPresented = false;
       this.store = this.navParams.get('store');
       this.today = moment(moment.now()).format("DD [de] MMM");
@@ -75,6 +85,7 @@ export class AboutPage {
           this.store = restoExist; 
           this.storeChecks();
           this.checkIfItsEditing(this.store);
+          this.initItemsSubs();
         }
       });
       this.applyNavigation();
@@ -89,26 +100,7 @@ export class AboutPage {
           if(this.navCtrl.canGoBack()) {
             if (this.cart.total > 0)
             {
-              let alert = this.alertCtrl.create({
-                enableBackdropDismiss: false,
-                title: 'Atención',
-                message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
-                buttons: [
-                  {
-                    text: 'Cancelar',
-                    handler: data => {
-                    }
-                  },
-                  {
-                    text: 'Salir',
-                    handler: data => {
-                      this.cartProvider.emptyCart();
-                      this.nav.pop();
-                    }
-                  }
-                ]
-              });
-              return alert.present();
+              this.confirmLeaving();
             }
             else{
               this.nav.pop();
@@ -121,7 +113,7 @@ export class AboutPage {
       });
     }
     
-    ionViewDidLeave(){
+  ionViewDidLeave(){
       this.platform.registerBackButtonAction(() =>{
         if(this.navCtrl.canGoBack()) {
           this.navCtrl.pop();
@@ -136,21 +128,40 @@ export class AboutPage {
   }
 
   ionViewWillLeave(){
-    this.subscription.unsubscribe();
+    if (this.subscription) { this.subscription.unsubscribe(); }    
+    this.itemsSubs.forEach(sub => {
+      if (sub) {  sub.unsubscribe(); }
+    });
+  }
+
+  confirmLeaving() {
+    this.swalProvider.showClearCart();
+      
+    let btn = document.getElementById("btnTakeAwayConfirm");
+    btn.addEventListener("click", () => {
+      Swal.close();
+      this.cartProvider.emptyCart();
+      this.nav.pop();
+    });
+    let btn2 = document.getElementById("btnTakeAwayDismiss");
+    btn2.addEventListener("click", () => {
+      Swal.close();
+    });
   }
 
   applyNavigation() {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
-        this.navigation = 0
+        this.navigation = 0;
         break;
       }
       case ViewTypes.EAT_IN_RESTAURANT: {
-        this.navigation = 1
+        this.navigation = 1;
         break;
       }
       case ViewTypes.TAKE_AWAY: {
-        this.navigation = 2
+        this.navigation = 2;
+        this.infoFilter = 'menu';
         break;
       }
     }
@@ -160,55 +171,44 @@ export class AboutPage {
         let view = this.nav.getActive();
         if(view.component.name == "AboutPage"){
           if(this.navCtrl.canGoBack()) {
-            if (this.cart.total > 0)
-            {
-              if(this.alertPresented == false){
-                this.alertPresented = true;
-                let alert = this.alertCtrl.create({
-                  enableBackdropDismiss: false,
-                  title: 'Atención',
-                  message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
-                  buttons: [
-                    {
-                      text: 'Cancelar',
-                      handler: data => {
-                        this.alertPresented = false;
-                        this.platform.registerBackButtonAction(() =>{
-                          this.cartProvider.emptyCart();
-                          this.nav.pop();
-                        })
-                      }
-                    },
-                    {
-                      text: 'Salir',
-                      handler: data => {
-                        this.cartProvider.emptyCart();
-                        this.nav.pop();
-                        this.alertPresented = false;
-                      }
-                    }
-                  ]
-                });
-                return alert.present().then(() =>{
-                  this.platform.registerBackButtonAction(() =>{
-                    alert.dismiss();
-                    alert.onDidDismiss(() =>{
-                      this.platform.registerBackButtonAction(() =>{
-                        this.cartProvider.emptyCart();
-                        this.nav.pop();
-                      });
-                    });
-                  });
-                });
-              }
-              }
-            else{
-              this.nav.pop();
-            }
+            this.cart.total > 0 ? this.confirmLeaving() : this.nav.pop();
           }
         }
       });
       this.menuCtrl.enable(false);
+  }
+
+  showSegment() {
+    if (this.infoFilter === 'menu') {
+      if (this.itemsSubs.length === 0) {
+        this.initItemsSubs();     
+      }
+    }
+  }
+
+  toggleDescription(name: string) {
+    this.showDescription= (this.showDescription !== name) ? name : '';
+  }
+
+  initItemsSubs() {
+    this.loader = this.loadingCtrl.create({
+      content: 'Cargando menú...',
+    });
+
+    this.menu = [];
+    this.store.categoryStore.forEach(category => {
+      this.loader.present();
+      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').subscribe(
+        items => {
+          this.menu.push({
+            name: category.name,
+            items: items
+          });
+          this.loader.dismiss();
+        }
+      );
+      this.itemsSubs.push(sub);
+    })
   }
 
   storeChecks() {
@@ -229,13 +229,7 @@ export class AboutPage {
   }
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
-      Swal({
-        type: 'error',
-        title: 'El restaurante esta en mantenimiento lo sentimos',
-        showConfirmButton: true,
-        confirmButtonColor: '#4abdac',
-        confirmButtonText: 'Ok',
-      });
+      this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');
       this.nav.setRoot(HomePage);
     }
   }
@@ -262,6 +256,9 @@ export class AboutPage {
     }
     else {
       //add
+      if (!this.user.favorites) {
+        this.user.favorites = [];
+      }
       this.user.favorites.push(this.store.id);
     }
     this.store.isFav = !this.store.isFav;
@@ -273,26 +270,7 @@ export class AboutPage {
     this.initializeMap();
     this.navBar.backButtonClick = (e: UIEvent) => {
       if (this.cart.total > 0) {
-        let alert = this.alertCtrl.create({
-          enableBackdropDismiss: false,
-          title: 'Atención',
-          message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
-          buttons: [
-            {
-              text: 'Cancelar',
-              handler: data => {
-              }
-            },
-            {
-              text: 'Salir',
-              handler: data => {
-                this.cartProvider.emptyCart();
-                this.nav.pop();
-              }
-            }
-          ]
-        });
-        return alert.present();
+        this.confirmLeaving();
       }
       this.nav.pop();
     }
@@ -305,12 +283,6 @@ export class AboutPage {
     this.nav.push(BookingCreationPage, { store: store });
   }
 
-  openTakeAway(store) {
-    this.checkTakeAwayAvailability()
-    if (this.isTakeAwayOpen) {
-      this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true });
-    }
-  }
   //Tal vez mostrar eso cuando van a reservar en un restaurante cercano 
   giveOptions(store) {
     Swal({
@@ -346,12 +318,10 @@ export class AboutPage {
       if (this.store.daysSchedule && this.store.daysSchedule[i-1] && this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i-1], now)) {
         this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
       } else {
-        Swal({
-          type: 'warning',
-          title: 'Cierra proximamente!',
-          text: 'El restaurante no acepta mas aperturas de mesa dado que está proximo a la hora de cierre',
-          showConfirmButton: true,
-        });
+        this.swalProvider.showInfo(
+          'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre', 
+          'error'
+        );
         this.isOpen = false;
         loading.dismiss();
       }
@@ -451,29 +421,27 @@ export class AboutPage {
   redirectTwitter() {
     window.open(this.store.twitter, '_system', 'location=no');
   }
-
-  showElLugar() {
-    this.hideElLugar = !this.hideElLugar;
-  }
-
-  showPhotos(){
-    this.hidePhotos = !this.hidePhotos;
-  }
-
+  
   openPhotosModal(){
   const modalPhoto = this.modalCtrl.create(PhotosmodalPage, {store: this.store});
   modalPhoto.present();
   }
-
-  showFoods() {
-    this.hideFoods = !this.hideFoods;
-  }
-
-  showServices() {
-    this.hideServices = !this.hideServices;
-  }
   showPromotionModal(promotion) {
     let modal = this.modalCtrl.create(PromotionmodalPage, { promotion: promotion }, { cssClass: 'promotionModal' });
     modal.present();
+  }
+
+  viewItem(item) {
+    this.nav.push(ItemPage, {
+      item: item,
+      store: this.store,
+      isTakeAway: true
+    })
+  }
+
+  goToCart(){   
+    this.nav.push(CartPage, {
+      isTakeAway: true, store: this.store
+    });
   }
 }

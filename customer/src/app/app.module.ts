@@ -11,7 +11,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
-import { Diagnostic } from 'ionic-native';
+import { Diagnostic, Keyboard } from 'ionic-native';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
@@ -56,6 +56,7 @@ import { NotificationUserProvider } from '../providers/notificationUser/notifica
 import { AdminNotificationBadgesProvider } from '../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
+import { SwalProvider } from '../providers/swal/swal';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
@@ -103,7 +104,7 @@ import { ShareTablePage } from '../pages/shareTable/shareTable';
 import { SplashPage } from '../pages/splash/splash';
 import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
-import { StoreByCategoryPage } from '../pages/storeByCategory/storeByCategory';
+import { FilterByCategoryPage } from '../pages/filterByCategory/filterByCategory';
 import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 import { HelpBooking } from '../pages/helpBooking/helpBooking';
 import { HelpOpenTable } from '../pages/helpOpenTable/helpOpenTable';
@@ -121,12 +122,15 @@ import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror
 import { ModalqrPage } from '../pages/modalqr/modalqr';
 import { GeneralProvider } from '../providers/API/general/general';
 import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
+import { HoursModalPage } from '../pages/hoursModal/hoursModal';
+import { ExtrasModalPage } from '../pages/extrasModal/extrasModal';
+import { ModalJoinTablePage } from '../pages/modalJoinTable/modalJoinTable';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/NotificationUserAlert';
 import { ModalbookorderPage } from '../pages/modalbookorder/modalbookorder';
 import { FcmProvider } from '../providers/fcm/fcm';
-import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgotpassword';
+import { forgotPasswordPage } from '../pages/forgotPassword/forgotPassword';
 import { AdministratebookPage } from '../pages/administratebook/administratebook';
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
 
@@ -155,7 +159,7 @@ export const firebaseConfig = {
     MyApp,
     AboutPage,
     AboutTAPage,
-    ModalforgotpasswordPage,
+    forgotPasswordPage,
     ModalqrPage,
     AddressPage,
     CartPage,
@@ -204,14 +208,14 @@ export const firebaseConfig = {
     ShareTablePage,
     SplashPage,
     HelpBooking,
-    PhotosmodalPage,
+    PhotosmodalPage,    
     HelpOpenTable,
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
     UserPage,
     OrdersPage,
     OrderEditPage,
-    StoreByCategoryPage,
+    FilterByCategoryPage,
     TableOpeningLandingPage,
     AdminBookingCreatorPage,
     ModalGuestsPage,
@@ -220,6 +224,9 @@ export const firebaseConfig = {
     CardsPage,
     PayPage,
     TokenizeCardPage,
+    HoursModalPage,
+    ExtrasModalPage,
+    ModalJoinTablePage
   ],
   imports: [
     HttpModule,
@@ -231,7 +238,9 @@ export const firebaseConfig = {
       backButtonText: '',
       backButtonIcon: 'ios-arrow-back',
       iconMode: 'md',
-      swipeBackEnabled: false
+      swipeBackEnabled: false,
+      scrollAssist: false,
+      autoFocusAssist: false
     }),
     AngularFireModule.initializeApp(firebaseConfig),
     SweetAlert2Module.forRoot(),
@@ -261,7 +270,7 @@ export const firebaseConfig = {
     NetworkunavailablePage,
     AddressPage,
     CartPage,
-    ModalforgotpasswordPage,
+    forgotPasswordPage,
     ResetpasswordPage,
     SelectBookingPage,
     BookingOpeningPage,
@@ -297,7 +306,7 @@ export const firebaseConfig = {
     RegisterPage,
     ReviewStorePage,
     SettingPage,
-    PhotosmodalPage,
+    PhotosmodalPage,    
     ShareAppPage,
     ShareTablePage,
     SplashPage,
@@ -307,7 +316,7 @@ export const firebaseConfig = {
     OrderEditPage,
     UserPage,
     OrdersPage,
-    StoreByCategoryPage,
+    FilterByCategoryPage,
     TableOpeningLandingPage,
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
@@ -319,6 +328,9 @@ export const firebaseConfig = {
     CardsPage,
     PayPage,
     TokenizeCardPage,
+    HoursModalPage,
+    ExtrasModalPage,
+    ModalJoinTablePage
   ],
   providers: [
     StatusBar,
@@ -327,6 +339,7 @@ export const firebaseConfig = {
     Network,
     NewCategoryProvider,
     CategoryProvider,
+    Keyboard,
     CategoryStoreProvider,
     ItemProvider,
     OrderProvider,
@@ -357,7 +370,7 @@ export const firebaseConfig = {
     InAppBrowser,
     AdminNotificationBadgesProvider,
     FcmProvider,
-
+    SwalProvider
     /* import services */
   ]
 })

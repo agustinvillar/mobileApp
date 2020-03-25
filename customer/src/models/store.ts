@@ -1,12 +1,13 @@
+
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
 import { Table } from "./table";
 import { Extra } from "./extra";
 import { CustomDate } from "./customDate";
 import { DaySchedule } from "./daySchedule";
+import { Promotions } from "./promotions";
 
 export class Store {
-  id?: string;
   acceptedCards?:Array<string>;
   address?: string;
   availability?:boolean;
@@ -26,7 +27,9 @@ export class Store {
   facebook?:string;
   facebookId?:number;
   feedbackCount?: number;
+  hasActivePromotions?: boolean;
   hasAvailability?: boolean;
+  id?: string;
   inProduction?:boolean;
   instagram?:string;
   isActive?:boolean;
@@ -44,24 +47,27 @@ export class Store {
   long?: number;
   moodInPlace?: string;
   name?: string;
-  neighborhood?: string;
+  neighborhood?: any;
   openTableMargin?: number;
   payMethods?:Array<string>;
   phone?: string;
   photo?: string;
+  photos?: Array<string>;
   price?: number;
+  promotions?: Array<Promotions>;
   publicInPlace?: string;
   rating?: number;
   softIntegration?:boolean;
   speciality?: string;
   stay?:number;
   storeFeedbacks?: Array<StoreFeedback>;
+  tableOfFourQty?:number;
+  tableOfTwoQty?:number;
   tables?: Array<Table>;
   takeAwayBeforeClose?: number;
   takeAwayMargin?: number;
   twitter?:string;
   webPageLink?:string;
-
   constructor() {
   }
 }

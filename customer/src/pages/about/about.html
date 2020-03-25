@@ -1,273 +1,362 @@
-
-<ion-header>
-  <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Detalles Restaurante</ion-title>
+<ion-header no-border>
+  <ion-navbar color="white">
+    <ion-title>perfil del restaurante</ion-title>   
   </ion-navbar>
 </ion-header>
 
-<ion-content class=" common-bg rlt">
+<ion-content>
+  <div class="main-content">
+    <ion-slides 
+      loop="true" 
+      [autoplay]="store.photos && store.photos.length > 1 ? 3000 : false" 
+      [pager]="store.photos && store.photos.length > 1"
+      >
+      <ion-slide *ngFor="let photo of store.photos" [ngStyle]="{'background-image': 'url(' + photo + ')'}">
+        <ion-row class="slide-header">
+          <ion-col><h1>{{ store.name}}</h1></ion-col>
+          <ion-col class="unset-grow">
+            <img (click)="openPhotosModal()" src="assets/icon/open_img_icon.svg">
+          </ion-col>
+        </ion-row>
+        <ion-row class="slide-main">
+          <ion-col>
+            <ion-icon name="ios-heart-outline" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
+            <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
+          </ion-col>
+        </ion-row>
+        <ion-row class="slide-footer">
+          <ion-col>
+            <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
+            <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen" class="info-badge" color="danger">
+              sin disponibilidad
+            </ion-badge>
+          </ion-col>
+        </ion-row> 
+      </ion-slide>
 
-  <!-- <ion-refresher (ionRefresh)="doRefresh($event)">
-    <ion-refresher-content></ion-refresher-content>
-  </ion-refresher> -->
+      <ion-slide *ngIf="!store.photos" class="no-photos">
+        <ion-row class="slide-header">
+          <ion-col><h1>{{ store.name}}</h1></ion-col>
+        </ion-row>
+        <ion-row class="slide-main">
+          <ion-col>
+            <ion-icon name="ios-heart-outline" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
+            <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
+          </ion-col>
+        </ion-row>
+        <ion-row class="slide-footer">
+          <ion-col>
+            <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
+            <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen" class="info-badge" color="danger">
+              sin disponibilidad
+            </ion-badge>
+          </ion-col>
+        </ion-row> 
+      </ion-slide>
+    </ion-slides>
 
-  <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}" >
-      <div class="bg-overlay" padding>
-        <div>
-          <div class="pull-left">
-            <h3>{{ store.name}}</h3>
-            <span>{{ store.address }}</span> <br>
-            <span>{{ store.city }}</span>
+    <ion-segment [(ngModel)]="infoFilter" (click)="showSegment()" color="primary">
+      <ion-segment-button value="info">
+        <ion-label>Información</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="menu">
+        <ion-label text-wrap>Ver menú</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <ion-grid>    
+      <div *ngIf="infoFilter == 'info'" class="info-container">
+        <ion-row *ngFor="let promotions of store.promotions">
+          <ion-col *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo">
+            <ion-chip (click)="showPromotionModal(promotions)">
+              <ion-icon name="flame" color="primary-light"></ion-icon>
+              <ion-label>{{ promotions.title }}</ion-label>
+            </ion-chip>
+          </ion-col>
+        </ion-row>
+
+        <div class="store-info">
+          <!-- TITLE ROW -->
+          <ion-row>
+            <ion-col class="img-col">
+              <img src="assets/icon/gps_description_icon.svg">
+            </ion-col>
+            <ion-col *ngIf="!(store.distanceFromUser < 1)">
+              {{ store.distanceFromUser | number:'1.1-1'}} km de distancia
+            </ion-col>
+            <ion-col *ngIf="store.distanceFromUser < 1">
+                {{store.distanceFromUser * 1000}} m de distancia
+            </ion-col>
+            <ion-col class="icon-col" *ngIf="store.rating > 0">
+              <span>{{ store.rating | number:'1.1-1' }}</span>
+              <ion-icon name="star" color="primary"></ion-icon>
+            </ion-col>
+          </ion-row>  
+
+          <!-- OPENING TIME -->
+          <ion-row>
+            <ion-col class="img-col">
+              <img src="assets/icon/clock_icon.svg">
+            </ion-col>
+            <ion-col>
+              {{ openText }}          
+            </ion-col>
+            <!-- <ion-col class="icon-col" (click)="toggleDescription('openingTime')">
+              <ion-icon *ngIf="showDescription !== 'openingTime'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'openingTime'" name="ios-arrow-down"></ion-icon>
+            </ion-col> -->
+          </ion-row> 
+          <!-- <ion-row *ngIf="showDescription == 'openingTime'">
+            <ion-col></ion-col>
+          </ion-row>    -->
+
+          <!-- ADDRESS -->
+          <ion-row>
+            <ion-col class="text-bold">
+              El lugar:
+            </ion-col>
+            <ion-col class="icon-col" (click)="toggleDescription('address')">
+              <ion-icon *ngIf="showDescription !== 'address'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'address'" name="ios-arrow-down"></ion-icon>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col class="img-col">
+              <img src="assets/icon/map_description_icon.svg">
+            </ion-col>
+            <ion-col>
+              {{ store.address }}. {{ store.neighborhood ? store.neighborhood.name : store.city }}
+            </ion-col>        
+          </ion-row> 
+          <div *ngIf="showDescription == 'address'">
+            <ion-row>
+              <ion-col class="img-col">
+                <img src="assets/icon/phone_icon.svg">
+              </ion-col>
+              <ion-col>
+                {{ store.phone }}
+              </ion-col> 
+            </ion-row>   
+            <ion-row>
+            </ion-row>   
+          </div>
+          <div [hidden]="showDescription !== 'address'" class="block-footer" margin-top margin-bottom>
+            <div id="map_canvas_store" class="mapCanvas"></div>
           </div>
 
-          <div class="pull-right" text-right>
-            <div style="border-radius: 30px; color: #4abdac; background-color: rgba(0,0,0,.40);" *ngIf="store.rating > 3.5" class="ratingGreen round"><ion-icon name="ios-star" color="green"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }} </div>
-            <div style="border-radius: 30px; color: #f7b733; background-color: rgba(0,0,0,.40);" *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round"><ion-icon name="ios-star" color="yellow"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
-            <div style="border-radius: 30px; color: #d7305f; background-color: rgba(0,0,0,.40);" *ngIf="store.rating <= 2  && store.rating > 0"  class="ratingRed round"><ion-icon name="ios-star" color="red"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
-            <div style="border-radius: 30px; color: orangered; border-color: orangered;" *ngIf="store.rating == 0"  class="ratingNew round">Nuevo</div>
-            <div>a {{ store.distanceFromUser }} km</div>
+          <!-- FOOD -->
+          <ion-row>
+            <ion-col class="text-bold">
+              Comida:
+            </ion-col>
+            <ion-col class="icon-col" (click)="toggleDescription('food')">
+              <ion-icon *ngIf="showDescription !== 'food'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'food'" name="ios-arrow-down"></ion-icon>
+            </ion-col>
+          </ion-row>
+          <div *ngIf="showDescription == 'food'">
+            <ion-row *ngIf="store.speciality">
+              <ion-col class="img-col">
+                <img src="assets/icon/cutlery_icon.svg">
+              </ion-col>
+              <ion-col>{{ store.speciality }}</ion-col>
+            </ion-row>    
+            <ion-row *ngIf="store.categoryStore && store.categoryStore.length > 0">
+              <ion-col *ngFor="let cat of store.categoryStore" class="unset-grow">
+                <ion-chip>
+                  <ion-label>{{ cat.name }}</ion-label>
+                </ion-chip>
+              </ion-col>
+            </ion-row>
+          </div>
+          
+
+          <!-- SERVICES -->
+          <ion-row>
+            <ion-col class="text-bold">
+              Servicios:
+            </ion-col>
+            <ion-col class="icon-col" (click)="toggleDescription('services')">
+              <ion-icon *ngIf="showDescription !== 'services'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'services'" name="ios-arrow-down"></ion-icon>
+            </ion-col>
+          </ion-row>
+          <div *ngIf="showDescription == 'services'">
+            <ion-row *ngIf="store.costPerPerson && store.costPerPerson > 0">
+              <ion-col class="img-col">
+                <img src="assets/icon/dot_yellow_icon.svg">
+              </ion-col>
+              <ion-col>En el entorno de ${{ store.costPerPerson }} por persona</ion-col>
+            </ion-row>   
+            <ion-row *ngIf="store.hasActivePromotions">
+              <ion-col class="img-col">
+                <img src="assets/icon/dot_yellow_icon.svg">
+              </ion-col>
+              <ion-col>
+                Descuentos: <p><span>{{ store.promotions.join(", ") }}</span></p>
+              </ion-col>
+            </ion-row>
+            <ion-row *ngIf="store.moodInPlace">
+              <ion-col class="img-col">
+                <img src="assets/icon/dot_yellow_icon.svg">
+              </ion-col>
+              <ion-col>
+                Ambiente: <p>{{ store.moodInPlace }}</p>
+              </ion-col>
+            </ion-row>
+            <ion-row *ngIf="store.publicInPlace">
+              <ion-col class="img-col">
+                <img src="assets/icon/dot_yellow_icon.svg">
+              </ion-col>
+              <ion-col>Público: {{ store.publicInPlace }} </ion-col>
+            </ion-row>  
+            <ion-row *ngIf="store.culteryPrice">
+              <ion-col class="img-col">
+                <img src="assets/icon/dot_yellow_icon.svg">
+              </ion-col>
+              <ion-col>Costo cubierto: ${{ store.culteryPrice }} </ion-col>
+            </ion-row>                
+          </div>
+          
+          <!-- SPECIAL SERVICES -->
+          <ion-row *ngIf="store.isCeliac || store.isDiabetic || store.isHyperTense">
+            <ion-col class="text-bold">
+              Servicios especiales:
+            </ion-col>
+            <ion-col class="icon-col" (click)="toggleDescription('special_services')">
+              <ion-icon *ngIf="showDescription !== 'special_services'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'special_services'" name="ios-arrow-down"></ion-icon>
+            </ion-col>
+          </ion-row>
+          <div *ngIf="showDescription == 'special_services'">
+            <ion-row *ngIf="store.isCeliac">
+              <ion-col class="img-col">
+                <img src="assets/icon/dot_yellow_icon.svg">
+              </ion-col>
+              <ion-col>Celíacos</ion-col>
+            </ion-row>  
+            <ion-row *ngIf="store.isDiabetic">
+              <ion-col class="img-col">
+                <img src="assets/icon/dot_yellow_icon.svg">
+              </ion-col>
+              <ion-col>Diabéticos</ion-col>
+            </ion-row>  
+            <ion-row *ngIf="store.isHyperTense">
+              <ion-col class="img-col">
+                <img src="assets/icon/dot_yellow_icon.svg">
+              </ion-col>
+              <ion-col>Hipertensos</ion-col>
+            </ion-row>  
           </div>
 
-          <div class="clear"></div>
-        </div>
-
-        <div margin-top>
-          <ion-badge *ngIf="isOpen" color="favorite" >ABIERTO AHORA</ion-badge>
-          <ion-badge *ngIf="!isOpen" color="red" >CERRADO AHORA</ion-badge>
-          &nbsp; {{openText}}
-          <br><br>
-          <ion-badge *ngIf="store.hasAvailability == true && isOpen" color="#69BB7B"  >Tiene Disponibilidad</ion-badge>
-          <ion-badge *ngIf="store.hasAvailability == false && isOpen" color="red"  >Sin Disponibilidad de Momento </ion-badge>
-            <br>
-            <br>
-
-          <div *ngFor="let promotions of store.promotions">
-            <div *ngIf="store.hasActivePromotions">
-              <div *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo">
-          <ion-chip (click)="showPromotionModal(promotions)">
-            <ion-icon name="flame" color="primary"></ion-icon>
-            <ion-label  style="color: white;">{{ promotions.title }}</ion-label>
-          </ion-chip>
-        </div>
+          <!-- SOCIAL -->
+          <ion-row *ngIf="store.rating > 0">
+            <ion-col class="text-bold">
+              Social:
+            </ion-col>
+            <ion-col class="icon-col" (click)="toggleDescription('social')">
+              <ion-icon *ngIf="showDescription !== 'social'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'social'" name="ios-arrow-down"></ion-icon>
+            </ion-col>
+          </ion-row>
+          <div *ngIf="showDescription == 'social'">
+            <ion-row>
+              <ion-col class="img-col">
+                <ion-icon name="star" color="primary"></ion-icon>
+              </ion-col>
+              <ion-col>
+                puntaje medio: <span class="text-bold">{{ store.rating }}</span>          
+              </ion-col>  
+            </ion-row>   
+            <ion-row *ngIf="store.webPageLink" (click)="redirectWebPage()">
+              <ion-col class="img-col">
+                <ion-icon name="cloud"></ion-icon>
+              </ion-col>
+              <ion-col>Página Web</ion-col>
+            </ion-row> 
+            <ion-row *ngIf="store.facebook" (click)="redirectFacebook()">
+              <ion-col class="img-col">
+                <ion-icon name="logo-facebook"></ion-icon>
+              </ion-col>
+              <ion-col>Facebook</ion-col>
+            </ion-row> 
+            <ion-row *ngIf="store.instagram" (click)="redirectInstagram()">
+              <ion-col class="img-col">
+                <ion-icon name="logo-instagram"></ion-icon>
+              </ion-col>
+              <ion-col>Instagram</ion-col>
+            </ion-row> 
+            <ion-row *ngIf="store.twitter" (click)="redirectTwitter()">
+              <ion-col class="img-col">
+                <ion-icon name="logo-twitter"></ion-icon>
+              </ion-col>
+              <ion-col>Twitter</ion-col>
+            </ion-row> 
+          </div>
         </div>
       </div>
-          <div class="pull-right">
-            <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
-            <ion-icon name="ios-heart-outline" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
+
+      <div *ngIf="infoFilter == 'menu'" class="menu-container">
+        <div *ngFor="let category of menu" class="category-container">
+          <ion-row class="item-title">
+            <ion-col>{{ category.name }}</ion-col>
+          </ion-row>
+          <div margin-left *ngIf="navigation!==2">
+            <ion-row *ngFor="let item of category.items">
+              <ion-col>
+                <span class="text-bold">{{ item.name }}</span>
+                <span> ({{ item.description }})</span>
+              </ion-col> 
+              <ion-col class="unset-grow">${{ item.price }}</ion-col> 
+            </ion-row>
+          </div>
+          <div *ngIf="navigation==2 && isTakeAwayOpen">
+            <ion-card *ngFor="let item of category.items">
+              <ion-item (click)="viewItem(item)">
+                <ion-thumbnail no-margin item-start *ngIf="item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg'">
+                  <img src="{{ item.thumbnail }}">
+                </ion-thumbnail>
+                <ion-label>   
+                  <ion-row class="store-title-container">
+                    <ion-col>
+                      {{ item.name }}
+                    </ion-col>
+                    <ion-col class="add-icon-container">
+                      <img src="assets/icon/more_icon.svg">
+                    </ion-col>
+                  </ion-row>  
+                  <div class="store-description">
+                    <ion-row>
+                      <ion-col>{{ item.description }}</ion-col>
+                      <ion-col class="item-price">${{ item.price }}</ion-col>
+                    </ion-row>  
+                  </div>
+                </ion-label>
+              </ion-item>
+            </ion-card>
           </div>
         </div>
-        <br>
-        <div class="line" margin-top margin-bottom></div>
+      </div>
+    </ion-grid>
+  </div>
 
-        <div>
-          <div class="pull-left" style ="width: 100%;" >
-            <div margin-bottom *ngIf="navigation==2 && isTakeAwayOpen">
-              <!-- <button ion-button round (click)="openTable(store)" [disabled]="isOpen == false || store.hasAvailability == false" >Pedir Comida</button> -->
-              <button ion-button round block outline style ="background-color: rgba(0,0,0,.40);" (click)="openTakeAway(store)" >Take Away</button>
-            </div>
-          </div>
-
-          <div class="pull-right" text-right style ="width: 100%;">
-            <div margin-bottom *ngIf = "navigation==0 && !store.disableBookings">
-              <button ion-button id="createBooking" round block outline style ="background-color:rgba(0,0,0,.40);" (click)="createBooking(store)">Reservar</button>
-            </div>
-            <div margin-bottom  *ngIf = "navigation==1 && store.distanceFromUser <= 4 && isOpen">
-              <button ion-button round block outline style ="background-color:rgba(0,0,0,.40);" (click)="openTable(store)">Abrir Mesa</button>
-            </div>
-          </div>
-          <div class="clear"></div>
-        </div>
-        </div>
-    </div>
-
-    <div class="common-bg rlt">
-      <ion-list class ="list-form list-no-border">
-        <ion-item>
-          <div class="strong text-1xPrimary" margin-top>Sobre {{ store.name }}</div>
-
-          <p class="descriptionContainer" style="white-space: initial;margin-top: 3px;margin-left: 5px;">{{ store.description }}</p>
-          <ion-thumbnail item-left>
-            <img class = "profile-picture circle" src="{{ store.logoImage }}">
-          </ion-thumbnail>
-        </ion-item>
-
-        <ion-item>
-          <div class="pull-left strong text-1xPrimary" margin-bottom>El Lugar</div>
-          <div class="pull-right text-08Gray" text-right (click)="showElLugar()">
-            <span *ngIf="hideElLugar" class="pull-right text-08Gray" >Más Detalles &nbsp;<ion-icon name="ios-arrow-down"></ion-icon></span>
-            <span *ngIf="!hideElLugar" class="pull-right text-08Gray" >Más Detalles &nbsp;<ion-icon name="ios-arrow-up"></ion-icon></span>
-          </div>
-          <br>
-          <div class="strong" margin-top><ion-icon name="ios-home-outline" color="primary" >  </ion-icon>&nbsp;  Dirección</div>
-          <div class="text-about">{{ store.address }}, {{ store.city }}</div>
-          <div [hidden]="hideElLugar">
-            <div class="strong" margin-top><ion-icon name="ios-call-outline" color="primary" >  </ion-icon>&nbsp; Contacto</div>
-
-              <a href="tel:099605593" class="text-about">
-                {{ store.phone }}
-              </a>
-
-            <div class="strong" margin-top><ion-icon name="ios-pin-outline" color="primary" >  </ion-icon>&nbsp;  Barrio</div>
-            <div class="text-about" >{{ store.neighborhood }}</div>
-
-            <div class="block-footer" margin-top>
-              <div id="map_canvas_store" class="mapCanvas" style="height: 200px;"></div>
-            </div>
-          </div>
-        </ion-item>
-
-        <ion-item>
-          <div class="pull-left strong text-1xPrimary" margin-bottom>Fotos</div>
-          <div class="pull-right text-08Gray" text-right (click)="showPhotos()">
-            <span *ngIf="hidePhotos" class="pull-right text-08Gray" >Más Detalles &nbsp;<ion-icon name="ios-arrow-down"></ion-icon></span>
-            <span *ngIf="!hidePhotos" class="pull-right text-08Gray" >Más Detalles &nbsp;<ion-icon name="ios-arrow-up"></ion-icon></span>
-          </div>
-          <ion-slides autoplay=3000 pager="true" loop="true" *ngIf="!hidePhotos">
-            <ion-slide *ngFor="let photo of store.photos">
-              <img class="restoSlideImage" style="width: 90% !important; height: 50% !important;" (click)="openPhotosModal()" src="{{ photo }}">
-            </ion-slide>
-          </ion-slides>
-        </ion-item>
-
-        <ion-item>
-          <div class="pull-left strong text-1xPrimary" margin-bottom>Comidas</div>
-          <div class="pull-right text-08Gray" text-right (click)="showFoods()">
-            <span *ngIf="hideFoods" class="pull-right text-08Gray" >Más Detalles &nbsp;<ion-icon name="ios-arrow-down"></ion-icon></span>
-            <span *ngIf="!hideFoods" class="pull-right text-08Gray" >Más Detalles &nbsp;<ion-icon name="ios-arrow-up"></ion-icon></span>
-          </div>
-          <br>
-          <div class="strong" margin-top><ion-icon name="ios-ribbon-outline" color="primary">  </ion-icon>&nbsp;  Especialidad</div>
-          <div class="text-about" style="white-space: initial;">{{ store.speciality }}</div>
-          <div [hidden]="hideFoods">
-            <div class="strong" margin-top><ion-icon name="ios-restaurant-outline" color="primary">  </ion-icon>&nbsp; Tipos de Comida</div>
-            <div class="text-about" *ngFor="let cat of store.categoryStore">{{ cat.name }}</div>
-
-            <div class="strong" margin-top><ion-icon name="ios-pizza-outline" color="primary">  </ion-icon>&nbsp;  Información Nutricional</div>
-            <a href="tel:099605593" class="text-about">
-              Ver detalles Nutricionales
-            </a>
-          </div>
-        </ion-item>
-
-        <ion-item>
-          <div class="pull-left strong text-1xPrimary" margin-bottom>Servicios</div>
-          <div class="pull-right text-08Gray" text-right (click)="showServices()">
-            <span *ngIf="hideServices" class="pull-right text-08Gray" >Más Detalles &nbsp;<ion-icon name="ios-arrow-down"></ion-icon></span>
-            <span *ngIf="!hideServices" class="pull-right text-08Gray" >Más Detalles &nbsp;<ion-icon name="ios-arrow-up"></ion-icon></span>
-          </div>
-          <br>
-          <div class="strong" margin-top><ion-icon name="ios-clock-outline" color="primary">  </ion-icon>&nbsp;  Horario</div>
-          <div style="padding-left: 25px;">
-            {{ openText }}
-          </div>
-          <span ion-text color="light-dark" style="padding-left: 25px;">Ver los días</span>
-          <div [hidden]="hideServices">
-
-            <div class="strong" margin-top><ion-icon name="logo-usd" color="primary">  </ion-icon>&nbsp;  Rango de Precios</div>
-            <div class="text-about">En el entorno de ${{ store.costPerPerson }} por persona</div>
-
-            <div class="strong" margin-top><ion-icon name="cash" color="primary">  </ion-icon>&nbsp;  Métodos de Pago</div>
-            <div class="text-about" *ngFor="let pay of store.payMethods">{{ pay}}</div>
-            <div *ngFor="let promotions of store.promotions">
-            <div *ngIf="store.hasActivePromotions">
-            <div class="strong" margin-top><ion-icon name="flame" color="primary">  </ion-icon>&nbsp;  Descuentos</div>
-            <div *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo" class="text-about">{{ promotions.title}}</div>
-          </div>
-          </div>
-            <div class="strong" margin-top><ion-icon name="card" color="primary">  </ion-icon>&nbsp;  Tarjetas</div>
-            <div class="text-about" *ngFor="let card of store.acceptedCards">{{ card }}</div>
-
-            <div class="strong" margin-top><ion-icon name="happy" color="primary">  </ion-icon>&nbsp;  Ambiente</div>
-            <div class="text-about" *ngFor="let mood of store.moodInPlace">{{ mood}}</div>
-
-            <div class="strong" margin-top><ion-icon name="people" color="primary">  </ion-icon>&nbsp;  Público</div>
-            <div class="text-about">{{ store.publicInPlace }} </div>
-
-            <div *ngIf="store.culteryPrice" class="strong" margin-top><ion-icon name="ios-restaurant-outline" color="primary">  </ion-icon>&nbsp;  Costo de cubierto</div>
-            <div *ngIf="store.culteryPrice" class="text-about">${{ store.culteryPrice }} </div>
-          </div> 
-        </ion-item>
-        <ion-item *ngIf='store.isCeliac || store.isHyperTense || store.isDiabetic'>
-          <div  class="pull-left strong text-1xPrimary" margin-bottom>Servicio Especial</div>
-          <br>
-          <div *ngIf='store.isCeliac' class="strong" margin-top><ion-icon name="ios-checkmark" color="primary">  </ion-icon>&nbsp;  Celiacos</div>
-          <div *ngIf='store.isHyperTense' class="strong" margin-top><ion-icon name="ios-checkmark" color="primary">  </ion-icon>&nbsp;  Hipertensos</div>
-          <div *ngIf='store.isDiabetic' class="strong" margin-top><ion-icon name="ios-checkmark" color="primary">  </ion-icon>&nbsp;  Diabéticos</div>
-        </ion-item>
-        <ion-item *ngIf="store.rating !> undefined || store.rating !> null" >
-          <div class="pull-left strong text-1xPrimary" margin-bottom>Social</div>
-          <br>
-          <div class="strong" margin-top><ion-icon name="ios-star" color="primary">  </ion-icon>&nbsp;  Puntaje</div>
-          <div *ngIf="store.rating > 3.5" class="text-about">
-            <span *ngIf="store.rating > 3.5" class="text-12xGreenBold pull-left" color="primary">{{ store.rating | number:'1.1-1' }}</span>&nbsp; de {{ store.feedbackCount }} votos
-          </div>
-          <div *ngIf="store.rating <= 3.5 && store.rating > 2"  class="text-about">
-            <span *ngIf="store.rating > 3.5" class="text-12xYellowBold pull-left" color="primary">{{ store.rating | number:'1.1-1' }}</span>&nbsp; de {{ store.feedbackCount }} votos
-          </div>
-          <div *ngIf="store.rating <= 2  && store.rating > 0"class="text-about">
-            <span *ngIf="store.rating > 3.5" class="text-12xRedBold pull-left" color="primary">{{ store.rating | number:'1.1-1' }}</span>&nbsp; de {{ store.feedbackCount }} votos
-          </div>
-          <div *ngIf="store.rating == 0"  class="ratingNew round">Nuevo</div>
-        </ion-item>
-        <ion-item *ngIf='store.webPageLink' (click)="redirectWebPage()">
-          <ion-icon name="cloud" item-left></ion-icon>
-          Página Web
-        </ion-item>
-         <ion-item *ngIf='store.facebook' (click)="redirectFacebook()">
-            <ion-icon name="logo-facebook" item-left></ion-icon>
-            Facebook
-        </ion-item>
-        <ion-item *ngIf='store.instagram' (click)="redirectInstagram()">
-          <ion-icon name="logo-instagram" item-left></ion-icon>
-          Instagram
-        </ion-item>
-        <ion-item *ngIf='store.twitter' (click)="redirectTwitter()">
-          <ion-icon name="logo-twitter" item-left></ion-icon>
-          Twitter
-        </ion-item>
-      </ion-list>
-
-      <!-- <ion-scroll scrollX="true" style="height: 60px;">
-        <div class="myItemContainerAbout">
-          <ion-chip >
-            <ion-icon name="ios-locate-outline" [ngStyle]="{ 'color' : ClosefilterButtonTextColor}"></ion-icon>
-            <ion-label style = "margin-left: 2px; width: 80px;" [ngStyle]="{'color' : ClosefilterButtonTextColor}">WiFi</ion-label>
-          </ion-chip>
-          <ion-chip >
-            <ion-icon name="ios-star-outline" [ngStyle]="{ 'color' : StarfilterButtonTextColor}"></ion-icon>
-            <ion-label style = "margin-left: 2px; width: 80px;" [ngStyle]="{'color' : StarfilterButtonTextColor}">Azotea Fumadores</ion-label>
-          </ion-chip>
-          <ion-chip >
-            <ion-icon name="ios-walk-outline" [ngStyle]="{ 'color' : TAfilterButtonTextColor}"></ion-icon>
-            <ion-label style = "margin-left: 2px; width: 80px;" [ngStyle]="{'color' : TAfilterButtonTextColor}" >Cumpleaños</ion-label>
-          </ion-chip>
-          <ion-chip >
-            <ion-icon name="ios-walk-outline" [ngStyle]="{ 'color' : TAfilterButtonTextColor}"></ion-icon>
-            <ion-label style = "margin-left: 2px; width: 80px;" [ngStyle]="{'color' : TAfilterButtonTextColor}" >After Office</ion-label>
-          </ion-chip>
-        </div>
-      </ion-scroll>
-      <br> -->
-      <!-- <ion-list class="list-full-border">
-        <ion-item *ngIf='store.webPageLink' (click)="redirectWebPage()">
-          <ion-icon name="cloud" item-left></ion-icon>
-          Página Web
-        </ion-item>
-         <ion-item *ngIf='store.facebook' (click)="redirectFacebook()">
-            <ion-icon name="logo-facebook" item-left></ion-icon>
-            Facebook
-        </ion-item>
-        <ion-item *ngIf='store.instagram' (click)="redirectInstagram()">
-          <ion-icon name="logo-instagram" item-left></ion-icon>
-          Instagram
-        </ion-item>
-        <ion-item *ngIf='store.twitter' (click)="redirectTwitter()">
-          <ion-icon name="logo-twitter" item-left></ion-icon>
-          Twitter
-        </ion-item>
-      </ion-list> -->
-    </div>
+  <ion-row class="footer-fixed">
+    <button *ngIf="navigation==0 && !store.disableBookings" 
+      (click)="createBooking(store)"
+      ion-button block color="primary">
+      reservar mesa
+    </button>
+    <button *ngIf="navigation==2 && isTakeAwayOpen" 
+      (click)="goToCart()"
+      ion-button block color="primary"
+      [disabled]="!(cart.total > 0)">
+      ver pedido
+      <span *ngIf="cart.total > 0">&nbsp;(${{ cart.total }})</span>
+    </button>
+    <button *ngIf="navigation==1 && store.distanceFromUser <= 4 && isOpen" 
+      (click)="openTable(store)"
+      ion-button block color="primary">
+      abrir mesa
+    </button>    
+  </ion-row>
 </ion-content>

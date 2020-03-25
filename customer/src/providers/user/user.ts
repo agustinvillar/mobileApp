@@ -17,22 +17,16 @@ import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
-import { Events, AlertController } from 'ionic-angular';
+import { Events } from 'ionic-angular';
 import { Observable } from 'rxjs';
 import { TableProvider } from '../table/table';
 import { HttpHeaders, HttpClient } from '@angular/common/http';
 import { Storage } from '@ionic/storage';
 import { JsonWebToken } from '../../models/jwt';
-import moment from 'moment';
-import swal from 'sweetalert2';
 import { ErrorLog } from '../../models/ErrorLog';
+import { SwalProvider } from '../swal/swal';
 
-/*
- Generated class for the UserProvider provider.
 
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 export enum ViewTypes {
   BOOKING, SCHEDULE_DISH, EAT_IN_RESTAURANT, TAKE_AWAY
 }
@@ -54,7 +48,8 @@ export class UserProvider {
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events,private generalProvider : GeneralProvider,
-    private http: HttpClient, private storage: Storage, private logProvider : LogProvider, private loading : LoadingProvider) {
+    private http: HttpClient, private storage: Storage, private logProvider : LogProvider, private loading : LoadingProvider,
+    private swalProvider: SwalProvider) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
     this.logoutDotNet();
@@ -66,7 +61,7 @@ export class UserProvider {
 
   logoutDotNet() {
     this.events.subscribe('LogoutDotNet', () => {
-      swal({ title: 'Sesión  Expirada', html: '<p>La sesión ha expirado</p>', type: 'info' });
+      this.swalProvider.showInfo('La sesión ha expirado', 'error');
       this.loading.dismiss();
       this.logout();
     });
@@ -82,20 +77,12 @@ export class UserProvider {
         this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
           observer.next();
         }).catch(e =>{
-          swal({
-            title: 'Problema al Iniciar Sesion',
-            html: 'Usuario o Contraseña incorrecto, verifique e intente nuevamente',
-            type: 'error'  
-          });
+          this.swalProvider.showInfo('Usuario o Contraseña incorrecto, verifique e intente nuevamente', 'error');
           this.loading.dismiss();
         });
       }).catch(e => {
         this.storage.remove('token');
-        swal({
-          title: 'Problema al Iniciar Sesion',
-          html: 'Usuario o Contraseña incorrecto, verifique e intente nuevamente',
-          type: 'error'  
-        });
+        this.swalProvider.showInfo('Usuario o Contraseña incorrecto, verifique e intente nuevamente', 'error');
         this.loading.dismiss();
       });
     });
@@ -155,7 +142,6 @@ export class UserProvider {
 
   isMailVerified() {
     this.authUser.reload();
-
     return this.authUser.emailVerified;
   }
 

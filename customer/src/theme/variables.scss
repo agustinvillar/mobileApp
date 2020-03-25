@@ -13,16 +13,19 @@
 //fonts
 @font-face {
   font-family: 'Isidora';
-  src: url('../assets/Fonts/Isidora-Regular.otf');//mine
+  src: url('../assets/Fonts/Isidora-Medium.otf');//mine
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('../assets/Fonts/Poppins-Light.ttf');
 }
 
-* {
-  font-family: 'Isidora';
-}
+// * {
+//   font-family: 'Poppins';
+// }
 
 $text-color: #000;
-$background-colorOld: #fff;
-$background-color: #f7efe4;
+$background-color: #FFFFFF;
 $small-screen: 476px;
 $grey: #111;
 $blue: #5db6e8;
@@ -41,13 +44,24 @@ $bouncy: cubic-bezier(.20, 1.3, .7, 1);
 // The "primary" color is the only required color in the map.
 
 $colors: (
-  primary: #f14c13,
-  background-color: #f7efe4,
-  secondary: #3095C8,
+  primary: #FF580A,
+  primary-light: (
+    base: #FFCDB6,
+    contrast: #FF580A
+  ),
+  background-color: #FFFFFF,
+  secondary: #F7EFE3,
+  secondary-light: #FBF8F4, 
+  secondary-alternative: (
+    base: #F7EFE3,
+    contrast: #FF580A
+  ),
+  blue: #371FDD,
+  black: #000000,
   red: #d7305f,
   green: #4abdac,
   yellow: #f7b733,
-  danger: #bf0c2b,
+  danger: #FF0000,
   light: #EFEFEF,
   tunned-gray: #949291,
   dark: #222,
@@ -59,18 +73,23 @@ $colors: (
   wa-color: #25D366,
   gray: #f8f8f8,
   border-color: #DDD,
-  light-dark: #AAA,
-  white: #FFF,
-  pendiente: #EF9701,
+  light-dark: #979797,
+  white: (
+    base: #FFFFFF,
+    contrast: #FF580A
+  ),
+  pendiente: (
+    base: #FFCDB6,
+    contrast: #FF580A
+  ),
   preparando: #0099C5,
-  servido: #79AA00,
-  cancelado: #A1002A,
-  bgColor: #f7efe4,
-  aceptada: #198CFF,
-  cancelada: #A1002A,
+  servido: #00A650,
+  bgColor: #FFFFFF,
+  cancelado: #FF0000,
+  cancelada: #FF0000,
+  aceptada: #00A650,
   caducada: #5c1f36,
-  asistida:#25D366,
-
+  asistida:#00A650,
 );
 
 // $fab-md-background-color:(transprent);

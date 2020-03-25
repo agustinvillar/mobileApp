@@ -1,16 +1,23 @@
 page-login,
-.login {
-    .background {
-        background-image: url('../assets/img/LoginMenoo.png');
-        background-size: cover;
-      }
-      
-      .login{
-        margin-top:calc((90% / 1.13)*2);
-        bottom:0%;
-        margin-bottom:0px;
-      }
-      .loginButton{
-        border-radius: 20px;
-      }
+.login {    
+  ion-content {
+    background-color: color($colors, white, base) !important;
+  }    
+  .img-div{
+    flex-grow: 1;
+    text-align: center;
+  }
+  .main-img {
+    height: 100%;
+    object-fit: contain;
+  }
+  .login-button {
+    margin-bottom: 1.35vh; /* 8px (320x593) */
+  }
+
+  @media (min-width: 768px) {
+    .login-button {
+      margin-top: 6.75vh; /* 40px (320x593) */   
+    }
+  }
 }

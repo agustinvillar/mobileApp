@@ -6,6 +6,9 @@ import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { DocumentReference } from '@firebase/firestore-types';
 import { LandingPage } from '../landing/landing';
+import { SelectBookingPage } from '../selectBooking/selectBooking';
+import { SwalProvider } from '../../providers/swal/swal';
+import Swal from 'sweetalert2'
 
 /*
  Generated class for the LoginPage page.
@@ -26,7 +29,7 @@ export class BookingCreationLandingPage {
   bookingRef: DocumentReference;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-              public cartProvider: CartProvider, public platform: Platform) {
+              public cartProvider: CartProvider, public platform: Platform, private swalProvider: SwalProvider) {
                 platform.registerBackButtonAction(() =>{
                 });
     this.cart = this.cartProvider.get();
@@ -35,38 +38,32 @@ export class BookingCreationLandingPage {
     this.bookingRef = this.navParams.get('bookingRef');
   }
 
-  ionViewWillEnter(){
-    this.platform.registerBackButtonAction(() =>{
-        });
-  }
-  homePage(){
-          if (this.cart.total > 0)
-          {
-            let alert = this.alertController.create({
-              title: 'Atención',
-              message: 'Si sale del restaurante los pedidos realizados se eliminarán.',
-              buttons: [
-                {
-                  text: 'Cancelar',
-                  handler: data => {
-                  }
-                },
-                {
-                  text: 'Salir',
-                  handler: data => {
-                    this.cartProvider.emptyCart();
-                    this.nav.setRoot(LandingPage);
-                  }
-                }
-              ]
-            });
-            return alert.present();
-          }
-          else{
-            this.nav.setRoot(LandingPage);
-          }
+  homePage() {
+    if (this.cart.total > 0)
+    {
+      this.swalProvider.showClearCart();
+      
+      let btn = document.getElementById("btnTakeAwayConfirm");
+      btn.addEventListener("click", () => {
+        Swal.close();
+        this.cartProvider.emptyCart();
+        this.nav.setRoot(LandingPage);
+      });
+      let btn2 = document.getElementById("btnTakeAwayDismiss");
+      btn2.addEventListener("click", () => {
+        Swal.close();
+      });
     }
-  editOrder(store){
+    else{
+      this.nav.setRoot(LandingPage);
+    }
+  }
+    
+  viewBookings() {
+  this.nav.setRoot(SelectBookingPage);
+  }
+
+  editOrder(){
     this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef});
   }
 

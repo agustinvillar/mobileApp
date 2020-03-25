@@ -1,40 +1,54 @@
 page-cart,
-.cart {
+.cart {  
+  .info-container {
+    flex: 1;
 
-  .card {
-    background: color($colors, light);
+    .cards-container {
+      border-bottom: 0.1rem dashed color($colors, 'light-dark');
 
-    .card-header,
-    .card-footer {
-      background: #FBFBFB;
-    }
+      ion-card {
+        ion-item {
+          .store-title-container {
+            font-family: Poppins;
+            font-size: 1.6rem;
+            font-weight: 600;
+            white-space: normal;
 
-    .card-footer {
-
-      div {
-        margin: 5px 0;
+            .add-icon-container {
+              flex-grow: unset;
+              img {
+                width: unset;
+                max-width: unset;
+                height: 1.6rem;
+              }
+            }
+            .extras-title {
+              font-size: 1.6rem;
+            }
+          }
+          .store-description {
+            font-size: 1.4rem;
+            .item-price {
+              flex-grow: unset;
+              align-self: flex-end;
+              font-size: 1.6rem;          
+            }
+            .link-lg {
+              margin-top: 1rem;
+            }
+          }
+        }
       }
     }
 
-    .trash-btn {
-      font-size: 2.5rem;
+    .total {
+      font-size: 1.6rem;
     }
   }
-}
 
-.cart-footer {
-  background: #FBFBFB;
-  border-top: 1px solid color($colors, border-color);
-
-  ion-title {
-    position: absolute;
-    padding-left: 16px;
-    left: 0;
-    font-weight: normal;
-
-    .toolbar-title {
-      text-align: left;
-      padding-left: 0;
-    }
+  textarea {
+    border: solid 1px color($colors, light-dark) !important;
+    height: 12vh;
   }
+
 }

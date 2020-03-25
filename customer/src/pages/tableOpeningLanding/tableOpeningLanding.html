@@ -1,40 +1,65 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-
-  <ion-navbar hideBackButton color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Mesa Abierta</ion-title>
-  </ion-navbar>
-
+<ion-header no-border>
+  <ion-navbar hideBackButton></ion-navbar>
 </ion-header>
 
-
 <ion-content>
-  <div class="list-items">
-      <img src="assets/img/headers/tableOpeningLanding.jpg" align="middle"/>
-  </div>
-  <div class="landing-message">
-  	<p style="text-align: center;"><strong>Tu mesa ha sido abierta en el restaurante!</strong></p>
-		<p style="text-align: center;">Desde aquí podrás realizar el pedido, solicitar un mozo, compartir la mesa con otros usuarios Menoo, o cerrar la mesa para generar tu factura. &nbsp;</p>
-  </div>
-  <div style="text-align: center; color:orangered;" >
-      <span  text-right style="text-align: center; font-size: 1em ; color:primary;" *ngIf="host">Administrador de la mesa</span>
-  </div >
-  <div class="card-footer" padding>
-      <button ion-button block outline (click)="editOrder()">Ver menu</button>
-      <button ion-button block outline (click)="goToCart()">Ir a carrito</button>
-      <button ion-button block outline (click)="viewTableOrders()">Ver consumo</button>
-      <br>
-      <button *ngIf="host" ion-button block outline (click)="shareTableQR()">Compartir la mesa</button>
-      <button *ngIf="host && tableOpeningFamily.tableOpenings.length>1" ion-button block outline (click)="seeGuests()">Ver invitados</button>
-      <button ion-button block outline (click)="mozo()">Solicitar Mozo</button>
-      <button ion-button block outline (click)="closeTable()">Cerrar Mesa</button>
-    </div>
+  <ion-grid>
+    <ion-row class="title-row">
+      <ion-col><h1>Abriste la mesa #{{ tableOpened.tableNumber }}</h1></ion-col>
+    </ion-row>
+    <ion-row>
+      <ion-col>
+        <p>Desde aquí podrás realizar el pedido, compartir la mesa con otros usuarios Menoo, o cerrar la mesa.</p>
+      </ion-col>
+    </ion-row>
+    
+    <!-- <div style="text-align: center; color:orangered;" >
+        <span  text-right style="text-align: center; font-size: 1em ; color:primary;" *ngIf="host">Administrador de la mesa</span>
+    </div > -->
+
+    <ion-row class="main-actions-container">
+      <button ion-button block (click)="editOrder()" class="squared-button">
+        <ion-row>
+          <ion-col class="unset-grow"><img src="assets/icon/food_white_icon.svg"></ion-col>
+          <ion-col>pedir comida</ion-col>
+          <ion-col class="unset-grow"><ion-icon name="ios-arrow-forward"></ion-icon></ion-col>
+        </ion-row>
+      </button>
+      <button ion-button block (click)="viewTableOrders()" color="secondary-alternative" class="squared-button">                  
+        <ion-row>
+          <ion-col class="unset-grow"><img src="assets/icon/ticket_icon.svg"></ion-col>
+          <ion-col>ver mi pedido</ion-col>
+          <ion-col class="unset-grow"><ion-icon name="ios-arrow-forward"></ion-icon></ion-col>
+        </ion-row>
+      </button>
+    </ion-row>
+    <ion-row class="secondary-actions-container">
+      <button *ngIf="host" ion-button block (click)="shareTableQR()" color="secondary-alternative" class="squared-button">
+        <ion-row>
+          <ion-col class="unset-grow"><img src="assets/icon/share_icon.svg"></ion-col>
+          <ion-col>compartir mesa</ion-col>
+          <ion-col class="unset-grow"><ion-icon name="ios-arrow-forward"></ion-icon></ion-col>
+        </ion-row>
+      </button>
+      <button *ngIf="host && tableOpeningFamily.tableOpenings.length>1" ion-button block (click)="seeGuests()" color="secondary-alternative" class="squared-button">
+        <ion-row>
+          <ion-col>ver invitados</ion-col>
+        </ion-row>
+      </button>       
+      <button ion-button block (click)="mozo()" color="secondary-alternative" class="squared-button">
+        <ion-row>
+          <ion-col class="unset-grow"><img src="assets/icon/bell_icon.svg"></ion-col>
+          <ion-col>llamar al mozo</ion-col>
+          <ion-col class="unset-grow"><ion-icon name="ios-arrow-forward"></ion-icon></ion-col>
+        </ion-row>
+      </button>
+      <button ion-button block (click)="closeTable()" color="secondary-alternative" class="squared-button">
+        <ion-row>
+          <ion-col class="unset-grow"><img src="assets/icon/logout_icon.svg"></ion-col>
+          <ion-col>cerrar mesa</ion-col>
+          <ion-col class="unset-grow"><ion-icon name="ios-arrow-forward"></ion-icon></ion-col>
+        </ion-row>
+      </button>
+    </ion-row>
+  </ion-grid>
 </ion-content>

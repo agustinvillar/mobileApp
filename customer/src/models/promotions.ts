@@ -10,4 +10,6 @@ export class Promotions{
     platforms?: string;
     images?: Array<Image>;
     thumbnail?: string;
+    dateFrom?: string;
+    dateTo?: string;
 }

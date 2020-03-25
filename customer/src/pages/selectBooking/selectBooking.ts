@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, Loading, LoadingController, MenuController } from 'ionic-angular';
+import { NavController, Loading, LoadingController, MenuController, Events, Platform } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
@@ -19,14 +19,9 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { AdministratebookPage } from '../administratebook/administratebook';
 import * as Enums from '../../providers/enums';
+import { SwalProvider } from '../../providers/swal/swal';
 
 
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-selectBooking',
   templateUrl: 'selectBooking.html'
@@ -41,19 +36,68 @@ export class SelectBookingPage {
   user: any;
   tablesOpened: Array<TableOpening>;
   loader: Loading;
+  readonly filters = {
+    futuras: 'futuras',
+    pasadas: 'pasadas'
+  };
+  bookingFilter: string = this.filters.futuras;
 
-  constructor(public nav: NavController, public bookingsProvider: BookingProvider,
-    public userProvider: UserProvider, public storeProvider: StoreProvider,
-    public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, 
-    private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
+  constructor(public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform,
+    public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
+    public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
+    public settingsProvider: SettingsProvider, private swalProvider: SwalProvider) {
+    events.subscribe('menu:closed', () => {
+      platform.registerBackButtonAction(() => {
+        this.navCtrl.pop();
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+    events.subscribe('menu:opened', () => {
+      platform.registerBackButtonAction(() => {
+        this.menuCtrl.close();
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+
     this.user = userProvider.getCurrentUser();
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
     let bookingsPromise = this.getBookings();
-    this.filterDeteledBookings();
     setTimeout(function() {
     }, 2000);
-    menuCtrl.enable(false);
+  }
+
+  ionViewDidLoad() {
+    this.stores = this.storeProvider.getStoresFromMemory();
+  }
+
+  ionViewDidEnter() {
+    this.menuCtrl.enable(true);
+    let menu = this.menuCtrl.get('myMenu')
+    menu.swipeEnable(true);
+  }
+
+  filterBookings() {
+    if (this.bookings) {
+      this.generalProvider.getServerTime().then(time => {
+        let now = moment(time, 'YYYY-MM-DD HH:mm');
+        this.filteredBookings = this.bookings.filter(booking => {
+          let momentDate = moment(booking.bookingDate, 'YYYY-MM-DD HH:mm');
+          if (this.bookingFilter == this.filters.pasadas)
+            return now.diff(momentDate) > 0;
+          else
+            return now.diff(momentDate) < 0;
+        });
+
+        this.filteredBookings.sort(function(a, b) {
+          if (a.bookingDate > b.bookingDate) { return 1 }
+          if (a.bookingDate < b.bookingDate) { return -1 }
+          return 0;
+        })
+      });
+    }
   }
 
   async getBookings(): Promise<void> {
@@ -65,11 +109,8 @@ export class SelectBookingPage {
           prevDebt = customer.bookingDebt.length;
         }
         this.filterDeteledBookings();
-        this.bookings.sort(function(a, b) {
-          if (a.bookingDate > b.bookingDate) { return 1 }
-          if (a.bookingDate < b.bookingDate) { return -1 }
-          return 0;
-        })
+        this.filterBookings();
+
         for (let i = 0; i < this.bookings.length; i++) {
           let distanceCalulated = this.distance(this.user.lat, this.user.long, this.bookings[i].store.lat, this.bookings[i].store.long);
           this.bookings[i].store.distanceFromUser = Number(this.financial(distanceCalulated));
@@ -77,7 +118,7 @@ export class SelectBookingPage {
           let bookDate = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm");
           let bookDateSubstracted = moment(this.bookings[i].bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
           let bookDateAdded = moment(this.bookings[i].bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");
-          if (this.bookings[i].bookingState == "aceptada" && (now.isAfter(bookDateAdded))) {
+          if (this.bookings[i].bookingState == Enums.bookingStatus.Aceptada && (now.isAfter(bookDateAdded))) {
             this.storeProvider.getStoreAsync(this.bookings[i].store.id).then(st => {
               let store: any = st;
               this.storeProvider.cancelBookingTransaction(bookDate, this.bookings[i].guestQuantity, store);
@@ -88,7 +129,7 @@ export class SelectBookingPage {
           if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
             this.bookings[i].bookingDisabled = true;
           }
-          else if (this.bookings[i].bookingState == "aceptada") {
+          else if (this.bookings[i].bookingState == Enums.bookingStatus.Aceptada) {
             this.bookings[i].bookingDisabled = false;
           }
         }
@@ -118,41 +159,38 @@ export class SelectBookingPage {
     customer.bookingDebt.push(bookingDebt);
   }
 
-  ionViewDidLoad() {
-    this.stores = this.storeProvider.getStoresFromMemory();
-  }
   filterDeteledBookings() {
+    this.loader = this.loadingCtrl.create({
+      content: 'Cargando reservas...',
+    });
+    this.loader.present();
     if (this.bookings != null) {
       this.bookings = this.bookings.filter((book) => {
         return book.bookingState != Enums.bookingStatus.Eliminada;
       });
     }
+    this.loader.dismiss();
   }
 
   confirmBookingOrStay(store, booking) {
-    let twoButtons = 'Al confirmar estadia, todos los pedidos que realices en el restaurant se haran por fuera de Menoo. Si confirmas estadia y no te presentas el restaurant podria incluir costos por no presencia. Si quieres seguir utilizando Menoo por favor selecciona Abrir Mesa en el apartado anterior' +
-      '<br><br><div class="swalButtonContainer"><button ion-button round outline id="btnConfirmStay" type="button" role="button" class="customSwalBtnRed roundedButton" style="margin-bottom: -10px;">Confirmar Estadia</button>' +
-      '<br><br><button type="button" role="button" ion-button round outline id="btnConfirmTableOpening" round outline class="customSwalBtnGreen roundedButton" style="margin-bottom: -10px;">Abrir Mesa</button>';
-    let html;
-    html = twoButtons;
-    Swal({
-      type: 'info',
-      title: 'Seleccione una opcion',
-      html: html,
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnConfirmStay");
-    btn.addEventListener("click", (e: Event) => {
+    this.swalProvider.showManageBooking();
+
+    let btn = document.getElementById("btnBookingConfirm");
+    btn.addEventListener("click", () => {
       Swal.close();
       this.bookingsProvider.updateStayConfirmed(booking.id);
     });
-    let btn2 = document.getElementById("btnConfirmTableOpening");
-    btn2.addEventListener("click", (e: Event) => {
+    let btn2 = document.getElementById("btnBookingOpen");
+    btn2.addEventListener("click", () => {
       Swal.close();
       this.nav.push(AdministratebookPage, { Store: store, Booking: booking });
     });
+    let btn3 = document.getElementById("btnBookingDismiss");
+    btn3.addEventListener("click", () => {
+      Swal.close();
+    });
   }
+
   openTable(store, book) {
     this.loader = this.loadingCtrl.create({
       content: 'Abriendo mesa...',
@@ -178,13 +216,8 @@ export class SelectBookingPage {
         this.generalProvider.getServerTime().then(time => {
           this.generalProvider.getServerIncremental().then(incremental => {
             this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental, null, null).then(suc => {
-            }, err => {
-              Swal({
-                type: 'warning',
-                title: 'Error',
-                text: 'No se ha podido abrir la mesa',
-                showConfirmButton: true,
-              });
+            }, () => {
+              this.swalProvider.showInfo('No se ha podido abrir la mesa', 'error');
             })
           });
         });
@@ -206,16 +239,12 @@ export class SelectBookingPage {
     let subs = this.storeProvider.get(booking.store.id).subscribe(res => {
       subs.unsubscribe();
       if (res.isEditing || !res.inProduction || res.isBlocked) {
-        Swal({
-          type: 'error',
-          title: 'Oops',
-          html: 'El restaurante esta en mantenimiento, intente nuevamente en unos minutos',
-          showConfirmButton: true,
-          confirmButtonColor: '#4abdac',
-          confirmButtonText: 'Ok',
-        });
+        this.swalProvider.showInfo(
+          'El restaurante está en mantenimiento, intente nuevamente en unos minutos',
+          'error'
+        );
       } else {
-        if (booking.bookingState == 'cancelada' || booking.bookingState == 'caducada') {
+        if (booking.bookingState == Enums.bookingStatus.Cancelada || booking.bookingState == Enums.bookingStatus.Caducada) {
           this.bookingsProvider.deleteBooking(booking.id);
         } else {
           this.generalProvider.getServerTime().then(time => {
@@ -223,29 +252,19 @@ export class SelectBookingPage {
             let now = moment(time, 'YYYY-MM-DD HH:mm');
             let diff = date.diff(now, 'minutes', true);
             let potentialDebt = 150;
-            let title = 'Cancelar Reserva';
-            let body = 'seguro que desea cancelar esta reserva?' +
-              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar reserva' + '</button>' +
-              '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'No cancelar' + '</button><br></div>';
+
+            let debt;
             if (diff < 60) {
-              title = 'Multa!';
-              body = 'Estas a menos de una hora de la reserva, si cancelas se te asignara una multa de: $' + potentialDebt +
-                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar reserva' + '</button>' +
-                '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'No cancelar' + '</button><br></div>';
+              debt = potentialDebt;
             }
-            Swal({
-              type: 'warning',
-              title: title,
-              html: body,
-              showCancelButton: false,
-              showConfirmButton: false,
-            });
-            let btn = document.getElementById("btnGiveOptionsOk");
-            btn.addEventListener("click", (e: Event) => {
+            this.swalProvider.showCancelBooking(debt);
+
+            let btn = document.getElementById("btnBookingDismiss");
+            btn.addEventListener("click", () => {
               Swal.close();
             });
-            let btn2 = document.getElementById("btnGiveOptionsCancel");
-            btn2.addEventListener("click", (e: Event) => {
+            let btn2 = document.getElementById("btnBookingConfirm");
+            btn2.addEventListener("click", () => {
               this.storeProvider.getStoreAsync(booking.store.id).then(st => {
                 let store: any = st;
                 this.loader = this.loadingCtrl.create({
@@ -299,13 +318,5 @@ export class SelectBookingPage {
   }
   financial(x) {
     return Number.parseFloat(x).toFixed(2);
-  }
-  showErrorSwal(title, msg, type) {
-    Swal({
-      title: title,
-      html: msg,
-      type: type,
-      showConfirmButton: true,
-    });
   }
 }
