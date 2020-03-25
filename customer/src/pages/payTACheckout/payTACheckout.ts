@@ -314,6 +314,7 @@ export class PayTACheckoutPage {
     if (this.isBooking){
       return true;;
     }
+    this.errorText ="";
     let res = this.commonCodeProvider.checkTaTime(time, this.store, this.orderHour)
     if(!res.result){
       this.errorText = res.message;
