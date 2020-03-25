@@ -234,7 +234,7 @@ export class PayTACheckoutPage {
 
     this.generalProvider.getServerTime().then(time => {
       let checkTime = this.checkTime(time);
-      if (this.isBooking || (this.orderHour && checkTime.result) ) {         
+      if (this.isBooking || (this.orderHour && checkTime) ) {         
         this.takeAwayOpening.takeAwayHour = this.orderHour;
   
         if (this.promotionalCode != undefined) {
@@ -257,8 +257,7 @@ export class PayTACheckoutPage {
           this.payWithCard();
         }
       } else {
-        this.errorText = checkTime.message;
-        this.swalProvider.showInfo(checkTime.message,'error');
+        this.swalProvider.showInfo(this.errorText,'error');
       }
     });
   }
@@ -313,9 +312,13 @@ export class PayTACheckoutPage {
 
   checkTime(time) {
     if (this.isBooking){
-      return {result:true, message:""};
+      return true;;
     }
-    return this.commonCodeProvider.checkTaTime(time, this.store, this.orderHour);
+    let res = this.commonCodeProvider.checkTaTime(time, this.store, this.orderHour)
+    if(!res.result){
+      this.errorText = res.message;
+    }
+    return res.result;
   }
 
   generateHourValues(startTime){
