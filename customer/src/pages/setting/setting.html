@@ -25,16 +25,51 @@
         </ion-row>
         <ion-list class="data-form">
           <ion-item>
-            <ion-label stacked color="primary">Nombre</ion-label>
+            <ion-label stacked color="primary">nombre</ion-label>
             <ion-input *ngIf="user" type="text" formControlName="name"></ion-input>
           </ion-item>
           <ion-item>
-            <ion-label stacked color="primary">Correo</ion-label>
+            <ion-label stacked color="primary">correo</ion-label>
             <ion-input *ngIf="user" type="text" formControlName="email"></ion-input>
           </ion-item>
           <ion-item>
-            <ion-label stacked color="primary">Teléfono</ion-label>
+            <ion-label stacked color="primary">teléfono</ion-label>
             <ion-input *ngIf="user" type="text" formControlName="phone"></ion-input>
+          </ion-item>
+        </ion-list>
+      </div>
+
+      <div class="data-block">
+        <ion-row>
+          <ion-col class="data-title no-padding-bottom">Cambiar contraseña</ion-col>
+        </ion-row>
+        <ion-list class="form-list">
+          <ion-item>
+            <ion-input *ngIf="user" 
+              type="password" 
+              formControlName="currentPassword" 
+              placeholder="contraseña actual"
+              text-center
+            >
+            </ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input *ngIf="user" 
+              type="password" 
+              formControlName="newPassword" 
+              placeholder="nueva contraseña"
+              text-center
+            >
+            </ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input *ngIf="user" 
+              type="password" 
+              formControlName="confirmPassword" 
+              placeholder="repetir contraseña"
+              text-center
+            >
+            </ion-input>
           </ion-item>
         </ion-list>
       </div>
