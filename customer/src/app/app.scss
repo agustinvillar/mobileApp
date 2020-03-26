@@ -386,36 +386,40 @@ ion-menu {
     padding: 5% 0 0 8%;
   }
   .item {
-    background-color: inherit;    
     font-weight: 600;
     margin-bottom: 1vh;
+    background-color: inherit;
+
+    .item-inner {
+      border-bottom: none !important;
+      .label {
+        color: color($colors, white);
+        font-size: inherit;
+      }
+    }
   }
-  .item-inner {
-    border-bottom: none !important;
-  }
-  .label {
-    color: color($colors, white);
-    font-size: inherit !important;
+  .icon-box-size {
+    width: 12.5vw;
   }
   .large-text {
     font-size: 2rem !important;
     font-weight: 600;
   }
+  .activated {
+    background: unset !important;
+  }
   .add-margin-bottom {
     margin-bottom: 5vh;
   }  
-  .icon-box-size {
-    width: 12.5vw;
-  }
   @media (min-height: 670px) {
     .add-margin-bottom {
       margin-bottom: 7vh;
     }
     .label {
       font-size: 2rem !important;
-    }
-    .large-text {
-      font-size: 2.4rem !important;
+      .large-text {
+        font-size: 2.4rem !important;
+      }
     }
   }
 }
