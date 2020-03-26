@@ -30,7 +30,7 @@
   <div class="card-footer" padding>
       <button ion-button block outline (click)="editOrder()">Ver menu</button>
       <button ion-button block outline (click)="goToCart()">Ir a carrito</button>
-      <button ion-button block outline (click)="viewTableOrders()">Ver consumo</button>
+      <button ion-button block outline (click)="viewTableOrders()">Ver consumo ({{countItems}})</button>
       <br>
       <button *ngIf="host" ion-button block outline (click)="shareTableQR()">Compartir la mesa</button>
       <button *ngIf="host && tableOpeningFamily.tableOpenings.length>1" ion-button block outline (click)="seeGuests()">Ver invitados</button>

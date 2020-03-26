@@ -20,7 +20,6 @@ import { Platform } from 'ionic-angular/platform/platform';
 })
 export class OrdersPage {
   public orders: Array<Order>;
-  public countItems: number = 0;
   ordersSub: Subscription;
   orderStatus = Enums.orderStatus;
   orderTypes = Enums.orderType;
@@ -40,7 +39,6 @@ export class OrdersPage {
           if (a.orderDate < b.orderDate) { return -1 }
           return 0;
         });
-        this.initializeCountItems();
       });
     } else {
       this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
@@ -49,7 +47,6 @@ export class OrdersPage {
           if (a.orderDate < b.orderDate) { return -1 }
           return 0;
         });
-        this.initializeCountItems();
       });
     }
     menuCtrl.enable(false);
@@ -101,15 +98,4 @@ export class OrdersPage {
     if (this.ordersSub) { this.ordersSub.unsubscribe(); }
   }
 
-  initializeCountItems() {
-    if (this.orders) {
-      this.orders.forEach(order => {
-        if (order.items) {
-          order.items.forEach(item => {
-            this.countItems += item.quantity;
-          });
-        }
-      });
-    }
-  }
 }

@@ -53,6 +53,7 @@ export class TableOpeningLandingPage {
   countTotalOrders: number;
   currentFamilyPeopleCount: number;
   loading: any;
+  countItems: number = 0;
 
   constructor(public nav: NavController, public navParasm: NavParams,
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
@@ -93,6 +94,7 @@ export class TableOpeningLandingPage {
     if(this.tableOpened.confirmationCash){
       this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
     }
+    this.initializeCountItems();
   }
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
@@ -336,5 +338,13 @@ export class TableOpeningLandingPage {
           this.logProvider.sendErrorViaEmail(errors);
         });
       });
+  }
+  
+  initializeCountItems() {
+    this.countItems = 0;
+    var aux = this.navParasm.get('tableOpening');
+    if (aux) {
+      this.countItems = aux.totalToPay;
+    }
   }
 }
