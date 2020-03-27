@@ -99,11 +99,13 @@ export class PayTACheckoutPage {
       this.bookingProvider.getBooking(this.bookingRef).then(booking => {
         this.orderHour = booking.bookingHour;
         this.bookingDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm").toString();
+        this.generateHourValues(this.orderHour);
       });
     } else {
       this.orderHour = this.store.takeAwayMargin ? moment().add(this.store.takeAwayMargin, 'minutes').format('HH:mm') : moment().add(30, 'minutes').format('HH:mm');
+      this.generateHourValues(this.orderHour);
     }
-    this.generateHourValues(this.orderHour);
+  
   }
 
   calculateTotalToPay() {
@@ -334,6 +336,9 @@ export class PayTACheckoutPage {
       closes = Number(date.secondCloses.split(":")[0]);
     }else if(!date.open24Hours){
       closes = Number(date.firstCloses.split(":")[0]);
+    }
+    if(closes < getHourNum){
+      closes = 23;
     }
     for (let i = getHourNum; i <= closes; i++) {
       this.hourValues.push("0" + i);
