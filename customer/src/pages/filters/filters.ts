@@ -16,101 +16,67 @@ export class FiltersPage {
   public sorts = [
     {
       id: 1,
-      icon: "restaurant",
       name: "nombre",
-      sortName: "name",
-      active: "",
-      sortDirection: false,
-      sortAsc: false
+      sortName: "name"
     },
     {
       id: 2,
-      icon: "ios-pin-outline",
       name: "distancia",
-      sortName: "close",
-      active: "",
-      sortDirection: false,
-      sortAsc: false
+      sortName: "close"
     },
     {
       id: 3,
-      icon: "star-outline",
       name: "calificación",
-      sortName: "star",
-      active: "",
-      sortDirection: false,
-      sortAsc: false
+      sortName: "star"
     },
     {
       id: 4,
-      icon: "logo-usd",
       name: "precio",
-      sortName: "price",
-      active: "",
-      sortDirection: false,
-      sortAsc: false
+      sortName: "price"
     }
   ];
 
-  filterOpen :any;
-  filterAvailable : any;
+  filterOpen :boolean;
+  filterAvailable : boolean;
   filterPriceRange: boolean;
-  sort: any;
-  dualValue2: any = {
-    upper:2500,
-    lower:100
-  }
+  sort: string;
   
-
-
+  LOWER_RANGE = 100;
+  UPPER_RANGE = 2500;
+  dualValue2= {upper: this.UPPER_RANGE, lower: this.LOWER_RANGE};
+  
 
   constructor(public viewCtrl: ViewController, params: NavParams, platform: Platform, public navCtrl: NavController) {
     this.filterOpen = params.get('isOpenFilter');
     this.filterAvailable = params.get('hasAvailabilityFilter');
-    this.setSortActive(this.sort);
     platform.registerBackButtonAction(() =>{
         this.navCtrl.push(HomePage);
     });
 
   }
 
-  setSortActive(sortName){
-    for (var i = 0; i < this.sorts.length; i++) {
-      if (this.sorts[i].name == sortName) {
-        this.sorts[i].active = 'active';
-      } else {
-        this.sorts[i].active = '';
-      }
-    }
+  resetFilters() {
+    this.filterOpen = false;
+    this.filterAvailable = false;
+    this.filterPriceRange = false;
+    this.sort = '';
+    this.resetPriceRange();
   }
-  // choose sort by...
-  chooseSort(sort) {
-    // if this sort already active
-    if (sort.active === 'active') {
-      // toggle sort direction
-      sort.sortAsc = !sort.sortAsc
+  
+  resetPriceRange() {
+    this.dualValue2 = {
+      upper: this.UPPER_RANGE,
+      lower: this.LOWER_RANGE
+    };
+  }
+
+  checkPriceFilter() {
+    if (this.dualValue2.lower > this.LOWER_RANGE || this.dualValue2.upper < this.UPPER_RANGE) {
+      this.filterPriceRange = true;
     } else {
-      for (var i = 0; i < this.sorts.length; i++) {
-        if (this.sorts[i].id == sort.id) {
-          this.sorts[i].active = 'active';
-          this.sort = this.sorts[i].sortName;
-        } else {
-          this.sorts[i].active = '';
-        }
-      }
+      this.filterPriceRange = false;
     }
   }
-
-  openChanged(e:any){
-    this.filterOpen = e.checked;
-  }
-
-  availabilityChanged(e:any){
-      this.filterAvailable = e.checked;
-  }
-
-
-
 
   // hide modal
   dismiss() {
@@ -119,9 +85,9 @@ export class FiltersPage {
 
   // apply and hide modal
   applyFilter() {
-    let data = {  'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'sort':this.sort, "price":this.filterPriceRange, 'priceRange':this.dualValue2};
+    this.checkPriceFilter();
+    let data = {'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'sort':this.sort, "price":this.filterPriceRange, 'priceRange':this.dualValue2};
     this.viewCtrl.dismiss(data);
   }
-
 
 }

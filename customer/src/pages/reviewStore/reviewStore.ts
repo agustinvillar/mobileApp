@@ -6,16 +6,11 @@ import { TableOpening } from "../../models/tableOpening";
 import { StoreFeedback } from "../../models/storeFeedback";
 import { HomePage } from "../home/home";
 import moment from 'moment';
-import Swal from 'sweetalert2'
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Geolocation } from '@ionic-native/geolocation';
+import { SwalProvider } from '../../providers/swal/swal';
 
-/*
- Generated class for the LoginPage page.
 
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-reviewStore',
   templateUrl: 'reviewStore.html'
@@ -37,9 +32,11 @@ export class ReviewStorePage {
   freeTables: any;
   tableOpening: TableOpening;
   
-  constructor(public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
+  constructor(
+    public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, private generalProvider: GeneralProvider, public platform: Platform,
-    public geolocation: Geolocation) {
+    public geolocation: Geolocation, private swalProvider: SwalProvider
+  ) {
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
     this.generalProvider.getServerTime().then(time => {
@@ -91,12 +88,7 @@ export class ReviewStorePage {
     this.store.rating = this.calculateTotalStoreScore();
     this.store.price = this.calculateTotalStorePrice();
     this.storeProvider.update(this.store);
-    Swal({
-      type: 'success',
-      title: 'Gracias por usar Menoo!',
-      showConfirmButton: false,
-      timer: 1200
-    });
+    this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, false);
     this.nav.push(HomePage);
   }
 

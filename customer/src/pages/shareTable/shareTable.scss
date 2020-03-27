@@ -1,31 +1,48 @@
-.qrcode{
-    padding:5%;
-}
+page-sharetable {
+  ion-grid {
+    height: 100%;
+    padding: 5% 11.5% !important;
 
-.shareCard{
-    text-align:center; 
-    height:fit-content;
-    min-height: 50%;
-    border-radius: 10%;
-}
+    p {
+      margin: 6.5% 0;
+    }
 
-.infoCard{
-    height:fit-content;
-    min-height: 20%;
-    border-radius: 5%;
-}
-.infoCenter{
-    text-align:center; 
-    padding:3%;
-}
+    .number-card {
+      background-color: color($colors, primary);
+      margin: 8% 0;
+      padding: 1.4rem 4rem;
+  
+      h2 {
+        font-weight: normal;
+        font-size: 2rem;
+        color: color($colors, white);
+      }
+      h3 {
+        font-family: Poppins;
+        font-size: 1.6rem;
+        font-weight: 600;
+        color: color($colors, white);
+      }
+    }
+  
+    .qr-card {      
+      background-image: url('../assets/img/semi_border_box.svg');
+      background-repeat: no-repeat;
+      background-size: contain;
+      background-position: center;
+      background-color: color($colors, white);
+      padding: 3rem;
 
-.iconShare {
-    font-size: 9vw;
-    background-color: #f14c13;
-    width: 12vw;
-    height: 12vw;
-    border-radius: 50vw;
-    text-align: center;
-    color: white;
-    padding: 2vw;
+      h2 {
+        font-size: 2rem;
+        font-weight: normal;
+      }
+      
+      .qrcode {
+        width: 50vw;
+        height: 50vw;
+        margin: auto;
+      }
+    }
   }
+}

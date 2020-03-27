@@ -1,41 +1,28 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-
-  <ion-navbar hideBackButton color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Cierre de Mesa</ion-title>
-  </ion-navbar>
-
-</ion-header>
-
 <ion-content >
-  <div class="list-items">
-      <img src="assets/img/headers/closedTable1.jpg" align="middle"/>
-  </div>
-  <div class="landing-message">
-    <p style="text-align: center;" *ngIf="consumption"><strong>En minutos te llevaremos la factura a la mesa, o podes pasar a retirarla por mostrador!</strong></p>
-    <p style="text-align: center;">Recorda calificar la estadía en el restaurante, y asi aportar a mejorar la comunidad Menoo!</p>
-</div>
-
-  <!-- <div  *ngIf "paymentIsCredit == false"  class="landing-message" >
-    <p style="text-align: center;"><strong>En minutos te llevaremos la factura a la mesa, o podes pasar a retirarla por mostrador!</strong></p>
-
-    <p style="text-align: center;">Recorda calificar la estadía en el restaurante, y asi aportar a mejorar la comunidad Menoo!</p>
-  </div> -->
-  <!-- <div  *ngIf "paymentIsCredit == true"  class="landing-message" >
-    <p style="text-align: center;"><strong>Tu factura ha sido enviada a tu correo electrónico!</strong></p>
-    <p style="text-align: center;">Recorda calificar la estadía en el restaurante, y asi aportar a mejorar la comunidad Menoo!
-  </div> -->
-  <div class="card-footer" padding>
-      <button ion-button block outline (click)="feedback(store)">Calificar Restaurante</button>
-      <br>
-      <button ion-button block outline (click)="backToStart()">Volver a Inicio</button>
+  <ion-grid>
+    <div class="info-container">      
+      <ion-row class="title-row">
+        <ion-col><h1>Has cerrado la mesa!</h1></ion-col>
+      </ion-row>
+        <!-- <p style="text-align: center;" *ngIf="consumption"><strong>En minutos te llevaremos la factura a la mesa, o podes pasar a retirarla por mostrador!</strong></p> -->
+      <ion-row>
+        <ion-col>
+          <p>
+            Recuerda que puedes calificar la estadía en el restaurante 
+            y así aportar para mejorar la comunidad Menoo!
+          </p>
+        </ion-col>
+      </ion-row>
     </div>
+  </ion-grid>
+  
+  <div class="footer-fixed">
+    <ion-row text-center>
+      <ion-col class="link">ver ticket</ion-col>
+    </ion-row>
+    <ion-row>
+      <button ion-button block outline (click)="backToStart()" class="white-button">Volver a Inicio</button>
+      <button ion-button block (click)="feedback(store)">Calificar Restaurante</button>
+    </ion-row>
+  </div>
 </ion-content>

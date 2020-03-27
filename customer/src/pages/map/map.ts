@@ -90,7 +90,7 @@ export class MapPage {
       let marker = new google.maps.Marker({
         position: restoPosition,
         map: this.map,
-        icon: "assets/icon/map-marker-2-48.ico",
+        icon: "assets/icon/menoo_map_marker.svg",
         animation:google.maps.Animation.DROP,
 
       });
@@ -128,25 +128,16 @@ export class MapPage {
       position:  myLatLng,
       map: this.map,
       zIdex:-1,
-      icon: "assets/icon/icons8-toddler-60.png",
+      icon: "assets/icon/map_marker_icon.svg",
       animation:google.maps.Animation.DROP
     });
     marker.setMap(this.map);
   }
 
   createCustomFindMyLocation(controlDiv, map, myLatLng){
-    var controlUI = document.createElement('button');
-    controlUI.style.backgroundColor = '#fff';
-    controlUI.style.minWidth = '40px';
-    controlUI.style.minHeight = '40px';
-    controlUI.style.backgroundImage = ' url(assets/icon/icons8-hunt-50.png)';
-    controlUI.style.backgroundSize ='cover';
-    controlUI.style.border = '2px solid #fff';
-    controlUI.style.borderRadius = '50%';
-    controlUI.style.boxShadow = '0 2px 6px rgba(0,0,0,.3)';
-    controlUI.style.cursor = 'pointer';
-    controlUI.style.marginBottom = '22px';
-    controlUI.style.marginRight = '15px';
+    var controlUI = document.createElement('img');
+    controlUI.src = 'assets/icon/map_location_icon.svg';
+    controlUI.style.marginRight = '5vw';
     controlDiv.appendChild(controlUI);
 
     // Setup the click event listeners: simply set the map to Chicago.

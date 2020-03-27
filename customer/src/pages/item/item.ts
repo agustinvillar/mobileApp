@@ -1,57 +1,35 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams, Platform } from 'ionic-angular';
-import { CartPage } from "../cart/cart";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
 import { CartProvider } from "../../providers/cart/cart";
 import { ItemProvider } from "../../providers/item/item";
-import { WheelSelector } from '@ionic-native/wheel-selector';
-import Swal from 'sweetalert2'
+import { SwalProvider } from '../../providers/swal/swal';
 import { ItemVariable } from '../../models/itemVariable';
+import { ItemVariableDetail } from '../../models/itemVariableDetail';
 
-/*
- Generated class for the LoginPage page.
 
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-item',
   templateUrl: 'item.html'
 })
 export class ItemPage {
   item: Item;
-  enteredSwal: boolean = false;
   store: Store;
   categoryPicture: any;
   isTakeAway: any;
   isBooking: any;
   bookingRef: any;
-  slectedOptions: any;
-  optionsToSave: any;
-
-  jsonData = {
-    numbers: [
-      { description: "1" },
-      { description: "2" },
-      { description: "3" },
-      { description: "4" },
-      { description: "5" },
-      { description: "6" },
-      { description: "7" },
-      { description: "8" },
-      { description: "9" },
-      { description: "10" }
-    ]
-  };
+  quantity: number = 1;
+  selectedOptions: any;
+  optionsToSave: Array<ItemVariableDetail>;
 
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-    public cartProvider: CartProvider, private selector: WheelSelector, public platform: Platform,
-    public itemProvider: ItemProvider) {
+    public cartProvider: CartProvider, public platform: Platform,
+    public itemProvider: ItemProvider, private swalProvider: SwalProvider) {
     this.item = navParams.get('item');
-    console.log(this.item);
-    this.slectedOptions = [];
+    this.initSelectedOptions();
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.categoryPicture = navParams.get('categoryPicture');
@@ -64,146 +42,52 @@ export class ItemPage {
     // }
   }
 
-
-
-  // toggle favorite
-  toggleFav(item) {
-    item.faved = !item.faved;
+  goBack() {
+    this.nav.pop();
   }
 
-  // add item to cart
+  initSelectedOptions() {
+    this.selectedOptions = [];
+    for (let i = 0; i < this.item.options.length; i++) { 
+      this.selectedOptions[i] = [];
+      if (this.item.options[i].selectMultiple) {
+        this.item.options[i].options.forEach(opt => {
+          opt.checked = false;
+        })
+      }
+    }
+  }
+
+  addQuantity() {
+    if (this.quantity <= 100) {
+      this.quantity++;
+    }
+  }
+  substractQuantity() {
+    if (this.quantity > 1) {
+      this.quantity--;
+    }
+  }
+
   addCart() {
-    this.platform.registerBackButtonAction(() => {
-      prompt.dismiss();
-      Swal.close();
-    })
-    let prompt = this.alertController.create({
-      title: 'Cantidad',
-      message: "",
-      inputs: [
-        {
-          name: 'quantity',
-          value: '1',
-          type: 'number',
-        },
-      ],
-      buttons: [
-        {
-          text: 'Cancelar',
-          handler: data => {
-          }
-        },
-        {
-          text: 'Confirmar',
-          handler: data => {
-            let valid = new RegExp(/^[0-9]+$/);
-            if (valid.test(data.quantity)) {
-              if (Number(data.quantity) < 100 && Number(data.quantity) > 0) {
-                if (this.updateOptions()) {
-                  this.cartProvider.addItem(this.item, parseInt(data.quantity), this.store, this.optionsToSave);
-                  // then alert to user
-                  this.enteredSwal = true;
-                  Swal({
-                    title: 'Listo!',
-                    text: "Plato agregado al pedido.",
-                    type: 'success',
-                    showCancelButton: true,
-                    showConfirmButton: true,
-                    cancelButtonColor: '#4abdac',
-                    confirmButtonColor: '#f14c13',
-                    allowOutsideClick: false,
-                    cancelButtonText: 'Ver Pedido',
-                    confirmButtonText: 'Ok',
-                    buttonsStyling: false,
-                    confirmButtonClass: 'customSwalBtnRed roundedButton',
-                    cancelButtonClass: 'customSwalBtnGreen roundedButton'
-                  }).then((result) => {
-                    if (result.value) {
-                      this.nav.pop();
-                    }
-                    else {
-                      this.nav.push(CartPage, {
-                        isTakeAway: this.isTakeAway,
-                        store: this.store,
-                        isBooking: this.isBooking,
-                        bookingRef: this.bookingRef
-                      });
-                    }
-                  });
-                }
-                // add item to cart
-              }
-              else{
-                prompt.setMessage('Ingrese una cantidad desde 1 hasta 99');
-                return false;
-              }
-            }
-            else {
-              prompt.setMessage('Ingrese una cantidad valida');
-              return false;
-            }
-          }
-        }
-      ]
-    });
-    prompt.present();
-    prompt.onDidDismiss(() => {
-      if (this.enteredSwal == false) {
-        this.platform.registerBackButtonAction(() => {
-          this.nav.pop();
-        })
-      }
-      if (this.enteredSwal) {
-        this.platform.registerBackButtonAction(() => {
-          Swal.close(() => {
-            this.platform.registerBackButtonAction(() => {
-              this.nav.pop();
-            })
-          })
-        })
-      }
-    })
+    try {      
+      this.updateOptions();
+      this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave);
+      this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, false);
+      this.nav.pop();
+    } catch (error) {
+      this.swalProvider.showInfo(error, 'error');
+    }
   }
-  newAddCart() {
 
-    this.selector.show({
-      title: "How Many?",
-      items: [
-        this.jsonData.numbers
-      ],
-    }).then(
-      result => {
-        // add item to cart
-        this.updateOptions();
-        this.cartProvider.addItem(this.item, parseInt(result[0].description), this.store, this.optionsToSave);
-        // then alert to user
-        let alert = this.alertController.create({
-          title: 'Listo',
-          message: 'Plato agregado al pedidoxd',
-          buttons: [
-            {
-              text: 'Pedido',
-              handler: data => {
-                this.nav.push(CartPage, {
-                  isTakeAway: this.isTakeAway,
-                  store: this.store,
-                  bookingRef: this.bookingRef,
-                  isBooking: this.isBooking
-                });
-              }
-            },
-            {
-              text: 'OK',
-              handler: data => {
-                this.nav.pop();
-              }
-            }
-          ]
-        });
-        alert.present();
-      },
-      err => console.log('Error: ', err)
-    );
+  multiSelectOptions(index: number, option: any) {
+    if (option.checked == true) {
+      this.selectedOptions[index].push(option);
+    } else {
+      this.selectedOptions[index] = this.selectedOptions[index].filter(function(opt) {
+        return opt.name !== option.name;
+      });
+    }
   }
 
   // check si el plato sigue activo
@@ -211,84 +95,60 @@ export class ItemPage {
     this.itemProvider.get(this.item.id).subscribe(
       it => {
         if (!it.isActive) {
-          Swal({
-            type: 'warning',
-            title: '¡Aviso!',
-            html: 'El plato está momentáneamente no disponible.' +
-              '<br><br><div class="swalButtonContainer">' +
-              '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Ok' + '</button>' +
-              '</div>',
-            showConfirmButton: false
-          });
-          let btn = document.getElementById("btnGiveOptionsOk");
-          btn.addEventListener("click", (e: Event) => {
-            Swal.close();
-            this.nav.pop();
-          });
+          this.swalProvider.showInfo('El plato está momentáneamente no disponible', 'error');          
         }
       }
     );
   }
 
-  selectItems(index) {
-    try {
-      if (this.item.options[index].selectMultiple) {
-        if (this.slectedOptions[index].length < this.item.options[index].selectMinQty) {
-          this.slectedOptions[index] = {};
-          throw "La cantidad mnínima para seleccionar es de " + this.item.options[index].selectMinQty;
-        }
-        if (this.slectedOptions[index].length > this.item.options[index].selectMaxQty) {
-          this.slectedOptions[index] = {};
-          throw "La cantidad máxima para seleccionar es de " + this.item.options[index].selectMaxQty;
-        }
-      }
-    } catch (err) {
-      this.errorSwal(err);
-    }
-  }
-
   updateOptions() {
-    let item;
-    let min = 1;
+    let option;    
     this.optionsToSave = [];
+
     for (let i = 0; i < this.item.options.length; i++) {
-      item = this.item.options[i];
-      if (!item.optionalSelect && this.slectedOptions.length==0) {
-        if (item.selectMultiple && item.selectMinQty) {
-          min = item.selectMinQty;
-        }
-        this.errorSwal("Debe elegir al menos " + min + " item/s en la opción " + item.title);
-        return false;
-      } else if (this.slectedOptions[i]) {
-        let item = this.slectedOptions[i];
-        if (this.slectedOptions[i].length) {
-          for (let j = 0; j < this.slectedOptions[i].length; j++) {
-            item = this.slectedOptions[i][j];
-            if(item.name!='ninguno'){
-              this.optionsToSave.push(item);
-            }
-          }
-        } else {
-          this.optionsToSave.push(item);
-        }
-      }
+      option = this.item.options[i];
+      this.checkOptionsRestrictions(option, i);
+      this.addSelections(i);
     }
-    return true;
   }
 
-  errorSwal(error) {
-    Swal({
-      type: 'error',
-      title: 'Error',
-      html: error +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn3 = document.getElementById("btnGiveOptionsAccept");
-    btn3.addEventListener("click", (e: Event) => {
-      Swal.close();
-    });
-    return;
+  addSelections(index: number) {
+    let selectedOption = this.selectedOptions[index];
+
+    if (Array.isArray(selectedOption)) {
+      for (let j = 0; j < selectedOption.length; j++) {
+        this.optionsToSave.push({
+          name: selectedOption[j].name,
+          price: selectedOption[j].price
+        });
+        // if(selectedOption[j].name!='ninguno'){
+        // }
+      }
+    } else if (selectedOption) {
+      this.optionsToSave.push(selectedOption);
+    }
+  }
+
+  checkOptionsRestrictions(option: ItemVariable, index: number) {
+    if (option.selectMultiple) { 
+      this.checkMultiSelectOption(option, index); 
+    } else if (!option.optionalSelect) {
+      this.checkRequiredOption(option, index);
+    }
+  }
+
+  checkRequiredOption(option: ItemVariable, index: number) {
+    if (this.selectedOptions[index].length == 0) {      
+      throw("Debes seleccionar al menos 1 item de '" + option.title + "'");
+    }
+  }
+
+  checkMultiSelectOption(option: ItemVariable, index: number) {
+    if (this.selectedOptions[index].length < option.selectMinQty) {      
+      throw "Debes seleccionar al menos " + option.selectMinQty + " item/s de '" + option.title + "'";
+    }
+    if (this.selectedOptions[index].length > option.selectMaxQty) {      
+      throw "Debes seleccionar a lo sumo " + option.selectMaxQty + "' item/s de '" + option.title + "'";
+    }
   }
 }

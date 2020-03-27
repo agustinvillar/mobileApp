@@ -1,57 +1,95 @@
 page-landing,
-.name{
-  text-transform: capitalize;
-}
-.background {
-  background-image: url('../assets/img/newLanding.png');
-  background-size: cover;
-}
+.landing {    
+  ion-content {
+    background-image: url('../assets/img/home_background.svg');
+    background-size: contain;
+    background-repeat: no-repeat;
 
-.icono {
-  font-size: 12vw;
-  background-color: #f14c13;
-  width: 15vw;
-  height: 15vw;
-  border-radius: 50vw;
-  text-align: center;
-  color: white;
-  padding: 2vw;
-}
+    .title-container{
+      margin: 2vh 0 0 0;
+      .title {
+        margin: 0 0 1.35vh 0 !important; /* 8px (325x593) */
+        font-family: Isidora;
+        font-size: 3.6rem;
+        font-weight: 600;
+      }
+      .subtitle {
+        width: 70vw;
+        margin: 0;
+        font-size: 2rem;
+      }
+    }
 
-.fab-ios {
-  background-color: transparent;
-}
+    .main-cards-container {
+      display: flex;
+      flex-direction: row;
+      flex-flow: wrap;
+      align-content: space-evenly;
+      flex: 1;
 
-.title {
-  font-size: 5vw;
-  font-weight: bold;
-  margin: 0px 0px;
-}
+      ion-row {
+        width: 100%;
+        align-items: center;
+      }
 
-.underIntro{
-  font-size: 4vw;
-}
+      ion-item {
+        min-height: 22.5%;
+        padding-left: 0.8rem;
+        border-radius: 12px;
+        padding-left: 0.8rem;
+        
+        .thumbnail {
+          margin-right: 0.8rem;
+          min-width: unset;
+          width: 20%;
+        }
+        .item-inner {
+          border-bottom: none !important;
 
-.subTitle {
-  font-size: 3.1vw;
-}
+          ion-label {
+            white-space: normal;
+            margin-right: 0;
+            
+            .card-title {
+              font-size: 1.6rem;
+              color: color($colors, primary);
+              font-family: Isidora;
+              font-weight: 600;
 
-.cards ion-card {
-  border-radius: 10px;
-  min-height:calc(90% / 3);
-  height:calc(90% / 3);
-  max-height:calc(90% / 3);
-}
-.cards{
-  max-height:55%;
-  margin-top:calc((90% / 3)*2);
-  bottom:0%;
-  margin-bottom:0px;
-}
+            }
+            .card-description { 
+              font-size: 1.3rem; 
+            }
+            .text-white {
+              p {
+                color: color($colors, white);
+              }
+            }
+          }
 
-.oneCard{
-  background-color: #fffcf7;
-}
-.titleContainer{
-  margin-left:15px;
+        }
+
+      }
+    }
+
+    @media (min-height: 670px) {
+      .title-container{ 
+        margin: 4vh 0 2vh 0;
+      }
+      .main-cards-container { 
+        ion-item { 
+          .item-inner { 
+            ion-label {
+              .card-title { 
+                font-size: 2rem; 
+              }
+              .card-description { 
+                font-size: 1.6rem; 
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }

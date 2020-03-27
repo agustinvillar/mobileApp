@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, Loading, LoadingController } from 'ionic-angular';
+import { Component, ViewChild } from '@angular/core';
+import { NavController, NavParams, Loading, LoadingController, Select } from 'ionic-angular';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { TableProvider } from '../../providers/table/table';
 import Swal from 'sweetalert2';
@@ -18,20 +18,14 @@ import { UserProvider } from '../../providers/user/user';
 import { Table } from '../../models/table';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
+import { SwalProvider } from '../../providers/swal/swal';
 
-/**
- * Generated class for the AdministratebookPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
 
 @Component({
   selector: 'page-administratebook',
   templateUrl: 'administratebook.html',
 })
 export class AdministratebookPage {
-
   clickedScanCode = false;
   tableCode: string;
   freeTables: any;
@@ -46,18 +40,18 @@ export class AdministratebookPage {
   currentTable: any;
   st: Store;
   table: Table;
-  simpleColumns: any;
   store: Store;
   isOpen: boolean = true;
   booking: Bookings;
   openText: string;
   cart: Cart;
+  @ViewChild('tableInput') selectRef: Select;
 
   constructor(public navParams: NavParams, public barcodeScanner: BarcodeScanner,
     public tableProvider: TableProvider, public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public commonCodeProvider: CommonCodeProvider, public cartProvider: CartProvider, public nav: NavController, 
     public loadingCtrl: LoadingController, public userProvider: UserProvider,
-    public bookingProvider: BookingProvider) {
+    public bookingProvider: BookingProvider, private swalProvider: SwalProvider) {
 
     this.userId = tableProvider.getUserId();
     this.user = this.userProvider.getCurrentUser();
@@ -71,23 +65,6 @@ export class AdministratebookPage {
       this.updateTables()
     });
 
-    this.simpleColumns = [
-      {
-        name: 'col1',
-        options: [
-          { text: '1', value: '1' },
-          { text: '2', value: '2' },
-          { text: '3', value: '3' },
-          { text: '4', value: '4' },
-          { text: '5', value: '5' },
-          { text: '6', value: '6' },
-          { text: '7', value: '7' },
-          { text: '8', value: '8' },
-          { text: '9', value: '9' },
-          { text: '10', value: '10' }
-        ]
-      }];
-
   }
 
   scanQR(){
@@ -98,18 +75,23 @@ export class AdministratebookPage {
       if (barcodeData.text) {
         this.tableProvider.getTableByQRCode(barcodeData.text);
       } else {
-        Swal({
-          type: 'warning',
-          title: '¡Código Inválido!',
-          text: 'Intenta nuevamente.',
-          showConfirmButton: true,
-        });
+        this.swalProvider.showInfo('¡Código Inválido! Intenta nuevamente.', 'error');
       }
     });
   }
 
+  openSelect() {
+    this.selectRef.open();
+    this.updateTables();
+  }
+  
   updateTables() {
     this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
+  }
+
+  tableSelected() {
+    this.table = this.currentTable;
+    this.checkCart(this.store, this.table);
   }
 
   loadChecks() {
@@ -125,10 +107,7 @@ export class AdministratebookPage {
       this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
       this.tableOpenClicked = false;
       if (this.isOpen == false) {
-        Swal({
-          title: 'El restaurante se encuentra cerrado!',
-          type: 'warning'
-        });
+        this.swalProvider.showInfo('El restaurante se encuentra cerrado!', 'error');
       }
       this.cart = this.cartProvider.get();
     });
@@ -136,14 +115,7 @@ export class AdministratebookPage {
 
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
-      Swal({
-        type: 'error',
-        title: 'Restaurante en Mantenimiento',
-        html: 'Vuelva a intentar en unos minutos',
-        showConfirmButton: true,
-        confirmButtonColor: '#4abdac',
-        confirmButtonText: 'Ok',
-      });
+      this.swalProvider.showInfo('Restaurante en mantenimiento. Vuelve a intentar en unos minutos.', 'error');
       this.nav.push(HomePage);
     }
   }
@@ -164,17 +136,17 @@ export class AdministratebookPage {
   }
 
   checkCart(store, table) {
-
     if (this.cartProvider.calculateItemsCount() > 0) {
-      Swal({
-        title: "Abrir Mesa?",
-        type: "warning",
-        html: 'Tiene pedidos sin hacer en su carrito, si continua seran eliminados!' +
-          '<br><br><div class="swalButtonContainer"><button id="btncheckCartCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-          '<button id="btncheckCartOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar' + '</button><br></div>',
-        showCancelButton: false,
-        showConfirmButton: false
-      });
+      this.swalProvider.showConfirm(
+        'abrir mesa', 
+        'btncheckCartOk', 
+        'volver', 
+        'btncheckCartCancel',
+        '¿Seguro de abrir una mesa?',
+        'Tiene pedidos sin finalizar en su carrito, si continua serán eliminados.',
+        'warning'
+      );     
+
       let btn = document.getElementById("btncheckCartOk");
       btn.addEventListener("click", (e: Event) => {
         Swal.close();
@@ -196,7 +168,7 @@ export class AdministratebookPage {
         });
       });
       let btn2 = document.getElementById("btncheckCartCancel");
-      btn2.addEventListener("click", (e: Event) => {
+      btn2.addEventListener("click", () => {
         Swal.close();
         this.nav.setRoot(CartPage);
       });
@@ -220,18 +192,18 @@ export class AdministratebookPage {
     if (this.currentTable) {
       if (!this.currentTable.numberId || !this.customerNumber) {
         this.openTableClicked = false;
-        this.showErrorSwal('Atención', 'Ingrese su mesa y cantidad de personas', "warning");
+        this.swalProvider.showInfo('Ingrese su mesa y cantidad de personas', 'error');
         this.loader.dismiss();
         return;
       } else if (this.currentTable.numberId <= 0 || this.currentTable.numberId > this.store.tables.length) {
         this.openTableClicked = false;
-        this.showErrorSwal('Mesa Inválida', 'Su número de mesa es inválido. Verifique el número indicado en la mesa.', "warning");
+        this.swalProvider.showInfo('Su número de mesa es inválido. Verifique el número indicado en la mesa.', 'error');
         this.loader.dismiss();
         return;
       }
     } else {
       this.openTableClicked = false;
-      this.showErrorSwal('Atención', 'Ingrese su mesa y cantidad de personas', "warning");
+      this.swalProvider.showInfo('Ingrese su mesa y cantidad de personas', 'error');
       this.loader.dismiss();
       return;
     }
@@ -260,22 +232,12 @@ export class AdministratebookPage {
           },err => {
             this.loader.dismiss();
             this.booking.stayConfirmed = false;
-            this.bookingProvider.update(this.booking);
-            this.showErrorSwal(err, null, "error");
+            this.bookingProvider.update(this.booking);            
+            this.swalProvider.showInfo(err, 'error');
             this.loader.dismiss();
           })
         });
       });
   }
-
-  showErrorSwal(title, msg, type) {
-    Swal({
-      title: title,
-      html: msg,
-      type: type,
-      showConfirmButton: true,
-    });
-  }
-
 
 }

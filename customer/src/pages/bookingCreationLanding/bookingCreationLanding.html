@@ -1,34 +1,34 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-
-  <ion-navbar hideBackButton color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Reserva Creada</ion-title>
+<ion-header no-border>
+  <ion-navbar hideBackButton>
+    <ion-buttons end>
+      <button ion-button (click)="homePage()">
+        <img src="assets/icon/close_icon.svg"/>
+      </button>
+    </ion-buttons>
   </ion-navbar>
-
 </ion-header>
 
-
 <ion-content>
-  <div class="list-items">
-
-      <img src="assets/img/headers/bookingLanding.jpg" align="middle"/>
-  </div>
-  <div class="landing-message">
-  	<p style="text-align: center;"><strong>Tu reserva ha sido creada y esta a la espera de confirmaci&oacute;n del restaurante!</strong></p>
-		<p style="text-align: center;">Podras ver las reservas realizadas, asi como si fue aceptada o cancelada, en la seccion "Mis Reservas". De todas formas, te enviaremos una notificación cuando la reserva sea actualizada.&nbsp;</p>
-		<p style="text-align: center;">Recuerda que, dependiendo del restaurante, el mismo podria cobrarte costos extras si no cancelas la reserva a tiempo</p>
-  </div>
-  <div class="card-footer" padding>
-      <button ion-button block (click)="editOrder(store)">Reservar Orden</button>
-      <br>
-      <button ion-button block (click)="homePage()">Volver al Inicio</button>
+  <ion-grid>
+    <div class="main-content-container">
+      <ion-row>
+        <ion-col><h1>Tu reserva fue creada!</h1></ion-col>
+      </ion-row>
+      <ion-row class="content-row">
+        <ion-col>
+          <p>Tu <span class="text-bold">reserva está a la espera de confirmaci&oacute;n</span> del restaurante.</p>
+          <p>Podrás ver las reservas en la sección "Mis Reservas" dentro del menú.</p>
+          <div class="screenshot-container">
+            <img src="assets/img/booking_screenshot.svg"/>
+          </div>
+          <p class="text-bold">Recuerda que, dependiendo del restaurante, el mismo podría cobrarte costos extras si no cancelas la reserva a tiempo.</p>
+        </ion-col>
+      </ion-row>
     </div>
+  </ion-grid>
+  
+  <ion-row class="footer-fixed">
+    <button ion-button block outline color="primary" (click)="viewBookings()">ver reservas</button>
+    <button ion-button block color="primary" (click)="editOrder()">pre ordenar comida</button>
+  </ion-row>
 </ion-content>

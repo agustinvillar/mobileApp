@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { App, AlertController } from 'ionic-angular';
+import { App } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { NotificationUserProvider } from "../../providers/notificationUser/notificationUser";
 import { NotificationUser } from "../../models/notificationUser";
@@ -7,6 +7,7 @@ import { NotificationConfirmButton } from '../../models/notificationConfirmButto
 import Swal from 'sweetalert2';
 import { OrdersPage } from '../../pages/orders/orders';
 import { SelectBookingPage } from '../../pages/selectBooking/selectBooking';
+import { SwalProvider } from '../../providers/swal/swal';
 
 @Component({ 
   selector: 'notificationUserAlert',
@@ -19,7 +20,7 @@ export class NotificationUserAlert {
   constructor(
     private notificationUserProvider: NotificationUserProvider, 
     public appCtrl: App, 
-    public alertCtrl: AlertController
+    public swalProvider: SwalProvider
     ) { }
 
   ngOnInit() {
@@ -32,7 +33,7 @@ export class NotificationUserAlert {
 
   displayNotification(notification: NotificationUser) {
     let confirmButton = this.getConfirmButton(notification);
-    this.showPrompt(notification, confirmButton);     
+    this.alert(notification, confirmButton);     
   }
 
   getConfirmButton(notification: NotificationUser) {
@@ -56,19 +57,11 @@ export class NotificationUserAlert {
     return btn;
   }
 
-  showPrompt(notification: NotificationUser, confirmButton: NotificationConfirmButton) {
+  alert(notification: NotificationUser, confirmButton: NotificationConfirmButton) {
     let type = notification.type !== undefined ? notification.type : 'info';
-    Swal({
-      title: 'ATENCIÓN',
-      type: type,
-      allowOutsideClick: false,
-      allowEscapeKey: false,
-      allowEnterKey: false,
-      html: notification.msg + '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customButtonSwalNot">' + confirmButton.btnLabel + 
-      '</button>' + '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Volver' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
+
+    this.swalProvider.showNotification(notification.msg, confirmButton.btnLabel, type);
+    
     let btn1 = document.getElementById("btnGiveOptionsAccept");
     btn1.addEventListener("click", e =>{
       Swal.close();
@@ -81,26 +74,6 @@ export class NotificationUserAlert {
       this.removeNotification(notification);
       Swal.close();
     })
-  }
-
-  //In case of wanting to use SweetAlerts instead of Ionic Alerts
-  showSwal(notification: NotificationUser, confirmButton: NotificationConfirmButton) {
-    let type = notification.type !== undefined ? notification.type : 'info';
-    Swal({
-      title: '',
-      type: type,
-      html: notification.msg,
-      heightAuto: false,
-      showCancelButton: true,
-      showConfirmButton: true,
-      confirmButtonText: confirmButton.btnLabel,
-      cancelButtonText: "Volver"
-    }).then(e => {
-      Swal.close();
-      this.removeNotification(notification).then(() => {
-        if (e.value) { confirmButton.btnAction(); }
-      });
-    });  
   }
   
   removeNotification(notification: NotificationUser) {

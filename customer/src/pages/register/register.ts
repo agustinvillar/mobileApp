@@ -1,19 +1,14 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController, Platform } from 'ionic-angular';
-import { LoginPage } from "../login/login";
+import { NavController, Platform } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
 import { FormBuilder, Validators, FormControl, FormGroup, AbstractControl } from '@angular/forms';
+import { LoginWithMailPage } from '../loginWithMail/loginWithMail';
 import { AngularFireAuth } from 'angularfire2/auth';
-import swal from 'sweetalert2';
 import { passRegex, emailPattern, phonePattern, namePattern } from '../../providers/constants';
+import { SwalProvider } from '../../providers/swal/swal';
 
-/*
- Generated class for the LoginPage page.
 
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-register',
   templateUrl: 'register.html'
@@ -26,18 +21,18 @@ export class RegisterPage {
   phone: any;
   registerForm : FormGroup;
 
-  constructor(public nav: NavController, public userProvider: UserProvider, public alertCtrl: AlertController,
-              public loadingProvider: LoadingProvider, public formBuilder : FormBuilder,
-              public afAuth: AngularFireAuth, private platform: Platform) {
-              
-
-                this.registerForm = formBuilder.group({
-                  'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
-                  'password' :  new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]) ),
-                  'confirmPassword' : new FormControl('', Validators.required),
-                  'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
-                  'phone' :  new FormControl('',Validators.compose([Validators.required, Validators.pattern(phonePattern)]))
-                });
+  constructor(
+    public nav: NavController, public userProvider: UserProvider, public loadingProvider: LoadingProvider,
+    public afAuth: AngularFireAuth, private platform: Platform, public formBuilder : FormBuilder, 
+    private swalProvider: SwalProvider
+  ) {              
+    this.registerForm = formBuilder.group({
+      'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
+      'password' :  new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]) ),
+      'confirmPassword' : new FormControl('', Validators.required),
+      'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
+      'phone' :  new FormControl('',Validators.compose([Validators.required, Validators.pattern(phonePattern)]))
+    });
   }
 
   isControlOk(name : string, typeError : string){
@@ -68,13 +63,13 @@ export class RegisterPage {
       }
     }
     else if(!controls.name.valid){
-      throw "Nombre es incorrecto";
+      throw "El nombre no es válido";
     }
     else if(!controls.phone.valid){
-      throw "Telefono es incorrecto";
+      throw "El teléfono es incorrecto";
     }
     else if(!controls.email.valid){
-      throw "Email es incorrecto";
+      throw "El correo electrónico no es válido";
     }
     else if(!controls.password.valid){
       if(controls.password.errors.pattern)
@@ -92,45 +87,29 @@ export class RegisterPage {
     try {
       this.validateForm();
     } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
-      });
-      return alert.present();
+      this.swalProvider.showInfo(error, 'error');
+      return;
     }
-
+    
     this.loadingProvider.present('Cargando...');
 
     this.userProvider.registerDotNet(this.name, this.phone, this.email, this.password).then(token => {
       this.afAuth.auth.signInWithEmailAndPassword(this.email, this.password).then(authData => {
         this.loadingProvider.dismiss();
-        swal({
-          type: 'success',
-          title: 'Cuenta Creada',
-          text: 'Revisa tu dirección de correo para validar tu cuenta Menoo',
-          showConfirmButton: true
-        });
+        this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
         authData.sendEmailVerification();
       }).catch(error => {
         this.loadingProvider.dismiss();
-        let alert = this.alertCtrl.create({
-          message: error,
-          buttons: ['OK']
-        });
-        alert.present();
+        this.swalProvider.showInfo(error, 'error');
       });
     }).catch(error => {
       this.loadingProvider.dismiss();
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
-      });
-      alert.present();
+      this.swalProvider.showInfo(error, 'error');
     });
   }
 
   // go to login page
   login() {
-    this.nav.setRoot(LoginPage);
+    this.nav.push(LoginWithMailPage);
   }
 }
