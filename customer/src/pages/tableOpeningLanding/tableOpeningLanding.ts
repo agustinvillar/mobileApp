@@ -91,15 +91,15 @@ export class TableOpeningLandingPage {
       subs.unsubscribe();
       this.store = st;
     })
-    if(this.tableOpened.confirmationCash){
+    if (this.tableOpened.confirmationCash) {
       this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
     }
-    this.initializeCountItems();
   }
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
 
     })
+    this.initializeCountItems();
     this.menuCtrl.enable(false);
   }
   evaluateTableFamilyAndSubscribeOrders() {
@@ -183,7 +183,7 @@ export class TableOpeningLandingPage {
     this.tableProvider.getCurrentTableOpeningById(this.tableOpened.id).take(1).subscribe(to => {
       to.id = this.tableOpened.id
       this.tableOpened = to;
-      this.checkIfPendingOrders(this.tableOpened).then(res=>{
+      this.checkIfPendingOrders(this.tableOpened).then(res => {
         if (this.countPreparing > 0) {
           Swal({
             type: 'warning',
@@ -313,10 +313,10 @@ export class TableOpeningLandingPage {
       })
       .then(() => {
         this.presentCloseTableConfirmation();
-        this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false }).then(a =>{
+        this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false }).then(a => {
           const load = this.loadingCtrl.create({
-          duration: 1000,
-          content: 'Cargando...'
+            duration: 1000,
+            content: 'Cargando...'
           })
           load.present();
         })
@@ -339,12 +339,21 @@ export class TableOpeningLandingPage {
         });
       });
   }
-  
+
   initializeCountItems() {
+    this.tableOpened.orders = [];
     this.countItems = 0;
-    var aux = this.navParasm.get('tableOpening');
-    if (aux) {
-      this.countItems = aux.totalToPay;
-    }
+    this.orderProvider.getOrdersForTable(this.tableOpened).then(res => {
+      var aux = this.tableOpened.orders;
+      if (aux) {
+        aux.forEach(order => {
+          if (order.items && order.status != Enums.orderStatus.Cancelado) {
+            order.items.forEach(item => {
+              this.countItems += item.quantity;
+            });
+          }
+        });
+      }
+    });
   }
 }
