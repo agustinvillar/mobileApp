@@ -8,8 +8,33 @@ page-payTACheckout {
     color: color($colors, danger);
   }
   .link {
-    font-size: 1.6rem;
+    font-size: 1.4rem;
     font-weight: 600;
+  }
+
+  .payment-method-container {
+    h3 {
+      margin-bottom: 0;
+    }
+    
+    ion-item {
+      .radio {
+        margin-right: 0;
+
+        .radio-icon {
+          border-color: color($colors, black);
+          height: 2.4rem; 
+          width: 2.4rem;
+        }    
+        .radio-checked {
+          border-color: color($colors, primary);
+        }
+        .radio-inner {
+          width: 1.6rem;
+          height: 1.6rem;
+        }
+      }
+    }
   }
 
   .coupon-button-container {
