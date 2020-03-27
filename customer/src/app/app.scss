@@ -204,6 +204,7 @@ ion-grid {
 
     //disable validation lines
     .item-inner {
+      border-bottom: unset !important;
       border-bottom-color: unset !important;
       box-shadow: unset !important;
     }
