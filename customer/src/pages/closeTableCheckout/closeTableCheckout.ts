@@ -44,9 +44,12 @@ export class CloseTableCheckoutPage {
   host: boolean;
   totalToPay = 0;
   hideDetail: boolean = true;
+  hideTip: boolean = true;
   payMethod: Enums.PaymentType;
+  payMethods = Enums.PaymentType;
   tiposPropina = Enums.tipType;
   propina: any;
+  propinaCustom: any = '';
   tipoPropina: Enums.tipType = Enums.tipType.PERCENT;
   extrasTotal: number = 0;
   propinaCalcuada: any;
@@ -268,12 +271,24 @@ export class CloseTableCheckoutPage {
     this.nav.setRoot(ReviewStorePage, { store: store });
   }
 
-  showDetail() {
+  toggleDetail() {
     this.hideDetail = !this.hideDetail;
+  }
+  showCustomTip() {
+    this.hideTip = false;
+    this.customTip();
+  }
+
+  fixedTip(tip: number) {
+    this.hideTip = true;
+    this.setTip(tip, Enums.tipType.PERCENT);
+  }
+  customTip() {    
+    this.setTip(Number(this.propinaCustom), Enums.tipType.VALUE);
   }
 
   calculateTip() {
-    if (this.tipoPropina === Enums.tipType.PERCENT) {
+    if (this.tipoPropina === Enums.tipType.PERCENT) {      
       this.propinaCalcuada = Number(((this.totalToPay * this.propina) / 100).toFixed(2));
     } else {
       this.propinaCalcuada = Number(this.propina.toFixed(2));
@@ -282,6 +297,7 @@ export class CloseTableCheckoutPage {
   }
 
   setTip(tip: number, tipType: Enums.tipType) {    
+    if (!tip) { tip = 0; }
     this.propina = tip;
     this.tipoPropina = tipType;    
     this.calculateTip();
@@ -303,9 +319,15 @@ export class CloseTableCheckoutPage {
       this.swalSelectPaymentMethod();    
       this.loading.dismiss();
       return false;
-    }
-    else {
+    } else {
       this.tableOpening.payMethod = this.payMethod.toString();
+    }
+
+    if (this.rut) {
+      if (!Number(this.rut) || this.rut.length !== RUT_LENGTH) {
+        this.swalProvider.showInfo('RUT inválido', 'error');
+        return false;
+      }
     }
 
     this.cartProvider.clearCart();
@@ -315,8 +337,7 @@ export class CloseTableCheckoutPage {
       this.tableOpening.subTotal = this.totalToPay + this.discountAmmount;
       this.tableOpening.offerCupon = this.promotionalCode;
       this.removePromotionalCode();
-    }
-    else {
+    } else {
       this.tableOpening.discountAmmount = 0;
       this.tableOpening.subTotal = this.totalToPay;
     }
@@ -329,8 +350,7 @@ export class CloseTableCheckoutPage {
     if (this.payMethod == Enums.PaymentType.EFECTIVO) {
       this.loading.present('Esperando confirmación del restaurante ...');
       this.payWithCash();
-    }
-    else if (this.payMethod == Enums.PaymentType.TARJETA) {
+    } else if (this.payMethod == Enums.PaymentType.TARJETA) {
       this.payWithCreditCard();
     }
   }
@@ -386,29 +406,6 @@ export class CloseTableCheckoutPage {
       let newCuponArray = this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);
       this.userProvider.updateOfferCupons(this.user);
     }
-  }
-
-  addRut() {
-    Swal({
-      title: 'Ingresar RUT',
-      input: 'text',
-      showConfirmButton: true,
-      showCancelButton: true,
-      reverseButtons: true,
-      confirmButtonColor: '#4abdac',
-      confirmButtonText: 'Confirmar',
-      cancelButtonText: 'Cancelar',
-      cancelButtonColor: '#f14c13'
-    }).then((data) => {
-      if (!data.dismiss) {
-        if (Number(data.value) && data.value.length === RUT_LENGTH) {
-          this.rut = data.value;
-        } else {
-          this.swalProvider.showInfo('El RUT ingresado no es válido', 'error');        
-          this.addRut();
-        }
-      }
-    });
   }
 
   payDebt() {

@@ -1,5 +1,34 @@
 page-closeTableCheckout,
 .checkout {
+  .payment-method-container {
+    h3 {
+      margin-bottom: 0;
+    }
+
+    ion-item {
+      min-height: unset;
+      ion-label {
+        margin: 0;
+      }
+      .radio {
+        margin-right: 0;
+
+        .radio-icon {
+          border-color: color($colors, black);
+          height: 2.4rem; 
+          width: 2.4rem;
+        }    
+        .radio-checked {
+          border-color: color($colors, primary);
+        }
+        .radio-inner {
+          width: 1.6rem;
+          height: 1.6rem;
+        }
+      }
+    }
+  }
+
   .link {
     font-size: 1.4rem;
     font-weight: 600;
@@ -22,15 +51,24 @@ page-closeTableCheckout,
         font-size: 1.4rem;
         font-weight: normal;
         color: color($colors, black);
-
-        .text-input {
-          background: unset;
-          padding: 0;
-        }
       }
       .active {
         color: color($colors, secondary);
         background-color: color($colors, primary) !important;
+      }
+
+      .input-container {
+        flex-grow: unset;
+        ion-input {
+          width: 8rem;
+        }
+      }
+      .money-icon {
+        text-align: end;
+        align-self: center;    
+        color: color($colors, primary);
+        font-size: 2rem;
+        font-weight: 600;
       }
     }
   }

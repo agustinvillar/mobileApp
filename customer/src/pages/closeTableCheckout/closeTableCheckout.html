@@ -12,113 +12,118 @@
 
 <ion-content>
   <ion-grid>
-    <ion-row>
-      <ion-col>
-        <h3>tus medios de pago</h3>
-      </ion-col>
-    </ion-row>
-    <ion-row radio-group [(ngModel)]="payMethod">
-      <ion-col>
-        <ion-item no-lines>
-          <ion-label>tarjeta</ion-label>
-          <ion-radio value="0" item-right></ion-radio>
-        </ion-item>
-        <ion-item no-lines>
-          <ion-label>efectivo</ion-label>
-          <ion-radio value="1" item-right></ion-radio>
-        </ion-item>
-      </ion-col>
-    </ion-row>
-    <ion-row padding-left margin-bottom>
-      <ion-col><span (click)="addCard()" class="link">agregar tarjeta</span></ion-col>
-    </ion-row>
+    <div class="payment-method-container">
+      <ion-row>
+        <ion-col>
+          <h3>tus medios de pago</h3>
+        </ion-col>
+      </ion-row>
+      <ion-row radio-group [(ngModel)]="payMethod">
+        <ion-col>
+          <ion-item no-lines>
+            <ion-label>tarjeta</ion-label>
+            <ion-radio [value]="payMethods.TARJETA" item-right></ion-radio>
+          </ion-item>
+          <ion-item no-lines>
+            <ion-label>efectivo</ion-label>
+            <ion-radio [value]="payMethods.EFECTIVO" item-right></ion-radio>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+      <ion-row padding-left margin-bottom>
+        <ion-col><span (click)="addCard()" class="link">agregar tarjeta</span></ion-col>
+      </ion-row>
+    </div>
 
-    <ion-row class="coupon-button-container" text-right *ngIf="!debt">
-      <ion-col>
-        <button ion-button outline (click)="setPromotionalCode()" class="button-with-icon">
-          <ion-row>
-            <ion-col>
-              seleccionar cupón
-            </ion-col>
-            <ion-col class="icon-col">
-              <ion-icon name="ios-arrow-forward"></ion-icon>
-            </ion-col>
-          </ion-row>
-          <ion-row *ngIf="promotionalCode != undefined">
-            <ion-col *ngIf="promotionalCode.discountNumber != 0" class="promo-text">
-              <span class="coupon-title">$ {{ promotionalCode.discountNumber }} - {{ promotionalCode.description }}</span>
-            </ion-col>
-            <ion-col *ngIf="promotionalCode.discountPercent != 0" class="promo-text">
-              <span class="coupon-title">{{ promotionalCode.discountPercent }} % - {{ promotionalCode.description }}</span>
-            </ion-col>
-          </ion-row>
-        </button>
-      </ion-col>
-    </ion-row>
-    
     <div *ngIf="!debt">
-      <ion-row>
-        <ion-col>
-          <h3>Factura con Rut</h3>
-        </ion-col>
-      </ion-row>
-      <ion-row>
-        <ion-col>
-          <ion-input [(ngModel)]="rut" type="text" placeholder="RUT" text-center></ion-input>
-        </ion-col>
-      </ion-row>
+      <div margin-bottom>
+        <ion-row>
+          <ion-col>
+            <h3>factura con RUT</h3>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col>
+            <ion-input [(ngModel)]="rut" type="number" placeholder="RUT" text-center></ion-input>
+          </ion-col>
+        </ion-row>
+      </div>
 
-      <ion-item (click)="addRut()" margin-bottom no-lines>
-        <div class="pull-left text-1xPrimary" text-left>
-          <h5 class="pull-left text-1xPrimary" style="margin-left:50%;" *ngIf="rut!=''"> Rut: {{rut}}</h5>
-        </div>
-        <div class="pull-right text-08Gray" text-right>
-          <span class="pull-right text-08Gray">Ingresar &nbsp;<ion-icon name="ios-arrow-right"></ion-icon></span>
-        </div>
-      </ion-item>    
-
-      <div class="tip-buttons-container">
+      <div class="tip-buttons-container" margin-bottom>
         <ion-row>
           <ion-col><h3>propina</h3></ion-col>
         </ion-row>
         <ion-row>        
           <ion-col>
             <button ion-button outline 
-              (click)="setTip(0, tiposPropina.PERCENT)" 
-              [ngClass]="propina == 0 ? 'active' : ''"
+              (click)="fixedTip(0)" 
+              [ngClass]="(tipoPropina == tiposPropina.PERCENT) && (propina == 0) ? 'active' : ''"
             >
             0%
             </button>
           </ion-col>
           <ion-col>
             <button ion-button outline 
-              (click)="setTip(5, tiposPropina.PERCENT)" 
-              [ngClass]="propina == 5 ? 'active' : ''"
+              (click)="fixedTip(5)" 
+              [ngClass]="(tipoPropina == tiposPropina.PERCENT) && (propina == 5) ? 'active' : ''"
             >
             5%
             </button>
           </ion-col>
           <ion-col>
             <button ion-button outline 
-              (click)="setTip(10, tiposPropina.PERCENT)" 
-              [ngClass]="propina == 10 ? 'active' : ''"
+              (click)="fixedTip(10)" 
+              [ngClass]="(tipoPropina == tiposPropina.PERCENT) && (propina == 10) ? 'active' : ''"
             >
             10%
             </button>
           </ion-col>
           <ion-col>
             <button ion-button outline 
-              (click)="setTip(20, tiposPropina.VALUE)" 
-              [ngClass]="propina == 20 ? 'active' : ''"
+              (click)="showCustomTip()"
+              [ngClass]="!hideTip ? 'active' : ''"
             >
             otro
             </button>
           </ion-col>
         </ion-row>
+        <ion-row *ngIf="!hideTip">
+          <ion-col class="money-icon">$</ion-col>
+          <ion-col class="input-container">
+            <ion-input 
+              type="number" placeholder="propina" text-center
+              [(ngModel)]="propinaCustom" 
+              (keyup)="customTip()" 
+            ></ion-input>
+          </ion-col>
+        </ion-row>
       </div>
+
+      <ion-row class="coupon-button-container" text-right margin-bottom>
+        <ion-col>
+          <button ion-button outline (click)="setPromotionalCode()" class="button-with-icon">
+            <ion-row>
+              <ion-col>
+                seleccionar cupón
+              </ion-col>
+              <ion-col class="icon-col">
+                <ion-icon name="ios-arrow-forward"></ion-icon>
+              </ion-col>
+            </ion-row>
+            <ion-row *ngIf="promotionalCode != undefined">
+              <ion-col *ngIf="promotionalCode.discountNumber != 0" class="promo-text">
+                <span class="coupon-title">$ {{ promotionalCode.discountNumber }} - {{ promotionalCode.description }}</span>
+              </ion-col>
+              <ion-col *ngIf="promotionalCode.discountPercent != 0" class="promo-text">
+                <span class="coupon-title">{{ promotionalCode.discountPercent }} % - {{ promotionalCode.description }}</span>
+              </ion-col>
+            </ion-row>
+          </button>
+        </ion-col>
+      </ion-row>
     </div>
 
-    <ion-row *ngIf="!bookingDebt" (click)="showDetail()">
+    <ion-row *ngIf="!bookingDebt" (click)="toggleDetail()">
       <ion-col><h3>detalle de tu orden</h3></ion-col>
       <ion-col class="unset-grow" align-self-center>
         <ion-icon *ngIf="hideDetail" name="ios-arrow-down"></ion-icon>
