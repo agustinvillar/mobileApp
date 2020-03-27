@@ -25,8 +25,9 @@ import { RUT_LENGTH } from "../../providers/constants";
 import { Order } from '../../models/order';
 import * as Enums from '../../providers/enums';
 import { TokenizeCardPage } from '../tokenizeCard/tokenizeCard';
-import swal from 'sweetalert2';
 import { ErrorLog } from '../../models/ErrorLog';
+import { SwalProvider } from '../../providers/swal/swal';
+
 
 @Component({
   selector: 'page-closeTableCheckout',
@@ -42,9 +43,11 @@ export class CloseTableCheckoutPage {
   ordersTaken: Array<Order>;
   host: boolean;
   totalToPay = 0;
-  hideDetail: boolean;
+  hideDetail: boolean = true;
   payMethod: Enums.PaymentType;
+  tiposPropina = Enums.tipType;
   propina: any;
+  tipoPropina: Enums.tipType = Enums.tipType.PERCENT;
   extrasTotal: number = 0;
   propinaCalcuada: any;
   totalToPayWithPropina = 0;
@@ -61,7 +64,7 @@ export class CloseTableCheckoutPage {
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
-    private storeProvider: StoreProvider, private loading: LoadingProvider,
+    private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     private loadingCtrl: LoadingController, public generalProvider: GeneralProvider, public logProvider: LogProvider) {
     this.tableOpening = this.navParasm.get('tableOpening');
     this.tableFamily = this.navParasm.get('tableFamily');
@@ -93,7 +96,7 @@ export class CloseTableCheckoutPage {
       this.propina = 10;
       this.extrasTotal = 0;
       this.calculateTotalToPay(this.tableOpening);
-      this.segmentChanged();
+      this.calculateTip();
       if (this.tableOpening.confirmationCash) {
         this.loading.present('Esperando confirmación del restaurante ...');
         let subscription = this.tableProvider.getCurrentTableOpeningById(this.tableOpening.id).subscribe(res => {
@@ -186,15 +189,10 @@ export class CloseTableCheckoutPage {
 
     modal.onDidDismiss(data => {
       if (data !== undefined && data.Payment === true) {
-        Swal({
-          type: 'success',
-          title: 'Tu pago ha sido confirmado!',
-          showConfirmButton: false,
-          timer: 900
-        });
+        this.swalPaymentApproved();
         this.closeTableAndGoHome(data.PaymentId);
       } else {
-        Swal("Ups!", "No se ha podido realizar el pago.", "error");
+        this.swalPaymentDeclined();   
       }
     });
     modal.present();
@@ -261,8 +259,7 @@ export class CloseTableCheckoutPage {
       if (this.moroseDebt) {
         this.totalToPay = this.totalToPay * (1 + (this.moroseDebt.overCharge / 100))
       } else {
-        this.propinaCalcuada = this.totalToPay * (this.propina / 100);
-        this.totalToPayWithPropina += this.propinaCalcuada;
+        this.calculateTip();
       }
     });
   }
@@ -275,52 +272,35 @@ export class CloseTableCheckoutPage {
     this.hideDetail = !this.hideDetail;
   }
 
-  segmentChanged() {
-    let auxNumb = (this.totalToPay * this.propina) / 100;
-    auxNumb = Number(auxNumb.toFixed(2));
-    this.propinaCalcuada = auxNumb;
-    this.totalToPayWithPropina = this.totalToPay + auxNumb + this.extrasTotal;
+  calculateTip() {
+    if (this.tipoPropina === Enums.tipType.PERCENT) {
+      this.propinaCalcuada = Number(((this.totalToPay * this.propina) / 100).toFixed(2));
+    } else {
+      this.propinaCalcuada = Number(this.propina.toFixed(2));
+    }
+    this.totalToPayWithPropina = this.totalToPay + this.propinaCalcuada + this.extrasTotal;
+  }
+
+  setTip(tip: number, tipType: Enums.tipType) {    
+    this.propina = tip;
+    this.tipoPropina = tipType;    
+    this.calculateTip();
   }
 
   closeTable() {
     if (this.cards && this.payMethod == Enums.PaymentType.TARJETA && this.cards.length == 0) {
-      swal({
-        showConfirmButton: true,
-        title: 'Atención!',
-        html: 'Para continuar con el pago debe agregar una tarjeta.',
-        type: 'warning'
-      });
+      this.swalAddCard();
       return false;
     }
 
-    this.segmentChanged();
+    this.calculateTip();
     if (this.propina.length == 0 || this.propina == undefined) {
-      // show alert
-      Swal({
-        title: '<strong>Servicio</strong>',
-        type: 'warning',
-        html:
-          'Seleccione propina por favor.',
-        showCloseButton: true,
-        focusConfirm: false,
-        confirmButtonText: 'OK',
-        confirmButtonColor: '#f14c13',
-      });
+      this.swalProvider.showInfo('Seleccione propina por favor', 'error');
       this.loading.dismiss();
       return false;
     }
     if (this.payMethod == undefined) {
-      // show alert
-      Swal({
-        title: '<strong>Pago</strong>',
-        type: 'warning',
-        html:
-          'Seleccione método de pago por favor.',
-        showCloseButton: true,
-        focusConfirm: false,
-        confirmButtonText: 'OK',
-        confirmButtonColor: '#f14c13',
-      });
+      this.swalSelectPaymentMethod();    
       this.loading.dismiss();
       return false;
     }
@@ -394,7 +374,7 @@ export class CloseTableCheckoutPage {
         if (this.totalToPay < 0) {
           this.totalToPay = 0;
         }
-        this.segmentChanged();
+        this.calculateTip();
       }
     });
     filterModal.present();
@@ -424,50 +404,23 @@ export class CloseTableCheckoutPage {
         if (Number(data.value) && data.value.length === RUT_LENGTH) {
           this.rut = data.value;
         } else {
-          Swal({
-            type: 'warning',
-            title: 'El RUT ingresado no es válido',
-            showCancelButton: false,
-            showConfirmButton: true,
-            reverseButtons: true,
-            cancelButtonColor: '#f14c13',
-            confirmButtonColor: '#4abdac',
-            confirmButtonText: 'Cerrar',
-          }).then(() => {
-            this.addRut();
-          });
+          this.swalProvider.showInfo('El RUT ingresado no es válido', 'error');        
+          this.addRut();
         }
       }
     });
   }
 
   payDebt() {
-
     if (this.cards && this.payMethod == Enums.PaymentType.TARJETA && this.cards.length == 0) {
-      swal({
-        showConfirmButton: true,
-        title: 'Atención!',
-        html: 'Para continuar con el pago debe agregar una tarjeta.',
-        type: 'warning'
-      });
+      this.swalAddCard();
       return false;
     }
     if (this.payMethod == undefined) {
-      // show alert
-      Swal({
-        title: '<strong>Pago</strong>',
-        type: 'warning',
-        html:
-          'Seleccione método de pago por favor.',
-        showCloseButton: true,
-        focusConfirm: false,
-        confirmButtonText: 'OK',
-        confirmButtonColor: '#f14c13',
-      });
+      this.swalSelectPaymentMethod();
       this.loading.dismiss();
       return false;
-    }
-    else {
+    } else {
       this.tableOpening.payMethod = this.payMethod.toString();
     }
     if (this.payMethod == Enums.PaymentType.EFECTIVO) {
@@ -498,16 +451,11 @@ export class CloseTableCheckoutPage {
 
       modal.onDidDismiss(data => {
         if (data !== undefined && data.Payment === true) {
-          Swal({
-            type: 'success',
-            title: 'Tu pago ha sido confirmado.',
-            showConfirmButton: false,
-            timer: 900
-          });
+          this.swalPaymentApproved();
           this.solveDebt();
         } else {
           this.loading.dismiss();
-          Swal("Ups!", "No se ha podido realizar el pago", "error");
+          this.swalPaymentDeclined();
         }
       });
       modal.present();
@@ -516,12 +464,7 @@ export class CloseTableCheckoutPage {
 
   solveDebt() {
     this.userProvider.solveDebt(this.user);
-    Swal({
-      type: 'success',
-      title: 'Pago Confirmado!',
-      html: 'Su deuda ha sido saldada.',
-      showConfirmButton: true,
-    });
+    this.swalDebtCleared();
     this.loading.dismiss();
     this.nav.pop();
   }
@@ -531,38 +474,18 @@ export class CloseTableCheckoutPage {
     }
     this.user.bookingDebt = [];
     this.userProvider.updateCustomerDebt(this.user);
-    Swal({
-      type: 'success',
-      title: 'Pago Confirmado!',
-      html: 'Su deuda ha sido saldada.',
-      showConfirmButton: true,
-    });
+    this.swalDebtCleared();
     this.loading.dismiss();
     this.nav.pop();
   }
 
   payBookingDebt() {
     if (this.cards && this.payMethod == Enums.PaymentType.TARJETA && this.cards.length == 0) {
-      swal({
-        showConfirmButton: true,
-        title: 'Atención!',
-        html: 'Para continuar con el pago debe agregar una tarjeta.',
-        type: 'warning'
-      });
+      this.swalAddCard();  
       return false;
     }
     if (this.payMethod == undefined) {
-      // show alert
-      Swal({
-        title: '<strong>Pago</strong>',
-        type: 'warning',
-        html:
-          'Seleccione método de pago por favor.',
-        showCloseButton: true,
-        focusConfirm: false,
-        confirmButtonText: 'OK',
-        confirmButtonColor: '#f14c13',
-      });
+      this.swalSelectPaymentMethod();
       this.loading.dismiss();
       return false;
     }
@@ -592,17 +515,12 @@ export class CloseTableCheckoutPage {
         });
       modal.onDidDismiss(data => {
         if (data !== undefined && data.Payment === true) {
-          Swal({
-            type: 'success',
-            title: 'Tu pago ha sido confirmado.',
-            showConfirmButton: false,
-            timer: 900
-          });
+          this.swalPaymentApproved();
           const paymentId = data.Payment.Id;
           this.solveBookingDebt(paymentId);
         } else {
           this.loading.dismiss();
-          Swal("Ups!", "No se ha podido realizar el pago", "error");
+          this.swalPaymentDeclined();
         }
       });
       modal.present();
@@ -610,27 +528,25 @@ export class CloseTableCheckoutPage {
   }
 
   debtSwal() {
-    let text = "El sistema detectó que no confirmó un pago previo, para seguir usando la aplicación por favor salde su deuda";
+    let text = "<p>El sistema detectó que no confirmó un pago previo.</p><p>Para seguir usando la aplicación por favor salde su deuda.</p>";
     if (this.bookingDebt) {
-      text = " El sistema detectó que no asistió a una reserva programada, por lo que se ha generado la multa correspondiente."
+      text = "El sistema detectó que no asistió a una reserva programada, por lo que se ha generado la multa correspondiente."
     }
-    Swal({
-      title: '<strong>Pago pendiente</strong>',
-      type: 'warning',
-      html:
-        text +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Atención al usuario' + '</button>' +
-        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ok' + '</button><br></div>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnGiveOptionsOk");
-    btn.addEventListener("click", (e: Event) => {
-      Swal.close();
+    this.swalProvider.showConfirm(
+      'atención al usuario', 
+      'btnGiveAssistance', 
+      'volver', 
+      'btnGiveOptionsBack',
+      'Pago pendiente',
+      text,
+      'warning'
+    );
 
-    });
-    let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", (e: Event) => {
+    let btn = document.getElementById("btnGiveOptionsBack");
+    btn.addEventListener("click", () => { Swal.close(); });
+
+    let btn2 = document.getElementById("btnGiveAssistance");
+    btn2.addEventListener("click", () => {
       this.goToLiveService()
       Swal.close();
     });
@@ -663,6 +579,23 @@ export class CloseTableCheckoutPage {
       this.paymentProvider.getCards().then(cards => this.cards = cards);
     });
   }
+
+  swalPaymentDeclined() {
+    this.swalProvider.showInfo('No se ha podido realizar el pago', 'error');
+  }
+  swalPaymentApproved() {
+    this.swalProvider.showInfo('¡Tu pago ha sido confirmado!', 'success', 900, false, false);
+  }
+  swalAddCard() {
+    this.swalProvider.showInfo('Para continuar con el pago debe agregar una tarjeta', 'error');
+  }
+  swalSelectPaymentMethod() {
+    this.swalProvider.showInfo('Seleccione método de pago por favor', 'error');
+  }
+  swalDebtCleared() {
+    this.swalProvider.showInfo('Su deuda ha sido saldada', 'success');
+  }
+
   ionViewWillLeave(){
     if(this.loading){
       this.loading.dismiss();

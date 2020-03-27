@@ -1,9 +1,72 @@
 page-closeTableCheckout,
 .checkout {
+  .link {
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
 
-  textarea {
-    min-height: 6em;
+  .text-input {
+    margin: 0;
     width: 100%;
-    border: none;
+  }
+
+  .tip-buttons-container {
+    margin-bottom: 1rem;
+
+    ion-row {
+      h3 {
+        margin-bottom: 0;
+      }
+      .button {
+        font-family: Poppins;
+        font-size: 1.4rem;
+        font-weight: normal;
+        color: color($colors, black);
+
+        .text-input {
+          background: unset;
+          padding: 0;
+        }
+      }
+      .active {
+        color: color($colors, secondary);
+        background-color: color($colors, primary) !important;
+      }
+    }
+  }
+
+  .coupon-button-container {
+    margin: 0 -6.15vw;
+    ion-col {
+      padding: 0.5rem 0;      
+
+      .button {   
+        width: 90%;     
+        margin: 0.4rem 0;
+        border-radius: 1.2rem 0 0 1.2rem;
+        border-right: none;
+        height: fit-content;
+        padding: 0.4rem 1rem;
+        text-align: start;
+        font-family: Poppins;
+
+        .button-inner {
+          flex-direction: column;
+          .promo-text {
+            color: color($colors, black);
+            white-space: normal;
+          }
+        }
+      }
+    }
+  }
+  
+  .details-div {
+    font-size: 1.6rem;
+    .text-small {
+      ion-col {
+        font-size: 1.4rem;
+      }
+    }
   }
 }
