@@ -64,6 +64,7 @@ export class PayTACheckoutPage {
   midnight: any;
   errorText: string;
   hourValues: string[];
+  CONSTANT_MIDNIGHT: number = 23;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
@@ -331,14 +332,14 @@ export class PayTACheckoutPage {
     this.hourValues = [];
     let i = this.commonCodeProvider.getDayOfWeek(moment().day());
     let date = this.store.daysSchedule[i];
-    let closes = 25; 
+    let closes; 
     if(date.secondShift && date.secondCloses){
       closes = Number(date.secondCloses.split(":")[0]);
     }else if(!date.open24Hours){
       closes = Number(date.firstCloses.split(":")[0]);
     }
     if(closes < getHourNum){
-      closes = 23;
+      closes = this.CONSTANT_MIDNIGHT;
     }
     for (let i = getHourNum; i <= closes; i++) {
       this.hourValues.push("0" + i);
