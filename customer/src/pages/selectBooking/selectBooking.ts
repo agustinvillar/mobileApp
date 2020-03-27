@@ -96,6 +96,11 @@ export class SelectBookingPage {
           if (a.bookingDate < b.bookingDate) { return -1 }
           return 0;
         })
+
+        this.filteredBookings.sort(function(a, b) {
+          if (a.bookingState == "aceptada" && b.bookingState != "aceptada") { return -1 }
+          return 0;
+        })
       });
     }
   }
