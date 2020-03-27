@@ -70,6 +70,10 @@
             (ionChange)="recalculateAvailableBookings()">
           </ion-multi-picker>
         </ion-item>
+        <ion-item>
+            <ion-label class="text-1xPrimary">Observaciones</ion-label>
+            <ion-textarea style="background-color: white; font-size: 17px;" type="text" [(ngModel)] = "bookingObservations"></ion-textarea>
+          </ion-item>
       </ion-list>
     </div>  
   </ion-grid>

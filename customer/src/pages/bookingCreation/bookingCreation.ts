@@ -353,7 +353,7 @@ export class BookingCreationPage {
     this.storeProvider.createBookingTransaction(date, guestQuantity, store.id).then(res => {
       this.generalProvider.getServerTime().then(t => {
         this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-          '', t).then((x) => {
+          this.bookingObservations, t).then((x) => {
             this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
             loading.dismiss();
             this.userProvider.addBooking();
