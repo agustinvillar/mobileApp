@@ -1,3 +1,4 @@
+
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
 import { Table } from "./table";
@@ -5,18 +6,20 @@ import { Extra } from "./extra";
 import { Interval } from "./interval";
 import { CustomDate } from "./customDate";
 import { DaySchedule } from "./daySchedule";
+import { Promotions } from "./promotions";
 
 export class Store {
   id?: string;
   name?: string;
   address?: string;
   city?: string;
-  neighborhood?: string;
+  neighborhood?: any;
   speciality?: string;
   costPerPerson?: number;
   closedDay?: string;
   itemCount?: number;
   photo?: string;
+  photos?: Array<string>;
   phone?: string;
   hasAvailability?: boolean;
   lat?: number;
@@ -64,6 +67,8 @@ export class Store {
   daysSchedule?:Array<DaySchedule>;
   tableOfTwoQty?:number;
   tableOfFourQty?:number;
+  promotions?: Array<Promotions>;
+  hasActivePromotions?: boolean;
   constructor() {
   }
 }

@@ -30,6 +30,7 @@
     "@ionic-native/firebase": "^4.20.0",
     "@ionic-native/geolocation": "^4.7.0",
     "@ionic-native/in-app-browser": "^4.20.0",
+    "@ionic-native/keyboard": "^4.20.0",
     "@ionic-native/network": "^4.20.0",
     "@ionic-native/open-native-settings": "^4.20.0",
     "@ionic-native/push": "^4.11.0",
@@ -121,7 +122,6 @@
       "cordova-plugin-device": {},
       "cordova-plugin-statusbar": {},
       "cordova-plugin-whitelist": {},
-      "ionic-plugin-keyboard": {},
       "cordova-plugin-geolocation": {
         "GEOLOCATION_USAGE_DESCRIPTION": " "
       },
@@ -161,7 +161,8 @@
       "kommunicate-cordova-plugin": {},
       "cordova-plugin-network-information": {},
       "cordova-open-native-settings": {},
-      "cordova.plugins.diagnostic": {}
+      "cordova.plugins.diagnostic": {},
+      "ionic-plugin-keyboard": {}
     },
     "platforms": [
       "browser",

@@ -1,146 +1,85 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-
-  <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Alta de Reserva</ion-title>
+<ion-header no-border>
+  <ion-navbar color="white">
+    <ion-title>reservar mesa</ion-title>   
   </ion-navbar>
-
 </ion-header>
 
-<ion-content class=" common-bg rlt">
-    <div class="common-bg rlt" >
+<ion-content>
+  <ion-grid>
+    <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">CERRADO</ion-badge>
+    <ion-badge *ngIf="isOpen && !store.hasAvailability" class="info-badge" color="danger">
+      SIN DISPONIBILIDAD
+    </ion-badge>
+    
+    <ion-row>
+      <ion-col class="store-name">{{ store.name}}</ion-col>
+      <ion-col class="icon-col" *ngIf="store.rating > 0">
+        <span>{{ store.rating | number:'1.1-1' }}</span>
+        <ion-icon name="star" color="primary"></ion-icon>
+      </ion-col>
+    </ion-row>
 
+    <div class="store-info">
+      <ion-row>
+        <ion-col class="img-col">
+          <img src="assets/icon/map_description_icon.svg">
+        </ion-col>
+        <ion-col>
+          {{ store.address }}. {{ store.neighborhood ? store.neighborhood.name : store.city }}
+        </ion-col>        
+      </ion-row> 
+      <ion-row>
+        <ion-col class="img-col">
+          <img src="assets/icon/gps_description_icon.svg">
+        </ion-col>
+        <ion-col *ngIf="!(store.distanceFromUser < 1)">
+          {{ store.distanceFromUser | number:'1.1-1'}} km de distancia
+        </ion-col>
+        <ion-col *ngIf="store.distanceFromUser < 1">
+            {{store.distanceFromUser * 1000}} m de distancia
+        </ion-col>        
+      </ion-row>  
+  
+      <ion-row>
+        <ion-col class="img-col">
+          <img src="assets/icon/clock_icon.svg">
+        </ion-col>
+        <ion-col>
+          {{ openText }}          
+        </ion-col>
+      </ion-row> 
+      <hr>
 
-      <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">
-      <div class="bg-overlay" padding>
-        <div>
-          <div class="pull-left">
-            <h3>{{ store.name}}</h3>
-            <span>{{ store.address }}</span> <br>
-            <span> {{ store.city }}</span>
-          </div>
-
-          <div class="pull-right" text-right>
-            <div style="border-radius: 30px; color: #4abdac; background-color: rgba(0,0,0,.40);" *ngIf="store.rating > 3.5" class="ratingGreen round"><ion-icon name="ios-star" color="green"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }} </div>
-            <div style="border-radius: 30px; color: #f7b733; background-color: rgba(0,0,0,.40);" *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round"><ion-icon name="ios-star" color="yellow"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
-            <div style="border-radius: 30px; color: #d7305f; background-color: rgba(0,0,0,.40);" *ngIf="store.rating <= 2  && store.rating > 0"  class="ratingRed round"><ion-icon name="ios-star" color="red"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
-            <div style="border-radius: 30px; color: orangered; border-color: orangered; background-color: rgba(0,0,0,.40);" *ngIf="store.rating == 0"  class="ratingNew round">Nuevo</div>
-          </div>
-
-          <div class="clear"></div>
-        </div>
-
-        <div margin-top>
-          <ion-badge *ngIf="isOpen == true" color="favorite" >ABIERTO AHORA</ion-badge>
-          <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
-          {{openText}}
-        </div>
-
-    </div>
-  </div>
-  </div>
-
-    <div class="common-bg rlt" >
-        <div margin>
-
-        </div>
-          <ion-list class="list-form list-no-border">
-
-            <ion-item>
-
-              <ion-label class="text-1xPrimary">Fecha</ion-label>
-              <ion-label *ngIf=" displayedDate!=''" class="text-1xPrimary">{{displayedDate}}</ion-label>
-                <ion-label text-right>
-                  <button ion-button round outline (click)="openCalendar()" color="primary" style="padding: 12px;">
-                    Elegir Día
-                  </button>
-                </ion-label>
-            </ion-item>
-
-            <ion-item>
-
-              <div class="pull-left">
-
-                <span class = "text-1xPrimary">Mesa Para</span>
-                <h6 class = "text-08Gray">{{ customerNumber }} personas</h6>
-              </div>
-
-              <div class="pull-right" text-right style="margin-right:5px">
-                <ion-icon class ="text-2x" name="ios-remove-circle-outline" color="primary" (click)="decrement()"></ion-icon>&nbsp;
-                <ion-icon class ="text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()"></ion-icon>
-              </div>
-            </ion-item>
-            <ion-item *ngIf="bookingListFlag">
-                <h1 style="color: gray; font-size: 17px;" *ngIf="showMore == undefined || showMore == false" (click)="showMore = true">Mostrar Mas Horarios &#11206;</h1>
-                <h1 style="color: gray; font-size: 17px;" *ngIf="showMore == true" (click)="showMore = false">Mostrar Menos Horarios &#11205;</h1>
-                <ion-row>
-                <ion-col col-4 *ngFor="let hour of bookingHours | slice:0:18">
-                  <button ion-button outline color="primary" style="width: 100% !important;" *ngIf="hour!=selectedHour"(click)="selectHour(hour)">{{ hour }} hrs</button>
-                  <button ion-button solid color="primary" style="width: 100%" *ngIf="hour==selectedHour" (click)="selectHour(hour)">{{ hour}} hrs</button>
-              </ion-col>
-            </ion-row>
-            <ion-row *ngIf="showMore" style="margin-top: -60px !important; margin-right: 1% !important; margin-left: -1% !important;">
-              <div col-4 *ngFor="let hour of bookingHours; let ndx = index">
-                  <ion-col col-4 *ngIf="ndx >= 18">
-                      <button ion-button outline color="primary" style="width: 100% !important;" *ngIf="hour!=selectedHour && ndx >= 18"(click)="selectHour(hour)">{{ hour }} hrs</button>
-                      <button ion-button solid color="primary" style="width: 100% !important;" *ngIf="hour==selectedHour && ndx >= 18" (click)="selectHour(hour)">{{ hour }} hrs</button>
-                  </ion-col>
-                </div>
-            </ion-row>
-          </ion-item>
-          <ion-item *ngIf="!bookingListFlag">
-            <span class = "text-1xPrimary" style="white-space:normal;">{{hourText}}</span>
-          </ion-item>
-          <ion-item>
+      <ion-list no-lines class="form-list">
+        <ion-item>
+          <ion-label stacked>Selecciona la fecha de tu reserva</ion-label>
+          <ion-input (click)="openCalendar()" type="text" disabled placeholder="fecha" text-center [value]="displayedDate"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label stacked>Selecciona la hora a la que quieres ir</ion-label>
+          <ion-input (click)="showHours()" type="text" disabled placeholder="hora" text-center [value]="selectedHour"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label stacked>Cuántas personas van a ser?</ion-label>
+          <ion-multi-picker 
+            item-content 
+            cancelText="cancelar"
+            doneText="confirmar"
+            [(ngModel)]="customerNumber" 
+            [multiPickerColumns]="availableCustomers" 
+            (ionChange)="recalculateAvailableBookings()">
+          </ion-multi-picker>
+        </ion-item>
+        <ion-item>
             <ion-label class="text-1xPrimary">Observaciones</ion-label>
             <ion-textarea style="background-color: white; font-size: 17px;" type="text" [(ngModel)] = "bookingObservations"></ion-textarea>
           </ion-item>
-          </ion-list>
-    </div>
+      </ion-list>
+    </div>  
+  </ion-grid>
+  
+  <ion-row class="footer-fixed">
+    <button ion-button block color="primary" (click)="checkBeforeSaveBooking()">reservar mesa</button>
+  </ion-row>
 </ion-content>
 
-
-
-<ion-footer class="cart-footer" padding>
-
-  <!-- <p>
-    <div  class="pull-left">
-      <ion-icon class ="text-2x" name="ios-people-outline" color="primary" (click)="decrement()">
-    </div>
-    <div  class="pull-center">
-      <ion-icon class ="text-2x" name="ios-calendar-outline" color="primary" (click)="decrement()">
-    </div>
-    <div  class="pull-left">
-      <ion-icon class ="text-2x" name="ios-clock-outline" color="primary" (click)="decrement()">
-    </div>
-  </p>
-  <p>
-    <div  class="pull-left">
-      this.customerNumber
-    </div>
-    <div  class="pull-center">
-      this.displayedDate
-    </div>
-    <div  class="pull-left">
-      this.selectedHour
-    </div>
-  </p> -->
-    <div  class="pull-left">
-      <h4 class = "text-1xPrimary">Mesa Para {{ customerNumber }} personas</h4>
-      <h4 class = "text-1xPrimary"*ngIf = "selectedHour" >{{ displayedDate }}, {{ selectedHour }} hrs</h4>
-      <h4 class = "text-1xPrimary" *ngIf = "!selectedHour">{{ displayedDate }}</h4>
-    </div>
-    <div  class="pull-right" style ="width: 13em;">
-      <button ion-button round block outline (click)="checkBeforeSaveBooking()" color="primary">
-          ¡CREAR RESERVA!  
-      </button>
-    </div>
-</ion-footer>

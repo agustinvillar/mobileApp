@@ -1,80 +1,84 @@
-page-map,
-.place-detail {
-
-ion-content{
-    background: rgb(229, 227, 223);
-    #map {
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      transition: opacity 150ms ease-in;
-      display: block;
-      &.show-map{
-        opacity: 1;
+page-map {
+  .scroll-content {
+    margin-top: 0 !important;
+  }
+  .place-detail {
+  
+  ion-content{
+      background: rgb(229, 227, 223);
+      #map {
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        transition: opacity 150ms ease-in;
+        display: block;
+        &.show-map{
+          opacity: 1;
+        }
       }
     }
-  }
-
-ion-slides {
-    height: auto;
-  }
-
-  ion-col {
-
-    img {
-      padding: 0 1px;
+  
+  ion-slides {
+      height: auto;
     }
-  }
-
-
-  .strong {
-    font-size: 0.98em;
-  font-weight: bold;
-	}
-
-  .bg-overlay {
-    background: rgba(0, 0, 0, 0.5);
-    color: color($colors, light);
-
-    .rating {
-      font-size: 1.2em;
-      padding: 4px 8px;
+  
+    ion-col {
+  
+      img {
+        padding: 0 1px;
+      }
+    }
+  
+  
+    .strong {
+      font-size: 0.98em;
+    font-weight: bold;
+    }
+  
+    .bg-overlay {
+      background: rgba(0, 0, 0, 0.5);
+      color: color($colors, light);
+  
+      .rating {
+        font-size: 1.2em;
+        padding: 4px 8px;
+        margin-bottom: 5px;
+      }
+  
+      .line {
+        width: 100%;
+        border-top: 1px solid color($colors, primary);
+      }
+  
+      .btn-round {
+        display: inline-block;
+        padding: 10px 15px;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.6);
+        font-size: 2em;
+      }
+  
+      a {
+        ion-icon {
+  
+        }
+      }
+    }
+  
+    ion-badge {
+      font-size: 0.8em;
+    }
+  
+    .menu-title {
+      border-bottom: 1px solid color($colors, bgColor);
       margin-bottom: 5px;
+      padding-bottom: 5px;
     }
-
-    .line {
-      width: 100%;
-      border-top: 1px solid color($colors, primary);
+  
+    #map {
+      height: 100%;
     }
-
-    .btn-round {
-      display: inline-block;
-      padding: 10px 15px;
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.6);
-      font-size: 2em;
-    }
-
-    a {
-      ion-icon {
-
-      }
-    }
-  }
-
-  ion-badge {
-    font-size: 0.8em;
-  }
-
-  .menu-title {
-    border-bottom: 1px solid color($colors, bgColor);
-    margin-bottom: 5px;
-    padding-bottom: 5px;
-  }
-
-  #map {
-    height: 100%;
   }
 }

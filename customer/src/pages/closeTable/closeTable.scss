@@ -1,12 +1,38 @@
-page-closeTable,
-.total{
-    color: color($colors, primary);
-}
-.checkout {
+page-closeTable {  
+  ion-content {
+    background-image: url('../assets/img/mesa cerrada_bg.svg');
+    background-position: right top;
+    background-repeat: no-repeat;
+    
+    ion-grid {
+      .info-container {
+        flex: 1;
+        padding-top: 33%;
 
-  textarea {
-    min-height: 6em;
-    width: 100%;
-    border: none;
+        .title-row {
+          width: 60%;
+        }
+        p {
+          font-size: 1.4rem;
+          margin-top: 0;
+        }
+      }
+
+    }
+
+    .footer-fixed {
+      .link {
+        font-size: 1.6rem;
+        font-weight: 500;
+        margin-bottom: 0.4rem;
+      }
+  
+      .white-button {
+        background-color: white;
+      }
+      .button {
+        margin: 1vh 0;
+      }
+    }
   }
 }

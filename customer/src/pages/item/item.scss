@@ -1,82 +1,124 @@
-page-item,
-.overlay {
-  bottom: 0;
-  padding: 10px;
-  position: block;
-  width: 100%;
-  background: rgba(0, 0, 0, 0.7);
-  z-index: 1;
-
-  .pull-left {
-    line-height: 1.2em;
+page-item {
+  ion-content {
+    background-color: color($colors, secondary) !important;
   }
 
-  .price {
-    font-size: 1.2em;
-  }
-}
-
-#over {
-  display: flex;
-  flex-direction: column;
-}
-
-#over img {
-	margin-left: auto;
-	margin-right: auto;
-	display: block;
-  .overlay {
-    bottom: 0;
-    padding: 10px;
-    position: block;
-    width: 100%;
-    background: rgba(0, 0, 0, 0.7);
-    z-index: 1;
-
-    .pull-left {
-      line-height: 1.2em;
-    }
-
-    .price {
-      font-size: 1.2em;
+  ion-title {
+    .toolbar-title {
+      font-size: 2rem;
     }
   }
-}
-.item {
-  ion-slides {
-    height: auto;
-  }
 
-  .cover {
-    position: relative;
-
+  .img-row {
+    margin: 0 -6.15vw;
     img {
-      display: block;
-    }
-
-    .slider-pager {
-      bottom: 45px;
-
-      .slider-pager-page.active {
-        color: color($colors, light);
-      }
-    }
-
-    .overlay {
-      bottom: 0;
-      padding: 10px;
-      position: absolute;
       width: 100%;
-      background: rgba(0, 0, 0, 0.7);
-      z-index: 1;
+    }
+  }
 
-      .pull-left {
-        line-height: 1.2em;
-      }
+  .main-title-small {
+    margin-top: 1.2rem;
+  }
+  .selections-container {
+    flex: 1;
+    margin-top: 0.4rem;
 
-      .price {
-        font-size: 1.2em;
+    h3 {
+      font-family: Poppins;
+      font-size: 1.6rem;
+      font-weight: 600;
+    }
+
+    ion-item {
+      background-color: inherit;     
+      .item-inner {
+        border: none !important;
       }
+    }
+
+    .quantity-container {
+      margin: 1.4rem 0 1.8rem 0;
+      font-size: 1.6rem;
+      ion-col {
+        span {
+          vertical-align: text-bottom;
+        }
+        img {
+          vertical-align: text-bottom;
+          margin: 0 3.2rem;
+        }
+      }
+    }
+
+    .options-text {
+      white-space: normal;
+      font-size: 1.6rem !important;
+      margin: 0 0.8rem 0 0;
+
+      .option-row {
+        margin-bottom: 0.6rem;
+
+        .price-col {
+          flex-grow: unset;
+          padding-right: 2.2rem;
+        }
+        .radio {
+          margin: 0;
+    
+          .radio-icon {
+            border-color: color($colors, black);
+            height: 2.4rem; 
+            width: 2.4rem;
+          }    
+          .radio-checked {
+            border-color: color($colors, primary);
+          }
+          .radio-inner {
+            width: 1.6rem;
+            height: 1.6rem;
+          }
+        }    
+        .checkbox {
+          margin: 0 !important;
+    
+          .checkbox-icon {
+            border-color: color($colors, black);
+            background-color: inherit;
+            height: 2.4rem; 
+            width: 2.4rem;
+          }
+          .checkbox-checked {
+            border-color: color($colors, primary);
+            .checkbox-inner {
+              height: 1.5rem;
+              width: 0.6rem;
+              left: 0.7rem;
+            }
+          }
+        }
+      }
+    }
+
+    .comments-container {
+      textarea {
+        background: color($colors, white);
+        margin: 0;
+        width: 100%;
+        height: 16vh;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.2rem;
+      }
+    }
+  }
+
+  .add-button-container {
+    align-self: center;
+
+    .button {
+      height: 4.6rem;
+      width: 18.4rem;
+      font-size: 2rem;
     }
   }
 }

@@ -2,15 +2,10 @@ import { LandingPage } from './../landing/landing';
 import { Component,ViewChild  } from '@angular/core';
 import { NavController,Slides  } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
-import { HomePage } from '../home/home';
 import { User } from "../../models/user";
 import Swal from 'sweetalert2'
-/*
- Generated class for the LoginPage page.
 
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
+
 @Component({
   selector: 'page-homeSelector',
   templateUrl: 'homeSelector.html'
@@ -19,18 +14,32 @@ import Swal from 'sweetalert2'
 
 export class HomeSelectorPage {
   // list of restaurant
-  public slidesImg = [
-    "assets/img/slider/abrir.jpg",
-    "assets/img/slider/TA.jpg",
-    "assets/img/slider/reservar.jpg",
-    "assets/img/slider/reservaPlato.jpg"
+  public slidesData = [
+    {
+      img: "tutorial_1.svg",
+      title: "Reservar mesa",
+      description: "Reserva tu mesa en los mejores restaurantes evitando esperas, es fácil, cómodo y seguro."
+    },
+    {
+      img: "tutorial_2.svg",
+      title: "Comer en el restaurante",
+      description: "Abrir mesa, ordenar comida, pagar, e incluso compartir la cuenta, todo desde la app de Menoo."
+    },
+    {
+      img: "tutorial_3.svg",
+      title: "Unirte a una mesa",
+      description: "Abrí mesa escaneando el QR o uníte a la mesa de tus amigos para compartir la cuenta."
+    },
+    {
+      img: "tutorial_4.svg",
+      title: "Take Away",
+      description: "Hacé tu pedido para la hora que vos quieras y pasá a buscarla, ahora tu comida espera por vos."
+    }
   ];
 
-    @ViewChild('slides') slides: Slides;
+  @ViewChild('slides') slides: Slides;
   slidesImgIndex = 0;
   user: User;
-  stores: any;
-  backgroundImage = 'assets/img/restaurantes-79.jpg';
 
   constructor(public nav: NavController,public userProvider: UserProvider) {
       this.user = userProvider.getCurrentUser();
@@ -112,7 +121,6 @@ export class HomeSelectorPage {
   }
 
   next(){
-
     if (this.slides.isEnd()){
       this.userProvider.removeFirstLogin();
       this.nav.setRoot(LandingPage);
@@ -121,7 +129,11 @@ export class HomeSelectorPage {
       this.slidesImgIndex++;
       this.slides.slideNext();
     }
+  }
 
+  skip() {
+    this.userProvider.removeFirstLogin();
+    this.nav.setRoot(LandingPage);
   }
 
   goHome(){

@@ -1,0 +1,29 @@
+<ion-header no-border class="header-modal">
+  <ion-navbar color="white">
+    <ion-buttons left>
+      <button ion-button (click)="cancel()">
+        <ion-icon name="ios-arrow-back"></ion-icon>
+      </button>
+    </ion-buttons>
+    <ion-title>más opciones</ion-title> 
+  </ion-navbar>
+</ion-header>
+
+<ion-content>
+  <ion-grid>
+    <ion-row class="categories-container">
+      <ion-col *ngFor="let category of categoriesInList" col-6>
+        <div 
+          (click)="toogleFilter(category.id)"
+          class="category-button" 
+          [ngClass]="isAdded(category.id) ? 'background-primary' : ''"
+        >
+          <div class="category-image">
+            <img [src]="category.photo" [alt]="category.name">
+          </div>
+          <span class="category-title">{{ category.name }}</span>
+        </div>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>

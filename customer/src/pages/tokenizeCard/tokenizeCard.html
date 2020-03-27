@@ -1,29 +1,25 @@
-<ion-header>
+<ion-header no-border>
+  <ion-navbar color="white">
+    <ion-title *ngIf="this.type != 2">pagar</ion-title>
+    <ion-title *ngIf="this.type == 2">agregar tarjeta</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+</ion-header>
+  
+<ion-content>
+  <div class="credit-card-box">
+    <div [ngClass]="isFlipped ? 'flipped' : 'flip'">
+      <div class="front" (click)="changeSide()">
+        <ion-row>
+          <ion-col class="menoo-logo">
+            <img src="assets/img/Menoo_Logo-Final_5.png">
+          </ion-col>
+          <ion-col class="logo">
 
-    <ion-navbar color="primary">
-  
-      <ion-title *ngIf="this.type != 2">Pagar</ion-title>
-      <ion-title *ngIf="this.type == 2">Agregar Tarjeta</ion-title>
-  
-      <ion-buttons end>
-        <button ion-button (click)="dismiss()">
-          <ion-icon name="close"></ion-icon>
-        </button>
-      </ion-buttons>
-    </ion-navbar>
-  
-  </ion-header>
-  
-  <ion-content>
-    <div class="credit-card-box">
-      <div [ngClass]="isFlipped ? 'flipped' : 'flip'">
-        <div class="front" (click)="changeSide()">
-          <div class="chip"></div>
-          <div class="menoo-logo">
-            <img src="../../assets/img/Menoo_Logo-Final_5.png">
-          </div>
-          <div class="logo">
-  
             <!-- AMERICAN EXPRESS -->
             <svg *ngIf="isAmericanExpress()" xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="47.834px"
               height="47.834px" style="margin-top:8px; ">
@@ -51,8 +47,8 @@
                 3.3h1.3l-2.3-5.3H2.3L0 20.52h1.3l.5-1.1h2.6l.4 1.1z" fill="#006FCF" />
             </svg>
             <!-- AMERICAN EXPRESS END -->
-  
-  
+
+
             <!-- DINNERS -->
             <svg *ngIf="isDinners()" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg"
               xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="47.834px" height="47.834px"
@@ -72,7 +68,7 @@
               </g>
             </svg>
             <!-- DINNERS END -->
-  
+
             <!-- VISA -->
             <svg *ngIf="isVisa()" version="1.1" id="visa" xmlns="http://www.w3.org/2000/svg"
               xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="47.834px" height="47.834px"
@@ -90,7 +86,7 @@
                   h-3.888L19.153,16.8z" />
             </svg>
             <!-- VISA END -->
-  
+
             <!-- MASTERCARD -->
             <svg *ngIf="isMasterCard()" xmlns:dc="http://purl.org/dc/elements/1.1/"
               xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
@@ -110,37 +106,36 @@
                 id="path893" />
             </svg>
             <!-- MASTERCARD END-->
-  
-  
-          </div>
-          <div class="number">{{ getCardNumber() }}</div>
-          <div class="card-holder">
-            <label>Nombre Titular</label>
-            <!-- <div style="font-size: 0.7em;">{{ cardOwner}}</div> -->
-            <div style="font-size: 0.7em;">{{ getCardOwner() }}</div>
-          </div>
-          <div class="card-expiration-date">
-            <label>Vencimiento</label>
-            <div style="font-size: 0.7em;">{{ getCardExpires() }}</div>
-          </div>
+
+
+          </ion-col>
+        </ion-row>
+        <div class="number">{{ getFormattedCardNumber() }}</div>
+        <div class="card-holder">
+          <div>{{ getCardOwner() }}</div>
         </div>
-        <div class="back" (click)="changeSide()">
-          <div class="strip"></div>
-          <div class="logo">
-  
-  
-          </div>
-          <div class="ccv">
-            <label>CCV</label>
-            <div style="font-size: 0.7em;">{{ getCardCCV() }}</div>
-            <div></div>
-          </div>
+        <div class="card-expiration-date">
+          <div>{{ getCardExpires() }}</div>
+        </div>
+      </div>
+      <div class="back" (click)="changeSide()">
+        <div class="strip"></div>
+        <div class="logo">
+
+
+        </div>
+        <div class="ccv">
+          <div>{{ getCardCCV() }}</div>
+          <div></div>
         </div>
       </div>
     </div>
-    <form class="form" (ngSubmit)="handleSubmit()" [formGroup]="creditCardForm">
+  </div>
+
+  <ion-grid>  
+    <form class="data-form" [formGroup]="creditCardForm">
       <ion-item>
-        <ion-label stacked>Tipo Documento</ion-label>
+        <ion-label stacked>Tipo de documento</ion-label>
         <ion-select formControlName="documentType" okText="Ok" cancelText="Salir" (ionChange)="docTypeChange()">
           <ion-option *ngFor="let doc of documents" [value]="{id:doc.id, name:doc.name}">
             {{doc.name}}
@@ -155,8 +150,8 @@
           </div>
         </div>
       <ion-item>
-        <ion-label stacked>Número Documento</ion-label>
-        <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" inputmode="numeric"
+        <ion-label stacked>Número de documento</ion-label>
+        <ion-input (ionFocus)="handleFrontFocus()" type="text" inputmode="numeric"
           formControlName="docNumber" maxlength="10"></ion-input>
       </ion-item>
       <div class="validation-errors">
@@ -170,8 +165,8 @@
         <img [src]="payment_methods[0].secure_thumbnail">
       </ion-item>
       <ion-item style="position: relative;">
-        <ion-label stacked>Número</ion-label>
-        <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" name="card number" inputmode="numeric"
+        <ion-label stacked>Número de la tarjeta</ion-label>
+        <ion-input (ionFocus)="handleFrontFocus()" type="text" name="card number" inputmode="numeric"
           (ionChange)="handleCardNumber()" formControlName="cardNumber" maxlength="19" onselectstart="return false"
           onpaste="return false" onCopy="return false" onCut="return false" onDrag="return false" onDrop="return false"
           autocomplete=off></ion-input>
@@ -184,8 +179,8 @@
           </div>
         </div>
       <ion-item>
-        <ion-label stacked>Nombre de Titular</ion-label>
-        <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" name="owner name"
+        <ion-label stacked>Nombre del titular</ion-label>
+        <ion-input (ionFocus)="handleFrontFocus()" type="text" name="owner name"
           formControlName="cardOwner" maxlength="26" minlength="2" onselectstart="return false" onpaste="return false"
           onCopy="return false" onCut="return false" onDrag="return false" onDrop="return false" autocomplete=off>
         </ion-input>
@@ -198,9 +193,9 @@
           </div>
         </div>
       <ion-item>
-        <ion-label stacked>Vencimiento</ion-label>
-        <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" inputmode="numeric" name="card expiration"
-          formControlName="cardExpires" [brmasker]="{mask:'00/00'}" placeholder="MM/yyyy" maxlength="5"
+        <ion-label stacked>Fecha de vencimiento</ion-label>
+        <ion-input (ionFocus)="handleFrontFocus()" type="text" inputmode="numeric" name="card expiration"
+          formControlName="cardExpires" [brmasker]="{mask:'00/00'}" placeholder="mm/yy" maxlength="5"
           onselectstart="return false" onpaste="return false" onCopy="return false" onCut="return false"
           onDrag="return false" onDrop="return false" autocomplete=off></ion-input>
       </ion-item>
@@ -211,48 +206,50 @@
             </div>
           </div>
         </div>
-      <ion-item>
-        <ion-label stacked>CVV</ion-label>
-        <ion-input (ionFocus)="handleBackFocus()" class="text-08" type="text" inputmode="numeric" name="card ccv"
+      <ion-item class="CVV-item">
+        <ion-label stacked>CVV*</ion-label>
+        <ion-input (ionFocus)="handleBackFocus()" type="text" inputmode="numeric" name="card ccv"
           formControlName="cardCCV" maxlength="4" onselectstart="return false" onpaste="return false"
           onCopy="return false" onCut="return false" onDrag="return false" onDrop="return false" autocomplete=off>
-        </ion-input>
+        </ion-input>        
       </ion-item>
       <div class="validation-errors">
-          <div *ngFor="let validation of validationMessages.cardCCV">
-            <div class="error-message" *ngIf="creditCardForm.get('cardCCV').hasError(validation.type) && (creditCardForm.get('cardCCV').dirty || creditCardForm.get('cardCCV').touched)">
-                {{ validation.message }}
-            </div>
+        <div *ngFor="let validation of validationMessages.cardCCV">
+          <div class="error-message" *ngIf="creditCardForm.get('cardCCV').hasError(validation.type) && (creditCardForm.get('cardCCV').dirty || creditCardForm.get('cardCCV').touched)">
+              {{ validation.message }}
           </div>
         </div>
-      <button *ngIf="this.type != 2" class="submit-btn roundedButton" type="submit" ion-button block outline
-        color="primary">
-        Pagar
-      </button>
-      <button *ngIf="this.type == 2" class="submit-btn roundedButton" type="submit" ion-button block outline
-        color="primary">
-        Agregar
-      </button>
+      </div>      
+      <p class="help-text">*código al dorso de la tarjeta</p>
     </form>
-    <form id="pay">
-      <input type="hidden" data-checkout="cardNumber" [value]="cardNumber" id="cardNumber">
-      <input type="hidden" data-checkout="securityCode" [value]="cardCCV" id="securityCode">
-      <input type="hidden" data-checkout="cardExpirationMonth" [value]="month" id="cardExpirationMonth">
-      <input type="hidden" data-checkout="cardExpirationYear" [value]="year" id="cardExpirationYear">
-      <input type="hidden" data-checkout="cardholderName" [value]="cardOwner" id="cardholderName">
-      <input type="hidden" data-checkout="docNumber" [value]="docNumber" id="docNumber">
-      <input type="hidden" name="paymentMethodId" [value]="payment_method">
-      <select id="docType" data-checkout="docType" style="display: none;"></select>
-  
-      <label for="cardNumber" style="display: none;">Credit card number:</label>
-      <label for="securityCode" style="display: none;">Security code:</label>
-      <label for="cardExpirationMonth" style="display: none;">Expiration month:</label>
-      <label for="cardExpirationYear" style="display: none;">Expiration year:</label>
-      <label for="cardholderName" style="display: none;">Card holder name:</label>
-      <label for="docType" style="display: none;">Document type:</label>
-      <label for="docNumber" style="display: none;">Document number:</label>
-    </form>
-  </ion-content>
-  <ion-footer>
-  
-  </ion-footer>
+  </ion-grid>
+
+  <ion-row class="footer-fixed">
+    <button ion-button block (click)="handleSubmit()">
+      <span *ngIf="this.type !== 2">pagar</span>
+      <ion-row *ngIf="this.type === 2" text-center>
+        <ion-col class="unset-grow"><img src="assets/icon/more_white_icon.svg"></ion-col>
+        <ion-col>agregar una tarjeta</ion-col>
+      </ion-row>
+    </button>
+  </ion-row>
+
+  <form id="pay">
+    <input type="hidden" data-checkout="cardNumber" [value]="cardNumber" id="cardNumber">
+    <input type="hidden" data-checkout="securityCode" [value]="cardCCV" id="securityCode">
+    <input type="hidden" data-checkout="cardExpirationMonth" [value]="month" id="cardExpirationMonth">
+    <input type="hidden" data-checkout="cardExpirationYear" [value]="year" id="cardExpirationYear">
+    <input type="hidden" data-checkout="cardholderName" [value]="cardOwner" id="cardholderName">
+    <input type="hidden" data-checkout="docNumber" [value]="docNumber" id="docNumber">
+    <input type="hidden" name="paymentMethodId" [value]="payment_method">
+    <select id="docType" data-checkout="docType" style="display: none;"></select>
+
+    <label for="cardNumber" style="display: none;">Credit card number:</label>
+    <label for="securityCode" style="display: none;">Security code:</label>
+    <label for="cardExpirationMonth" style="display: none;">Expiration month:</label>
+    <label for="cardExpirationYear" style="display: none;">Expiration year:</label>
+    <label for="cardholderName" style="display: none;">Card holder name:</label>
+    <label for="docType" style="display: none;">Document type:</label>
+    <label for="docNumber" style="display: none;">Document number:</label>
+  </form>
+</ion-content>
