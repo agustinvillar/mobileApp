@@ -16,8 +16,12 @@ page-payTACheckout {
     h3 {
       margin-bottom: 0;
     }
-    
+
     ion-item {
+      min-height: unset;
+      ion-label {
+        margin: 0;
+      }
       .radio {
         margin-right: 0;
 
