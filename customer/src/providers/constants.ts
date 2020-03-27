@@ -9,7 +9,7 @@ export const RUT_LENGTH = 12;
 // export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
 
 //TOGGLE TO TESTING
-export const API_URL = 'http://ec2-54-166-134-222.compute-1.amazonaws.com/';
+export const API_URL = 'https://testing.francisgerman.club/';
 export const MERCADOPAGO_PUBLICKEY = 'TEST-70478729-a1d9-4f6f-9611-428397399b6d';
 
 export let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;
