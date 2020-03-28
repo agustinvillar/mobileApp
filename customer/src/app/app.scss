@@ -455,11 +455,28 @@ ion-menu {
           text-align: center;
           font-family: Isidora;
           font-weight: 600;
-          color: color($colors, white) !important;
+          color: color($colors, white) !important;          
         }
         img {
           width: auto;
         }
+      }
+    }
+
+    .corner-icon-container {
+      position: absolute;
+      width: 14%;
+      top: 0;
+      left: 86%;
+      padding: 1rem 0;
+      background-color: color($colors, primary);
+      border-radius: 0px 6px;
+
+      img {
+        margin: auto;
+        width: unset;
+        max-width: unset;
+        height: 1.6rem;
       }
     }
 
