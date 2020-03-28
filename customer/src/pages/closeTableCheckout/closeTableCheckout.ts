@@ -1,6 +1,6 @@
 import { LoadingProvider } from './../../providers/loading/loading';
-import { Component } from '@angular/core';
-import { NavController, NavParams, ModalController } from 'ionic-angular';
+import { Component, ViewChild } from '@angular/core';
+import { NavController, NavParams, ModalController, Platform, Select } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
@@ -34,6 +34,7 @@ import { SwalProvider } from '../../providers/swal/swal';
   templateUrl: 'closeTableCheckout.html'
 })
 export class CloseTableCheckoutPage {
+  @ViewChild('selectPayMethod') select: Select;
   isEditing = false;
   address: any;
   store: any;
@@ -68,7 +69,12 @@ export class CloseTableCheckoutPage {
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
-    private loadingCtrl: LoadingController, public generalProvider: GeneralProvider, public logProvider: LogProvider) {
+    private loadingCtrl: LoadingController, public generalProvider: GeneralProvider, public logProvider: LogProvider,
+    private platform: Platform
+  ) {
+    platform.registerBackButtonAction(()=>{
+      nav.pop();
+    })
     this.tableOpening = this.navParasm.get('tableOpening');
     this.tableFamily = this.navParasm.get('tableFamily');
     this.moroseDebt = this.navParasm.get('morose');
@@ -406,6 +412,14 @@ export class CloseTableCheckoutPage {
       let newCuponArray = this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);
       this.userProvider.updateOfferCupons(this.user);
     }
+  }
+  ionViewDidLoad(){
+    let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
+    selectTable.addEventListener('click', (ev)=>{
+      this.platform.registerBackButtonAction(() =>{
+        this.select.close();
+      });
+    });
   }
 
   payDebt() {

@@ -26,7 +26,9 @@ export class OfferPage {
     public nav: NavController
   ) {
     offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
-
+    platform.registerBackButtonAction(() =>{
+      this.nav.pop();
+    })
     this.user = userProvider.getCurrentUser();
     this.userCupons = this.user.offerCupons;
     if(this.userCupons){

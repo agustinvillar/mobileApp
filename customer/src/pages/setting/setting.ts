@@ -1,6 +1,6 @@
 import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, AlertController, MenuController, ModalController } from 'ionic-angular';
+import { NavController, AlertController, MenuController, Platform, ModalController } from 'ionic-angular';
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
@@ -31,13 +31,16 @@ export class SettingPage {
   newPassword: string;
   confirmPassword: string;
   updatePassword: boolean = false;
-
+  
   constructor(public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController,
     public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
     public paymentProvider: PaymentProvider, public logProvider: LogProvider, private loadingProvider: LoadingProvider,
-    public generalProvider: GeneralProvider, private swalProvider: SwalProvider) {
+    public generalProvider: GeneralProvider, public platform: Platform, private swalProvider: SwalProvider) {
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
+      platform.registerBackButtonAction(() =>{
+        this.nav.pop();
+      })
 
       this.paymentProvider.getCards().then(cards => {
         this.cards = cards;
@@ -75,7 +78,6 @@ export class SettingPage {
     });
     menuCtrl.enable(false);
     this.settingsForm = formBuilder.group({});
-    console.log('usuario exide', this.user);
   }
 
   ionViewWillEnter() {
