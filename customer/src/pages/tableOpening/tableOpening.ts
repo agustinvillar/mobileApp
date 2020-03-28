@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, NavParams, Events, LoadingController, Loading, MenuController, Platform } from 'ionic-angular';
+import { Component, ViewChild } from '@angular/core';
+import { NavController, NavParams, Events, LoadingController, Loading, MenuController, Platform, Select } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { CartProvider } from "../../providers/cart/cart";
@@ -25,6 +25,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 
 })
 export class TableOpeningPage {
+  @ViewChild('selectTable') select: Select;
   userId: string;
   user: User;
   currentTable: Table;
@@ -93,7 +94,23 @@ export class TableOpeningPage {
     })
     this.menuCtrl.enable(false);
   }
+  
+  ionViewDidLoad(){
+    let selectTable = document.getElementById('selectTable') as HTMLSelectElement;
+    selectTable.addEventListener('click', (ev)=>{
+      this.platform.registerBackButtonAction(() =>{
+        this.select.close();
+      });
+    });
+  }
 
+  blurEvent(ev){
+    if(ev){
+      this.platform.registerBackButtonAction(() =>{
+        this.nav.pop();
+      })
+    }
+  }
   initAvailableCustomers() {
     let customers = [];
     for (let i = 1; i <= this.MAX_CUSTOMERS; i++) {
@@ -172,7 +189,11 @@ export class TableOpeningPage {
           content: 'Abriendo mesa...',
           dismissOnPageChange: true
         });
-        this.loader.present();
+        this.loader.present().then(() =>{
+          this.platform.registerBackButtonAction(()=>{
+
+          })
+        });
         this.generalProvider.getServerTime().then(time => {
           this.generalProvider.getServerIncremental().then(incremental => {
             this.openTable(store, time, incremental);
@@ -190,7 +211,11 @@ export class TableOpeningPage {
         content: 'Abriendo mesa...',
         dismissOnPageChange: true
       });
-      this.loader.present();
+      this.loader.present().then(()=>{
+        this.platform.registerBackButtonAction(()=>{
+
+        });
+      });
       this.generalProvider.getServerTime().then(time => {
         this.generalProvider.getServerIncremental().then(incremental => {
           this.openTable(store, time, incremental);

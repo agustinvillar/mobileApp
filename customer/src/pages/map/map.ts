@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { NavController, NavParams, Platform } from 'ionic-angular';
 import { Geolocation } from '@ionic-native/geolocation';
 import { AboutPage } from "../about/about";
 declare var google: any;
@@ -26,8 +26,11 @@ export class MapPage {
   fromBooking = false;
   reload:boolean; 
 
-  constructor(public nav: NavController, public navParams: NavParams, private geolocation: Geolocation) {
-       
+  constructor(public nav: NavController, public navParams: NavParams, private geolocation: Geolocation, 
+    private platform: Platform) {
+      platform.registerBackButtonAction(() =>{
+        nav.pop();
+      })
       this.stores = this.navParams.get('stores');
       this.store = this.navParams.get('bookingStore');
       if (this.stores != undefined){
