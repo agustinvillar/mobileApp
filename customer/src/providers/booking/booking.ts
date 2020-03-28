@@ -83,13 +83,13 @@ export class BookingProvider {
     return new Promise<any>((resolve, reject) => {
       return this.generalProvider.getServerIncremental().then(incremental => {
         this.generalProvider.getServerTime().then(time => {
-          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental));
+          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental, store.logoImage));
         });
       });
     });
   }
 
-  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval) {
+  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval, logo: string) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
     let tableNumber = 0;
@@ -115,6 +115,7 @@ export class BookingProvider {
       bookingState: status,
       updatedAt: interval,
       createdAt: createdAt,
+      storeThumbnail: logo,
       store: {
         id: store.id,
         name: store.name,
