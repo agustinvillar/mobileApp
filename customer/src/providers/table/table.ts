@@ -19,6 +19,7 @@ import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/admi
 import { LogProvider } from '../log/log';
 import { ErrorLog } from '../../models/ErrorLog';
 import * as Enums from '../../providers/enums';
+import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 
 @Injectable()
 export class TableProvider {
@@ -40,7 +41,7 @@ export class TableProvider {
     public events: Events, public orderProvider: OrderProvider,
     public commonCodeProvider: CommonCodeProvider,
     public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public logProvider: LogProvider) {
+    public logProvider: LogProvider, public swIntegrationProvider: SRIntegrationProvider) {
 
   }
 
@@ -284,7 +285,10 @@ export class TableProvider {
     return this.openTableTrasaction(store, tableOpening.tableNumber, false, incremental, ignoreBusy).then(t => {
       return batch.commit().then(suc => {
         this.setCurrentTableOpening(tableOpening);
-        this.events.publish('FoundTableFamily', this.currentTableFamily);
+        this.swIntegrationProvider.addTableOpening(store, tableOpening,time).then((x) => {
+          this.events.publish('FoundTableFamily', this.currentTableFamily);
+        });
+        
       }, err => {
         throw "error"
       });

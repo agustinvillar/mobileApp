@@ -39,6 +39,7 @@ export class BookingCreationPage {
   date: string;
   openText: string;
   subscription:Subscription;
+  bookingObservations: string;
 
   customerNumber: number = 2;
   MAX_CUSTOMERS: number = 10;

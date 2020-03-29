@@ -63,6 +63,8 @@ export class Store {
   takeAwayMargin?: number;
   canIopen?:boolean;
   softIntegration?:boolean;
+  softName?: string;
+  softId?: string;
   intervalsArray?: Array<Interval>;
   daysSchedule?:Array<DaySchedule>;
   tableOfTwoQty?:number;

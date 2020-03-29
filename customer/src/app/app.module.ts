@@ -57,6 +57,7 @@ import { AdminNotificationBadgesProvider } from '../providers/adminNotificationB
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { Push } from '@ionic-native/push';
 import { SwalProvider } from '../providers/swal/swal';
+import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 
 // import pages
 import { AboutPage } from '../pages/about/about';
@@ -370,7 +371,8 @@ export const firebaseConfig = {
     InAppBrowser,
     AdminNotificationBadgesProvider,
     FcmProvider,
-    SwalProvider
+    SwalProvider,
+    SRIntegrationProvider
     /* import services */
   ]
 })

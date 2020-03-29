@@ -1,5 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Store } from '../../models/store';
+import { TableOpening } from '../../models/tableOpening';
+import { ExternalTableOpening } from '../../models/ExternalTableOpening';
 
 @Injectable()
 export class ApiStoreProvider {
@@ -58,6 +61,20 @@ export class ApiStoreProvider {
       const body = { Code: code, State: state };
       this.http.post(url, body).subscribe((response) => {
         resolve(response);
+      }, error => {
+        reject(error);
+      });
+    });
+  }
+
+  sendTableOpening(store: Store, tableOpening: TableOpening, time){
+    return new Promise<any>((resolve, reject) => {
+      const url = 'https://delivery.emestudio.com.uy:8443/SROrdenesWeb_test/controlador.ctr?action=Menoo&tipo=abrirmesa';
+      const body = {  storeId: store.softId,  tableNumber: tableOpening.tableNumber,  guestQuantity: tableOpening.tableNumber }
+      this.http.post(url, body).subscribe((response) => {
+        console.log("la salida es " + response);
+        resolve(response);
+
       }, error => {
         reject(error);
       });
