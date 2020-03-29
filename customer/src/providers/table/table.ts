@@ -13,7 +13,6 @@ import { ActivityLog } from '../../models/activityLog';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { User } from '../../models/user';
 import * as firebase from 'firebase/app';
-import { BookingProvider } from '../booking/booking';
 import { GeneralProvider } from '../API/general/general';
 import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
 import { LogProvider } from '../log/log';

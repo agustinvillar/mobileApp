@@ -41,6 +41,7 @@ import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror
 import { GeneralProvider } from '../providers/API/general/general';
 import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
+import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 
 // end import pages
 
@@ -93,12 +94,6 @@ export class MyApp {
       count: 0,
       component: SelectBookingPage
     },
-    // {
-    //   title: 'Pedido Actual',
-    //   icon: 'ios-restaurant-outline',
-    //   count: 0,
-    //   component: CartPage
-    // },
     {
       title: 'Historial de órdenes',
       icon: 'history_icon.svg',
@@ -134,7 +129,7 @@ export class MyApp {
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider,
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController, public logProvider: LogProvider, 
+    public modalCtrl: ModalController, public logProvider: LogProvider, public srIntegrationProvider: SRIntegrationProvider,
     public generalProvider: GeneralProvider, public fcm: FcmProvider, private swalProvider: SwalProvider) {
     platform.ready().then(() => {
       Keyboard.disableScroll(true);

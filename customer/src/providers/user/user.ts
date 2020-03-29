@@ -25,6 +25,7 @@ import { Storage } from '@ionic/storage';
 import { JsonWebToken } from '../../models/jwt';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../swal/swal';
+import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 
 
 export enum ViewTypes {
@@ -49,7 +50,7 @@ export class UserProvider {
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events,private generalProvider : GeneralProvider,
     private http: HttpClient, private storage: Storage, private logProvider : LogProvider, private loading : LoadingProvider,
-    private swalProvider: SwalProvider) {
+    public srIntegrationProvider: SRIntegrationProvider, private swalProvider: SwalProvider) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
     this.logoutDotNet();
@@ -263,6 +264,7 @@ export class UserProvider {
     //this.tableMovementsProvider.init(authData.uid);
     this.bookingProvider.init(authData.uid);
     this.notificationProvider.init(authData.uid);
+    this.srIntegrationProvider.init();
   }
 
   destroyProviders() {

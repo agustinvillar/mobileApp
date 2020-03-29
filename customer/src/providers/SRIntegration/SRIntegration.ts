@@ -9,12 +9,9 @@ import { ApiStoreProvider } from '../API/apiStoreProvider';
 
 @Injectable()
 export class SRIntegrationProvider {
-  private userId: string;
   private externalTableOpeningCollection: AngularFirestoreCollection<ExternalTableOpening>;
 
-  constructor(public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider) {
-
-  }
+  constructor(public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider) {}
 
   init() {
     this.externalTableOpeningCollection = this.afs.collection<ExternalTableOpening>('externalTableOpening',
@@ -31,24 +28,22 @@ export class SRIntegrationProvider {
     });
   }
 
-  addTableOpening(store: Store, tableOpening: TableOpening, time) {
+  async addTableOpening(store: Store, tableOpening: TableOpening, time) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
-    let tableCapacity = 2;
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
 
-    return this.apiStoreProvider.sendTableOpening(store, tableOpening, time).then((x) => {
-        console.log("Esto es lo que se va a guardar como ExternalTO: "+ x);
-        return this.afs.collection<ExternalTableOpening>('externalTableOpening').add({
-            storeId: x.storeId,
-            tableNumber: x.tableNumber,
-            guestQuantity: x.guestQuantity,
-            tableOpening: tableOpening,
-            swIntegratorName: store.softName,
-            responseCode: x.responseCode,
-            closed: x.closed,
-            createdAt: createdAt
-        });
-      });
+    const x = await this.apiStoreProvider.sendTableOpeningSR(store, tableOpening, time);
+    console.log("Esto es lo que se va a guardar como ExternalTO: " + x);
+    return this.afs.collection<ExternalTableOpening>('externalTableOpening').add({
+      storeId: x.storeId,
+      tableNumber: x.tableNumber,
+      guestQuantity: x.guestQuantity,
+      tableOpening: tableOpening,
+      swIntegratorName: store.softName,
+      responseCode: x.responseCode,
+      closed: x.closed,
+      createdAt: createdAt
+    });
   }
 
 

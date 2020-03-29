@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Store } from '../../models/store';
 import { TableOpening } from '../../models/tableOpening';
 import { ExternalTableOpening } from '../../models/ExternalTableOpening';
+import { Order } from '../../models/order';
 
 @Injectable()
 export class ApiStoreProvider {
@@ -67,7 +68,7 @@ export class ApiStoreProvider {
     });
   }
 
-  sendTableOpening(store: Store, tableOpening: TableOpening, time){
+  sendTableOpeningSR(store: Store, tableOpening: TableOpening, time){
     return new Promise<any>((resolve, reject) => {
       const url = 'https://delivery.emestudio.com.uy:8443/SROrdenesWeb_test/controlador.ctr?action=Menoo&tipo=abrirmesa';
       const body = {  storeId: store.softId,  tableNumber: tableOpening.tableNumber,  guestQuantity: tableOpening.tableNumber }
@@ -75,6 +76,19 @@ export class ApiStoreProvider {
         console.log("la salida es " + response);
         resolve(response);
 
+      }, error => {
+        reject(error);
+      });
+    });
+  }
+
+  sendOrderToStoreSR(store: Store, tableOpening: TableOpening, orders: Array<Order>){
+    return new Promise<any>((resolve, reject) => {
+      const url = 'https://delivery.emestudio.com.uy:8443/SROrdenesWeb_test/controlador.ctr?action=Menoo&tipo=mandarorden';
+      const body = {  storeId: store.softId,  tableNumber: tableOpening.tableNumber,  orders: JSON.stringify(orders) }
+      this.http.post(url, body).subscribe((response) => {
+        console.log("la salida es " + response);
+        resolve(response);
       }, error => {
         reject(error);
       });
