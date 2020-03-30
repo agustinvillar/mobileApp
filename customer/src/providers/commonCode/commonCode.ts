@@ -7,8 +7,8 @@ import { DaySchedule } from '../../models/daySchedule';
 export class CommonCodeProvider {
   hoursInAday = 24;
   takeAwayTimes:any;
-  sundayArrayPosition: 0;
-  saturdayArrayPosition: 6;
+  sundayArrayPosition = 0
+  saturdayArrayPosition= 6;
 
 
   constructor() {
