@@ -76,7 +76,7 @@ export class OrderProvider {
           //no notificar ordenes de reservas para turnos posteriores al actual
           let sub = this.storeProvider.get(storeId).subscribe(store => {
             sub.unsubscribe();   
-            let day = store.daysSchedule[i-1];    
+            let day = store.daysSchedule[i];    
             let shift = this.storeProvider.getCurrentShift(day);
             if (orderType !== Enums.orderType.Reserva || orderDate <= shift.closes) {
               this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType);
