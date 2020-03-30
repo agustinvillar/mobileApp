@@ -20,6 +20,7 @@ import { AdminNotificationBadgesProvider } from '../../providers/adminNotificati
 import { AdministratebookPage } from '../administratebook/administratebook';
 import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
+import { BOOKING_DEBT_AMOUNT } from './../../providers/constants';
 
 
 @Component({
@@ -41,6 +42,7 @@ export class SelectBookingPage {
     pasadas: 'pasadas'
   };
   bookingFilter: string = this.filters.futuras;
+  hourLengthInMinutes = 60;
 
   constructor(public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform,
     public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
@@ -142,9 +144,9 @@ export class SelectBookingPage {
   }
 
   addDebt(book: Bookings, customer) {
-    let penaltyFee = 150;
+    let penaltyFee = BOOKING_DEBT_AMOUNT;
     if (book.guestQuantity > 2) {
-      penaltyFee += (150 * book.guestQuantity - 2);
+      penaltyFee += (BOOKING_DEBT_AMOUNT * book.guestQuantity - 2);
     }
     let bookingDebt = new BookingDebt();
     bookingDebt.debt = penaltyFee;
@@ -250,11 +252,10 @@ export class SelectBookingPage {
           this.generalProvider.getServerTime().then(time => {
             let date = moment(booking.bookingDate);
             let now = moment(time, 'YYYY-MM-DD HH:mm');
-            let diff = date.diff(now, 'minutes', true);
-            let potentialDebt = 150;
-
+            let dateDifference = date.diff(now, 'minutes', true);
+            let potentialDebt = BOOKING_DEBT_AMOUNT;
             let debt;
-            if (diff < 60) {
+            if (dateDifference < this.hourLengthInMinutes) {
               debt = potentialDebt;
             }
             this.swalProvider.showCancelBooking(debt);
@@ -272,7 +273,7 @@ export class SelectBookingPage {
                 });
                 this.loader.present();
                 this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(res => {
-                  booking.bookingState = 'cancelada';
+                  booking.bookingState = Enums.bookingStatus.Cancelada;
                   this.bookingsProvider.update(booking);
                   this.loader.dismiss();
                 }, err => {

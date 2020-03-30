@@ -11,6 +11,9 @@ import moment from 'moment';
 import { DaySchedule } from '../../models/daySchedule';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Interval } from '../../models/interval';
+import { ZERO_HOURS } from './../../providers/constants';
+import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
+import { TWENTY_FOUR } from './../../providers/constants';
 
 /*
  Generated class for the StoreProvider provider.
@@ -220,9 +223,9 @@ export class StoreProvider {
             intervalTom = intervalTom.day;
           }
           if (this.commonCodeProvider.checkIfIneedToAddOneDay(dateOnly,hourStart,hourEnd)) {
-            if (intervalTom && interval[interval.length - 1].hour == "23:45" && intervalTom[0].hour == "00:00") {
-              res2 = this.searchInIntervals(intervalTom, tomorroDateOnly, '00:00', hourEnd, store, guestQuantity, dayOFweek)
-              hourEnd = '24:00';
+            if (intervalTom && interval[interval.length - 1].hour == TWENTY_THREE_FORTY_FIVE && intervalTom[0].hour == ZERO_HOURS) {
+              res2 = this.searchInIntervals(intervalTom, tomorroDateOnly, ZERO_HOURS, hourEnd, store, guestQuantity, dayOFweek)
+              hourEnd = TWENTY_FOUR;
             } else {
               throw "booked";
             }
@@ -274,9 +277,9 @@ export class StoreProvider {
             intervalTom = intervalTom.day;
           }
           if (this.commonCodeProvider.checkIfIneedToAddOneDay(dateOnly,hourStart,hourEnd)) {
-            if (intervalTom && interval[interval.length - 1].hour == "23:45" && intervalTom[0].hour == "00:00") {
-              res2 = this.getCancelIntervals(intervalTom, tomorroDateOnly, '00:00', hourEnd, store, guestQuantity)
-              hourEnd = '24:00';
+            if (intervalTom && interval[interval.length - 1].hour == TWENTY_THREE_FORTY_FIVE && intervalTom[0].hour == ZERO_HOURS) {
+              res2 = this.getCancelIntervals(intervalTom, tomorroDateOnly, ZERO_HOURS, hourEnd, store, guestQuantity)
+              hourEnd = TWENTY_FOUR;
             }
           }
           if (interval) {
@@ -418,9 +421,8 @@ export class StoreProvider {
     let openFormatted;
     let closesFormatted;
     let zeroHourFormatted;
-    let diff;
     if (day.open24Hours) {
-      storeOpen = moment(nowFormat + " 00:00", 'YYYY-MM-DD HH:mm').add(-2, 'hours');
+      storeOpen = moment(nowFormat + ZERO_HOURS, 'YYYY-MM-DD HH:mm').add(-2, 'hours');
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
       storeCloses = now.add(1, 'day');
       closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
@@ -439,7 +441,7 @@ export class StoreProvider {
     }
     storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm').add(-2, 'hours');
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
-    zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+    zeroHourFormatted = moment(nowFormat + " " + ZERO_HOURS, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
     if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,day.firstOpen, day.firstCloses)) {
       storeCloses.add(1, 'day');
     }
@@ -475,7 +477,7 @@ export class StoreProvider {
     let lastToday = intervalsToday[todayLength - 1].hour;
     if(intervalsTomorrow && intervalsTomorrow.length>0){
       let firstTomorrow = intervalsTomorrow[0].hour;
-      if (lastToday >= '23:45' && firstTomorrow == "OO:00") {
+      if (lastToday >= TWENTY_THREE_FORTY_FIVE && firstTomorrow == ZERO_HOURS) {
         return this.commonCodeProvider.concatArray(intervalsToday, intervalsTomorrow);
       }
     }

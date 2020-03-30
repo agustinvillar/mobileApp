@@ -5,6 +5,7 @@ import { DaySchedule } from '../../models/daySchedule';
 
 @Injectable()
 export class CommonCodeProvider {
+  hoursInAday = 24;
 
 
   constructor() {
@@ -43,7 +44,6 @@ export class CommonCodeProvider {
     let closesFormatted;
     let zeroHourFormatted;
     let dayOpenStatusText;
-    let diff;
     if (day.firstOpen) {
       dayOpenStatusText = day.firstOpen + "h a " + day.firstCloses + "h";
     }
@@ -66,7 +66,6 @@ export class CommonCodeProvider {
     storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
     zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
-    diff = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm').diff(storeCloses, 'hours');
     if (this.checkIfIneedToAddOneDay(nowFormat,day.firstOpen, day.firstCloses) && now > storeOpen) {
       storeCloses.add(1, 'day');
     }
@@ -117,8 +116,7 @@ export class CommonCodeProvider {
   }
 
   checkIfIneedToAddOneDay(now, firstDate, secondDate){
-    let diff = moment(now + " " + secondDate, 'YYYY-MM-DD HH:mm').add(1, 'day').diff( moment(now + " " + firstDate, 'YYYY-MM-DD HH:mm'), 'hours');
-    return secondDate < firstDate || diff > 24
+    return secondDate < firstDate || moment(now + " " + secondDate, 'YYYY-MM-DD HH:mm').add(1, 'day').diff( moment(now + " " + firstDate, 'YYYY-MM-DD HH:mm'), 'hours') > this.hoursInAday;
    }
 
 }
