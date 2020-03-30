@@ -31,9 +31,8 @@ export class SRIntegrationProvider {
   async addTableOpening(store: Store, tableOpening: TableOpening, time) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    const x = await this.apiStoreProvider.sendTableOpeningSR(store, tableOpening, createdAt);
 
-    const x = await this.apiStoreProvider.sendTableOpeningSR(store, tableOpening, time);
-    console.log("Esto es lo que se va a guardar como ExternalTO: " + x);
     return this.afs.collection<ExternalTableOpening>('externalTableOpening').add({
       storeId: x.storeId,
       tableNumber: x.tableNumber,

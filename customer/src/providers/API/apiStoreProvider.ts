@@ -73,7 +73,6 @@ export class ApiStoreProvider {
       const url = 'https://delivery.emestudio.com.uy:8443/SROrdenesWeb_test/controlador.ctr?action=Menoo&tipo=abrirmesa';
       const body = {  storeId: store.softId,  tableNumber: tableOpening.tableNumber,  guestQuantity: tableOpening.tableNumber }
       this.http.post(url, body).subscribe((response) => {
-        console.log("la salida es " + response);
         resolve(response);
 
       }, error => {
@@ -87,7 +86,6 @@ export class ApiStoreProvider {
       const url = 'https://delivery.emestudio.com.uy:8443/SROrdenesWeb_test/controlador.ctr?action=Menoo&tipo=mandarorden';
       const body = {  storeId: store.softId,  tableNumber: tableOpening.tableNumber,  orders: JSON.stringify(orders) }
       this.http.post(url, body).subscribe((response) => {
-        console.log("la salida es " + response);
         resolve(response);
       }, error => {
         reject(error);
