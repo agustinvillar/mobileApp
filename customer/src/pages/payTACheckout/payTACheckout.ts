@@ -348,7 +348,7 @@ export class PayTACheckoutPage {
   generateHourValues(startTime) {
     let getHourNum = Number(startTime.split(":")[0]);
     this.hourValues = [];
-    let i = this.commonCodeProvider.getDayOfWeek(moment().day());
+    let i = moment().day();
     let date = this.store.daysSchedule[i];
     let closes; 
     if(date.secondShift && date.secondCloses){

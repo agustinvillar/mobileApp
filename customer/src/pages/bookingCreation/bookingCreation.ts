@@ -38,7 +38,7 @@ export class BookingCreationPage {
   selectedHour: string;
   date: string;
   openText: string;
-  bookingObservations : string;
+  bookingObservations : string = "";
   customerNumber: number = 2;
   MAX_CUSTOMERS: number = 10;
   availableCustomers: Object[] = [];
@@ -91,11 +91,6 @@ export class BookingCreationPage {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
-      // let i = now.day();
-      // let canIopen = false;
-      // if(this.store.daysSchedule && this.store.daysSchedule[i-1]){
-      //   canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i-1], now);
-      // }
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
       this.isOpen = result.status != false;
       this.openText = result.text;
@@ -275,8 +270,8 @@ export class BookingCreationPage {
         let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
         let today = moment().format('YYYY-MM-DD');
         let thisHour = moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
-        let dayOFweek = this.commonCodeProvider.getDayOfWeek(moment(this.selectedDate).add(-1, "months").day());
-        let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek + 1);
+        let dayOFweek = moment(this.selectedDate).add(-1, "months").day()
+        let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
         let interval = intervalsArray[dayOFweek];
         let interval2 = intervalsArray[dayTomorrow];
         if (interval2) {

@@ -7,6 +7,8 @@ import { DaySchedule } from '../../models/daySchedule';
 export class CommonCodeProvider {
   hoursInAday = 24;
   takeAwayTimes:any;
+  sundayArrayPosition = 0
+  saturdayArrayPosition= 6;
 
 
   constructor() {
@@ -88,7 +90,7 @@ export class CommonCodeProvider {
 
   checkTaTime(time, store:Store, orderHour){
     let todayFormatted = moment(time).format('YYYY-MM-DD');
-    let todayNum = this.getDayOfWeek(moment().day());
+    let todayNum = moment().day();
     let day = store.daysSchedule[todayNum];
    
     let takeAwayHour = moment(todayFormatted+" "+orderHour, "YYYY-MM-DD HH:mm");
@@ -118,10 +120,10 @@ export class CommonCodeProvider {
     if(!store.availability){
       return {text:'Cerrado hoy', status:false};
     }
-    if (!store.daysSchedule || !store.daysSchedule[i - 1]) {
+    if (!store.daysSchedule || !store.daysSchedule[i]) {
       return {text:'Sin horarios', status:false};
     }
-    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i - 1], date);
+    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i], date);
   }
 
   storeHasActiveItems(store: Store) {
@@ -139,12 +141,17 @@ export class CommonCodeProvider {
     }
     return array1;
   }
-  getDayOfWeek(num){
-    if(num==0){
-      return 6;
+
+  getTomorrow(num){
+    if(num==this.saturdayArrayPosition){
+      return this.sundayArrayPosition;
     }
-    if(num==7){
-      return 0;
+    return num+1;
+  }
+
+  getYesterday(num){
+    if(num==this.sundayArrayPosition){
+      return this.saturdayArrayPosition;
     }
     return num-1;
   }
