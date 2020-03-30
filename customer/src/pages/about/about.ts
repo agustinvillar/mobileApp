@@ -9,7 +9,21 @@ import { CartProvider } from "../../providers/cart/cart";
 import { MapPage } from '../map/map';
 import moment from 'moment';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
+<<<<<<< Updated upstream
 import { Geolocation, Geoposition } from '@ionic-native/geolocation';
+=======
+import { Geolocation } from '@ionic-native/geolocation';
+import Swal from 'sweetalert2'
+import { HomePage } from '../home/home';
+import * as moment from 'moment';
+import { Store } from '../../models/store';
+import { PromotionmodalPage } from '../promotionmodal/promotionmodal';
+import { GeneralProvider } from '../../providers/API/general/';
+import { PhotosmodalPage } from '../photosmodal/photosmodal';
+import { StoreProvider } from '../../providers/store/store';
+import { SettingsProvider } from '../../providers/settings/settings';
+import { Subscription } from 'rxjs';
+>>>>>>> Stashed changes
 declare var google: any;
 import Swal from 'sweetalert2'
 declare let swal: any;
