@@ -2,9 +2,12 @@ export let DEFAULT_AVATAR = 'assets/img/profile_image.svg';
 export let DEFAULT_CAT_THUMB = 'assets/imgs/default-thumbnail.jpg';
 export let DEFAULT_ITEM_THUMB = 'assets/imgs/default-thumbnail.jpg';
 export let DEFAULT_STORE_LOGO = './assets/img/ionic.png';
+export let BOOKING_DEBT_AMOUNT = 150;
 export const RUT_LENGTH = 12;
-
-//TOGGLE TO PRODUCTION
+export const ZERO_HOURS = '00:00';
+export const TWENTY_THREE_FORTY_FIVE = '23:45';
+export const TWENTY_FOUR = '24:00';
+//TOGGLE TESTING PRODUCTION
 // export const API_URL = 'https://francisgerman.club/';
 // export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
 

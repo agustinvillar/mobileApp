@@ -5,7 +5,8 @@ import { DaySchedule } from '../../models/daySchedule';
 
 @Injectable()
 export class CommonCodeProvider {
-takeAwayTimes:any;
+  hoursInAday = 24;
+  takeAwayTimes:any;
 
 
   constructor() {
@@ -55,7 +56,7 @@ takeAwayTimes:any;
     } else if (day.secondShift) {
       storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
       storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
-      if (day.firstCloses < day.firstOpen && now > storeOpen) {
+      if ((this.checkIfIneedToAddOneDay(nowFormat,day.secondOpen, day.secondCloses)) && now > storeOpen) {
         storeCloses.add(1, 'day');
       }
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -72,7 +73,7 @@ takeAwayTimes:any;
     storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
     zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
-    if (day.firstCloses < day.firstOpen && now > storeOpen) {
+    if (this.checkIfIneedToAddOneDay(nowFormat,day.firstOpen, day.firstCloses) && now > storeOpen) {
       storeCloses.add(1, 'day');
     }
     openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -147,5 +148,9 @@ takeAwayTimes:any;
     }
     return num-1;
   }
+
+  checkIfIneedToAddOneDay(now, firstDate, secondDate){
+    return secondDate < firstDate || moment(now + " " + secondDate, 'YYYY-MM-DD HH:mm').add(1, 'day').diff( moment(now + " " + firstDate, 'YYYY-MM-DD HH:mm'), 'hours') > this.hoursInAday;
+   }
 
 }

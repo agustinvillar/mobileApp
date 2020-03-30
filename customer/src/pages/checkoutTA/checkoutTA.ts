@@ -215,5 +215,4 @@ export class CheckoutTAPage {
   enableEditing() {
     this.isEditing = true;
   }
-
 }
