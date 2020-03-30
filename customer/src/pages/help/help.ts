@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, LoadingController, MenuController, NavParams } from 'ionic-angular';
+import { NavController, LoadingController, MenuController, Platform, NavParams } from 'ionic-angular';
 import { ShareAppPage } from "../shareApp/shareApp";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
@@ -24,8 +24,11 @@ export class HelpPage {
   
   constructor(
     public nav: NavController, public loadingCtrl: LoadingController, public menuCtrl: MenuController,
-    public navParams: NavParams
+    public navParams: NavParams, public platform: Platform
   ) {
+    platform.registerBackButtonAction(() =>{
+      this.nav.pop();
+    })
     menuCtrl.enable(true);
     if (this.navParams.get('liveChat')) { this.goToLiveService(); }
 

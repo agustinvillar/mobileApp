@@ -84,6 +84,7 @@ export class ModalJoinTablePage {
       if (this.barcodeData.text) {
         this.showOpenLoader();
         this.tableProvider.getTableByQRCode(this.barcodeData.text);
+        this.viewCtrl.dismiss();
       }
       if (this.barcodeData.text == "") {
         this.platform.registerBackButtonAction(() => {

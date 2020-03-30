@@ -39,6 +39,22 @@ page-setting,
     .margin-top {
       margin-top: 1rem;
     }
+
+    .form-list {
+      margin-top: 2rem;
+      
+      ion-item {
+        padding-left: 2rem;
+        ion-label {
+          display: none;
+        }
+        .text-input {
+          width: 100%;
+          margin: 0 0 1rem 0;
+          font-size: 1.4rem;          
+        }
+      }
+    }
   
     .list-no-border {
       .label {

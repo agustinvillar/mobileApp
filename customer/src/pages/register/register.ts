@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { NavController, Platform } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
 import { FormBuilder, Validators, FormControl, FormGroup, AbstractControl } from '@angular/forms';
@@ -21,18 +21,18 @@ export class RegisterPage {
   phone: any;
   registerForm : FormGroup;
 
-  constructor(public nav: NavController, public userProvider: UserProvider, 
-              public loadingProvider: LoadingProvider, public formBuilder : FormBuilder,
-              public afAuth: AngularFireAuth, private swalProvider: SwalProvider) {
-              
-
-                this.registerForm = formBuilder.group({
-                  'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
-                  'password' :  new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]) ),
-                  'confirmPassword' : new FormControl('', Validators.required),
-                  'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
-                  'phone' :  new FormControl('',Validators.compose([Validators.required, Validators.pattern(phonePattern)]))
-                });
+  constructor(
+    public nav: NavController, public userProvider: UserProvider, public loadingProvider: LoadingProvider,
+    public afAuth: AngularFireAuth, private platform: Platform, public formBuilder : FormBuilder, 
+    private swalProvider: SwalProvider
+  ) {              
+    this.registerForm = formBuilder.group({
+      'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
+      'password' :  new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]) ),
+      'confirmPassword' : new FormControl('', Validators.required),
+      'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
+      'phone' :  new FormControl('',Validators.compose([Validators.required, Validators.pattern(phonePattern)]))
+    });
   }
 
   isControlOk(name : string, typeError : string){
@@ -42,6 +42,11 @@ export class RegisterPage {
   wasTouched(name : string){
     let frmControl: AbstractControl = this.registerForm.get(name);
     return frmControl.touched;
+  }
+  ionViewDidEnter(){
+    this.platform.registerBackButtonAction(()=>{
+      this.nav.pop();
+    })
   }
   validateForm(){
     let controls : any  = this.registerForm.controls;

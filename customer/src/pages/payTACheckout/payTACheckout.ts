@@ -1,7 +1,7 @@
 import { TokenizeCardPage } from './../tokenizeCard/tokenizeCard';
 import { LoadingProvider } from './../../providers/loading/loading';
-import { Component } from '@angular/core';
-import { NavController, NavParams, ModalController } from 'ionic-angular';
+import { Component, ViewChild } from '@angular/core';
+import { NavController, NavParams, ModalController, Platform, Select } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
@@ -30,6 +30,7 @@ import { SwalProvider } from '../../providers/swal/swal';
   templateUrl: 'payTACheckout.html'
 })
 export class PayTACheckoutPage {
+  @ViewChild('selectPayMethod') select: Select;
   isEditing = false;
   address: any;
   store: any;
@@ -69,7 +70,7 @@ export class PayTACheckoutPage {
     public modalCtrl: ModalController, public orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
     public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
-    private loadingProvider: LoadingProvider, public logProvider: LogProvider) {
+    private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform) {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -134,6 +135,23 @@ export class PayTACheckoutPage {
         this.swalProvider.showInfo('Ups! No se ha podido realizar el pago', 'error');
       }
     });
+  }
+
+  ionViewDidLoad(){
+    let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
+    selectTable.addEventListener('click', (ev)=>{
+      this.platform.registerBackButtonAction(() =>{
+        this.select.close();
+      });
+    });
+  }
+
+  blurEvent(ev){
+    if(ev){
+      this.platform.registerBackButtonAction(() =>{
+        this.nav.pop();
+      })
+    }
   }
 
   completeTakeAway(paymentId) {
