@@ -42,6 +42,7 @@ export class BookingCreationPage {
   customerNumber: number = 2;
   MAX_CUSTOMERS: number = 10;
   availableCustomers: Object[] = [];
+  subscription:Subscription;
 
   constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
     public bookingsProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
