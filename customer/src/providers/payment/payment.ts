@@ -262,6 +262,15 @@ export class PaymentProvider {
     });
   }
 
+  refundBooking(bookingRef: string){
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + '/api/Payments/RefundBooking';
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      const body = { Id: bookingRef };
+      return this.http.post<any>(url, body, options).toPromise();
+    });
+  }
+
   getPaymentInfo(paymentId: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/GetPaymentFromMercadoPago';

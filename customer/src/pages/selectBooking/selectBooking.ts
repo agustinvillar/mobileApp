@@ -1,3 +1,4 @@
+import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
 import { NavController, Loading, LoadingController, MenuController, Events, Platform } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
@@ -47,7 +48,7 @@ export class SelectBookingPage {
   constructor(public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform,
     public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
     public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public settingsProvider: SettingsProvider, private swalProvider: SwalProvider) {
+    public settingsProvider: SettingsProvider, private swalProvider: SwalProvider, private paymentProvider : PaymentProvider) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
         this.navCtrl.pop();
@@ -237,7 +238,7 @@ export class SelectBookingPage {
     this.nav.push(BookingOpeningPage, { store: store, booking: booking });
   }
 
-  deleteBooking(booking) {
+  deleteBooking(booking : Bookings) {
     let subs = this.storeProvider.get(booking.store.id).subscribe(res => {
       subs.unsubscribe();
       if (res.isEditing || !res.inProduction || res.isBlocked) {
@@ -272,11 +273,15 @@ export class SelectBookingPage {
                   content: 'Cancelando reserva...',
                 });
                 this.loader.present();
-                this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(res => {
-                  booking.bookingState = Enums.bookingStatus.Cancelada;
-                  this.bookingsProvider.update(booking);
-                  this.loader.dismiss();
-                }, err => {
+                this.paymentProvider.refundBooking(booking.id).then(() => {
+                  this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(res => {
+                    booking.bookingState = Enums.bookingStatus.Cancelada;
+                    this.bookingsProvider.update(booking);
+                    this.loader.dismiss();
+                  }, err => {
+                    this.loader.dismiss();
+                  });
+                }).catch(e => {
                   this.loader.dismiss();
                 });
                 Swal.close();
