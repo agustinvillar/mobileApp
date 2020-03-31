@@ -1,3 +1,4 @@
+import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
@@ -31,7 +32,7 @@ export class OrdersPage {
   constructor(
     public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController, 
     public navParams: NavParams, public loadingCtrl: LoadingController, public events: Events, 
-    public platform: Platform, private swalProvider: SwalProvider
+    public platform: Platform, private swalProvider: SwalProvider, private paymentProvider : PaymentProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -127,8 +128,13 @@ export class OrdersPage {
   }
 
   cancelOrder(order: Order) {
-    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado,Enums.cancelSource.customer).then(() => {
+    this.paymentProvider.refundByOrder(order.tableOpeningId).then(() => {
+      this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
+        this.loader.dismiss();
+      });
+    }).catch(e => {
       this.loader.dismiss();
+      this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'warning', undefined, false, true);
     });
   }
 
