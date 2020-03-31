@@ -3,15 +3,15 @@
     <div *ngIf="!isTable">
       <button ion-button menuToggle>
         <img src="assets/icon/menu_icon.svg">
-      </button>  
+      </button>
       <ion-title>historial de órdenes</ion-title>
     </div>
     <div *ngIf="isTable">
       <ion-title>pedido actual</ion-title>
       <ion-buttons end>
         <button ion-button (click)="goBack()">
-          <img src="assets/icon/close_icon.svg"/>
-        </button>  
+          <img src="assets/icon/close_icon.svg" />
+        </button>
       </ion-buttons>
     </div>
   </ion-navbar>
@@ -33,24 +33,22 @@
     </div>
 
     <ion-row *ngIf="filteredOrders?.length == 0" class="no-info-container">
-      <ion-col align-self-center> 
+      <ion-col align-self-center>
         <ion-row justify-content-center>
-          <img src="assets/img/unavailabe_image.svg"/>
+          <img src="assets/img/unavailabe_image.svg" />
         </ion-row>
         <ion-row text-center>
-          <ion-col><h2>tu historial de órdenes está vacío</h2></ion-col>
+          <ion-col>
+            <h2>tu historial de órdenes está vacío</h2>
+          </ion-col>
         </ion-row>
       </ion-col>
     </ion-row>
-    
+
     <ion-list *ngIf="filteredOrders?.length !== 0" no-lines class="cards-container">
       <ion-card *ngFor="let order of filteredOrders">
-        <ion-card-header 
-          *ngIf="orderFilter == filters.takeAway && order.status === orderStatus.Pendiente && !isTable"
-          text-center
-          color="white"
-          class="background-primary"
-        >
+        <ion-card-header *ngIf="orderFilter == filters.takeAway && order.status === orderStatus.Pendiente && !isTable"
+          text-center color="white" class="background-primary">
           retirar pedido a las {{ order.takeAwayHour }}
         </ion-card-header>
 
@@ -58,7 +56,7 @@
           <ion-thumbnail item-start>
             <!-- <img src="{{ order.store.logoImage? order.store.logoImage : 'assets/img/ionic.png' }}"> -->
             <img src="assets/img/ionic.png">
-          </ion-thumbnail>   
+          </ion-thumbnail>
           <ion-row class="store-title-container">
             <ion-col>
               {{ order.store.name }}
@@ -77,11 +75,11 @@
             </ion-row>
           </div>
         </ion-item>
-        <ion-row *ngIf="showDescription(order.orderNumber)" class="items-description">          
+        <ion-row *ngIf="showDescription(order.orderNumber)" class="items-description">
           <ion-item *ngFor="let item of order.items">
             <ion-row class="text-bold">
               <ion-col>{{ item.name }}</ion-col>
-              <ion-col class="unset-grow">{{ item.quantity }}x ${{ item.price }}</ion-col>      
+              <ion-col class="unset-grow">{{ item.quantity }}x ${{ item.price }}</ion-col>
             </ion-row>
             <div margin-left>
               <ion-row *ngFor="let option of item.options">
@@ -91,10 +89,10 @@
             </div>
             <ion-row class="align-end text-bold">
               <ion-col>${{ item.price * item.quantity }}</ion-col>
-            </ion-row>            
-          </ion-item>          
+            </ion-row>
+          </ion-item>
         </ion-row>
-        
+
         <div class="summary-row">
           <ion-row class="nowrap">
             <ion-col class="card-badge-container">
@@ -102,7 +100,7 @@
             </ion-col>
             <ion-col class="item-total">Total: ${{ order.total }}</ion-col>
           </ion-row>
-          
+
           <ion-row>
             <ion-col *ngIf="(order.status !== orderStatus.Cancelado) && !isTable" class="link-lg">
               ver ticket
@@ -110,10 +108,8 @@
           </ion-row>
         </div>
 
-        <div 
-          *ngIf="order.orderType === orderTypes.Mesa && order.status === orderStatus.Pendiente"
-          class="card-action-container"
-        >
+        <div *ngIf="order.status === orderStatus.Pendiente"
+          class="card-action-container">
           <button ion-button outline (click)="confirmCancelOrder(order)">cancelar pedido</button>
         </div>
       </ion-card>

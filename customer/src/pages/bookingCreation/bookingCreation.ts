@@ -38,26 +38,25 @@ export class BookingCreationPage {
   selectedHour: string;
   date: string;
   openText: string;
-  subscription:Subscription;
-  bookingObservations: string = '';
-
+  bookingObservations : string = "";
   customerNumber: number = 2;
   MAX_CUSTOMERS: number = 10;
   availableCustomers: Object[] = [];
+  subscription:Subscription;
 
   constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
     public bookingsProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
-    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, 
+    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider,
     public platform: Platform, private generalProvider: GeneralProvider, private swalProvider: SwalProvider,
     public settingsProvider: SettingsProvider, public userProvider: UserProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
 
     this.store = this.navParams.get('store');
-    this.subscription = this.storeProvider.storesSubject.subscribe(res=>{
-      let restoExist = res.find(sto =>{
+    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
         return sto.id == this.store.id;
       })
-      if(restoExist && !restoExist.isEditing){
-        this.store = restoExist; 
+      if (restoExist && !restoExist.isEditing) {
+        this.store = restoExist;
         this.storeChecks();
       }
     });
@@ -82,9 +81,9 @@ export class BookingCreationPage {
   initAvailableCustomers() {
     let customers = [];
     for (let i = 1; i <= this.MAX_CUSTOMERS; i++) {
-      customers.push({text: i.toString(), value: i.toString()})
+      customers.push({ text: i.toString(), value: i.toString() })
     }
-    this.availableCustomers.push({name: 'customers', options: customers}) ;
+    this.availableCustomers.push({ name: 'customers', options: customers });
   }
   storeChecks() {
     this.checkIfItsEditing(this.store);
@@ -92,40 +91,35 @@ export class BookingCreationPage {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
-      // let i = now.day();
-      // let canIopen = false;
-      // if(this.store.daysSchedule && this.store.daysSchedule[i-1]){
-      //   canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i-1], now);
-      // }
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = result.status!=false;
+      this.isOpen = result.status != false;
       this.openText = result.text;
     });
   }
 
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
-      this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');      
+      this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');
       this.nav.push(HomePage);
     }
   }
-  ionViewWillLeave(){
-    if (this.subscription) { this.subscription.unsubscribe(); }      
+  ionViewWillLeave() {
+    if (this.subscription) { this.subscription.unsubscribe(); }
   }
 
   showHours() {
     if (!this.displayedDate) {
-      return this.swalProvider.showInfo("Seleccione un día para ver horarios", 'info');  
+      return this.swalProvider.showInfo("Seleccione un día para ver horarios", 'info');
     }
     if (this.bookingHours.length < 1) {
       return this.swalProvider.showInfo(
-        'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.', 
+        'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.',
         'error'
       );
     }
 
     const hoursModal = this.modalCtrl.create(
-      HoursModalPage, 
+      HoursModalPage,
       {
         hours: this.bookingHours,
         selectedHour: this.selectedHour
@@ -135,22 +129,22 @@ export class BookingCreationPage {
 
     hoursModal.onDidDismiss((selectedHour: string) => {
       this.selectedHour = selectedHour;
-    });    
-  }  
+    });
+  }
 
   openCalendar() {
     let loading = this.loadingCtrl.create({
       content: 'Cargando...'
     });
     loading.present();
-    
+
     this.selectedHour = '';
     this.calculateOpenDays(this.store).then(res => {
       this.platform.registerBackButtonAction(() => {
         myCalendar.dismiss();
       })
-      moment.locale('es-ES',{
-          monthsShort:'Ene_Feb_Mar_Abr_Mar_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
+      moment.locale('es-ES', {
+        monthsShort: 'Ene_Feb_Mar_Abr_Mar_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
       });
       const options: CalendarModalOptions = {
         monthFormat: 'MMM YYYY',
@@ -268,42 +262,45 @@ export class BookingCreationPage {
   }
 
   getHoursFromDataBase() {
-    this.bookingHours = [];    
+    this.bookingHours = [];
     let momentEnd;
     if (this.selectedDate) {
-      let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
-      let today = moment().format('YYYY-MM-DD');
-      let thisHour =  moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
-      let dayOFweek = this.commonCodeProvider.getDayOfWeek(moment(this.selectedDate).add(-1, "months").day());
-      let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek+1);
-      let interval = this.store.intervalsArray[dayOFweek];
-      let interval2 = this.store.intervalsArray[dayTomorrow];
-      if (interval2) {
-        interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval.day, interval2.day);
-      } else if (interval) {
-        interval = interval.day;
-      }
-      if (interval) {
-        for (let int of interval) {
-          if(day!=today || int.hour>=thisHour){
-            momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
-            if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
-              this.bookingHours.push(int.hour);
+      this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
+        let intervalsArray: any = intervals;
+        let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
+        let today = moment().format('YYYY-MM-DD');
+        let thisHour = moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
+        let dayOFweek = moment(this.selectedDate).add(-1, "months").day()
+        let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
+        let interval = intervalsArray[dayOFweek];
+        let interval2 = intervalsArray[dayTomorrow];
+        if (interval2) {
+          interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval.day, interval2.day);
+        } else {
+          interval = interval.day;
+        }
+        if (interval) {
+          for (let int of interval) {
+            if (day != today || int.hour >= thisHour) {
+              momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
+              if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
+                this.bookingHours.push(int.hour);
+              }
             }
           }
         }
-      }
-    }
-    if (this.bookingHours.length == 0) {
-      return this.swalProvider.showInfo(
-        'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.', 
-        'error'
-      );         
+        if (this.bookingHours.length == 0) {
+          return this.swalProvider.showInfo(
+            'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.',
+            'error'
+          );
+        }
+      });
     }
   }
 
   checkBeforeSaveBooking() {
-    if(this.customerNumber > this.store.maxUsQty){
+    if (this.customerNumber > this.store.maxUsQty) {
       this.platform.registerBackButtonAction(() => {
         alert.dismiss();
       });
@@ -312,8 +309,8 @@ export class BookingCreationPage {
         message: 'Éste restaurante no acepta más reservas de momento.',
         buttons: ['OK']
       });
-      alert.onDidDismiss(() =>{
-        this.platform.registerBackButtonAction(() =>{
+      alert.onDidDismiss(() => {
+        this.platform.registerBackButtonAction(() => {
           this.nav.pop();
         });
       });
@@ -322,8 +319,8 @@ export class BookingCreationPage {
     if (this.selectedDate == null) {
       return this.swalProvider.showInfo('Elija un día por favor', 'error');
     }
-    if(this.selectedHour == null || this.selectedHour == ''){
-      return this.swalProvider.showInfo('Elija un horario por favor', 'error');  
+    if (this.selectedHour == null || this.selectedHour == '') {
+      return this.swalProvider.showInfo('Elija un horario por favor', 'error');
     }
     this.platform.registerBackButtonAction(() => {
       Swal.close(() => {
@@ -351,7 +348,7 @@ export class BookingCreationPage {
       content: 'Creando reserva...'
     });
     loading.present();
-    this.storeProvider.createBookingTransaction(date, guestQuantity, store.id).then(res => {
+    this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
       this.generalProvider.getServerTime().then(t => {
         this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
           this.bookingObservations, t).then((x) => {
@@ -366,7 +363,7 @@ export class BookingCreationPage {
       });
     }, err => {
       loading.dismiss();
-      this.swalProvider.showInfo('La hora no está disponible para esa cantidad de personas', 'error');      
+      this.swalProvider.showInfo('La hora no está disponible para esa cantidad de personas', 'error');
     });
   }
 
@@ -391,6 +388,6 @@ export class BookingCreationPage {
     this.getHoursFromDataBase();
     loading.present();
     loading.dismiss();
-  }  
+  }
 
 }

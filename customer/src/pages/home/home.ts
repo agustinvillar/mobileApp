@@ -561,7 +561,7 @@ export class HomePage {
       case ViewTypes.TAKE_AWAY: {
         this.pageTitle = "Take Away"
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isTakeAway && store.daysSchedule[this.getIfDayClosed()].open && store.categoryStore && store.categoryStore.length>0);
+          return (store.isTakeAway && store.daysSchedule[moment().day()].open && store.categoryStore && store.categoryStore.length>0);
         });
         break;
       }
@@ -1172,10 +1172,6 @@ export class HomePage {
         this.getTimeinHours();
       });
     });
-  }
-
-  getIfDayClosed(){
-    return this.commonCodeProvider.getDayOfWeek(moment(moment.now()).day());
   }
 
   getTimeinHours() {

@@ -19,6 +19,7 @@
             cancelText = "cancelar" 
             [(ngModel)]="orderHour"
             (ionChange)="checkTime()" 
+            [hourValues]="hourValues"
             placeholder="retirar pedido a las 13:30hs" 
             required
             text-center

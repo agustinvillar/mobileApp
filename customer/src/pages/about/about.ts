@@ -315,7 +315,7 @@ export class AboutPage {
     this.generalProvider.getServerTime().then(time => {
       let now =moment(time, 'YYYY-MM-DD HH:mm');
       let i = now.day();
-      if (this.store.daysSchedule && this.store.daysSchedule[i-1] && this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i-1], now)) {
+      if (this.store.daysSchedule && this.store.daysSchedule[i] && this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i], now)) {
         this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
       } else {
         this.swalProvider.showInfo(
