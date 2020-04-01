@@ -84,7 +84,6 @@ export class ModalJoinTablePage {
       if (this.barcodeData.text) {
         this.showOpenLoader();
         this.tableProvider.getTableByQRCode(this.barcodeData.text);
-        this.viewCtrl.dismiss();
       }
       if (this.barcodeData.text == "") {
         this.platform.registerBackButtonAction(() => {
@@ -165,6 +164,7 @@ export class ModalJoinTablePage {
                 this.generalProvider.getServerIncremental().then(incremental => {
                   this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental,table,this.tableOpeningFamily).then(suc => {
                     this.hideLoader();
+                    this.dismiss();
                   }, () => {
                     this.hideLoader();
                     this.swalProvider.showInfo('No se ha podido abrir la mesa', 'error');
