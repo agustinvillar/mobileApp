@@ -35,29 +35,29 @@ export class CheckoutPage {
   tableOpening: TableOpening;
   guestComment: any = '';
   store: Store;
-  orderTotal : number;
-  showCurrentTotal:number;
+  orderTotal: number;
+  showCurrentTotal: number;
   extrasAvailable: Array<Extra>;
   extrasTotal: number;
-  extrasSeleccionados?:Array<Extra>;
-  loader: Loading;
+  extrasSeleccionados?: Array<Extra>;
+  loading: Loading;
   user: User;
   orderSwal: any;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParasm: NavParams,
-              public orderProvider: OrderProvider, public tableProvider: TableProvider,
-              public cartProvider:CartProvider, public storeProvider:StoreProvider, 
-              public logProvider:LogProvider, public userProvider: UserProvider, public generalProvider:GeneralProvider, public settingsProvider:SettingsProvider,public loadingCtrl: LoadingController,
-              public platform: Platform) {
+    public orderProvider: OrderProvider, public tableProvider: TableProvider,
+    public cartProvider: CartProvider, public storeProvider: StoreProvider,
+    public logProvider: LogProvider, public userProvider: UserProvider, public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider, public loadingCtrl: LoadingController,
+    public platform: Platform) {
     this.cart = navParasm.get('cart');
     this.store = navParasm.get('store');
     this.orderTotal = navParasm.get('orderTotal');
     this.tableOpening = navParasm.get('tableOpening');
     this.isEditing = true;
     this.extrasSeleccionados = [];
-    this.userProvider.getCurrent().subscribe(user =>{
+    this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
-    })    
+    })
     if (this.store.extras) {
       this.extrasAvailable = this.store.extras.filter(extra => {
         return extra.type === 'Mesa';
@@ -65,7 +65,7 @@ export class CheckoutPage {
     } else {
       this.extrasAvailable = [];
     }
-    if(!this.tableOpening.extras){
+    if (!this.tableOpening.extras) {
       this.tableOpening.extras = new Array<Extra>();
     }
     this.showCurrentTotal = this.cart.total;
@@ -102,15 +102,15 @@ export class CheckoutPage {
   // place order button click
   buy() {
     // need to validate the address
-    this.platform.registerBackButtonAction(() =>{
+    this.platform.registerBackButtonAction(() => {
 
     })
-    this.loader = this.loadingCtrl.create({
+    this.loading = this.loadingCtrl.create({
       content: 'haciendo el pedido...',
     });
-    this.loader.present();
+    this.loading.present();
     let totalToPay = 0;
-    if (this.tableOpening.tableNumber < 0|| this.tableOpening.tableNumber == null) {
+    if (this.tableOpening.tableNumber < 0 || this.tableOpening.tableNumber == null) {
       // show alert
       let alert = this.alertController.create({
         title: 'Info',
@@ -118,34 +118,34 @@ export class CheckoutPage {
         buttons: ['OK']
       });
       alert.present();
-      alert.onDidDismiss(() =>{
-        this.platform.registerBackButtonAction(() =>{
-          
+      alert.onDidDismiss(() => {
+        this.platform.registerBackButtonAction(() => {
+
         })
       })
       return false;
     }
 
     this.tableOpening.extras = new Array<Extra>();
-    if(this.extrasSeleccionados){
-      for(let extra of this.extrasSeleccionados){
+    if (this.extrasSeleccionados) {
+      for (let extra of this.extrasSeleccionados) {
         this.tableOpening.extras.push(extra);
-        this.cart.total +=  Number(extra.price);
-        totalToPay +=  Number(extra.price);
+        this.cart.total += Number(extra.price);
+        totalToPay += Number(extra.price);
       }
     }
 
-    try{ 
-      this.address = ""+this.tableOpening.tableNumber;
+    try {
+      this.address = "" + this.tableOpening.tableNumber;
       totalToPay += Number(this.cart.total);
-      let items =[];
+      let items = [];
       let itemMessage = "";
       let orders = [];
       let storeId = '';
       let storeName = "";
       for (let i in this.cart.stores) {
         if (this.cart.stores[i] && this.cart.stores[i].items && this.cart.stores[i].items.length) {
-          if(this.cart.stores[i].items[0]){
+          if (this.cart.stores[i].items[0]) {
             items.push(this.cart.stores[i].items[0]);
             orders.push(this.cart.stores[i]);
             storeId = this.cart.stores[i].id;
@@ -153,51 +153,51 @@ export class CheckoutPage {
           }
         }
       }
-      
+
       //agrego extra como orden para verlo en el admin, lo mejor seria manejarlo siempre como extra en OrderFamily
       this.tableOpening.extras.forEach(extra => {
         orders.push({
           'items': [{
-              'name' : extra.name, 
-              'price': +extra.price,
-              'subTotal': +extra.price,
-              'quantity': 1
-            }]
-          });
+            'name': extra.name,
+            'price': +extra.price,
+            'subTotal': +extra.price,
+            'quantity': 1
+          }]
+        });
       });
-      
-      if(items){
-        if(items.length>1){
-          
-          itemMessage =  items[0].name+" y "+(items.length-1)+" items mas";
-        }else{
-          itemMessage = items[0].name+"";
+
+      if (items) {
+        if (items.length > 1) {
+
+          itemMessage = items[0].name + " y " + (items.length - 1) + " items mas";
+        } else {
+          itemMessage = items[0].name + "";
         }
       }
       console.log("mis ordenes", orders);
       this.generalProvider.getServerTime().then(time => {
         this.generalProvider.getServerIncremental().then(incremental => {
-          this.settingsProvider.getOrderNumberAndIncrease().then( orderNum => {
-            try{ 
-                this.orderProvider.add(orders, this.address, this.tableOpening.id, 'Mesas',"", false, null, null, this.tableOpening.userName,"", incremental, time, storeId, storeName, orderNum);
-                this.orderProvider.addOrderFamily(items,this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName, this.cart.stores[0].id,storeName, this.tableOpening.extras);
-              this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay,itemMessage, this.guestComment);
-              this.storeProvider.updateTableNotification(this.store, this.address).then(()=>{
-                this.loader.dismiss();
+          this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
+            try {
+              this.orderProvider.add(orders, this.address, this.tableOpening.id, 'Mesas', "", false, null, null, this.tableOpening.userName, "", incremental, time, storeId, storeName, orderNum);
+              this.orderProvider.addOrderFamily(items, this.address, this.tableOpening.id, 'Mesas', undefined, false, null, null, this.tableOpening.userName, this.cart.stores[0].id, storeName, this.tableOpening.extras);
+              this.tableProvider.setTableOpeningAddTotalToPay(this.tableOpening, totalToPay, itemMessage, this.guestComment);
+              this.storeProvider.updateTableNotification(this.store, this.address).then(() => {
+                this.hideLoader();
                 this.orderSwal = Swal({
                   type: 'success',
                   title: 'Tu pedido fue realizado!',
-                  html: '<p style="text-align: center;"><strong>Tu pedido ha sido creado y esta a la espera de confirmaci&oacute;n del restaurante!</strong></p>'+
-                '<p style="text-align: center;">Podras ver los cambios de estado de tu pedido bajo la seccion de Tus Ordenes. De todas formas, te enviaremos notificaciones cuando el estado sea actualizado.&nbsp;</p>'+
-                '<p style="text-align: center;">Recuerda que siempre puedes pedir asistencia de un mozo!</p>',
+                  html: '<p style="text-align: center;"><strong>Tu pedido ha sido creado y esta a la espera de confirmaci&oacute;n del restaurante!</strong></p>' +
+                    '<p style="text-align: center;">Podras ver los cambios de estado de tu pedido bajo la seccion de Tus Ordenes. De todas formas, te enviaremos notificaciones cuando el estado sea actualizado.&nbsp;</p>' +
+                    '<p style="text-align: center;">Recuerda que siempre puedes pedir asistencia de un mozo!</p>',
                   showConfirmButton: true,
                   confirmButtonColor: '#4abdac',
                   confirmButtonText: 'OK',
                 }).then((result) => {
-                   this.cartProvider.emptyCart();
-                   if(!this.tableOpening.closed){
-                    this.nav.push(TableOpeningLandingPage, {store: this.store, tableOpening: this.tableOpening});
-                   }
+                  this.cartProvider.emptyCart();
+                  if (!this.tableOpening.closed) {
+                    this.nav.push(TableOpeningLandingPage, { store: this.store, tableOpening: this.tableOpening });
+                  }
                 });
               })
             } catch (e) {
@@ -211,7 +211,7 @@ export class CheckoutPage {
               this.logProvider.addError(error);
               this.logProvider.logErrors(error);
               this.logProvider.sendErrorViaEmail(error);
-              this.loader.dismiss();
+              this.hideLoader();
             }
           })
         });
@@ -227,23 +227,27 @@ export class CheckoutPage {
       this.logProvider.addError(error)
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
-      this.loader.dismiss();
+      this.hideLoader();
     }
 
   }
-ionViewWillLeave(){
-  this.loader = null;
-  this.orderSwal = null;
-  // this.tableOpening.closed = true;
-}
+  ionViewWillLeave() {
+    this.loading = null;
+    this.orderSwal = null;
+    // this.tableOpening.closed = true;
+  }
+
+  hideLoader() {
+    if (this.loading) { this.loading.dismiss(); this.loading = null; }
+  }
 
 
-  seleccioneExtras(){
+  seleccioneExtras() {
     this.extrasTotal = 0;
-    for(let extra of this.extrasSeleccionados){
+    for (let extra of this.extrasSeleccionados) {
       this.extrasTotal += Number(extra.price);
     }
-    this.showCurrentTotal = this.cart.total+this.extrasTotal;
+    this.showCurrentTotal = this.cart.total + this.extrasTotal;
   }
 
   // enable editing info

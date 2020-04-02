@@ -184,7 +184,6 @@ export class HomePage {
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider
   ) {
-
     this.showLoader();
     platform.registerBackButtonAction(() => {
       nav.pop();
@@ -211,6 +210,7 @@ export class HomePage {
     this.user = userProvider.getCurrentUser();
     this.applyNavigation();
     this.getCurrentOrder();
+    debugger;
     this.hideLoader();
 
     this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
@@ -235,7 +235,7 @@ export class HomePage {
     this.loading.present();
   }
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); }
+    if (this.loading) { this.loading.dismiss(); this.loading = null;}
   }
   showOpenLoader() {
     this.loading = this.loadingCtrl.create({
@@ -345,6 +345,7 @@ export class HomePage {
   }
 
   seeDetails(store) {
+    debugger;
     this.showLoader();
     this.generalProvider.getServerTime().then(() => {
       if (this.getIfOpen(store) || this.navigation != 1) {

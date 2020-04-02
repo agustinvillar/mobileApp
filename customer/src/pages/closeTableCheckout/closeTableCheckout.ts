@@ -104,7 +104,7 @@ export class CloseTableCheckoutPage {
         let subscription = this.tableProvider.getCurrentTableOpeningById(this.tableOpening.id).subscribe(res => {
           if (res.cashPaymentConfirmed) {
             subscription.unsubscribe();
-            this.loading.dismiss()
+            this.hideLoader();
             this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
           }
         });
@@ -176,7 +176,7 @@ export class CloseTableCheckoutPage {
         this.logProvider.addError(error)
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error);
-        this.loading.dismiss();
+        this.hideLoader();
       });
   }
 
@@ -216,7 +216,7 @@ export class CloseTableCheckoutPage {
       .then(() => {
         if (paymentId) {
           this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(() => {
-            this.loading.dismiss();
+            this.hideLoader();
           }).catch(e => {
             const error: ErrorLog = {
               error: JSON.stringify(e),
@@ -242,7 +242,7 @@ export class CloseTableCheckoutPage {
         this.logProvider.addError(error)
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error);
-        this.loading.dismiss();
+        this.hideLoader();
       });
   }
 
@@ -311,7 +311,7 @@ export class CloseTableCheckoutPage {
         confirmButtonText: 'OK',
         confirmButtonColor: '#f14c13',
       });
-      this.loading.dismiss();
+      this.hideLoader();
       return false;
     }
     if (this.payMethod == undefined) {
@@ -326,7 +326,7 @@ export class CloseTableCheckoutPage {
         confirmButtonText: 'OK',
         confirmButtonColor: '#f14c13',
       });
-      this.loading.dismiss();
+      this.hideLoader();
       return false;
     }
     else {
@@ -497,7 +497,7 @@ export class CloseTableCheckoutPage {
         confirmButtonText: 'OK',
         confirmButtonColor: '#f14c13',
       });
-      this.loading.dismiss();
+      this.hideLoader();
       return false;
     }
     else {
@@ -519,7 +519,7 @@ export class CloseTableCheckoutPage {
           this.logProvider.addError(error)
           this.logProvider.logErrors(error);
           this.logProvider.sendErrorViaEmail(error);
-          this.loading.dismiss();
+          this.hideLoader();
         });
     } else if (this.payMethod == Enums.PaymentType.TARJETA) {
       const modal = this.modalCtrl.create(PayPage,
@@ -539,7 +539,7 @@ export class CloseTableCheckoutPage {
           });
           this.solveDebt();
         } else {
-          this.loading.dismiss();
+          this.hideLoader();
           Swal("Ups!", "No se ha podido realizar el pago", "error");
         }
       });
@@ -555,7 +555,7 @@ export class CloseTableCheckoutPage {
       html: 'Su deuda ha sido saldada.',
       showConfirmButton: true,
     });
-    this.loading.dismiss();
+    this.hideLoader();
     this.nav.pop();
   }
   solveBookingDebt(paymentId) {
@@ -570,7 +570,7 @@ export class CloseTableCheckoutPage {
       html: 'Su deuda ha sido saldada.',
       showConfirmButton: true,
     });
-    this.loading.dismiss();
+    this.hideLoader();
     this.nav.pop();
   }
 
@@ -596,7 +596,7 @@ export class CloseTableCheckoutPage {
         confirmButtonText: 'OK',
         confirmButtonColor: '#f14c13',
       });
-      this.loading.dismiss();
+      this.hideLoader();
       return false;
     }
     if (this.payMethod == Enums.PaymentType.EFECTIVO) {
@@ -615,7 +615,7 @@ export class CloseTableCheckoutPage {
           this.logProvider.addError(error)
           this.logProvider.logErrors(error);
           this.logProvider.sendErrorViaEmail(error);
-          this.loading.dismiss();
+          this.hideLoader();
         });
     } else if (this.payMethod == Enums.PaymentType.TARJETA) {
       const modal = this.modalCtrl.create(PayPage,
@@ -634,7 +634,7 @@ export class CloseTableCheckoutPage {
           const paymentId = data.Payment.Id;
           this.solveBookingDebt(paymentId);
         } else {
-          this.loading.dismiss();
+          this.hideLoader();
           Swal("Ups!", "No se ha podido realizar el pago", "error");
         }
       });
@@ -698,8 +698,11 @@ export class CloseTableCheckoutPage {
   }
   ionViewWillLeave(){
     if(this.loading){
-      this.loading.dismiss();
+      this.hideLoader();
     }
+  }
+  hideLoader() {
+    if (this.loading) { this.loading.dismiss(); this.loading = null; }
   }
 }
 declare var kommunicate: any;

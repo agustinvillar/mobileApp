@@ -145,11 +145,13 @@ export class PayTACheckoutPage {
 
   ionViewDidLoad(){
     let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
-    selectTable.addEventListener('click', (ev)=>{
-      this.platform.registerBackButtonAction(() =>{
-        this.select.close();
+    if(selectTable){
+      selectTable.addEventListener('click', (ev)=>{
+        this.platform.registerBackButtonAction(() =>{
+          this.select.close();
+        });
       });
-    });
+    }
   }
 
   blurEvent(ev){

@@ -72,8 +72,7 @@ export class TableOpeningLandingPage {
 
     this.tableOpeningFamily = tableProvider.getCurrentTableOpeningFamily();
     if (this.loading != null) {
-      this.loading.dismiss();
-      this.loading = null;
+      this.hideLoader();
     }
     if (this.tableOpeningFamily && this.tableOpeningFamily != null) {
       this.evaluateTableFamilyAndSubscribeOrders();
@@ -109,6 +108,10 @@ export class TableOpeningLandingPage {
     });
   }
 
+  hideLoader() {
+    if (this.loading) { this.loading.dismiss(); this.loading = null;}
+  }
+  
   shareTableQR() {
     this.nav.push(ShareTablePage, { store: this.store, tableOpeningFamily: this.tableOpeningFamily });
   }
