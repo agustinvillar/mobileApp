@@ -643,6 +643,8 @@ ion-menu {
         }
         .img-col {
           flex-grow: unset;
+          padding-top: 0.4rem;
+          min-width: 1.8rem;
           img {
             width: auto;
             max-width: unset;
