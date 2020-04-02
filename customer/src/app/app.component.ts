@@ -41,6 +41,7 @@ import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror
 import { GeneralProvider } from '../providers/API/general/general';
 import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
+import { CartProvider } from '../providers/cart/cart';
 
 // end import pages
 
@@ -111,7 +112,7 @@ export class MyApp {
       icon: 'coupons_icon.svg',
       count: 0,
       component: OfferPage
-    },    
+    },
     {
       title: 'Preguntas frecuentes',
       icon: 'info_icon.svg',
@@ -134,8 +135,9 @@ export class MyApp {
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider,
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController, public logProvider: LogProvider, 
-    public generalProvider: GeneralProvider, public fcm: FcmProvider, private swalProvider: SwalProvider) {
+    public modalCtrl: ModalController, public logProvider: LogProvider,
+    public generalProvider: GeneralProvider, public fcm: FcmProvider, private swalProvider: SwalProvider,
+    public cartProvider: CartProvider) {
     platform.ready().then(() => {
       Keyboard.disableScroll(true);
       this.nav.swipeBackEnabled = false;
@@ -165,12 +167,12 @@ export class MyApp {
               });
               this.checkLocationPermission();
               this.checkDatabase();
-              if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {                
+              if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
                 this.swalProvider.showInfo(
                   'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
                   'warning'
                 );
-                  this.logout();
+                this.logout();
               }
               this.userProvider.setCurrentUser(user);
 
@@ -258,7 +260,7 @@ export class MyApp {
     this.platform.ready().then(() => {
       Keyboard.disableScroll(false);
     });
-}
+  }
 
   activateLocationSwalAndroid() {
     this.swalProvider.showActivateLocation();
@@ -294,7 +296,7 @@ export class MyApp {
           if (this.platform.is('android')) {
             this.activateLocationSwalAndroid();
           } else if (this.platform.is('ios')) {
-            this.activateLocationSwalIos(); 
+            this.activateLocationSwalIos();
           }
         } else {
           this.nav.setRoot(LoginPage);
@@ -325,11 +327,11 @@ export class MyApp {
             if (res) {
               this.tableProvider.setId(this.user.currentFamilyOpened);
               this.setTableFamilyAndRedirect(tf);
-            }else{
+            } else {
               this.nav.setRoot(HomeSelectorPage);
             }
           });
-        }else{
+        } else {
           this.nav.setRoot(HomeSelectorPage);
         }
       });
@@ -363,7 +365,7 @@ export class MyApp {
             }
           });
           this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
-        }else{
+        } else {
           this.nav.setRoot(HomeSelectorPage);
         }
       } else {
@@ -410,7 +412,7 @@ export class MyApp {
 
   }
 
-  databaseError() {    
+  databaseError() {
     this.swalProvider.showInfo('Error al conectarse con la base de datos. Intente más tarde.', 'error');
   }
   initializeFirebase() {
@@ -479,7 +481,7 @@ export class MyApp {
     const pushObject: PushObject = this.push.init(options);
 
     pushObject.on('notification').subscribe((notification: any) => {
-      if (notification.additionalData.foreground) {        
+      if (notification.additionalData.foreground) {
         this.swalProvider.showInfo(notification.message, 'info');
       }
     });
@@ -494,9 +496,28 @@ export class MyApp {
 
   openPage(page) {
     // Reset the content nav to have just this page
-    // we wouldn't want the back button to show in this scenario    
+    // we wouldn't want the back button to show in this scenario  
+    let cart = this.cartProvider.get();
+    if (cart && cart.total > 0) {
+      this.swalProvider.showClearCart();
+      let btn = document.getElementById("btnTakeAwayConfirm");
+      btn.addEventListener("click", () => {
+        Swal.close();
+        this.cartProvider.emptyCart();
+        this.proceedOpenPage(page);
+      });
+      let btn2 = document.getElementById("btnTakeAwayDismiss");
+      btn2.addEventListener("click", () => {
+        Swal.close();
+      });
+    } else {
+      this.proceedOpenPage(page);
+    }
+  }
+
+  proceedOpenPage(page) {
     if (page.title === 'Contáctanos') {
-      this.nav.push(page.component, {liveChat: true});
+      this.nav.push(page.component, { liveChat: true });
     } else {
       if (!(page.title == "Inicio" && this.tableProvider.getCurrentTableOpeningFamily())) {
         this.nav.push(page.component);

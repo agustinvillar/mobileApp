@@ -35,7 +35,7 @@ declare var google: any;
 })
 
 export class AboutPage {
-  @ViewChild(Navbar) navBar: Navbar;
+  @ViewChild('navbar') navBar: Navbar;
   loader: Loading;
   user: any;
   store: Store;
@@ -125,6 +125,16 @@ export class AboutPage {
     
     this.cart = this.cartProvider.get();
     this.storeChecks();
+  }
+
+  ionViewDidEnter(){
+    this.navBar.backButtonClick = () => {
+      if (this.cart.total > 0) {
+        this.confirmLeaving();
+      }else{
+        this.nav.pop();
+      }
+    }
   }
 
   ionViewWillLeave(){
@@ -268,12 +278,6 @@ export class AboutPage {
   ionViewDidLoad() {
     // init map
     this.initializeMap();
-    this.navBar.backButtonClick = (e: UIEvent) => {
-      if (this.cart.total > 0) {
-        this.confirmLeaving();
-      }
-      this.nav.pop();
-    }
   }
   checkTakeAwayAvailability() {
     this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
