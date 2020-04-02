@@ -24,19 +24,6 @@ page-payTACheckout {
       }
       .radio {
         margin-right: 0;
-
-        .radio-icon {
-          border-color: color($colors, black);
-          height: 2.4rem; 
-          width: 2.4rem;
-        }    
-        .radio-checked {
-          border-color: color($colors, primary);
-        }
-        .radio-inner {
-          width: 1.6rem;
-          height: 1.6rem;
-        }
       }
     }
   }

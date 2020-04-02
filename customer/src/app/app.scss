@@ -82,6 +82,18 @@
   margin: 0;
 }
 
+
+.list-ios,
+.list-md,
+.list-wp {
+  .item-block:first-child {
+    border-top: none;
+  }
+  .item-block:last-child {
+    border-bottom: none;
+  }
+}
+
 .list-ios[margin],
 .list-md[margin],
 .list-wp[margin] {
@@ -133,8 +145,16 @@ ion-navbar {
   padding: 1.2vw 1.2vw 1.2vw 0 !important; 
 
   .bar-button {
-    margin: 0 1.85vw 0 0; 
     padding: 0 0.6vw 0 0; 
+  }
+  .bar-button-md {
+    margin: 0 1.85vw 0 0; 
+  }
+  .bar-button-ios {
+    margin: 0 3vw; 
+    ion-icon {
+      font-size: 2.6rem;
+    }
   }
 }
 .header-modal {
@@ -161,6 +181,7 @@ ion-title {
   width: 100%;
   height: 100%;
   text-align: center;
+  padding: 0 !important;
 }
 
 .main-content {
@@ -347,6 +368,82 @@ ion-datetime {
   color:grey;
 }
 
+.radio-md {
+  .radio-icon {
+    border-color: color($colors, black);
+    height: 2.4rem; 
+    width: 2.4rem;
+  }    
+  .radio-checked {
+    border-color: color($colors, primary);
+  }
+  .radio-inner {
+    width: 1.2rem;
+    height: 1.2rem;
+    top: 4px;
+    left: 4px;
+  }
+} 
+.radio-ios {
+  .radio-icon {
+    border: solid 2px color($colors, black);
+    border-radius: 50%;
+    height: 2.4rem; 
+    width: 2.4rem;
+  }    
+  .radio-checked {
+    border-color: color($colors, primary);
+    .radio-inner {
+      border-radius: 50%;
+      width: 1.2rem;
+      height: 1.2rem;
+      top: 4px;
+      left: 4px;
+      transform: scale3d(1, 1, 1);
+      border-width: unset;
+      border-top-width: unset;
+      border-left-width: unset;
+      background-color: color($colors, primary);
+    }
+  }
+} 
+.checkbox-md {
+  .checkbox-icon {
+    border-color: color($colors, black);
+    background-color: inherit;
+    height: 2.4rem; 
+    width: 2.4rem;
+  }
+  .checkbox-checked {
+    border-color: color($colors, primary);
+    .checkbox-inner {
+      height: 1.5rem;
+      width: 0.6rem;
+      left: 0.7rem;
+    }
+  }
+}
+.checkbox-ios {
+  .checkbox-icon {
+    border-width: 2px;
+    border-radius: 10%;
+    border-color: color($colors, black);
+    background-color: inherit;
+  }
+  .checkbox-checked {
+    border-color: color($colors, primary);
+    .checkbox-inner {
+      height: 14px;
+      width: 6px;
+      top: 0px;
+      left: 6px;
+      border-width: 2px;
+      border-top-width: 0;
+      border-left-width: 0;
+    }
+  }
+}
+
 .info-badge {
   border-radius: 3.6rem;
   margin-bottom: 1rem;
@@ -414,12 +511,14 @@ ion-menu {
   }  
   @media (min-height: 670px) {
     .add-margin-bottom {
-      margin-bottom: 7vh;
+      margin-bottom: 6vh;
     }
     .label {
-      font-size: 2rem !important;
-      .large-text {
-        font-size: 2.4rem !important;
+      font-size: 1.8rem !important;
+    }
+    .large-text {
+      .label {
+        font-size: 2.2rem !important;
       }
     }
   }
@@ -496,7 +595,7 @@ ion-menu {
       }
     }
   }
-
+  
   ion-item {
     border-radius: 12px;
     background-color: color($colors, secondary);
@@ -568,14 +667,34 @@ ion-menu {
   }
 }
 
+.item-md {
+  .toggle-md {
+    padding-right: 0;
+  }
+}
+.item-ios {
+  .icon-box-size {
+    margin-right: 0;
+  }
+  ion-thumbnail {
+    img {
+      width: 8rem !important;
+      height: 8rem !important;
+    }
+  }
+  .toggle-ios {
+    padding-right: 0;
+  }
+}
+
 ion-segment {
   flex-grow: unset;
   margin-bottom: 2vh;
   
   .segment-button {
     height: 3.5rem;
-    border-bottom-style: none !important;
-
+    border-style: none !important;
+    
     ion-label {
       margin-top: 0 !important;
       text-transform: lowercase;
@@ -584,11 +703,15 @@ ion-segment {
       font-size: 1.6rem !important;
       font-weight: 600;
       color: color($colors, black);
+      background-color: color($colors, white);
     }
   }
   .segment-activated {
     border-bottom-style: solid !important;
-    ion-label {
+    border-bottom-right-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    ion-label {      
+      margin: 0;
       color: color($colors, primary);
     }
   }
@@ -678,6 +801,47 @@ ion-segment {
   }
 }
 
+.modal-auto-height {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: $z-index-overlay;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  contain: strict;
+
+  .modal-wrapper {
+    &,
+    .ion-page,
+    .ion-page .content,
+    .ion-page .content .scroll-content {
+      contain: content;
+      position: relative;
+      top: auto;
+      left: auto;
+      padding:1px;
+
+    }
+
+    z-index: $z-index-overlay-wrapper;
+    display: flex;
+    overflow: hidden;
+    flex-direction: column;
+    min-width: $alert-min-width;
+    max-height: $alert-max-height;
+    max-width: $alert-md-max-width;
+    box-shadow: 0px 0px 20px rgba(80, 80, 80, 0.15);
+    border-radius: 12px;
+    height: auto;
+  }
+}
+
 .swal2-modal {
   border-radius: 12px !important;
   .swal-container {
@@ -693,7 +857,7 @@ ion-segment {
       margin-bottom: 1rem;
     }
     .swal-header-narrow {
-      padding: 0 30%;
+      padding: 0 21vw;
       margin-bottom: 2rem;
     }
     .main-content {

@@ -127,9 +127,8 @@ export class CartPage {
   selectExtras() {
     const extrasModal = this.modalCtrl.create(
       ExtrasModalPage, 
-      {
-        extras: this.extrasAvailable
-      }
+      { extras: this.extrasAvailable },
+      { cssClass: "modal-auto-height" }
     );
     extrasModal.present();
 

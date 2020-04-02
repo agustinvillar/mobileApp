@@ -132,6 +132,10 @@ page-about {
       
       ion-thumbnail {
         margin: 0 !important;
+        img {
+          width: 8rem !important;
+          height: 8rem !important;
+        }
       }
       ion-label {
         margin: 0.4rem 0 0.4rem 0.8rem !important;
