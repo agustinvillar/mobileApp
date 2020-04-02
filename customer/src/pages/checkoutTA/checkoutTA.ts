@@ -179,6 +179,7 @@ export class CheckoutTAPage {
             takeAwayOpening: this.takeAwayOpening,
             cart: this.cart,
             bookingRef: this.bookingRef,
+            guestComment: this.guestComment
           });
         }
       } else {

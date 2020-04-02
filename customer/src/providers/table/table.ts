@@ -269,13 +269,13 @@ export class TableProvider {
     return this.currentTableFamily.hostUserId == this.userId;
   }
   
-  registerTableOpeningAndFamily(tableOpening, store, time, incremental, table, tableOpeningFamily, bookId?) {
+  registerTableOpeningAndFamily(tableOpening, store, time, incremental, table, tableOpeningFamily, bookId?, customerObservation?) {
     let batch = firebase.firestore().batch();
     batch = this.registerTableOpening(tableOpening, batch);
     if(bookId){
-     batch = this.registerTableOpeningFamily(store, tableOpening, tableOpeningFamily, time, incremental, batch, table, bookId);
+     batch = this.registerTableOpeningFamily(store, tableOpening, tableOpeningFamily, time, incremental, batch, table, bookId, customerObservation);
     }else{
-      batch = this.registerTableOpeningFamily(store, tableOpening, tableOpeningFamily, time, incremental, batch, table);
+      batch = this.registerTableOpeningFamily(store, tableOpening, tableOpeningFamily, time, incremental, batch, table, customerObservation);
     }
     let ignoreBusy = false;
     if(tableOpeningFamily){
@@ -306,7 +306,7 @@ export class TableProvider {
   }
 
   registerTableOpeningFamily(store: Store, tableOpening: TableOpening,
-    tableOpeningFamily: TableOpeningFamily, time, incremental, batch,table,bookId?) {
+    tableOpeningFamily: TableOpeningFamily, time, incremental, batch,table,bookId?, customerObservation?) {
     tableOpening.totalToPay = 0;
     let data;
     this.storeProvider.currentStore = store;
@@ -357,6 +357,7 @@ export class TableProvider {
       tableOpeningFamily.tableNumberId = tableOpening.tableNumber;
       tableOpeningFamily.totalToPay = 0;
       tableOpeningFamily.tableOpenings = data;
+      tableOpeningFamily.customerObservation = customerObservation
       tableOpeningFamily.guestQuantity = tableOpening.guestQuantity;
       tableOpeningFamily.tableCapacity = tableOpening.tableCapacity;
       tableOpeningFamily.activeGuestQuantity = tableOpening.guestQuantity;
@@ -426,7 +427,7 @@ export class TableProvider {
             store.tables[numberId - 1].hasWaiter = hasWaiter;
             t.update(documentReference.ref, {
               tables: store.tables,
-            })
+            });
           } else {
             throw "Mesa ocupada para: " + date;
           }

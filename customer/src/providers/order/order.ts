@@ -116,6 +116,7 @@ export class OrderProvider {
           takeAwayHour: takeAwayHour,
           orderType: orderType,
           bookingId: bookingId,
+          guestComment: guestComment,
           madeAt: nowFormatted,
           userName: userName,
           updatedAt: increment,
@@ -138,6 +139,9 @@ export class OrderProvider {
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
     incremental, time, storeId, storeName, orderNum, extras?: Array<Extra>) {
     bookingId = bookingId ? bookingId : 0;
+    if(!guestComment){
+      guestComment = "";
+    }
     let orderDate;
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let nowString = now.format("YYYY-MM-DD");
@@ -157,6 +161,7 @@ export class OrderProvider {
         items: items,
         takeAwayHour: takeAwayHour,
         orderType: orderType,
+        guestComment: guestComment,
         bookingId: bookingId,
         madeAt: nowFormatted,
         userName: userName,

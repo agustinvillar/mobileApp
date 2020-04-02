@@ -66,6 +66,7 @@ export class TakeAwayOpeningProvider {
         takeAwayOpening.orders.push({
           userId: this.userId,
           address: 'Null',
+          guestComment: guestComment,
           items: stores[i].items,
           orderType: Enums.orderType.TakeAway,
           store: {

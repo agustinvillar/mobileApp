@@ -20,6 +20,7 @@ export class Order {
   tableOpeningId?: string;
   takeAwayHour?: string;
   orderType: string;
+  guestComment?: string;
   bookingId?: any;
   orderDate?:string;
   extras?: Array<Extra>;

@@ -196,7 +196,7 @@ export class TableOpeningPage {
         });
         this.generalProvider.getServerTime().then(time => {
           this.generalProvider.getServerIncremental().then(incremental => {
-            this.openTable(store, time, incremental);
+            this.openTable(store, time, incremental, this.customerObservations);
           });
         });
       });
@@ -218,13 +218,13 @@ export class TableOpeningPage {
       });
       this.generalProvider.getServerTime().then(time => {
         this.generalProvider.getServerIncremental().then(incremental => {
-          this.openTable(store, time, incremental);
+          this.openTable(store, time, incremental, this.customerObservations);
         });
       });
     }
   }
 
-  openTable(store, time, incremental){
+  openTable(store, time, incremental, customerObservations){
     if (this.currentTable) {
       if (!this.currentTable.numberId || !this.customerNumber) {
         this.openTableClicked = false;
@@ -263,7 +263,7 @@ export class TableOpeningPage {
     tableOpening.totalToPay = 0;
       this.generalProvider.getServerTime().then(time => {
         this.generalProvider.getServerIncremental().then(incremental => {
-          this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental,null, null).then(suc => {
+          this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental,null, null, customerObservations).then(suc => {
             this.loader.dismiss();
           },err => {
             this.loader.dismiss();
