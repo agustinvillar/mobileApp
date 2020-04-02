@@ -95,7 +95,7 @@
                 <img src="assets/icon/calendar_icon.svg">
               </ion-col>
               <ion-col>              
-                {{ booking.bookingDate | date: 'dd/MM/y, hh:mm' }} hrs    
+                {{ formatDate(booking.bookingDate) }} hrs    
               </ion-col>
             </ion-row>
             <ion-row>

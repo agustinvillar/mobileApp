@@ -10,7 +10,7 @@ import { TableOpening } from "../../models/tableOpening";
 import { Bookings } from "../../models/bookings";
 import { UserProvider } from "../../providers/user/user";
 import { CategoriesPage } from '../categories/categories';
-import moment from 'moment';
+import moment, { Moment } from 'moment';
 import Swal from 'sweetalert2'
 import { Store } from '../../models/store';
 import { BookingDebt } from '../../models/bookingDebt';
@@ -319,5 +319,9 @@ export class SelectBookingPage {
   }
   financial(x) {
     return Number.parseFloat(x).toFixed(2);
+  }
+
+  formatDate(date: string) {
+    return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');
   }
 }
