@@ -9,10 +9,15 @@ page-item {
     }
   }
 
-  .img-row {
-    margin: 0 -6.15vw;
-    img {
-      width: 100%;
+  .main-img-container {
+    flex: 1;
+    .img-row {
+      height: 35vh !important;
+      margin: 0 -6.15vw;
+      img {
+        max-height: 35vh;
+        width: 100%;
+      }
     }
   }
 
