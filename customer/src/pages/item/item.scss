@@ -11,11 +11,9 @@ page-item {
 
   .main-img-container {
     flex: 1;
-    .img-row {
-      height: 35vh !important;
+    ion-row {
       margin: 0 -6.15vw;
       img {
-        max-height: 35vh;
         width: 100%;
       }
     }
