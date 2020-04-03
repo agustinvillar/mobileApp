@@ -50,7 +50,7 @@ export class FiltersPage {
     this.filterOpen = params.get('isOpenFilter');
     this.filterAvailable = params.get('hasAvailabilityFilter');
     platform.registerBackButtonAction(() =>{
-        this.navCtrl.push(HomePage);
+        this.navCtrl.pop();
     });
 
   }
