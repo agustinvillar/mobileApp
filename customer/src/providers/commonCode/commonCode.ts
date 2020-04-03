@@ -157,7 +157,7 @@ export class CommonCodeProvider {
   }
 
   checkIfIneedToAddOneDay(now, firstDate, secondDate){
-    return secondDate < firstDate || moment(now + " " + secondDate, 'YYYY-MM-DD HH:mm').add(1, 'day').diff( moment(now + " " + firstDate, 'YYYY-MM-DD HH:mm'), 'hours') > this.hoursInAday;
+    return secondDate < firstDate || moment(now + " " + firstDate, 'YYYY-MM-DD HH:mm').add(1, 'day').diff( moment(now + " " + secondDate, 'YYYY-MM-DD HH:mm'), 'hours') > this.hoursInAday;
    }
 
 }
