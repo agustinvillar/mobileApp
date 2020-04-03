@@ -1,3 +1,27 @@
 page-administratebook {
+  .img-row {
+    margin-right: -6.15vw;
+    ion-col {
+      padding: 0;
+      img {
+        width: 100%;
+      }
+    }
+  }
 
+  .text-row {
+    ion-col {
+      padding-top: 0;
+      p {
+        margin: 0;
+        font-size: 1.4rem;
+      }
+    }
+  }
+
+  .footer-fixed {
+    .button {
+      margin-top: 1rem;
+    }
+  }
 }

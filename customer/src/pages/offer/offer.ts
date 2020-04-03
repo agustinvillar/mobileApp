@@ -4,33 +4,31 @@ import { User } from "../../models/user";
 import { OfferCupon } from "../../models/offerCupon";
 import { UserProvider } from "../../providers/user/user";
 import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
-import Swal from 'sweetalert2'
+import { SwalProvider } from '../../providers/swal/swal';
 
 
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-offer',
   templateUrl: 'offer.html'
 })
-export class OfferPage {
 
-  // items
+export class OfferPage {
   user: User;
   offerCupons: Array<OfferCupon>;
   userCupons:Array<OfferCupon>;
   fromCheckout:boolean = false;
   selectedCupon : OfferCupon;
 
-  constructor(public userProvider: UserProvider,
-    public offerCuponProvider: OfferCuponProvider, private alertController: AlertController,public viewCtrl: ViewController,
-    public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public nav: NavController) {
+  constructor( 
+    public userProvider: UserProvider, private swalProvider: SwalProvider, public platform: Platform, 
+    public offerCuponProvider: OfferCuponProvider, private alertController: AlertController,
+    public viewCtrl: ViewController,public navParams: NavParams, public menuCtrl: MenuController, 
+    public nav: NavController
+  ) {
     offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
-
+    platform.registerBackButtonAction(() =>{
+      this.nav.pop();
+    })
     this.user = userProvider.getCurrentUser();
     this.userCupons = this.user.offerCupons;
     if(this.userCupons){
@@ -70,12 +68,7 @@ export class OfferPage {
             let validCupon = this.offerCupons.find(e => e.code.toUpperCase() === data.code.toUpperCase());
 
             if (validCupon == undefined){
-              Swal({
-                type: 'error',
-                title: 'El cupón no es válido',
-                showConfirmButton: false,
-                timer: 1200
-              });
+              this.swalProvider.showInfo('El cupón no es válido', 'error');
             }
             else{
               let sameCupon;
@@ -89,20 +82,10 @@ export class OfferPage {
                 this.user.offerCupons.push(validCupon);
                 this.userCupons = this.user.offerCupons.filter(e => e.active);
                 this.userProvider.updateOfferCupons(this.user);
-                Swal({
-                  type: 'success',
-                  title: 'Disfruta tu descruento',
-                  showConfirmButton: false,
-                  timer: 1200
-                });
+                this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000);
               }
               else{
-                Swal({
-                  type: 'error',
-                  title: 'Cupón ya utilizado',
-                  showConfirmButton: false,
-                  timer: 1200
-                });
+                this.swalProvider.showInfo('Cupón ya utilizado', 'error');
             }
           }
           }
@@ -124,23 +107,15 @@ export class OfferPage {
 
   cuponInfo(cupon: OfferCupon){
     this.selectedCupon = cupon;
-    if(!this.fromCheckout){
-      Swal({
-      title:'<span style="color:#f14c13">Tu Cupón<span>',
-      type:'info',
-      html:
+    if(!this.fromCheckout){      
+      this.swalProvider.showInfo(
         '<p> Código: '+ this.selectedCupon.code + ' </p>'+
         '<p> Descripción: '+ this.selectedCupon.description  + ' </p>'+
         '<p> Descuento: $'+ this.selectedCupon.discountNumber  + ' </p>'+
-        '<p> Vence: '+ this.selectedCupon.validUntil + ' </p>',
-        confirmButtonText:
-          '<i class="fa fa-thumbs-up roundedButton"></i> Genial!',
-        confirmButtonColor: '#f14c13',
-
-  })
-  }
-    // this.myRef.instance.show();
-    // loading.dismiss();
+        '<p> Vence: '+ this.selectedCupon.validUntil + ' </p>', 
+        'info'
+      );
+    }
   }
 
   // apply and hide modal

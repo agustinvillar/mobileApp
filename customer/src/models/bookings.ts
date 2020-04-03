@@ -15,8 +15,10 @@ export class Bookings {
   createdAt?: string;
   updatedAt?: number;
   store: Store;
+  storeThumbnail: string;
   stayConfirmed?: boolean;
   bookingDisabled?: boolean;
   tableOpened?:string;
   orders: Array<Order>;
+  observations: string;
 }

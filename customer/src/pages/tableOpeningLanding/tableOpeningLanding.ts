@@ -23,15 +23,9 @@ import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { OrdersPage } from '../orders/orders';
 import * as Enums from '../../providers/enums';
-import { ErrorLog } from '../../models/ErrorLog';
+import { SwalProvider } from '../../providers/swal/swal';
 
 
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-tableOpeningLanding',
   templateUrl: 'tableOpeningLanding.html'
@@ -57,7 +51,7 @@ export class TableOpeningLandingPage {
 
   constructor(public nav: NavController, public navParasm: NavParams,
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
-    public tableProvider: TableProvider, public events: Events,
+    public tableProvider: TableProvider, public events: Events, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public toastCtrl: ToastController,
     public logProvider: LogProvider, public loadingCtrl: LoadingController, public menuCtrl: MenuController,
     public platform: Platform, public generalProvider: GeneralProvider) {
@@ -111,14 +105,7 @@ export class TableOpeningLandingPage {
         if (this.host && this.tableOpeningFamily.newUser) {
           this.tableOpeningFamily.newUser = false;
           this.tableProvider.updateTableOpeningFamilyNoNewUser();
-          Swal({
-            title: '¡Nuevo invitado en tu mesa!',
-            type: 'info',
-            showCloseButton: true,
-            focusConfirm: false,
-            confirmButtonText: 'OK',
-            confirmButtonColor: '#f14c13',
-          });
+          this.swalProvider.showInfo('¡Nuevo invitado en tu mesa!', 'info');
         }
       }
     });
@@ -138,20 +125,7 @@ export class TableOpeningLandingPage {
   mozo() {
     this.tableProvider.askForWaiter(this.tableOpeningFamily);
     this.storeProvider.updateTableNotification(this.store, this.tableOpeningFamily.tableNumberId);
-    this.platform.registerBackButtonAction(() => {
-      Swal.close(() => {
-        this.platform.registerBackButtonAction(() => { })
-      })
-    })
-    Swal({
-      title: 'Solicitud de Mozo',
-      type: 'info',
-      html: "¡Enviarémos un mozo a tu mesa!",
-      showCloseButton: true,
-      focusConfirm: false,
-      confirmButtonText: 'OK',
-      confirmButtonColor: '#f14c13',
-    });
+    this.swalProvider.showInfo('¡Enviarémos un mozo a tu mesa!', 'info');
   }
 
   editOrder(store) {
@@ -185,17 +159,17 @@ export class TableOpeningLandingPage {
       this.tableOpened = to;
       this.checkIfPendingOrders(this.tableOpened).then(res => {
         if (this.countPreparing > 0) {
-          Swal({
-            type: 'warning',
-            title: 'Algunos de sus pedidos están siendo preparados aún!',
-            html: 'Si continua se cancelarán y se les serán cobrados de todas formas' +
-              '<br><br><div class="swalButtonContainer"><button id="btncheckCartCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-              '<button id="btncheckCartOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Continuar' + '</button><br></div>',
-            showCancelButton: false,
-            showConfirmButton: false
-          });
+          this.swalProvider.showConfirm(
+            'cerrar mesa', 
+            'btncheckCartOk', 
+            'volver', 
+            'btncheckCartCancel',
+            '¡Algunos de sus pedidos están siendo preparados aún!',
+            'Si continuas los pedidos se cancelarán y seran facturados.',
+            'warning'
+          );
           let btn = document.getElementById("btncheckCartOk");
-          btn.addEventListener("click", (e: Event) => {
+          btn.addEventListener("click", () => {
             Swal.close();
             if (this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
               this.presentCloseTableQuestionSwal();
@@ -204,9 +178,7 @@ export class TableOpeningLandingPage {
             }
           });
           let btn2 = document.getElementById("btncheckCartCancel");
-          btn2.addEventListener("click", (e: Event) => {
-            Swal.close();
-          });
+          btn2.addEventListener("click", () => Swal.close());
         } else {
           if (this.countTotalOrders && this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
             this.presentCloseTableQuestionSwal();
@@ -246,52 +218,43 @@ export class TableOpeningLandingPage {
   }
 
   presentCloseTableQuestionSwal() {
-    this.platform.registerBackButtonAction(() => {
-      Swal.close(() => {
-        this.platform.registerBackButtonAction(() => { })
-      })
-    })
-    Swal({
-      type: 'question',
-      title: 'Cierre de Mesa',
-      html: '¿Seguro de cerrar tu mesa?',
-      showCancelButton: true,
-      showConfirmButton: true,
-      reverseButtons: true,
-      cancelButtonText: 'Cancelar',
-      cancelButtonColor: '#f14c13',
-      confirmButtonColor: '#4abdac',
-      confirmButtonText: 'Cerrar Mesa',
-    }).then((result) => {
-      if (result.value) {
-        this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
-      }
+    this.swalProvider.showConfirm(
+      'cerrar mesa', 
+      'closeTableBtn', 
+      'volver', 
+      'closeTableCancelBtn',
+      '¿Seguro de cerrar tu mesa?',
+      '',
+      'question'
+    );
+
+    let btn = document.getElementById("closeTableBtn");
+    btn.addEventListener("click", () => {
+      Swal.close();
+      this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
     });
+    let btn2 = document.getElementById("closeTableCancelBtn");
+    btn2.addEventListener("click", () => Swal.close());
   }
 
   presentNoConsumptionSwal() {
-    this.platform.registerBackButtonAction(() => {
-      Swal.close(() => {
-        this.platform.registerBackButtonAction(() => { })
-      });
-    })
-    Swal({
-      type: 'question',
-      title: 'Cierre de Mesa',
-      html: 'No se ha consumido nada, la mesa se cerrará automaticamente ' +
-        '<br><br><div class="swalButtonContainer"><button id="btnNoConsumptionCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-        '<button id="btnNoConsumptionOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Cerrar Mesa' + '</button><br></div>',
-      showCancelButton: false,
-      showConfirmButton: false
-    });
+    this.swalProvider.showConfirm(
+      'cerrar mesa', 
+      'btnNoConsumptionOk', 
+      'volver', 
+      'btnNoConsumptionCancel',
+      '¿Seguro de cerrar tu mesa?',
+      'No se ha consumido nada, la mesa se cerrará automáticamente.',
+      'question'
+    );
 
     let btn = document.getElementById("btnNoConsumptionOk");
-    btn.addEventListener("click", (e: Event) => {
+    btn.addEventListener("click", () => {
       Swal.close();
       this.closeTableWithOutOrders();
     });
     let btn2 = document.getElementById("btnNoConsumptionCancel");
-    btn2.addEventListener("click", (e: Event) => Swal.close());
+    btn2.addEventListener("click", () => Swal.close());
   }
   presentCloseTableConfirmation() {
     let toast = this.toastCtrl.create({

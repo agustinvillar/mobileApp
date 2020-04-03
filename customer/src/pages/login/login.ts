@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, MenuController } from 'ionic-angular';
+import { NavController, MenuController, Platform } from 'ionic-angular';
 import { RegisterPage } from "../register/register";
 import { LoginWithMailPage } from "../loginWithMail/loginWithMail";
 import { UserProvider } from "../../providers/user/user";
@@ -19,8 +19,15 @@ export class LoginPage {
   password: any;
 
   constructor(public nav: NavController, public userProvider: UserProvider,
-              private menuCtrl: MenuController) {
+              private menuCtrl: MenuController, private platform: Platform) {
                 this.menuCtrl.swipeEnable(false);
+  }
+
+
+  ionViewDidEnter(){
+    this.platform.registerBackButtonAction(()=>{
+      this.platform.exitApp();
+    })
   }
 
   // go to register page

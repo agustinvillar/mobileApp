@@ -1,421 +1,209 @@
-page-tokenizeCard,
-// .total{
-//     font-weight: bold;
-//     color: color($colors, primary);
-// }
-// .checkout {
-//
-//   textarea {
-//     min-height: 6em;
-//     width: 100%;
-//     border: none;
-//   }
-// }
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  min-height: 100%;
-  font-family: 'Open sans', sans-serif;
-}
-
-body {
-  background: linear-gradient(50deg, #f3c680, hsla(179, 54%, 76%, 1));
-}
-
 page-tokenizeCard {
-  .scroll-content {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+  .error-message{
+    color: red;
+    font-size: small;
   }
-}
-
-
-
-/*--------------------
-Buttons
---------------------*/
-.error-message{
-  color: red;
-  font-size: small;
-}
-.btn {
-  display: block;
-  background: hsl(86, 76%, 71%);
-  color: hsl(0, 0, 100);
-  text-decoration: none;
-  margin: 20px 0;
-  padding: 15px 15px;
-  border-radius: 5px;
-  position: relative;
-
-  &::after {
-    content: '';
-    position: absolute;
-    z-index: 1;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    transition: all .2s ease-in-out;
-    box-shadow: inset 0 3px 0 hsla(0, 0, 0, 0), 0 3px 3px hsla(0, 0, 0, .2);
-    border-radius: 5px;
+  
+  .data-form {  
+    .CVV-item {
+      input {
+        width: 40%;
+      }
+    }
+    .help-text {
+      font-size: 1.2rem;
+    }
   }
-
-  &:hover::after {
-    background: hsla(0, 0, 0, 0.1);
-    box-shadow: inset 0 3px 0 hsla(0, 0, 0, 0.2);
-  }
-
-}
-
-/*--------------------
-Form
---------------------*/
-// .form {
-//
-//   fieldset {
-//     border: none;
-//     padding: 0;
-//     padding: 10px 0;
-//     position: relative;
-//     clear: both;
-//
-//     &.fieldset-expiration {
-//       float: left;
-//       width: 60%;
-//
-//       & .select {
-//         width: 84px;
-//         margin-right: 12px;
-//         float: left;
-//       }
-//     }
-//
-//     &.fieldset-ccv {
-//       clear: none;
-//       float: right;
-//       width: 86px;
-//     }
-//
-//     label {
-//       display: block;
-//       text-transform: uppercase;
-//       font-size: 11px;
-//       color: hsla(0, 0, 0, .6);
-//       margin-bottom: 5px;
-//       font-weight: bold;
-//       font-family: Inconsolata;
-//     }
-//
-//     input,
-//     .select {
-//       width: 100%;
-//       height: 38px;
-//       color: hsl(0, 0, 20);
-//       padding: 10px;
-//       border-radius: 5px;
-//       font-size: 15px;
-//       outline: none!important;
-//       border: 1px solid hsla(0, 0, 0, 0.3);
-//       box-shadow: inset 0 1px 4px hsla(0, 0, 0, 0.2);
-//
-//       &.input-cart-number {
-//         width: 82px;
-//         display: inline-block;
-//         margin-right: 8px;
-//
-//         &:last-child {
-//           margin-right: 0;
-//         }
-//       }
-//     }
-//
-//     .select {
-//       position: relative;
-//
-//       &::after {
-//         content: '';
-//         border-top: 8px solid #222;
-//         border-left: 4px solid transparent;
-//         border-right: 4px solid transparent;
-//         position: absolute;
-//         z-index: 2;
-//         top: 14px;
-//         right: 10px;
-//         pointer-events: none;
-//       }
-//
-//       select {
-//         appearance: none;
-//         position: absolute;
-//         padding: 0;
-//         border: none;
-//         width: 100%;
-//         outline: none!important;
-//         top: 6px;
-//         left: 6px;
-//         background: none;
-//
-//         :-moz-focusring {
-//           color: transparent;
-//           text-shadow: 0 0 0 #000;
-//         }
-//
-//       }
-//     }
-//
-//
-//   }
-//
-//   button {
-//     width: 100%;
-//     outline: none!important;
-//     background: linear-gradient(180deg, #49a09b, #3d8291);
-//     text-transform: uppercase;
-//     font-weight: bold;
-//     border: none;
-//     box-shadow: none;
-//     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-//     margin-top: 90px;
-//
-//     & .fa {
-//       margin-right: 6px;
-//     }
-//   }
-//
-// }
-
-.form {
-  margin: 20px;
-}
-
-.submit-btn {
-  width: 100%;
-  margin: 0px;
-  margin-top: 20px;
-}
-
-/*--------------------
-Checkout
---------------------*/
-.checkout {
-  margin: 150px auto 30px;
-  position: relative;
-  width: 460px;
-  background: white;
-  border-radius: 15px;
-  padding: 160px 45px 30px;
-  box-shadow: 0 10px 40px hsla(0, 0, 0, .1);
-}
-
-/*--------------------
-Credit Card
---------------------*/
-.credit-card-box {
-  perspective: 1000;
-  width: 300;
-  height: 200px;
-  margin: 20px;
-
-  // &:hover .flip,
-  // &.hover .flip {
-  //   transform: rotateY(180deg);
-  // }
-
-  .back {
-    position: absolute;
-  }
-
-  .front {
-    position: relative;
-  }
-
-  .back,
-  .front {
-    top: 0px;
-    width: 300px;
-    height: 200px;
-    border-radius: 15px;
-    backface-visibility: hidden;
-    background: linear-gradient(135deg, #bd6772, #53223f);
-    color: #fff;
-    font-family: Inconsolata;
-    text-align: center;
-
-    text-shadow: 0 1px 1px hsla(0, 0, 0, 0.3);
-    box-shadow: 0 1px 6px hsla(0, 0, 0, 0.3);
-
-    &::before {
-      content: '';
+  
+  .credit-card-box {
+    align-self: center;
+    perspective: 1000;
+    margin: 20px;
+    
+    width: 75.5vw;
+    height: 43.5vw;
+  
+    // &:hover .flip,
+    // &.hover .flip {
+    //   transform: rotateY(180deg);
+    // }
+  
+    .back,
+    .front {
+      top: 0px;  
+      width: 75.5vw;
+      height: 43.5vw;
+      border-radius: 12px;
+  
+      backface-visibility: hidden;
+      // background: linear-gradient(135deg, #bd6772, #53223f);
+      background: linear-gradient(180deg, #D8D8D8 0%, #FFFFFF 144.23%);
+      color: color($colors, black);
+      font-family: Poppins;
+      text-align: center;
+  
+      // text-shadow: 0 1px 1px hsla(0, 0, 0, 0.3);
+      box-shadow: 0 1px 6px hsla(0, 0, 0, 0.3);
+  
+      &::before {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        // background: url('http://cdn.flaticon.com/svg/44/44386.svg') no-repeat center;
+        background-image: none;
+        background-size: cover;
+        opacity: .05;
+      }
+  
+    }
+  
+    .front {
+      z-index: 2;
+      position: relative;
+  
+      .menoo-logo {
+        width: 60px;
+        height: 45px;
+        position: absolute;
+        top: 0px;
+        left: 4.5%;
+      }
+      .logo {
+        position: absolute;
+        top: 0px;
+        right: 4.5%;
+        width: 60px;
+    
+        svg {
+          width: 100%;
+          height: auto;
+          fill: color($colors, black);
+        }
+      }
+      .number {
+        position: absolute;
+        margin: 0 auto;
+        top: 42.5%;
+        left: 7.5%;
+        font-size: 1.6rem;
+      }
+      .card-holder,
+      .card-expiration-date {
+        position: absolute;
+        margin: 0 auto;
+        top: 78%;
+        left: 7.5%;
+        font-size: 22px;
+        text-transform: capitalize;
+      }
+      .card-holder {
+        font-size: 1.2rem;
+      }
+      .card-expiration-date {
+        font-size: 1.2rem;
+        text-align: right;
+        left: auto;
+        right: 7.5%;
+      }
+    }
+  
+    .flip {
+      transition: 0.6s;
+      transform-style: preserve-3d;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+  
+    .flipped {
+      transition: 0.6s;
+      transform-style: preserve-3d;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: rotateY(180deg);
+    }
+  
+    .back {
+      position: absolute;
+      transform: rotateY(180deg);
+  
+      .logo {
+        top: 185px;
+      }
+  
+      .ccv {
+        height: 36px;
+        background: #fff;
+        width: 91%;
+        border-radius: 5px;
+        top: 60px;
+        left: 0;
+        right: 0;
+        position: absolute;
+        margin: 0 auto;
+        color: #000;
+        text-align: right;
+        padding: 10px;
+    
+        label {
+          margin: -25px 0 14px;
+          color: #fff;
+        }
+      }
+  
+    }
+  
+    .chip {
+      position: absolute;
+      width: 60px;
+      height: 45px;
+      top: 20px;
+      left: 20px;
+      background: linear-gradient(135deg, hsl(269, 54%, 87%) 0%, hsl(200, 64%, 89%) 44%, hsl(18, 55%, 94%) 100%);
+      ;
+      border-radius: 8px;
+  
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        margin: auto;
+        border: 4px solid hsla(0, 0, 50, .1);
+        width: 80%;
+        height: 70%;
+        border-radius: 5px;
+      }
+    }
+  
+    .strip {
+      background: linear-gradient(135deg, hsl(0, 0, 25%), hsl(0, 0, 10%));
       position: absolute;
       width: 100%;
-      height: 100%;
-      top: 0;
+      height: 28px;
+      top: 18px;
       left: 0;
-      background: url('http://cdn.flaticon.com/svg/44/44386.svg') no-repeat center;
-      background-size: cover;
-      opacity: .05;
     }
-  }
-
-  .flip {
-    transition: 0.6s;
-    transform-style: preserve-3d;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .flipped {
-    transition: 0.6s;
-    transform-style: preserve-3d;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    transform: rotateY(180deg);
-  }
-
-  .logo {
-    position: absolute;
-    top: 9px;
-    right: 20px;
-    width: 60px;
-
-    svg {
-      width: 100%;
-      height: auto;
-      fill: #fff;
-    }
-  }
-
-  .front {
-    z-index: 2;
-  }
-
-  .back {
-    transform: rotateY(180deg);
-
-    .logo {
-      top: 185px;
-    }
-
-  }
-
-  .menoo-logo {
-    width: 60px;
-    height: 45px;
-    position: absolute;
-    top: 8px;
-    left: 150px;
-  }
-
-  .chip {
-    position: absolute;
-    width: 60px;
-    height: 45px;
-    top: 20px;
-    left: 20px;
-    background: linear-gradient(135deg, hsl(269, 54%, 87%) 0%, hsl(200, 64%, 89%) 44%, hsl(18, 55%, 94%) 100%);
-    ;
-    border-radius: 8px;
-
-    &::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      margin: auto;
-      border: 4px solid hsla(0, 0, 50, .1);
-      width: 80%;
-      height: 70%;
-      border-radius: 5px;
-    }
-  }
-
-  .strip {
-    background: linear-gradient(135deg, hsl(0, 0, 25%), hsl(0, 0, 10%));
-    position: absolute;
-    width: 100%;
-    height: 50px;
-    top: 30px;
-    left: 0;
-  }
-
-  .number {
-    position: absolute;
-    margin: 0 auto;
-    top: 80px;
-    left: 19px;
-    font-size: 1.8em;
-  }
-
-  label {
-    font-size: 10px;
-    letter-spacing: 1px;
-    text-shadow: none;
-    text-transform: uppercase;
-    font-weight: normal;
-    opacity: 0.5;
-    display: block;
-    margin-bottom: 3px;
-  }
-
-  .card-holder,
-  .card-expiration-date {
-    position: absolute;
-    margin: 0 auto;
-    top: 140px;
-    left: 19px;
-    font-size: 22px;
-    text-transform: capitalize;
-  }
-
-  .card-expiration-date {
-    text-align: right;
-    left: auto;
-    right: 20px;
-  }
-
-  .ccv {
-    height: 36px;
-    background: #fff;
-    width: 91%;
-    border-radius: 5px;
-    top: 110px;
-    left: 0;
-    right: 0;
-    position: absolute;
-    margin: 0 auto;
-    color: #000;
-    text-align: right;
-    padding: 10px;
-
+  
     label {
-      margin: -25px 0 14px;
-      color: #fff;
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-shadow: none;
+      text-transform: uppercase;
+      font-weight: normal;
+      opacity: 0.5;
+      display: block;
+      margin-bottom: 3px;
     }
+  
   }
-
-
-}
-
-#form {
-  position: absolute;
-  bottom: 0;
-  margin: 0px;
-  width: 100%;
-}
-
-.form {
-  padding-bottom: 20px;
+  
 }

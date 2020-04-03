@@ -1,0 +1,10 @@
+<ion-content>
+  <ion-grid>
+    <ion-row>
+      <ion-col col-4 *ngFor="let hour of bookingHours">
+        <button ion-button outline color="primary" *ngIf="hour!=selectedHour"(click)="selectHour(hour)">{{ hour }}</button>
+        <button ion-button solid color="primary" *ngIf="hour==selectedHour" (click)="selectHour(hour)">{{ hour}}</button>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>

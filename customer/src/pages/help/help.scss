@@ -1,4 +1,39 @@
-page-help,
+page-help {
+  ion-grid {
+    overflow-y: unset;
+    background-image: url('../assets/img/faq_img.svg');
+    background-size: cover;
+    background-repeat: no-repeat;
+    margin-top: 2.5vh !important;
+    height: 100%;
+  }
+
+  .questions-container {
+    background-color: #FF580A;
+    margin: 76% -6.15vw 0 -6.15vw;
+    padding: 0 6.15vw;
+
+    .question-row {
+      margin-bottom: 1.2rem;
+
+      h2 {
+        margin: 0;
+        font-family: Isidora;
+        font-size: 2rem;
+        font-weight: 600;
+        color: color($colors, white);      
+      }
+      ion-icon {
+        font-size: 2.2rem;
+        color: color($colors, white);
+      }
+      p {
+        margin: 0;
+        font-size: 1.4rem;
+      }
+    }
+  }
+}
 .overlay {
   bottom: 0;
   padding: 10px;

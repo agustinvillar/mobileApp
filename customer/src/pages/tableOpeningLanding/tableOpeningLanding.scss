@@ -1,13 +1,33 @@
-.swal2-actions{
-  display: block;
-}
+page-tableopeninglanding {  
+  ion-grid {
+    height: 100%;
+  }
 
-.swal2-actions button{
-  float:left;
-  height:5%;
-  width:100%;
-  margin-bottom:6%!important;
-}
-.swal2-popup .swal2-styled{
-  padding: .925em 2em!important;
+  ion-content {
+    background-image: url('../assets/img/table_landing_background.svg');
+    background-position: right top;
+    background-repeat: no-repeat;
+
+    .title-row {
+      width: 60%;
+    }
+    p {
+      margin-top: 0;
+      font-size: 1.4rem;
+    }
+    .button {
+      margin: 1vh 0;
+    }
+    .main-actions-container {
+      height: 30%;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .secondary-actions-container {
+      flex-direction: column;
+      justify-content: flex-start;
+      flex: 1;
+    }
+  }
+
 }

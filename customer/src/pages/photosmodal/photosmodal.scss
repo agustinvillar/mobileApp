@@ -1,16 +1,5 @@
 page-photosmodal {
-    .image-grid{
-        padding: 0px;
-        margin: 0px;
-        width: 150% !important;
-    }
-
-    .single-row{
-        width: 150% !important;
-    }
-
-    .single-image{
-        padding:0px;
-        width: 150% !important;
-    }
+  ion-grid{
+    padding: 0 0.8rem !important;
+  }
 }

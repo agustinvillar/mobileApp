@@ -1,81 +1,118 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-
-  <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Ordenes Realizadas</ion-title>
+<ion-header no-border>
+  <ion-navbar color="white" hideBackButton>
+    <div *ngIf="!isTable">
+      <button ion-button menuToggle>
+        <img src="assets/icon/menu_icon.svg">
+      </button>
+      <ion-title>historial de órdenes</ion-title>
+    </div>
+    <div *ngIf="isTable">
+      <ion-title>pedido actual</ion-title>
+      <ion-buttons end>
+        <button ion-button (click)="goBack()">
+          <img src="assets/icon/close_icon.svg" />
+        </button>
+      </ion-buttons>
+    </div>
   </ion-navbar>
-
 </ion-header>
 
-<ion-content class="white-bg" padding>
-  <ion-grid *ngIf="orders?.length == 0" style="height: 100%">
-    <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
-      <ion-icon class="text-3x" name="ios-clock-outline" color="green"></ion-icon>
-      <br>
-    </ion-row>
-    <ion-row justify-content-center align-items-center style="height: 50%; padding-bottom: 30%;">
-      <div class="text-08Gray" >
-        No tienes ordenes realizadas.
-      </div>
-    </ion-row>
-  </ion-grid>
-  <div class="card light-bg" margin-top *ngFor="let order of orders; let orderIndex = index">
-    <div class="card-header text-1xPrimary" padding> {{ order.store.name }}
-      <!-- <span class="pull-left text-1xPrimary" ion-text >{{ order.store.name }} &nbsp;</span> -->
-      <div>
-        <span class="pull-left" ion-text color="light-dark">Orden Id: {{ order.orderNumber }} &nbsp;</span>
-        <ion-badge color="{{ order.status }}">{{ order.status }}</ion-badge>
-      </div>
-      <span class="pull-left" ion-text color="light-dark" *ngIf="order.address != 'Take Away'">Fecha:
-        {{ order.orderDate | date: 'd/MM/y H:mm'}}</span>
-      <span class="pull-left" ion-text color="light-dark" *ngIf="order.address == 'Take Away'">Take Away &bull; Retira:
-        {{ order.takeAwayHour }}</span>
+<ion-content>
+  <ion-segment *ngIf="!isTable" [(ngModel)]="orderFilter" (ionChange)="filterOrders($event)" color="primary">
+    <ion-segment-button [value]="filters.takeAway">
+      <ion-label>take away</ion-label>
+    </ion-segment-button>
+    <ion-segment-button [value]="filters.restaurant">
+      <ion-label text-wrap>restaurante</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <ion-grid>
+    <div *ngIf="!isTable" class="page-text">
+      <p>Aquí podés ver lo que consumiste en el restaurante.</p>
     </div>
 
-    <ion-list class="list-full-border" margin-top>
-      <ion-item class="product" *ngFor="let item of order.items; let i = index">
-        <ion-thumbnail item-left>
-          <img class="circle" src="{{ item.thumbnail }}">
-        </ion-thumbnail>
-        <!--item's information-->
-        <div>
-          <div text-wrap class="text-1xPrimary">{{ item.name }}</div>
-          <div class="text-orderSm" *ngFor="let option of item.options, let i = index">
-            <div class="text-orderSm" *ngFor="let opt of option.options, let i = index">
-              <div ion-text color="light-dark" *ngIf="i > 0">,</div>
-              <span class="pull-left" ion-text color="light-dark">{{ opt.name }}</span>
+    <ion-row *ngIf="filteredOrders?.length == 0" class="no-info-container">
+      <ion-col align-self-center>
+        <ion-row justify-content-center>
+          <img src="assets/img/unavailabe_image.svg" />
+        </ion-row>
+        <ion-row text-center>
+          <ion-col>
+            <h2>tu historial de órdenes está vacío</h2>
+          </ion-col>
+        </ion-row>
+      </ion-col>
+    </ion-row>
+
+    <ion-list *ngIf="filteredOrders?.length !== 0" no-lines class="cards-container">
+      <ion-card *ngFor="let order of filteredOrders">
+        <ion-card-header *ngIf="orderFilter == filters.takeAway && order.status === orderStatus.Pendiente && !isTable"
+          text-center color="white" class="background-primary">
+          retirar pedido a las {{ order.takeAwayHour }}
+        </ion-card-header>
+
+        <ion-item>
+          <ion-thumbnail item-start>
+            <!-- <img src="{{ order.store.logoImage? order.store.logoImage : 'assets/img/ionic.png' }}"> -->
+            <img src="assets/img/ionic.png">
+          </ion-thumbnail>
+          <ion-row class="store-title-container">
+            <ion-col>
+              {{ order.store.name }}
+            </ion-col>
+          </ion-row>
+          <div class="store-description">
+            <ion-row>
+              <ion-col>{{ order.orderDate | date: 'd/MM/y H:mm'}}</ion-col>
+            </ion-row>
+            <ion-row (click)="toggleDescription(order.orderNumber)">
+              <ion-col>Información de consumo</ion-col>
+              <ion-col class="unset-grow">
+                <ion-icon *ngIf="showDescription(order.orderNumber)" name="ios-arrow-up"></ion-icon>
+                <ion-icon *ngIf="!showDescription(order.orderNumber)" name="ios-arrow-down"></ion-icon>
+              </ion-col>
+            </ion-row>
+          </div>
+        </ion-item>
+        <ion-row *ngIf="showDescription(order.orderNumber)" class="items-description">
+          <ion-item *ngFor="let item of order.items">
+            <ion-row class="text-bold">
+              <ion-col>{{ item.name }}</ion-col>
+              <ion-col class="unset-grow">{{ item.quantity }}x ${{ item.price }}</ion-col>
+            </ion-row>
+            <div margin-left>
+              <ion-row *ngFor="let option of item.options">
+                <ion-col>{{ option.name }}</ion-col>
+                <ion-col class="unset-grow" *ngIf="option.price != 0">${{ option.price }}</ion-col>
+              </ion-row>
             </div>
-          </div>
-          <div padding-bottom>
-            <span class="pull-right text-08Gray">${{ item.price }} x {{ item.quantity }}</span>
-            <div class="clear"></div>
-          </div>
-        </div>
-      </ion-item>
-    </ion-list>
+            <ion-row class="align-end text-bold">
+              <ion-col>${{ item.price * item.quantity }}</ion-col>
+            </ion-row>
+          </ion-item>
+        </ion-row>
 
-    <div class="card-footer" padding style="padding-top: 0px;">
-      <div>
-        <span class="pull-left" ion-text color="light-dark">Total</span>
-        <span *ngIf="(order.status === orderStatus.Cancelado)" class="pull-right text-1xPrimary" ion-text
-          color="primary">Cancelado</span>
-        <span *ngIf="(order.status !== orderStatus.Cancelado)" class="pull-right text-1xPrimary" ion-text
-          color="primary">${{ order.total }}</span>
-        <div class="clear"></div>
-      </div>
-      <div margin-bottom *ngIf="order.orderType === orderTypes.Mesa && order.status === orderStatus.Pendiente">
-        <button ion-button outline class="roundedButton cancelBtn" (click)="confirmCancelOrder(order)">Cancelar
-          orden</button>
-      </div>
-      <!-- Go to order review page -->
-    </div>
-  </div>
+        <div class="summary-row">
+          <ion-row class="nowrap">
+            <ion-col class="card-badge-container">
+              <ion-badge [color]="order.status">{{ order.status }}</ion-badge>
+            </ion-col>
+            <ion-col class="item-total">Total: ${{ order.total }}</ion-col>
+          </ion-row>
+
+          <ion-row>
+            <ion-col *ngIf="(order.status !== orderStatus.Cancelado) && !isTable" class="link-lg">
+              ver ticket
+            </ion-col>
+          </ion-row>
+        </div>
+
+        <div *ngIf="order.status === orderStatus.Pendiente"
+          class="card-action-container">
+          <button ion-button outline (click)="confirmCancelOrder(order)">cancelar pedido</button>
+        </div>
+      </ion-card>
+    </ion-list>
+  </ion-grid>
 </ion-content>
