@@ -125,10 +125,6 @@ export class SettingPage {
     if (this.newPassword != this.confirmPassword){ throw "Las contraseñas no coinciden"; }
   }
 
-  addCreditCard() {
-    this.nav.push(CreditCardAddPage);
-  }
-
   save() {
     try {      
       this.validateForm();
@@ -176,9 +172,6 @@ export class SettingPage {
       })
     }
     }
-  }
-  seeCards() {
-    this.nav.push(CardsPage);
   }
 
   deleteCard(cardId, firtsDigits, lastDigits) {
