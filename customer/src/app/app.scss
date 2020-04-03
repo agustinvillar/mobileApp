@@ -1,30 +1,6 @@
-// http://ionicframework.com/docs/v2/theming/
-
-// App Shared Imports
-// --------------------------------------------------
-// These are the imports which make up the design of this app.
-// By default each design mode includes these shared imports.
-// App Shared Sass variables belong in app.variables.scss.
-
-// import pages css
-
-// end import pages css
-
-// global styles
-// .mapCanvas{
-// 	height:100px;
-// }
-
-.gray-bg {
-  background-color: color($colors, background-color);
-}
-
-.light-bg {
-  background-color: color($colors, background-color);
-}
-
-.common-bg {
-  background: color($colors, bgColor);
+::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
 }
 
 .pull-left {
@@ -39,24 +15,8 @@
   float: right;
 }
 
-.rlt {
-  position: relative;
-}
-
-.clear {
-  clear: both;
-}
-
-.uppercase {
-  text-transform: uppercase;
-}
-
 .iconHeart {
     font-size: 2.2em;
-}
-
-.text-sm {
-  font-size: 1.2em;
 }
 
 // list style
@@ -124,14 +84,6 @@ ion-slides[pager] {
 .block-footer {
   border-top: 1px solid color($colors, bgColor);
   background: #FDFBFD;
-}
-
-::-webkit-scrollbar,
-*::-webkit-scrollbar {
-  display: none;
-}
-.roundedButton{
-  border-radius: 12px !important;
 }
 
 //********* NEW UI **********//
@@ -964,9 +916,6 @@ ion-segment {
 .text-light {
   color: color($colors, light-dark);
 }
-.text-large {
-  font-size: 1.6rem;
-}
 .text-small {
   font-size: 1.2rem !important;
 }
@@ -1007,9 +956,3 @@ ion-segment {
     padding-top: 0 !important;
   }  
 }
-.alert-ios .alert-radio-label{ white-space: normal !important;}
-.alert-md .alert-radio-label{white-space: normal !important;}
-.alert-wp .alert-radio-label{ white-space: normal !important;}
-.alert-ios .alert-checkbox-label{ white-space: normal !important;}
-.alert-md .alert-checkbox-label{white-space: normal !important;}
-.alert-wp .alert-checkbox-label{ white-space: normal !important;}
