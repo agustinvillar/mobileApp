@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, LoadingController, Events, Platform } from 'ionic-angular';
+import { NavController, NavParams, LoadingController, Platform } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
@@ -44,11 +44,13 @@ export class BookingCreationPage {
   availableCustomers: Object[] = [];
   subscription:Subscription;
 
-  constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
+  constructor(
+    public nav: NavController, public navParams: NavParams, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public bookingsProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider,
     public platform: Platform, private generalProvider: GeneralProvider, private swalProvider: SwalProvider,
-    public settingsProvider: SettingsProvider, public userProvider: UserProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
+    public settingsProvider: SettingsProvider, public userProvider: UserProvider
+  ) {
 
     this.store = this.navParams.get('store');
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
@@ -300,21 +302,8 @@ export class BookingCreationPage {
   }
 
   checkBeforeSaveBooking() {
-    if (this.customerNumber > this.store.maxUsQty) {
-      this.platform.registerBackButtonAction(() => {
-        alert.dismiss();
-      });
-      let alert = this.alertCtrl.create({
-        title: 'Máximo de reservas alcanzado',
-        message: 'Éste restaurante no acepta más reservas de momento.',
-        buttons: ['OK']
-      });
-      alert.onDidDismiss(() => {
-        this.platform.registerBackButtonAction(() => {
-          this.nav.pop();
-        });
-      });
-      return alert.present();
+    if (this.customerNumber > this.store.maxUsQty) {      
+      return this.swalProvider.showInfo('Éste restaurante no acepta más reservas de momento.', 'error');
     }
     if (this.selectedDate == null) {
       return this.swalProvider.showInfo('Elija un día por favor', 'error');
