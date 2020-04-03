@@ -40,7 +40,7 @@ export class PayTACheckoutPage {
   takeAway: boolean;
   takeAwayOpening: TakeAwayOpening;
   totalToPay = 0;
-  hideDetail: boolean = true;
+  hideDetail: boolean = false;
   payMethod: Enums.PaymentType = Enums.PaymentType.TARJETA;
   tableOpening: TableOpening;
   orderType: string = Enums.orderType.TakeAway;

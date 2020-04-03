@@ -36,19 +36,6 @@
     </div>
 
     <div *ngIf="!debt">
-      <div margin-bottom>
-        <ion-row>
-          <ion-col>
-            <h3>factura con RUT</h3>
-          </ion-col>
-        </ion-row>
-        <ion-row>
-          <ion-col>
-            <ion-input [(ngModel)]="rut" type="number" placeholder="RUT" text-center></ion-input>
-          </ion-col>
-        </ion-row>
-      </div>
-
       <div class="tip-buttons-container" margin-bottom>
         <ion-row>
           <ion-col><h3>propina</h3></ion-col>
@@ -121,15 +108,34 @@
           </button>
         </ion-col>
       </ion-row>
+
+      <div margin-bottom>
+        <ion-row (click)="toggleRUT()">
+          <ion-col>
+            <h3>factura con RUT</h3>
+          </ion-col>
+          <ion-col class="unset-grow" align-self-center>
+            <ion-icon *ngIf="hideRUT" name="ios-arrow-down"></ion-icon>
+            <ion-icon *ngIf="!hideRUT" name="ios-arrow-up"></ion-icon>
+          </ion-col>
+        </ion-row>
+        <ion-row *ngIf="!hideRUT">
+          <ion-col>
+            <ion-input [(ngModel)]="rut" type="number" placeholder="RUT" text-center></ion-input>
+          </ion-col>
+        </ion-row>
+      </div>
     </div>
 
-    <ion-row *ngIf="!bookingDebt" (click)="toggleDetail()">
-      <ion-col><h3>detalle de tu orden</h3></ion-col>
-      <ion-col class="unset-grow" align-self-center>
-        <ion-icon *ngIf="hideDetail" name="ios-arrow-down"></ion-icon>
-        <ion-icon *ngIf="!hideDetail" name="ios-arrow-up"></ion-icon>
-      </ion-col>
-    </ion-row>
+    <div *ngIf="!bookingDebt">
+      <ion-row (click)="toggleDetail()">
+        <ion-col><h3>detalle de tu orden</h3></ion-col>
+        <ion-col class="unset-grow" align-self-center>
+          <ion-icon *ngIf="hideDetail" name="ios-arrow-down"></ion-icon>
+          <ion-icon *ngIf="!hideDetail" name="ios-arrow-up"></ion-icon>
+        </ion-col>
+      </ion-row>
+    </div>
 
     <div [hidden]="hideDetail && !bookingDebt" class="details-div">
       <ion-row>

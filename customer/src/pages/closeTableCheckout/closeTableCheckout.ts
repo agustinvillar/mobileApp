@@ -44,7 +44,8 @@ export class CloseTableCheckoutPage {
   ordersTaken: Array<Order>;
   host: boolean;
   totalToPay = 0;
-  hideDetail: boolean = true;
+  hideDetail: boolean = false;
+  hideRUT: boolean = true;
   hideTip: boolean = true;
   payMethod: Enums.PaymentType;
   payMethods = Enums.PaymentType;
@@ -279,6 +280,9 @@ export class CloseTableCheckoutPage {
 
   toggleDetail() {
     this.hideDetail = !this.hideDetail;
+  }
+  toggleRUT() {
+    this.hideRUT = !this.hideRUT;
   }
   showCustomTip() {
     this.hideTip = false;
