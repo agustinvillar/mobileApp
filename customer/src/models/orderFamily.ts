@@ -9,7 +9,7 @@ export class OrderFamily {
   madeAt?: string;
   userName?:string;
   createdAt?: number;
-  tableOpeningId?: string;
+  tableOpeningFamilyId?: string;
   takeAwayHour?: string;
   bookingId?:string;
   items:Array<Item>;

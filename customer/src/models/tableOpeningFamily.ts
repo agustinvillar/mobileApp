@@ -1,5 +1,5 @@
-import { TableOpeningRef } from "./tableOpeningRef";
 import { ActivityLog } from "./activityLog";
+import { TableOpening } from "./tableOpening";
 
 export class TableOpeningFamily {
   id?:string;
@@ -21,7 +21,7 @@ export class TableOpeningFamily {
   qrCode?:string;
   shortCode?:string;
   newUser?:boolean;
-  tableOpenings?:Array<TableOpeningRef>;
+  tableOpenings?:Array<TableOpening>;
   activityLog?:Array<ActivityLog>;
   confirmationReceipt?:boolean;
   receiptNumber?:string;

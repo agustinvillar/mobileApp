@@ -47,27 +47,15 @@ export class OrdersPage {
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
     });
-
-    let tableOpening: TableOpening = this.navParams.get('tableOpening');
-    if (tableOpening) {
-      this.isTable = true;
-      this.ordersSub = this.orderProvider.getOrdersForTableById(tableOpening.id).subscribe((orders: Order[]) => {
-        this.filteredOrders = orders.sort(function(a, b) {
-          if (a.orderDate > b.orderDate) { return 1 }
-          if (a.orderDate < b.orderDate) { return -1 }
-          return 0;
-        });
+    
+    this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
+      this.orders = orders.sort(function(a,b) {
+        if (a.orderDate > b.orderDate) {return 1}
+        if (a.orderDate < b.orderDate) {return -1}
+        return 0;
       });
-    } else {
-      this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
-        this.orders = orders.sort(function(a,b) {
-          if (a.orderDate > b.orderDate) {return 1}
-          if (a.orderDate < b.orderDate) {return -1}
-          return 0;
-        });
-        this.filterOrders();
-      });
-    }
+      this.filterOrders();
+    });
   }
 
   ionViewDidEnter() {

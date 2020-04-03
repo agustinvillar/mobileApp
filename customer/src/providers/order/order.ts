@@ -35,7 +35,7 @@ export class OrderProvider {
     this.userId = "";
     this.orderCollection = null;
   }
-  addOrderFamily(items: Array<Item>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
+  addOrderFamily(items: Array<Item>, address: string, tableOpeningFamilyId: string, orderType: string, takeAwayHour: string,
     isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, storeId?: string, storeName?: string, 
     extras?: Array<Extra>) {
     bookingId = bookingId ? bookingId : 0;
@@ -58,7 +58,7 @@ export class OrderProvider {
         this.afs.collection<OrderFamily>('orderFamily').add({
           userId: this.userId,
           address: address,
-          tableOpeningId: tableOpeningId,
+          tableOpeningFamilyId: tableOpeningFamilyId,
           takeAwayHour: takeAwayHour,
           orderType: orderType,
           bookingId: bookingId,
@@ -87,12 +87,11 @@ export class OrderProvider {
     });
   }
   // create new order
-  add(orders: Array<Order>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
+  add(orders: Array<Order>, address: string, tableOpeningFamilyId: string, orderType: string, takeAwayHour: string,
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
     incremental, time, storeId, storeName, orderNum) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
-    console.log("mis ordenes en el add", orders);
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let nowString = now.format("YYYY-MM-DD");
     let nowStringHours = now.format("YYYY-MM-DD HH:mm");
@@ -111,7 +110,7 @@ export class OrderProvider {
         this.afs.collection<Order>('orders').add({
           userId: this.userId,
           address: address,
-          tableOpeningId: tableOpeningId,
+          tableOpeningFamilyId: tableOpeningFamilyId,
           items: o.items,
           takeAwayHour: takeAwayHour,
           orderType: orderType,
@@ -153,7 +152,7 @@ export class OrderProvider {
       this.afs.collection<Order>('orders').add({
         userId: this.userId,
         address: address,
-        tableOpeningId: tableOpeningId,
+        tableOpeningFamilyId: tableOpeningId,
         items: items,
         takeAwayHour: takeAwayHour,
         orderType: orderType,
@@ -176,10 +175,12 @@ export class OrderProvider {
   }
 
 
-  getOrdersForTable(tableOpening: TableOpening) {
+  getOrdersForTable(tableOpeningFamilyId: string, userId:string) {
     let order: any; const db = firebase.firestore();
+    let tableOpening = new TableOpening();
     const collection = db.collection('orders');
-    let query = collection.where('tableOpeningId', '==', tableOpening.id);
+    let query = collection.where('tableOpeningFamilyId', '==', tableOpeningFamilyId)
+    .where('userId', '==', userId);
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         tableOpening.orders = [];
@@ -191,17 +192,6 @@ export class OrderProvider {
         resolve(tableOpening);
       });
     });
-  }
-
-  getOrdersForTableById(id) {
-    return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', id))
-      .snapshotChanges().map(actions => {
-        return actions.map(a => {
-          const data = a.payload.doc.data() as Order;
-          const id = a.payload.doc.id;
-          return { id, ...data };
-        });
-      });
   }
 
   // mark order as reviewed

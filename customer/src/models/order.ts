@@ -17,7 +17,7 @@ export class Order {
   store: CartStore;
   items: Array<CartItem>;
   isReviewed?: boolean;
-  tableOpeningId?: string;
+  tableOpeningFamilyId?: string;
   takeAwayHour?: string;
   orderType: string;
   bookingId?: any;

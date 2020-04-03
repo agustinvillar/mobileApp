@@ -68,11 +68,13 @@ export class CloseTableCheckoutPage {
     platform.registerBackButtonAction(()=>{
       nav.pop();
     })
-    this.tableOpening = this.navParasm.get('tableOpening');
-    this.tableFamily = this.navParasm.get('tableFamily');
+    
+
     this.moroseDebt = this.navParasm.get('morose');
     let bookDebtArray = this.navParasm.get('bookDebt');
     this.user = userProvider.getCurrentUser();
+    this.tableFamily = this.navParasm.get('tableFamily');
+    this.tableOpening = this.tableProvider.getTableOpeningFromFamily(this.tableFamily,this.user.id);
     this.debt = this.moroseDebt || bookDebtArray;
     if (this.moroseDebt) {
       this.tableOpening = this.moroseDebt.tableOp;
@@ -128,7 +130,7 @@ export class CloseTableCheckoutPage {
   cancelPendingOrders() {
     this.tableOpening.orders = [];
     let cancelSource;
-    this.orderProvider.getOrdersForTable(this.tableOpening).then(res => {
+    this.orderProvider.getOrdersForTable(this.tableFamily.id, this.user.id).then(res => {
       for (let order of this.tableOpening.orders) {
         cancelSource = Enums.cancelSource.pending;
         if (order.status == Enums.orderStatus.Preparando || order.status == Enums.orderStatus.Pendiente) {
@@ -249,7 +251,7 @@ export class CloseTableCheckoutPage {
   calculateTotalToPay(tableOpening) {
     this.totalToPay = 0;
     this.ordersTaken = [];
-    this.orderProvider.getOrdersForTable(tableOpening).then(to => {
+    this.orderProvider.getOrdersForTable(this.tableFamily.id, this.user.id).then(to => {
       let tableo: any = to;
       for (let i = 0; i < tableo.orders.length; i++) {
         if (tableo.orders[i].items.length > 0 && this.orderTaken(tableo.orders[i])) {

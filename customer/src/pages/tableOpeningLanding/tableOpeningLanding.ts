@@ -57,10 +57,9 @@ export class TableOpeningLandingPage {
 
 
     this.menuCtrl.enable(false);
-    this.tableOpened = this.navParasm.get('tableOpening');
-    this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
-    ;
     this.user = userProvider.getCurrentUser();
+    this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
+    this.tableOpened = this.tableProvider.getTableOpeningFromFamily(this.tableOpeningFamily,this.user.id);
     this.host = false;
     userProvider.update(this.user);
     if (!this.loading) {
@@ -191,7 +190,7 @@ export class TableOpeningLandingPage {
   checkIfPendingOrders(tableOpening: TableOpening) {
     tableOpening.orders = [];
     return new Promise<any>((resolve, reject) => {
-      this.orderProvider.getOrdersForTable(tableOpening).then((to) => {
+      this.orderProvider.getOrdersForTable(this.tableOpeningFamily.id,this.user.id).then((to) => {
         tableOpening = to;
         if (tableOpening.orders && tableOpening.orders.length > 0) {
           for (let i = 0; i < tableOpening.orders.length; i++) {

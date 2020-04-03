@@ -62,12 +62,6 @@ export class CreditCardAddPage {
       docNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(onlyNumbers)]))
     });
     this.initializeItems();
-    // this.user = userProvider.getCurrentUser();
-    // this.user.hasTableOpened = false;
-    // this.calculateTotalToPay();
-    //
-    // userProvider.update(this.user);
-    // tableProvider.setTableOpeningTotalToPay(this.tableOpening,this.totalToPay);
   }
   initializeItems() {
     this.getIdentificationsTypes();

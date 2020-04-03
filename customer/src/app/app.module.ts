@@ -71,7 +71,6 @@ import { BookingOpeningPage } from '../pages/bookingOpening/bookingOpening';
 import { BookingCreationPage } from '../pages/bookingCreation/bookingCreation';
 import { BookingCreationLandingPage } from '../pages/bookingCreationLanding/bookingCreationLanding';
 import { TableOpeningPage } from '../pages/tableOpening/tableOpening';
-import { CheckoutLandingPage } from '../pages/checkoutLanding/checkoutLanding';
 import { PayTACheckoutPage } from '../pages/payTACheckout/payTACheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { PromotionmodalPage } from '../pages/promotionmodal/promotionmodal';
@@ -82,7 +81,6 @@ import { CategoriesPage } from '../pages/categories/categories';
 import { CategoryPage } from '../pages/category/category';
 import { ChatDetailPage } from '../pages/chat-detail/chat-detail';
 import { ChatsPage } from '../pages/chats/chats';
-import { CheckoutPage } from '../pages/checkout/checkout';
 import { CheckoutTAPage } from '../pages/checkoutTA/checkoutTA';
 import { FavoritePage } from '../pages/favorite/favorite';
 import { FiltersPage } from '../pages/filters/filters';
@@ -174,13 +172,11 @@ export const firebaseConfig = {
     CloseTableCheckoutPage,
     StoreMapPage,
     CategoriesPage,
-    CheckoutLandingPage,
     PayTACheckoutPage,
     CategoryPage,
     ModalbookorderPage,
     ChatDetailPage,
     ChatsPage,
-    CheckoutPage,
     CheckoutTAPage,
     CreditCardAddPage,
     AdministratebookPage,
@@ -280,7 +276,6 @@ export const firebaseConfig = {
     PromotionmodalPage,
     StoreMapPage,
     CategoriesPage,
-    CheckoutLandingPage,
     PayTACheckoutPage,
     CategoryPage,
     CreditCardAddPage,
@@ -293,7 +288,6 @@ export const firebaseConfig = {
     MapPage,
     HelpPage,
     HelpTakeAwayPage,
-    CheckoutPage,
     CheckoutTAPage,
     FavoritePage,
     HomePage,

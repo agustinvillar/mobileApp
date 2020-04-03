@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Store } from '../../models/store';
 import { DaySchedule } from '../../models/daySchedule';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 @Injectable()
 export class CommonCodeProvider {
