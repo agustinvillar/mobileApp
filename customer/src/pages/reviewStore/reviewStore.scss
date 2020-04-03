@@ -38,7 +38,14 @@ page-reviewStore {
       font-weight: 600;
     }
     .scores-row {
+      margin: 0 -4.15vw;
       text-align: center;
+      font-size: 1.2rem;
+      ion-col {
+        .label {
+          margin: 1rem 0;
+        }
+      }
     }
   }
 
