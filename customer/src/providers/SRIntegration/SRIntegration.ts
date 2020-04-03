@@ -28,20 +28,20 @@ export class SRIntegrationProvider {
     });
   }
 
-  async addTableOpening(store: Store, tableOpening: TableOpening, time) {
+   addTableOpening(store: Store, tableOpening: TableOpening, time) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-    const x = await this.apiStoreProvider.sendTableOpeningSR(store, tableOpening, createdAt);
-
-    return this.afs.collection<ExternalTableOpening>('externalTableOpening').add({
-      storeId: x.storeId,
-      tableNumber: x.tableNumber,
-      guestQuantity: x.guestQuantity,
-      tableOpening: tableOpening,
-      swIntegratorName: store.softName,
-      responseCode: x.responseCode,
-      closed: x.closed,
-      createdAt: createdAt
+    return this.apiStoreProvider.sendTableOpeningSR(store, tableOpening, time).then((x) => {
+      return this.afs.collection<ExternalTableOpening>('externalTableOpening').add({
+          storeId: store.softId,
+          tableNumber: tableOpening.tableNumber,
+          guestQuantity: tableOpening.tableNumber,
+          tableOpeningId: tableOpening.id,
+          swIntegratorName: store.softName,
+          responseCode: x.status,
+          closed: false,
+          createdAt: createdAt
+      });
     });
   }
 

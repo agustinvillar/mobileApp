@@ -1,16 +1,19 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Store } from '../../models/store';
 import { TableOpening } from '../../models/tableOpening';
 import { ExternalTableOpening } from '../../models/ExternalTableOpening';
 import { Order } from '../../models/order';
+import { RequestOptions } from '@angular/http';
 
 @Injectable()
 export class ApiStoreProvider {
+  
 
   constructor(private http: HttpClient) {
-
+    
   }
+  
 
   getItemListFromStore(id) {
     const url = 'http://ec2-18-218-208-181.us-east-2.compute.amazonaws.com/api/stores/'+ id +'/menu';
@@ -70,12 +73,14 @@ export class ApiStoreProvider {
 
   sendTableOpeningSR(store: Store, tableOpening: TableOpening, time){
     return new Promise<any>((resolve, reject) => {
-      const url = 'https://delivery.emestudio.com.uy:8443/SROrdenesWeb_test/controlador.ctr?action=Menoo&tipo=abrirmesa';
-      const body = {  storeId: store.softId,  tableNumber: tableOpening.tableNumber,  guestQuantity: tableOpening.tableNumber }
+      const url = '/api/controlador.ctr?action=Menoo&tipo=abrirmesa';
+      const body = {  storeId: Number(store.softId) , tableNumber: tableOpening.tableNumber,  guestQuantity: tableOpening.tableNumber }
       this.http.post(url, body).subscribe((response) => {
         resolve(response);
-
       }, error => {
+        if (error.status ==  200){
+          resolve(error);
+        }
         reject(error);
       });
     });
@@ -83,8 +88,8 @@ export class ApiStoreProvider {
 
   sendOrderToStoreSR(store: Store, tableOpening: TableOpening, orders: Array<Order>){
     return new Promise<any>((resolve, reject) => {
-      const url = 'https://delivery.emestudio.com.uy:8443/SROrdenesWeb_test/controlador.ctr?action=Menoo&tipo=mandarorden';
-      const body = {  storeId: store.softId,  tableNumber: tableOpening.tableNumber,  orders: JSON.stringify(orders) }
+      const url = '/api/controlador.ctr?action=Menoo&tipo=mandarorden';
+      const body = {  storeId: Number(store.softId) ,  tableNumber: tableOpening.tableNumber,  orders: JSON.stringify(orders) }
       this.http.post(url, body).subscribe((response) => {
         resolve(response);
       }, error => {
