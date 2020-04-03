@@ -1,103 +1,110 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-
-  <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Calificar Restaurante</ion-title>
+<ion-header no-border>
+  <ion-navbar color="white">
+    <ion-title>calificar restaurante</ion-title>   
   </ion-navbar>
-
 </ion-header>
 
-<ion-content class=" common-bg rlt">
-    <div class="common-bg rlt" >
+<ion-content>
+  <ion-grid>
+    <ion-row>
+      <ion-col class="store-name">{{ store.name}}</ion-col>
+      <ion-col class="icon-col" *ngIf="store.rating > 0">
+        <span>{{ store.rating | number:'1.1-1' }}</span>
+        <ion-icon name="star" color="primary"></ion-icon>
+      </ion-col>
+      <ion-col class="icon-col" *ngIf="store.rating == 0">
+        <ion-chip color="primary-light">
+          <ion-label>Nuevo</ion-label>
+        </ion-chip>  
+      </ion-col>
+    </ion-row>
 
-
-      <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">
-      <div class="bg-overlay" padding>
-        <div>
-          <div class="pull-left">
-            <h3>{{ store.name}}</h3>
-            <span>{{ store.address }}</span> <br>
-            <span> {{ store.city }} </span>
-          </div>
-
-          <div class="pull-right" text-right>
-            <div *ngIf="store.rating > 3.5" class="ratingGreen round"><ion-icon name="ios-star" color="green"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }} </div>
-            <div *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round"><ion-icon name="ios-star" color="yellow"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
-            <div *ngIf="store.rating <= 2  && store.rating > 0"  class="ratingRed round"><ion-icon name="ios-star" color="red"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
-            <div *ngIf="store.rating == 0"  class="ratingNew round">Nuevo</div>
-            <div>a {{ store.distanceFromUser }} km</div>
-          </div>
-
-          <div class="clear"></div>
-        </div>
-
-
+    <div class="store-info">
+      <ion-row>
+        <ion-col class="img-col">
+          <img src="assets/icon/calendar_icon.svg">
+        </ion-col>
+        <ion-col>Fecha</ion-col>        
+      </ion-row> 
+      <ion-row>
+        <ion-col class="img-col">
+          <img src="assets/icon/clock_icon.svg">
+        </ion-col>
+        <ion-col>Hora</ion-col>   
+      </ion-row>  
+      <ion-row>
+        <ion-col class="img-col">
+          <img src="assets/icon/people_yellow_icon.svg">
+        </ion-col>
+        <ion-col>X Personas</ion-col>
+      </ion-row> 
     </div>
-  </div>
-  </div>
 
-    <div class="common-bg rlt" >
-        <div margin>
+    <div class="scores-container">
+      <ion-row>
+        <ion-col>
+          <h3>Calidad de la comida</h3>
+        </ion-col>
+      </ion-row>
+      <ion-row radio-group [(ngModel)]="foodQuality" (ionChange)="calculateStoreScore()" class="scores-row">
+        <ion-col *ngFor="let score of scores">          
+          <ion-radio [value]="score.value" item-right></ion-radio>
+          <ion-label>{{ score.textF }}</ion-label>
+        </ion-col>
+      </ion-row>
 
-        </div>
-        <div class="card light-bg" margin-left margin-right padding>
-          <ion-list class="list-form list-no-border">
-            <ion-item>
-              <ion-label stacked>Calidad de Comida</ion-label>
-              <ion-range min="1" max="5" step="1" [(ngModel)]="foodQuality" (ionChange)="calculateStoreScore($event)">
-               <ion-icon small range-left name="star"></ion-icon>
-               <ion-icon range-right name="star"></ion-icon>
-              </ion-range>
-            </ion-item>
-            <ion-item>
-              <ion-label stacked>Rapidéz de Servicio</ion-label>
-              <ion-range min="1" max="5" step="1" [(ngModel)]="serviceSpeed" (ionChange)="calculateStoreScore($event)">
-               <ion-icon small range-left name="star"></ion-icon>
-               <ion-icon range-right name="star"></ion-icon>
-              </ion-range>
-            </ion-item>
-            <ion-item>
-              <ion-label stacked>Precio</ion-label>
-              <ion-range min="1" max="5" step="1" [(ngModel)]="price" (ionChange)="calculateStoreScore($event)">
-               <ion-icon small range-left name="star"></ion-icon>
-               <ion-icon range-right name="star"></ion-icon>
-              </ion-range>
-            </ion-item>
-            <ion-item>
-              <ion-label stacked>Higiene de Restaurante</ion-label>
-              <ion-range min="1" max="5" step="1" [(ngModel)]="storeHygiene" (ionChange)="calculateStoreScore($event)">
-               <ion-icon small range-left name="star"></ion-icon>
-               <ion-icon range-right name="star"></ion-icon>
-              </ion-range>
-            </ion-item>
+      <ion-row>
+        <ion-col>
+          <h3>Calidad del Servicio</h3>
+        </ion-col>
+      </ion-row>
+      <ion-row radio-group [(ngModel)]="serviceSpeed" (ionChange)="calculateStoreScore()" class="scores-row">
+        <ion-col *ngFor="let score of scores">          
+          <ion-radio [value]="score.value" item-right></ion-radio>
+          <ion-label>{{ score.textF }}</ion-label>
+        </ion-col>
+      </ion-row>
 
-            <ion-item>
-              <ion-label stacked>Comentanos cualquier detalle!</ion-label>
-              <ion-textarea type="text" [(ngModel)]="customberObservations" ></ion-textarea>
-            </ion-item>
+      <ion-row>
+        <ion-col>
+          <h3>Precio</h3>
+        </ion-col>
+      </ion-row>
+      <ion-row radio-group [(ngModel)]="price" (ionChange)="calculateStoreScore()" class="scores-row">
+        <ion-col *ngFor="let score of scores">          
+          <ion-radio [value]="score.value" item-right></ion-radio>
+          <ion-label>{{ score.textM }}</ion-label>
+        </ion-col>
+      </ion-row>
 
-          </ion-list>
-        </div>
+      <ion-row>
+        <ion-col>
+          <h3>Higiene del restaurante</h3>
+        </ion-col>
+      </ion-row>
+      <ion-row radio-group [(ngModel)]="storeHygiene" (ionChange)="calculateStoreScore()" class="scores-row">
+        <ion-col *ngFor="let score of scores">          
+          <ion-radio [value]="score.value" item-right></ion-radio>
+          <ion-label>{{ score.textF }}</ion-label>
+        </ion-col>
+      </ion-row>
     </div>
+
+    <div class="observations-container">
+      <ion-row>
+        <ion-col><p>Comentarios:</p></ion-col>
+      </ion-row>
+      <ion-row text-center margin-bottom>
+        <ion-col class="textarea-container">
+          <ion-textarea [(ngModel)]= "customberObservations"></ion-textarea>
+        </ion-col>
+      </ion-row>  
+    </div>
+  </ion-grid>
+  
+  <ion-row class="footer-fixed">
+    <button (click)="submit()" ion-button block color="primary">
+      calificar
+    </button> 
+  </ion-row>
 </ion-content>
-
-<ion-footer class="cart-footer" style="display: flex;" padding>
-<ion-label>
-  <span ion-text color="dark">Calificación Asignada: </span>
-  <br/>
-  <span ion-text color="primary">{{ storeScore }}</span>
-</ion-label>
-<ion-buttons end>
-  <button ion-button outline (click)="submit()" color="primary">
-    Calificar!
-  </button>
-</ion-buttons>
-</ion-footer>

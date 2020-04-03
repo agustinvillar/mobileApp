@@ -1,82 +1,64 @@
-page-reviewStore,
-
-.place-detail {
-
-ion-slides {
-    height: auto;
+page-reviewStore {
+  .store-name {
+    align-self: center;
+    font-family: Isidora;
+    font-size: 2.6rem;
+    font-weight: 600;
   }
-
-  ion-col {
-
-    img {
-      padding: 0 1px;
-    }
-  }
-
-  .strong {
-  font-weight: bold;
-  }
-
-  .bg-overlay {
-    background: rgba(0, 0, 0, 0.5);
-    color: color($colors, light);
-
-    .rating {
-      font-size: 1.2em;
-      padding: 4px 8px;
-      margin-bottom: 5px;
-    }
-
-    .line {
-      width: 100%;
-      border-top: 1px solid color($colors, secondary);
-    }
-
-    .btn-round {
-      display: inline-block;
-      padding: 10px 15px;
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.6);
-      font-size: 2em;
-    }
-
-    a {
-      ion-icon {
-
+  .icon-col { 
+    flex-grow: unset;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 1.6rem;
+    ion-chip {
+      .label {
+        font-size: 1.4rem;
       }
     }
   }
 
-  ion-badge {
-    font-size: 0.8em;
+  .store-info {
+    flex: 1;
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+
+    .img-col {
+      flex-grow: unset;
+      margin-right: 0.6rem;    
+      img {
+        max-width: unset;
+      }
+    }
   }
 
-  .menu-title {
-    border-bottom: 1px solid color($colors, bgColor);
-    margin-bottom: 5px;
-    padding-bottom: 5px;
+  .scores-container {
+    h3 {
+      font-family: Poppins;
+      font-size: 1.6rem;
+      font-weight: 600;
+    }
+    .scores-row {
+      text-align: center;
+    }
   }
 
-textarea {
-    min-height: 6em;
-    width: 100%;
-    border: none;
-  }
+  .observations-container {
+    margin-top: 0.8rem;
 
-  labelDetail{
-    font-weight: bold;
-    padding: 4px 8px;
+    p {
+      margin: 0;
+      font-family: Poppins;
+      font-size: 1.6rem;
+      font-weight: 600;
+    }
+    .textarea-container {
+      padding: 0.4rem 0;
+      textarea {
+        border: solid 1px color($colors, light-dark) !important;
+        height: 12vh;
+        font-size: 1.4rem;
+        font-weight: normal;
+      }
+    } 
   }
-
 }
-
-.checkout {
-
-  textarea {
-    min-height: 6em;
-    width: 100%;
-    border: none;
-  }
-  }
