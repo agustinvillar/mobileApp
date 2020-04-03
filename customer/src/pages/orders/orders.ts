@@ -15,6 +15,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 })
 export class OrdersPage {
   public orders: Array<Order>;
+
   public filteredOrders: Array<Order>;
   ordersSub: Subscription; 
   orderStatus = Enums.orderStatus;
@@ -60,9 +61,9 @@ export class OrdersPage {
       });
     } else {
       this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
-        this.orders = orders.sort(function(a,b) {
-          if (a.orderDate > b.orderDate) {return 1}
-          if (a.orderDate < b.orderDate) {return -1}
+        this.orders = orders.sort(function (a, b) {
+          if (a.orderDate > b.orderDate) { return 1 }
+          if (a.orderDate < b.orderDate) { return -1 }
           return 0;
         });
         this.filterOrders();
@@ -119,7 +120,7 @@ export class OrdersPage {
         content: 'Cancelando pedido...'
       });
       this.loader.present();
-      this.cancelOrder(order);      
+      this.cancelOrder(order);
       Swal.close();
     });
     let backBtn = document.getElementById("backBtn");
@@ -127,12 +128,13 @@ export class OrdersPage {
   }
 
   cancelOrder(order: Order) {
-    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado,Enums.cancelSource.customer).then(() => {
+    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
       this.loader.dismiss();
     });
   }
 
   ionViewWillLeave() {
-    if (this.ordersSub) { this.ordersSub.unsubscribe(); }      
+    if (this.ordersSub) { this.ordersSub.unsubscribe(); }
   }
+
 }
