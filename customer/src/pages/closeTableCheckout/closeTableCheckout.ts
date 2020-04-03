@@ -44,7 +44,7 @@ export class CloseTableCheckoutPage {
   ordersTaken: Array<Order>;
   host: boolean;
   totalToPay = 0;
-  hideDetail: boolean = false;
+  hideDetail: boolean = true;
   hideRUT: boolean = true;
   hideTip: boolean = true;
   payMethod: Enums.PaymentType;
