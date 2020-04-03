@@ -112,7 +112,7 @@ export class CommonCodeProvider {
         message += " o entre las "+secondOplusLimit.format('HH:mm')+" y las "+secondCWithMargin.format('HH:mm');
       }
     }else if(storeCloseWithCloseMargin<nowPlusLimit){
-      return {result:false, message:"Ya es pasada la hora para realizar Take Away"};
+      return {result:false, message:"El restaurante no permite realizar take away a esta hora."};
     }
     let show = moment(storeCloseWithCloseMargin.format('YYYY-MM-DD HH:mm'));
     let show2 = moment(nowPlusLimit.format('YYYY-MM-DD HH:mm'));
