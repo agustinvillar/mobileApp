@@ -691,16 +691,16 @@ ion-menu {
 
 ion-segment {
   flex-grow: unset;
-  margin-bottom: 2vh;
+  height: 6vh;
   
   .segment-button {
-    height: 3.5rem;
-    border-style: none !important;
+    height: 100%;
+    border-style: none !important;    
+    background-color: color($colors, white) !important;
     
     ion-label {
       margin-top: 0 !important;
       text-transform: lowercase;
-      // line-height: 1.8rem;
       font-family: Poppins;
       font-size: 1.6rem !important;
       font-weight: 600;
@@ -709,9 +709,7 @@ ion-segment {
     }
   }
   .segment-activated {
-    border-bottom-style: solid !important;
-    border-bottom-right-radius: 0 !important;
-    border-bottom-left-radius: 0 !important;
+    border-bottom: solid 2px color($colors, primary) !important;    
     ion-label {      
       margin: 0;
       color: color($colors, primary);
