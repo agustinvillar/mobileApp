@@ -306,10 +306,9 @@ export class TableOpeningLandingPage {
   initializeCountItems() {
     this.tableOpened.orders = [];
     this.countItems = 0;
-    this.orderProvider.getOrdersForTable(this.tableOpened).then(res => {
-      var aux = this.tableOpened.orders;
-      if (aux) {
-        aux.forEach(order => {
+    this.orderProvider.getOrdersForTable(this.tableOpened).then(() => {
+      if (this.tableOpened.orders) {
+        this.tableOpened.orders.forEach(order => {
           if (order.items && order.status != Enums.orderStatus.Cancelado) {
             order.items.forEach(item => {
               this.countItems += item.quantity;
