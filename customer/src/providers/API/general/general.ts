@@ -55,7 +55,7 @@ export class GeneralProvider {
     return new Promise<string>((resolve, reject) => {
       this.storage.ready().then(() => {
         this.storage.get("token").then(token => {
-          if (!token) return this.events.publish("LogoutDotNet");
+          if (!token) reject(this.events.publish("LogoutDotNet"));
 
           const jwt = JSON.parse(token) as JsonWebToken;
 
@@ -78,7 +78,7 @@ export class GeneralProvider {
                 return resolve(response.AccessToken);
               },
               error => {
-                return this.events.publish("LogoutDotNet");
+                  reject(this.events.publish("LogoutDotNet"));
               }
             );
           } else {

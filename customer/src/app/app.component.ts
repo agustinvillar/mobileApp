@@ -111,7 +111,7 @@ export class MyApp {
       icon: 'coupons_icon.svg',
       count: 0,
       component: OfferPage
-    },    
+    },
     {
       title: 'Preguntas frecuentes',
       icon: 'info_icon.svg',
@@ -134,7 +134,7 @@ export class MyApp {
     public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider,
     public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController, public logProvider: LogProvider, 
+    public modalCtrl: ModalController, public logProvider: LogProvider,
     public generalProvider: GeneralProvider, public fcm: FcmProvider, private swalProvider: SwalProvider) {
     platform.ready().then(() => {
       Keyboard.disableScroll(true);
@@ -151,79 +151,11 @@ export class MyApp {
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
-          // set provider init data
-          this.userProvider.initProviders(authData);
-          this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
-            if (user) {
-              fcm.getToken(authData.uid);
-              // set current user
-              this.events.publish("gotTestingQuestion");
-              this.geolocation.getCurrentPosition().then((resp) => {
-                user.lat = resp.coords.latitude;
-                user.long = resp.coords.longitude;
-              }, err => {
-              });
-              this.checkLocationPermission();
-              this.checkDatabase();
-              if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {                
-                this.swalProvider.showInfo(
-                  'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
-                  'warning'
-                );
-                  this.logout();
-              }
-              this.userProvider.setCurrentUser(user);
-
-              this.menuCtrl.swipeEnable(!user.morose);
-              try {
-                this.msgService.initializeFirebase(user.id);
-              } catch (e) {
-              }
-              if (this.userProvider.isMailVerified()) {
-                if (this.firstLoad) {
-                  this.userProvider.registerCurrentSession();
-                  this.firstLoad = false;
-                } else {
-                  if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
-                    if (!this.checkMorose) {
-                      this.checkMorose = true;
-                      if (user.morose) {
-                        this.nav.setRoot(CloseTableCheckoutPage, { morose: user.debt });
-                      } else {
-                        this.nav.setRoot(CloseTableCheckoutPage, { bookDebt: user.bookingDebt });
-                      }
-                      this.user = user;
-                      user.emailVerified = true;
-                      // this.userProvider.update(user);
-                      this.userProvider.verifyEmailDotNet();
-                      this.userProvider.setLoggedIn();
-                      this.userProvider.setCurrentUser(user);
-                    }
-                  } else {
-                    this.user = user;
-                    user.emailVerified = true;
-                    // this.userProvider.update(user);
-                    this.userProvider.verifyEmailDotNet();
-                    this.userProvider.setLoggedIn();
-                    this.userProvider.setCurrentUser(user);
-                    if (this.firstLoadCheck || this.checkMorose) {
-                      this.checkTableOpeningFamily();
-                    }
-                    this.checkMorose = false;
-                  }
-                  this.firstLoadCheck = false;
-                }
-              } else {
-                this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
-                this.logout();
-              }
-            } else {
-              this.swalProvider.showInfo('No existe el usuario.', 'error');
-              this.logout();
-              this.nav.setRoot(LoginPage);
-            }
+          this.generalProvider.getJsonWebToken().then( res=>{
+            this.mainFlow(authData);
+          },err=>{
+            
           });
-
         } else {
           // no auth
           this.user = null;
@@ -234,6 +166,81 @@ export class MyApp {
     });
     events.subscribe('photo:Updated', (userphoto) => {
       this.user = userphoto
+    });
+  }
+
+  mainFlow(authData) {
+    // set provider init data
+    this.userProvider.initProviders(authData);
+    this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
+      if (user) {
+        this.fcm.getToken(authData.uid);
+        // set current user
+        this.events.publish("gotTestingQuestion");
+        this.geolocation.getCurrentPosition().then((resp) => {
+          user.lat = resp.coords.latitude;
+          user.long = resp.coords.longitude;
+        }, err => {
+        });
+        this.checkLocationPermission();
+        this.checkDatabase();
+        if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
+          this.swalProvider.showInfo(
+            'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
+            'warning'
+          );
+          this.logout();
+        }
+        this.userProvider.setCurrentUser(user);
+
+        this.menuCtrl.swipeEnable(!user.morose);
+        try {
+          this.msgService.initializeFirebase(user.id);
+        } catch (e) {
+        }
+        if (this.userProvider.isMailVerified()) {
+          if (this.firstLoad) {
+            this.userProvider.registerCurrentSession();
+            this.firstLoad = false;
+          } else {
+            if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
+              if (!this.checkMorose) {
+                this.checkMorose = true;
+                if (user.morose) {
+                  this.nav.setRoot(CloseTableCheckoutPage, { morose: user.debt });
+                } else {
+                  this.nav.setRoot(CloseTableCheckoutPage, { bookDebt: user.bookingDebt });
+                }
+                this.user = user;
+                user.emailVerified = true;
+                // this.userProvider.update(user);
+                this.userProvider.verifyEmailDotNet();
+                this.userProvider.setLoggedIn();
+                this.userProvider.setCurrentUser(user);
+              }
+            } else {
+              this.user = user;
+              user.emailVerified = true;
+              // this.userProvider.update(user);
+              this.userProvider.verifyEmailDotNet();
+              this.userProvider.setLoggedIn();
+              this.userProvider.setCurrentUser(user);
+              if (this.firstLoadCheck || this.checkMorose) {
+                this.checkTableOpeningFamily();
+              }
+              this.checkMorose = false;
+            }
+            this.firstLoadCheck = false;
+          }
+        } else {
+          this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
+          this.logout();
+        }
+      } else {
+        this.swalProvider.showInfo('No existe el usuario.', 'error');
+        this.logout();
+        this.nav.setRoot(LoginPage);
+      }
     });
   }
 
@@ -258,7 +265,7 @@ export class MyApp {
     this.platform.ready().then(() => {
       Keyboard.disableScroll(false);
     });
-}
+  }
 
   activateLocationSwalAndroid() {
     this.swalProvider.showActivateLocation();
@@ -294,7 +301,7 @@ export class MyApp {
           if (this.platform.is('android')) {
             this.activateLocationSwalAndroid();
           } else if (this.platform.is('ios')) {
-            this.activateLocationSwalIos(); 
+            this.activateLocationSwalIos();
           }
         } else {
           this.nav.setRoot(LoginPage);
@@ -325,11 +332,11 @@ export class MyApp {
             if (res) {
               this.tableProvider.setId(this.user.currentFamilyOpened);
               this.setTableFamilyAndRedirect(tf);
-            }else{
+            } else {
               this.nav.setRoot(HomeSelectorPage);
             }
           });
-        }else{
+        } else {
           this.nav.setRoot(HomeSelectorPage);
         }
       });
@@ -363,7 +370,7 @@ export class MyApp {
             }
           });
           this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
-        }else{
+        } else {
           this.nav.setRoot(HomeSelectorPage);
         }
       } else {
@@ -410,7 +417,7 @@ export class MyApp {
 
   }
 
-  databaseError() {    
+  databaseError() {
     this.swalProvider.showInfo('Error al conectarse con la base de datos. Intente más tarde.', 'error');
   }
   initializeFirebase() {
@@ -479,7 +486,7 @@ export class MyApp {
     const pushObject: PushObject = this.push.init(options);
 
     pushObject.on('notification').subscribe((notification: any) => {
-      if (notification.additionalData.foreground) {        
+      if (notification.additionalData.foreground) {
         this.swalProvider.showInfo(notification.message, 'info');
       }
     });
@@ -496,7 +503,7 @@ export class MyApp {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario    
     if (page.title === 'Contáctanos') {
-      this.nav.push(page.component, {liveChat: true});
+      this.nav.push(page.component, { liveChat: true });
     } else {
       if (!(page.title == "Inicio" && this.tableProvider.getCurrentTableOpeningFamily())) {
         this.nav.push(page.component);
