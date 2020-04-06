@@ -174,7 +174,6 @@ export class CheckoutPage {
           itemMessage = items[0].name+"";
         }
       }
-      console.log("mis ordenes", orders);
       this.generalProvider.getServerTime().then(time => {
         this.generalProvider.getServerIncremental().then(incremental => {
           this.settingsProvider.getOrderNumberAndIncrease().then( orderNum => {
