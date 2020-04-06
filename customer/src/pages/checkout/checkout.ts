@@ -187,8 +187,8 @@ export class CheckoutPage {
                 this.orderSwal = Swal({
                   type: 'success',
                   title: 'Tu pedido fue realizado!',
-                  html: '<p style="text-align: center;"><strong>Tu pedido ha sido creado y esta a la espera de confirmaci&oacute;n del restaurante!</strong></p>' +
-                    '<p style="text-align: center;">Podras ver los cambios de estado de tu pedido bajo la seccion de Tus Ordenes. De todas formas, te enviaremos notificaciones cuando el estado sea actualizado.&nbsp;</p>' +
+                  html: '<p style="text-align: center;"><strong>Tu pedido ha sido creado y está a la espera de confirmaci&oacute;n del restaurante!</strong></p>' +
+                    '<p style="text-align: center;">Podrás ver los cambios de estado de tu pedido bajo la sección de Tus Órdenes. De todas formas, te enviaremos notificaciones cuando el estado sea actualizado.&nbsp;</p>' +
                     '<p style="text-align: center;">Recuerda que siempre puedes pedir asistencia de un mozo!</p>',
                   showConfirmButton: true,
                   confirmButtonColor: '#4abdac',
