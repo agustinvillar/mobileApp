@@ -10,7 +10,7 @@
       <ion-col class="store-name">{{ store.name}}</ion-col>
       <ion-col class="icon-col" *ngIf="store.rating > 0">
         <span>{{ store.rating | number:'1.1-1' }}</span>
-        <ion-icon name="star" color="primary"></ion-icon>
+        <img src="assets/icon/star_icon.svg"/>
       </ion-col>
       <ion-col class="icon-col" *ngIf="store.rating == 0">
         <ion-chip color="primary-light">

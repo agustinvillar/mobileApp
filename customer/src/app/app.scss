@@ -578,8 +578,14 @@ ion-menu {
         }
         .store-rating-container { 
           flex-grow: unset;
+          white-space: nowrap;
           font-weight: 600;
           font-size: 1.4rem;
+          img {
+            display: inline;
+            width: unset;
+            max-width: unset;
+          }
         }
       }
       .store-description {
@@ -881,6 +887,43 @@ ion-segment {
   }
 }
 
+.swal2-container {
+  .swal-bottom {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 60%;
+    overflow-y: scroll;
+    border-radius: 12px 12px 0 0 !important;
+    padding: 0 0 1vh 0;
+
+    .swal2-close {
+      position: fixed;
+      top: 40%;
+      z-index: 99;
+    }
+    .main-content-wide {
+      width: 100%;
+      padding: 0 5%;
+      text-align: start;
+      ion-row {
+        margin: 0;
+        display: flex;
+        width: 100%;
+
+        .main-title {
+          flex: 1;
+          padding: 0;
+          font-size: 2.6rem;
+        }
+      }
+      .margin-bottom {
+        margin-bottom: 1rem;
+      }
+    }
+  }
+}
+
 .alert-wrapper {
   border-radius: 12px !important;
   padding: 1rem 0 0 0.8rem;
@@ -955,4 +998,8 @@ ion-segment {
   ion-grid {    
     padding-top: 0 !important;
   }  
+}
+
+.menu-content-reveal {
+  box-shadow: none !important;
 }

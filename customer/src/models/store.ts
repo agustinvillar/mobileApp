@@ -22,7 +22,7 @@ export class Store {
   culteryPrice?:number;
   daysSchedule?:Array<DaySchedule>;
   disableBookings?: boolean;
-  distanceFromUser?: number;
+  distanceFromUser?: any;
   extras?: Array<Extra>;
   facebook?:string;
   facebookId?:number;
@@ -56,7 +56,7 @@ export class Store {
   price?: number;
   promotions?: Array<Promotions>;
   publicInPlace?: string;
-  rating?: number;
+  rating?: any;
   softIntegration?:boolean;
   speciality?: string;
   stay?:number;

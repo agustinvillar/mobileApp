@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import Swal from 'sweetalert2'
+import { Store } from '../../models/store';
 
 @Injectable()
 export class SwalProvider {
@@ -7,27 +8,34 @@ export class SwalProvider {
 
   show(
       content: string, 
-      timer: any = false, 
-      title: string = '', 
-      showCancelButton: any = false, 
-      showConfirmButton: any = false,
-      cancelButtonText: string = '',
-      confirmButtonText: string = '',
-      allowOutsideClick: boolean = false,
-      allowEscapeKey: boolean = false,
-      allowEnterKey: boolean = false
+      options?: {
+        timer?: any, 
+        title?: string, 
+        showCancelButton?: any, 
+        showConfirmButton?: any,
+        cancelButtonText?: string,
+        confirmButtonText?: string,
+        allowOutsideClick?: boolean,
+        allowEscapeKey?: boolean,
+        allowEnterKey?: boolean,
+        showCloseButton?: boolean,
+        customClass?: string
+      }
   ) {          
+    if (!options) { options = {}; }    
     return Swal({
       html: content,      
-      timer: timer,      
-      title: title,
-      showCancelButton: showCancelButton,
-      showConfirmButton: showConfirmButton,
-      cancelButtonText: cancelButtonText,
-      confirmButtonText: confirmButtonText,
-      allowOutsideClick: allowOutsideClick,
-      allowEscapeKey: allowEscapeKey,
-      allowEnterKey: allowEnterKey
+      timer: options.timer,
+      title: options.title,
+      showCancelButton: options.showCancelButton,
+      showConfirmButton: options.showConfirmButton,
+      cancelButtonText: options.cancelButtonText,
+      confirmButtonText: options.confirmButtonText,
+      allowOutsideClick: options.allowOutsideClick,
+      allowEscapeKey: options.allowEscapeKey,
+      allowEnterKey: options.allowEnterKey,
+      showCloseButton: options.showCloseButton,
+      customClass: options.customClass
     });
   }
 
@@ -39,7 +47,15 @@ export class SwalProvider {
     showConfirmButton: boolean = true
   ) {  
     let message = this.getInfoHtml(content, type);
-    this.show(message, timer, '', showCancelButton, showConfirmButton, '', 'volver');
+    this.show(
+      message, 
+      {
+        timer: timer, 
+        showCancelButton: showCancelButton, 
+        showConfirmButton: showConfirmButton, 
+        confirmButtonText: 'volver'
+      }
+    );
   }
 
   showConfirm(
@@ -91,6 +107,19 @@ export class SwalProvider {
       this.getManageBookingHtml()
     );
   }
+
+  showStoreInfo(store: Store, openText: string) {  
+    return this.show(
+      this.getStoreInfoHtml(store, openText),  
+      { 
+        customClass: "swal-bottom", 
+        showConfirmButton: true,
+        confirmButtonText: 'ver lugar',
+        showCloseButton: true,
+        allowOutsideClick: true
+      }
+    );
+  }
   
   showBookingConfirm(displayedDate: string, selectedHour: string, customerNumber: number) {
     return this.show(
@@ -108,6 +137,38 @@ export class SwalProvider {
     "<ion-row class='swal-header'>"+
       "<ion-col>" + content + "</ion-col>"+
     "</ion-row>"+       
+    "</div>";
+  }
+
+  getStoreInfoHtml(store: Store, openText: string) {    
+    return "<div class='swal-container'>"+      
+      "<ion-row class='swal-header'>"+
+        "<ion-col><img src='" + store.photo + "'></ion-col>"+
+      "</ion-row>"+    
+      "<div class='main-content main-content-wide'>"+
+        "<ion-row class='margin-bottom'>" +
+          "<ion-col class='main-title'>" + store.name + "</ion-col>" +
+          this.getStoreRatingHtml(store) +       
+        "</ion-row>" +
+        "<ion-row>" +
+          this.getIconHtml("map_description_icon") +        
+          "<ion-col>" + store.address + ", " + store.city + "</ion-col>" +
+        "</ion-row>" +
+        "<ion-row>" +
+          this.getIconHtml("gps_description_icon") + 
+          "<ion-col>" + 
+            this.getStoreDistanceText(store) + 
+          "</ion-col>" +
+        "</ion-row>" +
+        "<ion-row>" +
+          this.getIconHtml("clock_icon") +        
+          "<ion-col>" + openText + "</ion-col>" +
+        "</ion-row>" +
+        "<ion-row>" +
+          this.getIconHtml("cutlery_icon") +        
+          "<ion-col>" + store.speciality + "</ion-col>" +
+        "</ion-row>" +
+      "</div>"+
     "</div>";
   }
 
@@ -319,5 +380,27 @@ export class SwalProvider {
       case 'warning': return 'warning_img.svg';
       case 'question': return 'question_img.svg';
     }    
+  }
+
+  getIconHtml(iconName: string) {
+    return '<ion-col class="img-col">' +
+      '<img src="assets/icon/' + iconName + '.svg">' +
+    '</ion-col>';
+  }
+
+  getStoreDistanceText(store: Store) {
+    if (store.distanceFromUser < 1) {
+      return store.distanceFromUser * 1000 + ' m de distancia';
+    }
+    return parseFloat(store.distanceFromUser).toFixed(1) + ' km de distancia';
+  }
+  getStoreRatingHtml(store: Store) {
+    if (store.rating > 0) {
+      return "<ion-col class='icon-col'>" + 
+        parseFloat(store.rating).toFixed(1) + 
+        "<img src='assets/icon/star_icon.svg'/>" +
+      "</ion-col>"
+    }
+    return "<ion-col class='new-badge'>Nuevo</ion-col>";
   }
 }
