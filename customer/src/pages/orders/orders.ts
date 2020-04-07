@@ -15,6 +15,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 })
 export class OrdersPage {
   public orders: Array<Order>;
+
   public filteredOrders: Array<Order>;
   ordersSub: Subscription;
   orderStatus = Enums.orderStatus;
@@ -139,4 +140,5 @@ export class OrdersPage {
   ionViewWillLeave() {
     if (this.ordersSub) { this.ordersSub.unsubscribe(); }
   }
+
 }
