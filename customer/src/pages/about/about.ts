@@ -25,6 +25,8 @@ import { ItemProvider } from '../../providers/item/item';
 import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
+import { Promotions } from '../../models/promotions';
+import { CategoryPromotions } from '../../models/categoryPromotions';
 declare var google: any;
 
 
@@ -61,7 +63,7 @@ export class AboutPage {
   navigation: number = 0;
   subscription:Subscription;
   itemsSubs: Array<Subscription> = [];
-  menu: Array<{name: string, items: Array<Item>}> = [];
+  menu: Array<{name: string, items: Array<Item>, promotion: Array<CategoryPromotions>}> = [];
   
   infoFilter: string = 'info';
   showDescription: string = '';
@@ -186,6 +188,7 @@ export class AboutPage {
     }
   }
 
+
   toggleDescription(name: string) {
     this.showDescription= (this.showDescription !== name) ? name : '';
   }
@@ -202,7 +205,8 @@ export class AboutPage {
         items => {
           this.menu.push({
             name: category.name,
-            items: items
+            items: items,
+            promotion: category.promotions
           });
           this.loader.dismiss();
         }

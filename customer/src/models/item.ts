@@ -13,6 +13,7 @@ export class Item {
   description: string;
   name: string;
   price?: number;
+  priceWithDiscount?: number;
   stock?: number;
   soldCount?: number;
   rating?: number;

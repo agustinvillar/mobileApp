@@ -50,6 +50,9 @@ export class CartProvider {
     let itemFound = false;
     let cartItem;
 
+    if(!item.priceWithDiscount){
+      item.priceWithDiscount = item.price;
+    }
     options = (options && options.length) ? options : null;
 
     // group item by store
@@ -84,6 +87,7 @@ export class CartProvider {
             id: item.id,
             name: item.name,
             price: price,
+            priceWithDiscount: item.priceWithDiscount,
             quantity: quantity,
             thumbnail: item.thumbnail,
             options: options,
@@ -154,7 +158,12 @@ export class CartProvider {
     this.cart.stores.map(store => {
       storeTotal = 0;
       store.items.map(item => {
-        item.subTotal = item.price * item.quantity;
+        if(item.priceWithDiscount){
+          item.subTotal = item.priceWithDiscount * item.quantity;
+        }
+        else{
+          item.subTotal = item.price * item.quantity;
+        }
         total += item.subTotal;
         storeTotal += item.subTotal
       });

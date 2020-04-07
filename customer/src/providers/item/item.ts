@@ -68,6 +68,7 @@ export class ItemProvider {
     });
   }
 
+
   // get all reviews of items
   getReviews(itemId) {
     return this.afs.collection<ItemReview>('items/' + itemId + '/reviews').valueChanges();
