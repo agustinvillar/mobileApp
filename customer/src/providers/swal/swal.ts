@@ -35,7 +35,9 @@ export class SwalProvider {
       allowEscapeKey: options.allowEscapeKey,
       allowEnterKey: options.allowEnterKey,
       showCloseButton: options.showCloseButton,
-      customClass: options.customClass
+      customClass: options.customClass,
+      focusConfirm: false,
+      focusCancel: false
     });
   }
 
@@ -141,10 +143,12 @@ export class SwalProvider {
   }
 
   getStoreInfoHtml(store: Store, openText: string) {    
-    return "<div class='swal-container'>"+      
-      "<ion-row class='swal-header'>"+
-        "<ion-col><img src='" + store.photo + "'></ion-col>"+
-      "</ion-row>"+    
+    return "<div class='swal-container'>"+   
+      "<div>" +   
+        "<ion-row class='swal-header'>"+
+          "<ion-col><img src='" + store.photo + "'></ion-col>"+
+        "</ion-row>"+    
+      "</div>" +   
       "<div class='main-content main-content-wide'>"+
         "<ion-row class='margin-bottom'>" +
           "<ion-col class='main-title'>" + store.name + "</ion-col>" +

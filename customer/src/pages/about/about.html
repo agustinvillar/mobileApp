@@ -250,7 +250,7 @@
           </div>
 
           <!-- SOCIAL -->
-          <ion-row *ngIf="store.rating > 0">
+          <ion-row *ngIf="store.rating > 0 || store.webPageLink || store.facebook || store.instagram || store.twitter">
             <ion-col class="text-bold">
               Social:
             </ion-col>
@@ -261,12 +261,11 @@
           </ion-row>
           <div *ngIf="showDescription == 'social'">
             <ion-row>
-              <ion-col class="img-col">                
-                <img src="assets/icon/star_icon.svg"/>
-              </ion-col>
               <ion-col>
-                puntaje medio: <span class="text-bold">{{ store.rating }}</span>          
-              </ion-col>  
+                puntaje medio: 
+                <span class="text-bold">{{ store.rating | number:'1.1-1' }}</span>    
+                <img src="assets/icon/star_icon.svg"/>      
+              </ion-col>
             </ion-row>   
             <ion-row *ngIf="store.webPageLink" (click)="redirectWebPage()">
               <ion-col class="img-col">

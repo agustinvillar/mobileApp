@@ -7,6 +7,7 @@ import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../providers/enums';
 import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
+import moment from 'moment';
 
 
 @Component({
@@ -141,4 +142,7 @@ export class OrdersPage {
     if (this.ordersSub) { this.ordersSub.unsubscribe(); }
   }
 
+  formatDate(date: string) {
+    return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');
+  }
 }
