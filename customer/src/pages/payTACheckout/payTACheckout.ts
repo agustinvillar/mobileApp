@@ -56,13 +56,6 @@ export class PayTACheckoutPage {
   orderHour: string;
   openTime: any;
   closesTime: any;
-  minTime: any;
-  maxTime: any;
-  minTimeStore: any;
-  maxTimeStore: any;
-  minTimeStore2: any;
-  maxTimeStore2: any;
-  midnight: any;
   errorText: string;
   hourValues: string[];
   CONSTANT_MIDNIGHT: number = 23;
