@@ -154,7 +154,7 @@ export class MyApp {
           this.generalProvider.getJsonWebToken().then( res=>{
             this.mainFlow(authData);
           },err=>{
-            
+            this.logout();
           });
         } else {
           // no auth
