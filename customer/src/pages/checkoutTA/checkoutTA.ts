@@ -144,8 +144,8 @@ export class CheckoutTAPage {
         confirmButtonText: 'OK',
         confirmButtonColor: '#f14c13',
       });	   
-      this.loading.dismiss();
-      return;
+      this.hideLoader();
+      return false;
     }
     this.generalProvider.getServerTime().then(time => {
       let checkTime = this.checkTime(time);
@@ -192,8 +192,12 @@ export class CheckoutTAPage {
           confirmButtonColor: '#f14c13',
         });
       }
-      this.loading.dismiss();
+      this.hideLoader();
     });
+  }
+
+  hideLoader() {
+    if (this.loading) { this.loading.dismiss(); this.loading = null;}
   }
 
   checkTime(time) {

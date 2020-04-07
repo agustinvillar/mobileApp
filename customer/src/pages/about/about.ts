@@ -36,7 +36,7 @@ declare var google: any;
 
 export class AboutPage {
   @ViewChild('navbar') navBar: Navbar;
-  loader: Loading;
+  loading: Loading;
   user: any;
   store: Store;
   cart: Cart;
@@ -201,20 +201,20 @@ export class AboutPage {
   }
 
   initItemsSubs() {
-    this.loader = this.loadingCtrl.create({
+    this.loading = this.loadingCtrl.create({
       content: 'Cargando menú...',
     });
 
     this.menu = [];
     this.store.categoryStore.forEach(category => {
-      this.loader.present();
+      this.loading.present();
       let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').subscribe(
         items => {
           this.menu.push({
             name: category.name,
             items: items
           });
-          this.loader.dismiss();
+          this.hideLoader();
         }
       );
       this.itemsSubs.push(sub);
@@ -371,7 +371,10 @@ export class AboutPage {
       });
       mapEle.classList.add('show-map');
     });
+  }
 
+  hideLoader() {
+    if (this.loading) { this.loading.dismiss(); this.loading = null; }
   }
 
   doRefresh(refresher) {

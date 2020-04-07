@@ -184,7 +184,6 @@ export class HomePage {
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider
   ) {
-
     this.showLoader();
     platform.registerBackButtonAction(() => {
       nav.pop();
@@ -235,7 +234,7 @@ export class HomePage {
     this.loading.present();
   }
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); }
+    if (this.loading) { this.loading.dismiss(); this.loading = null;}
   }
   showOpenLoader() {
     this.loading = this.loadingCtrl.create({
