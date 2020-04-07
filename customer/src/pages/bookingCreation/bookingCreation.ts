@@ -55,7 +55,7 @@ export class BookingCreationPage {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
       })
-      if (restoExist && !restoExist.isEditing) {
+      if (restoExist) {
         this.store = restoExist;
         this.storeChecks();
       }
