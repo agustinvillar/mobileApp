@@ -36,7 +36,7 @@ export class SelectBookingPage {
   bookingDisabled: boolean;
   user: any;
   tablesOpened: Array<TableOpening>;
-  loader: Loading;
+  loading: Loading;
   readonly filters = {
     futuras: 'futuras',
     pasadas: 'pasadas'
@@ -162,16 +162,20 @@ export class SelectBookingPage {
   }
 
   filterDeteledBookings() {
-    this.loader = this.loadingCtrl.create({
+    this.loading = this.loadingCtrl.create({
       content: 'Cargando reservas...',
     });
-    this.loader.present();
+    this.loading.present();
     if (this.bookings != null) {
       this.bookings = this.bookings.filter((book) => {
         return book.bookingState != Enums.bookingStatus.Eliminada;
       });
     }
-    this.loader.dismiss();
+    this.hideLoader();
+  }
+
+  hideLoader() {
+    if (this.loading) { this.loading.dismiss(); this.loading = null; }
   }
 
   confirmBookingOrStay(store, booking) {
@@ -194,10 +198,10 @@ export class SelectBookingPage {
   }
 
   openTable(store, book) {
-    this.loader = this.loadingCtrl.create({
+    this.loading = this.loadingCtrl.create({
       content: 'Abriendo mesa...',
     });
-    this.loader.present();
+    this.loading.present();
     this.generalProvider.getServerTime().then(time => {
       this.generalProvider.getServerIncremental().then(incremental => {
         let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -268,16 +272,16 @@ export class SelectBookingPage {
             btn2.addEventListener("click", () => {
               this.storeProvider.getStoreAsync(booking.store.id).then(st => {
                 let store: any = st;
-                this.loader = this.loadingCtrl.create({
+                this.loading = this.loadingCtrl.create({
                   content: 'Cancelando reserva...',
                 });
-                this.loader.present();
+                this.loading.present();
                 this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(res => {
                   booking.bookingState = Enums.bookingStatus.Cancelada;
                   this.bookingsProvider.update(booking);
-                  this.loader.dismiss();
+                  this.hideLoader();
                 }, err => {
-                  this.loader.dismiss();
+                  this.hideLoader();
                 });
                 Swal.close();
               });

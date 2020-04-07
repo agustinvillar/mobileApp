@@ -112,7 +112,7 @@ export class CloseTableCheckoutPage {
         let subscription = this.tableProvider.getCurrentTableOpeningById(this.tableOpening.id).subscribe(res => {
           if (res.cashPaymentConfirmed) {
             subscription.unsubscribe();
-            this.loading.dismiss()
+            this.hideLoader();
             this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
           }
         });
@@ -184,7 +184,7 @@ export class CloseTableCheckoutPage {
         this.logProvider.addError(error)
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error);
-        this.loading.dismiss();
+        this.hideLoader();
       });
   }
 
@@ -219,7 +219,7 @@ export class CloseTableCheckoutPage {
       .then(() => {
         if (paymentId) {
           this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(() => {
-            this.loading.dismiss();
+            this.hideLoader();
           }).catch(e => {
             const error: ErrorLog = {
               error: JSON.stringify(e),
@@ -245,7 +245,7 @@ export class CloseTableCheckoutPage {
         this.logProvider.addError(error)
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error);
-        this.loading.dismiss();
+        this.hideLoader();
       });
   }
 
@@ -322,12 +322,12 @@ export class CloseTableCheckoutPage {
     this.calculateTip();
     if (this.propina.length == 0 || this.propina == undefined) {
       this.swalProvider.showInfo('Seleccione propina por favor', 'error');
-      this.loading.dismiss();
+      this.hideLoader();
       return false;
     }
     if (this.payMethod == undefined) {
       this.swalSelectPaymentMethod();    
-      this.loading.dismiss();
+      this.hideLoader();
       return false;
     } else {
       this.tableOpening.payMethod = this.payMethod.toString();
@@ -433,7 +433,7 @@ export class CloseTableCheckoutPage {
     }
     if (this.payMethod == undefined) {
       this.swalSelectPaymentMethod();
-      this.loading.dismiss();
+      this.hideLoader();
       return false;
     } else {
       this.tableOpening.payMethod = this.payMethod.toString();
@@ -454,7 +454,7 @@ export class CloseTableCheckoutPage {
           this.logProvider.addError(error)
           this.logProvider.logErrors(error);
           this.logProvider.sendErrorViaEmail(error);
-          this.loading.dismiss();
+          this.hideLoader();
         });
     } else if (this.payMethod == Enums.PaymentType.TARJETA) {
       const modal = this.modalCtrl.create(PayPage,
@@ -469,7 +469,7 @@ export class CloseTableCheckoutPage {
           this.swalPaymentApproved();
           this.solveDebt();
         } else {
-          this.loading.dismiss();
+          this.hideLoader();
           this.swalPaymentDeclined();
         }
       });
@@ -480,7 +480,7 @@ export class CloseTableCheckoutPage {
   solveDebt() {
     this.userProvider.solveDebt(this.user);
     this.swalDebtCleared();
-    this.loading.dismiss();
+    this.hideLoader();
     this.nav.pop();
   }
   solveBookingDebt(paymentId) {
@@ -490,7 +490,7 @@ export class CloseTableCheckoutPage {
     this.user.bookingDebt = [];
     this.userProvider.updateCustomerDebt(this.user);
     this.swalDebtCleared();
-    this.loading.dismiss();
+    this.hideLoader();
     this.nav.pop();
   }
 
@@ -501,7 +501,7 @@ export class CloseTableCheckoutPage {
     }
     if (this.payMethod == undefined) {
       this.swalSelectPaymentMethod();
-      this.loading.dismiss();
+      this.hideLoader();
       return false;
     }
     if (this.payMethod == Enums.PaymentType.EFECTIVO) {
@@ -520,7 +520,7 @@ export class CloseTableCheckoutPage {
           this.logProvider.addError(error)
           this.logProvider.logErrors(error);
           this.logProvider.sendErrorViaEmail(error);
-          this.loading.dismiss();
+          this.hideLoader();
         });
     } else if (this.payMethod == Enums.PaymentType.TARJETA) {
       const modal = this.modalCtrl.create(PayPage,
@@ -534,7 +534,7 @@ export class CloseTableCheckoutPage {
           const paymentId = data.Payment.Id;
           this.solveBookingDebt(paymentId);
         } else {
-          this.loading.dismiss();
+          this.hideLoader();
           this.swalPaymentDeclined();
         }
       });
@@ -613,8 +613,11 @@ export class CloseTableCheckoutPage {
 
   ionViewWillLeave(){
     if(this.loading){
-      this.loading.dismiss();
+      this.hideLoader();
     }
+  }
+  hideLoader() {
+    if (this.loading) { this.loading.dismiss(); this.loading = null; }
   }
 }
 declare var kommunicate: any;
