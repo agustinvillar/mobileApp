@@ -56,16 +56,16 @@
     </ion-slides>
 
     <ion-segment [(ngModel)]="infoFilter" (click)="showSegment()" color="primary">
-      <ion-segment-button value="info">
+      <ion-segment-button [value]="filters.info">
         <ion-label>Información</ion-label>
       </ion-segment-button>
-      <ion-segment-button value="menu">
+      <ion-segment-button [value]="filters.menu">
         <ion-label text-wrap>Ver menú</ion-label>
       </ion-segment-button>
     </ion-segment>
 
     <ion-grid>    
-      <div *ngIf="infoFilter == 'info'" class="info-container">
+      <div *ngIf="infoFilter == filters.info" class="info-container">
         <ion-row *ngFor="let promotions of store.promotions">
           <ion-col *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo">
             <ion-chip (click)="showPromotionModal(promotions)">
@@ -295,7 +295,7 @@
         </div>
       </div>
 
-      <div *ngIf="infoFilter == 'menu'" class="menu-container">
+      <div *ngIf="infoFilter == filters.menu" class="menu-container">
         <div *ngFor="let category of menu" class="category-container">
           <ion-row class="item-title">
             <ion-col>{{ category.name }}</ion-col>

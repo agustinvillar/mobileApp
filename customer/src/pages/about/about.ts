@@ -63,7 +63,11 @@ export class AboutPage {
   itemsSubs: Array<Subscription> = [];
   menu: Array<{name: string, items: Array<Item>}> = [];
   
-  infoFilter: string = 'info';
+  readonly filters = {
+    info: 'info',
+    menu: 'menu'
+  };
+  infoFilter: string = this.filters.info;
   showDescription: string = '';
 
   public map: any;
@@ -127,6 +131,10 @@ export class AboutPage {
     this.storeChecks();
   }
 
+  ionViewDidLoad() {
+    if (this.infoFilter == this.filters.info) { this.initializeMap(); }
+  }
+
   ionViewDidEnter(){
     this.navBar.backButtonClick = () => {
       if (this.cart.total > 0) {
@@ -171,7 +179,7 @@ export class AboutPage {
       }
       case ViewTypes.TAKE_AWAY: {
         this.navigation = 2;
-        this.infoFilter = 'menu';
+        this.infoFilter = this.filters.menu;
         break;
       }
     }
@@ -189,10 +197,12 @@ export class AboutPage {
   }
 
   showSegment() {
-    if (this.infoFilter === 'menu') {
+    if (this.infoFilter === this.filters.menu) {
       if (this.itemsSubs.length === 0) {
         this.initItemsSubs();     
       }
+    } else {
+      this.initializeMap();
     }
   }
 
@@ -275,10 +285,6 @@ export class AboutPage {
     this.userProvider.updateFavs(this.user);
   }
 
-  ionViewDidLoad() {
-    // init map
-    this.initializeMap();
-  }
   checkTakeAwayAvailability() {
     this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
   }
@@ -367,8 +373,9 @@ export class AboutPage {
       let marker = new google.maps.Marker({
         position: myLatLng,
         map: this.map,
-        icon: "assets/icon/map-marker-2-48.ico"
+        icon: "assets/icon/menoo_map_marker.svg"
       });
+      marker.setMap(this.map);
       mapEle.classList.add('show-map');
     });
   }
