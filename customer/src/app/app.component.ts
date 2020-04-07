@@ -41,6 +41,7 @@ import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror
 import { GeneralProvider } from '../providers/API/general/general';
 import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
+import { CartProvider } from '../providers/cart/cart';
 
 // end import pages
 
@@ -135,7 +136,8 @@ export class MyApp {
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider,
     public storeProvider: StoreProvider, private geolocation: Geolocation,
     public modalCtrl: ModalController, public logProvider: LogProvider,
-    public generalProvider: GeneralProvider, public fcm: FcmProvider, private swalProvider: SwalProvider) {
+    public generalProvider: GeneralProvider, public fcm: FcmProvider, private swalProvider: SwalProvider,
+    public cartProvider: CartProvider) {
     platform.ready().then(() => {
       Keyboard.disableScroll(true);
       this.nav.swipeBackEnabled = false;
@@ -501,7 +503,26 @@ export class MyApp {
 
   openPage(page) {
     // Reset the content nav to have just this page
-    // we wouldn't want the back button to show in this scenario    
+    // we wouldn't want the back button to show in this scenario  
+    let cart = this.cartProvider.get();
+    if (cart && cart.total > 0) {
+      this.swalProvider.showClearCart();
+      let btn = document.getElementById("btnTakeAwayConfirm");
+      btn.addEventListener("click", () => {
+        Swal.close();
+        this.cartProvider.emptyCart();
+        this.proceedOpenPage(page);
+      });
+      let btn2 = document.getElementById("btnTakeAwayDismiss");
+      btn2.addEventListener("click", () => {
+        Swal.close();
+      });
+    } else {
+      this.proceedOpenPage(page);
+    }
+  }
+
+  proceedOpenPage(page) {
     if (page.title === 'Contáctanos') {
       this.nav.push(page.component, { liveChat: true });
     } else {

@@ -35,8 +35,8 @@ declare var google: any;
 })
 
 export class AboutPage {
-  @ViewChild(Navbar) navBar: Navbar;
-  loader: Loading;
+  @ViewChild('navbar') navBar: Navbar;
+  loading: Loading;
   user: any;
   store: Store;
   cart: Cart;
@@ -127,6 +127,16 @@ export class AboutPage {
     this.storeChecks();
   }
 
+  ionViewDidEnter(){
+    this.navBar.backButtonClick = () => {
+      if (this.cart.total > 0) {
+        this.confirmLeaving();
+      }else{
+        this.nav.pop();
+      }
+    }
+  }
+
   ionViewWillLeave(){
     if (this.subscription) { this.subscription.unsubscribe(); }    
     this.itemsSubs.forEach(sub => {
@@ -191,20 +201,20 @@ export class AboutPage {
   }
 
   initItemsSubs() {
-    this.loader = this.loadingCtrl.create({
+    this.loading = this.loadingCtrl.create({
       content: 'Cargando menú...',
     });
 
     this.menu = [];
     this.store.categoryStore.forEach(category => {
-      this.loader.present();
+      this.loading.present();
       let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').subscribe(
         items => {
           this.menu.push({
             name: category.name,
             items: items
           });
-          this.loader.dismiss();
+          this.hideLoader();
         }
       );
       this.itemsSubs.push(sub);
@@ -268,12 +278,6 @@ export class AboutPage {
   ionViewDidLoad() {
     // init map
     this.initializeMap();
-    this.navBar.backButtonClick = (e: UIEvent) => {
-      if (this.cart.total > 0) {
-        this.confirmLeaving();
-      }
-      this.nav.pop();
-    }
   }
   checkTakeAwayAvailability() {
     this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
@@ -367,7 +371,10 @@ export class AboutPage {
       });
       mapEle.classList.add('show-map');
     });
+  }
 
+  hideLoader() {
+    if (this.loading) { this.loading.dismiss(); this.loading = null; }
   }
 
   doRefresh(refresher) {

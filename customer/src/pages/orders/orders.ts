@@ -17,21 +17,21 @@ export class OrdersPage {
   public orders: Array<Order>;
 
   public filteredOrders: Array<Order>;
-  ordersSub: Subscription; 
+  ordersSub: Subscription;
   orderStatus = Enums.orderStatus;
   orderTypes = Enums.orderType;
-  loader: Loading;
+  loading: Loading;
   readonly filters = {
     takeAway: 'takeAway',
     restaurant: 'restaurant'
   };
-  orderFilter: string = this.filters.takeAway;  
+  orderFilter: string = this.filters.takeAway;
   shownDescriptions: Array<string> = [];
   isTable: boolean = false;
 
   constructor(
-    public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController, 
-    public navParams: NavParams, public loadingCtrl: LoadingController, public events: Events, 
+    public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
+    public navParams: NavParams, public loadingCtrl: LoadingController, public events: Events,
     public platform: Platform, private swalProvider: SwalProvider
   ) {
     events.subscribe('menu:closed', () => {
@@ -61,7 +61,7 @@ export class OrdersPage {
       });
     } else {
       this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
-        this.orders = orders.sort(function (a, b) {
+        this.orders = orders.sort(function(a, b) {
           if (a.orderDate > b.orderDate) { return 1 }
           if (a.orderDate < b.orderDate) { return -1 }
           return 0;
@@ -102,12 +102,12 @@ export class OrdersPage {
         return order.orderType != this.orderTypes.TakeAway;
     });
   }
-  
+
   confirmCancelOrder(order: Order) {
     this.swalProvider.showConfirm(
-      'cancelar pedido', 
-      'confirmBtn', 
-      'volver', 
+      'cancelar pedido',
+      'confirmBtn',
+      'volver',
       'backBtn',
       '¿Está seguro que quiere cancelar el pedido?',
       '',
@@ -116,10 +116,10 @@ export class OrdersPage {
 
     let confirmBtn = document.getElementById("confirmBtn");
     confirmBtn.addEventListener("click", () => {
-      this.loader = this.loadingCtrl.create({
+      this.loading = this.loadingCtrl.create({
         content: 'Cancelando pedido...'
       });
-      this.loader.present();
+      this.loading.present();
       this.cancelOrder(order);
       Swal.close();
     });
@@ -129,8 +129,12 @@ export class OrdersPage {
 
   cancelOrder(order: Order) {
     this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
-      this.loader.dismiss();
+      this.hideLoader();
     });
+  }
+
+  hideLoader() {
+    if (this.loading) { this.loading.dismiss(); this.loading = null; }
   }
 
   ionViewWillLeave() {

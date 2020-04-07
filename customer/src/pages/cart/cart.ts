@@ -43,7 +43,7 @@ export class CartPage {
   extrasSeleccionados?:Array<Extra>;
   user: User;
   userSubscription: Subscription;
-  loader: Loading;
+  loading: Loading;
   orderSwal: any;
 
   constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
@@ -154,10 +154,10 @@ export class CartPage {
   }
 
   confirmTableOrder() {
-    this.loader = this.loadingCtrl.create({
+    this.loading = this.loadingCtrl.create({
       content: 'creando el pedido...',
     });
-    this.loader.present();
+    this.loading.present();
     let totalToPay = 0;
 
     this.currentTableOpening.extras = new Array<Extra>();
@@ -217,7 +217,7 @@ export class CartPage {
               this.orderProvider.addOrderFamily(items,address, this.currentTableOpening.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, this.cart.stores[0].id,storeName, this.currentTableOpening.extras);
               this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay,itemMessage, this.guestComment);
               this.storeProvider.updateTableNotification(this.store, address).then(() => {
-                this.loader.dismiss();
+                this.hideLoader();
                 this.swalProvider.showInfo(
                   "<p>Tu pedido ha sido creado y está a la espera de confirmación del restaurante.</p>" +
                   "<p>Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. Te enviaremos notificaciones cuando se actualice el estado.</p>" +
@@ -243,7 +243,7 @@ export class CartPage {
               this.logProvider.addError(error);
               this.logProvider.logErrors(error);
               this.logProvider.sendErrorViaEmail(error);
-              this.loader.dismiss();
+              this.hideLoader();
             }
           })
         });
@@ -259,15 +259,15 @@ export class CartPage {
       this.logProvider.addError(error)
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
-      this.loader.dismiss();
+      this.hideLoader();
     }
   }
 
   confirmTA() {    
-    this.loader = this.loadingCtrl.create({
+    this.loading = this.loadingCtrl.create({
       content: 'creando pedido...',
     });
-    this.loader.present();
+    this.loading.present();
 
     this.generalProvider.getServerTime().then(() => {
       let takeAwayOpening = new TakeAwayOpening();
@@ -301,7 +301,7 @@ export class CartPage {
           guestComment : this.guestComment
         });
       }      
-      this.loader.dismiss();
+      this.hideLoader();
     });
   }
 
@@ -353,5 +353,8 @@ export class CartPage {
 
   ionViewWillLeave(){
     this.userSubscription.unsubscribe();
+  }
+  hideLoader() {
+    if (this.loading) { this.loading.dismiss(); this.loading = null; }
   }
 }

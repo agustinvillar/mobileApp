@@ -35,7 +35,7 @@ export class AdministratebookPage {
   myDate: any;
   tableOpenClicked: boolean;
   customberObservations: string = "";
-  loader: Loading;
+  loading: Loading;
   openTableClicked: boolean;
   currentTable: any;
   st: Store;
@@ -49,7 +49,7 @@ export class AdministratebookPage {
 
   constructor(public navParams: NavParams, public barcodeScanner: BarcodeScanner,
     public tableProvider: TableProvider, public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
-    public commonCodeProvider: CommonCodeProvider, public cartProvider: CartProvider, public nav: NavController, 
+    public commonCodeProvider: CommonCodeProvider, public cartProvider: CartProvider, public nav: NavController,
     public loadingCtrl: LoadingController, public userProvider: UserProvider,
     public bookingProvider: BookingProvider, private swalProvider: SwalProvider) {
 
@@ -60,14 +60,14 @@ export class AdministratebookPage {
     this.table = this.navParams.get('table');
     this.booking = navParams.get('Booking');
     this.customerNumber = this.booking.guestQuantity;
-    storeProvider.getStoreById(this.st.id).then(stor =>{
+    storeProvider.getStoreById(this.st.id).then(stor => {
       this.store = stor
       this.updateTables()
     });
 
   }
 
-  scanQR(){
+  scanQR() {
     if (!this.clickedScanCode) {
       this.clickedScanCode = true;
     }
@@ -84,7 +84,7 @@ export class AdministratebookPage {
     this.selectRef.open();
     this.updateTables();
   }
-  
+
   updateTables() {
     this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
   }
@@ -102,8 +102,8 @@ export class AdministratebookPage {
       this.myDate = currentTime;
       this.openTableClicked = false;
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = this.isOpen = result.status !=false;
-      this.openText = this.isOpen?result.toString():"";
+      this.isOpen = this.isOpen = result.status != false;
+      this.openText = this.isOpen ? result.toString() : "";
       this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
       this.tableOpenClicked = false;
       if (this.isOpen == false) {
@@ -126,7 +126,7 @@ export class AdministratebookPage {
   }
 
   sortTables() {
-    if(this.freeTables){
+    if (this.freeTables) {
       this.freeTables.sort((n1, n2) => {
         if (n2.capacity < this.customerNumber && n1.capacity >= this.customerNumber) { return -1; }
         if (n2.capacity >= this.customerNumber && n1.capacity < this.customerNumber) { return 1; }
@@ -138,14 +138,14 @@ export class AdministratebookPage {
   checkCart(store, table) {
     if (this.cartProvider.calculateItemsCount() > 0) {
       this.swalProvider.showConfirm(
-        'abrir mesa', 
-        'btncheckCartOk', 
-        'volver', 
+        'abrir mesa',
+        'btncheckCartOk',
+        'volver',
         'btncheckCartCancel',
         '¿Seguro de abrir una mesa?',
         'Tiene pedidos sin finalizar en su carrito, si continua serán eliminados.',
         'warning'
-      );     
+      );
 
       let btn = document.getElementById("btncheckCartOk");
       btn.addEventListener("click", (e: Event) => {
@@ -154,11 +154,11 @@ export class AdministratebookPage {
         for (let i = 0; i < this.cart.stores.length; i++) {
           this.cart.stores[i].subTotal = 0;
         }
-        this.loader = this.loadingCtrl.create({
+        this.loading = this.loadingCtrl.create({
           content: 'Abriendo mesa...',
           dismissOnPageChange: true
         });
-        this.loader.present();
+        this.loading.present();
         this.generalProvider.getServerTime().then(time => {
           this.generalProvider.getServerIncremental().then(incremental => {
             this.booking.stayConfirmed = true;
@@ -174,11 +174,11 @@ export class AdministratebookPage {
       });
 
     } else {
-      this.loader = this.loadingCtrl.create({
+      this.loading = this.loadingCtrl.create({
         content: 'Abriendo mesa...',
         dismissOnPageChange: true
       });
-      this.loader.present();
+      this.loading.present();
       this.generalProvider.getServerTime().then(time => {
         this.generalProvider.getServerIncremental().then(incremental => {
           this.openTable(store, time, incremental, table);
@@ -187,24 +187,24 @@ export class AdministratebookPage {
     }
   }
 
-  openTable(store, time, incremental, table){
+  openTable(store, time, incremental, table) {
     table = this.currentTable;
     if (this.currentTable) {
       if (!this.currentTable.numberId || !this.customerNumber) {
         this.openTableClicked = false;
         this.swalProvider.showInfo('Ingrese su mesa y cantidad de personas', 'error');
-        this.loader.dismiss();
+        this.hideLoader();
         return;
       } else if (this.currentTable.numberId <= 0 || this.currentTable.numberId > this.store.tables.length) {
         this.openTableClicked = false;
         this.swalProvider.showInfo('Su número de mesa es inválido. Verifique el número indicado en la mesa.', 'error');
-        this.loader.dismiss();
+        this.hideLoader();
         return;
       }
     } else {
       this.openTableClicked = false;
       this.swalProvider.showInfo('Ingrese su mesa y cantidad de personas', 'error');
-      this.loader.dismiss();
+      this.hideLoader();
       return;
     }
     let date = moment(time, 'YYYY-MM-DD HH:mm');
@@ -225,19 +225,20 @@ export class AdministratebookPage {
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
     this.booking.stayConfirmed = true;
-      this.generalProvider.getServerTime().then(time => {
-        this.generalProvider.getServerIncremental().then(incremental => {
-          this.tableProvider.registerTableOpeningAndFamily(tableOpening,store, time, incremental, this.currentTable, null,this.booking.id).then(suc => {
-            this.loader.dismiss();
-          },err => {
-            this.loader.dismiss();
-            this.booking.stayConfirmed = false;
-            this.bookingProvider.update(this.booking);            
-            this.swalProvider.showInfo(err, 'error');
-            this.loader.dismiss();
-          })
-        });
+    this.generalProvider.getServerTime().then(time => {
+      this.generalProvider.getServerIncremental().then(incremental => {
+        this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental, this.currentTable, null, this.booking.id).then(suc => {
+          this.hideLoader();
+        }, err => {
+          this.hideLoader();
+          this.booking.stayConfirmed = false;
+          this.bookingProvider.update(this.booking);
+          this.swalProvider.showInfo(err, 'error');
+        })
       });
+    });
   }
-
+  hideLoader() {
+    if (this.loading) { this.loading.dismiss(); this.loading = null; }
+  }
 }

@@ -56,13 +56,6 @@ export class PayTACheckoutPage {
   orderHour: string;
   openTime: any;
   closesTime: any;
-  minTime: any;
-  maxTime: any;
-  minTimeStore: any;
-  maxTimeStore: any;
-  minTimeStore2: any;
-  maxTimeStore2: any;
-  midnight: any;
   errorText: string;
   hourValues: string[];
   CONSTANT_MIDNIGHT: number = 23;
@@ -145,11 +138,13 @@ export class PayTACheckoutPage {
 
   ionViewDidLoad(){
     let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
-    selectTable.addEventListener('click', (ev)=>{
-      this.platform.registerBackButtonAction(() =>{
-        this.select.close();
+    if(selectTable){
+      selectTable.addEventListener('click', (ev)=>{
+        this.platform.registerBackButtonAction(() =>{
+          this.select.close();
+        });
       });
-    });
+    }
   }
 
   blurEvent(ev){
@@ -226,7 +221,7 @@ export class PayTACheckoutPage {
           // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
           //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
           this.loadingProvider.dismiss();
-          this.nav.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
+          this.backToStart();
           this.swalProvider.showInfo('Tu pago ha sido confirmado', 'success', 900);
         });
     }).catch(e => {
@@ -282,7 +277,7 @@ export class PayTACheckoutPage {
   }
 
   backToStart() {
-    this.nav.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
+    this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY });
   }
 
   public handleRefusalToSetEmail(dismissMethod: string): void {
