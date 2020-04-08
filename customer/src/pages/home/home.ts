@@ -376,23 +376,20 @@ export class HomePage {
   }
 
   async showCategoriesFilters() {
-    this.initButtonFilters();
     this.filterSingleCategory = false;
     let filterModal = this.modalCtrl.create(FilterByCategoryPage,
       { filter: this.filtered, categoriesFiltered: this.categoriesFiltered });
 
     filterModal.onDidDismiss(categories => {
-      this.categoriesFiltered = categories;
-      this.filterSingleCategory = false;
-      this.filtered = "";
-      this.resetFilters();
-    });
-    filterModal.present();
-    filterModal.onDidDismiss(()=>{
       this.platform.registerBackButtonAction(()=>{
         this.nav.pop();
       })
-    })
+      this.categoriesFiltered = categories;
+      this.filterSingleCategory = false;
+      this.filtered = "";
+      this.applyFilters();
+    });
+    filterModal.present();
   };
 
 
@@ -483,16 +480,13 @@ export class HomePage {
   }
 
   showFilters() {
-    this.deleteAllFilters();
     let filterModal = this.modalCtrl.create(FiltersPage, {
       hasAvailabilityFilter: this.filterAvailable,
       isOpenFilter: this.filterOpen
     });
     filterModal.onDidDismiss(data => {
       if (data != null) {
-        if (data == "dismiss") {
-          this.orderByName();
-        } else {
+        if (data != "dismiss") {
           this.filterAvailable = data.availability;
           this.filterOpen = data.open;
           this.filterPriceRange = data.price;
@@ -502,12 +496,9 @@ export class HomePage {
           }
         }
       }
-      this.resetFilters();
+      this.applyFilters();
     });
-
     filterModal.present();
-    this.initStores();
-    this.resetFilters();
   }
 
   initStores() {    
@@ -954,6 +945,7 @@ export class HomePage {
   }
 
   applyFilters() {
+    this.filterCount = 0;
     this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
     this.applyViewToRestosList();
     this.isFiltered();
