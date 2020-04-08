@@ -10,7 +10,7 @@ import { TableOpening } from "../../models/tableOpening";
 import { Bookings } from "../../models/bookings";
 import { UserProvider } from "../../providers/user/user";
 import { CategoriesPage } from '../categories/categories';
-import moment, { Moment } from 'moment';
+import moment from 'moment';
 import Swal from 'sweetalert2'
 import { Store } from '../../models/store';
 import { BookingDebt } from '../../models/bookingDebt';
@@ -21,6 +21,7 @@ import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
 import { BOOKING_DEBT_AMOUNT } from './../../providers/constants';
 import { ModalCancelledPage } from '../modalCancelled/modalCancelled'
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -48,7 +49,8 @@ export class SelectBookingPage {
     public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform, private generalProvider: GeneralProvider,
     public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
     public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, 
-    public settingsProvider: SettingsProvider, private swalProvider: SwalProvider, public modalCtrl: ModalController
+    public settingsProvider: SettingsProvider, private swalProvider: SwalProvider, public modalCtrl: ModalController,
+    public loadingProvider: LoadingProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -164,10 +166,7 @@ export class SelectBookingPage {
   }
 
   filterDeteledBookings() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Cargando reservas...',
-    });
-    this.loading.present();
+    this.loadingProvider.present('Cargando reservas...');
     if (this.bookings != null) {
       this.bookings = this.bookings.filter((book) => {
         return book.bookingState != Enums.bookingStatus.Eliminada;
@@ -177,7 +176,7 @@ export class SelectBookingPage {
   }
 
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); this.loading = null; }
+    this.loadingProvider.dismiss();
   }
 
   confirmBookingOrStay(store, booking) {

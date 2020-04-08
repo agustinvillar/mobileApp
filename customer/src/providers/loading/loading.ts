@@ -1,29 +1,45 @@
 import { Injectable } from '@angular/core';
 import { Loading, LoadingController } from "ionic-angular";
 
-/*
- Generated class for the LoadingProvider provider.
-
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class LoadingProvider {
   private loading: Loading;
 
-  constructor(public loadingCtrl: LoadingController) {
+  constructor(public loadingCtrl: LoadingController) { }
 
+  present(message?: string, logoAnimation?: boolean) {
+    let opts = {};
+    if (logoAnimation === false) { 
+      opts = {
+        content: message
+      }    
+    } else {
+      opts = {
+        spinner: 'hide',
+        content: this.getLogoAnimation(),
+        cssClass: 'logo-animation-loader'
+      }      
+    }
+
+    this.loading = this.loadingCtrl.create(opts);
+    this.loading.present();    
   }
 
-  // show the loading
-  present(message: string) {
-    this.loading = this.loadingCtrl.create({
-      content: message
-    });
-    this.loading.present();
+  getLogoAnimation() {
+    return '<div id="iso-animation" class="viewport animate">'+
+        '<div class="holder">'+
+            '<div class="logo-scale">'+
+                '<div class="logo animated">'+
+                    '<div class="letter animated"></div>'+
+                    '<div class="tools-holder animated">'+
+                        '<div class="tools"></div>'+
+                    '</div>'+
+                '</div>'+
+            '</div>'+
+        '</div>'+
+    '</div>';
   }
 
-  // hide the loading
   dismiss() {
     if (this.loading) { this.loading.dismiss(); this.loading = null; }
   }
