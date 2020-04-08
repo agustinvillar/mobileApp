@@ -61,9 +61,7 @@ import { SwalProvider } from '../providers/swal/swal';
 // import pages
 import { AboutPage } from '../pages/about/about';
 import { ModalOrderPage } from '../pages/modal-order/modal-order';
-import { AdminBookingCreatorPage } from '../pages/adminBookingCreator/adminBookingCreator';
 import { AboutTAPage } from '../pages/aboutTA/aboutTA';
-import { AddressPage } from '../pages/address/address';
 import { CartPage } from '../pages/cart/cart';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
@@ -71,7 +69,6 @@ import { BookingOpeningPage } from '../pages/bookingOpening/bookingOpening';
 import { BookingCreationPage } from '../pages/bookingCreation/bookingCreation';
 import { BookingCreationLandingPage } from '../pages/bookingCreationLanding/bookingCreationLanding';
 import { TableOpeningPage } from '../pages/tableOpening/tableOpening';
-import { CheckoutLandingPage } from '../pages/checkoutLanding/checkoutLanding';
 import { PayTACheckoutPage } from '../pages/payTACheckout/payTACheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { PromotionmodalPage } from '../pages/promotionmodal/promotionmodal';
@@ -83,7 +80,6 @@ import { CategoryPage } from '../pages/category/category';
 import { ChatDetailPage } from '../pages/chat-detail/chat-detail';
 import { ChatsPage } from '../pages/chats/chats';
 import { CheckoutPage } from '../pages/checkout/checkout';
-import { CheckoutTAPage } from '../pages/checkoutTA/checkoutTA';
 import { FavoritePage } from '../pages/favorite/favorite';
 import { FiltersPage } from '../pages/filters/filters';
 import { MapPage } from '../pages/map/map';
@@ -94,7 +90,6 @@ import { HomeSelectorPage } from '../pages/homeSelector/homeSelector';
 import { ItemPage } from '../pages/item/item';
 import { LoginPage } from '../pages/login/login';
 import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
-import { NewsPage } from '../pages/news/news';
 import { OfferPage } from '../pages/offer/offer';
 import { RegisterPage } from '../pages/register/register';
 import { ReviewStorePage } from '../pages/reviewStore/reviewStore';
@@ -102,10 +97,8 @@ import { SettingPage } from '../pages/setting/setting';
 import { ShareAppPage } from '../pages/shareApp/shareApp';
 import { ShareTablePage } from '../pages/shareTable/shareTable';
 import { SplashPage } from '../pages/splash/splash';
-import { UserPage } from '../pages/user/user';
 import { OrdersPage } from '../pages/orders/orders';
 import { FilterByCategoryPage } from '../pages/filterByCategory/filterByCategory';
-import { OrderEditPage } from '../pages/orderEdit/orderEdit';
 import { HelpBooking } from '../pages/helpBooking/helpBooking';
 import { HelpOpenTable } from '../pages/helpOpenTable/helpOpenTable';
 import { HelpEatOnArrival } from '../pages/helpEatOnArrival/helpEatOnArrival';
@@ -161,7 +154,6 @@ export const firebaseConfig = {
     AboutTAPage,
     forgotPasswordPage,
     ModalqrPage,
-    AddressPage,
     CartPage,
     ModalOrderPage,
     SelectBookingPage,
@@ -174,14 +166,12 @@ export const firebaseConfig = {
     CloseTableCheckoutPage,
     StoreMapPage,
     CategoriesPage,
-    CheckoutLandingPage,
     PayTACheckoutPage,
     CategoryPage,
     ModalbookorderPage,
     ChatDetailPage,
     ChatsPage,
     CheckoutPage,
-    CheckoutTAPage,
     CreditCardAddPage,
     AdministratebookPage,
     ResetpasswordPage,
@@ -199,7 +189,6 @@ export const firebaseConfig = {
     ItemPage,
     LoginPage,
     LoginWithMailPage,
-    NewsPage,
     OfferPage,
     RegisterPage,
     ReviewStorePage,
@@ -212,12 +201,9 @@ export const firebaseConfig = {
     HelpOpenTable,
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
-    UserPage,
     OrdersPage,
-    OrderEditPage,
     FilterByCategoryPage,
     TableOpeningLandingPage,
-    AdminBookingCreatorPage,
     ModalGuestsPage,
     LandingPage,
     NotificationUserAlert,
@@ -268,7 +254,6 @@ export const firebaseConfig = {
     AboutTAPage,
     ModalqrPage,
     NetworkunavailablePage,
-    AddressPage,
     CartPage,
     forgotPasswordPage,
     ResetpasswordPage,
@@ -280,7 +265,6 @@ export const firebaseConfig = {
     PromotionmodalPage,
     StoreMapPage,
     CategoriesPage,
-    CheckoutLandingPage,
     PayTACheckoutPage,
     CategoryPage,
     CreditCardAddPage,
@@ -294,14 +278,12 @@ export const firebaseConfig = {
     HelpPage,
     HelpTakeAwayPage,
     CheckoutPage,
-    CheckoutTAPage,
     FavoritePage,
     HomePage,
     HomeSelectorPage,
     ItemPage,
     LoginPage,
     LoginWithMailPage,
-    NewsPage,
     OfferPage,
     RegisterPage,
     ReviewStorePage,
@@ -313,14 +295,11 @@ export const firebaseConfig = {
     HelpBooking,
     HelpEatOnArrival,
     HelpOpenTable,
-    OrderEditPage,
-    UserPage,
     OrdersPage,
     FilterByCategoryPage,
     TableOpeningLandingPage,
     ModalReceiptsPage,
     ModalReceiptDetailsPage,
-    AdminBookingCreatorPage,
     ModalGuestsPage,
     LandingPage,
     IoslocationerrorPage,
