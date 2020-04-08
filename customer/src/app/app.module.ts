@@ -128,7 +128,7 @@ import { AdministratebookPage } from '../pages/administratebook/administratebook
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
 
 // AF2 Settings
-//TOGGLE TESTING PRODUCTION
+//TOGGLE TO TESTING
 // export const firebaseConfig = {
 //   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
 //   authDomain: "comemosya.firebaseapp.com",
