@@ -118,6 +118,7 @@ import { PhotosmodalPage } from '../pages/photosmodal/photosmodal';
 import { HoursModalPage } from '../pages/hoursModal/hoursModal';
 import { ExtrasModalPage } from '../pages/extrasModal/extrasModal';
 import { ModalJoinTablePage } from '../pages/modalJoinTable/modalJoinTable';
+import { ModalCancelledPage } from '../pages/modalCancelled/modalCancelled';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/NotificationUserAlert';
@@ -212,7 +213,8 @@ export const firebaseConfig = {
     TokenizeCardPage,
     HoursModalPage,
     ExtrasModalPage,
-    ModalJoinTablePage
+    ModalJoinTablePage,
+    ModalCancelledPage
   ],
   imports: [
     HttpModule,
@@ -309,7 +311,8 @@ export const firebaseConfig = {
     TokenizeCardPage,
     HoursModalPage,
     ExtrasModalPage,
-    ModalJoinTablePage
+    ModalJoinTablePage,
+    ModalCancelledPage
   ],
   providers: [
     StatusBar,

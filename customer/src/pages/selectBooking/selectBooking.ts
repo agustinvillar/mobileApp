@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, Loading, LoadingController, MenuController, Events, Platform } from 'ionic-angular';
+import { NavController, Loading, LoadingController, MenuController, Events, Platform, ModalController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
@@ -16,11 +16,11 @@ import { Store } from '../../models/store';
 import { BookingDebt } from '../../models/bookingDebt';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { AdministratebookPage } from '../administratebook/administratebook';
 import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
 import { BOOKING_DEBT_AMOUNT } from './../../providers/constants';
+import { ModalCancelledPage } from '../modalCancelled/modalCancelled'
 
 
 @Component({
@@ -44,10 +44,12 @@ export class SelectBookingPage {
   bookingFilter: string = this.filters.futuras;
   hourLengthInMinutes = 60;
 
-  constructor(public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform,
+  constructor(
+    public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform, private generalProvider: GeneralProvider,
     public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
-    public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public settingsProvider: SettingsProvider, private swalProvider: SwalProvider) {
+    public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, 
+    public settingsProvider: SettingsProvider, private swalProvider: SwalProvider, public modalCtrl: ModalController
+  ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
         this.navCtrl.pop();
@@ -276,11 +278,14 @@ export class SelectBookingPage {
                   content: 'Cancelando reserva...',
                 });
                 this.loading.present();
-                this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(res => {
+                this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
                   booking.bookingState = Enums.bookingStatus.Cancelada;
-                  this.bookingsProvider.update(booking);
                   this.hideLoader();
-                }, err => {
+                  this.bookingsProvider.update(booking).then(() => {                    
+                    const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
+                    modalPhoto.present();
+                  });
+                }, () => {
                   this.hideLoader();
                 });
                 Swal.close();
