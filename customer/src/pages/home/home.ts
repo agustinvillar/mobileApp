@@ -1,6 +1,6 @@
 import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController, MenuController, Platform, Loading } from 'ionic-angular';
+import { NavController, ModalController, AlertController, MenuController, Platform } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
 import { AboutPage } from "../about/about";
@@ -38,6 +38,7 @@ import { Item } from '../../models/item';
 import { CategoryStore } from '../../models/categoryStore';
 import { Subscription } from 'rxjs';
 import { SwalProvider } from '../../providers/swal/swal';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 @Component({
   selector: 'page-home',
@@ -149,7 +150,6 @@ export class HomePage {
   arrayTakeAway: any;
   navigation: number = 0;
   arrayBookings: any;
-  loading: Loading;
 
   filters = [
     {
@@ -179,7 +179,7 @@ export class HomePage {
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController, public userProvider: UserProvider, public tableProvider: TableProvider, 
-    public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController, public menuCtrl: MenuController,
+    public events: Events, private geolocation: Geolocation, public loadingProvider: LoadingProvider, public menuCtrl: MenuController,
     public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public orderProvider: OrderProvider, 
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider
@@ -228,19 +228,13 @@ export class HomePage {
 
 
   showLoader() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Cargando restaurantes ...'
-    });
-    this.loading.present();
+    this.loadingProvider.present('Cargando restaurantes...');    
   }
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); this.loading = null;}
+    this.loadingProvider.dismiss();
   }
   showOpenLoader() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Procesando codigo ...'
-    });
-    this.loading.present();
+    this.loadingProvider.present('Procesando código...');   
   }
 
   applyNavigation() {

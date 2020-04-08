@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, LoadingController, MenuController, Platform } from 'ionic-angular';
+import { NavController, NavParams, Events, MenuController, Platform } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CartPage } from "../cart/cart";
 import { CategoriesPage } from "../categories/categories";
@@ -24,6 +24,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { OrdersPage } from '../orders/orders';
 import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -46,17 +47,15 @@ export class TableOpeningLandingPage {
   countsPending: number;
   countTotalOrders: number;
   currentFamilyPeopleCount: number;
-  loading: any;
   countItems: number = 0;
 
-  constructor(public nav: NavController, public navParasm: NavParams,
+  constructor(
+    public nav: NavController, public navParasm: NavParams, public platform: Platform, public menuCtrl: MenuController, 
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, private swalProvider: SwalProvider,
-    public storeProvider: StoreProvider, public toastCtrl: ToastController,
-    public logProvider: LogProvider, public loadingCtrl: LoadingController, public menuCtrl: MenuController,
-    public platform: Platform, public generalProvider: GeneralProvider) {
-
-
+    public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider, 
+    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider
+  ) {
     this.menuCtrl.enable(false);
     this.tableOpened = this.navParasm.get('tableOpening');
     this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
@@ -64,17 +63,10 @@ export class TableOpeningLandingPage {
     this.user = userProvider.getCurrentUser();
     this.host = false;
     userProvider.update(this.user);
-    if (!this.loading) {
-      this.loading = this.loadingCtrl.create({
-        content: 'Cargando Mesa...'
-      });
-    }
-    this.loading.present();
+    this.loadingProvider.present('Cargando mesa...');
 
     this.tableOpeningFamily = tableProvider.getCurrentTableOpeningFamily();
-    if (this.loading != null) {
-      this.hideLoader();
-    }
+    this.hideLoader();
     if (this.tableOpeningFamily && this.tableOpeningFamily != null) {
       this.evaluateTableFamilyAndSubscribeOrders();
     } else {
@@ -111,7 +103,7 @@ export class TableOpeningLandingPage {
   }
 
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); this.loading = null;}
+    this.loadingProvider.dismiss();
   }
   
   shareTableQR() {
@@ -279,13 +271,7 @@ export class TableOpeningLandingPage {
       })
       .then(() => {
         this.presentCloseTableConfirmation();
-        this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false }).then(a => {
-          const load = this.loadingCtrl.create({
-            duration: 1000,
-            content: 'Cargando...'
-          })
-          load.present();
-        })
+        this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false });
       })
       .catch((err) => {
         this.generalProvider.getServerIncremental().then(time => {

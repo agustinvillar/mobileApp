@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, Loading, LoadingController, MenuController, Events, Platform, ModalController } from 'ionic-angular';
+import { NavController, MenuController, Events, Platform, ModalController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
@@ -37,7 +37,6 @@ export class SelectBookingPage {
   bookingDisabled: boolean;
   user: any;
   tablesOpened: Array<TableOpening>;
-  loading: Loading;
   readonly filters = {
     futuras: 'futuras',
     pasadas: 'pasadas'
@@ -48,9 +47,8 @@ export class SelectBookingPage {
   constructor(
     public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform, private generalProvider: GeneralProvider,
     public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
-    public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, 
-    public settingsProvider: SettingsProvider, private swalProvider: SwalProvider, public modalCtrl: ModalController,
-    public loadingProvider: LoadingProvider
+    public menuCtrl: MenuController, public tableProvider: TableProvider, public settingsProvider: SettingsProvider, 
+    private swalProvider: SwalProvider, public modalCtrl: ModalController, public loadingProvider: LoadingProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -199,10 +197,7 @@ export class SelectBookingPage {
   }
 
   openTable(store, book) {
-    this.loading = this.loadingCtrl.create({
-      content: 'Abriendo mesa...',
-    });
-    this.loading.present();
+    this.loadingProvider.present('Abriendo mesa...');
     this.generalProvider.getServerTime().then(time => {
       this.generalProvider.getServerIncremental().then(incremental => {
         let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -273,10 +268,7 @@ export class SelectBookingPage {
             btn2.addEventListener("click", () => {
               this.storeProvider.getStoreAsync(booking.store.id).then(st => {
                 let store: any = st;
-                this.loading = this.loadingCtrl.create({
-                  content: 'Cancelando reserva...',
-                });
-                this.loading.present();
+                this.loadingProvider.present('Cancelando reserva...');
                 this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
                   booking.bookingState = Enums.bookingStatus.Cancelada;
                   this.hideLoader();

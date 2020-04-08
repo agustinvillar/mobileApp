@@ -8,21 +8,23 @@ export class LoadingProvider {
   constructor(public loadingCtrl: LoadingController) { }
 
   present(message?: string, logoAnimation?: boolean) {
-    let opts = {};
-    if (logoAnimation === false) { 
-      opts = {
-        content: message
-      }    
-    } else {
-      opts = {
-        spinner: 'hide',
-        content: this.getLogoAnimation(),
-        cssClass: 'logo-animation-loader'
-      }      
+    if (!this.loading) {
+      let opts = {};
+      if (logoAnimation === false) { 
+        opts = {
+          content: message
+        }    
+      } else {
+        opts = {
+          spinner: 'hide',
+          content: this.getLogoAnimation(),
+          cssClass: 'logo-animation-loader'
+        }      
+      }
+  
+      this.loading = this.loadingCtrl.create(opts);
+      this.loading.present();    
     }
-
-    this.loading = this.loadingCtrl.create(opts);
-    this.loading.present();    
   }
 
   getLogoAnimation() {

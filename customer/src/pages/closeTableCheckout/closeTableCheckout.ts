@@ -571,7 +571,7 @@ export class CloseTableCheckoutPage {
     let loading = this.loadingCtrl.create({
       content: 'Cargando Servicio de Soporte',
     })
-    loading.present().then(d => {
+    loading.present().then(() => {
       let conversationObject = {
         appId: '27273abc08727d1ac5850d038f4d6599e',
         isUnique: true,
@@ -612,12 +612,10 @@ export class CloseTableCheckoutPage {
   }
 
   ionViewWillLeave(){
-    if(this.loading){
-      this.hideLoader();
-    }
+    this.hideLoader();
   }
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); this.loading = null; }
+    this.loading.dismiss();
   }
 }
 declare var kommunicate: any;

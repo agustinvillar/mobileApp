@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController, Platform, Loading, LoadingController, ModalController } from 'ionic-angular';
+import { NavController, NavParams, MenuController, Platform, ModalController } from 'ionic-angular';
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { TableOpening } from "../../models/tableOpening";
@@ -22,13 +22,13 @@ import { PayTACheckoutPage } from '../payTACheckout/payTACheckout';
 import { ExtrasModalPage } from '../extrasModal/extrasModal';
 import { SwalProvider } from '../../providers/swal/swal';
 import * as Enums from '../../providers/enums';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 @Component({
   selector: 'page-cart',
   templateUrl: 'cart.html'
 })
 export class CartPage {
-  // cart data
   cart: Cart;
   currentTableOpening : TableOpening;
   takeAwayOpening: TakeAwayOpening;
@@ -43,12 +43,11 @@ export class CartPage {
   extrasSeleccionados?:Array<Extra>;
   user: User;
   userSubscription: Subscription;
-  loading: Loading;
   orderSwal: any;
 
   constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
     public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public itemProvider: ItemProvider,
-    public logProvider: LogProvider, public loadingCtrl: LoadingController, public generalProvider: GeneralProvider,
+    public logProvider: LogProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider, 
     public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController, 
     private swalProvider: SwalProvider
@@ -153,10 +152,7 @@ export class CartPage {
   }
 
   confirmTableOrder() {
-    this.loading = this.loadingCtrl.create({
-      content: 'creando el pedido...',
-    });
-    this.loading.present();
+    this.loadingProvider.present('Creando el pedido...');
     let totalToPay = 0;
 
     this.currentTableOpening.extras = new Array<Extra>();
@@ -263,10 +259,7 @@ export class CartPage {
   }
 
   confirmTA() {    
-    this.loading = this.loadingCtrl.create({
-      content: 'creando pedido...',
-    });
-    this.loading.present();
+    this.loadingProvider.present('Creando el pedido...');
 
     this.generalProvider.getServerTime().then(() => {
       let takeAwayOpening = new TakeAwayOpening();
@@ -354,6 +347,6 @@ export class CartPage {
     this.userSubscription.unsubscribe();
   }
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); this.loading = null; }
+    this.loadingProvider.dismiss();
   }
 }

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, LoadingController, Platform } from 'ionic-angular';
+import { NavController, NavParams, Platform } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
@@ -18,6 +18,7 @@ import * as Enums from '../../providers/enums';
 import { Subscription } from 'rxjs';
 import { HoursModalPage } from '../hoursModal/hoursModal';
 import { SwalProvider } from '../../providers/swal/swal';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -46,10 +47,10 @@ export class BookingCreationPage {
 
   constructor(
     public nav: NavController, public navParams: NavParams, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public bookingsProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
-    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider,
-    public platform: Platform, private generalProvider: GeneralProvider, private swalProvider: SwalProvider,
-    public settingsProvider: SettingsProvider, public userProvider: UserProvider
+    public bookingsProvider: BookingProvider, public loadingProvider: LoadingProvider, public modalCtrl: ModalController,
+    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, public platform: Platform, 
+    private generalProvider: GeneralProvider, private swalProvider: SwalProvider, public settingsProvider: SettingsProvider, 
+    public userProvider: UserProvider
   ) {
 
     this.store = this.navParams.get('store');
@@ -135,10 +136,7 @@ export class BookingCreationPage {
   }
 
   openCalendar() {
-    let loading = this.loadingCtrl.create({
-      content: 'Cargando...'
-    });
-    loading.present();
+    this.loadingProvider.present('Cargando...');
 
     this.selectedHour = '';
     this.calculateOpenDays(this.store).then(res => {
@@ -163,7 +161,7 @@ export class BookingCreationPage {
         options: options
       });
       myCalendar.present();
-      loading.dismiss();
+      this.loadingProvider.dismiss();
 
       myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
         if (date) {
@@ -179,7 +177,7 @@ export class BookingCreationPage {
           this.nav.pop();
         })
       });
-    }).catch(() => { loading.dismiss() });
+    }).catch(() => { this.loadingProvider.dismiss(); });
   }
 
   calculateOpenDays(store: Store) {
@@ -333,25 +331,22 @@ export class BookingCreationPage {
   }
 
   createBooking(date, guestQuantity, store) {
-    let loading = this.loadingCtrl.create({
-      content: 'Creando reserva...'
-    });
-    loading.present();
+    this.loadingProvider.present('Creando reserva...');
     this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
       this.generalProvider.getServerTime().then(t => {
         this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
           this.bookingObservations, t).then((x) => {
             this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
-            loading.dismiss();
+            this.loadingProvider.dismiss();
             this.userProvider.addBooking();
             this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
           }, (x) => {
-            loading.dismiss();
+            this.loadingProvider.dismiss();
             this.swalProvider.showInfo('Ocurrió un problema con tu reserva', 'error');
           });
       });
     }, err => {
-      loading.dismiss();
+      this.loadingProvider.dismiss();
       this.swalProvider.showInfo('La hora no está disponible para esa cantidad de personas', 'error');
     });
   }
@@ -370,13 +365,10 @@ export class BookingCreationPage {
   }
 
   recalculateAvailableBookings() {
-    let loading = this.loadingCtrl.create({
-      content: 'Cargando Horarios...'
-    });
+    this.loadingProvider.present('Cargando horarios...');
     this.selectedHour = '';
     this.getHoursFromDataBase();
-    loading.present();
-    loading.dismiss();
+    this.loadingProvider.dismiss();
   }
 
 }

@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, ModalController, MenuController, LoadingController, Loading } from 'ionic-angular';
+import { Navbar, ModalController, MenuController } from 'ionic-angular';
 import { NavController, NavParams, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { Cart } from "../../models/cart";
@@ -25,8 +25,8 @@ import { ItemProvider } from '../../providers/item/item';
 import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
+import { LoadingProvider } from '../../providers/loading/loading';
 declare var google: any;
-
 
 
 @Component({
@@ -36,7 +36,6 @@ declare var google: any;
 
 export class AboutPage {
   @ViewChild('navbar') navBar: Navbar;
-  loading: Loading;
   user: any;
   store: Store;
   cart: Cart;
@@ -72,12 +71,13 @@ export class AboutPage {
 
   public map: any;
 
-  constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,
-    private geolocation: Geolocation, public itemProvider: ItemProvider, 
+  constructor(
+    public platform: Platform, public nav: NavController, public navParams: NavParams, private swalProvider: SwalProvider,
+    private geolocation: Geolocation, public itemProvider: ItemProvider, public generalProvider: GeneralProvider,
     public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, 
-    public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider,
-    public loadingCtrl: LoadingController, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider,
-    private swalProvider: SwalProvider) {
+    public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController, 
+    public loadingProvider: LoadingProvider, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider    
+  ) {
       this.alertPresented = false;
       this.store = this.navParams.get('store');
       this.today = moment(moment.now()).format("DD [de] MMM");
@@ -210,20 +210,16 @@ export class AboutPage {
     this.showDescription= (this.showDescription !== name) ? name : '';
   }
 
-  initItemsSubs() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Cargando menú...',
-    });
-
+  initItemsSubs() {    
     this.menu = [];
     this.store.categoryStore.forEach(category => {
-      this.loading.present();
+      this.loadingProvider.present('Cargando menú...');
       let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').subscribe(
         items => {
           this.menu.push({
             name: category.name,
             items: items
-          });
+          });          
           this.hideLoader();
         }
       );
@@ -317,23 +313,20 @@ export class AboutPage {
   }
 
   openTable(store) {
-    const loading = this.loadingCtrl.create({
-      content: 'Cargando...',
-      dismissOnPageChange: true,
-    })
-    loading.present();
+    this.loadingProvider.present('Cargando...');
     this.generalProvider.getServerTime().then(time => {
       let now =moment(time, 'YYYY-MM-DD HH:mm');
       let i = now.day();
       if (this.store.daysSchedule && this.store.daysSchedule[i] && this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i], now)) {
+        this.loadingProvider.dismiss();
         this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
       } else {
+        this.loadingProvider.dismiss();
         this.swalProvider.showInfo(
           'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre', 
           'error'
         );
         this.isOpen = false;
-        loading.dismiss();
       }
     });
   }
@@ -381,7 +374,7 @@ export class AboutPage {
   }
 
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); this.loading = null; }
+    this.loadingProvider.dismiss();
   }
 
   doRefresh(refresher) {

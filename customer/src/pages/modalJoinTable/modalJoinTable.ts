@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ViewController, ModalController, LoadingController, Loading, NavController, Platform, AlertController, Events } from 'ionic-angular';
+import { ViewController, ModalController, NavController, Platform, AlertController, Events } from 'ionic-angular';
 import { ModalqrPage } from '../modalqr/modalqr';
 import { TableProvider } from '../../providers/table/table';
 import { LandingPage } from '../landing/landing';
@@ -13,6 +13,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import { Geolocation } from '@ionic-native/geolocation';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -25,12 +26,11 @@ export class ModalJoinTablePage {
   user: User;
   tableOpeningFamily: TableOpeningFamily;
   barcodeData: any;
-  loading: Loading;
   readonly MAX_DISTANCE_FROM_STORE: number = 4;
 
   constructor(
     public viewCtrl: ViewController, public modalCtrl: ModalController, public navCtrl: NavController, 
-    public loadingCtrl: LoadingController, public tableProvider: TableProvider, public platform: Platform, 
+    public loadingProvider: LoadingProvider, public tableProvider: TableProvider, public platform: Platform, 
     public alertCtrl: AlertController, public events: Events, private swalProvider: SwalProvider, 
     public userProvider: UserProvider, private generalProvider: GeneralProvider, private geolocation: Geolocation,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider
@@ -68,10 +68,7 @@ export class ModalJoinTablePage {
   }
 
   showOpenLoader() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Procesando código ...'
-    });
-    this.loading.present();
+    this.loadingProvider.present('Procesando código...');
   }
   
   scanQR() {
@@ -199,7 +196,7 @@ export class ModalJoinTablePage {
   }
 
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); }
+    this.loadingProvider.dismiss();
   }
   
   dismiss() {
