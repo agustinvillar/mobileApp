@@ -10,7 +10,6 @@ import { PaymentProvider } from "../../providers/payment/payment";
 import { CloseTablePage } from '../closeTable/closeTable';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
-import { LoadingController } from 'ionic-angular';
 import { ToastController } from 'ionic-angular';
 import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
@@ -70,8 +69,7 @@ export class CloseTableCheckoutPage {
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
-    private loadingCtrl: LoadingController, public generalProvider: GeneralProvider, public logProvider: LogProvider,
-    private platform: Platform
+    public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform
   ) {
     platform.registerBackButtonAction(()=>{
       nav.pop();
@@ -568,23 +566,18 @@ export class CloseTableCheckoutPage {
 
   }
   goToLiveService() {
-    let loading = this.loadingCtrl.create({
-      content: 'Cargando Servicio de Soporte',
-    })
-    loading.present().then(() => {
-      let conversationObject = {
-        appId: '27273abc08727d1ac5850d038f4d6599e',
-        isUnique: true,
-        withPreChat: true,
-      };
-      kommunicate.conversationBuilder(conversationObject, (response) => {
-        console.log('Success Responde:', response);
-      }, (response) => {
-        console.log('Failure Response', response);
-      });
-
+    this.loading.present('Cargando Servicio de Soporte');
+    let conversationObject = {
+      appId: '27273abc08727d1ac5850d038f4d6599e',
+      isUnique: true,
+      withPreChat: true,
+    };
+    kommunicate.conversationBuilder(conversationObject, (response) => {
+      console.log('Success Responde:', response);
+    }, (response) => {
+      console.log('Failure Response', response);
     });
-    loading.dismiss();
+    this.loading.dismiss();
   }
 
   addCard() {
