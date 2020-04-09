@@ -3,10 +3,8 @@ import { Component } from '@angular/core';
 import { NavController, AlertController, MenuController, Platform, ModalController } from 'ionic-angular';
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
-import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import * as firebase from 'firebase';
-import { CardsPage } from '../cards/cards';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { LogProvider } from '../../providers/log/log';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -32,10 +30,12 @@ export class SettingPage {
   confirmPassword: string;
   updatePassword: boolean = false;
   
-  constructor(public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController,
+  constructor(
+    public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController,
     public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
     public paymentProvider: PaymentProvider, public logProvider: LogProvider, private loadingProvider: LoadingProvider,
-    public generalProvider: GeneralProvider, public platform: Platform, private swalProvider: SwalProvider) {
+    public generalProvider: GeneralProvider, public platform: Platform, private swalProvider: SwalProvider
+  ) {
     userProvider.getCurrent().subscribe(user => {
       this.user = user;
       platform.registerBackButtonAction(() =>{

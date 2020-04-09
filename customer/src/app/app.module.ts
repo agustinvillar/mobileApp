@@ -73,13 +73,11 @@ import { PayTACheckoutPage } from '../pages/payTACheckout/payTACheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { PromotionmodalPage } from '../pages/promotionmodal/promotionmodal';
 import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
-import { CreditCardAddPage } from '../pages/creditCardAdd/creditCardAdd';
 import { StoreMapPage } from '../pages/storeMap/storeMap';
 import { CategoriesPage } from '../pages/categories/categories';
 import { CategoryPage } from '../pages/category/category';
 import { ChatDetailPage } from '../pages/chat-detail/chat-detail';
 import { ChatsPage } from '../pages/chats/chats';
-import { CheckoutPage } from '../pages/checkout/checkout';
 import { FavoritePage } from '../pages/favorite/favorite';
 import { FiltersPage } from '../pages/filters/filters';
 import { MapPage } from '../pages/map/map';
@@ -172,8 +170,6 @@ export const firebaseConfig = {
     ModalbookorderPage,
     ChatDetailPage,
     ChatsPage,
-    CheckoutPage,
-    CreditCardAddPage,
     AdministratebookPage,
     ResetpasswordPage,
     FiltersPage,
@@ -269,7 +265,6 @@ export const firebaseConfig = {
     CategoriesPage,
     PayTACheckoutPage,
     CategoryPage,
-    CreditCardAddPage,
     FiltersPage,
     CloseTablePage,
     CloseTableCheckoutPage,
@@ -279,7 +274,6 @@ export const firebaseConfig = {
     MapPage,
     HelpPage,
     HelpTakeAwayPage,
-    CheckoutPage,
     FavoritePage,
     HomePage,
     HomeSelectorPage,
