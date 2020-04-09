@@ -8,6 +8,7 @@ import { NavController, Platform, NavParams } from 'ionic-angular';
 export class ModalCancelledPage {
   type: string;
   imgUrl: string;
+  pageTitle: string;
 
   constructor(public navCtrl: NavController, public platform: Platform, public navParams: NavParams) {
     this.platform.registerBackButtonAction(() =>{
@@ -22,6 +23,7 @@ export class ModalCancelledPage {
   setImage() {    
     switch (this.type) {
       case 'booking':
+        this.pageTitle = 'reserva cancelada';
         this.imgUrl = 'assets/img/booking_cancelled_img.svg';
         break;
     }

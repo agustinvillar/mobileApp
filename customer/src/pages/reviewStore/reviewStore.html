@@ -6,18 +6,20 @@
 
 <ion-content>
   <ion-grid>
-    <ion-row>
-      <ion-col class="store-name">{{ store.name}}</ion-col>
-      <ion-col class="icon-col" *ngIf="store.rating > 0">
-        <span>{{ store.rating | number:'1.1-1' }}</span>
-        <img src="assets/icon/star_icon.svg"/>
-      </ion-col>
-      <ion-col class="icon-col" *ngIf="store.rating == 0">
-        <ion-chip color="primary-light">
-          <ion-label>Nuevo</ion-label>
-        </ion-chip>  
-      </ion-col>
-    </ion-row>
+    <div>
+      <ion-row>
+        <ion-col class="store-name">{{ store.name}}</ion-col>
+        <ion-col class="icon-col" *ngIf="store.rating > 0">
+          <span>{{ store.rating | number:'1.1-1' }}</span>
+          <img src="assets/icon/star_icon.svg"/>
+        </ion-col>
+        <ion-col class="icon-col" *ngIf="store.rating == 0">
+          <ion-chip color="primary-light">
+            <ion-label>Nuevo</ion-label>
+          </ion-chip>  
+        </ion-col>
+      </ion-row>
+    </div>
 
     <div class="store-info">
       <ion-row>

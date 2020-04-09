@@ -46,7 +46,8 @@ export class SwalProvider {
     type: string, 
     timer: any = false, 
     showCancelButton: boolean = false, 
-    showConfirmButton: boolean = true
+    showConfirmButton: boolean = true,
+    customClass: string = ''
   ) {  
     let message = this.getInfoHtml(content, type);
     this.show(
@@ -55,7 +56,8 @@ export class SwalProvider {
         timer: timer, 
         showCancelButton: showCancelButton, 
         showConfirmButton: showConfirmButton, 
-        confirmButtonText: 'volver'
+        confirmButtonText: 'volver',
+        customClass: customClass
       }
     );
   }

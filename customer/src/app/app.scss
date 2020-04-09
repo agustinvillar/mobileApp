@@ -887,6 +887,10 @@ ion-segment {
 }
 
 .swal2-container {
+  .swal-auto-width{
+    width: auto;
+    padding: 2rem;
+  }
   .swal-bottom {
     position: absolute;
     bottom: 0;

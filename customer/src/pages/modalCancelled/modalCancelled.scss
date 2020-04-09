@@ -1,7 +1,10 @@
 page-modalcancelled {
-  ion-row {
-    align-self: center;
-    height: 90%;
-    align-content: center;
+  ion-grid {
+    ion-row {
+      flex: 1;
+      .cancelled-img-col {
+        padding-bottom: 20%;
+      }
+    }
   }
 }

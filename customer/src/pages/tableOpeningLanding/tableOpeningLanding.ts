@@ -270,7 +270,6 @@ export class TableOpeningLandingPage {
         this.tableProvider.closeTableOpening(this.tableOpened, this.store);
       })
       .then(() => {
-        this.presentCloseTableConfirmation();
         this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false });
       })
       .catch((err) => {

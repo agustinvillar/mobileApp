@@ -10,6 +10,7 @@ import { LogProvider } from '../../providers/log/log';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ErrorLog } from './../../models/ErrorLog';
 import { TokenizeCardPage, Action } from '../tokenizeCard/tokenizeCard';
+import Swal from 'sweetalert2';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -176,36 +177,48 @@ export class SettingPage {
 
   deleteCard(cardId, firtsDigits, lastDigits) {
     const cardNumber = firtsDigits + '********' + lastDigits;
-    const alert = this.alertCtrl.create({
-      message: '¿Eliminar la tarjeta ' + cardNumber + '?',
-      buttons: [{
-        text: 'SI', handler: () => {
-          this.loadingProvider.present('Borrando...');
-          this.paymentProvider.deleteCard(cardId).then(cards => {
-            this.cards = cards;
-            this.loadingProvider.dismiss();
-          }).catch(e => {
-            this.swalProvider.showInfo(
-              'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.', 
-              'error'
-            );
-            this.loadingProvider.dismiss();
-            const error: ErrorLog = {
-              error: JSON.stringify(e),
-              userId: this.user.email,
-              page: "CardsPage",
-              function: "deleteCard L94",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(error)
-            this.logProvider.logErrors(error);
-            this.logProvider.sendErrorViaEmail(error);
-          });
+    
+    this.swalProvider.showConfirm(
+      'eliminar tarjeta',
+      'btnDeleteCardOk',
+      'volver',
+      'btnDeleteCardCancel',
+      '¿Seguro de eliminar la tarjeta ' + cardNumber + '?',
+      '',
+      'warning'
+    );
+
+    let btn = document.getElementById("btnDeleteCardOk");
+    btn.addEventListener("click", () => {
+      Swal.close();
+      this.loadingProvider.present('Borrando...');
+      this.paymentProvider.deleteCard(cardId).then(cards => {
+        this.cards = cards;
+        this.loadingProvider.dismiss();
+      }).catch(e => {
+        this.swalProvider.showInfo(
+          'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.', 
+          'error'
+        );
+        this.loadingProvider.dismiss();
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "CardsPage",
+          function: "deleteCard L94",
+          module: "mobileApp"
         }
-      }, { text: 'NO' }]
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+      });
     });
-    alert.present();
+    let btn2 = document.getElementById("btnDeleteCardCancel");
+    btn2.addEventListener("click", () => {
+      Swal.close();
+    });
   }
+  
   addCard() {
     this.modalCtrl.create(TokenizeCardPage, { type: Action.ADD_CARD }).present();
   }

@@ -108,7 +108,7 @@ export class CloseTableCheckoutPage {
       this.calculateTotalToPay(this.tableOpening);
       this.calculateTip();
       if (this.tableOpening.confirmationCash) {
-        this.loading.present('Esperando confirmación del restaurante ...');
+        this.loading.present('Esperando confirmación del restaurante ...', false);
         let subscription = this.tableProvider.getCurrentTableOpeningById(this.tableOpening.id).subscribe(res => {
           if (res.cashPaymentConfirmed) {
             subscription.unsubscribe();
@@ -358,7 +358,7 @@ export class CloseTableCheckoutPage {
     }
     this.cancelPendingOrders();
     if (this.payMethod == Enums.PaymentType.EFECTIVO) {
-      this.loading.present('Esperando confirmación del restaurante ...');
+      this.loading.present('Esperando confirmación del restaurante ...', false);
       this.payWithCash();
     } else if (this.payMethod == Enums.PaymentType.TARJETA) {
       this.payWithCreditCard();
