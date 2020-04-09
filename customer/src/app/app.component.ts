@@ -42,6 +42,7 @@ import { GeneralProvider } from '../providers/API/general/general';
 import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
 import { CartProvider } from '../providers/cart/cart';
+import { LoadingProvider } from '../providers/loading/loading';
 
 // end import pages
 
@@ -137,7 +138,7 @@ export class MyApp {
     public storeProvider: StoreProvider, private geolocation: Geolocation,
     public modalCtrl: ModalController, public logProvider: LogProvider,
     public generalProvider: GeneralProvider, public fcm: FcmProvider, private swalProvider: SwalProvider,
-    public cartProvider: CartProvider) {
+    public cartProvider: CartProvider, public loadingProvider:LoadingProvider) {
     platform.ready().then(() => {
       Keyboard.disableScroll(true);
       this.nav.swipeBackEnabled = false;
@@ -161,6 +162,7 @@ export class MyApp {
         } else {
           // no auth
           this.user = null;
+          this.loadingProvider.dismiss();
           this.nav.setRoot(LoginPage);
         }
         settingsProvider.serverStatus();
@@ -541,6 +543,7 @@ export class MyApp {
   // logout
   logout() {
     this.userProvider.logout().then(() => {
+      this.loadingProvider.dismiss();
       this.events.unsubscribe('FoundTableFamily');
       this.user = null;
       this.firstLoad = true;

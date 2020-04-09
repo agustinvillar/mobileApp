@@ -49,7 +49,6 @@ export class HomeSelectorPage {
         this.goHome();
       }
       loadingProvider.dismiss();
-
     }
 
   goToHome(){
