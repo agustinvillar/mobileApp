@@ -130,15 +130,15 @@ export class MyApp {
   ];
 
 
-  constructor(public platform: Platform, statusBar: StatusBar,
-    public afAuth: AngularFireAuth, public userProvider: UserProvider,
-    public push: Push, public firebase: Firebase, private network: Network,
-    public toastCtrl: ToastController, public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events,
-    public settingsProvider: SettingsProvider, private tableProvider: TableProvider,
-    public storeProvider: StoreProvider, private geolocation: Geolocation,
-    public modalCtrl: ModalController, public logProvider: LogProvider,
-    public generalProvider: GeneralProvider, public fcm: FcmProvider, private swalProvider: SwalProvider,
-    public cartProvider: CartProvider, public loadingProvider:LoadingProvider) {
+  constructor(
+    public platform: Platform, statusBar: StatusBar, public afAuth: AngularFireAuth, public userProvider: UserProvider,
+    public push: Push, public firebase: Firebase, private network: Network, public toastCtrl: ToastController, 
+    public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public fcm: FcmProvider,
+    public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
+    public storeProvider: StoreProvider, private geolocation: Geolocation, public generalProvider: GeneralProvider,  
+    public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider, 
+    public loadingProvider:LoadingProvider
+  ) {
     platform.ready().then(() => {
       Keyboard.disableScroll(true);
       this.nav.swipeBackEnabled = false;
