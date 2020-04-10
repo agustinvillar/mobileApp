@@ -117,6 +117,7 @@ import { HoursModalPage } from '../pages/hoursModal/hoursModal';
 import { ExtrasModalPage } from '../pages/extrasModal/extrasModal';
 import { ModalJoinTablePage } from '../pages/modalJoinTable/modalJoinTable';
 import { ModalCancelledPage } from '../pages/modalCancelled/modalCancelled';
+import { AddCouponPage } from '../pages/addCoupon/addCoupon';
 // end import pages
 
 import { NotificationUserAlert } from '../shared/notificationUserAlert/NotificationUserAlert';
@@ -210,7 +211,8 @@ export const firebaseConfig = {
     HoursModalPage,
     ExtrasModalPage,
     ModalJoinTablePage,
-    ModalCancelledPage
+    ModalCancelledPage,
+    AddCouponPage
   ],
   imports: [
     HttpModule,
@@ -306,7 +308,8 @@ export const firebaseConfig = {
     HoursModalPage,
     ExtrasModalPage,
     ModalJoinTablePage,
-    ModalCancelledPage
+    ModalCancelledPage,
+    AddCouponPage
   ],
   providers: [
     StatusBar,

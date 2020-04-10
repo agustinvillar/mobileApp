@@ -82,9 +82,5 @@ export class HelpPage {
     });
     this.loadingProvider.dismiss();
   }
-
-  goBack() {
-    this.nav.pop();    
-  }
 }
 declare var kommunicate: any;
