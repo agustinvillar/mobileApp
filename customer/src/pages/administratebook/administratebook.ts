@@ -20,6 +20,7 @@ import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { HelpPage } from '../help/help';
 
 
 @Component({
@@ -51,7 +52,8 @@ export class AdministratebookPage {
     public navParams: NavParams, public barcodeScanner: BarcodeScanner, public tableProvider: TableProvider, 
     public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider, 
     public cartProvider: CartProvider, public nav: NavController, public loadingProvider: LoadingProvider, 
-    public userProvider: UserProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider
+    public userProvider: UserProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
+    public navCtrl: NavController
   ) {
 
     this.userId = tableProvider.getUserId();
@@ -233,5 +235,8 @@ export class AdministratebookPage {
   }
   hideLoader() {
     this.loadingProvider.dismiss();
+  }
+  goToFAQ() {
+    this.navCtrl.push(HelpPage);
   }
 }

@@ -14,6 +14,8 @@ import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import { Geolocation } from '@ionic-native/geolocation';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { HelpPage } from '../help/help';
+import { EnterCodePage } from '../enterCode/enterCode';
 
 
 @Component({
@@ -91,47 +93,6 @@ export class ModalJoinTablePage {
     modal.present();
   }
 
-  enterCode() {
-    let alert = this.alertCtrl.create({
-      title: 'Ingresa el Código',
-      inputs: [
-        {
-          name: 'Codigo',
-          placeholder: 'código'
-        }
-      ],
-      buttons: [
-        {
-          text: 'Cancelar',
-          role: 'cancel',
-          handler: () => {
-            this.clickedScanCode = false;
-            this.clickedInputCode = false;
-          }
-        },
-        {
-          text: 'Ingresar',
-          handler: data => {
-            if (!this.clickedInputCode) {
-              this.showOpenLoader();
-              this.clickedInputCode = true;
-              this.tableProvider.getTableByShortCode(data.Codigo);
-              this.clickedScanCode = false;
-            }
-
-          }
-        }
-      ]
-    });
-    alert.present().then(() => {
-      setTimeout(() => {
-        const firstInput: any = document.querySelector('ion-alert input');
-        firstInput.focus();
-      }, 200)
-      return;
-    });
-  }
-
   openTable(table, time) {
     this.storeProvider.get(table.storeId).take(1).subscribe(store => {
       if (this.getIfOpen(store, time)) {
@@ -193,6 +154,14 @@ export class ModalJoinTablePage {
       (1 - c((lon2 - lon1) * p)) / 2;
 
     return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
+  }
+
+  enterCode() {
+    this.navCtrl.push(EnterCodePage);    
+  }
+
+  goToFAQ() {
+    this.navCtrl.push(HelpPage);
   }
 
   hideLoader() {
