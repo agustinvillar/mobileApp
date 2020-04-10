@@ -580,16 +580,25 @@ ion-menu {
         
         ion-col {
           padding-left: 0;
+          white-space: normal;
         }
         .store-rating-container { 
           flex-grow: unset;
           white-space: nowrap;
           font-weight: 600;
-          font-size: 1.4rem;
+          font-size: 1.4rem;          
           img {
             display: inline;
             width: unset;
             max-width: unset;
+          }
+          ion-chip {
+            background-color: color($colors, primary) !important;          
+            ion-label {
+              margin: 0;
+              padding: 0 0.8rem;
+              color: color($colors, white) !important;
+            }
           }
         }
       }

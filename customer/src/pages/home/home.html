@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar hideBackButton>
+  <ion-navbar hideBackButton color="white">
     <button ion-button menuToggle>
       <img src="assets/icon/menu_icon.svg">
     </button>    
@@ -13,14 +13,15 @@
     </div>
     <ion-searchbar 
       mode="ios" 
-      placeholder="chivito, mandala, bar, celiacos" 
+      [placeholder]="searchPlaceholder"
       [(ngModel)]="searchTerm"
       (ionInput)="triggerInput($event)"
       (ionClear)="onCancelSearch($event)" 
+      margin-bottom
     >
     </ion-searchbar>
 
-    <ion-row class="categories-container">
+    <ion-row *ngIf="viewType !== viewTypes.EAT_IN_RESTAURANT" class="categories-container">
       <ion-col *ngFor="let filter of filters">
         <div 
           (click)="filterByButton(filter.id)"
@@ -43,7 +44,7 @@
       </ion-col>
     </ion-row>
 
-    <div class="filters-container">      
+    <div *ngIf="viewType !== viewTypes.EAT_IN_RESTAURANT" class="filters-container">      
       <ion-row>
         <ion-col (click)="showFilters()">
           <ion-item>
@@ -111,6 +112,11 @@
                   <span>{{ store.rating | number:'1.1-1' }}</span>
                   <img src="assets/icon/star_icon.svg"/>
                 </ion-col>
+                <ion-col class="store-rating-container" *ngIf="store.rating == 0" no-padding>
+                  <ion-chip>
+                    <ion-label>Nuevo</ion-label>
+                  </ion-chip>  
+                </ion-col>
               </ion-row>  
               <div class="store-description">
                 <ion-row>
@@ -148,4 +154,11 @@
       </div>
     </ion-list>
   </ion-grid>
+
+  <div class="footer-fixed" *ngIf="viewType === viewTypes.EAT_IN_RESTAURANT">
+    <button ion-button block color="primary" (click)="joinTable()">
+      <img src="assets/icon/qr_icon.svg" class="button-icon">
+      <span>unirte a una mesa</span>
+    </button>
+  </div>
 </ion-content>

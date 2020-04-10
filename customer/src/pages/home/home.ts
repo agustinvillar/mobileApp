@@ -39,6 +39,7 @@ import { CategoryStore } from '../../models/categoryStore';
 import { Subscription } from 'rxjs';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 
 @Component({
   selector: 'page-home',
@@ -145,7 +146,9 @@ export class HomePage {
   restaurantfilterButtonTextColor: string = '#ffffff';
   noStoresInList: boolean = false;
   viewType: ViewTypes;
-  pageTitle: string = 'Menoo';
+  viewTypes =  ViewTypes;
+  pageTitle: string;
+  searchPlaceholder: string;
   categoriesFiltered: Array<NewCategory>;
   arrayTakeAway: any;
   navigation: number = 0;
@@ -538,21 +541,24 @@ export class HomePage {
   applyViewToRestosList() {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
-        this.pageTitle = "Dónde querés reservar mesa?"
+        this.pageTitle= "¿Dónde querés reservar mesa?";
+        this.searchPlaceholder= "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
           return (store.isResto && !store.disableBookings && !this.userInBlacklist(store.id) && store.categoryStore && store.categoryStore.length>0);
         });
         break;
       }
       case ViewTypes.EAT_IN_RESTAURANT: {
-        this.pageTitle = "Comer en Restaurante"
+        this.pageTitle= "Busca tu restaurante";
+        this.searchPlaceholder= "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
           return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store) && store.categoryStore && store.categoryStore.length>0 && store.tables && store.tables.length>0);
         });
         break;
       }
       case ViewTypes.TAKE_AWAY: {
-        this.pageTitle = "Take Away"
+        this.pageTitle= "Busca tu comida o tu restaurante";
+        this.searchPlaceholder= "chivito, mandala, bar, celiacos";
         this.storesInList = this.storesInList.filter((store) => {
           return (store.isTakeAway && store.daysSchedule[moment().day()].open && store.categoryStore && store.categoryStore.length>0);
         });
@@ -1227,6 +1233,10 @@ export class HomePage {
       this.nav.push(CategoriesPage, { store: store, isTakeAway: true, isBooking: true, bookingRef: book.id });
     })
 
+  }
+
+  joinTable() {    
+    this.modalCtrl.create(ModalJoinTablePage).present();    
   }
 
   ionViewWillLeave(){
