@@ -1,6 +1,6 @@
 import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, AlertController, MenuController, Platform, ModalController } from 'ionic-angular';
+import { NavController, AlertController, MenuController, Platform, ModalController, Events } from 'ionic-angular';
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
@@ -32,16 +32,22 @@ export class SettingPage {
   updatePassword: boolean = false;
   
   constructor(
-    public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController,
+    public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController, public events: Events,
     public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
     public paymentProvider: PaymentProvider, public logProvider: LogProvider, private loadingProvider: LoadingProvider,
     public generalProvider: GeneralProvider, public platform: Platform, private swalProvider: SwalProvider
   ) {
+    events.subscribe('menu:closed', () => {
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+    events.subscribe('menu:opened', () => {
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+
     userProvider.getCurrent().subscribe(user => {
-      this.user = user;
-      platform.registerBackButtonAction(() =>{
-        this.nav.pop();
-      })
+      this.user = user;      
 
       this.paymentProvider.getCards().then(cards => {
         this.cards = cards;
@@ -77,12 +83,13 @@ export class SettingPage {
         mailSubscriptionEnabled: new FormControl(this.user.mailSubscriptionEnabled)
       });
     });
-    menuCtrl.enable(false);
     this.settingsForm = formBuilder.group({});
   }
 
-  ionViewWillEnter() {
-    this.menuCtrl.enable(false);
+  ionViewDidEnter() {
+    this.menuCtrl.enable(true);
+    let menu = this.menuCtrl.get('myMenu')
+    menu.swipeEnable(true);
   }
 
   resetPassword(){

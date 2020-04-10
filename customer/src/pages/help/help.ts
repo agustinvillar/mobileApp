@@ -30,7 +30,7 @@ export class HelpPage {
     platform.registerBackButtonAction(() =>{
       this.nav.pop();
     })
-    menuCtrl.enable(true);
+    menuCtrl.enable(false);
     if (this.navParams.get('liveChat')) { this.goToLiveService(); }
 
     this.initFAQ();
@@ -81,6 +81,10 @@ export class HelpPage {
       console.log('Failure Response', response);
     });
     this.loadingProvider.dismiss();
+  }
+
+  goBack() {
+    this.nav.pop();    
   }
 }
 declare var kommunicate: any;

@@ -5,6 +5,7 @@ import { OfferCupon } from "../../models/offerCupon";
 import { UserProvider } from "../../providers/user/user";
 import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
 import { SwalProvider } from '../../providers/swal/swal';
+import { HelpPage } from '../help/help';
 
 
 @Component({
@@ -128,5 +129,9 @@ export class OfferPage {
   deleteCupon(cupon: OfferCupon){
    cupon.active = false;
    this.userProvider.updateOfferCupons(this.user);
+  }
+
+  goToFAQ() {
+    this.nav.push(HelpPage);
   }
 }
