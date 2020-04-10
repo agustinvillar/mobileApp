@@ -778,9 +778,13 @@ ion-segment {
 
   contain: strict;
 
+  ion-backdrop {
+    visibility: visible;
+  }
   .modal-wrapper {
     &,
     .ion-page,
+    .ion-page .header-modal,
     .ion-page .content,
     .ion-page .content .scroll-content {
       contain: content;
@@ -788,7 +792,7 @@ ion-segment {
       top: auto;
       left: auto;
       padding:1px;
-
+      background: color($colors, white);
     }
 
     z-index: $z-index-overlay-wrapper;
@@ -801,6 +805,10 @@ ion-segment {
     box-shadow: 0px 0px 20px rgba(80, 80, 80, 0.15);
     border-radius: 12px;
     height: auto;
+
+    ion-grid {
+      padding-top: 0 !important;
+    }
   }
 }
 
