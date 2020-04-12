@@ -9,6 +9,7 @@ import { HelpBooking } from '../helpBooking/helpBooking';
 import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
 import * as faqQuestions from '../../providers/faqQuestions';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { KOMMUNICATE_APP_ID } from '../../providers/constants';
 
 @Component({
   selector: 'page-help',
@@ -71,14 +72,12 @@ export class HelpPage {
   goToLiveService(){
     this.loadingProvider.present('Cargando Servicio de Soporte');
     let conversationObject = {
-      appId: '27273abc08727d1ac5850d038f4d6599e',
+      appId: KOMMUNICATE_APP_ID,
       isUnique: true,
       withPreChat: true,
     };
-    kommunicate.conversationBuilder(conversationObject, (response) =>{
-      console.log('Success Responde:', response);
-    }, (response)=>{
-      console.log('Failure Response', response);
+    kommunicate.conversationBuilder(conversationObject, () =>{
+    }, ()=>{
     });
     this.loadingProvider.dismiss();
   }
