@@ -122,4 +122,24 @@ export class GeneralProvider {
       return this.http.post(url, body, options).toPromise();
     });
   }
+
+
+  getCards(userId){
+    const url = "http://www.geocom.com.uy/geoswitchService/schemas";
+    let requestHeader = {
+      dateTime: moment().format('YYYY-MM-DD HH:mm:ss'),
+      netId: 'EJEMPLO',
+      netDescription: 'Ejemplo',
+      auditNumber:180406145553372
+    }
+    const body = { "requestHeader": requestHeader, "clientIdType":'ID', 'clientId':userId};
+
+    const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+    debugger;
+    this.http.post(url, body, options).subscribe(response => {
+      debugger;
+    }, error => {
+
+    })
+  }
 }
