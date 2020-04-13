@@ -21,7 +21,7 @@
     >
     </ion-searchbar>
 
-    <ion-row *ngIf="viewType !== viewTypes.EAT_IN_RESTAURANT" class="categories-container">
+    <ion-row class="categories-container">
       <ion-col *ngFor="let filter of filters">
         <div 
           (click)="filterByButton(filter.id)"
@@ -44,7 +44,7 @@
       </ion-col>
     </ion-row>
 
-    <div *ngIf="viewType !== viewTypes.EAT_IN_RESTAURANT" class="filters-container">      
+    <div class="filters-container">      
       <ion-row>
         <ion-col (click)="showFilters()">
           <ion-item>
