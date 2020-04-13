@@ -45,8 +45,10 @@
     "brmasker-ionic-3": "^1.6.3",
     "card": "^2.4.0",
     "cordova-android": "7.0.0",
+    "cordova-android-support-gradle-release": "^3.0.1",
     "cordova-browser": "5.0.4",
     "cordova-ios": "4.5.5",
+    "cordova-open-native-settings": "^1.5.2",
     "cordova-plugin-add-swift-support": "2.0.2",
     "cordova-plugin-androidx": "^1.0.2",
     "cordova-plugin-androidx-adapter": "^1.1.0",
@@ -59,6 +61,7 @@
     "cordova-plugin-datepicker": "^0.9.3",
     "cordova-plugin-device": "^1.1.7",
     "cordova-plugin-firebase": "^2.0.5",
+    "cordova-plugin-firebase-lib": "3.3.0",
     "cordova-plugin-firebasex": "^6.1.0",
     "cordova-plugin-geolocation": "^2.4.3",
     "cordova-plugin-inappbrowser": "^3.0.0",
@@ -103,7 +106,7 @@
     "zone.js": "0.8.18"
   },
   "devDependencies": {
-    "@ionic/app-scripts": "^3.2.3",
+    "@ionic/app-scripts": "3.2.4",
     "ionic": "^3.20.0",
     "typescript": "2.4.2"
   },
@@ -162,9 +165,15 @@
       "kommunicate-cordova-plugin": {},
       "cordova-plugin-network-information": {},
       "cordova-open-native-settings": {},
-      "cordova.plugins.diagnostic": {},
+      "cordova.plugins.diagnostic": {
+        "ANDROID_SUPPORT_VERSION": "28.+"
+      },
       "ionic-plugin-keyboard": {},
-      "cordova-plugin-firebase": {}
+      "cordova-plugin-firebase": {},
+      "cordova-plugin-firebase-lib": {},
+      "cordova-android-support-gradle-release": {
+        "ANDROID_SUPPORT_VERSION": "27.+"
+      }
     },
     "platforms": [
       "browser",
