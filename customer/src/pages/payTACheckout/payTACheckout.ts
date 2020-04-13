@@ -250,6 +250,7 @@ export class PayTACheckoutPage {
       let checkTime = res;
       if (this.isBooking || (this.orderHour && checkTime)) {
         this.takeAwayOpening.takeAwayHour = this.orderHour;
+        this.takeAwayOpening.userName = this.user.name;
 
         if (this.promotionalCode != undefined) {
           this.takeAwayOpening.discountAmmount = this.discountAmmount;
