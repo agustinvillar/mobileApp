@@ -17,7 +17,7 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <div>
     <ion-segment *ngIf="!isTable" [(ngModel)]="orderFilter" (ionChange)="filterOrders($event)" color="primary">
       <ion-segment-button [value]="filters.takeAway">
