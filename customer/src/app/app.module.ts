@@ -127,6 +127,7 @@ import { FcmProvider } from '../providers/fcm/fcm';
 import { forgotPasswordPage } from '../pages/forgotPassword/forgotPassword';
 import { AdministratebookPage } from '../pages/administratebook/administratebook';
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
+import { AddCardGeoPayPage } from '../pages/add-card-geo-pay/add-card-geo-pay';
 
 // AF2 Settings
 //TOGGLE TO TESTING
@@ -214,7 +215,8 @@ export const firebaseConfig = {
     ModalJoinTablePage,
     ModalCancelledPage,
     AddCouponPage,
-    EnterCodePage
+    EnterCodePage,
+    AddCardGeoPayPage
   ],
   imports: [
     HttpModule,
@@ -312,7 +314,8 @@ export const firebaseConfig = {
     ModalJoinTablePage,
     ModalCancelledPage,
     AddCouponPage,
-    EnterCodePage
+    EnterCodePage,
+    AddCardGeoPayPage
   ],
   providers: [
     StatusBar,

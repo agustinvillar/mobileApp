@@ -43,6 +43,7 @@ import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
+import { AddCardGeoPayPage } from '../pages/add-card-geo-pay/add-card-geo-pay';
 
 // end import pages
 
@@ -107,6 +108,12 @@ export class MyApp {
       count: 0,
       component: OrdersPage,
       role: 'end-group'
+    },
+    {
+      title: 'PROBAR ALTA DE TARJETA GEOPAY',
+      icon: 'history_icon.svg',
+      count: 0,
+      component:AddCardGeoPayPage,
     },
     {
       title: 'Mis Cupones',
