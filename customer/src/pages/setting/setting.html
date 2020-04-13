@@ -1,5 +1,8 @@
 <ion-header no-border>
-  <ion-navbar color="white">
+  <ion-navbar color="white" hideBackButton>
+    <button ion-button menuToggle>
+      <img src="assets/icon/menu_icon.svg">
+    </button>
     <ion-title>perfil y ajustes</ion-title>
   </ion-navbar>
 </ion-header>
@@ -9,14 +12,16 @@
 
 <ion-content>
   <ion-grid>
-    <ion-row text-center class="profile-img-row">
-      <ion-col>
-        <img class="profile-picture" src="{{ user?.photoUrl }}" (click)="chooseFileUserPhoto()">
-        <form ngNoForm>
-          <input id="avatar" name="file" type="file" (change)="uploadUserPhoto()" hidden>
-        </form>
-      </ion-col>
-    </ion-row>
+    <div>
+      <ion-row text-center class="profile-img-row">
+        <ion-col>
+          <img class="profile-picture" src="{{ user?.photoUrl }}" (click)="chooseFileUserPhoto()">
+          <form ngNoForm>
+            <input id="avatar" name="file" type="file" (change)="uploadUserPhoto()" hidden>
+          </form>
+        </ion-col>
+      </ion-row>
+    </div>
 
     <div [formGroup]="settingsForm">
       <div class="data-block">

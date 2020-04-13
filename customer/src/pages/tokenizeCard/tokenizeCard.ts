@@ -1,7 +1,7 @@
 import { MERCADOPAGO_PUBLICKEY } from './../../providers/constants';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, NavParams, LoadingController, ViewController, Platform } from 'ionic-angular';
+import { NavController, NavParams, ViewController, Platform } from 'ionic-angular';
 import { User } from "../../models/user";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
@@ -14,6 +14,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../../providers/swal/swal';
+import { LoadingProvider } from '../../providers/loading/loading';
 declare var Mercadopago: any;
 
 export const enum Action {
@@ -55,10 +56,12 @@ export class TokenizeCardPage {
   takeAwayOpening: any;
   type: Action;
 
-  constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
-    public formBuilder: FormBuilder, private swalProvider: SwalProvider, public http: HttpClient,
-    public paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, private viewCtrl: ViewController,
-    public generalProvider: GeneralProvider, public logProvider: LogProvider, public platform: Platform) {
+  constructor(
+    public nav: NavController, public navParams: NavParams, public userProvider: UserProvider, public logProvider: LogProvider,
+    public formBuilder: FormBuilder, private swalProvider: SwalProvider, private viewCtrl: ViewController, public http: HttpClient,
+    public paymentProvider: PaymentProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, 
+    public platform: Platform
+  ) {
       platform.registerBackButtonAction(() =>{
         this.nav.pop();
       })
@@ -269,18 +272,11 @@ export class TokenizeCardPage {
   }
 
   handleSubmit() {
-    let loading = this.loadingCtrl.create({
-      content: 'Procesando...'
-    });
-    loading.present().then(() =>{
-      this.platform.registerBackButtonAction(() =>{
-
-      });
-    });
+    this.loadingProvider.present('Procesando...');
     try {
       this.validateForm();
     } catch (error) {
-      loading.dismiss();
+      this.loadingProvider.dismiss();
       this.swalProvider.showInfo(error, 'error'); 
     }
     let form = document.querySelector('#pay');
@@ -292,7 +288,7 @@ export class TokenizeCardPage {
         if (status == 200) {
           if (this.type === Action.ADD_CARD) {
             this.paymentProvider.saveCard(response.id).then(response => {
-              loading.dismiss();
+              this.loadingProvider.dismiss();
               this.swalProvider.showInfo('Se guardó la tarjeta correctamente.', 'success');
             }).catch(e => {
               const error: ErrorLog = {
@@ -305,14 +301,14 @@ export class TokenizeCardPage {
               this.logProvider.addError(error)
               this.logProvider.logErrors(error);
               this.logProvider.sendErrorViaEmail(error);
-              loading.dismiss();              
+              this.loadingProvider.dismiss();              
               this.swalProvider.showInfo('Ocurrió un error al guardar la tarjeta. Intente nuevamente.', 'error');
             });
           }
 
         } else {
           if (this.type !== Action.ADD_CARD) {
-            loading.dismiss();
+            this.loadingProvider.dismiss();
             this.viewCtrl.dismiss({ Payment: false, Error: response });
           }
         }

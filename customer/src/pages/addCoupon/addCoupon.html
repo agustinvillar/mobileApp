@@ -1,0 +1,43 @@
+<ion-header no-border>
+  <ion-navbar color="white">
+    <ion-title>agregar cupón</ion-title>
+  </ion-navbar>
+</ion-header>
+
+<ion-content>
+  <ion-grid>
+    <ion-row class="text-row">
+      <ion-col>
+        <p>Introduce tu código promocional para obtener más descuentos</p>
+      </ion-col>
+    </ion-row>
+
+    <ion-list color="primary" class="form-list">
+      <ion-item no-padding>
+        <ion-input type="text" [(ngModel)]="code" placeholder="ingresa el código" text-center></ion-input>
+      </ion-item>
+    </ion-list>
+
+    <ion-row class="img-row">
+      <ion-col><img src="assets/img/add_coupon_img.svg"/></ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <ion-row text-center class="footer-fixed">
+    <button ion-button block
+      class="button-with-icon"
+      color="primary"
+      [disabled]="!code"
+      (click)="addCupon()"
+    >
+      <ion-row>
+        <ion-col class="icon-col">
+          <img src="assets/icon/more_white_icon.svg">   
+        </ion-col>
+        <ion-col>
+          agregar un cupón
+        </ion-col>
+      </ion-row>
+    </button>
+  </ion-row>
+</ion-content>

@@ -9,15 +9,16 @@
 // To view all the possible Ionic variables, see:
 // http://ionicframework.com/docs/v2/theming/overriding-ionic-variables/
 
+$font-path: "../assets";
 
 //fonts
 @font-face {
   font-family: 'Isidora';
-  src: url('../assets/Fonts/Isidora-Medium.otf');//mine
+  src: url($font-path + '/Isidora-Medium.otf');//mine
 }
 @font-face {
   font-family: 'Poppins';
-  src: url('../assets/Fonts/Poppins-Light.ttf');
+  src: url($font-path + '/Poppins-Light.ttf');
 }
 
 // * {

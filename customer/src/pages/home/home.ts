@@ -1,6 +1,6 @@
 import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController, MenuController, Platform, Loading } from 'ionic-angular';
+import { NavController, ModalController, AlertController, MenuController, Platform } from 'ionic-angular';
 import { CategoryPage } from "../category/category";
 import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
 import { AboutPage } from "../about/about";
@@ -38,6 +38,8 @@ import { Item } from '../../models/item';
 import { CategoryStore } from '../../models/categoryStore';
 import { Subscription } from 'rxjs';
 import { SwalProvider } from '../../providers/swal/swal';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 
 @Component({
   selector: 'page-home',
@@ -144,12 +146,13 @@ export class HomePage {
   restaurantfilterButtonTextColor: string = '#ffffff';
   noStoresInList: boolean = false;
   viewType: ViewTypes;
-  pageTitle: string = 'Menoo';
+  viewTypes =  ViewTypes;
+  pageTitle: string;
+  searchPlaceholder: string;
   categoriesFiltered: Array<NewCategory>;
   arrayTakeAway: any;
   navigation: number = 0;
   arrayBookings: any;
-  loading: Loading;
 
   filters = [
     {
@@ -179,7 +182,7 @@ export class HomePage {
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController, public userProvider: UserProvider, public tableProvider: TableProvider, 
-    public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController, public menuCtrl: MenuController,
+    public events: Events, private geolocation: Geolocation, public loadingProvider: LoadingProvider, public menuCtrl: MenuController,
     public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public orderProvider: OrderProvider, 
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider
@@ -228,19 +231,13 @@ export class HomePage {
 
 
   showLoader() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Cargando restaurantes ...'
-    });
-    this.loading.present();
+    this.loadingProvider.present('Cargando restaurantes...');    
   }
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); this.loading = null;}
+    this.loadingProvider.dismiss();
   }
   showOpenLoader() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Procesando codigo ...'
-    });
-    this.loading.present();
+    this.loadingProvider.present('Procesando código...');   
   }
 
   applyNavigation() {
@@ -544,21 +541,24 @@ export class HomePage {
   applyViewToRestosList() {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
-        this.pageTitle = "Dónde querés reservar mesa?"
+        this.pageTitle= "¿Dónde querés reservar mesa?";
+        this.searchPlaceholder= "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
           return (store.isResto && !store.disableBookings && !this.userInBlacklist(store.id) && store.categoryStore && store.categoryStore.length>0);
         });
         break;
       }
       case ViewTypes.EAT_IN_RESTAURANT: {
-        this.pageTitle = "Comer en Restaurante"
+        this.pageTitle= "Busca tu restaurante";
+        this.searchPlaceholder= "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
           return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store) && store.categoryStore && store.categoryStore.length>0 && store.tables && store.tables.length>0);
         });
         break;
       }
       case ViewTypes.TAKE_AWAY: {
-        this.pageTitle = "Take Away"
+        this.pageTitle= "Busca tu comida o tu restaurante";
+        this.searchPlaceholder= "chivito, mandala, bar, celiacos";
         this.storesInList = this.storesInList.filter((store) => {
           return (store.isTakeAway && store.daysSchedule[moment().day()].open && store.categoryStore && store.categoryStore.length>0);
         });
@@ -1233,6 +1233,10 @@ export class HomePage {
       this.nav.push(CategoriesPage, { store: store, isTakeAway: true, isBooking: true, bookingRef: book.id });
     })
 
+  }
+
+  joinTable() {    
+    this.modalCtrl.create(ModalJoinTablePage).present();    
   }
 
   ionViewWillLeave(){

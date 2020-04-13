@@ -1,12 +1,14 @@
 import { Component } from '@angular/core';
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
-import { MenuController, NavParams, LoadingController, Loading, Events, NavController, Platform } from 'ionic-angular';
+import { MenuController, NavParams, Events, NavController, Platform } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../providers/enums';
 import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
+import moment from 'moment';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -20,7 +22,6 @@ export class OrdersPage {
   ordersSub: Subscription;
   orderStatus = Enums.orderStatus;
   orderTypes = Enums.orderType;
-  loading: Loading;
   readonly filters = {
     takeAway: 'takeAway',
     restaurant: 'restaurant'
@@ -31,7 +32,7 @@ export class OrdersPage {
 
   constructor(
     public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
-    public navParams: NavParams, public loadingCtrl: LoadingController, public events: Events,
+    public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events,
     public platform: Platform, private swalProvider: SwalProvider
   ) {
     events.subscribe('menu:closed', () => {
@@ -116,10 +117,7 @@ export class OrdersPage {
 
     let confirmBtn = document.getElementById("confirmBtn");
     confirmBtn.addEventListener("click", () => {
-      this.loading = this.loadingCtrl.create({
-        content: 'Cancelando pedido...'
-      });
-      this.loading.present();
+      this.loadingProvider.present('Cancelando pedido...');
       this.cancelOrder(order);
       Swal.close();
     });
@@ -134,11 +132,14 @@ export class OrdersPage {
   }
 
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); this.loading = null; }
+    this.loadingProvider.dismiss();
   }
 
   ionViewWillLeave() {
     if (this.ordersSub) { this.ordersSub.unsubscribe(); }
   }
 
+  formatDate(date: string) {
+    return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');
+  }
 }

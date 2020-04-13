@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { NavController, NavParams, Loading, LoadingController, Select } from 'ionic-angular';
+import { NavController, NavParams, Select } from 'ionic-angular';
 import { BarcodeScanner } from '@ionic-native/barcode-scanner';
 import { TableProvider } from '../../providers/table/table';
 import Swal from 'sweetalert2';
@@ -19,6 +19,8 @@ import { Table } from '../../models/table';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
 import { SwalProvider } from '../../providers/swal/swal';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { HelpPage } from '../help/help';
 
 
 @Component({
@@ -35,7 +37,6 @@ export class AdministratebookPage {
   myDate: any;
   tableOpenClicked: boolean;
   customberObservations: string = "";
-  loading: Loading;
   openTableClicked: boolean;
   currentTable: any;
   st: Store;
@@ -47,11 +48,13 @@ export class AdministratebookPage {
   cart: Cart;
   @ViewChild('tableInput') selectRef: Select;
 
-  constructor(public navParams: NavParams, public barcodeScanner: BarcodeScanner,
-    public tableProvider: TableProvider, public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
-    public commonCodeProvider: CommonCodeProvider, public cartProvider: CartProvider, public nav: NavController,
-    public loadingCtrl: LoadingController, public userProvider: UserProvider,
-    public bookingProvider: BookingProvider, private swalProvider: SwalProvider) {
+  constructor(
+    public navParams: NavParams, public barcodeScanner: BarcodeScanner, public tableProvider: TableProvider, 
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider, 
+    public cartProvider: CartProvider, public nav: NavController, public loadingProvider: LoadingProvider, 
+    public userProvider: UserProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
+    public navCtrl: NavController
+  ) {
 
     this.userId = tableProvider.getUserId();
     this.user = this.userProvider.getCurrentUser();
@@ -154,11 +157,7 @@ export class AdministratebookPage {
         for (let i = 0; i < this.cart.stores.length; i++) {
           this.cart.stores[i].subTotal = 0;
         }
-        this.loading = this.loadingCtrl.create({
-          content: 'Abriendo mesa...',
-          dismissOnPageChange: true
-        });
-        this.loading.present();
+        this.loadingProvider.present('Abriendo mesa...');
         this.generalProvider.getServerTime().then(time => {
           this.generalProvider.getServerIncremental().then(incremental => {
             this.booking.stayConfirmed = true;
@@ -174,11 +173,7 @@ export class AdministratebookPage {
       });
 
     } else {
-      this.loading = this.loadingCtrl.create({
-        content: 'Abriendo mesa...',
-        dismissOnPageChange: true
-      });
-      this.loading.present();
+      this.loadingProvider.present('Abriendo mesa...');
       this.generalProvider.getServerTime().then(time => {
         this.generalProvider.getServerIncremental().then(incremental => {
           this.openTable(store, time, incremental, table);
@@ -239,6 +234,9 @@ export class AdministratebookPage {
     });
   }
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); this.loading = null; }
+    this.loadingProvider.dismiss();
+  }
+  goToFAQ() {
+    this.navCtrl.push(HelpPage);
   }
 }

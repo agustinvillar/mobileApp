@@ -43,7 +43,7 @@ export class CloseTablePage {
   }
 
   backToStart(){
-    this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, false);
+    this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, false, 'swal-auto-width');
     this.nav.setRoot(LandingPage);
   }
 }
