@@ -71,7 +71,7 @@ export class CloseTableCheckoutPage {
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform
   ) {
-    platform.registerBackButtonAction(()=>{
+    platform.registerBackButtonAction(() => {
       nav.pop();
     })
     this.tableOpening = this.navParasm.get('tableOpening');
@@ -200,7 +200,7 @@ export class CloseTableCheckoutPage {
         this.swalPaymentApproved();
         this.closeTableAndGoHome(data.PaymentId);
       } else {
-        this.swalPaymentDeclined();   
+        this.swalPaymentDeclined();
       }
     });
     modal.present();
@@ -291,12 +291,12 @@ export class CloseTableCheckoutPage {
     this.hideTip = true;
     this.setTip(tip, Enums.tipType.PERCENT);
   }
-  customTip() {    
+  customTip() {
     this.setTip(Number(this.propinaCustom), Enums.tipType.VALUE);
   }
 
   calculateTip() {
-    if (this.tipoPropina === Enums.tipType.PERCENT) {      
+    if (this.tipoPropina === Enums.tipType.PERCENT) {
       this.propinaCalcuada = Number(((this.totalToPay * this.propina) / 100).toFixed(2));
     } else {
       this.propinaCalcuada = Number(this.propina.toFixed(2));
@@ -304,10 +304,10 @@ export class CloseTableCheckoutPage {
     this.totalToPayWithPropina = this.totalToPay + this.propinaCalcuada + this.extrasTotal;
   }
 
-  setTip(tip: number, tipType: Enums.tipType) {    
+  setTip(tip: number, tipType: Enums.tipType) {
     if (!tip) { tip = 0; }
     this.propina = tip;
-    this.tipoPropina = tipType;    
+    this.tipoPropina = tipType;
     this.calculateTip();
   }
 
@@ -324,7 +324,7 @@ export class CloseTableCheckoutPage {
       return false;
     }
     if (this.payMethod == undefined) {
-      this.swalSelectPaymentMethod();    
+      this.swalSelectPaymentMethod();
       this.hideLoader();
       return false;
     } else {
@@ -415,13 +415,15 @@ export class CloseTableCheckoutPage {
       this.userProvider.updateOfferCupons(this.user);
     }
   }
-  ionViewDidLoad(){
+  ionViewDidLoad() {
     let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
-    selectTable.addEventListener('click', (ev)=>{
-      this.platform.registerBackButtonAction(() =>{
-        this.select.close();
+    if (selectTable) {
+      selectTable.addEventListener('click', (ev) => {
+        this.platform.registerBackButtonAction(() => {
+          this.select.close();
+        });
       });
-    });
+    }
   }
 
   payDebt() {
@@ -494,7 +496,7 @@ export class CloseTableCheckoutPage {
 
   payBookingDebt() {
     if (this.cards && this.payMethod == Enums.PaymentType.TARJETA && this.cards.length == 0) {
-      this.swalAddCard();  
+      this.swalAddCard();
       return false;
     }
     if (this.payMethod == undefined) {
@@ -546,9 +548,9 @@ export class CloseTableCheckoutPage {
       text = "El sistema detectó que no asistió a una reserva programada, por lo que se ha generado la multa correspondiente."
     }
     this.swalProvider.showConfirm(
-      'atención al usuario', 
-      'btnGiveAssistance', 
-      'volver', 
+      'atención al usuario',
+      'btnGiveAssistance',
+      'volver',
       'btnGiveOptionsBack',
       'Pago pendiente',
       text,
@@ -604,7 +606,7 @@ export class CloseTableCheckoutPage {
     this.swalProvider.showInfo('Su deuda ha sido saldada', 'success');
   }
 
-  ionViewWillLeave(){
+  ionViewWillLeave() {
     this.hideLoader();
   }
   hideLoader() {

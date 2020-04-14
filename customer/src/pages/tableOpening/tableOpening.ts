@@ -53,8 +53,8 @@ export class TableOpeningPage {
   constructor(
     public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider,
-    public commonCodeProvider: CommonCodeProvider, public events: Events, public loadingProvider: LoadingProvider, 
-    private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider, 
+    public commonCodeProvider: CommonCodeProvider, public events: Events, public loadingProvider: LoadingProvider,
+    private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     public menuCtrl: MenuController, public platform: Platform, private swalProvider: SwalProvider
   ) {
 
@@ -99,11 +99,13 @@ export class TableOpeningPage {
 
   ionViewDidLoad() {
     let selectTable = document.getElementById('selectTable') as HTMLSelectElement;
-    selectTable.addEventListener('click', (ev) => {
-      this.platform.registerBackButtonAction(() => {
-        this.select.close();
+    if (selectTable) {
+      selectTable.addEventListener('click', (ev) => {
+        this.platform.registerBackButtonAction(() => {
+          this.select.close();
+        });
       });
-    });
+    }
   }
 
   blurEvent(ev) {
