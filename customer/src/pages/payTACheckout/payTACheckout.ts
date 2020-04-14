@@ -324,50 +324,6 @@ export class PayTACheckoutPage {
     });
   }
 
-<<<<<<< HEAD
-  checkTime(time) {
-    let today = moment(moment.now());
-    let todayday = this.commonCodeProvider.getDayOfWeek(today.day())
-    this.minTime = moment(time, "YYYY-MM-DD HH:mm");
-    this.minTimeStore = moment(this.store.daysSchedule[todayday].firstOpen, 'HH:mm');
-    if (this.isBooking){
-      return true;
-    }
-    let retorno;
-    if(this.store.daysSchedule[todayday].open24Hours){
-      let now = moment(moment(), 'YYYY-MM-DD HH:mm');
-      var rightNow = moment(time, 'YYYY-MM-DD HH:mm');
-      if(this.store.takeAwayMargin){
-        var orderHourMoment = moment(rightNow.format('YYYY-MM-DD') + ' ' + this.orderHour);
-        if (orderHourMoment.isBefore(now)) {
-          retorno = false;
-        } else {
-          this.minTime.add(this.store.takeAwayMargin, 'minute');
-          if(this.store.takeAwayBeforeClose){
-          //this.maxTime.subtract(this.store.takeAwayBeforeClose, 'minute')
-          }
-          if(orderHourMoment.isBefore(this.minTime)){
-            retorno = false
-          }
-          else{
-            retorno = true;
-          }
-        }
-      }
-      else {
-        if (orderHourMoment.isBefore(now)) {
-          retorno = false;
-        } else {
-          this.minTime.add(this.settingsProvider.getDefaultTAMaring(), "minute");
-          if(this.store.takeAwayBeforeClose){
-            //this.maxTime.subtract(this.store.takeAwayBeforeClose, 'minute');
-          }
-          if (orderHourMoment.isBefore(this.minTime)) {
-            retorno = false;
-          } else {
-            retorno = true;
-          }
-=======
   checkTime() {
     return new Promise<any>((resolve, reject) => {
       this.generalProvider.getServerTime().then(time => {
@@ -378,7 +334,6 @@ export class PayTACheckoutPage {
         let res = this.commonCodeProvider.checkTaTime(time, this.store, this.orderHour)
         if (!res.result) {
           this.errorText = res.message;
->>>>>>> devMaster
         }
         resolve(res.result);
       });
