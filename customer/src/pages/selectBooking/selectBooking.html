@@ -7,7 +7,7 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <div>
     <ion-segment [(ngModel)]="bookingFilter" (ionChange)="filterBookings($event)" color="primary">
       <ion-segment-button [value]="filters.pasadas">
