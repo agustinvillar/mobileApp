@@ -22,6 +22,7 @@ import { PayTACheckoutPage } from '../payTACheckout/payTACheckout';
 import { ExtrasModalPage } from '../extrasModal/extrasModal';
 import { SwalProvider } from '../../providers/swal/swal';
 import * as Enums from '../../providers/enums';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 @Component({
   selector: 'page-cart',
@@ -51,7 +52,7 @@ export class CartPage {
     public logProvider: LogProvider, public loadingCtrl: LoadingController, public generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider, 
     public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController, 
-    private swalProvider: SwalProvider
+    private swalProvider: SwalProvider,public srIntegrationProvider: SRIntegrationProvider
     ) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -208,10 +209,11 @@ export class CartPage {
           itemMessage = items[0].name+"";
         }
       }
-      
+
       this.generalProvider.getServerTime().then(time => {
         this.generalProvider.getServerIncremental().then(incremental => {
           this.settingsProvider.getOrderNumberAndIncrease().then( orderNum => {
+            this.srIntegrationProvider.sendOrdersToSoftRestaurant(this.store, this.currentTableOpening.tableNumber, items, time).then(response => {});
             try{ 
               this.orderProvider.add(orders, address, this.currentTableOpening.id, 'Mesas',"", false, null, null, this.currentTableOpening.userName,"", incremental, time, storeId, storeName, orderNum);
               this.orderProvider.addOrderFamily(items,address, this.currentTableOpening.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, this.cart.stores[0].id,storeName, this.currentTableOpening.extras);
@@ -245,7 +247,7 @@ export class CartPage {
               this.logProvider.sendErrorViaEmail(error);
               this.loader.dismiss();
             }
-          })
+          });
         });
       });
     } catch (e) {

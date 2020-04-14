@@ -5,6 +5,8 @@ import { TableOpening } from '../../models/tableOpening';
 import { ExternalTableOpening } from '../../models/ExternalTableOpening';
 import { Order } from '../../models/order';
 import { RequestOptions } from '@angular/http';
+import { ISrOpening } from '../../models/srOpening';
+import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
 
 @Injectable()
 export class ApiStoreProvider {
@@ -86,18 +88,23 @@ export class ApiStoreProvider {
     });
   }
 
-  sendOrderToStoreSR(store: Store, tableOpening: TableOpening, orders: Array<Order>){
+  sendOrderToStoreSR(store: Store, tableNumber: Number, orders: Array<ItemSoftRestaurant>){
     return new Promise<any>((resolve, reject) => {
       const url = '/api/controlador.ctr?action=Menoo&tipo=mandarorden';
-      const body = {  storeId: Number(store.softId) ,  tableNumber: tableOpening.tableNumber,  orders: JSON.stringify(orders) }
+      const body = {  storeId: Number(store.softId) ,  tableNumber: tableNumber,  orders: JSON.stringify(orders) }
       this.http.post(url, body).subscribe((response) => {
+        console.log("devuelve: ", response);
         resolve(response);
       }, error => {
+        if (error.status ==  200){
+          console.log("devuelve: ", error);
+          resolve(error);
+        }
+        console.log("devuelve: ", error);
         reject(error);
       });
     });
   }
-
   // createValidUser(user: User) {
   //   return new Promise((resolve, reject) => {
 

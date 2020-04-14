@@ -13,6 +13,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 /*
  Generated class for the LoginPage page.
@@ -57,7 +58,8 @@ export class CheckoutTAPage {
               public takeAwayProvider: TakeAwayOpeningProvider,
               public userProvider: UserProvider, public afs: AngularFirestore, 
               private generalProvider: GeneralProvider, private loading: LoadingProvider,
-              public commonCodeProvider: CommonCodeProvider, public settingProvider: SettingsProvider) {
+              public commonCodeProvider: CommonCodeProvider, public settingProvider: SettingsProvider,
+              public srIntegrationProvider: SRIntegrationProvider) {
     this.cart = NavParams.get('cart');
     this.isBooking = this.NavParams.get('isBooking') ? this.NavParams.get('isBooking') : false;
     this.bookingRef = this.isBooking ? this.NavParams.get('bookingRef') : false;
@@ -180,6 +182,7 @@ export class CheckoutTAPage {
             bookingRef: this.bookingRef,
           });
         }
+        //this.srIntegrationProvider.sendTaOrdersToSoftRestaurant(this.store, this.takeAwayOpening, this.minTime);
       } else {
         if(this.store.takeAwayBeforeClose){
           Swal({

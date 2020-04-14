@@ -6,6 +6,8 @@ import { CartStore } from '../../models/cart-store';
 import moment from 'moment';
 import { User } from '../../models/user';
 import * as Enums from '../enums';
+import { ApiStoreProvider } from '../API/apiStoreProvider';
+import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 
 @Injectable()
 export class TakeAwayOpeningProvider {
@@ -15,7 +17,7 @@ export class TakeAwayOpeningProvider {
   private takeAwayOpeningCollection: AngularFirestoreCollection<TakeAwayOpening>;
 
 
-  constructor(public afs: AngularFirestore) {
+  constructor(public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider, public srIntegrationProvider: SRIntegrationProvider) {
 
   }
 
@@ -36,6 +38,8 @@ export class TakeAwayOpeningProvider {
 
   //create new booking
   registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening, time) {
+    console.log("Entra por el register");
+    //this.srIntegrationProvider.sendTaOrdersToSoftRestaurant(store, takeAwayOpening,time);
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
     return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
       .then(docRef => {
@@ -74,7 +78,11 @@ export class TakeAwayOpeningProvider {
           }
         });
       }
+      let today = moment(moment.now());
+      let minTime = moment(today, "YYYY-MM-DD HH:mm");
+     // this.srIntegrationProvider.sendTaOrdersToSoftRestaurant(stores[i], takeAwayOpening, minTime);
     }
+    
     return takeAwayOpening;
     // let data = JSON.parse(JSON.stringify(takeAwayOpening));
     // return this.afs.doc('takeAwayOpenings/' + takeAwayOpening.id).update(data);

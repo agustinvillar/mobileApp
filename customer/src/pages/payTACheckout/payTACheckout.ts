@@ -349,7 +349,7 @@ export class PayTACheckoutPage {
         } else {
           this.minTime.add(this.store.takeAwayMargin, 'minute');
           if(this.store.takeAwayBeforeClose){
-          this.maxTime.subtract(this.store.takeAwayBeforeClose, 'minute')
+          //this.maxTime.subtract(this.store.takeAwayBeforeClose, 'minute')
           }
           if(orderHourMoment.isBefore(this.minTime)){
             retorno = false
@@ -365,7 +365,7 @@ export class PayTACheckoutPage {
         } else {
           this.minTime.add(this.settingsProvider.getDefaultTAMaring(), "minute");
           if(this.store.takeAwayBeforeClose){
-            this.maxTime.subtract(this.store.takeAwayBeforeClose, 'minute');
+            //this.maxTime.subtract(this.store.takeAwayBeforeClose, 'minute');
           }
           if (orderHourMoment.isBefore(this.minTime)) {
             retorno = false;

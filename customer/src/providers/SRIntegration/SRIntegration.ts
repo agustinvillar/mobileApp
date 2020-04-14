@@ -5,11 +5,16 @@ import { Store } from '../../models/store';
 import moment from 'moment';
 import { TableOpening } from '../../models/tableOpening';
 import { ApiStoreProvider } from '../API/apiStoreProvider';
+import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
+import { Order } from '../../models/order';
 
 
 @Injectable()
 export class SRIntegrationProvider {
   private externalTableOpeningCollection: AngularFirestoreCollection<ExternalTableOpening>;
+
+  private srOders: Array<ItemSoftRestaurant> = [];
+  private srItemOptions: Array<ItemSoftRestaurant> = [];
 
   constructor(public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider) {}
 
@@ -31,7 +36,7 @@ export class SRIntegrationProvider {
    addTableOpening(store: Store, tableOpening: TableOpening, time) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-    return this.apiStoreProvider.sendTableOpeningSR(store, tableOpening, time).then((x) => {
+    return this.apiStoreProvider.sendTableOpeningSR(store, tableOpening, createdAt).then((x) => {
       return this.afs.collection<ExternalTableOpening>('externalTableOpening').add({
           storeId: store.softId,
           tableNumber: tableOpening.tableNumber,
@@ -45,5 +50,35 @@ export class SRIntegrationProvider {
     });
   }
 
+  sendOrdersToSoftRestaurant(store: Store, tableNumber: Number, orders: Array<Order>, time){
+    return this.apiStoreProvider.sendOrderToStoreSR(store, tableNumber, this.ConverOrderToSoftRestaurant(orders)).then((x) => {});
+  }
 
+  sendTaOrdersToSoftRestaurant(store: Store, orders: Array<Order>, time){
+    return this.apiStoreProvider.sendOrderToStoreSR(store, 0, this.ConverOrderToSoftRestaurant(orders)).then((x) => {}); 
+  }
+
+  ConverOrderToSoftRestaurant(orders){
+      orders.forEach(item => {
+        if (item.options){
+          item.options.forEach(option => {
+            let itemSoftRestaurantOption : ItemSoftRestaurant = {
+              itemId :  option.externalSwId,
+              name :  option.name,
+              price : option.price
+            };
+            this.srItemOptions.push(itemSoftRestaurantOption);
+          });
+        }
+        let itemSoftRestaurant : ItemSoftRestaurant = {
+          itemId :  item.softId,
+          name :  item.name,
+          price : item.price,
+          quantity : item.quantity,
+          variations : this.srItemOptions
+        };
+        this.srOders.push(itemSoftRestaurant);
+      }); 
+    return this.srOders;
+  }
 }

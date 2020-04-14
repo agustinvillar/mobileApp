@@ -10,6 +10,7 @@ export class CartItem {
   options: Array<ItemVariableDetail>;
   subTotal: number;
   review?: ItemReview;
+  softId?: string;
 
   constructor() {
   }

@@ -49,7 +49,6 @@ export class CartProvider {
   addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>) {
     let itemFound = false;
     let cartItem;
-
     options = (options && options.length) ? options : null;
 
     // group item by store
@@ -83,6 +82,7 @@ export class CartProvider {
           {
             id: item.id,
             name: item.name,
+            softId: item.softId,
             price: price,
             quantity: quantity,
             thumbnail: item.thumbnail,
