@@ -120,7 +120,7 @@ export class OrderProvider {
           updatedAt: increment,
           orderDate: orderDate,
           orderNumber: orderNum,
-          status: Enums.orderStatus.Pendiente,
+          status: Enums.orderStatus.Preparando,
           total:o.items[0].price * o.items[0].quantity,
           store: {
             id: storeId,
@@ -162,7 +162,7 @@ export class OrderProvider {
         updatedAt: incremental,
         orderDate: orderDate,
         orderNumber: orderNum,
-        status: Enums.orderStatus.Pendiente,
+        status: Enums.orderStatus.Preparando,
         store: {
           id: storeId,
           name: storeName,
