@@ -22,6 +22,7 @@ import { PayTACheckoutPage } from '../payTACheckout/payTACheckout';
 import { ExtrasModalPage } from '../extrasModal/extrasModal';
 import { SwalProvider } from '../../providers/swal/swal';
 import * as Enums from '../../providers/enums';
+import { HomePage } from '../home/home';
 
 @Component({
   selector: 'page-cart',
@@ -43,6 +44,7 @@ export class CartPage {
   extrasSeleccionados?:Array<Extra>;
   user: User;
   userSubscription: Subscription;
+  subscription: Subscription;
   loading: Loading;
   orderSwal: any;
 
@@ -60,7 +62,18 @@ export class CartPage {
     this.isBooking = this.navParams.get('isBooking');
     this.userSubscription = this.userProvider.getCurrent().subscribe(user =>{
       this.user = user;
-    })    
+    });    
+
+    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
+        return sto.id == this.store.id;
+      })
+      if (restoExist) {
+        this.store = restoExist;
+        this.checkIfItsEditing(restoExist);
+      }
+    });
+  
     if (!this.isTakeAway){
       this.currentTableOpening = tableProvider.getCurrentTableOpening();
     }
@@ -68,6 +81,14 @@ export class CartPage {
     this.checkActiveItems(); 
     this.initExtras();
     this.showCurrentTotal = this.cart.total;
+  }
+
+  checkIfItsEditing(store) {
+    if (store.isEditing || !store.inProduction || store.isBlocked) {
+      this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');
+      this.cartProvider.emptyCart();
+      this.nav.push(HomePage);
+    }
   }
 
   initExtras() {
@@ -353,6 +374,7 @@ export class CartPage {
 
   ionViewWillLeave(){
     this.userSubscription.unsubscribe();
+    this.subscription.unsubscribe();
   }
   hideLoader() {
     if (this.loading) { this.loading.dismiss(); this.loading = null; }
