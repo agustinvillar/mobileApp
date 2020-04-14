@@ -592,7 +592,7 @@ export class CloseTableCheckoutPage {
     this.swalProvider.showInfo('No se ha podido realizar el pago', 'error');
   }
   swalPaymentApproved() {
-    this.swalProvider.showInfo('¡Tu pago ha sido confirmado!', 'success', 900, false, false);
+    this.swalProvider.showInfo('¡Tu pago ha sido confirmado!', 'success', 2000, false, false);
   }
   swalAddCard() {
     this.swalProvider.showInfo('Para continuar con el pago debe agregar una tarjeta', 'error');
