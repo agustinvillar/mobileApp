@@ -7,6 +7,7 @@ import { Order } from '../../models/order';
 import { RequestOptions } from '@angular/http';
 import { ISrOpening } from '../../models/srOpening';
 import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
+import { HTTP_RESPONSE_200 } from "../../providers/constants";
 
 @Injectable()
 export class ApiStoreProvider {
@@ -80,7 +81,7 @@ export class ApiStoreProvider {
       this.http.post(url, body).subscribe((response) => {
         resolve(response);
       }, error => {
-        if (error.status ==  200){
+        if (error.status ==  HTTP_RESPONSE_200){
           resolve(error);
         }
         reject(error);
@@ -96,7 +97,7 @@ export class ApiStoreProvider {
         console.log("devuelve: ", response);
         resolve(response);
       }, error => {
-        if (error.status ==  200){
+        if (error.status ==  HTTP_RESPONSE_200){
           console.log("devuelve: ", error);
           resolve(error);
         }
