@@ -7,6 +7,7 @@ import { NgModule } from '@angular/core';
 import { IonicImageViewerModule } from 'ionic-img-viewer';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
+import { SendCodePhonePage } from '../pages/verificate-number-phone/verificate-number-phone';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -150,6 +151,7 @@ export const firebaseConfig = {
 
 @NgModule({
   declarations: [
+    SendCodePhonePage,
     MyApp,
     AboutPage,
     AboutTAPage,
@@ -249,6 +251,7 @@ export const firebaseConfig = {
   ],
   bootstrap: [IonicApp],
   entryComponents: [
+    SendCodePhonePage,
     MyApp,
     AboutPage,
     ModalOrderPage,

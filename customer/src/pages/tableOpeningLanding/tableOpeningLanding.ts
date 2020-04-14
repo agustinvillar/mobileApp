@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, MenuController, Platform } from 'ionic-angular';
+import { NavController, NavParams, Events, MenuController, Platform, ModalController } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { CartPage } from "../cart/cart";
 import { CategoriesPage } from "../categories/categories";
@@ -25,6 +25,7 @@ import { OrdersPage } from '../orders/orders';
 import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { SendCodePhonePage } from '../verificate-number-phone/verificate-number-phone';
 
 
 @Component({
@@ -50,7 +51,7 @@ export class TableOpeningLandingPage {
   countItems: number = 0;
 
   constructor(
-    public nav: NavController, public navParasm: NavParams, public platform: Platform, public menuCtrl: MenuController, 
+    public nav: NavController,private modalCtrl : ModalController, public navParasm: NavParams, public platform: Platform, public menuCtrl: MenuController, 
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider, 
@@ -261,6 +262,11 @@ export class TableOpeningLandingPage {
   }
 
   closeTableWithOutOrders() {
+    let userv = this.userProvider.getCurrentUser();
+    if (userv.phoneVerified != true || userv.phoneVerified == null) {
+      let modal = this.modalCtrl.create(SendCodePhonePage, null, { enableBackdropDismiss: false, showBackdrop: true });
+      modal.present();
+    }
     this.user.currentFamilyOpened = "";
     this.userProvider.updateTableOpened(this.user)
       .then(() => {

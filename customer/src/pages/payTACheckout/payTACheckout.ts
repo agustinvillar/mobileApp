@@ -24,6 +24,7 @@ import { ErrorLog } from '../../models/ErrorLog';
 import moment from 'moment';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SwalProvider } from '../../providers/swal/swal';
+import { SendCodePhonePage } from '../verificate-number-phone/verificate-number-phone';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -240,6 +241,14 @@ export class PayTACheckoutPage {
   }
 
   buy() {
+
+    let userv = this.userProvider.getCurrentUser();
+    if(userv.phoneVerified != true)
+    {
+      let modal = this.modalCtrl.create(SendCodePhonePage,null,{enableBackdropDismiss:false,showBackdrop:true});
+      modal.present();
+    }
+
     if (this.cards && this.cards.length == 0) {
       return this.swalProvider.showInfo('No tiene tarjetas para pagar', 'error');
     }

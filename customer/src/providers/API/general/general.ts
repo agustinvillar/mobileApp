@@ -6,6 +6,7 @@ import { interval } from "rxjs/observable/interval";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { JsonWebToken } from "../../../models/jwt";
 import { Storage } from "@ionic/storage";
+import { Device } from "ionic-native";
 
 /*
   Generated class for the ChatProvider provider.
@@ -19,6 +20,7 @@ export class GeneralProvider {
   private serverTime: string;
 
   constructor(
+    private device: Device,
     private http: HttpClient,
     public events: Events,
     private storage: Storage
@@ -50,6 +52,9 @@ export class GeneralProvider {
       return this.http.get(url, options).toPromise();
     }
   }
+
+
+
 
   getJsonWebToken() {
     return new Promise<string>((resolve, reject) => {
@@ -116,10 +121,26 @@ export class GeneralProvider {
     return this.getJsonWebToken().then(token => {
       const url = API_URL + "api/Login/ChangePassword";
       const options = {
-        headers: new HttpHeaders().append("Content-Type", "application/json").append('Authorization', token)
+        headers: new HttpHeaders().append("Content-Type", "application/json")
+        .append('Authorization', token)
       };
       const body = { CurrentPassword: currentpassword, NewPassword: newpassword };
       return this.http.post(url, body, options).toPromise();
     });
   }
+
+  sendCodeNumber(phoneNumber, email) {
+    return this.getJsonWebToken().then(token => {
+      const body = {
+        Phone: phoneNumber,
+        Email: email,
+        SistemaOperativo: this.device
+      };
+      return this.http.post( API_URL + "api/Login/SendPhoneAuthentication", body,
+        { headers: new HttpHeaders().append('Authorization', token).append('content-type', 'application/json') }).toPromise();
+    });
+  }
+
+
+
 }
