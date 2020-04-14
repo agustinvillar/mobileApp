@@ -98,7 +98,7 @@ export class SelectBookingPage {
         })
 
         this.filteredBookings.sort(function(a, b) {
-          if (a.bookingState == "aceptada" && b.bookingState != "aceptada") { return -1 }
+          if (a.bookingState == Enums.bookingStatus.Aceptada && b.bookingState != Enums.bookingStatus.Aceptada) { return -1 }
           return 0;
         })
       });
