@@ -19,7 +19,9 @@ export class AddCardGeoPayPage {
   constructor(public navCtrl: NavController, public navParams: NavParams, 
     public userProvider:UserProvider, public generalProvider:GeneralProvider) {
    let uId=  this.userProvider.getCurrentUser();
-    this.generalProvider.getCards(uId);
+    this.generalProvider.getCards(uId).then( res=>{
+      debugger;
+    })
   }
 
   ionViewDidLoad() {

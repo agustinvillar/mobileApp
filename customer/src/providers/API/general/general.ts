@@ -3,7 +3,7 @@ import { Injectable } from "@angular/core";
 import moment from "moment";
 import { Events } from "ionic-angular";
 import { interval } from "rxjs/observable/interval";
-import { HttpClient, HttpHeaders } from "@angular/common/http";
+import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
 import { JsonWebToken } from "../../../models/jwt";
 import { Storage } from "@ionic/storage";
 
@@ -125,21 +125,13 @@ export class GeneralProvider {
 
 
   getCards(userId){
-    const url = "http://www.geocom.com.uy/geoswitchService/schemas";
-    let requestHeader = {
-      dateTime: moment().format('YYYY-MM-DD HH:mm:ss'),
-      netId: 'EJEMPLO',
-      netDescription: 'Ejemplo',
-      auditNumber:180406145553372
-    }
-    const body = { "requestHeader": requestHeader, "clientIdType":'ID', 'clientId':userId};
+    const url = "http://geopaytest.geocom.com.uy:8099/geoswitchService/schemas";
 
-    const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
-    debugger;
-    this.http.post(url, body, options).subscribe(response => {
-      debugger;
-    }, error => {
-
-    })
+    const options = {
+      headers: new HttpHeaders().append("Content-Type", "application/json").append('dateTime', moment().format('YYYY-MM-DD HH:mm:ss'))
+      .append( 'netId', 'EJEMPLO') .append( 'netDescription', 'EJEMPLO').append( 'auditNumber', '180406145553372'),
+       params: new HttpParams().append("clientIdType","CI_UniqueId").append('clientId','46947147_20170616100700')
+    };
+    return this.http.get(url,options).toPromise();
   }
 }
