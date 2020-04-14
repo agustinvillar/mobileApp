@@ -76,7 +76,7 @@ export class OrderProvider {
           //no notificar ordenes de reservas para turnos posteriores al actual
           let sub = this.storeProvider.get(storeId).subscribe(store => {
             sub.unsubscribe();   
-            let day = store.daysSchedule[i-1];    
+            let day = store.daysSchedule[i];    
             let shift = this.storeProvider.getCurrentShift(day);
             if (orderType !== Enums.orderType.Reserva || orderDate <= shift.closes) {
               this.adminNotificationBadgesProvider.addNotificationOrder(storeId, orderType);
@@ -92,7 +92,6 @@ export class OrderProvider {
     incremental, time, storeId, storeName, orderNum) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
-    console.log("mis ordenes en el add", orders);
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let nowString = now.format("YYYY-MM-DD");
     let nowStringHours = now.format("YYYY-MM-DD HH:mm");

@@ -2,17 +2,21 @@ export let DEFAULT_AVATAR = 'assets/img/profile_image.svg';
 export let DEFAULT_CAT_THUMB = 'assets/imgs/default-thumbnail.jpg';
 export let DEFAULT_ITEM_THUMB = 'assets/imgs/default-thumbnail.jpg';
 export let DEFAULT_STORE_LOGO = './assets/img/ionic.png';
+export let BOOKING_DEBT_AMOUNT = 150;
 export const RUT_LENGTH = 12;
-
-//TOGGLE TO PRODUCTION
+export const ZERO_HOURS = '00:00';
+export const TWENTY_THREE_FORTY_FIVE = '23:45';
+export const TWENTY_FOUR = '24:00';
+export const KOMMUNICATE_APP_ID = '27273abc08727d1ac5850d038f4d6599e';
+//TOGGLE TESTING PRODUCTION
 // export const API_URL = 'https://francisgerman.club/';
 // export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
 
 //TOGGLE TO TESTING
-export const API_URL = 'http://ec2-54-166-134-222.compute-1.amazonaws.com/';
+export const API_URL = 'https://testing.francisgerman.club/';
 export const MERCADOPAGO_PUBLICKEY = 'TEST-70478729-a1d9-4f6f-9611-428397399b6d';
 
 export let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;
 export let emailPattern : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-export let namePattern : RegExp = /^(([a-zA-Z]+)([ ]+)?)+$/;
+export let namePattern : RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ]+)([ ]+)?)+$/;
 export let phonePattern : RegExp = /^[0-9]+$/;

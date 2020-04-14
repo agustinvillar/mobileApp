@@ -1,15 +1,12 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { NavController, NavParams, Platform, MenuController } from 'ionic-angular';
 import { Geolocation } from '@ionic-native/geolocation';
-import { AboutPage } from "../about/about";
 declare var google: any;
-import Swal from 'sweetalert2'
-/*
- Generated class for the LoginPage page.
+import { SwalProvider } from '../../providers/swal/swal';
+import { AboutPage } from '../about/about';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { GeneralProvider } from '../../providers/API/general/general';
 
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-map',
   templateUrl: 'map.html'
@@ -26,8 +23,12 @@ export class MapPage {
   fromBooking = false;
   reload:boolean; 
 
-  constructor(public nav: NavController, public navParams: NavParams, private geolocation: Geolocation) {
-       
+  constructor(public nav: NavController, public navParams: NavParams, private geolocation: Geolocation, 
+    private platform: Platform, private swalProvider: SwalProvider, public commonCodeProvider: CommonCodeProvider,
+    private generalProvider: GeneralProvider, public menuCtrl: MenuController) {
+      platform.registerBackButtonAction(() =>{
+        nav.pop();
+      })
       this.stores = this.navParams.get('stores');
       this.store = this.navParams.get('bookingStore');
       if (this.stores != undefined){
@@ -38,6 +39,7 @@ export class MapPage {
         this.stores.push(this.store);
         this.fromBooking = true;
       }
+      this.menuCtrl.enable(false);
     }
     
   ngOnInit() {
@@ -94,31 +96,19 @@ export class MapPage {
 
       marker.setMap(this.map);
 
-      if (!this.fromBooking){
+      if (!this.fromBooking) {
         google.maps.event.addListener(marker, 'click', () => {
           this.selectedStore = this.stores[i];
-          Swal({
-          title:'<span style="color:#f14c13">'+this.selectedStore.name+'<span>',
-          imageUrl: this.selectedStore.photo,
-          imageWidth: 400,
-          imageHeight: 130,
-          html:
-            '<p>'+this.selectedStore.address+', ' + this.selectedStore.city+'</p>'+
-            '<p> Horario: '+ this.selectedStore.open +' A ' + this.selectedStore.closes + ' hrs </p>'+
-            '<p> Especialidad: '+ this.selectedStore.speciality  + ' </p>'+
-            '<p> Costo por Persona: $'+ this.selectedStore.costPerPerson  + ' </p>',
-          showCloseButton: true,
-          focusConfirm: false,
-          confirmButtonText:
-            'Ver Lugar',
-          confirmButtonAriaLabel: 'Thumbs up, great!',
-          confirmButtonColor: '#f14c13',
-        }).then((result) => {
-          if (result.value) {
-            this.nav.push(AboutPage, {store: this.selectedStore});
-          }
-        })
-          ;});
+
+          this.generalProvider.getServerTime().then(time => {
+            let openText = this.commonCodeProvider.storeIsOpen(this.selectedStore, time).text;
+            this.swalProvider.showStoreInfo(this.selectedStore, openText).then((result) => {
+              if (result.value) {
+                this.nav.push(AboutPage, { store: this.selectedStore });
+              }
+            });
+          });
+        });
       }
     }
     let marker = new google.maps.Marker({

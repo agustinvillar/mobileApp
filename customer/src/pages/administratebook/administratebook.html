@@ -5,7 +5,7 @@
 </ion-header>
 
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <ion-row class="img-row">
       <ion-col>
@@ -32,7 +32,9 @@
       <ion-option title="Mesas Libres" *ngFor="let table of freeTables" [value]="table">Mesa Nro {{ table.numberId }} - {{ table.capacity }} persona/s</ion-option>
     </ion-select>
 
-    <ion-col class="link">¿cómo abrir una mesa?</ion-col>
+    <ion-col class="link">      
+      <span (click)="goToFAQ()">¿cómo abrir una mesa?</span>      
+    </ion-col>
     <button ion-button outline block color="primary" (click)="openSelect()">seleccionar la mesa</button>
     <button ion-button block color="primary" (click)="scanQR()">escanea el QR</button>
   </ion-row>

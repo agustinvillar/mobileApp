@@ -8,8 +8,24 @@ page-payTACheckout {
     color: color($colors, danger);
   }
   .link {
-    font-size: 1.6rem;
+    font-size: 1.4rem;
     font-weight: 600;
+  }
+
+  .payment-method-container {
+    h3 {
+      margin-bottom: 0;
+    }
+
+    ion-item {
+      min-height: unset;
+      ion-label {
+        margin: 0;
+      }
+      .radio {
+        margin-right: 0;
+      }
+    }
   }
 
   .coupon-button-container {

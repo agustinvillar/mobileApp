@@ -1,6 +1,6 @@
 import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, MenuController } from 'ionic-angular';
+import { NavController, MenuController, ModalController, Platform } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
 import { LoginPage } from "../login/login";
@@ -9,12 +9,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { forgotPasswordPage } from '../forgotPassword/forgotPassword';
 import { SwalProvider } from '../../providers/swal/swal';
 
-/*
- Generated class for the LoginPage page.
 
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-loginWithMail',
   templateUrl: 'loginWithMail.html'
@@ -24,17 +19,23 @@ export class LoginWithMailPage {
   password: any;
   loginForm : FormGroup;
 
-  constructor(public nav: NavController, public userProvider: UserProvider,
-              public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder : FormBuilder,
-              public settingsProvider: SettingsProvider, private swalProvider: SwalProvider) {
-                this.menuCtrl.swipeEnable(false);
-                let emailRexExp : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-                this.loginForm = formBuilder.group({
-                  'email' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(emailRexExp)])),
-                  'password' : new FormControl('', Validators.required)
-                });
+  constructor(
+    public nav: NavController, public userProvider: UserProvider, private swalProvider: SwalProvider,
+    public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder : FormBuilder,
+    public settingsProvider: SettingsProvider, public modalCtrl: ModalController, private platform: Platform    
+  ) {
+      this.menuCtrl.swipeEnable(false);
+      platform.registerBackButtonAction(()=>{
+        nav.pop();
+      })
+      let emailRexExp : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+      this.loginForm = formBuilder.group({
+        'email' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(emailRexExp)])),
+        'password' : new FormControl('', Validators.required)
+      });
   }
 
+  
   isControlOk(name : string, typeError : string){
     let frmControl: AbstractControl = this.loginForm.get(name);
     return !frmControl.hasError(typeError);
@@ -71,7 +72,6 @@ export class LoginWithMailPage {
     if(this.settingsProvider.getServerStatus()){
       this.loadingProvider.present('Ingresando...');
       this.userProvider.login(this.email, this.password).subscribe(authData => {
-        this.loadingProvider.dismiss();
       }, error => {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(

@@ -47,8 +47,8 @@ export class UserProvider {
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
-    public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events,private generalProvider : GeneralProvider,
-    private http: HttpClient, private storage: Storage, private logProvider : LogProvider, private loading : LoadingProvider,
+    public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, private generalProvider: GeneralProvider,
+    private http: HttpClient, private storage: Storage, private logProvider: LogProvider, private loading: LoadingProvider,
     private swalProvider: SwalProvider) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
@@ -62,7 +62,7 @@ export class UserProvider {
   logoutDotNet() {
     this.events.subscribe('LogoutDotNet', () => {
       this.swalProvider.showInfo('La sesión ha expirado', 'error');
-      this.loading.dismiss();
+      this.hideLoader();
       this.logout();
     });
   }
@@ -76,14 +76,14 @@ export class UserProvider {
       this.authenticateInDotNet(email, password).then(token => {
         this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
           observer.next();
-        }).catch(e =>{
+        }).catch(e => {
           this.swalProvider.showInfo('Usuario o Contraseña incorrecto, verifique e intente nuevamente', 'error');
-          this.loading.dismiss();
+          this.hideLoader();
         });
       }).catch(e => {
         this.storage.remove('token');
         this.swalProvider.showInfo('Usuario o Contraseña incorrecto, verifique e intente nuevamente', 'error');
-        this.loading.dismiss();
+        this.hideLoader();
       });
     });
   }
@@ -122,10 +122,13 @@ export class UserProvider {
 
   removeFirstLogin() {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      firstLogin:false,
+      firstLogin: false,
     });
   }
 
+  hideLoader() {
+    if (this.loading) { this.loading.dismiss(); this.loading = null; }
+  }
   // register user
   registerDotNet(name, phone, email, password) {
     const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
@@ -235,7 +238,7 @@ export class UserProvider {
       offerCupons: user.offerCupons,
     });
   }
-  
+
   solveDebt(user: User) {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       morose: false,
@@ -276,8 +279,8 @@ export class UserProvider {
   }
 
   registerCurrentSession() {
-      this.currentUser.currentSession = Date.now();
-      this.updateCurrentSession(this.currentUser);
+    this.currentUser.currentSession = Date.now();
+    this.updateCurrentSession(this.currentUser);
   }
 
   logOutIfNewSession() {
@@ -290,9 +293,9 @@ export class UserProvider {
 
   // login with facebook
   loginWithFacebook() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.FacebookAuthProvider()).then(function () {
+    return this.afAuth.auth.signInWithRedirect(new firebase.auth.FacebookAuthProvider()).then(function() {
       return firebase.auth().getRedirectResult();
-    }).then(function (result) {
+    }).then(function(result) {
       // This gives you a Google Access Token.
       // You can use it to access the Google API.
       var token = result.credential.accessToken;
@@ -330,9 +333,9 @@ export class UserProvider {
 
   // login with google
   loginWithGoogle() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function () {
+    return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function() {
       return firebase.auth().getRedirectResult();
-    }).then(function (result) {
+    }).then(function(result) {
       // This gives you a Google Access Token.
       // You can use it to access the Google API.
       var token = result.credential.accessToken;
@@ -406,6 +409,6 @@ export class UserProvider {
     });
   }
 
- 
- 
+
+
 }

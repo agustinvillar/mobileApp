@@ -36,4 +36,25 @@ page-bookingCreation {
       opacity: inherit;
     }
   }
+
+  .observations-container {
+    margin-top: 0.8rem;
+    padding: 0 1.6rem;
+
+    p {
+      margin: 0;
+      font-family: Poppins;
+      font-size: 1.6rem;
+      font-weight: 400;
+    }
+    .textarea-container {
+      padding: 0.4rem 0;
+      textarea {
+        border: solid 1px color($colors, light-dark) !important;
+        height: 12vh;
+        font-weight: normal;
+      }
+    } 
+  }
 }
+

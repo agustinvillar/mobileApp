@@ -7,15 +7,17 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content>
-  <ion-segment [(ngModel)]="bookingFilter" (ionChange)="filterBookings($event)" color="primary">
-    <ion-segment-button [value]="filters.pasadas">
-      <ion-label>pasadas</ion-label>
-    </ion-segment-button>
-    <ion-segment-button [value]="filters.futuras">
-      <ion-label>futuras</ion-label>
-    </ion-segment-button>
-  </ion-segment>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <div>
+    <ion-segment [(ngModel)]="bookingFilter" (ionChange)="filterBookings($event)" color="primary">
+      <ion-segment-button [value]="filters.pasadas">
+        <ion-label>pasadas</ion-label>
+      </ion-segment-button>
+      <ion-segment-button [value]="filters.futuras">
+        <ion-label>futuras</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
 
   <ion-grid>
     <div class="page-text">
@@ -60,7 +62,7 @@
 
         <ion-item>
           <ion-thumbnail item-start>
-            <img src="{{ booking.store.logoImage? booking.store.logoImage : 'assets/img/ionic.png' }}">
+            <img src="{{ booking.storeThumbnail? booking.storeThumbnail : 'assets/img/ionic.png' }}">
           </ion-thumbnail>   
           <ion-row class="store-title-container">
             <ion-col>
@@ -95,7 +97,7 @@
                 <img src="assets/icon/calendar_icon.svg">
               </ion-col>
               <ion-col>              
-                {{ booking.bookingDate | date: 'dd/MM/y, hh:mm' }} hrs    
+                {{ formatDate(booking.bookingDate) }} hrs    
               </ion-col>
             </ion-row>
             <ion-row>
