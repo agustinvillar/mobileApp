@@ -51,7 +51,9 @@
       <ion-card *ngFor="let order of filteredOrders">
         <ion-card-header *ngIf="orderFilter == filters.takeAway && order.status === orderStatus.Pendiente && !isTable"
           text-center color="white" class="background-primary">
-          retirar pedido a las {{ order.takeAwayHour }}
+          <ion-item>
+            retirar pedido a las {{ order.takeAwayHour }}
+          </ion-item>
         </ion-card-header>
 
         <ion-item>
