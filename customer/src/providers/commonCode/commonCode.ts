@@ -5,6 +5,10 @@ import { DaySchedule } from '../../models/daySchedule';
 
 @Injectable()
 export class CommonCodeProvider {
+  hoursInAday = 24;
+  takeAwayTimes:any;
+  sundayArrayPosition = 0
+  saturdayArrayPosition= 6;
 
 
   constructor() {
@@ -43,29 +47,35 @@ export class CommonCodeProvider {
     let closesFormatted;
     let zeroHourFormatted;
     let dayOpenStatusText;
+    this.takeAwayTimes = {close:""};
     if (day.firstOpen) {
       dayOpenStatusText = day.firstOpen + "h a " + day.firstCloses + "h";
     }
     if (day.open24Hours) {
       dayOpenStatusText = '24 Horas'
+      this.takeAwayTimes = {close:"24:00"};
       return {text:dayOpenStatusText, status:true};
     } else if (day.secondShift) {
       storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
       storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
-      if (day.firstCloses < day.firstOpen && now > storeOpen) {
+      if ((this.checkIfIneedToAddOneDay(nowFormat,day.secondOpen, day.secondCloses)) && now > storeOpen) {
         storeCloses.add(1, 'day');
       }
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
       closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
       dayOpenStatusText = day.firstOpen + "h a " + day.firstCloses + "h y de " + day.secondOpen + "h a " + day.secondCloses + "h";
+      this.takeAwayTimes = {close:day.firstCloses, sOpen:day.secondOpen, sClose: day.secondCloses};
       if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
+        this.takeAwayTimes = {close:day.secondCloses};
         return {text:dayOpenStatusText, status:true};
       }
+    }else{
+      this.takeAwayTimes = {close:day.firstCloses};
     }
     storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
     zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
-    if (day.firstCloses < day.firstOpen && now > storeOpen) {
+    if (this.checkIfIneedToAddOneDay(nowFormat,day.firstOpen, day.firstCloses) && now > storeOpen) {
       storeCloses.add(1, 'day');
     }
     openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -78,15 +88,51 @@ export class CommonCodeProvider {
     return {text:dayOpenStatusText, status:false};
   }
 
+  checkTaTime(time, store:Store, orderHour){
+    let todayFormatted = moment(time).format('YYYY-MM-DD');
+    let todayNum = moment().day();
+    let day = store.daysSchedule[todayNum];
+   
+    let takeAwayHour = moment(todayFormatted+" "+orderHour, "YYYY-MM-DD HH:mm");
+    let result = this.checkIfDateIsWithinStoreTime(day, time);
+   
+    let storeCloseWithCloseMargin = this.substractIfMargin(todayFormatted, this.takeAwayTimes.close, store.takeAwayBeforeClose);
+    let nowPlusLimit = store.takeAwayMargin?moment(time).add(store.takeAwayMargin,'minutes'):moment().add(30,'minutes');
+    
+    let message = "El horario debe estar entre las "+nowPlusLimit.format('HH:mm')+ " y las "+storeCloseWithCloseMargin.format('HH:mm');
+    if(this.takeAwayTimes.sOpen){
+      let secondCWithMargin = this.substractIfMargin(todayFormatted, this.takeAwayTimes.sClose, store.takeAwayBeforeClose);
+      if(storeCloseWithCloseMargin<nowPlusLimit){
+        nowPlusLimit =store.takeAwayMargin?moment(todayFormatted+" "+this.takeAwayTimes.sOpen).add(store.takeAwayMargin,'minutes'):moment().add(30,'minutes');
+        this.substractIfMargin(todayFormatted, this.takeAwayTimes.sClose, store.takeAwayBeforeClose);
+        storeCloseWithCloseMargin = secondCWithMargin;
+        message = "El horario debe estar entre las "+nowPlusLimit.format('HH:mm')+ " y las "+storeCloseWithCloseMargin.format('HH:mm');
+      }else{
+        let secondOplusLimit =store.takeAwayMargin?moment(todayFormatted+" "+this.takeAwayTimes.sOpen).add(store.takeAwayMargin,'minutes'):moment().add(30,'minutes');
+        message += " o entre las "+secondOplusLimit.format('HH:mm')+" y las "+secondCWithMargin.format('HH:mm');
+      }
+    }else if(storeCloseWithCloseMargin<nowPlusLimit){
+      return {result:false, message:"El restaurante no permite realizar take away a esta hora."};
+    }
+    let show = moment(storeCloseWithCloseMargin.format('YYYY-MM-DD HH:mm'));
+    let show2 = moment(nowPlusLimit.format('YYYY-MM-DD HH:mm'));
+    return {result: moment(storeCloseWithCloseMargin.format('YYYY-MM-DD HH:mm')) >=takeAwayHour && takeAwayHour>=moment(nowPlusLimit.format('YYYY-MM-DD HH:mm')), message:message};
+  }
+
+
+  substractIfMargin(today, date, margin){
+  return margin? moment(today +" "+(moment(today+" "+date, "YYYY-MM-DD HH:mm").subtract(margin,'minutes')).format('HH:mm'), "YYYY-MM-DD HH:mm" ):moment(today+" "+date, "YYYY-MM-DD HH:mm");
+  }
+
   checkIfDateIsValid(store, date) {
     let i = date.day();
     if(!store.availability){
       return {text:'Cerrado hoy', status:false};
     }
-    if (!store.daysSchedule || !store.daysSchedule[i - 1]) {
+    if (!store.daysSchedule || !store.daysSchedule[i]) {
       return {text:'Sin horarios', status:false};
     }
-    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i - 1], date);
+    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i], date);
   }
 
   storeHasActiveItems(store: Store) {
@@ -104,14 +150,23 @@ export class CommonCodeProvider {
     }
     return array1;
   }
-  getDayOfWeek(num){
-    if(num==0){
-      return 6;
+
+  getTomorrow(num){
+    if(num==this.saturdayArrayPosition){
+      return this.sundayArrayPosition;
     }
-    if(num==7){
-      return 0;
+    return num+1;
+  }
+
+  getYesterday(num){
+    if(num==this.sundayArrayPosition){
+      return this.saturdayArrayPosition;
     }
     return num-1;
   }
+
+  checkIfIneedToAddOneDay(now, firstDate, secondDate){
+    return secondDate < firstDate || moment(now + " " + firstDate, 'YYYY-MM-DD HH:mm').add(1, 'day').diff( moment(now + " " + secondDate, 'YYYY-MM-DD HH:mm'), 'hours') > this.hoursInAday;
+   }
 
 }

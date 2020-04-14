@@ -4,9 +4,9 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
-    <div *ngIf="!this.isBooking">
+    <div *ngIf="!this.isBooking" margin-bottom>
       <ion-row>
         <ion-col><h3>1. programar hora de retirada</h3></ion-col>
       </ion-row>
@@ -19,6 +19,7 @@
             cancelText = "cancelar" 
             [(ngModel)]="orderHour"
             (ionChange)="checkTime()" 
+            [hourValues]="hourValues"
             placeholder="retirar pedido a las 13:30hs" 
             required
             text-center
@@ -31,25 +32,27 @@
       </ion-row>
     </div>
 
-    <ion-row>
-      <ion-col>
-        <h3 *ngIf="this.isBooking">tus medios de pago</h3>
-        <h3 *ngIf="!this.isBooking">2. tus medios de pago</h3>
-      </ion-col>
-    </ion-row>
-    <ion-row radio-group [(ngModel)]="payMethod">
-      <ion-col>
-        <ion-item no-lines>
-          <ion-label>tarjeta</ion-label>
-          <ion-radio value="TARJETA" item-right></ion-radio>
-        </ion-item>
-      </ion-col>
-    </ion-row>
-    <ion-row padding-left margin-bottom>
-      <ion-col><span (click)="addCard()" class="link">agregar tarjeta</span></ion-col>
-    </ion-row>
+    <div class="payment-method-container">
+      <ion-row>
+        <ion-col>
+          <h3 *ngIf="this.isBooking">tus medios de pago</h3>
+          <h3 *ngIf="!this.isBooking">2. tus medios de pago</h3>
+        </ion-col>
+      </ion-row>
+      <ion-row radio-group [(ngModel)]="payMethod">
+        <ion-col>
+          <ion-item no-lines>
+            <ion-label>tarjeta</ion-label>
+            <ion-radio value="TARJETA" item-right></ion-radio>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+      <ion-row padding-left margin-bottom>
+        <ion-col><span (click)="addCard()" class="link">agregar tarjeta</span></ion-col>
+      </ion-row>
+    </div>
 
-    <ion-row class="coupon-button-container" text-right>
+    <ion-row class="coupon-button-container" text-right margin-bottom>
       <ion-col>
         <button ion-button outline (click)="setPromotionalCode()" class="button-with-icon">
           <ion-row>
@@ -75,8 +78,8 @@
     <ion-row (click)="showDetail()">
       <ion-col><h3>detalle de tu orden</h3></ion-col>
       <ion-col class="unset-grow" align-self-center>
-        <ion-icon *ngIf="!hideDetail" name="ios-arrow-down"></ion-icon>
-        <ion-icon *ngIf="hideDetail" name="ios-arrow-up"></ion-icon>
+        <ion-icon *ngIf="hideDetail" name="ios-arrow-down"></ion-icon>
+        <ion-icon *ngIf="!hideDetail" name="ios-arrow-up"></ion-icon>
       </ion-col>
     </ion-row>
 

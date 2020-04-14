@@ -4,20 +4,22 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">CERRADO</ion-badge>
     <ion-badge *ngIf="isOpen && !store.hasAvailability" class="info-badge" color="danger">
       SIN DISPONIBILIDAD
     </ion-badge>
     
-    <ion-row>
-      <ion-col class="store-name">{{ store.name}}</ion-col>
-      <ion-col class="icon-col" *ngIf="store.rating > 0">
-        <span>{{ store.rating | number:'1.1-1' }}</span>
-        <ion-icon name="star" color="primary"></ion-icon>
-      </ion-col>
-    </ion-row>
+    <div>
+      <ion-row>
+        <ion-col class="store-name">{{ store.name}}</ion-col>
+        <ion-col class="icon-col" *ngIf="store.rating > 0">
+          <span>{{ store.rating | number:'1.1-1' }}</span>
+          <img src="assets/icon/star_icon.svg"/>
+        </ion-col>
+      </ion-row>
+    </div>
 
     <div class="store-info">
       <ion-row>
@@ -70,10 +72,17 @@
             (ionChange)="recalculateAvailableBookings()">
           </ion-multi-picker>
         </ion-item>
-        <ion-item>
-            <ion-label class="text-1xPrimary">Observaciones</ion-label>
-            <ion-textarea style="background-color: white; font-size: 17px;" type="text" [(ngModel)] = "bookingObservations"></ion-textarea>
-          </ion-item>
+
+        <div class="observations-container">
+          <ion-row>
+            <ion-col><p>Observaciones</p></ion-col>
+          </ion-row>
+          <ion-row text-center margin-bottom>
+            <ion-col class="textarea-container">
+              <ion-textarea [(ngModel)]= "bookingObservations"></ion-textarea>
+            </ion-col>
+          </ion-row>  
+        </div>
       </ion-list>
     </div>  
   </ion-grid>

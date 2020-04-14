@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController, Platform, Loading, LoadingController, ModalController } from 'ionic-angular';
+import { NavController, NavParams, MenuController, Platform, ModalController } from 'ionic-angular';
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { TableOpening } from "../../models/tableOpening";
@@ -23,13 +23,13 @@ import { ExtrasModalPage } from '../extrasModal/extrasModal';
 import { SwalProvider } from '../../providers/swal/swal';
 import * as Enums from '../../providers/enums';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 @Component({
   selector: 'page-cart',
   templateUrl: 'cart.html'
 })
 export class CartPage {
-  // cart data
   cart: Cart;
   currentTableOpening : TableOpening;
   takeAwayOpening: TakeAwayOpening;
@@ -44,12 +44,11 @@ export class CartPage {
   extrasSeleccionados?:Array<Extra>;
   user: User;
   userSubscription: Subscription;
-  loader: Loading;
   orderSwal: any;
 
   constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
     public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public itemProvider: ItemProvider,
-    public logProvider: LogProvider, public loadingCtrl: LoadingController, public generalProvider: GeneralProvider,
+    public logProvider: LogProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider, 
     public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController, 
     private swalProvider: SwalProvider,public srIntegrationProvider: SRIntegrationProvider
@@ -128,9 +127,8 @@ export class CartPage {
   selectExtras() {
     const extrasModal = this.modalCtrl.create(
       ExtrasModalPage, 
-      {
-        extras: this.extrasAvailable
-      }
+      { extras: this.extrasAvailable },
+      { cssClass: "modal-auto-height" }
     );
     extrasModal.present();
 
@@ -155,10 +153,7 @@ export class CartPage {
   }
 
   confirmTableOrder() {
-    this.loader = this.loadingCtrl.create({
-      content: 'creando el pedido...',
-    });
-    this.loader.present();
+    this.loadingProvider.present('Creando el pedido...');
     let totalToPay = 0;
 
     this.currentTableOpening.extras = new Array<Extra>();
@@ -219,7 +214,7 @@ export class CartPage {
               this.orderProvider.addOrderFamily(items,address, this.currentTableOpening.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, this.cart.stores[0].id,storeName, this.currentTableOpening.extras);
               this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay,itemMessage, this.guestComment);
               this.storeProvider.updateTableNotification(this.store, address).then(() => {
-                this.loader.dismiss();
+                this.hideLoader();
                 this.swalProvider.showInfo(
                   "<p>Tu pedido ha sido creado y está a la espera de confirmación del restaurante.</p>" +
                   "<p>Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. Te enviaremos notificaciones cuando se actualice el estado.</p>" +
@@ -245,7 +240,7 @@ export class CartPage {
               this.logProvider.addError(error);
               this.logProvider.logErrors(error);
               this.logProvider.sendErrorViaEmail(error);
-              this.loader.dismiss();
+              this.hideLoader();
             }
           });
         });
@@ -261,15 +256,12 @@ export class CartPage {
       this.logProvider.addError(error)
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
-      this.loader.dismiss();
+      this.hideLoader();
     }
   }
 
   confirmTA() {    
-    this.loader = this.loadingCtrl.create({
-      content: 'creando pedido...',
-    });
-    this.loader.present();
+    this.loadingProvider.present('Creando el pedido...');
 
     this.generalProvider.getServerTime().then(() => {
       let takeAwayOpening = new TakeAwayOpening();
@@ -303,7 +295,7 @@ export class CartPage {
           guestComment : this.guestComment
         });
       }      
-      this.loader.dismiss();
+      this.hideLoader();
     });
   }
 
@@ -355,5 +347,8 @@ export class CartPage {
 
   ionViewWillLeave(){
     this.userSubscription.unsubscribe();
+  }
+  hideLoader() {
+    this.loadingProvider.dismiss();
   }
 }

@@ -1,30 +1,11 @@
-// http://ionicframework.com/docs/v2/theming/
-
-// App Shared Imports
-// --------------------------------------------------
-// These are the imports which make up the design of this app.
-// By default each design mode includes these shared imports.
-// App Shared Sass variables belong in app.variables.scss.
-
-// import pages css
-
-// end import pages css
-
-// global styles
-// .mapCanvas{
-// 	height:100px;
-// }
-
-.gray-bg {
-  background-color: color($colors, background-color);
+html,
+body {
+  min-height: 100%;
 }
 
-.light-bg {
-  background-color: color($colors, background-color);
-}
-
-.common-bg {
-  background: color($colors, bgColor);
+::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
 }
 
 .pull-left {
@@ -39,24 +20,8 @@
   float: right;
 }
 
-.rlt {
-  position: relative;
-}
-
-.clear {
-  clear: both;
-}
-
-.uppercase {
-  text-transform: uppercase;
-}
-
 .iconHeart {
     font-size: 2.2em;
-}
-
-.text-sm {
-  font-size: 1.2em;
 }
 
 // list style
@@ -80,6 +45,18 @@
 .list-md[no-margin],
 .list-wp[no-margin] {
   margin: 0;
+}
+
+
+.list-ios,
+.list-md,
+.list-wp {
+  .item-block:first-child {
+    border-top: none;
+  }
+  .item-block:last-child {
+    border-bottom: none;
+  }
 }
 
 .list-ios[margin],
@@ -114,14 +91,6 @@ ion-slides[pager] {
   background: #FDFBFD;
 }
 
-::-webkit-scrollbar,
-*::-webkit-scrollbar {
-  display: none;
-}
-.roundedButton{
-  border-radius: 12px !important;
-}
-
 //********* NEW UI **********//
 html {
   font-size: 10px; // base font size
@@ -133,8 +102,16 @@ ion-navbar {
   padding: 1.2vw 1.2vw 1.2vw 0 !important; 
 
   .bar-button {
-    margin: 0 1.85vw 0 0; 
     padding: 0 0.6vw 0 0; 
+  }
+  .bar-button-md {
+    margin: 0 1.85vw 0 0; 
+  }
+  .bar-button-ios {
+    margin: 0 3vw; 
+    ion-icon {
+      font-size: 2.6rem;
+    }
   }
 }
 .header-modal {
@@ -142,7 +119,7 @@ ion-navbar {
     .bar-buttons {
       .bar-button {
         margin-left: 1.4rem;
-        font-size: 1.6rem;
+        font-size: 2rem;
       }
     }
   }
@@ -161,6 +138,7 @@ ion-title {
   width: 100%;
   height: 100%;
   text-align: center;
+  padding: 0 !important;
 }
 
 .main-content {
@@ -222,7 +200,7 @@ ion-grid {
   background-color: transparent;
 }
 .toolbar-title {
-  font-size: 1.6rem;
+  font-size: 1.8rem;
   font-weight: 600;
 }
 .back-button {
@@ -347,6 +325,82 @@ ion-datetime {
   color:grey;
 }
 
+.radio-md {
+  .radio-icon {
+    border-color: color($colors, black);
+    height: 2.4rem; 
+    width: 2.4rem;
+  }    
+  .radio-checked {
+    border-color: color($colors, primary);
+  }
+  .radio-inner {
+    width: 1.2rem;
+    height: 1.2rem;
+    top: 4px;
+    left: 4px;
+  }
+} 
+.radio-ios {
+  .radio-icon {
+    border: solid 2px color($colors, black);
+    border-radius: 50%;
+    height: 2.4rem; 
+    width: 2.4rem;
+  }    
+  .radio-checked {
+    border-color: color($colors, primary);
+    .radio-inner {
+      border-radius: 50%;
+      width: 1.2rem;
+      height: 1.2rem;
+      top: 4px;
+      left: 4px;
+      transform: scale3d(1, 1, 1);
+      border-width: unset;
+      border-top-width: unset;
+      border-left-width: unset;
+      background-color: color($colors, primary);
+    }
+  }
+} 
+.checkbox-md {
+  .checkbox-icon {
+    border-color: color($colors, black);
+    background-color: inherit;
+    height: 2.4rem; 
+    width: 2.4rem;
+  }
+  .checkbox-checked {
+    border-color: color($colors, primary);
+    .checkbox-inner {
+      height: 1.5rem;
+      width: 0.6rem;
+      left: 0.7rem;
+    }
+  }
+}
+.checkbox-ios {
+  .checkbox-icon {
+    border-width: 2px;
+    border-radius: 10%;
+    border-color: color($colors, black);
+    background-color: inherit;
+  }
+  .checkbox-checked {
+    border-color: color($colors, primary);
+    .checkbox-inner {
+      height: 14px;
+      width: 6px;
+      top: 0px;
+      left: 6px;
+      border-width: 2px;
+      border-top-width: 0;
+      border-left-width: 0;
+    }
+  }
+}
+
 .info-badge {
   border-radius: 3.6rem;
   margin-bottom: 1rem;
@@ -414,12 +468,14 @@ ion-menu {
   }  
   @media (min-height: 670px) {
     .add-margin-bottom {
-      margin-bottom: 7vh;
+      margin-bottom: 6vh;
     }
     .label {
-      font-size: 2rem !important;
-      .large-text {
-        font-size: 2.4rem !important;
+      font-size: 1.8rem !important;
+    }
+    .large-text {
+      .label {
+        font-size: 2.2rem !important;
       }
     }
   }
@@ -455,11 +511,28 @@ ion-menu {
           text-align: center;
           font-family: Isidora;
           font-weight: 600;
-          color: color($colors, white) !important;
+          color: color($colors, white) !important;          
         }
         img {
           width: auto;
         }
+      }
+    }
+
+    .corner-icon-container {
+      position: absolute;
+      width: 14%;
+      top: 0;
+      left: 86%;
+      padding: 1rem 0;
+      background-color: color($colors, primary);
+      border-radius: 0px 6px;
+
+      img {
+        margin: auto;
+        width: unset;
+        max-width: unset;
+        height: 1.6rem;
       }
     }
 
@@ -479,7 +552,7 @@ ion-menu {
       }
     }
   }
-
+  
   ion-item {
     border-radius: 12px;
     background-color: color($colors, secondary);
@@ -507,11 +580,26 @@ ion-menu {
         
         ion-col {
           padding-left: 0;
+          white-space: normal;
         }
         .store-rating-container { 
           flex-grow: unset;
+          white-space: nowrap;
           font-weight: 600;
-          font-size: 1.4rem;
+          font-size: 1.4rem;          
+          img {
+            display: inline;
+            width: unset;
+            max-width: unset;
+          }
+          ion-chip {
+            background-color: color($colors, primary) !important;          
+            ion-label {
+              margin: 0;
+              padding: 0 0.8rem;
+              color: color($colors, white) !important;
+            }
+          }
         }
       }
       .store-description {
@@ -527,6 +615,8 @@ ion-menu {
         }
         .img-col {
           flex-grow: unset;
+          padding-top: 0.4rem;
+          min-width: 1.8rem;
           img {
             width: auto;
             max-width: unset;
@@ -551,27 +641,48 @@ ion-menu {
   }
 }
 
+.item-md {
+  .toggle-md {
+    padding-right: 0;
+  }
+}
+.item-ios {
+  .icon-box-size {
+    margin-right: 0;
+  }
+  ion-thumbnail {
+    img {
+      width: 8rem !important;
+      height: 8rem !important;
+    }
+  }
+  .toggle-ios {
+    padding-right: 0;
+  }
+}
+
 ion-segment {
   flex-grow: unset;
-  margin-bottom: 2vh;
   
   .segment-button {
-    height: 3.5rem;
-    border-bottom-style: none !important;
-
+    height: 100%;
+    border-style: none !important;    
+    background-color: color($colors, white) !important;
+    
     ion-label {
       margin-top: 0 !important;
       text-transform: lowercase;
-      // line-height: 1.8rem;
       font-family: Poppins;
       font-size: 1.6rem !important;
       font-weight: 600;
       color: color($colors, black);
+      background-color: color($colors, white);
     }
   }
   .segment-activated {
-    border-bottom-style: solid !important;
-    ion-label {
+    border-bottom: solid 2px color($colors, primary) !important;    
+    ion-label {      
+      margin: 0;
       color: color($colors, primary);
     }
   }
@@ -657,6 +768,56 @@ ion-segment {
     margin: 0 !important;
     padding: 0;
     background: none;      
+    border-radius: unset;
+  }
+}
+
+.modal-auto-height {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: $z-index-overlay;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  contain: strict;
+
+  ion-backdrop {
+    visibility: visible;
+  }
+  .modal-wrapper {
+    &,
+    .ion-page,
+    .ion-page .header-modal,
+    .ion-page .content,
+    .ion-page .content .scroll-content {
+      contain: content;
+      position: relative;
+      top: auto;
+      left: auto;
+      padding:1px;
+      background: color($colors, white);
+    }
+
+    z-index: $z-index-overlay-wrapper;
+    display: flex;
+    overflow: hidden;
+    flex-direction: column;
+    min-width: $alert-min-width;
+    max-height: $alert-max-height;
+    max-width: $alert-md-max-width;
+    box-shadow: 0px 0px 20px rgba(80, 80, 80, 0.15);
+    border-radius: 12px;
+    height: auto;
+
+    ion-grid {
+      padding-top: 0 !important;
+    }
   }
 }
 
@@ -675,7 +836,7 @@ ion-segment {
       margin-bottom: 1rem;
     }
     .swal-header-narrow {
-      padding: 0 30%;
+      padding: 0 21vw;
       margin-bottom: 2rem;
     }
     .main-content {
@@ -747,6 +908,47 @@ ion-segment {
   }
 }
 
+.swal2-container {
+  .swal-auto-width{
+    width: auto;
+    padding: 2rem;
+  }
+  .swal-bottom {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 60%;
+    overflow-y: scroll;
+    border-radius: 12px 12px 0 0 !important;
+    padding: 0 0 1vh 0;
+
+    .swal2-close {
+      position: fixed;
+      top: 40%;
+      z-index: 99;
+    }
+    .main-content-wide {
+      width: 100%;
+      padding: 0 5%;
+      text-align: start;
+      ion-row {
+        margin: 0;
+        display: flex;
+        width: 100%;
+
+        .main-title {
+          flex: 1;
+          padding: 0;
+          font-size: 2.6rem;
+        }
+      }
+      .margin-bottom {
+        margin-bottom: 1rem;
+      }
+    }
+  }
+}
+
 .alert-wrapper {
   border-radius: 12px !important;
   padding: 1rem 0 0 0.8rem;
@@ -781,9 +983,6 @@ ion-segment {
 }
 .text-light {
   color: color($colors, light-dark);
-}
-.text-large {
-  font-size: 1.6rem;
 }
 .text-small {
   font-size: 1.2rem !important;
@@ -825,9 +1024,261 @@ ion-segment {
     padding-top: 0 !important;
   }  
 }
-.alert-ios .alert-radio-label{ white-space: normal !important;}
-.alert-md .alert-radio-label{white-space: normal !important;}
-.alert-wp .alert-radio-label{ white-space: normal !important;}
-.alert-ios .alert-checkbox-label{ white-space: normal !important;}
-.alert-md .alert-checkbox-label{white-space: normal !important;}
-.alert-wp .alert-checkbox-label{ white-space: normal !important;}
+
+.menu-content-reveal {
+  box-shadow: none !important;
+}
+
+
+// SPLASH SCREEN & LOADER 
+.logo-animation-loader {
+  .loading-wrapper {  
+    height: 100%;
+    width: 100%;
+    background: transparent !important;
+    box-shadow: none;  
+  }
+  
+  .loading-content {
+    height: 100%;
+    width: 100%;
+  }
+
+  .viewport {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  
+  .viewport {
+    position: relative;
+  }
+  
+  .holder {
+    display: block;
+    width: 50%;
+    max-width: 266px;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    -webkit-transform: translate(-50%, -50%);
+    -ms-transform: translate(-50%, -50%);
+    -o-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%);
+  }
+  
+  .holder:before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 0;
+    padding-bottom: 100%;
+  }
+  
+  .logo,
+  .logo-scale,
+  .letter,
+  .tools,
+  .tools-holder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  
+  .logo-scale {
+    -webkit-transition: -webkit-transform 250ms cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 250ms ease-out 100ms;
+    -o-transition: -o-transform 250ms cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 250ms ease-out 100ms;
+    transition: transform 250ms cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 250ms ease-out 100ms;
+    opacity: 1;
+    -webkit-transform: scale(1);
+    -ms-transform: scale(1);
+    -o-transform: scale(1);
+    transform: scale(1);
+  }
+  
+  .logo {
+    background-color: color($colors, primary);
+    border-radius: 50%;
+  }
+  
+  .letter,
+  .tools {
+    background: no-repeat center/contain;
+  }
+  
+  .letter {
+    background-image: url('../assets/img/letter.svg');
+  }
+  
+  .tools {
+    background-image: url('../assets/img/tools.svg');
+  }
+  
+  .animated {
+    visibility: hidden;
+  }
+  
+  .letter,
+  .tools-holder {
+    opacity: 0;
+    -webkit-transition: opacity 400ms 100ms;
+    -o-transition: opacity 400ms 100ms;
+    transition: opacity 400ms 100ms;
+  }
+  
+  .tools-holder {
+    opacity: 1;
+    -webkit-transition-delay: 300ms;
+    -o-transition-delay: 300ms;
+    transition-delay: 300ms;
+  }
+  
+  .animate .animated {
+    visibility: visible;
+  }
+  
+  .animate .logo {
+    -webkit-animation: bounceIn 750ms;
+    -o-animation: bounceIn 750ms;
+    animation: bounceIn 750ms;
+  }
+  
+  .animate .letter {
+    opacity: 1;
+    -webkit-animation: turn 1200ms 2400ms;
+    -o-animation: turn 1200ms 2400ms;
+    animation: turn 1200ms 2400ms;
+  }
+  
+  .animate .tools-holder {
+    -webkit-animation: bounceIn 750ms 50ms;
+    -o-animation: bounceIn 750ms 50ms;
+    animation: bounceIn 750ms 50ms;
+  }
+  
+  .animate .tools {
+    opacity: 1;
+    -webkit-animation: rotate 1600ms ease-in-out infinite;
+    -o-animation: rotate 1600ms ease-in-out infinite;
+    animation: rotate 1600ms ease-in-out infinite;
+  }
+  
+  .scale-out .logo-scale {
+    opacity: 0;
+    -webkit-transform: scale(10);
+    -ms-transform: scale(10);
+    -o-transform: scale(10);
+    transform: scale(10);
+  }
+  
+  .scale-out .letter,
+  .scale-out .tools-holder {
+    opacity: 0;
+    -webkit-transition-delay: 0;
+    -o-transition-delay: 0;
+    transition-delay: 0;
+    -webkit-transition-duration: 250ms;
+    -o-transition-duration: 250ms;
+    transition-duration: 250ms;
+  }
+  
+  @keyframes bounceIn {
+    0%,
+    20%,
+    40%,
+    60%,
+    80%,
+    100% {
+      transition-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+    }
+    0% {
+      opacity: 0;
+      -webkit-transform: scale3d(0.3, 0.3, 0.3);
+      -ms-transform: scale3d(0.3, 0.3, 0.3);
+      -o-transform: scale3d(0.3, 0.3, 0.3);
+      transform: scale3d(0.3, 0.3, 0.3);
+    }
+    20% {
+      -webkit-transform: scale3d(1.1, 1.1, 1.1);
+      -ms-transform: scale3d(1.1, 1.1, 1.1);
+      -o-transform: scale3d(1.1, 1.1, 1.1);
+      transform: scale3d(1.1, 1.1, 1.1);
+    }
+    40% {
+      -webkit-transform: scale3d(0.9, 0.9, 0.9);
+      -ms-transform: scale3d(0.9, 0.9, 0.9);
+      -o-transform: scale3d(0.9, 0.9, 0.9);
+      transform: scale3d(0.9, 0.9, 0.9);
+    }
+    60% {
+      opacity: 1;
+      -webkit-transform: scale3d(1.03, 1.03, 1.03);
+      -ms-transform: scale3d(1.03, 1.03, 1.03);
+      -o-transform: scale3d(1.03, 1.03, 1.03);
+      transform: scale3d(1.03, 1.03, 1.03);
+    }
+    80% {
+      -webkit-transform: scale3d(0.97, 0.97, 0.97);
+      -ms-transform: scale3d(0.97, 0.97, 0.97);
+      -o-transform: scale3d(0.97, 0.97, 0.97);
+      transform: scale3d(0.97, 0.97, 0.97);
+    }
+    100% {
+      opacity: 1;
+      -webkit-transform: scale3d(1, 1, 1);
+      -ms-transform: scale3d(1, 1, 1);
+      -o-transform: scale3d(1, 1, 1);
+      transform: scale3d(1, 1, 1);
+    }
+  }
+  
+  @keyframes turn {
+    0% {
+      -webkit-transform: rotate(0deg);
+      -ms-transform: rotate(0deg);
+      -o-transform: rotate(0deg);
+      transform: rotate(0deg);
+    }
+    10% {
+      -webkit-transition-timing-function: cubic-bezier(0.55, 0.06, 0.68, 0.19);
+      -moz-transition-timing-function: cubic-bezier(0.55, 0.06, 0.68, 0.19);
+      transition-timing-function: cubic-bezier(0.55, 0.06, 0.68, 0.19);
+      -webkit-transform: rotate(18deg);
+      -ms-transform: rotate(18deg);
+      -o-transform: rotate(18deg);
+      transform: rotate(18deg);
+    }
+    35% {
+      -webkit-transform: rotate(20deg);
+      -ms-transform: rotate(20deg);
+      -o-transform: rotate(20deg);
+      transform: rotate(20deg);
+    }
+    100% {
+      -webkit-transform: rotate(-360deg);
+      -ms-transform: rotate(-360deg);
+      -o-transform: rotate(-360deg);
+      transform: rotate(-360deg);
+    }
+  }
+  
+  @keyframes rotate {
+    0% {
+      -webkit-transform: rotate(0deg);
+      -ms-transform: rotate(0deg);
+      -o-transform: rotate(0deg);
+      transform: rotate(0deg);
+    }
+    100% {
+      -webkit-transform: rotate(360deg);
+      -ms-transform: rotate(360deg);
+      -o-transform: rotate(360deg);
+      transform: rotate(360deg);
+    }
+  }
+}
+  

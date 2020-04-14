@@ -10,7 +10,7 @@
   </ion-navbar>
 </ion-header>
   
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <div class="credit-card-box">
     <div [ngClass]="isFlipped ? 'flipped' : 'flip'">
       <div class="front" (click)="changeSide()">

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, Loading, LoadingController, MenuController, Events, Platform } from 'ionic-angular';
+import { NavController, MenuController, Events, Platform, ModalController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
@@ -16,10 +16,12 @@ import { Store } from '../../models/store';
 import { BookingDebt } from '../../models/bookingDebt';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { AdministratebookPage } from '../administratebook/administratebook';
 import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
+import { BOOKING_DEBT_AMOUNT } from './../../providers/constants';
+import { ModalCancelledPage } from '../modalCancelled/modalCancelled'
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -35,17 +37,19 @@ export class SelectBookingPage {
   bookingDisabled: boolean;
   user: any;
   tablesOpened: Array<TableOpening>;
-  loader: Loading;
   readonly filters = {
     futuras: 'futuras',
     pasadas: 'pasadas'
   };
   bookingFilter: string = this.filters.futuras;
+  hourLengthInMinutes = 60;
 
-  constructor(public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform,
+  constructor(
+    public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform, private generalProvider: GeneralProvider,
     public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
-    public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public settingsProvider: SettingsProvider, private swalProvider: SwalProvider) {
+    public menuCtrl: MenuController, public tableProvider: TableProvider, public settingsProvider: SettingsProvider, 
+    private swalProvider: SwalProvider, public modalCtrl: ModalController, public loadingProvider: LoadingProvider
+  ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
         this.navCtrl.pop();
@@ -64,7 +68,7 @@ export class SelectBookingPage {
     this.user = userProvider.getCurrentUser();
     // get list bookings from firebase
     // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
-    let bookingsPromise = this.getBookings();    
+    let bookingsPromise = this.getBookings();
     setTimeout(function() {
     }, 2000);
   }
@@ -87,7 +91,7 @@ export class SelectBookingPage {
           let momentDate = moment(booking.bookingDate, 'YYYY-MM-DD HH:mm');
           if (this.bookingFilter == this.filters.pasadas)
             return now.diff(momentDate) > 0;
-          else 
+          else
             return now.diff(momentDate) < 0;
         });
 
@@ -105,12 +109,12 @@ export class SelectBookingPage {
       this.userProvider.getCurrent().take(1).subscribe(customer => {
         this.bookings = bookings;
         let prevDebt;
-        if(customer.bookingDebt){
+        if (customer.bookingDebt) {
           prevDebt = customer.bookingDebt.length;
         }
         this.filterDeteledBookings();
         this.filterBookings();
-       
+
         for (let i = 0; i < this.bookings.length; i++) {
           let distanceCalulated = this.distance(this.user.lat, this.user.long, this.bookings[i].store.lat, this.bookings[i].store.long);
           this.bookings[i].store.distanceFromUser = Number(this.financial(distanceCalulated));
@@ -119,9 +123,12 @@ export class SelectBookingPage {
           let bookDateSubstracted = moment(this.bookings[i].bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
           let bookDateAdded = moment(this.bookings[i].bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");
           if (this.bookings[i].bookingState == Enums.bookingStatus.Aceptada && (now.isAfter(bookDateAdded))) {
-            this.storeProvider.cancelBookingTransaction(bookDate, this.bookings[i].guestQuantity, this.bookings[i].store.id);
-            this.addDebt(this.bookings[i], customer);
-            this.bookingsProvider.caduceBooking(this.bookings[i].id);
+            this.storeProvider.getStoreAsync(this.bookings[i].store.id).then(st => {
+              let store: any = st;
+              this.storeProvider.cancelBookingTransaction(bookDate, this.bookings[i].guestQuantity, store);
+              this.addDebt(this.bookings[i], customer);
+              this.bookingsProvider.caduceBooking(this.bookings[i].id);
+            });
           }
           if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
             this.bookings[i].bookingDisabled = true;
@@ -139,9 +146,9 @@ export class SelectBookingPage {
   }
 
   addDebt(book: Bookings, customer) {
-    let penaltyFee = 150;
+    let penaltyFee = BOOKING_DEBT_AMOUNT;
     if (book.guestQuantity > 2) {
-      penaltyFee += (150 * book.guestQuantity - 2);
+      penaltyFee += (BOOKING_DEBT_AMOUNT * book.guestQuantity - 2);
     }
     let bookingDebt = new BookingDebt();
     bookingDebt.debt = penaltyFee;
@@ -157,21 +164,22 @@ export class SelectBookingPage {
   }
 
   filterDeteledBookings() {
-    this.loader = this.loadingCtrl.create({
-      content: 'Cargando reservas...',
-    });
-    this.loader.present();
+    this.loadingProvider.present('Cargando reservas...');
     if (this.bookings != null) {
       this.bookings = this.bookings.filter((book) => {
         return book.bookingState != Enums.bookingStatus.Eliminada;
       });
     }
-    this.loader.dismiss();
+    this.hideLoader();
+  }
+
+  hideLoader() {
+    this.loadingProvider.dismiss();
   }
 
   confirmBookingOrStay(store, booking) {
     this.swalProvider.showManageBooking();
-    
+
     let btn = document.getElementById("btnBookingConfirm");
     btn.addEventListener("click", () => {
       Swal.close();
@@ -187,12 +195,9 @@ export class SelectBookingPage {
       Swal.close();
     });
   }
-  
+
   openTable(store, book) {
-    this.loader = this.loadingCtrl.create({
-      content: 'Abriendo mesa...',
-    });
-    this.loader.present();
+    this.loadingProvider.present('Abriendo mesa...');
     this.generalProvider.getServerTime().then(time => {
       this.generalProvider.getServerIncremental().then(incremental => {
         let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -212,7 +217,7 @@ export class SelectBookingPage {
         tableOpening.totalToPay = 0;
         this.generalProvider.getServerTime().then(time => {
           this.generalProvider.getServerIncremental().then(incremental => {
-            this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental, null ,null).then(suc => {
+            this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental, null, null).then(suc => {
             }, () => {
               this.swalProvider.showInfo('No se ha podido abrir la mesa', 'error');
             })
@@ -237,7 +242,7 @@ export class SelectBookingPage {
       subs.unsubscribe();
       if (res.isEditing || !res.inProduction || res.isBlocked) {
         this.swalProvider.showInfo(
-          'El restaurante está en mantenimiento, intente nuevamente en unos minutos', 
+          'El restaurante está en mantenimiento, intente nuevamente en unos minutos',
           'error'
         );
       } else {
@@ -247,11 +252,10 @@ export class SelectBookingPage {
           this.generalProvider.getServerTime().then(time => {
             let date = moment(booking.bookingDate);
             let now = moment(time, 'YYYY-MM-DD HH:mm');
-            let diff = date.diff(now, 'minutes', true);
-            let potentialDebt = 150;
-                      
+            let dateDifference = date.diff(now, 'minutes', true);
+            let potentialDebt = BOOKING_DEBT_AMOUNT;
             let debt;
-            if (diff < 60) {
+            if (dateDifference < this.hourLengthInMinutes) {
               debt = potentialDebt;
             }
             this.swalProvider.showCancelBooking(debt);
@@ -262,11 +266,21 @@ export class SelectBookingPage {
             });
             let btn2 = document.getElementById("btnBookingConfirm");
             btn2.addEventListener("click", () => {
-              this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, booking.store.id).then(() => {
-                booking.bookingState = Enums.bookingStatus.Cancelada;
-                this.bookingsProvider.update(booking);
+              this.storeProvider.getStoreAsync(booking.store.id).then(st => {
+                let store: any = st;
+                this.loadingProvider.present('Cancelando reserva...');
+                this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
+                  booking.bookingState = Enums.bookingStatus.Cancelada;
+                  this.hideLoader();
+                  this.bookingsProvider.update(booking).then(() => {                    
+                    const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
+                    modalPhoto.present();
+                  });
+                }, () => {
+                  this.hideLoader();
+                });
+                Swal.close();
               });
-              Swal.close();
             });
           });
         }
@@ -305,5 +319,9 @@ export class SelectBookingPage {
   }
   financial(x) {
     return Number.parseFloat(x).toFixed(2);
+  }
+
+  formatDate(date: string) {
+    return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');
   }
 }

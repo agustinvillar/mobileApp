@@ -4,7 +4,7 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">CERRADO</ion-badge>
     <ion-badge *ngIf="isOpen && store.hasAvailability == false" class="info-badge" color="danger">
@@ -15,7 +15,7 @@
       <ion-col class="store-name">{{ store.name}}</ion-col>
       <ion-col class="icon-col" *ngIf="store.rating > 0">
         <span>{{ store.rating | number:'1.1-1' }}</span>
-        <ion-icon name="star" color="primary"></ion-icon>
+        <img src="assets/icon/star_icon.svg"/>
       </ion-col>
     </ion-row>
 

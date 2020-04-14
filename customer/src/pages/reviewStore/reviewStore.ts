@@ -7,7 +7,6 @@ import { StoreFeedback } from "../../models/storeFeedback";
 import { HomePage } from "../home/home";
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { Geolocation } from '@ionic-native/geolocation';
 import { SwalProvider } from '../../providers/swal/swal';
 
 
@@ -29,13 +28,39 @@ export class ReviewStorePage {
   storeHygiene: number = 1;
   storeScore: number = 1;
   customberObservations: string = "";
-  freeTables: any;
   tableOpening: TableOpening;
+  scores = [
+    {     
+      textM: 'Pésimo',
+      textF: 'Pésima',
+      value: 1
+    },
+    {     
+      textM: 'Malo',
+      textF: 'Mala',
+      value: 2
+    },
+    {     
+      textM: 'Regular',
+      textF: 'Regular',
+      value: 3
+    },
+    {     
+      textM: 'Bueno',
+      textF: 'Buena',
+      value: 4
+    },
+    {     
+      textM: 'Excelente',
+      textF: 'Excelente',
+      value: 5
+    }
+  ];
   
   constructor(
     public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, private generalProvider: GeneralProvider, public platform: Platform,
-    public geolocation: Geolocation, private swalProvider: SwalProvider
+    private swalProvider: SwalProvider
   ) {
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
@@ -43,14 +68,6 @@ export class ReviewStorePage {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
-      this.freeTables = storeProvider.getFreeTables(this.store);
-    });
-    this.geolocation.getCurrentPosition().then((resp) => {
-      let lat = resp.coords.latitude;
-      let long = resp.coords.longitude;
-      let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
-      this.store.distanceFromUser = Number(this.financial(distanceCalulated));
-
     });
   }
 
@@ -58,15 +75,6 @@ export class ReviewStorePage {
     this.storeScore = (this.foodQuality + this.serviceSpeed + this.storeHygiene + this.price) / 4;
   }
 
-  distance(lat1, lon1, lat2, lon2) {
-    let p = 0.017453292519943295;    // Math.PI / 180
-    let c = Math.cos;
-    let a = 0.5 - c((lat2 - lat1) * p) / 2 +
-      c(lat1 * p) * c(lat2 * p) *
-      (1 - c((lon2 - lon1) * p)) / 2;
-
-    return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
-  }
   // shows resto details
   submit() {
     //guardar el puntaje
@@ -88,7 +96,7 @@ export class ReviewStorePage {
     this.store.rating = this.calculateTotalStoreScore();
     this.store.price = this.calculateTotalStorePrice();
     this.storeProvider.update(this.store);
-    this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, false);
+    this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, false, 'swal-auto-width');
     this.nav.push(HomePage);
   }
 

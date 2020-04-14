@@ -1,7 +1,17 @@
-<ion-content>
+<ion-header no-border class="header-modal">
+  <ion-navbar hideBackButton>
+    <ion-title>Extras</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <img src="assets/icon/close_icon.svg"/>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+</ion-header>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <ion-row class="extras-row">
-      <ion-item *ngFor="let extra of extras, let i = index">
+      <ion-item *ngFor="let extra of extras">
         <ion-label class="options-text">
           <ion-row>
             <ion-col>{{ extra.name }}</ion-col>
