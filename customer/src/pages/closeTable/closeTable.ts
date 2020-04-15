@@ -5,6 +5,8 @@ import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
 import { LandingPage } from '../landing/landing';
 import { SwalProvider } from '../../providers/swal/swal';
+import { UserProvider } from '../../providers/user/user';
+import { TableProvider } from '../../providers/table/table';
 
 
 @Component({
@@ -25,7 +27,7 @@ export class CloseTablePage {
 
   constructor(
     public nav: NavController, public navParams: NavParams, public menuCtrl: MenuController, 
-    private swalProvider: SwalProvider
+    private swalProvider: SwalProvider, public userProvider:UserProvider, public tableProvider:TableProvider
   ) {
     this.tableOpening = this.navParams.get('tableOpening');
     this.store = this.navParams.get('store');
@@ -39,11 +41,17 @@ export class CloseTablePage {
   }
 
   feedback(store){
+    this.setClosedTableQuestion();
     this.nav.push(ReviewStorePage, {store: store});
   }
 
   backToStart(){
+    this.setClosedTableQuestion();
     this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, false, 'swal-auto-width');
     this.nav.setRoot(LandingPage);
+  }
+
+  setClosedTableQuestion(){
+    this.userProvider.removeCurrentFamilyFromUser();
   }
 }
