@@ -9,6 +9,7 @@ import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
 import moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { TableProvider } from '../../providers/table/table';
 
 
 @Component({
@@ -33,7 +34,7 @@ export class OrdersPage {
   constructor(
     public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
     public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events,
-    public platform: Platform, private swalProvider: SwalProvider
+    public platform: Platform, private swalProvider: SwalProvider, public tableProvider:TableProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -50,8 +51,8 @@ export class OrdersPage {
       menu.swipeEnable(true);
     });
 
-    let tableOpening: TableOpening = this.navParams.get('tableOpening');
-    if (tableOpening) {
+    let tableOpening: TableOpening = this.tableProvider.getCurrentTableOpening();
+    if (tableOpening && !tableOpening.closed) {
       this.isTable = true;
       this.ordersSub = this.orderProvider.getOrdersForTableById(tableOpening.id).subscribe((orders: Order[]) => {
         this.filteredOrders = orders.sort(function(a, b) {

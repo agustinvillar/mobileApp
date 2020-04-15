@@ -534,6 +534,7 @@ export class TableProvider {
                     this.id = "";
                     this.updateCurrentFamily("");
                     this.setCurrentTableOpeningFamily(null);
+                    this.setCurrentTableOpening(null);
                     tableFamily.activeGuestQuantity--;
                     if (!tableFamily.activityLog) {
                       tableFamily.activityLog = new Array<ActivityLog>();
