@@ -59,6 +59,9 @@ export class OrdersPage {
           if (a.orderDate < b.orderDate) { return -1 }
           return 0;
         });
+        orders.forEach(order => {
+          this.shownDescriptions.push(order.orderNumber);
+        });
       });
     } else {
       this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
