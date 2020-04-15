@@ -734,8 +734,8 @@ ion-segment {
       align-self: center;
     }
     .icon-col {
+      flex-grow: unset;
       text-align: start;
-      flex-grow: 0.1;
       img {
         height: 1.6rem;
         vertical-align: middle;
