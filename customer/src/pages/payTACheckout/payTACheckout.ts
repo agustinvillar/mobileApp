@@ -100,7 +100,6 @@ export class PayTACheckoutPage {
       this.orderHour = this.store.takeAwayMargin ? moment().add(this.store.takeAwayMargin, 'minutes').format('HH:mm') : moment().add(30, 'minutes').format('HH:mm');
       this.generateHourValues(this.orderHour);
     }
-  
   }
 
   calculateTotalToPay() {
@@ -345,7 +344,7 @@ export class PayTACheckoutPage {
     this.hourValues = [];
     let i = moment().day();
     let date = this.store.daysSchedule[i];
-    let closes; 
+    let closes = this.CONSTANT_MIDNIGHT;
     if(date.secondShift && date.secondCloses){
       closes = Number(date.secondCloses.split(":")[0]);
     }else if(!date.open24Hours){
