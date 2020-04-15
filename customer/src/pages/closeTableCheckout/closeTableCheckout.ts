@@ -349,7 +349,7 @@ export class CloseTableCheckoutPage {
       this.tableOpening.discountAmmount = 0;
       this.tableOpening.subTotal = this.totalToPay;
     }
-    this.tableOpening.propina = (this.totalToPay * this.propina) / 100;
+    this.tableOpening.propina = this.propinaCalcuada;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     if (this.store) {
       this.tableOpening.storeLogoImage = this.store.logoImage;
