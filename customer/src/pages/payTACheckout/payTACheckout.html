@@ -89,22 +89,23 @@
     </ion-row>
 
     <div [hidden]="hideDetail" class="details-div">
-      <ion-row>
-        <ion-col><h2>{{ store.name}}</h2></ion-col>
-      </ion-row>
-
-      <ion-row *ngIf="promotionalCode!=undefined" padding-left>
-        <ion-col>Cupón</ion-col>
-        <ion-col>{{promotionalCode.code}}</ion-col>
-        <ion-col class="unset-grow nowrap">-${{discountAmmount}}</ion-col>
-      </ion-row>
+      <div>
+        <ion-row>
+          <ion-col><h2>{{ store.name}}</h2></ion-col>
+        </ion-row>
+      </div>
 
       <div *ngFor="let order of takeAwayOpening.orders">
-        <ion-row *ngFor="let item of order.items" padding-left>
-          <ion-col>{{ item.name}}</ion-col>
-          <ion-col>x{{ item.quantity}}</ion-col>
-          <ion-col class="unset-grow">${{ item.subTotal}}</ion-col>
-        </ion-row>
+        <div *ngFor="let item of order.items" padding-left>
+          <ion-row>
+            <ion-col>{{ item.name}}</ion-col>
+            <ion-col class="align-center">x{{ item.quantity}}</ion-col>
+            <ion-col class="align-end">${{ item.subTotal}}</ion-col>
+          </ion-row>
+          <ion-row *ngIf="item.options && item.options.length > 0" class="text-small" padding-left>
+            <ion-col>{{ joinOptions(item.options) }}</ion-col>              
+          </ion-row>
+        </div>
       </div>
 
       <div *ngIf="takeAwayOpening.extras">
@@ -113,6 +114,14 @@
           <ion-col class="unset-grow" *ngIf="(extra.price>0)">${{ extra.price }}</ion-col>
         </ion-row>
       </div>      
+
+      <div>
+        <ion-row *ngIf="promotionalCode!=undefined" padding-left>
+          <ion-col>Cupón</ion-col>
+          <ion-col class="align-center">{{promotionalCode.code}}</ion-col>
+          <ion-col class="align-end nowrap">-${{discountAmmount}}</ion-col>
+        </ion-row>
+      </div>
     </div>        
     <ion-row text-end>
       <ion-col><h2>total: $ {{totalToPay}}</h2></ion-col>

@@ -52,7 +52,6 @@ export class CloseTableCheckoutPage {
   propina: any;
   propinaCustom: any = '';
   tipoPropina: Enums.tipType = Enums.tipType.PERCENT;
-  extrasTotal: number = 0;
   propinaCalcuada: any;
   totalToPayWithPropina = 0;
   promotionalCode: any;
@@ -102,7 +101,6 @@ export class CloseTableCheckoutPage {
         this.tableOpening.culteryPricePerHead = this.culteryPrice;
       }
       this.propina = 10;
-      this.extrasTotal = 0;
       this.calculateTotalToPay(this.tableOpening);
       this.calculateTip();
       if (this.tableOpening.confirmationCash) {
@@ -259,11 +257,6 @@ export class CloseTableCheckoutPage {
           this.totalToPayWithPropina = this.totalToPay;
         }
       }
-      if (tableo.extras) {
-        for (let extra of tableo.extras) {
-          this.extrasTotal += Number(extra.price);
-        }
-      }
       if (this.moroseDebt) {
         this.totalToPay = this.totalToPay * (1 + (this.moroseDebt.overCharge / 100))
       } else {
@@ -316,7 +309,7 @@ export class CloseTableCheckoutPage {
     } else {
       this.propinaCalcuada = Number(this.propina.toFixed(2));
     }
-    this.totalToPayWithPropina = this.totalToPay + this.propinaCalcuada + this.extrasTotal;
+    this.totalToPayWithPropina = this.totalToPay + this.propinaCalcuada;
   }
 
   setTip(tip: number, tipType: Enums.tipType) {    
@@ -607,6 +600,10 @@ export class CloseTableCheckoutPage {
   }
   swalDebtCleared() {
     this.swalProvider.showInfo('Su deuda ha sido saldada', 'success');
+  }
+
+  joinOptions(options) {
+    return options.map(option => option.name).join(", ");
   }
 
   ionViewWillLeave(){

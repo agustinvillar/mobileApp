@@ -1039,15 +1039,15 @@ ion-segment {
 .unset-grow {
   flex-grow: unset !important;
 }
-.small-grow {
-  flex-grow: 0.1;
-}
 .nowrap {
   white-space: nowrap;
 }
 
 .align-end {
   text-align: end;
+}
+.align-center {
+  text-align: center;
 }
 .flex-stretch {
   flex-grow: 1;

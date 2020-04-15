@@ -61,15 +61,29 @@
       <div padding-left>
         <ion-row>
           <ion-col>Subtotal:</ion-col>
-          <ion-col class="unset-grow">${{ opening.subTotal}}</ion-col>
+          <ion-col class="unset-grow">${{ opening.subTotal }}</ion-col>
         </ion-row>
+
+        <ion-row *ngIf="opening.offerCupon && opening.offerCupon.discountNumber > 0">
+          <ion-col>Descuento '{{ opening.offerCupon.code }}':</ion-col>
+          <ion-col class="unset-grow nowrap">
+            -${{ opening.offerCupon.discountNumber }}
+          </ion-col>
+        </ion-row>
+        <ion-row *ngIf="opening.offerCupon && opening.offerCupon.discountPercent > 0">
+          <ion-col>Descuento '{{ opening.offerCupon.code }}' {{ opening.offerCupon.discountPercent }}%:</ion-col>
+          <ion-col *ngIf="opening.offerCupon.discountPercent > 0" class="unset-grow nowrap">
+            -${{ opening.subTotal * opening.offerCupon.discountPercent / 100 }}
+          </ion-col>
+        </ion-row>
+
         <ion-row *ngIf="opening.propina > 0">
           <ion-col>Servicio:</ion-col>
-          <ion-col class="unset-grow">${{ opening.propina}}</ion-col>
+          <ion-col class="unset-grow">${{ opening.propina }}</ion-col>
         </ion-row>
         <ion-row>
           <ion-col class="align-end">TOTAL:</ion-col>
-          <ion-col class="unset-grow">${{ opening.totalToPay}}</ion-col>
+          <ion-col class="unset-grow">${{ opening.totalToPay }}</ion-col>
         </ion-row>
       </div>
     </div>

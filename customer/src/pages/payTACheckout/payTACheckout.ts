@@ -74,14 +74,10 @@ export class PayTACheckoutPage {
     this.user = userProvider.getCurrentUser();
     this.calculateTotalToPay();
     this.isBooking = this.navParams.get('isBooking');
-    this.bookingRef = this.navParams.get('bookingRef');
-    if (this.takeAwayOpening.extras) {
-      for (let extra of this.takeAwayOpening.extras) {
-        this.totalToPay += Number(extra.price);
-      }
-    } else {
+    this.bookingRef = this.navParams.get('bookingRef');   
+    if (!this.takeAwayOpening.extras) {
       this.takeAwayOpening.extras = [];
-    }
+    } 
     this.payMethod = Enums.PaymentType.TARJETA;
 
     this.paymentProvider.getCards().then(cards => {
@@ -109,6 +105,12 @@ export class PayTACheckoutPage {
       totalToPay = totalToPay + this.takeAwayOpening.orders[i].items[0].subTotal;
     }
     this.totalToPay = totalToPay
+
+    if (this.takeAwayOpening.extras) {
+      for (let extra of this.takeAwayOpening.extras) {
+        this.totalToPay += Number(extra.price);
+      }
+    }
 
     if (this.promotionalCode) {
       if (this.promotionalCode.discountNumber != 0) {
@@ -269,7 +271,7 @@ export class PayTACheckoutPage {
           this.takeAwayOpening.discountAmmount = this.discountAmmount;
 
           this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
-          this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
+          this.takeAwayOpening.totalToPay = this.totalToPay;
           this.takeAwayOpening.offerCupon = this.promotionalCode;
 
         } else {
@@ -369,6 +371,10 @@ export class PayTACheckoutPage {
     for (let i = getHourNum; i <= closes; i++) {
       this.hourValues.push("0" + i);
     }
+  }
+
+  joinOptions(options) {
+    return options.map(option => option.name).join(", ");
   }
 
 }
