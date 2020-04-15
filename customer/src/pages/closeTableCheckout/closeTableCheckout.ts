@@ -82,6 +82,9 @@ export class CloseTableCheckoutPage {
     this.debt = this.moroseDebt || bookDebtArray;
     if (this.moroseDebt) {
       this.tableOpening = this.moroseDebt.tableOp;
+      this.storeProvider.get(this.tableOpening.storeId).take(1).subscribe(sto => {
+       this.store = sto;
+      });
       this.calculateTotalToPay(this.tableOpening);
       this.debtSwal();
     } else if (!this.moroseDebt && bookDebtArray) {
