@@ -363,7 +363,7 @@ export class MyApp {
         if (openedTable != undefined && openedTable != null) {
           let sub = this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
             openedTable = this.tableProvider.getCurrentTableOpening();
-            if (tf.closed || openedTable.closed) {
+            if (tf.closed || openedTable.closed && !openedTable.rateRestoQuestionAsked) {
               let subs = this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe(st => {
                 sub.unsubscribe();
                 subs.unsubscribe();
@@ -371,9 +371,12 @@ export class MyApp {
                 if (this.navCtrl.getActive().name !== 'CloseTablePage')
                   this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
               })
+            }else if(openedTable.rateRestoQuestionAsked){
+              this.nav.setRoot(HomeSelectorPage);
+            }else{
+              this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
             }
           });
-          this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
         } else {
           this.nav.setRoot(HomeSelectorPage);
         }
