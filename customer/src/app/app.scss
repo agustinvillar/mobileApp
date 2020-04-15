@@ -744,6 +744,39 @@ ion-segment {
   }
 }
 
+.coupon-button-container {
+  margin: 0 -6.15vw;
+  ion-col {
+    padding: 0.5rem 0;      
+
+    .button {   
+      width: 90%;     
+      height: 100%;
+      margin: 0.4rem 0;
+      border-radius: 1.2rem 0 0 1.2rem;
+      border-right: none;
+      padding: 0.8rem 2rem;
+      text-align: start;
+      font-family: Poppins;
+
+      .button-inner {
+        flex-direction: column;
+        .promo-text {
+          font-weight: normal;
+          color: color($colors, black);
+          white-space: normal;
+        }
+      }
+    }
+    .delete-button {
+      border-radius: 0;
+      width: max-content;
+      height: 100%;
+      padding: 0.4rem 2rem;
+    }
+  }
+}
+
 .data-form {  
   margin: 0 2rem;
 
@@ -845,6 +878,7 @@ ion-segment {
       align-items: flex-start;
       margin: 0 20%;
       ion-row {
+        width: 100%;
         margin: 1rem 0;
         ion-col {
           vertical-align: middle;
@@ -859,6 +893,21 @@ ion-segment {
     }
     .main-content-wide {
       margin: 0 10%;
+    }
+    .main-content-start {
+      text-align: start;
+      margin: 0;
+      ion-row {
+        display: flex;
+        ion-col {
+          flex: 1;
+          margin-left: 0;
+        }
+        .title-end {
+          font-weight: 600;
+          text-align: end;
+        }
+      }
     }
     .footer {
       width: 75%;

@@ -269,6 +269,21 @@ export class CloseTableCheckoutPage {
       } else {
         this.calculateTip();
       }
+
+      if (this.promotionalCode) {
+        if (this.promotionalCode.discountNumber != 0) {
+          this.discountAmmount = this.promotionalCode.discountNumber;
+          this.totalToPay = this.totalToPay - this.promotionalCode.discountNumber;
+        }
+        if (this.promotionalCode.discountPercent != 0) {
+          this.discountAmmount = ((this.totalToPay * this.promotionalCode.discountPercent) / 100);
+          this.totalToPay = this.totalToPay - this.discountAmmount;
+        }
+        if (this.totalToPay < 0) {
+          this.totalToPay = 0;
+        }
+        this.calculateTip();
+      }
     });
   }
 
@@ -344,7 +359,7 @@ export class CloseTableCheckoutPage {
       this.tableOpening.discountAmmount = this.discountAmmount;
       this.tableOpening.subTotal = this.totalToPay + this.discountAmmount;
       this.tableOpening.offerCupon = this.promotionalCode;
-      this.removePromotionalCode();
+      this.markCodeAsUsed();
     } else {
       this.tableOpening.discountAmmount = 0;
       this.tableOpening.subTotal = this.totalToPay;
@@ -376,45 +391,35 @@ export class CloseTableCheckoutPage {
     toast.present();
   }
 
-  setPromotionalCode() {
+  getPromoCodes() {
     let filterModal = this.modalCtrl.create(OfferPage, { fromCheckout: true });
     filterModal.onDidDismiss(data => {
-      if (data == "quitar") {
-        let falsoCupon = {
-          discountNumber: 0,
-          discountPercent: 0
-        }
-        data = falsoCupon;
-        this.discountAmmount = 0;
-        this.calculateTotalToPay(this.tableOpening)
-      }
-      if (data != null) {
-        this.calculateTotalToPay(this.tableOpening)
-        this.promotionalCode = data;
-        if (this.promotionalCode.discountNumber != 0) {
-          this.discountAmmount = this.promotionalCode.discountNumber;
-          this.totalToPay = this.totalToPay - this.promotionalCode.discountNumber;
-        }
-        if (this.promotionalCode.discountPercent != 0) {
-          this.discountAmmount = ((this.totalToPay * this.promotionalCode.discountPercent) / 100);
-          this.totalToPay = this.totalToPay - this.discountAmmount;
-        }
-        if (this.totalToPay < 0) {
-          this.totalToPay = 0;
-        }
-        this.calculateTip();
-      }
+      this.setPromoCode(data);
     });
     filterModal.present();
   }
 
-  removePromotionalCode() {
+  setPromoCode(coupon) {
+    if (coupon) {
+      this.promotionalCode = coupon;
+      this.calculateTotalToPay(this.tableOpening);            
+    }
+  }
+
+  unsetPromoCode() {
+    this.promotionalCode = null;
+    this.discountAmmount = 0;
+    this.calculateTotalToPay(this.tableOpening);
+  }
+
+  markCodeAsUsed() {
     if (this.promotionalCode != undefined) {
       this.promotionalCode.active = false;
-      let newCuponArray = this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);
+      this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);
       this.userProvider.updateOfferCupons(this.user);
     }
   }
+
   ionViewDidLoad(){
     let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
     selectTable.addEventListener('click', (ev)=>{

@@ -108,7 +108,21 @@ export class PayTACheckoutPage {
     for (let i = 0; i < this.takeAwayOpening.orders.length; i++) {
       totalToPay = totalToPay + this.takeAwayOpening.orders[i].items[0].subTotal;
     }
-    return this.totalToPay = totalToPay;
+    this.totalToPay = totalToPay
+
+    if (this.promotionalCode) {
+      if (this.promotionalCode.discountNumber != 0) {
+        this.discountAmmount = this.promotionalCode.discountNumber;
+        this.totalToPay = this.totalToPay - this.promotionalCode.discountNumber;
+      }
+      if (this.promotionalCode.discountPercent != 0) {
+        this.discountAmmount = ((this.totalToPay * this.promotionalCode.discountPercent) / 100);
+        this.totalToPay = this.totalToPay - this.discountAmmount;
+      }
+      if (this.totalToPay < 0) {
+        this.totalToPay = 0;
+      }
+    }
   }
 
   feedback(store) {
@@ -214,7 +228,7 @@ export class PayTACheckoutPage {
           }
         })
         .then((res) => {
-          this.removePromotionalCode();
+          this.markCodeAsUsed();
           // this.presentPaymentConfirmation();
           this.user.didTakeAway = true;
           this.userProvider.update(this.user)
@@ -285,35 +299,33 @@ export class PayTACheckoutPage {
     // ... do something
   }
 
-  removePromotionalCode() {
-    if (this.promotionalCode != undefined) {
-      this.promotionalCode.active = false;
-      this.userProvider.updateOfferCupons(this.user);
+  getPromoCodes() {
+    let filterModal = this.modalCtrl.create(OfferPage, { fromCheckout: true });
+    filterModal.onDidDismiss(data => {
+      this.setPromoCode(data);
+    });
+    filterModal.present();
+  }
+
+  setPromoCode(coupon) {
+    if (coupon) {
+      this.promotionalCode = coupon;
+      this.calculateTotalToPay();      
     }
   }
 
-  setPromotionalCode() {
-    let filterModal = this.modalCtrl.create(OfferPage, { fromCheckout: true });
-    filterModal.onDidDismiss(data => {
-      if (data != null) {
-        if (this.promotionalCode == undefined) {
-          this.promotionalCode = data;
+  unsetPromoCode() {
+    this.promotionalCode = null;
+    this.discountAmmount = 0;
+    this.calculateTotalToPay();
+  }
 
-          if (this.promotionalCode.discountNumber != 0) {
-            this.discountAmmount = this.promotionalCode.discountNumber;
-            this.totalToPay = this.totalToPay - this.promotionalCode.discountNumber;
-          }
-          if (this.promotionalCode.discountPercent != 0) {
-            this.discountAmmount = ((this.totalToPay * this.promotionalCode.discountPercent) / 100);
-            this.totalToPay = this.totalToPay - this.discountAmmount;
-          }
-          if (this.totalToPay < 0) {
-            this.totalToPay = 0;
-          }
-        }
-      }
-    });
-    filterModal.present();
+  markCodeAsUsed() {
+    if (this.promotionalCode != undefined) {
+      this.promotionalCode.active = false;
+      this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);
+      this.userProvider.updateOfferCupons(this.user);
+    }
   }
 
   addCard() {

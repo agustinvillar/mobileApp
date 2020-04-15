@@ -5,6 +5,7 @@ import { OfferCupon } from "../../models/offerCupon";
 import { UserProvider } from "../../providers/user/user";
 import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
 import { SwalProvider } from '../../providers/swal/swal';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -20,7 +21,8 @@ export class AddCouponPage {
 
   constructor( 
     public userProvider: UserProvider, private swalProvider: SwalProvider, public platform: Platform, 
-    public offerCuponProvider: OfferCuponProvider, public menuCtrl: MenuController, public nav: NavController
+    public offerCuponProvider: OfferCuponProvider, public menuCtrl: MenuController, public nav: NavController,
+    public loadingProvider: LoadingProvider
   ) {
     offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
     platform.registerBackButtonAction(() =>{
@@ -30,11 +32,11 @@ export class AddCouponPage {
     this.userCupons = this.user.offerCupons;
     if(this.userCupons){
       this.userCupons = this.user.offerCupons.filter(e => e.active);
-    }
+    }    
     menuCtrl.enable(false);
   }
 
-  addCupon() {
+  addCupon() {    
     let validCupon = this.offerCupons.find(e => e.code.toUpperCase() === this.code.toUpperCase());
 
     if (validCupon == undefined){
@@ -49,11 +51,14 @@ export class AddCouponPage {
       }
 
       if (sameCupon == undefined){
+        this.loadingProvider.present();
         this.user.offerCupons.push(validCupon);
         this.userCupons = this.user.offerCupons.filter(e => e.active);
-        this.userProvider.updateOfferCupons(this.user);
-        this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000);
-        this.nav.pop();
+        this.userProvider.updateOfferCupons(this.user).then(() => {
+          this.loadingProvider.dismiss();
+          this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000);
+          this.nav.pop();
+        });
       } else{
         this.swalProvider.showInfo('Cupón ya utilizado', 'error');
       }
