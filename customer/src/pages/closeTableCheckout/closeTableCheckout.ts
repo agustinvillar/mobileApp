@@ -52,7 +52,6 @@ export class CloseTableCheckoutPage {
   propina: any;
   propinaCustom: any = '';
   tipoPropina: Enums.tipType = Enums.tipType.PERCENT;
-  extrasTotal: number = 0;
   propinaCalcuada: any;
   totalToPayWithPropina = 0;
   promotionalCode: any;
@@ -102,7 +101,6 @@ export class CloseTableCheckoutPage {
         this.tableOpening.culteryPricePerHead = this.culteryPrice;
       }
       this.propina = 10;
-      this.extrasTotal = 0;
       this.calculateTotalToPay(this.tableOpening);
       this.calculateTip();
       if (this.tableOpening.confirmationCash) {
@@ -259,14 +257,24 @@ export class CloseTableCheckoutPage {
           this.totalToPayWithPropina = this.totalToPay;
         }
       }
-      if (tableo.extras) {
-        for (let extra of tableo.extras) {
-          this.extrasTotal += Number(extra.price);
-        }
-      }
       if (this.moroseDebt) {
         this.totalToPay = this.totalToPay * (1 + (this.moroseDebt.overCharge / 100))
       } else {
+        this.calculateTip();
+      }
+
+      if (this.promotionalCode) {
+        if (this.promotionalCode.discountNumber != 0) {
+          this.discountAmmount = this.promotionalCode.discountNumber;
+          this.totalToPay = this.totalToPay - this.promotionalCode.discountNumber;
+        }
+        if (this.promotionalCode.discountPercent != 0) {
+          this.discountAmmount = ((this.totalToPay * this.promotionalCode.discountPercent) / 100);
+          this.totalToPay = this.totalToPay - this.discountAmmount;
+        }
+        if (this.totalToPay < 0) {
+          this.totalToPay = 0;
+        }
         this.calculateTip();
       }
     });
@@ -301,7 +309,7 @@ export class CloseTableCheckoutPage {
     } else {
       this.propinaCalcuada = Number(this.propina.toFixed(2));
     }
-    this.totalToPayWithPropina = this.totalToPay + this.propinaCalcuada + this.extrasTotal;
+    this.totalToPayWithPropina = this.totalToPay + this.propinaCalcuada;
   }
 
   setTip(tip: number, tipType: Enums.tipType) {    
@@ -344,12 +352,12 @@ export class CloseTableCheckoutPage {
       this.tableOpening.discountAmmount = this.discountAmmount;
       this.tableOpening.subTotal = this.totalToPay + this.discountAmmount;
       this.tableOpening.offerCupon = this.promotionalCode;
-      this.removePromotionalCode();
+      this.markCodeAsUsed();
     } else {
       this.tableOpening.discountAmmount = 0;
       this.tableOpening.subTotal = this.totalToPay;
     }
-    this.tableOpening.propina = (this.totalToPay * this.propina) / 100;
+    this.tableOpening.propina = this.propinaCalcuada;
     this.tableOpening.totalToPay = this.totalToPayWithPropina;
     if (this.store) {
       this.tableOpening.storeLogoImage = this.store.logoImage;
@@ -376,45 +384,35 @@ export class CloseTableCheckoutPage {
     toast.present();
   }
 
-  setPromotionalCode() {
+  getPromoCodes() {
     let filterModal = this.modalCtrl.create(OfferPage, { fromCheckout: true });
     filterModal.onDidDismiss(data => {
-      if (data == "quitar") {
-        let falsoCupon = {
-          discountNumber: 0,
-          discountPercent: 0
-        }
-        data = falsoCupon;
-        this.discountAmmount = 0;
-        this.calculateTotalToPay(this.tableOpening)
-      }
-      if (data != null) {
-        this.calculateTotalToPay(this.tableOpening)
-        this.promotionalCode = data;
-        if (this.promotionalCode.discountNumber != 0) {
-          this.discountAmmount = this.promotionalCode.discountNumber;
-          this.totalToPay = this.totalToPay - this.promotionalCode.discountNumber;
-        }
-        if (this.promotionalCode.discountPercent != 0) {
-          this.discountAmmount = ((this.totalToPay * this.promotionalCode.discountPercent) / 100);
-          this.totalToPay = this.totalToPay - this.discountAmmount;
-        }
-        if (this.totalToPay < 0) {
-          this.totalToPay = 0;
-        }
-        this.calculateTip();
-      }
+      this.setPromoCode(data);
     });
     filterModal.present();
   }
 
-  removePromotionalCode() {
+  setPromoCode(coupon) {
+    if (coupon) {
+      this.promotionalCode = coupon;
+      this.calculateTotalToPay(this.tableOpening);            
+    }
+  }
+
+  unsetPromoCode() {
+    this.promotionalCode = null;
+    this.discountAmmount = 0;
+    this.calculateTotalToPay(this.tableOpening);
+  }
+
+  markCodeAsUsed() {
     if (this.promotionalCode != undefined) {
       this.promotionalCode.active = false;
-      let newCuponArray = this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);
+      this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);
       this.userProvider.updateOfferCupons(this.user);
     }
   }
+
   ionViewDidLoad(){
     let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
     selectTable.addEventListener('click', (ev)=>{
@@ -592,7 +590,7 @@ export class CloseTableCheckoutPage {
     this.swalProvider.showInfo('No se ha podido realizar el pago', 'error');
   }
   swalPaymentApproved() {
-    this.swalProvider.showInfo('¡Tu pago ha sido confirmado!', 'success', 900, false, false);
+    this.swalProvider.showInfo('¡Tu pago ha sido confirmado!', 'success', 2000, false, false);
   }
   swalAddCard() {
     this.swalProvider.showInfo('Para continuar con el pago debe agregar una tarjeta', 'error');
@@ -602,6 +600,10 @@ export class CloseTableCheckoutPage {
   }
   swalDebtCleared() {
     this.swalProvider.showInfo('Su deuda ha sido saldada', 'success');
+  }
+
+  joinOptions(options) {
+    return options.map(option => option.name).join(", ");
   }
 
   ionViewWillLeave(){

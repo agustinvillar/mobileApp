@@ -6,11 +6,6 @@
       </button>
     </ion-buttons>
     <ion-title>cupones</ion-title>
-    <ion-buttons *ngIf="fromCheckout" end>
-      <button ion-button (click)="removeCoupon()">
-        <ion-icon name="trash"></ion-icon>
-      </button>
-    </ion-buttons>
   </ion-navbar>
 </ion-header>
 
@@ -29,20 +24,24 @@
 
     <ion-list *ngIf="userCupons && userCupons.length > 0" class="cards-container flex-stretch">
       <ion-card *ngFor="let cupon of userCupons">
-        <ion-item (click)="selectCupon(cupon)">
-          <ion-row class="item-title">
-            <ion-col *ngIf="cupon.discountNumber != 0">
-              <span class="coupon-title">$ {{ cupon.discountNumber }} - {{ cupon.description }}</span>
+        <ion-item>
+          <ion-row>
+            <ion-col (click)="selectCupon(cupon)">
+              <ion-row class="item-title">
+                <ion-col *ngIf="cupon.discountNumber != 0">
+                  <span>$ {{ cupon.discountNumber }} - {{ cupon.description }}</span>
+                </ion-col>
+                <ion-col *ngIf="cupon.discountPercent != 0">
+                  <span>{{ cupon.discountPercent }} % - {{ cupon.description }}</span>
+                </ion-col>
+              </ion-row>
+              <ion-row>
+                <ion-col class="text-small">Vence {{ cupon.validUntil }}</ion-col>            
+              </ion-row>
             </ion-col>
-            <ion-col *ngIf="cupon.discountPercent != 0">
-              <span class="coupon-title">{{ cupon.discountPercent }} % - {{ cupon.description }}</span>
-            </ion-col>
-            <ion-col class="align-end small-grow" no-padding>
+            <ion-col class="img-col" no-padding>
               <img src="assets/icon/info_primary_icon.svg" (click)="cuponInfo(cupon)">  
             </ion-col>
-          </ion-row>
-          <ion-row>
-            <ion-col class="text-small">Vence {{ cupon.validUntil }}</ion-col>            
           </ion-row>
         </ion-item>
       </ion-card>

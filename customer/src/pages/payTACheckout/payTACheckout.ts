@@ -74,14 +74,10 @@ export class PayTACheckoutPage {
     this.user = userProvider.getCurrentUser();
     this.calculateTotalToPay();
     this.isBooking = this.navParams.get('isBooking');
-    this.bookingRef = this.navParams.get('bookingRef');
-    if (this.takeAwayOpening.extras) {
-      for (let extra of this.takeAwayOpening.extras) {
-        this.totalToPay += Number(extra.price);
-      }
-    } else {
+    this.bookingRef = this.navParams.get('bookingRef');   
+    if (!this.takeAwayOpening.extras) {
       this.takeAwayOpening.extras = [];
-    }
+    } 
     this.payMethod = Enums.PaymentType.TARJETA;
 
     this.paymentProvider.getCards().then(cards => {
@@ -107,7 +103,27 @@ export class PayTACheckoutPage {
     for (let i = 0; i < this.takeAwayOpening.orders.length; i++) {
       totalToPay = totalToPay + this.takeAwayOpening.orders[i].items[0].subTotal;
     }
-    return this.totalToPay = totalToPay;
+    this.totalToPay = totalToPay
+
+    if (this.takeAwayOpening.extras) {
+      for (let extra of this.takeAwayOpening.extras) {
+        this.totalToPay += Number(extra.price);
+      }
+    }
+
+    if (this.promotionalCode) {
+      if (this.promotionalCode.discountNumber != 0) {
+        this.discountAmmount = this.promotionalCode.discountNumber;
+        this.totalToPay = this.totalToPay - this.promotionalCode.discountNumber;
+      }
+      if (this.promotionalCode.discountPercent != 0) {
+        this.discountAmmount = ((this.totalToPay * this.promotionalCode.discountPercent) / 100);
+        this.totalToPay = this.totalToPay - this.discountAmmount;
+      }
+      if (this.totalToPay < 0) {
+        this.totalToPay = 0;
+      }
+    }
   }
 
   feedback(store) {
@@ -213,7 +229,7 @@ export class PayTACheckoutPage {
           }
         })
         .then((res) => {
-          this.removePromotionalCode();
+          this.markCodeAsUsed();
           // this.presentPaymentConfirmation();
           this.user.didTakeAway = true;
           this.userProvider.update(this.user)
@@ -221,7 +237,7 @@ export class PayTACheckoutPage {
           //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
           this.loadingProvider.dismiss();
           this.backToStart();
-          this.swalProvider.showInfo('Tu pago ha sido confirmado', 'success', 900);
+          this.swalProvider.showInfo('Tu pago ha sido confirmado', 'success', 2000, false, false);
         });
     }).catch(e => {
       const error: ErrorLog = {
@@ -254,7 +270,7 @@ export class PayTACheckoutPage {
           this.takeAwayOpening.discountAmmount = this.discountAmmount;
 
           this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
-          this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
+          this.takeAwayOpening.totalToPay = this.totalToPay;
           this.takeAwayOpening.offerCupon = this.promotionalCode;
 
         } else {
@@ -284,35 +300,33 @@ export class PayTACheckoutPage {
     // ... do something
   }
 
-  removePromotionalCode() {
-    if (this.promotionalCode != undefined) {
-      this.promotionalCode.active = false;
-      this.userProvider.updateOfferCupons(this.user);
+  getPromoCodes() {
+    let filterModal = this.modalCtrl.create(OfferPage, { fromCheckout: true });
+    filterModal.onDidDismiss(data => {
+      this.setPromoCode(data);
+    });
+    filterModal.present();
+  }
+
+  setPromoCode(coupon) {
+    if (coupon) {
+      this.promotionalCode = coupon;
+      this.calculateTotalToPay();      
     }
   }
 
-  setPromotionalCode() {
-    let filterModal = this.modalCtrl.create(OfferPage, { fromCheckout: true });
-    filterModal.onDidDismiss(data => {
-      if (data != null) {
-        if (this.promotionalCode == undefined) {
-          this.promotionalCode = data;
+  unsetPromoCode() {
+    this.promotionalCode = null;
+    this.discountAmmount = 0;
+    this.calculateTotalToPay();
+  }
 
-          if (this.promotionalCode.discountNumber != 0) {
-            this.discountAmmount = this.promotionalCode.discountNumber;
-            this.totalToPay = this.totalToPay - this.promotionalCode.discountNumber;
-          }
-          if (this.promotionalCode.discountPercent != 0) {
-            this.discountAmmount = ((this.totalToPay * this.promotionalCode.discountPercent) / 100);
-            this.totalToPay = this.totalToPay - this.discountAmmount;
-          }
-          if (this.totalToPay < 0) {
-            this.totalToPay = 0;
-          }
-        }
-      }
-    });
-    filterModal.present();
+  markCodeAsUsed() {
+    if (this.promotionalCode != undefined) {
+      this.promotionalCode.active = false;
+      this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);
+      this.userProvider.updateOfferCupons(this.user);
+    }
   }
 
   addCard() {
@@ -356,6 +370,10 @@ export class PayTACheckoutPage {
     for (let i = getHourNum; i <= closes; i++) {
       this.hourValues.push("0" + i);
     }
+  }
+
+  joinOptions(options) {
+    return options.map(option => option.name).join(", ");
   }
 
 }

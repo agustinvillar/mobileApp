@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import Swal from 'sweetalert2'
 import { Store } from '../../models/store';
+import { OfferCupon } from '../../models/offerCupon';
 
 @Injectable()
 export class SwalProvider {
@@ -131,6 +132,17 @@ export class SwalProvider {
     );
   }
 
+  showCouponDescription(cupon: OfferCupon) {    
+    this.show(
+      this.getCouponDescriptionHtml(cupon),
+      { 
+        showConfirmButton: true,
+        confirmButtonText: 'volver',
+        allowOutsideClick: true
+      }
+    );
+  }
+
   getInfoHtml(content: string, type: string) {
     let img = this.getTypeImg(type);
 
@@ -142,6 +154,35 @@ export class SwalProvider {
       "<ion-col>" + content + "</ion-col>"+
     "</ion-row>"+       
     "</div>";
+  }
+
+  getCouponDescriptionHtml(cupon: OfferCupon) {    
+    let discount = cupon.discountNumber > 0 ? '$' + cupon.discountNumber : cupon.discountPercent + '%';
+    let img = this.getTypeImg('info');
+
+    return "<div class='swal-container'>"+   
+      "<ion-row class='swal-img'>"+
+        "<ion-col><img src='assets/img/" + img + "'></ion-col>"+
+      "</ion-row>"+       
+      "<div class='main-content main-content-start'>"+
+        "<ion-row>" +
+          "<ion-col class='title-end'>Código: </ion-col>" +
+          "<ion-col>" + cupon.code + "</ion-col>" +
+        "</ion-row>" +
+        "<ion-row>" +
+          "<ion-col class='title-end'>Descripción: </ion-col>" +
+          "<ion-col>" + cupon.description + "</ion-col>" +
+        "</ion-row>" +
+        "<ion-row>" +
+          "<ion-col class='title-end'>Descuento: </ion-col>" +
+          "<ion-col>" + discount + "</ion-col>" +
+        "</ion-row>" +
+        "<ion-row>" +
+          "<ion-col class='title-end'>Vence: </ion-col>" +
+          "<ion-col>" + cupon.validUntil + "</ion-col>" +
+        "</ion-row>" +
+      "</div>"+
+    "</div>";      
   }
 
   getStoreInfoHtml(store: Store, openText: string) {    
