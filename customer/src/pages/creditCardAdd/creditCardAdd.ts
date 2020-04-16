@@ -8,6 +8,7 @@ import { TableOpening } from "../../models/tableOpening";
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { HomePage } from '../home/home';
+import { BrMaskModel } from 'brmasker-ionic-3';
 declare var Mercadopago: any;
 
 
@@ -39,11 +40,13 @@ export class CreditCardAddPage {
   year: number;
   docType: any;
   docNumber: string;
+  brmasker: BrMaskModel;
 
   constructor(public nav: NavController, public navParasm: NavParams,
     public formBuilder: FormBuilder, public alertCtrl: AlertController, public http: HttpClient,
-    public loadingCtrl: LoadingController) {
-
+    public loadingCtrl: LoadingController, mask: BrMaskModel) {
+    
+    this.brmasker = mask;
     this.tableOpening = this.navParasm.get('tableOpening');
     this.store = this.navParasm.get('store');
 
