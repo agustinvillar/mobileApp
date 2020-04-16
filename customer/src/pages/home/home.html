@@ -27,6 +27,7 @@
           (click)="filterByButton(filter.id)"
           class="category-button" 
           [ngClass]="selectedFilters[filter.id] ? 'background-primary' : ''"
+          tappable
         >
           <div class="category-image">
             <img [src]="filter.img" [alt]="filter.title">
@@ -35,7 +36,7 @@
         </div>
       </ion-col>
       <ion-col>
-        <div class="category-button" (click)="showCategoriesFilters()">
+        <div class="category-button" (click)="showCategoriesFilters()" tappable>
           <div class="category-image-options">
             <img src="assets/icon/more_icon.svg" alt="más opciones">   
           </div>
@@ -53,7 +54,7 @@
             </ion-icon> 
           </ion-item>
         </ion-col>
-        <ion-col (click)="showFilters()">
+        <ion-col (click)="showFilters()" tappable>
           <ion-item>           
             filtros
           </ion-item>
@@ -61,7 +62,7 @@
         <ion-col>
           <ion-item>
             <ion-chip *ngIf="filterCount>0" color="primary-light">
-              <ion-icon name="close" (click)=deleteAllFilters() color="primary-light"></ion-icon>
+              <ion-icon name="close" (click)=deleteAllFilters() color="primary-light" tappable></ion-icon>
               <ion-label> Filtros: {{filterCount}}</ion-label>
             </ion-chip>      
           </ion-item>
@@ -93,7 +94,7 @@
     <!-- STORES LIST -->
     <ion-list *ngIf="!noStoresInList" no-lines class="cards-container">
       <div *ngFor="let store of storesInList">
-        <ion-card (click)="seeDetails(store)">
+        <ion-card (tap)="seeDetails(store)" tappable>
           <ion-item>
             <ion-thumbnail item-start>
               <ion-row>

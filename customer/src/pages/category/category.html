@@ -17,7 +17,7 @@
 <ion-content class=" common-bg rlt">
   <div class="card white-bg"  margin-top >
   <ion-list >
-  <ion-item class="item item-text-wrap" *ngFor="let item of items" (click)="viewItem(item)">
+  <ion-item class="item item-text-wrap" *ngFor="let item of items" (tap)="viewItem(item)" tappable>
     <div>
       <div class="pull-left">
         <h3 style ="font-size: 1.1em;">{{ item.name }}</h3>

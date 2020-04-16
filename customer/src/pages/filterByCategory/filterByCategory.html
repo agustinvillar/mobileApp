@@ -20,6 +20,7 @@
           (click)="toogleFilter(category.id)"
           class="category-button" 
           [ngClass]="isAdded(category.id) ? 'background-primary' : ''"
+          tappable
         >
           <div class="category-image">
             <img [src]="category.photo" [alt]="category.name">

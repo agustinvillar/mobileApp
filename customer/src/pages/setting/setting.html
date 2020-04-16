@@ -15,7 +15,7 @@
     <div>
       <ion-row text-center class="profile-img-row">
         <ion-col>
-          <img class="profile-picture" src="{{ user?.photoUrl }}" (click)="chooseFileUserPhoto()">
+          <img class="profile-picture" src="{{ user?.photoUrl }}" (click)="chooseFileUserPhoto()" tappable>
           <form ngNoForm>
             <input id="avatar" name="file" type="file" (change)="uploadUserPhoto()" hidden>
           </form>
@@ -94,7 +94,7 @@
               <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
             </ion-label>
             <ion-icon 
-              name="trash" color="primary" item-end
+              name="trash" color="primary" item-end tappable
               (click)="deleteCard(card.Id, card.FirstSixDigits, card.LastFourDigits)">
             </ion-icon>
           </ion-item>
@@ -104,7 +104,7 @@
           <ion-row *ngIf="!this.cards || this.cards.length == 0">
             <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
           </ion-row>
-          <ion-row (click)="addCard()">
+          <ion-row (tap)="addCard()" tappable>
             <ion-col class="link">agregar tarjeta</ion-col>
             <ion-col class="unset-grow"><img src="assets/icon/add_icon.svg"></ion-col>
           </ion-row>
@@ -116,7 +116,7 @@
           <ion-col class="data-title">Tus recibos</ion-col>
         </ion-row>
         <div class="content-margin">
-          <ion-row (click)="seeMyReceipts()">
+          <ion-row (tap)="seeMyReceipts()" tappable>
             <ion-col class="link">ver recibos</ion-col>
             <ion-col class="unset-grow"><img src="assets/icon/ticket_icon.svg"></ion-col>
           </ion-row>
