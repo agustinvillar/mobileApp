@@ -55,7 +55,6 @@ export class CategoriesPage {
     this.storeIdForDemo = 1;
     menuCtrl.enable(false);
 
-    this.apiStoreProvider.getItemListFromStore(this.storeIdForDemo);
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
       if (view.component.name == "CategoriesPage") {

@@ -36,14 +36,13 @@ export class SRIntegrationProvider {
    addTableOpening(store: Store, tableOpening: TableOpening, time) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-    return this.apiStoreProvider.sendTableOpeningSR(store, tableOpening, createdAt).then((x) => {
+    return this.apiStoreProvider.sendTableOpeningSR(store, tableOpening, createdAt).then(() => {
       return this.afs.collection<ExternalTableOpening>('externalTableOpening').add({
           storeId: store.softId,
           tableNumber: tableOpening.tableNumber,
           guestQuantity: tableOpening.tableNumber,
           tableOpeningId: tableOpening.id,
           swIntegratorName: store.softName,
-          responseCode: x.status,
           closed: false,
           createdAt: createdAt
       });
