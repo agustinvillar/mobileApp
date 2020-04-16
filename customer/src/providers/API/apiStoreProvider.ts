@@ -1,3 +1,4 @@
+import { GeneralProvider } from './general/general';
 import { API_URL } from './../constants';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -9,21 +10,33 @@ import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
 export class ApiStoreProvider {
 
 
-  constructor(private http: HttpClient) {
+  constructor(private http: HttpClient, private generalProvider: GeneralProvider) {
 
   }
 
   sendTableOpeningSR(store: Store, tableOpening: TableOpening, time) {
-    const url = API_URL + 'api/SoftRest/SendTable';
-    const body = { storeId: Number(store.softId), tableNumber: tableOpening.tableNumber, guestQuantity: tableOpening.tableNumber }
-    const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
-    return this.http.post<any>(url, body, options).toPromise();
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/SoftRest/SendTable';
+      const body = { storeId: Number(store.softId), tableNumber: tableOpening.tableNumber, guestQuantity: tableOpening.tableNumber }
+      const options = {
+        headers: new HttpHeaders()
+          .append('Content-Type', 'application/json')
+          .append('Authorization', token)
+      };
+      return this.http.post<any>(url, body, options).toPromise();
+    });
   }
 
   sendOrderToStoreSR(store: Store, tableNumber: Number, orders: Array<ItemSoftRestaurant>) {
-    const url = API_URL + 'api/SoftRest/SendOrder';
-    const body = { storeId: Number(store.softId), tableNumber: tableNumber, orders: orders };
-    const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') }
-    return this.http.post<any>(url, body, options).toPromise();
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/SoftRest/SendOrder';
+      const body = { storeId: Number(store.softId), tableNumber: tableNumber, orders: orders };
+      const options = {
+        headers: new HttpHeaders()
+          .append('Content-Type', 'application/json')
+          .append('Authorization', token)
+      };
+      return this.http.post<any>(url, body, options).toPromise();
+    });
   }
 }
