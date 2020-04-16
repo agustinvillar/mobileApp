@@ -185,35 +185,36 @@ export class SwalProvider {
     "</div>";      
   }
 
-  getStoreInfoHtml(store: Store, openText: string) {    
+  getStoreInfoHtml(store: Store, openText: string) {  
+    let logoImg = store.logoImage ? store.logoImage : 'assets/img/ionic.png';      
     return "<div class='swal-container'>"+   
-      "<div>" +   
-        "<ion-row class='swal-header'>"+
-          "<ion-col><img src='" + store.photo + "'></ion-col>"+
-        "</ion-row>"+    
-      "</div>" +   
       "<div class='main-content main-content-wide'>"+
-        "<ion-row class='margin-bottom'>" +
-          "<ion-col class='main-title'>" + store.name + "</ion-col>" +
-          this.getStoreRatingHtml(store) +       
-        "</ion-row>" +
-        "<ion-row>" +
-          this.getIconHtml("map_description_icon") +        
-          "<ion-col>" + store.address + ", " + store.city + "</ion-col>" +
-        "</ion-row>" +
-        "<ion-row>" +
-          this.getIconHtml("gps_description_icon") + 
+        "<ion-row class='margin-top'>" +
+          "<ion-col class='logo-container'><img src='" + logoImg + "'></ion-col>"+
           "<ion-col>" + 
-            this.getStoreDistanceText(store) + 
+            "<ion-row class='margin-bottom'>" +              
+              "<ion-col class='main-title'>" + store.name + "</ion-col>" +
+              this.getStoreRatingHtml(store) +       
+            "</ion-row>" +
+            "<ion-row>" +
+              this.getIconHtml("map_description_icon") +        
+              "<ion-col>" + store.address + ", " + store.city + "</ion-col>" +
+            "</ion-row>" +
+            "<ion-row>" +
+              this.getIconHtml("gps_description_icon") + 
+              "<ion-col>" + 
+                this.getStoreDistanceText(store) + 
+              "</ion-col>" +
+            "</ion-row>" +
+            "<ion-row>" +
+              this.getIconHtml("clock_icon") +        
+              "<ion-col>" + openText + "</ion-col>" +
+            "</ion-row>" +
+            "<ion-row>" +
+              this.getIconHtml("cutlery_icon") +        
+              "<ion-col>" + store.speciality + "</ion-col>" +
+            "</ion-row>" +
           "</ion-col>" +
-        "</ion-row>" +
-        "<ion-row>" +
-          this.getIconHtml("clock_icon") +        
-          "<ion-col>" + openText + "</ion-col>" +
-        "</ion-row>" +
-        "<ion-row>" +
-          this.getIconHtml("cutlery_icon") +        
-          "<ion-col>" + store.speciality + "</ion-col>" +
         "</ion-row>" +
       "</div>"+
     "</div>";
