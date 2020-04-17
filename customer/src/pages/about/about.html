@@ -15,7 +15,7 @@
         <ion-row class="slide-header">
           <ion-col><h1>{{ store.name}}</h1></ion-col>
           <ion-col class="unset-grow">
-            <img (click)="openPhotosModal()" src="assets/icon/open_img_icon.svg" tappable>
+            <img (tap)="openPhotosModal()" src="assets/icon/open_img_icon.svg" tappable>
           </ion-col>
         </ion-row>
         <ion-row class="slide-main">
@@ -74,7 +74,7 @@
       <div *ngIf="infoFilter == filters.info" class="info-container">
         <ion-row *ngFor="let promotions of store.promotions">
           <ion-col *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo">
-            <ion-chip (click)="showPromotionModal(promotions)" tappable>
+            <ion-chip (tap)="showPromotionModal(promotions)" tappable>
               <ion-icon name="flame" color="primary-light"></ion-icon>
               <ion-label>{{ promotions.title }}</ion-label>
             </ion-chip>

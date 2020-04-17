@@ -244,6 +244,10 @@ p {
   border-radius: 35px;
   box-shadow: none;
 }
+.button-outline-ios.activated {
+  background-color: color($colors, white);
+  color: color($colors, primary);
+}
 .button-icon {
   margin-right: 2.5vw; /* 8px (325x593) */
 }
@@ -659,6 +663,18 @@ ion-menu {
   .toggle-ios {
     padding-right: 0;
   }
+}
+.item-ios.activated {
+  background-color: color($colors, primary);
+}
+.item-ios-secondary.activated {
+  background-color: color($colors, secondary);
+}
+.item-md.activated {
+  background-color: color($colors, primary);
+}
+.item-md-secondary.activated {
+  background-color: color($colors, secondary);
 }
 
 ion-segment {
