@@ -24,6 +24,19 @@ page-setting,
       font-weight: 600;
     }
 
+    .link-lg {
+      font-family: Poppins;
+    }
+    .content-margin-right {
+      margin-right: 2rem;
+      ion-row {
+        ion-col {
+          align-self: center;
+          padding-right: 0;
+        }
+      }
+    }
+
     .content-margin {
       margin: 0 2rem;
       ion-row {

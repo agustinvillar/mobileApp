@@ -104,21 +104,28 @@
           <ion-row *ngIf="!this.cards || this.cards.length == 0">
             <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
           </ion-row>
-          <ion-row (tap)="addCard()" tappable>
-            <ion-col class="link">agregar tarjeta</ion-col>
-            <ion-col class="unset-grow"><img src="assets/icon/add_icon.svg"></ion-col>
+          <ion-row>
+            <ion-col class="link">
+              <span (tap)="addCard()" tappable>agregar tarjeta</span>              
+            </ion-col>
+            <ion-col class="unset-grow" (tap)="addCard()" tappable>
+              <img src="assets/icon/add_icon.svg">
+            </ion-col>
           </ion-row>
         </div>
       </div>
 
       <div class="data-block">      
-        <ion-row>
-          <ion-col class="data-title">Tus recibos</ion-col>
-        </ion-row>
-        <div class="content-margin">
-          <ion-row (tap)="seeMyReceipts()" tappable>
-            <ion-col class="link">ver recibos</ion-col>
-            <ion-col class="unset-grow"><img src="assets/icon/ticket_icon.svg"></ion-col>
+        <div class="content-margin-right">
+          <ion-row>          
+            <ion-col class="link-lg">
+              <span (tap)="seeMyReceipts()" tappable>
+                Ver tus recibos
+              </span>
+            </ion-col>
+            <ion-col class="unset-grow">
+              <img src="assets/icon/ticket_icon.svg" (tap)="seeMyReceipts()" tappable>
+            </ion-col>
           </ion-row>
         </div>
       </div>
