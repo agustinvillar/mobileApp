@@ -95,7 +95,7 @@ export class ReviewStorePage {
     }
     this.store.rating = this.calculateTotalStoreScore();
     this.store.price = this.calculateTotalStorePrice();
-    this.storeProvider.update(this.store);
+    this.storeProvider.updateRating(this.store);
     this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, false, 'swal-auto-width');
     this.nav.push(HomePage);
   }
