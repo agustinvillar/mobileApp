@@ -58,7 +58,10 @@ export class SwalProvider {
         showCancelButton: showCancelButton, 
         showConfirmButton: showConfirmButton, 
         confirmButtonText: 'volver',
-        customClass: customClass
+        customClass: customClass,
+        allowOutsideClick: false,
+        allowEnterKey: false,
+        allowEscapeKey: false
       }
     );
   }
