@@ -1,7 +1,6 @@
 import { NewCategory } from './../../models/NewCategory';
 import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, MenuController, Platform } from 'ionic-angular';
-import { CategoryPage } from "../category/category";
 import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
 import { AboutPage } from "../about/about";
 import { AboutTAPage } from "../aboutTA/aboutTA";
@@ -326,13 +325,6 @@ export class HomePage {
         this.hideLoader();
         this.swalProvider.showInfo('el restaurante esta cerrado o por cerrar.', 'error');        
       }
-    });
-  }
-
-  viewCategory(store, category) {
-    this.nav.push(CategoryPage, {
-      store: store,
-      category: category
     });
   }
 
