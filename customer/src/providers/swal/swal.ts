@@ -46,21 +46,26 @@ export class SwalProvider {
     content: string, 
     type: string, 
     timer: any = false, 
-    showCancelButton: boolean = false, 
-    showConfirmButton: boolean = true,
+    confirmButton: boolean = true,
     customClass: string = ''
   ) {  
-    let message = this.getInfoHtml(content, type);
+    let message = this.getInfoHtml(content, type, confirmButton);    
+    
     this.show(
       message, 
       {
         timer: timer, 
-        showCancelButton: showCancelButton, 
-        showConfirmButton: showConfirmButton, 
-        confirmButtonText: 'volver',
-        customClass: customClass
+        showConfirmButton: false, 
+        customClass: customClass,
       }
-    );
+    );  
+    
+    if (confirmButton) {
+      let btn = document.getElementById("btnCloseSwal");
+      btn.addEventListener("click", () => {
+        setTimeout(function(){ Swal.close(); }, 300);
+      });  
+    }
   }
 
   showConfirm(
@@ -143,8 +148,17 @@ export class SwalProvider {
     );
   }
 
-  getInfoHtml(content: string, type: string) {
+  getInfoHtml(content: string, type: string, confirmButton: boolean) {
     let img = this.getTypeImg(type);
+
+    let footer = '';
+    if (confirmButton) {
+      footer = "<div class='footer'>"+
+      "<ion-row>"+    
+        '<button id="btnCloseSwal" type="button" role="button" class="button primary-button">volver</button>' +
+      "</ion-row>"+
+      "</div>";
+    }
 
     return "<div class='swal-container'>"+
     "<ion-row class='swal-img'>"+
@@ -152,7 +166,8 @@ export class SwalProvider {
     "</ion-row>"+            
     "<ion-row class='swal-header'>"+
       "<ion-col>" + content + "</ion-col>"+
-    "</ion-row>"+       
+    "</ion-row>" +    
+    footer +
     "</div>";
   }
 

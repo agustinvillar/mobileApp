@@ -17,7 +17,7 @@
         </ion-row>        
         <div>
           <ion-card *ngFor="let item of category.items">
-            <ion-item (tap)="viewItem(item)" tappable>
+            <ion-item (click)="viewItem(item)">
               <ion-thumbnail item-start 
               *ngIf="item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg'"
               >

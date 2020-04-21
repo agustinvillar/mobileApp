@@ -122,10 +122,10 @@ export class OrdersPage {
     confirmBtn.addEventListener("click", () => {
       this.loadingProvider.present('Cancelando pedido...');
       this.cancelOrder(order);
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
     });
     let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => Swal.close());
+    backBtn.addEventListener("click", () => setTimeout(function(){ Swal.close(); }, 300));
   }
 
   cancelOrder(order: Order) {

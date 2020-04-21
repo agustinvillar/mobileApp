@@ -212,18 +212,18 @@ export class HomePage {
     this.user = userProvider.getCurrentUser();
     this.applyNavigation();
     this.getCurrentOrder();
-    this.hideLoader();
+    // this.hideLoader();
 
     this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
       this.stores = stores;      
       this.initStores();
-      this.hideLoader();
+      // this.hideLoader();
     });
 
     this.events.subscribe("userUpdated", () => { 
       this.user = userProvider.getCurrentUser();
       this.initStores();
-      this.hideLoader();
+      // this.hideLoader();
     });
     this.initButtonFilters();
   }
@@ -282,6 +282,7 @@ export class HomePage {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+    this.hideLoader();
   }
   
   openTable(table:Table, time) {

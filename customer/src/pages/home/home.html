@@ -94,7 +94,7 @@
     <!-- STORES LIST -->
     <ion-list *ngIf="!noStoresInList" no-lines class="cards-container">
       <div *ngFor="let store of storesInList">
-        <ion-card (tap)="seeDetails(store)" tappable>
+        <ion-card (click)="seeDetails(store)">
           <ion-item>
             <ion-thumbnail item-start>
               <ion-row>
