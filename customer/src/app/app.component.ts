@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, ToastController, MenuController, Events, Toast, ModalController, Nav, NavController } from 'ionic-angular';
+import { Platform, ToastController, MenuController, Events, Toast, ModalController, Nav, NavController, App } from 'ionic-angular';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
@@ -73,6 +73,7 @@ export class MyApp {
   userSubscription: Subscription;
   currentTableSubscription: Subscription;
   checkMorose: boolean = false;
+  pageBeforeConnectionLost: any;
 
   public pages = [
     {
@@ -132,12 +133,12 @@ export class MyApp {
 
   constructor(
     public platform: Platform, statusBar: StatusBar, public afAuth: AngularFireAuth, public userProvider: UserProvider,
-    public push: Push, public firebase: Firebase, private network: Network, public toastCtrl: ToastController, 
+    public push: Push, public firebase: Firebase, private network: Network, public toastCtrl: ToastController,
     public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public fcm: FcmProvider,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
-    public storeProvider: StoreProvider, private geolocation: Geolocation, public generalProvider: GeneralProvider,  
-    public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider, 
-    public loadingProvider:LoadingProvider
+    public storeProvider: StoreProvider, private geolocation: Geolocation, public generalProvider: GeneralProvider,
+    public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
+    public loadingProvider: LoadingProvider, private app: App
   ) {
     platform.ready().then(() => {
       Keyboard.disableScroll(true);
@@ -154,9 +155,9 @@ export class MyApp {
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
-          this.generalProvider.getJsonWebToken().then( res=>{
+          this.generalProvider.getJsonWebToken().then(res => {
             this.mainFlow(authData);
-          },err=>{
+          }, err => {
             this.logout();
           });
         } else {
@@ -329,7 +330,7 @@ export class MyApp {
 
   checkTableOpeningFamily() {
     if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
-      this.tableProvider.getTableFamilyFromId(this.user.currentFamilyOpened).take(1).subscribe(tf => {
+      this.tableProvider.getTableFamilyFromIdQuery(this.user.currentFamilyOpened).then(tf => {
         if (tf) {
           this.tableProvider.setCurrentTableOpeningFamily(tf);
           this.tableProvider.getThisUsersTableOpeningInFamily().then(res => {
@@ -337,14 +338,17 @@ export class MyApp {
               this.tableProvider.setId(this.user.currentFamilyOpened);
               this.setTableFamilyAndRedirect(tf);
             } else {
+              this.loadingProvider.dismiss();
               this.nav.setRoot(HomeSelectorPage);
             }
           });
         } else {
+          this.loadingProvider.dismiss();
           this.nav.setRoot(HomeSelectorPage);
         }
       });
     } else {
+      this.loadingProvider.dismiss();
       this.nav.setRoot(HomeSelectorPage);
     }
     this.events.unsubscribe('FoundTableFamily');
@@ -358,29 +362,27 @@ export class MyApp {
   setTableFamilyAndRedirect(tableFamily) {
     if (tableFamily && tableFamily != null) {
       this.tableOpeningFamily = tableFamily;
-      if (!this.tableOpeningFamily.closed) {
-        let openedTable = this.tableProvider.getCurrentTableOpening();
-        if (openedTable != undefined && openedTable != null) {
-          let sub = this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
-            openedTable = this.tableProvider.getCurrentTableOpening();
-            if (tf.closed || openedTable.closed) {
-              let subs = this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe(st => {
-                sub.unsubscribe();
-                subs.unsubscribe();
-                let store = st;
-                if (this.navCtrl.getActive().name !== 'CloseTablePage')
-                  this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
-              })
+      let openedTable = this.tableProvider.getCurrentTableOpening();
+      if (openedTable != undefined && openedTable != null) {
+        openedTable = this.tableProvider.getCurrentTableOpening();
+        if (tableFamily.closed || openedTable.closed) {
+          this.storeProvider.getStoreById(this.tableOpeningFamily.storeId).then(st => {
+            let store = st;
+            if (this.navCtrl.getActive().name !== 'CloseTablePage'){
+              this.loadingProvider.dismiss();
+              this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
             }
           });
-          this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
         } else {
-          this.nav.setRoot(HomeSelectorPage);
+          this.loadingProvider.dismiss();
+          this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
         }
       } else {
+        this.loadingProvider.dismiss();
         this.nav.setRoot(HomeSelectorPage);
       }
     } else {
+      this.loadingProvider.dismiss();
       this.nav.setRoot(HomeSelectorPage);
     }
   }
@@ -401,20 +403,22 @@ export class MyApp {
   public setSubscriptions() {
     if (!this.subscribedToNetworkStatus && this.platform.is("cordova")) {
       this.subscribedToNetworkStatus = true;
-
       if ("none" === this.network.type) {
         this.nav.setRoot(NetworkunavailablePage);
       }
-
       this.network.onConnect().subscribe((val) => {
         this.connected.next(true);
-
+        this.loadingProvider.present("Conectando...");
+        if (this.tableProvider.getCurrentTableOpeningFamily()) {
+          this.checkTableOpeningFamily();
+        } else {
+          this.loadingProvider.dismiss();
+          this.nav.setRoot(this.pageBeforeConnectionLost.component);
+        }
       });
-      // this.network.onchange().subscribe((val) => {
-      //   // console.log("Network onchange", val);
-      // });
       this.network.onDisconnect().subscribe((val) => {
         this.connected.next(false);
+        this.pageBeforeConnectionLost = this.app.getActiveNav().getActive();
         this.nav.setRoot(NetworkunavailablePage);
       });
     }
