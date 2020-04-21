@@ -8,6 +8,7 @@ import { HomePage } from "../home/home";
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SwalProvider } from '../../providers/swal/swal';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 
 @Component({
@@ -29,31 +30,38 @@ export class ReviewStorePage {
   storeScore: number = 1;
   customberObservations: string = "";
   tableOpening: TableOpening;
+  tableOpeningFamily: TableOpeningFamily;
+  openingDate: string;
   scores = [
     {     
       textM: 'Pésimo',
       textF: 'Pésima',
-      value: 1
+      value: 1,
+      isSelected: false
     },
     {     
       textM: 'Malo',
       textF: 'Mala',
-      value: 2
+      value: 2,
+      isSelected: false
     },
     {     
       textM: 'Regular',
       textF: 'Regular',
-      value: 3
+      value: 3,
+      isSelected: false
     },
     {     
       textM: 'Bueno',
       textF: 'Buena',
-      value: 4
+      value: 4,
+      isSelected: false
     },
     {     
       textM: 'Excelente',
       textF: 'Excelente',
-      value: 5
+      value: 5,
+      isSelected: true
     }
   ];
   
@@ -68,6 +76,10 @@ export class ReviewStorePage {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
+    });
+
+    tableProvider.returnTableFamByHost(this.userId).subscribe(t=>{
+      this.openingDate = t.pop().openedAt;
     });
   }
 
