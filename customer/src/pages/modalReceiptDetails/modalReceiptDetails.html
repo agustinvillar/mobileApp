@@ -1,20 +1,27 @@
 <ion-header no-border>
-  <ion-navbar color="white">
-    <ion-title>recibo</ion-title>
-  </ion-navbar>
+  <ion-navbar color="white"></ion-navbar>
 </ion-header>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <div margin-top margin-bottom>
-      <div class="text-bold">
+      <div class="main-title">
         <ion-row>
-          <ion-col>{{opening.orders[0].store.name}}</ion-col>
+          <ion-col><h1>{{opening.orders[0].store.name}}</h1></ion-col>
         </ion-row>
       </div>
-      <div padding-left>
+      <div>
         <ion-row>
-          <ion-col>{{ datePayment }}</ion-col>
+          <ion-col class="img-col">
+            <img src="assets/icon/calendar_swal_icon.svg">
+          </ion-col>
+          <ion-col>{{ getDate(datePayment) }}</ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col class="img-col">
+            <img src="assets/icon/clock_swal_icon.svg">
+          </ion-col>
+          <ion-col>{{ getTime(datePayment) }}</ion-col>
         </ion-row>
         <ion-row *ngIf="isTableOpening">
           <ion-col>Mesa #{{ opening.tableNumber}}</ion-col>
@@ -23,7 +30,7 @@
     </div>
 
     <div margin-bottom>
-      <div class="text-bold">
+      <div class="section-title">
         <ion-row>
           <ion-col>detalle del consumo</ion-col>
         </ion-row>
@@ -81,7 +88,7 @@
           <ion-col>Servicio:</ion-col>
           <ion-col class="unset-grow">${{ opening.propina }}</ion-col>
         </ion-row>
-        <ion-row>
+        <ion-row class="total-row">
           <ion-col class="align-end">TOTAL:</ion-col>
           <ion-col class="unset-grow">${{ opening.totalToPay }}</ion-col>
         </ion-row>
@@ -89,7 +96,7 @@
     </div>
 
     <div margin-bottom>
-      <div class="text-bold">
+      <div class="section-title">
         <ion-row>
           <ion-col>comprobante de venta</ion-col>
         </ion-row>
