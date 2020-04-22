@@ -281,7 +281,6 @@ export class BookingCreationPage {
         let interval = intervalsArray[dayOFweek].day
         let intervalTom = intervalsArray[dayTomorrow].day;
         let flagTomorrowIsOk = false;
-        debugger;
         if (interval) {
           for (let int of interval) {
             flagTomorrowIsOk = false;
@@ -290,7 +289,7 @@ export class BookingCreationPage {
             if (this.commonCodeProvider.checkIfIneedToAddOneDay(dateOnly, hourStart, hourEnd)) {
               if (intervalTom && interval[interval.length - 1].hour == TWENTY_THREE_FORTY_FIVE && intervalTom[0].hour == ZERO_HOURS) {
                 if (this.storeProvider.checkIfItFits(intervalTom, tomorroDateOnly, ZERO_HOURS, hourEnd, this.store, this.customerNumber, dayOFweek)) {
-                  flagTomorrowIsOk = hourEnd <= intervalTom[intervalTom.length-1].hour;
+                  flagTomorrowIsOk = hourEnd <= intervalTom[intervalTom.length-1].hour && TWENTY_THREE_FORTY_FIVE == interval[interval.length-1].hour;
                   hourEnd = TWENTY_FOUR;
                 }
               }
