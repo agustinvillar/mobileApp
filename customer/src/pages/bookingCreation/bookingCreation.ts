@@ -266,7 +266,6 @@ export class BookingCreationPage {
 
   getHoursFromDataBase() {
     this.bookingHours = [];
-    let momentEnd;
     if (this.selectedDate) {
       this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
         let intervalsArray: any = intervals;
