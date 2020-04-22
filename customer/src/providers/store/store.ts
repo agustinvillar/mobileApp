@@ -349,37 +349,37 @@ export class StoreProvider {
     return intervalsArray;
   }
 
-  getAvailableIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty) {
-    for (let int of intervalsArray) {
-      if (int.hour >= hourStart && int.hour < hourEnd) {
-        if (int.dateBooks && int.dateBooks.length > 0) {
-          if (!this.checkIfItFits(int.dateBooks, dateToCheck, qty, store)) {
-            return false;
-          }
-        }
-      } else if (int.hour >= hourEnd) {
-        return store.bookingGuestQty - qty > 0;
-      }
-    }
-    return  store.bookingGuestQty - qty > 0;
-  }
-
-  checkIfItFits(date, dateToCheck, qty, store) {
+  checkIfItFits(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty, pos) {
+    let startInterval;
+    //makes sure the algorithm found the time
+    startInterval = false;
+    let length = intervalsArray.length;
     let storeBookingGuestQty;
-    let dayPos = moment(dateToCheck).day();
-    if (store.daysSchedule[dayPos].bookingGuestQty) {
-      storeBookingGuestQty = Number(store.daysSchedule[dayPos].bookingGuestQty);
+    if (store.daysSchedule[pos].bookingGuestQty) {
+      storeBookingGuestQty = Number(store.daysSchedule[pos].bookingGuestQty);
     } else {
       storeBookingGuestQty = Number(store.bookingGuestQty);
     }
-    for (let i = 0; i < date.length; i++) {
-      if (date[i].date == dateToCheck) {
-        return date[i].qty - qty >= 0;
-      } else if (date[i].date > dateToCheck) {
-        return storeBookingGuestQty - qty >= 0;
+    for (let i = 0; i < length; i++) {
+      if ((intervalsArray[i].hour >= hourStart && intervalsArray[i].hour < hourEnd && hourEnd > hourStart) || (intervalsArray[i].hour >= hourStart && hourEnd < hourStart)) {
+        startInterval = true;
+        if (intervalsArray[i].dateBooks && intervalsArray[i].dateBooks.length > 0) {
+          if (!this.checkDatesOfDateBooks(storeBookingGuestQty, intervalsArray[i].dateBooks, dateToCheck, qty)) {
+            return false;
+          }
+        } else {
+          intervalsArray[i].dateBooks = [];
+          if (storeBookingGuestQty - qty < 0) {
+            return false;
+          }
+        }
+        //if the for loop continues but already checked all my hours and found them, return array
+      } else if (startInterval && intervalsArray[i].hour >= hourEnd && hourEnd > hourStart) {
+        return true;
       }
     }
-    return storeBookingGuestQty - qty >= 0;
+    //if the algorithm found the time once and the loop ended without toruble, it returns the arrray
+    return startInterval && ;
   }
 
 

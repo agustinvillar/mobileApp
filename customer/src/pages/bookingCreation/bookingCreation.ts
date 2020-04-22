@@ -19,6 +19,9 @@ import { Subscription } from 'rxjs';
 import { HoursModalPage } from '../hoursModal/hoursModal';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ZERO_HOURS } from './../../providers/constants';
+import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
+import { TWENTY_FOUR } from './../../providers/constants';
 
 
 @Component({
@@ -39,17 +42,17 @@ export class BookingCreationPage {
   selectedHour: string;
   date: string;
   openText: string;
-  bookingObservations : string = "";
+  bookingObservations: string = "";
   customerNumber: number = 2;
   MAX_CUSTOMERS: number = 10;
   availableCustomers: Object[] = [];
-  subscription:Subscription;
+  subscription: Subscription;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public bookingsProvider: BookingProvider, public loadingProvider: LoadingProvider, public modalCtrl: ModalController,
-    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, public platform: Platform, 
-    private generalProvider: GeneralProvider, private swalProvider: SwalProvider, public settingsProvider: SettingsProvider, 
+    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, public platform: Platform,
+    private generalProvider: GeneralProvider, private swalProvider: SwalProvider, public settingsProvider: SettingsProvider,
     public userProvider: UserProvider
   ) {
 
@@ -267,25 +270,35 @@ export class BookingCreationPage {
     if (this.selectedDate) {
       this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
         let intervalsArray: any = intervals;
-        let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
-        let today = moment().format('YYYY-MM-DD');
-        let thisHour = moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
-        let dayOFweek = moment(this.selectedDate).add(-1, "months").day()
+        let date = moment(this.selectedDate).add(-1, "months");
+        let dateOnly = date.format('YYYY-MM-DD');
+        let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
+        let hourStart = date.format('HH:mm');
+        let dayOFweek = date.day();
+        let dateEnd = moment(date).add(this.store.stay, 'minutes');
+        let hourEnd = dateEnd.format('HH:mm');
         let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
-        let interval = intervalsArray[dayOFweek];
-        let interval2 = intervalsArray[dayTomorrow];
-        if (interval2) {
-          interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval.day, interval2.day);
-        } else {
-          interval = interval.day;
-        }
+        let interval = intervalsArray[dayOFweek].day
+        let intervalTom = intervalsArray[dayTomorrow].day;
+        let flagTomorrowIsOk = false;
+        debugger;
         if (interval) {
           for (let int of interval) {
-            if (day != today || int.hour >= thisHour) {
-              momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
-              if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
-                this.bookingHours.push(int.hour);
+            flagTomorrowIsOk = false;
+            hourStart = int.hour;
+            hourEnd = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
+            if (this.commonCodeProvider.checkIfIneedToAddOneDay(dateOnly, hourStart, hourEnd)) {
+              if (intervalTom && interval[interval.length - 1].hour == TWENTY_THREE_FORTY_FIVE && intervalTom[0].hour == ZERO_HOURS) {
+                if (this.storeProvider.checkIfItFits(intervalTom, tomorroDateOnly, ZERO_HOURS, hourEnd, this.store, this.customerNumber, dayOFweek)) {
+                  flagTomorrowIsOk = hourEnd <= intervalTom[intervalTom.length-1].hour;
+                  hourEnd = TWENTY_FOUR;
+                }
               }
+            }else{
+              flagTomorrowIsOk = hourEnd <= interval[interval.length-1].hour;
+            }
+            if (flagTomorrowIsOk && this.storeProvider.checkIfItFits(interval, tomorroDateOnly, hourStart, hourEnd, this.store, this.customerNumber, dayOFweek)) {
+              this.bookingHours.push(int.hour);
             }
           }
         }
@@ -300,7 +313,7 @@ export class BookingCreationPage {
   }
 
   checkBeforeSaveBooking() {
-    if (this.customerNumber > this.store.maxUsQty) {      
+    if (this.customerNumber > this.store.maxUsQty) {
       return this.swalProvider.showInfo('Éste restaurante no acepta más reservas de momento.', 'error');
     }
     if (this.selectedDate == null) {
