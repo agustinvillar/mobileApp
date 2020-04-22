@@ -147,7 +147,7 @@ export class BookingCreationPage {
         myCalendar.dismiss();
       })
       moment.locale('es-ES', {
-        monthsShort: 'Ene_Feb_Mar_Abr_Mar_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
+        monthsShort: 'Ene_Feb_Mar_Abr_May_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
       });
       const options: CalendarModalOptions = {
         monthFormat: 'MMM YYYY',
@@ -269,7 +269,7 @@ export class BookingCreationPage {
     if (this.selectedDate) {
       this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
         let intervalsArray: any = intervals;
-        let date = moment(this.selectedDate).add(-1, "months");
+        let date = moment(this.selectedDate.string, 'YYYY-MM-DD');
         let dateOnly = date.format('YYYY-MM-DD');
         let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
         let hourStart = date.format('HH:mm');
