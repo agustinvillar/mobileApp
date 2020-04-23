@@ -63,6 +63,10 @@ export class OrdersPage {
           this.shownDescriptions.push(order.orderNumber);
         });
       });
+      this.filteredOrders.sort(function(a, b) {
+        if (a.status != Enums.orderStatus.Cancelado && b.status == Enums.orderStatus.Cancelado) { return -1 }
+        return 0;
+      })
     } else {
       this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
         this.orders = orders.sort(function(a, b) {
