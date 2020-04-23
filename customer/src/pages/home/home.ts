@@ -488,6 +488,9 @@ export class HomePage {
           this.filterOpen = data.open;
           this.filterPriceRange = data.price;
           this.priceRange = data.priceRange;
+          this.filterHyper = data.hyper;
+          this.filterDiabetic = data.diabetic;
+          this.filterCeliac = data.celiac;
           if (data.sort && data.sort != '') {
             this.setCurrentFilter(data.sort);
           }

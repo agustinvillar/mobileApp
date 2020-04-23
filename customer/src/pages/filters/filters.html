@@ -50,7 +50,35 @@
         <ion-checkbox color="white" checked="false" [(ngModel)]="filterAvailable"></ion-checkbox>
         <ion-label item-left>disponible</ion-label>
       </ion-item>
+      <ion-item>
+        <ion-checkbox color="white" checked="false" [(ngModel)]="filterHypertensive"></ion-checkbox>
+        <ion-label item-left>hipertensos</ion-label>
+      </ion-item>
+      <ion-item>
+        <ion-checkbox color="white" checked="false" [(ngModel)]="filterDiabetic"></ion-checkbox>
+        <ion-label item-left>diabeticos</ion-label>
+      </ion-item>
+      <ion-item>
+        <ion-checkbox color="white" checked="false" [(ngModel)]="filterCeliac"></ion-checkbox>
+        <ion-label item-left>celíacos</ion-label>
+      </ion-item>
     </div>   
+
+    <div *ngIf="servicesProvided.length != 0">
+      <p class="filter-title">Servicios:</p>
+      <ion-item *ngFor="let service of servicesProvided">
+        <ion-checkbox color="white" checked="false" [(ngModel)]="service"></ion-checkbox>
+        <ion-label item-left>{{service}}</ion-label>
+      </ion-item>
+    </div>   
+
+    <div>
+      <p class="filter-title" *ngIf="moodInPlace.length != 0">Ambiente:</p>
+      <ion-item *ngFor="let mood of moodInPlace">
+        <ion-checkbox color="white" checked="false" [(ngModel)]="mood"></ion-checkbox>
+        <ion-label item-left>{{mood}}</ion-label>
+      </ion-item>
+    </div>  
   </ion-grid>
   
   <ion-row class="results-button-container">
