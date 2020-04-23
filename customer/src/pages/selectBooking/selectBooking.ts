@@ -100,6 +100,11 @@ export class SelectBookingPage {
           if (a.bookingDate < b.bookingDate) { return -1 }
           return 0;
         })
+
+        this.filteredBookings.sort(function(a, b) {
+          if (a.bookingState == Enums.bookingStatus.Aceptada && b.bookingState != Enums.bookingStatus.Aceptada) { return -1 }
+          return 0;
+        })
       });
     }
   }
