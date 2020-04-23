@@ -388,6 +388,18 @@ export class TableProvider {
     });
   }
 
+  returnClosedTableFamByHost(userId) {
+    this.tableFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+      ref => ref.where('hostUserId', '==', userId).orderBy('createdAt', 'desc'));
+    return this.tableFamilyCollection.snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as TableOpeningFamily;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
   private returnAllOpenedTableFamily() {
     let tf;
     let tfs = [];

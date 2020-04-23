@@ -23,15 +23,17 @@ export class ReviewStorePage {
   // working days
   myDate: any;
   store: any;
-  foodQuality: number = 1;
-  serviceSpeed: number = 1;
-  price: number = 1;
-  storeHygiene: number = 1;
-  storeScore: number = 1;
+  foodQuality: number = 5;
+  serviceSpeed: number = 5;
+  price: number = 5;
+  storeHygiene: number = 5;
+  storeScore: number = 5;
   customberObservations: string = "";
   tableOpening: TableOpening;
   tableOpeningFamily: TableOpeningFamily;
   openingDate: string;
+  openingHour: string;
+  numberOfPeople: string;
   scores = [
     {     
       textM: 'Pésimo',
@@ -78,8 +80,13 @@ export class ReviewStorePage {
       this.myDate = currentTime;
     });
 
-    tableProvider.returnTableFamByHost(this.userId).subscribe(t=>{
-      this.openingDate = t.pop().openedAt;
+    tableProvider.returnClosedTableFamByHost(this.userId).subscribe(t=>{
+      let date: string[];
+      let opening = t.pop();
+      date = opening.openedAt.split(" ");
+      this.openingDate = date[0];
+      this.openingHour = date[1];
+      this.numberOfPeople = opening.activeGuestQuantity.toString();
     });
   }
 
