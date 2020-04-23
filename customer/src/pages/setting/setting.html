@@ -4,11 +4,13 @@
       <img src="assets/icon/menu_icon.svg">
     </button>
     <ion-title>perfil y ajustes</ion-title>
+    <ion-buttons end>
+      <button class="top-right-button" (click)="save()">
+        guardar
+      </button>
+    </ion-buttons>
   </ion-navbar>
 </ion-header>
-<button ion-button class="top-right-button" (click)="save()">
-  guardar
-</button>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
