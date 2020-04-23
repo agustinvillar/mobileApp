@@ -23,6 +23,7 @@ import { ExtrasModalPage } from '../extrasModal/extrasModal';
 import { SwalProvider } from '../../providers/swal/swal';
 import * as Enums from '../../providers/enums';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { SendCodePhonePage } from '../verificate-number-phone/verificate-number-phone';
 
 @Component({
   selector: 'page-cart',
@@ -273,6 +274,14 @@ export class CartPage {
       }
       takeAwayOpening.orders = [];
 
+      let userv = this.userProvider.getCurrentUser();
+
+      if(!userv.phoneVerified)
+      {
+        let modal = this.modalCtrl.create(SendCodePhonePage,null,{enableBackdropDismiss:false,showBackdrop:true});
+        modal.present();
+      }
+      
       if (this.isBooking) {
         this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
         this.nav.push(PayTACheckoutPage, {

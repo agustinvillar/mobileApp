@@ -18,17 +18,19 @@ export class SendCodePhonePage {
   error: any;
   retrievedNumber: boolean;
   Authorized: boolean = false;
-  constructor(public navCtrl: NavController, public navParams: NavParams, public httpClient: HttpClient,
-    public viewCtrl: ViewController, private userProv: UserProvider, private generalProvider: GeneralProvider, private loader: LoadingProvider) {
+  constructor(public navCtrl: NavController, public navParams: NavParams,
+    public httpClient: HttpClient, public viewCtrl: ViewController,
+    private userProv: UserProvider, private generalProvider: GeneralProvider,
+    private loader: LoadingProvider) {
   }
 
 
   sendCodeNumber() {
     const regular = /^09[0-9]{7}$/;
     const regular1 = /^.+598[0-9]{8}$/;
-    if (regular.test(this.phoneNumber) || regular1.test(this.phoneNumber)){
-      if (regular.test(this.phoneNumber)){
-        this.phoneNumber = "+598" + this.phoneNumber.substring(1,9)
+    if (regular.test(this.phoneNumber) || regular1.test(this.phoneNumber)) {
+      if (regular.test(this.phoneNumber)) {
+        this.phoneNumber = "+598" + this.phoneNumber.substring(1, 9)
       }
       this.loader.present("Cargando...");
       this.generalProvider.sendCodeNumber(this.phoneNumber, this.userProv.currentUser.email).then(() => {
@@ -51,7 +53,7 @@ export class SendCodePhonePage {
         });
       });
     }
-    else{
+    else {
 
       Swal({
         title: "Usuario incorrecto!",
@@ -107,7 +109,7 @@ export class SendCodePhonePage {
     });
   }
 
-  goback(){
+  goback() {
     this.retrievedNumber = false;
   }
 
