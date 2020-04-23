@@ -408,16 +408,26 @@ ion-menu {
   .menu-inner {
     min-width: 85%;  
   }
-  ion-content {
-    background-color: color($colors, blue) !important;
+  .content-ios {
+    background-color: color($colors, blue);
+  }
+  .content-md {
+    background-color: color($colors, blue);
   }
   ion-list {
-    padding: 5% 0 0 8%;
+    padding-top: 5%;
   }
+  .item-ios.activated {
+    background-color: color($colors, blue-dark);
+  }
+  .item-md.activated {
+    background-color: color($colors, blue-dark);
+  }  
   .item {
-    font-weight: 600;
     margin-bottom: 1vh;
+    padding-left: 14%;
     background-color: inherit;
+    font-weight: 600;
 
     .item-inner {
       border-bottom: none !important;
@@ -433,9 +443,6 @@ ion-menu {
   .large-text {
     font-size: 2rem !important;
     font-weight: 600;
-  }
-  .activated {
-    background: unset !important;
   }
   .add-margin-bottom {
     margin-bottom: 5vh;
