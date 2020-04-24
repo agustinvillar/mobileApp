@@ -45,7 +45,9 @@
     "brmasker-ionic-3": "^1.6.3",
     "card": "^2.4.0",
     "cordova-android": "8.1.0",
+    "cordova-browser": "6.0.0",
     "cordova-ios": "4.5.5",
+    "cordova-open-native-settings": "^1.5.2",
     "cordova-plugin-add-swift-support": "2.0.2",
     "cordova-plugin-androidx": "^1.0.2",
     "cordova-plugin-androidx-adapter": "^1.1.0",
@@ -101,7 +103,7 @@
     "zone.js": "0.8.18"
   },
   "devDependencies": {
-    "@ionic/app-scripts": "^3.2.3",
+    "@ionic/app-scripts": "3.2.4",
     "ionic": "^3.20.0",
     "typescript": "2.4.2"
   },
@@ -155,16 +157,22 @@
         "ANDROID_FIREBASE_AUTH_VERSION": "18.0.0",
         "ANDROID_CRASHLYTICS_VERSION": "2.10.1",
         "ANDROID_CRASHLYTICS_NDK_VERSION": "2.1.0",
-        "ANDROID_SHORTCUTBADGER_VERSION": "1.1.22"
+        "ANDROID_SHORTCUTBADGER_VERSION": "1.1.22",
+        "FIREBASE_ANALYTICS_COLLECTION_ENABLED": "true",
+        "FIREBASE_PERFORMANCE_COLLECTION_ENABLED": "true",
+        "FIREBASE_CRASHLYTICS_COLLECTION_ENABLED": "true"
       },
       "kommunicate-cordova-plugin": {},
       "cordova-plugin-network-information": {},
       "cordova-open-native-settings": {},
-      "cordova.plugins.diagnostic": {},
+      "cordova.plugins.diagnostic": {
+        "ANDROID_SUPPORT_VERSION": "28.+"
+      },
       "ionic-plugin-keyboard": {}
     },
     "platforms": [
-      "ios"
+      "ios",
+      "browser"
     ]
   }
 }
