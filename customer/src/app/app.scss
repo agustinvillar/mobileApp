@@ -97,10 +97,16 @@ html {
 }
 ion-navbar {
   font-family: Isidora;
+  .bar-button-menutoggle, 
+  .bar-buttons-ios, 
+  .back-button-ios {
+    align-self: flex-start; //for navbars with top-right buttons
+  }
   .bar-button-ios {
     padding: 0 8px;
   }
-  .back-button-icon-ios, .ion-ios-arrow-back {
+  .back-button-icon-ios, 
+  .ion-ios-arrow-back {
     font-size: 2.8rem;
   }
 }
@@ -213,10 +219,6 @@ p {
   font-weight: 600;
   border-radius: 35px;
   box-shadow: none;
-}
-.button-outline-ios.activated {
-  background-color: color($colors, white);
-  color: color($colors, primary);
 }
 .button-icon {
   margin-right: 2.5vw;
