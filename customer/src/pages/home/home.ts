@@ -1,4 +1,4 @@
-import { NewCategory } from './../../models/NewCategory';
+import { NewCategory } from '../../models/newCategory';
 import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, MenuController, Platform } from 'ionic-angular';
 import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
