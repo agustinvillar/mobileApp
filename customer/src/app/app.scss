@@ -449,6 +449,16 @@ ion-menu {
   .add-margin-bottom {
     margin-bottom: 5vh;
   }  
+  @media (max-width: 320px) {
+    .label {
+      font-size: 1.6rem !important;
+    }
+    .large-text {
+      .label {
+        font-size: 2rem !important;
+      }
+    }
+  }
   @media (min-height: 670px) {
     .add-margin-bottom {
       margin-bottom: 6vh;

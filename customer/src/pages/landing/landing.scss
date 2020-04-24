@@ -102,5 +102,16 @@ page-landing,
         }
       }
     }
+    @media (max-height: 568px) {
+      .title-container{ 
+        margin: 1.8vh 0 0.2vh;
+        .title {
+          font-size: 3.2rem;
+        }
+        .subtitle {
+          font-size: 1.8rem;
+        }
+      }
+    }
   }
 }

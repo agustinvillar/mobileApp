@@ -32,6 +32,14 @@ page-tableopeninglanding {
       justify-content: flex-start;
       flex: 1;
     }
+    @media (max-height: 568px) {
+      .main-actions-container {
+        flex-direction: row;
+      }
+      .secondary-actions-container {
+        flex-direction: row;
+      }
+    }
   }
 
 }
