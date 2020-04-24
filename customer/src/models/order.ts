@@ -1,7 +1,7 @@
-import { CartItem } from "./cart-item";
 import { CartStore } from "./cart-store";
 import { Extra } from "./extra";
 import * as Enums from '../providers/enums';
+import { OrderDetail } from "./orderDetail";
 
 export class Order {
   id?: string;
@@ -15,7 +15,6 @@ export class Order {
   createdAt?: number;
   updatedAt?: number;
   store: CartStore;
-  items: Array<CartItem>;
   isReviewed?: boolean;
   tableOpeningId?: string;
   takeAwayHour?: string;
@@ -24,4 +23,5 @@ export class Order {
   orderDate?:string;
   extras?: Array<Extra>;
   cancelSource?:Enums.cancelSource
+  orderDetails:Array<OrderDetail>
 }
