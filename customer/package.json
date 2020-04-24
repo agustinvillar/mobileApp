@@ -44,8 +44,7 @@
     "autoprefixer": "^7.1.6",
     "brmasker-ionic-3": "^1.6.3",
     "card": "^2.4.0",
-    "cordova-android": "7.0.0",
-    "cordova-browser": "5.0.4",
+    "cordova-android": "8.1.0",
     "cordova-ios": "4.5.5",
     "cordova-plugin-add-swift-support": "2.0.2",
     "cordova-plugin-androidx": "^1.0.2",
@@ -58,7 +57,6 @@
     "cordova-plugin-customurlscheme": "^4.3.0",
     "cordova-plugin-datepicker": "^0.9.3",
     "cordova-plugin-device": "^1.1.7",
-    "cordova-plugin-firebase": "^2.0.5",
     "cordova-plugin-firebasex": "^6.1.0",
     "cordova-plugin-geolocation": "^2.4.3",
     "cordova-plugin-inappbrowser": "^3.0.0",
@@ -163,13 +161,10 @@
       "cordova-plugin-network-information": {},
       "cordova-open-native-settings": {},
       "cordova.plugins.diagnostic": {},
-      "ionic-plugin-keyboard": {},
-      "cordova-plugin-firebase": {}
+      "ionic-plugin-keyboard": {}
     },
     "platforms": [
-      "browser",
-      "ios",
-      "android"
+      "ios"
     ]
   }
 }
