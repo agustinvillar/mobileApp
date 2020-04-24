@@ -176,6 +176,7 @@ export class HomePage {
   selectedFilters: Array<boolean> = [];
 
   storesSubscription: Subscription;
+  loaderDelay: boolean = false;
 
 
   constructor(
@@ -187,6 +188,7 @@ export class HomePage {
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider
   ) {
     this.showLoader();
+    this.loaderDelay = false;
     platform.registerBackButtonAction(() => {
       nav.pop();
     });
@@ -212,18 +214,17 @@ export class HomePage {
     this.user = userProvider.getCurrentUser();
     this.applyNavigation();
     this.getCurrentOrder();
-    // this.hideLoader();
 
     this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
       this.stores = stores;      
       this.initStores();
-      // this.hideLoader();
+      this.hideLoader();
     });
 
     this.events.subscribe("userUpdated", () => { 
       this.user = userProvider.getCurrentUser();
       this.initStores();
-      // this.hideLoader();
+      this.hideLoader();
     });
     this.initButtonFilters();
   }
@@ -276,13 +277,22 @@ export class HomePage {
         });
       }
     });
+    this.setDelay();
   }
 
-  ionViewDidEnter() {
+  ionViewDidEnter() {    
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
-    this.hideLoader();
+  }
+
+  // fix temporal: clicks desactivados en iOS por unos segundos al entrar por nav.pop()
+  setDelay() {
+    if (this.platform.is('ios') && this.loaderDelay) {
+      this.showLoader();
+      setTimeout(() => this.hideLoader(), 1750);
+    }
+    this.loaderDelay = true;
   }
   
   openTable(table:Table, time) {
@@ -371,6 +381,7 @@ export class HomePage {
       { filter: this.filtered, categoriesFiltered: this.categoriesFiltered });
 
     filterModal.onDidDismiss(categories => {
+      this.setDelay();
       this.platform.registerBackButtonAction(()=>{
         this.nav.pop();
       })
@@ -475,6 +486,7 @@ export class HomePage {
       isOpenFilter: this.filterOpen
     });
     filterModal.onDidDismiss(data => {
+      this.setDelay();
       if (data != null) {
         if (data != "dismiss") {
           this.filterAvailable = data.availability;
@@ -937,7 +949,7 @@ export class HomePage {
     }
   }
 
-  applyFilters() {
+  applyFilters() {    
     this.filterCount = 0;
     this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
     this.applyViewToRestosList();
