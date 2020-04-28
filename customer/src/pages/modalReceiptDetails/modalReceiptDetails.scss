@@ -1,54 +1,23 @@
-
-.modalReceiptBody{
-    
-}
-
-.center-card-img{
-text-align:center;
-}
-
-.center-card-img img{
-    width:70%;
-    margin-bottom:2%;
-}
-
-.center-card-container{
-    border: 1px solid #e84f1d;
-    background-color: #fff;
-    padding:5%!important;
-    min-width:80%;
-    margin-bottom:10%;
-}
-.center-card-container hr {
-    border: 1px solid  #e84f1d;
-}
-.center-card-container h4{
-    color: #121212!important;
-}
-
-.center-card-container h2{
-    color: #121212!important;
-    font-size: 2em; 
-}
-.card-receipt-table{
-    border-collapse:separate; 
-    border-spacing:0 15px;
-}
-
-.card-item-logo{
-    min-width:20%!important;
-    width:20%;
-}
-.card-item-td{
-    min-width:40%!important;
-    width:40%;
-    white-space: normal;
-}
-
-.card-item-td p{
-    padding-left:15%!important;
-}
-
-.card-item-logo img{
-    border-radius: 50%;
+page-modalreceiptdetails {    
+	ion-grid {
+		white-space: nowrap;
+		.item-container {
+			padding: 0.5rem 0;
+			ion-col {
+				padding: 0 5px;
+			}
+		}
+		.dashed-divider {
+			border: 1px dashed color($colors, 'light-dark');
+			margin: 0.4rem 0;
+		}
+		.align-end {
+			text-align: end;
+		}
+	}
+	.footer-fixed {
+		align-self: center;
+		white-space: nowrap;
+		font-family: Poppins;
+	}
 }

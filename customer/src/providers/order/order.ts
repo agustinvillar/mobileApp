@@ -146,7 +146,7 @@ export class OrderProvider {
     if (orderType == Enums.orderType.TakeAway) {
       orderDate = nowStringHours.format("YYYY-MM-DD HH:mm");
     } else {
-      orderDate = bookingDate.format("YYYY-MM-DD HH:mm");
+      orderDate = moment(bookingDate).format("YYYY-MM-DD HH:mm");
     }
     if (items && items.length > 0) {
       this.afs.collection<Order>('orders').add({

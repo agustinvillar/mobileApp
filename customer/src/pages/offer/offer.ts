@@ -30,39 +30,30 @@ export class OfferPage {
     platform.registerBackButtonAction(() =>{
       this.nav.pop();
     });
-    this.user = userProvider.getCurrentUser();
+    this.menuCtrl.enable(false);
+  }
+  
+  ionViewWillEnter() {
+    this.user = this.userProvider.getCurrentUser();
     this.userCupons = this.user.offerCupons;
     if(this.userCupons){
       this.userCupons = this.user.offerCupons.filter(e => e.active);
     }
     this.fromCheckout = this.navParams.get('fromCheckout');
-    menuCtrl.enable(false);
-  }
-
-  removeCoupon() {
-    this.viewCtrl.dismiss();
   }
 
   dismiss() {
     this.viewCtrl.dismiss();
   }
 
-  cuponInfo(cupon: OfferCupon) {
-    this.selectedCupon = cupon;
-    if(!this.fromCheckout){      
-      this.swalProvider.showInfo(
-        '<p> Código: '+ this.selectedCupon.code + ' </p>'+
-        '<p> Descripción: '+ this.selectedCupon.description  + ' </p>'+
-        '<p> Descuento: $'+ this.selectedCupon.discountNumber  + ' </p>'+
-        '<p> Vence: '+ this.selectedCupon.validUntil + ' </p>', 
-        'info'
-      );
-    }
+  cuponInfo(cupon: OfferCupon) {    
+    this.swalProvider.showCouponDescription(cupon);
   }
 
   // apply and hide modal
   selectCupon(cupon: OfferCupon) {
-    if(this.fromCheckout){
+    if (this.fromCheckout) {
+      this.selectedCupon = cupon;
       this.viewCtrl.dismiss(cupon);
     }
   }

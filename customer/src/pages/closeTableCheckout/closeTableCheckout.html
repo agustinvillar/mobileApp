@@ -86,28 +86,35 @@
         </ion-row>
       </div>
 
-      <ion-row class="coupon-button-container" text-right margin-bottom>
-        <ion-col>
-          <button ion-button outline (click)="setPromotionalCode()" class="button-with-icon">
-            <ion-row>
-              <ion-col>
-                seleccionar cupón
-              </ion-col>
-              <ion-col class="icon-col">
-                <ion-icon name="ios-arrow-forward"></ion-icon>
-              </ion-col>
-            </ion-row>
-            <ion-row *ngIf="promotionalCode != undefined">
-              <ion-col *ngIf="promotionalCode.discountNumber != 0" class="promo-text">
-                <span class="coupon-title">$ {{ promotionalCode.discountNumber }} - {{ promotionalCode.description }}</span>
-              </ion-col>
-              <ion-col *ngIf="promotionalCode.discountPercent != 0" class="promo-text">
-                <span class="coupon-title">{{ promotionalCode.discountPercent }} % - {{ promotionalCode.description }}</span>
-              </ion-col>
-            </ion-row>
-          </button>
-        </ion-col>
-      </ion-row>
+      <div>
+        <ion-row class="coupon-button-container" text-right margin-bottom>
+          <ion-col>
+            <button ion-button outline class="button-with-icon">
+              <ion-row *ngIf="!promotionalCode" (click)="getPromoCodes()">
+                <ion-col>
+                  seleccionar cupón
+                </ion-col>
+                <ion-col class="icon-col">
+                  <ion-icon name="ios-arrow-forward"></ion-icon>
+                </ion-col>
+              </ion-row>
+              <ion-row *ngIf="promotionalCode">
+                <ion-col *ngIf="promotionalCode.discountNumber != 0" class="promo-text">
+                  <span>${{ promotionalCode.discountNumber }} - {{ promotionalCode.description }}</span>
+                </ion-col>
+                <ion-col *ngIf="promotionalCode.discountPercent != 0" class="promo-text">
+                  <span>{{ promotionalCode.discountPercent }} % - {{ promotionalCode.description }}</span>
+                </ion-col>
+              </ion-row>
+            </button>
+          </ion-col>
+          <ion-col class="unset-grow" *ngIf="promotionalCode">          
+            <button ion-button class="delete-button" (click)="unsetPromoCode()">
+              <img src="assets/icon/trash_white_icon.svg">
+            </button>
+          </ion-col>
+        </ion-row>
+      </div>
 
       <div margin-bottom>
         <ion-row (click)="toggleRUT()">
@@ -138,9 +145,11 @@
     </div>
 
     <div [hidden]="hideDetail && !bookingDebt" class="details-div">
-      <ion-row>
-        <ion-col><h2>{{ store.name}}</h2></ion-col>
-      </ion-row>
+      <div>
+        <ion-row>
+          <ion-col><h2>{{ store.name}}</h2></ion-col>
+        </ion-row>
+      </div>
 
       <div *ngIf="!bookingDebt" padding-left>
         <div margin-bottom>
@@ -162,20 +171,11 @@
           <div *ngFor="let item of order.items">
             <ion-row>
               <ion-col>{{ item.name }}</ion-col>
-              <ion-col>x{{ item.quantity }}</ion-col>
-              <ion-col class="unset-grow">${{ item.subTotal }}</ion-col>
+              <ion-col class="align-center">x{{ item.quantity }}</ion-col>
+              <ion-col class="align-end">${{ item.subTotal }}</ion-col>
             </ion-row>
             <ion-row *ngIf="item.options && item.options.length > 0" class="text-small" padding-left>
-              <ion-col *ngFor="let option of item.options">{{ option.name }}</ion-col>
-            </ion-row>
-          </div>
-        </div>
-
-        <div *ngIf="tableOpening.extras">
-          <div *ngFor="let extra of tableOpening.extras">
-            <ion-row *ngIf="extra.price > 0" class="text-small" padding-left>
-              <ion-col>{{ extra.name }}</ion-col>
-              <ion-col class="unset-grow">${{ extra.price }}</ion-col>
+              <ion-col>{{ joinOptions(item.options) }}</ion-col>              
             </ion-row>
           </div>
         </div>
@@ -184,16 +184,22 @@
           <ion-row *ngIf="culteryPrice > 0">
             <ion-col>Costo por cubiertos</ion-col>
 
-            <ion-col *ngIf="tableOpening.guestQuantity > 1">
+            <ion-col *ngIf="tableOpening.guestQuantity > 1" class="align-center">
               x {{tableOpening.guestQuantity}}
             </ion-col>
-            <ion-col *ngIf="tableOpening.guestQuantity == 1" class="unset-grow">
+            <ion-col *ngIf="tableOpening.guestQuantity == 1" class="align-end">
               ${{ culteryPrice }}
             </ion-col>
-            <ion-col *ngIf="tableOpening.guestQuantity > 1" class="unset-grow">
+            <ion-col *ngIf="tableOpening.guestQuantity > 1" class="align-end">
               ${{ culteryPrice * tableOpening.guestQuantity }}
             </ion-col>
           </ion-row>
+
+          <ion-row *ngIf="promotionalCode!=undefined">
+            <ion-col>Cupón</ion-col>
+            <ion-col class="align-center">{{promotionalCode.code}}</ion-col>
+            <ion-col class="align-end nowrap">-${{discountAmmount}}</ion-col>
+          </ion-row>   
 
           <ion-row *ngIf="propinaCalcuada > 0">
             <ion-col>Servicio</ion-col>
@@ -201,10 +207,12 @@
           </ion-row>
         </div>
 
-        <ion-row *ngIf="moroseDebt">
-          <ion-col>Recargo</ion-col>
-          <ion-col class="unset-grow">{{ moroseDebt.overCharge }}%</ion-col>
-        </ion-row>
+        <div *ngIf="moroseDebt">
+          <ion-row>
+            <ion-col>Recargo</ion-col>
+            <ion-col class="unset-grow">{{ moroseDebt.overCharge }}%</ion-col>
+          </ion-row>
+        </div>
       </div>
 
       <div *ngIf="bookingDebt" padding-left>
@@ -219,25 +227,21 @@
           </ion-col>
         </ion-row>
       </div>
-
-      <ion-row *ngIf="promotionalCode!=undefined" padding-left>
-        <ion-col>Cupón</ion-col>
-        <ion-col>{{promotionalCode.code}}</ion-col>
-        <ion-col class="unset-grow">-${{discountAmmount}}</ion-col>
-      </ion-row>   
     </div>     
 
-    <ion-row text-end>
-      <ion-col *ngIf="!debt">
-        <h2>total: $ {{totalToPayWithPropina}}</h2>
-      </ion-col>
-      <ion-col *ngIf="moroseDebt">
-        <h2>total: $ {{totalToPay}}</h2>
-      </ion-col>
-      <ion-col *ngIf="bookingDebt">
-        <h2>total: $ {{totalDebt}}</h2>
-      </ion-col>
-    </ion-row>
+    <div margin-bottom>
+      <ion-row text-end>
+        <ion-col *ngIf="!debt">
+          <h2>total: $ {{totalToPayWithPropina}}</h2>
+        </ion-col>
+        <ion-col *ngIf="moroseDebt">
+          <h2>total: $ {{totalToPay}}</h2>
+        </ion-col>
+        <ion-col *ngIf="bookingDebt">
+          <h2>total: $ {{totalDebt}}</h2>
+        </ion-col>
+      </ion-row>
+    </div>
   </ion-grid>
 
   <ion-row class="footer-fixed">

@@ -121,7 +121,7 @@ import { AddCouponPage } from '../pages/addCoupon/addCoupon';
 import { EnterCodePage } from '../pages/enterCode/enterCode';
 // end import pages
 
-import { NotificationUserAlert } from '../shared/notificationUserAlert/NotificationUserAlert';
+import { NotificationUserAlert } from '../shared/notificationUserAlert/notificationUserAlert';
 import { ModalbookorderPage } from '../pages/modalbookorder/modalbookorder';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { forgotPasswordPage } from '../pages/forgotPassword/forgotPassword';
