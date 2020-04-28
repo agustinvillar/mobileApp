@@ -43,7 +43,6 @@ export class SelectBookingPage {
   };
   bookingFilter: string = this.filters.futuras;
   hourLengthInMinutes = 60;
-  thirtyMinutesInMilliseconds = 1800000;
 
   constructor(
     public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform, private generalProvider: GeneralProvider,
@@ -91,9 +90,9 @@ export class SelectBookingPage {
         this.filteredBookings = this.bookings.filter(booking => {
           let momentDate = moment(booking.bookingDate, 'YYYY-MM-DD HH:mm');
           if (this.bookingFilter == this.filters.pasadas)
-            return now.diff(momentDate) - this.thirtyMinutesInMilliseconds - 1 > 0;
+            return now.diff(momentDate) > 0;
           else
-            return now.diff(momentDate) - this.thirtyMinutesInMilliseconds < 0;
+            return now.diff(momentDate) < 0;
         });
 
         this.filteredBookings.sort(function(a, b) {
