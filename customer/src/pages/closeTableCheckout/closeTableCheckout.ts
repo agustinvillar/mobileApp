@@ -68,9 +68,9 @@ export class CloseTableCheckoutPage {
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
-    public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform
+    public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform, public loadingProvider: LoadingProvider
   ) {
-    platform.registerBackButtonAction(()=>{
+    platform.registerBackButtonAction(() => {
       nav.pop();
     })
     this.tableOpening = this.navParasm.get('tableOpening');
@@ -198,7 +198,8 @@ export class CloseTableCheckoutPage {
         this.swalPaymentApproved();
         this.closeTableAndGoHome(data.PaymentId);
       } else {
-        this.swalPaymentDeclined();   
+        this.loadingProvider.dismiss();
+        this.swalPaymentDeclined();
       }
     });
     modal.present();
@@ -216,6 +217,7 @@ export class CloseTableCheckoutPage {
         if (paymentId) {
           this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(() => {
             this.hideLoader();
+            this.loadingProvider.dismiss();
           }).catch(e => {
             const error: ErrorLog = {
               error: JSON.stringify(e),
@@ -224,6 +226,7 @@ export class CloseTableCheckoutPage {
               function: "closeTableAndGoHome L162",
               module: "mobileApp"
             }
+            this.loadingProvider.dismiss();
             this.logProvider.addError(error)
             this.logProvider.logErrors(error);
             this.logProvider.sendErrorViaEmail(error);
@@ -238,6 +241,7 @@ export class CloseTableCheckoutPage {
           function: "closeTableAndGoHome L186",
           module: "mobileApp"
         }
+        this.loadingProvider.dismiss();
         this.logProvider.addError(error)
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error);
@@ -299,12 +303,12 @@ export class CloseTableCheckoutPage {
     this.hideTip = true;
     this.setTip(tip, Enums.tipType.PERCENT);
   }
-  customTip() {    
+  customTip() {
     this.setTip(Number(this.propinaCustom), Enums.tipType.VALUE);
   }
 
   calculateTip() {
-    if (this.tipoPropina === Enums.tipType.PERCENT) {      
+    if (this.tipoPropina === Enums.tipType.PERCENT) {
       this.propinaCalcuada = Number(((this.totalToPay * this.propina) / 100).toFixed(2));
     } else {
       this.propinaCalcuada = Number(this.propina.toFixed(2));
@@ -312,10 +316,10 @@ export class CloseTableCheckoutPage {
     this.totalToPayWithPropina = this.totalToPay + this.propinaCalcuada;
   }
 
-  setTip(tip: number, tipType: Enums.tipType) {    
+  setTip(tip: number, tipType: Enums.tipType) {
     if (!tip) { tip = 0; }
     this.propina = tip;
-    this.tipoPropina = tipType;    
+    this.tipoPropina = tipType;
     this.calculateTip();
   }
 
@@ -332,7 +336,7 @@ export class CloseTableCheckoutPage {
       return false;
     }
     if (this.payMethod == undefined) {
-      this.swalSelectPaymentMethod();    
+      this.swalSelectPaymentMethod();
       this.hideLoader();
       return false;
     } else {
@@ -347,7 +351,6 @@ export class CloseTableCheckoutPage {
     }
 
     this.cartProvider.clearCart();
-
     if (this.promotionalCode != undefined) {
       this.tableOpening.discountAmmount = this.discountAmmount;
       this.tableOpening.subTotal = this.totalToPay + this.discountAmmount;
@@ -395,7 +398,7 @@ export class CloseTableCheckoutPage {
   setPromoCode(coupon) {
     if (coupon) {
       this.promotionalCode = coupon;
-      this.calculateTotalToPay(this.tableOpening);            
+      this.calculateTotalToPay(this.tableOpening);
     }
   }
 
@@ -413,46 +416,18 @@ export class CloseTableCheckoutPage {
     }
   }
 
-  ionViewDidLoad(){
+  ionViewDidLoad() {
     let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
-    selectTable.addEventListener('click', (ev)=>{
-      this.platform.registerBackButtonAction(() =>{
+    selectTable.addEventListener('click', (ev) => {
+      this.platform.registerBackButtonAction(() => {
         this.select.close();
       });
     });
   }
 
   payDebt() {
-    if (this.cards && this.payMethod == Enums.PaymentType.TARJETA && this.cards.length == 0) {
-      this.swalAddCard();
-      return false;
-    }
-    if (this.payMethod == undefined) {
-      this.swalSelectPaymentMethod();
-      this.hideLoader();
-      return false;
-    } else {
-      this.tableOpening.payMethod = this.payMethod.toString();
-    }
-    if (this.payMethod == Enums.PaymentType.EFECTIVO) {
-      this.loading.present('Cerrando mesa ...');
-      this.paymentProvider.payWithCash(this.user.email, this.totalToPay, this.store.id, 2, this.propinaCalcuada) //2 is debt
-        .then(paymentId => {
-          this.solveDebt();
-        }).catch(e => {
-          const error: ErrorLog = {
-            error: JSON.stringify(e),
-            userId: this.user.email,
-            page: "CloseTableCheckoutPage",
-            function: "payDebt L409",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(error)
-          this.logProvider.logErrors(error);
-          this.logProvider.sendErrorViaEmail(error);
-          this.hideLoader();
-        });
-    } else if (this.payMethod == Enums.PaymentType.TARJETA) {
+    this.loadingProvider.present();
+    if (this.checkPaymentMethod() && this.payMethod == Enums.PaymentType.TARJETA) {
       const modal = this.modalCtrl.create(PayPage,
         {
           amount: this.totalToPay,
@@ -465,6 +440,7 @@ export class CloseTableCheckoutPage {
           this.swalPaymentApproved();
           this.solveDebt();
         } else {
+          this.loadingProvider.dismiss();
           this.hideLoader();
           this.swalPaymentDeclined();
         }
@@ -477,6 +453,7 @@ export class CloseTableCheckoutPage {
     this.userProvider.solveDebt(this.user);
     this.swalDebtCleared();
     this.hideLoader();
+    this.loadingProvider.dismiss();
     this.nav.pop();
   }
   solveBookingDebt(paymentId) {
@@ -487,38 +464,13 @@ export class CloseTableCheckoutPage {
     this.userProvider.updateCustomerDebt(this.user);
     this.swalDebtCleared();
     this.hideLoader();
+    this.loadingProvider.dismiss();
     this.nav.pop();
   }
 
   payBookingDebt() {
-    if (this.cards && this.payMethod == Enums.PaymentType.TARJETA && this.cards.length == 0) {
-      this.swalAddCard();  
-      return false;
-    }
-    if (this.payMethod == undefined) {
-      this.swalSelectPaymentMethod();
-      this.hideLoader();
-      return false;
-    }
-    if (this.payMethod == Enums.PaymentType.EFECTIVO) {
-      this.loading.present('Cerrando mesa ...');
-      this.paymentProvider.payDebtWithCash(this.bookingDebt) //2 is debt
-        .then(paymentId => {
-          this.solveBookingDebt(paymentId);
-        }).catch(e => {
-          const error: ErrorLog = {
-            error: JSON.stringify(e),
-            userId: this.user.email,
-            page: "CloseTableCheckoutPage",
-            function: "payBookingDebt L501",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(error)
-          this.logProvider.logErrors(error);
-          this.logProvider.sendErrorViaEmail(error);
-          this.hideLoader();
-        });
-    } else if (this.payMethod == Enums.PaymentType.TARJETA) {
+    this.loadingProvider.present();
+    if (this.checkPaymentMethod() && this.payMethod == Enums.PaymentType.TARJETA) {
       const modal = this.modalCtrl.create(PayPage,
         {
           amount: this.totalDebt,
@@ -531,11 +483,27 @@ export class CloseTableCheckoutPage {
           this.solveBookingDebt(paymentId);
         } else {
           this.hideLoader();
+          this.loadingProvider.dismiss();
           this.swalPaymentDeclined();
         }
       });
       modal.present();
     }
+  }
+
+  checkPaymentMethod() {
+    if (this.cards && this.payMethod == Enums.PaymentType.TARJETA && this.cards.length == 0) {
+      this.loadingProvider.dismiss();
+      this.swalAddCard();
+      return false;
+    }
+    if (this.payMethod == undefined) {
+      this.loadingProvider.dismiss();
+      this.swalSelectPaymentMethod();
+      this.hideLoader();
+      return false;
+    }
+    return true;
   }
 
   debtSwal() {
@@ -544,9 +512,9 @@ export class CloseTableCheckoutPage {
       text = "El sistema detectó que no asistió a una reserva programada, por lo que se ha generado la multa correspondiente."
     }
     this.swalProvider.showConfirm(
-      'atención al usuario', 
-      'btnGiveAssistance', 
-      'volver', 
+      'atención al usuario',
+      'btnGiveAssistance',
+      'volver',
       'btnGiveOptionsBack',
       'Pago pendiente',
       text,
@@ -606,7 +574,7 @@ export class CloseTableCheckoutPage {
     return options.map(option => option.name).join(", ");
   }
 
-  ionViewWillLeave(){
+  ionViewWillLeave() {
     this.hideLoader();
   }
   hideLoader() {
