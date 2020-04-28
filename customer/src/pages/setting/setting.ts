@@ -1,3 +1,4 @@
+import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
 import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
 import { Component } from '@angular/core';
 import { NavController, AlertController, MenuController, Platform, ModalController, Events } from 'ionic-angular';
@@ -5,7 +6,6 @@ import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import * as firebase from 'firebase';
-import { PaymentProvider } from '../../providers/payment/payment';
 import { LogProvider } from '../../providers/log/log';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ErrorLog } from './../../models/ErrorLog';
@@ -34,7 +34,7 @@ export class SettingPage {
   constructor(
     public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController, public events: Events,
     public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
-    public paymentProvider: PaymentProvider, public logProvider: LogProvider, private loadingProvider: LoadingProvider,
+    public mercadoPagoProvider: MercadoPagoProvider, public logProvider: LogProvider, private loadingProvider: LoadingProvider,
     public generalProvider: GeneralProvider, public platform: Platform, private swalProvider: SwalProvider
   ) {
     events.subscribe('menu:closed', () => {
@@ -49,7 +49,7 @@ export class SettingPage {
     userProvider.getCurrent().subscribe(user => {
       this.user = user;      
 
-      this.paymentProvider.getCards().then(cards => {
+      this.mercadoPagoProvider.getCards().then(cards => {
         this.cards = cards;
         this.loadingProvider.dismiss();
       }).catch(e => {
@@ -199,7 +199,7 @@ export class SettingPage {
     btn.addEventListener("click", () => {
       Swal.close();
       this.loadingProvider.present('Borrando...');
-      this.paymentProvider.deleteCard(cardId).then(cards => {
+      this.mercadoPagoProvider.deleteCard(cardId).then(cards => {
         this.cards = cards;
         this.loadingProvider.dismiss();
       }).catch(e => {

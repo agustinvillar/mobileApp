@@ -129,6 +129,7 @@ import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
 import { GeoPayProvider } from '../providers/geo-pay/geo-pay';
 import { PayMercadoPagoPage } from '../pages/pay-mercado-pago/pay-mercado-pago';
 import { PayGeoPayPage } from '../pages/pay-geo-pay/pay-geo-pay';
+import { MercadoPagoProvider } from '../providers/mercado-pago/mercado-pago';
 
 // AF2 Settings
 //TOGGLE TO TESTING
@@ -357,7 +358,8 @@ export const firebaseConfig = {
     AdminNotificationBadgesProvider,
     FcmProvider,
     SwalProvider,
-    GeoPayProvider
+    GeoPayProvider,
+    MercadoPagoProvider
     /* import services */
   ]
 })

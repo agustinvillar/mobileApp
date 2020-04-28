@@ -1,3 +1,4 @@
+import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
 import { TokenizeCardPage } from './../tokenizeCard/tokenizeCard';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
@@ -64,7 +65,8 @@ export class PayTACheckoutPage {
     public modalCtrl: ModalController, public orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
     public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
-    private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform) {
+    private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform,
+    private mercadoPagoProvider: MercadoPagoProvider) {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -79,7 +81,7 @@ export class PayTACheckoutPage {
     } 
     this.payMethod = Enums.PaymentType.TARJETA;
 
-    this.paymentProvider.getCards().then(cards => {
+    this.mercadoPagoProvider.getCards().then(cards => {
       this.cards = cards;
       if (this.cards && this.cards.length == 0) {
         this.swalProvider.showInfo('Para continuar con el pago debe agregar tarjetas', 'warning');
@@ -213,7 +215,7 @@ export class PayTACheckoutPage {
         .then(res => {
           if (paymentId) {
             const firebaseId = this.isBooking ? this.bookingRef : this.takeAwayOpening.id
-            this.paymentProvider.updateFirebaseIdPayment(firebaseId, paymentId).then(response => {
+            this.mercadoPagoProvider.updateFirebaseIdPayment(firebaseId, paymentId).then(response => {
             }).catch(e => {
               const error: ErrorLog = {
                 error: JSON.stringify(e),
@@ -333,7 +335,7 @@ export class PayTACheckoutPage {
     const modal = this.modalCtrl.create(TokenizeCardPage, { type: 2 });
     modal.present();
     modal.onDidDismiss(() => {
-      this.paymentProvider.getCards().then(cards => this.cards = cards);
+      this.mercadoPagoProvider.getCards().then(cards => this.cards = cards);
     });
   }
 

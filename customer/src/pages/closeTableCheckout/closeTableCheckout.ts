@@ -1,3 +1,5 @@
+import { PaymentProvider } from './../../providers/payment/payment';
+import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
 import { NavController, NavParams, ModalController, Platform, Select } from 'ionic-angular';
@@ -6,7 +8,6 @@ import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CartProvider } from "../../providers/cart/cart";
-import { PaymentProvider } from "../../providers/payment/payment";
 import { CloseTablePage } from '../closeTable/closeTable';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
@@ -65,9 +66,10 @@ export class CloseTableCheckoutPage {
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
-    public modalCtrl: ModalController, public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
+    public modalCtrl: ModalController, public mercadoPagoProvider: MercadoPagoProvider, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
-    public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform
+    public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
+    private paymentProvider: PaymentProvider
   ) {
     platform.registerBackButtonAction(()=>{
       nav.pop();
@@ -113,7 +115,7 @@ export class CloseTableCheckoutPage {
         });
       }
     }
-    this.paymentProvider.getCards().then(cards => { this.cards = cards; });
+    this.mercadoPagoProvider.getCards().then(cards => { this.cards = cards; });
   }
 
   orderTaken(order: Order) {
@@ -165,7 +167,7 @@ export class CloseTableCheckoutPage {
   payWithCash() {
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1, this.propinaCalcuada)
       .then(paymentId => {
-        this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(res => {
+        this.mercadoPagoProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(res => {
           this.tableProvider.setTableOpeningFamilyConfirmationCash(this.tableOpening.id, this.tableFamily.id);
         });
       }).catch(e => {
@@ -214,7 +216,7 @@ export class CloseTableCheckoutPage {
       })
       .then(() => {
         if (paymentId) {
-          this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(() => {
+          this.mercadoPagoProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(() => {
             this.hideLoader();
           }).catch(e => {
             const error: ErrorLog = {
@@ -584,7 +586,7 @@ export class CloseTableCheckoutPage {
     const modal = this.modalCtrl.create(TokenizeCardPage, { type: 2 });
     modal.present();
     modal.onDidDismiss(() => {
-      this.paymentProvider.getCards().then(cards => this.cards = cards);
+      this.mercadoPagoProvider.getCards().then(cards => this.cards = cards);
     });
   }
 

@@ -1,3 +1,4 @@
+import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
 import { ErrorLog } from './../../models/ErrorLog';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { UserProvider } from './../../providers/user/user';
@@ -21,7 +22,7 @@ export class CardsPage {
   cardsId: string;
   html: any;
 
-  constructor(public nav: NavController, public viewCtrl: ViewController, public paymentProvider: PaymentProvider,
+  constructor(public nav: NavController, public viewCtrl: ViewController, public mercadoPagoProvider: MercadoPagoProvider,
     private modalCtrl: ModalController, private userProvider: UserProvider, private loadingProvider: LoadingProvider,
     private alertCtrl: AlertController, public generalProvider: GeneralProvider,
     public logProvider: LogProvider, public platform: Platform) {
@@ -35,7 +36,7 @@ export class CardsPage {
     })
     this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
-      this.paymentProvider.getCards().then(cards => {
+      this.mercadoPagoProvider.getCards().then(cards => {
         this.cards = cards;
         this.cardsId = '';
         for (const card of this.cards) {
@@ -79,7 +80,7 @@ export class CardsPage {
       buttons: [{
         text: 'SI', handler: () => {
           this.loadingProvider.present('Borrando...');
-          this.paymentProvider.deleteCard(cardId).then(cards => {
+          this.mercadoPagoProvider.deleteCard(cardId).then(cards => {
             this.cards = cards;
             this.loadingProvider.dismiss();
           }).catch(e => {

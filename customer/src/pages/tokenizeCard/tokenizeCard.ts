@@ -1,3 +1,4 @@
+import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
 import { MERCADOPAGO_PUBLICKEY } from './../../providers/constants';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
@@ -7,7 +8,6 @@ import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { PaymentProvider } from '../../providers/payment/payment';
 import { UserProvider } from '../../providers/user/user';
 import { HomePage } from '../home/home';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -59,7 +59,7 @@ export class TokenizeCardPage {
   constructor(
     public nav: NavController, public navParams: NavParams, public userProvider: UserProvider, public logProvider: LogProvider,
     public formBuilder: FormBuilder, private swalProvider: SwalProvider, private viewCtrl: ViewController, public http: HttpClient,
-    public paymentProvider: PaymentProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, 
+    public mercadoPagoProvider: MercadoPagoProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, 
     public platform: Platform
   ) {
       platform.registerBackButtonAction(() =>{
@@ -287,7 +287,7 @@ export class TokenizeCardPage {
       Mercadopago.createToken(form, (status, response) => {
         if (status == 200) {
           if (this.type === Action.ADD_CARD) {
-            this.paymentProvider.saveCard(response.id).then(response => {
+            this.mercadoPagoProvider.saveCard(response.id).then(response => {
               this.loadingProvider.dismiss();
               this.swalProvider.showInfo('Se guardó la tarjeta correctamente.', 'success');
             }).catch(e => {
