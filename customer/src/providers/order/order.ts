@@ -149,7 +149,7 @@ export class OrderProvider {
       orderDate = moment(bookingDate).format("YYYY-MM-DD HH:mm");
     }
     if (items && items.length > 0) {
-      this.afs.collection<Order>('orders').add({
+      return this.afs.collection<Order>('orders').add({
         userId: this.userId,
         address: address,
         tableOpeningId: tableOpeningId,
