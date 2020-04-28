@@ -244,24 +244,6 @@ export class PaymentProvider {
     });
   }
 
-  payDebtWithCash(debt) {
-    // FRANKIE
-    // const url = API_URL + 'api/Payments/Cash';
-    // const body = {
-    //   Email: email,
-    //   Amount: amount,
-    //   StoreId: storeId,
-    //   Tipo: tipo,
-    //   IsCreditCard: false
-    // };
-    // const options = {
-    //   headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-    // };
-    return new Promise<number>((resolve, reject) => {
-      reject();
-    });
-  }
-
   getPaymentInfo(paymentId: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/GetPaymentFromMercadoPago';
@@ -272,4 +254,13 @@ export class PaymentProvider {
       return this.http.get<any>(url, options).toPromise();
     });
   }
+
+  refund(paymentId) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+        const url = API_URL + '/api/Payments/Refund';
+        const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+        const body = { PaymentId: paymentId };
+        return this.http.post<any>(url, body, options).toPromise();
+    });
+}
 }
