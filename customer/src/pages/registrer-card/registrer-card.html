@@ -1,0 +1,21 @@
+
+<ion-header>
+
+  <ion-navbar>
+    <ion-title>registrerCard</ion-title>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+
+  <form id="requestForm"  action="https://geopaytest.geocom.com.uy:9443/geopay-ui/services/cards/requestAddCard "
+    method="post">
+    <input type="hidden" name="sessionToken" value="@Model.SessionToken" />
+    <input type="hidden" name="netId" value="MENOO_TEST" />
+    <button ion-button type="submit" class="btn btn-primary">Registrar tarjeta</button>
+</form>
+
+
+</ion-content>

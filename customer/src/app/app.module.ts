@@ -127,6 +127,7 @@ import { FcmProvider } from '../providers/fcm/fcm';
 import { forgotPasswordPage } from '../pages/forgotPassword/forgotPassword';
 import { AdministratebookPage } from '../pages/administratebook/administratebook';
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
+import { RegistrerCardPage } from '../pages/registrer-card/registrer-card';
 
 // AF2 Settings
 //TOGGLE TO TESTING
@@ -214,7 +215,8 @@ export const firebaseConfig = {
     ModalJoinTablePage,
     ModalCancelledPage,
     AddCouponPage,
-    EnterCodePage
+    EnterCodePage,
+    RegistrerCardPage
   ],
   imports: [
     HttpModule,
@@ -312,7 +314,9 @@ export const firebaseConfig = {
     ModalJoinTablePage,
     ModalCancelledPage,
     AddCouponPage,
-    EnterCodePage
+    EnterCodePage,
+    RegistrerCardPage
+
   ],
   providers: [
     StatusBar,
