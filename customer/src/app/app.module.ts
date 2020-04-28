@@ -1,5 +1,4 @@
 import { TokenizeCardPage } from './../pages/tokenizeCard/tokenizeCard';
-import { PayPage } from './../pages/pay/pay';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
 import { CardsPage } from './../pages/cards/cards';
 import { FormsModule } from '@angular/forms';
@@ -127,6 +126,9 @@ import { FcmProvider } from '../providers/fcm/fcm';
 import { forgotPasswordPage } from '../pages/forgotPassword/forgotPassword';
 import { AdministratebookPage } from '../pages/administratebook/administratebook';
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
+import { GeoPayProvider } from '../providers/geo-pay/geo-pay';
+import { PayMercadoPagoPage } from '../pages/pay-mercado-pago/pay-mercado-pago';
+import { PayGeoPayPage } from '../pages/pay-geo-pay/pay-geo-pay';
 
 // AF2 Settings
 //TOGGLE TO TESTING
@@ -207,14 +209,15 @@ export const firebaseConfig = {
     LandingPage,
     NotificationUserAlert,
     CardsPage,
-    PayPage,
     TokenizeCardPage,
     HoursModalPage,
     ExtrasModalPage,
     ModalJoinTablePage,
     ModalCancelledPage,
     AddCouponPage,
-    EnterCodePage
+    EnterCodePage,
+    PayMercadoPagoPage,
+    PayGeoPayPage
   ],
   imports: [
     HttpModule,
@@ -305,14 +308,15 @@ export const firebaseConfig = {
     IoslocationerrorPage,
     LocationerrorPage,
     CardsPage,
-    PayPage,
     TokenizeCardPage,
     HoursModalPage,
     ExtrasModalPage,
     ModalJoinTablePage,
     ModalCancelledPage,
     AddCouponPage,
-    EnterCodePage
+    EnterCodePage,
+    PayMercadoPagoPage,
+    PayGeoPayPage
   ],
   providers: [
     StatusBar,
@@ -352,7 +356,8 @@ export const firebaseConfig = {
     InAppBrowser,
     AdminNotificationBadgesProvider,
     FcmProvider,
-    SwalProvider
+    SwalProvider,
+    GeoPayProvider
     /* import services */
   ]
 })

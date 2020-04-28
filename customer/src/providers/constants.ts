@@ -8,6 +8,7 @@ export const ZERO_HOURS = '00:00';
 export const TWENTY_THREE_FORTY_FIVE = '23:45';
 export const TWENTY_FOUR = '24:00';
 export const KOMMUNICATE_APP_ID = '27273abc08727d1ac5850d038f4d6599e';
+export const GEOPAY_ADDCARD_URL = 'https://geopaytest.geocom.com.uy:9443/geopay-ui/services/cards/requestAddCard';
 //TOGGLE TESTING PRODUCTION
 // export const API_URL = 'https://francisgerman.club/';
 // export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';

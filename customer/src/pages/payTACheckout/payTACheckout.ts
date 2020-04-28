@@ -18,7 +18,6 @@ import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../providers/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { PayPage } from '../pay/pay';
 import { LogProvider } from '../../providers/log/log';
 import { ErrorLog } from '../../models/ErrorLog';
 import moment from 'moment';
@@ -135,7 +134,8 @@ export class PayTACheckoutPage {
   }
 
   payWithCard() {
-    const modal = this.modalCtrl.create(PayPage,
+    const paymentPage = this.paymentProvider.getPaymentPage(this.store);
+    const modal = this.modalCtrl.create(paymentPage,
       {
         amount: this.takeAwayOpening.totalToPay,
         type: this.isBooking ? 3 : 0, // Booking 3 / Takeaway 0

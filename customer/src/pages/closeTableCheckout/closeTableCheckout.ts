@@ -18,7 +18,6 @@ import { MoroseDebt } from '../../models/moroseDebt';
 import { StoreProvider } from '../../providers/store/store';
 import { OrderProvider } from '../../providers/order/order';
 import { LogProvider } from '../../providers/log/log';
-import { PayPage } from '../pay/pay';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { RUT_LENGTH } from "../../providers/constants";
 import { Order } from '../../models/order';
@@ -185,7 +184,8 @@ export class CloseTableCheckoutPage {
   }
 
   payWithCreditCard() {
-    const modal = this.modalCtrl.create(PayPage,
+    const paymentPage = this.paymentProvider.getPaymentPage(this.store);
+    const modal = this.modalCtrl.create(paymentPage,
       {
         amount: this.totalToPayWithPropina,
         type: 1, //TODO: use enum in here
@@ -453,7 +453,8 @@ export class CloseTableCheckoutPage {
           this.hideLoader();
         });
     } else if (this.payMethod == Enums.PaymentType.TARJETA) {
-      const modal = this.modalCtrl.create(PayPage,
+      const paymentPage = this.paymentProvider.getPaymentPage(this.store);
+      const modal = this.modalCtrl.create(paymentPage,
         {
           amount: this.totalToPay,
           type: 2, //Debt
@@ -519,7 +520,8 @@ export class CloseTableCheckoutPage {
           this.hideLoader();
         });
     } else if (this.payMethod == Enums.PaymentType.TARJETA) {
-      const modal = this.modalCtrl.create(PayPage,
+      const paymentPage = this.paymentProvider.getPaymentPage(this.store);
+      const modal = this.modalCtrl.create(paymentPage,
         {
           amount: this.totalDebt,
           type: 2, //TODO:use enums in here

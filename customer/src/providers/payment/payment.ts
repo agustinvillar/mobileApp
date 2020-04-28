@@ -11,6 +11,9 @@ import { GeneralProvider } from '../API/general/general';
 import { PaymentReference, PaymentStatus } from '../../models/paymentReference';
 import { API_URL } from '../constants';
 import { ErrorLog } from '../../models/ErrorLog';
+import { Store, PAYMENT_PROVIDER } from '../../models/store';
+import { PayGeoPayPage } from '../../pages/pay-geo-pay/pay-geo-pay';
+import { PayMercadoPagoPage } from '../../pages/pay-mercado-pago/pay-mercado-pago';
 
 @Injectable()
 export class PaymentProvider {
@@ -271,5 +274,11 @@ export class PaymentProvider {
       }
       return this.http.get<any>(url, options).toPromise();
     });
+  }
+
+  getPaymentPage(store: Store): any {
+    if (store && store.paymentProvider)
+      return store.paymentProvider === PAYMENT_PROVIDER.GEOPAY ? PayGeoPayPage : PayMercadoPagoPage;
+    return PayMercadoPagoPage;
   }
 }
