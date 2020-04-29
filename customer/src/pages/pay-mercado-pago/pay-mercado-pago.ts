@@ -1,9 +1,6 @@
-import { PaymentProvider } from './../../providers/payment/payment';
-import { PayPage } from './../pay/pay';
 import { User } from './../../models/user';
 import { PaymentReference, PaymentStatus } from './../../models/paymentReference';
 import { LoadingProvider } from './../../providers/loading/loading';
-import { UserProvider } from './../../providers/user/user';
 import { Component } from '@angular/core';
 import { NavParams, ViewController } from 'ionic-angular';
 import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser';
@@ -13,6 +10,7 @@ import { LogProvider } from '../../providers/log/log';
 import { API_URL } from '../../providers/constants';
 import { ErrorLog } from '../../models/ErrorLog';
 import { MercadoPagoProvider } from '../../providers/mercado-pago/mercado-pago';
+import { PayPage } from '../payAbstract/payAbstract';
 
 @Component({
   selector: 'page-pay-mercado-pago',
@@ -28,7 +26,8 @@ export class PayMercadoPagoPage extends PayPage {
 
   constructor(protected loadingProvider: LoadingProvider, protected viewCtrl: ViewController,
     protected navParams: NavParams, private iab: InAppBrowser, private afs: AngularFirestore,
-    private generalProvider: GeneralProvider, private mercadoPagoProvider: MercadoPagoProvider) {
+    private generalProvider: GeneralProvider, private mercadoPagoProvider: MercadoPagoProvider,
+    private logProvider : LogProvider) {
     super(loadingProvider, viewCtrl, navParams);
     this.loadingProvider.present('Cargando...');
     this.checkout();
@@ -88,9 +87,9 @@ export class PayMercadoPagoPage extends PayPage {
           function: "init L90",
           module: "mobileApp"
         }
-        // this.logProvider.addError(error)
-        // this.logProvider.logErrors(error);
-        // this.logProvider.sendErrorViaEmail(error)
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error)
         this.rejected();
       });
     }).catch(e => {
@@ -101,9 +100,9 @@ export class PayMercadoPagoPage extends PayPage {
         function: "init L112",
         module: "mobileApp"
       }
-      // this.logProvider.addError(error)
-      // this.logProvider.logErrors(error);
-      // this.logProvider.sendErrorViaEmail(error);
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
       this.rejected();
     });
   }

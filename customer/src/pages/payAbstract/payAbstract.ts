@@ -1,4 +1,4 @@
-import { LoadingProvider } from './../../providers/loading/loading';
+import { LoadingProvider } from '../../providers/loading/loading';
 import { ViewController, NavParams } from 'ionic-angular';
 import { Store } from '../../models/store';
 
