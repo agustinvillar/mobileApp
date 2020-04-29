@@ -1,11 +1,10 @@
-import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
-import { MERCADOPAGO_PUBLICKEY } from './../../providers/constants';
+import { MercadoPagoProvider } from '../../providers/mercado-pago/mercado-pago';
+import { MERCADOPAGO_PUBLICKEY } from '../../providers/constants';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController, Platform } from 'ionic-angular';
 import { User } from "../../models/user";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
-import { TableOpening } from "../../models/tableOpening";
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { UserProvider } from '../../providers/user/user';
@@ -15,25 +14,18 @@ import { LogProvider } from '../../providers/log/log';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { AddCardPage } from '../abstracts/addCard';
+import { Card } from '../../models/card';
 declare var Mercadopago: any;
 
-export const enum Action {
-  PAY_TAKEAWAY, PAY_TABLEOPENING, ADD_CARD
-}
-
 @Component({
-  selector: 'page-tokenizeCard',
-  templateUrl: 'tokenizeCard.html'
+  selector: 'page-mpCardAdd',
+  templateUrl: 'mpCardAdd.html'
 })
 @Injectable()
-export class TokenizeCardPage {
-  isEditing = false;
-  address: any;
-  store: any;
-  table: any;
+export class MercadoPagoAddCardPage extends AddCardPage {
+  
   user: User;
-  tableOpening: TableOpening;
-  totalToPay = 0;
   cardNumber: number;
   cardOwner: string;
   cardExpires: string;
@@ -41,7 +33,6 @@ export class TokenizeCardPage {
   isFlipped: boolean = false;
   creditCardForm: FormGroup;
   validationMessages: any;
-  ht: any;
   documents: any;
   payment_methods: any;
   payment_method: any;
@@ -49,32 +40,16 @@ export class TokenizeCardPage {
   year: number;
   docType: any;
   docNumber: string;
-  tableOpeningId: any;
-  propina: any;
-  offerCupon: any;
-  cuotas: number;
-  takeAwayOpening: any;
-  type: Action;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public userProvider: UserProvider, public logProvider: LogProvider,
-    public formBuilder: FormBuilder, private swalProvider: SwalProvider, private viewCtrl: ViewController, public http: HttpClient,
-    public mercadoPagoProvider: MercadoPagoProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, 
+    public formBuilder: FormBuilder, private swalProvider: SwalProvider, protected viewCtrl: ViewController, public http: HttpClient,
+    public mercadoPagoProvider: MercadoPagoProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
     public platform: Platform
   ) {
-      platform.registerBackButtonAction(() =>{
-        this.nav.pop();
-      })
-    this.cuotas = 1;
-    this.userProvider.getCurrent().subscribe(user => {
-      this.user = user;
-    });
-    this.type = this.navParams.get('type');
-    this.store = this.navParams.get('store');
-    this.propina = this.navParams.get('propina');
-    this.offerCupon = this.navParams.get('cupon');
-    this.tableOpeningId = this.navParams.get('tableOpeningId');
-    this.takeAwayOpening = this.navParams.get('takeAwayOpening');
+    super(viewCtrl, loadingProvider);
+    platform.registerBackButtonAction(() => { this.nav.pop(); })
+    this.userProvider.getCurrent().subscribe(user => { this.user = user; });
 
     let onlyNumbers: RegExp = /^[0-9]+$/;
     let ccvPattern: RegExp = /^[0-9]{3,4}$/;
@@ -95,23 +70,23 @@ export class TokenizeCardPage {
         { type: 'required', message: 'Numero de tarjeta requerido' },
         { type: 'pattern', message: 'Numero de tarjeta inválido' }
       ],
-      'cardOwner' : [
+      'cardOwner': [
         { type: 'required', message: 'Ingrese un nombre de titular' },
         { type: 'minlength', message: 'El nombre del titular no puede ser menor a 5 caracteres' },
         { type: 'maxlength', message: 'Nombre de titular demasiado largo, ingrese menos de 30 caracteres' },
         { type: 'pattern', message: 'El nombre de titular no puede contener números' }
       ],
-      'cardExpires' : [
+      'cardExpires': [
         { type: 'required', message: 'Ingrese fecha de vencimiento de la tarjeta' },
       ],
-      'cardCCV' : [
+      'cardCCV': [
         { type: 'required', message: 'Codigo de Seguridad de la Tarjeta Requerido' },
         { type: 'pattern', message: 'Codigo de Seguridad Invalido' }
       ],
-      'documentType' : [
+      'documentType': [
         { type: 'required', message: 'Por favor, ingrese un tipo de documento' }
       ],
-      'docNumber' : [
+      'docNumber': [
         { type: 'required', message: 'Ingrese un número de documento' },
         { type: 'pattern', message: 'Número de documento debe incluir solo números' }
       ]
@@ -198,43 +173,13 @@ export class TokenizeCardPage {
     return (this.creditCardForm.controls.cardNumber.value);
   }
   getFormattedCardNumber() {
-    return this.getCardNumber().replace(/(\d{4})/g, '$1 ').replace(/(^\s+|\s+$)/,'');
+    return this.getCardNumber().replace(/(\d{4})/g, '$1 ').replace(/(^\s+|\s+$)/, '');
   }
   getCardExpires() {
     return this.creditCardForm.controls.cardExpires.value;
   }
   getCardCCV() {
     return this.creditCardForm.controls.cardCCV.value;
-  }
-
-  validateForm() {
-    let controls = this.creditCardForm.controls;
-    if (this.creditCardForm.valid) {
-      this.cardNumber = controls.cardNumber.value;
-      this.cardOwner = controls.cardOwner.value;
-      this.cardCCV = controls.cardCCV.value;
-      this.cardExpires = controls.cardExpires.value;
-      this.month = parseInt(this.cardExpires.substr(0, 2));
-      this.year = parseInt(this.cardExpires.substr(3, 5)) + 2000;
-      this.docType = controls.documentType.value.id;
-      this.docNumber = controls.docNumber.value;
-    }
-    else{
-      if(!controls.cardNumber.valid)
-        throw 'Número de Tarjeta no Válido';
-      else if(!controls.cardOwner.valid)
-        throw 'Nombre del Titular no Válido';
-      else if(!controls.cardCCV.valid)
-        throw 'Código de Seguridad no Válido';
-      else if(!controls.cardExpires.valid)
-        throw 'Fecha de Expiración no Válida';
-      else if(!controls.documentType.valid)
-        throw 'Ingrese un tipo de documento';
-      else if(!controls.docNumber.valid)
-        throw 'Número de Documento no Válido';
-      else
-        throw 'Tarjeta no válida, revise los datos';
-    }
   }
 
   feedback(store) {
@@ -273,44 +218,29 @@ export class TokenizeCardPage {
 
   handleSubmit() {
     this.loadingProvider.present('Procesando...');
-    try {
-      this.validateForm();
-    } catch (error) {
-      this.loadingProvider.dismiss();
-      this.swalProvider.showInfo(error, 'error'); 
-    }
     let form = document.querySelector('#pay');
-
     Mercadopago.setPublishableKey(MERCADOPAGO_PUBLICKEY);
 
     setTimeout(() => {
       Mercadopago.createToken(form, (status, response) => {
         if (status == 200) {
-          if (this.type === Action.ADD_CARD) {
-            this.mercadoPagoProvider.saveCard(response.id).then(response => {
-              this.loadingProvider.dismiss();
-              this.swalProvider.showInfo('Se guardó la tarjeta correctamente.', 'success');
-            }).catch(e => {
-              const error: ErrorLog = {
-                error: JSON.stringify(e),
-                userId: this.user.email,
-                page: "TokenizeCardPage",
-                function: "handleSubmit L279",
-                module: "mobileApp"
-              }
-              this.logProvider.addError(error)
-              this.logProvider.logErrors(error);
-              this.logProvider.sendErrorViaEmail(error);
-              this.loadingProvider.dismiss();              
-              this.swalProvider.showInfo('Ocurrió un error al guardar la tarjeta. Intente nuevamente.', 'error');
-            });
-          }
-
-        } else {
-          if (this.type !== Action.ADD_CARD) {
-            this.loadingProvider.dismiss();
-            this.viewCtrl.dismiss({ Payment: false, Error: response });
-          }
+          this.mercadoPagoProvider.saveCard(response.id).then(response => {
+            this.finish();
+            this.swalProvider.showInfo('Se guardó la tarjeta correctamente.', 'success');
+          }).catch(e => {
+            const error: ErrorLog = {
+              error: JSON.stringify(e),
+              userId: this.user.email,
+              page: "AddCardMercadoPago",
+              function: "handleSubmit L279",
+              module: "mobileApp"
+            }
+            this.logProvider.addError(error)
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
+            this.finish();
+            this.swalProvider.showInfo('Ocurrió un error al guardar la tarjeta. Intente nuevamente.', 'error');
+          });
         }
       });
     }, 1000);
@@ -340,7 +270,7 @@ export class TokenizeCardPage {
     document.getElementById('docType').innerHTML = `<option value='${doctype}' selected='selected'>${doctype}</option>`;;
   }
 
-  dismiss() {
-    this.viewCtrl.dismiss();
+  getCards(): Promise<Card[]> {
+    return this.mercadoPagoProvider.getCards();
   }
 }

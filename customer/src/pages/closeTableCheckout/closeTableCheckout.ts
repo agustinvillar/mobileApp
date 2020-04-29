@@ -23,7 +23,6 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { RUT_LENGTH } from "../../providers/constants";
 import { Order } from '../../models/order';
 import * as Enums from '../../providers/enums';
-import { TokenizeCardPage } from '../tokenizeCard/tokenizeCard';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../../providers/swal/swal';
 
@@ -167,7 +166,7 @@ export class CloseTableCheckoutPage {
   payWithCash() {
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1, this.propinaCalcuada)
       .then(paymentId => {
-        this.mercadoPagoProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(res => {
+        this.paymentProvider.setEntityToPayment(this.tableOpening.id, paymentId).then(res => {
           this.tableProvider.setTableOpeningFamilyConfirmationCash(this.tableOpening.id, this.tableFamily.id);
         });
       }).catch(e => {
@@ -216,7 +215,7 @@ export class CloseTableCheckoutPage {
       })
       .then(() => {
         if (paymentId) {
-          this.mercadoPagoProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(() => {
+          this.paymentProvider.setEntityToPayment(this.tableOpening.id, paymentId).then(() => {
             this.hideLoader();
           }).catch(e => {
             const error: ErrorLog = {
@@ -583,11 +582,10 @@ export class CloseTableCheckoutPage {
   }
 
   addCard() {
-    const modal = this.modalCtrl.create(TokenizeCardPage, { type: 2 });
+    const addCardPage = this.paymentProvider.getAddCardPage(this.store);
+    const modal = this.modalCtrl.create(addCardPage);
     modal.present();
-    modal.onDidDismiss(() => {
-      this.mercadoPagoProvider.getCards().then(cards => this.cards = cards);
-    });
+    modal.onDidDismiss(cards => { this.cards = cards });
   }
 
   swalPaymentDeclined() {

@@ -1,5 +1,6 @@
+import { PaymentProvider } from './../../providers/payment/payment';
 import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
-import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
+import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Component } from '@angular/core';
 import { NavController, AlertController, MenuController, Platform, ModalController, Events } from 'ionic-angular';
 import { User } from "../../models/user";
@@ -9,7 +10,6 @@ import * as firebase from 'firebase';
 import { LogProvider } from '../../providers/log/log';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ErrorLog } from './../../models/ErrorLog';
-import { TokenizeCardPage, Action } from '../tokenizeCard/tokenizeCard';
 import Swal from 'sweetalert2';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
@@ -35,7 +35,8 @@ export class SettingPage {
     public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController, public events: Events,
     public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
     public mercadoPagoProvider: MercadoPagoProvider, public logProvider: LogProvider, private loadingProvider: LoadingProvider,
-    public generalProvider: GeneralProvider, public platform: Platform, private swalProvider: SwalProvider
+    public generalProvider: GeneralProvider, public platform: Platform, private swalProvider: SwalProvider, 
+    public paymentProvider : PaymentProvider
   ) {
     events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu')
@@ -227,6 +228,8 @@ export class SettingPage {
   }
   
   addCard() {
-    this.modalCtrl.create(TokenizeCardPage, { type: Action.ADD_CARD }).present();
+    const addCardPage = this.paymentProvider.getAddCardPage();
+    const modal = this.modalCtrl.create(addCardPage);
+    return modal.present();
   }
 }

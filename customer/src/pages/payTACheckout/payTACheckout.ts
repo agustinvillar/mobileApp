@@ -1,5 +1,4 @@
 import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
-import { TokenizeCardPage } from './../tokenizeCard/tokenizeCard';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
 import { NavController, NavParams, ModalController, Platform, Select } from 'ionic-angular';
@@ -215,7 +214,7 @@ export class PayTACheckoutPage {
         .then(res => {
           if (paymentId) {
             const firebaseId = this.isBooking ? this.bookingRef : this.takeAwayOpening.id
-            this.mercadoPagoProvider.updateFirebaseIdPayment(firebaseId, paymentId).then(response => {
+            this.paymentProvider.setEntityToPayment(firebaseId, paymentId).then(response => {
             }).catch(e => {
               const error: ErrorLog = {
                 error: JSON.stringify(e),
@@ -332,7 +331,8 @@ export class PayTACheckoutPage {
   }
 
   addCard() {
-    const modal = this.modalCtrl.create(TokenizeCardPage, { type: 2 });
+    const addCardPage = this.paymentProvider.getAddCardPage(this.store);
+    const modal = this.modalCtrl.create(addCardPage);
     modal.present();
     modal.onDidDismiss(() => {
       this.mercadoPagoProvider.getCards().then(cards => this.cards = cards);

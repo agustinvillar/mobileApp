@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
-import { PayPage } from '../pay/pay';
-import { LoadingProvider } from '../../providers/loading/loading';
 import { ViewController, NavParams } from 'ionic-angular';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { PayPage } from '../abstracts/payment';
 
 @Component({
   selector: 'page-pay-geo-pay',

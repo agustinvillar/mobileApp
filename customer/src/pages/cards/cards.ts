@@ -1,11 +1,10 @@
+import { MercadoPagoAddCard } from './../mpCardAdd/mpCardAdd';
 import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
 import { ErrorLog } from './../../models/ErrorLog';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { UserProvider } from './../../providers/user/user';
-import { TokenizeCardPage, Action } from '../tokenizeCard/tokenizeCard';
 import { Component } from '@angular/core';
 import { NavController, ViewController, ModalController, AlertController, Platform } from 'ionic-angular';
-import { PaymentProvider } from "../../providers/payment/payment";
 import swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
@@ -31,7 +30,7 @@ export class CardsPage {
 
   init() {
     this.loadingProvider.present("Cargando...");
-    this.platform.registerBackButtonAction(() =>{
+    this.platform.registerBackButtonAction(() => {
       this.nav.pop();
     })
     this.userProvider.getCurrent().subscribe(user => {
@@ -47,7 +46,7 @@ export class CardsPage {
 
         this.loadingProvider.dismiss();
       }).catch(e => {
-        const error : ErrorLog = {
+        const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: user.email,
           page: "CardsPage",
@@ -60,13 +59,6 @@ export class CardsPage {
         this.loadingProvider.dismiss();
       });
     });
-  }
-
-  onSubmit() {
-    // e.preventDefault();
-    // e.stopPropagation();
-    // return false;
-    console.log('entra al onsubmit');
   }
 
   // dismiss modal
@@ -103,7 +95,7 @@ export class CardsPage {
     alert.present();
   }
   addCard() {
-    const modal = this.modalCtrl.create(TokenizeCardPage, { type: Action.ADD_CARD });
+    const modal = this.modalCtrl.create(MercadoPagoAddCard);
     modal.present();
     modal.onDidDismiss(() => {
       this.init();

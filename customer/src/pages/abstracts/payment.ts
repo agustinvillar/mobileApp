@@ -4,10 +4,10 @@ import { Store } from '../../models/store';
 
 export abstract class PayPage {
 
-    amount: number;
-    store: Store;
-    type: number;
-    service: number;
+    protected amount: number;
+    protected store: Store;
+    protected type: number;
+    protected service: number;
 
     constructor(protected loadingProvider: LoadingProvider, protected viewCtrl: ViewController, protected navParams: NavParams) {
         this.amount = this.navParams.get('amount');
