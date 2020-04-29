@@ -115,8 +115,16 @@ export class AboutPage {
           }
         }
       });
+      this.setFavoriteProperty();
     }
     
+  setFavoriteProperty(){
+    if (this.user && this.user.favorites && this.store && this.user.favorites.includes(this.store.id))
+      this.store.isFav = true;
+    else
+      this.store.isFav = false;
+  }
+
   ionViewDidLeave(){
       this.platform.registerBackButtonAction(() =>{
         if(this.navCtrl.canGoBack()) {
