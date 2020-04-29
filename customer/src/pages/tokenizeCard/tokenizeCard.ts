@@ -15,7 +15,7 @@ import { LogProvider } from '../../providers/log/log';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../../providers/swal/swal';
 import moment from 'moment';
-import { stringify } from '@angular/core/src/util';
+
 declare var Mercadopago: any;
 
 export const enum Action {
