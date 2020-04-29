@@ -1,6 +1,6 @@
 import { Image } from "./image";
 import { ItemReview } from "./item-review";
-import { NewCategory } from "./NewCategory";
+import { NewCategory } from "./newCategory";
 import { ItemVariable } from "./itemVariable";
 
 export class Item {
