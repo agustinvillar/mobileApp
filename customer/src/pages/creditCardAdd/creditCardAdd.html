@@ -159,6 +159,7 @@
     </ion-item>
     <ion-item>
       <ion-label stacked>Nombre de Titular</ion-label>
+      <ion-input type="text" name="cpf" placeholder="CPF"></ion-input>
       <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" name="owner name"
         formControlName="cardOwner" maxlength="26" minlength="2" onselectstart="return false" onpaste="return false"
         onCopy="return false" onCut="return false" onDrag="return false" onDrop="return false" autocomplete=off>
@@ -167,7 +168,7 @@
     <ion-item>
       <ion-label stacked>Vencimiento</ion-label>
       <ion-input (ionFocus)="handleFrontFocus()" class="text-08" type="text" inputmode="numeric" name="card expiration"
-        formControlName="cardExpires" [brmasker]="{mask:'00/00'}" placeholder="MM/yyyy" maxlength="5"
+        formControlName="cardExpires" placeholder="MM/yyyy" maxlength="5"
         onselectstart="return false" onpaste="return false" onCopy="return false" onCut="return false"
         onDrag="return false" onDrop="return false" autocomplete=off></ion-input>
     </ion-item>
@@ -184,7 +185,7 @@
     </button>
   </form>
   <form id="pay">
-    <input type="hidden" data-checkout="cardNumber" [value]="cardNumber" id="cardNumber">
+    <input type="hidden" data-checkout="cardNumber"  [value]="cardNumber" id="cardNumber">
     <input type="hidden" data-checkout="securityCode" [value]="cardCCV" id="securityCode">
     <input type="hidden" data-checkout="cardExpirationMonth" [value]="month" id="cardExpirationMonth">
     <input type="hidden" data-checkout="cardExpirationYear" [value]="year" id="cardExpirationYear">
