@@ -196,9 +196,6 @@ export class TableOpeningLandingPage {
               if (tableOpening.orders[i].status == Enums.orderStatus.Preparando) {
                 this.countPreparing++;
               }
-              if (tableOpening.orders[i].status == Enums.orderStatus.Pendiente) {
-                this.countsPending++;
-              }
               this.countTotalOrders++;
             }
             if (i == tableOpening.orders.length - 1) {
