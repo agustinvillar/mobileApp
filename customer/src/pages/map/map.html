@@ -4,5 +4,15 @@
   </ion-navbar>
 </ion-header>
 <ion-content >
-  <div id="map_canvas"></div>
+  <div id="map"></div>
+  
 </ion-content>
+<script> 
+  function initMap() { 
+      var mapOptions = {}; 
+      mapOptions.center = {lat: 48.856613, lng: 2.352222}; 
+      mapOptions.zoom = 8; 
+      mapOptions.language='ENG'; 
+      var map = new HWMapJsSDK.HWMap(document.getElementById('map'), mapOptions); 
+  } 
+</script>
