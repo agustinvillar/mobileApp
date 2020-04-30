@@ -1,0 +1,34 @@
+<ion-header no-border>
+  <ion-navbar color="white">
+    <ion-title>ingresar el código</ion-title>
+  </ion-navbar>
+</ion-header>
+
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <ion-grid>  
+    <ion-row class="img-row">
+      <ion-col><img src="assets/img/enter_code_img.svg"/></ion-col>
+    </ion-row>
+    
+    <ion-list color="primary" class="form-list">
+      <ion-item no-padding>
+        <ion-input type="text" [(ngModel)]="code" placeholder="ingresa el código" text-center></ion-input>
+      </ion-item>
+    </ion-list>
+
+    <ion-row class="text-row">
+      <ion-col>
+        <p>Para poder entrar en una mesa pide a tu amigo que comparta la mesa 
+          e ingresa el código que aparece en la pantalla de su celular.</p>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <ion-row text-center class="footer-fixed">
+    <button ion-button block color="primary" [disabled]="!code" (click)="enterCode()">
+      <ion-row>
+        <ion-col>abrir mesa</ion-col>
+      </ion-row>
+    </button>
+  </ion-row>
+</ion-content>

@@ -1,12 +1,4 @@
 page-extrasmodal {
-  height: 50% !important;
-  width: 80% !important;
-  top: 25% !important;
-  left: 10% !important;
-  
-  box-shadow: 0px 0px 20px rgba(80, 80, 80, 0.15);
-  border-radius: 12px !important;
-
   .scroll-content {
     margin-top: 0 !important;
   }
@@ -30,15 +22,7 @@ page-extrasmodal {
             flex-grow: unset;
             padding-right: 2.2rem;
           }
-        }
-    
-        .checkbox-icon {
-          border-color: color($colors, black);
-          background-color: inherit;
-        }
-        .checkbox-checked {
-          border-color: color($colors, primary);
-        }
+        }        
       }
     }
 

@@ -32,9 +32,6 @@ export class FilterByCategoryPage {
         this.addToFilter(this.filtered);
       }
     });
-
-
-    
   }
 
   toogleFilter(categoryId: string) {
@@ -72,7 +69,7 @@ export class FilterByCategoryPage {
     this.filtered = "";
   }
 
-  applyFilters() {
+  applyFilter() {
     this.viewCtrl.dismiss(this.categoriesSelected);
   }
 

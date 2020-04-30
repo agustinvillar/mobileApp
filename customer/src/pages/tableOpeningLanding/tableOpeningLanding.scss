@@ -22,6 +22,10 @@ page-tableopeninglanding {
       height: 30%;
       flex-direction: column;
       justify-content: center;
+
+      ion-badge {
+        margin-left: 0.4rem;
+      }
     }
     .secondary-actions-container {
       flex-direction: column;
