@@ -33,7 +33,7 @@ export class OrdersPage {
 
   constructor(
     public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController, 
-    public navParams: NavParams, public loadingCtrl: LoadingController, public events: Events, 
+    public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events, 
     public platform: Platform, private swalProvider: SwalProvider, private paymentProvider : PaymentProvider
   ) {
     events.subscribe('menu:closed', () => {
@@ -139,7 +139,7 @@ export class OrdersPage {
        this.hideLoader();
       });
     }).catch(e => {
-      this.loader.dismiss();
+     this.hideLoader();
       this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'warning', undefined, false, true);
     });
   }
