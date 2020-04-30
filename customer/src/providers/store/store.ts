@@ -180,6 +180,15 @@ export class StoreProvider {
   update(store: Store) {
     return this.afs.doc('stores/' + store.id).update(store);
   }
+
+  updateRating(store: Store) {
+    return this.afs.doc('stores/' + store.id).update({
+      rating:store.rating,
+      price: store.price,
+      storeFeedbacks: store.storeFeedbacks,
+      feedbackCount: store.feedbackCount,
+    });
+  }
   
 
   //NEW BOOKING MODULE 
