@@ -1,4 +1,4 @@
-import { NewCategory } from "./NewCategory";
+import { NewCategory } from "./newCategory";
 
 export class CategoryStore {
   categoryId: string;

@@ -56,16 +56,19 @@ export class OrdersPage {
       this.isTable = true;
       this.ordersSub = this.orderProvider.getOrdersForTableById(tableOpening.id).subscribe((orders: Order[]) => {
         this.filteredOrders = orders.sort(function(a, b) {
-          if (a.orderDate > b.orderDate) { return 1 }
-          if (a.orderDate < b.orderDate) { return -1 }
+          if (a.orderDate > b.orderDate) { return -1 }
+          if (a.orderDate < b.orderDate) { return 1 }
           return 0;
+        });
+        orders.forEach(order => {
+          this.shownDescriptions.push(order.orderNumber);
         });
       });
     } else {
       this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
         this.orders = orders.sort(function(a, b) {
-          if (a.orderDate > b.orderDate) { return 1 }
-          if (a.orderDate < b.orderDate) { return -1 }
+          if (a.orderDate > b.orderDate) { return -1 }
+          if (a.orderDate < b.orderDate) { return 1 }
           return 0;
         });
         this.filterOrders();
@@ -103,6 +106,10 @@ export class OrdersPage {
       else
         return order.orderType != this.orderTypes.TakeAway;
     });
+    this.filteredOrders.sort(function(a, b) {
+      if (a.status != Enums.orderStatus.Cancelado && b.status == Enums.orderStatus.Cancelado) { return -1 }
+      return 0;
+    })
   }
 
   confirmCancelOrder(order: Order) {

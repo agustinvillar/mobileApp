@@ -290,6 +290,7 @@ export class TokenizeCardPage {
             this.paymentProvider.saveCard(response.id).then(response => {
               this.loadingProvider.dismiss();
               this.swalProvider.showInfo('Se guardó la tarjeta correctamente.', 'success');
+              this.viewCtrl.dismiss();
             }).catch(e => {
               const error: ErrorLog = {
                 error: JSON.stringify(e),
