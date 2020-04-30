@@ -1,6 +1,6 @@
 
 import { CategoryStore } from "./categoryStore";
-import { StoreFeedback } from "./StoreFeedback";
+import { StoreFeedback } from "./storeFeedback";
 import { Table } from "./table";
 import { Extra } from "./extra";
 import { CustomDate } from "./customDate";
@@ -22,7 +22,7 @@ export class Store {
   culteryPrice?:number;
   daysSchedule?:Array<DaySchedule>;
   disableBookings?: boolean;
-  distanceFromUser?: number;
+  distanceFromUser?: any;
   extras?: Array<Extra>;
   facebook?:string;
   facebookId?:number;
@@ -56,7 +56,7 @@ export class Store {
   price?: number;
   promotions?: Array<Promotions>;
   publicInPlace?: string;
-  rating?: number;
+  rating?: any;
   softIntegration?:boolean;
   speciality?: string;
   stay?:number;

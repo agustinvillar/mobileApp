@@ -1,17 +1,16 @@
 import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, AlertController, MenuController, Platform, ModalController } from 'ionic-angular';
+import { NavController, AlertController, MenuController, Platform, ModalController, Events } from 'ionic-angular';
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
-import { CreditCardAddPage } from "../creditCardAdd/creditCardAdd";
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import * as firebase from 'firebase';
-import { CardsPage } from '../cards/cards';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { LogProvider } from '../../providers/log/log';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ErrorLog } from './../../models/ErrorLog';
 import { TokenizeCardPage, Action } from '../tokenizeCard/tokenizeCard';
+import Swal from 'sweetalert2';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -32,15 +31,23 @@ export class SettingPage {
   confirmPassword: string;
   updatePassword: boolean = false;
   
-  constructor(public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController,
+  constructor(
+    public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController, public events: Events,
     public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
     public paymentProvider: PaymentProvider, public logProvider: LogProvider, private loadingProvider: LoadingProvider,
-    public generalProvider: GeneralProvider, public platform: Platform, private swalProvider: SwalProvider) {
+    public generalProvider: GeneralProvider, public platform: Platform, private swalProvider: SwalProvider
+  ) {
+    events.subscribe('menu:closed', () => {
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+    events.subscribe('menu:opened', () => {
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+
     userProvider.getCurrent().subscribe(user => {
-      this.user = user;
-      platform.registerBackButtonAction(() =>{
-        this.nav.pop();
-      })
+      this.user = user;      
 
       this.paymentProvider.getCards().then(cards => {
         this.cards = cards;
@@ -62,7 +69,7 @@ export class SettingPage {
       //Regular Expressions
       let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
       let phonePattern: RegExp = /^[0-9]+$/;
-      let namePattern: RegExp = /^(([a-zA-Z]+)([ ]+)?)+$/;
+      let namePattern: RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ]+)([ ]+)?)+$/;
       let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;
 
       this.settingsForm = formBuilder.group({
@@ -76,12 +83,13 @@ export class SettingPage {
         mailSubscriptionEnabled: new FormControl(this.user.mailSubscriptionEnabled)
       });
     });
-    menuCtrl.enable(false);
     this.settingsForm = formBuilder.group({});
   }
 
-  ionViewWillEnter() {
-    this.menuCtrl.enable(false);
+  ionViewDidEnter() {
+    this.menuCtrl.enable(true);
+    let menu = this.menuCtrl.get('myMenu')
+    menu.swipeEnable(true);
   }
 
   resetPassword(){
@@ -123,10 +131,6 @@ export class SettingPage {
       throw "La contraseña debe tener un largo de 6 a 18 carácteres, al menos una mayúscula y una minúscula";
     }
     if (this.newPassword != this.confirmPassword){ throw "Las contraseñas no coinciden"; }
-  }
-
-  addCreditCard() {
-    this.nav.push(CreditCardAddPage);
   }
 
   save() {
@@ -177,42 +181,51 @@ export class SettingPage {
     }
     }
   }
-  seeCards() {
-    this.nav.push(CardsPage);
-  }
 
   deleteCard(cardId, firtsDigits, lastDigits) {
     const cardNumber = firtsDigits + '********' + lastDigits;
-    const alert = this.alertCtrl.create({
-      message: '¿Eliminar la tarjeta ' + cardNumber + '?',
-      buttons: [{
-        text: 'SI', handler: () => {
-          this.loadingProvider.present('Borrando...');
-          this.paymentProvider.deleteCard(cardId).then(cards => {
-            this.cards = cards;
-            this.loadingProvider.dismiss();
-          }).catch(e => {
-            this.swalProvider.showInfo(
-              'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.', 
-              'error'
-            );
-            this.loadingProvider.dismiss();
-            const error: ErrorLog = {
-              error: JSON.stringify(e),
-              userId: this.user.email,
-              page: "CardsPage",
-              function: "deleteCard L94",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(error)
-            this.logProvider.logErrors(error);
-            this.logProvider.sendErrorViaEmail(error);
-          });
+    
+    this.swalProvider.showConfirm(
+      'eliminar tarjeta',
+      'btnDeleteCardOk',
+      'volver',
+      'btnDeleteCardCancel',
+      '¿Seguro de eliminar la tarjeta ' + cardNumber + '?',
+      '',
+      'warning'
+    );
+
+    let btn = document.getElementById("btnDeleteCardOk");
+    btn.addEventListener("click", () => {
+      Swal.close();
+      this.loadingProvider.present('Borrando...');
+      this.paymentProvider.deleteCard(cardId).then(cards => {
+        this.cards = cards;
+        this.loadingProvider.dismiss();
+      }).catch(e => {
+        this.swalProvider.showInfo(
+          'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.', 
+          'error'
+        );
+        this.loadingProvider.dismiss();
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "CardsPage",
+          function: "deleteCard L94",
+          module: "mobileApp"
         }
-      }, { text: 'NO' }]
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+      });
     });
-    alert.present();
+    let btn2 = document.getElementById("btnDeleteCardCancel");
+    btn2.addEventListener("click", () => {
+      Swal.close();
+    });
   }
+  
   addCard() {
     this.modalCtrl.create(TokenizeCardPage, { type: Action.ADD_CARD }).present();
   }

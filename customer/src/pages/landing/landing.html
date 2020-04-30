@@ -6,7 +6,7 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>    
     <div class="title-container">
       <p *ngIf="user" left class="title capitalize" color="primary">Hola {{user.name}}!</p>

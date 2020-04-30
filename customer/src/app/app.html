@@ -13,7 +13,7 @@
     <ion-list>
       <button 
         *ngFor="let page of pages" 
-        ion-item 
+        ion-item detail-none
         menuClose 
         [class.large-text]="page.role =='title'" 
         [class.add-margin-bottom]="page.role =='end-group'" 
@@ -25,7 +25,7 @@
         {{ page.title }}
         <ion-badge danger item-right *ngIf="page.count">{{ page.count }}</ion-badge>
       </button>
-      <button ion-item menuClose (click)="logout()">
+      <button ion-item detail-none menuClose (click)="logout()">
         <span item-left class="icon-box-size">
           <img src="assets/icon/logout_white_icon.svg">
         </span>
