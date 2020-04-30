@@ -18,10 +18,8 @@
         <div>
           <ion-card *ngFor="let item of category.items">
             <ion-item (click)="viewItem(item)">
-              <ion-thumbnail item-start 
-              *ngIf="item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg'"
-              >
-                <img src="{{ item.thumbnail ? item.thumbnail : 'assets/img/ionic.png' }}">
+              <ion-thumbnail item-start>
+                <img src="{{ item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg' ? item.thumbnail : getCategoryPhoto(item) }}">
               </ion-thumbnail>
               <ion-label>   
                 <ion-row class="store-title-container">

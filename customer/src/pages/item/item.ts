@@ -32,7 +32,6 @@ export class ItemPage {
     this.initSelectedOptions();
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
-    this.categoryPicture = navParams.get('categoryPicture');
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
     this.checkAvailableItem();
@@ -83,6 +82,35 @@ export class ItemPage {
   }
 
   multiSelectOptions(index: number, option: any) {
+    if (option.checked == true) {
+      this.selectedOptions[index].push(option);
+    } else {
+      this.selectedOptions[index] = this.selectedOptions[index].filter(function(opt) {
+        return opt.name !== option.name;
+      });
+    }
+  }
+
+  onlyOneSelectOptions(index: number, option: any, list: ItemVariableDetail[], radioBPos: number) {
+    if (option.checked == true) {
+      if(this.selectedOptions[index].length != 0) {
+        this.selectedOptions[index].pop();
+        this.selectedOptions[index].push(option);
+        list.forEach(i => {
+          i.checked = false;
+        })
+        list[radioBPos].checked = true;
+      }else
+      this.selectedOptions[index].push(option);
+    } else {
+      this.selectedOptions[index] = this.selectedOptions[index].filter(function(opt) {
+        return opt.name !== option.name;
+      });
+      list[radioBPos].checked = false;
+    }
+  }
+
+  changeSelection(index: number, option: any) {
     if (option.checked == true) {
       this.selectedOptions[index].push(option);
     } else {
