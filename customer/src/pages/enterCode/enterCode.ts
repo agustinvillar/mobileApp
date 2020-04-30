@@ -21,7 +21,6 @@ export class EnterCodePage {
     platform.registerBackButtonAction(() =>{
       this.nav.pop();
     });
-    menuCtrl.enable(false);
   }
 
   enterCode() {
