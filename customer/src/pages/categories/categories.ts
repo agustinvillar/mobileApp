@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController, Platform, LoadingController, Loading } from 'ionic-angular';
+import { NavController, NavParams, MenuController, Platform } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { ApiStoreProvider } from "../../providers/API/apiStoreProvider";
 import { Item } from "../../models/item";
@@ -14,6 +14,7 @@ import { Subscription } from 'rxjs';
 import { ItemProvider } from '../../providers/item/item';
 import { ItemPage } from '../item/item';
 import { SwalProvider } from '../../providers/swal/swal';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -21,7 +22,6 @@ import { SwalProvider } from '../../providers/swal/swal';
   templateUrl: 'categories.html'
 })
 export class CategoriesPage {
-  loader: Loading;
   store: any;
   isTakeAway: boolean = false;
   isBooking: boolean;
@@ -33,31 +33,33 @@ export class CategoriesPage {
 
   storeSub: Subscription;
   itemsSubs: Array<Subscription> = [];
-  menu: Array<{name: string, items: Array<Item>}> = [];
+  menu: Array<{ name: string, items: Array<Item> }> = [];
 
-  constructor(public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
-              public tableProvider: TableProvider, public apiStoreProvider: ApiStoreProvider, public menuCtrl: MenuController,
-              public platform: Platform, public cartProvider: CartProvider,
-              public storeProvider: StoreProvider, public loadingCtrl: LoadingController, private swalProvider: SwalProvider) {
-                this.alertPresented = false;
-    this.cart = this.cartProvider.get();    
+  constructor(
+    public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
+    public tableProvider: TableProvider, public apiStoreProvider: ApiStoreProvider, public menuCtrl: MenuController,
+    public platform: Platform, public cartProvider: CartProvider, public storeProvider: StoreProvider, 
+    public loadingProvider: LoadingProvider, private swalProvider: SwalProvider
+  ) {
+    this.alertPresented = false;
+    this.cart = this.cartProvider.get();
     let storeId = this.navParams.get('store').id;
-    this.storeSub = this.storeProvider.get(storeId).subscribe( st => {
+    this.storeSub = this.storeProvider.get(storeId).subscribe(st => {
       this.store = st;
       this.initItemsSubs();
     });
     this.isTakeAway = this.navParams.get('isTakeAway');
-    this.isBooking = this.navParams.get('isBooking') ? this.navParams.get('isBooking') : false;    
+    this.isBooking = this.navParams.get('isBooking') ? this.navParams.get('isBooking') : false;
     this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
     this.bookingRef = this.navParams.get('bookingRef');
     this.storeIdForDemo = 1;
     menuCtrl.enable(false);
-    
+
     this.apiStoreProvider.getItemListFromStore(this.storeIdForDemo);
-    this.platform.registerBackButtonAction(() =>{
+    this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
-      if(view.component.name == "CategoriesPage"){
-        if(this.nav.canGoBack()) {
+      if (view.component.name == "CategoriesPage") {
+        if (this.nav.canGoBack()) {
           this.cart.total > 0 ? this.confirmLeaving() : this.nav.pop();
         } else {
           this.platform.exitApp();
@@ -68,24 +70,24 @@ export class CategoriesPage {
   }
 
   initItemsSubs() {
-    this.loader = this.loadingCtrl.create({
-      content: 'Cargando menú...',
-    });
-
     this.menu = [];
     this.store.categoryStore.forEach(category => {
-      this.loader.present();
+      this.loadingProvider.present('Cargando menú...');
       let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').subscribe(
         items => {
           this.menu.push({
             name: category.name,
             items: items
           });
-          this.loader.dismiss();
+          this.hideLoader();
         }
       );
       this.itemsSubs.push(sub);
     })
+  }
+
+  hideLoader() {
+    this.loadingProvider.dismiss();
   }
 
   viewItem(item) {
@@ -99,25 +101,24 @@ export class CategoriesPage {
     })
   }
 
-  ionViewWillEnter(){
-   this.platform.registerBackButtonAction(() =>{
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
-      if(view.component.name == "CategoriesPage"){
+      if (view.component.name == "CategoriesPage") {
         this.cart.total > 0 ? this.confirmLeaving() : this.nav.pop();
       }
     });
   }
-  ionViewDidEnter(){
-    this.platform.registerBackButtonAction(() =>{
+  ionViewDidEnter() {
+    this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
-      if(view.component.name == "CategoriesPage"){
-          if (this.cart.total > 0)
-          {
-            this.confirmLeaving();            
-          }
-          else{
-            this.nav.pop();
-          }
+      if (view.component.name == "CategoriesPage") {
+        if (this.cart.total > 0) {
+          this.confirmLeaving();
+        }
+        else {
+          this.nav.pop();
+        }
       }
     });
   }
@@ -134,7 +135,7 @@ export class CategoriesPage {
 
   confirmLeaving() {
     this.swalProvider.showClearCart();
-      
+
     let btn = document.getElementById("btnTakeAwayConfirm");
     btn.addEventListener("click", () => {
       Swal.close();
@@ -147,12 +148,12 @@ export class CategoriesPage {
     });
   }
 
-  goToCart(){
-    let data = {isTakeAway: this.isTakeAway, store: this.store};
+  goToCart() {
+    let data = { isTakeAway: this.isTakeAway, store: this.store };
     if (this.isTakeAway) {
       if (this.isBooking) {
-        data["isBooking"]= true;
-        data["bookingRef"]= this.bookingRef;
+        data["isBooking"] = true;
+        data["bookingRef"] = this.bookingRef;
         this.nav.push(CartPage, data);
       } else {
         this.nav.push(CartPage, data);
@@ -162,12 +163,12 @@ export class CategoriesPage {
     }
   }
 
-  mozo(){
-     this.tableProvider.askForWaiter(this.tableOpeningFamily);
-     this.swalProvider.showInfo("Enviarémos un mozo a su mesa!", 'info');      
+  mozo() {
+    this.tableProvider.askForWaiter(this.tableOpeningFamily);
+    this.swalProvider.showInfo("Enviarémos un mozo a su mesa!", 'info');
   }
 
-  ionViewWillLeave(){
+  ionViewWillLeave() {
     this.storeSub.unsubscribe();
     this.itemsSubs.forEach(sub => sub.unsubscribe());
   }

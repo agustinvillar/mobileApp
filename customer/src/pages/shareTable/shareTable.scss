@@ -1,10 +1,10 @@
 page-sharetable {
   ion-grid {
-    height: 100%;
     padding: 5% 11.5% !important;
 
     p {
       margin: 6.5% 0;
+      font-size: 1.4rem;
     }
 
     .number-card {
@@ -42,6 +42,12 @@ page-sharetable {
         width: 50vw;
         height: 50vw;
         margin: auto;
+      }
+      @media (max-width: 320px) {
+        .qrcode {
+          width: 45vw;
+          height: 45vw;
+        }
       }
     }
   }

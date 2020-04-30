@@ -1,9 +1,72 @@
 page-closeTableCheckout,
 .checkout {
+  .payment-method-container {
+    h3 {
+      margin-bottom: 0;
+    }
 
-  textarea {
-    min-height: 6em;
+    ion-item {
+      min-height: unset;
+      ion-label {
+        margin: 0;
+      }
+      .radio {
+        margin-right: 0;
+      }
+    }
+  }
+
+  .link {
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+
+  .text-input {
+    margin: 0;
     width: 100%;
-    border: none;
+  }
+
+  .tip-buttons-container {
+    margin-bottom: 1rem;
+
+    ion-row {
+      h3 {
+        margin-bottom: 0;
+      }
+      .button {
+        width: 100%;
+        font-family: Poppins;
+        font-size: 1.4rem;
+        font-weight: normal;
+        color: color($colors, black);
+      }
+      .active {
+        color: color($colors, secondary);
+        background-color: color($colors, primary) !important;
+      }
+
+      .input-container {
+        flex-grow: unset;
+        ion-input {
+          width: 8rem;
+        }
+      }
+      .money-icon {
+        text-align: end;
+        align-self: center;    
+        color: color($colors, primary);
+        font-size: 2rem;
+        font-weight: 600;
+      }
+    }
+  }
+  
+  .details-div {
+    font-size: 1.6rem;
+    .text-small {
+      ion-col {
+        font-size: 1.4rem;
+      }
+    }
   }
 }

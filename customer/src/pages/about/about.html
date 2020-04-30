@@ -1,10 +1,10 @@
 <ion-header no-border>
-  <ion-navbar color="white">
+  <ion-navbar  #navbar color="white">
     <ion-title>perfil del restaurante</ion-title>   
   </ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <div class="main-content">
     <ion-slides 
       loop="true" 
@@ -56,16 +56,16 @@
     </ion-slides>
 
     <ion-segment [(ngModel)]="infoFilter" (click)="showSegment()" color="primary">
-      <ion-segment-button value="info">
+      <ion-segment-button [value]="filters.info">
         <ion-label>Información</ion-label>
       </ion-segment-button>
-      <ion-segment-button value="menu">
+      <ion-segment-button [value]="filters.menu">
         <ion-label text-wrap>Ver menú</ion-label>
       </ion-segment-button>
     </ion-segment>
 
     <ion-grid>    
-      <div *ngIf="infoFilter == 'info'" class="info-container">
+      <div *ngIf="infoFilter == filters.info" class="info-container">
         <div class="store-info">
           <!-- TITLE ROW -->
           <ion-row>
@@ -80,7 +80,7 @@
             </ion-col>
             <ion-col class="icon-col" *ngIf="store.rating > 0">
               <span>{{ store.rating | number:'1.1-1' }}</span>
-              <ion-icon name="star" color="primary"></ion-icon>
+              <img src="assets/icon/star_icon.svg"/>
             </ion-col>
           </ion-row>  
 
@@ -93,8 +93,8 @@
               {{ openText }}          
             </ion-col>
             <!-- <ion-col class="icon-col" (click)="toggleDescription('openingTime')">
-              <ion-icon *ngIf="showDescription !== 'openingTime'" name="ios-arrow-up"></ion-icon>
-              <ion-icon *ngIf="showDescription == 'openingTime'" name="ios-arrow-down"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'openingTime'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription !== 'openingTime'" name="ios-arrow-down"></ion-icon>
             </ion-col> -->
           </ion-row> 
           <!-- <ion-row *ngIf="showDescription == 'openingTime'">
@@ -107,8 +107,8 @@
               El lugar:
             </ion-col>
             <ion-col class="icon-col" (click)="toggleDescription('address')">
-              <ion-icon *ngIf="showDescription !== 'address'" name="ios-arrow-up"></ion-icon>
-              <ion-icon *ngIf="showDescription == 'address'" name="ios-arrow-down"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'address'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription !== 'address'" name="ios-arrow-down"></ion-icon>
             </ion-col>
           </ion-row>
           <ion-row>
@@ -141,8 +141,8 @@
               Comida:
             </ion-col>
             <ion-col class="icon-col" (click)="toggleDescription('food')">
-              <ion-icon *ngIf="showDescription !== 'food'" name="ios-arrow-up"></ion-icon>
-              <ion-icon *ngIf="showDescription == 'food'" name="ios-arrow-down"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'food'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription !== 'food'" name="ios-arrow-down"></ion-icon>
             </ion-col>
           </ion-row>
           <div *ngIf="showDescription == 'food'">
@@ -168,8 +168,8 @@
               Servicios:
             </ion-col>
             <ion-col class="icon-col" (click)="toggleDescription('services')">
-              <ion-icon *ngIf="showDescription !== 'services'" name="ios-arrow-up"></ion-icon>
-              <ion-icon *ngIf="showDescription == 'services'" name="ios-arrow-down"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'services'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription !== 'services'" name="ios-arrow-down"></ion-icon>
             </ion-col>
           </ion-row>
           <div *ngIf="showDescription == 'services'">
@@ -215,8 +215,8 @@
               Servicios especiales:
             </ion-col>
             <ion-col class="icon-col" (click)="toggleDescription('special_services')">
-              <ion-icon *ngIf="showDescription !== 'special_services'" name="ios-arrow-up"></ion-icon>
-              <ion-icon *ngIf="showDescription == 'special_services'" name="ios-arrow-down"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'special_services'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription !== 'special_services'" name="ios-arrow-down"></ion-icon>
             </ion-col>
           </ion-row>
           <div *ngIf="showDescription == 'special_services'">
@@ -241,23 +241,22 @@
           </div>
 
           <!-- SOCIAL -->
-          <ion-row *ngIf="store.rating > 0">
+          <ion-row *ngIf="store.rating > 0 || store.webPageLink || store.facebook || store.instagram || store.twitter">
             <ion-col class="text-bold">
               Social:
             </ion-col>
             <ion-col class="icon-col" (click)="toggleDescription('social')">
-              <ion-icon *ngIf="showDescription !== 'social'" name="ios-arrow-up"></ion-icon>
-              <ion-icon *ngIf="showDescription == 'social'" name="ios-arrow-down"></ion-icon>
+              <ion-icon *ngIf="showDescription == 'social'" name="ios-arrow-up"></ion-icon>
+              <ion-icon *ngIf="showDescription !== 'social'" name="ios-arrow-down"></ion-icon>
             </ion-col>
           </ion-row>
           <div *ngIf="showDescription == 'social'">
             <ion-row>
-              <ion-col class="img-col">
-                <ion-icon name="star" color="primary"></ion-icon>
-              </ion-col>
               <ion-col>
-                puntaje medio: <span class="text-bold">{{ store.rating }}</span>          
-              </ion-col>  
+                puntaje medio: 
+                <span class="text-bold">{{ store.rating | number:'1.1-1' }}</span>    
+                <img src="assets/icon/star_icon.svg"/>      
+              </ion-col>
             </ion-row>   
             <ion-row *ngIf="store.webPageLink" (click)="redirectWebPage()">
               <ion-col class="img-col">
@@ -287,7 +286,7 @@
         </div>
       </div>
 
-      <div *ngIf="infoFilter == 'menu'" class="menu-container">
+      <div *ngIf="infoFilter == filters.menu" class="menu-container">
         <div *ngFor="let category of menu" class="category-container">
           <ion-row class="item-title">
             <ion-col>{{ category.name }}</ion-col>

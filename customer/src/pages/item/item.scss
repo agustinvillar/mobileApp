@@ -9,10 +9,13 @@ page-item {
     }
   }
 
-  .img-row {
-    margin: 0 -6.15vw;
-    img {
-      width: 100%;
+  .main-img-container {
+    flex: 1;
+    ion-row {
+      margin: 0 -6.15vw;
+      img {
+        width: 100%;
+      }
     }
   }
 
@@ -64,37 +67,9 @@ page-item {
         }
         .radio {
           margin: 0;
-    
-          .radio-icon {
-            border-color: color($colors, black);
-            height: 2.4rem; 
-            width: 2.4rem;
-          }    
-          .radio-checked {
-            border-color: color($colors, primary);
-          }
-          .radio-inner {
-            width: 1.6rem;
-            height: 1.6rem;
-          }
         }    
         .checkbox {
           margin: 0 !important;
-    
-          .checkbox-icon {
-            border-color: color($colors, black);
-            background-color: inherit;
-            height: 2.4rem; 
-            width: 2.4rem;
-          }
-          .checkbox-checked {
-            border-color: color($colors, primary);
-            .checkbox-inner {
-              height: 1.5rem;
-              width: 0.6rem;
-              left: 0.7rem;
-            }
-          }
         }
       }
     }
