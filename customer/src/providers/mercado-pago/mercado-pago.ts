@@ -18,7 +18,7 @@ export class MercadoPagoProvider {
 
   saveCard(cardToken) {
     return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/SaveCard';
+      const url = API_URL + 'api/Mercadopago/SaveCard';
       const body = { CardToken: cardToken };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       return this.http.post(url, body, options).toPromise();
@@ -27,7 +27,7 @@ export class MercadoPagoProvider {
 
   getCards() {
     return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/GetCards';
+      const url = API_URL + 'api/Mercadopago/GetCards';
       const options = { headers: new HttpHeaders().append('Authorization', token) };
       return this.http.get<Card[]>(url, options).toPromise();
     });
@@ -35,7 +35,7 @@ export class MercadoPagoProvider {
 
   deleteCard(cardId) {
     return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/DeleteCard';
+      const url = API_URL + 'api/Mercadopago/DeleteCard';
       const options = {
         headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
         params: { cardId: cardId }

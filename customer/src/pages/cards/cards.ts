@@ -1,4 +1,4 @@
-import { MercadoPagoAddCard } from './../mpCardAdd/mpCardAdd';
+import { MercadoPagoAddCardPage } from './../mpCardAdd/mpCardAdd';
 import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
 import { ErrorLog } from './../../models/ErrorLog';
 import { LoadingProvider } from './../../providers/loading/loading';
@@ -95,7 +95,7 @@ export class CardsPage {
     alert.present();
   }
   addCard() {
-    const modal = this.modalCtrl.create(MercadoPagoAddCard);
+    const modal = this.modalCtrl.create(MercadoPagoAddCardPage);
     modal.present();
     modal.onDidDismiss(() => {
       this.init();
