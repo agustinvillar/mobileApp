@@ -18,7 +18,8 @@ export class OrderProvider {
   currentOrder: any;
 
   constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider,
-    public storeProvider: StoreProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) { }
+    public storeProvider: StoreProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) { 
+    }
 
   // find orders by userId, sort by created time
   init(userId) {
@@ -49,8 +50,9 @@ export class OrderProvider {
     }
     this.generalProvider.getServerIncremental().then(increment => {
       let total = 0;
+      debugger;
       for (let o of orders) {
-        total += Number(o.item.price);
+        total += Number(o.item.subTotal);
         o.madeAt = nowStringHours;
         o.orderNumber = orderNum;
         o.orderType = orderType;
@@ -118,7 +120,6 @@ export class OrderProvider {
     if (status === Enums.orderStatus.Cancelado) {
       return this.generalProvider.getServerIncremental().then(time => {
         this.afs.doc<Order>('orders/' + orderId).update({
-          total: 0,
           status: status,
           updatedAt: time,
           cancelSource: cancelSource

@@ -26,6 +26,7 @@ import * as Enums from '../../providers/enums';
 import { TokenizeCardPage } from '../tokenizeCard/tokenizeCard';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../../providers/swal/swal';
+import { OrderDetail } from '../../models/orderDetail';
 
 
 @Component({
@@ -117,8 +118,8 @@ export class CloseTableCheckoutPage {
     this.paymentProvider.getCards().then(cards => { this.cards = cards; });
   }
 
-  orderTaken(order: Order) {
-    return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
+  orderTaken(orderDetail: OrderDetail) {
+    return orderDetail.status == Enums.orderStatus.Servido || orderDetail.status == Enums.orderStatus.Preparando || (orderDetail.status == Enums.orderStatus.Cancelado && orderDetail.cancelSource == Enums.cancelSource.system);
   }
 
   getStoreNames() {
@@ -250,11 +251,16 @@ export class CloseTableCheckoutPage {
     this.ordersTaken = [];
     this.orderProvider.getOrdersForTable(tableOpening).then(to => {
       let tableo: any = to;
+      debugger;
       for (let i = 0; i < tableo.orders.length; i++) {
-        if (tableo.orders[i].items.length > 0 && this.orderTaken(tableo.orders[i])) {
-          this.ordersTaken.push(tableo.orders[i]);
-          this.totalToPay = this.totalToPay + tableo.orders[i].items[0].subTotal;
-          this.totalToPayWithPropina = this.totalToPay;
+        if (tableo.orders[i].orderDetails.length > 0) {
+          tableo.orders[i].orderDetails.forEach( od => {
+            if(this.orderTaken(od)){
+              this.ordersTaken.push(od);
+              this.totalToPay += od.total;
+              this.totalToPayWithPropina = this.totalToPay;
+            }
+          });
         }
       }
       if (this.moroseDebt) {

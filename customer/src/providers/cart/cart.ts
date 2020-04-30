@@ -49,7 +49,8 @@ export class CartProvider {
       if ((cartItem.id == item.id)) {
         if (this.isSame(cartItem.options, options)) {
           cartItem.quantity += quantity;
-          this.cart.total += cartItem.price * quantity;
+          cartItem.subTotal = cartItem.price * quantity;
+          this.cart.total += cartItem.subTotal;
           itemFound = true;
           break;
         }
@@ -66,11 +67,11 @@ export class CartProvider {
       let newItem = {
         id: item.id,
         name: item.name,
-        price: price,
+        price: item.price,
         quantity: quantity,
         thumbnail: item.thumbnail,
         options: options,
-        subTotal: 0.0
+        subTotal: price  * quantity,
       }
       this.cart.total += price * quantity;
       this.cart.items.push(newItem);

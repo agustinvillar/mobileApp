@@ -168,17 +168,15 @@
         </div>
 
         <div *ngFor="let order of ordersTaken">
-          <div *ngFor="let item of order.items">
             <ion-row>
-              <ion-col>{{ item.name }}</ion-col>
-              <ion-col class="align-center">x{{ item.quantity }}</ion-col>
-              <ion-col class="align-end">${{ item.subTotal }}</ion-col>
+              <ion-col>{{ order.item.name }}</ion-col>
+              <ion-col class="align-center">x{{  order.item.quantity }}</ion-col>
+              <ion-col class="align-end">${{  order.item.subTotal }}</ion-col>
             </ion-row>
-            <ion-row *ngIf="item.options && item.options.length > 0" class="text-small" padding-left>
-              <ion-col>{{ joinOptions(item.options) }}</ion-col>              
+            <ion-row *ngIf="order.item.options && order.item.options.length > 0" class="text-small" padding-left>
+              <ion-col>{{ joinOptions(order.item.options) }}</ion-col>              
             </ion-row>
           </div>
-        </div>
 
         <div *ngIf="!debt">
           <ion-row *ngIf="culteryPrice > 0">
