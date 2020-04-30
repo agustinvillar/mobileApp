@@ -169,7 +169,7 @@ export class TableOpeningPage {
   }
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
   checkCart(store) {
-    if (this.cartProvider.calculateItemsCount() > 0) {
+    if (this.cartProvider.get().items.length > 0) {
       this.swalProvider.showConfirm(
         'abrir mesa',
         'btncheckCartOk',
@@ -184,9 +184,6 @@ export class TableOpeningPage {
       btn.addEventListener("click", () => {
         Swal.close();
         this.cartProvider.emptyCart();
-        for (let i = 0; i < this.cart.stores.length; i++) {
-          this.cart.stores[i].subTotal = 0;
-        }
         this.loadingProvider.present('Abriendo mesa...');
         this.generalProvider.getServerTime().then(time => {
           this.generalProvider.getServerIncremental().then(incremental => {

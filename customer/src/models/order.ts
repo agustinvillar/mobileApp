@@ -1,4 +1,3 @@
-import { CartStore } from "./cart-store";
 import { Extra } from "./extra";
 import * as Enums from '../providers/enums';
 import { OrderDetail } from "./orderDetail";
@@ -14,7 +13,7 @@ export class Order {
   userName?:string;
   createdAt?: number;
   updatedAt?: number;
-  store: CartStore;
+  store: any;
   isReviewed?: boolean;
   tableOpeningId?: string;
   takeAwayHour?: string;

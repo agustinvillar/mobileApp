@@ -19,51 +19,39 @@ export class CartProvider {
   private userId: string;
 
   constructor(public afs: AngularFirestore) {
-    this.clearCart();
+    this.cart = {
+      userId: undefined,
+      items: [],
+      total: 0,
+    };
   }
 
   // clear cart item
   clearCart() {
     this.cart = {
-      stores: [],
+      userId: this.userId,
+      items: [],
       total: 0,
-      userId: null
     };
   }
-
 
   getCartUserId() {
     return this.userId;
   }
-  //calculate amount of items in carts
-  calculateItemsCount() {
-    let itemCount = 0;
-    // group item by store
-    for (let i in this.cart.stores) {
-      itemCount += this.cart.stores[i].items.length;
-    }
-    return itemCount;
-  }
 
   // add item to cart
-  addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>) {
+  addItem(item: Item, quantity: number, options: Array<ItemVariableDetail>) {
     let itemFound = false;
-    let cartItem;
-
     options = (options && options.length) ? options : null;
-
     // group item by store
-    for (let i in this.cart.stores) {
-      for (let j in this.cart.stores[i].items) {
-        cartItem = this.cart.stores[i].items[j];
-
-        // if item has found, just minus the qty
-        if ((cartItem.id == item.id)) {
-          if (this.isSame(cartItem.options, options)) {
-            cartItem.quantity += quantity;
-            itemFound = true;
-            break;
-          }
+    for (let cartItem of this.cart.items) {
+      // if item has found, just minus the qty
+      if ((cartItem.id == item.id)) {
+        if (this.isSame(cartItem.options, options)) {
+          cartItem.quantity += quantity;
+          this.cart.total += cartItem.price * quantity;
+          itemFound = true;
+          break;
         }
       }
     }
@@ -75,93 +63,48 @@ export class CartProvider {
           price += Number(opt.price);
         });
       }
-
-      let st = {
-        id: store.id,
-        name: store.name,
-        items: [
-          {
-            id: item.id,
-            name: item.name,
-            price: price,
-            quantity: quantity,
-            thumbnail: item.thumbnail,
-            options: options,
-            subTotal: 0.0
-          }
-        ],
-        subTotal: 0
-      };
-      this.cart.stores.push(st);
+      let newItem = {
+        id: item.id,
+        name: item.name,
+        price: price,
+        quantity: quantity,
+        thumbnail: item.thumbnail,
+        options: options,
+        subTotal: 0.0
+      }
+      this.cart.total += price * quantity;
+      this.cart.items.push(newItem);
     }
-
-    this.calculateCart();
+    
     this.save();
   }
 
   // increase the quantity for item
-  addQty(itemId: string, quantity: number, options: Array<ItemVariable>) {
-    let cartItem;
+  addQty(item: CartItem, quantity: number, options: Array<ItemVariable>) {
+
     options = (options && options.length) ? options : null;
-
-    for (let i in this.cart.stores) {
-      for (let j in this.cart.stores[i].items) {
-        cartItem = this.cart.stores[i].items[j];
-
-        if (cartItem.id == itemId) {
-          if (this.isSame(cartItem.options, options)) {
-            cartItem.quantity += quantity;
-            break;
-          }
-        }
+    this.cart.items.filter(i => {
+      if (i.id == item.id) {
+        i.quantity = i.quantity + quantity;
       }
-    }
-    this.calculateCart();
+    });
+    this.cart.total += item.subTotal * quantity;
     this.save();
   }
 
   // remove item from cart
   removeItem(item: CartItem, quantity: number) {
-    let cartItem;
-
-    for (let i in this.cart.stores) {
-      for (let j in this.cart.stores[i].items) {
-        cartItem = this.cart.stores[i].items[j];
-
-        if (cartItem.id == item.id) {
-          if (this.isSame(cartItem.options, item.options)) {
-            let qty = cartItem.quantity - quantity;
-            if (qty > 0) {
-              cartItem.quantity -= quantity;
-            } else {
-              this.cart.stores[i].items.splice(parseInt(j), 1);
-            }
-            break;
-          }
-        }
+    let totalAmount = this.cart.total - (item.subTotal * quantity);
+    this.cart.items = this.cart.items.filter(i => {
+      if (i.id == item.id) {
+        i.quantity = i.quantity - quantity;
+        return i.quantity > 0;
+      } else {
+        return true
       }
-    }
-
-    this.calculateCart();
-    this.save();
-  }
-
-  // calculate cart total
-  calculateCart() {
-    let total = 0;
-    let storeTotal;
-
-    this.cart.stores.map(store => {
-      storeTotal = 0;
-      store.items.map(item => {
-        item.subTotal = item.price * item.quantity;
-        total += item.subTotal;
-        storeTotal += item.subTotal
-      });
-      store.subTotal = storeTotal;
     });
-
-    this.cart.total = total;
+    this.cart.total = totalAmount;
+    this.save();
   }
 
   save() {
@@ -175,7 +118,7 @@ export class CartProvider {
 
     //con esto saco el store
     this.afs.doc<Cart>('carts/' + userId).valueChanges().take(1).subscribe(cart => {
-      if (cart && cart.stores) {
+      if (cart && cart.items) {
         this.cart = cart;
       } else {
         this.clearCart();
@@ -192,10 +135,7 @@ export class CartProvider {
   }
 
   emptyCart() {
-    for (let i in this.cart.stores) {
-      this.cart.stores[i].items = [];
-    }
-    this.calculateCart();
+    this.clearCart();
     this.save();
   }
 }

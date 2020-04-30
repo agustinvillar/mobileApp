@@ -2,13 +2,13 @@ import { GeneralProvider } from './../API/general/general';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Bookings } from "../../models/bookings";
-import { CartStore } from '../../models/cart-store';
 import { Store } from '../../models/store';
 import moment from 'moment';
 import firebase from 'firebase';
 import { Table } from '../../models/table';
 import * as Enums from '../enums';
 import { DEFAULT_STORE_LOGO } from '../constants';
+import { CartItem } from '../../models/cart-item';
 
 /*
  Generated class for the OrderProvider provider.
@@ -141,25 +141,6 @@ export class BookingProvider {
     let booking = await this.afs.collection("bookings")
       .doc(bookingRef).ref.get()
     return booking.data();
-  }
-
-  async addOrderToBooking(stores: Array<CartStore>, bookingRef: string) {
-    let booking = await this.getBooking(bookingRef);
-    for (let i in stores) {
-      if (stores[i] && stores[i].items && stores[i].items.length) {
-        booking.orders.push({
-          userId: this.userId,
-          address: 'Null',
-          items: stores[i].items,
-          store: {
-            id: stores[i].id,
-            name: stores[i].name
-          }
-        });
-      }
-    }
-    this.afs.collection("bookings")
-      .doc(bookingRef).ref.update(booking);
   }
 
   all() {
