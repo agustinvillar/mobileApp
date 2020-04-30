@@ -1,0 +1,10 @@
+page-modalcancelled {
+  ion-grid {
+    ion-row {
+      flex: 1;
+      .cancelled-img-col {
+        padding-bottom: 20%;
+      }
+    }
+  }
+}

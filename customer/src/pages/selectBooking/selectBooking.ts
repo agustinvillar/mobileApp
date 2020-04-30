@@ -1,6 +1,6 @@
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
-import { NavController, Loading, LoadingController, MenuController, Events, Platform } from 'ionic-angular';
+import { NavController, MenuController, Events, Platform, ModalController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
@@ -17,11 +17,12 @@ import { Store } from '../../models/store';
 import { BookingDebt } from '../../models/bookingDebt';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { AdministratebookPage } from '../administratebook/administratebook';
 import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
 import { BOOKING_DEBT_AMOUNT } from './../../providers/constants';
+import { ModalCancelledPage } from '../modalCancelled/modalCancelled'
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -37,7 +38,6 @@ export class SelectBookingPage {
   bookingDisabled: boolean;
   user: any;
   tablesOpened: Array<TableOpening>;
-  loader: Loading;
   readonly filters = {
     futuras: 'futuras',
     pasadas: 'pasadas'
@@ -45,10 +45,12 @@ export class SelectBookingPage {
   bookingFilter: string = this.filters.futuras;
   hourLengthInMinutes = 60;
 
-  constructor(public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform,
+  constructor(
+    public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform, private generalProvider: GeneralProvider,
     public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
-    public menuCtrl: MenuController, public tableProvider: TableProvider, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public settingsProvider: SettingsProvider, private swalProvider: SwalProvider, private paymentProvider : PaymentProvider) {
+    public menuCtrl: MenuController, public tableProvider: TableProvider, public settingsProvider: SettingsProvider,
+    private swalProvider: SwalProvider, public modalCtrl: ModalController, public loadingProvider: LoadingProvider, private paymentProvider : PaymentProvider
+  ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
         this.navCtrl.pop();
@@ -97,6 +99,11 @@ export class SelectBookingPage {
         this.filteredBookings.sort(function(a, b) {
           if (a.bookingDate > b.bookingDate) { return 1 }
           if (a.bookingDate < b.bookingDate) { return -1 }
+          return 0;
+        })
+
+        this.filteredBookings.sort(function(a, b) {
+          if (a.bookingState == Enums.bookingStatus.Aceptada && b.bookingState != Enums.bookingStatus.Aceptada) { return -1 }
           return 0;
         })
       });
@@ -163,16 +170,17 @@ export class SelectBookingPage {
   }
 
   filterDeteledBookings() {
-    this.loader = this.loadingCtrl.create({
-      content: 'Cargando reservas...',
-    });
-    this.loader.present();
+    this.loadingProvider.present('Cargando reservas...');
     if (this.bookings != null) {
       this.bookings = this.bookings.filter((book) => {
         return book.bookingState != Enums.bookingStatus.Eliminada;
       });
     }
-    this.loader.dismiss();
+    this.hideLoader();
+  }
+
+  hideLoader() {
+    this.loadingProvider.dismiss();
   }
 
   confirmBookingOrStay(store, booking) {
@@ -195,10 +203,7 @@ export class SelectBookingPage {
   }
 
   openTable(store, book) {
-    this.loader = this.loadingCtrl.create({
-      content: 'Abriendo mesa...',
-    });
-    this.loader.present();
+    this.loadingProvider.present('Abriendo mesa...');
     this.generalProvider.getServerTime().then(time => {
       this.generalProvider.getServerIncremental().then(incremental => {
         let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -269,20 +274,17 @@ export class SelectBookingPage {
             btn2.addEventListener("click", () => {
               this.storeProvider.getStoreAsync(booking.store.id).then(st => {
                 let store: any = st;
-                this.loader = this.loadingCtrl.create({
-                  content: 'Cancelando reserva...',
-                });
-                this.loader.present();
-                this.paymentProvider.refundBooking(booking.id).then(() => {
-                  this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(res => {
-                    booking.bookingState = Enums.bookingStatus.Cancelada;
-                    this.bookingsProvider.update(booking);
-                    this.loader.dismiss();
-                  }, err => {
-                    this.loader.dismiss();
+                this.loadingProvider.present('Cancelando reserva...');
+                 this.paymentProvider.refundBooking(booking.id).then(() => {
+                this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
+                  booking.bookingState = Enums.bookingStatus.Cancelada;
+                  this.hideLoader();
+                  this.bookingsProvider.update(booking).then(() => {                    
+                    const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
+                    modalPhoto.present();
                   });
-                }).catch(e => {
-                  this.loader.dismiss();
+                }, () => {
+                  this.hideLoader();
                 });
                 Swal.close();
               });
@@ -324,5 +326,9 @@ export class SelectBookingPage {
   }
   financial(x) {
     return Number.parseFloat(x).toFixed(2);
+  }
+
+  formatDate(date: string) {
+    return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');
   }
 }

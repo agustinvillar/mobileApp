@@ -1,12 +1,14 @@
 import { Component } from '@angular/core';
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
-import { MenuController, NavParams, LoadingController, Loading, Events, NavController, Platform } from 'ionic-angular';
+import { MenuController, NavParams, Events, NavController, Platform } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../providers/enums';
 import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
+import moment from 'moment';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -15,22 +17,22 @@ import { SwalProvider } from '../../providers/swal/swal';
 })
 export class OrdersPage {
   public orders: Array<Order>;
+
   public filteredOrders: Array<Order>;
-  ordersSub: Subscription; 
+  ordersSub: Subscription;
   orderStatus = Enums.orderStatus;
   orderTypes = Enums.orderType;
-  loader: Loading;
   readonly filters = {
     takeAway: 'takeAway',
     restaurant: 'restaurant'
   };
-  orderFilter: string = this.filters.takeAway;  
+  orderFilter: string = this.filters.takeAway;
   shownDescriptions: Array<string> = [];
   isTable: boolean = false;
 
   constructor(
-    public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController, 
-    public navParams: NavParams, public loadingCtrl: LoadingController, public events: Events, 
+    public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
+    public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events,
     public platform: Platform, private swalProvider: SwalProvider
   ) {
     events.subscribe('menu:closed', () => {
@@ -53,16 +55,19 @@ export class OrdersPage {
       this.isTable = true;
       this.ordersSub = this.orderProvider.getOrdersForTableById(tableOpening.id).subscribe((orders: Order[]) => {
         this.filteredOrders = orders.sort(function(a, b) {
-          if (a.orderDate > b.orderDate) { return 1 }
-          if (a.orderDate < b.orderDate) { return -1 }
+          if (a.orderDate > b.orderDate) { return -1 }
+          if (a.orderDate < b.orderDate) { return 1 }
           return 0;
+        });
+        orders.forEach(order => {
+          this.shownDescriptions.push(order.orderNumber);
         });
       });
     } else {
       this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
-        this.orders = orders.sort(function(a,b) {
-          if (a.orderDate > b.orderDate) {return 1}
-          if (a.orderDate < b.orderDate) {return -1}
+        this.orders = orders.sort(function(a, b) {
+          if (a.orderDate > b.orderDate) { return -1 }
+          if (a.orderDate < b.orderDate) { return 1 }
           return 0;
         });
         this.filterOrders();
@@ -100,13 +105,17 @@ export class OrdersPage {
       else
         return order.orderType != this.orderTypes.TakeAway;
     });
+    this.filteredOrders.sort(function(a, b) {
+      if (a.status != Enums.orderStatus.Cancelado && b.status == Enums.orderStatus.Cancelado) { return -1 }
+      return 0;
+    })
   }
-  
+
   confirmCancelOrder(order: Order) {
     this.swalProvider.showConfirm(
-      'cancelar pedido', 
-      'confirmBtn', 
-      'volver', 
+      'cancelar pedido',
+      'confirmBtn',
+      'volver',
       'backBtn',
       '¿Está seguro que quiere cancelar el pedido?',
       '',
@@ -115,11 +124,8 @@ export class OrdersPage {
 
     let confirmBtn = document.getElementById("confirmBtn");
     confirmBtn.addEventListener("click", () => {
-      this.loader = this.loadingCtrl.create({
-        content: 'Cancelando pedido...'
-      });
-      this.loader.present();
-      this.cancelOrder(order);      
+      this.loadingProvider.present('Cancelando pedido...');
+      this.cancelOrder(order);
       Swal.close();
     });
     let backBtn = document.getElementById("backBtn");
@@ -127,12 +133,20 @@ export class OrdersPage {
   }
 
   cancelOrder(order: Order) {
-    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado,Enums.cancelSource.customer).then(() => {
-      this.loader.dismiss();
+    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
+      this.hideLoader();
     });
   }
 
+  hideLoader() {
+    this.loadingProvider.dismiss();
+  }
+
   ionViewWillLeave() {
-    if (this.ordersSub) { this.ordersSub.unsubscribe(); }      
+    if (this.ordersSub) { this.ordersSub.unsubscribe(); }
+  }
+
+  formatDate(date: string) {
+    return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');
   }
 }

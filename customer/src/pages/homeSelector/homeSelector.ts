@@ -4,6 +4,7 @@ import { NavController,Slides  } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { User } from "../../models/user";
 import Swal from 'sweetalert2'
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -41,13 +42,13 @@ export class HomeSelectorPage {
   slidesImgIndex = 0;
   user: User;
 
-  constructor(public nav: NavController,public userProvider: UserProvider) {
+  constructor(public nav: NavController,public userProvider: UserProvider, loadingProvider:LoadingProvider) {
       this.user = userProvider.getCurrentUser();
       if (!this.user.firstLogin)
       {
         this.goHome();
       }
-
+      loadingProvider.dismiss();
     }
 
   goToHome(){
