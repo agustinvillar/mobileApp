@@ -208,7 +208,9 @@ export class CartPage {
       this.generalProvider.getServerTime().then(time => {
         this.generalProvider.getServerIncremental().then(incremental => {
           this.settingsProvider.getOrderNumberAndIncrease().then( orderNum => {
-            this.srIntegrationProvider.sendOrdersToSoftRestaurant(this.store, this.currentTableOpening.tableNumber, items, time).then(response => {});
+            if (this.store.softIntegration != null && this.store.softName != null && this.store.softIf != null){
+              this.srIntegrationProvider.sendOrdersToSoftRestaurant(this.store, this.currentTableOpening.tableNumber, items, time).then(response => {});
+            }
             try{ 
               this.orderProvider.add(orders, address, this.currentTableOpening.id, 'Mesas',"", false, null, null, this.currentTableOpening.userName,"", incremental, time, storeId, storeName, orderNum);
               this.orderProvider.addOrderFamily(items,address, this.currentTableOpening.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, this.cart.stores[0].id,storeName, this.currentTableOpening.extras);

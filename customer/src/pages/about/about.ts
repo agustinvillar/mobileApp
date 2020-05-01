@@ -26,14 +26,8 @@ import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
-declare var google: any;
-
-
-
-
 import { LoadingProvider } from '../../providers/loading/loading';
 declare var google: any;
-
 
 @Component({
   selector: 'page-about',
@@ -249,7 +243,7 @@ export class AboutPage {
       });
     });
   }
-  checkIfItsEditing(store) {
+  checkIfItsEditing(store: Store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');
       this.nav.setRoot(HomePage);

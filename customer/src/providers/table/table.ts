@@ -284,10 +284,14 @@ export class TableProvider {
     return this.openTableTrasaction(store, tableOpening.tableNumber, false, incremental, ignoreBusy).then(t => {
       return batch.commit().then(suc => {
         this.setCurrentTableOpening(tableOpening);
-        this.swIntegrationProvider.addTableOpening(store, tableOpening,time).then((x) => {
+        if (store.softIntegration != null && store.softName != null && store.softIf != null){
+          this.swIntegrationProvider.addTableOpening(store, tableOpening,time).then((x) => {
+            this.events.publish('FoundTableFamily', this.currentTableFamily);
+          });
+        }
+        else{
           this.events.publish('FoundTableFamily', this.currentTableFamily);
-        });
-        
+        }
       }, err => {
         throw "error"
       });

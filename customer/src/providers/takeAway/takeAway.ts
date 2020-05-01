@@ -38,7 +38,6 @@ export class TakeAwayOpeningProvider {
 
   //create new booking
   registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening, time) {
-    console.log("Entra por el register");
     //this.srIntegrationProvider.sendTaOrdersToSoftRestaurant(store, takeAwayOpening,time);
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
     return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
