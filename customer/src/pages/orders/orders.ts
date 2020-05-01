@@ -138,9 +138,9 @@ export class OrdersPage {
       this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
        this.hideLoader();
       });
-    }).catch(e => {
+    }).catch(() => {
      this.hideLoader();
-      this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'warning', undefined, false, true);
+      this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'warning', undefined, true);
     });
   }
 
