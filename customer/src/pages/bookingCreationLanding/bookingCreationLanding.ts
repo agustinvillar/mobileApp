@@ -45,13 +45,13 @@ export class BookingCreationLandingPage {
       
       let btn = document.getElementById("btnTakeAwayConfirm");
       btn.addEventListener("click", () => {
-        Swal.close();
+        setTimeout(function(){ Swal.close(); }, 300);
         this.cartProvider.emptyCart();
         this.nav.setRoot(LandingPage);
       });
       let btn2 = document.getElementById("btnTakeAwayDismiss");
       btn2.addEventListener("click", () => {
-        Swal.close();
+        setTimeout(function(){ Swal.close(); }, 300);
       });
     }
     else{
