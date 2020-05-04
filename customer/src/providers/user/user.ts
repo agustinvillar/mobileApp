@@ -14,7 +14,6 @@ import { OfferCuponProvider } from "../offerCupon/offerCupon";
 import { PaymentProvider } from "../payment/payment";
 import { NotificationUserProvider } from '../notificationUser/notificationUser';
 import { NewCategoryProvider } from "../newCategory/newCategory";
-import { NotificationProvider } from "../notification/notification";
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
 import { Events } from 'ionic-angular';
@@ -45,7 +44,7 @@ export class UserProvider {
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
-    public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
+    public tableProvider: TableProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, private generalProvider: GeneralProvider,
     private http: HttpClient, private storage: Storage, private logProvider: LogProvider, private loading: LoadingProvider,
@@ -265,7 +264,6 @@ export class UserProvider {
     this.notificationUserProvider.init(authData.uid);
     //this.tableMovementsProvider.init(authData.uid);
     this.bookingProvider.init(authData.uid);
-    this.notificationProvider.init(authData.uid);
   }
 
   destroyProviders() {
@@ -274,7 +272,6 @@ export class UserProvider {
     this.tableProvider.destroy();
     this.takeAwayProvider.destroy();
     this.paymentProvider.destroy();
-    this.notificationProvider.destroy();
     this.bookingProvider.destroy();
   }
 
