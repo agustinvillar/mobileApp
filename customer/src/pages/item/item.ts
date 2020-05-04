@@ -48,8 +48,8 @@ export class ItemPage {
 
   initSelectedOptions() {
     this.selectedOptions = [];
-    if(this.item.options){
-      for (let i = 0; i < this.item.options.length; i++) { 
+    if (this.item.options) {
+      for (let i = 0; i < this.item.options.length; i++) {
         this.selectedOptions[i] = [];
         if (this.item.options[i].selectMultiple) {
           this.item.options[i].options.forEach(opt => {
@@ -72,7 +72,7 @@ export class ItemPage {
   }
 
   addCart() {
-    try {      
+    try {
       this.updateOptions();
       this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave);
       this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
@@ -97,16 +97,16 @@ export class ItemPage {
     this.itemProvider.get(this.item.id).subscribe(
       it => {
         if (!it.isActive) {
-          this.swalProvider.showInfo('El plato está momentáneamente no disponible', 'error');          
+          this.swalProvider.showInfo('El plato está momentáneamente no disponible', 'error');
         }
       }
     );
   }
 
   updateOptions() {
-    let option;    
+    let option;
     this.optionsToSave = [];
-    if(this.item.options){
+    if (this.item.options) {
       for (let i = 0; i < this.item.options.length; i++) {
         option = this.item.options[i];
         this.checkOptionsRestrictions(option, i);
@@ -117,40 +117,42 @@ export class ItemPage {
 
   addSelections(index: number) {
     let selectedOption = this.selectedOptions[index];
-
     if (Array.isArray(selectedOption)) {
       for (let j = 0; j < selectedOption.length; j++) {
-        this.optionsToSave.push({
-          name: selectedOption[j].name,
-          price: selectedOption[j].price
-        });
-        // if(selectedOption[j].name!='ninguno'){
-        // }
+
+        if (selectedOption[j].name != "no_item_selected") {
+          this.optionsToSave.push({
+            name: selectedOption[j].name,
+            price: selectedOption[j].price
+          });
+        }
       }
     } else if (selectedOption) {
-      this.optionsToSave.push(selectedOption);
+      if (selectedOption.name != "no_item_selected") {
+        this.optionsToSave.push(selectedOption);
+      }
     }
   }
 
   checkOptionsRestrictions(option: ItemVariable, index: number) {
-    if (option.selectMultiple) { 
-      this.checkMultiSelectOption(option, index); 
+    if (option.selectMultiple) {
+      this.checkMultiSelectOption(option, index);
     } else if (!option.optionalSelect) {
       this.checkRequiredOption(option, index);
     }
   }
 
   checkRequiredOption(option: ItemVariable, index: number) {
-    if (this.selectedOptions[index].length == 0) {      
-      throw("Debes seleccionar al menos 1 item de '" + option.title + "'");
+    if (this.selectedOptions[index].length == 0) {
+      throw ("Debes seleccionar al menos 1 item de '" + option.title + "'");
     }
   }
 
   checkMultiSelectOption(option: ItemVariable, index: number) {
-    if (this.selectedOptions[index].length < option.selectMinQty) {      
+    if (this.selectedOptions[index].length < option.selectMinQty) {
       throw "Debes seleccionar al menos " + option.selectMinQty + " item/s de '" + option.title + "'";
     }
-    if (this.selectedOptions[index].length > option.selectMaxQty) {      
+    if (this.selectedOptions[index].length > option.selectMaxQty) {
       throw "Debes seleccionar a lo sumo " + option.selectMaxQty + "' item/s de '" + option.title + "'";
     }
   }
