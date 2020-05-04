@@ -59,7 +59,7 @@
       </ion-row>
 
       <ion-row text-center *ngIf="extrasAvailable && extrasAvailable.length > 0">
-        <ion-col class="link-lg" (click)="selectExtras()">añadir extras</ion-col>
+        <ion-col class="link-lg" (tap)="selectExtras()" tappable>añadir extras</ion-col>
       </ion-row>
 
       <ion-row>

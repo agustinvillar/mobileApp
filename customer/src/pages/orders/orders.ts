@@ -1,3 +1,4 @@
+import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
@@ -31,9 +32,9 @@ export class OrdersPage {
   isTable: boolean = false;
 
   constructor(
-    public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
-    public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events,
-    public platform: Platform, private swalProvider: SwalProvider
+    public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController, 
+    public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events, 
+    public platform: Platform, private swalProvider: SwalProvider, private paymentProvider : PaymentProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -126,15 +127,20 @@ export class OrdersPage {
     confirmBtn.addEventListener("click", () => {
       this.loadingProvider.present('Cancelando pedido...');
       this.cancelOrder(order);
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
     });
     let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => Swal.close());
+    backBtn.addEventListener("click", () => setTimeout(function(){ Swal.close(); }, 300));
   }
 
   cancelOrder(order: Order) {
-    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
-      this.hideLoader();
+    this.paymentProvider.refundByOrder(order.tableOpeningId).then(() => {
+      this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
+       this.hideLoader();
+      });
+    }).catch(() => {
+     this.hideLoader();
+      this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'warning', undefined, true);
     });
   }
 
