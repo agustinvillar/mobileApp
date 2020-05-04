@@ -26,6 +26,7 @@ import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
 declare var google: any;
 
 
@@ -52,7 +53,7 @@ export class AboutPage {
   hidePhotos: boolean = true;
   hideFoods: boolean = true;
   hideServices: boolean = true;
-
+  distanceBeyond: number = NOT_SHOW_STORE_BEYOND;
   isCloseDayCalendar: boolean = true;
   isTakeAwayOpen: boolean = true;
 

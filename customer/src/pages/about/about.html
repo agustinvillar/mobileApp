@@ -358,7 +358,7 @@
       ver pedido
       <span *ngIf="cart.total > 0">&nbsp;(${{ cart.total }})</span>
     </button>
-    <button *ngIf="navigation==1 && store.distanceFromUser <= 4 && isOpen" 
+    <button *ngIf="navigation==1 && store.distanceFromUser <= distanceBeyond && isOpen" 
       (click)="openTable(store)"
       ion-button block color="primary">
       abrir mesa
