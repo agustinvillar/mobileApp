@@ -30,5 +30,12 @@ export class ModalReceiptDetailsPage {
     return options.map(option => option.name).join(", ");
   }
 
+  getDate(date: string){
+    return moment(date,"YYYY-MM-DD HH:mm").format("DD/MM/YYYY");
+  }
+  getTime(date: string){
+    return moment(date,"YYYY-MM-DD HH:mm").format("HH:mm");
+  }
+
   shareTicket() { }
 }

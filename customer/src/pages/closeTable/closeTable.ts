@@ -47,7 +47,7 @@ export class CloseTablePage {
 
   backToStart(){
     this.setClosedTableQuestion();
-    this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, false, 'swal-auto-width');
+    this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, 'swal-auto-width');
     this.nav.setRoot(LandingPage);
   }
 
