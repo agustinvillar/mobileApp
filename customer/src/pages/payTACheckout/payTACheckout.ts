@@ -24,6 +24,8 @@ import { ErrorLog } from '../../models/ErrorLog';
 import moment from 'moment';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SwalProvider } from '../../providers/swal/swal';
+import { Subscription } from 'rxjs';
+import { StoreProvider } from '../../providers/store/store';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -52,7 +54,7 @@ export class PayTACheckoutPage {
   bookingRef: any;
   guestComment: any;
   cards: any;
-
+  subscription: Subscription;
   orderHour: string;
   openTime: any;
   closesTime: any;
@@ -65,7 +67,8 @@ export class PayTACheckoutPage {
     public modalCtrl: ModalController, public orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
     public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
-    private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform) {
+    private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform, 
+    public storeProvider:StoreProvider) {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -74,10 +77,10 @@ export class PayTACheckoutPage {
     this.user = userProvider.getCurrentUser();
     this.calculateTotalToPay();
     this.isBooking = this.navParams.get('isBooking');
-    this.bookingRef = this.navParams.get('bookingRef');   
+    this.bookingRef = this.navParams.get('bookingRef');
     if (!this.takeAwayOpening.extras) {
       this.takeAwayOpening.extras = [];
-    } 
+    }
     this.payMethod = Enums.PaymentType.TARJETA;
 
     this.paymentProvider.getCards().then(cards => {
@@ -95,6 +98,24 @@ export class PayTACheckoutPage {
     } else {
       this.orderHour = this.store.takeAwayMargin ? moment().add(this.store.takeAwayMargin, 'minutes').format('HH:mm') : moment().add(30, 'minutes').format('HH:mm');
       this.generateHourValues(this.orderHour);
+    }
+
+    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
+        return sto.id == this.store.id;
+      })
+      if (restoExist) {
+        this.store = restoExist;
+        this.checkIfItsEditing(restoExist);
+      }
+    });
+  }
+
+  checkIfItsEditing(store) {
+    if (store.isEditing || !store.inProduction || store.isBlocked) {
+      this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');
+      this.cartProvider.emptyCart();
+      this.nav.push(HomePage);
     }
   }
 
@@ -151,20 +172,23 @@ export class PayTACheckoutPage {
     });
   }
 
-  ionViewDidLoad(){
+  ionViewDidLoad() {
     let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
-    if(selectTable){
-      selectTable.addEventListener('click', (ev)=>{
-        this.platform.registerBackButtonAction(() =>{
+    if (selectTable) {
+      selectTable.addEventListener('click', (ev) => {
+        this.platform.registerBackButtonAction(() => {
           this.select.close();
         });
       });
     }
   }
+  ionViewWillLeave() {
+    this.subscription.unsubscribe();
+  }
 
-  blurEvent(ev){
-    if(ev){
-      this.platform.registerBackButtonAction(() =>{
+  blurEvent(ev) {
+    if (ev) {
+      this.platform.registerBackButtonAction(() => {
         this.nav.pop();
       })
     }
@@ -311,7 +335,7 @@ export class PayTACheckoutPage {
   setPromoCode(coupon) {
     if (coupon) {
       this.promotionalCode = coupon;
-      this.calculateTotalToPay();      
+      this.calculateTotalToPay();
     }
   }
 
@@ -359,12 +383,12 @@ export class PayTACheckoutPage {
     let i = moment().day();
     let date = this.store.daysSchedule[i];
     let closes = this.CONSTANT_MIDNIGHT;
-    if(date.secondShift && date.secondCloses){
+    if (date.secondShift && date.secondCloses) {
       closes = Number(date.secondCloses.split(":")[0]);
-    }else if(!date.open24Hours){
+    } else if (!date.open24Hours) {
       closes = Number(date.firstCloses.split(":")[0]);
     }
-    if(closes < getHourNum){
+    if (closes < getHourNum) {
       closes = this.CONSTANT_MIDNIGHT;
     }
     for (let i = getHourNum; i <= closes; i++) {

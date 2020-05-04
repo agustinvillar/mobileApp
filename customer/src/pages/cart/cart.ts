@@ -45,7 +45,6 @@ export class CartPage {
   user: User;
   userSubscription: Subscription;
   subscription: Subscription;
-  loading: Loading;
   orderSwal: any;
 
   constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
