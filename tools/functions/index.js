@@ -190,7 +190,6 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   orderToUpdate.createdAt = Date.now();
 
   // calculate order data
-  let total = 0;
   let itemDocRef;
   let tableOpeningRef;
   let soldCount = 0;
@@ -242,9 +241,7 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(fu
       admin.firestore().collection('notifications').doc(newValue.userId).collection('orders').add({
         orderId: event.params.orderId
       });
-      
     }
-
     // build report data
     const reportDocRef = admin.firestore().collection('reports').doc(newValue.store.id);
     var reportData;

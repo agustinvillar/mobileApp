@@ -1,8 +1,8 @@
-import { CartStore } from "./cart-store";
+import { CartItem } from "./cart-item";
 
 export class Cart {
   id?: string;
   userId: string;
   total: number;
-  stores: Array<CartStore>;
+  items: Array<CartItem>;
 }

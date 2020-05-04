@@ -122,44 +122,6 @@ export class PaymentProvider {
     });
   }
 
-  addTA(user: User, taOpening: TakeAwayOpening, paymentId: number) {
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-      let topening = JSON.parse(JSON.stringify(taOpening));
-
-      this.getPaymentInfo(paymentId).then(payment => {
-        this.afs.collection<Payment>('payments').add({
-          userId: this.userId,
-          user: user,
-          taOpening: topening,
-          mailSended: false,
-          status: "Confirmed",
-          totalToPay: taOpening.totalToPay,
-          paymentDate: createdAt,
-          type: "takeAway",
-          payMethod: payment.PaymentMethod,
-          paymentType: payment.PaymentType,
-          expirationMonth: payment.Card.ExpirationMonth,
-          expirationYear: payment.Card.ExpirationYear,
-          firstSixDigits: payment.Card.FirstSixDigits,
-          lastFourDigits: payment.Card.LastFourDigits
-        }).catch(error => { throw error; })
-      }).catch((e) => {
-        const error: ErrorLog = {
-            error: JSON.stringify(e),
-            userId: this.user.email,
-            page: "PaymentProvider",
-            function: "addTA L137",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(error)
-          this.logProvider.logErrors(error);
-          this.logProvider.sendErrorViaEmail(error);
-      });
-    });
-  }
-
   all() {
     return this.paymentCollection.snapshotChanges().map(actions => {
       return actions.map(a => {

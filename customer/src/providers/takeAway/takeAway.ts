@@ -1,11 +1,8 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
-import { Store } from '../../models/store';
-import { CartStore } from '../../models/cart-store';
 import moment from 'moment';
 import { User } from '../../models/user';
-import * as Enums from '../enums';
 
 @Injectable()
 export class TakeAwayOpeningProvider {
@@ -35,18 +32,17 @@ export class TakeAwayOpeningProvider {
   }
 
   //create new booking
-  registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening, time) {
+  registerTakeAwayOpening(takeAwayOpening: TakeAwayOpening, time) {
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
     return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
       .then(docRef => {
-          let now = moment(time, 'YYYY-MM-DD HH:mm');
-          let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-          takeAwayOpening.createdAt = createdAt;
-          takeAwayOpening.id = docRef.id;
-          data = JSON.parse(JSON.stringify(takeAwayOpening));
-          this.afs.doc('takeAwayOpenings/' + docRef.id).update(data);
-        });
-    // return takeAwayOpening;
+        let now = moment(time, 'YYYY-MM-DD HH:mm');
+        let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+        takeAwayOpening.createdAt = createdAt;
+        takeAwayOpening.id = docRef.id;
+        data = JSON.parse(JSON.stringify(takeAwayOpening));
+        this.afs.doc('takeAwayOpenings/' + docRef.id).update(data);
+      });
   }
 
   allTheOpenings() {
@@ -59,26 +55,6 @@ export class TakeAwayOpeningProvider {
     });
   }
 
-  // create new order
-  addOrderToTakeAwayOpening(stores: Array<CartStore>, takeAwayOpening: TakeAwayOpening, guestComment: string) {
-    for (let i in stores) {
-      if (stores[i] && stores[i].items && stores[i].items.length) {
-        takeAwayOpening.orders.push({
-          userId: this.userId,
-          address: 'Null',
-          items: stores[i].items,
-          orderType: Enums.orderType.TakeAway,
-          store: {
-            id: stores[i].id,
-            name: stores[i].name
-          }
-        });
-      }
-    }
-    return takeAwayOpening;
-    // let data = JSON.parse(JSON.stringify(takeAwayOpening));
-    // return this.afs.doc('takeAwayOpenings/' + takeAwayOpening.id).update(data);
-  }
 
   setTakeAwayOpeningTotalToPay(takeAwayOpening: TakeAwayOpening, totalToPay: number) {
     takeAwayOpening.totalToPay = totalToPay;

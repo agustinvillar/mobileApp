@@ -139,7 +139,7 @@ export class AdministratebookPage {
   }
 
   checkCart(store, table) {
-    if (this.cartProvider.calculateItemsCount() > 0) {
+    if (this.cartProvider.get().items.length > 0) {
       this.swalProvider.showConfirm(
         'abrir mesa',
         'btncheckCartOk',
@@ -154,9 +154,6 @@ export class AdministratebookPage {
       btn.addEventListener("click", (e: Event) => {
         Swal.close();
         this.cartProvider.emptyCart();
-        for (let i = 0; i < this.cart.stores.length; i++) {
-          this.cart.stores[i].subTotal = 0;
-        }
         this.loadingProvider.present('Abriendo mesa...');
         this.generalProvider.getServerTime().then(time => {
           this.generalProvider.getServerIncremental().then(incremental => {
