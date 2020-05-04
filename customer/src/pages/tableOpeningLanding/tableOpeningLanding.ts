@@ -173,7 +173,7 @@ export class TableOpeningLandingPage {
             }
           });
           let btn2 = document.getElementById("btncheckCartCancel");
-          btn2.addEventListener("click", () => Swal.close());
+          btn2.addEventListener("click", () => setTimeout(function(){ Swal.close(); }, 300));
         } else {
           if (this.countTotalOrders && this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
             this.presentCloseTableQuestionSwal();
@@ -195,9 +195,6 @@ export class TableOpeningLandingPage {
             if (tableOpening.orders[i].status != Enums.orderStatus.Cancelado) {
               if (tableOpening.orders[i].status == Enums.orderStatus.Preparando) {
                 this.countPreparing++;
-              }
-              if (tableOpening.orders[i].status == Enums.orderStatus.Pendiente) {
-                this.countsPending++;
               }
               this.countTotalOrders++;
             }
@@ -225,11 +222,11 @@ export class TableOpeningLandingPage {
 
     let btn = document.getElementById("closeTableBtn");
     btn.addEventListener("click", () => {
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
       this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
     });
     let btn2 = document.getElementById("closeTableCancelBtn");
-    btn2.addEventListener("click", () => Swal.close());
+    btn2.addEventListener("click", () => setTimeout(function(){ Swal.close(); }, 300));
   }
 
   presentNoConsumptionSwal() {
