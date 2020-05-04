@@ -1,6 +1,6 @@
 
 import { CategoryStore } from "./categoryStore";
-import { StoreFeedback } from "./StoreFeedback";
+import { StoreFeedback } from "./storeFeedback";
 import { Table } from "./table";
 import { Extra } from "./extra";
 import { CustomDate } from "./customDate";

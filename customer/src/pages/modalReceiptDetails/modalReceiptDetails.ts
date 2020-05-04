@@ -1,16 +1,9 @@
 import { Component } from '@angular/core';
-import { ViewController, NavParams } from 'ionic-angular';
+import { NavParams } from 'ionic-angular';
 import { Payment } from "../../models/payment";
 import * as moment from 'moment';
 
 
-
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-modalReceiptDetails',
   templateUrl: 'modalReceiptDetails.html',
@@ -20,41 +13,29 @@ export class ModalReceiptDetailsPage {
   opening: any;
   isTableOpening: boolean;
   datePayment: string;
-  additionalCosts:number;
-  additionalCostsCount:number;
 
-  constructor(public viewCtrl: ViewController, public navParams: NavParams) {
-                this.myPayment = this.navParams.get('payment');
-                this.additionalCosts = 0;
-                this.additionalCostsCount = 0;
-                if(this.myPayment.tableOpening){
-                  this.opening = this.myPayment.tableOpening;
-                  this.isTableOpening = true;
-                }else{
-                    this.opening = this.myPayment.taOpening;
-                    this.isTableOpening = false;
-                }
-                this.datePayment =  moment(this.myPayment.paymentDate,"YYYY-MM-DD HH:mm").format("DD-MM-YYYY HH:mm");
-
-                if(this.opening.extras && this.opening.extras.length>0){
-                  for(let extra of this.opening.extras){
-                    this.additionalCosts += Number(extra.price);
-                  }
-                  this.additionalCostsCount = this.opening.extras.length;
-                }
-               /*  if(this.opening.culterPrice){
-                  this.additionalCosts += this.opening.culterPrice;
-                  this.additionalCostsCount++;
-                } */
-                if(this.opening.propina){
-                  this.additionalCosts += Number(this.opening.propina);
-                  this.additionalCostsCount++;
-                }
+  constructor(public navParams: NavParams) {
+    this.myPayment = this.navParams.get('payment');
+    if (this.myPayment.tableOpening) {
+      this.opening = this.myPayment.tableOpening;
+      this.isTableOpening = true;
+    } else {
+      this.opening = this.myPayment.taOpening;
+      this.isTableOpening = false;
+    }
+    this.datePayment =  moment(this.myPayment.paymentDate,"YYYY-MM-DD HH:mm").format("DD-MM-YYYY HH:mm");
   }
 
-  // dismiss modal
-  dismiss() {
-    this.viewCtrl.dismiss();
+  joinOptions(options) {
+    return options.map(option => option.name).join(", ");
   }
-  
+
+  getDate(date: string){
+    return moment(date,"YYYY-MM-DD HH:mm").format("DD/MM/YYYY");
+  }
+  getTime(date: string){
+    return moment(date,"YYYY-MM-DD HH:mm").format("HH:mm");
+  }
+
+  shareTicket() { }
 }

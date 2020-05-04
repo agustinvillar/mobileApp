@@ -272,12 +272,12 @@ export class MyApp {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
       Diagnostic.requestLocationAuthorization();
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => {
       this.nav.setRoot(LocationerrorPage);
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
     });
   }
   activateLocationSwalIos() {
@@ -286,10 +286,10 @@ export class MyApp {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
       this.nav.setRoot(IoslocationerrorPage);
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", () => { Swal.close(); });
+    btn2.addEventListener("click", () => { setTimeout(function(){ Swal.close(); }, 300); });
   }
 
   activateLocationCheck() {
@@ -307,7 +307,7 @@ export class MyApp {
         }
       }
       if (isAuthorized) {
-        Swal.close();
+        setTimeout(function(){ Swal.close(); }, 300);
       }
     }
     Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
@@ -506,13 +506,13 @@ export class MyApp {
       this.swalProvider.showClearCart();
       let btn = document.getElementById("btnTakeAwayConfirm");
       btn.addEventListener("click", () => {
-        Swal.close();
+        setTimeout(function(){ Swal.close(); }, 300);
         this.cartProvider.emptyCart();
         this.proceedOpenPage(page);
       });
       let btn2 = document.getElementById("btnTakeAwayDismiss");
       btn2.addEventListener("click", () => {
-        Swal.close();
+        setTimeout(function(){ Swal.close(); }, 300);
       });
     } else {
       this.proceedOpenPage(page);

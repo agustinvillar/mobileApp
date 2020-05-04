@@ -27,6 +27,7 @@ import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
 import { LoadingProvider } from '../../providers/loading/loading';
+import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
 declare var google: any;
 
 @Component({
@@ -362,11 +363,17 @@ export class AboutPage {
 
     this.map = new google.maps.Map(mapEle, myOptions);
 
+    let icon = {
+      url: "assets/icon/menoo_map_marker.svg",
+      anchor: new google.maps.Point(25,50),
+      scaledSize: new google.maps.Size(50,50)
+    }
+
     google.maps.event.addListenerOnce(this.map, 'idle', () => {
       let marker = new google.maps.Marker({
         position: myLatLng,
         map: this.map,
-        icon: "assets/icon/menoo_map_marker.svg"
+        icon: icon
       });
       marker.setMap(this.map);
       mapEle.classList.add('show-map');

@@ -15,13 +15,13 @@
         <ion-row class="slide-header">
           <ion-col><h1>{{ store.name}}</h1></ion-col>
           <ion-col class="unset-grow">
-            <img (click)="openPhotosModal()" src="assets/icon/open_img_icon.svg">
+            <img (tap)="openPhotosModal()" src="assets/icon/open_img_icon.svg" tappable>
           </ion-col>
         </ion-row>
         <ion-row class="slide-main">
           <ion-col>
-            <ion-icon name="ios-heart-outline" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
-            <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
+            <ion-icon name="ios-heart-outline" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav" tappable></ion-icon>
+            <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav" tappable></ion-icon>
           </ion-col>
         </ion-row>
         <ion-row class="slide-footer">
@@ -30,6 +30,9 @@
             <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen" class="info-badge" color="danger">
               sin disponibilidad
             </ion-badge>
+          </ion-col>
+          <ion-col class="share-icon-container">
+            <img src="assets/icon/social_share_icon_white.svg">
           </ion-col>
         </ion-row> 
       </ion-slide>
@@ -40,8 +43,8 @@
         </ion-row>
         <ion-row class="slide-main">
           <ion-col>
-            <ion-icon name="ios-heart-outline" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav"></ion-icon>
-            <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav"></ion-icon>
+            <ion-icon name="ios-heart-outline" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav" tappable></ion-icon>
+            <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav" tappable></ion-icon>
           </ion-col>
         </ion-row>
         <ion-row class="slide-footer">
@@ -50,6 +53,9 @@
             <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen" class="info-badge" color="danger">
               sin disponibilidad
             </ion-badge>
+          </ion-col>
+          <ion-col class="share-icon-container">
+            <img src="assets/icon/social_share_icon.svg">
           </ion-col>
         </ion-row> 
       </ion-slide>
@@ -68,7 +74,7 @@
       <div *ngIf="infoFilter == filters.info" class="info-container">
         <ion-row *ngFor="let promotions of store.promotions">
           <ion-col *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo">
-            <ion-chip (click)="showPromotionModal(promotions)">
+            <ion-chip (tap)="showPromotionModal(promotions)" tappable>
               <ion-icon name="flame" color="primary-light"></ion-icon>
               <ion-label>{{ promotions.title }}</ion-label>
             </ion-chip>
@@ -101,7 +107,7 @@
             <ion-col>
               {{ openText }}          
             </ion-col>
-            <!-- <ion-col class="icon-col" (click)="toggleDescription('openingTime')">
+            <!-- <ion-col class="icon-col" (click)="toggleDescription('openingTime')" tappable>
               <ion-icon *ngIf="showDescription == 'openingTime'" name="ios-arrow-up"></ion-icon>
               <ion-icon *ngIf="showDescription !== 'openingTime'" name="ios-arrow-down"></ion-icon>
             </ion-col> -->
@@ -115,7 +121,7 @@
             <ion-col class="text-bold">
               El lugar:
             </ion-col>
-            <ion-col class="icon-col" (click)="toggleDescription('address')">
+            <ion-col class="icon-col" (click)="toggleDescription('address')" tappable>
               <ion-icon *ngIf="showDescription == 'address'" name="ios-arrow-up"></ion-icon>
               <ion-icon *ngIf="showDescription !== 'address'" name="ios-arrow-down"></ion-icon>
             </ion-col>
@@ -149,7 +155,7 @@
             <ion-col class="text-bold">
               Comida:
             </ion-col>
-            <ion-col class="icon-col" (click)="toggleDescription('food')">
+            <ion-col class="icon-col" (click)="toggleDescription('food')" tappable>
               <ion-icon *ngIf="showDescription == 'food'" name="ios-arrow-up"></ion-icon>
               <ion-icon *ngIf="showDescription !== 'food'" name="ios-arrow-down"></ion-icon>
             </ion-col>
@@ -176,7 +182,7 @@
             <ion-col class="text-bold">
               Servicios:
             </ion-col>
-            <ion-col class="icon-col" (click)="toggleDescription('services')">
+            <ion-col class="icon-col" (click)="toggleDescription('services')" tappable>
               <ion-icon *ngIf="showDescription == 'services'" name="ios-arrow-up"></ion-icon>
               <ion-icon *ngIf="showDescription !== 'services'" name="ios-arrow-down"></ion-icon>
             </ion-col>
@@ -223,7 +229,7 @@
             <ion-col class="text-bold">
               Servicios especiales:
             </ion-col>
-            <ion-col class="icon-col" (click)="toggleDescription('special_services')">
+            <ion-col class="icon-col" (click)="toggleDescription('special_services')" tappable>
               <ion-icon *ngIf="showDescription == 'special_services'" name="ios-arrow-up"></ion-icon>
               <ion-icon *ngIf="showDescription !== 'special_services'" name="ios-arrow-down"></ion-icon>
             </ion-col>
@@ -254,7 +260,7 @@
             <ion-col class="text-bold">
               Social:
             </ion-col>
-            <ion-col class="icon-col" (click)="toggleDescription('social')">
+            <ion-col class="icon-col" (click)="toggleDescription('social')" tappable>
               <ion-icon *ngIf="showDescription == 'social'" name="ios-arrow-up"></ion-icon>
               <ion-icon *ngIf="showDescription !== 'social'" name="ios-arrow-down"></ion-icon>
             </ion-col>
@@ -267,25 +273,25 @@
                 <img src="assets/icon/star_icon.svg"/>      
               </ion-col>
             </ion-row>   
-            <ion-row *ngIf="store.webPageLink" (click)="redirectWebPage()">
+            <ion-row *ngIf="store.webPageLink" (click)="redirectWebPage()" tappable>
               <ion-col class="img-col">
                 <ion-icon name="cloud"></ion-icon>
               </ion-col>
               <ion-col>Página Web</ion-col>
             </ion-row> 
-            <ion-row *ngIf="store.facebook" (click)="redirectFacebook()">
+            <ion-row *ngIf="store.facebook" (click)="redirectFacebook()" tappable>
               <ion-col class="img-col">
                 <ion-icon name="logo-facebook"></ion-icon>
               </ion-col>
               <ion-col>Facebook</ion-col>
             </ion-row> 
-            <ion-row *ngIf="store.instagram" (click)="redirectInstagram()">
+            <ion-row *ngIf="store.instagram" (click)="redirectInstagram()" tappable>
               <ion-col class="img-col">
                 <ion-icon name="logo-instagram"></ion-icon>
               </ion-col>
               <ion-col>Instagram</ion-col>
             </ion-row> 
-            <ion-row *ngIf="store.twitter" (click)="redirectTwitter()">
+            <ion-row *ngIf="store.twitter" (click)="redirectTwitter()" tappable>
               <ion-col class="img-col">
                 <ion-icon name="logo-twitter"></ion-icon>
               </ion-col>
@@ -311,7 +317,7 @@
           </div>
           <div *ngIf="navigation==2 && isTakeAwayOpen">
             <ion-card *ngFor="let item of category.items">
-              <ion-item (click)="viewItem(item)">
+              <ion-item>
                 <ion-thumbnail no-margin item-start *ngIf="item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg'">
                   <img src="{{ item.thumbnail }}">
                 </ion-thumbnail>
@@ -320,7 +326,7 @@
                     <ion-col>
                       {{ item.name }}
                     </ion-col>
-                    <ion-col class="add-icon-container">
+                    <ion-col class="add-icon-container" (tap)="viewItem(item)">
                       <img src="assets/icon/more_icon.svg">
                     </ion-col>
                   </ion-row>  

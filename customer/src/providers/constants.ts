@@ -8,8 +8,7 @@ export const ZERO_HOURS = '00:00';
 export const TWENTY_THREE_FORTY_FIVE = '23:45';
 export const TWENTY_FOUR = '24:00';
 export const KOMMUNICATE_APP_ID = '27273abc08727d1ac5850d038f4d6599e';
-
-export const NOT_SHOW_STORE_BEYOND = 40;
+export const NOT_SHOW_STORE_BEYOND = 4; // 4 km
 export const HTTP_RESPONSE_200 = 200;
 export const HTTP_RESPONSE_500 = 500;
 export const HTTP_RESPONSE_503 = 503;
