@@ -237,7 +237,7 @@ export class PayTACheckoutPage {
           //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
           this.loadingProvider.dismiss();
           this.backToStart();
-          this.swalProvider.showInfo('Tu pago ha sido confirmado', 'success', 2000, false, false);
+          this.swalProvider.showInfo('Tu pago ha sido confirmado', 'success', 2000, false);
         });
     }).catch(e => {
       const error: ErrorLog = {

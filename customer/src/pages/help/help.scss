@@ -6,105 +6,50 @@ page-help {
     background-repeat: no-repeat;
     margin-top: 2.5vh !important;
     height: 100%;
-  }
 
-  .questions-container {
-    background-color: #FF580A;
-    margin: 76% -6.15vw 0 -6.15vw;
-    padding: 0 6.15vw;
-
-    .question-row {
-      margin-bottom: 1.2rem;
-
-      h2 {
-        margin: 0;
-        font-family: Isidora;
-        font-size: 2rem;
-        font-weight: 600;
-        color: color($colors, white);      
-      }
-      ion-icon {
-        font-size: 2.2rem;
-        color: color($colors, white);
-      }
-      p {
-        margin: 0;
-        font-size: 1.4rem;
-      }
-    }
-  }
-}
-.overlay {
-  bottom: 0;
-  padding: 10px;
-  position: block;
-  width: 100%;
-  background: rgba(0, 0, 0, 0.7);
-  z-index: 1;
-
-  .pull-left {
-    line-height: 1.2em;
-  }
-
-  .price {
-    font-size: 1.2em;
-  }
-}
-#over img {
-	margin-left: auto;
-	margin-right: auto;
-	display: block;
-  .overlay {
-    bottom: 0;
-    padding: 10px;
-    position: block;
-    width: 100%;
-    background: rgba(0, 0, 0, 0.7);
-    z-index: 1;
-
-    .pull-left {
-      line-height: 1.2em;
-    }
-
-    .price {
-      font-size: 1.2em;
-    }
-  }
-}
-.item {
-  ion-slides {
-    height: auto;
-  }
-
-  .cover {
-    position: relative;
-
-    img {
-      display: block;
-    }
-
-    .slider-pager {
-      bottom: 45px;
-
-      .slider-pager-page.active {
-        color: color($colors, light);
+    .questions-container {
+      background-color: #FF580A;
+      margin: 76% -6.15vw 0 -6.15vw;
+      padding: 0 6.15vw;
+  
+      .question-row {
+        margin-bottom: 1.2rem;
+  
+        h2 {
+          margin: 0;
+          font-family: Isidora;
+          font-size: 2rem;
+          font-weight: 600;
+          color: color($colors, white);      
+        }
+        ion-icon {
+          font-size: 2.2rem;
+          color: color($colors, white);
+        }
+        p {
+          margin: 0;
+          font-size: 1.6rem;
+        }
       }
     }
+  }
 
-    .overlay {
-      bottom: 0;
-      padding: 10px;
-      position: absolute;
-      width: 100%;
-      background: rgba(0, 0, 0, 0.7);
-      z-index: 1;
-
-      .pull-left {
-        line-height: 1.2em;
+  @media (max-width: 320px) {
+    ion-grid {
+      h1 {
+        margin-top: -2.5vh;
+        font-size: 2.4rem;
       }
-
-      .price {
-        font-size: 1.2em;
+      .questions-container {
+        .question-row {
+          h2 {
+            font-size: 1.8rem;
+          }
+          p {
+            margin: 0;
+            font-size: 1.4rem;
+          }
+        }
       }
     }
   }
