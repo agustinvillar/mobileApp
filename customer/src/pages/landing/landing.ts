@@ -72,11 +72,11 @@ export class LandingPage {
             let btn = document.getElementById("btnShowBookingsConfirm");
             btn.addEventListener("click", () => {
               this.navCtrl.push(SelectBookingPage);
-              Swal.close();
+              setTimeout(function(){ Swal.close(); }, 300);
             });
             let btn2 = document.getElementById("btnShowBookingsDismiss");
             btn2.addEventListener("click", () => {
-              Swal.close();
+              setTimeout(function(){ Swal.close(); }, 300);
             });
           }
         }

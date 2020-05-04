@@ -6,11 +6,13 @@
       </button>
     </ion-buttons>
     <ion-title>más opciones</ion-title> 
+    <ion-buttons end>
+      <button ion-button class="top-right-button" (click)="cleanAllFilters()">
+        quitar
+      </button>
+    </ion-buttons>
   </ion-navbar>
 </ion-header>
-<button ion-button class="top-right-button" (click)="cleanAllFilters()">
-  quitar
-</button>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
@@ -20,6 +22,7 @@
           (click)="toogleFilter(category.id)"
           class="category-button" 
           [ngClass]="isAdded(category.id) ? 'background-primary' : ''"
+          tappable
         >
           <div class="category-image">
             <img [src]="category.photo" [alt]="category.name">
@@ -29,7 +32,7 @@
       </ion-col>
     </ion-row>
   </ion-grid>
-  <ion-row class="results-button-container">
+  <ion-row class="results-button-container" margin-bottom>
     <ion-col>
       <button ion-button (click)="applyFilter()" class="button-with-icon">
         <ion-row>

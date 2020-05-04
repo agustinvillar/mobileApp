@@ -75,7 +75,7 @@ export class ItemPage {
     try {      
       this.updateOptions();
       this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave);
-      this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, false, 'swal-auto-width');
+      this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
       this.nav.pop();
     } catch (error) {
       this.swalProvider.showInfo(error, 'error');

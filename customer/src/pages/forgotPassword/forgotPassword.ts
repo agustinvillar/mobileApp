@@ -52,7 +52,7 @@ export class forgotPasswordPage {
         btn.addEventListener("click", () => {
           Swal.close();
           this.generalProvider.resetPassword(this.email, this.newPassword)
-          this.swalProvider.showInfo('Por favor revise su mail.', 'success', 1200, false, false);
+          this.swalProvider.showInfo('Por favor revise su mail.', 'success', 1200, false);
           this.nav.setRoot(LoginPage);
         });
         let btn2 = document.getElementById("btnforgotPasswordCancel");

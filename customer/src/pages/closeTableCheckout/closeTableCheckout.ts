@@ -135,7 +135,7 @@ export class CloseTableCheckoutPage {
     this.orderProvider.getOrdersForTable(this.tableOpening).then(res => {
       for (let order of this.tableOpening.orders) {
         cancelSource = Enums.cancelSource.pending;
-        if (order.status == Enums.orderStatus.Preparando || order.status == Enums.orderStatus.Pendiente) {
+        if (order.status == Enums.orderStatus.Preparando) {
           cancelSource = Enums.cancelSource.system
           this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, cancelSource);
         }
@@ -590,7 +590,7 @@ export class CloseTableCheckoutPage {
     this.swalProvider.showInfo('No se ha podido realizar el pago', 'error');
   }
   swalPaymentApproved() {
-    this.swalProvider.showInfo('¡Tu pago ha sido confirmado!', 'success', 2000, false, false);
+    this.swalProvider.showInfo('¡Tu pago ha sido confirmado!', 'success', 2000, false);
   }
   swalAddCard() {
     this.swalProvider.showInfo('Para continuar con el pago debe agregar una tarjeta', 'error');
