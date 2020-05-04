@@ -326,7 +326,7 @@ export class HomePage {
         }
       } else {
         this.hideLoader();
-        this.swalProvider.showInfo('el restaurante esta cerrado o por cerrar.', 'error');
+        this.swalProvider.showInfo('el restaurante está cerrado o por cerrar.', 'error');
       }
     });
   }
@@ -560,7 +560,7 @@ export class HomePage {
       }
       case ViewTypes.TAKE_AWAY: {
         this.pageTitle = "Busca tu comida o tu restaurante";
-        this.searchPlaceholder = "chivito, mandala, bar, celiacos";
+        this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
           return (store.isTakeAway && store.daysSchedule[moment().day()].open && store.categoryStore && store.categoryStore.length > 0);
         });
