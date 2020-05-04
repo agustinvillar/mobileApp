@@ -1,10 +1,10 @@
 <ion-header  *ngIf="this.user.firstLogin" no-border>
   <ion-navbar hideBackButton text-end>    
-    <p class="skip-link" (click)="skip()">omitir</p>
+    <p class="skip-link" (tap)="skip()" tappable>omitir</p>
   </ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <ion-slides *ngIf="this.user.firstLogin" pager #slides zoom="false">
       <ion-slide *ngFor="let slide of slidesData">             

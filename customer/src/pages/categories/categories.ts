@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController, Platform, LoadingController, Loading } from 'ionic-angular';
+import { NavController, NavParams, MenuController, Platform } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { ApiStoreProvider } from "../../providers/API/apiStoreProvider";
 import { Item } from "../../models/item";
@@ -15,6 +15,7 @@ import { ItemProvider } from '../../providers/item/item';
 import { ItemPage } from '../item/item';
 import { SwalProvider } from '../../providers/swal/swal';
 import { HomePage } from '../home/home';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -22,7 +23,6 @@ import { HomePage } from '../home/home';
   templateUrl: 'categories.html'
 })
 export class CategoriesPage {
-  loading: Loading;
   store: any;
   isTakeAway: boolean = false;
   isBooking: boolean;
@@ -36,10 +36,12 @@ export class CategoriesPage {
   itemsSubs: Array<Subscription> = [];
   menu: Array<{ name: string, items: Array<Item> }> = [];
 
-  constructor(public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
+  constructor(
+    public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
     public tableProvider: TableProvider, public apiStoreProvider: ApiStoreProvider, public menuCtrl: MenuController,
-    public platform: Platform, public cartProvider: CartProvider,
-    public storeProvider: StoreProvider, public loadingCtrl: LoadingController, private swalProvider: SwalProvider) {
+    public platform: Platform, public cartProvider: CartProvider, public storeProvider: StoreProvider, 
+    public loadingProvider: LoadingProvider, private swalProvider: SwalProvider
+  ) {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
     let storeId = this.navParams.get('store').id;
@@ -87,13 +89,9 @@ export class CategoriesPage {
   }
 
   initItemsSubs() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Cargando menú...',
-    });
-
     this.menu = [];
     this.store.categoryStore.forEach(category => {
-      this.loading.present();
+      this.loadingProvider.present('Cargando menú...');
       let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').subscribe(
         items => {
           this.menu.push({
@@ -108,7 +106,7 @@ export class CategoriesPage {
   }
 
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); this.loading = null; }
+    this.loadingProvider.dismiss();
   }
 
   viewItem(item) {
@@ -159,13 +157,13 @@ export class CategoriesPage {
 
     let btn = document.getElementById("btnTakeAwayConfirm");
     btn.addEventListener("click", () => {
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
       this.cartProvider.emptyCart();
       this.nav.pop();
     });
     let btn2 = document.getElementById("btnTakeAwayDismiss");
     btn2.addEventListener("click", () => {
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
     });
   }
 

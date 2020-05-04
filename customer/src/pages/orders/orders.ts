@@ -1,12 +1,15 @@
+import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
-import { MenuController, NavParams, LoadingController, Loading, Events, NavController, Platform } from 'ionic-angular';
+import { MenuController, NavParams, Events, NavController, Platform } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../providers/enums';
 import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
+import moment from 'moment';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -20,7 +23,6 @@ export class OrdersPage {
   ordersSub: Subscription;
   orderStatus = Enums.orderStatus;
   orderTypes = Enums.orderType;
-  loading: Loading;
   readonly filters = {
     takeAway: 'takeAway',
     restaurant: 'restaurant'
@@ -30,9 +32,9 @@ export class OrdersPage {
   isTable: boolean = false;
 
   constructor(
-    public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
-    public navParams: NavParams, public loadingCtrl: LoadingController, public events: Events,
-    public platform: Platform, private swalProvider: SwalProvider
+    public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController, 
+    public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events, 
+    public platform: Platform, private swalProvider: SwalProvider, private paymentProvider : PaymentProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -54,16 +56,19 @@ export class OrdersPage {
       this.isTable = true;
       this.ordersSub = this.orderProvider.getOrdersForTableById(tableOpening.id).subscribe((orders: Order[]) => {
         this.filteredOrders = orders.sort(function(a, b) {
-          if (a.orderDate > b.orderDate) { return 1 }
-          if (a.orderDate < b.orderDate) { return -1 }
+          if (a.orderDate > b.orderDate) { return -1 }
+          if (a.orderDate < b.orderDate) { return 1 }
           return 0;
+        });
+        orders.forEach(order => {
+          this.shownDescriptions.push(order.orderNumber);
         });
       });
     } else {
       this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
         this.orders = orders.sort(function(a, b) {
-          if (a.orderDate > b.orderDate) { return 1 }
-          if (a.orderDate < b.orderDate) { return -1 }
+          if (a.orderDate > b.orderDate) { return -1 }
+          if (a.orderDate < b.orderDate) { return 1 }
           return 0;
         });
         this.filterOrders();
@@ -101,6 +106,10 @@ export class OrdersPage {
       else
         return order.orderType != this.orderTypes.TakeAway;
     });
+    this.filteredOrders.sort(function(a, b) {
+      if (a.status != Enums.orderStatus.Cancelado && b.status == Enums.orderStatus.Cancelado) { return -1 }
+      return 0;
+    })
   }
 
   confirmCancelOrder(order: Order) {
@@ -116,29 +125,34 @@ export class OrdersPage {
 
     let confirmBtn = document.getElementById("confirmBtn");
     confirmBtn.addEventListener("click", () => {
-      this.loading = this.loadingCtrl.create({
-        content: 'Cancelando pedido...'
-      });
-      this.loading.present();
+      this.loadingProvider.present('Cancelando pedido...');
       this.cancelOrder(order);
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
     });
     let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => Swal.close());
+    backBtn.addEventListener("click", () => setTimeout(function(){ Swal.close(); }, 300));
   }
 
   cancelOrder(order: Order) {
-    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
-      this.hideLoader();
+    this.paymentProvider.refundByOrder(order.tableOpeningId).then(() => {
+      this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
+       this.hideLoader();
+      });
+    }).catch(() => {
+     this.hideLoader();
+      this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'warning', undefined, true);
     });
   }
 
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); this.loading = null; }
+    this.loadingProvider.dismiss();
   }
 
   ionViewWillLeave() {
     if (this.ordersSub) { this.ordersSub.unsubscribe(); }
   }
 
+  formatDate(date: string) {
+    return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');
+  }
 }

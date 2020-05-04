@@ -98,7 +98,7 @@ export class ItemPage {
     try {
       this.updateOptions();
       this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave);
-      this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, false);
+      this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
       this.nav.pop();
     } catch (error) {
       this.swalProvider.showInfo(error, 'error');
@@ -129,11 +129,12 @@ export class ItemPage {
   updateOptions() {
     let option;
     this.optionsToSave = [];
-
-    for (let i = 0; i < this.item.options.length; i++) {
-      option = this.item.options[i];
-      this.checkOptionsRestrictions(option, i);
-      this.addSelections(i);
+    if(this.item.options){
+      for (let i = 0; i < this.item.options.length; i++) {
+        option = this.item.options[i];
+        this.checkOptionsRestrictions(option, i);
+        this.addSelections(i);
+      }
     }
   }
 

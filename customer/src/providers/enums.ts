@@ -37,3 +37,8 @@ export enum PaymentType {
     TARJETA = 'TARJETA', 
     EFECTIVO = 'EFECTIVO' 
 }
+
+export enum tipType { 
+    PERCENT = 'PERCENT', 
+    VALUE = 'VALUE' 
+}

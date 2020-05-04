@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ViewController, ModalController, LoadingController, Loading, NavController, Platform, AlertController, Events } from 'ionic-angular';
+import { ViewController, ModalController, NavController, Platform, AlertController, Events, MenuController } from 'ionic-angular';
 import { ModalqrPage } from '../modalqr/modalqr';
 import { TableProvider } from '../../providers/table/table';
 import { LandingPage } from '../landing/landing';
@@ -13,6 +13,9 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import { Geolocation } from '@ionic-native/geolocation';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { HelpPage } from '../help/help';
+import { EnterCodePage } from '../enterCode/enterCode';
 
 
 @Component({
@@ -25,53 +28,53 @@ export class ModalJoinTablePage {
   user: User;
   tableOpeningFamily: TableOpeningFamily;
   barcodeData: any;
-  loading: Loading;
   readonly MAX_DISTANCE_FROM_STORE: number = 4;
 
   constructor(
     public viewCtrl: ViewController, public modalCtrl: ModalController, public navCtrl: NavController, 
-    public loadingCtrl: LoadingController, public tableProvider: TableProvider, public platform: Platform, 
+    public loadingProvider: LoadingProvider, public tableProvider: TableProvider, public platform: Platform, 
     public alertCtrl: AlertController, public events: Events, private swalProvider: SwalProvider, 
     public userProvider: UserProvider, private generalProvider: GeneralProvider, private geolocation: Geolocation,
-    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider
+    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, public menuCtrl: MenuController
   ) { 
-      this.userProvider.getCurrent().take(1).subscribe(usu => {
-        this.user = usu;
-      });
+    this.userProvider.getCurrent().take(1).subscribe(usu => {
+      this.user = usu;
+    });
 
-      this.events.subscribe('foundTableToOpenQR', (table) => {    
-        if (table && table != null) {
-          this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
-          if (this.tableOpeningFamily) {
-            this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
-            this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
-          }
-          if (table.isBusy && this.tableOpeningFamily == null) {
-            this.hideLoader();
-            this.swalProvider.showInfo(
-              'Mesa abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.',
-              'warning'
-            );
-          } else {
-            this.generalProvider.getServerTime().then(time => {
-              this.openTable(table, time);
-            });
-          }
-        } else {
-          this.hideLoader();
-          this.swalProvider.showInfo('Código Inválido. Vuelve a intentarlo o espera unos segundos.', 'error');
+    this.events.subscribe('foundTableToOpenQR', (table) => {    
+      if (table && table != null) {
+        this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+        if (this.tableOpeningFamily) {
+          this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
+          this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
         }
-        this.clickedScanCode = false;
-        this.clickedInputCode = false;
-        this.events.unsubscribe('foundTableToOpenQR');
-      });
+        if (table.isBusy && this.tableOpeningFamily == null) {
+          this.hideLoader();
+          this.swalProvider.showInfo(
+            'Mesa abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.',
+            'warning'
+          );
+        } else {
+          this.generalProvider.getServerTime().then(time => {
+            this.openTable(table, time);
+          });
+        }
+      } else {
+        this.hideLoader();
+        this.swalProvider.showInfo('Código Inválido. Vuelve a intentarlo o espera unos segundos.', 'error');
+      }
+      this.clickedScanCode = false;
+      this.clickedInputCode = false;
+      this.events.unsubscribe('foundTableToOpenQR');
+    });    
+  }
+
+  ionViewDidEnter() {
+    this.menuCtrl.enable(true);
   }
 
   showOpenLoader() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Procesando código ...'
-    });
-    this.loading.present();
+    this.loadingProvider.present('Procesando código...');
   }
   
   scanQR() {
@@ -92,47 +95,6 @@ export class ModalJoinTablePage {
       }
     });
     modal.present();
-  }
-
-  enterCode() {
-    let alert = this.alertCtrl.create({
-      title: 'Ingresa el Código',
-      inputs: [
-        {
-          name: 'Codigo',
-          placeholder: 'código'
-        }
-      ],
-      buttons: [
-        {
-          text: 'Cancelar',
-          role: 'cancel',
-          handler: () => {
-            this.clickedScanCode = false;
-            this.clickedInputCode = false;
-          }
-        },
-        {
-          text: 'Ingresar',
-          handler: data => {
-            if (!this.clickedInputCode) {
-              this.showOpenLoader();
-              this.clickedInputCode = true;
-              this.tableProvider.getTableByShortCode(data.Codigo);
-              this.clickedScanCode = false;
-            }
-
-          }
-        }
-      ]
-    });
-    alert.present().then(() => {
-      setTimeout(() => {
-        const firstInput: any = document.querySelector('ion-alert input');
-        firstInput.focus();
-      }, 200)
-      return;
-    });
   }
 
   openTable(table, time) {
@@ -198,8 +160,16 @@ export class ModalJoinTablePage {
     return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
   }
 
+  enterCode() {
+    this.navCtrl.push(EnterCodePage);    
+  }
+
+  goToFAQ() {
+    this.navCtrl.push(HelpPage);
+  }
+
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); }
+    this.loadingProvider.dismiss();
   }
   
   dismiss() {

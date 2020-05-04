@@ -1,37 +1,33 @@
 <ion-header no-border>
-  <ion-navbar hideBackButton>
+  <ion-navbar hideBackButton color="white">
     <button ion-button menuToggle>
       <img src="assets/icon/menu_icon.svg">
     </button>    
   </ion-navbar>
 </ion-header>
 
-<ion-content>
-    <!-- <ion-fab bottom center>
-      <button ion-fab block outline (click)="scanCode()">
-        <img src="assets/icon/icons8-qr-code-32.png">
-      </button>
-    </ion-fab> -->
-
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <div class="title-container">
       <p class="main-title">{{pageTitle}}</p>
     </div>
     <ion-searchbar 
       mode="ios" 
-      placeholder="chivito, mandala, bar, celiacos" 
+      [placeholder]="searchPlaceholder"
       [(ngModel)]="searchTerm"
       (ionInput)="triggerInput($event)"
       (ionClear)="onCancelSearch($event)" 
+      margin-bottom
     >
     </ion-searchbar>
 
     <ion-row class="categories-container">
       <ion-col *ngFor="let filter of filters">
         <div 
-          (click)="filterByButton(filter.id)"
+          (tap)="filterByButton(filter.id)"
           class="category-button" 
           [ngClass]="selectedFilters[filter.id] ? 'background-primary' : ''"
+          tappable
         >
           <div class="category-image">
             <img [src]="filter.img" [alt]="filter.title">
@@ -40,7 +36,7 @@
         </div>
       </ion-col>
       <ion-col>
-        <div class="category-button" (click)="showCategoriesFilters()">
+        <div class="category-button" (tap)="showCategoriesFilters()" tappable>
           <div class="category-image-options">
             <img src="assets/icon/more_icon.svg" alt="más opciones">   
           </div>
@@ -58,7 +54,7 @@
             </ion-icon> 
           </ion-item>
         </ion-col>
-        <ion-col (click)="showFilters()">
+        <ion-col (tap)="showFilters()" tappable>
           <ion-item>           
             filtros
           </ion-item>
@@ -66,7 +62,7 @@
         <ion-col>
           <ion-item>
             <ion-chip *ngIf="filterCount>0" color="primary-light">
-              <ion-icon name="close" (click)=deleteAllFilters() color="primary-light"></ion-icon>
+              <ion-icon name="close" (tap)="deleteAllFilters()" color="primary-light" tappable></ion-icon>
               <ion-label> Filtros: {{filterCount}}</ion-label>
             </ion-chip>      
           </ion-item>
@@ -75,95 +71,11 @@
     </div>
 
     <div *ngIf="!noStoresInList" class="map-container">
-      <button ion-button block outline (click)="restauratsMap()">
+      <button ion-button block outline (tap)="restauratsMap()">
         <img src="assets/icon/map_icon.svg" class="button-icon">
         <span>ver mapa de restaurantes</span>
       </button>
     </div>
-
-    <!-- TAKE AWAY LIST -->
-    <!-- <div class="divblanco common-bg" *ngIf="(navigation == 1 || navigation == 2) && arrayTakeAway && arrayTakeAway.length >0">
-      <div *ngIf="arrayTakeAway.length > 1">      
-        <ion-scroll class="otherscroll" scrollX>
-          <ion-card class="takeAway" *ngFor="let currentTA of arrayTakeAway" (click)="viewOrder(currentTA)">
-            <ion-card-header>
-              <ion-card-title class="tatitulo" style="background-color: transparent; border: 1px solid rgb(179, 179, 0); color: rgb(179, 179, 0)" *ngIf="currentTA.status == 'pendiente'">TakeAway Pendiente de Aprobacion</ion-card-title>
-              <ion-card-title class="tatitulo" style="background-color: transparent; border: 1px solid blue; color: blue" *ngIf="currentTA.status == 'aceptado'">Tu TakeAway esta siendo preparado</ion-card-title>
-              <ion-card-title class="tatitulo"  style="background-color: transparent; border: 1px solid green; color: green" *ngIf="currentTA.status == 'pronto'">Tu TakeAway esta pronto para retirar</ion-card-title>
-              <ion-card-title class="tatitulo"  style="background-color: transparent; border: 1px solid orangered; color: orangered" *ngIf="currentTA.status == 'servido'">Tu TakeAway ha sido servido</ion-card-title>
-              <ion-card-title class="tatitulo"  style="background-color: transparent; border: 1px solid red; color: red" *ngIf="currentTA.status == 'cancelado'">Tu TakeAway ha sido cancelado</ion-card-title>
-              <hr style="background-color: #e81717">
-              <ion-card-title class="pull-left" color="tunned-gray" style="font-size: 18px; font-weight: 100; padding-top: 0.01em; margin-left: 10px;">{{currentTA.store.name }}</ion-card-title>
-              <br>
-                <br>
-                <p class="pull-left" color="secondary" style="font-size: 18px; font-weight: 100; padding-top: 0.01em; margin-left: 10px;"><ion-icon color="secondary" style="font-size: 22px;" name="ios-clock-outline"></ion-icon> {{ currentTA.takeAwayHour }}</p><p class="pull-right" style="margin-right:10px; font-size: 18px;" color="secondary"><ion-icon style="font-size: 20px;" color="secondary" name="logo-usd"></ion-icon> {{ currentTA.total }}</p>
-            </ion-card-header>
-          </ion-card>
-        </ion-scroll>
-      </div>
-  
-      <div *ngIf="arrayTakeAway.length == 1">
-        <ion-scroll class="otherscroll" scrollX>
-          <ion-grid style="height: 100%; margin-bottom: 50px;">
-            <ion-row justify-content-center align-items-center>
-              <ion-card class="takeAway2" *ngFor="let currentTA of arrayTakeAway" (click)="viewOrder(currentTA)">
-                <ion-card-header>
-                  <ion-card-title class="tatitulo" style="background-color: transparent; border: 1px solid rgb(179, 179, 0); color: rgb(179, 179, 0)" *ngIf="currentTA.status == 'pendiente'">TakeAway Pendiente de Aprobacion</ion-card-title>
-                  <ion-card-title class="tatitulo" style="background-color: transparent; border: 1px solid blue; color: blue" *ngIf="currentTA.status == 'aceptado'">Tu TakeAway esta siendo preparado</ion-card-title>
-                  <ion-card-title class="tatitulo"  style="background-color: transparent; border: 1px solid green; color: green" *ngIf="currentTA.status == 'pronto'">Tu TakeAway esta pronto para retirar</ion-card-title>
-                  <ion-card-title class="tatitulo"  style="background-color: transparent; border: 1px solid orangered; color: orangered" *ngIf="currentTA.status == 'servido'">Tu TakeAway ha sido servido</ion-card-title>
-                  <ion-card-title class="tatitulo"  style="background-color: transparent; border: 1px solid red; color: red" *ngIf="currentTA.status == 'cancelado'">Tu TakeAway ha sido cancelado</ion-card-title>
-                  <hr style="background-color: #e81717">
-                  <ion-card-title class="pull-left" color="tunned-gray" style="font-size: 18px; font-weight: 100; padding-top: 0.01em; margin-left: 10px;">{{currentTA.store.name }}</ion-card-title>
-                  <br>
-                  <br>
-                  <p class="pull-left" color="secondary" style="font-size: 18px; font-weight: 100; padding-top: 0.01em; margin-left: 10px;"><ion-icon color="secondary" style="font-size: 21px;" name="ios-clock-outline"></ion-icon> {{ currentTA.takeAwayHour }}</p><p class="pull-right" style="margin-right:10px; font-size: 18px;" color="secondary"><ion-icon style="font-size: 21px;" color="secondary" name="logo-usd"></ion-icon> {{ currentTA.total }}</p>
-                </ion-card-header>
-              </ion-card>
-            </ion-row>
-          </ion-grid>
-        </ion-scroll>
-      </div>
-    </div> -->
-  
-    <!-- BOOKINGS LIST -->
-    <!-- <div class="divblanco common-bg" *ngIf="navigation==0 && userBookings && userBookings.length >0">
-      <div *ngIf="userBookings.length > 1">
-        <ion-scroll class="otherscroll" scrollX>
-          <ion-grid style="height: 100%; margin-bottom: 50px;">
-            <ion-row class="rowCard">
-              <ion-card class="takeAway" *ngFor="let book of userBookings" (click)="viewBookingOrder(book)">
-                <ion-card-header>
-                  <ion-card-title class="tatitulo" style="background-color: transparent; border: 1px solid orangered; color: orangered">Reserva para {{book.guestQuantity}}</ion-card-title>
-                  <hr class="common-bg">
-                  <ion-card-title class="pull-left" color="tunned-gray" style="font-size: 18px; font-weight: 100; padding-top: 0.01em; margin-left: 10px;">{{book.store.name}}</ion-card-title><button class="addOrder" style="background-color: orangered; border: 1px solid orangered; color: white" (click)="addOrderBook(book)">Agregar orden</button>
-                  <br><br>
-                  <p class="pull-left" color="secondary" style="font-size: 18px; font-weight: 100; padding-top: 0.01em; margin-left: 10px;"><ion-icon color="secondary" style="font-size: 22px;" name="ios-clock-outline"></ion-icon> {{book.bookingDate | date: 'dd-MM-yyyy'}}</p><p class="pull-right" style="margin-right:10px; font-size: 18px;" color="secondary">{{book.bookingHour}} </p>
-                </ion-card-header>
-              </ion-card>
-            </ion-row>
-          </ion-grid>
-        </ion-scroll>
-      </div>
-  
-      <div *ngIf="userBookings.length == 1">
-        <ion-scroll class="otherscroll" scrollX>
-          <ion-grid style="height: 100%; margin-bottom: 50px;">
-            <ion-row justify-content-center align-items-center>
-              <ion-card class="takeAway2" *ngFor="let book of userBookings" (click)="viewBookingOrder(book)">
-                <ion-card-header>
-                  <ion-card-title class="tatitulo" style="background-color: transparent; border: 1px solid orangered; color: orangered">Reserva para {{book.guestQuantity}}</ion-card-title>
-                  <hr style="background-color: grey">
-                  <ion-card-title class="pull-left" color="tunned-gray" style="font-size: 18px; font-weight: 100; padding-top: 0.01em; margin-left: 10px;">{{book.store.name}}</ion-card-title><button  class="addOrder" style="background-color: orangered; border: 1px solid orangered; color: white" (click)="addOrderBook(book)">Agregar orden</button>
-                  <br><br>
-                  <p class="pull-left" color="secondary" style="font-size: 18px; font-weight: 100; padding-top: 0.01em; margin-left: 10px;"><ion-icon color="secondary" style="font-size: 22px;" name="ios-clock-outline"></ion-icon> {{book.bookingDate | date: 'dd-MM-yyyy'}}</p><p class="pull-right" style="margin-right:10px; font-size: 18px;" color="secondary">{{book.bookingHour}} </p>
-                </ion-card-header>
-              </ion-card>
-            </ion-row>
-          </ion-grid>
-        </ion-scroll>
-      </div>
-    </div> -->
   
     <!-- NO STORES -->
     <ion-row *ngIf="noStoresInList" class="no-info-container">
@@ -199,7 +111,12 @@
                 </ion-col>
                 <ion-col class="store-rating-container" *ngIf="store.rating > 0">
                   <span>{{ store.rating | number:'1.1-1' }}</span>
-                  <ion-icon name="star" color="primary"></ion-icon>
+                  <img src="assets/icon/star_icon.svg"/>
+                </ion-col>
+                <ion-col class="store-rating-container" *ngIf="store.rating == 0" no-padding>
+                  <ion-chip>
+                    <ion-label>Nuevo</ion-label>
+                  </ion-chip>  
                 </ion-col>
               </ion-row>  
               <div class="store-description">
@@ -232,11 +149,17 @@
                   </ion-col>
                 </ion-row>
               </div>
-              <!-- <p *ngIf="!store.speciality">{{ store.costPerPersonSign }}</p> -->
             </ion-label>
           </ion-item>
         </ion-card>
       </div>
     </ion-list>
   </ion-grid>
+
+  <div class="footer-fixed" *ngIf="viewType === viewTypes.EAT_IN_RESTAURANT">
+    <button ion-button block color="primary" (click)="joinTable()">
+      <img src="assets/icon/qr_icon.svg" class="button-icon">
+      <span>unirte a una mesa</span>
+    </button>
+  </div>
 </ion-content>

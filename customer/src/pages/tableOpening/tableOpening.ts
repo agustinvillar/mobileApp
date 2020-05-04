@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { NavController, NavParams, Events, LoadingController, Loading, MenuController, Platform, Select } from 'ionic-angular';
+import { NavController, NavParams, Events, MenuController, Platform, Select } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { CartProvider } from "../../providers/cart/cart";
@@ -17,6 +17,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { Subscription } from 'rxjs';
 import { SwalProvider } from '../../providers/swal/swal';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -43,18 +44,19 @@ export class TableOpeningPage {
   tableOpenClicked: boolean;
   openTableClicked: boolean;
   openText: string;
-  loading: Loading;
   distanceFromUser: any;
   subscription: Subscription;
   availableCustomers: Object[] = [];
   availableTables: Object[] = [];
   MAX_CUSTOMERS: number = 10;
 
-  constructor(public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
+  constructor(
+    public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider,
-    public commonCodeProvider: CommonCodeProvider, public events: Events,
-    public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
-    public menuCtrl: MenuController, public platform: Platform, private swalProvider: SwalProvider) {
+    public commonCodeProvider: CommonCodeProvider, public events: Events, public loadingProvider: LoadingProvider, 
+    private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider, 
+    public menuCtrl: MenuController, public platform: Platform, private swalProvider: SwalProvider
+  ) {
 
     this.userId = tableProvider.getUserId();
     this.user = this.userProvider.getCurrentUser();
@@ -180,42 +182,26 @@ export class TableOpeningPage {
 
       let btn = document.getElementById("btncheckCartOk");
       btn.addEventListener("click", () => {
-        Swal.close();
         this.cartProvider.emptyCart();
         for (let i = 0; i < this.cart.stores.length; i++) {
           this.cart.stores[i].subTotal = 0;
         }
-        this.loading = this.loadingCtrl.create({
-          content: 'Abriendo mesa...',
-          dismissOnPageChange: true
-        });
-        this.loading.present().then(() => {
-          this.platform.registerBackButtonAction(() => {
-
-          })
-        });
+        this.loadingProvider.present('Abriendo mesa...');
         this.generalProvider.getServerTime().then(time => {
           this.generalProvider.getServerIncremental().then(incremental => {
             this.openTable(store, time, incremental);
           });
         });
+        Swal.close();
       });
       let btn2 = document.getElementById("btncheckCartCancel");
       btn2.addEventListener("click", () => {
-        Swal.close();
+        setTimeout(function(){ Swal.close(); }, 300);
         this.nav.setRoot(CartPage);
       });
 
     } else {
-      this.loading = this.loadingCtrl.create({
-        content: 'Abriendo mesa...',
-        dismissOnPageChange: true
-      });
-      this.loading.present().then(() => {
-        this.platform.registerBackButtonAction(() => {
-
-        });
-      });
+      this.loadingProvider.present('Abriendo mesa...');
       this.generalProvider.getServerTime().then(time => {
         this.generalProvider.getServerIncremental().then(incremental => {
           this.openTable(store, time, incremental);
@@ -225,7 +211,7 @@ export class TableOpeningPage {
   }
 
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); this.loading = null; }
+    this.loadingProvider.dismiss();
   }
 
   openTable(store, time, incremental) {

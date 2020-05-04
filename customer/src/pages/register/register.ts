@@ -100,11 +100,11 @@ export class RegisterPage {
         authData.sendEmailVerification();
       }).catch(error => {
         this.loadingProvider.dismiss();
-        this.swalProvider.showInfo(error, 'error');
+        this.swalProvider.showInfo(error.error, 'error');
       });
     }).catch(error => {
       this.loadingProvider.dismiss();
-      this.swalProvider.showInfo(error, 'error');
+      this.swalProvider.showInfo(error.error, 'error');
     });
   }
 

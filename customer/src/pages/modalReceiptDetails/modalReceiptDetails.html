@@ -1,159 +1,124 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-
-  <ion-navbar color="primary">
-    <ion-title>Factura</ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="dismiss()">
-        <ion-icon name="close"></ion-icon>
-      </button>
-    </ion-buttons>
-  </ion-navbar>
-
+<ion-header no-border>
+  <ion-navbar color="white"></ion-navbar>
 </ion-header>
 
-
-<ion-content padding class="modalReceiptBody">
-
-
-    <div class="center-card-img">
-      <img src="assets/img/Menoo_Logo-Final_color-3.png" style="margin-bottom: -120px;">
-      <img src="assets/img/Menoo_Logo-Final_5.png" style="margin-bottom: -100px; margin-top: 20px;">
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <ion-grid>
+    <div margin-top margin-bottom>
+      <div class="main-title">
+        <ion-row>
+          <ion-col><h1>{{opening.orders[0].store.name}}</h1></ion-col>
+        </ion-row>
+      </div>
+      <div>
+        <ion-row>
+          <ion-col class="img-col">
+            <img src="assets/icon/calendar_swal_icon.svg">
+          </ion-col>
+          <ion-col>{{ getDate(datePayment) }}</ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col class="img-col">
+            <img src="assets/icon/clock_swal_icon.svg">
+          </ion-col>
+          <ion-col>{{ getTime(datePayment) }}</ion-col>
+        </ion-row>
+        <ion-row *ngIf="isTableOpening">
+          <ion-col>Mesa #{{ opening.tableNumber}}</ion-col>
+        </ion-row>
+      </div>
     </div>
 
-
-
-  
-  <ion-card class="center-card-container">
-      <ion-item>
-          <h4 style = " font-weight: bold; ">{{opening.orders[0].store.name}}</h4>
-      </ion-item>
-        <ion-item *ngIf="isTableOpening">
-          <div class="pull-left text-08Gray">
-            <!-- <ion-label stacked>Ubicación:</ion-label> -->
-            <h5 style="text-align: left;">Ubicación:</h5>
-          </div>
-          <div class="pull-right text-1xPrimary" text-right>
-            <span class="pull-right text-1xPrimary">Mesa Nro {{ opening.tableNumber}}</span>
-          </div>
-        </ion-item>
-        <ion-item>
-          <div class="pull-left text-08Gray">
-            <!-- <ion-label stacked>Ubicación:</ion-label> -->
-            <h5 style="text-align: left;"> Metódo de Pago:</h5>
-          </div>
-          <div class="pull-right text-1xPrimary" text-right>
-            <span class="pull-right text-1xPrimary">{{myPayment.paymentType}}</span>
-          </div>
-        </ion-item>
-        <ion-item>
-          <div class="pull-left text-08Gray">
-            <!-- <ion-label stacked>Ubicación:</ion-label> -->
-            <h5 style="text-align: left;"> Fecha de pago:</h5>
-          </div>
-          <div class="pull-right text-1xPrimary" text-right>
-            <span class="pull-right text-1xPrimary">{{datePayment}}</span>
-          </div>
-        </ion-item>
-
-      
-  </ion-card>
-
-  <ion-card class="center-card-container">
-
-      <ion-item>
-          <h4 style = " font-weight: bold; ">DETALLE:</h4>
-          <table class="card-receipt-table">
-          <div *ngFor="let order of opening.orders" >
-            <div *ngIf="!isTableOpening || order.status=='servido'">
-            <div *ngFor="let item of order.items" >
-                <tr class="card-item-row">
-                    <td class="card-item-logo">
-                        <img src="{{item.thumbnail}}">
-                    </td>
-                    <td class="card-item-td">
-                        <p style="text-align: left;">{{ item.name}} &bull; {{ item.quantity}}</p>
-                    </td>
-                    <td class="card-item-td">
-                        <p style="text-align: right;">$ {{ item.subTotal}}</p>
-                    </td>
-              <br>
-            </tr>
-            
+    <div margin-bottom>
+      <div class="section-title">
+        <ion-row>
+          <ion-col>detalle del consumo</ion-col>
+        </ion-row>
+      </div>
+      <div padding-left>
+        <div *ngFor="let order of opening.orders">
+          <div *ngIf="!isTableOpening || order.status=='servido'">
+            <div *ngFor="let item of order.items" class="item-container">
+              <ion-row>
+                <ion-col class="unset-grow">{{ item.name }}</ion-col>
+                <ion-col *ngIf="item.options && item.options.length > 0" class="text-light">
+                  ({{ joinOptions(item.options) }})
+                </ion-col>
+                <ion-col class="align-end">${{ item.subTotal }}</ion-col>
+              </ion-row> 
+              <ion-row *ngIf="item.quantity > 1">
+                <ion-col>{{ item.quantity }} unidades x ${{ item.price }}</ion-col>
+              </ion-row> 
             </div>
-            </div>
-          </div>
-        </table>
-        <hr>
-        <table >
-            <tr>
-                <td class="card-item-logo">
-                  <p style="text-align: left;">SUBTOTAL:</p>
-                </td>
-                <td class="card-item-td">
-                </td>
-                <td class="card-item-td">
-                    <p style="text-align: right;">$ {{ opening.subTotal}}</p>
-                </td>
-            </tr>
-        </table>
-        
-        </ion-item>
-  </ion-card>
-
-  <ion-card  *ngIf="additionalCostsCount>0" class="center-card-container">
-
-      <ion-item>
-        <h4 style = " font-weight: bold; "> COSTOS ADICIONALES:</h4>
-        <br>
-        <div *ngIf="opening.extras">
-      
-          <div *ngFor="let extra of opening.extras" >
-            <div class="pull-left" *ngIf="(extra.price>0)">
-              <p style="text-align: left;">{{ extra.name}}</p>
-            </div>
-            <div class="pull-right" text-right *ngIf="(extra.price>0)">
-              <p style="text-align: left;">$ {{ extra.price}}</p>
-            </div>
-            <br>
           </div>
         </div>
-          <div class="pull-left" *ngIf="(opening.propina>0)">
-            <br>
-            <p style="text-align: left;">Servicio</p>
-          </div>
-          <div class="pull-right" *ngIf="(opening.propina>0)">
-            <br>
-            <p style="text-align: left;">$ {{opening.propina}}</p>
-
-          </div>
-          <br>
-          <br>
-          <div *ngIf="additionalCostsCount>1" > 
-          <hr>
-        </div>
-          <div class="pull-left" *ngIf="additionalCostsCount>1" > 
-
-              <p style="text-align: left;">SUBTOTAL</p>
-            </div>
-            <div class="pull-right" *ngIf="additionalCostsCount>1">
-              <br>
-              <p style="text-align: left;">$ {{additionalCosts}}</p>
-            </div>
-      </ion-item>
-  </ion-card>
-  <ion-card class="center-card-container">
-      <ion-item class="center-card-total">
-          <h4 style = " font-weight: bold; ">TOTAL:</h4>
-          <h2 style = " font-weight: bold; ">$U{{opening.totalToPay}}</h2>
-      </ion-item>
-      
-  </ion-card>
   
+        <div *ngIf="opening.extras && !isTableOpening">      
+          <div *ngFor="let extra of opening.extras">
+            <ion-row *ngIf="extra.price > 0">
+              <ion-col>{{ extra.name }}</ion-col>
+              <ion-col class="unset-grow">${{ extra.price }}</ion-col>
+            </ion-row> 
+          </div>
+        </div>
+      </div>
+  
+      <div class="dashed-divider"></div>
+  
+      <div padding-left>
+        <ion-row>
+          <ion-col>Subtotal:</ion-col>
+          <ion-col class="unset-grow">${{ opening.subTotal }}</ion-col>
+        </ion-row>
 
+        <ion-row *ngIf="opening.offerCupon && opening.offerCupon.discountNumber > 0">
+          <ion-col>Descuento '{{ opening.offerCupon.code }}':</ion-col>
+          <ion-col class="unset-grow nowrap">
+            -${{ opening.offerCupon.discountNumber }}
+          </ion-col>
+        </ion-row>
+        <ion-row *ngIf="opening.offerCupon && opening.offerCupon.discountPercent > 0">
+          <ion-col>Descuento '{{ opening.offerCupon.code }}' {{ opening.offerCupon.discountPercent }}%:</ion-col>
+          <ion-col *ngIf="opening.offerCupon.discountPercent > 0" class="unset-grow nowrap">
+            -${{ opening.subTotal * opening.offerCupon.discountPercent / 100 }}
+          </ion-col>
+        </ion-row>
+
+        <ion-row *ngIf="opening.propina > 0">
+          <ion-col>Servicio:</ion-col>
+          <ion-col class="unset-grow">${{ opening.propina }}</ion-col>
+        </ion-row>
+        <ion-row class="total-row">
+          <ion-col class="align-end">TOTAL:</ion-col>
+          <ion-col class="unset-grow">${{ opening.totalToPay }}</ion-col>
+        </ion-row>
+      </div>
+    </div>
+
+    <div margin-bottom>
+      <div class="section-title">
+        <ion-row>
+          <ion-col>comprobante de venta</ion-col>
+        </ion-row>
+      </div>
+      <div padding-left>
+        <ion-row>
+          <ion-col>{{myPayment.paymentType}}</ion-col>
+          <ion-col class="capitalize">{{myPayment.payMethod}}</ion-col>
+        </ion-row>
+        <ion-row *ngIf="myPayment.lastFourDigits">
+          <ion-col>************{{myPayment.lastFourDigits}}</ion-col>
+        </ion-row>
+        <ion-row *ngIf="myPayment.expirationMonth">
+          <ion-col>Vencimiento</ion-col>
+          <ion-col>{{myPayment.expirationMonth}}/{{myPayment.expirationYear}}</ion-col>
+        </ion-row>
+      </div>
+    </div>
+  </ion-grid>  
+
+  <ion-row class="footer-fixed" (tap)="shareTicket()" tappable>
+    <ion-col class="link-lg">compartir recibo</ion-col>
+    <ion-col><img src="assets/icon/social_share_icon.svg"/></ion-col>
+  </ion-row>  
 </ion-content>
