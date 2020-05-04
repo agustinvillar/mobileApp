@@ -35,14 +35,7 @@ export class ModalGuestsPage {
         if (!this.tableFamily.tableOpenings[i].closed) {
           this.usersInTable = this.usersInTable + 1;
         }
-        if (i != 0) {
-          if (this.tableFamily.tableOpenings[i].userId != this.tableFamily.tableOpenings[i - 1].userId) {
-            this.tableGuests.push(this.tableFamily.tableOpenings[i]);
-          }
-        }
-        else {
-          this.tableGuests.push(this.tableFamily.tableOpenings[i]);
-        }
+        this.tableGuests.push(this.tableFamily.tableOpenings[i]);
       }
     });
   }
