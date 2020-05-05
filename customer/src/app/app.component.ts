@@ -405,20 +405,8 @@ export class MyApp {
       this.subscribedToNetworkStatus = true;
       if ("none" === this.network.type) {
         this.nav.setRoot(NetworkunavailablePage);
-      }
-      // this.network.onConnect().subscribe((val) => {
-      //   this.connected.next(true);
-      //   this.loadingProvider.present("Conectando...");
-      //   if (this.tableProvider.getCurrentTableOpeningFamily()) {
-      //     this.checkTableOpeningFamily();
-      //   } else {
-      //     this.loadingProvider.dismiss();
-      //     this.nav.setRoot(this.pageBeforeConnectionLost.component);
-      //   }
-      // });
       this.network.onDisconnect().subscribe((val) => {
         this.connected.next(false);
-        // this.pageBeforeConnectionLost = this.app.getActiveNav().getActive();
         this.nav.setRoot(NetworkunavailablePage);
       });
     }
