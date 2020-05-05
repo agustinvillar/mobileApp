@@ -6,6 +6,11 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
 import Swal from 'sweetalert2'
 declare let swal: any;
+declare let cordova: any;
+declare let window: any;
+declare let LocationKitHMSLocationKit: any;
+declare let HMSFusedLocation: any;
+declare let HMSLocationKit: any;
 
 // import provider
 import { UserProvider } from "../providers/user/user";
@@ -138,10 +143,16 @@ export class MyApp {
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, private geolocation: Geolocation, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
-    public loadingProvider: LoadingProvider, private app: App
+    public loadingProvider: LoadingProvider
   ) {
     platform.ready().then(() => {
       Keyboard.disableScroll(true);
+      HMSLocationKit.init()
+      HMSFusedLocation.init();
+      console.log('window plugins', window.plugins);
+      console.log('cordova plugins', cordova.plugins)
+      console.log('hmsfused', HMSFusedLocation);
+      console.log('hmslockt', HMSLocationKit);
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
       statusBar.styleDefault();
