@@ -1,22 +1,29 @@
 <ion-header no-border>
-  <ion-navbar color="white">
+  <ion-navbar color="white" hideBackButton>
+    <button ion-button menuToggle>
+      <img src="assets/icon/menu_icon.svg">
+    </button>
     <ion-title>perfil y ajustes</ion-title>
+    <ion-buttons end>
+      <button class="top-right-button" (click)="save()">
+        guardar
+      </button>
+    </ion-buttons>
   </ion-navbar>
 </ion-header>
-<button ion-button class="top-right-button" (click)="save()">
-  guardar
-</button>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
-    <ion-row text-center class="profile-img-row">
-      <ion-col>
-        <img class="profile-picture" src="{{ user?.photoUrl }}" (click)="chooseFileUserPhoto()">
-        <form ngNoForm>
-          <input id="avatar" name="file" type="file" (change)="uploadUserPhoto()" hidden>
-        </form>
-      </ion-col>
-    </ion-row>
+    <div>
+      <ion-row text-center class="profile-img-row">
+        <ion-col>
+          <img class="profile-picture" src="{{ user?.photoUrl }}" (click)="chooseFileUserPhoto()">
+          <form ngNoForm>
+            <input id="avatar" name="file" type="file" (change)="uploadUserPhoto()" hidden>
+          </form>
+        </ion-col>
+      </ion-row>
+    </div>
 
     <div [formGroup]="settingsForm">
       <div class="data-block">
@@ -89,8 +96,8 @@
               <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
             </ion-label>
             <ion-icon 
-              name="trash" color="primary" item-end
-              (click)="deleteCard(card.Id, card.FirstSixDigits, card.LastFourDigits)">
+              name="trash" color="primary" item-end tappable
+              (tap)="deleteCard(card.Id, card.FirstSixDigits, card.LastFourDigits)">
             </ion-icon>
           </ion-item>
         </ion-list>
@@ -99,21 +106,28 @@
           <ion-row *ngIf="!this.cards || this.cards.length == 0">
             <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
           </ion-row>
-          <ion-row (click)="addCard()">
-            <ion-col class="link">agregar tarjeta</ion-col>
-            <ion-col class="unset-grow"><img src="assets/icon/add_icon.svg"></ion-col>
+          <ion-row>
+            <ion-col class="link">
+              <span (tap)="addCard()" tappable>agregar tarjeta</span>              
+            </ion-col>
+            <ion-col class="unset-grow" (tap)="addCard()" tappable>
+              <img src="assets/icon/add_icon.svg">
+            </ion-col>
           </ion-row>
         </div>
       </div>
 
       <div class="data-block">      
-        <ion-row>
-          <ion-col class="data-title">Tus recibos</ion-col>
-        </ion-row>
-        <div class="content-margin">
-          <ion-row (click)="seeMyReceipts()">
-            <ion-col class="link">ver recibos</ion-col>
-            <ion-col class="unset-grow"><img src="assets/icon/ticket_icon.svg"></ion-col>
+        <div class="content-margin-right">
+          <ion-row>          
+            <ion-col class="link-lg">
+              <span (tap)="seeMyReceipts()" tappable>
+                Ver tus recibos
+              </span>
+            </ion-col>
+            <ion-col class="unset-grow">
+              <img src="assets/icon/ticket_icon.svg" (tap)="seeMyReceipts()" tappable>
+            </ion-col>
           </ion-row>
         </div>
       </div>

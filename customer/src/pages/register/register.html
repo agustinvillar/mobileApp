@@ -4,7 +4,7 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <p class="main-title">ingresa tus datos para crear una cuenta</p>
 
@@ -48,7 +48,9 @@
   </ion-grid>
 
   <div class="footer-fixed">
-    <p ion-text text-center color="primary" class="registered" (click)="login()">ya estás registrado?</p>
+    <p ion-text text-center color="primary" class="registered" (tap)="login()" tappable>
+      ¿Ya estás registrado?
+    </p>
     <button ion-button block color="primary" (click)="register()">registrarse</button>
   </div>
 </ion-content>

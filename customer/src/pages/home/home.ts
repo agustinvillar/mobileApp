@@ -1,7 +1,6 @@
-import { NewCategory } from './../../models/NewCategory';
+import { NewCategory } from '../../models/newCategory';
 import { Component } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController, MenuController, Platform, Loading } from 'ionic-angular';
-import { CategoryPage } from "../category/category";
+import { NavController, ModalController, AlertController, MenuController, Platform } from 'ionic-angular';
 import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
 import { AboutPage } from "../about/about";
 import { AboutTAPage } from "../aboutTA/aboutTA";
@@ -38,6 +37,9 @@ import { Item } from '../../models/item';
 import { CategoryStore } from '../../models/categoryStore';
 import { Subscription } from 'rxjs';
 import { SwalProvider } from '../../providers/swal/swal';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
+import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
 
 @Component({
   selector: 'page-home',
@@ -144,12 +146,13 @@ export class HomePage {
   restaurantfilterButtonTextColor: string = '#ffffff';
   noStoresInList: boolean = false;
   viewType: ViewTypes;
-  pageTitle: string = 'Menoo';
+  viewTypes =  ViewTypes;
+  pageTitle: string;
+  searchPlaceholder: string;
   categoriesFiltered: Array<NewCategory>;
   arrayTakeAway: any;
   navigation: number = 0;
   arrayBookings: any;
-  loading: Loading;
 
   filters = [
     {
@@ -174,18 +177,19 @@ export class HomePage {
   selectedFilters: Array<boolean> = [];
 
   storesSubscription: Subscription;
+  loaderDelay: boolean = false;
 
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController, public userProvider: UserProvider, public tableProvider: TableProvider, 
-    public events: Events, private geolocation: Geolocation, public loadingCtrl: LoadingController, public menuCtrl: MenuController,
+    public events: Events, private geolocation: Geolocation, public loadingProvider: LoadingProvider, public menuCtrl: MenuController,
     public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public orderProvider: OrderProvider, 
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider
   ) {
-
     this.showLoader();
+    this.loaderDelay = false;
     platform.registerBackButtonAction(() => {
       nav.pop();
     });
@@ -211,7 +215,6 @@ export class HomePage {
     this.user = userProvider.getCurrentUser();
     this.applyNavigation();
     this.getCurrentOrder();
-    this.hideLoader();
 
     this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
       this.stores = stores;      
@@ -229,19 +232,13 @@ export class HomePage {
 
 
   showLoader() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Cargando restaurantes ...'
-    });
-    this.loading.present();
+    this.loadingProvider.present('Cargando restaurantes...');    
   }
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); }
+    this.loadingProvider.dismiss();
   }
   showOpenLoader() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Procesando codigo ...'
-    });
-    this.loading.present();
+    this.loadingProvider.present('Procesando código...');   
   }
 
   applyNavigation() {
@@ -281,12 +278,22 @@ export class HomePage {
         });
       }
     });
+    this.setDelay();
   }
 
-  ionViewDidEnter() {
+  ionViewDidEnter() {    
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+  }
+
+  // fix temporal: clicks desactivados en iOS por unos segundos al entrar por nav.pop()
+  setDelay() {
+    if (this.platform.is('ios') && this.loaderDelay) {
+      this.showLoader();
+      setTimeout(() => this.hideLoader(), 1750);
+    }
+    this.loaderDelay = true;
   }
   
   openTable(table:Table, time) {
@@ -294,7 +301,7 @@ export class HomePage {
       subs.unsubscribe();
       if (this.getIfOpen(store)) {
         store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
-        if (store.distanceFromUser <= 4) {
+        if (store.distanceFromUser <= NOT_SHOW_STORE_BEYOND) {
           let now = moment(time, 'YYYY-MM-DD HH:mm');
           let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
           let tableOpening = new TableOpening();
@@ -322,7 +329,7 @@ export class HomePage {
               })
             });
           });
-        } else if (store.distanceFromUser >= 4) {
+        } else if (store.distanceFromUser >= NOT_SHOW_STORE_BEYOND) {
           this.hideLoader();
           this.swalProvider.showInfo('para abrir una mesa debe encontrarse dentro del restaurante.', 'error');
         }
@@ -330,13 +337,6 @@ export class HomePage {
         this.hideLoader();
         this.swalProvider.showInfo('el restaurante esta cerrado o por cerrar.', 'error');        
       }
-    });
-  }
-
-  viewCategory(store, category) {
-    this.nav.push(CategoryPage, {
-      store: store,
-      category: category
     });
   }
 
@@ -377,23 +377,21 @@ export class HomePage {
   }
 
   async showCategoriesFilters() {
-    this.initButtonFilters();
     this.filterSingleCategory = false;
     let filterModal = this.modalCtrl.create(FilterByCategoryPage,
       { filter: this.filtered, categoriesFiltered: this.categoriesFiltered });
 
     filterModal.onDidDismiss(categories => {
-      this.categoriesFiltered = categories;
-      this.filterSingleCategory = false;
-      this.filtered = "";
-      this.resetFilters();
-    });
-    filterModal.present();
-    filterModal.onDidDismiss(()=>{
+      this.setDelay();
       this.platform.registerBackButtonAction(()=>{
         this.nav.pop();
       })
-    })
+      this.categoriesFiltered = categories;
+      this.filterSingleCategory = false;
+      this.filtered = "";
+      this.applyFilters();
+    });
+    filterModal.present();
   };
 
 
@@ -484,16 +482,14 @@ export class HomePage {
   }
 
   showFilters() {
-    this.deleteAllFilters();
     let filterModal = this.modalCtrl.create(FiltersPage, {
       hasAvailabilityFilter: this.filterAvailable,
       isOpenFilter: this.filterOpen
     });
     filterModal.onDidDismiss(data => {
+      this.setDelay();
       if (data != null) {
-        if (data == "dismiss") {
-          this.orderByName();
-        } else {
+        if (data != "dismiss") {
           this.filterAvailable = data.availability;
           this.filterOpen = data.open;
           this.filterPriceRange = data.price;
@@ -503,12 +499,9 @@ export class HomePage {
           }
         }
       }
-      this.resetFilters();
+      this.applyFilters();
     });
-
     filterModal.present();
-    this.initStores();
-    this.resetFilters();
   }
 
   initStores() {    
@@ -545,21 +538,24 @@ export class HomePage {
   applyViewToRestosList() {
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
-        this.pageTitle = "Dónde querés reservar mesa?"
+        this.pageTitle= "¿Dónde querés reservar mesa?";
+        this.searchPlaceholder= "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
           return (store.isResto && !store.disableBookings && !this.userInBlacklist(store.id) && store.categoryStore && store.categoryStore.length>0);
         });
         break;
       }
       case ViewTypes.EAT_IN_RESTAURANT: {
-        this.pageTitle = "Comer en Restaurante"
+        this.pageTitle= "Busca tu restaurante";
+        this.searchPlaceholder= "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && store.distanceFromUser <= 4 && this.getIfOpen(store) && store.categoryStore && store.categoryStore.length>0 && store.tables && store.tables.length>0);
+          return (store.isResto && store.distanceFromUser <= NOT_SHOW_STORE_BEYOND && this.getIfOpen(store) && store.categoryStore && store.categoryStore.length>0 && store.tables && store.tables.length>0);
         });
         break;
       }
       case ViewTypes.TAKE_AWAY: {
-        this.pageTitle = "Take Away"
+        this.pageTitle= "Busca tu comida o tu restaurante";
+        this.searchPlaceholder= "chivito, mandala, bar, celiacos";
         this.storesInList = this.storesInList.filter((store) => {
           return (store.isTakeAway && store.daysSchedule[moment().day()].open && store.categoryStore && store.categoryStore.length>0);
         });
@@ -954,7 +950,8 @@ export class HomePage {
     }
   }
 
-  applyFilters() {
+  applyFilters() {    
+    this.filterCount = 0;
     this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
     this.applyViewToRestosList();
     this.isFiltered();
@@ -1234,6 +1231,10 @@ export class HomePage {
       this.nav.push(CategoriesPage, { store: store, isTakeAway: true, isBooking: true, bookingRef: book.id });
     })
 
+  }
+
+  joinTable() {    
+    this.modalCtrl.create(ModalJoinTablePage).present();    
   }
 
   ionViewWillLeave(){

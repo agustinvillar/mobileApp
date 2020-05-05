@@ -48,12 +48,14 @@ export class ItemPage {
 
   initSelectedOptions() {
     this.selectedOptions = [];
-    for (let i = 0; i < this.item.options.length; i++) { 
-      this.selectedOptions[i] = [];
-      if (this.item.options[i].selectMultiple) {
-        this.item.options[i].options.forEach(opt => {
-          opt.checked = false;
-        })
+    if(this.item.options){
+      for (let i = 0; i < this.item.options.length; i++) { 
+        this.selectedOptions[i] = [];
+        if (this.item.options[i].selectMultiple) {
+          this.item.options[i].options.forEach(opt => {
+            opt.checked = false;
+          })
+        }
       }
     }
   }
@@ -73,7 +75,7 @@ export class ItemPage {
     try {      
       this.updateOptions();
       this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave);
-      this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, false);
+      this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
       this.nav.pop();
     } catch (error) {
       this.swalProvider.showInfo(error, 'error');
@@ -104,11 +106,12 @@ export class ItemPage {
   updateOptions() {
     let option;    
     this.optionsToSave = [];
-
-    for (let i = 0; i < this.item.options.length; i++) {
-      option = this.item.options[i];
-      this.checkOptionsRestrictions(option, i);
-      this.addSelections(i);
+    if(this.item.options){
+      for (let i = 0; i < this.item.options.length; i++) {
+        option = this.item.options[i];
+        this.checkOptionsRestrictions(option, i);
+        this.addSelections(i);
+      }
     }
   }
 

@@ -10,7 +10,7 @@
   </ion-navbar>
 </ion-header>
   
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <div class="credit-card-box">
     <div [ngClass]="isFlipped ? 'flipped' : 'flip'">
       <div class="front" (click)="changeSide()">
@@ -118,7 +118,7 @@
           <div>{{ getCardExpires() }}</div>
         </div>
       </div>
-      <div class="back" (click)="changeSide()">
+      <div class="back" (tap)="changeSide()" tappable>
         <div class="strip"></div>
         <div class="logo">
 

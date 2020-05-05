@@ -2,7 +2,7 @@
   <ion-navbar hideBackButton></ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <ion-row class="title-row">
       <ion-col><h1>Abriste la mesa #{{ tableOpened.tableNumber }}</h1></ion-col>
@@ -28,7 +28,10 @@
       <button ion-button block (click)="viewTableOrders()" color="secondary-alternative" class="squared-button">                  
         <ion-row>
           <ion-col class="unset-grow"><img src="assets/icon/ticket_icon.svg"></ion-col>
-          <ion-col>ver mi pedido ({{countItems}}) </ion-col>
+          <ion-col>
+            ver mi pedido 
+            <ion-badge *ngIf="countItems > 0" color="primary-light">{{ countItems }}</ion-badge> 
+          </ion-col>
           <ion-col class="unset-grow"><ion-icon name="ios-arrow-forward"></ion-icon></ion-col>
         </ion-row>
       </button>

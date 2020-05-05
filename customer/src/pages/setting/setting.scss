@@ -1,12 +1,11 @@
 page-setting,
 .setting {
-  .top-right-button {
-    border-radius: 0px 0px 0px 12px;
-    padding: 1rem 1.6rem;
+  .top-right-button {    
+    padding: 1rem 2rem;
   }
 
   .profile-img-row {
-    margin-bottom: 1.8rem;
+    margin-bottom: 0.6rem;
 
     img.profile-picture {
       width: 7em;
@@ -22,6 +21,19 @@ page-setting,
     .data-title {
       font-size: 1.6rem;
       font-weight: 600;
+    }
+
+    .link-lg {
+      font-family: Poppins;
+    }
+    .content-margin-right {
+      margin-right: 2rem;
+      ion-row {
+        ion-col {
+          align-self: center;
+          padding-right: 0;
+        }
+      }
     }
 
     .content-margin {

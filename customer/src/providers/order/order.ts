@@ -92,7 +92,6 @@ export class OrderProvider {
     incremental, time, storeId, storeName, orderNum) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
-    console.log("mis ordenes en el add", orders);
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let nowString = now.format("YYYY-MM-DD");
     let nowStringHours = now.format("YYYY-MM-DD HH:mm");
@@ -121,7 +120,7 @@ export class OrderProvider {
           updatedAt: increment,
           orderDate: orderDate,
           orderNumber: orderNum,
-          status: Enums.orderStatus.Pendiente,
+          status: Enums.orderStatus.Preparando,
           total:o.items[0].price * o.items[0].quantity,
           store: {
             id: storeId,
@@ -139,6 +138,7 @@ export class OrderProvider {
     incremental, time, storeId, storeName, orderNum, extras?: Array<Extra>) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
+    let status = Enums.orderStatus.Pendiente;
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let nowString = now.format("YYYY-MM-DD");
     let nownow = now.format("YYYY-MM-DD HH:mm");
@@ -147,7 +147,8 @@ export class OrderProvider {
     if (orderType == Enums.orderType.TakeAway) {
       orderDate = nowStringHours.format("YYYY-MM-DD HH:mm");
     } else {
-      orderDate = bookingDate.format("YYYY-MM-DD HH:mm");
+      orderDate = moment(bookingDate).format("YYYY-MM-DD HH:mm");
+      status = Enums.orderStatus.Preparando
     }
     if (items && items.length > 0) {
       this.afs.collection<Order>('orders').add({
@@ -163,7 +164,7 @@ export class OrderProvider {
         updatedAt: incremental,
         orderDate: orderDate,
         orderNumber: orderNum,
-        status: Enums.orderStatus.Pendiente,
+        status: status,
         store: {
           id: storeId,
           name: storeName,

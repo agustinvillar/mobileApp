@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import Swal from 'sweetalert2'
+import { Store } from '../../models/store';
+import { OfferCupon } from '../../models/offerCupon';
 
 @Injectable()
 export class SwalProvider {
@@ -7,27 +9,36 @@ export class SwalProvider {
 
   show(
       content: string, 
-      timer: any = false, 
-      title: string = '', 
-      showCancelButton: any = false, 
-      showConfirmButton: any = false,
-      cancelButtonText: string = '',
-      confirmButtonText: string = '',
-      allowOutsideClick: boolean = false,
-      allowEscapeKey: boolean = false,
-      allowEnterKey: boolean = false
+      options?: {
+        timer?: any, 
+        title?: string, 
+        showCancelButton?: any, 
+        showConfirmButton?: any,
+        cancelButtonText?: string,
+        confirmButtonText?: string,
+        allowOutsideClick?: boolean,
+        allowEscapeKey?: boolean,
+        allowEnterKey?: boolean,
+        showCloseButton?: boolean,
+        customClass?: string
+      }
   ) {          
+    if (!options) { options = {}; }    
     return Swal({
       html: content,      
-      timer: timer,      
-      title: title,
-      showCancelButton: showCancelButton,
-      showConfirmButton: showConfirmButton,
-      cancelButtonText: cancelButtonText,
-      confirmButtonText: confirmButtonText,
-      allowOutsideClick: allowOutsideClick,
-      allowEscapeKey: allowEscapeKey,
-      allowEnterKey: allowEnterKey
+      timer: options.timer,
+      title: options.title,
+      showCancelButton: options.showCancelButton,
+      showConfirmButton: options.showConfirmButton,
+      cancelButtonText: options.cancelButtonText,
+      confirmButtonText: options.confirmButtonText,
+      allowOutsideClick: options.allowOutsideClick,
+      allowEscapeKey: options.allowEscapeKey,
+      allowEnterKey: options.allowEnterKey,
+      showCloseButton: options.showCloseButton,
+      customClass: options.customClass,
+      focusConfirm: false,
+      focusCancel: false
     });
   }
 
@@ -35,11 +46,26 @@ export class SwalProvider {
     content: string, 
     type: string, 
     timer: any = false, 
-    showCancelButton: boolean = false, 
-    showConfirmButton: boolean = true
+    confirmButton: boolean = true,
+    customClass: string = ''
   ) {  
-    let message = this.getInfoHtml(content, type);
-    this.show(message, timer, '', showCancelButton, showConfirmButton, '', 'volver');
+    let message = this.getInfoHtml(content, type, confirmButton);    
+    
+    this.show(
+      message, 
+      {
+        timer: timer, 
+        showConfirmButton: false, 
+        customClass: customClass,
+      }
+    );  
+    
+    if (confirmButton) {
+      let btn = document.getElementById("btnCloseSwal");
+      btn.addEventListener("click", () => {
+        setTimeout(function(){ Swal.close(); }, 300);
+      });  
+    }
   }
 
   showConfirm(
@@ -91,6 +117,19 @@ export class SwalProvider {
       this.getManageBookingHtml()
     );
   }
+
+  showStoreInfo(store: Store, openText: string) {  
+    return this.show(
+      this.getStoreInfoHtml(store, openText),  
+      { 
+        customClass: "swal-bottom", 
+        showConfirmButton: true,
+        confirmButtonText: 'ver lugar',
+        showCloseButton: true,
+        allowOutsideClick: true
+      }
+    );
+  }
   
   showBookingConfirm(displayedDate: string, selectedHour: string, customerNumber: number) {
     return this.show(
@@ -98,8 +137,28 @@ export class SwalProvider {
     );
   }
 
-  getInfoHtml(content: string, type: string) {
+  showCouponDescription(cupon: OfferCupon) {    
+    this.show(
+      this.getCouponDescriptionHtml(cupon),
+      { 
+        showConfirmButton: true,
+        confirmButtonText: 'volver',
+        allowOutsideClick: true
+      }
+    );
+  }
+
+  getInfoHtml(content: string, type: string, confirmButton: boolean) {
     let img = this.getTypeImg(type);
+
+    let footer = '';
+    if (confirmButton) {
+      footer = "<div class='footer'>"+
+      "<ion-row>"+    
+        '<button id="btnCloseSwal" type="button" role="button" class="button primary-button">volver</button>' +
+      "</ion-row>"+
+      "</div>";
+    }
 
     return "<div class='swal-container'>"+
     "<ion-row class='swal-img'>"+
@@ -107,7 +166,72 @@ export class SwalProvider {
     "</ion-row>"+            
     "<ion-row class='swal-header'>"+
       "<ion-col>" + content + "</ion-col>"+
-    "</ion-row>"+       
+    "</ion-row>" +    
+    footer +
+    "</div>";
+  }
+
+  getCouponDescriptionHtml(cupon: OfferCupon) {    
+    let discount = cupon.discountNumber > 0 ? '$' + cupon.discountNumber : cupon.discountPercent + '%';
+    let img = this.getTypeImg('info');
+
+    return "<div class='swal-container'>"+   
+      "<ion-row class='swal-img'>"+
+        "<ion-col><img src='assets/img/" + img + "'></ion-col>"+
+      "</ion-row>"+       
+      "<div class='main-content main-content-start'>"+
+        "<ion-row>" +
+          "<ion-col class='title-end'>Código: </ion-col>" +
+          "<ion-col>" + cupon.code + "</ion-col>" +
+        "</ion-row>" +
+        "<ion-row>" +
+          "<ion-col class='title-end'>Descripción: </ion-col>" +
+          "<ion-col>" + cupon.description + "</ion-col>" +
+        "</ion-row>" +
+        "<ion-row>" +
+          "<ion-col class='title-end'>Descuento: </ion-col>" +
+          "<ion-col>" + discount + "</ion-col>" +
+        "</ion-row>" +
+        "<ion-row>" +
+          "<ion-col class='title-end'>Vence: </ion-col>" +
+          "<ion-col>" + cupon.validUntil + "</ion-col>" +
+        "</ion-row>" +
+      "</div>"+
+    "</div>";      
+  }
+
+  getStoreInfoHtml(store: Store, openText: string) {  
+    let logoImg = store.logoImage ? store.logoImage : 'assets/img/ionic.png';      
+    return "<div class='swal-container'>"+   
+      "<div class='main-content main-content-wide'>"+
+        "<ion-row class='margin-top'>" +
+          "<ion-col class='logo-container'><img src='" + logoImg + "'></ion-col>"+
+          "<ion-col>" + 
+            "<ion-row class='margin-bottom'>" +              
+              "<ion-col class='main-title'>" + store.name + "</ion-col>" +
+              this.getStoreRatingHtml(store) +       
+            "</ion-row>" +
+            "<ion-row>" +
+              this.getIconHtml("map_description_icon") +        
+              "<ion-col>" + store.address + ", " + store.city + "</ion-col>" +
+            "</ion-row>" +
+            "<ion-row>" +
+              this.getIconHtml("gps_description_icon") + 
+              "<ion-col>" + 
+                this.getStoreDistanceText(store) + 
+              "</ion-col>" +
+            "</ion-row>" +
+            "<ion-row>" +
+              this.getIconHtml("clock_icon") +        
+              "<ion-col>" + openText + "</ion-col>" +
+            "</ion-row>" +
+            "<ion-row>" +
+              this.getIconHtml("cutlery_icon") +        
+              "<ion-col>" + store.speciality + "</ion-col>" +
+            "</ion-row>" +
+          "</ion-col>" +
+        "</ion-row>" +
+      "</div>"+
     "</div>";
   }
 
@@ -319,5 +443,27 @@ export class SwalProvider {
       case 'warning': return 'warning_img.svg';
       case 'question': return 'question_img.svg';
     }    
+  }
+
+  getIconHtml(iconName: string) {
+    return '<ion-col class="img-col">' +
+      '<img src="assets/icon/' + iconName + '.svg">' +
+    '</ion-col>';
+  }
+
+  getStoreDistanceText(store: Store) {
+    if (store.distanceFromUser < 1) {
+      return store.distanceFromUser * 1000 + ' m de distancia';
+    }
+    return parseFloat(store.distanceFromUser).toFixed(1) + ' km de distancia';
+  }
+  getStoreRatingHtml(store: Store) {
+    if (store.rating > 0) {
+      return "<ion-col class='icon-col'>" + 
+        parseFloat(store.rating).toFixed(1) + 
+        "<img src='assets/icon/star_icon.svg'/>" +
+      "</ion-col>"
+    }
+    return "<ion-col class='new-badge'>Nuevo</ion-col>";
   }
 }
