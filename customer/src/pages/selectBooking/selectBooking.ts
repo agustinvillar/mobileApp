@@ -100,6 +100,11 @@ export class SelectBookingPage {
           if (a.bookingDate < b.bookingDate) { return -1 }
           return 0;
         })
+
+        this.filteredBookings.sort(function(a, b) {
+          if (a.bookingState == Enums.bookingStatus.Aceptada && b.bookingState != Enums.bookingStatus.Aceptada) { return -1 }
+          return 0;
+        })
       });
     }
   }
@@ -182,17 +187,17 @@ export class SelectBookingPage {
 
     let btn = document.getElementById("btnBookingConfirm");
     btn.addEventListener("click", () => {
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
       this.bookingsProvider.updateStayConfirmed(booking.id);
     });
     let btn2 = document.getElementById("btnBookingOpen");
     btn2.addEventListener("click", () => {
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
       this.nav.push(AdministratebookPage, { Store: store, Booking: booking });
     });
     let btn3 = document.getElementById("btnBookingDismiss");
     btn3.addEventListener("click", () => {
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
     });
   }
 
@@ -262,7 +267,7 @@ export class SelectBookingPage {
 
             let btn = document.getElementById("btnBookingDismiss");
             btn.addEventListener("click", () => {
-              Swal.close();
+              setTimeout(function(){ Swal.close(); }, 300);
             });
             let btn2 = document.getElementById("btnBookingConfirm");
             btn2.addEventListener("click", () => {
@@ -279,7 +284,7 @@ export class SelectBookingPage {
                 }, () => {
                   this.hideLoader();
                 });
-                Swal.close();
+                setTimeout(function(){ Swal.close(); }, 300);
               });
             });
           });
