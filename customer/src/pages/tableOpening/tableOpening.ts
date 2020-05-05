@@ -182,7 +182,6 @@ export class TableOpeningPage {
 
       let btn = document.getElementById("btncheckCartOk");
       btn.addEventListener("click", () => {
-        Swal.close();
         this.cartProvider.emptyCart();
         for (let i = 0; i < this.cart.stores.length; i++) {
           this.cart.stores[i].subTotal = 0;
@@ -193,10 +192,11 @@ export class TableOpeningPage {
             this.openTable(store, time, incremental, this.customerObservations);
           });
         });
+        Swal.close();
       });
       let btn2 = document.getElementById("btncheckCartCancel");
       btn2.addEventListener("click", () => {
-        Swal.close();
+        setTimeout(function(){ Swal.close(); }, 300);
         this.nav.setRoot(CartPage);
       });
 
