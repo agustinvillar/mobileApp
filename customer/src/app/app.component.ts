@@ -190,13 +190,13 @@ export class MyApp {
         this.checkLocationPermission();
         this.checkDatabase();
         if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
-          this.logout().then(res=>{
+          this.logout().then(res => {
             this.swalProvider.showInfo(
               'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
               'warning'
             );
           })
-        }else{
+        } else {
           this.userProvider.setCurrentUser(user);
 
           this.menuCtrl.swipeEnable(!user.morose);
@@ -280,12 +280,12 @@ export class MyApp {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
       Diagnostic.requestLocationAuthorization();
-      setTimeout(function(){ Swal.close(); }, 300);
+      setTimeout(function() { Swal.close(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => {
       this.nav.setRoot(LocationerrorPage);
-      setTimeout(function(){ Swal.close(); }, 300);
+      setTimeout(function() { Swal.close(); }, 300);
     });
   }
   activateLocationSwalIos() {
@@ -294,10 +294,10 @@ export class MyApp {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
       this.nav.setRoot(IoslocationerrorPage);
-      setTimeout(function(){ Swal.close(); }, 300);
+      setTimeout(function() { Swal.close(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", () => { setTimeout(function(){ Swal.close(); }, 300); });
+    btn2.addEventListener("click", () => { setTimeout(function() { Swal.close(); }, 300); });
   }
 
   activateLocationCheck() {
@@ -315,7 +315,7 @@ export class MyApp {
         }
       }
       if (isAuthorized) {
-        setTimeout(function(){ Swal.close(); }, 300);
+        setTimeout(function() { Swal.close(); }, 300);
       }
     }
     Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
@@ -370,7 +370,7 @@ export class MyApp {
         if (tableFamily.closed || openedTable.closed) {
           this.storeProvider.getStoreById(this.tableOpeningFamily.storeId).then(st => {
             let store = st;
-            if (this.navCtrl.getActive().name !== 'CloseTablePage'){
+            if (this.navCtrl.getActive().name !== 'CloseTablePage') {
               this.loadingProvider.dismiss();
               this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
             }
@@ -407,12 +407,12 @@ export class MyApp {
       this.subscribedToNetworkStatus = true;
       if ("none" === this.network.type) {
         this.nav.setRoot(NetworkunavailablePage);
-      this.network.onDisconnect().subscribe((val) => {
-        this.connected.next(false);
-        this.nav.setRoot(NetworkunavailablePage);
-      });
+        this.network.onDisconnect().subscribe((val) => {
+          this.connected.next(false);
+          this.nav.setRoot(NetworkunavailablePage);
+        });
+      }
     }
-
   }
 
   databaseError() {
@@ -505,13 +505,13 @@ export class MyApp {
       this.swalProvider.showClearCart();
       let btn = document.getElementById("btnTakeAwayConfirm");
       btn.addEventListener("click", () => {
-        setTimeout(function(){ Swal.close(); }, 300);
+        setTimeout(function() { Swal.close(); }, 300);
         this.cartProvider.emptyCart();
         this.proceedOpenPage(page);
       });
       let btn2 = document.getElementById("btnTakeAwayDismiss");
       btn2.addEventListener("click", () => {
-        setTimeout(function(){ Swal.close(); }, 300);
+        setTimeout(function() { Swal.close(); }, 300);
       });
     } else {
       this.proceedOpenPage(page);
@@ -536,7 +536,7 @@ export class MyApp {
 
   // logout
   logout() {
-   return this.userProvider.logout().then(() => {
+    return this.userProvider.logout().then(() => {
       this.loadingProvider.dismiss();
       this.events.unsubscribe('FoundTableFamily');
       this.user = null;
