@@ -102,6 +102,18 @@
         <splash height="2688" src="resources/ios/splash/Default-2688h~iphone.png" width="1242" />
         <splash height="1792" src="resources/ios/splash/Default-1792h~iphone.png" width="828" />
         <splash height="2436" src="resources/ios/splash/Default-2436h.png" width="1125" />
+        <edit-config file="*-Info.plist" mode="merge" target="NSLocationWhenInUseUsageDescription">
+            <string>Necesitamos tu ubicación para mostrarte restaurantes cercanos a ti</string>
+        </edit-config>
+        <edit-config file="*-Info.plist" mode="merge" target="NSLocationAlwaysAndWhenInUseUsageDescription">
+            <string>Necesitamos tu ubicación para mostrarte restaurantes cercanos a ti</string>
+        </edit-config>
+        <edit-config file="*-Info.plist" mode="merge" target="NSLocationAlwaysUsageDescription">
+            <string>Necesitamos tu ubicación para mostrarte restaurantes cercanos a ti</string>
+        </edit-config>
+        <config-file parent="NSCameraUsageDescription" platform="ios" target="*-Info.plist">
+            <string>Para que puedas unirte a una mesa al leer el código QR</string>
+        </config-file>
     </platform>
     <platform name="browser">
         <preference name="SplashScreen" value="screen" />
