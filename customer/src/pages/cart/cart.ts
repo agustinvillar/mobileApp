@@ -86,7 +86,7 @@ export class CartPage {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');
       this.cartProvider.emptyCart();
-      this.nav.push(HomePage);
+      this.nav.popToRoot();
     }
   }
 
