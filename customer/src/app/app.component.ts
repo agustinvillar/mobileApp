@@ -189,56 +189,58 @@ export class MyApp {
         this.checkLocationPermission();
         this.checkDatabase();
         if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
-          this.swalProvider.showInfo(
-            'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
-            'warning'
-          );
-          this.logout();
-        }
-        this.userProvider.setCurrentUser(user);
+          this.logout().then(res=>{
+            this.swalProvider.showInfo(
+              'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
+              'warning'
+            );
+          })
+        }else{
+          this.userProvider.setCurrentUser(user);
 
-        this.menuCtrl.swipeEnable(!user.morose);
-        try {
-          this.msgService.initializeFirebase(user.id);
-        } catch (e) {
-        }
-        if (this.userProvider.isMailVerified()) {
-          if (this.firstLoad) {
-            this.userProvider.registerCurrentSession();
-            this.firstLoad = false;
-          } else {
-            if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
-              if (!this.checkMorose) {
-                this.checkMorose = true;
-                if (user.morose) {
-                  this.nav.setRoot(CloseTableCheckoutPage, { morose: user.debt });
-                } else {
-                  this.nav.setRoot(CloseTableCheckoutPage, { bookDebt: user.bookingDebt });
+          this.menuCtrl.swipeEnable(!user.morose);
+          try {
+            this.msgService.initializeFirebase(user.id);
+          } catch (e) {
+          }
+          if (this.userProvider.isMailVerified()) {
+            if (this.firstLoad) {
+              this.userProvider.registerCurrentSession();
+              this.firstLoad = false;
+            } else {
+              if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
+                if (!this.checkMorose) {
+                  this.checkMorose = true;
+                  if (user.morose) {
+                    this.nav.setRoot(CloseTableCheckoutPage, { morose: user.debt });
+                  } else {
+                    this.nav.setRoot(CloseTableCheckoutPage, { bookDebt: user.bookingDebt });
+                  }
+                  this.user = user;
+                  user.emailVerified = true;
+                  // this.userProvider.update(user);
+                  this.userProvider.verifyEmailDotNet();
+                  this.userProvider.setLoggedIn();
+                  this.userProvider.setCurrentUser(user);
                 }
+              } else {
                 this.user = user;
                 user.emailVerified = true;
                 // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet();
                 this.userProvider.setLoggedIn();
                 this.userProvider.setCurrentUser(user);
+                if (this.firstLoadCheck || this.checkMorose) {
+                  this.checkTableOpeningFamily();
+                }
+                this.checkMorose = false;
               }
-            } else {
-              this.user = user;
-              user.emailVerified = true;
-              // this.userProvider.update(user);
-              this.userProvider.verifyEmailDotNet();
-              this.userProvider.setLoggedIn();
-              this.userProvider.setCurrentUser(user);
-              if (this.firstLoadCheck || this.checkMorose) {
-                this.checkTableOpeningFamily();
-              }
-              this.checkMorose = false;
+              this.firstLoadCheck = false;
             }
-            this.firstLoadCheck = false;
+          } else {
+            this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
+            this.logout();
           }
-        } else {
-          this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
-          this.logout();
         }
       } else {
         this.swalProvider.showInfo('No existe el usuario.', 'error');
@@ -542,7 +544,7 @@ export class MyApp {
 
   // logout
   logout() {
-    this.userProvider.logout().then(() => {
+   return this.userProvider.logout().then(() => {
       this.loadingProvider.dismiss();
       this.events.unsubscribe('FoundTableFamily');
       this.user = null;
