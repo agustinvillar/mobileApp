@@ -220,7 +220,7 @@
 
         <ion-row *ngFor="let debt of bookingDebt">
           <ion-col>{{ debt.storeName }}</ion-col>
-          <ion-col class="unset-grow">>
+          <ion-col class="unset-grow">
             $150 <span *ngIf="debt.count && debt.count > 1">x {{ debt.count }}</span>
           </ion-col>
         </ion-row>
