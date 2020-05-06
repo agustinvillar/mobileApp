@@ -245,7 +245,7 @@ export class TableOpeningPage {
     tableOpening.bookingId = '';
     tableOpening.tableNumber = this.currentTable.numberId;
     tableOpening.tableCapacity = this.currentTable.capacity;
-    tableOpening.guestQuantity = this.currentTable.capacity;
+    tableOpening.guestQuantity = this.customerNumber;
     tableOpening.bookingObservations = this.customerObservations;
     tableOpening.closed = false;
     tableOpening.openedAt = createdAt;

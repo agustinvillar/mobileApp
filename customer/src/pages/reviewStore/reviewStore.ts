@@ -82,11 +82,12 @@ export class ReviewStorePage {
 
     tableProvider.returnClosedTableFamByHost(this.userId).subscribe(t=>{
       let date: string[];
-      let opening = t.pop();
+      let aux = t;
+      let opening = aux.pop();
       date = opening.openedAt.split(" ");
       this.openingDate = date[0];
       this.openingHour = date[1];
-      this.numberOfPeople = opening.activeGuestQuantity.toString();
+      this.numberOfPeople = opening.guestQuantity.toString();
     });
   }
 
