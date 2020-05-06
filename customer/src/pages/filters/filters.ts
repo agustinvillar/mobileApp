@@ -33,6 +33,7 @@ export class FiltersPage {
   filterOpen :boolean;
   filterAvailable : boolean;
   filterPriceRange: boolean;
+  filterFavorites: boolean;
   sort: string;
   
   LOWER_RANGE = 100;
@@ -80,7 +81,8 @@ export class FiltersPage {
   // apply and hide modal
   applyFilter() {
     this.checkPriceFilter();
-    let data = {'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'sort':this.sort, "price":this.filterPriceRange, 'priceRange':this.dualValue2};
+    let data = {'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4','favorite': this.filterFavorites, 'sort':this.sort, "price":this.filterPriceRange, 'priceRange':this.dualValue2};
+    console.log('filter data', data);
     this.viewCtrl.dismiss(data);
   }
 
