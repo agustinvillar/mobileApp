@@ -239,7 +239,7 @@ export class TableProvider {
   getThisUsersTableOpeningInFamily() {
     return new Promise<any>((resolve, reject) => {
     for (let tableOpening of this.currentTableFamily.tableOpenings) {
-      if (tableOpening.userId == this.userId && !tableOpening.closed) {
+      if (tableOpening.userId == this.userId) {
         this.getCurrentTableOpeningById(tableOpening.tableOpeningId).take(1).subscribe(tOpening => {
           if(tOpening){
             tOpening.orders = [];
