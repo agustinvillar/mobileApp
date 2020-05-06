@@ -166,6 +166,7 @@ export class ItemPage {
     } else if (!option.optionalSelect) {
       this.checkRequiredOption(option, index);
     }
+
   }
 
   checkRequiredOption(option: ItemVariable, index: number) {
@@ -175,6 +176,9 @@ export class ItemPage {
   }
 
   checkMultiSelectOption(option: ItemVariable, index: number) {
+    if(!option.optionalSelect && this.selectedOptions[index].length == 0){
+      throw "Debes seleccionar al menos un item de '" + option.title + "'";
+    }
     if (this.selectedOptions[index].length < option.selectMinQty) {      
       throw "Debes seleccionar al menos " + option.selectMinQty + " item/s de '" + option.title + "'";
     }
