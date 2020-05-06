@@ -376,7 +376,7 @@ export class MyApp {
           if (tableFamily.closed || openedTable.closed) {
             this.storeProvider.getStoreById(this.tableOpeningFamily.storeId).then(st => {
               let store = st;
-              if (this.navCtrl.getActive().name !== 'CloseTablePage') {
+              if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
                 this.loadingProvider.dismiss();
                 this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
               }
