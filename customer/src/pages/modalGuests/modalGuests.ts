@@ -30,6 +30,7 @@ export class ModalGuestsPage {
     this.tableFamily = this.navParams.get('tableOpeningFamily');
     this.subscription = this.tableProvider.getTableFamilyFromId(this.tableFamily.id).subscribe(tf => {
       this.tableGuests = [];
+      this.usersInTable = 0;
       this.tableFamily = tf;
       for (let i = 0; i < this.tableFamily.tableOpenings.length; i++) {
         if (!this.tableFamily.tableOpenings[i].closed) {
