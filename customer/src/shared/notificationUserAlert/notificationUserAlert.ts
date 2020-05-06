@@ -64,7 +64,7 @@ export class NotificationUserAlert {
     
     let btn1 = document.getElementById("btnGiveOptionsAccept");
     btn1.addEventListener("click", e =>{
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
       this.removeNotification(notification).then(() =>{
         confirmButton.btnAction();
       })
@@ -72,7 +72,7 @@ export class NotificationUserAlert {
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", e =>{
       this.removeNotification(notification);
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
     })
   }
   
