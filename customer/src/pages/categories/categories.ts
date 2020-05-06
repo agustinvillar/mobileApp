@@ -138,13 +138,13 @@ export class CategoriesPage {
 
     let btn = document.getElementById("btnTakeAwayConfirm");
     btn.addEventListener("click", () => {
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
       this.cartProvider.emptyCart();
       this.nav.pop();
     });
     let btn2 = document.getElementById("btnTakeAwayDismiss");
     btn2.addEventListener("click", () => {
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
     });
   }
 

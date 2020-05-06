@@ -86,12 +86,17 @@ export class MapPage {
     for(let i=0; i< this.stores.length; i++){
       let restoPosition = {lat: this.stores[i].lat, lng: this.stores[i].long};
 
+      let icon = {
+        url: "assets/icon/menoo_map_marker.svg",
+        anchor: new google.maps.Point(25,50),
+        scaledSize: new google.maps.Size(50,50)
+      }
+
       let marker = new google.maps.Marker({
         position: restoPosition,
         map: this.map,
-        icon: "assets/icon/menoo_map_marker.svg",
+        icon: icon,
         animation:google.maps.Animation.DROP,
-
       });
 
       marker.setMap(this.map);
