@@ -149,7 +149,7 @@ export class CommonCodeProvider {
   concatIntervalArray(array1, array2, amountOfIntervals, today) {
     let i = 0;
     while (i < array2.length && i <= amountOfIntervals &&
-      (i == 0 || (moment(today + " " + array2[i].time, 'YYYY-MM-DD HH:mm').diff(moment(today + " " + array2[i - 1].time, 'YYYY-MM-DD HH:mm')) / SIXTY_MINUTES) == INTERVAL_MINUTES)) {
+      (i == 0 || (moment(today + " " + array2[i].hour, 'YYYY-MM-DD HH:mm').diff(moment(today + " " + array2[i - 1].hour, 'YYYY-MM-DD HH:mm'), 'minutes')) == INTERVAL_MINUTES)) {
       array1.push(array2[i]);
       i++;
     }
