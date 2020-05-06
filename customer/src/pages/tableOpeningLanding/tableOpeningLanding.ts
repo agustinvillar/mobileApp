@@ -50,10 +50,10 @@ export class TableOpeningLandingPage {
   countItems: number = 0;
 
   constructor(
-    public nav: NavController, public navParasm: NavParams, public platform: Platform, public menuCtrl: MenuController, 
+    public nav: NavController, public navParasm: NavParams, public platform: Platform, public menuCtrl: MenuController,
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, private swalProvider: SwalProvider,
-    public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider, 
+    public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider,
     public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider
   ) {
     this.menuCtrl.enable(false);
@@ -87,6 +87,7 @@ export class TableOpeningLandingPage {
     this.initializeCountItems();
     this.menuCtrl.enable(false);
   }
+
   evaluateTableFamilyAndSubscribeOrders() {
     this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
       if (!tf.closed) {
@@ -105,7 +106,7 @@ export class TableOpeningLandingPage {
   hideLoader() {
     this.loadingProvider.dismiss();
   }
-  
+
   shareTableQR() {
     this.nav.push(ShareTablePage, { store: this.store, tableOpeningFamily: this.tableOpeningFamily });
   }
@@ -149,15 +150,16 @@ export class TableOpeningLandingPage {
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.tableProvider.getCurrentTableOpeningById(this.tableOpened.id).take(1).subscribe(to => {
+    this.tableProvider.getCurrentTableOpeningByIdQuery(this.tableOpened.id).then(r => {
+      let to: any = r;
       to.id = this.tableOpened.id
       this.tableOpened = to;
       this.checkIfPendingOrders(this.tableOpened).then(res => {
         if (this.countPreparing > 0) {
           this.swalProvider.showConfirm(
-            'cerrar mesa', 
-            'btncheckCartOk', 
-            'volver', 
+            'cerrar mesa',
+            'btncheckCartOk',
+            'volver',
             'btncheckCartCancel',
             '¡Algunos de sus pedidos están siendo preparados aún!',
             'Si continuas los pedidos se cancelarán y seran facturados.',
@@ -211,9 +213,9 @@ export class TableOpeningLandingPage {
 
   presentCloseTableQuestionSwal() {
     this.swalProvider.showConfirm(
-      'cerrar mesa', 
-      'closeTableBtn', 
-      'volver', 
+      'cerrar mesa',
+      'closeTableBtn',
+      'volver',
       'closeTableCancelBtn',
       '¿Seguro de cerrar tu mesa?',
       '',
@@ -231,9 +233,9 @@ export class TableOpeningLandingPage {
 
   presentNoConsumptionSwal() {
     this.swalProvider.showConfirm(
-      'cerrar mesa', 
-      'btnNoConsumptionOk', 
-      'volver', 
+      'cerrar mesa',
+      'btnNoConsumptionOk',
+      'volver',
       'btnNoConsumptionCancel',
       '¿Seguro de cerrar tu mesa?',
       'No se ha consumido nada, la mesa se cerrará automáticamente.',
