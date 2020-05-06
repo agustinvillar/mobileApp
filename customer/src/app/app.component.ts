@@ -371,7 +371,6 @@ export class MyApp {
         this.openedTableSubscription = null;
       }
       this.openedTableSubscription = this.tableProvider.getCurrentTableOpeningById(openedTable.id).subscribe(res => {
-        debugger;
         openedTable = res;
         if (openedTable != undefined && openedTable != null) {
           if (tableFamily.closed || openedTable.closed) {
