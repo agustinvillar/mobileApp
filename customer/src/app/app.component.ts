@@ -74,6 +74,7 @@ export class MyApp {
   currentTableSubscription: Subscription;
   checkMorose: boolean = false;
   pageBeforeConnectionLost: any;
+  openedTableSubscription: Subscription;
 
   public pages = [
     {
@@ -365,24 +366,31 @@ export class MyApp {
     if (tableFamily && tableFamily != null) {
       this.tableOpeningFamily = tableFamily;
       let openedTable = this.tableProvider.getCurrentTableOpening();
-      if (openedTable != undefined && openedTable != null) {
-        openedTable = this.tableProvider.getCurrentTableOpening();
-        if (tableFamily.closed || openedTable.closed) {
-          this.storeProvider.getStoreById(this.tableOpeningFamily.storeId).then(st => {
-            let store = st;
-            if (this.navCtrl.getActive().name !== 'CloseTablePage') {
-              this.loadingProvider.dismiss();
-              this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
-            }
-          });
+      if(this.openedTableSubscription){
+        this.openedTableSubscription.unsubscribe();
+        this.openedTableSubscription = null;
+      }
+      this.openedTableSubscription = this.tableProvider.getCurrentTableOpeningById(openedTable.id).subscribe(res => {
+        debugger;
+        openedTable = res;
+        if (openedTable != undefined && openedTable != null) {
+          if (tableFamily.closed || openedTable.closed) {
+            this.storeProvider.getStoreById(this.tableOpeningFamily.storeId).then(st => {
+              let store = st;
+              if (this.navCtrl.getActive().name !== 'CloseTablePage') {
+                this.loadingProvider.dismiss();
+                this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+              }
+            });
+          } else {
+            this.loadingProvider.dismiss();
+            this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
+          }
         } else {
           this.loadingProvider.dismiss();
-          this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
+          this.nav.setRoot(HomeSelectorPage);
         }
-      } else {
-        this.loadingProvider.dismiss();
-        this.nav.setRoot(HomeSelectorPage);
-      }
+      });
     } else {
       this.loadingProvider.dismiss();
       this.nav.setRoot(HomeSelectorPage);

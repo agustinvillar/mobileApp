@@ -395,7 +395,7 @@ export class CloseTableCheckoutPage {
   setPromoCode(coupon) {
     if (coupon) {
       this.promotionalCode = coupon;
-      this.calculateTotalToPay(this.tableOpening);            
+      this.calculateTotalToPay(this.tableOpening);
     }
   }
 
@@ -413,7 +413,7 @@ export class CloseTableCheckoutPage {
     }
   }
 
-  ionViewDidLoad(){
+  ionViewDidLoad() {
     let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
     if (selectTable) {
       selectTable.addEventListener('click', (ev) => {
