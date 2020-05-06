@@ -134,7 +134,7 @@ export class GeneralProvider {
       const body = {
         Phone: phoneNumber,
         Email: email,
-        SistemaOperativo: this.device
+        SistemaOperativo: ""
       };
       return this.http.post( API_URL + "api/Login/SendPhoneAuthentication", body,
         { headers: new HttpHeaders().append('Authorization', token).append('content-type', 'application/json') }).toPromise();
