@@ -126,6 +126,7 @@ import { FcmProvider } from '../providers/fcm/fcm';
 import { forgotPasswordPage } from '../pages/forgotPassword/forgotPassword';
 import { AdministratebookPage } from '../pages/administratebook/administratebook';
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
+import { MaphmsPage } from '../pages/maphms/maphms';
 
 // AF2 Settings
 //TOGGLE TO TESTING
@@ -170,6 +171,7 @@ export const firebaseConfig = {
     ModalbookorderPage,
     ChatDetailPage,
     ChatsPage,
+    MaphmsPage,
     AdministratebookPage,
     ResetpasswordPage,
     FiltersPage,
@@ -270,6 +272,7 @@ export const firebaseConfig = {
     CloseTablePage,
     CloseTableCheckoutPage,
     AdministratebookPage,
+    MaphmsPage,
     ChatDetailPage,
     ChatsPage,
     MapPage,

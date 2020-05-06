@@ -40,6 +40,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
+import { MaphmsPage } from '../maphms/maphms';
 
 @Component({
   selector: 'page-home',
@@ -732,7 +733,7 @@ export class HomePage {
   }
 
   restauratsMap() {
-    this.nav.push(MapPage, { stores: this.stores });
+    this.nav.push(MaphmsPage, { stores: this.stores });
   }
 
   /* 

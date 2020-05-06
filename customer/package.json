@@ -44,6 +44,7 @@
     "autoprefixer": "^7.1.6",
     "brmasker-ionic-3": "^1.6.3",
     "card": "^2.4.0",
+    "com.huawei.hmsmapplugin": "file:../../../../Downloads/cordova-hms-map-plugin-master",
     "cordova-android": "8.1.0",
     "cordova-browser": "6.0.0",
     "cordova-ios": "^5.1.1",
@@ -174,7 +175,8 @@
         "ANDROID_CRASHLYTICS_VERSION": "2.10.1",
         "ANDROID_CRASHLYTICS_NDK_VERSION": "2.1.1"
       },
-      "cordova-plugin-hms-location": {}
+      "cordova-plugin-hms-location": {},
+      "com.huawei.hmsmapplugin": {}
     },
     "platforms": [
       "browser"
