@@ -350,7 +350,7 @@ export class MyApp {
     this.events.unsubscribe('FoundTableFamily');
     this.events.subscribe('FoundTableFamily', (tableFamily) => {
       this.user.currentFamilyOpened = tableFamily.id;
-      this.userProvider.updateTableOpened(this.user);
+      this.userProvider.updateTableOpened(tableFamily.id);
       this.setTableFamilyAndRedirect(tableFamily);
     });
   }

@@ -219,9 +219,9 @@ export class UserProvider {
     });
   }
 
-  updateTableOpened(user: User) {
+  updateTableOpened(currentFamily: string) {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      currentFamilyOpened: user.currentFamilyOpened,
+      currentFamilyOpened: currentFamily,
     });
   }
 

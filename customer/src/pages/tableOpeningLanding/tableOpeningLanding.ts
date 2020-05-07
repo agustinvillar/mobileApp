@@ -260,7 +260,7 @@ export class TableOpeningLandingPage {
 
   closeTableWithOutOrders() {
     this.user.currentFamilyOpened = "";
-    this.userProvider.updateTableOpened(this.user)
+    this.userProvider.updateTableOpened("")
       .then(() => {
         this.cartProvider.clearCart();
       })
