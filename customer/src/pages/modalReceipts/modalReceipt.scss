@@ -1,25 +1,20 @@
-.pull-left-receipt-text{
-width:80%;
-float: left;
-}
+page-modalreceipts {   
+  .cards-container {
+    margin: 0 0 0.67vh;        
 
-.pull-left-receipt-img{
-width:20%;
-left: 0px;
-float: left;
-}
+    ion-item ion-label .store-description .img-col img {
+      width: 100%;
+    }
 
-.pull-left-receipt-img img{
-border-radius: 50%;
-height:100%;
-}
-
-.pull-left-receipt-text-details{
-  float: left;
-  left:0px;
-  margin-left:0px;
-  margin-top:4%;
-  color:grey;
-  font-style: italic;
-  font-size:4vw;
+    .store-title-container {
+      font-size: 2rem;
+    }
+    
+    .summary-row {
+      .link-lg {
+        font-family: Poppins;      
+        align-self: flex-end;
+      }
+    }
+  }
 }

@@ -15,6 +15,12 @@ page-map {
     .swal2-content {
       flex: 1;
     }
+    .logo-container {
+      width: 25%;
+      img {
+        border-radius: 12px;
+      }
+    }
     
     .icon-col { 
       flex-grow: unset;
