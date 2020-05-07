@@ -6,7 +6,7 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <div class="title-container">
       <p class="main-title">{{pageTitle}}</p>
@@ -21,12 +21,13 @@
     >
     </ion-searchbar>
 
-    <ion-row *ngIf="viewType !== viewTypes.EAT_IN_RESTAURANT" class="categories-container">
+    <ion-row class="categories-container">
       <ion-col *ngFor="let filter of filters">
         <div 
-          (click)="filterByButton(filter.id)"
+          (tap)="filterByButton(filter.id)"
           class="category-button" 
           [ngClass]="selectedFilters[filter.id] ? 'background-primary' : ''"
+          tappable
         >
           <div class="category-image">
             <img [src]="filter.img" [alt]="filter.title">
@@ -35,7 +36,7 @@
         </div>
       </ion-col>
       <ion-col>
-        <div class="category-button" (click)="showCategoriesFilters()">
+        <div class="category-button" (tap)="showCategoriesFilters()" tappable>
           <div class="category-image-options">
             <img src="assets/icon/more_icon.svg" alt="más opciones">   
           </div>
@@ -44,7 +45,7 @@
       </ion-col>
     </ion-row>
 
-    <div *ngIf="viewType !== viewTypes.EAT_IN_RESTAURANT" class="filters-container">      
+    <div class="filters-container">      
       <ion-row>
         <ion-col (click)="showFilters()">
           <ion-item>
@@ -53,7 +54,7 @@
             </ion-icon> 
           </ion-item>
         </ion-col>
-        <ion-col (click)="showFilters()">
+        <ion-col (tap)="showFilters()" tappable>
           <ion-item>           
             filtros
           </ion-item>
@@ -61,7 +62,7 @@
         <ion-col>
           <ion-item>
             <ion-chip *ngIf="filterCount>0" color="primary-light">
-              <ion-icon name="close" (click)=deleteAllFilters() color="primary-light"></ion-icon>
+              <ion-icon name="close" (tap)="deleteAllFilters()" color="primary-light" tappable></ion-icon>
               <ion-label> Filtros: {{filterCount}}</ion-label>
             </ion-chip>      
           </ion-item>
@@ -70,7 +71,7 @@
     </div>
 
     <div *ngIf="!noStoresInList" class="map-container">
-      <button ion-button block outline (click)="restauratsMap()">
+      <button ion-button block outline (tap)="restauratsMap()">
         <img src="assets/icon/map_icon.svg" class="button-icon">
         <span>ver mapa de restaurantes</span>
       </button>

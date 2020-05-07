@@ -5,7 +5,7 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <!-- <div class="pull-center text-1xPrimary" text-center margin-top >
     <span class="pull-center text-1xPrimary" (click)="emptyCart()" *ngIf="store != undefined || cart.total > 0">
       <ion-icon name="close"></ion-icon>&nbsp; Limpiar Carrito
@@ -25,7 +25,7 @@
                   <ion-col>
                     {{ item.name }}
                   </ion-col>
-                  <ion-col (click)="remove(item)" class="corner-icon-container">
+                  <ion-col (click)="remove(item)" class="corner-icon-container" tappable>
                     <img src="assets/icon/trash_white_icon.svg"/>
                   </ion-col>
                 </ion-row>  
@@ -60,7 +60,7 @@
                   <ion-col class="extras-title">
                     Extras
                   </ion-col>
-                  <ion-col (click)="removeExtras()" class="corner-icon-container">
+                  <ion-col (click)="removeExtras()" class="corner-icon-container" tappable>
                     <img src="assets/icon/trash_white_icon.svg"/>
                   </ion-col>
                 </ion-row>
@@ -87,7 +87,7 @@
       </ion-row>
 
       <ion-row text-center *ngIf="extrasAvailable && extrasAvailable.length > 0">
-        <ion-col class="link-lg" (click)="selectExtras()">añadir extras</ion-col>
+        <ion-col class="link-lg" (tap)="selectExtras()" tappable>añadir extras</ion-col>
       </ion-row>
 
       <!-- <ion-item *ngIf="extrasAvailable && extrasAvailable.length > 0">

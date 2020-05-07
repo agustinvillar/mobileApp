@@ -1,10 +1,10 @@
 <ion-header no-border>
   <ion-navbar color="white">
-    <ion-title>mis recibos</ion-title>
+    <ion-title>recibos</ion-title>
   </ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <ion-row *ngIf="!myPayments || myPayments.length == 0" class="no-info-container">
       <ion-col align-self-center> 
@@ -17,37 +17,43 @@
       </ion-col>
     </ion-row>
 
-    <div *ngFor="let payment of myPayments">
-      <ion-card class="bg-image-receipt" *ngIf="payment.tableOpening" (click)="seeReceipt(payment)">
-
-            <div class="pull-left-receipt-img" *ngIf="payment.tableOpening.storeLogoImage">
-              <img src="{{payment.tableOpening.storeLogoImage}}">
-            </div>
-            <div class="pull-left-receipt-img" *ngIf="!payment.tableOpening.storeLogoImage">
-              <img src="assets/img/Menoo_Logo-Final_color-3.png">
-            </div>
-            <ion-item class="pull-left-receipt-text">
-              <span class="pull-left" style="font-size:5vw;">{{ payment.tableOpening.orders[0].store.name}} </span >
-                <span class="pull-right" style="color: orangered; text-align:right;font-size:5vw;">$U {{ payment.totalToPay }}</span>
-                <br>
-              <span class="pull-left-receipt-text-details">{{ this.formatDate(payment.paymentDate) }}, En mesa </span>
-            </ion-item>
-
+    <ion-list *ngIf="myPayments?.length !== 0" no-lines class="cards-container">      
+      <ion-card class="bg-image-receipt" *ngFor="let payment of myPayments">
+        <ion-item>
+          <ion-thumbnail item-start>
+            <img src="{{ getOpening(payment).storeLogoImage ? getOpening(payment).storeLogoImage : 'assets/img/ionic.png' }}">
+          </ion-thumbnail>
+          <ion-row class="store-title-container">
+            <ion-col>
+              {{ getOpening(payment).orders[0].store.name }}
+            </ion-col>
+          </ion-row>
+          <div class="store-description">
+            <ion-row>
+              <ion-col class="img-col">
+                <img src="assets/icon/calendar_swal_icon.svg">
+              </ion-col>
+              <ion-col>{{ getDate(payment.paymentDate) }}</ion-col>
+              <ion-col class="img-col">
+                <img src="assets/icon/clock_swal_icon.svg">
+              </ion-col>
+              <ion-col>{{ getTime(payment.paymentDate) }}</ion-col>
+            </ion-row>
+            <ion-row>
+              <ion-col *ngIf="payment.tableOpening">Mesa</ion-col>
+              <ion-col *ngIf="!payment.tableOpening">Take away</ion-col>
+            </ion-row>
+          </div>
+        </ion-item>
+        <div class="summary-row">
+          <ion-row class="nowrap">
+            <ion-col class="link-lg">
+              <span (tap)="seeReceipt(payment)">ver recibo</span>
+            </ion-col>
+            <ion-col class="item-total">Total: ${{ payment.totalToPay }}</ion-col>
+          </ion-row>
+        </div>        
       </ion-card>
-      <ion-card class="bg-image-receipt" *ngIf="payment.taOpening" (click)="seeReceipt(payment)">
-            <div class="pull-left-receipt-img" *ngIf="payment.taOpening.storeLogoImage">
-              <img src="{{payment.taOpening.storeLogoImage}}">
-            </div>
-            <div class="pull-left-receipt-img" *ngIf="!payment.taOpening.storeLogoImage">
-              <img src="assets/img/Menoo_Logo-Final_color-3.png">
-            </div>
-            <ion-item class="pull-left-receipt-text">
-              <span class="pull-left" style="font-size:5vw;">{{ payment.taOpening.orders[0].store.name}}</span>
-              <span class="pull-right" style="color: orangered; text-align:right;font-size:5vw;">$U {{ payment.totalToPay }}</span>
-              <br>
-              <span  class="pull-left-receipt-text-details" >{{ this.formatDate(payment.paymentDate) }}, Take Away</span>
-          </ion-item>
-      </ion-card>
-    </div>  
+    </ion-list>
   </ion-grid>
 </ion-content>

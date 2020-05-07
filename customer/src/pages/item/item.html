@@ -9,7 +9,7 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content>  
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">  
   <ion-grid>
     <div class="main-img-container">
       <ion-row *ngIf="item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg'">
@@ -29,9 +29,9 @@
       </ion-row>
       <ion-row class="quantity-container" text-center>
         <ion-col>
-          <img (click)="substractQuantity()" src="assets/icon/substract_icon.svg">
+          <img (click)="substractQuantity()" src="assets/icon/substract_icon.svg" tappable>
           <span>{{ quantity }}</span>
-          <img (click)="addQuantity()" src="assets/icon/add_icon.svg">
+          <img (click)="addQuantity()" src="assets/icon/add_icon.svg" tappable>
         </ion-col>
       </ion-row>
 

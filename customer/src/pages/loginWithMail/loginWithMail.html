@@ -4,7 +4,7 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <p class="main-title">ingresa tus datos para iniciar sesión</p>
     
@@ -26,7 +26,9 @@
   </ion-grid>
 
   <div class="footer-fixed">
-    <p text-center ion-text color="primary" class="forgot-password" (click)="forgotPassword()">olvidaste tu contraseña?</p>  
+    <p text-center ion-text color="primary" class="forgot-password" (tap)="forgotPassword()" tappable>
+      ¿Olvidaste tu contraseña?
+    </p>  
     <button ion-button block color="primary" (click)="login()">iniciar sesión</button>
   </div>
 </ion-content>

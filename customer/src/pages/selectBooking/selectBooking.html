@@ -7,7 +7,7 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <div>
     <ion-segment [(ngModel)]="bookingFilter" (ionChange)="filterBookings($event)" color="primary">
       <ion-segment-button [value]="filters.pasadas">
@@ -79,7 +79,7 @@
                 {{ booking.store.neighborhood ? booking.store.neighborhood.name : booking.store.city }}
               </ion-col>
             </ion-row>                
-            <ion-row (click)="goToMap(booking.store)">
+            <ion-row (tap)="goToMap(booking.store)" tappable>
               <ion-col class="img-col">
                 <img src="assets/icon/gps_description_icon.svg">
               </ion-col>

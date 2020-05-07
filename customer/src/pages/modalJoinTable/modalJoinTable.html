@@ -10,7 +10,7 @@
 </ion-header>
 
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <ion-row class="img-row">
       <ion-col>
@@ -28,7 +28,7 @@
   
   <ion-row class="footer-fixed" text-center>
     <ion-col class="link">      
-      <span (click)="goToFAQ()">¿cómo abrir una mesa?</span>      
+      <span (tap)="goToFAQ()" tappable>¿cómo abrir una mesa?</span>      
     </ion-col>
     <button ion-button outline block color="primary" (click)="enterCode()">ingresar el código</button>
     <button ion-button block color="primary" (click)="scanQR()">escanea el QR</button>

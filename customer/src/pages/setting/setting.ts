@@ -46,6 +46,7 @@ export class SettingPage {
       menu.swipeEnable(true);
     });
 
+    this.loadingProvider.present();
     userProvider.getCurrent().subscribe(user => {
       this.user = user;      
 
@@ -69,7 +70,7 @@ export class SettingPage {
       //Regular Expressions
       let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
       let phonePattern: RegExp = /^[0-9]+$/;
-      let namePattern: RegExp = /^(([a-zA-Z]+)([ ]+)?)+$/;
+      let namePattern: RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ]+)([ ]+)?)+$/;
       let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;
 
       this.settingsForm = formBuilder.group({
@@ -197,8 +198,8 @@ export class SettingPage {
 
     let btn = document.getElementById("btnDeleteCardOk");
     btn.addEventListener("click", () => {
-      Swal.close();
       this.loadingProvider.present('Borrando...');
+      setTimeout(function(){ Swal.close(); }, 300);
       this.paymentProvider.deleteCard(cardId).then(cards => {
         this.cards = cards;
         this.loadingProvider.dismiss();
@@ -222,7 +223,7 @@ export class SettingPage {
     });
     let btn2 = document.getElementById("btnDeleteCardCancel");
     btn2.addEventListener("click", () => {
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);    
     });
   }
   
