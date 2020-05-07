@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar color="white" hideBackButton>
+  <ion-navbar color="white">
     <button ion-button menuToggle>
       <img src="assets/icon/menu_icon.svg">
     </button>    
@@ -7,14 +7,14 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <h1 text-center>Preguntas frecuentes</h1>
    
     <div class="questions-container">
       
       <div *ngFor="let question of faq" class="question-row">
-        <ion-row (click)="toggleDescription(question.id)">
+        <ion-row (click)="toggleDescription(question.id)" tappable>
           <ion-col><h2>{{ question.title }}</h2></ion-col>
           <ion-col class="unset-grow">
             <ion-icon *ngIf="showDescription == question.id" name="ios-arrow-up"></ion-icon>

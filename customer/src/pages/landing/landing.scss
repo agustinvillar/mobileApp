@@ -1,6 +1,6 @@
 page-landing,
 .landing {    
-  ion-content {
+  ion-content {    
     background-image: url('../assets/img/home_background.svg');
     background-size: contain;
     background-repeat: no-repeat;
@@ -8,7 +8,7 @@ page-landing,
     .title-container{
       margin: 2vh 0 0 0;
       .title {
-        margin: 0 0 1.35vh 0 !important; /* 8px (325x593) */
+        margin: calc(env(safe-area-inset-top) * -0.7) 0 1.35vh 0 !important; 
         font-family: Isidora;
         font-size: 3.6rem;
         font-weight: 600;
@@ -32,6 +32,17 @@ page-landing,
         align-items: center;
       }
 
+      .item-ios {
+        .thumbnail {
+          margin-right: 0.8rem;
+          min-width: unset;          
+          width: 20%;
+          img {
+            height: 8rem;
+            width: 8rem;
+          }
+        }
+      }
       ion-item {
         min-height: 22.5%;
         padding-left: 0.8rem;
@@ -40,7 +51,7 @@ page-landing,
         
         .thumbnail {
           margin-right: 0.8rem;
-          min-width: unset;
+          min-width: unset;          
           width: 20%;
         }
         .item-inner {
@@ -88,6 +99,17 @@ page-landing,
               }
             }
           }
+        }
+      }
+    }
+    @media (max-height: 568px) {
+      .title-container{ 
+        margin: 1.8vh 0 0.2vh;
+        .title {
+          font-size: 3.2rem;
+        }
+        .subtitle {
+          font-size: 1.8rem;
         }
       }
     }

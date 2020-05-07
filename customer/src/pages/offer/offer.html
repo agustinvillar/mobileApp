@@ -6,15 +6,10 @@
       </button>
     </ion-buttons>
     <ion-title>cupones</ion-title>
-    <ion-buttons *ngIf="fromCheckout" end>
-      <button ion-button (click)="removeCoupon()">
-        <ion-icon name="trash"></ion-icon>
-      </button>
-    </ion-buttons>
   </ion-navbar>
 </ion-header>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <ion-row *ngIf="!userCupons || userCupons.length === 0" class="no-info-container">
       <ion-col align-self-center> 
@@ -29,20 +24,24 @@
 
     <ion-list *ngIf="userCupons && userCupons.length > 0" class="cards-container flex-stretch">
       <ion-card *ngFor="let cupon of userCupons">
-        <ion-item (click)="selectCupon(cupon)">
-          <ion-row class="item-title">
-            <ion-col *ngIf="cupon.discountNumber != 0">
-              <span class="coupon-title">$ {{ cupon.discountNumber }} - {{ cupon.description }}</span>
-            </ion-col>
-            <ion-col *ngIf="cupon.discountPercent != 0">
-              <span class="coupon-title">{{ cupon.discountPercent }} % - {{ cupon.description }}</span>
-            </ion-col>
-            <ion-col class="align-end small-grow" no-padding>
-              <img src="assets/icon/info_primary_icon.svg" (click)="cuponInfo(cupon)">  
-            </ion-col>
-          </ion-row>
+        <ion-item>
           <ion-row>
-            <ion-col class="text-small">Vence {{ cupon.validUntil }}</ion-col>            
+            <ion-col (tap)="selectCupon(cupon)" tappable>
+              <ion-row class="item-title">
+                <ion-col *ngIf="cupon.discountNumber != 0">
+                  <span>$ {{ cupon.discountNumber }} - {{ cupon.description }}</span>
+                </ion-col>
+                <ion-col *ngIf="cupon.discountPercent != 0">
+                  <span>{{ cupon.discountPercent }} % - {{ cupon.description }}</span>
+                </ion-col>
+              </ion-row>
+              <ion-row>
+                <ion-col class="text-small">Vence {{ cupon.validUntil }}</ion-col>            
+              </ion-row>
+            </ion-col>
+            <ion-col class="img-col" no-padding>
+              <img src="assets/icon/info_primary_icon.svg" (tap)="cuponInfo(cupon)" tappable>  
+            </ion-col>
           </ion-row>
         </ion-item>
       </ion-card>
@@ -50,12 +49,14 @@
   </ion-grid>
 
   <ion-row text-center class="footer-fixed">
-    <ion-col class="link" margin-bottom>¿cómo conseguir más cupones?</ion-col>
+    <ion-col class="link" margin-bottom>
+      <span (tap)="goToFAQ()" tappable>¿cómo conseguir más cupones?</span>      
+    </ion-col>
   
     <button ion-button block
       class="button-with-icon"
       color="primary"  
-      [disabled]="offerCupons == undefined" 
+      [disabled]="offerCupons == undefined"
       (click)="addCupon()"
     >
       <ion-row>

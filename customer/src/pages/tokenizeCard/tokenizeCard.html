@@ -10,7 +10,7 @@
   </ion-navbar>
 </ion-header>
   
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <div class="credit-card-box">
     <div [ngClass]="isFlipped ? 'flipped' : 'flip'">
       <div class="front" (click)="changeSide()">
@@ -118,7 +118,7 @@
           <div>{{ getCardExpires() }}</div>
         </div>
       </div>
-      <div class="back" (click)="changeSide()">
+      <div class="back" (tap)="changeSide()" tappable>
         <div class="strip"></div>
         <div class="logo">
 
@@ -166,7 +166,7 @@
       </ion-item>
       <ion-item style="position: relative;">
         <ion-label stacked>Número de la tarjeta</ion-label>
-        <ion-input (ionFocus)="handleFrontFocus()" type="text" name="card number" inputmode="numeric"
+        <ion-input (ionFocus)="handleFrontFocus()" [brmasker]="{mask:'xxxx-xxxx-xxxx-xxxx'}"  type="text" name="card number" inputmode="numeric"
           (ionChange)="handleCardNumber()" formControlName="cardNumber" maxlength="19" onselectstart="return false"
           onpaste="return false" onCopy="return false" onCut="return false" onDrag="return false" onDrop="return false"
           autocomplete=off></ion-input>
@@ -194,10 +194,9 @@
         </div>
       <ion-item>
         <ion-label stacked>Fecha de vencimiento</ion-label>
-        <ion-input (ionFocus)="handleFrontFocus()" type="text" inputmode="numeric" name="card expiration"
-          formControlName="cardExpires" [brmasker]="{mask:'00/00'}" placeholder="mm/yy" maxlength="5"
-          onselectstart="return false" onpaste="return false" onCopy="return false" onCut="return false"
-          onDrag="return false" onDrop="return false" autocomplete=off></ion-input>
+        <ion-datetime type="numeric" placeholder="MM/YY" formControlName="cardExpires" displayFormat="MM/YY" picker-format="MM/YY" yearValues="{{this.customYearValues}}"
+        onselectstart="return false" onpaste="return false" onCopy="return false" onCut="return false"
+        onDrag="return false" onDrop="return false" autocomplete=off></ion-datetime>
       </ion-item>
       <div class="validation-errors">
           <div *ngFor="let validation of validationMessages.cardExpires">

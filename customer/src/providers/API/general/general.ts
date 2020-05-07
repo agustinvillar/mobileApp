@@ -55,9 +55,10 @@ export class GeneralProvider {
     return new Promise<string>((resolve, reject) => {
       this.storage.ready().then(() => {
         this.storage.get("token").then(token => {
-          if (!token) return this.events.publish("LogoutDotNet");
+          if (!token) reject(this.events.publish("LogoutDotNet"));
 
           const jwt = JSON.parse(token) as JsonWebToken;
+          if (!jwt) reject(this.events.publish("LogoutDotNet"));
 
           let isExpired = true;
           if (jwt && jwt.Expires)
@@ -78,7 +79,7 @@ export class GeneralProvider {
                 return resolve(response.AccessToken);
               },
               error => {
-                return this.events.publish("LogoutDotNet");
+                reject(this.events.publish("LogoutDotNet"));
               }
             );
           } else {
@@ -111,8 +112,8 @@ export class GeneralProvider {
     return this.http.post(url, body, options).toPromise();
   }
 
-  resetNewPassword(currentpassword, newpassword){
-    return this.getJsonWebToken().then(token =>{
+  resetNewPassword(currentpassword, newpassword) {
+    return this.getJsonWebToken().then(token => {
       const url = API_URL + "api/Login/ChangePassword";
       const options = {
         headers: new HttpHeaders().append("Content-Type", "application/json").append('Authorization', token)

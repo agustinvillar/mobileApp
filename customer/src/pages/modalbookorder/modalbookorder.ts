@@ -9,7 +9,6 @@ import { Bookings } from '../../models/bookings';
  * Ionic pages and navigation.
  */
 
-@IonicPage()
 @Component({
   selector: 'page-modalbookorder',
   templateUrl: 'modalbookorder.html',

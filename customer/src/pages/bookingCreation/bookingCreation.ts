@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, LoadingController, Events, Platform } from 'ionic-angular';
+import { NavController, NavParams, Platform } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
@@ -18,6 +18,11 @@ import * as Enums from '../../providers/enums';
 import { Subscription } from 'rxjs';
 import { HoursModalPage } from '../hoursModal/hoursModal';
 import { SwalProvider } from '../../providers/swal/swal';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { ZERO_HOURS } from './../../providers/constants';
+import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
+import { TWENTY_FOUR } from './../../providers/constants';
+import { INTERVAL_MINUTES } from './../../providers/constants';
 
 
 @Component({
@@ -38,17 +43,19 @@ export class BookingCreationPage {
   selectedHour: string;
   date: string;
   openText: string;
-  bookingObservations : string = "";
+  bookingObservations: string = "";
   customerNumber: number = 2;
   MAX_CUSTOMERS: number = 10;
   availableCustomers: Object[] = [];
-  subscription:Subscription;
+  subscription: Subscription;
 
-  constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
-    public bookingsProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
-    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider,
-    public platform: Platform, private generalProvider: GeneralProvider, private swalProvider: SwalProvider,
-    public settingsProvider: SettingsProvider, public userProvider: UserProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) {
+  constructor(
+    public nav: NavController, public navParams: NavParams, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
+    public bookingsProvider: BookingProvider, public loadingProvider: LoadingProvider, public modalCtrl: ModalController,
+    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, public platform: Platform,
+    private generalProvider: GeneralProvider, private swalProvider: SwalProvider, public settingsProvider: SettingsProvider,
+    public userProvider: UserProvider
+  ) {
 
     this.store = this.navParams.get('store');
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
@@ -133,10 +140,7 @@ export class BookingCreationPage {
   }
 
   openCalendar() {
-    let loading = this.loadingCtrl.create({
-      content: 'Cargando...'
-    });
-    loading.present();
+    this.loadingProvider.present('Cargando...');
 
     this.selectedHour = '';
     this.calculateOpenDays(this.store).then(res => {
@@ -144,7 +148,7 @@ export class BookingCreationPage {
         myCalendar.dismiss();
       })
       moment.locale('es-ES', {
-        monthsShort: 'Ene_Feb_Mar_Abr_Mar_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
+        monthsShort: 'Ene_Feb_Mar_Abr_May_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
       });
       const options: CalendarModalOptions = {
         monthFormat: 'MMM YYYY',
@@ -161,7 +165,7 @@ export class BookingCreationPage {
         options: options
       });
       myCalendar.present();
-      loading.dismiss();
+      this.loadingProvider.dismiss();
 
       myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
         if (date) {
@@ -177,7 +181,7 @@ export class BookingCreationPage {
           this.nav.pop();
         })
       });
-    }).catch(() => { loading.dismiss() });
+    }).catch(() => { this.loadingProvider.dismiss(); });
   }
 
   calculateOpenDays(store: Store) {
@@ -263,27 +267,31 @@ export class BookingCreationPage {
 
   getHoursFromDataBase() {
     this.bookingHours = [];
-    let momentEnd;
     if (this.selectedDate) {
       this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
         let intervalsArray: any = intervals;
-        let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
+        let date = moment(this.selectedDate.string, 'YYYY-MM-DD');
         let today = moment().format('YYYY-MM-DD');
         let thisHour = moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
-        let dayOFweek = moment(this.selectedDate).add(-1, "months").day()
+        let dateOnly = date.format('YYYY-MM-DD');
+        let hourStart = date;
+        let dayOFweek = date.day();
+        let dateEnd = moment(date).add(this.store.stay, 'minutes');
+        let hourEnd = dateEnd;
         let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
-        let interval = intervalsArray[dayOFweek];
-        let interval2 = intervalsArray[dayTomorrow];
-        if (interval2) {
-          interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval.day, interval2.day);
-        } else {
-          interval = interval.day;
-        }
+        let interval = intervalsArray[dayOFweek].day
+        let intervalTom = intervalsArray[dayTomorrow].day;
+        let intervalTodayOnly = this.commonCodeProvider.cloneArray(intervalsArray[dayOFweek].day);
+        let amountOfIntervals = this.store.stay / INTERVAL_MINUTES;
         if (interval) {
-          for (let int of interval) {
-            if (day != today || int.hour >= thisHour) {
-              momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
-              if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
+          if (intervalTom) {
+            interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval, intervalTom, amountOfIntervals, today);
+          }
+          for (let int of intervalTodayOnly) {
+            if (dateOnly != today || int.hour >= thisHour) {
+              hourStart = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm');
+              hourEnd = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes');
+              if (this.storeProvider.checkIfItFits(interval, dateOnly, hourStart, hourEnd, this.store, this.customerNumber, dayOFweek, amountOfIntervals)) {
                 this.bookingHours.push(int.hour);
               }
             }
@@ -301,20 +309,7 @@ export class BookingCreationPage {
 
   checkBeforeSaveBooking() {
     if (this.customerNumber > this.store.maxUsQty) {
-      this.platform.registerBackButtonAction(() => {
-        alert.dismiss();
-      });
-      let alert = this.alertCtrl.create({
-        title: 'Máximo de reservas alcanzado',
-        message: 'Éste restaurante no acepta más reservas de momento.',
-        buttons: ['OK']
-      });
-      alert.onDidDismiss(() => {
-        this.platform.registerBackButtonAction(() => {
-          this.nav.pop();
-        });
-      });
-      return alert.present();
+      return this.swalProvider.showInfo('Éste restaurante no acepta más reservas de momento.', 'error');
     }
     if (this.selectedDate == null) {
       return this.swalProvider.showInfo('Elija un día por favor', 'error');
@@ -323,46 +318,45 @@ export class BookingCreationPage {
       return this.swalProvider.showInfo('Elija un horario por favor', 'error');
     }
     this.platform.registerBackButtonAction(() => {
-      Swal.close(() => {
-        this.platform.registerBackButtonAction(() => {
-          this.nav.pop();
-        })
-      });
+      setTimeout(function() {
+        Swal.close(() => {
+          this.platform.registerBackButtonAction(() => {
+            this.nav.pop();
+          })
+        });
+      }, 300);
     });
     this.swalProvider.showBookingConfirm(this.displayedDate, this.selectedHour, this.customerNumber);
 
     let btn = document.getElementById("btnCreateBookingOk");
     btn.addEventListener("click", () => {
-      Swal.close();
+      setTimeout(function() { Swal.close(); }, 300);
       let date = moment(this.selectedDate.string + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
       this.createBooking(date, this.customerNumber, this.store);
     });
     let btn2 = document.getElementById("btnCreateBookingCancel");
     btn2.addEventListener("click", () => {
-      Swal.close();
+      setTimeout(function() { Swal.close(); }, 300);
     });
   }
 
   createBooking(date, guestQuantity, store) {
-    let loading = this.loadingCtrl.create({
-      content: 'Creando reserva...'
-    });
-    loading.present();
+    this.loadingProvider.present('Creando reserva...');
     this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
       this.generalProvider.getServerTime().then(t => {
         this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
           this.bookingObservations, t).then((x) => {
             this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
-            loading.dismiss();
+            this.loadingProvider.dismiss();
             this.userProvider.addBooking();
             this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
           }, (x) => {
-            loading.dismiss();
+            this.loadingProvider.dismiss();
             this.swalProvider.showInfo('Ocurrió un problema con tu reserva', 'error');
           });
       });
     }, err => {
-      loading.dismiss();
+      this.loadingProvider.dismiss();
       this.swalProvider.showInfo('La hora no está disponible para esa cantidad de personas', 'error');
     });
   }
@@ -381,13 +375,10 @@ export class BookingCreationPage {
   }
 
   recalculateAvailableBookings() {
-    let loading = this.loadingCtrl.create({
-      content: 'Cargando Horarios...'
-    });
+    this.loadingProvider.present('Cargando horarios...');
     this.selectedHour = '';
     this.getHoursFromDataBase();
-    loading.present();
-    loading.dismiss();
+    this.loadingProvider.dismiss();
   }
 
 }

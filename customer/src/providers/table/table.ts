@@ -157,10 +157,18 @@ export class TableProvider {
   getCurrentTableOpeningById(id) {
     return this.afs.doc<TableOpening>('tableOpenings/' + id).valueChanges();
   }
-  getCurrentTableOpeningFamilyById(id) {
-    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + id).valueChanges();
+  getCurrentTableOpeningByIdQuery(id: string) {
+    let to;
+    const db = firebase.firestore();
+    const document = db.doc('tableOpenings/' + id);
+    return new Promise((resolve, reject) => {
+      document.get().then(doc => {
+        to = doc.data();
+        to.id = doc.id;
+        resolve(to);
+      });
+    });
   }
-
   getCurrentTableOpeningFamily() {
     return this.currentTableFamily;
   }
@@ -251,9 +259,9 @@ export class TableProvider {
     });
   }
 
-  getTableOpeningFromFamily(family:TableOpeningFamily, userId){
+  getTableOpeningFromFamily(family: TableOpeningFamily, userId) {
     family.tableOpenings.forEach(to => {
-      if(to.userId == userId){
+      if (to.userId == userId) {
         return to;
       }
     });
@@ -262,6 +270,19 @@ export class TableProvider {
 
   getTableFamilyFromId(id: string) {
     return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + id).valueChanges();
+  }
+
+  getTableFamilyFromIdQuery(id: string) {
+    let tf;
+    const db = firebase.firestore();
+    const document = db.doc('tableOpeningFamily/' + id);
+    return new Promise((resolve, reject) => {
+      document.get().then(doc => {
+        tf = doc.data();
+        tf.id = doc.id;
+        resolve(tf);
+      });
+    });
   }
 
   getUserId() {

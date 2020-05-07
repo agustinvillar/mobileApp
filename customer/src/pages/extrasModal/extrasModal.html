@@ -1,7 +1,13 @@
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <ion-row class="title-row">
+    <ion-col><h1>Extras</h1></ion-col>
+    <ion-col class="img-col">
+      <img src="assets/icon/close_icon.svg" (tap)="dismiss()"/>
+    </ion-col>
+  </ion-row>
   <ion-grid>
     <ion-row class="extras-row">
-      <ion-item *ngFor="let extra of extras, let i = index">
+      <ion-item *ngFor="let extra of extras">
         <ion-label class="options-text">
           <ion-row>
             <ion-col>{{ extra.name }}</ion-col>

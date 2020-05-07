@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
-import { Navbar, ModalController, MenuController, LoadingController, Loading } from 'ionic-angular';
+import { Navbar, ModalController, MenuController } from 'ionic-angular';
 import { NavController, NavParams, Platform } from 'ionic-angular';
 import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { Cart } from "../../models/cart";
@@ -25,8 +25,9 @@ import { ItemProvider } from '../../providers/item/item';
 import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
 declare var google: any;
-
 
 
 @Component({
@@ -35,8 +36,7 @@ declare var google: any;
 })
 
 export class AboutPage {
-  @ViewChild(Navbar) navBar: Navbar;
-  loader: Loading;
+  @ViewChild('navbar') navBar: Navbar;
   user: any;
   store: Store;
   cart: Cart;
@@ -53,7 +53,7 @@ export class AboutPage {
   hidePhotos: boolean = true;
   hideFoods: boolean = true;
   hideServices: boolean = true;
-
+  distanceBeyond: number = NOT_SHOW_STORE_BEYOND;
   isCloseDayCalendar: boolean = true;
   isTakeAwayOpen: boolean = true;
 
@@ -63,17 +63,22 @@ export class AboutPage {
   itemsSubs: Array<Subscription> = [];
   menu: Array<{name: string, items: Array<Item>}> = [];
   
-  infoFilter: string = 'info';
+  readonly filters = {
+    info: 'info',
+    menu: 'menu'
+  };
+  infoFilter: string = this.filters.info;
   showDescription: string = '';
 
   public map: any;
 
-  constructor(public platform: Platform, public nav: NavController, public navParams: NavParams,
-    private geolocation: Geolocation, public itemProvider: ItemProvider, 
+  constructor(
+    public platform: Platform, public nav: NavController, public navParams: NavParams, private swalProvider: SwalProvider,
+    private geolocation: Geolocation, public itemProvider: ItemProvider, public generalProvider: GeneralProvider,
     public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, 
-    public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController, public generalProvider: GeneralProvider,
-    public loadingCtrl: LoadingController, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider,
-    private swalProvider: SwalProvider) {
+    public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController, 
+    public loadingProvider: LoadingProvider, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider    
+  ) {
       this.alertPresented = false;
       this.store = this.navParams.get('store');
       this.today = moment(moment.now()).format("DD [de] MMM");
@@ -127,6 +132,20 @@ export class AboutPage {
     this.storeChecks();
   }
 
+  ionViewDidLoad() {
+    if (this.infoFilter == this.filters.info) { this.initializeMap(); }
+  }
+
+  ionViewDidEnter(){
+    this.navBar.backButtonClick = () => {
+      if (this.cart.total > 0) {
+        this.confirmLeaving();
+      }else{
+        this.nav.pop();
+      }
+    }
+  }
+
   ionViewWillLeave(){
     if (this.subscription) { this.subscription.unsubscribe(); }    
     this.itemsSubs.forEach(sub => {
@@ -161,7 +180,7 @@ export class AboutPage {
       }
       case ViewTypes.TAKE_AWAY: {
         this.navigation = 2;
-        this.infoFilter = 'menu';
+        this.infoFilter = this.filters.menu;
         break;
       }
     }
@@ -179,10 +198,12 @@ export class AboutPage {
   }
 
   showSegment() {
-    if (this.infoFilter === 'menu') {
+    if (this.infoFilter === this.filters.menu) {
       if (this.itemsSubs.length === 0) {
         this.initItemsSubs();     
       }
+    } else {
+      this.initializeMap();
     }
   }
 
@@ -190,21 +211,17 @@ export class AboutPage {
     this.showDescription= (this.showDescription !== name) ? name : '';
   }
 
-  initItemsSubs() {
-    this.loader = this.loadingCtrl.create({
-      content: 'Cargando menú...',
-    });
-
+  initItemsSubs() {    
     this.menu = [];
     this.store.categoryStore.forEach(category => {
-      this.loader.present();
+      this.loadingProvider.present('Cargando menú...');
       let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').subscribe(
         items => {
           this.menu.push({
             name: category.name,
             items: items
-          });
-          this.loader.dismiss();
+          });          
+          this.hideLoader();
         }
       );
       this.itemsSubs.push(sub);
@@ -265,16 +282,6 @@ export class AboutPage {
     this.userProvider.updateFavs(this.user);
   }
 
-  ionViewDidLoad() {
-    // init map
-    this.initializeMap();
-    this.navBar.backButtonClick = (e: UIEvent) => {
-      if (this.cart.total > 0) {
-        this.confirmLeaving();
-      }
-      this.nav.pop();
-    }
-  }
   checkTakeAwayAvailability() {
     this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
   }
@@ -307,23 +314,20 @@ export class AboutPage {
   }
 
   openTable(store) {
-    const loading = this.loadingCtrl.create({
-      content: 'Cargando...',
-      dismissOnPageChange: true,
-    })
-    loading.present();
+    this.loadingProvider.present('Cargando...');
     this.generalProvider.getServerTime().then(time => {
       let now =moment(time, 'YYYY-MM-DD HH:mm');
       let i = now.day();
       if (this.store.daysSchedule && this.store.daysSchedule[i] && this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i], now)) {
+        this.loadingProvider.dismiss();
         this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
       } else {
+        this.loadingProvider.dismiss();
         this.swalProvider.showInfo(
           'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre', 
           'error'
         );
         this.isOpen = false;
-        loading.dismiss();
       }
     });
   }
@@ -359,15 +363,25 @@ export class AboutPage {
 
     this.map = new google.maps.Map(mapEle, myOptions);
 
+    let icon = {
+      url: "assets/icon/menoo_map_marker.svg",
+      anchor: new google.maps.Point(25,50),
+      scaledSize: new google.maps.Size(50,50)
+    }
+
     google.maps.event.addListenerOnce(this.map, 'idle', () => {
       let marker = new google.maps.Marker({
         position: myLatLng,
         map: this.map,
-        icon: "assets/icon/map-marker-2-48.ico"
+        icon: icon
       });
+      marker.setMap(this.map);
       mapEle.classList.add('show-map');
     });
+  }
 
+  hideLoader() {
+    this.loadingProvider.dismiss();
   }
 
   doRefresh(refresher) {

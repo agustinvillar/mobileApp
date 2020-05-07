@@ -1,7 +1,7 @@
 import { MERCADOPAGO_PUBLICKEY } from './../../providers/constants';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, NavParams, LoadingController, ViewController, Platform } from 'ionic-angular';
+import { NavController, NavParams, ViewController, Platform } from 'ionic-angular';
 import { User } from "../../models/user";
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
@@ -14,6 +14,9 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../../providers/swal/swal';
+import moment from 'moment';
+import { LoadingProvider } from '../../providers/loading/loading';
+
 declare var Mercadopago: any;
 
 export const enum Action {
@@ -54,11 +57,14 @@ export class TokenizeCardPage {
   cuotas: number;
   takeAwayOpening: any;
   type: Action;
+  customYearValues: Array<number>;
 
-  constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
-    public formBuilder: FormBuilder, private swalProvider: SwalProvider, public http: HttpClient,
-    public paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, private viewCtrl: ViewController,
-    public generalProvider: GeneralProvider, public logProvider: LogProvider, public platform: Platform) {
+  constructor(
+    public nav: NavController, public navParams: NavParams, public userProvider: UserProvider, public logProvider: LogProvider,
+    public formBuilder: FormBuilder, private swalProvider: SwalProvider, private viewCtrl: ViewController, public http: HttpClient,
+    public paymentProvider: PaymentProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, 
+    public platform: Platform
+  ) {
       platform.registerBackButtonAction(() =>{
         this.nav.pop();
       })
@@ -76,13 +82,12 @@ export class TokenizeCardPage {
     let onlyNumbers: RegExp = /^[0-9]+$/;
     let ccvPattern: RegExp = /^[0-9]{3,4}$/;
     let cardOwnerPattern: RegExp = /^[a-zA-Z ]+$/;
-    let cardNumberPattern: RegExp = /^[0-9]{1,19}$/;
-    let expiresPattern: RegExp = /^(0?[1-9]|1[012])\/[0-9]{2}$/;
+    let cardNumberPattern: RegExp = /^(([0-9]{4}-){3}[0-9]{3,4})$/;
 
     this.creditCardForm = formBuilder.group({
       cardNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(cardNumberPattern), this.isCardNumberOk()])),
       cardOwner: new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(30), Validators.pattern(cardOwnerPattern)])),
-      cardExpires: new FormControl('', Validators.compose([Validators.required, Validators.pattern(expiresPattern), this.isYearOfExpiredOk()])),
+      cardExpires: new FormControl('', Validators.compose([Validators.required, this.isYearOfExpiredOk()])),
       cardCCV: new FormControl('', Validators.compose([Validators.required, Validators.pattern(ccvPattern)])),
       documentType: new FormControl('', Validators.compose([Validators.required])),
       docNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(onlyNumbers)]))
@@ -118,12 +123,23 @@ export class TokenizeCardPage {
   initializeItems() {
     this.getIdentificationsTypes();
     this.payment_methods = [];
+    this.initializeYears();
   }
+
+  private initializeYears() {
+    this.customYearValues = new Array<number>();
+    for (let i = 0; i < 30; i++) {
+      this.customYearValues.push(moment().add(i, 'years').year());
+    }
+  }
+
   //algorith that checks if is a valid credit card.
   isLuhnAlgorithm(creditCard) {
     var lastDigit;
     var result = 0;
     var aux = 0;
+
+    creditCard = this.normalizeCardNumber(creditCard);
 
     lastDigit = parseInt(creditCard[creditCard.length - 1]);
     for (let i = creditCard.length - 2; i >= 0; i -= 2) {
@@ -143,9 +159,9 @@ export class TokenizeCardPage {
   //on inputs users is a valid year
   isYearOfExpiredOk(): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } => {
-
+      
       let date: string = control.value;
-      let year: number = parseInt(date[3] + date[4]);
+      let year: number = parseInt(date[0] + date[3]);
       let currentYear: number = parseInt(new Date().getFullYear().toString().substr(-2));
 
       return year >= currentYear ? null : { 'year': 'Invalid year' };
@@ -156,6 +172,7 @@ export class TokenizeCardPage {
   isCardNumberOk(): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } => {
       //returns null if is valid
+      
       return this.isLuhnAlgorithm(control.value) ? null : { 'luhn': 'Invalid credit card' };
     };
   }
@@ -194,6 +211,14 @@ export class TokenizeCardPage {
   getCardNumber() {
     return (this.creditCardForm.controls.cardNumber.value);
   }
+  normalizeCardNumber(number: string): string{
+    let numb: string = "";
+    for (let i = 0; i < number.length; i++) {
+      if(number.charAt(i) != "-")
+        numb += number.charAt(i); 
+    }
+    return numb
+  }
   getFormattedCardNumber() {
     return this.getCardNumber().replace(/(\d{4})/g, '$1 ').replace(/(^\s+|\s+$)/,'');
   }
@@ -207,12 +232,12 @@ export class TokenizeCardPage {
   validateForm() {
     let controls = this.creditCardForm.controls;
     if (this.creditCardForm.valid) {
-      this.cardNumber = controls.cardNumber.value;
+      this.cardNumber = parseInt(this.normalizeCardNumber(controls.cardNumber.value));
       this.cardOwner = controls.cardOwner.value;
       this.cardCCV = controls.cardCCV.value;
-      this.cardExpires = controls.cardExpires.value;
-      this.month = parseInt(this.cardExpires.substr(0, 2));
-      this.year = parseInt(this.cardExpires.substr(3, 5)) + 2000;
+      this.cardExpires = this.changeExpireDateformat(controls.cardExpires.value);
+      this.year = parseInt(this.cardExpires.substr(-2, 2));
+      this.month = parseInt(this.cardExpires.substr(0, 4));
       this.docType = controls.documentType.value.id;
       this.docNumber = controls.docNumber.value;
     }
@@ -269,18 +294,11 @@ export class TokenizeCardPage {
   }
 
   handleSubmit() {
-    let loading = this.loadingCtrl.create({
-      content: 'Procesando...'
-    });
-    loading.present().then(() =>{
-      this.platform.registerBackButtonAction(() =>{
-
-      });
-    });
+    this.loadingProvider.present('Procesando...');
     try {
       this.validateForm();
     } catch (error) {
-      loading.dismiss();
+      this.loadingProvider.dismiss();
       this.swalProvider.showInfo(error, 'error'); 
     }
     let form = document.querySelector('#pay');
@@ -292,8 +310,9 @@ export class TokenizeCardPage {
         if (status == 200) {
           if (this.type === Action.ADD_CARD) {
             this.paymentProvider.saveCard(response.id).then(response => {
-              loading.dismiss();
+              this.loadingProvider.dismiss();
               this.swalProvider.showInfo('Se guardó la tarjeta correctamente.', 'success');
+              this.viewCtrl.dismiss();
             }).catch(e => {
               const error: ErrorLog = {
                 error: JSON.stringify(e),
@@ -305,14 +324,14 @@ export class TokenizeCardPage {
               this.logProvider.addError(error)
               this.logProvider.logErrors(error);
               this.logProvider.sendErrorViaEmail(error);
-              loading.dismiss();              
+              this.loadingProvider.dismiss();              
               this.swalProvider.showInfo('Ocurrió un error al guardar la tarjeta. Intente nuevamente.', 'error');
             });
           }
 
         } else {
           if (this.type !== Action.ADD_CARD) {
-            loading.dismiss();
+            this.loadingProvider.dismiss();
             this.viewCtrl.dismiss({ Payment: false, Error: response });
           }
         }
@@ -334,9 +353,10 @@ export class TokenizeCardPage {
   }
   handleCardNumber() {
     let cardNumber = this.creditCardForm.controls.cardNumber.value;
-    if (cardNumber.length == 6)
+    if (cardNumber.length == 19){
+      cardNumber = this.normalizeCardNumber(cardNumber);
       this.getPaymentMethod(cardNumber);
-    else if (cardNumber.length < 6)
+    }else if (cardNumber.length < 19)
       this.payment_methods = [];
   }
   docTypeChange() {
@@ -346,5 +366,11 @@ export class TokenizeCardPage {
 
   dismiss() {
     this.viewCtrl.dismiss();
+  }
+
+  changeExpireDateformat(date: string): string{
+    let ret: string = date.substr(-2, 2);
+    ret+= "/" + date.substr(2, 2);
+    return ret;
   }
 }

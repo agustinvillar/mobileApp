@@ -2,13 +2,15 @@
   <ion-navbar color="white">
     <ion-title *ngIf="isBooking">reservar orden</ion-title>
     <ion-title *ngIf="tableOpeningFamily">menú</ion-title>
+    <ion-buttons end>
+      <button ion-button class="top-right-button" *ngIf="tableOpeningFamily" (click)="mozo()">
+        <img src="assets/icon/bell_icon_white.svg"/>
+      </button>
+    </ion-buttons>
   </ion-navbar>
 </ion-header>
-<button ion-button class="top-right-button" *ngIf="tableOpeningFamily" (click)="mozo()">
-  <img src="assets/icon/bell_icon_white.svg"/>
-</button>
 
-<ion-content>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <div class="menu-container">
       <div *ngFor="let category of menu" class="category-container">
@@ -16,8 +18,8 @@
           <ion-col>{{ category.name }}</ion-col>
         </ion-row>        
         <div>
-          <ion-card *ngFor="let item of category.items">
-            <ion-item (click)="viewItem(item)">
+          <ion-card *ngFor="let item of category.items" (tap)="viewItem(item)">
+            <ion-item>
               <ion-thumbnail item-start 
               *ngIf="item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg'"
               >
