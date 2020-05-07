@@ -18,7 +18,7 @@
           <ion-col>{{ category.name }}</ion-col>
         </ion-row>        
         <div>
-          <ion-card *ngFor="let item of category.items">
+          <ion-card *ngFor="let item of category.items" (tap)="viewItem(item)">
             <ion-item>
               <ion-thumbnail item-start 
               *ngIf="item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg'"
@@ -30,7 +30,7 @@
                   <ion-col>
                     {{ item.name }}
                   </ion-col>
-                  <ion-col class="add-icon-container" (tap)="viewItem(item)">
+                  <ion-col class="add-icon-container">
                     <img src="assets/icon/more_icon.svg">
                   </ion-col>
                 </ion-row>  
