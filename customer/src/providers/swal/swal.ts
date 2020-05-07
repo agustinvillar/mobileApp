@@ -106,6 +106,12 @@ export class SwalProvider {
     );
   }
 
+  showClearCartEnter() {  
+    return this.show(
+      this.getClearCartHtmlEnter()
+    );
+  }
+
   showActivateLocation() {  
     return this.show(
       this.getActivateLocationHtml()
@@ -324,6 +330,28 @@ export class SwalProvider {
     "<ion-row>"+    
       '<button id="btnTakeAwayConfirm" type="button" role="button" class="button secondary-button">eliminar pedidos</button>' +
       '<button id="btnTakeAwayDismiss" type="button" role="button" class="button primary-button">volver</button>' +
+    "</ion-row>"+
+    "</div>"+   
+    "</div>";
+  }
+
+  getClearCartHtmlEnter() {
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/" + this.getTypeImg('warning') + "'></ion-col>"+
+    "</ion-row>"+            
+    "<ion-row class='swal-header'>"+
+      "<ion-col>Tienes pedidos en tu carrito</ion-col>"+
+    "</ion-row>"+    
+    "<div class='main-content main-content-wide'>"+
+    "<ion-row>"+
+      "<ion-col>de proseguir tus pedidos serán eliminados</ion-col>" +
+    "</ion-row>"+ 
+    "</div>"+
+    "<div class='footer'>"+
+    "<ion-row>"+    
+      '<button id="btnTakeAwayEnterConfirm" type="button" role="button" class="button secondary-button">eliminar pedidos</button>' +
+      '<button id="btnTakeAwayEnterDismiss" type="button" role="button" class="button primary-button">volver</button>' +
     "</ion-row>"+
     "</div>"+   
     "</div>";
