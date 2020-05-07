@@ -167,6 +167,7 @@ export class PayTACheckoutPage {
       if (data !== undefined && data.Payment === true) {
         this.completeTakeAway(data.PaymentId);
       } else {
+        this.loadingProvider.dismiss();
         this.swalProvider.showInfo('Ups! No se ha podido realizar el pago', 'error');
       }
     });
@@ -246,6 +247,7 @@ export class PayTACheckoutPage {
                 function: "completeTakeAway L184",
                 module: "mobileApp"
               }
+              this.loadingProvider.dismiss();
               this.logProvider.addError(error)
               this.logProvider.logErrors(error);
               this.logProvider.sendErrorViaEmail(error);
@@ -279,10 +281,13 @@ export class PayTACheckoutPage {
   }
 
   buy() {
+    this.loadingProvider.present();
     if (this.cards && this.cards.length == 0) {
+      this.loadingProvider.dismiss();
       return this.swalProvider.showInfo('No tiene tarjetas para pagar', 'error');
     }
     if (this.payMethod == undefined || this.payMethod.length == 0) {
+      this.loadingProvider.dismiss();
       return this.swalProvider.showInfo('Seleccione método de pago por favor', 'error');
     }
     this.checkTime().then(res => {
