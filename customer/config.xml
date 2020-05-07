@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.ionicframework.morfiCustomer0ce86dae" version="0.0.1" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget id="com.ionicframework.morfiCustomer0ce86dae" ios-CFBundleVersion="0.0.8" version="0.0.3" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>Menoo</name>
     <description>An awesome Ionic/Cordova app.</description>
     <author email="hi@ionicframework" href="http://ionicframework.com/">Morfi</author>
@@ -54,6 +54,7 @@
         <allow-intent href="itms:*" />
         <allow-intent href="itms-apps:*" />
         <preference name="AllowBackForwardNavigationGestures" value="false  " />
+        <preference name="WKWebViewOnly" value="true" />
         <icon height="57" src="resources/ios/icon/icon.png" width="57" />
         <icon height="114" src="resources/ios/icon/icon@2x.png" width="114" />
         <icon height="40" src="resources/ios/icon/icon-40.png" width="40" />
@@ -114,7 +115,6 @@
         <preference name="SplashScreenHeight" value="230" />
     </platform>
     <preference name="webviewbounce" value="false" />
-    <preference name="UIWebViewBounce" value="false" />
     <preference name="DisallowOverscroll" value="true" />
     <feature name="StatusBar">
         <param name="ios-package" onload="true" value="CDVStatusBar" />
@@ -154,28 +154,13 @@
     <plugin name="cordova-plugin-buildinfo" spec="^2.0.2" />
     <plugin name="cordova-universal-links-plugin" spec="^1.2.1" />
     <plugin name="cordova-plugin-browsertab" spec="^0.2.0" />
-    <plugin name="cordova-plugin-inappbrowser" spec="^3.0.0" />
     <plugin name="phonegap-plugin-barcodescanner" spec="^8.1.0">
         <variable name="ANDROID_SUPPORT_V4_VERSION" value="27.+" />
-    </plugin>
-    <plugin name="cordova-plugin-firebasex" spec="^6.1.0">
-        <variable name="ANDROID_ICON_ACCENT" value="#FF00FFFF" />
-        <variable name="ANDROID_PLAY_SERVICES_TAGMANAGER_VERSION" value="17.0.0" />
-        <variable name="ANDROID_FIREBASE_CORE_VERSION" value="17.0.0" />
-        <variable name="ANDROID_FIREBASE_MESSAGING_VERSION" value="19.0.0" />
-        <variable name="ANDROID_FIREBASE_CONFIG_VERSION" value="18.0.0" />
-        <variable name="ANDROID_FIREBASE_PERF_VERSION" value="18.0.0" />
-        <variable name="ANDROID_FIREBASE_AUTH_VERSION" value="18.0.0" />
-        <variable name="ANDROID_CRASHLYTICS_VERSION" value="2.10.1" />
-        <variable name="ANDROID_CRASHLYTICS_NDK_VERSION" value="2.1.0" />
-        <variable name="ANDROID_SHORTCUTBADGER_VERSION" value="1.1.22" />
     </plugin>
     <plugin name="cordova-plugin-buildinfo" spec="2.0.2" />
     <plugin name="cordova-universal-links-plugin" spec="~1.2.1" />
     <plugin name="cordova-plugin-browsertab" spec="0.2.0" />
-    <plugin name="cordova-plugin-inappbrowser" spec="3.0.0" />
     <plugin name="phonegap-plugin-barcodescanner" spec="~8.0.1" />
     <plugin name="kommunicate-cordova-plugin" spec="0.4.14" />
     <plugin name="cordova-plugin-splashscreen" spec="^5.0.3" />
-    <engine name="ios" spec="4.5.5" />
 </widget>

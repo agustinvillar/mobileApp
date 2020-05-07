@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ViewController, ModalController, NavController, Platform, AlertController, Events } from 'ionic-angular';
+import { ViewController, ModalController, NavController, Platform, AlertController, Events, MenuController } from 'ionic-angular';
 import { ModalqrPage } from '../modalqr/modalqr';
 import { TableProvider } from '../../providers/table/table';
 import { LandingPage } from '../landing/landing';
@@ -35,38 +35,42 @@ export class ModalJoinTablePage {
     public loadingProvider: LoadingProvider, public tableProvider: TableProvider, public platform: Platform, 
     public alertCtrl: AlertController, public events: Events, private swalProvider: SwalProvider, 
     public userProvider: UserProvider, private generalProvider: GeneralProvider, private geolocation: Geolocation,
-    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider
+    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, public menuCtrl: MenuController
   ) { 
-      this.userProvider.getCurrent().take(1).subscribe(usu => {
-        this.user = usu;
-      });
+    this.userProvider.getCurrent().take(1).subscribe(usu => {
+      this.user = usu;
+    });
 
-      this.events.subscribe('foundTableToOpenQR', (table) => {    
-        if (table && table != null) {
-          this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
-          if (this.tableOpeningFamily) {
-            this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
-            this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
-          }
-          if (table.isBusy && this.tableOpeningFamily == null) {
-            this.hideLoader();
-            this.swalProvider.showInfo(
-              'Mesa abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.',
-              'warning'
-            );
-          } else {
-            this.generalProvider.getServerTime().then(time => {
-              this.openTable(table, time);
-            });
-          }
-        } else {
-          this.hideLoader();
-          this.swalProvider.showInfo('Código Inválido. Vuelve a intentarlo o espera unos segundos.', 'error');
+    this.events.subscribe('foundTableToOpenQR', (table) => {    
+      if (table && table != null) {
+        this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+        if (this.tableOpeningFamily) {
+          this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
+          this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
         }
-        this.clickedScanCode = false;
-        this.clickedInputCode = false;
-        this.events.unsubscribe('foundTableToOpenQR');
-      });
+        if (table.isBusy && this.tableOpeningFamily == null) {
+          this.hideLoader();
+          this.swalProvider.showInfo(
+            'Mesa abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.',
+            'warning'
+          );
+        } else {
+          this.generalProvider.getServerTime().then(time => {
+            this.openTable(table, time);
+          });
+        }
+      } else {
+        this.hideLoader();
+        this.swalProvider.showInfo('Código Inválido. Vuelve a intentarlo o espera unos segundos.', 'error');
+      }
+      this.clickedScanCode = false;
+      this.clickedInputCode = false;
+      this.events.unsubscribe('foundTableToOpenQR');
+    });    
+  }
+
+  ionViewDidEnter() {
+    this.menuCtrl.enable(true);
   }
 
   showOpenLoader() {
