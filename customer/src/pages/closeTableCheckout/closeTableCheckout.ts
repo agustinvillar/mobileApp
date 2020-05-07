@@ -132,7 +132,7 @@ export class CloseTableCheckoutPage {
   cancelPendingOrders() {
     this.tableOpening.orders = [];
     let cancelSource;
-    this.orderProvider.getOrdersForTable(this.tableOpening).then(res => {
+    this.orderProvider.getOrdersForTable(this.tableProvider.getCurrentTableOpening()).then(res => {
       for (let order of this.tableOpening.orders) {
         cancelSource = Enums.cancelSource.pending;
         if (order.status == Enums.orderStatus.Preparando) {
@@ -248,7 +248,7 @@ export class CloseTableCheckoutPage {
   calculateTotalToPay(tableOpening) {
     this.totalToPay = 0;
     this.ordersTaken = [];
-    this.orderProvider.getOrdersForTable(tableOpening).then(to => {
+    this.orderProvider.getOrdersForTable(this.tableProvider.getCurrentTableOpening()).then(to => {
       let tableo: any = to;
       for (let i = 0; i < tableo.orders.length; i++) {
         if (tableo.orders[i].items.length > 0 && this.orderTaken(tableo.orders[i])) {
@@ -320,6 +320,7 @@ export class CloseTableCheckoutPage {
   }
 
   closeTable() {
+    this.tableOpening.id = this.tableProvider.getCurrentTableOpening().id;
     if (this.cards && this.payMethod == Enums.PaymentType.TARJETA && this.cards.length == 0) {
       this.swalAddCard();
       return false;

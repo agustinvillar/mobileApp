@@ -336,15 +336,8 @@ export class MyApp {
       this.tableProvider.getTableFamilyFromIdQuery(this.user.currentFamilyOpened).then(tf => {
         if (tf) {
           this.tableProvider.setCurrentTableOpeningFamily(tf);
-          this.tableProvider.getThisUsersTableOpeningInFamily().then(res => {
-            if (res) {
-              this.tableProvider.setId(this.user.currentFamilyOpened);
-              this.setTableFamilyAndRedirect(tf);
-            } else {
-              this.loadingProvider.dismiss();
-              this.nav.setRoot(HomeSelectorPage);
-            }
-          });
+          this.tableProvider.setId(this.user.currentFamilyOpened);
+          this.setTableFamilyAndRedirect(tf);
         } else {
           this.loadingProvider.dismiss();
           this.nav.setRoot(HomeSelectorPage);
@@ -364,32 +357,41 @@ export class MyApp {
 
   setTableFamilyAndRedirect(tableFamily) {
     if (tableFamily && tableFamily != null) {
-      this.tableOpeningFamily = tableFamily;
-      let openedTable = this.tableProvider.getCurrentTableOpening();
-      if(this.openedTableSubscription){
-        this.openedTableSubscription.unsubscribe();
-        this.openedTableSubscription = null;
-      }
-      this.openedTableSubscription = this.tableProvider.getCurrentTableOpeningById(openedTable.id).subscribe(res => {
-        openedTable = res;
-        if (openedTable != undefined && openedTable != null) {
-          if (tableFamily.closed || openedTable.closed) {
-            this.storeProvider.getStoreById(this.tableOpeningFamily.storeId).then(st => {
-              let store = st;
-              if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
-                this.loadingProvider.dismiss();
-                this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
-              }
-            });
-          } else {
-            this.loadingProvider.dismiss();
-            this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
+      this.tableProvider.getThisUsersTableOpeningInFamily().then(res => {
+        if (res) {
+          this.tableProvider.setCurrentTableOpening(res);
+          this.tableOpeningFamily = tableFamily;
+          let openedTable = res;
+          if (this.openedTableSubscription) {
+            this.openedTableSubscription.unsubscribe();
+            this.openedTableSubscription = null;
           }
+          this.openedTableSubscription = this.tableProvider.getCurrentTableOpeningById(openedTable.id).subscribe(res => {
+            openedTable = res;
+            if (openedTable != undefined && openedTable != null) {
+              if (tableFamily.closed || openedTable.closed) {
+                this.storeProvider.getStoreById(this.tableOpeningFamily.storeId).then(st => {
+                  let store = st;
+                  if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
+                    this.loadingProvider.dismiss();
+                    this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                  }
+                });
+              } else {
+                this.loadingProvider.dismiss();
+                this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
+              }
+            } else {
+              this.loadingProvider.dismiss();
+              this.nav.setRoot(HomeSelectorPage);
+            }
+          });
         } else {
           this.loadingProvider.dismiss();
           this.nav.setRoot(HomeSelectorPage);
         }
       });
+
     } else {
       this.loadingProvider.dismiss();
       this.nav.setRoot(HomeSelectorPage);

@@ -55,7 +55,7 @@ export class OrdersPage {
     let tableOpening: TableOpening = this.tableProvider.getCurrentTableOpening();
     if (tableOpening && !tableOpening.closed) {
       this.isTable = true;
-      this.ordersSub = this.orderProvider.getOrdersForTableById(tableOpening.id).subscribe((orders: Order[]) => {
+      this.ordersSub = this.orderProvider.getOrdersForTableById(this.tableProvider.getCurrentTableOpening().id).subscribe((orders: Order[]) => {
         this.filteredOrders = orders.sort(function(a, b) {
           if (a.orderDate > b.orderDate) { return -1 }
           if (a.orderDate < b.orderDate) { return 1 }
