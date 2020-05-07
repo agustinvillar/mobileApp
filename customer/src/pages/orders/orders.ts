@@ -10,6 +10,7 @@ import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
 import moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { TableProvider } from '../../providers/table/table';
 
 
 @Component({
@@ -34,7 +35,7 @@ export class OrdersPage {
   constructor(
     public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController, 
     public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events, 
-    public platform: Platform, private swalProvider: SwalProvider, private paymentProvider : PaymentProvider
+    public platform: Platform, private swalProvider: SwalProvider, public tableProvider:TableProvider, private paymentProvider : PaymentProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -51,10 +52,10 @@ export class OrdersPage {
       menu.swipeEnable(true);
     });
 
-    let tableOpening: TableOpening = this.navParams.get('tableOpening');
-    if (tableOpening) {
+    let tableOpening: TableOpening = this.tableProvider.getCurrentTableOpening();
+    if (tableOpening && !tableOpening.closed) {
       this.isTable = true;
-      this.ordersSub = this.orderProvider.getOrdersForTableById(tableOpening.id).subscribe((orders: Order[]) => {
+      this.ordersSub = this.orderProvider.getOrdersForTableById(this.tableProvider.getCurrentTableOpening().id).subscribe((orders: Order[]) => {
         this.filteredOrders = orders.sort(function(a, b) {
           if (a.orderDate > b.orderDate) { return -1 }
           if (a.orderDate < b.orderDate) { return 1 }
