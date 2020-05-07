@@ -247,7 +247,7 @@ export class TableProvider {
   getThisUsersTableOpeningInFamily() {
     return new Promise<any>((resolve, reject) => {
       for (let tableOpening of this.currentTableFamily.tableOpenings) {
-        if (tableOpening.userId == this.userId && !tableOpening.closed) {
+        if (tableOpening.userId == this.userId) {
           this.getCurrentTableOpeningByIdQuery(tableOpening.tableOpeningId).then(r=> {
             let tOpening:any = r;
             if (tOpening) {
