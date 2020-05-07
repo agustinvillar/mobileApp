@@ -29,4 +29,5 @@ export class TableOpening {
   storeLogoImage?: string;
   confirmationCash?:boolean;
   cashPaymentConfirmed?:boolean;
+
 }
