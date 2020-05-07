@@ -151,9 +151,8 @@ export class TableOpeningLandingPage {
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.tableProvider.getCurrentTableOpeningByIdQuery(this.tableOpened.id).then(r => {
+    this.tableProvider.getCurrentTableOpeningByIdQuery(this.tableProvider.getCurrentTableOpening().id).then(r => {
       let to: any = r;
-      to.id = this.tableOpened.id
       this.tableOpened = to;
       this.checkIfPendingOrders(this.tableOpened).then(res => {
         if (this.countPreparing > 0) {
@@ -191,7 +190,7 @@ export class TableOpeningLandingPage {
   checkIfPendingOrders(tableOpening: TableOpening) {
     tableOpening.orders = [];
     return new Promise<any>((resolve, reject) => {
-      this.orderProvider.getOrdersForTable(tableOpening).then((to) => {
+      this.orderProvider.getOrdersForTable(this.tableProvider.getCurrentTableOpening()).then((to) => {
         tableOpening = to;
         if (tableOpening.orders && tableOpening.orders.length > 0) {
           for (let i = 0; i < tableOpening.orders.length; i++) {
@@ -304,7 +303,7 @@ export class TableOpeningLandingPage {
   initializeCountItems() {
     this.tableOpened.orders = [];
     this.countItems = 0;
-    this.orderProvider.getOrdersForTable(this.tableOpened).then(() => {
+    this.orderProvider.getOrdersForTable(this.tableProvider.getCurrentTableOpening()).then(() => {
       if (this.tableOpened.orders) {
         this.tableOpened.orders.forEach(order => {
           if (order.items && order.status != Enums.orderStatus.Cancelado) {

@@ -426,6 +426,9 @@ export class UserProvider {
     });
   }
 
-
-
+  removeCurrentFamilyFromUser() {
+    return this.afs.doc<User>('customers/' +this.authUser.uid).update({
+      currentFamilyOpened: "",
+    });
+  }
 }
