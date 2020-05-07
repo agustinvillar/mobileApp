@@ -379,7 +379,7 @@ export class StoreProvider {
       momentChecking = moment(dateToCheck + " " + intervalsArray[i].hour);
       if (momentChecking >= hourStart || timesLooped > 0) {
         if (intervalsArray[i + 1]) {
-          momentCheckingNextInSequence = moment(dateToCheck + " " + intervalsArray[i].hour).add(15, 'minutes');
+          momentCheckingNextInSequence = moment(dateToCheck + " " + intervalsArray[i].hour).add(INTERVAL_MINUTES, 'minutes');
           momentCheckingNextInInterval = moment(dateToCheck + " " + intervalsArray[i + 1].hour);
           if (momentCheckingNextInInterval < momentChecking) {
             momentCheckingNextInInterval.add(1, 'days');
