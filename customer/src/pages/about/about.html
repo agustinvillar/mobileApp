@@ -331,8 +331,8 @@
                   <div class="store-description">
                     <ion-row>
                       <ion-col>{{ item.description }}</ion-col>
-                      <ion-col class="item-price" [style.text-decoration]="item.promotions.length > 0 && item.promotions[0].activated ? 'line-through' : 'none'">${{ item.price }}</ion-col>
-                      <ion-col class="item-price" *ngIf="item.promotions.length > 0">${{ item.priceWithDiscount }}</ion-col>
+                      <ion-col class="item-price" [style.text-decoration]="(item.promotions.length > 0 && item.promotions[0].activated) || (category.promotion && category.promotion.length > 0 && category.promotion[0].activated) ? 'line-through' : 'none'">${{ item.price }}</ion-col>
+                      <ion-col class="item-price" *ngIf="(item.promotions.length > 0 && item.promotions[0].activated) || (category.promotion && category.promotion.length > 0 && category.promotion[0].activated)">${{ item.priceWithDiscount }}</ion-col>
                     </ion-row>  
                   </div>
                 </ion-label>
