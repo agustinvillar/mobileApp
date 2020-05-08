@@ -217,10 +217,11 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   }
 
   handleSubmit() {
+    this.mapValues();
     this.loadingProvider.present('Procesando...');
     let form = document.querySelector('#pay');
+    let showError = false;
     Mercadopago.setPublishableKey(MERCADOPAGO_PUBLICKEY);
-
     setTimeout(() => {
       Mercadopago.createToken(form, (status, response) => {
         if (status == 200) {
@@ -238,9 +239,14 @@ export class MercadoPagoAddCardPage extends AddCardPage {
             this.logProvider.addError(error)
             this.logProvider.logErrors(error);
             this.logProvider.sendErrorViaEmail(error);
-            this.finish();
-            this.swalProvider.showInfo('Ocurrió un error al guardar la tarjeta. Intente nuevamente.', 'error');
+            showError = true;
           });
+        } else {
+          showError = true;
+        }
+        if (showError) {
+          this.dispose();
+          this.swalProvider.showInfo('Ocurrió un error al guardar la tarjeta. Intente nuevamente.', 'error');
         }
       });
     }, 1000);
@@ -272,5 +278,17 @@ export class MercadoPagoAddCardPage extends AddCardPage {
 
   getCards(): Promise<Card[]> {
     return this.mercadoPagoProvider.getCards();
+  }
+
+  mapValues(){
+    const controls = this.creditCardForm.controls;
+    this.cardNumber = controls.cardNumber.value;
+    this.cardOwner = controls.cardOwner.value;
+    this.cardCCV = controls.cardCCV.value;
+    this.cardExpires = controls.cardExpires.value;
+    this.month = parseInt(this.cardExpires.substr(0, 2));
+    this.year = parseInt(this.cardExpires.substr(3, 5)) + 2000;
+    this.docType = controls.documentType.value.id;
+    this.docNumber = controls.docNumber.value;
   }
 }

@@ -1,5 +1,5 @@
+import { Card } from './../../models/card';
 import { PaymentProvider } from './../../providers/payment/payment';
-import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
 import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Component } from '@angular/core';
 import { NavController, AlertController, MenuController, Platform, ModalController, Events } from 'ionic-angular';
@@ -24,7 +24,7 @@ export class SettingPage {
   user: User;
   payMethod: Array<string>;
   settingsForm: FormGroup;
-  cards: any;
+  cards: Card[];
 
   currentPassword: string;
   newPassword: string;
@@ -34,9 +34,8 @@ export class SettingPage {
   constructor(
     public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController, public events: Events,
     public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
-    public mercadoPagoProvider: MercadoPagoProvider, public logProvider: LogProvider, private loadingProvider: LoadingProvider,
-    public generalProvider: GeneralProvider, public platform: Platform, private swalProvider: SwalProvider, 
-    public paymentProvider : PaymentProvider
+    public logProvider: LogProvider, private loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
+    public platform: Platform, private swalProvider: SwalProvider, public paymentProvider: PaymentProvider
   ) {
     events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu')
@@ -50,7 +49,7 @@ export class SettingPage {
     userProvider.getCurrent().subscribe(user => {
       this.user = user;      
 
-      this.mercadoPagoProvider.getCards().then(cards => {
+      this.paymentProvider.getCards().then(cards => {
         this.cards = cards;
         this.loadingProvider.dismiss();
       }).catch(e => {
@@ -200,7 +199,7 @@ export class SettingPage {
     btn.addEventListener("click", () => {
       Swal.close();
       this.loadingProvider.present('Borrando...');
-      this.mercadoPagoProvider.deleteCard(cardId).then(cards => {
+      this.paymentProvider.deleteCard(cardId).then(cards => {
         this.cards = cards;
         this.loadingProvider.dismiss();
       }).catch(e => {
@@ -230,6 +229,7 @@ export class SettingPage {
   addCard() {
     const addCardPage = this.paymentProvider.getAddCardPage();
     const modal = this.modalCtrl.create(addCardPage);
+    modal.onDidDismiss(cards => { this.cards = cards });
     return modal.present();
   }
 }

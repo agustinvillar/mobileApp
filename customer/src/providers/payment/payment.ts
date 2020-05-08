@@ -1,3 +1,7 @@
+import { IPaymentProvider } from './../interfaces/IPayentProvider';
+import { MercadoPagoProvider } from './../mercado-pago/mercado-pago';
+import { GeoPayProvider } from './../geo-pay/geo-pay';
+import { Card } from './../../models/card';
 import { PayMercadoPagoPage } from './../../pages/pay-mercado-pago/pay-mercado-pago';
 import { GeoPayAddCardPage } from './../../pages/geo-pay-add-card/geo-pay-add-card';
 import { Injectable } from '@angular/core';
@@ -26,9 +30,11 @@ export class PaymentProvider {
   private paymentCollection: AngularFirestoreCollection<Payment>;
   private currentUser: User;
   private user: User;
+  private gateway: IPaymentProvider;
 
   constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider,
-    private generalProvider: GeneralProvider) {
+    public generalProvider: GeneralProvider, public geopay: GeoPayProvider, private mercadopago: MercadoPagoProvider) {
+    this.gateway = this.mercadopago;
   }
 
   init(userId) {
@@ -252,5 +258,33 @@ export class PaymentProvider {
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       return this.http.put(url, body, options).toPromise();
     });
+  }
+
+  deleteCard(cardId: any, store?: Store): Promise<Card[]> {
+
+    if (!store && this.gateway)
+      return this.gateway.deleteCard(cardId);
+
+    if (!this.gateway || !store)
+      return Promise.reject('No hay provedor de pago o store');
+
+    if (store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
+      this.gateway = this.geopay;
+
+    return this.gateway.deleteCard(cardId);
+  }
+
+  getCards(store?: any): Promise<Card[]> {
+
+    if (!store && this.gateway)
+      return this.gateway.getCards();
+
+    if (!this.gateway || !store)
+      return Promise.reject('No hay provedor de pago o store');
+
+    if (store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
+      this.gateway = this.geopay;
+
+    return this.gateway.getCards();
   }
 }

@@ -1,5 +1,4 @@
 import { PaymentProvider } from './../../providers/payment/payment';
-import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
 import { NavController, NavParams, ModalController, Platform, Select } from 'ionic-angular';
@@ -65,7 +64,7 @@ export class CloseTableCheckoutPage {
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
-    public modalCtrl: ModalController, public mercadoPagoProvider: MercadoPagoProvider, public orderProvider: OrderProvider,
+    public modalCtrl: ModalController, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider
@@ -114,7 +113,7 @@ export class CloseTableCheckoutPage {
         });
       }
     }
-    this.mercadoPagoProvider.getCards().then(cards => { this.cards = cards; });
+    this.paymentProvider.getCards(this.store).then(cards => { this.cards = cards; });
   }
 
   orderTaken(order: Order) {

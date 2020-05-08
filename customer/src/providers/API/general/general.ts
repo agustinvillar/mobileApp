@@ -19,9 +19,9 @@ export class GeneralProvider {
   private serverTime: string;
 
   constructor(
-    private http: HttpClient,
+    public http: HttpClient,
     public events: Events,
-    private storage: Storage
+    public storage: Storage
   ) {
     this.getServerTime().then(time => {
       this.serverTime = time;

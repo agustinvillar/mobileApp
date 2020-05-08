@@ -8,6 +8,11 @@ export abstract class AddCardPage {
 
     abstract getCards(): Promise<Card[]>;
 
+    dispose() {
+        this.loading.dismiss();
+        this.viewCtrl.dismiss();
+    }
+
     finish() {
         this.getCards().then(cards => {
             this.loading.dismiss();

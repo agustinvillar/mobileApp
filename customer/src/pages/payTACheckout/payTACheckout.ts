@@ -1,4 +1,3 @@
-import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
 import { NavController, NavParams, ModalController, Platform, Select } from 'ionic-angular';
@@ -64,8 +63,7 @@ export class PayTACheckoutPage {
     public modalCtrl: ModalController, public orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
     public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
-    private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform,
-    private mercadoPagoProvider: MercadoPagoProvider) {
+    private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform) {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -80,12 +78,12 @@ export class PayTACheckoutPage {
     } 
     this.payMethod = Enums.PaymentType.TARJETA;
 
-    this.mercadoPagoProvider.getCards().then(cards => {
+    this.paymentProvider.getCards(this.store).then(cards => {
       this.cards = cards;
-      if (this.cards && this.cards.length == 0) {
+      if (this.cards && this.cards.length == 0)
         this.swalProvider.showInfo('Para continuar con el pago debe agregar tarjetas', 'warning');
-      }
-    });
+    })
+
     if (this.isBooking) {
       this.bookingProvider.getBooking(this.bookingRef).then(booking => {
         this.orderHour = booking.bookingHour;
@@ -334,9 +332,7 @@ export class PayTACheckoutPage {
     const addCardPage = this.paymentProvider.getAddCardPage(this.store);
     const modal = this.modalCtrl.create(addCardPage);
     modal.present();
-    modal.onDidDismiss(() => {
-      this.mercadoPagoProvider.getCards().then(cards => this.cards = cards);
-    });
+    modal.onDidDismiss(cards => { this.cards = cards; });
   }
 
   checkTime() {

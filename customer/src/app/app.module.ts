@@ -344,7 +344,6 @@ export const firebaseConfig = {
     LoadingProvider,
     CartProvider,
     NotificationProvider,
-    PaymentProvider,
     ChatProvider,
     NotificationUserProvider,
     CommonCodeProvider,
@@ -362,7 +361,8 @@ export const firebaseConfig = {
     FcmProvider,
     SwalProvider,
     GeoPayProvider,
-    MercadoPagoProvider
+    MercadoPagoProvider,
+    PaymentProvider,
     /* import services */
   ]
 })
