@@ -42,3 +42,7 @@ export enum tipType {
     PERCENT = 'PERCENT', 
     VALUE = 'VALUE' 
 }
+
+export enum Action {
+    PAY_TAKEAWAY, PAY_TABLEOPENING, ADD_CARD
+  }
