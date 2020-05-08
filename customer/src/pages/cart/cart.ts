@@ -63,7 +63,7 @@ export class CartPage {
       this.user = user;
       if (!this.isTakeAway) {
         this.currentTableFamily = tableProvider.getCurrentTableOpeningFamily();
-        this.currentTableOpening = tableProvider.getTableOpeningFromFamily(this.currentTableFamily, this.user.id);
+        this.currentTableOpening = tableProvider.getCurrentTableOpening();
         this.checkActiveItems();
         this.initExtras();
         this.showCurrentTotal = this.cart.total;

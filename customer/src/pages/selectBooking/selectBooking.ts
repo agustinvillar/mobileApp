@@ -220,7 +220,7 @@ export class SelectBookingPage {
         tableOpening.openedAt = createdAt;
         tableOpening.orders = [];
         tableOpening.totalToPay = 0;
-            this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, null, null).then(suc => {
+            this.tableProvider.registerTableOpeningAndFamily(tableOpening, null).then(suc => {
             }, () => {
               this.swalProvider.showInfo('No se ha podido abrir la mesa', 'error');
             })

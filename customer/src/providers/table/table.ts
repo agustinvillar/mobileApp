@@ -163,7 +163,7 @@ export class TableProvider {
     this.InitializeSubscriptionToTableOpeningFamily(this.currentTableFamily.id);
   }
 
-  registerTableOpeningAndFamily(tableOpening, store, tableOpeningFamily, bookId?, bookingObservations?) {
+  registerTableOpeningAndFamily(tableOpening, tableOpeningFamily, bookId?, bookingObservations?) {
     //If Family exists update it, if not create it
     if (tableOpeningFamily) {
       this.generalProvider.getServerTime().then(time => {
@@ -174,7 +174,7 @@ export class TableProvider {
         });
       });
     } else {
-      return this.transactionRegisterTableOpeningFamily(store, tableOpening, bookId ? bookId : null, bookingObservations ? bookingObservations : null).then(res => {
+      return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, bookingObservations ? bookingObservations : null).then(res => {
         this.initializeAndAddNotification();
       });
     }
@@ -286,18 +286,19 @@ export class TableProvider {
               this.currentTableFamily.tableOpenings.push(this.currentTableOpening);
               this.currentTableFamily.updatedAt = incre;
               let data = JSON.parse(JSON.stringify(this.currentTableFamily));
-              return t.update(documentReference.ref, data);
-            }).then(t => {
               const storeReference = this.afs.doc<Store>('stores/' + this.currentTableFamily.storeId);
               return t.get(storeReference.ref).then(doc => {
                 let storeT = doc.data();
                 storeT.tables[this.currentTableFamily.tableNumberId - 1].isBusy = false;
                 storeT.tables[this.currentTableFamily.tableNumberId - 1].hasMovement = false;
                 storeT.tables[this.currentTableFamily.tableNumberId - 1].hasWaiter = false;
-                return t.update(documentReference.ref, {
+                return t.update(storeReference.ref, {
                   tables: storeT.tables
                 });
               })
+              .then(t => {
+                return t.update(documentReference.ref, data);
+              });
             });
         }).then(() => {
           this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
@@ -399,16 +400,15 @@ export class TableProvider {
   // adds tableFamily reference to the user
   // ocuppies table in the store
   // sets the booking to assisted if necessary
-  transactionRegisterTableOpeningFamily(store: Store, tableOpening: TableOpening,
+  transactionRegisterTableOpeningFamily(tableOpening: TableOpening,
     bookId?, bookingObservations?) {
 
     tableOpening.totalToPay = 0;
     let data;
-    this.storeProvider.currentStore = store;
     //EVALUATE IF THE TABLE FAMILY ALREADY EXISTS AND THE PERSON IS JOINING OR IF IT HAS TO BE CREATED
     let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
     let userRef = this.afs.doc<User>('customers/' + tableOpening.userId);
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
+    const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
@@ -427,7 +427,7 @@ export class TableProvider {
           tableOpenings.push(tableOpening);
           data = JSON.parse(JSON.stringify(tableOpenings));
           let tableOpeningFamily = new TableOpeningFamily();
-          tableOpeningFamily.storeId = store.id;
+          tableOpeningFamily.storeId = tableOpening.storeId;
           if (bookId) {
             tableOpeningFamily.bookingId = bookId;
           }

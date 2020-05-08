@@ -221,7 +221,7 @@ export class AdministratebookPage {
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
     this.booking.stayConfirmed = true;
-        this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, this.currentTable, this.booking.id).then(suc => {
+        this.tableProvider.registerTableOpeningAndFamily(tableOpening, null, this.booking.id).then(suc => {
           this.hideLoader();
         }, err => {
           this.hideLoader();
