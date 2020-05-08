@@ -65,17 +65,9 @@ export class OrdersPage {
           this.shownDescriptions.push(order.orderNumber);
         });
       });
-      this.filteredOrders.sort(function(a, b) {
-        if (a.status != Enums.orderStatus.Cancelado && b.status == Enums.orderStatus.Cancelado) { return -1 }
-        return 0;
-      })
     } else {
       this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
-        this.orders = orders.sort(function(a, b) {
-          if (a.orderDate > b.orderDate) { return -1 }
-          if (a.orderDate < b.orderDate) { return 1 }
-          return 0;
-        });
+        this.orders = orders;
         this.filterOrders();
       });
     }
@@ -111,10 +103,11 @@ export class OrdersPage {
       else
         return order.orderType != this.orderTypes.TakeAway;
     });
-    this.filteredOrders.sort(function(a, b) {
-      if (a.status != Enums.orderStatus.Cancelado && b.status == Enums.orderStatus.Cancelado) { return -1 }
+    this.filteredOrders = this.filteredOrders.sort(function(a, b) {
+      if (a.orderDate > b.orderDate) { return -1 }
+      if (a.orderDate < b.orderDate) { return 1 }
       return 0;
-    })
+    });
   }
 
   confirmCancelOrder(order: Order) {
