@@ -57,7 +57,7 @@ export class TableProvider {
     if (this.subscriptionCurrentTableFamily) {
       this.subscriptionCurrentTableFamily.unsubscribe();
       this.subscriptionCurrentTableFamily = null;
-      this.tableOpeningFamilySubject = new BehaviorSubject({});
+      this.tableOpeningFamilyFirstTimeHeard = true;
     }
   }
 
