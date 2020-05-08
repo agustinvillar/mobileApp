@@ -24,7 +24,7 @@ import { ErrorLog } from '../../models/ErrorLog';
 import moment from 'moment';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SwalProvider } from '../../providers/swal/swal';
-import { SendCodePhonePage } from '../verificate-number-phone/verificate-number-phone';
+import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -257,14 +257,27 @@ export class PayTACheckoutPage {
     });
   }
 
-  buy() {
-
+  verifyuser() {
     let userv = this.userProvider.getCurrentUser();
-    if(userv.phoneVerified != true)
-    {
-      let modal = this.modalCtrl.create(SendCodePhonePage,null,{enableBackdropDismiss:false,showBackdrop:true});
+    if (userv.phoneVerified != true) {
+      let modal = this.modalCtrl.create(SendCodePhonePage, null, { enableBackdropDismiss: false, showBackdrop: true });
+      
+      modal.onDidDismiss(() => {
+        debugger;
+        this.swalProvider.showInfo('¡Codigo verificado con exito!',
+        'success',
+        2000,
+        false,
+        'swal-auto-width');
+        this.buy()
+      });
       modal.present();
     }
+    else
+      this.buy()
+  } 
+
+  buy() {
 
     this.loadingProvider.present();
     if (this.cards && this.cards.length == 0) {

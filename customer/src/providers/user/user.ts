@@ -55,7 +55,7 @@ export class UserProvider {
     this.logoutDotNet();
   }
 
-  verificateNumber(phoneNumber: string, code: string) {
+  verifyNumber(phoneNumber: string, code: string) {
     return this.generalProvider.getJsonWebToken().then(token => {
       let userifo = this.currentUser;
 

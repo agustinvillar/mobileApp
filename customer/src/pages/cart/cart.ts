@@ -23,7 +23,7 @@ import { ExtrasModalPage } from '../extrasModal/extrasModal';
 import { SwalProvider } from '../../providers/swal/swal';
 import * as Enums from '../../providers/enums';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { SendCodePhonePage } from '../verificate-number-phone/verificate-number-phone';
+import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 
 @Component({
   selector: 'page-cart',

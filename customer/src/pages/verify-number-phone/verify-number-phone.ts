@@ -6,10 +6,11 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { BuiltinType } from '@angular/compiler/src/output/output_ast';
 import { UserProvider } from '../../providers/user/user';
+import { delay } from 'rxjs/operator/delay';
 
 @Component({
-  selector: 'page-verificate-number-phone',
-  templateUrl: 'verificate-number-phone.html',
+  selector: 'page-verify-number-phone',
+  templateUrl: 'verify-number-phone.html',
 })
 export class SendCodePhonePage {
 
@@ -70,23 +71,9 @@ export class SendCodePhonePage {
     }
   }
 
-  verificateNumber() {
-    this.loader.present("Cargando...");
-    this.userProv.verificateNumber(this.phoneNumber, this.code).then(() => {
-      this.Authorized = true;
-      Swal({
-        title: "Usuario verificado!",
-        html: 'Codigo verificado correctamente, gracias.' +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'OK' + '</button>',
-        showCancelButton: false,
-        showConfirmButton: false,
-        allowOutsideClick: true,
-      });
-      let btn = document.getElementById("btnGiveOptionsOk");
-      btn.addEventListener("click", (e: Event) => {
-        Swal.close();
-        this.viewCtrl.dismiss();
-      });
+  verifyNumber() {
+    this.userProv.verifyNumber(this.phoneNumber, this.code).then(() => {
+      this.viewCtrl.dismiss();
       (err) => {
         this.Authorized = false;
         Swal({
@@ -102,11 +89,7 @@ export class SendCodePhonePage {
           Swal.close();
         });
       }
-
-      this.loader.dismiss();
-    }).catch(error => {
-      this.loader.dismiss();
-    });
+    }).catch(error => {});
   }
 
   goback() {
