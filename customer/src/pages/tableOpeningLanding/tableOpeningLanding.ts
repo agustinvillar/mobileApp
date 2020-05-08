@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, Events, MenuController, Platform } from 'ionic-angular';
-import { HomePage } from "../home/home";
 import { CartPage } from "../cart/cart";
 import { CategoriesPage } from "../categories/categories";
 import { CloseTableCheckoutPage } from "../closeTableCheckout/closeTableCheckout";
@@ -25,6 +24,8 @@ import { OrdersPage } from '../orders/orders';
 import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { HomeSelectorPage } from '../homeSelector/homeSelector';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -48,6 +49,9 @@ export class TableOpeningLandingPage {
   countTotalOrders: number;
   currentFamilyPeopleCount: number;
   countItems: number = 0;
+  storeSubscription: Subscription;
+  tableSubscription: Subscription;
+  orderSubscription: Subscription;
 
   constructor(
     public nav: NavController, public navParasm: NavParams, public platform: Platform, public menuCtrl: MenuController,
@@ -58,48 +62,52 @@ export class TableOpeningLandingPage {
   ) {
     this.menuCtrl.enable(false);
     this.user = userProvider.getCurrentUser();
-    this.tableOpeningFamily = this.navParasm.get('tableOpeningFamily');
-    this.tableOpened = this.tableProvider.getTableOpeningFromFamily(this.tableOpeningFamily,this.user.id);
     this.host = false;
-    userProvider.update(this.user);
     this.loadingProvider.present('Cargando mesa...');
 
-    this.tableOpeningFamily = tableProvider.getCurrentTableOpeningFamily();
     this.hideLoader();
-    if (this.tableOpeningFamily && this.tableOpeningFamily != null) {
-      this.evaluateTableFamilyAndSubscribeOrders();
-    } else {
-      this.nav.push(HomePage);
-    }
-    let subs = this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe(st => {
-      subs.unsubscribe();
-      this.store = st;
-    })
-    if (this.tableOpened.confirmationCash) {
-      this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
-    }
+    this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
+      this.store = res;
+    });
+
+    this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+      this.tableOpeningFamily = res;
+      this.tableOpened = this.tableProvider.getCurrentTableOpening();
+      this.tableOpened.orders = this.orderProvider.getOrdersForTable();
+      if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
+        if (this.tableOpened.confirmationCash) {
+          this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
+        }
+        this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
+        if (this.host && this.tableOpeningFamily.newUser) {
+          this.swalProvider.showInfo('¡Nuevo invitado en tu mesa!', 'info');
+          this.tableProvider.updateTableOpeningFamilyNoNewUser();
+        }
+      } else {
+        this.nav.push(HomeSelectorPage);
+      }
+    });
+    this.orderSubscription = this.orderProvider.tableOrdersSubject.subscribe(res => {
+      this.tableOpened.orders = res;
+      if (this.tableOpened && this.tableOpened.orders) {
+        this.initializeCountItems();
+      }
+    });
   }
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
 
     })
-    this.initializeCountItems();
     this.menuCtrl.enable(false);
   }
 
-  evaluateTableFamilyAndSubscribeOrders() {
-    this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
-      if (!tf.closed) {
-        this.tableOpeningFamily = tf;
-        this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
-        this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
-        if (this.host && this.tableOpeningFamily.newUser) {
-          this.tableOpeningFamily.newUser = false;
-          this.tableProvider.updateTableOpeningFamilyNoNewUser();
-          this.swalProvider.showInfo('¡Nuevo invitado en tu mesa!', 'info');
-        }
-      }
-    });
+  ionViewWillLeve() {
+    this.storeSubscription.unsubscribe();
+    this.storeSubscription = null;
+    this.tableSubscription.unsubscribe();
+    this.tableSubscription = null;
+    this.orderSubscription.unsubscribe();
+    this.orderSubscription = null;
   }
 
   hideLoader() {
@@ -118,13 +126,12 @@ export class TableOpeningLandingPage {
   }
 
   mozo() {
-    this.tableProvider.askForWaiter(this.tableOpeningFamily);
+    this.tableProvider.askForWaiter();
     this.storeProvider.updateTableNotification(this.store, this.tableOpeningFamily.tableNumberId);
     this.swalProvider.showInfo('¡Enviarémos un mozo a tu mesa!', 'info');
   }
 
-  editOrder(store) {
-
+  editOrder() {
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
@@ -149,64 +156,49 @@ export class TableOpeningLandingPage {
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.tableProvider.getCurrentTableOpeningByIdQuery(this.tableProvider.getCurrentTableOpening().id).then(r => {
-      let to: any = r;
-      this.tableOpened = to;
-      this.checkIfPendingOrders(this.tableOpened).then(res => {
-        if (this.countPreparing > 0) {
-          this.swalProvider.showConfirm(
-            'cerrar mesa',
-            'btncheckCartOk',
-            'volver',
-            'btncheckCartCancel',
-            '¡Algunos de sus pedidos están siendo preparados aún!',
-            'Si continuas los pedidos se cancelarán y seran facturados.',
-            'warning'
-          );
-          let btn = document.getElementById("btncheckCartOk");
-          btn.addEventListener("click", () => {
-            Swal.close();
-            if (this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
-              this.presentCloseTableQuestionSwal();
-            } else {
-              this.presentNoConsumptionSwal();
-            }
-          });
-          let btn2 = document.getElementById("btncheckCartCancel");
-          btn2.addEventListener("click", () => setTimeout(function(){ Swal.close(); }, 300));
+    this.checkIfPendingOrders(this.tableOpened);
+    if (this.countPreparing > 0) {
+      this.swalProvider.showConfirm(
+        'cerrar mesa',
+        'btncheckCartOk',
+        'volver',
+        'btncheckCartCancel',
+        '¡Algunos de sus pedidos están siendo preparados aún!',
+        'Si continuas los pedidos se cancelarán y seran facturados.',
+        'warning'
+      );
+      let btn = document.getElementById("btncheckCartOk");
+      btn.addEventListener("click", () => {
+        Swal.close();
+        if (this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
+          this.presentCloseTableQuestionSwal();
         } else {
-          if (this.countTotalOrders && this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
-            this.presentCloseTableQuestionSwal();
-          } else {
-            this.presentNoConsumptionSwal();
-          }
+          this.presentNoConsumptionSwal();
         }
-      })
-    })
+      });
+      let btn2 = document.getElementById("btncheckCartCancel");
+      btn2.addEventListener("click", () => setTimeout(function() { Swal.close(); }, 300));
+    } else {
+      if (this.countTotalOrders && this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
+        this.presentCloseTableQuestionSwal();
+      } else {
+        this.presentNoConsumptionSwal();
+      }
+    }
   }
 
   checkIfPendingOrders(tableOpening: TableOpening) {
     tableOpening.orders = [];
-    return new Promise<any>((resolve, reject) => {
-      this.orderProvider.getOrdersForTable(this.tableOpeningFamily.id,this.user.id).then((to) => {
-        tableOpening = to;
-        if (tableOpening.orders && tableOpening.orders.length > 0) {
-          for (let i = 0; i < tableOpening.orders.length; i++) {
-            if (tableOpening.orders[i].status != Enums.orderStatus.Cancelado) {
-              if (tableOpening.orders[i].status == Enums.orderStatus.Preparando) {
-                this.countPreparing++;
-              }
-              this.countTotalOrders++;
-            }
-            if (i == tableOpening.orders.length - 1) {
-              resolve();
-            }
+    if (tableOpening.orders && tableOpening.orders.length > 0) {
+      for (let i = 0; i < tableOpening.orders.length; i++) {
+        if (tableOpening.orders[i].status != Enums.orderStatus.Cancelado) {
+          if (tableOpening.orders[i].status == Enums.orderStatus.Preparando) {
+            this.countPreparing++;
           }
-        } else {
-          resolve();
+          this.countTotalOrders++;
         }
-      });
-    });
+      }
+    }
   }
 
   presentCloseTableQuestionSwal() {
@@ -222,11 +214,11 @@ export class TableOpeningLandingPage {
 
     let btn = document.getElementById("closeTableBtn");
     btn.addEventListener("click", () => {
-      setTimeout(function(){ Swal.close(); }, 300);
+      setTimeout(function() { Swal.close(); }, 300);
       this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
     });
     let btn2 = document.getElementById("closeTableCancelBtn");
-    btn2.addEventListener("click", () => setTimeout(function(){ Swal.close(); }, 300));
+    btn2.addEventListener("click", () => setTimeout(function() { Swal.close(); }, 300));
   }
 
   presentNoConsumptionSwal() {
@@ -264,7 +256,7 @@ export class TableOpeningLandingPage {
         this.cartProvider.clearCart();
       })
       .then(() => {
-        this.tableProvider.closeTableOpening(this.tableOpened, this.store);
+        this.tableProvider.transactionCloseTableOpening();
       })
       .then(() => {
         this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false });
@@ -289,19 +281,15 @@ export class TableOpeningLandingPage {
   }
 
   initializeCountItems() {
-    //DO CHANGES HERE
-    // this.tableOpened.orders = [];
-    // this.countItems = 0;
-    // this.orderProvider.getOrdersForTable(this.tableProvider.getCurrentTableOpening()).then(() => {
-    //   if (this.tableOpened.orders) {
-    //     this.tableOpened.orders.forEach(order => {
-    //       if (order.items && order.status != Enums.orderStatus.Cancelado) {
-    //         order.items.forEach(item => {
-    //           this.countItems += item.quantity;
-    //         });
-    //       }
-    //     });
-    //   }
-    // });
+    this.countItems = 0;
+    if (this.tableOpened.orders) {
+      this.tableOpened.orders.forEach(order => {
+        if (order.items && order.status != Enums.orderStatus.Cancelado) {
+          order.items.forEach(item => {
+            this.countItems += item.quantity;
+          });
+        }
+      });
+    }
   }
 }

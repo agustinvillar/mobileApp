@@ -120,15 +120,16 @@ export class OrdersPage {
   }
 
   cancelOrder(order: Order) {
-    //DO CHANGES HERE
+    //Do changes here HACER REFUND BY PAYMENTID
     // this.paymentProvider.refundByOrder(order.tableOpeningId).then(() => {
-    //   this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
-    //    this.hideLoader();
-    //   });
+   
     // }).catch(() => {
     //  this.hideLoader();
     //   this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'warning', undefined, true);
     // });
+    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
+      this.hideLoader();
+     });
   }
 
   hideLoader() {

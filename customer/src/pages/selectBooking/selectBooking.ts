@@ -211,23 +211,19 @@ export class SelectBookingPage {
         tableOpening.userId = book.userId;
         tableOpening.userName = this.user.name;
         tableOpening.storeId = store.id;
-        tableOpening.bookingId = book.id;
+        // tableOpening.bookingId = book.id;
         tableOpening.tableNumber = book.tableNumber;
-        tableOpening.tableCapacity = book.tableCapacity;
-        tableOpening.guestQuantity = book.guestQuantity;
-        tableOpening.bookingObservations = book.customberObservations;
+        // tableOpening.tableCapacity = book.tableCapacity;
+        // tableOpening.guestQuantity = book.guestQuantity;
+        // tableOpening.bookingObservations = book.customberObservations;
         tableOpening.closed = false;
         tableOpening.openedAt = createdAt;
         tableOpening.orders = [];
         tableOpening.totalToPay = 0;
-        this.generalProvider.getServerTime().then(time => {
-          this.generalProvider.getServerIncremental().then(incremental => {
-            this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental, null, null).then(suc => {
+            this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, null, null).then(suc => {
             }, () => {
               this.swalProvider.showInfo('No se ha podido abrir la mesa', 'error');
             })
-          });
-        });
       });
     });
   }

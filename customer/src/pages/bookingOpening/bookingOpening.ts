@@ -75,7 +75,6 @@ export class BookingOpeningPage {
       tableOpening.closed = false;
       tableOpening.openedAt = createdAt;
       tableOpening.orders = [];
-      this.tableProvider.setTableinUse(this.store, this.tableNumber);
       this.nav.push(TableOpeningLandingPage, {store: this.store, tableOpening: tableOpening});
     });
   }

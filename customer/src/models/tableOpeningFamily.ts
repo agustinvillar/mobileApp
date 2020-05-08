@@ -6,7 +6,8 @@ export class TableOpeningFamily {
   storeId?: string;
   closed?:boolean;
   hostUserId?:string;
-  createdAt?:number;
+  bookingId?: string;
+  bookingObservations?:string
   updatedAt?:number;
   openedAt?: string;
   openedAtNumber?:number;
@@ -24,5 +25,6 @@ export class TableOpeningFamily {
   tableOpenings?:Array<TableOpening>;
   activityLog?:Array<ActivityLog>;
   confirmationReceipt?:boolean;
+  culteryPricePerHead?:number;
   receiptNumber?:string;
 }

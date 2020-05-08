@@ -44,6 +44,7 @@ import { SwalProvider } from '../providers/swal/swal';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
 import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
+import { OrderProvider } from '../providers/order/order';
 
 // end import pages
 
@@ -70,13 +71,11 @@ export class MyApp {
   prevOrder: any;
   isLoggedIn: boolean;
   serverStatus: boolean;
-  tableOpeningFamily: TableOpeningFamily;
   lastExecutedNotification: number;
   userSubscription: Subscription;
   currentTableSubscription: Subscription;
   checkMorose: boolean = false;
   pageBeforeConnectionLost: any;
-  openedTableSubscription: Subscription;
 
   public pages = [
     {
@@ -141,7 +140,7 @@ export class MyApp {
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, private geolocation: Geolocation, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
-    public loadingProvider: LoadingProvider, private app: App
+    public loadingProvider: LoadingProvider, private app: App, private orderProvider:OrderProvider
   ) {
     platform.ready().then(() => {
       Keyboard.disableScroll(true);
@@ -305,103 +304,66 @@ export class MyApp {
 
 
   checkLocationPermission() {
-      if (this.platform.is('android') || this.platform.is('ios')) {
-        this.activateLocationCheck();
-        this.platform.resume.subscribe(() => {
-          Diagnostic.getLocationAuthorizationStatus().then(status =>{
-            this.requestAuthorization(status)
-          })
-        });
-      }
+    if (this.platform.is('android') || this.platform.is('ios')) {
+      this.activateLocationCheck();
+      this.platform.resume.subscribe(() => {
+        Diagnostic.getLocationAuthorizationStatus().then(status => {
+          this.requestAuthorization(status)
+        })
+      });
+    }
   }
 
   activateLocationCheck() {
-    Diagnostic.isLocationAuthorized().then((auth)=>{
-      if(!auth){
-        Diagnostic.requestLocationAuthorization().then((status)=>{
-          if(status == DENIED || status == DENIED_ONCE || status == DENIED_ALWAYS){
-              this.requestAuthorization(status);
+    Diagnostic.isLocationAuthorized().then((auth) => {
+      if (!auth) {
+        Diagnostic.requestLocationAuthorization().then((status) => {
+          if (status == DENIED || status == DENIED_ONCE || status == DENIED_ALWAYS) {
+            this.requestAuthorization(status);
           }
         });
       }
     });
-}
-
-requestAuthorization(status){
-  if (this.user) {
-    if(status == DENIED || status == DENIED_ALWAYS || status == DENIED_ONCE){
-      if (this.platform.is('android')) {
-        this.activateLocationSwalAndroid();
-      } else if (this.platform.is('ios')) {
-        this.activateLocationSwalIos();
-      }
-    }
-  } else {
-    this.nav.setRoot(LoginPage);
   }
-}
+
+  requestAuthorization(status) {
+    if (this.user) {
+      if (status == DENIED || status == DENIED_ALWAYS || status == DENIED_ONCE) {
+        if (this.platform.is('android')) {
+          this.activateLocationSwalAndroid();
+        } else if (this.platform.is('ios')) {
+          this.activateLocationSwalIos();
+        }
+      }
+    } else {
+      this.nav.setRoot(LoginPage);
+    }
+  }
 
   checkTableOpeningFamily() {
-    if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
-      this.tableProvider.getTableFamilyFromIdQuery(this.user.currentFamilyOpened).then(tf => {
-        if (tf) {
-          this.tableProvider.setCurrentTableOpeningFamily(tf);
-          this.tableProvider.setId(this.user.currentFamilyOpened);
-          this.setTableFamilyAndRedirect(tf);
-        } else {
-          this.loadingProvider.dismiss();
-          this.nav.setRoot(HomeSelectorPage);
-        }
-      });
-    } else {
-      this.loadingProvider.dismiss();
-      this.nav.setRoot(HomeSelectorPage);
-    }
-    this.events.unsubscribe('FoundTableFamily');
-    this.events.subscribe('FoundTableFamily', (tableFamily) => {
-      this.user.currentFamilyOpened = tableFamily.id;
-      this.userProvider.updateTableOpened(this.user);
-      this.setTableFamilyAndRedirect(tableFamily);
-    });
-  }
-
-  setTableFamilyAndRedirect(tableFamily) {
-    if (tableFamily && tableFamily != null) {
-      this.tableProvider.getThisUsersTableOpeningInFamily().then(res => {
-        if (res) {
-          this.tableProvider.setCurrentTableOpening(res);
-          this.tableOpeningFamily = tableFamily;
-          let openedTable = res;
-          if (this.openedTableSubscription) {
-            this.openedTableSubscription.unsubscribe();
-            this.openedTableSubscription = null;
-          }
-          this.openedTableSubscription = this.tableProvider.getCurrentTableOpeningById(openedTable.id).subscribe(res => {
-            openedTable = res;
-            if (openedTable != undefined && openedTable != null) {
-              if (tableFamily.closed || openedTable.closed) {
-                this.storeProvider.getStoreById(this.tableOpeningFamily.storeId).then(st => {
-                  let store = st;
-                  if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
-                    this.loadingProvider.dismiss();
-                    this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
-                  }
-                });
-              } else {
-                this.loadingProvider.dismiss();
-                this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
-              }
-            } else {
+    this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+      if (res) {
+        let tableFamily = res;
+        let openedTable = this.tableProvider.getTableOpeningFromFamily();
+        this.orderProvider.initializeSubscriptionToTableOrders(tableFamily.id);
+        if (tableFamily.closed || openedTable.closed) {
+          this.storeProvider.getStoreById(tableFamily.storeId).then(st => {
+            let store = st;
+            if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
               this.loadingProvider.dismiss();
-              this.nav.setRoot(HomeSelectorPage);
+              this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
             }
           });
-        } else {
-          this.loadingProvider.dismiss();
-          this.nav.setRoot(HomeSelectorPage);
+        }else if(this.tableProvider.getFirstTimeHeard()){
+          this.nav.setRoot(TableOpeningLandingPage);
         }
-      });
-
+        this.tableProvider.setFirsTimeHeard(false);
+      } else {
+        this.nav.setRoot(HomeSelectorPage);
+      }
+    });
+    if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
+      this.tableProvider.InitializeSubscriptionToTableOpeningFamily(this.user.currentFamilyOpened);
     } else {
       this.loadingProvider.dismiss();
       this.nav.setRoot(HomeSelectorPage);
@@ -557,7 +519,6 @@ requestAuthorization(status){
   logout() {
     return this.userProvider.logout().then(() => {
       this.loadingProvider.dismiss();
-      this.events.unsubscribe('FoundTableFamily');
       this.user = null;
       this.firstLoad = true;
       this.firstLoadCheck = true;

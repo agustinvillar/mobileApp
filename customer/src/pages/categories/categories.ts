@@ -164,7 +164,7 @@ export class CategoriesPage {
   }
 
   mozo() {
-    this.tableProvider.askForWaiter(this.tableOpeningFamily);
+    this.tableProvider.askForWaiter();
     this.swalProvider.showInfo("Enviarémos un mozo a su mesa!", 'info');
   }
 

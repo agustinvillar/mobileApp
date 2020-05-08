@@ -25,7 +25,7 @@ export class ShareTablePage {
 
       this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
       if(this.tableOpeningFamily){
-        let id = this.tableProvider.getCurrentFamilyOpenedId();
+        let id = this.tableProvider.getCurrentTableOpeningFamily().id;
         this.settingsProvider.getShareNums().take(1).subscribe(nums => {
           let array:any = nums;
           this.qrCode =  "https://www.menoo.com.uy/download.html?" + btoa(id +"_"+ this.tableOpeningFamily.tableNumberId+"_"+true);

@@ -242,25 +242,21 @@ export class TableOpeningPage {
     tableOpening.userId = this.userId;
     tableOpening.userName = this.user.name;
     tableOpening.storeId = store.id;
-    tableOpening.bookingId = '';
+    // tableOpening.bookingId = '';
     tableOpening.tableNumber = this.currentTable.numberId;
-    tableOpening.tableCapacity = this.currentTable.capacity;
-    tableOpening.guestQuantity = this.currentTable.capacity;
-    tableOpening.bookingObservations = this.customerObservations;
+    // tableOpening.tableCapacity = this.currentTable.capacity;
+    // tableOpening.guestQuantity = this.currentTable.capacity;
+    // tableOpening.bookingObservations = this.customerObservations;
     tableOpening.closed = false;
     tableOpening.openedAt = createdAt;
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
-    this.generalProvider.getServerTime().then(time => {
-      this.generalProvider.getServerIncremental().then(incremental => {
-        this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental, null, null).then(suc => {
+        this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, null, null).then(suc => {
           this.hideLoader();
         }, err => {
           this.hideLoader();
           this.swalProvider.showInfo(err, 'error');
         })
-      });
-    });
   }
 
   checkAvailableTableSize() {

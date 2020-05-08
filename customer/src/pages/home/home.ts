@@ -309,28 +309,19 @@ export class HomePage {
           let tableOpening = new TableOpening();
           tableOpening.userId = this.tableProvider.getUserId();
           tableOpening.storeId = store.id;
-          tableOpening.bookingId = '';
           tableOpening.tableNumber = table.numberId;
-          tableOpening.tableCapacity = table.capacity;
-          if (this.tableOpeningFamily != null) {
-            tableOpening.tableNumber = this.tableOpeningFamily.tableNumberId;
-            tableOpening.tableCapacity = this.tableOpeningFamily.tableCapacity;
-          }
           tableOpening.userName = this.user.name;
           tableOpening.closed = false;
           tableOpening.openedAt = createdAt;
           tableOpening.orders = [];
           tableOpening.totalToPay = 0;
-          this.generalProvider.getServerTime().then(time => {
-            this.generalProvider.getServerIncremental().then(incremental => {
-              this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental, table, this.tableOpeningFamily).then(suc => {
+
+              this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, this.tableOpeningFamily).then(suc => {
                 this.hideLoader();
               }, () => {
                 this.hideLoader();
                 this.swalProvider.showInfo('no se ha podido abrir la mesa', 'error');
               })
-            });
-          });
         } else if (store.distanceFromUser >= NOT_SHOW_STORE_BEYOND) {
           this.hideLoader();
           this.swalProvider.showInfo('para abrir una mesa debe encontrarse dentro del restaurante.', 'error');
@@ -1054,10 +1045,6 @@ export class HomePage {
     this.events.subscribe('foundTableToOpenQR', (table) => {
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
-        if (this.tableOpeningFamily) {
-          this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
-          this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
-        }
         if (table.isBusy && this.tableOpeningFamily == null) {
           this.hideLoader();
           this.swalProvider.showInfo(

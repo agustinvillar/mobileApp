@@ -210,19 +210,18 @@ export class AdministratebookPage {
     tableOpening.userId = this.userId;
     tableOpening.userName = this.user.name;
     tableOpening.storeId = store.id;
-    tableOpening.bookingId = '';
-    tableOpening.tableNumber = this.currentTable.numberId;
-    tableOpening.tableCapacity = this.currentTable.capacity;
-    tableOpening.guestQuantity = this.currentTable.capacity;
-    tableOpening.bookingObservations = this.customberObservations;
+    //DO CHANGES HERE
+    // tableOpening.bookingId = '';
+    // tableOpening.tableNumber = this.currentTable.numberId;
+    // tableOpening.tableCapacity = this.currentTable.capacity;
+    // tableOpening.guestQuantity = this.currentTable.capacity;
+    // tableOpening.bookingObservations = this.customberObservations;
     tableOpening.closed = false;
     tableOpening.openedAt = createdAt;
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
     this.booking.stayConfirmed = true;
-    this.generalProvider.getServerTime().then(time => {
-      this.generalProvider.getServerIncremental().then(incremental => {
-        this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental, this.currentTable, null, this.booking.id).then(suc => {
+        this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, this.currentTable, this.booking.id).then(suc => {
           this.hideLoader();
         }, err => {
           this.hideLoader();
@@ -230,8 +229,6 @@ export class AdministratebookPage {
           this.bookingProvider.update(this.booking);
           this.swalProvider.showInfo(err, 'error');
         })
-      });
-    });
   }
   hideLoader() {
     this.loadingProvider.dismiss();

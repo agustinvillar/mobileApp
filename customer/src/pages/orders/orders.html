@@ -30,10 +30,12 @@
   </div>
 
   <ion-grid>
-    <div *ngIf="!isTable" class="page-text">
+    <div *ngIf="filters.restaurant" class="page-text">
       <p>Aquí podés ver lo que consumiste en el restaurante.</p>
     </div>
-
+    <div *ngIf="filters.takeAway" class="page-text">
+      <p>Aquí podés ver tus pedidos programados.</p>
+    </div>
     <ion-row *ngIf="filteredOrders?.length == 0" class="no-info-container">
       <ion-col align-self-center>
         <ion-row justify-content-center>
