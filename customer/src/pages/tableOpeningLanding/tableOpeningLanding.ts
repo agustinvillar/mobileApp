@@ -67,7 +67,15 @@ export class TableOpeningLandingPage {
 
     this.hideLoader();
 
-
+    this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
+        return sto.id == this.tableProvider.getCurrentTableOpeningFamily().storeId;
+      })
+      if (restoExist && !restoExist.isEditing) {
+        this.store = restoExist;
+      }
+    });
+    
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       this.tableOpeningFamily = res;
       this.tableOpened = this.tableProvider.getCurrentTableOpening();
@@ -84,17 +92,7 @@ export class TableOpeningLandingPage {
       } else {
         this.nav.push(HomeSelectorPage);
       }
-      if(this.storeSubscription){
-        this.storeSubscription.unsubscribe();
-      }
-      this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
-        let restoExist = res.find(sto => {
-          return sto.id == this.tableOpeningFamily.storeId;
-        })
-        if (restoExist && !restoExist.isEditing) {
-          this.store = restoExist;
-        }
-      });
+
     });
     this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
       this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpeningFamily.id);
@@ -102,6 +100,7 @@ export class TableOpeningLandingPage {
         this.initializeCountItems();
       }
     });
+
   }
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
@@ -111,9 +110,9 @@ export class TableOpeningLandingPage {
   }
 
   ionViewWillLeve() {
-    if(this.storeSubscription)this.storeSubscription.unsubscribe(); this.storeSubscription= null;
-    if(this.tableSubscription)this.tableSubscription.unsubscribe(); this.tableSubscription= null;
-    if(this.orderSubscription)this.orderSubscription.unsubscribe(); this.orderSubscription= null;
+    if (this.storeSubscription) this.storeSubscription.unsubscribe(); this.storeSubscription = null;
+    if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;
+    if (this.orderSubscription) this.orderSubscription.unsubscribe(); this.orderSubscription = null;
   }
 
   hideLoader() {
