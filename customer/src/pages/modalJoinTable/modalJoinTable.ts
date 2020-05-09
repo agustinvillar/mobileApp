@@ -61,7 +61,7 @@ export class ModalJoinTablePage {
       }
       this.clickedScanCode = false;
       this.clickedInputCode = false;
-      this.events.unsubscribe('foundTableToOpenQR');
+
     });
   }
 
@@ -115,6 +115,7 @@ export class ModalJoinTablePage {
             this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily).then(suc => {
               this.hideLoader();
               this.dismiss();
+              this.events.unsubscribe('foundTableToOpenQR');
             }, () => {
               this.hideLoader();
               this.swalProvider.showInfo('No se ha podido abrir la mesa', 'error');

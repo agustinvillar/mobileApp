@@ -50,10 +50,10 @@ export class CloseTableCheckoutPage {
   payMethod: Enums.PaymentType;
   payMethods = Enums.PaymentType;
   tiposPropina = Enums.tipType;
-  propina: any;
+  propina: any = 0;
   propinaCustom: any = '';
   tipoPropina: Enums.tipType = Enums.tipType.PERCENT;
-  propinaCalcuada: any;
+  propinaCalcuada: any = 0;
   totalToPayWithPropina = 0;
   promotionalCode: any;
   discountAmmount: number = 0;

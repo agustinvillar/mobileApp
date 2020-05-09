@@ -75,7 +75,7 @@ export class TableOpeningLandingPage {
         this.store = restoExist;
       }
     });
-    
+
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       this.tableOpeningFamily = res;
       this.tableOpened = this.tableProvider.getCurrentTableOpening();
@@ -155,6 +155,7 @@ export class TableOpeningLandingPage {
   }
 
   closeTable() {
+    debugger;
     this.countPreparing = 0;
     this.countsPending = 0
     this.countTotalOrders = 0;
@@ -193,7 +194,6 @@ export class TableOpeningLandingPage {
   }
 
   checkIfPendingOrders(tableOpening: TableOpening) {
-    tableOpening.orders = [];
     if (tableOpening.orders && tableOpening.orders.length > 0) {
       for (let i = 0; i < tableOpening.orders.length; i++) {
         if (tableOpening.orders[i].status != Enums.orderStatus.Cancelado) {

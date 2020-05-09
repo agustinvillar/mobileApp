@@ -135,6 +135,7 @@ export class TableProvider {
     this.returnTableFamilyByCode(code).then(tFamilies => {
       let tableFamily: any = tFamilies[0];
       if (tableFamily) {
+        this.currentTableFamily = tableFamily;
         this.getTableByCode(tableFamily.tableNumberId, tableFamily.storeId);
       } else {
         this.events.publish('foundTableToOpenQR', null);
@@ -166,8 +167,8 @@ export class TableProvider {
   registerTableOpeningAndFamily(tableOpening, tableOpeningFamily, bookId?, bookingObservations?) {
     //If Family exists update it, if not create it
     if (tableOpeningFamily) {
-      this.generalProvider.getServerTime().then(time => {
-        this.generalProvider.getServerIncremental().then(incremental => {
+      return this.generalProvider.getServerTime().then(time => {
+        return this.generalProvider.getServerIncremental().then(incremental => {
           return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental).then(res => {
             this.initializeAndAddNotification();
           });
@@ -356,17 +357,15 @@ export class TableProvider {
         .then(doc => {
           let tableOpeningFamily = doc.data();
           tableOpeningFamily.id = doc.id;
+          let existsAlready = false;
           //evaluate if user had already joined and left
-          let existsAlready = tableOpeningFamily.tableOpenings.filter(to => {
-            to.userId == tableOpening.userId;
-          })
-          if (existsAlready) {
-            existsAlready[0].closed = false;
-            tableOpeningFamily.tableOpenings.filter(to => {
-              to.userId != tableOpening.userId;
-            })
-            tableOpeningFamily.tableOpenings.push(existsAlready[0]);
-          } else {
+          for(let opening of tableOpeningFamily.tableOpenings){
+            if(opening.userId == this.userId){
+                opening.closed = false;
+                existsAlready = true;
+            }
+          }
+          if (!existsAlready) {
             tableOpeningFamily.tableOpenings.push(tableOpening);
             tableOpeningFamily.guestQuantity++;
             tableOpeningFamily.newUser = true;

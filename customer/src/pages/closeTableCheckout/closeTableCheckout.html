@@ -158,10 +158,10 @@
             <ion-col class="unset-grow nowrap">Mesa #{{ tableOpening.tableNumber}}</ion-col>
           </ion-row>
           <ion-row class="text-small">            
-            <ion-col *ngIf="tableOpening.bookingId.length > 0">
+            <ion-col *ngIf="tableOpening.bookingId && tableOpening.bookingId.length > 0">
               Con reserva
             </ion-col>
-            <ion-col *ngIf="tableOpening.bookingId.length == 0">
+            <ion-col *ngIf="tableOpening.bookingId && tableOpening.bookingId.length == 0">
               Sin reserva
             </ion-col>
           </ion-row>
@@ -171,8 +171,7 @@
           <div *ngFor="let item of order.items">
             <ion-row>
               <ion-col>{{ item.name }}</ion-col>
-              <ion-col class="align-center">x{{ item.quantity }}</ion-col>
-              <ion-col class="align-end">${{ item.subTotal }}</ion-col>
+              <ion-col class="align-end"><span *ngIf="item.quantity>1">x{{ item.quantity }}</span> ${{ item.subTotal }}</ion-col>
             </ion-row>
             <ion-row *ngIf="item.options && item.options.length > 0" class="text-small" padding-left>
               <ion-col>{{ joinOptions(item.options) }}</ion-col>              

@@ -84,7 +84,7 @@
           <ion-item *ngFor="let item of order.items">
             <ion-row class="text-bold">
               <ion-col>{{ item.name }}</ion-col>
-              <ion-col class="unset-grow">{{ item.quantity }}x ${{ item.price }}</ion-col>
+              <ion-col class="unset-grow"><span *ngIf="item.quantity>1">{{ item.quantity }}x</span> ${{ item.price }}</ion-col>
             </ion-row>
             <div margin-left>
               <ion-row *ngFor="let option of item.options">
@@ -92,9 +92,6 @@
                 <ion-col class="unset-grow" *ngIf="option.price != 0">${{ option.price }}</ion-col>
               </ion-row>
             </div>
-            <ion-row class="align-end text-bold">
-              <ion-col>${{ item.price * item.quantity }}</ion-col>
-            </ion-row>
           </ion-item>
         </ion-row>
 
