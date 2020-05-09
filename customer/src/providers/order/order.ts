@@ -19,9 +19,9 @@ import { BehaviorSubject, Subscription } from 'rxjs';
 export class OrderProvider {
   private userId: string;
   currentOrder: any;
-  public tableOrdersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject([]);
+  public ordersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject([]);
   public tableOrders: Array<Order> = [];
-  private subscriptionTableOrders: Subscription;
+  public allOrders: Array<Order> = [];
 
   private orderCollection: AngularFirestoreCollection<Order>;
 
@@ -33,23 +33,10 @@ export class OrderProvider {
     this.userId = userId;
     this.orderCollection = this.afs.collection<Order>('orders',
       ref => ref.where('userId', '==', this.userId).orderBy('createdAt', 'desc'));
-  }
-
-  initializeSubscriptionToTableOrders(id) {
-    if (this.subscriptionTableOrders == null) {
-      this.subscriptionTableOrders = this.allOrdersFromTable(id).subscribe(res => {
-        this.tableOrders = res;
-        this.tableOrdersSubject.next(res);
-      });
-    }
-  }
-
-  stopSubscriptionToTableOrders() {
-    if (this.subscriptionTableOrders) {
-      this.subscriptionTableOrders.unsubscribe();
-      this.subscriptionTableOrders = null;
-      this.tableOrdersSubject = new BehaviorSubject([]);
-    }
+    this.all().subscribe( res=>{
+      this.allOrders = res;
+      this.ordersSubject.next(res);
+    });
   }
 
   destroy() {
@@ -66,18 +53,6 @@ export class OrderProvider {
           return { id, ...data };
         });
       });
-  }
-
-  allOrdersFromTable(tableOpeningFamilyId) {
-    return this.afs.collection<Order>('orders',
-      ref => ref.where('tableOpeningFamilyId', '==', tableOpeningFamilyId)
-        .where('userId', '==', this.userId)).snapshotChanges().map(actions => {
-          return actions.map(a => {
-            const data = a.payload.doc.data() as Order;
-            const id = a.payload.doc.id;
-            return { id, ...data };
-          });
-        });
   }
 
   addOrderFamily(items: Array<Item>, address: string, tableOpeningFamilyId: string, orderType: string, takeAwayHour: string,
@@ -220,9 +195,15 @@ export class OrderProvider {
       throw "no order error";
     }
   }
+  
 
-
-  getOrdersForTable() {
+  getOrdersForTable(tableOpeningFamilyId:string) {
+    this.tableOrders = [];
+    for(let order of this.allOrders){
+      if(order.tableOpeningFamilyId == tableOpeningFamilyId){
+        this.tableOrders.push(order);
+      }
+    }
     return this.tableOrders;
   }
 

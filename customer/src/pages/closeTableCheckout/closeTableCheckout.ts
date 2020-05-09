@@ -80,7 +80,12 @@ export class CloseTableCheckoutPage {
 
     this.store = this.navParasm.get('store');
     this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
-      this.store = res;
+      let restoExist = res.find(sto => {
+        return sto.id == this.store.id;
+      })
+      if (restoExist && !restoExist.isEditing) {
+        this.store = restoExist;
+      }
     });
     this.moroseDebt = this.navParasm.get('morose');
     let bookDebtArray = this.navParasm.get('bookDebt');
@@ -116,8 +121,8 @@ export class CloseTableCheckoutPage {
           }
         }
       });
-      this.orderSubscription = this.orderProvider.tableOrdersSubject.subscribe(res => {
-        this.tableOpening.orders = res;
+      this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
+        this.tableOpening.orders = this.orderProvider.getOrdersForTable(this.tableFamily.id);
         this.calculateTotalToPay();
       });
     }
@@ -575,6 +580,9 @@ export class CloseTableCheckoutPage {
   }
 
   ionViewWillLeave() {
+    if(this.storeSubscription)this.storeSubscription.unsubscribe(); this.storeSubscription= null;
+    if(this.tableSubscription)this.tableSubscription.unsubscribe(); this.tableSubscription= null;
+    if(this.orderSubscription)this.orderSubscription.unsubscribe(); this.orderSubscription= null;
     this.hideLoader();
   }
   hideLoader() {

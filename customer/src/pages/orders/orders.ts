@@ -51,15 +51,29 @@ export class OrdersPage {
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
     });
-    
-    this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
-      this.orders = orders.sort(function(a,b) {
-        if (a.orderDate > b.orderDate) {return 1}
-        if (a.orderDate < b.orderDate) {return -1}
-        return 0;
-      });
-      this.filterOrders();
+
+    this.orderProvider.ordersSubject.subscribe( res=>{
+      let tableFam = this.tableProvider.getCurrentTableOpeningFamily();
+      if (tableFam && !tableFam.closed) {
+        this.isTable = true;
+        this.filteredOrders = this.orderProvider.getOrdersForTable(tableFam.id).sort(function(a, b) {
+          if (a.orderDate > b.orderDate) { return -1 }
+          if (a.orderDate < b.orderDate) { return 1 }
+          return 0;
+        });
+        this.filteredOrders.forEach(order => {
+          this.shownDescriptions.push(order.orderNumber);
+        });
+      } else {
+        this.orders = res.sort(function(a, b) {
+          if (a.orderDate > b.orderDate) { return -1 }
+          if (a.orderDate < b.orderDate) { return 1 }
+          return 0;
+        });
+        this.filterOrders();
+      }
     });
+
   }
 
   ionViewDidEnter() {
@@ -120,16 +134,15 @@ export class OrdersPage {
   }
 
   cancelOrder(order: Order) {
-    //Do changes here HACER REFUND BY PAYMENTID
+    //DO CHANGES HERE
     // this.paymentProvider.refundByOrder(order.tableOpeningId).then(() => {
-   
+    //   this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
+    //    this.hideLoader();
+    //   });
     // }).catch(() => {
     //  this.hideLoader();
     //   this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'warning', undefined, true);
     // });
-    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
-      this.hideLoader();
-     });
   }
 
   hideLoader() {

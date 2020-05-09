@@ -3,7 +3,6 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, MenuController, Platform } from 'ionic-angular';
 import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
 import { AboutPage } from "../about/about";
-import { AboutTAPage } from "../aboutTA/aboutTA";
 import { CategoriesPage } from "../categories/categories";
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider, ViewTypes } from "../../providers/user/user";

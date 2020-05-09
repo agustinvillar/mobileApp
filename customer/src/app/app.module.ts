@@ -61,7 +61,6 @@ import { SwalProvider } from '../providers/swal/swal';
 // import pages
 import { AboutPage } from '../pages/about/about';
 import { ModalOrderPage } from '../pages/modal-order/modal-order';
-import { AboutTAPage } from '../pages/aboutTA/aboutTA';
 import { CartPage } from '../pages/cart/cart';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
@@ -151,7 +150,6 @@ export const firebaseConfig = {
   declarations: [
     MyApp,
     AboutPage,
-    AboutTAPage,
     forgotPasswordPage,
     ModalqrPage,
     CartPage,
@@ -251,7 +249,6 @@ export const firebaseConfig = {
     AboutPage,
     ModalOrderPage,
     ModalbookorderPage,
-    AboutTAPage,
     ModalqrPage,
     NetworkunavailablePage,
     CartPage,

@@ -345,7 +345,6 @@ export class MyApp {
       if (res) {
         let tableFamily = res;
         let openedTable = this.tableProvider.getTableOpeningFromFamily();
-        this.orderProvider.initializeSubscriptionToTableOrders(tableFamily.id);
         if (tableFamily.closed || openedTable.closed) {
           this.storeProvider.getStoreById(tableFamily.storeId).then(st => {
             let store = st;

@@ -66,14 +66,12 @@ export class TableOpeningLandingPage {
     this.loadingProvider.present('Cargando mesa...');
 
     this.hideLoader();
-    this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
-      this.store = res;
-    });
+
 
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       this.tableOpeningFamily = res;
       this.tableOpened = this.tableProvider.getCurrentTableOpening();
-      this.tableOpened.orders = this.orderProvider.getOrdersForTable();
+      this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpeningFamily.id);
       if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
         if (this.tableOpened.confirmationCash) {
           this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
@@ -86,9 +84,20 @@ export class TableOpeningLandingPage {
       } else {
         this.nav.push(HomeSelectorPage);
       }
+      if(this.storeSubscription){
+        this.storeSubscription.unsubscribe();
+      }
+      this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
+        let restoExist = res.find(sto => {
+          return sto.id == this.tableOpeningFamily.storeId;
+        })
+        if (restoExist && !restoExist.isEditing) {
+          this.store = restoExist;
+        }
+      });
     });
-    this.orderSubscription = this.orderProvider.tableOrdersSubject.subscribe(res => {
-      this.tableOpened.orders = res;
+    this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
+      this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpeningFamily.id);
       if (this.tableOpened && this.tableOpened.orders) {
         this.initializeCountItems();
       }
@@ -102,12 +111,9 @@ export class TableOpeningLandingPage {
   }
 
   ionViewWillLeve() {
-    this.storeSubscription.unsubscribe();
-    this.storeSubscription = null;
-    this.tableSubscription.unsubscribe();
-    this.tableSubscription = null;
-    this.orderSubscription.unsubscribe();
-    this.orderSubscription = null;
+    if(this.storeSubscription)this.storeSubscription.unsubscribe(); this.storeSubscription= null;
+    if(this.tableSubscription)this.tableSubscription.unsubscribe(); this.tableSubscription= null;
+    if(this.orderSubscription)this.orderSubscription.unsubscribe(); this.orderSubscription= null;
   }
 
   hideLoader() {

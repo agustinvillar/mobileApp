@@ -28,12 +28,11 @@
       </ion-segment-button>
     </ion-segment>
   </div>
-
   <ion-grid>
-    <div *ngIf="filters.restaurant" class="page-text">
+    <div *ngIf="!isTable && filters.restaurant" class="page-text">
       <p>Aquí podés ver lo que consumiste en el restaurante.</p>
     </div>
-    <div *ngIf="filters.takeAway" class="page-text">
+    <div *ngIf="!isTable && filters.takeAway" class="page-text">
       <p>Aquí podés ver tus pedidos programados.</p>
     </div>
     <ion-row *ngIf="filteredOrders?.length == 0" class="no-info-container">
@@ -113,7 +112,6 @@
             </ion-col>
           </ion-row>
         </div>
-
         <div *ngIf="order.status === orderStatus.Pendiente"
           class="card-action-container">
           <button ion-button outline (click)="confirmCancelOrder(order)">cancelar pedido</button>

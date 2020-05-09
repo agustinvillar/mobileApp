@@ -54,5 +54,6 @@ export class CloseTablePage {
   setClosedTableQuestion(){
     this.tableProvider.stopSubscriptionToTableFamily();
     this.userProvider.removeCurrentFamilyFromUser();
+    this.tableProvider.setFirsTimeHeard(true);
   }
 }

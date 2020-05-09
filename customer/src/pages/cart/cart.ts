@@ -40,9 +40,7 @@ export class CartPage {
   bookingRef: string;
   guestComment: string;
   showCurrentTotal: number;
-  extrasAvailable: Array<any>;
   extrasTotal: number;
-  extrasSeleccionados?: Array<Extra>;
   user: User;
   userSubscription: Subscription;
   orderSwal: any;
@@ -65,33 +63,10 @@ export class CartPage {
         this.currentTableFamily = tableProvider.getCurrentTableOpeningFamily();
         this.currentTableOpening = tableProvider.getCurrentTableOpening();
         this.checkActiveItems();
-        this.initExtras();
         this.showCurrentTotal = this.cart.total;
       }
     })
     menuCtrl.enable(false);
-  }
-
-  initExtras() {
-    this.extrasSeleccionados = [];
-    if (this.store.extras) {
-      this.extrasAvailable = this.store.extras.filter(extra => {
-        if (this.isTakeAway && !this.isBooking) {
-          return extra.type === Enums.extraType.TakeAway
-        } else {
-          return extra.type === Enums.extraType.Mesa
-        }
-      });
-    } else {
-      this.extrasAvailable = [];
-    }
-    this.extrasAvailable.forEach(extra => {
-      extra.checked = false;
-    });
-
-    if (!this.isTakeAway && !this.currentTableOpening.extras) {
-      this.currentTableOpening.extras = new Array<Extra>();
-    }
   }
 
   // plus quantity
@@ -126,25 +101,6 @@ export class CartPage {
     }
   }
 
-  selectExtras() {
-    const extrasModal = this.modalCtrl.create(
-      ExtrasModalPage, 
-      { extras: this.extrasAvailable },
-      { cssClass: "modal-auto-height" }
-    );
-    extrasModal.present();
-
-    extrasModal.onDidDismiss((selectedExtras: Array<any>) => {
-      this.extrasSeleccionados = selectedExtras;
-      this.seleccioneExtras();
-    });
-  }
-
-  removeExtras() {
-    this.initExtras();
-    this.seleccioneExtras();
-  }
-
   // click buy button
   buy() {
     if (this.isTakeAway || this.isBooking) {
@@ -157,15 +113,6 @@ export class CartPage {
   confirmTableOrder() {
     this.loadingProvider.present('Creando el pedido...');
     let totalToPay = 0;
-
-    this.currentTableOpening.extras = new Array<Extra>();
-    if (this.extrasSeleccionados) {
-      for (let extra of this.extrasSeleccionados) {
-        this.currentTableOpening.extras.push(extra);
-        this.cart.total += Number(extra.price);
-        totalToPay += Number(extra.price);
-      }
-    }
 
     try {
       let address: any = "" + this.currentTableOpening.tableNumber;
@@ -185,18 +132,6 @@ export class CartPage {
           }
         }
       }
-
-      //agrego extra como orden para verlo en el admin, lo mejor seria manejarlo siempre como extra en OrderFamily
-      this.currentTableOpening.extras.forEach(extra => {
-        orders.push({
-          'items': [{
-            'name': extra.name,
-            'price': +extra.price,
-            'subTotal': +extra.price,
-            'quantity': 1
-          }]
-        });
-      });
 
       if (items) {
         if (items.length > 1) {
@@ -270,9 +205,6 @@ export class CartPage {
       takeAwayOpening.userName = this.user.name;
       takeAwayOpening.observations = this.guestComment;
       takeAwayOpening.extras = [];
-      for (let extra of this.extrasSeleccionados) {
-        takeAwayOpening.extras.push(extra);
-      }
       takeAwayOpening.orders = [];
 
       if (this.isBooking) {
@@ -297,14 +229,6 @@ export class CartPage {
       }      
       this.hideLoader();
     });
-  }
-
-  seleccioneExtras() {
-    this.extrasTotal = 0;
-    for (let extra of this.extrasSeleccionados) {
-      this.extrasTotal += Number(extra.price);
-    }
-    this.updateCartTotal();
   }
 
   updateCartTotal() {
