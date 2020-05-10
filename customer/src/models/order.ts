@@ -23,7 +23,6 @@ export class Order {
   orderType: string;
   bookingId?: any;
   orderDate?:string;
-  extras?: Array<Extra>;
   cancelSource?:Enums.cancelSource;
   paymentId?:string;
   

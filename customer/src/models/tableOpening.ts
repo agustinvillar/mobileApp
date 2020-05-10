@@ -1,6 +1,5 @@
 import { Order } from "./order";
 import { OfferCupon } from "./offerCupon";
-import { Extra } from "./extra";
 
 export class TableOpening {
   id?: string;

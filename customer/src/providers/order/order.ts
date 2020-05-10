@@ -10,7 +10,6 @@ import { OrderFamily } from '../../models/orderFamily';
 import { Item } from '../../models/item';
 import { CartItem } from '../../models/cart-item';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
-import { Extra } from '../../models/extra';
 import { StoreProvider } from '../store/store';
 import { BehaviorSubject, Subscription } from 'rxjs';
 
@@ -56,8 +55,7 @@ export class OrderProvider {
   }
 
   addOrderFamily(items: Array<Item>, address: string, tableOpeningFamilyId: string, orderType: string, takeAwayHour: string,
-    isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, storeId?: string, storeName?: string,
-    extras?: Array<Extra>) {
+    isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, storeId?: string, storeName?: string) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     this.generalProvider.getServerTime().then(time => {
@@ -91,7 +89,6 @@ export class OrderProvider {
           storeId: storeId,
           storeName: storeName,
           printed: false,
-          extras: extras
         }).then(() => {
           //no notificar ordenes de reservas para turnos posteriores al actual
           let sub = this.storeProvider.get(storeId).subscribe(store => {
@@ -156,7 +153,7 @@ export class OrderProvider {
   }
   addOrderTa(items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
-    incremental, time, storeId, storeName, orderNum, extras?: Array<Extra>) {
+    incremental, time, storeId, storeName, orderNum) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     let status = Enums.orderStatus.Pendiente;
@@ -190,7 +187,6 @@ export class OrderProvider {
           id: storeId,
           name: storeName,
         },
-        extras: extras
       });
     } else {
       throw "no order error";
