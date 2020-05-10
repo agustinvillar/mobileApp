@@ -63,10 +63,7 @@ export class TableOpeningLandingPage {
     this.menuCtrl.enable(false);
     this.user = userProvider.getCurrentUser();
     this.host = false;
-    this.loadingProvider.present('Cargando mesa...');
-
-    this.hideLoader();
-
+    this.loadingProvider.dismiss();
     this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == this.tableProvider.getCurrentTableOpeningFamily().storeId;
@@ -250,6 +247,7 @@ export class TableOpeningLandingPage {
   }
 
   closeTableWithOutOrders() {
+    this.loadingProvider.present();
     this.user.currentFamilyOpened = "";
     this.userProvider.updateTableOpened(this.user)
       .then(() => {
@@ -261,6 +259,7 @@ export class TableOpeningLandingPage {
           this.tableProvider.transactionFreeTable(this.tableOpeningFamily).then(suc => {
             this.executeCloseTableTransaction(closed);
           }, err => {
+            this.loadingProvider.dismiss();
             //DO CHANGES HERE
           })
         } else {
@@ -272,7 +271,9 @@ export class TableOpeningLandingPage {
   executeCloseTableTransaction(closed) {
     this.tableProvider.transactionCloseTableOpening(closed).then(() => {
       this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false });
+      this.loadingProvider.dismiss();
     }, err => {
+      this.loadingProvider.dismiss();
       //DO ROLLBACK
       //DO CHANGES HERE
     });

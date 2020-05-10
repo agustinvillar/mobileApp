@@ -53,8 +53,8 @@ export class TableOpeningPage {
   constructor(
     public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider,
-    public commonCodeProvider: CommonCodeProvider, public events: Events, public loadingProvider: LoadingProvider, 
-    private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider, 
+    public commonCodeProvider: CommonCodeProvider, public events: Events, public loadingProvider: LoadingProvider,
+    private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     public menuCtrl: MenuController, public platform: Platform, private swalProvider: SwalProvider
   ) {
 
@@ -188,24 +188,20 @@ export class TableOpeningPage {
         }
         this.loadingProvider.present('Abriendo mesa...');
         this.generalProvider.getServerTime().then(time => {
-          this.generalProvider.getServerIncremental().then(incremental => {
-            this.openTable(store, time, incremental);
-          });
+          this.openTable(store, time);
         });
         Swal.close();
       });
       let btn2 = document.getElementById("btncheckCartCancel");
       btn2.addEventListener("click", () => {
-        setTimeout(function(){ Swal.close(); }, 300);
+        setTimeout(function() { Swal.close(); }, 300);
         this.nav.setRoot(CartPage);
       });
 
     } else {
       this.loadingProvider.present('Abriendo mesa...');
       this.generalProvider.getServerTime().then(time => {
-        this.generalProvider.getServerIncremental().then(incremental => {
-          this.openTable(store, time, incremental);
-        });
+        this.openTable(store, time);
       });
     }
   }
@@ -214,7 +210,7 @@ export class TableOpeningPage {
     this.loadingProvider.dismiss();
   }
 
-  openTable(store, time, incremental) {
+  openTable(store, time) {
     if (this.currentTable) {
       if (!this.currentTable.numberId || !this.customerNumber) {
         this.openTableClicked = false;
@@ -243,21 +239,16 @@ export class TableOpeningPage {
     tableOpening.userId = this.userId;
     tableOpening.userName = this.user.name;
     tableOpening.storeId = store.id;
-    // tableOpening.bookingId = '';
     tableOpening.tableNumber = this.currentTable.numberId;
-    // tableOpening.tableCapacity = this.currentTable.capacity;
-    // tableOpening.guestQuantity = this.currentTable.capacity;
-    // tableOpening.bookingObservations = this.customerObservations;
     tableOpening.closed = false;
     tableOpening.openedAt = createdAt;
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
-        this.tableProvider.registerTableOpeningAndFamily(tableOpening, null).then(suc => {
-          this.hideLoader();
-        }, err => {
-          this.hideLoader();
-          this.swalProvider.showInfo(err, 'error');
-        })
+    this.tableProvider.registerTableOpeningAndFamily(tableOpening, null).then(suc => {
+    }, err => {
+      this.hideLoader();
+      this.swalProvider.showInfo(err, 'La mesa ya fue ocupada');
+    })
   }
 
   checkAvailableTableSize() {
