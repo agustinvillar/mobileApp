@@ -256,29 +256,29 @@ export class TableOpeningLandingPage {
         this.cartProvider.clearCart();
       })
       .then(() => {
-        this.tableProvider.transactionCloseTableOpening();
-      })
-      .then(() => {
-        this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false });
-      })
-      .catch((err) => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: err,
-            date: time,
-            userId: this.user.email,
-            page: "TableOpeningLandingPage",
-            function: "closeTableWithoutOrders L325",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.logProvider.logErrors(errors);
-          this.logProvider.sendErrorViaEmail(errors);
-        });
+        let closed = this.tableProvider.evaluateIfClose(this.tableOpeningFamily, this.tableOpened.userId);
+        if (closed) {
+          this.tableProvider.transactionFreeTable(this.tableOpeningFamily).then(suc => {
+            this.executeCloseTableTransaction(closed);
+          }, err => {
+            //DO CHANGES HERE
+          })
+        } else {
+          this.executeCloseTableTransaction(closed);
+        }
       });
   }
+
+  executeCloseTableTransaction(closed) {
+    this.tableProvider.transactionCloseTableOpening(closed).then(() => {
+      this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false });
+    }, err => {
+      //DO ROLLBACK
+      //DO CHANGES HERE
+    });
+  }
+
+
 
   initializeCountItems() {
     this.countItems = 0;

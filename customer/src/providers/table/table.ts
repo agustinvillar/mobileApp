@@ -109,9 +109,7 @@ export class TableProvider {
   }
 
   getTableByCode(numberId: number, storeId: string) {
-    debugger;
     let subs = this.storeProvider.get(storeId).subscribe(store => {
-      debugger;
       subs.unsubscribe();
       this.storeProvider.setCurrentStore(store);
       this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId, store));
@@ -134,9 +132,7 @@ export class TableProvider {
   }
 
   getTableByShortCode(code: string) {
-    debugger;
     this.returnTableFamilyByCode(code).then(tFamilies => {
-      debugger;
       let tableFamily: any = tFamilies[0];
       if (tableFamily) {
         this.currentTableFamily = tableFamily;
@@ -244,7 +240,6 @@ export class TableProvider {
 
   transactionConfirmationCash() {
     const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
-    const cashReference = this.afs.collection('cashConfirmations').ref.doc();
     // running the transaction
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -261,16 +256,19 @@ export class TableProvider {
           return t.update(documentReference.ref, {
             tableOpenings: this.currentTableFamily.tableOpenings
           });
-        }).then(t => {
-          return t.set(cashReference, {
-            tableOpeningFamilyId: this.currentTableFamily.id,
-            userId: this.currentTableOpening.userId
-          });
         });
     });
   }
 
-  transactionCloseTableOpening() {
+  addConfrimationCash(){
+   return this.afs.collection('cashConfirmations').ref.doc().set({
+      tableOpeningFamilyId: this.currentTableFamily.id,
+      userId: this.currentTableOpening.userId,
+      pending:true,
+    })
+  }
+
+  transactionCloseTableOpening(closed) {
     const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
     // running the transaction
     return this.generalProvider.getServerIncremental().then(incre => {
@@ -278,7 +276,6 @@ export class TableProvider {
         return firebase.firestore().runTransaction(t => {
           return t.get(documentReference.ref)
             .then(doc => {
-              let closed = true;
               let mom = moment(time, 'YYYY-MM-DD HH:mm');
               let closedAt = mom.format("DD-MM-YYYY HH:mm");
               let name;
@@ -297,34 +294,44 @@ export class TableProvider {
                 if (to.userId != this.currentTableOpening.userId && !to.closed && changeHost) {
                   this.currentTableFamily.hostUserId = to.userId;
                 }
-                closed = closed && to.closed;
               }
               if (closed) {
                 this.currentTableFamily.closedAt = closedAt;
                 this.currentTableFamily.closed = closed;
               }
-              this.currentTableFamily.tableOpenings.filter(to => {
-                to.userId != this.currentTableOpening.userId;
+              this.currentTableFamily.tableOpenings = this.currentTableFamily.tableOpenings.filter(to => {
+                return to.userId != this.currentTableOpening.userId;
               });
               this.currentTableFamily.tableOpenings.push(this.currentTableOpening);
               this.currentTableFamily.updatedAt = incre;
               let data = JSON.parse(JSON.stringify(this.currentTableFamily));
-              const storeReference = this.afs.doc<Store>('stores/' + this.currentTableFamily.storeId);
-              return t.get(storeReference.ref).then(doc => {
-                let storeT = doc.data();
-                storeT.tables[this.currentTableFamily.tableNumberId - 1].isBusy = false;
-                storeT.tables[this.currentTableFamily.tableNumberId - 1].hasMovement = false;
-                storeT.tables[this.currentTableFamily.tableNumberId - 1].hasWaiter = false;
-                return t.update(storeReference.ref, {
-                  tables: storeT.tables
-                });
-              })
-                .then(t => {
-                  return t.update(documentReference.ref, data);
-                });
+              return t.update(documentReference.ref, data);
             });
         }).then(() => {
           this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
+        });
+      });
+    });
+  }
+
+  evaluateIfClose(family, userId) {
+    let closed = true;
+    for (let to of family.tableOpenings) {
+      closed =  closed && (to.userId == userId || to.closed) ;
+    }
+    return closed;
+  }
+
+  transactionFreeTable(family) {
+    const storeReference = this.afs.doc<Store>('stores/' + family.storeId);
+    return firebase.firestore().runTransaction(t => {
+      return t.get(storeReference.ref).then(doc => {
+        let storeT = doc.data();
+        storeT.tables[family.tableNumberId - 1].isBusy = false;
+        storeT.tables[family.tableNumberId - 1].hasMovement = false;
+        storeT.tables[family.tableNumberId - 1].hasWaiter = false;
+        return t.update(storeReference.ref, {
+          tables: storeT.tables,
         });
       });
     });

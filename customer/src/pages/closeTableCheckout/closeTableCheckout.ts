@@ -178,7 +178,11 @@ export class CloseTableCheckoutPage {
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1, this.propinaCalcuada)
       .then(paymentId => {
         this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(res => {
-          this.tableProvider.transactionConfirmationCash();
+          this.tableProvider.transactionConfirmationCash().then(suc => {
+            this.tableProvider.addConfrimationCash();
+          }, err => {
+            //do rollback?
+          })
         }).catch(e => {
 
         });
@@ -218,9 +222,24 @@ export class CloseTableCheckoutPage {
   }
 
   closeTableAndGoHome(paymentId) {
-    this.tableProvider.transactionCloseTableOpening()
+    let closed = this.tableProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
+    if (closed) {
+      this.tableProvider.transactionFreeTable(this.tableFamily).then(suc => {
+        this.executeCloseTableTransaction(closed, paymentId);
+      }, err => {
+        //DO CHANGES HERE
+      })
+    } else {
+      this.executeCloseTableTransaction(closed, paymentId)
+    }
+  }
+
+  executeCloseTableTransaction(closed, paymentId) {
+    this.tableProvider.transactionCloseTableOpening(closed)
       .then((res) => {
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
+      }, err => {
+        //DO ROLLBACK HERE
       })
       .then((res) => {
         this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
@@ -584,9 +603,9 @@ export class CloseTableCheckoutPage {
   }
 
   ionViewWillLeave() {
-    if(this.storeSubscription)this.storeSubscription.unsubscribe(); this.storeSubscription= null;
-    if(this.tableSubscription)this.tableSubscription.unsubscribe(); this.tableSubscription= null;
-    if(this.orderSubscription)this.orderSubscription.unsubscribe(); this.orderSubscription= null;
+    if (this.storeSubscription) this.storeSubscription.unsubscribe(); this.storeSubscription = null;
+    if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;
+    if (this.orderSubscription) this.orderSubscription.unsubscribe(); this.orderSubscription = null;
     this.hideLoader();
   }
   hideLoader() {
