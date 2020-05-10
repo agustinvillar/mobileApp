@@ -306,6 +306,7 @@ export class HomePage {
           let now = moment(time, 'YYYY-MM-DD HH:mm');
           let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
           let tableOpening = new TableOpening();
+          tableOpening.id = Date.now().toString();
           tableOpening.userId = this.tableProvider.getUserId();
           tableOpening.storeId = store.id;
           tableOpening.tableNumber = table.numberId;

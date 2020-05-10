@@ -110,14 +110,14 @@ export class CloseTableCheckoutPage {
         if (this.store && this.store.cultery && this.store.culteryPrice > 0) {
           this.culteryPrice = Number(this.store.culteryPrice);
           // this.tableOpening.culteryPricePerHead = this.culteryPrice;
-          this.propina = 10;
-          this.calculateTip();
-          if (this.tableOpening.confirmationCash) {
-            this.loading.present('Esperando confirmación del restaurante ...', false);
-            if (this.tableOpening.cashPaymentConfirmed) {
-              this.hideLoader();
-              this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
-            }
+        }
+        this.propina = 10;
+        this.calculateTip();
+        if (this.tableOpening.confirmationCash) {
+          this.loading.present('Esperando confirmación del restaurante ...', false);
+          if (this.tableOpening.cashPaymentConfirmed) {
+            this.hideLoader();
+            this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
           }
         }
       });
@@ -177,9 +177,12 @@ export class CloseTableCheckoutPage {
     //DO CHANGES HERE
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1, this.propinaCalcuada)
       .then(paymentId => {
-        this.tableProvider.transactionConfirmationCash();
+        this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(res => {
+          this.tableProvider.transactionConfirmationCash();
+        }).catch(e => {
+
+        });
       }).catch(e => {
-        debugger;
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,

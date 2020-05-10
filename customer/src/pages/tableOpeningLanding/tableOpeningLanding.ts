@@ -81,9 +81,6 @@ export class TableOpeningLandingPage {
       this.tableOpened = this.tableProvider.getCurrentTableOpening();
       this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpeningFamily.id);
       if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
-        if (this.tableOpened.confirmationCash) {
-          this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
-        }
         this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
         if (this.host && this.tableOpeningFamily.newUser) {
           this.swalProvider.showInfo('¡Nuevo invitado en tu mesa!', 'info');
@@ -92,7 +89,6 @@ export class TableOpeningLandingPage {
       } else {
         this.nav.push(HomeSelectorPage);
       }
-
     });
     this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
       this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpeningFamily.id);
@@ -155,7 +151,6 @@ export class TableOpeningLandingPage {
   }
 
   closeTable() {
-    debugger;
     this.countPreparing = 0;
     this.countsPending = 0
     this.countTotalOrders = 0;

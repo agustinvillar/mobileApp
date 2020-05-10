@@ -144,12 +144,18 @@ export class TableProvider {
   }
 
   getTableOpeningFromFamily() {
-    for (let to of this.currentTableFamily.tableOpenings) {
-      if (to.userId == this.userId) {
-        return to;
-      }
+    let found:any = this.currentTableFamily.tableOpenings.find(to => {
+      return to.userId == this.userId && !to.closed;
+    });
+    if(!found){
+      found = this.currentTableFamily.tableOpenings.filter(to => {
+        return to.userId == this.userId;
+      });
+      found = found.sort( function(a, b) {
+        return a.openedAt > b.openedAt
+      })[0];
     }
-    return null;
+    return found;
   }
 
   getUserId() {
@@ -205,7 +211,7 @@ export class TableProvider {
     this.tableOpeningFamilyFirstTimeHeard = value;
   }
 
-  setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number, itemMessage: string, tableOpeningFamilyId: string) {
+  setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number, itemMessage: string) {
     tableOpening.totalToPay += totalToPay;
     try {
       return this.transactionUpdateTableOpeningTotalAndMessage(totalToPay, itemMessage);
@@ -229,7 +235,7 @@ export class TableProvider {
 
   transactionConfirmationCash() {
     const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
-    const storeReference = this.afs.doc<Store>('stores/' + this.currentTableFamily.storeId);
+    const cashReference = this.afs.collection('cashConfirmations').ref.doc();
     // running the transaction
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -243,22 +249,13 @@ export class TableProvider {
               to.cashPaymentConfirmed = false;
             }
           });
-          return t.get(storeReference.ref).then(doc => {
-            let store = doc.data();
-            if(!store.confirmationCashOpenings){
-              store.confirmationCashOpenings = [];
-            }
-            store.confirmationCashOpenings.push({
-              tableOpeningFamilyId: this.currentTableFamily.id,
-              userId: this.currentTableOpening.userId
-            })
-            return t.update(storeReference.ref, {
-              confirmationCashOpenings: store.confirmationCashOpenings,
-            });
-          }).then(t => {
-            t.update(documentReference.ref, {
-              tableOpenings: this.currentTableFamily.tableOpenings
-            });
+          return t.update(documentReference.ref, {
+            tableOpenings: this.currentTableFamily.tableOpenings
+          });
+        }).then(t => {
+          return t.set(cashReference, {
+            tableOpeningFamilyId: this.currentTableFamily.id,
+            userId: this.currentTableOpening.userId
           });
         });
     });
@@ -373,21 +370,12 @@ export class TableProvider {
         .then(doc => {
           let tableOpeningFamily = doc.data();
           tableOpeningFamily.id = doc.id;
-          let existsAlready = false;
           //evaluate if user had already joined and left
-          for (let opening of tableOpeningFamily.tableOpenings) {
-            if (opening.userId == this.userId) {
-              opening.closed = false;
-              existsAlready = true;
-            }
-          }
-          if (!existsAlready) {
-            tableOpeningFamily.tableOpenings.push(tableOpening);
-            tableOpeningFamily.guestQuantity++;
-            tableOpeningFamily.newUser = true;
-            tableOpeningFamily.activeGuestQuantity++;
-            tableOpeningFamily.totalToPay = 0;
-          }
+          tableOpeningFamily.tableOpenings.push(tableOpening);
+          tableOpeningFamily.guestQuantity++;
+          tableOpeningFamily.newUser = true;
+          tableOpeningFamily.activeGuestQuantity++;
+          tableOpeningFamily.totalToPay = 0;
           let mom = moment(time, 'YYYY-MM-DD HH:mm');
           let name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un nuevo usuario'
           tableOpeningFamily.activityLog.push({

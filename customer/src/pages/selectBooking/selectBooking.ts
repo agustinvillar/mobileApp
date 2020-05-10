@@ -208,6 +208,7 @@ export class SelectBookingPage {
         let now = moment(time, 'YYYY-MM-DD HH:mm');
         let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
         let tableOpening = new TableOpening();
+        tableOpening.id = Date.now().toString();
         tableOpening.userId = book.userId;
         tableOpening.userName = this.user.name;
         tableOpening.storeId = store.id;

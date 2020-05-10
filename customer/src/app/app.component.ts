@@ -140,7 +140,7 @@ export class MyApp {
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, private geolocation: Geolocation, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
-    public loadingProvider: LoadingProvider, private app: App, private orderProvider:OrderProvider
+    public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider
   ) {
     platform.ready().then(() => {
       Keyboard.disableScroll(true);
@@ -345,18 +345,21 @@ export class MyApp {
       if (res) {
         let tableFamily = res;
         let openedTable = this.tableProvider.getTableOpeningFromFamily();
-        if (tableFamily.closed || openedTable.closed) {
-          this.storeProvider.getStoreById(tableFamily.storeId).then(st => {
-            let store = st;
+        this.storeProvider.getStoreById(tableFamily.storeId).then(st => {
+          let store = st;
+          let nav = this.navCtrl.getActive().name;
+          if (tableFamily.closed || openedTable.closed) {
             if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
               this.loadingProvider.dismiss();
               this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
             }
-          });
-        }else if(this.tableProvider.getFirstTimeHeard()){
-          this.nav.setRoot(TableOpeningLandingPage);
-        }
-        this.tableProvider.setFirsTimeHeard(false);
+          } else if (this.tableProvider.getFirstTimeHeard() && openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && this.navCtrl.getActive().name !== 'CloseTableCheckoutPage') {
+            this.nav.setRoot(CloseTableCheckoutPage, { store: store })
+          } else if (this.tableProvider.getFirstTimeHeard()) {
+            this.nav.setRoot(TableOpeningLandingPage);
+          }
+          this.tableProvider.setFirsTimeHeard(false);
+        });
       } else {
         this.nav.setRoot(HomeSelectorPage);
       }
