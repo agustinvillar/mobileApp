@@ -144,14 +144,14 @@ export class TableProvider {
   }
 
   getTableOpeningFromFamily() {
-    let found:any = this.currentTableFamily.tableOpenings.find(to => {
+    let found: any = this.currentTableFamily.tableOpenings.find(to => {
       return to.userId == this.userId && !to.closed;
     });
-    if(!found){
+    if (!found) {
       found = this.currentTableFamily.tableOpenings.filter(to => {
         return to.userId == this.userId;
       });
-      found = found.sort( function(a, b) {
+      found = found.sort(function(a, b) {
         return a.openedAt > b.openedAt
       })[0];
     }
@@ -181,8 +181,13 @@ export class TableProvider {
         });
       });
     } else {
-      return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, bookingObservations ? bookingObservations : null).then(res => {
-        this.initializeAndAddNotification();
+      return this.transactionRegisterTableOpeningFamily(tableOpening).then(res => {
+        return this.batchRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, bookingObservations ? bookingObservations : null).commit().then(suc => {
+          this.initializeAndAddNotification();
+        }, err => {
+          throw 'No se pudo completar el registro de la mesa'
+          //DO ROLLBACK
+        });
       });
     }
   }
@@ -403,14 +408,11 @@ export class TableProvider {
   // adds tableFamily reference to the user
   // ocuppies table in the store
   // sets the booking to assisted if necessary
-  transactionRegisterTableOpeningFamily(tableOpening: TableOpening,
-    bookId?, bookingObservations?) {
+  transactionRegisterTableOpeningFamily(tableOpening: TableOpening) {
 
     tableOpening.totalToPay = 0;
     let data;
-    //EVALUATE IF THE TABLE FAMILY ALREADY EXISTS AND THE PERSON IS JOINING OR IF IT HAS TO BE CREATED
-    let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
-    let userRef = this.afs.doc<User>('customers/' + tableOpening.userId);
+
     const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
@@ -425,47 +427,50 @@ export class TableProvider {
           return t.update(documentReference.ref, {
             tables: store.tables,
           })
-        }).then(t => {
-          let tableOpenings = [];
-          tableOpenings.push(tableOpening);
-          data = JSON.parse(JSON.stringify(tableOpenings));
-          let tableOpeningFamily = new TableOpeningFamily();
-          tableOpeningFamily.storeId = tableOpening.storeId;
-          if (bookId) {
-            tableOpeningFamily.bookingId = bookId;
-          }
-          if (bookingObservations) {
-            tableOpeningFamily.bookingObservations = bookingObservations
-          }
-          tableOpeningFamily.closed = false;
-          tableOpeningFamily.openedAt = tableOpening.openedAt;
-          tableOpeningFamily.openedAtNumber = moment(tableOpening.openedAt, 'YYYY-MM-DD HH:mm').unix();
-          tableOpeningFamily.hostUserId = tableOpening.userId;
-          tableOpeningFamily.tableNumberId = tableOpening.tableNumber;
-          tableOpeningFamily.totalToPay = 0;
-          tableOpeningFamily.tableOpenings = data;
-          tableOpeningFamily.activeGuestQuantity = 1;
-          tableOpeningFamily.activityLog = new Array<ActivityLog>();
-          tableOpeningFamily.id = docRef.id;
-          tableOpeningFamily.waiterNeeded = false;
-          let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
-          this.currentTableFamily = tableOpeningFamily;
-          return t.set(docRef, data2)
-        }).then(t => {
-          return t.update(userRef.ref, {
-            currentFamilyOpened: docRef.id,
-          });
-        })
-        .then(t => {
-          if (bookId) {
-            let bookDocRef = this.afs.collection('bookings').doc(bookId);
-            return t.update(bookDocRef.ref, {
-              bookingState: Enums.bookingStatus.asistida,
-              tableOpened: docRef.id
-            });
-          }
-        })
+        });
     });
+  }
+
+  batchRegisterTableOpeningFamily(tableOpening: TableOpening,
+    bookId?, bookingObservations?) {
+    let batch = this.afs.firestore.batch();
+    let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
+    let userRef = this.afs.doc<User>('customers/' + tableOpening.userId);
+    let tableOpenings = [];
+    tableOpenings.push(tableOpening);
+    let data = JSON.parse(JSON.stringify(tableOpenings));
+    let tableOpeningFamily = new TableOpeningFamily();
+    tableOpeningFamily.storeId = tableOpening.storeId;
+    if (bookId) {
+      tableOpeningFamily.bookingId = bookId;
+    }
+    if (bookingObservations) {
+      tableOpeningFamily.bookingObservations = bookingObservations
+    }
+    tableOpeningFamily.closed = false;
+    tableOpeningFamily.openedAt = tableOpening.openedAt;
+    tableOpeningFamily.openedAtNumber = moment(tableOpening.openedAt, 'YYYY-MM-DD HH:mm').unix();
+    tableOpeningFamily.hostUserId = tableOpening.userId;
+    tableOpeningFamily.tableNumberId = tableOpening.tableNumber;
+    tableOpeningFamily.totalToPay = 0;
+    tableOpeningFamily.tableOpenings = data;
+    tableOpeningFamily.activeGuestQuantity = 1;
+    tableOpeningFamily.activityLog = new Array<ActivityLog>();
+    tableOpeningFamily.id = docRef.id;
+    tableOpeningFamily.waiterNeeded = false;
+    let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
+    this.currentTableFamily = tableOpeningFamily;
+    batch.update(userRef.ref, {
+      currentFamilyOpened: docRef.id,
+    });
+    if (bookId) {
+      let bookDocRef = this.afs.collection('bookings').doc(bookId);
+      batch.update(bookDocRef.ref, {
+        bookingState: Enums.bookingStatus.asistida,
+        tableOpened: docRef.id
+      });
+    }
+    return batch.set(docRef, data2)
   }
 
   askForWaiter() {
