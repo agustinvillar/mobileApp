@@ -248,24 +248,18 @@ export class TableOpeningLandingPage {
 
   closeTableWithOutOrders() {
     this.loadingProvider.present();
-    this.user.currentFamilyOpened = "";
-    this.userProvider.updateTableOpened(this.user)
-      .then(() => {
-        this.cartProvider.clearCart();
+    this.cartProvider.clearCart();
+    let closed = this.tableProvider.evaluateIfClose(this.tableOpeningFamily, this.tableOpened.userId);
+    if (closed) {
+      this.tableProvider.transactionFreeTable(this.tableOpeningFamily).then(suc => {
+        this.executeCloseTableTransaction(closed);
+      }, err => {
+        this.loadingProvider.dismiss();
+        //DO CHANGES HERE
       })
-      .then(() => {
-        let closed = this.tableProvider.evaluateIfClose(this.tableOpeningFamily, this.tableOpened.userId);
-        if (closed) {
-          this.tableProvider.transactionFreeTable(this.tableOpeningFamily).then(suc => {
-            this.executeCloseTableTransaction(closed);
-          }, err => {
-            this.loadingProvider.dismiss();
-            //DO CHANGES HERE
-          })
-        } else {
-          this.executeCloseTableTransaction(closed);
-        }
-      });
+    } else {
+      this.executeCloseTableTransaction(closed);
+    }
   }
 
   executeCloseTableTransaction(closed) {

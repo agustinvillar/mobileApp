@@ -58,6 +58,8 @@ export class TableProvider {
       this.subscriptionCurrentTableFamily.unsubscribe();
       this.subscriptionCurrentTableFamily = null;
       this.tableOpeningFamilyFirstTimeHeard = true;
+      this.currentTableFamily= null;
+      this.currentTableOpening = null;
     }
   }
 

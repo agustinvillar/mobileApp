@@ -219,12 +219,6 @@ export class UserProvider {
     });
   }
 
-  updateTableOpened(user: User) {
-    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      currentFamilyOpened: user.currentFamilyOpened,
-    });
-  }
-
   updateFavs(user: User) {
     this.currentUser = user;
     return this.afs.doc<User>('customers/' + this.authUser.uid).update({
