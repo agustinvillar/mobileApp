@@ -38,7 +38,7 @@ export class CategoriesPage {
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
     public tableProvider: TableProvider, public apiStoreProvider: ApiStoreProvider, public menuCtrl: MenuController,
-    public platform: Platform, public cartProvider: CartProvider, public storeProvider: StoreProvider, 
+    public platform: Platform, public cartProvider: CartProvider, public storeProvider: StoreProvider,
     public loadingProvider: LoadingProvider, private swalProvider: SwalProvider
   ) {
     this.alertPresented = false;
@@ -71,6 +71,7 @@ export class CategoriesPage {
 
   initItemsSubs() {
     this.menu = [];
+    this.itemsSubs = [];
     this.store.categoryStore.forEach(category => {
       this.loadingProvider.present('Cargando menú...');
       let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').subscribe(
@@ -138,13 +139,13 @@ export class CategoriesPage {
 
     let btn = document.getElementById("btnTakeAwayConfirm");
     btn.addEventListener("click", () => {
-      setTimeout(function(){ Swal.close(); }, 300);
+      setTimeout(function() { Swal.close(); }, 300);
       this.cartProvider.emptyCart();
       this.nav.pop();
     });
     let btn2 = document.getElementById("btnTakeAwayDismiss");
     btn2.addEventListener("click", () => {
-      setTimeout(function(){ Swal.close(); }, 300);
+      setTimeout(function() { Swal.close(); }, 300);
     });
   }
 
