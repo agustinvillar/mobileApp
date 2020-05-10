@@ -179,6 +179,7 @@ export class CloseTableCheckoutPage {
       .then(paymentId => {
         this.tableProvider.transactionConfirmationCash();
       }).catch(e => {
+        debugger;
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,

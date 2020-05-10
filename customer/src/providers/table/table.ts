@@ -229,6 +229,8 @@ export class TableProvider {
 
   transactionConfirmationCash() {
     const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
+    const storeReference = this.afs.doc<Store>('stores/' + this.currentTableFamily.storeId);
+    // running the transaction
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
@@ -241,8 +243,22 @@ export class TableProvider {
               to.cashPaymentConfirmed = false;
             }
           });
-          t.update(documentReference.ref, {
-            tableOpenings: this.currentTableFamily.tableOpenings
+          return t.get(storeReference.ref).then(doc => {
+            let store = doc.data();
+            if(!store.confirmationCashOpenings){
+              store.confirmationCashOpenings = [];
+            }
+            store.confirmationCashOpenings.push({
+              tableOpeningFamilyId: this.currentTableFamily.id,
+              userId: this.currentTableOpening.userId
+            })
+            return t.update(storeReference.ref, {
+              confirmationCashOpenings: store.confirmationCashOpenings,
+            });
+          }).then(t => {
+            t.update(documentReference.ref, {
+              tableOpenings: this.currentTableFamily.tableOpenings
+            });
           });
         });
     });
@@ -251,8 +267,8 @@ export class TableProvider {
   transactionCloseTableOpening() {
     const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
     // running the transaction
-   return this.generalProvider.getServerIncremental().then(incre => {
-     return this.generalProvider.getServerTime().then(time => {
+    return this.generalProvider.getServerIncremental().then(incre => {
+      return this.generalProvider.getServerTime().then(time => {
         return firebase.firestore().runTransaction(t => {
           return t.get(documentReference.ref)
             .then(doc => {
@@ -297,9 +313,9 @@ export class TableProvider {
                   tables: storeT.tables
                 });
               })
-              .then(t => {
-                return t.update(documentReference.ref, data);
-              });
+                .then(t => {
+                  return t.update(documentReference.ref, data);
+                });
             });
         }).then(() => {
           this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
@@ -359,10 +375,10 @@ export class TableProvider {
           tableOpeningFamily.id = doc.id;
           let existsAlready = false;
           //evaluate if user had already joined and left
-          for(let opening of tableOpeningFamily.tableOpenings){
-            if(opening.userId == this.userId){
-                opening.closed = false;
-                existsAlready = true;
+          for (let opening of tableOpeningFamily.tableOpenings) {
+            if (opening.userId == this.userId) {
+              opening.closed = false;
+              existsAlready = true;
             }
           }
           if (!existsAlready) {

@@ -68,6 +68,7 @@ export class Store {
   takeAwayMargin?: number;
   twitter?:string;
   webPageLink?:string;
+  confirmationCashOpenings?:Array<any>;
   constructor() {
   }
 }

@@ -244,24 +244,6 @@ export class PaymentProvider {
     });
   }
 
-  payDebtWithCash(debt) {
-    // FRANKIE
-    // const url = API_URL + 'api/Payments/Cash';
-    // const body = {
-    //   Email: email,
-    //   Amount: amount,
-    //   StoreId: storeId,
-    //   Tipo: tipo,
-    //   IsCreditCard: false
-    // };
-    // const options = {
-    //   headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-    // };
-    return new Promise<number>((resolve, reject) => {
-      reject();
-    });
-  }
-
   getPaymentInfo(paymentId: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/GetPaymentFromMercadoPago';
