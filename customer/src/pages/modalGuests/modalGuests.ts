@@ -15,28 +15,21 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
   templateUrl: 'modalGuests.html',
 })
 export class ModalGuestsPage {
-tableFamily:TableOpeningFamily;
-usersInTable: number = 0;
-tableGuests: any = [];
+  tableFamily: TableOpeningFamily;
+  usersInTable: number = 0;
+  tableGuests: any = [];
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams, public platform: Platform,
     public nav: Nav) {
-      this.platform.registerBackButtonAction(()=>{
-        this.viewCtrl.dismiss();
-      })
+    this.platform.registerBackButtonAction(() => {
+      this.viewCtrl.dismiss();
+    })
     this.tableFamily = this.navParams.get('tableOpeningFamily');
-    for(let i = 0; i < this.tableFamily.tableOpenings.length; i++){
-      if(!this.tableFamily.tableOpenings[i].closed){
+    for (let i = 0; i < this.tableFamily.tableOpenings.length; i++) {
+      if (!this.tableFamily.tableOpenings[i].closed) {
         this.usersInTable = this.usersInTable + 1;
       }
-      if(i != 0){
-        if(this.tableFamily.tableOpenings[i].userId != this.tableFamily.tableOpenings[i - 1].userId){
-          this.tableGuests.push(this.tableFamily.tableOpenings[i]);
-        }
-      }
-      else{
-        this.tableGuests.push(this.tableFamily.tableOpenings[i]);
-      }
+      this.tableGuests.push(this.tableFamily.tableOpenings[i]);
     }
 
   }
@@ -44,15 +37,15 @@ tableGuests: any = [];
   dismiss() {
     this.viewCtrl.dismiss();
   }
-  ionViewWillEnter(){
-    this.platform.registerBackButtonAction(()=>{
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
       this.viewCtrl.dismiss();
     })
   }
-  ionViewDidEnter(){
-    this.platform.registerBackButtonAction(()=>{
+  ionViewDidEnter() {
+    this.platform.registerBackButtonAction(() => {
       this.viewCtrl.dismiss();
     })
   }
-  
+
 }

@@ -146,7 +146,7 @@ export class CartPage {
         this.generalProvider.getServerIncremental().then(incremental => {
           this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
             try {
-              this.orderProvider.add(orders, address, this.currentTableFamily.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, "", incremental, time, storeId, storeName, orderNum);
+              this.orderProvider.add(orders, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, "", incremental, time, storeId, storeName, orderNum);
               this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, this.cart.stores[0].id, storeName);
               this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage);
               this.storeProvider.updateTableNotification(this.store, address).then(() => {

@@ -183,4 +183,19 @@ export class CommonCodeProvider {
     return secondDate < firstDate || moment(now + " " + firstDate, 'YYYY-MM-DD HH:mm').add(1, 'day').diff(moment(now + " " + secondDate, 'YYYY-MM-DD HH:mm'), 'hours') > this.hoursInAday;
   }
 
+  setInterval(callback, delay) {
+    var dateNow = Date.now,
+      requestAnimation = window.requestAnimationFrame,
+      start = dateNow(),
+      stop,
+      intervalFunc = function() {
+        dateNow() - start < delay || (start += delay, callback());
+        stop || requestAnimation(intervalFunc)
+      }
+    requestAnimation(intervalFunc);
+    return {
+      clear: function() { stop = 1 }
+    }
+  }
+
 }

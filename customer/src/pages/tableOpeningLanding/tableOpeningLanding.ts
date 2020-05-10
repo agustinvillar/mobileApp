@@ -79,7 +79,7 @@ export class TableOpeningLandingPage {
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       this.tableOpeningFamily = res;
       this.tableOpened = this.tableProvider.getCurrentTableOpening();
-      this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpeningFamily.id);
+      this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
       if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
         this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
         if (this.host && this.tableOpeningFamily.newUser) {
@@ -91,7 +91,7 @@ export class TableOpeningLandingPage {
       }
     });
     this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
-      this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpeningFamily.id);
+      this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
       if (this.tableOpened && this.tableOpened.orders) {
         this.initializeCountItems();
       }

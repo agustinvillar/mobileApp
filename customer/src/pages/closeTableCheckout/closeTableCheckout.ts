@@ -122,7 +122,7 @@ export class CloseTableCheckoutPage {
         }
       });
       this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
-        this.tableOpening.orders = this.orderProvider.getOrdersForTable(this.tableFamily.id);
+        this.tableOpening.orders = this.orderProvider.getOrdersForTable(this.tableOpening.id);
         this.calculateTotalToPay();
       });
     }

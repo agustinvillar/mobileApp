@@ -18,6 +18,7 @@ export class Order {
   items: Array<CartItem>;
   isReviewed?: boolean;
   tableOpeningFamilyId?: string;
+  tableOpeningId?:string;
   takeAwayHour?: string;
   orderType: string;
   bookingId?: any;
@@ -25,4 +26,5 @@ export class Order {
   extras?: Array<Extra>;
   cancelSource?:Enums.cancelSource;
   paymentId?:string;
+  
 }

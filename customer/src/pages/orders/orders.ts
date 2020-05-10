@@ -56,7 +56,7 @@ export class OrdersPage {
       let tableFam = this.tableProvider.getCurrentTableOpeningFamily();
       if (tableFam && !tableFam.closed) {
         this.isTable = true;
-        this.filteredOrders = this.orderProvider.getOrdersForTable(tableFam.id).sort(function(a, b) {
+        this.filteredOrders = this.orderProvider.getOrdersForTable(this.tableProvider.getCurrentTableOpening().id).sort(function(a, b) {
           if (a.orderDate > b.orderDate) { return -1 }
           if (a.orderDate < b.orderDate) { return 1 }
           return 0;

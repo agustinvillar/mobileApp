@@ -109,7 +109,9 @@ export class TableProvider {
   }
 
   getTableByCode(numberId: number, storeId: string) {
+    debugger;
     let subs = this.storeProvider.get(storeId).subscribe(store => {
+      debugger;
       subs.unsubscribe();
       this.storeProvider.setCurrentStore(store);
       this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId, store));
@@ -132,7 +134,9 @@ export class TableProvider {
   }
 
   getTableByShortCode(code: string) {
+    debugger;
     this.returnTableFamilyByCode(code).then(tFamilies => {
+      debugger;
       let tableFamily: any = tFamilies[0];
       if (tableFamily) {
         this.currentTableFamily = tableFamily;

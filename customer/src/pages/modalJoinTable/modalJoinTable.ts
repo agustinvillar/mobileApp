@@ -42,6 +42,7 @@ export class ModalJoinTablePage {
     });
 
     this.events.subscribe('foundTableToOpenQR', (table) => {
+      debugger;
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
         if (table.isBusy && this.tableOpeningFamily == null) {

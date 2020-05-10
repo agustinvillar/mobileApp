@@ -2,10 +2,10 @@ import { API_URL } from "./../../constants";
 import { Injectable } from "@angular/core";
 import moment from "moment";
 import { Events } from "ionic-angular";
-import { interval } from "rxjs/observable/interval";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { JsonWebToken } from "../../../models/jwt";
 import { Storage } from "@ionic/storage";
+import { CommonCodeProvider } from "../../commonCode/commonCode";
 
 /*
   Generated class for the ChatProvider provider.
@@ -21,15 +21,16 @@ export class GeneralProvider {
   constructor(
     private http: HttpClient,
     public events: Events,
-    private storage: Storage
+    private storage: Storage,
+    private commonProvider: CommonCodeProvider
   ) {
     this.getServerTime().then(time => {
       this.serverTime = time;
-      interval(1000 * 60).subscribe(x => {
+      this.commonProvider.setInterval(() => {
         this.getServerTime().then(time => {
           this.serverTime = time;
         });
-      });
+      }, 1000 * 60);
     });
   }
 

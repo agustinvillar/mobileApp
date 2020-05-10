@@ -107,7 +107,7 @@ export class OrderProvider {
     });
   }
   // create new order
-  add(orders: Array<Order>, address: string, tableOpeningFamilyId: string, orderType: string, takeAwayHour: string,
+  add(orders: Array<Order>, address: string, tableOpeningFamilyId: string,tableOpeningId:string, orderType: string, takeAwayHour: string,
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
     incremental, time, storeId, storeName, orderNum) {
     bookingId = bookingId ? bookingId : 0;
@@ -131,6 +131,7 @@ export class OrderProvider {
             userId: this.userId,
             address: address,
             tableOpeningFamilyId: tableOpeningFamilyId,
+            tableOpeningId:tableOpeningId,
             items: o.items,
             takeAwayHour: takeAwayHour,
             orderType: orderType,
@@ -174,7 +175,7 @@ export class OrderProvider {
       this.afs.collection<Order>('orders').add({
         userId: this.userId,
         address: address,
-        tableOpeningFamilyId: tableOpeningId,
+        tableOpeningId:tableOpeningId,
         items: items,
         takeAwayHour: takeAwayHour,
         orderType: orderType,
@@ -197,10 +198,10 @@ export class OrderProvider {
   }
   
 
-  getOrdersForTable(tableOpeningFamilyId:string) {
+  getOrdersForTable(tableOpeningId:string) {
     this.tableOrders = [];
     for(let order of this.allOrders){
-      if(order.tableOpeningFamilyId == tableOpeningFamilyId){
+      if(order.tableOpeningId == tableOpeningId){
         this.tableOrders.push(order);
       }
     }
