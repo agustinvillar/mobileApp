@@ -263,7 +263,7 @@ export class TableProvider {
   }
 
   addConfrimationCash(){
-   return this.afs.collection('cashConfirmations').ref.doc().set({
+   return this.afs.collection('cashConfirmations/'+this.currentTableFamily.storeId+'/cashConfirmations').ref.doc().set({
       tableOpeningFamilyId: this.currentTableFamily.id,
       userId: this.currentTableOpening.userId,
       pending:true,

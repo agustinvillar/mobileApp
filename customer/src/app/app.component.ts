@@ -350,6 +350,10 @@ export class MyApp {
           if (tableFamily.pending) {
             this.nav.setRoot(HomeSelectorPage);
           }
+          if(openedTable.cashPaymentConfirmed){
+            this.loadingProvider.dismiss();
+            this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+          }
           if (this.tableProvider.getFirstTimeHeard()) {
             if (tableFamily.closed || openedTable.closed) {
               if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
