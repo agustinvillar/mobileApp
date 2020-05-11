@@ -33,7 +33,7 @@ export class ReviewStorePage {
   tableOpeningFamily: TableOpeningFamily;
   openingDate: string;
   openingHour: string;
-  numberOfPeople: string;
+  numberOfPeople: number;
   scores = [
     {     
       textM: 'Pésimo',
@@ -87,7 +87,7 @@ export class ReviewStorePage {
       date = opening.openedAt.split(" ");
       this.openingDate = date[0];
       this.openingHour = date[1];
-      this.numberOfPeople = opening.guestQuantity.toString();
+      this.numberOfPeople = opening.guestQuantity;
     });
   }
 

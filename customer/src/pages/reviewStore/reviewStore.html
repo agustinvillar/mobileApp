@@ -38,7 +38,8 @@
         <ion-col class="img-col">
           <img src="assets/icon/people_yellow_icon.svg">
         </ion-col>
-        <ion-col>{{numberOfPeople}} Personas</ion-col>
+        <ion-col *ngIf="numberOfPeople==1">1 Persona</ion-col>
+        <ion-col *ngIf="numberOfPeople>1">{{numberOfPeople}} Personas</ion-col>
       </ion-row> 
     </div>
 
