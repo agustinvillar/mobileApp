@@ -354,13 +354,14 @@ export class MyApp {
             this.loadingProvider.dismiss();
             this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
           }
+          if (tableFamily.closed || openedTable.closed) {
+            if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
+              this.loadingProvider.dismiss();
+              this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+            }
+          }
           if (this.tableProvider.getFirstTimeHeard()) {
-            if (tableFamily.closed || openedTable.closed) {
-              if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
-                this.loadingProvider.dismiss();
-                this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
-              }
-            } else if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && this.navCtrl.getActive().name !== 'CloseTableCheckoutPage') {
+            if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && this.navCtrl.getActive().name !== 'CloseTableCheckoutPage') {
               this.nav.setRoot(CloseTableCheckoutPage, { store: store })
             } else {
               this.nav.setRoot(TableOpeningLandingPage);
