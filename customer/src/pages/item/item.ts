@@ -171,19 +171,19 @@ export class ItemPage {
 
   checkRequiredOption(option: ItemVariable, index: number) {
     if (this.selectedOptions[index].length == 0) {      
-      throw("Debes seleccionar al menos 1 item de '" + option.title + "'");
+      throw("Debes seleccionar al menos 1 ítem de '" + option.title + "'");
     }
   }
 
   checkMultiSelectOption(option: ItemVariable, index: number) {
     if(!option.optionalSelect && this.selectedOptions[index].length == 0){
-      throw "Debes seleccionar al menos un item de '" + option.title + "'";
+      throw "Debes seleccionar al menos un ítem de '" + option.title + "'";
     }
     if (this.selectedOptions[index].length < option.selectMinQty) {      
-      throw "Debes seleccionar al menos " + option.selectMinQty + " item/s de '" + option.title + "'";
+      throw "Debes seleccionar al menos " + option.selectMinQty + " ítem/s de '" + option.title + "'";
     }
     if (this.selectedOptions[index].length > option.selectMaxQty) {      
-      throw "Debes seleccionar a lo sumo " + option.selectMaxQty + "' item/s de '" + option.title + "'";
+      throw "Debes seleccionar a lo sumo " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
     }
   }
 }

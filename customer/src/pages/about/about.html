@@ -317,7 +317,7 @@
           </div>
           <div *ngIf="navigation==2 && isTakeAwayOpen">
             <ion-card *ngFor="let item of category.items">
-              <ion-item (click)="viewItem(item)">
+              <ion-item (tap)="viewItem(item)">
                 <ion-thumbnail no-margin item-start>
                   <img src="{{ item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg' ? item.thumbnail : getCategoryPhoto(item) }}">
                 </ion-thumbnail>
