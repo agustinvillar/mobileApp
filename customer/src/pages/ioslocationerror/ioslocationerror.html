@@ -1,26 +1,23 @@
-<!--
-  Generated template for the NetworkunavailablePage page.
-
-  See http://ionicframework.com/docs/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header color="primary">
-
-  <ion-navbar color="primary">
-    <ion-title style="text-align: center;">Menoo</ion-title>
+<ion-header no-border>
+  <ion-navbar color="white">
+    <ion-title>Menoo</ion-title>
   </ion-navbar>
 </ion-header>
 
-<ion-content class=" gray-bg">
-  <ion-grid style="height: 100%">
-    <ion-row justify-content-center align-items-center style="height: 50%; padding-top: 30%;">
-      <ion-icon class = "text-3x" name="ios-sad-outline" color = "green" style="font-size: 10em;" ></ion-icon>
-      <br>
-    </ion-row>
-    <ion-row justify-content-center align-items-center style="height: 50%; padding-bottom: 30%;">
-      <div class="text-08Gray" style="text-align: center;" >
-        Debe darnos permisos para acceder a tu ubicación para poder localizar restaurantes, abrir mesas, etc. Para hacer esto vaya a configuracion, baje hasta encontrar Menoo, seleccione ubicación y luego Siempre o Al usar la app.
-      </div>
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <ion-grid>
+    <ion-row class="no-info-container">
+      <ion-col align-self-center>
+        <ion-row justify-content-center>
+          <img src="assets/img/unavailabe_image.svg" />
+        </ion-row>
+        <ion-row text-center>
+          <ion-col>
+            <h2>Debes darnos permisos para acceder a tu ubicación para poder localizar restaurantes, abrir mesas, etc. </h2>
+            <h2>Para hacer esto ve a configuracion, baja hasta encontrar Menoo, selecciona 'Ubicación' y luego 'Siempre' o 'Al usar la app'.</h2>
+          </ion-col>
+        </ion-row>
+      </ion-col>
     </ion-row>
   </ion-grid>
 </ion-content>

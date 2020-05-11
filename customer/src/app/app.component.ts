@@ -43,6 +43,7 @@ import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
+import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
 
 // end import pages
 
@@ -60,6 +61,7 @@ export class MyApp {
   nav: NavController;
   navCtrl: any;
   notiSubcriber: any;
+  authLoc: any;
   isShowing: boolean;
   public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
   private subscribedToNetworkStatus: boolean = false;
@@ -291,7 +293,6 @@ export class MyApp {
   }
   activateLocationSwalIos() {
     this.swalProvider.showActivateLocation();
-
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
       this.nav.setRoot(IoslocationerrorPage);
@@ -301,35 +302,44 @@ export class MyApp {
     btn2.addEventListener("click", () => { setTimeout(function() { Swal.close(); }, 300); });
   }
 
-  activateLocationCheck() {
-    let errorcallBack = (e) => console.log('error', e);
-    let successCallBack = (isAuthorized) => {
-      if (isAuthorized == false) {
-        if (this.user) {
-          if (this.platform.is('android')) {
-            this.activateLocationSwalAndroid();
-          } else if (this.platform.is('ios')) {
-            this.activateLocationSwalIos();
-          }
-        } else {
-          this.nav.setRoot(LoginPage);
-        }
-      }
-      if (isAuthorized) {
-        setTimeout(function() { Swal.close(); }, 300);
-      }
-    }
-    Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
-  }
+
 
   checkLocationPermission() {
-    if (this.platform.is('android') || this.platform.is('ios')) {
-      this.activateLocationCheck();
-      this.platform.resume.subscribe(() => {
+      if (this.platform.is('android') || this.platform.is('ios')) {
         this.activateLocationCheck();
-      });
-    }
+        this.platform.resume.subscribe(() => {
+          Diagnostic.getLocationAuthorizationStatus().then(status =>{
+            this.requestAuthorization(status)
+          })
+        });
+      }
   }
+
+  activateLocationCheck() {
+    Diagnostic.isLocationAuthorized().then((auth)=>{
+      if(!auth){
+        Diagnostic.requestLocationAuthorization().then((status)=>{
+          if(status == DENIED || status == DENIED_ONCE || status == DENIED_ALWAYS){
+              this.requestAuthorization(status);
+          }
+        });
+      }
+    });
+}
+
+requestAuthorization(status){
+  if (this.user) {
+    if(status == DENIED || status == DENIED_ALWAYS || status == DENIED_ONCE){
+      if (this.platform.is('android')) {
+        this.activateLocationSwalAndroid();
+      } else if (this.platform.is('ios')) {
+        this.activateLocationSwalIos();
+      }
+    }
+  } else {
+    this.nav.setRoot(LoginPage);
+  }
+}
 
   checkTableOpeningFamily() {
     if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
