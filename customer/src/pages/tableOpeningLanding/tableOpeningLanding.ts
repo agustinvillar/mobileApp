@@ -268,8 +268,7 @@ export class TableOpeningLandingPage {
       this.loadingProvider.dismiss();
     }, err => {
       this.loadingProvider.dismiss();
-      //DO ROLLBACK
-      //DO CHANGES HERE
+      this.tableProvider.rollBackTransactionCloseTableOpening();
     });
   }
 

@@ -187,8 +187,8 @@ export class TableProvider {
         return this.batchRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, bookingObservations ? bookingObservations : null).commit().then(suc => {
           this.initializeAndAddNotification();
         }, err => {
+          this.transactionFreeTable(this.currentTableFamily);
           throw 'No se pudo completar el registro de la mesa'
-          //DO ROLLBACK
         });
       });
     }
@@ -267,6 +267,7 @@ export class TableProvider {
       tableOpeningFamilyId: this.currentTableFamily.id,
       userId: this.currentTableOpening.userId,
       pending:true,
+      storeId:this.currentTableFamily.storeId,
     })
   }
 
@@ -314,6 +315,36 @@ export class TableProvider {
         });
       });
     });
+  }
+
+  rollBackTransactionCloseTableOpening() {
+    const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
+    // running the transaction
+        return firebase.firestore().runTransaction(t => {
+          return t.get(documentReference.ref)
+            .then(doc => {
+              let name;
+              this.currentTableFamily = doc.data();
+              this.getCurrentTableOpening();
+              this.currentTableOpening.closed = false;
+              this.currentTableOpening.closedAt = '';
+              let changeHost = this.istHost();
+              name = this.currentTableOpening.userName ? this.commonCodeProvider.capitalize(this.currentTableOpening.userName) : ' un usuario';
+              for (let to of this.currentTableFamily.tableOpenings) {
+                if (to.userId != this.currentTableOpening.userId && !to.closed && changeHost) {
+                  this.currentTableFamily.hostUserId = to.userId;
+                }
+              }
+              this.currentTableFamily.closedAt = '';
+              this.currentTableFamily.closed = false;
+              this.currentTableFamily.tableOpenings = this.currentTableFamily.tableOpenings.filter(to => {
+                return to.userId != this.currentTableOpening.userId;
+              });
+              this.currentTableFamily.tableOpenings.push(this.currentTableOpening);
+              let data = JSON.parse(JSON.stringify(this.currentTableFamily));
+              return t.update(documentReference.ref, data);
+            });
+        });
   }
 
   evaluateIfClose(family, userId) {

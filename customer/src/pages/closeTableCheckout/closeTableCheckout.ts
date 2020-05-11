@@ -239,7 +239,8 @@ export class CloseTableCheckoutPage {
       .then((res) => {
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
       }, err => {
-        //DO ROLLBACK HERE
+        //ROLLBACK
+        this.tableProvider.rollBackTransactionCloseTableOpening();
       })
       .then((res) => {
         this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
