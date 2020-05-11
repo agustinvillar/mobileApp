@@ -241,10 +241,10 @@ export class TableProvider {
   //TRANSACTIONS
 
   transactionConfirmationCash() {
-    const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
     // running the transaction
     // running the transaction
     return firebase.firestore().runTransaction(t => {
+      const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
       return t.get(documentReference.ref)
         .then(doc => {
           this.currentTableFamily = doc.data();
@@ -272,9 +272,9 @@ export class TableProvider {
   }
 
   transactionCloseTableOpening(closed) {
-    const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
     // running the transaction
     return this.generalProvider.getServerIncremental().then(incre => {
+      const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
       return this.generalProvider.getServerTime().then(time => {
         return firebase.firestore().runTransaction(t => {
           return t.get(documentReference.ref)
@@ -317,36 +317,6 @@ export class TableProvider {
     });
   }
 
-  rollBackTransactionCloseTableOpening() {
-    const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
-    // running the transaction
-        return firebase.firestore().runTransaction(t => {
-          return t.get(documentReference.ref)
-            .then(doc => {
-              let name;
-              this.currentTableFamily = doc.data();
-              this.getCurrentTableOpening();
-              this.currentTableOpening.closed = false;
-              this.currentTableOpening.closedAt = '';
-              let changeHost = this.istHost();
-              name = this.currentTableOpening.userName ? this.commonCodeProvider.capitalize(this.currentTableOpening.userName) : ' un usuario';
-              for (let to of this.currentTableFamily.tableOpenings) {
-                if (to.userId != this.currentTableOpening.userId && !to.closed && changeHost) {
-                  this.currentTableFamily.hostUserId = to.userId;
-                }
-              }
-              this.currentTableFamily.closedAt = '';
-              this.currentTableFamily.closed = false;
-              this.currentTableFamily.tableOpenings = this.currentTableFamily.tableOpenings.filter(to => {
-                return to.userId != this.currentTableOpening.userId;
-              });
-              this.currentTableFamily.tableOpenings.push(this.currentTableOpening);
-              let data = JSON.parse(JSON.stringify(this.currentTableFamily));
-              return t.update(documentReference.ref, data);
-            });
-        });
-  }
-
   evaluateIfClose(family, userId) {
     let closed = true;
     for (let to of family.tableOpenings) {
@@ -356,8 +326,8 @@ export class TableProvider {
   }
 
   transactionFreeTable(family) {
-    const storeReference = this.afs.doc<Store>('stores/' + family.storeId);
     return firebase.firestore().runTransaction(t => {
+      const storeReference = this.afs.doc<Store>('stores/' + family.storeId);
       return t.get(storeReference.ref).then(doc => {
         let storeT = doc.data();
         storeT.tables[family.tableNumberId - 1].isBusy = false;
@@ -372,9 +342,9 @@ export class TableProvider {
 
 
   transactionUpdateTableOpeningTotalAndMessage(totalToPay: number, itemMessage: string) {
-    const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
     // running the transaction
     this.generalProvider.getServerIncremental().then(incre => {
+      const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
       this.generalProvider.getServerTime().then(time => {
         return firebase.firestore().runTransaction(t => {
           return t.get(documentReference.ref)
@@ -413,8 +383,8 @@ export class TableProvider {
   // Updates table family with new table opening
   // adds tableFamily reference to the user
   transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily: TableOpeningFamily, tableOpening, time, incremental) {
-    const documentReference = this.afs.doc<Store>('tableOpeningFamily/' + tableOpeningFamily.id);
     return firebase.firestore().runTransaction(t => {
+      const documentReference = this.afs.doc<Store>('tableOpeningFamily/' + tableOpeningFamily.id);
       return t.get(documentReference.ref)
         .then(doc => {
           let tableOpeningFamily = doc.data();
@@ -456,9 +426,8 @@ export class TableProvider {
 
     tableOpening.totalToPay = 0;
     let data;
-
-    const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
     return firebase.firestore().runTransaction(t => {
+      const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
@@ -518,8 +487,8 @@ export class TableProvider {
   }
 
   askForWaiter() {
-    const documentReference = this.afs.doc<Store>('tableOpeningFamily/' + this.currentTableFamily.id);
     return firebase.firestore().runTransaction(t => {
+      const documentReference = this.afs.doc<Store>('tableOpeningFamily/' + this.currentTableFamily.id);
       return t.get(documentReference.ref)
         .then(doc => {
           this.currentTableFamily = doc.data();

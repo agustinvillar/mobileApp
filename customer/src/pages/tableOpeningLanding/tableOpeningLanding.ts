@@ -268,7 +268,6 @@ export class TableOpeningLandingPage {
       this.loadingProvider.dismiss();
     }, err => {
       this.loadingProvider.dismiss();
-      this.tableProvider.rollBackTransactionCloseTableOpening();
     });
   }
 

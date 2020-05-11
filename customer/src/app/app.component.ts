@@ -347,16 +347,17 @@ export class MyApp {
         let openedTable = this.tableProvider.getTableOpeningFromFamily();
         this.storeProvider.getStoreById(tableFamily.storeId).then(st => {
           let store = st;
-          let nav = this.navCtrl.getActive().name;
-          if (tableFamily.closed || openedTable.closed) {
-            if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
-              this.loadingProvider.dismiss();
-              this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+          if(this.tableProvider.getFirstTimeHeard()){
+            if (tableFamily.closed || openedTable.closed) {
+              if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
+                this.loadingProvider.dismiss();
+                this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+              }
+            } else if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && this.navCtrl.getActive().name !== 'CloseTableCheckoutPage') {
+              this.nav.setRoot(CloseTableCheckoutPage, { store: store })
+            } else {
+              this.nav.setRoot(TableOpeningLandingPage);
             }
-          } else if (this.tableProvider.getFirstTimeHeard() && openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && this.navCtrl.getActive().name !== 'CloseTableCheckoutPage') {
-            this.nav.setRoot(CloseTableCheckoutPage, { store: store })
-          } else if (this.tableProvider.getFirstTimeHeard()) {
-            this.nav.setRoot(TableOpeningLandingPage);
           }
           this.tableProvider.setFirsTimeHeard(false);
         });

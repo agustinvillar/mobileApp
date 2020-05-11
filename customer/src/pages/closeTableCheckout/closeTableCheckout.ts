@@ -78,17 +78,10 @@ export class CloseTableCheckoutPage {
       nav.pop();
     })
 
-    this.store = this.navParasm.get('store');
-    this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
-      let restoExist = res.find(sto => {
-        return sto.id == this.store.id;
-      })
-      if (restoExist && !restoExist.isEditing) {
-        this.store = restoExist;
-      }
-    });
     this.moroseDebt = this.navParasm.get('morose');
     let bookDebtArray = this.navParasm.get('bookDebt');
+
+
     this.user = userProvider.getCurrentUser();
     // this.tableFamily = this.navParasm.get('tableFamily');
     // this.tableOpening = this.tableProvider.getTableOpeningFromFamily(this.tableFamily, this.user.id);
@@ -127,6 +120,23 @@ export class CloseTableCheckoutPage {
       });
     }
     this.paymentProvider.getCards().then(cards => { this.cards = cards; });
+
+    let storeId;
+    this.store = this.navParasm.get('store');
+    if(this.store){
+      storeId  = this.store.id;
+    }else if(this.moroseDebt){
+      storeId = this.moroseDebt.tableOp.storeId;
+    }
+    this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
+      debugger;
+      let restoExist = res.find(sto => {
+        return sto.id == storeId;
+      })
+      if (restoExist && !restoExist.isEditing) {
+        this.store = restoExist;
+      }
+    });
   }
 
   orderTaken(order: Order) {
@@ -181,7 +191,6 @@ export class CloseTableCheckoutPage {
           this.tableProvider.transactionConfirmationCash().then(suc => {
             this.tableProvider.addConfrimationCash();
           }, err => {
-            //do rollback?
           })
         }).catch(e => {
 
@@ -238,9 +247,6 @@ export class CloseTableCheckoutPage {
     this.tableProvider.transactionCloseTableOpening(closed)
       .then((res) => {
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
-      }, err => {
-        //ROLLBACK
-        this.tableProvider.rollBackTransactionCloseTableOpening();
       })
       .then((res) => {
         this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
