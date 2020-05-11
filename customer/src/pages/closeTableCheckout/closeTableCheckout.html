@@ -24,7 +24,7 @@
             <ion-label>tarjeta</ion-label>
             <ion-radio [value]="payMethods.TARJETA" item-right></ion-radio>
           </ion-item>
-          <ion-item no-lines>
+          <ion-item no-lines *ngIf="!moroseDebt && !bookingDebt">
             <ion-label>efectivo</ion-label>
             <ion-radio [value]="payMethods.EFECTIVO" item-right></ion-radio>
           </ion-item>
@@ -145,11 +145,9 @@
     </div>
 
     <div [hidden]="hideDetail && !bookingDebt" class="details-div">
-      <div>
-        <ion-row>
-          <ion-col><h2>{{ store.name}}</h2></ion-col>
-        </ion-row>
-      </div>
+      <ion-row *ngIf="store">
+        <ion-col><h2>{{ store.name}}</h2></ion-col>
+      </ion-row>
 
       <div *ngIf="!bookingDebt" padding-left>
         <div margin-bottom>
@@ -222,7 +220,7 @@
 
         <ion-row *ngFor="let debt of bookingDebt">
           <ion-col>{{ debt.storeName }}</ion-col>
-          <ion-col class="unset-grow">>
+          <ion-col class="unset-grow">
             $150 <span *ngIf="debt.count && debt.count > 1">x {{ debt.count }}</span>
           </ion-col>
         </ion-row>
