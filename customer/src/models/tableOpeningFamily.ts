@@ -27,4 +27,5 @@ export class TableOpeningFamily {
   confirmationReceipt?:boolean;
   culteryPricePerHead?:number;
   receiptNumber?:string;
+  pending?:boolean;
 }

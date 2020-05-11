@@ -129,7 +129,6 @@ export class CloseTableCheckoutPage {
       storeId = this.moroseDebt.tableOp.storeId;
     }
     this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
-      debugger;
       let restoExist = res.find(sto => {
         return sto.id == storeId;
       })

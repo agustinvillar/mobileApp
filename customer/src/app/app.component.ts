@@ -347,7 +347,10 @@ export class MyApp {
         let openedTable = this.tableProvider.getTableOpeningFromFamily();
         this.storeProvider.getStoreById(tableFamily.storeId).then(st => {
           let store = st;
-          if(this.tableProvider.getFirstTimeHeard()){
+          if (tableFamily.pending) {
+            this.nav.setRoot(HomeSelectorPage);
+          }
+          if (this.tableProvider.getFirstTimeHeard()) {
             if (tableFamily.closed || openedTable.closed) {
               if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
                 this.loadingProvider.dismiss();
