@@ -28,4 +28,5 @@ export class TableOpeningFamily {
   culteryPricePerHead?:number;
   receiptNumber?:string;
   pending?:boolean;
+  
 }

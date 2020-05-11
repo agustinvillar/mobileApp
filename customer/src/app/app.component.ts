@@ -347,20 +347,17 @@ export class MyApp {
         let openedTable = this.tableProvider.getTableOpeningFromFamily();
         this.storeProvider.getStoreById(tableFamily.storeId).then(st => {
           let store = st;
-          if (tableFamily.pending) {
+          if (tableFamily.pending && !openedTable.paymentId) {
             this.nav.setRoot(HomeSelectorPage);
-          }
-          if(openedTable.cashPaymentConfirmed){
+          } else if(openedTable.cashPaymentConfirmed){
             this.loadingProvider.dismiss();
             this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
-          }
-          if (tableFamily.closed || openedTable.closed) {
+          }else if (tableFamily.closed || openedTable.closed) {
             if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
               this.loadingProvider.dismiss();
               this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
             }
-          }
-          if (this.tableProvider.getFirstTimeHeard()) {
+          }else if (this.tableProvider.getFirstTimeHeard()) {
             if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && this.navCtrl.getActive().name !== 'CloseTableCheckoutPage') {
               this.nav.setRoot(CloseTableCheckoutPage, { store: store })
             } else {

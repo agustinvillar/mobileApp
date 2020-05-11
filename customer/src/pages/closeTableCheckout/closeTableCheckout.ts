@@ -123,9 +123,9 @@ export class CloseTableCheckoutPage {
 
     let storeId;
     this.store = this.navParasm.get('store');
-    if(this.store){
-      storeId  = this.store.id;
-    }else if(this.moroseDebt){
+    if (this.store) {
+      storeId = this.store.id;
+    } else if (this.moroseDebt) {
       storeId = this.moroseDebt.tableOp.storeId;
     }
     this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
@@ -186,13 +186,10 @@ export class CloseTableCheckoutPage {
     //DO CHANGES HERE
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1, this.propinaCalcuada)
       .then(paymentId => {
-        this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(res => {
-          this.tableProvider.transactionConfirmationCash().then(suc => {
+        this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(suc => {
+          this.tableProvider.transactionConfirmationCash(paymentId).then(suc => {
             this.tableProvider.addConfrimationCash();
-          }, err => {
-          })
-        }).catch(e => {
-
+          });
         });
       }).catch(e => {
         const error: ErrorLog = {
@@ -233,17 +230,17 @@ export class CloseTableCheckoutPage {
     let closed = this.tableProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
     if (closed) {
       this.tableProvider.transactionFreeTable(this.tableFamily).then(suc => {
-        this.executeCloseTableTransaction(closed, paymentId);
-      }, err => {
-        //DO CHANGES HERE
-      })
+        this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(() => {
+          this.executeCloseTableTransaction(closed, paymentId);
+        });
+      });
     } else {
       this.executeCloseTableTransaction(closed, paymentId)
     }
   }
 
   executeCloseTableTransaction(closed, paymentId) {
-    this.tableProvider.transactionCloseTableOpening(closed)
+    this.tableProvider.transactionCloseTableOpening(closed, paymentId)
       .then((res) => {
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
       })

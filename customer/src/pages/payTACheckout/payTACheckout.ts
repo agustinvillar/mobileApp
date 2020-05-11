@@ -215,6 +215,7 @@ export class PayTACheckoutPage {
           if (paymentId) {
             const firebaseId = this.isBooking ? this.bookingRef : this.takeAwayOpening.id
             this.paymentProvider.updateFirebaseIdPayment(firebaseId, paymentId).then(response => {
+              this.paymentProvider.updateFirebaseIdTakeAwayPayment(firebaseId,paymentId);
             }).catch(e => {
               const error: ErrorLog = {
                 error: JSON.stringify(e),

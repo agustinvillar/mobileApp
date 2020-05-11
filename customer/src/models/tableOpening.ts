@@ -19,5 +19,6 @@ export class TableOpening {
   cashPaymentConfirmed?: boolean;
   orders?: Array<Order>;
   tableNumber?: number;
+  paymentId?:string;
 
 }

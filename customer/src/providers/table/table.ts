@@ -240,7 +240,7 @@ export class TableProvider {
 
   //TRANSACTIONS
 
-  transactionConfirmationCash() {
+  transactionConfirmationCash(paymentId) {
     // running the transaction
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -253,6 +253,7 @@ export class TableProvider {
             if (to.userId == this.currentTableOpening.userId) {
               to.confirmationCash = true;
               to.cashPaymentConfirmed = false;
+              to.paymentId = paymentId;
             }
           });
           return t.update(documentReference.ref, {
@@ -271,7 +272,7 @@ export class TableProvider {
     })
   }
 
-  transactionCloseTableOpening(closed) {
+  transactionCloseTableOpening(closed,paymentId) {
     // running the transaction
     return this.generalProvider.getServerIncremental().then(incre => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
@@ -286,6 +287,7 @@ export class TableProvider {
               this.getCurrentTableOpening();
               this.currentTableOpening.closed = true;
               this.currentTableOpening.closedAt = closedAt;
+              this.currentTableOpening.paymentId = paymentId;
               let changeHost = this.istHost();
               name = this.currentTableOpening.userName ? this.commonCodeProvider.capitalize(this.currentTableOpening.userName) : ' un usuario';
               this.currentTableFamily.activityLog.push({

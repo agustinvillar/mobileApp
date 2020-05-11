@@ -11,6 +11,8 @@ import { GeneralProvider } from '../API/general/general';
 import { PaymentReference, PaymentStatus } from '../../models/paymentReference';
 import { API_URL } from '../constants';
 import { ErrorLog } from '../../models/ErrorLog';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import firebase from 'firebase';
 
 @Injectable()
 export class PaymentProvider {
@@ -206,6 +208,30 @@ export class PaymentProvider {
       return this.http.put(url, body, options).toPromise();
     });
   }
+
+  updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId) {
+    return firebase.firestore().runTransaction(t => {
+      const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tfId)
+      return t.get(tFReference.ref)
+        .then(doc => {
+          let tableFamily = doc.data();
+          for (let to of tableFamily.tableOpenings) {
+            if (to.id == toId) {
+              to.paymentId = paymentId;
+            }
+          }
+          return t.update(tFReference.ref, {
+            tableOpenings: tableFamily.tableOpenings
+          });
+        });
+    });
+  }
+
+  updateFirebaseIdTakeAwayPayment(paymentId, taId) {
+    return this.afs.doc<TakeAwayOpening>('takeAwayOpenings/' + taId).update({
+       paymentId:paymentId,
+     })
+   }
 
   createPaymentReference() {
     return new Promise<string>((resolve, reject) => {
