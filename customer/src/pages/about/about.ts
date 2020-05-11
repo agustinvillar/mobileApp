@@ -77,7 +77,7 @@ export class AboutPage {
     private geolocation: Geolocation, public itemProvider: ItemProvider, public generalProvider: GeneralProvider,
     public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, 
     public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController, 
-    public loadingProvider: LoadingProvider, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider    
+    public loadingProvider: LoadingProvider, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider
   ) {
       this.alertPresented = false;
       this.store = this.navParams.get('store');
@@ -269,6 +269,7 @@ export class AboutPage {
     if (this.store.isFav) {
       //remove
       let newFav = this.user.favorites.filter(e => e !== this.store.id);
+      this.store.isFav = false;
       this.user.favorites = newFav;
     }
     else {
@@ -277,8 +278,8 @@ export class AboutPage {
         this.user.favorites = [];
       }
       this.user.favorites.push(this.store.id);
+      this.store.isFav = true;
     }
-    this.store.isFav = !this.store.isFav;
     this.userProvider.updateFavs(this.user);
   }
 

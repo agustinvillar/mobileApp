@@ -280,6 +280,8 @@ export class HomePage {
         });
       }
     });
+    this.filterByFav();
+    this.checkEmptyList();
     this.setDelay();
   }
 
