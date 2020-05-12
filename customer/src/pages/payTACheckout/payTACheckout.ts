@@ -330,7 +330,7 @@ export class PayTACheckoutPage {
 
   addCard() {
     const addCardPage = this.paymentProvider.getAddCardPage(this.store);
-    const modal = this.modalCtrl.create(addCardPage);
+    const modal = this.modalCtrl.create(addCardPage, {store : this.store});
     modal.present();
     modal.onDidDismiss(cards => { this.cards = cards; });
   }
