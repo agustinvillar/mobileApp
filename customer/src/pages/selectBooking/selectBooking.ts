@@ -133,6 +133,8 @@ export class SelectBookingPage {
               this.storeProvider.cancelBookingTransaction(bookDate, this.bookings[i].guestQuantity, store);
               this.addDebt(this.bookings[i], customer);
               this.bookingsProvider.caduceBooking(this.bookings[i].id);
+              this.userProvider.updateCustomerDebt(customer);
+              this.userProvider.addNotAssistedBooking();
             });
           }
           if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
@@ -141,10 +143,6 @@ export class SelectBookingPage {
           else if (this.bookings[i].bookingState == Enums.bookingStatus.Aceptada) {
             this.bookings[i].bookingDisabled = false;
           }
-        }
-        if (customer.bookingDebt && customer.bookingDebt && customer.bookingDebt.length > 0 && customer.bookingDebt.length > prevDebt) {
-          this.userProvider.updateCustomerDebt(customer);
-          this.userProvider.addNotAssistedBooking();
         }
       });
     });

@@ -220,7 +220,7 @@ export class MyApp {
                   } else {
                     this.nav.setRoot(CloseTableCheckoutPage, { bookDebt: user.bookingDebt });
                   }
-                  this.loadingProvider.dismiss();
+                  
                   this.user = user;
                   user.emailVerified = true;
                   // this.userProvider.update(user);
@@ -228,6 +228,7 @@ export class MyApp {
                   this.userProvider.setLoggedIn();
                   this.userProvider.setCurrentUser(user);
                 }
+                this.loadingProvider.dismiss();
               } else {
                 this.user = user;
                 user.emailVerified = true;
