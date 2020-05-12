@@ -343,21 +343,20 @@ export class MyApp {
   checkTableOpeningFamily() {
     this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       if (res) {
+        debugger;
         let tableFamily = res;
         let openedTable = this.tableProvider.getTableOpeningFromFamily();
         this.storeProvider.getStoreById(tableFamily.storeId).then(st => {
           let store = st;
           if (tableFamily.pending && !openedTable.paymentId) {
+            this.tableProvider.stopSubscriptionToTableFamily();
             this.nav.setRoot(HomeSelectorPage);
-          } else if(openedTable.cashPaymentConfirmed){
-            this.loadingProvider.dismiss();
-            this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
-          }else if (tableFamily.closed || openedTable.closed) {
+          } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
             if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
               this.loadingProvider.dismiss();
               this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
             }
-          }else if (this.tableProvider.getFirstTimeHeard()) {
+          } else if(this.tableProvider.getFirstTimeHeard()){
             if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && this.navCtrl.getActive().name !== 'CloseTableCheckoutPage') {
               this.nav.setRoot(CloseTableCheckoutPage, { store: store })
             } else {
@@ -368,6 +367,7 @@ export class MyApp {
         });
       } else {
         this.nav.setRoot(HomeSelectorPage);
+        this.tableProvider.stopSubscriptionToTableFamily();
       }
     });
     if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
@@ -376,6 +376,10 @@ export class MyApp {
       this.loadingProvider.dismiss();
       this.nav.setRoot(HomeSelectorPage);
     }
+  }
+
+  flowFirstTime(tableFamily, openedTable, store) {
+
   }
 
   checkDatabase() {
