@@ -213,6 +213,7 @@ export class AdministratebookPage {
     tableOpening.storeId = store.id;
     tableOpening.closed = false;
     tableOpening.openedAt = createdAt;
+    tableOpening.tableNumber = this.table.numberId;
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
     this.booking.stayConfirmed = true;
