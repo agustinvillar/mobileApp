@@ -251,6 +251,8 @@ export class TableProvider {
           this.getTableOpeningFromFamily();
           this.currentTableFamily.tableOpenings.forEach(to => {
             if (to.userId == this.currentTableOpening.userId) {
+              to.totalToPay = this.currentTableOpening.totalToPay;
+              to.propina = this.currentTableOpening.propina;
               to.confirmationCash = true;
               to.cashPaymentConfirmed = false;
               to.paymentId = paymentId;
@@ -264,13 +266,13 @@ export class TableProvider {
   }
 
   addConfrimationCash(){
-   return this.afs.collection('cashConfirmations/'+this.currentTableFamily.storeId+'/cashConfirmations').ref.doc().set({
-      tableOpeningFamilyId: this.currentTableFamily.id,
-      userId: this.currentTableOpening.userId,
-      pending:true,
-      storeId:this.currentTableFamily.storeId,
-    })
-  }
+    return this.afs.collection('cashConfirmations/'+this.currentTableFamily.storeId+'/cashConfirmations').ref.doc().set({
+       tableOpeningFamilyId: this.currentTableFamily.id,
+       userId: this.currentTableOpening.userId,
+       pending:true,
+       storeId:this.currentTableFamily.storeId,
+     })
+   }
 
   transactionCloseTableOpening(closed,paymentId) {
     // running the transaction

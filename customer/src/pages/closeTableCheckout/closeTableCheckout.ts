@@ -313,6 +313,8 @@ export class CloseTableCheckoutPage {
       }
       this.calculateTip();
     }
+    this.tableOpening.totalToPay = this.totalToPay;
+    this.tableOpening.propina = this.propinaCalcuada;
   }
 
   feedback(store) {
