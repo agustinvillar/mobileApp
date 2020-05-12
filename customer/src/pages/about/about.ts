@@ -91,6 +91,8 @@ export class AboutPage {
         this.storeChecks();
         this.checkIfItsEditing(this.store);
         this.initItemsSubs();
+      } else {
+        this.nav.pop();
       }
     });
     this.applyNavigation();
@@ -150,6 +152,7 @@ export class AboutPage {
     this.itemsSubs.forEach(sub => {
       if (sub) { sub.unsubscribe(); }
     });
+    this.hideLoader();
   }
 
   confirmLeaving() {
@@ -212,8 +215,8 @@ export class AboutPage {
 
   initItemsSubs() {
     this.menu = [];
+    this.loadingProvider.present('Cargando menú...');
     this.store.categoryStore.forEach(category => {
-      this.loadingProvider.present('Cargando menú...');
       let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').subscribe(
         items => {
           this.menu.push({
@@ -242,7 +245,7 @@ export class AboutPage {
       this.store.distanceFromUser = Number(this.financial(distanceCalulated));
     });
   }
-  
+
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');

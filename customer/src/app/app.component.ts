@@ -211,6 +211,7 @@ export class MyApp {
               this.userProvider.registerCurrentSession();
               this.firstLoad = false;
             } else {
+              this.loadingProvider.present();
               if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
                 if (!this.checkMorose) {
                   this.checkMorose = true;
@@ -219,6 +220,7 @@ export class MyApp {
                   } else {
                     this.nav.setRoot(CloseTableCheckoutPage, { bookDebt: user.bookingDebt });
                   }
+                  this.loadingProvider.dismiss();
                   this.user = user;
                   user.emailVerified = true;
                   // this.userProvider.update(user);
@@ -235,6 +237,8 @@ export class MyApp {
                 this.userProvider.setCurrentUser(user);
                 if (this.firstLoadCheck || this.checkMorose) {
                   this.checkTableOpeningFamily();
+                }else{
+                  this.loadingProvider.dismiss();
                 }
                 this.checkMorose = false;
               }
@@ -343,7 +347,6 @@ export class MyApp {
   checkTableOpeningFamily() {
     this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       if (res) {
-        debugger;
         let tableFamily = res;
         let openedTable = this.tableProvider.getTableOpeningFromFamily();
         this.storeProvider.getStoreById(tableFamily.storeId).then(st => {
@@ -351,22 +354,27 @@ export class MyApp {
           if (tableFamily.pending && !openedTable.paymentId) {
             this.tableProvider.stopSubscriptionToTableFamily();
             this.nav.setRoot(HomeSelectorPage);
+            this.loadingProvider.dismiss();
           } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
             if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
               this.loadingProvider.dismiss();
               this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+              this.loadingProvider.dismiss();
             }
           } else if(this.tableProvider.getFirstTimeHeard()){
             if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && this.navCtrl.getActive().name !== 'CloseTableCheckoutPage') {
               this.nav.setRoot(CloseTableCheckoutPage, { store: store })
+              this.loadingProvider.dismiss();
             } else {
               this.nav.setRoot(TableOpeningLandingPage);
+              this.loadingProvider.dismiss();
             }
           }
           this.tableProvider.setFirsTimeHeard(false);
         });
       } else {
         this.nav.setRoot(HomeSelectorPage);
+        this.loadingProvider.dismiss();
         this.tableProvider.stopSubscriptionToTableFamily();
       }
     });
