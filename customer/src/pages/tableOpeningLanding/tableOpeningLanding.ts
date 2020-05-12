@@ -255,7 +255,6 @@ export class TableOpeningLandingPage {
         this.executeCloseTableTransaction(closed);
       }, err => {
         this.loadingProvider.dismiss();
-        //DO CHANGES HERE
       })
     } else {
       this.executeCloseTableTransaction(closed);

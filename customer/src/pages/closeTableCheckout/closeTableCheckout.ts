@@ -183,7 +183,6 @@ export class CloseTableCheckoutPage {
   }
 
   payWithCash() {
-    //DO CHANGES HERE
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1, this.propinaCalcuada)
       .then(paymentId => {
         this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(suc => {

@@ -33,9 +33,9 @@ export class OrdersPage {
   isTable: boolean = false;
 
   constructor(
-    public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController, 
-    public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events, 
-    public platform: Platform, private swalProvider: SwalProvider, public tableProvider:TableProvider, private paymentProvider : PaymentProvider
+    public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
+    public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events,
+    public platform: Platform, private swalProvider: SwalProvider, public tableProvider: TableProvider, private paymentProvider: PaymentProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -52,7 +52,7 @@ export class OrdersPage {
       menu.swipeEnable(true);
     });
 
-    this.orderProvider.ordersSubject.subscribe( res=>{
+    this.orderProvider.ordersSubject.subscribe(res => {
       let tableFam = this.tableProvider.getCurrentTableOpeningFamily();
       if (tableFam && !tableFam.closed) {
         this.isTable = true;
@@ -122,27 +122,33 @@ export class OrdersPage {
       '',
       'warning'
     );
-
     let confirmBtn = document.getElementById("confirmBtn");
     confirmBtn.addEventListener("click", () => {
       this.loadingProvider.present('Cancelando pedido...');
       this.cancelOrder(order);
-      setTimeout(function(){ Swal.close(); }, 300);
+      setTimeout(function() { Swal.close(); }, 300);
     });
     let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => setTimeout(function(){ Swal.close(); }, 300));
+    backBtn.addEventListener("click", () => setTimeout(function() { Swal.close(); }, 300));
   }
 
   cancelOrder(order: Order) {
     //DO CHANGES HERE
-    // this.paymentProvider.refundByOrder(order.tableOpeningId).then(() => {
-    //   this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
-    //    this.hideLoader();
-    //   });
-    // }).catch(() => {
-    //  this.hideLoader();
-    //   this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'warning', undefined, true);
-    // });
+    if (order.orderType == Enums.orderType.Mesa) {
+      this.cancel(order);
+    } else {
+      this.paymentProvider.refundByOrder(order.tableOpeningId).then(() => {
+      }).catch(() => {
+        this.hideLoader();
+        this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'warning', undefined, true);
+      });
+    }
+  }
+
+  cancel(order) {
+    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
+      this.hideLoader();
+    });
   }
 
   hideLoader() {

@@ -211,18 +211,12 @@ export class AdministratebookPage {
     tableOpening.userId = this.userId;
     tableOpening.userName = this.user.name;
     tableOpening.storeId = store.id;
-    //DO CHANGES HERE
-    // tableOpening.bookingId = '';
-    // tableOpening.tableNumber = this.currentTable.numberId;
-    // tableOpening.tableCapacity = this.currentTable.capacity;
-    // tableOpening.guestQuantity = this.currentTable.capacity;
-    // tableOpening.bookingObservations = this.customberObservations;
     tableOpening.closed = false;
     tableOpening.openedAt = createdAt;
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
     this.booking.stayConfirmed = true;
-        this.tableProvider.registerTableOpeningAndFamily(tableOpening, null, this.booking.id).then(suc => {
+        this.tableProvider.registerTableOpeningAndFamily(tableOpening, null, this.booking.id,this.customberObservations).then(suc => {
           this.hideLoader();
         }, err => {
           this.hideLoader();
