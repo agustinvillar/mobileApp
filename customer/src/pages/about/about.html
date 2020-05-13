@@ -37,7 +37,7 @@
         </ion-row> 
       </ion-slide>
 
-      <ion-slide *ngIf="!store.photos" class="no-photos">
+      <ion-slide *ngIf="!store.photos || store.photos.length == 0" class="no-photos">
         <ion-row class="slide-header">
           <ion-col><h1>{{ store.name}}</h1></ion-col>
         </ion-row>
