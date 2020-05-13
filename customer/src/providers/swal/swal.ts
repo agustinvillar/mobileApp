@@ -57,6 +57,9 @@ export class SwalProvider {
         timer: timer, 
         showConfirmButton: false, 
         customClass: customClass,
+        allowOutsideClick: false,
+        allowEnterKey: false,
+        allowEscapeKey: false
       }
     );  
     
@@ -103,6 +106,12 @@ export class SwalProvider {
   showClearCart() {  
     return this.show(
       this.getClearCartHtml()
+    );
+  }
+
+  showClearCartEnter() {  
+    return this.show(
+      this.getClearCartHtmlEnter()
     );
   }
 
@@ -329,6 +338,28 @@ export class SwalProvider {
     "</div>";
   }
 
+  getClearCartHtmlEnter() {
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/" + this.getTypeImg('warning') + "'></ion-col>"+
+    "</ion-row>"+            
+    "<ion-row class='swal-header'>"+
+      "<ion-col>Tienes pedidos en tu carrito</ion-col>"+
+    "</ion-row>"+    
+    "<div class='main-content main-content-wide'>"+
+    "<ion-row>"+
+      "<ion-col>de proseguir tus pedidos serán eliminados</ion-col>" +
+    "</ion-row>"+ 
+    "</div>"+
+    "<div class='footer'>"+
+    "<ion-row>"+    
+      '<button id="btnTakeAwayEnterConfirm" type="button" role="button" class="button secondary-button">eliminar pedidos</button>' +
+      '<button id="btnTakeAwayEnterDismiss" type="button" role="button" class="button primary-button">volver</button>' +
+    "</ion-row>"+
+    "</div>"+   
+    "</div>";
+  }
+
   getCancelBookingHtml(debt) {
     let debtMsg = "<div class='main-content main-content-wide'>";
     if (debt) {
@@ -421,7 +452,7 @@ export class SwalProvider {
     "<div class='main-content main-content-wide'>"+
     "<ion-row>"+
       "<ion-col>" + 
-        "Para poder usar la aplicación debes dar permisos de ubicación, actívalos en opciones de la aplicación." + 
+        "Para poder usar la aplicación debes dar permisos de ubicación, actívalos en opciones de la aplicación. " + 
         "Ésto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc." + 
       "</ion-col>" +
     "</ion-row>"+ 
