@@ -57,6 +57,9 @@ export class SwalProvider {
         timer: timer, 
         showConfirmButton: false, 
         customClass: customClass,
+        allowOutsideClick: false,
+        allowEnterKey: false,
+        allowEscapeKey: false
       }
     );  
     
