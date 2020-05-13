@@ -268,7 +268,7 @@ export class PaymentProvider {
     if (!this.gateway || !store)
       return Promise.reject('No hay provedor de pago o store');
 
-    if (store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
+    if (store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
       this.gateway = this.geopay;
 
     return this.gateway.deleteCard(cardId);
@@ -281,7 +281,7 @@ export class PaymentProvider {
     if (!this.gateway || !store)
       return Promise.reject('No hay provedor de pago o store');
 
-    if (store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
+    if (store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
       this.gateway = this.geopay;
 
     return this.gateway.getCards(store);

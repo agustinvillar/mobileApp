@@ -36,20 +36,9 @@ export class GeoPayAddCardPage extends AddCardPage {
       this.cardBrands = response.CardsCode;
       this.loading.dismiss();
 
-      // let form = (document.getElementById('requestForm') as HTMLFormElement);
-      // form.action = GEOPAY_ADDCARD_URL;
-      // form.children.namedItem('sessionToken').setAttribute('value', this.sessionToken);
-      // form.children.namedItem('netId').setAttribute('value', this.netId);
-      // form.children.namedItem('cardType').setAttribute('value', this.cardBrands);
-
       const url = API_URL + `GeoPayUI/AddCard?sessionToken=${this.sessionToken}&netId=${this.netId}&cardCodes=${this.cardBrands}`;
       const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
       const browser = this.iab.create(url, '_self', options);
-      browser.on('exit').subscribe(() => { this.dispose(); })
-
-
-      // console.log(form.outerHTML);
-      // form.submit();
 
     }).catch(e => {
       this.dispose();

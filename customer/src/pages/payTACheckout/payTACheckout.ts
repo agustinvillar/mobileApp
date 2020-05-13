@@ -1,3 +1,4 @@
+import { Card } from './../../models/card';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
 import { NavController, NavParams, ModalController, Platform, Select } from 'ionic-angular';
@@ -22,6 +23,8 @@ import { ErrorLog } from '../../models/ErrorLog';
 import moment from 'moment';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SwalProvider } from '../../providers/swal/swal';
+import { Store, PAYMENT_PROVIDER } from '../../models/store';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -31,7 +34,7 @@ export class PayTACheckoutPage {
   @ViewChild('selectPayMethod') select: Select;
   isEditing = false;
   address: any;
-  store: any;
+  store: Store;
   table: any;
   user: User;
   cart: Cart;
@@ -49,14 +52,15 @@ export class PayTACheckoutPage {
   hourTakeAway: string;
   bookingRef: any;
   guestComment: any;
-  cards: any;
-
+  cards: Card[];
+  showCards : boolean;
   orderHour: string;
   openTime: any;
   closesTime: any;
   errorText: string;
   hourValues: string[];
   CONSTANT_MIDNIGHT: number = 23;
+  selectedCard : Card;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
@@ -73,6 +77,7 @@ export class PayTACheckoutPage {
     this.calculateTotalToPay();
     this.isBooking = this.navParams.get('isBooking');
     this.bookingRef = this.navParams.get('bookingRef');   
+    this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
     if (!this.takeAwayOpening.extras) {
       this.takeAwayOpening.extras = [];
     } 
@@ -138,7 +143,8 @@ export class PayTACheckoutPage {
       {
         amount: this.takeAwayOpening.totalToPay,
         type: this.isBooking ? 3 : 0, // Booking 3 / Takeaway 0
-        store: this.store
+        store: this.store,
+        card : this.selectedCard
       });
     modal.present();
     modal.onDidDismiss(data => {
@@ -332,7 +338,7 @@ export class PayTACheckoutPage {
     const addCardPage = this.paymentProvider.getAddCardPage(this.store);
     const modal = this.modalCtrl.create(addCardPage, {store : this.store});
     modal.present();
-    modal.onDidDismiss(cards => { this.cards = cards; });
+    modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
   }
 
   checkTime() {
@@ -372,6 +378,50 @@ export class PayTACheckoutPage {
 
   joinOptions(options) {
     return options.map(option => option.name).join(", ");
+  }
+
+  deleteCard(cardId, firtsDigits, lastDigits) {
+    const cardNumber = firtsDigits + '********' + lastDigits;
+    
+    this.swalProvider.showConfirm(
+      'eliminar tarjeta',
+      'btnDeleteCardOk',
+      'volver',
+      'btnDeleteCardCancel',
+      '¿Seguro de eliminar la tarjeta ' + cardNumber + '?',
+      '',
+      'warning'
+    );
+
+    let btn = document.getElementById("btnDeleteCardOk");
+    btn.addEventListener("click", () => {
+      Swal.close();
+      this.loadingProvider.present('Borrando...');
+      this.paymentProvider.deleteCard(cardId, this.store).then(cards => {
+        this.cards = cards;
+        this.loadingProvider.dismiss();
+      }).catch(e => {
+        this.swalProvider.showInfo(
+          'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.', 
+          'error'
+        );
+        this.loadingProvider.dismiss();
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "CardsPage",
+          function: "deleteCard L94",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+      });
+    });
+    let btn2 = document.getElementById("btnDeleteCardCancel");
+    btn2.addEventListener("click", () => {
+      Swal.close();
+    });
   }
 
 }

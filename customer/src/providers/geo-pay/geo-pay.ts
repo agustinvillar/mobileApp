@@ -45,4 +45,22 @@ export class GeoPayProvider implements IPaymentProvider {
     });
   }
 
+  pay(sessionToken: string, cardToken: string, amount: number, cardCVV?: string, tip?: number) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/GeoPay/Payment';
+      const options = {
+        headers: new HttpHeaders().append('Authorization', token),
+        params: new HttpParams().append('Content-Type', 'application/json')
+      };
+      const body = {
+        "SessionToken": sessionToken,
+        "CardToken": cardToken,
+        "Amount": amount,
+        "CardCVV": cardCVV,
+        "TipAmount": tip
+      };
+      return this.http.post<any>(url, body, options).toPromise();
+    });
+  }
+
 }

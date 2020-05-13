@@ -1,3 +1,4 @@
+import { Store, PAYMENT_PROVIDER } from './../../models/store';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
@@ -34,7 +35,7 @@ export class CloseTableCheckoutPage {
   @ViewChild('selectPayMethod') select: Select;
   isEditing = false;
   address: any;
-  store: any;
+  store: Store;
   user: User;
   tableOpening: TableOpening;
   tableFamily: TableOpeningFamily;
@@ -61,6 +62,7 @@ export class CloseTableCheckoutPage {
   totalDebt: number;
   debt: boolean;
   cards: any;
+  showCards : boolean;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -92,10 +94,13 @@ export class CloseTableCheckoutPage {
       if (!this.store) {
         this.storeProvider.get(this.tableOpening.storeId).take(1).subscribe(sto => {
           this.store = sto;
+          this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
         });
+      } else {
+        this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
       }
       this.rut = "";
-      if (this.store && this.store.cultery && this.store.culteryPrice > 0) {
+      if (this.store && this.store.culteryPrice && this.store.culteryPrice > 0) {
         this.culteryPrice = Number(this.store.culteryPrice);
         this.tableOpening.culteryPricePerHead = this.culteryPrice;
       }
@@ -584,7 +589,7 @@ export class CloseTableCheckoutPage {
     const addCardPage = this.paymentProvider.getAddCardPage(this.store);
     const modal = this.modalCtrl.create(addCardPage, {store : this.store});
     modal.present();
-    modal.onDidDismiss(cards => { this.cards = cards });
+    modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
   }
 
   swalPaymentDeclined() {
