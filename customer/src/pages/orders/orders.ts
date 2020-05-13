@@ -11,6 +11,8 @@ import { SwalProvider } from '../../providers/swal/swal';
 import moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { TableProvider } from '../../providers/table/table';
+import { Bookings } from '../../models/bookings';
+import { CategoriesPage } from '../categories/categories';
 
 
 @Component({
@@ -31,11 +33,14 @@ export class OrdersPage {
   orderFilter: string = this.filters.takeAway;
   shownDescriptions: Array<string> = [];
   isTable: boolean = false;
+  isBooking:boolean = false;
+  booking:Bookings;
 
   constructor(
     public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
     public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events,
-    public platform: Platform, private swalProvider: SwalProvider, public tableProvider: TableProvider, private paymentProvider: PaymentProvider
+    public platform: Platform, private swalProvider: SwalProvider, public tableProvider: TableProvider, 
+    private paymentProvider: PaymentProvider, public nav:NavController
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -52,28 +57,41 @@ export class OrdersPage {
       menu.swipeEnable(true);
     });
 
+    this.booking = this.navParams.get('booking');
+    
     this.orderProvider.ordersSubject.subscribe(res => {
-      let tableFam = this.tableProvider.getCurrentTableOpeningFamily();
-      if (tableFam && !tableFam.closed) {
-        this.isTable = true;
-        this.filteredOrders = this.orderProvider.getOrdersForTable(this.tableProvider.getCurrentTableOpening().id).sort(function(a, b) {
-          if (a.orderDate > b.orderDate) { return -1 }
-          if (a.orderDate < b.orderDate) { return 1 }
-          return 0;
-        });
-        this.filteredOrders.forEach(order => {
-          this.shownDescriptions.push(order.orderNumber);
-        });
-      } else {
-        this.orders = res.sort(function(a, b) {
-          if (a.orderDate > b.orderDate) { return -1 }
-          if (a.orderDate < b.orderDate) { return 1 }
-          return 0;
-        });
-        this.filterOrders();
+      debugger;
+      if(this.booking){
+        this.orders = res;
+        this.isBooking = true;
+        this.filterBookingOrders();
+      }else{
+        let tableFam = this.tableProvider.getCurrentTableOpeningFamily();
+        if (tableFam && !tableFam.closed) {
+          this.isTable = true;
+          this.filteredOrders = this.orderProvider.getOrdersForTable(this.tableProvider.getCurrentTableOpening().id).sort(function(a, b) {
+            if (a.orderDate > b.orderDate) { return -1 }
+            if (a.orderDate < b.orderDate) { return 1 }
+            return 0;
+          });
+          this.filteredOrders.forEach(order => {
+            this.shownDescriptions.push(order.orderNumber);
+          });
+        } else {
+          this.orders = res.sort(function(a, b) {
+            if (a.orderDate > b.orderDate) { return -1 }
+            if (a.orderDate < b.orderDate) { return 1 }
+            return 0;
+          });
+          this.filterOrders();
+        }
       }
     });
 
+  }
+
+  editOrder(){
+    this.nav.push(CategoriesPage, {store: this.navParams.get('store'), isTakeAway: true, isBooking: true, bookingRef: this.booking.id});
   }
 
   ionViewDidEnter() {
@@ -110,6 +128,12 @@ export class OrdersPage {
       if (a.status != Enums.orderStatus.Cancelado && b.status == Enums.orderStatus.Cancelado) { return -1 }
       return 0;
     })
+  }
+
+  filterBookingOrders(){
+    this.filteredOrders = this.orders.filter(order => {
+      order.bookingId == this.booking.id
+    });
   }
 
   confirmCancelOrder(order: Order) {

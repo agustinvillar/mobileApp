@@ -22,6 +22,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { BOOKING_DEBT_AMOUNT } from './../../providers/constants';
 import { ModalCancelledPage } from '../modalCancelled/modalCancelled'
 import { LoadingProvider } from '../../providers/loading/loading';
+import { OrdersPage } from '../orders/orders';
 
 
 @Component({
@@ -199,32 +200,9 @@ export class SelectBookingPage {
     });
   }
 
-  openTable(store, book) {
-    this.loadingProvider.present('Abriendo mesa...');
-    this.generalProvider.getServerTime().then(time => {
-      this.generalProvider.getServerIncremental().then(incremental => {
-        let now = moment(time, 'YYYY-MM-DD HH:mm');
-        let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-        let tableOpening = new TableOpening();
-        tableOpening.id = Date.now().toString();
-        tableOpening.userId = book.userId;
-        tableOpening.userName = this.user.name;
-        tableOpening.storeId = store.id;
-        // tableOpening.bookingId = book.id;
-        tableOpening.tableNumber = book.tableNumber;
-        // tableOpening.tableCapacity = book.tableCapacity;
-        // tableOpening.guestQuantity = book.guestQuantity;
-        // tableOpening.bookingObservations = book.customberObservations;
-        tableOpening.closed = false;
-        tableOpening.openedAt = createdAt;
-        tableOpening.orders = [];
-        tableOpening.totalToPay = 0;
-            this.tableProvider.registerTableOpeningAndFamily(tableOpening, null).then(suc => {
-            }, () => {
-              this.swalProvider.showInfo('No se ha podido abrir la mesa', 'error');
-            })
-      });
-    });
+  viewAddOrders(store, booking){
+    debugger;
+    this.nav.push(OrdersPage, { store: store, booking:booking });
   }
 
   seeDetails(store) {

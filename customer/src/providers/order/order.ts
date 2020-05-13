@@ -31,7 +31,7 @@ export class OrderProvider {
   init(userId) {
     this.userId = userId;
     this.orderCollection = this.afs.collection<Order>('orders',
-      ref => ref.where('userId', '==', this.userId).orderBy('createdAt', 'desc'));
+      ref => ref.where('userId', '==', this.userId).orderBy('madeAt', 'desc'));
     this.all().subscribe( res=>{
       this.allOrders = res;
       this.ordersSubject.next(res);
@@ -44,8 +44,7 @@ export class OrderProvider {
   }
 
   all() {
-    return this.afs.collection<Order>('orders',
-      ref => ref.where('userId', '==', this.userId)).snapshotChanges().map(actions => {
+    return this.orderCollection.snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Order;
           const id = a.payload.doc.id;

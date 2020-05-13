@@ -19,7 +19,7 @@
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <div>
-    <ion-segment *ngIf="!isTable" [(ngModel)]="orderFilter" (ionChange)="filterOrders($event)" color="primary">
+    <ion-segment *ngIf="!isTable && !isBooking" [(ngModel)]="orderFilter" (ionChange)="filterOrders($event)" color="primary">
       <ion-segment-button [value]="filters.takeAway">
         <ion-label>take away</ion-label>
       </ion-segment-button>
@@ -29,10 +29,10 @@
     </ion-segment>
   </div>
   <ion-grid>
-    <div *ngIf="!isTable && orderFilter == filters.restaurant" class="page-text">
+    <div *ngIf="!isTable && !isBooking && orderFilter == filters.restaurant" class="page-text">
       <p>Aquí podés ver lo que consumiste en el restaurante.</p>
     </div>
-    <div *ngIf="!isTable && orderFilter ==  filters.takeAway" class="page-text">
+    <div *ngIf="!isTable && !isBooking && orderFilter ==  filters.takeAway" class="page-text">
       <p>Aquí podés ver tus pedidos programados.</p>
     </div>
     <ion-row *ngIf="filteredOrders?.length == 0" class="no-info-container">
@@ -50,14 +50,14 @@
 
     <ion-list *ngIf="filteredOrders?.length !== 0" no-lines class="cards-container">
       <ion-card *ngFor="let order of filteredOrders">
-        <ion-card-header *ngIf="orderFilter == filters.takeAway && order.status != orderStatus.Cancelado && !isTable"
+        <ion-card-header *ngIf="orderFilter == filters.takeAway && order.status != orderStatus.Cancelado && !isBooking && !isTable "
           text-center color="white" class="background-primary">
           <ion-item>
             retirar pedido a las {{ order.takeAwayHour }}
           </ion-item>
         </ion-card-header>
         <ion-card-header
-          *ngIf="orderFilter == filters.restaurant && order.status != orderStatus.Cancelado && order.orderType == orderTypes.Reserva"
+          *ngIf="orderFilter == filters.restaurant && order.status != orderStatus.Cancelado && order.orderType == orderTypes.Reserva && !isBooking"
           text-center color="white" class="background-primary">
           <ion-item>
             Reserva para el {{ formatDate(order.orderDate) }}
@@ -111,7 +111,7 @@
           </ion-row>
 
           <ion-row>
-            <ion-col *ngIf="(order.status !== orderStatus.Cancelado) && !isTable" class="link-lg">
+            <ion-col *ngIf="(order.status !== orderStatus.Cancelado) && !isTable && !isBooking" class="link-lg">
               ver recibo
             </ion-col>
           </ion-row>
@@ -122,4 +122,11 @@
       </ion-card>
     </ion-list>
   </ion-grid>
+  <ion-row class="footer-fixed" *ngIf="isBooking">
+    <button
+      (click)="editOrder()"
+      ion-button block color="primary" >
+      Agregar orden 
+    </button>
+  </ion-row>
 </ion-content>
