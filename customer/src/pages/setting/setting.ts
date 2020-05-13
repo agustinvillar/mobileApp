@@ -46,6 +46,7 @@ export class SettingPage {
       menu.swipeEnable(true);
     });
 
+    this.loadingProvider.present();
     userProvider.getCurrent().subscribe(user => {
       this.user = user;      
 
@@ -126,11 +127,17 @@ export class SettingPage {
     this.newPassword = controls.newPassword.value;
     this.confirmPassword = controls.confirmPassword.value;
 
-    if(!this.currentPassword) { throw("Ingrese su contraseña actual")}
-    if(!controls.newPassword.valid){ 
-      throw "La contraseña debe tener un largo de 6 a 18 carácteres, al menos una mayúscula y una minúscula";
-    }
-    if (this.newPassword != this.confirmPassword){ throw "Las contraseñas no coinciden"; }
+    if(!controls.currentPassword.valid || this.currentPassword == "") 
+      throw "La contraseña actual debe tener un largo de 6 a 18 carácteres, al menos una mayúscula y una minúscula";
+   
+    if(!controls.newPassword.valid) 
+      throw "La nueva contraseña debe tener un largo de 6 a 18 carácteres, al menos una mayúscula y una minúscula";
+
+    if (this.newPassword != this.confirmPassword)
+      throw "Las contraseñas no coinciden";
+
+    if(this.newPassword == this.currentPassword)
+      throw "La nueva contraseña no puede ser igual a la antigua"; 
   }
 
   save() {
@@ -138,11 +145,17 @@ export class SettingPage {
       this.validateForm();
       this.userProvider.update(this.user).then(() => {
         if (this.updatePassword) {
-          this.generalProvider.resetNewPassword(this.currentPassword, this.newPassword);
-          this.swalProvider.showInfo(
-            '<p>¡Cambios guardados!</p><p>Por favor revise su email.</p>', 
-            'success'
-          );
+          this.generalProvider.resetNewPassword(this.currentPassword, this.newPassword).then(
+            success => {
+              this.swalProvider.showInfo(
+                '¡Cambios guardados!', 
+                'success'
+              )
+            },
+            error => {this.swalProvider.showInfo(
+              'Contraseña actual incorrecta', 
+              'error'
+            )});
         } else {
           this.swalProvider.showInfo('¡Cambios guardados!', 'success');
         }
@@ -197,8 +210,8 @@ export class SettingPage {
 
     let btn = document.getElementById("btnDeleteCardOk");
     btn.addEventListener("click", () => {
-      Swal.close();
       this.loadingProvider.present('Borrando...');
+      setTimeout(function(){ Swal.close(); }, 300);
       this.paymentProvider.deleteCard(cardId).then(cards => {
         this.cards = cards;
         this.loadingProvider.dismiss();
@@ -222,7 +235,7 @@ export class SettingPage {
     });
     let btn2 = document.getElementById("btnDeleteCardCancel");
     btn2.addEventListener("click", () => {
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);    
     });
   }
   

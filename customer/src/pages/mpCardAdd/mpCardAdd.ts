@@ -13,6 +13,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../../providers/swal/swal';
+import moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { AddCardPage } from '../abstracts/addCard';
 import { Card } from '../../models/card';
@@ -40,6 +41,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   year: number;
   docType: any;
   docNumber: string;
+  customYearValues: Array<number>;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public userProvider: UserProvider, public logProvider: LogProvider,
@@ -54,13 +56,12 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     let onlyNumbers: RegExp = /^[0-9]+$/;
     let ccvPattern: RegExp = /^[0-9]{3,4}$/;
     let cardOwnerPattern: RegExp = /^[a-zA-Z ]+$/;
-    let cardNumberPattern: RegExp = /^[0-9]{1,19}$/;
-    let expiresPattern: RegExp = /^(0?[1-9]|1[012])\/[0-9]{2}$/;
+    let cardNumberPattern: RegExp = /^(([0-9]{4}-){3}[0-9]{3,4})$/;
 
     this.creditCardForm = formBuilder.group({
       cardNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(cardNumberPattern), this.isCardNumberOk()])),
       cardOwner: new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(30), Validators.pattern(cardOwnerPattern)])),
-      cardExpires: new FormControl('', Validators.compose([Validators.required, Validators.pattern(expiresPattern), this.isYearOfExpiredOk()])),
+      cardExpires: new FormControl('', Validators.compose([Validators.required, this.isYearOfExpiredOk()])),
       cardCCV: new FormControl('', Validators.compose([Validators.required, Validators.pattern(ccvPattern)])),
       documentType: new FormControl('', Validators.compose([Validators.required])),
       docNumber: new FormControl('', Validators.compose([Validators.required, Validators.pattern(onlyNumbers)]))
@@ -96,12 +97,23 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   initializeItems() {
     this.getIdentificationsTypes();
     this.payment_methods = [];
+    this.initializeYears();
   }
+
+  private initializeYears() {
+    this.customYearValues = new Array<number>();
+    for (let i = 0; i < 30; i++) {
+      this.customYearValues.push(moment().add(i, 'years').year());
+    }
+  }
+
   //algorith that checks if is a valid credit card.
   isLuhnAlgorithm(creditCard) {
     var lastDigit;
     var result = 0;
     var aux = 0;
+
+    creditCard = this.normalizeCardNumber(creditCard);
 
     lastDigit = parseInt(creditCard[creditCard.length - 1]);
     for (let i = creditCard.length - 2; i >= 0; i -= 2) {
@@ -121,9 +133,9 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   //on inputs users is a valid year
   isYearOfExpiredOk(): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } => {
-
+      
       let date: string = control.value;
-      let year: number = parseInt(date[3] + date[4]);
+      let year: number = parseInt(date[0] + date[3]);
       let currentYear: number = parseInt(new Date().getFullYear().toString().substr(-2));
 
       return year >= currentYear ? null : { 'year': 'Invalid year' };
@@ -134,6 +146,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   isCardNumberOk(): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } => {
       //returns null if is valid
+      
       return this.isLuhnAlgorithm(control.value) ? null : { 'luhn': 'Invalid credit card' };
     };
   }
@@ -171,6 +184,14 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   }
   getCardNumber() {
     return (this.creditCardForm.controls.cardNumber.value);
+  }
+  normalizeCardNumber(number: string): string{
+    let numb: string = "";
+    for (let i = 0; i < number.length; i++) {
+      if(number.charAt(i) != "-")
+        numb += number.charAt(i); 
+    }
+    return numb
   }
   getFormattedCardNumber() {
     return this.getCardNumber().replace(/(\d{4})/g, '$1 ').replace(/(^\s+|\s+$)/, '');
@@ -266,9 +287,10 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   }
   handleCardNumber() {
     let cardNumber = this.creditCardForm.controls.cardNumber.value;
-    if (cardNumber.length == 6)
+    if (cardNumber.length == 19){
+      cardNumber = this.normalizeCardNumber(cardNumber);
       this.getPaymentMethod(cardNumber);
-    else if (cardNumber.length < 6)
+    }else if (cardNumber.length < 19)
       this.payment_methods = [];
   }
   docTypeChange() {
@@ -280,15 +302,21 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     return this.mercadoPagoProvider.getCards();
   }
 
-  mapValues(){
+  mapValues() {
     const controls = this.creditCardForm.controls;
-    this.cardNumber = controls.cardNumber.value;
+    this.cardNumber = parseInt(this.normalizeCardNumber(controls.cardNumber.value));
     this.cardOwner = controls.cardOwner.value;
     this.cardCCV = controls.cardCCV.value;
-    this.cardExpires = controls.cardExpires.value;
-    this.month = parseInt(this.cardExpires.substr(0, 2));
-    this.year = parseInt(this.cardExpires.substr(3, 5)) + 2000;
+    this.cardExpires = this.changeExpireDateformat(controls.cardExpires.value);
+    this.year = parseInt(this.cardExpires.substr(-2, 2));
+    this.month = parseInt(this.cardExpires.substr(0, 4));
     this.docType = controls.documentType.value.id;
     this.docNumber = controls.docNumber.value;
+  }
+
+  changeExpireDateformat(date: string): string{
+    let ret: string = date.substr(-2, 2);
+    ret+= "/" + date.substr(2, 2);
+    return ret;
   }
 }

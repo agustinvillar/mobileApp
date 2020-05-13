@@ -8,6 +8,7 @@ import { HomePage } from "../home/home";
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SwalProvider } from '../../providers/swal/swal';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 
 @Component({
@@ -22,38 +23,47 @@ export class ReviewStorePage {
   // working days
   myDate: any;
   store: any;
-  foodQuality: number = 1;
-  serviceSpeed: number = 1;
-  price: number = 1;
-  storeHygiene: number = 1;
-  storeScore: number = 1;
+  foodQuality: number = 5;
+  serviceSpeed: number = 5;
+  price: number = 5;
+  storeHygiene: number = 5;
+  storeScore: number = 5;
   customberObservations: string = "";
   tableOpening: TableOpening;
+  tableOpeningFamily: TableOpeningFamily;
+  openingDate: string;
+  openingHour: string;
+  numberOfPeople: number;
   scores = [
     {     
       textM: 'Pésimo',
       textF: 'Pésima',
-      value: 1
+      value: 1,
+      isSelected: false
     },
     {     
       textM: 'Malo',
       textF: 'Mala',
-      value: 2
+      value: 2,
+      isSelected: false
     },
     {     
       textM: 'Regular',
       textF: 'Regular',
-      value: 3
+      value: 3,
+      isSelected: false
     },
     {     
       textM: 'Bueno',
       textF: 'Buena',
-      value: 4
+      value: 4,
+      isSelected: false
     },
     {     
       textM: 'Excelente',
       textF: 'Excelente',
-      value: 5
+      value: 5,
+      isSelected: true
     }
   ];
   
@@ -68,6 +78,16 @@ export class ReviewStorePage {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
+    });
+
+    tableProvider.returnClosedTableFamByHost(this.userId).subscribe(t=>{
+      let date: string[];
+      let aux = t;
+      let opening = aux.pop();
+      date = opening.openedAt.split(" ");
+      this.openingDate = date[0];
+      this.openingHour = date[1];
+      this.numberOfPeople = opening.guestQuantity;
     });
   }
 
@@ -96,7 +116,7 @@ export class ReviewStorePage {
     this.store.rating = this.calculateTotalStoreScore();
     this.store.price = this.calculateTotalStorePrice();
     this.storeProvider.update(this.store);
-    this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, false, 'swal-auto-width');
+    this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, 'swal-auto-width');
     this.nav.push(HomePage);
   }
 

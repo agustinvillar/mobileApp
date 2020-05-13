@@ -43,6 +43,7 @@ export class SelectBookingPage {
   };
   bookingFilter: string = this.filters.futuras;
   hourLengthInMinutes = 60;
+  thirtyMinutesInMilliseconds = 1800000;
 
   constructor(
     public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform, private generalProvider: GeneralProvider,
@@ -90,9 +91,9 @@ export class SelectBookingPage {
         this.filteredBookings = this.bookings.filter(booking => {
           let momentDate = moment(booking.bookingDate, 'YYYY-MM-DD HH:mm');
           if (this.bookingFilter == this.filters.pasadas)
-            return now.diff(momentDate) > 0;
+          return now.diff(momentDate) - this.thirtyMinutesInMilliseconds - 1 > 0;
           else
-            return now.diff(momentDate) < 0;
+          return now.diff(momentDate) - this.thirtyMinutesInMilliseconds < 0;
         });
 
         this.filteredBookings.sort(function(a, b) {
@@ -187,17 +188,17 @@ export class SelectBookingPage {
 
     let btn = document.getElementById("btnBookingConfirm");
     btn.addEventListener("click", () => {
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
       this.bookingsProvider.updateStayConfirmed(booking.id);
     });
     let btn2 = document.getElementById("btnBookingOpen");
     btn2.addEventListener("click", () => {
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
       this.nav.push(AdministratebookPage, { Store: store, Booking: booking });
     });
     let btn3 = document.getElementById("btnBookingDismiss");
     btn3.addEventListener("click", () => {
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
     });
   }
 
@@ -267,7 +268,7 @@ export class SelectBookingPage {
 
             let btn = document.getElementById("btnBookingDismiss");
             btn.addEventListener("click", () => {
-              Swal.close();
+              setTimeout(function(){ Swal.close(); }, 300);
             });
             let btn2 = document.getElementById("btnBookingConfirm");
             btn2.addEventListener("click", () => {
@@ -284,7 +285,7 @@ export class SelectBookingPage {
                 }, () => {
                   this.hideLoader();
                 });
-                Swal.close();
+                setTimeout(function(){ Swal.close(); }, 300);
               });
             });
           });

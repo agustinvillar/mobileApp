@@ -74,7 +74,7 @@
           <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
         </ion-row>
         <ion-row padding-left margin-bottom>
-          <ion-col><span (click)="addCard()" class="link">agregar tarjeta</span></ion-col>
+          <ion-col><span (tap)="addCard()" class="link">agregar tarjeta</span></ion-col>
         </ion-row>
       </div>
 
@@ -90,7 +90,7 @@
       <ion-row class="coupon-button-container" text-right margin-bottom>
         <ion-col>
           <button ion-button outline class="button-with-icon">
-            <ion-row *ngIf="!promotionalCode" (click)="getPromoCodes()">
+            <ion-row *ngIf="!promotionalCode" (tap)="getPromoCodes()" tappable>
               <ion-col>
                 seleccionar cupón
               </ion-col>
@@ -117,7 +117,7 @@
     </div>
 
     <div>
-      <ion-row (click)="showDetail()">
+      <ion-row (click)="showDetail()" tappable>
         <ion-col><h3>detalle de tu orden</h3></ion-col>
         <ion-col class="unset-grow" align-self-center>
           <ion-icon *ngIf="hideDetail" name="ios-arrow-down"></ion-icon>

@@ -80,7 +80,7 @@ export class PayTACheckoutPage {
     this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
     if (!this.takeAwayOpening.extras) {
       this.takeAwayOpening.extras = [];
-    } 
+    }
     this.payMethod = Enums.PaymentType.TARJETA;
 
     this.paymentProvider.getCards(this.store).then(cards => {
@@ -151,25 +151,26 @@ export class PayTACheckoutPage {
       if (data !== undefined && data.Payment === true) {
         this.completeTakeAway(data.PaymentId);
       } else {
+        this.loadingProvider.dismiss();
         this.swalProvider.showInfo('Ups! No se ha podido realizar el pago', 'error');
       }
     });
   }
 
-  ionViewDidLoad(){
+  ionViewDidLoad() {
     let selectTable = document.getElementById('selectPayMethod') as HTMLSelectElement;
-    if(selectTable){
-      selectTable.addEventListener('click', (ev)=>{
-        this.platform.registerBackButtonAction(() =>{
+    if (selectTable) {
+      selectTable.addEventListener('click', (ev) => {
+        this.platform.registerBackButtonAction(() => {
           this.select.close();
         });
       });
     }
   }
 
-  blurEvent(ev){
-    if(ev){
-      this.platform.registerBackButtonAction(() =>{
+  blurEvent(ev) {
+    if (ev) {
+      this.platform.registerBackButtonAction(() => {
         this.nav.pop();
       })
     }
@@ -227,6 +228,7 @@ export class PayTACheckoutPage {
                 function: "completeTakeAway L184",
                 module: "mobileApp"
               }
+              this.loadingProvider.dismiss();
               this.logProvider.addError(error)
               this.logProvider.logErrors(error);
               this.logProvider.sendErrorViaEmail(error);
@@ -242,7 +244,7 @@ export class PayTACheckoutPage {
           //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
           this.loadingProvider.dismiss();
           this.backToStart();
-          this.swalProvider.showInfo('Tu pago ha sido confirmado', 'success', 2000, false, false);
+          this.swalProvider.showInfo('Tu pago ha sido confirmado', 'success', 2000, false);
         });
     }).catch(e => {
       const error: ErrorLog = {
@@ -260,16 +262,20 @@ export class PayTACheckoutPage {
   }
 
   buy() {
+    this.loadingProvider.present();
     if (this.cards && this.cards.length == 0) {
+      this.loadingProvider.dismiss();
       return this.swalProvider.showInfo('No tiene tarjetas para pagar', 'error');
     }
     if (this.payMethod == undefined || this.payMethod.length == 0) {
+      this.loadingProvider.dismiss();
       return this.swalProvider.showInfo('Seleccione método de pago por favor', 'error');
     }
     this.checkTime().then(res => {
       let checkTime = res;
       if (this.isBooking || (this.orderHour && checkTime)) {
         this.takeAwayOpening.takeAwayHour = this.orderHour;
+        this.takeAwayOpening.userName = this.user.name;
 
         if (this.promotionalCode != undefined) {
           this.takeAwayOpening.discountAmmount = this.discountAmmount;
@@ -316,7 +322,7 @@ export class PayTACheckoutPage {
   setPromoCode(coupon) {
     if (coupon) {
       this.promotionalCode = coupon;
-      this.calculateTotalToPay();      
+      this.calculateTotalToPay();
     }
   }
 
@@ -363,12 +369,12 @@ export class PayTACheckoutPage {
     let i = moment().day();
     let date = this.store.daysSchedule[i];
     let closes = this.CONSTANT_MIDNIGHT;
-    if(date.secondShift && date.secondCloses){
+    if (date.secondShift && date.secondCloses) {
       closes = Number(date.secondCloses.split(":")[0]);
-    }else if(!date.open24Hours){
+    } else if (!date.open24Hours) {
       closes = Number(date.firstCloses.split(":")[0]);
     }
-    if(closes < getHourNum){
+    if (closes < getHourNum) {
       closes = this.CONSTANT_MIDNIGHT;
     }
     for (let i = getHourNum; i <= closes; i++) {

@@ -26,6 +26,7 @@ import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
 declare var google: any;
 
 
@@ -52,7 +53,7 @@ export class AboutPage {
   hidePhotos: boolean = true;
   hideFoods: boolean = true;
   hideServices: boolean = true;
-
+  distanceBeyond: number = NOT_SHOW_STORE_BEYOND;
   isCloseDayCalendar: boolean = true;
   isTakeAwayOpen: boolean = true;
 
@@ -115,8 +116,16 @@ export class AboutPage {
           }
         }
       });
+      this.setFavoriteProperty();
     }
     
+  setFavoriteProperty(){
+    if (this.user && this.user.favorites && this.store && this.user.favorites.includes(this.store.id))
+      this.store.isFav = true;
+    else
+      this.store.isFav = false;
+  }
+
   ionViewDidLeave(){
       this.platform.registerBackButtonAction(() =>{
         if(this.navCtrl.canGoBack()) {
@@ -362,11 +371,17 @@ export class AboutPage {
 
     this.map = new google.maps.Map(mapEle, myOptions);
 
+    let icon = {
+      url: "assets/icon/menoo_map_marker.svg",
+      anchor: new google.maps.Point(25,50),
+      scaledSize: new google.maps.Size(50,50)
+    }
+
     google.maps.event.addListenerOnce(this.map, 'idle', () => {
       let marker = new google.maps.Marker({
         position: myLatLng,
         map: this.map,
-        icon: "assets/icon/menoo_map_marker.svg"
+        icon: icon
       });
       marker.setMap(this.map);
       mapEle.classList.add('show-map');

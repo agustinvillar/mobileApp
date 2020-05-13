@@ -286,4 +286,12 @@ export class PaymentProvider {
 
     return this.gateway.getCards(store);
   }
+  refundByOrder(orderId) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + '/api/Payments/RefundCustomer';
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      const body = { Id: orderId };
+      return this.http.post<any>(url, body, options).toPromise();
+    });
+  }
 }

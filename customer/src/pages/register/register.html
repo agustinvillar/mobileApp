@@ -30,7 +30,7 @@
       
       <ion-item>
         <ion-label stacked>Teléfono</ion-label>
-        <ion-input type="string" formControlName="phone" placeholder="099887766" text-center></ion-input>
+        <ion-input type="number" formControlName="phone" placeholder="099887766" text-center></ion-input>
       </ion-item>
       <p class="error-msg" *ngIf="!isControlOk('phone', 'required') && wasTouched('phone')">El teléfono es requerido</p>
       <p class="error-msg" *ngIf="!isControlOk('phone', 'pattern') && wasTouched('phone')">Solamente números</p>          
@@ -48,7 +48,9 @@
   </ion-grid>
 
   <div class="footer-fixed">
-    <p ion-text text-center color="primary" class="registered" (click)="login()">ya estás registrado?</p>
+    <p ion-text text-center color="primary" class="registered" (tap)="login()" tappable>
+      ¿Ya estás registrado?
+    </p>
     <button ion-button block color="primary" (click)="register()">registrarse</button>
   </div>
 </ion-content>

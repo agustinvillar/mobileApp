@@ -1,3 +1,4 @@
+import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
@@ -9,6 +10,7 @@ import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
 import moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { TableProvider } from '../../providers/table/table';
 
 
 @Component({
@@ -31,9 +33,9 @@ export class OrdersPage {
   isTable: boolean = false;
 
   constructor(
-    public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
-    public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events,
-    public platform: Platform, private swalProvider: SwalProvider
+    public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController, 
+    public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events, 
+    public platform: Platform, private swalProvider: SwalProvider, public tableProvider:TableProvider, private paymentProvider : PaymentProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -50,10 +52,10 @@ export class OrdersPage {
       menu.swipeEnable(true);
     });
 
-    let tableOpening: TableOpening = this.navParams.get('tableOpening');
-    if (tableOpening) {
+    let tableOpening: TableOpening = this.tableProvider.getCurrentTableOpening();
+    if (tableOpening && !tableOpening.closed) {
       this.isTable = true;
-      this.ordersSub = this.orderProvider.getOrdersForTableById(tableOpening.id).subscribe((orders: Order[]) => {
+      this.ordersSub = this.orderProvider.getOrdersForTableById(this.tableProvider.getCurrentTableOpening().id).subscribe((orders: Order[]) => {
         this.filteredOrders = orders.sort(function(a, b) {
           if (a.orderDate > b.orderDate) { return -1 }
           if (a.orderDate < b.orderDate) { return 1 }
@@ -65,11 +67,7 @@ export class OrdersPage {
       });
     } else {
       this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
-        this.orders = orders.sort(function(a, b) {
-          if (a.orderDate > b.orderDate) { return -1 }
-          if (a.orderDate < b.orderDate) { return 1 }
-          return 0;
-        });
+        this.orders = orders;
         this.filterOrders();
       });
     }
@@ -105,10 +103,11 @@ export class OrdersPage {
       else
         return order.orderType != this.orderTypes.TakeAway;
     });
-    this.filteredOrders.sort(function(a, b) {
-      if (a.status != Enums.orderStatus.Cancelado && b.status == Enums.orderStatus.Cancelado) { return -1 }
+    this.filteredOrders = this.filteredOrders.sort(function(a, b) {
+      if (a.orderDate > b.orderDate) { return -1 }
+      if (a.orderDate < b.orderDate) { return 1 }
       return 0;
-    })
+    });
   }
 
   confirmCancelOrder(order: Order) {
@@ -126,15 +125,20 @@ export class OrdersPage {
     confirmBtn.addEventListener("click", () => {
       this.loadingProvider.present('Cancelando pedido...');
       this.cancelOrder(order);
-      Swal.close();
+      setTimeout(function(){ Swal.close(); }, 300);
     });
     let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => Swal.close());
+    backBtn.addEventListener("click", () => setTimeout(function(){ Swal.close(); }, 300));
   }
 
   cancelOrder(order: Order) {
-    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
-      this.hideLoader();
+    this.paymentProvider.refundByOrder(order.tableOpeningId).then(() => {
+      this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
+       this.hideLoader();
+      });
+    }).catch(() => {
+     this.hideLoader();
+      this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'warning', undefined, true);
     });
   }
 
