@@ -28,6 +28,11 @@ export class FiltersPage {
       id: 4,
       name: "precio",
       sortName: "price"
+    },
+    {
+      id: 5,
+      name: "favoritos",
+      sortName: "fav"
     }
   ];
 

@@ -235,7 +235,6 @@ export class HomePage {
     this.initButtonFilters();
   }
 
-
   showLoader() {
     this.loadingProvider.present('Cargando restaurantes...');
   }
@@ -283,6 +282,7 @@ export class HomePage {
         });
       }
     });
+    this.initFavoriteFilter();
     this.setDelay();
   }
 
@@ -385,7 +385,8 @@ export class HomePage {
   filterByFav() {
     if (this.favoritesFilter) {
       this.storesInList = this.storesInList.filter((store) => {
-        return (store.isFav == true);
+        if(!this.user || !this.user.favorites || this.user.favorites.length == 0) return false;
+        return this.user.favorites.includes(store.id);
       });
     }
   }
@@ -1291,5 +1292,12 @@ export class HomePage {
   ionViewWillLeave() {
     this.events.unsubscribe("userUpdated");
     this.storesSubscription.unsubscribe();
+  }
+  
+  initFavoriteFilter() {
+    if (this.favoritesFilter){
+      this.filterByFav();
+      this.checkEmptyList();
+    }
   }
 }
