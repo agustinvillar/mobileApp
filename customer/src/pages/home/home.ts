@@ -1297,7 +1297,7 @@ export class HomePage {
   }
   
   initFavoriteFilter() {
-    if (this.favoritesFilter){
+    if (this.filterFavorites){
       this.filterByFav();
       this.checkEmptyList();
     }
