@@ -135,9 +135,12 @@ export class OrdersPage {
   cancelOrder(order: Order) {
     //DO CHANGES HERE
     if (order.orderType == Enums.orderType.Mesa) {
-      this.cancel(order);
+      this.cancel(order)
     } else {
       this.paymentProvider.refundByOrder(order.tableOpeningId).then(() => {
+        this.cancel(order).then(res=>{
+          this.hideLoader();
+        })
       }).catch(() => {
         this.hideLoader();
         this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'warning', undefined, true);
@@ -146,7 +149,7 @@ export class OrdersPage {
   }
 
   cancel(order) {
-    this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
+    return this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
       this.hideLoader();
     });
   }

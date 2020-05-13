@@ -265,7 +265,6 @@ export class OrderProvider {
     if (status === Enums.orderStatus.Cancelado) {
       return this.generalProvider.getServerIncremental().then(time => {
         this.afs.doc<Order>('orders/' + orderId).update({
-          total: 0,
           status: status,
           updatedAt: time,
           cancelSource: cancelSource

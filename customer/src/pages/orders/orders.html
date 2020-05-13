@@ -29,10 +29,10 @@
     </ion-segment>
   </div>
   <ion-grid>
-    <div *ngIf="!isTable && filters.restaurant" class="page-text">
+    <div *ngIf="!isTable && orderFilter == filters.restaurant" class="page-text">
       <p>Aquí podés ver lo que consumiste en el restaurante.</p>
     </div>
-    <div *ngIf="!isTable && filters.takeAway" class="page-text">
+    <div *ngIf="!isTable && orderFilter ==  filters.takeAway" class="page-text">
       <p>Aquí podés ver tus pedidos programados.</p>
     </div>
     <ion-row *ngIf="filteredOrders?.length == 0" class="no-info-container">
@@ -50,10 +50,17 @@
 
     <ion-list *ngIf="filteredOrders?.length !== 0" no-lines class="cards-container">
       <ion-card *ngFor="let order of filteredOrders">
-        <ion-card-header *ngIf="orderFilter == filters.takeAway && order.status === orderStatus.Pendiente && !isTable"
+        <ion-card-header *ngIf="orderFilter == filters.takeAway && order.status != orderStatus.Cancelado && !isTable"
           text-center color="white" class="background-primary">
           <ion-item>
             retirar pedido a las {{ order.takeAwayHour }}
+          </ion-item>
+        </ion-card-header>
+        <ion-card-header
+          *ngIf="orderFilter == filters.restaurant && order.status != orderStatus.Cancelado && order.orderType == orderTypes.Reserva"
+          text-center color="white" class="background-primary">
+          <ion-item>
+            Reserva para el {{ formatDate(order.orderDate) }}
           </ion-item>
         </ion-card-header>
 
@@ -84,7 +91,8 @@
           <ion-item *ngFor="let item of order.items">
             <ion-row class="text-bold">
               <ion-col>{{ item.name }}</ion-col>
-              <ion-col class="unset-grow"><span *ngIf="item.quantity>1">{{ item.quantity }}x</span> ${{ item.price }}</ion-col>
+              <ion-col class="unset-grow"><span *ngIf="item.quantity>1">{{ item.quantity }}x</span> ${{ item.price }}
+              </ion-col>
             </ion-row>
             <div margin-left>
               <ion-row *ngFor="let option of item.options">
@@ -94,7 +102,6 @@
             </div>
           </ion-item>
         </ion-row>
-
         <div class="summary-row">
           <ion-row class="nowrap">
             <ion-col class="card-badge-container">
@@ -109,8 +116,7 @@
             </ion-col>
           </ion-row>
         </div>
-        <div *ngIf="order.status === orderStatus.Pendiente"
-          class="card-action-container">
+        <div *ngIf="order.status === orderStatus.Pendiente" class="card-action-container">
           <button ion-button outline (click)="confirmCancelOrder(order)">cancelar pedido</button>
         </div>
       </ion-card>
