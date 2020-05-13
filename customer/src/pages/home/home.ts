@@ -121,6 +121,9 @@ export class HomePage {
     lower: 100
   }
 
+  servicesFilters: string[];
+  moodFilters: string[];
+
   ClosefilterButtonColor: string = '#ffa07a';
   ClosefilterButtonTextColor: string = '#ffffff';
   StarfilterButtonColor: string = '#ffa07a';
@@ -232,7 +235,6 @@ export class HomePage {
     this.initButtonFilters();
   }
 
-
   showLoader() {
     this.loadingProvider.present('Cargando restaurantes...');
   }
@@ -280,8 +282,7 @@ export class HomePage {
         });
       }
     });
-    this.filterByFav();
-    this.checkEmptyList();
+    this.initFavoriteFilter();
     this.setDelay();
   }
 
@@ -384,7 +385,8 @@ export class HomePage {
   filterByFav() {
     if (this.filterFavorites) {
       this.storesInList = this.storesInList.filter((store) => {
-        return (store.isFav == true);
+        if(!this.user || !this.user.favorites || this.user.favorites.length == 0) return false;
+        return this.user.favorites.includes(store.id);
       });
     }
   }
@@ -504,11 +506,14 @@ export class HomePage {
       this.setDelay();
       if (data != null) {
         if (data != "dismiss") {
-          this.filterAvailable = data.availability;
-          this.filterOpen = data.open;
           this.filterPriceRange = data.price;
           this.priceRange = data.priceRange;
           this.filterFavorites = data.favorite
+          this.filterHyper = data.hyper;
+          this.filterDiabetic = data.diabetic;
+          this.filterCeliac = data.celiac;
+          this.servicesFilters = data.services;
+          this.moodFilters = data.moods;
           if (data.sort && data.sort != '') {
             this.setCurrentFilter(data.sort);
           }
@@ -895,6 +900,8 @@ export class HomePage {
       upper: 2500,
       lower: 100
     }
+    this.servicesFilters = [];
+    this.moodFilters = [];
     this.resetFilters();
     this.initButtonFilters();
   }
@@ -1026,10 +1033,42 @@ export class HomePage {
       this.OrderByPromotion();
       this.filterCount++;
     }
+    if(this.servicesFilters && this.servicesFilters.length > 0){
+      this.AppliServicesFilters();
+    }
+    if(this.moodFilters && this.moodFilters.length > 0){
+      this.AppliMoodFilters();
+    }
     this.checkEmptyList();
   }
 
+  AppliServicesFilters() {
+    this.servicesFilters.forEach(service => {
+      this.storesInList = this.storesInList.filter((store) => {
+        let ret:boolean = false;
+        if(!store.services || store.services.length == 0) return false;
+        store.services.forEach(s => {
+          if(s == service || s == (" "+service+" ")) ret = true;
+        });
+        return ret;
+      });
+    });
+    this.filterCount += this.servicesFilters.length;
+  }
 
+  AppliMoodFilters() {
+    this.moodFilters.forEach(mood => {
+      this.storesInList = this.storesInList.filter((store) => {
+        let ret:boolean = false;
+        if(!store.moodInPlace || store.moodInPlace.length == 0) return false;
+        store.moodInPlace.forEach(m => {
+          if(m == mood || m == (" "+mood+" ")) ret = true;
+        });
+        return ret;
+      });
+    });
+    this.filterCount += this.moodFilters.length;
+  }
 
   resetChipFilters() {
     this.ClosefilterButtonColor = '#ffa07a';
@@ -1255,5 +1294,12 @@ export class HomePage {
   ionViewWillLeave() {
     this.events.unsubscribe("userUpdated");
     this.storesSubscription.unsubscribe();
+  }
+  
+  initFavoriteFilter() {
+    if (this.favoritesFilter){
+      this.filterByFav();
+      this.checkEmptyList();
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { NavParams, ViewController, Platform, NavController } from 'ionic-angular';
+import { SettingsProvider } from '../../providers/settings/settings';
 
 
 @Component({
@@ -27,6 +28,11 @@ export class FiltersPage {
       id: 4,
       name: "precio",
       sortName: "price"
+    },
+    {
+      id: 5,
+      name: "favoritos",
+      sortName: "fav"
     }
   ];
 
@@ -34,26 +40,45 @@ export class FiltersPage {
   filterAvailable : boolean;
   filterPriceRange: boolean;
   filterFavorites: boolean;
+  filterHypertensive: boolean;
+  filterDiabetic: boolean;
+  filterCeliac: boolean;
   sort: string;
   
   LOWER_RANGE = 100;
   UPPER_RANGE = 2500;
   dualValue2= {upper: this.UPPER_RANGE, lower: this.LOWER_RANGE};
-  
 
-  constructor(public viewCtrl: ViewController, params: NavParams, platform: Platform, public navCtrl: NavController) {
+  servicesProvided: string[];
+  moodInPlace: string[];
+  
+  servicesFilters: string[] = [];
+  moodFilters: string[] = [];
+
+  constructor(public viewCtrl: ViewController, params: NavParams, platform: Platform, public navCtrl: NavController, public settingProvider: SettingsProvider) {
+    
+    this.settingProvider.getServicesProvided().subscribe(ser => {
+      this.servicesProvided = ser.Options;
+    });
+
+    this.settingProvider.getMoodInPlace().subscribe(mood => {
+      this.moodInPlace = mood.Options;
+    });
+
     this.filterOpen = params.get('isOpenFilter');
     this.filterAvailable = params.get('hasAvailabilityFilter');
     platform.registerBackButtonAction(() =>{
         this.navCtrl.pop();
     });
-
   }
 
   resetFilters() {
     this.filterOpen = false;
     this.filterAvailable = false;
     this.filterPriceRange = false;
+    this.filterHypertensive = false;
+    this.filterDiabetic = false;
+    this.filterCeliac = false;
     this.sort = '';
     this.resetPriceRange();
   }
@@ -78,11 +103,30 @@ export class FiltersPage {
     this.viewCtrl.dismiss('dismiss');
   }
 
+  addServiceFilter(service: string){
+    if(this.servicesFilters){
+      if(!this.servicesFilters.includes(service)){
+        this.servicesFilters.push(service);
+      }else{
+        this.servicesFilters = this.servicesFilters.filter(s => s.toString() !== service.toString());
+      }
+    }
+  }
+
+  addMoodFilter(mood: string){
+    if(this.moodFilters){
+      if(!this.moodFilters.includes(mood)){
+        this.moodFilters.push(mood);
+      }else{
+        this.moodFilters = this.moodFilters.filter(s => s.toString() !== mood.toString());
+      }
+    }
+  }
+
   // apply and hide modal
   applyFilter() {
     this.checkPriceFilter();
-    let data = {'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4','favorite': this.filterFavorites, 'sort':this.sort, "price":this.filterPriceRange, 'priceRange':this.dualValue2};
-    console.log('filter data', data);
+    let data = {'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4','favorite': this.filterFavorites, 'sort':this.sort, "price":this.filterPriceRange, 'priceRange':this.dualValue2, 'hyper': this.filterHypertensive, 'celiac': this.filterCeliac, 'diabetic': this.filterDiabetic, 'services': this.servicesFilters, 'moods': this.moodFilters};
     this.viewCtrl.dismiss(data);
   }
 

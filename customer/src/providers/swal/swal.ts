@@ -57,6 +57,9 @@ export class SwalProvider {
         timer: timer, 
         showConfirmButton: false, 
         customClass: customClass,
+        allowOutsideClick: false,
+        allowEnterKey: false,
+        allowEscapeKey: false
       }
     );  
     
@@ -449,7 +452,7 @@ export class SwalProvider {
     "<div class='main-content main-content-wide'>"+
     "<ion-row>"+
       "<ion-col>" + 
-        "Para poder usar la aplicación debes dar permisos de ubicación, actívalos en opciones de la aplicación." + 
+        "Para poder usar la aplicación debes dar permisos de ubicación, actívalos en opciones de la aplicación. " + 
         "Ésto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc." + 
       "</ion-col>" +
     "</ion-row>"+ 
