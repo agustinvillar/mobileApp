@@ -60,7 +60,6 @@ export class OrdersPage {
     this.booking = this.navParams.get('booking');
     
     this.orderProvider.ordersSubject.subscribe(res => {
-      debugger;
       if(this.booking){
         this.orders = res;
         this.isBooking = true;
@@ -132,7 +131,7 @@ export class OrdersPage {
 
   filterBookingOrders(){
     this.filteredOrders = this.orders.filter(order => {
-      order.bookingId == this.booking.id
+      return order.bookingId == this.booking.id
     });
   }
 

@@ -201,7 +201,6 @@ export class SelectBookingPage {
   }
 
   viewAddOrders(store, booking){
-    debugger;
     this.nav.push(OrdersPage, { store: store, booking:booking });
   }
 
