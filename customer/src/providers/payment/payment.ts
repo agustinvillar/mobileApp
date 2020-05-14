@@ -19,6 +19,7 @@ import { ErrorLog } from '../../models/ErrorLog';
 import { Store, PAYMENT_PROVIDER } from '../../models/store';
 import { PayGeoPayPage } from '../../pages/pay-geo-pay/pay-geo-pay';
 import { MercadoPagoAddCardPage } from '../../pages/mpCardAdd/mpCardAdd';
+import { PaymentForEmail } from '../API/model/PaymentForEmail';
 
 @Injectable()
 export class PaymentProvider {
@@ -75,8 +76,8 @@ export class PaymentProvider {
           paymentDate: createdAt,
           rut: rut,
           type: "tableOpening",
-          payMethod: pay.PaymentMethod,
-          paymentType: pay.PaymentType,
+          payMethod: pay.CardBrand,
+          paymentType: pay.PaymentMethod,
         };
         if (pay.Card) {
           payment.expirationMonth = pay.Card.ExpirationMonth
@@ -114,8 +115,8 @@ export class PaymentProvider {
           totalToPay: debt,
           paymentDate: createdAt,
           type: "bookingDebt",
-          payMethod: payment.PaymentMethod,
-          paymentType: payment.PaymentType,
+          payMethod: payment.CardBrand,
+          paymentType: payment.PaymentMethod,
           expirationMonth: payment.Card.ExpirationMonth,
           expirationYear: payment.Card.ExpirationYear,
           firstSixDigits: payment.Card.FirstSixDigits,
@@ -152,8 +153,8 @@ export class PaymentProvider {
           totalToPay: taOpening.totalToPay,
           paymentDate: createdAt,
           type: "takeAway",
-          payMethod: payment.PaymentMethod,
-          paymentType: payment.PaymentType,
+          payMethod: payment.CardBrand,
+          paymentType: payment.PaymentMethod,
           expirationMonth: payment.Card.ExpirationMonth,
           expirationYear: payment.Card.ExpirationYear,
           firstSixDigits: payment.Card.FirstSixDigits,
@@ -222,12 +223,12 @@ export class PaymentProvider {
 
   getPaymentInfo(paymentId: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/GetPaymentFromMercadoPago';
+      const url = API_URL + 'api/Payments/GetPaymentInfoForEmail';
       const options = {
         params: new HttpParams().append('paymentId', paymentId + ''),
         headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token)
       }
-      return this.http.get<any>(url, options).toPromise();
+      return this.http.get<PaymentForEmail>(url, options).toPromise();
     });
   }
 
