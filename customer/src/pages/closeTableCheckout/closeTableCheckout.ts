@@ -233,7 +233,7 @@ export class CloseTableCheckoutPage {
     let closed = this.tableProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
     if (closed) {
       this.tableProvider.transactionFreeTable(this.tableFamily).then(suc => {
-        this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(() => {
+        this.paymentProvider.setEntityToPayment(this.tableOpening.id, paymentId).then(() => {
           this.executeCloseTableTransaction(closed, paymentId);
         });
       });

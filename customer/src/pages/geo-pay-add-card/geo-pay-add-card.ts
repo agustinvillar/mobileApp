@@ -8,7 +8,6 @@ import { NavController, NavParams, ViewController } from 'ionic-angular';
 import { AddCardPage } from '../abstracts/addCard';
 import { Card } from '../../models/card';
 import { Store } from '../../models/store';
-import { GEOPAY_ADDCARD_URL } from '../../providers/constants';
 import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser';
 
 @Component({
