@@ -13,6 +13,10 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { TableProvider } from '../../providers/table/table';
 import { Bookings } from '../../models/bookings';
 import { CategoriesPage } from '../categories/categories';
+import { Store } from '../../models/store';
+import { StoreProvider } from '../../providers/store/store';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT } from '../../providers/constants';
 
 
 @Component({
@@ -33,14 +37,16 @@ export class OrdersPage {
   orderFilter: string = this.filters.takeAway;
   shownDescriptions: Array<string> = [];
   isTable: boolean = false;
-  isBooking:boolean = false;
-  booking:Bookings;
+  isBooking: boolean = false;
+  booking: Bookings;
+  store: Store;
 
   constructor(
     public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
     public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events,
-    public platform: Platform, private swalProvider: SwalProvider, public tableProvider: TableProvider, 
-    private paymentProvider: PaymentProvider, public nav:NavController
+    public platform: Platform, private swalProvider: SwalProvider, public tableProvider: TableProvider,
+    private paymentProvider: PaymentProvider, public nav: NavController, public storeProvider: StoreProvider,
+    public commonCodeProvider: CommonCodeProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -56,15 +62,16 @@ export class OrdersPage {
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
     });
+    this.store = this.navParams.get('store');
 
     this.booking = this.navParams.get('booking');
-    
+
     this.orderProvider.ordersSubject.subscribe(res => {
-      if(this.booking){
+      if (this.booking) {
         this.orders = res;
         this.isBooking = true;
         this.filterBookingOrders();
-      }else{
+      } else {
         let tableFam = this.tableProvider.getCurrentTableOpeningFamily();
         if (tableFam && !tableFam.closed) {
           this.isTable = true;
@@ -89,8 +96,8 @@ export class OrdersPage {
 
   }
 
-  editOrder(){
-    this.nav.push(CategoriesPage, {store: this.navParams.get('store'), isTakeAway: true, isBooking: true, bookingRef: this.booking.id});
+  editOrder() {
+    this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.booking.id });
   }
 
   ionViewDidEnter() {
@@ -130,7 +137,7 @@ export class OrdersPage {
     });
   }
 
-  filterBookingOrders(){
+  filterBookingOrders() {
     this.filteredOrders = this.orders.filter(order => {
       return order.bookingId == this.booking.id
     });
@@ -160,16 +167,53 @@ export class OrdersPage {
     //DO CHANGES HERE
     if (order.orderType == Enums.orderType.Mesa) {
       this.cancel(order)
+    } else if (order.orderType == Enums.orderType.TakeAway) {
+      this.takeAwayCancelOrder(order);
     } else {
-      this.paymentProvider.refundByOrder(order.tableOpeningId).then(() => {
-        this.cancel(order).then(res=>{
-          this.hideLoader();
-        })
-      }).catch(() => {
-        this.hideLoader();
-        this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'warning', undefined, true);
-      });
+      //DO CHANGES HERE
+      this.refundAndCancel(order);
     }
+  }
+
+  takeAwayCancelOrder(order) {
+    this.storeProvider.getStoreById(order.storeId).then(res => {
+      this.store = res;
+      let today = moment(moment.now());
+      let todayday = this.commonCodeProvider.getYesterday(today.day());
+      let now = moment(moment(), 'YYYY-MM-DD HH:mm');
+      let startMoment;
+      let orderDate = moment(order.madeAt, 'YYYY-MM-DD HH:mm');
+      if (this.store.daysSchedule[todayday].open24Hours) {
+        startMoment = now;
+      } else {
+        let shift = this.commonCodeProvider.checkShift(this.store, today);
+        if (!shift.currentOpen || shift.currentOpen <= now && shift.currentCloses >= now) {
+          startMoment = now;
+        } else if (shift.currentOpen) {
+          startMoment = shift.currentOpen;
+        }
+      }
+      if (startMoment.diff(orderDate, 'minutes') < TAKEAWAY_CANCEL_GRACE || moment(order.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > TAKEAWAY_CANCEL_LIMIT) {
+        this.refundAndCancel(order);
+      } else {
+        Swal({
+          title: 'Error',
+          html: 'El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_LIMIT + ' minutos luego de haber sido creado o estando a más de ' + TAKEAWAY_CANCEL_GRACE + ' minutos de la hora del mismo ',
+          type: 'error'
+        });
+      }
+    });
+  }
+
+  refundAndCancel(order) {
+    this.paymentProvider.refundByOrder(order.tableOpeningId).then(() => {
+      this.cancel(order).then(res => {
+        this.hideLoader();
+      })
+    }).catch(() => {
+      this.hideLoader();
+      this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'warning', undefined, true);
+    });
   }
 
   cancel(order) {
