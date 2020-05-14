@@ -1,13 +1,14 @@
 import { ErrorLog } from './../../models/ErrorLog';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { UserProvider } from './../../providers/user/user';
-import { TokenizeCardPage, Action } from '../tokenizeCard/tokenizeCard';
+import { TokenizeCardPage} from '../tokenizeCard/tokenizeCard';
 import { Component } from '@angular/core';
 import { NavController, ViewController, ModalController, AlertController, Platform } from 'ionic-angular';
 import { PaymentProvider } from "../../providers/payment/payment";
 import swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
+import { Action } from '../../providers/enums';
 
 @Component({
   selector: 'page-cards',

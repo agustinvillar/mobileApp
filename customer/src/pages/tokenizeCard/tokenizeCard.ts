@@ -16,12 +16,8 @@ import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../../providers/swal/swal';
 import moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
-
+import { Action } from '../../providers/enums';
 declare var Mercadopago: any;
-
-export const enum Action {
-  PAY_TAKEAWAY, PAY_TABLEOPENING, ADD_CARD
-}
 
 @Component({
   selector: 'page-tokenizeCard',

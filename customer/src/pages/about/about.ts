@@ -112,11 +112,15 @@ export class AboutPage {
             this.nav.pop();
           }
         }
-        else {
-          platform.exitApp();
-        }
       }
     });
+  }
+
+  setFavoriteProperty() {
+    if (this.user && this.user.favorites && this.store && this.user.favorites.includes(this.store.id))
+      this.store.isFav = true;
+    else
+      this.store.isFav = false;
   }
 
   ionViewDidLeave() {
@@ -271,6 +275,7 @@ export class AboutPage {
     if (this.store.isFav) {
       //remove
       let newFav = this.user.favorites.filter(e => e !== this.store.id);
+      this.store.isFav = false;
       this.user.favorites = newFav;
     }
     else {
@@ -279,8 +284,8 @@ export class AboutPage {
         this.user.favorites = [];
       }
       this.user.favorites.push(this.store.id);
+      this.store.isFav = true;
     }
-    this.store.isFav = !this.store.isFav;
     this.userProvider.updateFavs(this.user);
   }
 

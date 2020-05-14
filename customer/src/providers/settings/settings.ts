@@ -6,6 +6,8 @@ import { platformstatus } from '../../models/platformstatus';
 import { ShareTableNumber } from '../../models/shareTableNumber';
 import firebase from 'firebase';
 import { Constants } from '../../models/constants';
+import { ServicesProvided } from '../../models/ServicesProvided';
+import { MoodInPlace } from '../../models/MoodInPlace';
 
 /*
   Generated class for the SettingsProvider provider.
@@ -116,5 +118,12 @@ export class SettingsProvider {
       err => {
         throw err;
       });
+  }
+  
+  getServicesProvided(){
+    return this.afs.collection('settings').doc<ServicesProvided>('ServicesProvided').valueChanges();
+  }
+  getMoodInPlace(){
+    return this.afs.collection('settings').doc<MoodInPlace>('Ambience').valueChanges();
   }
 }
