@@ -1,3 +1,4 @@
+import { PaymentType, PaymentOrderType } from './../../providers/enums';
 import { Card } from './../../models/card';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
@@ -142,7 +143,7 @@ export class PayTACheckoutPage {
     const modal = this.modalCtrl.create(paymentPage,
       {
         amount: this.takeAwayOpening.totalToPay,
-        type: this.isBooking ? 3 : 0, // Booking 3 / Takeaway 0
+        type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY, 
         store: this.store,
         card : this.selectedCard
       });

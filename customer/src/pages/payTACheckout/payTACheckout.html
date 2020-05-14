@@ -78,6 +78,12 @@
         </ion-row>
       </div>
 
+      <div class="content-margin" *ngIf="this.cards && this.cards.length > 0 && this.showCards">
+        <ion-row padding-left margin-bottom>
+          <ion-col><span (tap)="addCard()" class="link">agregar tarjeta</span></ion-col>
+        </ion-row>
+      </div>
+
       <div class="content-margin" *ngIf="!this.cards">
         <ion-row>
           <ion-col class="text-light">Cargando tarjetas...</ion-col>

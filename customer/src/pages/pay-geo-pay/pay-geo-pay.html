@@ -14,4 +14,33 @@
 
 <ion-content padding>
 
+  <form [formGroup]="this.form">
+    <ion-list>
+
+      <ion-item>
+        <ion-avatar item-start>
+          <img [src]="this.card.PaymentMethod.SecureThumbnail">
+        </ion-avatar>
+        <ion-label>
+          <h3>{{this.card.FirstSixDigits}}**********{{this.card.LastFourDigits}}</h3>
+          <p class="text-small">Vencimiento: {{this.card.ExpirationMonth}}/{{this.card.ExpirationYear}}</p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item *ngIf="this.card.RequiresCVV">
+        <ion-label>Código de Seguridad</ion-label>
+        <ion-input type="text" inputmode="numeric" formControlName="cvv" maxlength="4"></ion-input>
+        <p *ngIf="this.form.controls.cvv.touched && !this.form.controls.cvv.valid">Código de Seguridad no es válido</p>
+      </ion-item>
+
+    </ion-list>
+  </form>
+
+
 </ion-content>
+
+<ion-footer>
+  <ion-row class="footer-fixed">
+    <button ion-button block (click)="checkout()" [disabled]="!this.form.valid">pagar</button>
+  </ion-row>
+</ion-footer>

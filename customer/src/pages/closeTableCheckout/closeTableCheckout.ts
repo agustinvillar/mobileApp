@@ -1,3 +1,4 @@
+import { PaymentOrderType } from './../../providers/enums';
 import { Store, PAYMENT_PROVIDER } from './../../models/store';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { LoadingProvider } from './../../providers/loading/loading';
@@ -193,7 +194,7 @@ export class CloseTableCheckoutPage {
     const modal = this.modalCtrl.create(paymentPage,
       {
         amount: this.totalToPayWithPropina,
-        type: 1, //TODO: use enum in here
+        type: PaymentOrderType.TABLE_OPENING,
         store: this.store,
         service: this.propinaCalcuada
       });
@@ -436,11 +437,11 @@ export class CloseTableCheckoutPage {
   payDebt() {
     this.loadingProvider.present();
     if (this.checkPaymentMethod() && this.payMethod == Enums.PaymentType.TARJETA) {
-      const paymentPage = this.paymentProvider.getPaymentPage(this.store);
+      const paymentPage = this.paymentProvider.getPaymentPage();
       const modal = this.modalCtrl.create(paymentPage,
         {
           amount: this.totalToPay,
-          type: 2, //Debt
+          type: PaymentOrderType.DEUDA,
           store: this.store
         });
 
@@ -480,11 +481,11 @@ export class CloseTableCheckoutPage {
   payBookingDebt() {
     this.loadingProvider.present();
     if (this.checkPaymentMethod() && this.payMethod == Enums.PaymentType.TARJETA) {
-      const paymentPage = this.paymentProvider.getPaymentPage(this.store);
+      const paymentPage = this.paymentProvider.getPaymentPage();
       const modal = this.modalCtrl.create(paymentPage,
         {
           amount: this.totalDebt,
-          type: 2, //TODO:use enums in here
+          type: PaymentOrderType.DEUDA
         });
       modal.onDidDismiss(data => {
         if (data !== undefined && data.Payment === true) {

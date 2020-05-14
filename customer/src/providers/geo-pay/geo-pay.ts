@@ -21,8 +21,11 @@ export class GeoPayProvider implements IPaymentProvider {
     return new Promise<Card[]>((resolve, reject) => {
       if (store && store.merchantId) {
         return this.clientCards(store.merchantId).then(response => {
-          if (response && response.Cards && response.Cards.length > 0)
-            response.Cards[0].SessionToken = response.SessionToken;
+          if (response && response.Cards && response.Cards.length > 0) {
+            response.Cards.forEach(c => {
+              c.SessionToken = response.SessionToken;
+            });
+          }
           return resolve(response.Cards);
         }).catch(e => {
           return reject(e);
@@ -35,7 +38,7 @@ export class GeoPayProvider implements IPaymentProvider {
 
   clientCards(merchantId: string) {
     return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/GeoPay/ClientCards';
+      const url = API_URL + 'api/GeoPay/Cards';
       const options = {
         headers: new HttpHeaders().append('Authorization', token),
         params: new HttpParams().append('merchantId', merchantId)
@@ -45,7 +48,9 @@ export class GeoPayProvider implements IPaymentProvider {
     });
   }
 
-  pay(sessionToken: string, cardToken: string, amount: number, cardCVV?: string, tip?: number) {
+  pay(sessionToken: string, cardToken: string, amount: number, cardBrand: string,
+    storeId: string,type : number,  tip?: number, cardCVV?: string) {
+
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/GeoPay/Payment';
       const options = {
@@ -57,7 +62,9 @@ export class GeoPayProvider implements IPaymentProvider {
         "CardToken": cardToken,
         "Amount": amount,
         "CardCVV": cardCVV,
-        "TipAmount": tip
+        "TipAmount": tip,
+        "CardBrand": cardBrand,
+        "StoreId": storeId
       };
       return this.http.post<any>(url, body, options).toPromise();
     });
