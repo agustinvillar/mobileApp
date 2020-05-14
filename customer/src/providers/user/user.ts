@@ -47,9 +47,9 @@ export class UserProvider {
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
-    public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, private generalProvider: GeneralProvider,
-    private http: HttpClient, private storage: Storage, private logProvider: LogProvider, private loading: LoadingProvider,
-    private swalProvider: SwalProvider) {
+    public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
+    public http: HttpClient, public storage: Storage, public logProvider: LogProvider, public loading: LoadingProvider,
+    public swalProvider: SwalProvider) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
     this.logoutDotNet();

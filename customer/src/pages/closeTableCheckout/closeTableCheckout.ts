@@ -1,3 +1,5 @@
+import { Store, PAYMENT_PROVIDER } from './../../models/store';
+import { PaymentProvider } from './../../providers/payment/payment';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
 import { NavController, NavParams, ModalController, Platform, Select } from 'ionic-angular';
@@ -6,7 +8,6 @@ import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CartProvider } from "../../providers/cart/cart";
-import { PaymentProvider } from "../../providers/payment/payment";
 import { CloseTablePage } from '../closeTable/closeTable';
 import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
@@ -18,12 +19,10 @@ import { MoroseDebt } from '../../models/moroseDebt';
 import { StoreProvider } from '../../providers/store/store';
 import { OrderProvider } from '../../providers/order/order';
 import { LogProvider } from '../../providers/log/log';
-import { PayPage } from '../pay/pay';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { RUT_LENGTH } from "../../providers/constants";
 import { Order } from '../../models/order';
 import * as Enums from '../../providers/enums';
-import { TokenizeCardPage } from '../tokenizeCard/tokenizeCard';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../../providers/swal/swal';
 import { Subscription } from 'rxjs';
@@ -37,7 +36,7 @@ export class CloseTableCheckoutPage {
   @ViewChild('selectPayMethod') select: Select;
   isEditing = false;
   address: any;
-  store: any;
+  store: Store;
   user: User;
   tableOpening: TableOpening;
   tableFamily: TableOpeningFamily;
@@ -67,12 +66,14 @@ export class CloseTableCheckoutPage {
   storeSubscription: Subscription;
   tableSubscription: Subscription;
   orderSubscription: Subscription;
+  showCards : boolean;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
-    public modalCtrl: ModalController, public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
+    public modalCtrl: ModalController, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
-    public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform, public loadingProvider: LoadingProvider
+    public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
+    private paymentProvider: PaymentProvider, private loadingProvider : LoadingProvider
   ) {
     platform.registerBackButtonAction(() => {
       nav.pop();
@@ -100,7 +101,7 @@ export class CloseTableCheckoutPage {
         this.tableFamily = res;
         this.tableOpening = this.tableProvider.getCurrentTableOpening();
         this.rut = "";
-        if (this.store && this.store.cultery && this.store.culteryPrice > 0) {
+        if (this.store && this.store.culteryPrice && this.store.culteryPrice > 0) {
           this.culteryPrice = Number(this.store.culteryPrice);
           // this.tableOpening.culteryPricePerHead = this.culteryPrice;
         }
@@ -119,7 +120,7 @@ export class CloseTableCheckoutPage {
         this.calculateTotalToPay();
       });
     }
-    this.paymentProvider.getCards().then(cards => { this.cards = cards; });
+
 
     let storeId;
     this.store = this.navParasm.get('store');
@@ -134,6 +135,8 @@ export class CloseTableCheckoutPage {
       })
       if (restoExist && !restoExist.isEditing) {
         this.store = restoExist;
+        this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
+        this.paymentProvider.getCards(this.store).then(cards => { this.cards = cards; });
       }
     });
   }
@@ -185,7 +188,7 @@ export class CloseTableCheckoutPage {
   payWithCash() {
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1, this.propinaCalcuada)
       .then(paymentId => {
-        this.paymentProvider.updateFirebaseIdPayment(this.tableOpening.id, paymentId).then(suc => {
+        this.paymentProvider.setEntityToPayment(this.tableOpening.id, paymentId).then(suc => {
           this.tableProvider.transactionConfirmationCash(paymentId).then(suc => {
             this.tableProvider.addConfrimationCash();
           });
@@ -205,7 +208,8 @@ export class CloseTableCheckoutPage {
   }
 
   payWithCreditCard() {
-    const modal = this.modalCtrl.create(PayPage,
+    const paymentPage = this.paymentProvider.getPaymentPage(this.store);
+    const modal = this.modalCtrl.create(paymentPage,
       {
         amount: this.totalToPayWithPropina,
         type: 1, //TODO: use enum in here
@@ -248,8 +252,7 @@ export class CloseTableCheckoutPage {
       })
       .then(() => {
         if (paymentId) {
-          //GRABAR EN LAS ORDENES EL PAYMENTID. escribir en firebase en la orden el paymentid
-          this.orderProvider.setPaymentIdToOrders(this.tableOpening.orders, paymentId).then(() => {
+          this.paymentProvider.setEntityToPayment(this.tableOpening.id, paymentId).then(() => {
             this.hideLoader();
             this.loadingProvider.dismiss();
           }).catch(e => {
@@ -456,7 +459,8 @@ export class CloseTableCheckoutPage {
   payDebt() {
     this.loadingProvider.present();
     if (this.checkPaymentMethod() && this.payMethod == Enums.PaymentType.TARJETA) {
-      const modal = this.modalCtrl.create(PayPage,
+      const paymentPage = this.paymentProvider.getPaymentPage(this.store);
+      const modal = this.modalCtrl.create(paymentPage,
         {
           amount: this.totalToPay,
           type: 2, //Debt
@@ -499,7 +503,8 @@ export class CloseTableCheckoutPage {
   payBookingDebt() {
     this.loadingProvider.present();
     if (this.checkPaymentMethod() && this.payMethod == Enums.PaymentType.TARJETA) {
-      const modal = this.modalCtrl.create(PayPage,
+      const paymentPage = this.paymentProvider.getPaymentPage(this.store);
+      const modal = this.modalCtrl.create(paymentPage,
         {
           amount: this.totalDebt,
           type: 2, //TODO:use enums in here
@@ -575,11 +580,10 @@ export class CloseTableCheckoutPage {
   }
 
   addCard() {
-    const modal = this.modalCtrl.create(TokenizeCardPage, { type: 2 });
+    const addCardPage = this.paymentProvider.getAddCardPage(this.store);
+    const modal = this.modalCtrl.create(addCardPage, {store : this.store});
     modal.present();
-    modal.onDidDismiss(() => {
-      this.paymentProvider.getCards().then(cards => this.cards = cards);
-    });
+    modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
   }
 
   swalPaymentDeclined() {

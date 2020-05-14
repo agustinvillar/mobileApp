@@ -19,7 +19,7 @@ export class GeneralProvider {
   private serverTime: string;
 
   constructor(
-    private http: HttpClient,
+    public http: HttpClient,
     public events: Events,
     private storage: Storage,
     private commonProvider: CommonCodeProvider

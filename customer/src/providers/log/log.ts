@@ -15,7 +15,7 @@ import { API_URL } from '../constants';
 export class LogProvider {
 
 
-  constructor(public afs: AngularFirestore, private http : HttpClient, private generalProvider : GeneralProvider) {
+  constructor(public afs: AngularFirestore, public http : HttpClient, public generalProvider : GeneralProvider) {
   }
 
   // get all categories
