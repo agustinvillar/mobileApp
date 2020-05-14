@@ -79,16 +79,16 @@ export class ReviewStorePage {
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
     });
-
-    tableProvider.returnClosedTableFamByHost(this.userId).subscribe(t=>{
-      let date: string[];
-      let aux = t;
-      let opening = aux.pop();
-      date = opening.openedAt.split(" ");
-      this.openingDate = date[0];
-      this.openingHour = date[1];
-      this.numberOfPeople = opening.guestQuantity;
-    });
+    //DO CHANGES
+    // tableProvider.returnClosedTableFamByHost(this.userId).subscribe(t=>{
+    //   let date: string[];
+    //   let aux = t;
+    //   let opening = aux.pop();
+    //   date = opening.openedAt.split(" ");
+    //   this.openingDate = date[0];
+    //   this.openingHour = date[1];
+    //   this.numberOfPeople = opening.guestQuantity;
+    // });
   }
 
   calculateStoreScore() {
