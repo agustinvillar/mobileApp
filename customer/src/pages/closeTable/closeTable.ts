@@ -41,8 +41,9 @@ export class CloseTablePage {
   }
 
   feedback(store){
+    this.nav.push(ReviewStorePage, {store: store, tableOpening:JSON.parse(JSON.stringify(this.tableProvider.getCurrentTableOpening()))});
     this.setClosedTableQuestion();
-    this.nav.push(ReviewStorePage, {store: store});
+   
   }
 
   backToStart(){

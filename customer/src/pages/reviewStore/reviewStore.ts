@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams, Platform } from 'ionic-angular';
+import { NavController, NavParams, Platform } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { TableOpening } from "../../models/tableOpening";
@@ -33,40 +33,39 @@ export class ReviewStorePage {
   tableOpeningFamily: TableOpeningFamily;
   openingDate: string;
   openingHour: string;
-  numberOfPeople: number;
   scores = [
-    {     
+    {
       textM: 'Pésimo',
       textF: 'Pésima',
       value: 1,
       isSelected: false
     },
-    {     
+    {
       textM: 'Malo',
       textF: 'Mala',
       value: 2,
       isSelected: false
     },
-    {     
+    {
       textM: 'Regular',
       textF: 'Regular',
       value: 3,
       isSelected: false
     },
-    {     
+    {
       textM: 'Bueno',
       textF: 'Buena',
       value: 4,
       isSelected: false
     },
-    {     
+    {
       textM: 'Excelente',
       textF: 'Excelente',
       value: 5,
       isSelected: true
     }
   ];
-  
+
   constructor(
     public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, private generalProvider: GeneralProvider, public platform: Platform,
@@ -79,16 +78,11 @@ export class ReviewStorePage {
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
     });
-    //DO CHANGES
-    // tableProvider.returnClosedTableFamByHost(this.userId).subscribe(t=>{
-    //   let date: string[];
-    //   let aux = t;
-    //   let opening = aux.pop();
-    //   date = opening.openedAt.split(" ");
-    //   this.openingDate = date[0];
-    //   this.openingHour = date[1];
-    //   this.numberOfPeople = opening.guestQuantity;
-    // });
+    let tableOpening = this.navParams.get("tableOpening");
+    let date: string[];
+    date = tableOpening.openedAt.split(" ");
+    this.openingDate = date[0];
+    this.openingHour = date[1];
   }
 
   calculateStoreScore() {
@@ -142,8 +136,8 @@ export class ReviewStorePage {
     return this.financial(price);
   }
 
-  ionViewWillEnter(){
-    this.platform.registerBackButtonAction(() =>{
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
       this.nav.pop();
     })
   }

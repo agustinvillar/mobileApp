@@ -316,10 +316,6 @@ export class CloseTableCheckoutPage {
     this.tableOpening.propina = this.propinaCalcuada;
   }
 
-  feedback(store) {
-    this.nav.setRoot(ReviewStorePage, { store: store });
-  }
-
   toggleDetail() {
     this.hideDetail = !this.hideDetail;
   }

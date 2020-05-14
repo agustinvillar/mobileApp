@@ -255,10 +255,6 @@ export class TokenizeCardPage {
     }
   }
 
-  feedback(store) {
-    this.nav.setRoot(ReviewStorePage, { store: store });
-  }
-
   backToStart() {
     this.nav.setRoot(HomePage);
   }
