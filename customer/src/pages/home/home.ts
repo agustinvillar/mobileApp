@@ -99,7 +99,7 @@ export class HomePage {
   isOpenFilter: boolean = false;
   hasAvailabilityFilter: boolean = false;
   orderFilter: string = "Nombre";
-  favoritesFilter: boolean = false;
+  filterFavorites: boolean = false;
   filtersArray = ['hola', 'manola'];
 
   filterOpen: boolean = false;
@@ -383,7 +383,7 @@ export class HomePage {
   }
 
   filterByFav() {
-    if (this.favoritesFilter) {
+    if (this.filterFavorites) {
       this.storesInList = this.storesInList.filter((store) => {
         if(!this.user || !this.user.favorites || this.user.favorites.length == 0) return false;
         return this.user.favorites.includes(store.id);
@@ -499,7 +499,8 @@ export class HomePage {
   showFilters() {
     let filterModal = this.modalCtrl.create(FiltersPage, {
       hasAvailabilityFilter: this.filterAvailable,
-      isOpenFilter: this.filterOpen
+      isOpenFilter: this.filterOpen,
+      favoritesFilter: this.filterFavorites,
     });
     filterModal.onDidDismiss(data => {
       this.setDelay();
@@ -507,6 +508,7 @@ export class HomePage {
         if (data != "dismiss") {
           this.filterPriceRange = data.price;
           this.priceRange = data.priceRange;
+          this.filterFavorites = data.favorite
           this.filterHyper = data.hyper;
           this.filterDiabetic = data.diabetic;
           this.filterCeliac = data.celiac;
@@ -890,7 +892,7 @@ export class HomePage {
     this.filterCeliac = false;
     this.filterDiabetic = false;
     this.filterHyper = false;
-    this.favoritesFilter = false;
+    this.filterFavorites = false;
     this.filterName = false;
     this.filterPromotion = false;
     this.filterPrice = false;
@@ -908,7 +910,7 @@ export class HomePage {
   setCurrentFilter(filter) {
     switch (filter) {
       case "fav": {
-        this.favoritesFilter = !this.favoritesFilter;
+        this.filterFavorites = !this.filterFavorites;
         break;
       }
       case "name": {
@@ -999,7 +1001,7 @@ export class HomePage {
       this.orderByPrice();
       this.filterCount++;
     }
-    if (this.favoritesFilter) {
+    if (this.filterFavorites) {
       this.filterByFav();
       this.filterCount++;
     }
@@ -1295,7 +1297,7 @@ export class HomePage {
   }
   
   initFavoriteFilter() {
-    if (this.favoritesFilter){
+    if (this.filterFavorites){
       this.filterByFav();
       this.checkEmptyList();
     }
