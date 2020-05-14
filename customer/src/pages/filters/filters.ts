@@ -39,10 +39,10 @@ export class FiltersPage {
   filterOpen :boolean;
   filterAvailable : boolean;
   filterPriceRange: boolean;
+  filterFavorites: boolean;
   filterHypertensive: boolean;
   filterDiabetic: boolean;
   filterCeliac: boolean;
-
   sort: string;
   
   LOWER_RANGE = 100;
@@ -126,7 +126,7 @@ export class FiltersPage {
   // apply and hide modal
   applyFilter() {
     this.checkPriceFilter();
-    let data = {'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4', 'sort':this.sort, "price":this.filterPriceRange, 'priceRange':this.dualValue2, 'hyper': this.filterHypertensive, 'celiac': this.filterCeliac, 'diabetic': this.filterDiabetic, 'services': this.servicesFilters, 'moods': this.moodFilters};
+    let data = {'availability': this.filterAvailable, 'open': this.filterOpen, 'calification':'4','favorite': this.filterFavorites, 'sort':this.sort, "price":this.filterPriceRange, 'priceRange':this.dualValue2, 'hyper': this.filterHypertensive, 'celiac': this.filterCeliac, 'diabetic': this.filterDiabetic, 'services': this.servicesFilters, 'moods': this.moodFilters};
     this.viewCtrl.dismiss(data);
   }
 
