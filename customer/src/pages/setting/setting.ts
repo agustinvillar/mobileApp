@@ -197,8 +197,8 @@ export class SettingPage {
     }
   }
 
-  deleteCard(cardId, firtsDigits, lastDigits) {
-    const cardNumber = firtsDigits + '********' + lastDigits;
+  deleteCard(card: Card) {
+    const cardNumber = card.FirstSixDigits + '********' + card.LastFourDigits;
 
     this.swalProvider.showConfirm(
       'eliminar tarjeta',
@@ -214,7 +214,7 @@ export class SettingPage {
     btn.addEventListener("click", () => {
       this.loadingProvider.present('Borrando...');
       setTimeout(function () { Swal.close(); }, 300);
-      this.paymentProvider.deleteCard(cardId).then(cards => {
+      this.paymentProvider.deleteCard(card).then(cards => {
         this.cards = cards;
         this.loadingProvider.dismiss();
       }).catch(e => {

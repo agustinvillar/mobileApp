@@ -390,9 +390,9 @@ export class PayTACheckoutPage {
     return options.map(option => option.name).join(", ");
   }
 
-  deleteCard(cardId, firtsDigits, lastDigits) {
-    const cardNumber = firtsDigits + '********' + lastDigits;
-    
+  deleteCard() {
+    const cardNumber = this.selectedCard.FirstSixDigits + '********' + this.selectedCard.LastFourDigits;
+
     this.swalProvider.showConfirm(
       'eliminar tarjeta',
       'btnDeleteCardOk',
@@ -407,12 +407,12 @@ export class PayTACheckoutPage {
     btn.addEventListener("click", () => {
       Swal.close();
       this.loadingProvider.present('Borrando...');
-      this.paymentProvider.deleteCard(cardId, this.store).then(cards => {
+      this.paymentProvider.deleteCard(this.selectedCard, this.store).then(cards => {
         this.cards = cards;
         this.loadingProvider.dismiss();
       }).catch(e => {
         this.swalProvider.showInfo(
-          'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.', 
+          'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.',
           'error'
         );
         this.loadingProvider.dismiss();
@@ -433,5 +433,4 @@ export class PayTACheckoutPage {
       Swal.close();
     });
   }
-
 }

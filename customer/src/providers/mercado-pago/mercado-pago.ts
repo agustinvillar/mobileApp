@@ -33,12 +33,12 @@ export class MercadoPagoProvider implements IPaymentProvider{
     });
   }
 
-  deleteCard(cardId) : Promise<Card[]> {
+  deleteCard(card : Card) : Promise<Card[]> {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Mercadopago/Cards';
       const options = {
         headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
-        params: { cardId: cardId }
+        params: { cardId: card.Id.toString() }
       };
       return this.http.delete<Card[]>(url, options).toPromise();
     });

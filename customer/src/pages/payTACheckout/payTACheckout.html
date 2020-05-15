@@ -55,12 +55,10 @@
         class="list-no-border" [(ngModel)]="this.selectedCard">
         <ion-col>
           <ion-item *ngFor="let card of this.cards">
-            <!-- <ion-icon name="trash" color="primary" item-start
-              (click)="deleteCard(card.Token, card.FirstSixDigits, card.LastFourDigits)">
-            </ion-icon> -->
             <ion-avatar item-start>
               <img [src]="card.PaymentMethod.SecureThumbnail">
             </ion-avatar>
+          
             <ion-label>
               <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>
               <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
@@ -83,6 +81,9 @@
         *ngIf="this.cards && this.cards.length > 0 && (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)">
         <ion-row padding-left margin-bottom>
           <ion-col><span (tap)="addCard()" class="link">agregar tarjeta</span></ion-col>
+          <ion-col *ngIf="this.selectedCard" >
+            <ion-icon name="trash" color="primary" item-start (click)="deleteCard()"> </ion-icon>
+          </ion-col>
         </ion-row>
       </div>
 

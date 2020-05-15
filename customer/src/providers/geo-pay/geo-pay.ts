@@ -13,8 +13,30 @@ export class GeoPayProvider implements IPaymentProvider {
 
   }
 
-  deleteCard(cardId: any): Promise<Card[]> {
-    throw new Error("Method not implemented.");
+  deleteCard(card: Card, store?: Store): Promise<Card[]> {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/GeoPay/Cards';
+      const options = {
+        headers: new HttpHeaders().append('Authorization', token),
+        params: new HttpParams().append('sessionToken', card.SessionToken)
+          .append('cardToken', card.Token)
+          .append('merchantId', store.merchantId)
+      };
+      return new Promise<Card[]>((resolve, reject) => {
+        this.http.delete<{ SessionToken: string, NetId: string, CardsCode: string, Cards: Card[] }>(url, options)
+          .toPromise()
+          .then(response => {
+            if (response && response.Cards && response.Cards.length > 0) {
+              response.Cards.forEach(c => {
+                c.SessionToken = response.SessionToken;
+              });
+            }
+            return resolve(response.Cards);
+          }).catch(e => {
+            return reject(e);
+          });
+      });
+    });
   }
 
   getCards(store: Store): Promise<Card[]> {

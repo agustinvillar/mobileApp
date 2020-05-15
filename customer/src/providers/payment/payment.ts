@@ -261,10 +261,10 @@ export class PaymentProvider {
     });
   }
 
-  deleteCard(cardId: any, store?: Store): Promise<Card[]> {
+  deleteCard(card: Card, store?: Store): Promise<Card[]> {
 
     if (!store && this.gateway)
-      return this.gateway.deleteCard(cardId);
+      return this.gateway.deleteCard(card);
 
     if (!this.gateway || !store)
       return Promise.reject('No hay provedor de pago o store');
@@ -272,7 +272,7 @@ export class PaymentProvider {
     if (store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
       this.gateway = this.geopay;
 
-    return this.gateway.deleteCard(cardId);
+    return this.gateway.deleteCard(card, store);
   }
 
   getCards(store?: any): Promise<Card[]> {
