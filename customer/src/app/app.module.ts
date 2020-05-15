@@ -49,7 +49,6 @@ import { CartProvider } from '../providers/cart/cart';
 import { UserProvider } from '../providers/user/user';
 import { OfferCuponProvider } from '../providers/offerCupon/offerCupon';
 import { LoadingProvider } from '../providers/loading/loading';
-import { NotificationProvider } from "../providers/notification/notification";
 import { ChatProvider } from '../providers/chat/chat';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { NotificationUserProvider } from '../providers/notificationUser/notificationUser';
@@ -332,7 +331,6 @@ export const firebaseConfig = {
     UserProvider,
     LoadingProvider,
     CartProvider,
-    NotificationProvider,
     PaymentProvider,
     ChatProvider,
     NotificationUserProvider,
