@@ -50,8 +50,9 @@
         </ion-col>
       </ion-row>
       
-      <ion-row radio-group *ngIf="this.showCards && this.cards && this.cards.length > 0" class="list-no-border"
-        [(ngModel)]="this.selectedCard">
+      <ion-row radio-group
+        *ngIf="(this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY) && this.cards && this.cards.length > 0"
+        class="list-no-border" [(ngModel)]="this.selectedCard">
         <ion-col>
           <ion-item *ngFor="let card of this.cards">
             <!-- <ion-icon name="trash" color="primary" item-start
@@ -78,19 +79,21 @@
         </ion-row>
       </div>
 
-      <div class="content-margin" *ngIf="this.cards && this.cards.length > 0 && this.showCards">
+      <div class="content-margin"
+        *ngIf="this.cards && this.cards.length > 0 && (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)">
         <ion-row padding-left margin-bottom>
           <ion-col><span (tap)="addCard()" class="link">agregar tarjeta</span></ion-col>
         </ion-row>
       </div>
 
-      <div class="content-margin" *ngIf="!this.cards && this.showCards">
+      <div class="content-margin"
+        *ngIf="!this.cards && (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)">
         <ion-row>
           <ion-col class="text-light">Cargando tarjetas...</ion-col>
         </ion-row>
       </div>
 
-    </div>
+      </div>
 
     <div>
       <ion-row class="coupon-button-container" text-right margin-bottom>

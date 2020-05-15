@@ -32,6 +32,7 @@ import Swal from 'sweetalert2';
   templateUrl: 'payTACheckout.html'
 })
 export class PayTACheckoutPage {
+  get paymentProviderEnum() { return PAYMENT_PROVIDER; }
   @ViewChild('selectPayMethod') select: Select;
   isEditing = false;
   address: any;
@@ -54,7 +55,6 @@ export class PayTACheckoutPage {
   bookingRef: any;
   guestComment: any;
   cards: Card[];
-  showCards : boolean;
   orderHour: string;
   openTime: any;
   closesTime: any;
@@ -78,7 +78,6 @@ export class PayTACheckoutPage {
     this.calculateTotalToPay();
     this.isBooking = this.navParams.get('isBooking');
     this.bookingRef = this.navParams.get('bookingRef');   
-    this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
     if (!this.takeAwayOpening.extras) {
       this.takeAwayOpening.extras = [];
     }
@@ -271,6 +270,10 @@ export class PayTACheckoutPage {
     if (this.payMethod == undefined || this.payMethod.length == 0) {
       this.loadingProvider.dismiss();
       return this.swalProvider.showInfo('Seleccione método de pago por favor', 'error');
+    }
+    if (this.payMethod == PaymentType.TARJETA && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
+      this.loadingProvider.dismiss();
+      return this.swalProvider.showInfo('Seleccione una tarjeta por favor', 'error');
     }
     this.checkTime().then(res => {
       let checkTime = res;

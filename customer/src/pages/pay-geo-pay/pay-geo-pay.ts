@@ -14,6 +14,7 @@ export class PayGeoPayPage extends PayPage {
 
   card: Card;
   form: FormGroup;
+  procesing: boolean;
 
   constructor(public loadingProvider: LoadingProvider, public viewCtrl: ViewController,
     public navParams: NavParams, private geopay: GeoPayProvider, public formBuilder: FormBuilder) {
@@ -21,15 +22,15 @@ export class PayGeoPayPage extends PayPage {
     super(loadingProvider, viewCtrl, navParams);
 
     this.card = this.navParams.get('card');
-    this.form = this.formBuilder.group({
-      cvv: new FormControl('', Validators.compose([this.cvvValid()]))
-    });
-    console.log('Pagar Geopay');
-    console.log(this.card);
-
+    this.form = this.formBuilder.group({ cvv: new FormControl('', Validators.compose([this.cvvValid()])) });
+    if (this.card && !this.card.RequiresCVV)
+      this.checkout();
   }
 
   checkout() {
+    this.procesing = true;
+    this.loadingProvider.dismiss();
+    this.loadingProvider.present();
     this.geopay.pay(this.card.SessionToken, this.card.Token, this.amount, this.card.PaymentMethod.Name,
       this.store.id, this.type, this.card, this.service, this.form.controls.cvv.value).then(paymentId => {
         this.approved(paymentId);
