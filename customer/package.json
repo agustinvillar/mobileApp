@@ -63,6 +63,7 @@
     "cordova-plugin-firebasex": "^7.0.2",
     "cordova-plugin-geolocation": "^2.4.3",
     "cordova-plugin-hms-location": "file:../../../../Downloads/cordova-plugin-hms-location",
+    "cordova-plugin-hms-push": "file:../../../../Downloads/cordova-plugin-hms-push 2",
     "cordova-plugin-inappbrowser": "^3.2.0",
     "cordova-plugin-ionic-webview": "^4.2.1",
     "cordova-plugin-network-information": "2.0.2",
@@ -176,7 +177,8 @@
         "ANDROID_CRASHLYTICS_NDK_VERSION": "2.1.1"
       },
       "cordova-plugin-hms-location": {},
-      "com.huawei.hmsmapplugin": {}
+      "com.huawei.hmsmapplugin": {},
+      "cordova-plugin-hms-push": {}
     },
     "platforms": [
       "browser"

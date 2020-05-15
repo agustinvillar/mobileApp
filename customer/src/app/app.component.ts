@@ -5,12 +5,9 @@ import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
 import Swal from 'sweetalert2'
-declare let swal: any;
-declare let cordova: any;
-declare let window: any;
-declare let LocationKitHMSLocationKit: any;
 declare let HMSFusedLocation: any;
 declare let HMSLocationKit: any;
+declare let HMSPush: any;
 
 // import provider
 import { UserProvider } from "../providers/user/user";
@@ -48,6 +45,7 @@ import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
+import { PushnotificationProvider } from '../providers/pushnotification/pushnotification';
 
 // end import pages
 
@@ -143,16 +141,12 @@ export class MyApp {
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, private geolocation: Geolocation, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
-    public loadingProvider: LoadingProvider
+    public loadingProvider: LoadingProvider, public pushNotification: PushnotificationProvider
   ) {
     platform.ready().then(() => {
       Keyboard.disableScroll(true);
       HMSLocationKit.init()
       HMSFusedLocation.init();
-      console.log('window plugins', window.plugins);
-      console.log('cordova plugins', cordova.plugins)
-      console.log('hmsfused', HMSFusedLocation);
-      console.log('hmslockt', HMSLocationKit);
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
       statusBar.styleDefault();
@@ -190,7 +184,6 @@ export class MyApp {
     this.userProvider.initProviders(authData);
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       if (user) {
-        this.fcm.getToken(authData.uid);
         // set current user
         this.events.publish("gotTestingQuestion");
         this.geolocation.getCurrentPosition().then((resp) => {
@@ -237,6 +230,16 @@ export class MyApp {
                 }
               } else {
                 this.user = user;
+                HMSPush.enableAutoInit(
+                  (message)=>console.log('Success', message), // Success callback
+                  (message)=>console.log('Error', message), // Error callback
+                );
+                HMSPush.isAutoInitEnabled(
+                  (message)=>console.log('Success', message), // Success callback, message will be  string of 'true' or 'false'
+                  (message)=>console.log('Error', message), // Error callback
+              );
+                this.fcm.getToken(authData.uid);
+                this.pushNotification.sendPush('noti', 'notiprueba', authData.uid);
                 user.emailVerified = true;
                 // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet();

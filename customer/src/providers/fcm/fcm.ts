@@ -3,6 +3,8 @@ import { Firebase } from '@ionic-native/firebase';
 import { Platform } from 'ionic-angular';
 import { AngularFirestore } from 'angularfire2/firestore';
 
+declare let HMSPush: any;
+
 
 @Injectable()
 export class FcmProvider {
@@ -13,17 +15,24 @@ export class FcmProvider {
     private platform: Platform
   ) {}
 
-  async getToken(userId) { 
+  async getToken(userId) {
     let token;
 
-    if (this.platform.is('android')) {
-      token = await this.firebaseNative.getToken()
-    } 
+    console.log(HMSPush.getToken);
+HMSPush.getToken(success =>{
+  console.log('no entraaaaa', success);
+},error=>{
+  console.log('aca tampoco xddd', error);
+},getToken=>{
+  console.log('no se que estoy haciendo ya', getToken);
+},HMSPush=>{
+  console.log('asdasf', HMSPush);
+});
   
-    if (this.platform.is('ios')) {
-      token = await this.firebaseNative.getToken();
-      await this.firebaseNative.grantPermission();
-    } 
+    // if (this.platform.is('ios')) {
+    //   token = await this.firebaseNative.getToken();
+    //   await this.firebaseNative.grantPermission();
+    // } 
     
     return this.saveTokenToFirestore(token, userId)
   }

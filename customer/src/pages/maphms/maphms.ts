@@ -13,7 +13,6 @@ declare let HWMapJsSDK: any;
  * Ionic pages and navigation.
  */
 
-@IonicPage()
 @Component({
   selector: 'page-maphms',
   templateUrl: 'maphms.html',

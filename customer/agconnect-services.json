@@ -1,0 +1,27 @@
+{
+	"agcgw":{
+		"backurl":"connect-dre.dbankcloud.cn",
+		"url":"connect-dre.hispace.hicloud.com"
+	},
+	"client":{
+		"cp_id":"890598000000000230",
+		"product_id":"9105385871708604434",
+		"client_id":"327716622330496000",
+		"client_secret":"95628FBFB556F8C5182569EA986227710C42C27351A141F0CD6F64E8604D9069",
+		"app_id":"101944721",
+		"package_name":"com.ionicframework.morfiCustomer0ce86dae",
+		"api_key":"CV7RKDxyDfqrXZ4rtDRGsiL431Fvih6RYhHB/lEkkj5H4j4QQwsxOp0kSTZVOTxEFjNucoAuzRo4exf1BJKuxhuP/C98"
+	},
+	"service":{
+		"analytics":{
+			"collector_url":"datacollector-dre.dt.hicloud.com,datacollector-dre.dt.dbankcloud.cn",
+			"resource_id":"p1",
+			"channel_id":""
+		},
+		"ml":{
+			"mlservice_url":"ml-api-dre.ai.dbankcloud.com,ml-api-dre.ai.dbankcloud.cn"
+		}
+	},
+	"region":"DE",
+	"configuration_version":"1.0"
+}

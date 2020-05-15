@@ -127,6 +127,7 @@ import { forgotPasswordPage } from '../pages/forgotPassword/forgotPassword';
 import { AdministratebookPage } from '../pages/administratebook/administratebook';
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
 import { MaphmsPage } from '../pages/maphms/maphms';
+import { PushnotificationProvider } from '../providers/pushnotification/pushnotification';
 
 // AF2 Settings
 //TOGGLE TO TESTING
@@ -352,7 +353,8 @@ export const firebaseConfig = {
     InAppBrowser,
     AdminNotificationBadgesProvider,
     FcmProvider,
-    SwalProvider
+    SwalProvider,
+    PushnotificationProvider
     /* import services */
   ]
 })
