@@ -31,11 +31,9 @@ export class PaymentProvider {
   private paymentCollection: AngularFirestoreCollection<Payment>;
   private currentUser: User;
   private user: User;
-  private gateway: IPaymentProvider;
 
   constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider,
     public generalProvider: GeneralProvider, public geopay: GeoPayProvider, private mercadopago: MercadoPagoProvider) {
-    this.gateway = this.mercadopago;
   }
 
   init(userId) {
@@ -262,30 +260,15 @@ export class PaymentProvider {
   }
 
   deleteCard(card: Card, store?: Store): Promise<Card[]> {
-
-    if (!store && this.gateway)
-      return this.gateway.deleteCard(card);
-
-    if (!this.gateway || !store)
-      return Promise.reject('No hay provedor de pago o store');
-
     if (store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
-      this.gateway = this.geopay;
-
-    return this.gateway.deleteCard(card, store);
+      return this.geopay.deleteCard(card, store);
+    return this.mercadopago.deleteCard(card);
   }
 
   getCards(store?: any): Promise<Card[]> {
-    if (!store && this.gateway)
-      return this.gateway.getCards(store);
-
-    if (!this.gateway || !store)
-      return Promise.reject('No hay provedor de pago o store');
-
     if (store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
-      this.gateway = this.geopay;
-
-    return this.gateway.getCards(store);
+      return this.geopay.getCards(store);
+    return this.mercadopago.getCards();
   }
   refundByOrder(orderId) {
     return this.generalProvider.getJsonWebToken().then(token => {
