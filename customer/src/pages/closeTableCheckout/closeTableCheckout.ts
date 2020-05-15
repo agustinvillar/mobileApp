@@ -1,4 +1,4 @@
-import { PaymentOrderType } from './../../providers/enums';
+import { PaymentOrderType, PaymentType } from './../../providers/enums';
 import { Store, PAYMENT_PROVIDER } from './../../models/store';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { LoadingProvider } from './../../providers/loading/loading';
@@ -26,6 +26,7 @@ import { Order } from '../../models/order';
 import * as Enums from '../../providers/enums';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../../providers/swal/swal';
+import { Card } from '../../models/card';
 
 
 @Component({
@@ -33,6 +34,8 @@ import { SwalProvider } from '../../providers/swal/swal';
   templateUrl: 'closeTableCheckout.html'
 })
 export class CloseTableCheckoutPage {
+  get paymentProviderEnum() { return PAYMENT_PROVIDER; }
+  get paymentMethod() { return PaymentType; }
   @ViewChild('selectPayMethod') select: Select;
   isEditing = false;
   address: any;
@@ -62,8 +65,8 @@ export class CloseTableCheckoutPage {
   bookingDebt: any;
   totalDebt: number;
   debt: boolean;
-  cards: any;
-  showCards : boolean;
+  cards: Card[];
+  selectedCard : Card;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -95,10 +98,7 @@ export class CloseTableCheckoutPage {
       if (!this.store) {
         this.storeProvider.get(this.tableOpening.storeId).take(1).subscribe(sto => {
           this.store = sto;
-          this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
         });
-      } else {
-        this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
       }
       this.rut = "";
       if (this.store && this.store.culteryPrice && this.store.culteryPrice > 0) {
@@ -169,7 +169,7 @@ export class CloseTableCheckoutPage {
   }
 
   payWithCash() {
-    this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1, this.propinaCalcuada)
+    this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, PaymentOrderType.TABLE_OPENING, this.propinaCalcuada)
       .then(paymentId => {
         this.paymentProvider.setEntityToPayment(this.tableOpening.id, paymentId).then(res => {
           this.tableProvider.setTableOpeningFamilyConfirmationCash(this.tableOpening.id, this.tableFamily.id);
@@ -196,7 +196,8 @@ export class CloseTableCheckoutPage {
         amount: this.totalToPayWithPropina,
         type: PaymentOrderType.TABLE_OPENING,
         store: this.store,
-        service: this.propinaCalcuada
+        service: this.propinaCalcuada,
+        card : this.selectedCard
       });
 
     modal.onDidDismiss(data => {
@@ -355,6 +356,12 @@ export class CloseTableCheckoutPage {
         this.swalProvider.showInfo('RUT inválido', 'error');
         return false;
       }
+    }
+
+    if (this.payMethod == PaymentType.TARJETA && this.store
+      && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
+      this.swalProvider.showInfo('Seleccione una tarjeta por favor.', 'error');
+      return false;
     }
 
     this.cartProvider.clearCart();
@@ -562,6 +569,50 @@ export class CloseTableCheckoutPage {
     const modal = this.modalCtrl.create(addCardPage, {store : this.store});
     modal.present();
     modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
+  }
+
+  deleteCard() {
+    const cardNumber = this.selectedCard.FirstSixDigits + '********' + this.selectedCard.LastFourDigits;
+
+    this.swalProvider.showConfirm(
+      'eliminar tarjeta',
+      'btnDeleteCardOk',
+      'volver',
+      'btnDeleteCardCancel',
+      '¿Seguro de eliminar la tarjeta ' + cardNumber + '?',
+      '',
+      'warning'
+    );
+
+    let btn = document.getElementById("btnDeleteCardOk");
+    btn.addEventListener("click", () => {
+      Swal.close();
+      this.loadingProvider.present('Borrando...');
+      this.paymentProvider.deleteCard(this.selectedCard, this.store).then(cards => {
+        this.cards = cards;
+        this.loadingProvider.dismiss();
+      }).catch(e => {
+        this.swalProvider.showInfo(
+          'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.',
+          'error'
+        );
+        this.loadingProvider.dismiss();
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "CardsPage",
+          function: "deleteCard L94",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+      });
+    });
+    let btn2 = document.getElementById("btnDeleteCardCancel");
+    btn2.addEventListener("click", () => {
+      Swal.close();
+    });
   }
 
   swalPaymentDeclined() {

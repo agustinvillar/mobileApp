@@ -1,3 +1,4 @@
+import { PaymentOrderType } from './../enums';
 import { IPaymentProvider } from './../interfaces/IPayentProvider';
 import { MercadoPagoProvider } from './../mercado-pago/mercado-pago';
 import { GeoPayProvider } from './../geo-pay/geo-pay';
@@ -185,7 +186,7 @@ export class PaymentProvider {
 
 
 
-  payWithCash(email, amount, storeId, tipo, propina) {
+  payWithCash(email : string, amount : number, storeId: string, tipo : PaymentOrderType, propina: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/Cash';
       const body = {
@@ -193,7 +194,6 @@ export class PaymentProvider {
         Amount: amount,
         StoreId: storeId,
         Tipo: tipo,
-        IsCreditCard: false,
         Tip: propina
       };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
