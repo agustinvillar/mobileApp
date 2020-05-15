@@ -183,14 +183,7 @@ export class TableProvider {
         });
       });
     } else {
-      return this.transactionRegisterTableOpeningFamily(tableOpening).then(res => {
-        return this.batchRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, bookingObservations ? bookingObservations : null).commit().then(suc => {
-          this.initializeAndAddNotification();
-        }, err => {
-          this.transactionFreeTable(this.currentTableFamily);
-          throw 'No se pudo completar el registro de la mesa'
-        });
-      });
+      return this.transactionRegisterTableOpeningFamily(tableOpening,bookId ? bookId : null, bookingObservations ? bookingObservations : null);
     }
   }
 
@@ -241,8 +234,6 @@ export class TableProvider {
   //TRANSACTIONS
 
   transactionConfirmationCash(paymentId) {
-    // running the transaction
-    // running the transaction
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
       return t.get(documentReference.ref)
@@ -260,19 +251,18 @@ export class TableProvider {
           });
           return t.update(documentReference.ref, {
             tableOpenings: this.currentTableFamily.tableOpenings
-          });
-        });
+          })
+        }).then(t=>{
+          let confirmReference =  this.afs.collection('cashConfirmations/'+this.currentTableFamily.storeId+'/cashConfirmations').ref.doc();
+          return t.set(confirmReference, {
+            tableOpeningFamilyId: this.currentTableFamily.id,
+            userId: this.currentTableOpening.userId,
+            pending:true,
+            storeId:this.currentTableFamily.storeId,
+          })
+        })
     });
   }
-
-  addConfrimationCash(){
-    return this.afs.collection('cashConfirmations/'+this.currentTableFamily.storeId+'/cashConfirmations').ref.doc().set({
-       tableOpeningFamilyId: this.currentTableFamily.id,
-       userId: this.currentTableOpening.userId,
-       pending:true,
-       storeId:this.currentTableFamily.storeId,
-     })
-   }
 
   transactionCloseTableOpening(closed,paymentId) {
     // running the transaction
@@ -313,7 +303,22 @@ export class TableProvider {
               this.currentTableFamily.updatedAt = incre;
               let data = JSON.parse(JSON.stringify(this.currentTableFamily));
               return t.update(documentReference.ref, data);
-            });
+            }).then(t=>{
+              if(closed){
+                const storeReference = this.afs.doc<Store>('stores/' + this.currentTableFamily.storeId);
+                return t.get(storeReference.ref).then(doc => {
+                  let storeT = doc.data();
+                  storeT.tables[this.currentTableFamily.tableNumberId - 1].isBusy = false;
+                  storeT.tables[this.currentTableFamily.tableNumberId - 1].hasMovement = false;
+                  storeT.tables[this.currentTableFamily.tableNumberId - 1].hasWaiter = false;
+                  return t.update(storeReference.ref, {
+                    tables: storeT.tables,
+                  });
+                });
+              }else{
+                return t;
+              }
+            })
         }).then(() => {
           this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
         });
@@ -327,21 +332,6 @@ export class TableProvider {
       closed =  closed && (to.userId == userId || to.closed) ;
     }
     return closed;
-  }
-
-  transactionFreeTable(family) {
-    return firebase.firestore().runTransaction(t => {
-      const storeReference = this.afs.doc<Store>('stores/' + family.storeId);
-      return t.get(storeReference.ref).then(doc => {
-        let storeT = doc.data();
-        storeT.tables[family.tableNumberId - 1].isBusy = false;
-        storeT.tables[family.tableNumberId - 1].hasMovement = false;
-        storeT.tables[family.tableNumberId - 1].hasWaiter = false;
-        return t.update(storeReference.ref, {
-          tables: storeT.tables,
-        });
-      });
-    });
   }
 
 
@@ -426,12 +416,14 @@ export class TableProvider {
   // adds tableFamily reference to the user
   // ocuppies table in the store
   // sets the booking to assisted if necessary
-  transactionRegisterTableOpeningFamily(tableOpening: TableOpening) {
+  transactionRegisterTableOpeningFamily(tableOpening: TableOpening, bookId?:string,bookingObservations?:string) {
 
     tableOpening.totalToPay = 0;
     let data;
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
+      let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
+      let userRef = this.afs.doc<User>('customers/' + tableOpening.userId);
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
@@ -444,50 +436,46 @@ export class TableProvider {
           return t.update(documentReference.ref, {
             tables: store.tables,
           })
-        });
+        }).then(t=>{
+          let tableOpenings = [];
+          tableOpenings.push(tableOpening);
+          let data = JSON.parse(JSON.stringify(tableOpenings));
+          let tableOpeningFamily = new TableOpeningFamily();
+          tableOpeningFamily.storeId = tableOpening.storeId;
+          if (bookId) {
+            tableOpeningFamily.bookingId = bookId;
+          }
+          if (bookingObservations) {
+            tableOpeningFamily.bookingObservations = bookingObservations
+          }
+          tableOpeningFamily.closed = false;
+          tableOpeningFamily.openedAt = tableOpening.openedAt;
+          tableOpeningFamily.openedAtNumber = moment(tableOpening.openedAt, 'YYYY-MM-DD HH:mm').unix();
+          tableOpeningFamily.hostUserId = tableOpening.userId;
+          tableOpeningFamily.tableNumberId = tableOpening.tableNumber;
+          tableOpeningFamily.totalToPay = 0;
+          tableOpeningFamily.tableOpenings = data;
+          tableOpeningFamily.activeGuestQuantity = 1;
+          tableOpeningFamily.activityLog = new Array<ActivityLog>();
+          tableOpeningFamily.id = docRef.id;
+          tableOpeningFamily.waiterNeeded = false;
+          let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
+          this.currentTableFamily = tableOpeningFamily;
+          return t.update(userRef.ref, {
+            currentFamilyOpened: docRef.id,
+          });
+        }).then(t=>{
+          if (bookId) {
+            let bookDocRef = this.afs.collection('bookings').doc(bookId);
+            t.update(bookDocRef.ref, {
+              bookingState: Enums.bookingStatus.asistida,
+              tableOpened: docRef.id
+            });
+          }else{
+            return t;
+          }
+        })
     });
-  }
-
-  batchRegisterTableOpeningFamily(tableOpening: TableOpening,
-    bookId?, bookingObservations?) {
-    let batch = this.afs.firestore.batch();
-    let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
-    let userRef = this.afs.doc<User>('customers/' + tableOpening.userId);
-    let tableOpenings = [];
-    tableOpenings.push(tableOpening);
-    let data = JSON.parse(JSON.stringify(tableOpenings));
-    let tableOpeningFamily = new TableOpeningFamily();
-    tableOpeningFamily.storeId = tableOpening.storeId;
-    if (bookId) {
-      tableOpeningFamily.bookingId = bookId;
-    }
-    if (bookingObservations) {
-      tableOpeningFamily.bookingObservations = bookingObservations
-    }
-    tableOpeningFamily.closed = false;
-    tableOpeningFamily.openedAt = tableOpening.openedAt;
-    tableOpeningFamily.openedAtNumber = moment(tableOpening.openedAt, 'YYYY-MM-DD HH:mm').unix();
-    tableOpeningFamily.hostUserId = tableOpening.userId;
-    tableOpeningFamily.tableNumberId = tableOpening.tableNumber;
-    tableOpeningFamily.totalToPay = 0;
-    tableOpeningFamily.tableOpenings = data;
-    tableOpeningFamily.activeGuestQuantity = 1;
-    tableOpeningFamily.activityLog = new Array<ActivityLog>();
-    tableOpeningFamily.id = docRef.id;
-    tableOpeningFamily.waiterNeeded = false;
-    let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
-    this.currentTableFamily = tableOpeningFamily;
-    batch.update(userRef.ref, {
-      currentFamilyOpened: docRef.id,
-    });
-    if (bookId) {
-      let bookDocRef = this.afs.collection('bookings').doc(bookId);
-      batch.update(bookDocRef.ref, {
-        bookingState: Enums.bookingStatus.asistida,
-        tableOpened: docRef.id
-      });
-    }
-    return batch.set(docRef, data2)
   }
 
   askForWaiter() {

@@ -190,7 +190,7 @@ export class CloseTableCheckoutPage {
       .then(paymentId => {
         this.paymentProvider.setEntityToPayment(this.tableOpening.id, paymentId).then(suc => {
           this.tableProvider.transactionConfirmationCash(paymentId).then(suc => {
-            this.tableProvider.addConfrimationCash();
+            // this.tableProvider.addConfrimationCash();
           });
         });
       }).catch(e => {
@@ -232,11 +232,9 @@ export class CloseTableCheckoutPage {
   closeTableAndGoHome(paymentId) {
     let closed = this.tableProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
     if (closed) {
-      this.tableProvider.transactionFreeTable(this.tableFamily).then(suc => {
         this.paymentProvider.setEntityToPayment(this.tableOpening.id, paymentId).then(() => {
           this.executeCloseTableTransaction(closed, paymentId);
         });
-      });
     } else {
       this.executeCloseTableTransaction(closed, paymentId)
     }

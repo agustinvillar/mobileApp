@@ -250,15 +250,7 @@ export class TableOpeningLandingPage {
     this.loadingProvider.present();
     this.cartProvider.clearCart();
     let closed = this.tableProvider.evaluateIfClose(this.tableOpeningFamily, this.tableOpened.userId);
-    if (closed) {
-      this.tableProvider.transactionFreeTable(this.tableOpeningFamily).then(suc => {
-        this.executeCloseTableTransaction(closed);
-      }, err => {
-        this.loadingProvider.dismiss();
-      })
-    } else {
-      this.executeCloseTableTransaction(closed);
-    }
+    this.executeCloseTableTransaction(closed);
   }
 
   executeCloseTableTransaction(closed) {
