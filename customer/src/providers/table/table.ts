@@ -461,6 +461,8 @@ export class TableProvider {
           tableOpeningFamily.waiterNeeded = false;
           let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
           this.currentTableFamily = tableOpeningFamily;
+          return t.set(docRef, data2);
+        }).then(t=>{
           return t.update(userRef.ref, {
             currentFamilyOpened: docRef.id,
           });
