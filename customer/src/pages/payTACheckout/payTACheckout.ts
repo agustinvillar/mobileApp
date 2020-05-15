@@ -357,6 +357,7 @@ export class PayTACheckoutPage {
         this.errorText = "";
         let res = this.commonCodeProvider.checkTaTime(time, this.store, this.orderHour)
         if (!res.result) {
+          this.loadingProvider.dismiss();
           this.errorText = res.message;
         }
         resolve(res.result);

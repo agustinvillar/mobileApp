@@ -176,7 +176,7 @@ export class OrdersPage {
   }
 
   takeAwayCancelOrder(order) {
-    this.storeProvider.getStoreById(order.storeId).then(res => {
+    this.storeProvider.getStoreById(order.store.id).then(res => {
       this.store = res;
       let today = moment(moment.now());
       let todayday = this.commonCodeProvider.getYesterday(today.day());
@@ -198,9 +198,10 @@ export class OrdersPage {
       } else {
         Swal({
           title: 'Error',
-          html: 'El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_LIMIT + ' minutos luego de haber sido creado o estando a más de ' + TAKEAWAY_CANCEL_GRACE + ' minutos de la hora del mismo ',
+          html: 'El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_GRACE + ' minutos luego de haber sido creado, o estando anetes de ' + TAKEAWAY_CANCEL_LIMIT + ' minutos de la hora de retirada ',
           type: 'error'
         });
+        this.hideLoader();
       }
     });
   }
