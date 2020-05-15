@@ -4,7 +4,7 @@
     <description>An awesome Ionic/Cordova app.</description>
     <author email="hi@ionicframework" href="http://ionicframework.com/">Morfi</author>
     <content src="index.html" />
-    <access origin="*" />
+    <access launch-external="true" origin="file:*" />
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
     <allow-intent href="tel:*" />
@@ -102,6 +102,21 @@
         <splash height="2688" src="resources/ios/splash/Default-2688h~iphone.png" width="1242" />
         <splash height="1792" src="resources/ios/splash/Default-1792h~iphone.png" width="828" />
         <splash height="2436" src="resources/ios/splash/Default-2436h.png" width="1125" />
+        <config-file overwrite="true" parent="NSLocationWhenInUseUsageDescription" platform="ios" target="*-Info.plist">
+            <string>Necesitamos tu ubicación para mostrarte restaurantes cercanos a ti</string>
+        </config-file>
+        <config-file overwrite="true" parent="NSLocationAlwaysAndWhenInUseUsageDescription" platform="ios" target="*-Info.plist">
+            <string>Necesitamos tu ubicación para mostrarte restaurantes cercanos a ti</string>
+        </config-file>
+        <config-file overwrite="true" parent="NSLocationAlwaysUsageDescription" platform="ios" target="*-Info.plist">
+            <string>Necesitamos tu ubicación para mostrarte restaurantes cercanos a ti</string>
+        </config-file>
+        <config-file parent="NSCameraUsageDescription" platform="ios" target="*-Info.plist">
+            <string>Para que puedas unirte a una mesa al leer el código QR</string>
+        </config-file>
+        <config-file parent="UIUserInterfaceStyle" platform="ios" target="*-Info.plist">
+            <string>Light</string>
+        </config-file>
     </platform>
     <platform name="browser">
         <preference name="SplashScreen" value="screen" />

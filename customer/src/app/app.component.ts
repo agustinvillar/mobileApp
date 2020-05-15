@@ -35,7 +35,8 @@ import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
 import { Geolocation } from '@ionic-native/geolocation';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
-import { Diagnostic, Keyboard } from 'ionic-native';
+import { Keyboard } from 'ionic-native';
+import { Diagnostic } from "@ionic-native/diagnostic";
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { GeneralProvider } from '../providers/API/general/general';
@@ -43,7 +44,7 @@ import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
-import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
+import { DENIED_ONCE, DENIED_ALWAYS, DENIED, DENIED_IOS } from '../providers/constants';
 
 // end import pages
 
@@ -141,7 +142,7 @@ export class MyApp {
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, private geolocation: Geolocation, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
-    public loadingProvider: LoadingProvider, private app: App
+    public loadingProvider: LoadingProvider, private app: App, public diagnostic: Diagnostic
   ) {
     platform.ready().then(() => {
       Keyboard.disableScroll(true);
@@ -282,7 +283,7 @@ export class MyApp {
 
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
-      Diagnostic.requestLocationAuthorization();
+      this.diagnostic.requestLocationAuthorization();
       setTimeout(function() { Swal.close(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -308,7 +309,7 @@ export class MyApp {
       if (this.platform.is('android') || this.platform.is('ios')) {
         this.activateLocationCheck();
         this.platform.resume.subscribe(() => {
-          Diagnostic.getLocationAuthorizationStatus().then(status =>{
+          this.diagnostic.getLocationAuthorizationStatus().then(status =>{
             this.requestAuthorization(status)
           })
         });
@@ -316,10 +317,10 @@ export class MyApp {
   }
 
   activateLocationCheck() {
-    Diagnostic.isLocationAuthorized().then((auth)=>{
+    this.diagnostic.isLocationAuthorized().then((auth)=>{
       if(!auth){
-        Diagnostic.requestLocationAuthorization().then((status)=>{
-          if(status == DENIED || status == DENIED_ONCE || status == DENIED_ALWAYS){
+        this.diagnostic.requestLocationAuthorization().then((status)=>{
+          if(status == DENIED || status == DENIED_ONCE || status == DENIED_ALWAYS || status == DENIED_IOS){
               this.requestAuthorization(status);
           }
         });
@@ -329,7 +330,7 @@ export class MyApp {
 
 requestAuthorization(status){
   if (this.user) {
-    if(status == DENIED || status == DENIED_ALWAYS || status == DENIED_ONCE){
+    if(status == DENIED || status == DENIED_ALWAYS || status == DENIED_ONCE || status == DENIED_IOS){
       if (this.platform.is('android')) {
         this.activateLocationSwalAndroid();
       } else if (this.platform.is('ios')) {
