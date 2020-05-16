@@ -60,7 +60,6 @@ export class AboutPage {
   openText: string;
   navigation: number = 0;
   subscription: Subscription;
-  itemsSubs: Array<Subscription> = [];
   menu: Array<{ name: string, items: Array<Item> }> = [];
 
   readonly filters = {
@@ -153,9 +152,6 @@ export class AboutPage {
 
   ionViewWillLeave() {
     if (this.subscription) { this.subscription.unsubscribe(); }
-    this.itemsSubs.forEach(sub => {
-      if (sub) { sub.unsubscribe(); }
-    });
     this.hideLoader();
   }
 
@@ -205,9 +201,7 @@ export class AboutPage {
 
   showSegment() {
     if (this.infoFilter === this.filters.menu) {
-      if (this.itemsSubs.length === 0) {
-        this.initItemsSubs();
-      }
+      this.initItemsSubs();
     } else {
       this.initializeMap();
     }
@@ -221,16 +215,16 @@ export class AboutPage {
     this.menu = [];
     this.loadingProvider.present('Cargando menú...');
     this.store.categoryStore.forEach(category => {
-      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').subscribe(
+      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
         items => {
+          let aux: any = items;
           this.menu.push({
             name: category.name,
-            items: items
+            items: aux
           });
           this.hideLoader();
         }
       );
-      this.itemsSubs.push(sub);
     })
   }
 
