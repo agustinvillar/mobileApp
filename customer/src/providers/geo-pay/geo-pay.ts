@@ -87,7 +87,8 @@ export class GeoPayProvider implements IPaymentProvider {
         "TipAmount": tip,
         "CardBrand": cardBrand,
         "StoreId": storeId,
-        "Card": card
+        "Card": card,
+        "Type" : type
       };
       return this.http.post<number>(url, body, options).toPromise();
     });

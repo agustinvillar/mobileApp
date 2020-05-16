@@ -67,6 +67,7 @@ export class CloseTableCheckoutPage {
   debt: boolean;
   cards: Card[];
   selectedCard : Card;
+  showTip : boolean;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -120,6 +121,7 @@ export class CloseTableCheckoutPage {
       }
     }
     this.paymentProvider.getCards(this.store).then(cards => { this.cards = cards; });
+    this.showTip = true;
   }
 
   orderTaken(order: Order) {
@@ -640,6 +642,13 @@ export class CloseTableCheckoutPage {
   }
   hideLoader() {
     this.loading.dismiss();
+  }
+  onChangePaymentMethod() {
+    this.showTip = this.store && ((this.store.paymentProvider != PAYMENT_PROVIDER.GEOPAY) ||
+      (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && this.selectedCard && this.selectedCard.TipAccepted) ||
+      this.payMethod == PaymentType.EFECTIVO);
+    if (!this.showTip)
+      this.fixedTip(0);
   }
 }
 declare var kommunicate: any;

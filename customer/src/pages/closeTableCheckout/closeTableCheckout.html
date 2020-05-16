@@ -22,11 +22,11 @@
         <ion-col>
           <ion-item no-lines>
             <ion-label>tarjeta</ion-label>
-            <ion-radio [value]="payMethods.TARJETA" item-right></ion-radio>
+            <ion-radio [value]="payMethods.TARJETA" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
           </ion-item>
           <ion-item no-lines>
             <ion-label>efectivo</ion-label>
-            <ion-radio [value]="payMethods.EFECTIVO" item-right></ion-radio>
+            <ion-radio [value]="payMethods.EFECTIVO" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
           </ion-item>
         </ion-col>
       </ion-row>
@@ -50,7 +50,7 @@
               <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>
               <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
             </ion-label>
-            <ion-radio [value]="card" item-right></ion-radio>
+            <ion-radio [value]="card" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
           </ion-item>
         </ion-col>
       </ion-row>
@@ -70,7 +70,7 @@
       </ion-row>
     </div>
   
-    <div *ngIf="!debt">
+    <div *ngIf="!this.debt && this.showTip">
       <div class="tip-buttons-container" margin-bottom>
         <ion-row>
           <ion-col><h3>propina</h3></ion-col>
