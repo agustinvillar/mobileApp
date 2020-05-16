@@ -32,7 +32,6 @@ export class ItemPage {
     this.initSelectedOptions();
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
-    this.categoryPicture = navParams.get('categoryPicture');
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
     this.checkAvailableItem();
@@ -92,6 +91,35 @@ export class ItemPage {
     }
   }
 
+  onlyOneSelectOptions(index: number, option: any, list: ItemVariableDetail[], radioBPos: number) {
+    if (option.checked == true) {
+      if(this.selectedOptions[index].length != 0) {
+        this.selectedOptions[index].pop();
+        this.selectedOptions[index].push(option);
+        list.forEach(i => {
+          i.checked = false;
+        })
+        list[radioBPos].checked = true;
+      }else
+      this.selectedOptions[index].push(option);
+    } else {
+      this.selectedOptions[index] = this.selectedOptions[index].filter(function(opt) {
+        return opt.name !== option.name;
+      });
+      list[radioBPos].checked = false;
+    }
+  }
+
+  changeSelection(index: number, option: any) {
+    if (option.checked == true) {
+      this.selectedOptions[index].push(option);
+    } else {
+      this.selectedOptions[index] = this.selectedOptions[index].filter(function(opt) {
+        return opt.name !== option.name;
+      });
+    }
+  }
+
   // check si el plato sigue activo
   checkAvailableItem() {
     this.itemProvider.get(this.item.id).subscribe(
@@ -138,20 +166,24 @@ export class ItemPage {
     } else if (!option.optionalSelect) {
       this.checkRequiredOption(option, index);
     }
+
   }
 
   checkRequiredOption(option: ItemVariable, index: number) {
     if (this.selectedOptions[index].length == 0) {      
-      throw("Debes seleccionar al menos 1 item de '" + option.title + "'");
+      throw("Debes seleccionar al menos 1 ítem de '" + option.title + "'");
     }
   }
 
   checkMultiSelectOption(option: ItemVariable, index: number) {
+    if(!option.optionalSelect && this.selectedOptions[index].length == 0){
+      throw "Debes seleccionar al menos un ítem de '" + option.title + "'";
+    }
     if (this.selectedOptions[index].length < option.selectMinQty) {      
-      throw "Debes seleccionar al menos " + option.selectMinQty + " item/s de '" + option.title + "'";
+      throw "Debes seleccionar al menos " + option.selectMinQty + " ítem/s de '" + option.title + "'";
     }
     if (this.selectedOptions[index].length > option.selectMaxQty) {      
-      throw "Debes seleccionar a lo sumo " + option.selectMaxQty + "' item/s de '" + option.title + "'";
+      throw "Debes seleccionar a lo sumo " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
     }
   }
 }
