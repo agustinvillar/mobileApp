@@ -25,6 +25,7 @@ import { Storage } from '@ionic/storage';
 import { JsonWebToken } from '../../models/jwt';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../swal/swal';
+import { firebaseConfig } from '../../app/app.module';
 
 
 export enum ViewTypes {
@@ -39,6 +40,7 @@ export class UserProvider {
   public hasTakeAwayOpened: boolean;
   public takeAway: boolean;
   public navigation: ViewTypes;
+  secondaryApp: firebase.app.App;
 
   users: Observable<User[]>;
   user: User;
@@ -52,6 +54,7 @@ export class UserProvider {
     private swalProvider: SwalProvider) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
+    this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
     this.logoutDotNet();
   }
 
