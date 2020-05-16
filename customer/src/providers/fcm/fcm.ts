@@ -13,40 +13,30 @@ export class FcmProvider {
     public firebaseNative: Firebase,
     public afs: AngularFirestore,
     private platform: Platform
-  ) {}
+  ) { }
 
   async getToken(userId) {
     let token;
 
     console.log(HMSPush.getToken);
-HMSPush.getToken(success =>{
-  console.log('no entraaaaa', success);
-},error=>{
-  console.log('aca tampoco xddd', error);
-},getToken=>{
-  console.log('no se que estoy haciendo ya', getToken);
-},HMSPush=>{
-  console.log('asdasf', HMSPush);
-});
-  
-    // if (this.platform.is('ios')) {
-    //   token = await this.firebaseNative.getToken();
-    //   await this.firebaseNative.grantPermission();
-    // } 
-    
+    HMSPush.getToken(success => {
+    }, error => {
+      token = error;
     return this.saveTokenToFirestore(token, userId)
+    });
   }
 
   private saveTokenToFirestore(token, userId) {
+    debugger;
     if (!token) return;
 
     const devicesRef = this.afs.collection('devices')
-  
-    const docData = { 
+
+    const docData = {
       token,
       userId: userId,
     }
-  
+
     return devicesRef.doc(token).set(docData)
   }
 }
