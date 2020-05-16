@@ -41,6 +41,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
+import { HomeSelectorPage } from '../homeSelector/homeSelector';
 
 @Component({
   selector: 'page-home',
@@ -1040,6 +1041,21 @@ export class HomePage {
       this.AppliMoodFilters();
     }
     this.checkEmptyList();
+    this.sortStoresByDistance();
+  }
+
+  private sortStoresByDistance() {
+    this.storesInList = this.storesInList.sort((a, b) => {
+      let distanceA = this.distance(this.user.lat, this.user.long, a.lat, a.long);
+      let distanceb = this.distance(this.user.lat, this.user.long, b.lat, b.long);
+      if (distanceA < distanceb) {
+        return -1;
+      }
+      if (distanceA > distanceb) {
+        return 1;
+      }
+      return 0;
+    });
   }
 
   AppliServicesFilters() {
