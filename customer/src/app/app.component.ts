@@ -144,7 +144,7 @@ export class MyApp {
     public loadingProvider: LoadingProvider, private app: App
   ) {
     platform.ready().then(() => {
-      Keyboard.disableScroll(true);
+      Keyboard.disableScroll(false);
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
       statusBar.styleDefault();
@@ -268,7 +268,7 @@ export class MyApp {
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
     this.platform.ready().then(() => {
-      Keyboard.disableScroll(true);
+      Keyboard.disableScroll(false);
     });
   }
   ionViewWillLeave() {
