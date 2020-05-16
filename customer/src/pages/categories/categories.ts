@@ -32,7 +32,6 @@ export class CategoriesPage {
   public alertPresented: any;
 
   storeSub: Subscription;
-  itemsSubs: Array<Subscription> = [];
   menu: Array<{ name: string, items: Array<Item> }> = [];
 
   constructor(
@@ -71,19 +70,18 @@ export class CategoriesPage {
 
   initItemsSubs() {
     this.menu = [];
-    this.itemsSubs = [];
     this.store.categoryStore.forEach(category => {
       this.loadingProvider.present('Cargando menú...');
-      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').subscribe(
+      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
         items => {
+          let aux: any = items;
           this.menu.push({
             name: category.name,
-            items: items
+            items: aux
           });
           this.hideLoader();
         }
       );
-      this.itemsSubs.push(sub);
     })
   }
 
@@ -123,16 +121,16 @@ export class CategoriesPage {
       }
     });
   }
-  // ionViewDidLeave(){
-  //   this.platform.registerBackButtonAction(() =>{
-  //     if(this.nav.canGoBack()) {
-  //       this.nav.pop();
-  //     }
-  //     else{
-  //       this.platform.exitApp();
-  //     }
-  //   });
-  // }
+  ionViewDidLeave() {
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      }
+      else {
+        this.platform.exitApp();
+      }
+    });
+  }
 
   confirmLeaving() {
     this.swalProvider.showClearCart();
@@ -171,6 +169,5 @@ export class CategoriesPage {
 
   ionViewWillLeave() {
     this.storeSub.unsubscribe();
-    this.itemsSubs.forEach(sub => sub.unsubscribe());
   }
 }

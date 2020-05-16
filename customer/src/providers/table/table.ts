@@ -183,7 +183,9 @@ export class TableProvider {
         });
       });
     } else {
-      return this.transactionRegisterTableOpeningFamily(tableOpening,bookId ? bookId : null, bookingObservations ? bookingObservations : null).then(res=>{})
+      return this.transactionRegisterTableOpeningFamily(tableOpening,bookId ? bookId : null, bookingObservations ? bookingObservations : null).then(res=>{
+        this.initializeAndAddNotification();
+      })
     }
   }
 
