@@ -183,7 +183,7 @@ export class TableProvider {
         });
       });
     } else {
-      return this.transactionRegisterTableOpeningFamily(tableOpening,bookId ? bookId : null, bookingObservations ? bookingObservations : null);
+      return this.transactionRegisterTableOpeningFamily(tableOpening,bookId ? bookId : null, bookingObservations ? bookingObservations : null).then(res=>{})
     }
   }
 
@@ -469,7 +469,7 @@ export class TableProvider {
         }).then(t=>{
           if (bookId) {
             let bookDocRef = this.afs.collection('bookings').doc(bookId);
-            t.update(bookDocRef.ref, {
+            return t.update(bookDocRef.ref, {
               bookingState: Enums.bookingStatus.asistida,
               tableOpened: docRef.id
             });

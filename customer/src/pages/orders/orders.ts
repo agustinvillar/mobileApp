@@ -16,7 +16,8 @@ import { CategoriesPage } from '../categories/categories';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT } from '../../providers/constants';
+import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMIT } from '../../providers/constants';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 
 @Component({
@@ -46,7 +47,7 @@ export class OrdersPage {
     public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events,
     public platform: Platform, private swalProvider: SwalProvider, public tableProvider: TableProvider,
     private paymentProvider: PaymentProvider, public nav: NavController, public storeProvider: StoreProvider,
-    public commonCodeProvider: CommonCodeProvider
+    public commonCodeProvider: CommonCodeProvider, public generalProvider:GeneralProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -171,14 +172,24 @@ export class OrdersPage {
       this.takeAwayCancelOrder(order);
     } else {
       //DO CHANGES HERE
+      this.bookingCancelOrder(order);
+    }
+  }
+
+  bookingCancelOrder(order){
+    let today = this.generalProvider.getCalculatedTime();
+    if(moment(order.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > BOOKING_ORDER_CANCEL_LIMIT){
       this.refundAndCancel(order);
+    }else{
+      this.swalProvider.showInfo('No se puede cancelar la orden estando a menos de '+BOOKING_ORDER_CANCEL_LIMIT+' de la resera','error',null);
+      this.hideLoader();
     }
   }
 
   takeAwayCancelOrder(order) {
     this.storeProvider.getStoreById(order.store.id).then(res => {
       this.store = res;
-      let today = moment(moment.now());
+      let today = this.generalProvider.getCalculatedTime();
       let todayday = this.commonCodeProvider.getYesterday(today.day());
       let now = moment(moment(), 'YYYY-MM-DD HH:mm');
       let startMoment;
@@ -196,11 +207,7 @@ export class OrdersPage {
       if (startMoment.diff(orderDate, 'minutes') < TAKEAWAY_CANCEL_GRACE || moment(order.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > TAKEAWAY_CANCEL_LIMIT) {
         this.refundAndCancel(order);
       } else {
-        Swal({
-          title: 'Error',
-          html: 'El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_GRACE + ' minutos luego de haber sido creado, o estando anetes de ' + TAKEAWAY_CANCEL_LIMIT + ' minutos de la hora de retirada ',
-          type: 'error'
-        });
+        this.swalProvider.showInfo('El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_GRACE + ' minutos luego de haber sido creado, o estando anetes de ' + TAKEAWAY_CANCEL_LIMIT + ' minutos de la hora de retirada ','error',null);
         this.hideLoader();
       }
     });

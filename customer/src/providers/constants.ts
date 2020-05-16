@@ -11,6 +11,7 @@ export const ZERO_HOURS = '00:00';
 export const TWENTY_THREE_FORTY_FIVE = '23:45';
 export const TAKEAWAY_CANCEL_GRACE= 15;
 export const TAKEAWAY_CANCEL_LIMIT = 30;
+export const BOOKING_ORDER_CANCEL_LIMIT = 90;
 export const TWENTY_FOUR = '24:00';
 export const INTERVAL_MINUTES = 15;
 export const SIXTY_MINUTES = 60;
