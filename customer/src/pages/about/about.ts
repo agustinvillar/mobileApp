@@ -484,12 +484,17 @@ export class AboutPage {
 
   socialShare(){
     SocialSharing.share(this.store.name, null, null, null)
-    .then(() =>
+    .then((data) =>
     {
-       
+      console.log('Shared');
     })
-    .catch(() => {
-
+    .catch((e) => {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        page: "AboutPage",
+        function: "share L51",
+        module: "mobileApp"
+      }
     });
   }
 }
