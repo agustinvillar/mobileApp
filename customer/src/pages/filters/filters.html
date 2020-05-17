@@ -66,21 +66,37 @@
       </ion-item>
     </div>   
 
-    <div *ngIf="servicesProvided && servicesProvided.length != 0">
-      <p class="filter-title">Servicios:</p>
-      <ion-item *ngFor="let service of servicesProvided">
-        <ion-checkbox color="white" checked="false" (ionChange)="addServiceFilter(service)"></ion-checkbox>
-        <ion-label item-left>{{service}}</ion-label>
-      </ion-item>
-    </div>   
+    <ion-row *ngIf="servicesProvided && servicesProvided.length != 0">
+      <ion-col>
+        <p class="filter-title">Servicios</p>
+      </ion-col>
+      <ion-col class="filter-title" (click)="showServices = !showServices" tappable>
+        <ion-icon *ngIf="showServices" name="ios-arrow-up"></ion-icon>
+        <ion-icon *ngIf="!showServices" name="ios-arrow-down"></ion-icon>
+      </ion-col>
+      <div *ngIf="showServices">
+        <ion-item *ngFor="let service of servicesProvided">
+          <ion-checkbox color="white" checked="false" (ionChange)="addServiceFilter(service)"></ion-checkbox>
+          <ion-label class="ion-text-wrap" item-left>{{service.toLowerCase()}}</ion-label>
+        </ion-item>
+      </div>   
+    </ion-row>
 
-    <div *ngIf="moodInPlace && moodInPlace.length != 0">
-      <p class="filter-title">Ambiente:</p>
-      <ion-item *ngFor="let mood of moodInPlace">
-        <ion-checkbox color="white" checked="false" (ionChange)="addMoodFilter(mood)"></ion-checkbox>
-        <ion-label item-left>{{mood}}</ion-label>
-      </ion-item>
-    </div>
+    <ion-row *ngIf="moodInPlace && moodInPlace.length != 0">
+      <ion-col>
+        <p class="filter-title">Ambiente</p>
+      </ion-col>
+      <ion-col class="filter-title" (click)="showMood = !showMood" tappable>
+        <ion-icon *ngIf="showMood" name="ios-arrow-up"></ion-icon>
+        <ion-icon *ngIf="!showMood" name="ios-arrow-down"></ion-icon>
+      </ion-col>
+      <div *ngIf="showMood">
+        <ion-item *ngFor="let mood of moodInPlace">
+          <ion-checkbox color="white" checked="false" (ionChange)="addMoodFilter(mood)"></ion-checkbox>
+          <ion-label class="ion-text-wrap" item-left>{{mood.toLowerCase()}}</ion-label>
+        </ion-item>
+      </div>
+    </ion-row>
   </ion-grid>
   
   <ion-row class="results-button-container" margin-bottom>
