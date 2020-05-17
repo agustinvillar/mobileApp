@@ -27,6 +27,8 @@ import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
+import { ErrorLog } from '../../models/ErrorLog';
+import { SocialSharing } from 'ionic-native';
 declare var google: any;
 
 
@@ -477,6 +479,17 @@ export class AboutPage {
   goToCart(){   
     this.nav.push(CartPage, {
       isTakeAway: true, store: this.store
+    });
+  }
+
+  socialShare(){
+    SocialSharing.share(this.store.name, null, null, null)
+    .then(() =>
+    {
+       
+    })
+    .catch(() => {
+
     });
   }
 }
