@@ -117,7 +117,7 @@ export class PayTACheckoutPage {
 
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
-      this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');
+      this.swalProvider.showIsEditingError();
       this.cartProvider.emptyCart();
       this.nav.push(HomePage);
     }
