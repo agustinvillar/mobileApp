@@ -90,8 +90,8 @@ export class CategoriesPage {
 
   initItemsSubs() {
     this.menu = [];
+    this.loadingProvider.present('Cargando menú...');
     this.store.categoryStore.forEach(category => {
-      this.loadingProvider.present('Cargando menú...');
       let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
         items => {
           let aux: any = items;
