@@ -16,6 +16,7 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
+import { NOT_SHOW_STORE_BEYOND } from '../../providers/constants';
 
 
 @Component({
@@ -28,7 +29,6 @@ export class ModalJoinTablePage {
   user: User;
   tableOpeningFamily: TableOpeningFamily;
   barcodeData: any;
-  readonly MAX_DISTANCE_FROM_STORE: number = 4;
 
   constructor(
     public viewCtrl: ViewController, public modalCtrl: ModalController, public navCtrl: NavController,
@@ -100,7 +100,7 @@ export class ModalJoinTablePage {
           this.user.lat = resp.coords.latitude;
           this.user.long = resp.coords.longitude;
           store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
-          if (store.distanceFromUser <= this.MAX_DISTANCE_FROM_STORE) {
+          if (store.distanceFromUser <= NOT_SHOW_STORE_BEYOND) {
             let now = moment(time, 'YYYY-MM-DD HH:mm');
             let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
             let tableOpening = new TableOpening();
