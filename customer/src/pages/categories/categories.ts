@@ -167,6 +167,18 @@ export class CategoriesPage {
     this.swalProvider.showInfo("Enviarémos un mozo a su mesa!", 'info');
   }
 
+  getCategoryPhoto(item: Item){
+    	if(item.categoryFilters && item.categoryFilters.length > 0){
+        let aux = item.categoryFilters;
+        item.thumbnail = aux.pop().photo;
+        return item.thumbnail;
+      }
+      else{
+        item.thumbnail ='assets/img/ionic.png';
+        return item.thumbnail;
+      }
+  }
+
   ionViewWillLeave() {
     this.storeSub.unsubscribe();
   }

@@ -454,7 +454,19 @@ export class AboutPage {
     })
   }
 
-  goToCart() {
+  getCategoryPhoto(item: Item){
+    if(item.categoryFilters && item.categoryFilters.length > 0){
+      let aux = item.categoryFilters;
+      item.thumbnail = aux.pop().photo;
+      return item.thumbnail;
+    }
+    else{
+      item.thumbnail ='assets/img/ionic.png';
+      return item.thumbnail;
+    }
+}
+
+  goToCart(){   
     this.nav.push(CartPage, {
       isTakeAway: true, store: this.store
     });
