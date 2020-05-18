@@ -85,7 +85,7 @@ export class AboutPage {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
       })
-      if (restoExist && !restoExist.isEditing) {
+      if (restoExist) {
         this.store = restoExist;
         this.storeChecks();
         this.checkIfItsEditing(this.store);
@@ -247,7 +247,7 @@ export class AboutPage {
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');
-      this.nav.setRoot(HomePage);
+      this.nav.popToRoot();
     }
   }
 

@@ -38,7 +38,7 @@ export class StoreProvider {
       this.events.unsubscribe("gotTestingQuestion");
       this.storesSubject = new BehaviorSubject<Array<Store>>([]);
       this.storesSubscription = this.getStores().subscribe((stores: Store[]) => {
-        this.filterStores(stores);
+        this.stores = stores;
         this.storesSubject.next(this.stores);
       });
     });

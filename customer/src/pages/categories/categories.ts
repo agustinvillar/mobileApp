@@ -14,6 +14,7 @@ import { Subscription } from 'rxjs';
 import { ItemProvider } from '../../providers/item/item';
 import { ItemPage } from '../item/item';
 import { SwalProvider } from '../../providers/swal/swal';
+import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
 
 
@@ -30,8 +31,9 @@ export class CategoriesPage {
   storeIdForDemo: any;
   cart: Cart;
   public alertPresented: any;
-
   storeSub: Subscription;
+  subscription: Subscription;
+  itemsSubs: Array<Subscription> = [];
   menu: Array<{ name: string, items: Array<Item> }> = [];
 
   constructor(
@@ -43,10 +45,20 @@ export class CategoriesPage {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
     let storeId = this.navParams.get('store').id;
-    this.storeSub = this.storeProvider.get(storeId).subscribe(st => {
-      this.store = st;
-      this.initItemsSubs();
+
+    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
+        return sto.id == storeId;
+      })
+      if (restoExist) {
+        this.store = restoExist;
+        this.checkIfItsEditing(restoExist);
+        this.initItemsSubs();
+      }else{
+        this.nav.push(HomePage);
+      }
     });
+
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.isBooking = this.navParams.get('isBooking') ? this.navParams.get('isBooking') : false;
     this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
@@ -66,6 +78,14 @@ export class CategoriesPage {
       }
 
     });
+  }
+
+  checkIfItsEditing(store) {
+    if (store.isEditing || !store.inProduction || store.isBlocked) {
+      this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');
+      this.cartProvider.emptyCart();
+    this.nav.popToRoot();
+    }
   }
 
   initItemsSubs() {
@@ -181,5 +201,7 @@ export class CategoriesPage {
 
   ionViewWillLeave() {
     this.storeSub.unsubscribe();
+    this.subscription.unsubscribe();
+    this.itemsSubs.forEach(sub => sub.unsubscribe());
   }
 }

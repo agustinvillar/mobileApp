@@ -23,6 +23,7 @@ import { ExtrasModalPage } from '../extrasModal/extrasModal';
 import { SwalProvider } from '../../providers/swal/swal';
 import * as Enums from '../../providers/enums';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
 
 @Component({
@@ -43,6 +44,7 @@ export class CartPage {
   extrasTotal: number;
   user: User;
   userSubscription: Subscription;
+  subscription: Subscription;
   orderSwal: any;
 
   constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
@@ -65,10 +67,28 @@ export class CartPage {
         this.checkActiveItems();
         this.showCurrentTotal = this.cart.total;
       }
-    })
-    menuCtrl.enable(false);
+    });    
+    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
+        return sto.id == this.store.id;
+      })
+      if (restoExist) {
+        this.store = restoExist;
+        this.checkIfItsEditing(restoExist);
+      }
+    });
+    menuCtrl.enable(false);   
+    this.showCurrentTotal = this.cart.total;
   }
 
+  checkIfItsEditing(store) {
+    if (store.isEditing || !store.inProduction || store.isBlocked) {
+      this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');
+      this.cartProvider.emptyCart();
+      this.nav.popToRoot();
+    }
+
+  }
   // plus quantity
   addQty(item) {
     this.cartProvider.addQty(item.id, 1, item.options);
@@ -271,6 +291,7 @@ export class CartPage {
 
   ionViewWillLeave() {
     this.userSubscription.unsubscribe();
+    this.subscription.unsubscribe();
   }
   hideLoader() {
     this.loadingProvider.dismiss();
