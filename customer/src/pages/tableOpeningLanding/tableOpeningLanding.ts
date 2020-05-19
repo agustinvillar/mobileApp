@@ -72,7 +72,6 @@ export class TableOpeningLandingPage {
         this.store = restoExist;
       }
     });
-
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       this.tableOpeningFamily = res;
       this.tableOpened = this.tableProvider.getCurrentTableOpening();

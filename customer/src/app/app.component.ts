@@ -200,7 +200,6 @@ export class MyApp {
           })
         } else {
           this.userProvider.setCurrentUser(user);
-
           this.menuCtrl.swipeEnable(!user.morose);
           try {
             this.msgService.initializeFirebase(user.id);
@@ -220,7 +219,6 @@ export class MyApp {
                   } else {
                     this.nav.setRoot(CloseTableCheckoutPage, { bookDebt: user.bookingDebt });
                   }
-                  
                   this.user = user;
                   user.emailVerified = true;
                   // this.userProvider.update(user);

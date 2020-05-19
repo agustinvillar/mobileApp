@@ -67,6 +67,7 @@ export class CloseTableCheckoutPage {
   tableSubscription: Subscription;
   orderSubscription: Subscription;
   showCards : boolean;
+  disableBackButton:boolean = false;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -76,9 +77,10 @@ export class CloseTableCheckoutPage {
     private paymentProvider: PaymentProvider, private loadingProvider : LoadingProvider
   ) {
     platform.registerBackButtonAction(() => {
-      nav.pop();
-    })
-
+      if(!this.disableBackButton){
+        nav.pop();
+      }
+    });
     this.moroseDebt = this.navParasm.get('morose');
     let bookDebtArray = this.navParasm.get('bookDebt');
 
@@ -97,6 +99,7 @@ export class CloseTableCheckoutPage {
       this.getStoreNames();
       this.debtSwal();
     } else {
+      this.propina = 10;
       this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
         this.tableFamily = res;
         this.tableOpening = this.tableProvider.getCurrentTableOpening();
@@ -105,9 +108,9 @@ export class CloseTableCheckoutPage {
           this.culteryPrice = Number(this.store.culteryPrice);
           // this.tableOpening.culteryPricePerHead = this.culteryPrice;
         }
-        this.propina = 10;
         this.calculateTip();
         if (this.tableOpening.confirmationCash) {
+          this.disableBackButton = true;
           this.loading.present('Esperando confirmación del restaurante ...', false);
           if (this.tableOpening.cashPaymentConfirmed) {
             this.hideLoader();
@@ -186,14 +189,17 @@ export class CloseTableCheckoutPage {
   }
 
   payWithCash() {
+   
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1, this.propinaCalcuada)
       .then(paymentId => {
+        this.disableBackButton = true;
         this.paymentProvider.setEntityToPayment(this.tableOpening.id, paymentId).then(suc => {
           this.tableProvider.transactionConfirmationCash(paymentId, this.totalToPayWithPropina, this.propinaCalcuada).then(suc => {
-            // this.tableProvider.addConfrimationCash();
+        
           });
         });
       }).catch(e => {
+        this.disableBackButton = false;
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
