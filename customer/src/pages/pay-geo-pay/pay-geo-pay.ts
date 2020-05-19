@@ -32,7 +32,7 @@ export class PayGeoPayPage extends PayPage {
     this.loadingProvider.dismiss();
     this.loadingProvider.present();
     this.geopay.pay(this.card.SessionToken, this.card.Token, this.amount, this.card.PaymentMethod.Name,
-      this.store.id, this.type, this.card, this.service, this.form.controls.cvv.value).then(paymentId => {
+      this.store.id, this.type, this.card, this.entityId, this.service, this.form.controls.cvv.value).then(paymentId => {
         this.approved(paymentId);
       }).catch(e => {
         this.rejected();

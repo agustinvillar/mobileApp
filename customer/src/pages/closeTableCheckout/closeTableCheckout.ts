@@ -171,11 +171,9 @@ export class CloseTableCheckoutPage {
   }
 
   payWithCash() {
-    this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, PaymentOrderType.TABLE_OPENING, this.propinaCalcuada)
-      .then(paymentId => {
-        this.paymentProvider.setEntityToPayment(this.tableOpening.id, paymentId).then(res => {
-          this.tableProvider.setTableOpeningFamilyConfirmationCash(this.tableOpening.id, this.tableFamily.id);
-        });
+    this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id,
+      PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.propinaCalcuada).then(paymentId => {
+        this.tableProvider.setTableOpeningFamilyConfirmationCash(this.tableOpening.id, this.tableFamily.id);
       }).catch(e => {
         const error: ErrorLog = {
           error: JSON.stringify(e),
@@ -192,15 +190,15 @@ export class CloseTableCheckoutPage {
   }
 
   payWithCreditCard() {
-    const paymentPage = this.paymentProvider.getPaymentPage(this.store);
-    const modal = this.modalCtrl.create(paymentPage,
-      {
-        amount: this.totalToPayWithPropina,
-        type: PaymentOrderType.TABLE_OPENING,
-        store: this.store,
-        service: this.propinaCalcuada,
-        card : this.selectedCard
-      });
+
+    const modal = this.paymentProvider.getPaymentModal({
+      amount: this.totalToPayWithPropina,
+      type: PaymentOrderType.TABLE_OPENING,
+      store: this.store,
+      service: this.propinaCalcuada,
+      card: this.selectedCard,
+      entityId: this.tableOpening.id
+    });
 
     modal.onDidDismiss(data => {
       if (data !== undefined && data.Payment === true) {
@@ -216,32 +214,9 @@ export class CloseTableCheckoutPage {
 
   closeTableAndGoHome(paymentId) {
     this.tableProvider.closeTableOpening(this.tableOpening, this.store)
-      .then((res) => {
-        this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
-      })
-      .then((res) => {
-        this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
-      })
-      .then(() => {
-        if (paymentId) {
-          this.paymentProvider.setEntityToPayment(this.tableOpening.id, paymentId).then(() => {
-            this.hideLoader();
-            this.loadingProvider.dismiss();
-          }).catch(e => {
-            const error: ErrorLog = {
-              error: JSON.stringify(e),
-              userId: this.user.email,
-              page: "CloseTableCheckoutPage",
-              function: "closeTableAndGoHome L162",
-              module: "mobileApp"
-            }
-            this.loadingProvider.dismiss();
-            this.logProvider.addError(error)
-            this.logProvider.logErrors(error);
-            this.logProvider.sendErrorViaEmail(error);
-          });
-        }
-      })
+      .then(() => { this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId); })
+      .then(() => { this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }); })
+      .then(() => { this.hideLoader(); this.loadingProvider.dismiss(); })
       .catch((e) => {
         const error: ErrorLog = {
           error: JSON.stringify(e),
@@ -446,13 +421,13 @@ export class CloseTableCheckoutPage {
   payDebt() {
     this.loadingProvider.present();
     if (this.checkPaymentMethod() && this.payMethod == Enums.PaymentType.TARJETA) {
-      const paymentPage = this.paymentProvider.getPaymentPage();
-      const modal = this.modalCtrl.create(paymentPage,
-        {
-          amount: this.totalToPay,
-          type: PaymentOrderType.DEUDA,
-          store: this.store
-        });
+
+      const modal = this.paymentProvider.getPaymentModal({
+        amount: this.totalToPay,
+        type: PaymentOrderType.DEUDA,
+        entityId: Date.now() + '',
+        store: { id: this.user.debt.tableOp.storeId }
+      });
 
       modal.onDidDismiss(data => {
         if (data !== undefined && data.Payment === true) {
@@ -490,12 +465,12 @@ export class CloseTableCheckoutPage {
   payBookingDebt() {
     this.loadingProvider.present();
     if (this.checkPaymentMethod() && this.payMethod == Enums.PaymentType.TARJETA) {
-      const paymentPage = this.paymentProvider.getPaymentPage();
-      const modal = this.modalCtrl.create(paymentPage,
-        {
-          amount: this.totalDebt,
-          type: PaymentOrderType.DEUDA
-        });
+      const modal = this.paymentProvider.getPaymentModal({
+        amount: this.totalDebt,
+        type: PaymentOrderType.DEUDA,
+        entityId: Date.now() + '',
+        store: { id: this.user.bookingDebt[0].storeId }
+      });
       modal.onDidDismiss(data => {
         if (data !== undefined && data.Payment === true) {
           this.swalPaymentApproved();
@@ -567,8 +542,7 @@ export class CloseTableCheckoutPage {
   }
 
   addCard() {
-    const addCardPage = this.paymentProvider.getAddCardPage(this.store);
-    const modal = this.modalCtrl.create(addCardPage, {store : this.store});
+    const modal = this.paymentProvider.getAddCardModal(this.store);
     modal.present();
     modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
   }

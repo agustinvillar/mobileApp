@@ -242,8 +242,7 @@ export class SettingPage {
   }
 
   addCard() {
-    const addCardPage = this.paymentProvider.getAddCardPage();
-    const modal = this.modalCtrl.create(addCardPage);
+    const modal = this.paymentProvider.getAddCardModal();
     modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
     return modal.present();
   }

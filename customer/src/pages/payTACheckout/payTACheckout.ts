@@ -62,6 +62,7 @@ export class PayTACheckoutPage {
   hourValues: string[];
   CONSTANT_MIDNIGHT: number = 23;
   selectedCard : Card;
+  entityId : string;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
@@ -82,7 +83,7 @@ export class PayTACheckoutPage {
       this.takeAwayOpening.extras = [];
     }
     this.payMethod = Enums.PaymentType.TARJETA;
-
+    this.entityId = this.isBooking ? this.bookingRef : this.takeAwayProvider.generateId();
     this.paymentProvider.getCards(this.store).then(cards => {
       this.cards = cards;
       if (this.cards && this.cards.length == 0)
@@ -138,14 +139,13 @@ export class PayTACheckoutPage {
   }
 
   payWithCard() {
-    const paymentPage = this.paymentProvider.getPaymentPage(this.store);
-    const modal = this.modalCtrl.create(paymentPage,
-      {
-        amount: this.takeAwayOpening.totalToPay,
-        type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY, 
-        store: this.store,
-        card : this.selectedCard
-      });
+    const modal = this.paymentProvider.getPaymentModal({
+      amount: this.takeAwayOpening.totalToPay,
+      type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
+      store: this.store,
+      card: this.selectedCard,
+      entityId: this.entityId
+    });
     modal.present();
     modal.onDidDismiss(data => {
       if (data !== undefined && data.Payment === true) {
@@ -181,6 +181,7 @@ export class PayTACheckoutPage {
     this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
     this.generalProvider.getServerTime().then(time => {
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
+      this.takeAwayOpening.id = this.entityId;
       this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening, time)
         .then((resp) => {
           let orderType = Enums.orderType.Reserva;
@@ -210,32 +211,9 @@ export class PayTACheckoutPage {
             });
           });
         })
-        .then((res) => {
-          this.cartProvider.emptyCart();
-        })
-        .then((res) => {
-          (this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId));
-        })
-        .then(res => {
-          if (paymentId) {
-            const firebaseId = this.isBooking ? this.bookingRef : this.takeAwayOpening.id
-            this.paymentProvider.setEntityToPayment(firebaseId, paymentId).then(response => {
-            }).catch(e => {
-              const error: ErrorLog = {
-                error: JSON.stringify(e),
-                userId: this.user.email,
-                page: "PayTACheckout",
-                function: "completeTakeAway L184",
-                module: "mobileApp"
-              }
-              this.loadingProvider.dismiss();
-              this.logProvider.addError(error)
-              this.logProvider.logErrors(error);
-              this.logProvider.sendErrorViaEmail(error);
-            });
-          }
-        })
-        .then((res) => {
+        .then(() => { this.cartProvider.emptyCart(); })
+        .then(() => { (this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId)); })
+        .then(() => {
           this.markCodeAsUsed();
           // this.presentPaymentConfirmation();
           this.user.didTakeAway = true;
@@ -345,8 +323,7 @@ export class PayTACheckoutPage {
   }
 
   addCard() {
-    const addCardPage = this.paymentProvider.getAddCardPage(this.store);
-    const modal = this.modalCtrl.create(addCardPage, {store : this.store});
+    const modal = this.paymentProvider.getAddCardModal(this.store);
     modal.present();
     modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
   }

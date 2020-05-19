@@ -1,5 +1,4 @@
 import { PaymentOrderType } from './../enums';
-import { IPaymentProvider } from './../interfaces/IPayentProvider';
 import { MercadoPagoProvider } from './../mercado-pago/mercado-pago';
 import { GeoPayProvider } from './../geo-pay/geo-pay';
 import { Card } from './../../models/card';
@@ -21,6 +20,7 @@ import { Store, PAYMENT_PROVIDER } from '../../models/store';
 import { PayGeoPayPage } from '../../pages/pay-geo-pay/pay-geo-pay';
 import { MercadoPagoAddCardPage } from '../../pages/mpCardAdd/mpCardAdd';
 import { PaymentForEmail } from '../API/model/PaymentForEmail';
+import { ModalController, Modal } from 'ionic-angular';
 
 @Injectable()
 export class PaymentProvider {
@@ -34,7 +34,8 @@ export class PaymentProvider {
   private user: User;
 
   constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider,
-    public generalProvider: GeneralProvider, public geopay: GeoPayProvider, private mercadopago: MercadoPagoProvider) {
+    public generalProvider: GeneralProvider, public geopay: GeoPayProvider, private mercadopago: MercadoPagoProvider,
+    private modalCtrl: ModalController) {
   }
 
   init(userId) {
@@ -186,7 +187,7 @@ export class PaymentProvider {
 
 
 
-  payWithCash(email : string, amount : number, storeId: string, tipo : PaymentOrderType, propina: number) {
+  payWithCash(email: string, amount: number, storeId: string, tipo: PaymentOrderType, entityId: string, propina?: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/Cash';
       const body = {
@@ -194,7 +195,8 @@ export class PaymentProvider {
         Amount: amount,
         StoreId: storeId,
         Tipo: tipo,
-        Tip: propina
+        Tip: propina ? propina : 0,
+        EntityId: entityId
       };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       return this.http.post(url, body, options).toPromise();
@@ -230,7 +232,7 @@ export class PaymentProvider {
     });
   }
 
-  getPaymentPage(store?: Store): any {
+  private getPaymentPage(store?: Store): any {
     if (store && store.paymentProvider)
 
       return store.paymentProvider === PAYMENT_PROVIDER.GEOPAY ? PayGeoPayPage
@@ -240,7 +242,19 @@ export class PaymentProvider {
     return this.DEFAULT_PAYMENT_PAGE;
   }
 
-  getAddCardPage(store?: Store): any {
+  public getPaymentModal(data: { amount: number, type: PaymentOrderType, entityId: string, service?: number, store: Store, card?: Card, }): Modal {
+    const page = this.getPaymentPage(data.store);
+    return this.modalCtrl.create(page, {
+      amount: data.amount,
+      type: data.type,
+      store: data.store,
+      service: data.service,
+      card: data.card,
+      entityId: data.entityId
+    });
+  }
+
+  private getAddCardPage(store?: Store): any {
     if (store && store.paymentProvider)
 
       return store.paymentProvider === PAYMENT_PROVIDER.GEOPAY ? GeoPayAddCardPage
@@ -250,13 +264,9 @@ export class PaymentProvider {
     return this.DEFAULT_ADDCARD_PAGE;
   }
 
-  setEntityToPayment(firebaseId, paymentId) {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/SetFirebaseId';
-      const body = { FirebaseId: firebaseId, PaymentId: paymentId };
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      return this.http.put(url, body, options).toPromise();
-    });
+  public getAddCardModal(store?: Store): Modal {
+    const page = this.getAddCardPage(store);
+    return this.modalCtrl.create(page, { store: store });
   }
 
   deleteCard(card: Card, store?: Store): Promise<Card[]> {
