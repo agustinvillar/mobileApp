@@ -299,7 +299,7 @@ export class TableProvider {
                 this.currentTableFamily.closed = closed;
               }
               this.currentTableFamily.tableOpenings = this.currentTableFamily.tableOpenings.filter(to => {
-                return to.userId != this.currentTableOpening.userId;
+                return to.id!= this.currentTableOpening.id;
               });
               this.currentTableFamily.tableOpenings.push(this.currentTableOpening);
               this.currentTableFamily.updatedAt = incre;
