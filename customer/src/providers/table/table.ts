@@ -317,6 +317,13 @@ export class TableProvider {
                   let data = JSON.parse(JSON.stringify(this.currentTableFamily));
                   return t.update(documentReference.ref, data);
                 })
+              }else{
+                return t;
+              }
+            }).then(t => {
+              if(!closed){
+                let data = JSON.parse(JSON.stringify(this.currentTableFamily));
+                return t.update(documentReference.ref, data);
               }
             })
         }).then(() => {
@@ -383,8 +390,7 @@ export class TableProvider {
         .then(doc => {
           let tableOpeningFamily = doc.data();
           tableOpeningFamily.id = doc.id;
-          //evaluate if user had already joined and left
-          console.log(tableOpeningFamily);
+          tableOpeningFamily.tableOpenings.push(tableOpening);
           tableOpeningFamily.guestQuantity++;
           tableOpeningFamily.newUser = true;
           tableOpeningFamily.activeGuestQuantity++;
