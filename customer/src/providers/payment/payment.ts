@@ -242,9 +242,10 @@ export class PaymentProvider {
     return this.DEFAULT_PAYMENT_PAGE;
   }
 
-  public getPaymentModal(data: { amount: number, type: PaymentOrderType, entityId: string, service?: number, store: Store, card?: Card, }): Modal {
+  public getPaymentModal(data: { amount: number, type: PaymentOrderType, entityId: string, store: Store, card?: Card, service?: number },
+    successCallback: (paymentId: number) => void, failCallback: () => void): Modal {
     const page = this.getPaymentPage(data.store);
-    return this.modalCtrl.create(page, {
+    const modal = this.modalCtrl.create(page, {
       amount: data.amount,
       type: data.type,
       store: data.store,
@@ -252,6 +253,13 @@ export class PaymentProvider {
       card: data.card,
       entityId: data.entityId
     });
+    modal.onDidDismiss(data => {
+      if (data !== undefined && data.Payment === true)
+        successCallback(data.PaymentId);
+      else
+        failCallback();
+    });
+    return modal;
   }
 
   private getAddCardPage(store?: Store): any {

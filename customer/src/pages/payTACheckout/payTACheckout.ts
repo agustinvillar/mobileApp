@@ -145,16 +145,13 @@ export class PayTACheckoutPage {
       store: this.store,
       card: this.selectedCard,
       entityId: this.entityId
+    }, paymentId => {
+      this.completeTakeAway(paymentId);
+    }, () => {
+      this.loadingProvider.dismiss();
+      this.swalProvider.showInfo('Ups! No se ha podido realizar el pago', 'error');
     });
     modal.present();
-    modal.onDidDismiss(data => {
-      if (data !== undefined && data.Payment === true) {
-        this.completeTakeAway(data.PaymentId);
-      } else {
-        this.loadingProvider.dismiss();
-        this.swalProvider.showInfo('Ups! No se ha podido realizar el pago', 'error');
-      }
-    });
   }
 
   ionViewDidLoad() {

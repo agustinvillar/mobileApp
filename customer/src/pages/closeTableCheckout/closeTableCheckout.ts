@@ -190,7 +190,6 @@ export class CloseTableCheckoutPage {
   }
 
   payWithCreditCard() {
-
     const modal = this.paymentProvider.getPaymentModal({
       amount: this.totalToPayWithPropina,
       type: PaymentOrderType.TABLE_OPENING,
@@ -198,16 +197,12 @@ export class CloseTableCheckoutPage {
       service: this.propinaCalcuada,
       card: this.selectedCard,
       entityId: this.tableOpening.id
-    });
-
-    modal.onDidDismiss(data => {
-      if (data !== undefined && data.Payment === true) {
-        this.swalPaymentApproved();
-        this.closeTableAndGoHome(data.PaymentId);
-      } else {
-        this.loadingProvider.dismiss();
-        this.swalPaymentDeclined();
-      }
+    }, paymentId => {
+      this.swalPaymentApproved();
+      this.closeTableAndGoHome(paymentId);
+    }, () => {
+      this.loadingProvider.dismiss();
+      this.swalPaymentDeclined();
     });
     modal.present();
   }
@@ -427,17 +422,13 @@ export class CloseTableCheckoutPage {
         type: PaymentOrderType.DEUDA,
         entityId: Date.now() + '',
         store: { id: this.user.debt.tableOp.storeId }
-      });
-
-      modal.onDidDismiss(data => {
-        if (data !== undefined && data.Payment === true) {
-          this.swalPaymentApproved();
-          this.solveDebt();
-        } else {
-          this.loadingProvider.dismiss();
-          this.hideLoader();
-          this.swalPaymentDeclined();
-        }
+      }, paymentId => {
+        this.swalPaymentApproved();
+        this.solveDebt();
+      }, () => {
+        this.loadingProvider.dismiss();
+        this.hideLoader();
+        this.swalPaymentDeclined();
       });
       modal.present();
     }
@@ -470,17 +461,13 @@ export class CloseTableCheckoutPage {
         type: PaymentOrderType.DEUDA,
         entityId: Date.now() + '',
         store: { id: this.user.bookingDebt[0].storeId }
-      });
-      modal.onDidDismiss(data => {
-        if (data !== undefined && data.Payment === true) {
-          this.swalPaymentApproved();
-          const paymentId = data.Payment.Id;
-          this.solveBookingDebt(paymentId);
-        } else {
-          this.hideLoader();
-          this.loadingProvider.dismiss();
-          this.swalPaymentDeclined();
-        }
+      }, paymentId => {
+        this.swalPaymentApproved();
+        this.solveBookingDebt(paymentId);
+      }, () => {
+        this.hideLoader();
+        this.loadingProvider.dismiss();
+        this.swalPaymentDeclined();
       });
       modal.present();
     }
