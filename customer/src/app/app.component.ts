@@ -375,10 +375,6 @@ export class MyApp {
             this.tableProvider.setFirsTimeHeard(false);
           }
         });
-      } else {
-        this.nav.setRoot(HomeSelectorPage);
-        this.loadingProvider.dismiss();
-        this.tableProvider.stopSubscriptionToTableFamily();
       }
     });
     if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
