@@ -42,8 +42,6 @@ export class ShareTablePage {
           }
         });
       });
-    } else {
-      this.nav.push(TableOpeningLandingPage);
     }
   }
 

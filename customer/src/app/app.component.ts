@@ -352,26 +352,28 @@ export class MyApp {
         let openedTable = this.tableProvider.getTableOpeningFromFamily();
         this.storeProvider.getStoreById(tableFamily.storeId).then(st => {
           let store = st;
-          if (tableFamily.pending && !openedTable.paymentId) {
-            this.tableProvider.stopSubscriptionToTableFamily();
-            this.nav.setRoot(HomeSelectorPage);
-            this.loadingProvider.dismiss();
-          } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
-            if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
+          if(tableFamily && openedTable){
+            if (tableFamily.pending && !openedTable.paymentId) {
+              this.tableProvider.stopSubscriptionToTableFamily();
+              this.nav.setRoot(HomeSelectorPage);
               this.loadingProvider.dismiss();
-              this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
-              this.loadingProvider.dismiss();
+            } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
+              if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
+                this.loadingProvider.dismiss();
+                this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                this.loadingProvider.dismiss();
+              }
+            } else if(this.tableProvider.getFirstTimeHeard()){
+              if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && this.navCtrl.getActive().name !== 'CloseTableCheckoutPage') {
+                this.nav.setRoot(CloseTableCheckoutPage, { store: store })
+                this.loadingProvider.dismiss();
+              } else {
+                this.nav.setRoot(TableOpeningLandingPage);
+                this.loadingProvider.dismiss();
+              }
             }
-          } else if(this.tableProvider.getFirstTimeHeard()){
-            if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && this.navCtrl.getActive().name !== 'CloseTableCheckoutPage') {
-              this.nav.setRoot(CloseTableCheckoutPage, { store: store })
-              this.loadingProvider.dismiss();
-            } else {
-              this.nav.setRoot(TableOpeningLandingPage);
-              this.loadingProvider.dismiss();
-            }
+            this.tableProvider.setFirsTimeHeard(false);
           }
-          this.tableProvider.setFirsTimeHeard(false);
         });
       } else {
         this.nav.setRoot(HomeSelectorPage);

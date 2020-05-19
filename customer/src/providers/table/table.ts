@@ -58,7 +58,7 @@ export class TableProvider {
       this.subscriptionCurrentTableFamily.unsubscribe();
       this.subscriptionCurrentTableFamily = null;
       this.tableOpeningFamilyFirstTimeHeard = true;
-      this.currentTableFamily= null;
+      this.currentTableFamily = null;
       this.currentTableOpening = null;
     }
   }
@@ -183,7 +183,7 @@ export class TableProvider {
         });
       });
     } else {
-      return this.transactionRegisterTableOpeningFamily(tableOpening,bookId ? bookId : null, bookingObservations ? bookingObservations : null).then(res=>{
+      return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, bookingObservations ? bookingObservations : null).then(res => {
         this.initializeAndAddNotification();
       })
     }
@@ -254,19 +254,19 @@ export class TableProvider {
           return t.update(documentReference.ref, {
             tableOpenings: this.currentTableFamily.tableOpenings
           })
-        }).then(t=>{
-          let confirmReference =  this.afs.collection('cashConfirmations/'+this.currentTableFamily.storeId+'/cashConfirmations').ref.doc();
+        }).then(t => {
+          let confirmReference = this.afs.collection('cashConfirmations/' + this.currentTableFamily.storeId + '/cashConfirmations').ref.doc();
           return t.set(confirmReference, {
             tableOpeningFamilyId: this.currentTableFamily.id,
             userId: this.currentTableOpening.userId,
-            pending:true,
-            storeId:this.currentTableFamily.storeId,
+            pending: true,
+            storeId: this.currentTableFamily.storeId,
           })
         })
     });
   }
 
-  transactionCloseTableOpening(closed,paymentId) {
+  transactionCloseTableOpening(closed, paymentId) {
     // running the transaction
     return this.generalProvider.getServerIncremental().then(incre => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
@@ -303,10 +303,7 @@ export class TableProvider {
               });
               this.currentTableFamily.tableOpenings.push(this.currentTableOpening);
               this.currentTableFamily.updatedAt = incre;
-              let data = JSON.parse(JSON.stringify(this.currentTableFamily));
-              return t.update(documentReference.ref, data);
-            }).then(t=>{
-              if(closed){
+              if (closed) {
                 const storeReference = this.afs.doc<Store>('stores/' + this.currentTableFamily.storeId);
                 return t.get(storeReference.ref).then(doc => {
                   let storeT = doc.data();
@@ -316,9 +313,10 @@ export class TableProvider {
                   return t.update(storeReference.ref, {
                     tables: storeT.tables,
                   });
-                });
-              }else{
-                return t;
+                }).then(t => {
+                  let data = JSON.parse(JSON.stringify(this.currentTableFamily));
+                  return t.update(documentReference.ref, data);
+                })
               }
             })
         }).then(() => {
@@ -331,7 +329,7 @@ export class TableProvider {
   evaluateIfClose(family, userId) {
     let closed = true;
     for (let to of family.tableOpenings) {
-      closed =  closed && (to.userId == userId || to.closed) ;
+      closed = closed && (to.userId == userId || to.closed);
     }
     return closed;
   }
@@ -386,7 +384,7 @@ export class TableProvider {
           let tableOpeningFamily = doc.data();
           tableOpeningFamily.id = doc.id;
           //evaluate if user had already joined and left
-          tableOpeningFamily.tableOpenings.push(tableOpening);
+          console.log(tableOpeningFamily);
           tableOpeningFamily.guestQuantity++;
           tableOpeningFamily.newUser = true;
           tableOpeningFamily.activeGuestQuantity++;
@@ -418,7 +416,7 @@ export class TableProvider {
   // adds tableFamily reference to the user
   // ocuppies table in the store
   // sets the booking to assisted if necessary
-  transactionRegisterTableOpeningFamily(tableOpening: TableOpening, bookId?:string,bookingObservations?:string) {
+  transactionRegisterTableOpeningFamily(tableOpening: TableOpening, bookId?: string, bookingObservations?: string) {
 
     tableOpening.totalToPay = 0;
     let data;
@@ -438,7 +436,7 @@ export class TableProvider {
           return t.update(documentReference.ref, {
             tables: store.tables,
           })
-        }).then(t=>{
+        }).then(t => {
           let tableOpenings = [];
           tableOpenings.push(tableOpening);
           let data = JSON.parse(JSON.stringify(tableOpenings));
@@ -464,18 +462,18 @@ export class TableProvider {
           let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
           this.currentTableFamily = tableOpeningFamily;
           return t.set(docRef, data2);
-        }).then(t=>{
+        }).then(t => {
           return t.update(userRef.ref, {
             currentFamilyOpened: docRef.id,
           });
-        }).then(t=>{
+        }).then(t => {
           if (bookId) {
             let bookDocRef = this.afs.collection('bookings').doc(bookId);
             return t.update(bookDocRef.ref, {
               bookingState: Enums.bookingStatus.asistida,
               tableOpened: docRef.id
             });
-          }else{
+          } else {
             return t;
           }
         })
