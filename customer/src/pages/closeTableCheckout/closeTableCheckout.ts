@@ -576,11 +576,14 @@ export class CloseTableCheckoutPage {
     this.loading.dismiss();
   }
 
-  addCard() {
-    const addCardPage = this.paymentProvider.getAddCardPage(this.store);
-    const modal = this.modalCtrl.create(addCardPage, {store : this.store});
-    modal.present();
-    modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
+  ionViewWillLeave() {
+    if (this.storeSubscription) this.storeSubscription.unsubscribe(); this.storeSubscription = null;
+    if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;
+    if (this.orderSubscription) this.orderSubscription.unsubscribe(); this.orderSubscription = null;
+    this.hideLoader();
+  }
+  hideLoader() {
+    this.loading.dismiss();
   }
 
   swalPaymentDeclined() {
@@ -603,14 +606,11 @@ export class CloseTableCheckoutPage {
     return options.map(option => option.name).join(", ");
   }
 
-  ionViewWillLeave() {
-    if (this.storeSubscription) this.storeSubscription.unsubscribe(); this.storeSubscription = null;
-    if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;
-    if (this.orderSubscription) this.orderSubscription.unsubscribe(); this.orderSubscription = null;
-    this.hideLoader();
-  }
-  hideLoader() {
-    this.loading.dismiss();
+  addCard() {
+    const addCardPage = this.paymentProvider.getAddCardPage(this.store);
+    const modal = this.modalCtrl.create(addCardPage, {store : this.store});
+    modal.present();
+    modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
   }
 }
 declare var kommunicate: any;
