@@ -382,13 +382,10 @@ export class MyApp {
     if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
       this.tableProvider.InitializeSubscriptionToTableOpeningFamily(this.user.currentFamilyOpened);
     } else {
+      this.tableProvider.stopSubscriptionToTableFamily();
       this.loadingProvider.dismiss();
       this.nav.setRoot(HomeSelectorPage);
     }
-  }
-
-  flowFirstTime(tableFamily, openedTable, store) {
-
   }
 
   checkDatabase() {

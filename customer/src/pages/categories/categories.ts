@@ -31,7 +31,6 @@ export class CategoriesPage {
   storeIdForDemo: any;
   cart: Cart;
   public alertPresented: any;
-  storeSub: Subscription;
   subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
   menu: Array<{ name: string, items: Array<Item> }> = [];
@@ -200,8 +199,11 @@ export class CategoriesPage {
   }
 
   ionViewWillLeave() {
-    this.storeSub.unsubscribe();
-    this.subscription.unsubscribe();
-    this.itemsSubs.forEach(sub => sub.unsubscribe());
+    if(this.subscription){
+      this.subscription.unsubscribe();
+    }
+    if(this.itemsSubs){
+      this.itemsSubs.forEach(sub => sub.unsubscribe());
+    }
   }
 }

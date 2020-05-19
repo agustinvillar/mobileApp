@@ -189,7 +189,7 @@ export class CloseTableCheckoutPage {
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1, this.propinaCalcuada)
       .then(paymentId => {
         this.paymentProvider.setEntityToPayment(this.tableOpening.id, paymentId).then(suc => {
-          this.tableProvider.transactionConfirmationCash(paymentId).then(suc => {
+          this.tableProvider.transactionConfirmationCash(paymentId, this.totalToPayWithPropina, this.propinaCalcuada).then(suc => {
             // this.tableProvider.addConfrimationCash();
           });
         });
@@ -357,7 +357,6 @@ export class CloseTableCheckoutPage {
       this.swalAddCard();
       return false;
     }
-
     this.calculateTip();
     if (this.propina.length == 0 || this.propina == undefined) {
       this.swalProvider.showInfo('Seleccione propina por favor', 'error');

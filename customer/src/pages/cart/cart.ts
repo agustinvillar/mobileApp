@@ -290,8 +290,13 @@ export class CartPage {
   }
 
   ionViewWillLeave() {
-    this.userSubscription.unsubscribe();
-    this.subscription.unsubscribe();
+    if(this.userSubscription){
+      this.userSubscription.unsubscribe();
+    }
+    if( this.subscription){
+      this.subscription.unsubscribe();
+    }
+   
   }
   hideLoader() {
     this.loadingProvider.dismiss();
