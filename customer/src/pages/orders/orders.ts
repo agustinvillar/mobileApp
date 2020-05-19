@@ -11,6 +11,8 @@ import { SwalProvider } from '../../providers/swal/swal';
 import moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { TableProvider } from '../../providers/table/table';
+import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
+import { Payment } from '../../models/payment';
 
 
 @Component({
@@ -19,7 +21,7 @@ import { TableProvider } from '../../providers/table/table';
 })
 export class OrdersPage {
   public orders: Array<Order>;
-
+  payment: Array<Payment>;
   public filteredOrders: Array<Order>;
   ordersSub: Subscription;
   orderStatus = Enums.orderStatus;
@@ -50,6 +52,10 @@ export class OrdersPage {
       });
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
+    });
+    paymentProvider.all().subscribe(records => {
+      this.payment = records;
+      this.loadingProvider.dismiss();
     });
 
     let tableOpening: TableOpening = this.tableProvider.getCurrentTableOpening();
@@ -152,5 +158,18 @@ export class OrdersPage {
 
   formatDate(date: string) {
     return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');
+  }
+
+  seeReceipt(order: Order){
+    for(let pay of this.payment){
+      if(pay.tableOpening && pay.tableOpening.id == order.tableOpeningId){
+        console.log('paydd', pay);
+       this.navCtrl.push(ModalReceiptDetailsPage, {payment: pay});
+      }
+      else if(pay.taOpening && pay.taOpening.id == order.tableOpeningId){
+        console.log('paydd', pay);
+        this.navCtrl.push(ModalReceiptDetailsPage, {payment: pay});
+      }
+    }
   }
 }
