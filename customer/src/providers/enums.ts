@@ -43,6 +43,9 @@ export enum tipType {
     VALUE = 'VALUE' 
 }
 
-export enum Action {
-    PAY_TAKEAWAY, PAY_TABLEOPENING, ADD_CARD
-  }
+export enum PaymentOrderType {
+    TAKE_AWAY = 0,
+    TABLE_OPENING = 1,
+    DEUDA = 2,
+    BOOKING = 3
+}

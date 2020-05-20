@@ -1,4 +1,4 @@
-import { IPaymentProvider } from './../interfaces/IPayentProvider';
+import { PaymentOrderType } from './../enums';
 import { MercadoPagoProvider } from './../mercado-pago/mercado-pago';
 import { GeoPayProvider } from './../geo-pay/geo-pay';
 import { Card } from './../../models/card';
@@ -21,6 +21,8 @@ import firebase from 'firebase';
 import { Store, PAYMENT_PROVIDER } from '../../models/store';
 import { PayGeoPayPage } from '../../pages/pay-geo-pay/pay-geo-pay';
 import { MercadoPagoAddCardPage } from '../../pages/mpCardAdd/mpCardAdd';
+import { PaymentForEmail } from '../API/model/PaymentForEmail';
+import { ModalController, Modal } from 'ionic-angular';
 
 @Injectable()
 export class PaymentProvider {
@@ -32,11 +34,10 @@ export class PaymentProvider {
   private paymentCollection: AngularFirestoreCollection<Payment>;
   private currentUser: User;
   private user: User;
-  private gateway: IPaymentProvider;
 
   constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider,
-    public generalProvider: GeneralProvider, public geopay: GeoPayProvider, private mercadopago: MercadoPagoProvider) {
-    this.gateway = this.mercadopago;
+    public generalProvider: GeneralProvider, public geopay: GeoPayProvider, private mercadopago: MercadoPagoProvider,
+    private modalCtrl: ModalController) {
   }
 
   init(userId) {
@@ -77,8 +78,8 @@ export class PaymentProvider {
           paymentDate: createdAt,
           rut: rut,
           type: "tableOpening",
-          payMethod: pay.PaymentMethod,
-          paymentType: pay.PaymentType,
+          payMethod: pay.CardBrand,
+          paymentType: pay.PaymentMethod,
         };
         if (pay.Card) {
           payment.expirationMonth = pay.Card.ExpirationMonth
@@ -116,8 +117,8 @@ export class PaymentProvider {
           totalToPay: debt,
           paymentDate: createdAt,
           type: "bookingDebt",
-          payMethod: payment.PaymentMethod,
-          paymentType: payment.PaymentType,
+          payMethod: payment.CardBrand,
+          paymentType: payment.PaymentMethod,
           expirationMonth: payment.Card.ExpirationMonth,
           expirationYear: payment.Card.ExpirationYear,
           firstSixDigits: payment.Card.FirstSixDigits,
@@ -154,8 +155,8 @@ export class PaymentProvider {
           totalToPay: taOpening.totalToPay,
           paymentDate: createdAt,
           type: "takeAway",
-          payMethod: payment.PaymentMethod,
-          paymentType: payment.PaymentType,
+          payMethod: payment.CardBrand,
+          paymentType: payment.PaymentMethod,
           expirationMonth: payment.Card.ExpirationMonth,
           expirationYear: payment.Card.ExpirationYear,
           firstSixDigits: payment.Card.FirstSixDigits,
@@ -206,11 +207,11 @@ export class PaymentProvider {
 
   updateFirebaseIdTakeAwayPayment(paymentId, taId) {
     return this.afs.doc<TakeAwayOpening>('takeAwayOpenings/' + taId).update({
-       paymentId:paymentId,
-     })
-   }
+      paymentId: paymentId,
+    })
+  }
 
-  payWithCash(email, amount, storeId, tipo, propina) {
+  payWithCash(email: string, amount: number, storeId: string, tipo: PaymentOrderType, entityId: string, propina?: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/Cash';
       const body = {
@@ -218,8 +219,8 @@ export class PaymentProvider {
         Amount: amount,
         StoreId: storeId,
         Tipo: tipo,
-        IsCreditCard: false,
-        Tip: propina
+        Tip: propina ? propina : 0,
+        EntityId: entityId
       };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       return this.http.post(url, body, options).toPromise();
@@ -228,25 +229,25 @@ export class PaymentProvider {
 
   getPaymentInfo(paymentId: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/GetPaymentFromMercadoPago';
+      const url = API_URL + 'api/Payments/GetPaymentInfoForEmail';
       const options = {
         params: new HttpParams().append('paymentId', paymentId + ''),
         headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token)
       }
-      return this.http.get<any>(url, options).toPromise();
+      return this.http.get<PaymentForEmail>(url, options).toPromise();
     });
   }
 
-  refundByOrder(orderId) {	
-    return this.generalProvider.getJsonWebToken().then(token => {	
-      const url = API_URL + '/api/Payments/RefundCustomer';	
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };	
-      const body = { Id: orderId };	
-      return this.http.post<any>(url, body, options).toPromise();	
-    });	
+  refundByOrder(orderId) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + '/api/Payments/RefundCustomer';
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      const body = { Id: orderId };
+      return this.http.post<any>(url, body, options).toPromise();
+    });
   }
-  
-  refundBooking(bookingRef: string){
+
+  refundBooking(bookingRef: string) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + '/api/Payments/RefundBooking';
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
@@ -255,7 +256,7 @@ export class PaymentProvider {
     });
   }
 
-  getPaymentPage(store?: Store): any {
+  private getPaymentPage(store?: Store): any {
     if (store && store.paymentProvider)
 
       return store.paymentProvider === PAYMENT_PROVIDER.GEOPAY ? PayGeoPayPage
@@ -265,7 +266,27 @@ export class PaymentProvider {
     return this.DEFAULT_PAYMENT_PAGE;
   }
 
-  getAddCardPage(store?: Store): any {
+  public getPaymentModal(data: { amount: number, type: PaymentOrderType, entityId: string, store: Store, card?: Card, service?: number },
+    successCallback: (paymentId: number) => void, failCallback: () => void): Modal {
+    const page = this.getPaymentPage(data.store);
+    const modal = this.modalCtrl.create(page, {
+      amount: data.amount,
+      type: data.type,
+      store: data.store,
+      service: data.service,
+      card: data.card,
+      entityId: data.entityId
+    });
+    modal.onDidDismiss(data => {
+      if (data !== undefined && data.Payment === true)
+        successCallback(data.PaymentId);
+      else
+        failCallback();
+    });
+    return modal;
+  }
+
+  private getAddCardPage(store?: Store): any {
     if (store && store.paymentProvider)
 
       return store.paymentProvider === PAYMENT_PROVIDER.GEOPAY ? GeoPayAddCardPage
@@ -275,40 +296,21 @@ export class PaymentProvider {
     return this.DEFAULT_ADDCARD_PAGE;
   }
 
-  setEntityToPayment(firebaseId, paymentId) {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/SetFirebaseId';
-      const body = { FirebaseId: firebaseId, PaymentId: paymentId };
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      return this.http.put(url, body, options).toPromise();
-    });
+  public getAddCardModal(store?: Store): Modal {
+    const page = this.getAddCardPage(store);
+    return this.modalCtrl.create(page, { store: store });
   }
 
-  deleteCard(cardId: any, store?: Store): Promise<Card[]> {
-
-    if (!store && this.gateway)
-      return this.gateway.deleteCard(cardId);
-
-    if (!this.gateway || !store)
-      return Promise.reject('No hay provedor de pago o store');
-
+  deleteCard(card: Card, store?: Store): Promise<Card[]> {
     if (store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
-      this.gateway = this.geopay;
-
-    return this.gateway.deleteCard(cardId);
+      return this.geopay.deleteCard(card, store);
+    return this.mercadopago.deleteCard(card);
   }
 
   getCards(store?: any): Promise<Card[]> {
-    if (!store && this.gateway)
-      return this.gateway.getCards(store);
-
-    if (!this.gateway || !store)
-      return Promise.reject('No hay provedor de pago o store');
-
     if (store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
-      this.gateway = this.geopay;
-
-    return this.gateway.getCards(store);
+      return this.geopay.getCards(store);
+    return this.mercadopago.getCards();
   }
 
 }

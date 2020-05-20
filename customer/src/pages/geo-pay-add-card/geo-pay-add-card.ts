@@ -1,7 +1,6 @@
 import { API_URL } from './../../providers/constants';
 import { SwalProvider } from './../../providers/swal/swal';
 import { GeoPayProvider } from './../../providers/geo-pay/geo-pay';
-import { StoreProvider } from './../../providers/store/store';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController } from 'ionic-angular';
@@ -40,8 +39,8 @@ export class GeoPayAddCardPage extends AddCardPage {
       const browser = this.iab.create(url, '_self', options);
 
     }).catch(e => {
-      this.dispose();
       this.swalProvider.showNotification('Ocurrió un error, por favor intentelo nuevamente.', 'OK', 'error');
+      this.dispose();
     });
   }
 

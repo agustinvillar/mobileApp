@@ -15,6 +15,7 @@ export class Card {
     CardBin?: string;
     RequiresCVV?: boolean;
     SessionToken : string;
+    TipAccepted : boolean;
 }
 export class CardHolder {
     Name?: string;

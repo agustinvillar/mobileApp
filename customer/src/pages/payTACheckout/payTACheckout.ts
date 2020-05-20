@@ -1,3 +1,4 @@
+import { PaymentType, PaymentOrderType } from './../../providers/enums';
 import { Card } from './../../models/card';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
@@ -33,6 +34,7 @@ import { StoreProvider } from '../../providers/store/store';
   templateUrl: 'payTACheckout.html'
 })
 export class PayTACheckoutPage {
+  get paymentProviderEnum() { return PAYMENT_PROVIDER; }
   @ViewChild('selectPayMethod') select: Select;
   isEditing = false;
   address: any;
@@ -63,7 +65,8 @@ export class PayTACheckoutPage {
   errorText: string;
   hourValues: string[];
   CONSTANT_MIDNIGHT: number = 23;
-  selectedCard: Card;
+  selectedCard : Card;
+  entityId : string;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
@@ -80,13 +83,12 @@ export class PayTACheckoutPage {
     this.user = userProvider.getCurrentUser();
     this.calculateTotalToPay();
     this.isBooking = this.navParams.get('isBooking');
-    this.bookingRef = this.navParams.get('bookingRef');
-    this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
+    this.bookingRef = this.navParams.get('bookingRef');   
     if (!this.takeAwayOpening.extras) {
       this.takeAwayOpening.extras = [];
     }
     this.payMethod = Enums.PaymentType.TARJETA;
-
+    this.entityId = this.isBooking ? this.bookingRef : this.takeAwayProvider.generateId();
     this.paymentProvider.getCards(this.store).then(cards => {
       this.cards = cards;
       if (this.cards && this.cards.length == 0)
@@ -160,23 +162,19 @@ export class PayTACheckoutPage {
   }
 
   payWithCard() {
-    const paymentPage = this.paymentProvider.getPaymentPage(this.store);
-    const modal = this.modalCtrl.create(paymentPage,
-      {
-        amount: this.takeAwayOpening.totalToPay,
-        type: this.isBooking ? 3 : 0, // Booking 3 / Takeaway 0
-        store: this.store,
-        card: this.selectedCard
-      });
-    modal.present();
-    modal.onDidDismiss(data => {
-      if (data !== undefined && data.Payment === true) {
-        this.completeTakeAway(data.PaymentId);
-      } else {
-        this.loadingProvider.dismiss();
-        this.swalProvider.showInfo('Ups! No se ha podido realizar el pago', 'error');
-      }
+    const modal = this.paymentProvider.getPaymentModal({
+      amount: this.takeAwayOpening.totalToPay,
+      type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
+      store: this.store,
+      card: this.selectedCard,
+      entityId: this.entityId
+    }, paymentId => {
+      this.completeTakeAway(paymentId);
+    }, () => {
+      this.loadingProvider.dismiss();
+      this.swalProvider.showInfo('Ups! No se ha podido realizar el pago', 'error');
     });
+    modal.present();
   }
 
   ionViewDidLoad() {
@@ -206,6 +204,7 @@ export class PayTACheckoutPage {
     this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
     this.generalProvider.getServerTime().then(time => {
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
+      this.takeAwayOpening.id = this.entityId;
       this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening, time)
         .then((resp) => {
           let orderType = Enums.orderType.Reserva;
@@ -235,33 +234,9 @@ export class PayTACheckoutPage {
             });
           });
         })
-        .then((res) => {
-          this.cartProvider.emptyCart();
-        })
-        .then((res) => {
-          (this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId));
-        })
-        .then(res => {
-          if (paymentId) {
-            const firebaseId = this.isBooking ? this.bookingRef : this.takeAwayOpening.id
-            this.paymentProvider.setEntityToPayment(firebaseId, paymentId).then(response => {
-              this.paymentProvider.updateFirebaseIdTakeAwayPayment(firebaseId, paymentId);
-            }).catch(e => {
-              const error: ErrorLog = {
-                error: JSON.stringify(e),
-                userId: this.user.email,
-                page: "PayTACheckout",
-                function: "completeTakeAway L184",
-                module: "mobileApp"
-              }
-              this.loadingProvider.dismiss();
-              this.logProvider.addError(error)
-              this.logProvider.logErrors(error);
-              this.logProvider.sendErrorViaEmail(error);
-            });
-          }
-        })
-        .then((res) => {
+        .then(() => { this.cartProvider.emptyCart(); })
+        .then(() => { (this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId)); })
+        .then(() => {
           this.markCodeAsUsed();
           // this.presentPaymentConfirmation();
           this.user.didTakeAway = true;
@@ -296,6 +271,10 @@ export class PayTACheckoutPage {
     if (this.payMethod == undefined || this.payMethod.length == 0) {
       this.loadingProvider.dismiss();
       return this.swalProvider.showInfo('Seleccione método de pago por favor', 'error');
+    }
+    if (this.payMethod == PaymentType.TARJETA && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
+      this.loadingProvider.dismiss();
+      return this.swalProvider.showInfo('Seleccione una tarjeta por favor', 'error');
     }
     this.checkTime().then(res => {
       let checkTime = res;
@@ -367,8 +346,7 @@ export class PayTACheckoutPage {
   }
 
   addCard() {
-    const addCardPage = this.paymentProvider.getAddCardPage(this.store);
-    const modal = this.modalCtrl.create(addCardPage, { store: this.store });
+    const modal = this.paymentProvider.getAddCardModal(this.store);
     modal.present();
     modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
   }
@@ -413,8 +391,8 @@ export class PayTACheckoutPage {
     return options.map(option => option.name).join(", ");
   }
 
-  deleteCard(cardId, firtsDigits, lastDigits) {
-    const cardNumber = firtsDigits + '********' + lastDigits;
+  deleteCard() {
+    const cardNumber = this.selectedCard.FirstSixDigits + '********' + this.selectedCard.LastFourDigits;
 
     this.swalProvider.showConfirm(
       'eliminar tarjeta',
@@ -430,7 +408,7 @@ export class PayTACheckoutPage {
     btn.addEventListener("click", () => {
       Swal.close();
       this.loadingProvider.present('Borrando...');
-      this.paymentProvider.deleteCard(cardId, this.store).then(cards => {
+      this.paymentProvider.deleteCard(this.selectedCard, this.store).then(cards => {
         this.cards = cards;
         this.loadingProvider.dismiss();
       }).catch(e => {
@@ -456,5 +434,4 @@ export class PayTACheckoutPage {
       Swal.close();
     });
   }
-
 }
