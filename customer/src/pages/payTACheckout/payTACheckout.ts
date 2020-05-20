@@ -26,6 +26,8 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SwalProvider } from '../../providers/swal/swal';
 import { Store, PAYMENT_PROVIDER } from '../../models/store';
 import Swal from 'sweetalert2';
+import { Subscription } from 'rxjs';
+import { StoreProvider } from '../../providers/store/store';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -55,6 +57,8 @@ export class PayTACheckoutPage {
   bookingRef: any;
   guestComment: any;
   cards: Card[];
+  showCards: boolean;
+  subscription: Subscription;
   orderHour: string;
   openTime: any;
   closesTime: any;
@@ -69,7 +73,8 @@ export class PayTACheckoutPage {
     public modalCtrl: ModalController, public orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
     public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
-    private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform) {
+    private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform, 
+    public storeProvider:StoreProvider) {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -99,6 +104,24 @@ export class PayTACheckoutPage {
     } else {
       this.orderHour = this.store.takeAwayMargin ? moment().add(this.store.takeAwayMargin, 'minutes').format('HH:mm') : moment().add(30, 'minutes').format('HH:mm');
       this.generateHourValues(this.orderHour);
+    }
+
+    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
+        return sto.id == this.store.id;
+      })
+      if (restoExist) {
+        this.store = restoExist;
+        this.checkIfItsEditing(restoExist);
+      }
+    });
+  }
+
+  checkIfItsEditing(store) {
+    if (store.isEditing || !store.inProduction || store.isBlocked) {
+      this.swalProvider.showIsEditingError();
+      this.cartProvider.emptyCart();
+      this.nav.push(HomePage);
     }
   }
 
@@ -164,6 +187,9 @@ export class PayTACheckoutPage {
       });
     }
   }
+  ionViewWillLeave() {
+    this.subscription.unsubscribe();
+  }
 
   blurEvent(ev) {
     if (ev) {
@@ -202,8 +228,8 @@ export class PayTACheckoutPage {
           this.generalProvider.getServerTime().then(time => {
             this.generalProvider.getServerIncremental().then(incremental => {
               this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
-                this.orderProvider.addOrderTa(items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, "", incremental, time, storeId, storeName, orderNum, this.takeAwayOpening.extras)
-                this.orderProvider.addOrderFamily(items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, storeId, storeName, this.takeAwayOpening.extras);
+                this.orderProvider.addOrderTa(items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, "", incremental, time, storeId, storeName, orderNum)
+                this.orderProvider.addOrderFamily(items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, storeId, storeName);
               });
             });
           });
@@ -334,6 +360,7 @@ export class PayTACheckoutPage {
         this.errorText = "";
         let res = this.commonCodeProvider.checkTaTime(time, this.store, this.orderHour)
         if (!res.result) {
+          this.loadingProvider.dismiss();
           this.errorText = res.message;
         }
         resolve(res.result);

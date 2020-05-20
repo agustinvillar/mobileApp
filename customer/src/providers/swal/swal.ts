@@ -156,6 +156,9 @@ export class SwalProvider {
       }
     );
   }
+  showIsEditingError(){
+    return this.showInfo('El restaurante no esta disponible.', 'error');
+  }
 
   getInfoHtml(content: string, type: string, confirmButton: boolean) {
     let img = this.getTypeImg(type);

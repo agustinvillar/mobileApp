@@ -17,11 +17,13 @@ export class Order {
   store: CartStore;
   items: Array<CartItem>;
   isReviewed?: boolean;
-  tableOpeningId?: string;
+  tableOpeningFamilyId?: string;
+  tableOpeningId?:string;
   takeAwayHour?: string;
   orderType: string;
   bookingId?: any;
   orderDate?:string;
-  extras?: Array<Extra>;
-  cancelSource?:Enums.cancelSource
+  cancelSource?:Enums.cancelSource;
+  paymentId?:string;
+  
 }

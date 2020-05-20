@@ -71,6 +71,7 @@ export class Store {
   takeAwayMargin?: number;
   twitter?:string;
   webPageLink?:string;
+  confirmationCashOpenings?:Array<any>;
   merchantId? : string;
   paymentProvider? : PAYMENT_PROVIDER;
 

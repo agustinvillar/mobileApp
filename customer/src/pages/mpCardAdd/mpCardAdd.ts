@@ -202,11 +202,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   getCardCCV() {
     return this.creditCardForm.controls.cardCCV.value;
   }
-
-  feedback(store) {
-    this.nav.setRoot(ReviewStorePage, { store: store });
-  }
-
+  
   backToStart() {
     this.nav.setRoot(HomePage);
   }

@@ -62,7 +62,7 @@ export class BookingCreationPage {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
       })
-      if (restoExist && !restoExist.isEditing) {
+      if (restoExist) {
         this.store = restoExist;
         this.storeChecks();
       }
@@ -106,7 +106,7 @@ export class BookingCreationPage {
 
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
-      this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');
+      this.swalProvider.showIsEditingError();
       this.nav.push(HomePage);
     }
   }
@@ -267,6 +267,7 @@ export class BookingCreationPage {
 
   getHoursFromDataBase() {
     this.bookingHours = [];
+    this.loadingProvider.present('cargando horarios');
     if (this.selectedDate) {
       this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
         let intervalsArray: any = intervals;
@@ -297,6 +298,7 @@ export class BookingCreationPage {
             }
           }
         }
+        this.loadingProvider.dismiss();
         if (this.bookingHours.length == 0) {
           return this.swalProvider.showInfo(
             'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.',

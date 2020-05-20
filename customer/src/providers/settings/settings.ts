@@ -75,6 +75,28 @@ export class SettingsProvider {
   getShareNums() {
     return this.afs.collection('settings').doc<ShareTableNumber>('shareTableNumber').valueChanges();
   }
+
+  removeShareNum(code) {
+    const documentReference = this.afs.doc<settings>('settings/' + 'shareTableNumber');
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let shareTable = doc.data();
+          if (!shareTable.numbers || !shareTable.numbers.length) {
+            shareTable.numbers = [];
+          } else {
+            shareTable.numbers = shareTable.numbers.filter(num => {
+              return num != code;
+            });
+          }
+          t.update(documentReference.ref, {
+            numbers: shareTable.numbers,
+          });
+        });
+    });
+  }
+
   addShareNums(num) {
     const documentReference = this.afs.doc<settings>('settings/' + 'shareTableNumber');
     // running the transaction
