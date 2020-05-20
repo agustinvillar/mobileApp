@@ -8,7 +8,6 @@ import { NavController, ViewController, ModalController, AlertController, Platfo
 import swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
-import { Action } from '../../providers/enums';
 
 @Component({
   selector: 'page-cards',

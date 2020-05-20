@@ -15,7 +15,6 @@ import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../../providers/swal/swal';
 import moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { Action } from '../../providers/enums';
 import { AddCardPage } from '../abstracts/addCard';
 import { Card } from '../../models/card';
 declare var Mercadopago: any;
@@ -184,7 +183,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     return this.creditCardForm.controls.cardOwner.value;
   }
   getCardNumber() {
-    return (this.creditCardForm.controls.cardNumber.value);
+    return this.normalizeCardNumber(this.creditCardForm.controls.cardNumber.value);
   }
   normalizeCardNumber(number: string): string{
     let numb: string = "";
@@ -301,7 +300,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
 
   mapValues() {
     const controls = this.creditCardForm.controls;
-    this.cardNumber = parseInt(this.normalizeCardNumber(controls.cardNumber.value));
+    this.cardNumber = parseInt(this.getCardNumber());
     this.cardOwner = controls.cardOwner.value;
     this.cardCCV = controls.cardCCV.value;
     this.cardExpires = this.changeExpireDateformat(controls.cardExpires.value);
