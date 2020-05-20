@@ -193,10 +193,10 @@
             <ion-col class="unset-grow nowrap">Mesa #{{ tableOpening.tableNumber}}</ion-col>
           </ion-row>
           <ion-row class="text-small">            
-            <ion-col *ngIf="tableFamily.bookingId && tableFamily.bookingId.length > 0">
+            <ion-col *ngIf="tableFamily && tableFamily.bookingId && tableFamily.bookingId.length > 0">
               Con reserva
             </ion-col>
-            <ion-col *ngIf="tableFamily.bookingId && tableFamily.bookingId.length == 0">
+            <ion-col *ngIf="tableFamily && tableFamily.bookingId && tableFamily.bookingId.length == 0">
               Sin reserva
             </ion-col>
           </ion-row>
