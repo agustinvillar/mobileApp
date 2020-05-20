@@ -1,51 +1,36 @@
-import { User } from './../../models/user';
-import { PaymentReference, PaymentStatus } from './../../models/paymentReference';
+import { PaymentStatus } from './../../models/paymentReference';
 import { LoadingProvider } from './../../providers/loading/loading';
-import { PaymentProvider } from './../../providers/payment/payment';
-import { UserProvider } from './../../providers/user/user';
 import { Component } from '@angular/core';
 import { NavParams, ViewController } from 'ionic-angular';
 import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser';
-import { Store } from '../../models/store';
-import { AngularFirestore } from 'angularfire2/firestore';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
 import { API_URL } from '../../providers/constants';
 import { ErrorLog } from '../../models/ErrorLog';
+import { MercadoPagoProvider } from '../../providers/mercado-pago/mercado-pago';
+import { PayPage } from '../abstracts/payment';
 
 @Component({
-  selector: 'page-pay',
-  templateUrl: 'pay.html',
+  selector: 'page-pay-mercado-pago',
+  templateUrl: 'pay-mercado-pago.html',
 })
-export class PayPage {
+export class PayMercadoPagoPage extends PayPage {
 
   cards: any;
   customerId: string;
   cardsId: string;
   html: any;
-  amount: number;
-  store: Store;
-  type: number;
-  user: User;
-  service: number;
 
-  constructor(public navParams: NavParams, private iab: InAppBrowser,
-    private userProvider: UserProvider, private paymentProvider: PaymentProvider,
-    private loadingProvider: LoadingProvider, private viewCtrl: ViewController, private afs: AngularFirestore,
-    public generalProvider: GeneralProvider, public logProvider: LogProvider) {
+  constructor(protected loadingProvider: LoadingProvider, protected viewCtrl: ViewController,
+    protected navParams: NavParams, private iab: InAppBrowser, private generalProvider: GeneralProvider,
+    private mercadoPagoProvider: MercadoPagoProvider, private logProvider: LogProvider) {
+    super(loadingProvider, viewCtrl, navParams);
     this.loadingProvider.present('Cargando...');
-    this.init();
+    this.checkout();
   }
 
-  init() {
-    this.amount = this.navParams.get('amount');
-    this.type = this.navParams.get('type');
-    this.store = this.navParams.get('store');
-    this.service = this.navParams.get('service');
-    this.service = this.service ? this.service : 0;
-    this.user = this.userProvider.currentUser;
-
-    this.paymentProvider.getCards().then(cards => {
+  checkout() {
+    this.mercadoPagoProvider.getCards().then(cards => {
       this.cards = cards;
       this.cardsId = '';
       for (const card of this.cards) {
@@ -54,7 +39,7 @@ export class PayPage {
       this.cardsId = this.cardsId.substr(0, this.cardsId.length - 1);
       this.customerId = cards[0].CustomerId;
 
-      this.paymentProvider.createPaymentReference().then(reference => {
+      this.mercadoPagoProvider.createPaymentReference().then(reference => {
         this.generalProvider.getJsonWebToken().then(token => {
 
           const html = API_URL + `Payment/New?cards=${this.cardsId}&jwt=${token}&amount=${this.amount}&customerId=${this.customerId}&reference=${reference}&storeId=${this.store.id}&tipo=${this.type}&service=${this.service}`;
@@ -67,14 +52,13 @@ export class PayPage {
             this.rejected();
           });
 
-          const subs2 = browser.on('loadstop').subscribe(() => {
+          browser.on('loadstop').subscribe(() => {
             setTimeout(() => {
-                browser.show();
+              browser.show();
             }, 100);
-            subs2.unsubscribe();
           });
 
-          this.afs.collection("paymentsReference").doc<PaymentReference>(reference).valueChanges().subscribe(pay => {
+          this.mercadoPagoProvider.listenPaymentReference(reference).subscribe(pay => {
             if (pay.status != PaymentStatus.IN_PROCESS && pay.status == PaymentStatus.APPROVED) {
               subs.unsubscribe();
               browser.close();
@@ -91,7 +75,6 @@ export class PayPage {
       }).catch(e => {
         const error: ErrorLog = {
           error: JSON.stringify(e),
-          userId: this.user.email,
           page: "PayPage",
           function: "init L90",
           module: "mobileApp"
@@ -104,7 +87,6 @@ export class PayPage {
     }).catch(e => {
       const error: ErrorLog = {
         error: JSON.stringify(e),
-        userId: this.user.email,
         page: "PayPage",
         function: "init L112",
         module: "mobileApp"
@@ -115,19 +97,4 @@ export class PayPage {
       this.rejected();
     });
   }
-
-  approved(paymentId) {
-    this.loadingProvider.dismiss();
-    this.viewCtrl.dismiss({ Payment: true, PaymentId: paymentId });
-  }
-
-  rejected() {
-    this.loadingProvider.dismiss();
-    this.viewCtrl.dismiss({ Payment: false });
-  }
-
-  dismiss() {
-    this.viewCtrl.dismiss();
-  }
-
 }

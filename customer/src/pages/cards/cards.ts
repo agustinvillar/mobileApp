@@ -1,10 +1,10 @@
+import { MercadoPagoAddCardPage } from './../mpCardAdd/mpCardAdd';
+import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
 import { ErrorLog } from './../../models/ErrorLog';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { UserProvider } from './../../providers/user/user';
-import { TokenizeCardPage} from '../tokenizeCard/tokenizeCard';
 import { Component } from '@angular/core';
 import { NavController, ViewController, ModalController, AlertController, Platform } from 'ionic-angular';
-import { PaymentProvider } from "../../providers/payment/payment";
 import swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
@@ -22,7 +22,7 @@ export class CardsPage {
   cardsId: string;
   html: any;
 
-  constructor(public nav: NavController, public viewCtrl: ViewController, public paymentProvider: PaymentProvider,
+  constructor(public nav: NavController, public viewCtrl: ViewController, public mercadoPagoProvider: MercadoPagoProvider,
     private modalCtrl: ModalController, private userProvider: UserProvider, private loadingProvider: LoadingProvider,
     private alertCtrl: AlertController, public generalProvider: GeneralProvider,
     public logProvider: LogProvider, public platform: Platform) {
@@ -31,12 +31,12 @@ export class CardsPage {
 
   init() {
     this.loadingProvider.present("Cargando...");
-    this.platform.registerBackButtonAction(() =>{
+    this.platform.registerBackButtonAction(() => {
       this.nav.pop();
     })
     this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
-      this.paymentProvider.getCards().then(cards => {
+      this.mercadoPagoProvider.getCards().then(cards => {
         this.cards = cards;
         this.cardsId = '';
         for (const card of this.cards) {
@@ -47,7 +47,7 @@ export class CardsPage {
 
         this.loadingProvider.dismiss();
       }).catch(e => {
-        const error : ErrorLog = {
+        const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: user.email,
           page: "CardsPage",
@@ -62,13 +62,6 @@ export class CardsPage {
     });
   }
 
-  onSubmit() {
-    // e.preventDefault();
-    // e.stopPropagation();
-    // return false;
-    console.log('entra al onsubmit');
-  }
-
   // dismiss modal
   dismiss() {
     this.viewCtrl.dismiss();
@@ -80,7 +73,7 @@ export class CardsPage {
       buttons: [{
         text: 'SI', handler: () => {
           this.loadingProvider.present('Borrando...');
-          this.paymentProvider.deleteCard(cardId).then(cards => {
+          this.mercadoPagoProvider.deleteCard(cardId).then(cards => {
             this.cards = cards;
             this.loadingProvider.dismiss();
           }).catch(e => {
@@ -103,7 +96,7 @@ export class CardsPage {
     alert.present();
   }
   addCard() {
-    const modal = this.modalCtrl.create(TokenizeCardPage, { type: Action.ADD_CARD });
+    const modal = this.modalCtrl.create(MercadoPagoAddCardPage);
     modal.present();
     modal.onDidDismiss(() => {
       this.init();

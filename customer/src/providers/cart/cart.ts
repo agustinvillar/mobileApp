@@ -129,7 +129,7 @@ export class CartProvider {
         cartItem = this.cart.stores[i].items[j];
 
         if (cartItem.id == item.id) {
-          if (this.isSame(cartItem.options, item.options)) {
+          if (this.isSame(cartItem, item)) {
             let qty = cartItem.quantity - quantity;
             if (qty > 0) {
               cartItem.quantity -= quantity;

@@ -1,3 +1,9 @@
+import { IPaymentProvider } from './../interfaces/IPayentProvider';
+import { MercadoPagoProvider } from './../mercado-pago/mercado-pago';
+import { GeoPayProvider } from './../geo-pay/geo-pay';
+import { Card } from './../../models/card';
+import { PayMercadoPagoPage } from './../../pages/pay-mercado-pago/pay-mercado-pago';
+import { GeoPayAddCardPage } from './../../pages/geo-pay-add-card/geo-pay-add-card';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Payment } from "../../models/payment";
@@ -8,19 +14,29 @@ import moment from 'moment';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { LogProvider } from '../log/log';
 import { GeneralProvider } from '../API/general/general';
-import { PaymentReference, PaymentStatus } from '../../models/paymentReference';
 import { API_URL } from '../constants';
 import { ErrorLog } from '../../models/ErrorLog';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import firebase from 'firebase';
+import { Store, PAYMENT_PROVIDER } from '../../models/store';
+import { PayGeoPayPage } from '../../pages/pay-geo-pay/pay-geo-pay';
+import { MercadoPagoAddCardPage } from '../../pages/mpCardAdd/mpCardAdd';
 
 @Injectable()
 export class PaymentProvider {
+
+  private readonly DEFAULT_PAYMENT_PAGE = PayMercadoPagoPage;
+  private readonly DEFAULT_ADDCARD_PAGE = MercadoPagoAddCardPage;
+
   private userId: string;
   private paymentCollection: AngularFirestoreCollection<Payment>;
   private currentUser: User;
-  user: User;
+  private user: User;
+  private gateway: IPaymentProvider;
 
-  constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider, 
-    private generalProvider: GeneralProvider) {
+  constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider,
+    public generalProvider: GeneralProvider, public geopay: GeoPayProvider, private mercadopago: MercadoPagoProvider) {
+    this.gateway = this.mercadopago;
   }
 
   init(userId) {
@@ -51,7 +67,7 @@ export class PaymentProvider {
       let topening = JSON.parse(JSON.stringify(tableOpening));
 
       this.getPaymentInfo(paymentId).then(pay => {
-        let payment : Payment = {
+        let payment: Payment = {
           userId: this.userId,
           user: user,
           tableOpening: topening,
@@ -109,15 +125,15 @@ export class PaymentProvider {
         }).catch((err) => { throw err; });
       }).catch(e => {
         const error: ErrorLog = {
-            error: JSON.stringify(e),
-            userId: this.user.email,
-            page: "PaymentProvider",
-            function: "addBookingDebt L97",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(error)
-          this.logProvider.logErrors(error);
-          this.logProvider.sendErrorViaEmail(error);
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "PaymentProvider",
+          function: "addBookingDebt L97",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
     });
   }
@@ -147,15 +163,15 @@ export class PaymentProvider {
         }).catch(error => { throw error; })
       }).catch((e) => {
         const error: ErrorLog = {
-            error: JSON.stringify(e),
-            userId: this.user.email,
-            page: "PaymentProvider",
-            function: "addTA L137",
-            module: "mobileApp"
-          }
-          this.logProvider.addError(error)
-          this.logProvider.logErrors(error);
-          this.logProvider.sendErrorViaEmail(error);
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "PaymentProvider",
+          function: "addTA L137",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
     });
   }
@@ -170,63 +186,29 @@ export class PaymentProvider {
     });
   }
 
-  saveCard(cardToken) {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/SaveCard';
-      const body = { CardToken: cardToken };
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      return this.http.post(url, body, options).toPromise();
-    })
-  }
-
-  getCards() {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/GetCards';
-      const options = { headers: new HttpHeaders().append('Authorization', token) };
-      return this.http.get<any>(url, options).toPromise();
+  updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId) {
+    return firebase.firestore().runTransaction(t => {
+      const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tfId)
+      return t.get(tFReference.ref)
+        .then(doc => {
+          let tableFamily = doc.data();
+          for (let to of tableFamily.tableOpenings) {
+            if (to.id == toId) {
+              to.paymentId = paymentId;
+            }
+          }
+          return t.update(tFReference.ref, {
+            tableOpenings: tableFamily.tableOpenings
+          });
+        });
     });
   }
 
-  deleteCard(cardId) {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/DeleteCard';
-      const options = {
-        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
-        params: { cardId: cardId }
-      };
-      return this.http.delete<any>(url, options).toPromise();
-    });
-  }
-
-  updateFirebaseIdPayment(firebaseId, paymentId) {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/SetFirebaseId';
-      const body = { FirebaseId: firebaseId, PaymentId: paymentId };
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      return this.http.put(url, body, options).toPromise();
-    });
-  }
-
-  createPaymentReference() {
-    return new Promise<string>((resolve, reject) => {
-      const paymentReference: PaymentReference = { status: PaymentStatus.IN_PROCESS, paymentId: 0 };
-      this.afs.collection('paymentsReference').add(paymentReference).then((docRef) => {
-        return resolve(docRef.id);
-      }).catch(e => {
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "PaymentProvider",
-          function: "createPaymentReference L232",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-        return reject(e);
-      });
-    });
-  }
+  updateFirebaseIdTakeAwayPayment(paymentId, taId) {
+    return this.afs.doc<TakeAwayOpening>('takeAwayOpenings/' + taId).update({
+       paymentId:paymentId,
+     })
+   }
 
   payWithCash(email, amount, storeId, tipo, propina) {
     return this.generalProvider.getJsonWebToken().then(token => {
@@ -244,24 +226,6 @@ export class PaymentProvider {
     });
   }
 
-  payDebtWithCash(debt) {
-    // FRANKIE
-    // const url = API_URL + 'api/Payments/Cash';
-    // const body = {
-    //   Email: email,
-    //   Amount: amount,
-    //   StoreId: storeId,
-    //   Tipo: tipo,
-    //   IsCreditCard: false
-    // };
-    // const options = {
-    //   headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-    // };
-    return new Promise<number>((resolve, reject) => {
-      reject();
-    });
-  }
-
   getPaymentInfo(paymentId: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/GetPaymentFromMercadoPago';
@@ -273,12 +237,78 @@ export class PaymentProvider {
     });
   }
 
-  refundByOrder(orderId) {
+  refundByOrder(orderId) {	
+    return this.generalProvider.getJsonWebToken().then(token => {	
+      const url = API_URL + '/api/Payments/RefundCustomer';	
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };	
+      const body = { Id: orderId };	
+      return this.http.post<any>(url, body, options).toPromise();	
+    });	
+  }
+  
+  refundBooking(bookingRef: string){
     return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + '/api/Payments/RefundCustomer';
+      const url = API_URL + '/api/Payments/RefundBooking';
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      const body = { Id: orderId };
+      const body = { Id: bookingRef };
       return this.http.post<any>(url, body, options).toPromise();
     });
   }
+
+  getPaymentPage(store?: Store): any {
+    if (store && store.paymentProvider)
+
+      return store.paymentProvider === PAYMENT_PROVIDER.GEOPAY ? PayGeoPayPage
+        : store.paymentProvider === PAYMENT_PROVIDER.MERCADO_PAGO ? PayMercadoPagoPage
+          : this.DEFAULT_PAYMENT_PAGE;
+
+    return this.DEFAULT_PAYMENT_PAGE;
+  }
+
+  getAddCardPage(store?: Store): any {
+    if (store && store.paymentProvider)
+
+      return store.paymentProvider === PAYMENT_PROVIDER.GEOPAY ? GeoPayAddCardPage
+        : store.paymentProvider === PAYMENT_PROVIDER.MERCADO_PAGO ? MercadoPagoAddCardPage
+          : this.DEFAULT_ADDCARD_PAGE;
+
+    return this.DEFAULT_ADDCARD_PAGE;
+  }
+
+  setEntityToPayment(firebaseId, paymentId) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/SetFirebaseId';
+      const body = { FirebaseId: firebaseId, PaymentId: paymentId };
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      return this.http.put(url, body, options).toPromise();
+    });
+  }
+
+  deleteCard(cardId: any, store?: Store): Promise<Card[]> {
+
+    if (!store && this.gateway)
+      return this.gateway.deleteCard(cardId);
+
+    if (!this.gateway || !store)
+      return Promise.reject('No hay provedor de pago o store');
+
+    if (store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
+      this.gateway = this.geopay;
+
+    return this.gateway.deleteCard(cardId);
+  }
+
+  getCards(store?: any): Promise<Card[]> {
+    if (!store && this.gateway)
+      return this.gateway.getCards(store);
+
+    if (!this.gateway || !store)
+      return Promise.reject('No hay provedor de pago o store');
+
+    if (store && store.paymentProvider == PAYMENT_PROVIDER.GEOPAY)
+      this.gateway = this.geopay;
+
+    return this.gateway.getCards(store);
+  }
+
 }

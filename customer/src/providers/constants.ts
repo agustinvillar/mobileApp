@@ -9,8 +9,11 @@ export let DENIED = 'DENIED';
 export const RUT_LENGTH = 12;
 export const ZERO_HOURS = '00:00';
 export const TWENTY_THREE_FORTY_FIVE = '23:45';
+export const TAKEAWAY_CANCEL_GRACE= 15;
+export const TAKEAWAY_CANCEL_LIMIT = 30;
+export const BOOKING_ORDER_CANCEL_LIMIT = 90;
 export const TWENTY_FOUR = '24:00';
-export let INTERVAL_MINUTES = 15;
+export const INTERVAL_MINUTES = 15;
 export const SIXTY_MINUTES = 60;
 export const KOMMUNICATE_APP_ID = '27273abc08727d1ac5850d038f4d6599e';
 export const NOT_SHOW_STORE_BEYOND = 4; // 4 km
@@ -23,7 +26,7 @@ export const HTTP_RESPONSE_400 = 400;
 // export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
 
 //TOGGLE TO TESTING
-export const API_URL = 'https://testing.francisgerman.club/';
+export const API_URL = 'https://testing.francisgerman.club/';	
 export const MERCADOPAGO_PUBLICKEY = 'TEST-70478729-a1d9-4f6f-9611-428397399b6d';
 
 export let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;

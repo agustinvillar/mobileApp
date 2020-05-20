@@ -1,4 +1,3 @@
-
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./storeFeedback";
 import { Table } from "./table";
@@ -6,6 +5,10 @@ import { Extra } from "./extra";
 import { CustomDate } from "./customDate";
 import { DaySchedule } from "./daySchedule";
 import { Promotions } from "./promotions";
+
+export enum PAYMENT_PROVIDER {
+  NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
+}
 
 export class Store {
   acceptedCards?:Array<string>;
@@ -68,6 +71,10 @@ export class Store {
   takeAwayMargin?: number;
   twitter?:string;
   webPageLink?:string;
+  confirmationCashOpenings?:Array<any>;
+  merchantId? : string;
+  paymentProvider? : PAYMENT_PROVIDER;
+
   constructor() {
   }
 }
