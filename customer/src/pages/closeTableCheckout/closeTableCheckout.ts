@@ -150,13 +150,15 @@ export class CloseTableCheckoutPage {
   }
 
   validateNum() {
-    let regexResult = new RegExp(/[0-9]/).test(this.propinaCustom)
-    if (!regexResult) {
-      this.propinaCustom = 0;
-      this.swalProvider.showInfo('La propina no es válida', 'error');
-      return false;
-    }else{
-      this.propinaCustom = Math.abs(this.propinaCustom);
+    if(this.propinaCustom){
+      let regexResult = new RegExp(/[0-9]/).test(this.propinaCustom)
+      if (!regexResult) {
+        this.propinaCustom = 0;
+        this.swalProvider.showInfo('La propina no es válida', 'error');
+        return false;
+      }else{
+        this.propinaCustom = Math.abs(this.propinaCustom);
+      }
     }
     return true;
   }
