@@ -113,6 +113,9 @@ export class BookingCreationPage {
   }
   ionViewWillLeave() {
     if (this.subscription) { this.subscription.unsubscribe(); }
+    if (this.hoursModal) {
+      this.hoursModal.dismiss();
+    }
   }
 
   showHours() {
