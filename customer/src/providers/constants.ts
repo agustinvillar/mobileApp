@@ -18,6 +18,7 @@ export const HTTP_RESPONSE_200 = 200;
 export const HTTP_RESPONSE_500 = 500;
 export const HTTP_RESPONSE_503 = 503;
 export const HTTP_RESPONSE_400 = 400;
+export const CATEGORY_ROUTE = "../assets/img/categories/";
 //TOGGLE TESTING PRODUCTION
 // export const API_URL = 'https://francisgerman.club/';
 // export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
