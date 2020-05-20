@@ -66,18 +66,18 @@ export class CloseTableCheckoutPage {
   storeSubscription: Subscription;
   tableSubscription: Subscription;
   orderSubscription: Subscription;
-  showCards : boolean;
-  disableBackButton:boolean = false;
+  showCards: boolean;
+  disableBackButton: boolean = false;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
-    private paymentProvider: PaymentProvider, private loadingProvider : LoadingProvider
+    private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider
   ) {
     platform.registerBackButtonAction(() => {
-      if(!this.disableBackButton){
+      if (!this.disableBackButton) {
         nav.pop();
       }
     });
@@ -144,6 +144,18 @@ export class CloseTableCheckoutPage {
     });
   }
 
+  validateNum() {
+    let regexResult = new RegExp(/[0-9]/).test(this.propinaCustom)
+    if (!regexResult) {
+      this.propinaCustom = 0;
+      this.swalProvider.showInfo('La propina no es válida', 'error');
+      return false;
+    }else{
+      this.propinaCustom = Math.abs(this.propinaCustom);
+    }
+    return true;
+  }
+
   orderTaken(order: Order) {
     return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
   }
@@ -189,13 +201,13 @@ export class CloseTableCheckoutPage {
   }
 
   payWithCash() {
-   
+
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, 1, this.propinaCalcuada)
       .then(paymentId => {
         this.disableBackButton = true;
         this.paymentProvider.setEntityToPayment(this.tableOpening.id, paymentId).then(suc => {
           this.tableProvider.transactionConfirmationCash(paymentId, this.totalToPayWithPropina, this.propinaCalcuada).then(suc => {
-        
+
           });
         });
       }).catch(e => {
@@ -238,9 +250,9 @@ export class CloseTableCheckoutPage {
   closeTableAndGoHome(paymentId) {
     let closed = this.tableProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
     if (closed) {
-        this.paymentProvider.setEntityToPayment(this.tableOpening.id, paymentId).then(() => {
-          this.executeCloseTableTransaction(closed, paymentId);
-        });
+      this.paymentProvider.setEntityToPayment(this.tableOpening.id, paymentId).then(() => {
+        this.executeCloseTableTransaction(closed, paymentId);
+      });
     } else {
       this.executeCloseTableTransaction(closed, paymentId)
     }
@@ -382,6 +394,9 @@ export class CloseTableCheckoutPage {
         this.swalProvider.showInfo('RUT inválido', 'error');
         return false;
       }
+    }
+    if (!this.validateNum()) {
+      return false;
     }
 
     this.cartProvider.clearCart();
@@ -614,7 +629,7 @@ export class CloseTableCheckoutPage {
 
   addCard() {
     const addCardPage = this.paymentProvider.getAddCardPage(this.store);
-    const modal = this.modalCtrl.create(addCardPage, {store : this.store});
+    const modal = this.modalCtrl.create(addCardPage, { store: this.store });
     modal.present();
     modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
   }
