@@ -476,21 +476,22 @@ export class StoreProvider {
   }
 
   checkClosedDaysAndGeneratArray(store) {
-    let closedDaysArray = new Array<Number>();
-    this.getIntervalsOnce(store.id).then(res => {
-      let intervals:any = res;
-      if (intervals) {
-        for (let i = 0; i < intervals.day.length; i++) {
-          this.evaluateAndPush(intervals[this.commonCodeProvider.getTomorrow(i)].day, closedDaysArray, i);
+    return new Promise((resolve, reject) => {
+      let closedDaysArray = new Array<Number>();
+      this.getIntervalsOnce(store.id).then(res => {
+        let intervals: any = res;
+        if (intervals) {
+          for (let i = 0; i < intervals.length; i++) {
+            this.evaluateAndPush(intervals[this.commonCodeProvider.getTomorrow(i)].day, closedDaysArray, i);
+          }
         }
-      }
+        resolve(closedDaysArray);
+      });
     });
-   
-    return closedDaysArray;
   }
 
   evaluateAndPush(day, closedDaysArray, num) {
-    if (day.length>0) {
+    if (day.length == 0) {
       num++;
       if (num == 7) num = 0;
       closedDaysArray.push(num);
