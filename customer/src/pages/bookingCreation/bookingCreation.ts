@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Platform } from 'ionic-angular';
+import { NavController, NavParams, Platform, Modal } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
@@ -48,6 +48,7 @@ export class BookingCreationPage {
   MAX_CUSTOMERS: number = 10;
   availableCustomers: Object[] = [];
   subscription: Subscription;
+  hoursModal: Modal;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
@@ -112,6 +113,9 @@ export class BookingCreationPage {
   }
   ionViewWillLeave() {
     if (this.subscription) { this.subscription.unsubscribe(); }
+    if (this.hoursModal) {
+      this.hoursModal.dismiss();
+    }
   }
 
   showHours() {
@@ -125,16 +129,17 @@ export class BookingCreationPage {
       );
     }
 
-    const hoursModal = this.modalCtrl.create(
+    this.hoursModal = this.modalCtrl.create(
       HoursModalPage,
       {
+        enableBackdropDismiss: true,
         hours: this.bookingHours,
         selectedHour: this.selectedHour
       }
     );
-    hoursModal.present();
+    this.hoursModal.present();
 
-    hoursModal.onDidDismiss((selectedHour: string) => {
+    this.hoursModal.onDidDismiss((selectedHour: string) => {
       this.selectedHour = selectedHour;
     });
   }
@@ -195,16 +200,24 @@ export class BookingCreationPage {
         let nextMonth = currentMonth + 1;
         this._daysConfig = [];
         if (todayNum <= daysLength) {
-          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, time);
+          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, time).then(res => {
+            if (currentMonth == 12) {
+              nextMonth = 1;
+              currentYear++;
+            }
+            let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+            let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+            resolve(this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time));
+          });
+        } else {
+          if (currentMonth == 12) {
+            nextMonth = 1;
+            currentYear++;
+          }
+          let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+          let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+          resolve(this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time));
         }
-        if (currentMonth == 12) {
-          nextMonth = 1;
-          currentYear++;
-        }
-        let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
-        let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-        this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time);
-        resolve();
       });
     });
   }
@@ -217,52 +230,55 @@ export class BookingCreationPage {
         disable: true
       })
     }
-    let closedDay = this.storeProvider.checkClosedDaysAndGeneratArray(store);
-    for (var i = startDay; i <= monthLength; i++) {
-      let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
-      if (closedDay && closedDay.length > 0) {
-        for (let day of closedDay) {
-          if (moment(date).day() == day) {
-            flag = false;
+    return this.storeProvider.checkClosedDaysAndGeneratArray(store).then(res => {
+      let closedDay: any = res;
+      for (var i = startDay; i <= monthLength; i++) {
+        let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
+        if (closedDay && closedDay.length > 0) {
+          for (let day of closedDay) {
+            let dayofdate = moment(date).day();
+            if (moment(date).day() == day) {
+              flag = false;
+              this._daysConfig.push({
+                date: date.toDate(),
+                disable: true
+              })
+            }
+          }
+          if (flag) {
             this._daysConfig.push({
               date: date.toDate(),
-              disable: true
+              disable: false
             })
           }
-        }
-        if (flag) {
+          flag = true;
+        } else {
           this._daysConfig.push({
             date: date.toDate(),
             disable: false
           })
         }
-        flag = true;
-      } else {
-        this._daysConfig.push({
-          date: date.toDate(),
-          disable: false
-        })
-      }
-      if (store.customDates) {
-        for (let day of store.customDates) {
-          if (day.date == moment(date).format("YYYY-MM-DD")) {
-            if (!day.state) {
-              this._daysConfig = this._daysConfig.filter(d => {
-                return moment(d.date).format('YYYY-MM-DD') != day.date;
-              });
-              this._daysConfig.push({
-                date: date.toDate(),
-                disable: false
-              });
-            } else {
-              this._daysConfig = this._daysConfig.filter(d => {
-                return moment(d.date).format('YYYY-MM-DD') != day.date;
-              });
+        if (store.customDates) {
+          for (let day of store.customDates) {
+            if (day.date == moment(date).format("YYYY-MM-DD")) {
+              if (!day.state) {
+                this._daysConfig = this._daysConfig.filter(d => {
+                  return moment(d.date).format('YYYY-MM-DD') != day.date;
+                });
+                this._daysConfig.push({
+                  date: date.toDate(),
+                  disable: false
+                });
+              } else {
+                this._daysConfig = this._daysConfig.filter(d => {
+                  return moment(d.date).format('YYYY-MM-DD') != day.date;
+                });
+              }
             }
           }
         }
       }
-    }
+    })
   }
 
   getHoursFromDataBase() {

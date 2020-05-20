@@ -113,7 +113,7 @@
           <ion-col class="money-icon">$</ion-col>
           <ion-col class="input-container">
             <ion-input 
-              type="number" placeholder="propina" text-center
+              type="number" onkeypress="return event.charCode >= 48" (ionChange)="validateNum()" min="1" placeholder="propina" text-center
               [(ngModel)]="propinaCustom" 
               (keyup)="customTip()" 
             ></ion-input>
@@ -193,10 +193,10 @@
             <ion-col class="unset-grow nowrap">Mesa #{{ tableOpening.tableNumber}}</ion-col>
           </ion-row>
           <ion-row class="text-small">            
-            <ion-col *ngIf="tableFamily.bookingId && tableFamily.bookingId.length > 0">
+            <ion-col *ngIf="tableFamily && tableFamily.bookingId && tableFamily.bookingId.length > 0">
               Con reserva
             </ion-col>
-            <ion-col *ngIf="tableFamily.bookingId && tableFamily.bookingId.length == 0">
+            <ion-col *ngIf="tableFamily && tableFamily.bookingId && tableFamily.bookingId.length == 0">
               Sin reserva
             </ion-col>
           </ion-row>

@@ -50,8 +50,8 @@ export class UserProvider {
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
-    public http: HttpClient, public storage: Storage, public logProvider: LogProvider, public loading: LoadingProvider,
-    public swalProvider: SwalProvider) {
+    public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
+    public swalProvider: SwalProvider, public loadingProvider:LoadingProvider) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
@@ -130,7 +130,7 @@ export class UserProvider {
   }
 
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); this.loading = null; }
+   this.loadingProvider.dismiss();
   }
   // register user
   registerDotNet(name, phone, email, password) {

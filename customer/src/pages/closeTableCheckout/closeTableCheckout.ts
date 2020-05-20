@@ -71,18 +71,18 @@ export class CloseTableCheckoutPage {
   storeSubscription: Subscription;
   tableSubscription: Subscription;
   orderSubscription: Subscription;
-  showCards : boolean;
-  disableBackButton:boolean = false;
+  showCards: boolean;
+  disableBackButton: boolean = false;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
-    private paymentProvider: PaymentProvider, private loadingProvider : LoadingProvider
+    private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider
   ) {
     platform.registerBackButtonAction(() => {
-      if(!this.disableBackButton){
+      if (!this.disableBackButton) {
         nav.pop();
       }
     });
@@ -149,6 +149,20 @@ export class CloseTableCheckoutPage {
     });
   }
 
+  validateNum() {
+    if(this.propinaCustom){
+      let regexResult = new RegExp(/[0-9]/).test(this.propinaCustom)
+      if (!regexResult) {
+        this.propinaCustom = 0;
+        this.swalProvider.showInfo('La propina no es válida', 'error');
+        return false;
+      }else{
+        this.propinaCustom = Math.abs(this.propinaCustom);
+      }
+    }
+    return true;
+  }
+
   orderTaken(order: Order) {
     return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
   }
@@ -197,7 +211,9 @@ export class CloseTableCheckoutPage {
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.propinaCalcuada)
       .then(paymentId => {
         this.disableBackButton = true;
-        this.tableProvider.transactionConfirmationCash(paymentId, this.totalToPayWithPropina, this.propinaCalcuada).then(suc => { });
+        this.tableProvider.transactionConfirmationCash(paymentId, this.totalToPayWithPropina, this.propinaCalcuada).then(suc => {
+          this.cancelPendingOrders();
+         });
       }).catch(e => {
         this.disableBackButton = false;
         const error: ErrorLog = {
@@ -241,6 +257,7 @@ export class CloseTableCheckoutPage {
   }
 
   executeCloseTableTransaction(closed, paymentId) {
+    this.cancelPendingOrders();
     this.tableProvider.transactionCloseTableOpening(closed, paymentId)
       .then(() => { this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId); })
       .then(() => { this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }); })
@@ -354,6 +371,9 @@ export class CloseTableCheckoutPage {
         return false;
       }
     }
+    if (!this.validateNum()) {
+      return false;
+    }
 
     if (this.payMethod == PaymentType.TARJETA && this.store
       && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
@@ -374,7 +394,6 @@ export class CloseTableCheckoutPage {
     if (this.store) {
       this.tableOpening.storeLogoImage = this.store.logoImage;
     }
-    this.cancelPendingOrders();
     if (this.payMethod == Enums.PaymentType.EFECTIVO) {
       this.loading.present('Esperando confirmación del restaurante ...', false);
       this.payWithCash();
