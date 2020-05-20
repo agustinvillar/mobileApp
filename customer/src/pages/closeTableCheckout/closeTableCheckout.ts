@@ -211,7 +211,9 @@ export class CloseTableCheckoutPage {
     this.paymentProvider.payWithCash(this.user.email, this.totalToPayWithPropina, this.store.id, PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.propinaCalcuada)
       .then(paymentId => {
         this.disableBackButton = true;
-        this.tableProvider.transactionConfirmationCash(paymentId, this.totalToPayWithPropina, this.propinaCalcuada).then(suc => { });
+        this.tableProvider.transactionConfirmationCash(paymentId, this.totalToPayWithPropina, this.propinaCalcuada).then(suc => {
+          this.cancelPendingOrders();
+         });
       }).catch(e => {
         this.disableBackButton = false;
         const error: ErrorLog = {
@@ -255,6 +257,7 @@ export class CloseTableCheckoutPage {
   }
 
   executeCloseTableTransaction(closed, paymentId) {
+    this.cancelPendingOrders();
     this.tableProvider.transactionCloseTableOpening(closed, paymentId)
       .then(() => { this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId); })
       .then(() => { this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }); })
@@ -391,7 +394,6 @@ export class CloseTableCheckoutPage {
     if (this.store) {
       this.tableOpening.storeLogoImage = this.store.logoImage;
     }
-    this.cancelPendingOrders();
     if (this.payMethod == Enums.PaymentType.EFECTIVO) {
       this.loading.present('Esperando confirmación del restaurante ...', false);
       this.payWithCash();
