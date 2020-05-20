@@ -193,10 +193,10 @@
             <ion-col class="unset-grow nowrap">Mesa #{{ tableOpening.tableNumber}}</ion-col>
           </ion-row>
           <ion-row class="text-small">            
-            <ion-col *ngIf="tableOpening.bookingId && tableOpening.bookingId.length > 0">
+            <ion-col *ngIf="tableFamily.bookingId && tableFamily.bookingId.length > 0">
               Con reserva
             </ion-col>
-            <ion-col *ngIf="tableOpening.bookingId && tableOpening.bookingId.length == 0">
+            <ion-col *ngIf="tableFamily.bookingId && tableFamily.bookingId.length == 0">
               Sin reserva
             </ion-col>
           </ion-row>
@@ -218,14 +218,14 @@
           <ion-row *ngIf="culteryPrice > 0">
             <ion-col>Costo por cubiertos</ion-col>
 
-            <ion-col *ngIf="tableOpening.guestQuantity > 1" class="align-center">
-              x {{tableOpening.guestQuantity}}
+            <ion-col *ngIf="tableFamily.guestQuantity > 1" class="align-center">
+              x {{tableFamily.guestQuantity}}
             </ion-col>
-            <ion-col *ngIf="tableOpening.guestQuantity == 1" class="align-end">
+            <ion-col *ngIf="tableFamily.guestQuantity == 1" class="align-end">
               ${{ culteryPrice }}
             </ion-col>
-            <ion-col *ngIf="tableOpening.guestQuantity > 1" class="align-end">
-              ${{ culteryPrice * tableOpening.guestQuantity }}
+            <ion-col *ngIf="tableFamily.guestQuantity > 1" class="align-end">
+              ${{ culteryPrice * tableFamily.guestQuantity }}
             </ion-col>
           </ion-row>
 
