@@ -1,9 +1,8 @@
 <ion-header no-border>
   <ion-navbar color="white">
-    <ion-title *ngIf="this.type != 2">pagar</ion-title>
-    <ion-title *ngIf="this.type == 2">agregar tarjeta</ion-title>
+    <ion-title>agregar tarjeta</ion-title>
     <ion-buttons end>
-      <button ion-button (click)="dismiss()">
+      <button ion-button (click)="dispose()">
         <ion-icon name="close"></ion-icon>
       </button>
     </ion-buttons>
@@ -166,7 +165,7 @@
       </ion-item>
       <ion-item style="position: relative;">
         <ion-label stacked>Número de la tarjeta</ion-label>
-        <ion-input (ionFocus)="handleFrontFocus()" type="text" name="card number" inputmode="numeric"
+        <ion-input (ionFocus)="handleFrontFocus()" [brmasker]="{mask:'xxxx-xxxx-xxxx-xxxx'}"  type="text" name="card number" inputmode="numeric"
           (ionChange)="handleCardNumber()" formControlName="cardNumber" maxlength="19" onselectstart="return false"
           onpaste="return false" onCopy="return false" onCut="return false" onDrag="return false" onDrop="return false"
           autocomplete=off></ion-input>
@@ -194,10 +193,9 @@
         </div>
       <ion-item>
         <ion-label stacked>Fecha de vencimiento</ion-label>
-        <ion-input (ionFocus)="handleFrontFocus()" type="text" inputmode="numeric" name="card expiration"
-          formControlName="cardExpires" [brmasker]="{mask:'00/00'}" placeholder="mm/yy" maxlength="5"
-          onselectstart="return false" onpaste="return false" onCopy="return false" onCut="return false"
-          onDrag="return false" onDrop="return false" autocomplete=off></ion-input>
+        <ion-datetime type="numeric" placeholder="MM/YY" formControlName="cardExpires" displayFormat="MM/YY" picker-format="MM/YY" yearValues="{{this.customYearValues}}"
+        onselectstart="return false" onpaste="return false" onCopy="return false" onCut="return false"
+        onDrag="return false" onDrop="return false" autocomplete=off></ion-datetime>
       </ion-item>
       <div class="validation-errors">
           <div *ngFor="let validation of validationMessages.cardExpires">
@@ -225,9 +223,8 @@
   </ion-grid>
 
   <ion-row class="footer-fixed">
-    <button ion-button block (click)="handleSubmit()">
-      <span *ngIf="this.type !== 2">pagar</span>
-      <ion-row *ngIf="this.type === 2" text-center>
+    <button ion-button block [disabled]="!this.creditCardForm.valid" (click)="handleSubmit()">
+      <ion-row text-center>
         <ion-col class="unset-grow"><img src="assets/icon/more_white_icon.svg"></ion-col>
         <ion-col>agregar una tarjeta</ion-col>
       </ion-row>

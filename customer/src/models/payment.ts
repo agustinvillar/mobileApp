@@ -17,8 +17,8 @@ export class Payment {
   mailSended?: boolean;
   type?: string;
   bookingId?: string;
-  expirationMonth?: number;
-  expirationYear?: number;
+  expirationMonth?: string;
+  expirationYear?: string;
   firstSixDigits?: string;
   lastFourDigits?: string;
   paymentType?: string;

@@ -1,20 +1,19 @@
-import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
+import { Card } from './../../models/card';
+import { PaymentProvider } from './../../providers/payment/payment';
+import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Component } from '@angular/core';
 import { NavController, AlertController, MenuController, Platform, ModalController, Events } from 'ionic-angular';
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import * as firebase from 'firebase';
-import { PaymentProvider } from '../../providers/payment/payment';
 import { LogProvider } from '../../providers/log/log';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ErrorLog } from './../../models/ErrorLog';
-import { TokenizeCardPage, Action } from '../tokenizeCard/tokenizeCard';
 import Swal from 'sweetalert2';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { GeneralProvider } from '../../providers/API/general/general';
-
 
 @Component({
   selector: 'page-setting',
@@ -24,18 +23,18 @@ export class SettingPage {
   user: User;
   payMethod: Array<string>;
   settingsForm: FormGroup;
-  cards: any;
+  cards: Card[];
 
   currentPassword: string;
   newPassword: string;
   confirmPassword: string;
   updatePassword: boolean = false;
-  
+
   constructor(
     public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController, public events: Events,
     public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
-    public paymentProvider: PaymentProvider, public logProvider: LogProvider, private loadingProvider: LoadingProvider,
-    public generalProvider: GeneralProvider, public platform: Platform, private swalProvider: SwalProvider
+    public logProvider: LogProvider, private loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
+    public platform: Platform, private swalProvider: SwalProvider, public paymentProvider: PaymentProvider
   ) {
     events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu')
@@ -47,14 +46,15 @@ export class SettingPage {
     });
 
     this.loadingProvider.present();
+
     userProvider.getCurrent().subscribe(user => {
-      this.user = user;      
+      this.user = user;
 
       this.paymentProvider.getCards().then(cards => {
         this.cards = cards;
         this.loadingProvider.dismiss();
       }).catch(e => {
-        const error : ErrorLog = {
+        const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: user.email,
           page: "CardsPage",
@@ -77,9 +77,9 @@ export class SettingPage {
         email: new FormControl(this.user.email, Validators.compose([Validators.pattern(emailPattern), Validators.required])),
         name: new FormControl(this.user.name, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
         phone: new FormControl(this.user.phone, Validators.compose([Validators.required, Validators.pattern(phonePattern)])),
-        currentPassword : new FormControl(''),
-        newPassword : new FormControl('', Validators.compose([Validators.pattern(passRegex)])),
-        confirmPassword : new FormControl(''),
+        currentPassword: new FormControl(''),
+        newPassword: new FormControl('', Validators.compose([Validators.pattern(passRegex)])),
+        confirmPassword: new FormControl(''),
         notificationsEnabled: new FormControl(this.user.notificationsEnabled),
         mailSubscriptionEnabled: new FormControl(this.user.mailSubscriptionEnabled)
       });
@@ -93,13 +93,13 @@ export class SettingPage {
     menu.swipeEnable(true);
   }
 
-  resetPassword(){
+  resetPassword() {
     this.nav.push(ResetpasswordPage);
   }
 
   validateForm() {
     let controls = this.settingsForm.controls;
-    
+
     if (controls.newPassword.value) {
       this.validatePassword(controls);
       this.updatePassword = true;
@@ -110,15 +110,15 @@ export class SettingPage {
       this.user.name = controls.name.value;
       this.user.phone = controls.phone.value;
       this.user.notificationsEnabled = controls.notificationsEnabled.value;
-      this.user.mailSubscriptionEnabled = controls.mailSubscriptionEnabled.value;      
+      this.user.mailSubscriptionEnabled = controls.mailSubscriptionEnabled.value;
     } else {
-      if (!controls.name.valid) {      
+      if (!controls.name.valid) {
         if (controls.name.hasError('required')) { throw "Nombre es requerido"; }
-        if (controls.name.hasError('pattern')) { throw "Nombre debe tener solo letras"; }      
+        if (controls.name.hasError('pattern')) { throw "Nombre debe tener solo letras"; }
         throw "Nombre debe tener entre 5 y 30 letras";
       }
       if (!controls.email.valid) { throw "El email no es válido"; }
-      if (!controls.phone.valid) { throw "Teléfono debe tener solo números"; }        
+      if (!controls.phone.valid) { throw "Teléfono debe tener solo números"; }
     }
   }
 
@@ -127,23 +127,37 @@ export class SettingPage {
     this.newPassword = controls.newPassword.value;
     this.confirmPassword = controls.confirmPassword.value;
 
-    if(!this.currentPassword) { throw("Ingrese su contraseña actual")}
-    if(!controls.newPassword.valid){ 
-      throw "La contraseña debe tener un largo de 6 a 18 carácteres, al menos una mayúscula y una minúscula";
-    }
-    if (this.newPassword != this.confirmPassword){ throw "Las contraseñas no coinciden"; }
+    if (!this.currentPassword) { throw ("Ingrese su contraseña actual") }
+
+    if(!controls.currentPassword.valid || this.currentPassword == "") 
+      throw "La contraseña actual debe tener un largo de 6 a 18 carácteres, al menos una mayúscula y una minúscula";
+   
+    if(!controls.newPassword.valid) 
+      throw "La nueva contraseña debe tener un largo de 6 a 18 carácteres, al menos una mayúscula y una minúscula";
+
+    if (this.newPassword != this.confirmPassword)
+      throw "Las contraseñas no coinciden";
+
+    if(this.newPassword == this.currentPassword)
+      throw "La nueva contraseña no puede ser igual a la antigua"; 
   }
 
   save() {
-    try {      
+    try {
       this.validateForm();
       this.userProvider.update(this.user).then(() => {
         if (this.updatePassword) {
-          this.generalProvider.resetNewPassword(this.currentPassword, this.newPassword);
-          this.swalProvider.showInfo(
-            '<p>¡Cambios guardados!</p><p>Por favor revise su email.</p>', 
-            'success'
-          );
+          this.generalProvider.resetNewPassword(this.currentPassword, this.newPassword).then(
+            success => {
+              this.swalProvider.showInfo(
+                '¡Cambios guardados!', 
+                'success'
+              )
+            },
+            error => {this.swalProvider.showInfo(
+              'Contraseña actual incorrecta', 
+              'error'
+            )});
         } else {
           this.swalProvider.showInfo('¡Cambios guardados!', 'success');
         }
@@ -168,24 +182,24 @@ export class SettingPage {
     let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
     if (!supported.some(t => t == file.type.trim().toLocaleLowerCase())) {
       this.swalProvider.showInfo(
-        'La imagen sólo puede ser del tipo JPEG,  JPG o PNG', 
+        'La imagen sólo puede ser del tipo JPEG,  JPG o PNG',
         'error'
       );
     }
-    else{
-    for (let selectedFile of [(<HTMLInputElement>document.getElementById('avatar')).files[0]]) {
-      let path = `/images/${selectedFile.name}`;
-      let iRef = storageRef.child(path);
-      iRef.put(selectedFile).then((snapshot) => {
-        this.user.photoUrl = snapshot.downloadURL;
-      })
-    }
+    else {
+      for (let selectedFile of [(<HTMLInputElement>document.getElementById('avatar')).files[0]]) {
+        let path = `/images/${selectedFile.name}`;
+        let iRef = storageRef.child(path);
+        iRef.put(selectedFile).then((snapshot) => {
+          this.user.photoUrl = snapshot.downloadURL;
+        })
+      }
     }
   }
 
-  deleteCard(cardId, firtsDigits, lastDigits) {
-    const cardNumber = firtsDigits + '********' + lastDigits;
-    
+  deleteCard(card: Card) {
+    const cardNumber = card.FirstSixDigits + '********' + card.LastFourDigits;
+
     this.swalProvider.showConfirm(
       'eliminar tarjeta',
       'btnDeleteCardOk',
@@ -199,13 +213,13 @@ export class SettingPage {
     let btn = document.getElementById("btnDeleteCardOk");
     btn.addEventListener("click", () => {
       this.loadingProvider.present('Borrando...');
-      setTimeout(function(){ Swal.close(); }, 300);
-      this.paymentProvider.deleteCard(cardId).then(cards => {
+      setTimeout(function () { Swal.close(); }, 300);
+      this.paymentProvider.deleteCard(card).then(cards => {
         this.cards = cards;
         this.loadingProvider.dismiss();
       }).catch(e => {
         this.swalProvider.showInfo(
-          'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.', 
+          'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.',
           'error'
         );
         this.loadingProvider.dismiss();
@@ -223,11 +237,13 @@ export class SettingPage {
     });
     let btn2 = document.getElementById("btnDeleteCardCancel");
     btn2.addEventListener("click", () => {
-      setTimeout(function(){ Swal.close(); }, 300);    
+      setTimeout(function () { Swal.close(); }, 300);
     });
   }
-  
+
   addCard() {
-    this.modalCtrl.create(TokenizeCardPage, { type: Action.ADD_CARD }).present();
+    const modal = this.paymentProvider.getAddCardModal();
+    modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
+    return modal.present();
   }
 }
