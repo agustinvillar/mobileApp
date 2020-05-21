@@ -229,10 +229,8 @@ export class AboutPage {
           this.menu.push({
             name: category.name,
             fileName: catego.fileName,
-            items: items
-          });          
-      items: aux
-          });
+            items: aux
+          });  
           this.hideLoader();
         }
       );
