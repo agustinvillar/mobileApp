@@ -6,6 +6,8 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
 import Swal from 'sweetalert2'
 declare let swal: any;
+declare var kommunicate: any;
+import { KOMMUNICATE_APP_ID } from '../providers/constants';
 
 // import provider
 import { UserProvider } from "../providers/user/user";
@@ -127,8 +129,7 @@ export class MyApp {
       title: 'Contáctanos',
       icon: 'contact_us_icon.svg',
       count: 0,
-      component: HelpPage,
-      role: 'end-group'
+      role: 'end-group',
     }
   ];
 
@@ -304,7 +305,18 @@ export class MyApp {
     btn2.addEventListener("click", () => { setTimeout(function() { Swal.close(); }, 300); });
   }
 
-
+  goToLiveService(){
+    this.loadingProvider.present('Cargando Servicio de Soporte');
+    let conversationObject = {
+      appId: KOMMUNICATE_APP_ID,
+      isUnique: true,
+      withPreChat: true,
+    };
+    kommunicate.conversationBuilder(conversationObject, () =>{
+    }, ()=>{
+    });
+    this.loadingProvider.dismiss();
+  }
 
   checkLocationPermission() {
     if (this.platform.is('android') || this.platform.is('ios')) {
@@ -515,7 +527,7 @@ export class MyApp {
 
   proceedOpenPage(page) {
     if (page.title === 'Contáctanos') {
-      this.nav.push(page.component, { liveChat: true });
+      this.goToLiveService();
     } else {
       if (!(page.title == "Inicio" && this.tableProvider.getCurrentTableOpeningFamily())) {
         this.nav.push(page.component);
