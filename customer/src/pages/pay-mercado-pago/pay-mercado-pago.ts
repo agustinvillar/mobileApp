@@ -25,7 +25,8 @@ export class PayMercadoPagoPage extends PayPage {
     protected navParams: NavParams, private iab: InAppBrowser, private generalProvider: GeneralProvider,
     private mercadoPagoProvider: MercadoPagoProvider, private logProvider: LogProvider) {
     super(loadingProvider, viewCtrl, navParams);
-    this.loadingProvider.present('Cargando...');
+    this.loadingProvider.dismiss();
+    this.loadingProvider.present();
     this.checkout();
   }
 
