@@ -366,7 +366,7 @@ export class MyApp {
                 this.nav.setRoot(CloseTableCheckoutPage, { store: store })
                 this.loadingProvider.dismiss();
               } else {
-                this.nav.setRoot(TableOpeningLandingPage);
+                this.nav.setRoot(TableOpeningLandingPage, {storeId:tableFamily.storeId});
                 this.loadingProvider.dismiss();
               }
             }

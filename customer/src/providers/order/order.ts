@@ -192,6 +192,36 @@ export class OrderProvider {
     }
   }
 
+  batchSendPendingToServed(tOpening){
+    let orderRef;
+    let batch = firebase.firestore().batch();
+    let ordersToCancel = this.cancelPendingOrders(tOpening);
+    if (ordersToCancel && ordersToCancel.length > 0) {
+      for (let i = 0; i < ordersToCancel.length; i++) {
+        orderRef = this.afs.doc<Order>('orders/' + ordersToCancel[i].id)
+        batch.update(orderRef.ref, {
+          status: Enums.orderStatus.Servido,
+          closed:true,
+          cancelSource: Enums.cancelSource.pending
+        });
+      }
+    }
+    return batch.commit();
+  }
+
+  cancelPendingOrders(to: TableOpening) {
+    let ordersToCancel = [];
+    for (let order of to.orders) {
+      if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
+        to.totalToPay += order.total;
+        if (order.status == Enums.orderStatus.Preparando) {
+          ordersToCancel.push(order);
+        }
+      }
+    }
+    return ordersToCancel;
+  }
+
 
   getOrdersForTable(tableOpeningId: string) {
     this.tableOrders = [];
