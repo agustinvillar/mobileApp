@@ -41,7 +41,6 @@ export class ModalReceiptDetailsPage {
 
   shareReceipt(){
     this.screenshot.URI(80).then(photo=>{
-      console.log(photo);
       let modal = this.modalCtrl.create(ModalShareReceiptPage, {photoShare: photo});
       modal.present();
     })
