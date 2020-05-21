@@ -163,11 +163,9 @@ export class OrdersPage {
   seeReceipt(order: Order){
     for(let pay of this.payment){
       if(pay.tableOpening && pay.tableOpening.id == order.tableOpeningId){
-        console.log('paydd', pay);
        this.navCtrl.push(ModalReceiptDetailsPage, {payment: pay});
       }
       else if(pay.taOpening && pay.taOpening.id == order.tableOpeningId){
-        console.log('paydd', pay);
         this.navCtrl.push(ModalReceiptDetailsPage, {payment: pay});
       }
     }
