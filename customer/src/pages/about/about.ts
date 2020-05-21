@@ -45,12 +45,12 @@ export class AboutPage {
   slideOptsOne = {
     initialSlide: 0,
     slidesPerView: 1,
-    autoplay:true
-   };
+    autoplay: true
+  };
   today: string;
   canIopen: boolean = false;
   alertPresented: any;
-  hideElLugar : boolean = true;
+  hideElLugar: boolean = true;
   hidePhotos: boolean = true;
   hideFoods: boolean = true;
   hideServices: boolean = true;
@@ -81,63 +81,60 @@ export class AboutPage {
     public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController, 
     public loadingProvider: LoadingProvider, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider, public categoryProvider: CategoryProvider
   ) {
-      this.alertPresented = false;
-      this.store = this.navParams.get('store');
-      this.today = moment(moment.now()).format("DD [de] MMM");
-      this.subscription = this.storeProvider.storesSubject.subscribe(res=>{
-        let restoExist = res.find(sto =>{
-          return sto.id == this.store.id;
-        })
-        if(restoExist && !restoExist.isEditing){
-          this.store = restoExist; 
-          this.storeChecks();
-          this.checkIfItsEditing(this.store);
-          this.initItemsSubs();
-        }
-      });
-      this.applyNavigation();
-      this.user = this.navParams.get('user');
-      if (this.user == null || this.user == undefined){
-      this.user = userProvider.getCurrentUser();
+    this.alertPresented = false;
+    this.store = this.navParams.get('store');
+    this.today = moment(moment.now()).format("DD [de] MMM");
+    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
+        return sto.id == this.store.id;
+      })
+      if (restoExist) {
+        this.store = restoExist;
+        this.storeChecks();
+        this.checkIfItsEditing(this.store);
+        this.initItemsSubs();
+      } else {
+        this.nav.pop();
       }
-      this.cart = this.cartProvider.get();
-      platform.registerBackButtonAction(() =>{
-        let view = this.nav.getActive();
-        if(view.component.name == "AboutPage"){
-          if(this.navCtrl.canGoBack()) {
-            if (this.cart.total > 0)
-            {
-              this.confirmLeaving();
-            }
-            else{
-              this.nav.pop();
-            }
+    });
+    this.applyNavigation();
+    this.user = this.navParams.get('user');
+    if (this.user == null || this.user == undefined) {
+      this.user = userProvider.getCurrentUser();
+    }
+    this.cart = this.cartProvider.get();
+    platform.registerBackButtonAction(() => {
+      let view = this.nav.getActive();
+      if (view.component.name == "AboutPage") {
+        if (this.navCtrl.canGoBack()) {
+          if (this.cart.total > 0) {
+            this.confirmLeaving();
           }
-          else{
-            platform.exitApp();
+          else {
+            this.nav.pop();
           }
         }
-      });
-      this.setFavoriteProperty();
-    }
-    
-  setFavoriteProperty(){
+      }
+    });
+  }
+
+  setFavoriteProperty() {
     if (this.user && this.user.favorites && this.store && this.user.favorites.includes(this.store.id))
       this.store.isFav = true;
     else
       this.store.isFav = false;
   }
 
-  ionViewDidLeave(){
-      this.platform.registerBackButtonAction(() =>{
-        if(this.navCtrl.canGoBack()) {
-          this.navCtrl.pop();
-        }
-        else{
-          this.platform.exitApp();
-        }
-      });
-    
+  ionViewDidLeave() {
+    this.platform.registerBackButtonAction(() => {
+      if (this.navCtrl.canGoBack()) {
+        this.navCtrl.pop();
+      }
+      else {
+        this.platform.exitApp();
+      }
+    });
+
     this.cart = this.cartProvider.get();
     this.storeChecks();
   }
@@ -146,26 +143,24 @@ export class AboutPage {
     if (this.infoFilter == this.filters.info) { this.initializeMap(); }
   }
 
-  ionViewDidEnter(){
+  ionViewDidEnter() {
     this.navBar.backButtonClick = () => {
       if (this.cart.total > 0) {
         this.confirmLeaving();
-      }else{
+      } else {
         this.nav.pop();
       }
     }
   }
 
-  ionViewWillLeave(){
-    if (this.subscription) { this.subscription.unsubscribe(); }    
-    this.itemsSubs.forEach(sub => {
-      if (sub) {  sub.unsubscribe(); }
-    });
+  ionViewWillLeave() {
+    if (this.subscription) { this.subscription.unsubscribe(); }
+    this.hideLoader();
   }
 
   confirmLeaving() {
     this.swalProvider.showClearCart();
-      
+
     let btn = document.getElementById("btnTakeAwayConfirm");
     btn.addEventListener("click", () => {
       Swal.close();
@@ -195,74 +190,75 @@ export class AboutPage {
       }
     }
   }
-    ionViewWillEnter(){
-      this.platform.registerBackButtonAction(() =>{
-        let view = this.nav.getActive();
-        if(view.component.name == "AboutPage"){
-          if(this.navCtrl.canGoBack()) {
-            this.cart.total > 0 ? this.confirmLeaving() : this.nav.pop();
-          }
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
+      let view = this.nav.getActive();
+      if (view.component.name == "AboutPage") {
+        if (this.navCtrl.canGoBack()) {
+          this.cart.total > 0 ? this.confirmLeaving() : this.nav.pop();
         }
-      });
-      this.menuCtrl.enable(false);
+      }
+    });
+    this.menuCtrl.enable(false);
   }
 
   showSegment() {
     if (this.infoFilter === this.filters.menu) {
-      if (this.itemsSubs.length === 0) {
-        this.initItemsSubs();     
-      }
+      this.initItemsSubs();
     } else {
       this.initializeMap();
     }
   }
 
   toggleDescription(name: string) {
-    this.showDescription= (this.showDescription !== name) ? name : '';
+    this.showDescription = (this.showDescription !== name) ? name : '';
   }
 
-  initItemsSubs() {    
+  initItemsSubs() {
     this.menu = [];
+    this.loadingProvider.present('Cargando menú...');
     this.store.categoryStore.forEach(category => {
       let catego;
       this.categoryProvider.get(category.categoryId).then(cat => {
         catego = cat;
       });
       this.loadingProvider.present('Cargando menú...');
-      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').subscribe(
+      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
         items => {
+          let aux: any = items;
           this.menu.push({
             name: category.name,
             fileName: catego.fileName,
             items: items
           });          
+      items: aux
+          });
           this.hideLoader();
         }
       );
-      this.itemsSubs.push(sub);
     })
   }
 
   storeChecks() {
-    this.generalProvider.getServerTime().then(time => {
-      let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = result.status!=false;
-      this.openText = result.text;
-      this.store.hasAvailability = this.checkStoreHasAvailability();
-      this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
-      this.checkTakeAwayAvailability();
-      this.geolocation.getCurrentPosition().then((resp) => {
-        let lat = resp.coords.latitude;
-        let long = resp.coords.longitude;
-        let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
-        this.store.distanceFromUser = Number(this.financial(distanceCalulated));
-      });
+    let time = this.generalProvider.getCalculatedTime();
+    let result = this.commonCodeProvider.storeIsOpen(this.store, time);
+    this.isOpen = result.status != false;
+    this.openText = result.text;
+    this.store.hasAvailability = this.checkStoreHasAvailability();
+    this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
+    this.checkTakeAwayAvailability();
+    this.geolocation.getCurrentPosition().then((resp) => {
+      let lat = resp.coords.latitude;
+      let long = resp.coords.longitude;
+      let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
+      this.store.distanceFromUser = Number(this.financial(distanceCalulated));
     });
   }
+
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
-      this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');
-      this.nav.setRoot(HomePage);
+      this.swalProvider.showIsEditingError();
+      this.nav.popToRoot();
     }
   }
 
@@ -278,7 +274,7 @@ export class AboutPage {
   }
 
   bookmark() {
-    if(!this.user.favorites){
+    if (!this.user.favorites) {
       this.user.favorites = [];
     }
     if (this.store.isFav) {
@@ -332,7 +328,7 @@ export class AboutPage {
   openTable(store) {
     this.loadingProvider.present('Cargando...');
     this.generalProvider.getServerTime().then(time => {
-      let now =moment(time, 'YYYY-MM-DD HH:mm');
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
       let i = now.day();
       if (this.store.daysSchedule && this.store.daysSchedule[i] && this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i], now)) {
         this.loadingProvider.dismiss();
@@ -340,7 +336,7 @@ export class AboutPage {
       } else {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(
-          'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre', 
+          'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre',
           'error'
         );
         this.isOpen = false;
@@ -381,8 +377,8 @@ export class AboutPage {
 
     let icon = {
       url: "assets/icon/menoo_map_marker.svg",
-      anchor: new google.maps.Point(25,50),
-      scaledSize: new google.maps.Size(50,50)
+      anchor: new google.maps.Point(25, 50),
+      scaledSize: new google.maps.Size(50, 50)
     }
 
     google.maps.event.addListenerOnce(this.map, 'idle', () => {
@@ -451,10 +447,10 @@ export class AboutPage {
   redirectTwitter() {
     window.open(this.store.twitter, '_system', 'location=no');
   }
-  
-  openPhotosModal(){
-  const modalPhoto = this.modalCtrl.create(PhotosmodalPage, {store: this.store});
-  modalPhoto.present();
+
+  openPhotosModal() {
+    const modalPhoto = this.modalCtrl.create(PhotosmodalPage, { store: this.store });
+    modalPhoto.present();
   }
   showPromotionModal(promotion) {
     let modal = this.modalCtrl.create(PromotionmodalPage, { promotion: promotion }, { cssClass: 'promotionModal' });

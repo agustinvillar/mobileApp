@@ -3,6 +3,7 @@ export class Extra{
   name: string;
   price: number;
   type?: 'Mesa' | 'TakeAway';
+  description?: string;
 
   constructor() {
   }

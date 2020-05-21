@@ -1,9 +1,8 @@
 <ion-header no-border>
   <ion-navbar color="white">
-    <ion-title *ngIf="this.type != 2">pagar</ion-title>
-    <ion-title *ngIf="this.type == 2">agregar tarjeta</ion-title>
+    <ion-title>agregar tarjeta</ion-title>
     <ion-buttons end>
-      <button ion-button (click)="dismiss()">
+      <button ion-button (click)="dispose()">
         <ion-icon name="close"></ion-icon>
       </button>
     </ion-buttons>
@@ -224,9 +223,8 @@
   </ion-grid>
 
   <ion-row class="footer-fixed">
-    <button ion-button block (click)="handleSubmit()">
-      <span *ngIf="this.type !== 2">pagar</span>
-      <ion-row *ngIf="this.type === 2" text-center>
+    <button ion-button block [disabled]="!this.creditCardForm.valid" (click)="handleSubmit()">
+      <ion-row text-center>
         <ion-col class="unset-grow"><img src="assets/icon/more_white_icon.svg"></ion-col>
         <ion-col>agregar una tarjeta</ion-col>
       </ion-row>
