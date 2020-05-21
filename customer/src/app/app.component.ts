@@ -367,7 +367,6 @@ export class MyApp {
                 this.loadingProvider.dismiss();
               } else {
                 this.nav.setRoot(TableOpeningLandingPage, {storeId:tableFamily.storeId});
-                this.loadingProvider.dismiss();
               }
             }
             this.tableProvider.setFirsTimeHeard(false);

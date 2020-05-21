@@ -63,7 +63,6 @@ export class TableOpeningLandingPage {
     this.menuCtrl.enable(false);
     this.user = userProvider.getCurrentUser();
     this.host = false;
-    this.loadingProvider.dismiss();
 
     this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
       let storeId = this.navParams.get("storeId");
@@ -79,6 +78,7 @@ export class TableOpeningLandingPage {
       }
     });
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+      this.loadingProvider.dismiss();
       this.tableOpeningFamily = res;
       this.tableOpened = this.tableProvider.getCurrentTableOpening();
       this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
