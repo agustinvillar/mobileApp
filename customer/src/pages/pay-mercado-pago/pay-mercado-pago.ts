@@ -43,17 +43,15 @@ export class PayMercadoPagoPage extends PayPage {
       this.mercadoPagoProvider.createPaymentReference().then(reference => {
         this.generalProvider.getJsonWebToken().then(token => {
 
-          const html = API_URL + `Payment/New?cards=${this.cardsId}&` +
+          const url = API_URL + `MercadoPago/NewPayment?cards=${this.cardsId}&` +
             `jwt=${token}&amount=${this.amount}&customerId=${this.customerId}&` +
             `reference=${reference}&storeId=${this.store.id}&tipo=${this.type}&` +
             `service=${this.service}&entityId=${this.entityId}`;
 
           const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
-          const browser = this.iab.create(html, '_blank', options);
+          const browser = this.iab.create(url, '_blank', options);
 
-          browser.hide();
-
-          const subs = browser.on('exit').subscribe(() => {
+          browser.on("exit").subscribe(() => {
             this.rejected();
           });
 
@@ -63,14 +61,14 @@ export class PayMercadoPagoPage extends PayPage {
             }, 100);
           });
 
+          browser.hide();
+
           this.mercadoPagoProvider.listenPaymentReference(reference).subscribe(pay => {
             if (pay.status == PaymentStatus.APPROVED) {
-              subs.unsubscribe();
               browser.close();
               this.approved(pay.paymentId);
             }
             else if (pay.status == PaymentStatus.REJECTED) {
-              subs.unsubscribe();
               browser.close();
               this.rejected();
             }
