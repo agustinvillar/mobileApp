@@ -320,7 +320,7 @@
               <ion-item>
                 <ion-thumbnail no-margin item-start>
                  
-                  <img *ngIf="item.thumbnail == '' || item.thumbnail == 'assets/img/default-thumbnail.jpg'" src="{{ category.fileName == null || category.fileName == ''? item.thumbnail : categoryRoute + category.fileName}}">
+                  <img *ngIf="item.thumbnail == '' || item.thumbnail == 'assets/img/default-thumbnail.jpg'" src="{{ category.fileName == null || category.fileName == ''? 'assets/img/categories/imagen de carga-37.png' : categoryRoute + category.fileName}}">
                   <img *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" src="{{ item.thumbnail }}">
                 </ion-thumbnail>
                 <ion-label>   
