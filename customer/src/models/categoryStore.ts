@@ -10,6 +10,7 @@ export class CategoryStore {
   itemActiveCount?: number;
   customCategory?: boolean;
   systemCategories?: Array<NewCategory>;
+  fileName?: string;
   constructor() {
   }
 }
