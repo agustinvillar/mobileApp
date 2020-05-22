@@ -168,7 +168,7 @@ export class CartPage {
             try{ 
               this.orderProvider.add(orders, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas',"", false, null, null, this.currentTableOpening.userName,this.guestComment, incremental, time, storeId, storeName, orderNum);
               this.orderProvider.addOrderFamily(items,address, this.currentTableOpening.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, this.cart.stores[0].id,storeName);
-              this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay,itemMessage, this.guestComment);
+              this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay,itemMessage);
               this.storeProvider.updateTableNotification(this.store, address).then(() => {
                 this.hideLoader();
                 this.swalProvider.showInfo(
