@@ -244,7 +244,6 @@ export class TableProvider {
           this.getTableOpeningFromFamily();
           this.currentTableFamily.tableOpenings.forEach(to => {
             if (to.id == this.currentTableOpening.id) {
-              debugger;
               to.totalToPay = totalToPay;
               to.propina = propinaCalculada;
               to.confirmationCash = true;
@@ -278,7 +277,6 @@ export class TableProvider {
               let mom = moment(time, 'YYYY-MM-DD HH:mm');
               let closedAt = mom.format("DD-MM-YYYY HH:mm");
               let name;
-              debugger;
               this.currentTableFamily = doc.data();
               this.getCurrentTableOpening();
               this.currentTableOpening.closed = true;
@@ -365,7 +363,6 @@ export class TableProvider {
                   type: "newOrder"
                 });
               }
-              debugger;
               for (let to of this.currentTableFamily.tableOpenings) {
                 if (to.id == this.currentTableOpening.id) {
                   to.totalToPay += totalToPay;
