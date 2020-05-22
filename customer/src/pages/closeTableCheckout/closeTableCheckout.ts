@@ -175,18 +175,6 @@ export class CloseTableCheckoutPage {
     }
   }
 
-  cancelPendingOrders() {
-    this.tableOpening.orders = [];
-    let cancelSource;
-    for (let order of this.tableOpening.orders) {
-      cancelSource = Enums.cancelSource.pending;
-      if (order.status == Enums.orderStatus.Preparando) {
-        cancelSource = Enums.cancelSource.system
-        this.orderProvider.updateStatus(order.id, Enums.orderStatus.Servido, cancelSource);
-      }
-    }
-  }
-
   groupBookingDebtArrayByStore(bookDebtArray) {
     this.bookingDebt = [];
     for (let debt of bookDebtArray) {
@@ -212,7 +200,7 @@ export class CloseTableCheckoutPage {
       .then(paymentId => {
         this.disableBackButton = true;
         this.tableProvider.transactionConfirmationCash(paymentId, this.totalToPayWithPropina, this.propinaCalcuada).then(suc => {
-          this.cancelPendingOrders();
+          this.orderProvider.batchSendPendingToServed(this.tableOpening);
          });
       }).catch(e => {
         this.disableBackButton = false;
@@ -257,7 +245,7 @@ export class CloseTableCheckoutPage {
   }
 
   executeCloseTableTransaction(closed, paymentId) {
-    this.cancelPendingOrders();
+    this.orderProvider.batchSendPendingToServed(this.tableOpening);
     this.tableProvider.transactionCloseTableOpening(closed, paymentId)
       .then(() => { this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId); })
       .then(() => { this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }); })

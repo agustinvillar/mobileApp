@@ -54,7 +54,7 @@ export class TableOpeningLandingPage {
   orderSubscription: Subscription;
 
   constructor(
-    public nav: NavController, public navParasm: NavParams, public platform: Platform, public menuCtrl: MenuController,
+    public nav: NavController, public navParams: NavParams, public platform: Platform, public menuCtrl: MenuController,
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider,
@@ -63,16 +63,22 @@ export class TableOpeningLandingPage {
     this.menuCtrl.enable(false);
     this.user = userProvider.getCurrentUser();
     this.host = false;
-    this.loadingProvider.dismiss();
+
     this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
+      let storeId = this.navParams.get("storeId");
+      this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+      if(this.tableOpeningFamily){
+        storeId = this.tableOpeningFamily.storeId;
+      }
       let restoExist = res.find(sto => {
-        return sto.id == this.tableProvider.getCurrentTableOpeningFamily().storeId;
+        return sto.id == storeId;
       })
       if (restoExist && !restoExist.isEditing) {
         this.store = restoExist;
       }
     });
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+      this.loadingProvider.dismiss();
       this.tableOpeningFamily = res;
       this.tableOpened = this.tableProvider.getCurrentTableOpening();
       this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
