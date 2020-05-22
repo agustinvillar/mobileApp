@@ -52,7 +52,7 @@ export class PayMercadoPagoPage extends PayPage {
 
           browser.hide();
 
-          browser.on('exit').subscribe(() => {
+          const subs = browser.on('exit').subscribe(() => {
             this.rejected();
           });
 
@@ -64,10 +64,12 @@ export class PayMercadoPagoPage extends PayPage {
 
           this.mercadoPagoProvider.listenPaymentReference(reference).subscribe(pay => {
             if (pay.status == PaymentStatus.APPROVED) {
+              subs.unsubscribe();
               browser.close();
               this.approved(pay.paymentId);
             }
             else if (pay.status == PaymentStatus.REJECTED) {
+              subs.unsubscribe();
               browser.close();
               this.rejected();
             }
