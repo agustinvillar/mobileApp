@@ -51,6 +51,8 @@ export class PayMercadoPagoPage extends PayPage {
           const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
           const browser = this.iab.create(url, '_blank', options);
 
+          browser.hide();
+          
           const subs = browser.on("exit").subscribe(() => {
             this.rejected();
           });
@@ -61,7 +63,6 @@ export class PayMercadoPagoPage extends PayPage {
             }, 300);
           });
 
-          browser.hide();
 
           this.mercadoPagoProvider.listenPaymentReference(reference).subscribe(pay => {
             if (pay.status == PaymentStatus.APPROVED) {
