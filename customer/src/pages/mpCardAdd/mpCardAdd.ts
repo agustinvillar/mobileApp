@@ -1,4 +1,3 @@
-import { InAppBrowser, InAppBrowserObject, InAppBrowserOptions } from '@ionic-native/in-app-browser';
 import { MercadoPagoProvider } from '../../providers/mercado-pago/mercado-pago';
 import { MERCADOPAGO_PUBLICKEY, API_URL } from '../../providers/constants';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
@@ -42,14 +41,13 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   docType: any;
   docNumber: string;
   customYearValues: Array<number>;
-  browser: InAppBrowserObject;
-  eventListener : EventListener;
+  eventListener: EventListener;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public userProvider: UserProvider, public logProvider: LogProvider,
     public formBuilder: FormBuilder, private swalProvider: SwalProvider, protected viewCtrl: ViewController, public http: HttpClient,
     public mercadoPagoProvider: MercadoPagoProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
-    public platform: Platform, private iab: InAppBrowser
+    public platform: Platform
   ) {
     super(viewCtrl, loadingProvider);
     platform.registerBackButtonAction(() => { this.nav.pop(); })
@@ -95,7 +93,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
       ]
     }
     this.initializeItems();
-    
+
     this.eventListener = this.callback.bind(this);
     window.addEventListener('message', this.eventListener);
   }
@@ -248,9 +246,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
       `cardholderName=${this.cardOwner}&docNumber=${this.docNumber}&docType=${this.docType}&` +
       `paymentMethod=${this.payment_method}`;
 
-    const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
-    this.browser = this.iab.create(url, '_blank', options);
-    this.browser.hide();
+    document.getElementById('addcard').setAttribute('src', url);
   }
 
   callback(msg: MessageEvent) {
@@ -261,10 +257,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
 
     if (response_.type != 'MP') return;
 
-    if (this.browser)
-      this.browser.close();
-
-      window.removeEventListener('message', this.eventListener);
+    window.removeEventListener('message', this.eventListener);
 
     if (status == 200) {
       this.mercadoPagoProvider.saveCard(response.id).then(response => {

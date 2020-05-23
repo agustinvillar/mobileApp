@@ -51,24 +51,26 @@ export class PayMercadoPagoPage extends PayPage {
           const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
           const browser = this.iab.create(url, '_blank', options);
 
-          browser.on("exit").subscribe(() => {
+          const subs = browser.on("exit").subscribe(() => {
             this.rejected();
           });
 
           browser.on('loadstop').subscribe(() => {
             setTimeout(() => {
               browser.show();
-            }, 100);
+            }, 300);
           });
 
           browser.hide();
 
           this.mercadoPagoProvider.listenPaymentReference(reference).subscribe(pay => {
             if (pay.status == PaymentStatus.APPROVED) {
+              subs.unsubscribe();
               browser.close();
               this.approved(pay.paymentId);
             }
             else if (pay.status == PaymentStatus.REJECTED) {
+              subs.unsubscribe();
               browser.close();
               this.rejected();
             }
