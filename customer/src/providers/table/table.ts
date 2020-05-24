@@ -341,7 +341,6 @@ export class TableProvider {
     return closed;
   }
 
-
   transactionUpdateTableOpeningTotalAndMessage(totalToPay: number, itemMessage: string) {
     // running the transaction
     this.generalProvider.getServerIncremental().then(incre => {

@@ -3,6 +3,7 @@ export class NewCategory {
   name: string;
   photo?: string;
   storesWithCat?: Array<string>;
+  fileName: string;
 
   constructor() {
   }

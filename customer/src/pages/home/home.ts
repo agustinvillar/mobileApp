@@ -973,66 +973,68 @@ export class HomePage {
       this.filterBySingleCat();
       this.filterCount++;
     }
-    if (this.filterCategories) {
+    else if (this.filterCategories) {
       this.filterBySelectedCategories();
       this.filterCount += this.categoriesFiltered.length;
     }
-    if (this.filterPriceRange) {
+    else if (this.filterPriceRange) {
       this.filterByPriceRange();
       this.filterCount++;
     }
-    if (this.filterAvailable) {
+    else if (this.filterAvailable) {
       this.onlyAvailable();
       this.filterCount++;
     }
-    if (this.filterName) {
+    else if (this.filterName) {
       this.orderByName();
       this.filterCount++;
     }
-    if (this.filterPrice) {
+    else if (this.filterPrice) {
       this.orderByPrice();
       this.filterCount++;
     }
-    if (this.filterFavorites) {
+    else if (this.filterFavorites) {
       this.filterByFav();
       this.filterCount++;
     }
-    if (this.filterCeliac) {
+    else if (this.filterCeliac) {
       this.OrderByCeliac();
       this.filterCount++;
     }
-    if (this.filterClose) {
+    else if (this.filterClose) {
       this.orderByCloser();
       this.filterCount++;
     }
-    if (this.filterDiabetic) {
+    else if (this.filterDiabetic) {
       this.OrderByDiabetic();
       this.filterCount++;
     }
-    if (this.filterHyper) {
+    else if (this.filterHyper) {
       this.OrderByHypertense();
       this.filterCount++;
     }
-    if (this.filterOpen) {
+    else if (this.filterOpen) {
       this.onlyOpen();
       this.filterCount++;
     }
-    if (this.filterStar) {
+    else if (this.filterStar) {
       this.orderByRating();
       this.filterCount++;
     }
-    if (this.filterPromotion) {
+    else if (this.filterPromotion) {
       this.OrderByPromotion();
       this.filterCount++;
     }
-    if(this.servicesFilters && this.servicesFilters.length > 0){
+    else if(this.servicesFilters && this.servicesFilters.length > 0){
       this.AppliServicesFilters();
     }
-    if(this.moodFilters && this.moodFilters.length > 0){
+    else if(this.moodFilters && this.moodFilters.length > 0){
       this.AppliMoodFilters();
     }
-    this.checkEmptyList();
+    else{
     this.sortStoresByDistance();
+    }
+    this.checkEmptyList();
   }
 
   private sortStoresByDistance() {
