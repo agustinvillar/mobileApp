@@ -1,10 +1,9 @@
 import { MercadoPagoProvider } from '../../providers/mercado-pago/mercado-pago';
-import { MERCADOPAGO_PUBLICKEY } from '../../providers/constants';
+import { MERCADOPAGO_PUBLICKEY, API_URL } from '../../providers/constants';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController, Platform } from 'ionic-angular';
 import { User } from "../../models/user";
-import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { UserProvider } from '../../providers/user/user';
@@ -25,7 +24,7 @@ declare var Mercadopago: any;
 })
 @Injectable()
 export class MercadoPagoAddCardPage extends AddCardPage {
-  
+
   user: User;
   cardNumber: number;
   cardOwner: string;
@@ -42,6 +41,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   docType: any;
   docNumber: string;
   customYearValues: Array<number>;
+  eventListener: EventListener;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public userProvider: UserProvider, public logProvider: LogProvider,
@@ -93,7 +93,11 @@ export class MercadoPagoAddCardPage extends AddCardPage {
       ]
     }
     this.initializeItems();
+
+    this.eventListener = this.callback.bind(this);
+    window.addEventListener('message', this.eventListener);
   }
+
   initializeItems() {
     this.getIdentificationsTypes();
     this.payment_methods = [];
@@ -133,7 +137,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   //on inputs users is a valid year
   isYearOfExpiredOk(): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } => {
-      
+
       let date: string = control.value;
       let year: number = parseInt(date[0] + date[3]);
       let currentYear: number = parseInt(new Date().getFullYear().toString().substr(-2));
@@ -146,7 +150,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   isCardNumberOk(): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } => {
       //returns null if is valid
-      
+
       return this.isLuhnAlgorithm(control.value) ? null : { 'luhn': 'Invalid credit card' };
     };
   }
@@ -185,11 +189,11 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   getCardNumber() {
     return this.normalizeCardNumber(this.creditCardForm.controls.cardNumber.value);
   }
-  normalizeCardNumber(number: string): string{
+  normalizeCardNumber(number: string): string {
     let numb: string = "";
     for (let i = 0; i < number.length; i++) {
-      if(number.charAt(i) != "-")
-        numb += number.charAt(i); 
+      if (number.charAt(i) != "-")
+        numb += number.charAt(i);
     }
     return numb
   }
@@ -202,7 +206,7 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   getCardCCV() {
     return this.creditCardForm.controls.cardCCV.value;
   }
-  
+
   backToStart() {
     this.nav.setRoot(HomePage);
   }
@@ -235,38 +239,48 @@ export class MercadoPagoAddCardPage extends AddCardPage {
 
   handleSubmit() {
     this.mapValues();
-    this.loadingProvider.present('Procesando...');
-    let form = document.querySelector('#pay');
-    let showError = false;
-    Mercadopago.setPublishableKey(MERCADOPAGO_PUBLICKEY);
-    setTimeout(() => {
-      Mercadopago.createToken(form, (status, response) => {
-        if (status == 200) {
-          this.mercadoPagoProvider.saveCard(response.id).then(response => {
-            this.finish();
-            this.swalProvider.showInfo('Se guardó la tarjeta correctamente.', 'success');
-          }).catch(e => {
-            const error: ErrorLog = {
-              error: JSON.stringify(e),
-              userId: this.user.email,
-              page: "AddCardMercadoPago",
-              function: "handleSubmit L279",
-              module: "mobileApp"
-            }
-            this.logProvider.addError(error)
-            this.logProvider.logErrors(error);
-            this.logProvider.sendErrorViaEmail(error);
-            showError = true;
-          });
-        } else {
-          showError = true;
+    this.loadingProvider.present();
+
+    const url = API_URL + `MercadoPago/AddCard?cardNumber=${this.cardNumber}&` +
+      `securityCode=${this.cardCCV}&cardExpirationMonth=${this.month}&cardExpirationYear=${this.year}&` +
+      `cardholderName=${this.cardOwner}&docNumber=${this.docNumber}&docType=${this.docType}&` +
+      `paymentMethod=${this.payment_method}`;
+
+    document.getElementById('addcard').setAttribute('src', url);
+  }
+
+  callback(msg: MessageEvent) {
+
+    const response_ = JSON.parse(msg.data);
+    const status = response_.status;
+    const response = response_.response;
+
+    if (response_.type != 'MP') return;
+
+    window.removeEventListener('message', this.eventListener);
+
+    if (status == 200) {
+      this.mercadoPagoProvider.saveCard(response.id).then(response => {
+        this.finish();
+        this.swalProvider.showInfo('Se guardó la tarjeta correctamente.', 'success');
+      }).catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "AddCardMercadoPago",
+          function: "handleSubmit L279",
+          module: "mobileApp"
         }
-        if (showError) {
-          this.dispose();
-          this.swalProvider.showInfo('Ocurrió un error al guardar la tarjeta. Intente nuevamente.', 'error');
-        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+        this.dispose();
+        this.swalProvider.showInfo('Ocurrió un error al guardar la tarjeta. Intente nuevamente.', 'error');
       });
-    }, 1000);
+    } else {
+      this.dispose();
+      this.swalProvider.showInfo('Ocurrió un error al guardar la tarjeta. Intente nuevamente.', 'error');
+    }
   }
 
   setPaymentMethodInfo(status, response) {
@@ -283,10 +297,10 @@ export class MercadoPagoAddCardPage extends AddCardPage {
   }
   handleCardNumber() {
     let cardNumber = this.creditCardForm.controls.cardNumber.value;
-    if (cardNumber.length == 19){
+    if (cardNumber.length == 19) {
       cardNumber = this.normalizeCardNumber(cardNumber);
       this.getPaymentMethod(cardNumber);
-    }else if (cardNumber.length < 19)
+    } else if (cardNumber.length < 19)
       this.payment_methods = [];
   }
   docTypeChange() {
@@ -310,9 +324,9 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     this.docNumber = controls.docNumber.value;
   }
 
-  changeExpireDateformat(date: string): string{
+  changeExpireDateformat(date: string): string {
     let ret: string = date.substr(-2, 2);
-    ret+= "/" + date.substr(2, 2);
+    ret += "/" + date.substr(2, 2);
     return ret;
   }
 }
