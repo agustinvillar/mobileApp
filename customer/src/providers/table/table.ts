@@ -166,12 +166,7 @@ export class TableProvider {
   istHost() {
     return this.currentTableFamily.hostUserId == this.userId;
   }
-
-  initializeAndAddNotification() {
-    this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
-    this.InitializeSubscriptionToTableOpeningFamily(this.currentTableFamily.id);
-  }
-
+  
   registerTableOpeningAndFamily(tableOpening, tableOpeningFamily, bookId?, bookingObservations?) {
     //If Family exists update it, if not create it
     if (tableOpeningFamily) {
@@ -187,6 +182,11 @@ export class TableProvider {
         this.initializeAndAddNotification();
       })
     }
+  }
+
+  initializeAndAddNotification() {
+    this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
+    this.InitializeSubscriptionToTableOpeningFamily(this.currentTableFamily.id);
   }
 
   private returnTableFamilyByCode(code) {
@@ -206,8 +206,6 @@ export class TableProvider {
       });
     });
   }
-
-  //SETS 
 
   setFirsTimeHeard(value) {
     this.tableOpeningFamilyFirstTimeHeard = value;

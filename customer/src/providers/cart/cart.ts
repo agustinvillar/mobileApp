@@ -46,7 +46,7 @@ export class CartProvider {
   }
 
   // add item to cart
-  addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>) {
+  addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string) {
     let itemFound = false;
     let cartItem;
 
@@ -83,6 +83,7 @@ export class CartProvider {
           {
             id: item.id,
             name: item.name,
+            guestComment: guestComment,
             price: item.price,
             quantity: quantity,
             thumbnail: item.thumbnail,

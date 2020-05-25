@@ -132,6 +132,9 @@ export class CartPage {
   }
 
   confirmTableOrder() {
+    if(this.guestComment == undefined || this.guestComment == null){
+      this.guestComment = '';
+    }
     this.loadingProvider.present('Creando el pedido...');
     let totalToPay = 0;
 
@@ -167,7 +170,7 @@ export class CartPage {
         this.generalProvider.getServerIncremental().then(incremental => {
           this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
             try {
-              this.orderProvider.add(orders, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, "", incremental, time, storeId, storeName, orderNum).then(() => {
+              this.orderProvider.add(orders, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, incremental, time, storeId, storeName, orderNum).then(() => {
                 this.hideLoader();
                 this.swalProvider.showInfo(
                   "<p>Tu pedido ha sido creado y está a la espera de confirmación del restaurante.</p>" +
