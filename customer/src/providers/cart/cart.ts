@@ -87,7 +87,8 @@ export class CartProvider {
             quantity: quantity,
             thumbnail: item.thumbnail,
             options: options,
-            subTotal: subtotal
+            subTotal: subtotal,
+            storeId:store.id,
           }
         ],
         subTotal: subtotal

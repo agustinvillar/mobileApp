@@ -362,8 +362,8 @@ export class HomePage {
         }
       } else if (this.navigation == 1) {
         this.swalProvider.showInfo('el restaurante acaba de cerrar', 'error');
+        this.hideLoader();
       }
-      this.hideLoader();
     }).catch(() => {
       this.swalProvider.showInfo('hubo un problema, vuelva a intentarlo', 'error');
       this.hideLoader();
@@ -519,9 +519,6 @@ export class HomePage {
   initStores() {
     this.storesInList = this.stores;
     this.categoriesFiltered = new Array<NewCategory>();
-    this.itemProvider.all(this.itemList).then(items => {
-      this.itemList = items;
-    });
     this.loadClosedOpenStatusForRestos();
     this.setStoreUserData();
     this.applyFilters();

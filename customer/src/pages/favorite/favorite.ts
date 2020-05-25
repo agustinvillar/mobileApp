@@ -20,9 +20,9 @@ export class FavoritePage {
 
   constructor(public nav: NavController, public itemProvider: ItemProvider) {
     // get all items
-    itemProvider.all(this.items).then(item => {
-      this.items = item;
-    });
+    // itemProvider.all(this.items).then(item => {
+    //   this.items = item;
+    // });
   }
 
   // view item detail
