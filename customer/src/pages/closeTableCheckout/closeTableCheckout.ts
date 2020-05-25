@@ -221,10 +221,10 @@ export class CloseTableCheckoutPage {
     const modal = this.paymentProvider.getPaymentModal({
       amount: this.totalToPayWithPropina,
       type: PaymentOrderType.TABLE_OPENING,
+      entityId: this.tableOpening.id,
       store: this.store,
-      service: this.propinaCalcuada,
       card: this.selectedCard,
-      entityId: this.tableOpening.id
+      service: this.propinaCalcuada
     }, paymentId => {
       this.swalPaymentApproved();
       this.closeTableAndGoHome(paymentId);
