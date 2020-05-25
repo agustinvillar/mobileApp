@@ -165,9 +165,9 @@ export class PayTACheckoutPage {
     const modal = this.paymentProvider.getPaymentModal({
       amount: this.takeAwayOpening.totalToPay,
       type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
+      entityId: this.entityId,
       store: this.store,
       card: this.selectedCard,
-      entityId: this.entityId
     }, paymentId => {
       this.completeTakeAway(paymentId);
     }, () => {

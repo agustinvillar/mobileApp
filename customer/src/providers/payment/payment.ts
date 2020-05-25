@@ -262,8 +262,8 @@ export class PaymentProvider {
   private getPaymentPage(store?: Store): any {
     if (store && store.paymentProvider)
 
-      return store.paymentProvider === PAYMENT_PROVIDER.GEOPAY ? PayGeoPayPage
-        : store.paymentProvider === PAYMENT_PROVIDER.MERCADO_PAGO ? PayMercadoPagoPage
+      return store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ? PayGeoPayPage
+        : store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO ? PayMercadoPagoPage
           : this.DEFAULT_PAYMENT_PAGE;
 
     return this.DEFAULT_PAYMENT_PAGE;
@@ -292,8 +292,8 @@ export class PaymentProvider {
   private getAddCardPage(store?: Store): any {
     if (store && store.paymentProvider)
 
-      return store.paymentProvider === PAYMENT_PROVIDER.GEOPAY ? GeoPayAddCardPage
-        : store.paymentProvider === PAYMENT_PROVIDER.MERCADO_PAGO ? MercadoPagoAddCardPage
+      return store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ? GeoPayAddCardPage
+        : store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO ? MercadoPagoAddCardPage
           : this.DEFAULT_ADDCARD_PAGE;
 
     return this.DEFAULT_ADDCARD_PAGE;
