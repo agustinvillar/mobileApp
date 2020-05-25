@@ -66,8 +66,8 @@ export class CloseTableCheckoutPage {
   totalDebt: number;
   debt: boolean;
   cards: Card[];
-  selectedCard : Card;
-  showTip : boolean;
+  selectedCard: Card;
+  showTip: boolean;
   storeSubscription: Subscription;
   tableSubscription: Subscription;
   orderSubscription: Subscription;
@@ -150,13 +150,13 @@ export class CloseTableCheckoutPage {
   }
 
   validateNum() {
-    if(this.propinaCustom){
+    if (this.propinaCustom) {
       let regexResult = new RegExp(/[0-9]/).test(this.propinaCustom)
       if (!regexResult) {
         this.propinaCustom = 0;
         this.swalProvider.showInfo('La propina no es válida', 'error');
         return false;
-      }else{
+      } else {
         this.propinaCustom = Math.abs(this.propinaCustom);
       }
     }
@@ -201,7 +201,7 @@ export class CloseTableCheckoutPage {
         this.disableBackButton = true;
         this.tableProvider.transactionConfirmationCash(paymentId, this.totalToPayWithPropina, this.propinaCalcuada).then(suc => {
           this.orderProvider.batchSendPendingToServed(this.tableOpening);
-         });
+        });
       }).catch(e => {
         this.disableBackButton = false;
         const error: ErrorLog = {
@@ -557,7 +557,7 @@ export class CloseTableCheckoutPage {
     });
     this.loading.dismiss();
   }
- 
+
   ionViewWillLeave() {
     if (this.storeSubscription) this.storeSubscription.unsubscribe(); this.storeSubscription = null;
     if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;
@@ -634,7 +634,12 @@ export class CloseTableCheckoutPage {
 
   addCard() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
-    modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
+    modal.onDidDismiss(data => {
+      if (data && data.cards) {
+        this.cards = data.cards;
+        this.selectedCard = undefined;
+      }
+    });
     modal.present();
   }
   onChangePaymentMethod() {
