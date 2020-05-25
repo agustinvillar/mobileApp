@@ -69,10 +69,10 @@ export class CartProvider {
     }
     // if item can not be found, add item object to cart
     if (!itemFound) {
-      let price = item.price;
+      let subtotal = item.price;
       if (options && options.length) {
         options.forEach(opt => {
-          price += Number(opt.price);
+          subtotal += Number(opt.price);
         });
       }
 
@@ -83,14 +83,15 @@ export class CartProvider {
           {
             id: item.id,
             name: item.name,
-            price: price,
+            price: item.price,
             quantity: quantity,
             thumbnail: item.thumbnail,
             options: options,
-            subTotal: 0.0
+            subTotal: subtotal,
+            storeId:store.id,
           }
         ],
-        subTotal: 0
+        subTotal: subtotal
       };
       this.cart.stores.push(st);
     }
@@ -154,7 +155,7 @@ export class CartProvider {
     this.cart.stores.map(store => {
       storeTotal = 0;
       store.items.map(item => {
-        item.subTotal = item.price * item.quantity;
+        item.subTotal = item.subTotal * item.quantity;
         total += item.subTotal;
         storeTotal += item.subTotal
       });

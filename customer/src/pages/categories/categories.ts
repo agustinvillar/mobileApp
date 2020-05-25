@@ -33,7 +33,7 @@ export class CategoriesPage {
   public alertPresented: any;
   subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
-  menu: Array<{ name: string, items: Array<Item> }> = [];
+  menu: Array<{ name: string, fileName:string, items: Array<Item> }> = [];
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
@@ -89,19 +89,21 @@ export class CategoriesPage {
 
   initItemsSubs() {
     this.menu = [];
-    this.loadingProvider.present('Cargando menú...');
-    this.store.categoryStore.forEach(category => {
-      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
-        items => {
-          let aux: any = items;
-          this.menu.push({
-            name: category.name,
-            items: aux
-          });
-          this.hideLoader();
-        }
-      );
-    })
+    let filteredItems;
+    this.itemProvider.findByStore(this.store.id, 'name', 'asc').then( res=>{
+      let items:any = res;
+      this.store.categoryStore.forEach(category => {
+        filteredItems = [];
+        filteredItems = items.filter(item=>{
+          return item.categoryId == category.categoryId;
+        });
+        this.menu.push({
+          name: category.name,
+          fileName: category.fileName,
+          items: filteredItems
+        });  
+      });
+    });
   }
 
   hideLoader() {

@@ -17,47 +17,24 @@ export class ItemProvider {
   private itemCollection: AngularFirestoreCollection<Item>;
 
   constructor(public afs: AngularFirestore, public userProvider: UserProvider) {
-    this.itemCollection = this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true).limit(12));
   }
 
   // get all items
-  all(items) {
-    let item;
-    items = [];
-    const db = firebase.firestore();
-    const collection = db.collection('items');
-    return new Promise((resolve, reject) => {
-    collection.get().then(snapshot => {
-      snapshot.forEach(doc => {
-        item = doc.data();
-        item.id = doc.id;
-        if (item.isActive === true) { 
-          items.push(item) 
-        };
-      });
-      resolve(items);
-    });
-  });
-  }
 
   // get item by category id
-  findByCategoryId(categoryId, storeId, orderBy, orderDirection) {
+  findByStore(storeId, orderBy, orderDirection) {
       let item;
       let items = [];
       const db = firebase.firestore();
-      const collection = db.collection('items')
-      let query = collection.where('categoryId', '==', categoryId)
-      .where('storeId', '==', storeId)
-      .where('isActive', '==', true)
+      const collection = db.collection('itemStore/'+storeId+'/items/')
+      let query = collection.where('isActive', '==', true)
       .orderBy(orderBy, orderDirection)
       return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
           item = doc.data();
           item.id = doc.id;
-          if (item.isActive === true) { 
-            items.push(item) 
-          };
+          items.push(item) 
         });
         resolve(items);
       });
@@ -71,17 +48,12 @@ export class ItemProvider {
     return this.userProvider.getCurrent().take(1).subscribe(user => {
       user.id = userId;
 
-      return this.afs.collection<ItemReview>('items/' + item.id + '/reviews').add({
+      return this.afs.collection<ItemReview>('itemStore/'+item.storeId+'/items/' + item.id + '/reviews').add({
         user: user,
         rating: item.review.rating,
         comment: item.review.comment
       });
     });
-  }
-
-  // get all reviews of items
-  getReviews(itemId) {
-    return this.afs.collection<ItemReview>('items/' + itemId + '/reviews').valueChanges();
   }
 
   get(id: string) {

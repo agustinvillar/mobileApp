@@ -93,6 +93,7 @@ export class AboutPage {
         this.storeChecks();
         this.checkIfItsEditing(this.store);
         this.initItemsSubs();
+        this.hideLoader();
       } else {
         this.nav.pop();
       }
@@ -204,6 +205,9 @@ export class AboutPage {
 
   showSegment() {
     if (this.infoFilter === this.filters.menu) {
+      if(this.menu.length==0){
+        // this.loadingProvider.present('Cargando menú...');
+      }
       this.initItemsSubs();
     } else {
       this.initializeMap();
@@ -216,26 +220,26 @@ export class AboutPage {
 
   initItemsSubs() {
     this.menu = [];
-    this.loadingProvider.present('Cargando menú...');
-    this.store.categoryStore.forEach(category => {
-      let catego;
-      this.categoryProvider.get(category.categoryId).then(cat => {
-        catego = cat;
+    let filteredItems;
+    this.itemProvider.findByStore(this.store.id, 'name', 'asc').then( res=>{
+      let items:any = res;
+      this.store.categoryStore.forEach(category => {
+        filteredItems = [];
+        filteredItems = items.filter(item=>{
+          return item.categoryId == category.categoryId;
+        });
+        this.menu.push({
+          name: category.name,
+          fileName: category.fileName,
+          items: filteredItems
+        });  
       });
-      this.loadingProvider.present('Cargando menú...');
-      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
-        items => {
-          let aux: any = items;
-          this.menu.push({
-            name: category.name,
-            fileName: catego.fileName,
-            items: aux
-          });  
-          this.hideLoader();
-        }
-      );
-    })
+    });
   }
+
+
+
+
 
   storeChecks() {
     let time = this.generalProvider.getCalculatedTime();
