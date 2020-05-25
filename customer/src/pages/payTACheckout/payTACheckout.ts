@@ -347,8 +347,8 @@ export class PayTACheckoutPage {
 
   addCard() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
-    modal.present();
     modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
+    modal.present();
   }
 
   checkTime() {
