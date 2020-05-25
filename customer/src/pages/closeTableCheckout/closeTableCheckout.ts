@@ -27,6 +27,7 @@ import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../../providers/swal/swal';
 import { Card } from '../../models/card';
 import { Subscription } from 'rxjs';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 
 
 @Component({
@@ -66,8 +67,8 @@ export class CloseTableCheckoutPage {
   totalDebt: number;
   debt: boolean;
   cards: Card[];
-  selectedCard : Card;
-  showTip : boolean;
+  selectedCard: Card;
+  showTip: boolean;
   storeSubscription: Subscription;
   tableSubscription: Subscription;
   orderSubscription: Subscription;
@@ -79,7 +80,7 @@ export class CloseTableCheckoutPage {
     public modalCtrl: ModalController, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
-    private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider
+    private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
   ) {
     platform.registerBackButtonAction(() => {
       if (!this.disableBackButton) {
@@ -150,13 +151,13 @@ export class CloseTableCheckoutPage {
   }
 
   validateNum() {
-    if(this.propinaCustom){
+    if (this.propinaCustom) {
       let regexResult = new RegExp(/[0-9]/).test(this.propinaCustom)
       if (!regexResult) {
         this.propinaCustom = 0;
         this.swalProvider.showInfo('La propina no es válida', 'error');
         return false;
-      }else{
+      } else {
         this.propinaCustom = Math.abs(this.propinaCustom);
       }
     }
@@ -172,18 +173,6 @@ export class CloseTableCheckoutPage {
       this.storeProvider.get(d.storeId).take(1).subscribe(sto => {
         d.storeName = sto.name;
       });
-    }
-  }
-
-  cancelPendingOrders() {
-    this.tableOpening.orders = [];
-    let cancelSource;
-    for (let order of this.tableOpening.orders) {
-      cancelSource = Enums.cancelSource.pending;
-      if (order.status == Enums.orderStatus.Preparando) {
-        cancelSource = Enums.cancelSource.system
-        this.orderProvider.updateStatus(order.id, Enums.orderStatus.Servido, cancelSource);
-      }
     }
   }
 
@@ -212,8 +201,8 @@ export class CloseTableCheckoutPage {
       .then(paymentId => {
         this.disableBackButton = true;
         this.tableProvider.transactionConfirmationCash(paymentId, this.totalToPayWithPropina, this.propinaCalcuada).then(suc => {
-          this.cancelPendingOrders();
-         });
+          this.orderProvider.batchSendPendingToServed(this.tableOpening);
+        });
       }).catch(e => {
         this.disableBackButton = false;
         const error: ErrorLog = {
@@ -233,10 +222,10 @@ export class CloseTableCheckoutPage {
     const modal = this.paymentProvider.getPaymentModal({
       amount: this.totalToPayWithPropina,
       type: PaymentOrderType.TABLE_OPENING,
+      entityId: this.tableOpening.id,
       store: this.store,
-      service: this.propinaCalcuada,
       card: this.selectedCard,
-      entityId: this.tableOpening.id
+      service: this.propinaCalcuada
     }, paymentId => {
       this.swalPaymentApproved();
       this.closeTableAndGoHome(paymentId);
@@ -257,11 +246,15 @@ export class CloseTableCheckoutPage {
   }
 
   executeCloseTableTransaction(closed, paymentId) {
-    this.cancelPendingOrders();
+    this.orderProvider.batchSendPendingToServed(this.tableOpening);
     this.tableProvider.transactionCloseTableOpening(closed, paymentId)
-      .then(() => { this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId); })
-      .then(() => { this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }); })
-      .then(() => { this.hideLoader(); this.loadingProvider.dismiss(); })
+      .then(() => {
+        this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
+        this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
+      })
+      .then(() => { this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }); 
+      this.hideLoader(); this.loadingProvider.dismiss();
+    })
       .catch((e) => {
         const error: ErrorLog = {
           error: JSON.stringify(e),
@@ -569,7 +562,7 @@ export class CloseTableCheckoutPage {
     });
     this.loading.dismiss();
   }
- 
+
   ionViewWillLeave() {
     if (this.storeSubscription) this.storeSubscription.unsubscribe(); this.storeSubscription = null;
     if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;

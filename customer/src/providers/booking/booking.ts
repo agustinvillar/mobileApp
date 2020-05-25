@@ -74,7 +74,7 @@ export class BookingProvider {
   }
 
   //create new booking
-  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time) {
+  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time, userName, userEmail) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
@@ -83,13 +83,13 @@ export class BookingProvider {
     return new Promise<any>((resolve, reject) => {
       return this.generalProvider.getServerIncremental().then(incremental => {
         this.generalProvider.getServerTime().then(time => {
-          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental, store.logoImage));
+          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental, store.logoImage, userName, userEmail));
         });
       });
     });
   }
 
-  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval, logo: string) {
+  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval, logo: string, userName: string, userEmail: string) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
     let tableNumber = 0;
@@ -106,6 +106,8 @@ export class BookingProvider {
     }
     return this.afs.collection<Bookings>('bookings').add({
       userId: this.userId,
+      userName: userName,
+      userEmail: userEmail,
       bookingDate: bookingDateHour,
       bookingHour: bookingHour,
       bookingNumber: this.randomise(10000, 99999),

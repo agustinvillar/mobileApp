@@ -23,6 +23,7 @@ import { ZERO_HOURS } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { INTERVAL_MINUTES } from './../../providers/constants';
+import { User } from '../../models/user';
 
 
 @Component({
@@ -44,6 +45,7 @@ export class BookingCreationPage {
   date: string;
   openText: string;
   bookingObservations: string = "";
+  currentUser: User;
   customerNumber: number = 2;
   MAX_CUSTOMERS: number = 10;
   availableCustomers: Object[] = [];
@@ -58,6 +60,7 @@ export class BookingCreationPage {
     public userProvider: UserProvider
   ) {
 
+    this.currentUser = userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
@@ -363,7 +366,7 @@ export class BookingCreationPage {
     this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
       this.generalProvider.getServerTime().then(t => {
         this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-          this.bookingObservations, t).then((x) => {
+          this.bookingObservations, t, this.currentUser.name, this.currentUser.email).then((x) => {
             this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
             this.loadingProvider.dismiss();
             this.userProvider.addBooking();

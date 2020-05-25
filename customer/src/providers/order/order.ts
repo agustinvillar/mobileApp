@@ -120,10 +120,12 @@ export class OrderProvider {
       let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
       orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
     }
+    let batch = firebase.firestore().batch();
+    let orderRef;
     for (let o of orders) {
-      this.generalProvider.getServerIncremental().then(increment => {
+      orderRef = this.afs.collection<Order>('orders').ref.doc();
       if (o && o.items && o.items.length > 0) {
-        this.afs.collection<Order>('orders').add({
+        batch.set(orderRef, {
           userId: this.userId,
           address: address,
           tableOpeningFamilyId: tableOpeningFamilyId,
@@ -135,11 +137,11 @@ export class OrderProvider {
           guestComment: guestComment,
           madeAt: nowFormatted,
           userName: userName,
-          updatedAt: increment,
+          updatedAt: incremental,
           orderDate: orderDate,
           orderNumber: orderNum,
           status: Enums.orderStatus.Preparando,
-          total:o.items[0].price * o.items[0].quantity,
+          total: o.items[0].price * o.items[0].quantity,
           store: {
             id: storeId,
             name: storeName,
@@ -148,8 +150,8 @@ export class OrderProvider {
       } else {
         throw "no order error";
       }
-    });
     }
+    return batch.commit();
   }
   addOrderTa(items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
@@ -194,6 +196,34 @@ export class OrderProvider {
       });
     } else {
       throw "no order error";
+    }
+  }
+
+  batchSendPendingToServed(tOpening) {
+    let orderRef;
+    let batch = firebase.firestore().batch();
+    this.cancelPendingOrders(tOpening);
+    let order;
+    if (tOpening.orders && tOpening.orders.length > 0) {
+      for (let i = 0; i < tOpening.orders.length; i++) {
+        order = tOpening.orders[i];
+        orderRef = this.afs.doc<Order>('orders/' + order.id)
+        batch.update(orderRef.ref, order);
+      }
+    }
+    return batch.commit();
+  }
+
+  cancelPendingOrders(to: TableOpening) {
+    for (let order of to.orders) {
+      if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
+        to.totalToPay += order.total;
+        if (order.status == Enums.orderStatus.Preparando) {
+          order.status = Enums.orderStatus.Servido;
+          order.cancelSource = Enums.cancelSource.pending
+        }
+      }
+      order.closed = true;
     }
   }
 
