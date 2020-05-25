@@ -131,6 +131,9 @@ export class CartPage {
   }
 
   confirmTableOrder() {
+    if(this.guestComment == undefined || this.guestComment == null){
+      this.guestComment = '';
+    }
     this.loadingProvider.present('Creando el pedido...');
     let totalToPay = 0;
 

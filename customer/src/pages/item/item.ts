@@ -23,6 +23,7 @@ export class ItemPage {
   isTakeAway: any;
   isBooking: any;
   bookingRef: any;
+  guestComment: string;
   quantity: number = 1;
   selectedOptions: any;
   optionsToSave: Array<ItemVariableDetail>;
@@ -96,7 +97,10 @@ export class ItemPage {
   addCart() {
     try {
       this.updateOptions();
-      this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave);
+      if(this.guestComment == undefined || this.guestComment == null){
+        this.guestComment = '';
+      }
+      this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave, this.guestComment);
       this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
       this.nav.pop();
     } catch (error) {
