@@ -25,6 +25,7 @@ import * as Enums from '../../providers/enums';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 
 @Component({
   selector: 'page-cart',
@@ -52,7 +53,7 @@ export class CartPage {
     public logProvider: LogProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider, 
     public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController, 
-    private swalProvider: SwalProvider
+    private swalProvider: SwalProvider,public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
   ) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -166,10 +167,7 @@ export class CartPage {
         this.generalProvider.getServerIncremental().then(incremental => {
           this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
             try {
-              this.orderProvider.add(orders, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, "", incremental, time, storeId, storeName, orderNum);
-              this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, this.cart.stores[0].id, storeName);
-              this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage);
-              this.storeProvider.updateTableNotification(this.store, address).then(() => {
+              this.orderProvider.add(orders, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, "", incremental, time, storeId, storeName, orderNum).then(() => {
                 this.hideLoader();
                 this.swalProvider.showInfo(
                   "<p>Tu pedido ha sido creado y está a la espera de confirmación del restaurante.</p>" +
@@ -185,6 +183,10 @@ export class CartPage {
                   );
                 }
               });
+              this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, this.cart.stores[0].id, storeName)
+              this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage)
+              this.storeProvider.updateTableNotification(this.store, address)
+              this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
             } catch (e) {
               const error: ErrorLog = {
                 error: JSON.stringify(e),
