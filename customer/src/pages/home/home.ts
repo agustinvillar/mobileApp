@@ -548,6 +548,7 @@ export class HomePage {
   }
 
   applyViewToRestosList() {
+    let indexOfWeek = moment().day();
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
         this.pageTitle = "¿Dónde querés reservar mesa?";
@@ -561,7 +562,7 @@ export class HomePage {
         this.pageTitle = "Busca tu restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && store.distanceFromUser <= NOT_SHOW_STORE_BEYOND && this.getIfOpen(store) && store.categoryStore && store.categoryStore.length>0 && store.tables && store.tables.length>0);
+          return (store.isResto && store.distanceFromUser <= NOT_SHOW_STORE_BEYOND && this.getIfOpen(store) && store.daysSchedule[indexOfWeek].open && store.categoryStore && store.categoryStore.length>0 && store.tables && store.tables.length>0);
         });
         break;
       }
@@ -569,7 +570,7 @@ export class HomePage {
         this.pageTitle = "Busca tu comida o tu restaurante";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isTakeAway && store.daysSchedule[moment().day()].open && store.categoryStore && store.categoryStore.length > 0);
+          return (store.isTakeAway && store.daysSchedule[indexOfWeek].open && store.categoryStore && store.categoryStore.length > 0);
         });
         break;
       }

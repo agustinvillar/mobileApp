@@ -27,6 +27,7 @@ import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../../providers/swal/swal';
 import { Card } from '../../models/card';
 import { Subscription } from 'rxjs';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 
 
 @Component({
@@ -79,7 +80,7 @@ export class CloseTableCheckoutPage {
     public modalCtrl: ModalController, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
-    private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider
+    private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
   ) {
     platform.registerBackButtonAction(() => {
       if (!this.disableBackButton) {
@@ -247,9 +248,13 @@ export class CloseTableCheckoutPage {
   executeCloseTableTransaction(closed, paymentId) {
     this.orderProvider.batchSendPendingToServed(this.tableOpening);
     this.tableProvider.transactionCloseTableOpening(closed, paymentId)
-      .then(() => { this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId); })
-      .then(() => { this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }); })
-      .then(() => { this.hideLoader(); this.loadingProvider.dismiss(); })
+      .then(() => {
+        this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
+        this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
+      })
+      .then(() => { this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }); 
+      this.hideLoader(); this.loadingProvider.dismiss();
+    })
       .catch((e) => {
         const error: ErrorLog = {
           error: JSON.stringify(e),

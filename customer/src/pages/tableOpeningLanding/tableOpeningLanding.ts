@@ -26,6 +26,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { Subscription } from 'rxjs';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 
 
 @Component({
@@ -58,7 +59,7 @@ export class TableOpeningLandingPage {
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider,
-    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider
+    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
   ) {
     this.menuCtrl.enable(false);
     this.user = userProvider.getCurrentUser();
@@ -262,6 +263,7 @@ export class TableOpeningLandingPage {
     this.tableProvider.transactionCloseTableOpening(closed,'').then(() => {
       this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false });
       this.loadingProvider.dismiss();
+      this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
     }, err => {
       this.loadingProvider.dismiss();
     });
