@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ViewController, ModalController, NavController, Platform, AlertController, Events } from 'ionic-angular';
+import { ViewController, ModalController, NavController, Platform, AlertController, Events, MenuController } from 'ionic-angular';
 import { ModalqrPage } from '../modalqr/modalqr';
 import { TableProvider } from '../../providers/table/table';
 import { LandingPage } from '../landing/landing';
@@ -16,6 +16,7 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
+import { NOT_SHOW_STORE_BEYOND } from '../../providers/constants';
 
 
 @Component({
@@ -28,51 +29,50 @@ export class ModalJoinTablePage {
   user: User;
   tableOpeningFamily: TableOpeningFamily;
   barcodeData: any;
-  readonly MAX_DISTANCE_FROM_STORE: number = 4;
 
   constructor(
-    public viewCtrl: ViewController, public modalCtrl: ModalController, public navCtrl: NavController, 
-    public loadingProvider: LoadingProvider, public tableProvider: TableProvider, public platform: Platform, 
-    public alertCtrl: AlertController, public events: Events, private swalProvider: SwalProvider, 
+    public viewCtrl: ViewController, public modalCtrl: ModalController, public navCtrl: NavController,
+    public loadingProvider: LoadingProvider, public tableProvider: TableProvider, public platform: Platform,
+    public alertCtrl: AlertController, public events: Events, private swalProvider: SwalProvider,
     public userProvider: UserProvider, private generalProvider: GeneralProvider, private geolocation: Geolocation,
-    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider
-  ) { 
-      this.userProvider.getCurrent().take(1).subscribe(usu => {
-        this.user = usu;
-      });
+    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, public menuCtrl: MenuController
+  ) {
+    this.userProvider.getCurrent().take(1).subscribe(usu => {
+      this.user = usu;
+    });
 
-      this.events.subscribe('foundTableToOpenQR', (table) => {    
-        if (table && table != null) {
-          this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
-          if (this.tableOpeningFamily) {
-            this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
-            this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
-          }
-          if (table.isBusy && this.tableOpeningFamily == null) {
-            this.hideLoader();
-            this.swalProvider.showInfo(
-              'Mesa abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.',
-              'warning'
-            );
-          } else {
-            this.generalProvider.getServerTime().then(time => {
-              this.openTable(table, time);
-            });
-          }
-        } else {
+    this.events.subscribe('foundTableToOpenQR', (table) => {
+      if (table && table != null) {
+        this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+        if (table.isBusy && this.tableOpeningFamily == null) {
           this.hideLoader();
-          this.swalProvider.showInfo('Código Inválido. Vuelve a intentarlo o espera unos segundos.', 'error');
+          this.swalProvider.showInfo(
+            'Mesa abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.',
+            'warning'
+          );
+        } else {
+          this.generalProvider.getServerTime().then(time => {
+            this.openTable(table, time);
+          });
         }
-        this.clickedScanCode = false;
-        this.clickedInputCode = false;
-        this.events.unsubscribe('foundTableToOpenQR');
-      });
+      } else {
+        this.hideLoader();
+        this.swalProvider.showInfo('Código Inválido. Vuelve a intentarlo o espera unos segundos.', 'error');
+      }
+      this.clickedScanCode = false;
+      this.clickedInputCode = false;
+
+    });
+  }
+
+  ionViewDidEnter() {
+    this.menuCtrl.enable(true);
   }
 
   showOpenLoader() {
     this.loadingProvider.present('Procesando código...');
   }
-  
+
   scanQR() {
     if (!this.clickedScanCode) {
       this.clickedScanCode = true;
@@ -100,35 +100,27 @@ export class ModalJoinTablePage {
           this.user.lat = resp.coords.latitude;
           this.user.long = resp.coords.longitude;
           store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
-          if (store.distanceFromUser <= this.MAX_DISTANCE_FROM_STORE) {
-              let now = moment(time, 'YYYY-MM-DD HH:mm');
-              let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-              let tableOpening = new TableOpening();
-              tableOpening.userId = this.tableProvider.getUserId();
-              tableOpening.storeId = store.id;
-              tableOpening.bookingId = '';
-              tableOpening.tableNumber = table.numberId;
-              tableOpening.tableCapacity = table.capacity;
-              if (this.tableOpeningFamily != null) {
-                tableOpening.tableNumber = this.tableOpeningFamily.tableNumberId;
-                tableOpening.tableCapacity = this.tableOpeningFamily.tableCapacity;
-              }
-              tableOpening.userName = this.user.name;
-              tableOpening.closed = false;
-              tableOpening.openedAt = createdAt;
-              tableOpening.orders = [];
-              tableOpening.totalToPay = 0;
-              this.generalProvider.getServerTime().then(time => {
-                this.generalProvider.getServerIncremental().then(incremental => {
-                  this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental,table,this.tableOpeningFamily).then(suc => {
-                    this.hideLoader();
-                    this.dismiss();
-                  }, () => {
-                    this.hideLoader();
-                    this.swalProvider.showInfo('No se ha podido abrir la mesa', 'error');
-                  })
-                });
-              });
+          if (store.distanceFromUser <= NOT_SHOW_STORE_BEYOND) {
+            let now = moment(time, 'YYYY-MM-DD HH:mm');
+            let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+            let tableOpening = new TableOpening();
+            tableOpening.id = Date.now().toString();
+            tableOpening.userId = this.tableProvider.getUserId();
+            tableOpening.storeId = store.id;
+            tableOpening.tableNumber = table.numberId;
+            tableOpening.userName = this.user.name;
+            tableOpening.closed = false;
+            tableOpening.openedAt = createdAt;
+            tableOpening.orders = [];
+            tableOpening.totalToPay = 0;
+            this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily).then(suc => {
+              this.hideLoader();
+              this.dismiss();
+              this.events.unsubscribe('foundTableToOpenQR');
+            }, () => {
+              this.hideLoader();
+              this.swalProvider.showInfo('No se ha podido abrir la mesa', 'error');
+            })
           } else {
             this.hideLoader();
             this.swalProvider.showInfo('Para abrir una mesa debe encontrarse dentro del restaurante.', 'error');
@@ -143,7 +135,7 @@ export class ModalJoinTablePage {
 
 
   getIfOpen(store, time) {
-    return this.commonCodeProvider.storeIsOpen(store, time).status!=false;;
+    return this.commonCodeProvider.storeIsOpen(store, time).status != false;;
   }
 
   distance(lat1, lon1, lat2, lon2) {
@@ -157,7 +149,7 @@ export class ModalJoinTablePage {
   }
 
   enterCode() {
-    this.navCtrl.push(EnterCodePage);    
+    this.navCtrl.push(EnterCodePage);
   }
 
   goToFAQ() {
@@ -167,9 +159,9 @@ export class ModalJoinTablePage {
   hideLoader() {
     this.loadingProvider.dismiss();
   }
-  
+
   dismiss() {
     this.viewCtrl.dismiss();
   }
-  
+
 }

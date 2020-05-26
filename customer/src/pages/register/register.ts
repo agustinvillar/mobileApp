@@ -7,6 +7,7 @@ import { LoginWithMailPage } from '../loginWithMail/loginWithMail';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { passRegex, emailPattern, phonePattern, namePattern } from '../../providers/constants';
 import { SwalProvider } from '../../providers/swal/swal';
+import { LoginPage } from '../login/login';
 
 
 @Component({
@@ -94,10 +95,11 @@ export class RegisterPage {
     this.loadingProvider.present('Cargando...');
 
     this.userProvider.registerDotNet(this.name, this.phone, this.email, this.password).then(token => {
-      this.afAuth.auth.signInWithEmailAndPassword(this.email, this.password).then(authData => {
+      this.userProvider.secondaryApp.auth().signInWithEmailAndPassword(this.email, this.password).then(authData => {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
         authData.sendEmailVerification();
+        this.nav.setRoot(LoginPage);
       }).catch(error => {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error.error, 'error');

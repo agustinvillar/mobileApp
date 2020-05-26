@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, ToastController, MenuController, Events, Toast, ModalController, Nav, NavController } from 'ionic-angular';
+import { Platform, ToastController, MenuController, Events, Toast, ModalController, Nav, NavController, App } from 'ionic-angular';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
@@ -43,6 +43,8 @@ import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
+import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
+import { OrderProvider } from '../providers/order/order';
 
 // end import pages
 
@@ -60,6 +62,7 @@ export class MyApp {
   nav: NavController;
   navCtrl: any;
   notiSubcriber: any;
+  authLoc: any;
   isShowing: boolean;
   public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
   private subscribedToNetworkStatus: boolean = false;
@@ -68,11 +71,11 @@ export class MyApp {
   prevOrder: any;
   isLoggedIn: boolean;
   serverStatus: boolean;
-  tableOpeningFamily: TableOpeningFamily;
   lastExecutedNotification: number;
   userSubscription: Subscription;
   currentTableSubscription: Subscription;
   checkMorose: boolean = false;
+  pageBeforeConnectionLost: any;
 
   public pages = [
     {
@@ -132,15 +135,15 @@ export class MyApp {
 
   constructor(
     public platform: Platform, statusBar: StatusBar, public afAuth: AngularFireAuth, public userProvider: UserProvider,
-    public push: Push, public firebase: Firebase, private network: Network, public toastCtrl: ToastController, 
+    public push: Push, public firebase: Firebase, private network: Network, public toastCtrl: ToastController,
     public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public fcm: FcmProvider,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
-    public storeProvider: StoreProvider, private geolocation: Geolocation, public generalProvider: GeneralProvider,  
-    public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider, 
-    public loadingProvider:LoadingProvider
+    public storeProvider: StoreProvider, private geolocation: Geolocation, public generalProvider: GeneralProvider,
+    public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
+    public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider
   ) {
     platform.ready().then(() => {
-      Keyboard.disableScroll(true);
+      Keyboard.disableScroll(false);
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
       statusBar.styleDefault();
@@ -154,9 +157,9 @@ export class MyApp {
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
-          this.generalProvider.getJsonWebToken().then( res=>{
+          this.generalProvider.getJsonWebToken().then(res => {
             this.mainFlow(authData);
-          },err=>{
+          }, err => {
             this.logout();
           });
         } else {
@@ -189,56 +192,61 @@ export class MyApp {
         this.checkLocationPermission();
         this.checkDatabase();
         if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
-          this.swalProvider.showInfo(
-            'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
-            'warning'
-          );
-          this.logout();
-        }
-        this.userProvider.setCurrentUser(user);
-
-        this.menuCtrl.swipeEnable(!user.morose);
-        try {
-          this.msgService.initializeFirebase(user.id);
-        } catch (e) {
-        }
-        if (this.userProvider.isMailVerified()) {
-          if (this.firstLoad) {
-            this.userProvider.registerCurrentSession();
-            this.firstLoad = false;
-          } else {
-            if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
-              if (!this.checkMorose) {
-                this.checkMorose = true;
-                if (user.morose) {
-                  this.nav.setRoot(CloseTableCheckoutPage, { morose: user.debt });
-                } else {
-                  this.nav.setRoot(CloseTableCheckoutPage, { bookDebt: user.bookingDebt });
+          this.logout().then(res => {
+            this.swalProvider.showInfo(
+              'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
+              'warning'
+            );
+          })
+        } else {
+          this.userProvider.setCurrentUser(user);
+          this.menuCtrl.swipeEnable(!user.morose);
+          try {
+            this.msgService.initializeFirebase(user.id);
+          } catch (e) {
+          }
+          if (this.userProvider.isMailVerified()) {
+            if (this.firstLoad) {
+              this.userProvider.registerCurrentSession();
+              this.firstLoad = false;
+            } else {
+              this.loadingProvider.present();
+              if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
+                if (!this.checkMorose) {
+                  this.checkMorose = true;
+                  if (user.morose) {
+                    this.nav.setRoot(CloseTableCheckoutPage, { morose: user.debt });
+                  } else {
+                    this.nav.setRoot(CloseTableCheckoutPage, { bookDebt: user.bookingDebt });
+                  }
+                  this.user = user;
+                  user.emailVerified = true;
+                  // this.userProvider.update(user);
+                  this.userProvider.verifyEmailDotNet();
+                  this.userProvider.setLoggedIn();
+                  this.userProvider.setCurrentUser(user);
                 }
+                this.loadingProvider.dismiss();
+              } else {
                 this.user = user;
                 user.emailVerified = true;
                 // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet();
                 this.userProvider.setLoggedIn();
                 this.userProvider.setCurrentUser(user);
+                if (this.firstLoadCheck || this.checkMorose) {
+                  this.checkTableOpeningFamily();
+                }else{
+                  this.loadingProvider.dismiss();
+                }
+                this.checkMorose = false;
               }
-            } else {
-              this.user = user;
-              user.emailVerified = true;
-              // this.userProvider.update(user);
-              this.userProvider.verifyEmailDotNet();
-              this.userProvider.setLoggedIn();
-              this.userProvider.setCurrentUser(user);
-              if (this.firstLoadCheck || this.checkMorose) {
-                this.checkTableOpeningFamily();
-              }
-              this.checkMorose = false;
+              this.firstLoadCheck = false;
             }
-            this.firstLoadCheck = false;
+          } else {
+            this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
+            this.logout();
           }
-        } else {
-          this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
-          this.logout();
         }
       } else {
         this.swalProvider.showInfo('No existe el usuario.', 'error');
@@ -262,7 +270,7 @@ export class MyApp {
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
     this.platform.ready().then(() => {
-      Keyboard.disableScroll(true);
+      Keyboard.disableScroll(false);
     });
   }
   ionViewWillLeave() {
@@ -277,110 +285,100 @@ export class MyApp {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
       Diagnostic.requestLocationAuthorization();
-      Swal.close();
+      setTimeout(function() { Swal.close(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => {
       this.nav.setRoot(LocationerrorPage);
-      Swal.close();
+      setTimeout(function() { Swal.close(); }, 300);
     });
   }
   activateLocationSwalIos() {
     this.swalProvider.showActivateLocation();
-
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
       this.nav.setRoot(IoslocationerrorPage);
-      Swal.close();
+      setTimeout(function() { Swal.close(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", () => { Swal.close(); });
+    btn2.addEventListener("click", () => { setTimeout(function() { Swal.close(); }, 300); });
   }
 
-  activateLocationCheck() {
-    let errorcallBack = (e) => console.log('error', e);
-    let successCallBack = (isAuthorized) => {
-      if (isAuthorized == false) {
-        if (this.user) {
-          if (this.platform.is('android')) {
-            this.activateLocationSwalAndroid();
-          } else if (this.platform.is('ios')) {
-            this.activateLocationSwalIos();
-          }
-        } else {
-          this.nav.setRoot(LoginPage);
-        }
-      }
-      if (isAuthorized) {
-        Swal.close();
-      }
-    }
-    Diagnostic.isLocationAvailable().then(successCallBack).catch(errorcallBack);
-  }
+
 
   checkLocationPermission() {
     if (this.platform.is('android') || this.platform.is('ios')) {
       this.activateLocationCheck();
       this.platform.resume.subscribe(() => {
-        this.activateLocationCheck();
+        Diagnostic.getLocationAuthorizationStatus().then(status => {
+          this.requestAuthorization(status)
+        })
       });
+    }
+  }
+
+  activateLocationCheck() {
+    Diagnostic.isLocationAuthorized().then((auth) => {
+      if (!auth) {
+        Diagnostic.requestLocationAuthorization().then((status) => {
+          if (status == DENIED || status == DENIED_ONCE || status == DENIED_ALWAYS) {
+            this.requestAuthorization(status);
+          }
+        });
+      }
+    });
+  }
+
+  requestAuthorization(status) {
+    if (this.user) {
+      if (status == DENIED || status == DENIED_ALWAYS || status == DENIED_ONCE) {
+        if (this.platform.is('android')) {
+          this.activateLocationSwalAndroid();
+        } else if (this.platform.is('ios')) {
+          this.activateLocationSwalIos();
+        }
+      }
+    } else {
+      this.nav.setRoot(LoginPage);
     }
   }
 
   checkTableOpeningFamily() {
-    if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
-      this.tableProvider.getTableFamilyFromId(this.user.currentFamilyOpened).take(1).subscribe(tf => {
-        if (tf) {
-          this.tableProvider.setCurrentTableOpeningFamily(tf);
-          this.tableProvider.getThisUsersTableOpeningInFamily().then(res => {
-            if (res) {
-              this.tableProvider.setId(this.user.currentFamilyOpened);
-              this.setTableFamilyAndRedirect(tf);
-            } else {
+    this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+      if (res) {
+        let tableFamily = res;
+        let openedTable = this.tableProvider.getTableOpeningFromFamily();
+        this.storeProvider.getStoreById(tableFamily.storeId).then(st => {
+          let store = st;
+          if(tableFamily && openedTable){
+            if (tableFamily.pending && !openedTable.paymentId) {
+              this.tableProvider.stopSubscriptionToTableFamily();
               this.nav.setRoot(HomeSelectorPage);
+              this.loadingProvider.dismiss();
+            } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
+              if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
+                this.loadingProvider.dismiss();
+                this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                this.loadingProvider.dismiss();
+              }
+            } else if(this.tableProvider.getFirstTimeHeard()){
+              if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTableCheckoutPage')) {
+                this.nav.setRoot(CloseTableCheckoutPage, { store: store })
+                this.loadingProvider.dismiss();
+              } else {
+                this.nav.setRoot(TableOpeningLandingPage, {storeId:tableFamily.storeId});
+              }
             }
-          });
-        } else {
-          this.nav.setRoot(HomeSelectorPage);
-        }
-      });
-    } else {
-      this.nav.setRoot(HomeSelectorPage);
-    }
-    this.events.unsubscribe('FoundTableFamily');
-    this.events.subscribe('FoundTableFamily', (tableFamily) => {
-      this.user.currentFamilyOpened = tableFamily.id;
-      this.userProvider.updateTableOpened(this.user);
-      this.setTableFamilyAndRedirect(tableFamily);
-    });
-  }
-
-  setTableFamilyAndRedirect(tableFamily) {
-    if (tableFamily && tableFamily != null) {
-      this.tableOpeningFamily = tableFamily;
-      if (!this.tableOpeningFamily.closed) {
-        let openedTable = this.tableProvider.getCurrentTableOpening();
-        if (openedTable != undefined && openedTable != null) {
-          let sub = this.tableProvider.getTableFamilyFromId(this.tableProvider.getTfId()).subscribe(tf => {
-            openedTable = this.tableProvider.getCurrentTableOpening();
-            if (tf.closed || openedTable.closed) {
-              let subs = this.storeProvider.get(this.tableOpeningFamily.storeId).subscribe(st => {
-                sub.unsubscribe();
-                subs.unsubscribe();
-                let store = st;
-                if (this.navCtrl.getActive().name !== 'CloseTablePage')
-                  this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
-              })
-            }
-          });
-          this.nav.setRoot(TableOpeningLandingPage, { tableOpening: openedTable, tableOpeningFamily: this.tableOpeningFamily });
-        } else {
-          this.nav.setRoot(HomeSelectorPage);
-        }
-      } else {
-        this.nav.setRoot(HomeSelectorPage);
+            this.tableProvider.setFirsTimeHeard(false);
+          }
+        });
       }
+    });
+    if (this.user && this.user.currentFamilyOpened && this.user.currentFamilyOpened != "") {
+      this.tableProvider.InitializeSubscriptionToTableOpeningFamily(this.user.currentFamilyOpened);
     } else {
+      this.tableProvider.stopSubscriptionToTableFamily();
+      this.loadingProvider.dismiss();
       this.nav.setRoot(HomeSelectorPage);
     }
   }
@@ -401,24 +399,14 @@ export class MyApp {
   public setSubscriptions() {
     if (!this.subscribedToNetworkStatus && this.platform.is("cordova")) {
       this.subscribedToNetworkStatus = true;
-
       if ("none" === this.network.type) {
         this.nav.setRoot(NetworkunavailablePage);
+        this.network.onDisconnect().subscribe((val) => {
+          this.connected.next(false);
+          this.nav.setRoot(NetworkunavailablePage);
+        });
       }
-
-      this.network.onConnect().subscribe((val) => {
-        this.connected.next(true);
-
-      });
-      // this.network.onchange().subscribe((val) => {
-      //   // console.log("Network onchange", val);
-      // });
-      this.network.onDisconnect().subscribe((val) => {
-        this.connected.next(false);
-        this.nav.setRoot(NetworkunavailablePage);
-      });
     }
-
   }
 
   databaseError() {
@@ -511,13 +499,13 @@ export class MyApp {
       this.swalProvider.showClearCart();
       let btn = document.getElementById("btnTakeAwayConfirm");
       btn.addEventListener("click", () => {
-        Swal.close();
+        setTimeout(function() { Swal.close(); }, 300);
         this.cartProvider.emptyCart();
         this.proceedOpenPage(page);
       });
       let btn2 = document.getElementById("btnTakeAwayDismiss");
       btn2.addEventListener("click", () => {
-        Swal.close();
+        setTimeout(function() { Swal.close(); }, 300);
       });
     } else {
       this.proceedOpenPage(page);
@@ -542,9 +530,8 @@ export class MyApp {
 
   // logout
   logout() {
-    this.userProvider.logout().then(() => {
+    return this.userProvider.logout().then(() => {
       this.loadingProvider.dismiss();
-      this.events.unsubscribe('FoundTableFamily');
       this.user = null;
       this.firstLoad = true;
       this.firstLoadCheck = true;

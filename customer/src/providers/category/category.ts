@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { Category } from "../../models/category";
+import firebase from 'firebase';
 
 /*
  Generated class for the CategoryProvider provider.
@@ -43,5 +44,19 @@ export class CategoryProvider {
           return {id, ...data};
         });
       });
+  }
+
+  get(id: string) {
+    let cat;
+    const db = firebase.firestore();
+    const collection = db.doc('category/' + id);
+
+    return new Promise((resolve, reject) => {
+      collection.get().then(doc => {
+        cat = doc.data();
+        cat.id = doc.id;
+        resolve(cat);
+      });
+    });
   }
 }

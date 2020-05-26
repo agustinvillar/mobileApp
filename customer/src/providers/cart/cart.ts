@@ -46,7 +46,7 @@ export class CartProvider {
   }
 
   // add item to cart
-  addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>) {
+  addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string) {
     let itemFound = false;
     let cartItem;
 
@@ -69,10 +69,10 @@ export class CartProvider {
     }
     // if item can not be found, add item object to cart
     if (!itemFound) {
-      let price = item.price;
+      let subtotal = item.price;
       if (options && options.length) {
         options.forEach(opt => {
-          price += Number(opt.price);
+          subtotal += Number(opt.price);
         });
       }
 
@@ -83,14 +83,15 @@ export class CartProvider {
           {
             id: item.id,
             name: item.name,
-            price: price,
+            guestComment: guestComment,
+            price: item.price,
             quantity: quantity,
             thumbnail: item.thumbnail,
             options: options,
-            subTotal: 0.0
+            subTotal: subtotal
           }
         ],
-        subTotal: 0
+        subTotal: subtotal
       };
       this.cart.stores.push(st);
     }
@@ -129,7 +130,7 @@ export class CartProvider {
         cartItem = this.cart.stores[i].items[j];
 
         if (cartItem.id == item.id) {
-          if (this.isSame(cartItem.options, item.options)) {
+          if (this.isSame(cartItem, item)) {
             let qty = cartItem.quantity - quantity;
             if (qty > 0) {
               cartItem.quantity -= quantity;
@@ -154,7 +155,7 @@ export class CartProvider {
     this.cart.stores.map(store => {
       storeTotal = 0;
       store.items.map(item => {
-        item.subTotal = item.price * item.quantity;
+        item.subTotal = item.subTotal * item.quantity;
         total += item.subTotal;
         storeTotal += item.subTotal
       });

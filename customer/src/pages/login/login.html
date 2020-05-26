@@ -1,11 +1,15 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">  
   <ion-grid>
-    <div class="img-div">
-      <img class="main-img" src="assets/img/get-started.svg">
-    </div>
+    <ion-row class="img-row">
+      <ion-col align-self-center>
+        <ion-row justify-content-center>
+          <img class="main-img" src="assets/img/get-started.svg">
+        </ion-row>
+      </ion-col>
+    </ion-row>
   </ion-grid>
   <div class="footer-fixed">     
-    <button ion-button block outline color="primary" class="login-button" (click)="loginWithMail()">
+    <button ion-button block outline color="primary" (click)="loginWithMail()" margin-bottom>
       iniciar sesión
     </button>
     <button ion-button block color="primary" (click)="register()">
