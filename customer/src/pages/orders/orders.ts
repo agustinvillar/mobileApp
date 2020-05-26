@@ -4,7 +4,6 @@ import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
 import { MenuController, NavParams, Events, NavController, Platform } from 'ionic-angular';
 import { Subscription } from 'rxjs';
-import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../providers/enums';
 import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
@@ -18,6 +17,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMIT } from '../../providers/constants';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { CartStore } from '../../models/cart-store';
 
 
 @Component({
@@ -240,5 +240,22 @@ export class OrdersPage {
 
   formatDate(date: string) {
     return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');
+  }
+
+  getImage(store: CartStore){
+    if(store){
+      let storeAux: any;
+      this.storeProvider.getStoreById(store.id).then(sto => {
+        storeAux = sto;
+        if(storeAux && storeAux.logoImage && storeAux.logoImage != "")
+          store.logoImage = storeAux.logoImage;
+        else
+          store.logoImage = 'assets/img/ionic.png';
+        return store.logoImage;
+      });
+        store.logoImage = 'assets/img/ionic.png';
+        return store.logoImage;
+    }
+    return "";
   }
 }

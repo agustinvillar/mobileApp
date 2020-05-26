@@ -190,7 +190,7 @@ export class TableOpeningPage {
         }
         this.loadingProvider.present('Abriendo mesa...');
         this.generalProvider.getServerTime().then(time => {
-          this.openTable(store, time);
+            this.openTable(store, time, this.customerObservations);
         });
         Swal.close();
       });
@@ -203,7 +203,7 @@ export class TableOpeningPage {
     } else {
       this.loadingProvider.present('Abriendo mesa...');
       this.generalProvider.getServerTime().then(time => {
-        this.openTable(store, time);
+          this.openTable(store, time, this.customerObservations);
       });
     }
   }
@@ -212,7 +212,7 @@ export class TableOpeningPage {
     this.loadingProvider.dismiss();
   }
 
-  openTable(store, time) {
+  openTable(store, time, customerObservations) {
     if (this.currentTable) {
       if (!this.currentTable.numberId || !this.customerNumber) {
         this.openTableClicked = false;

@@ -134,6 +134,7 @@ export class OrderProvider {
           takeAwayHour: takeAwayHour,
           orderType: orderType,
           bookingId: bookingId,
+          guestComment: guestComment,
           madeAt: nowFormatted,
           userName: userName,
           updatedAt: incremental,
@@ -156,6 +157,9 @@ export class OrderProvider {
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
     incremental, time, storeId, storeName, orderNum) {
     bookingId = bookingId ? bookingId : 0;
+    if(!guestComment){
+      guestComment = "";
+    }
     let orderDate;
     let status = Enums.orderStatus.Pendiente;
     let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -177,6 +181,7 @@ export class OrderProvider {
         items: items,
         takeAwayHour: takeAwayHour,
         orderType: orderType,
+        guestComment: guestComment,
         bookingId: bookingId,
         madeAt: nowFormatted,
         userName: userName,
