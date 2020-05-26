@@ -57,8 +57,9 @@ export class PayMercadoPagoPage extends PayPage {
             this.rejected();
           });
 
-          browser.on('loadstop').subscribe(() => {
+          const loadstop = browser.on('loadstop').subscribe(() => {
             setTimeout(() => {
+              loadstop.unsubscribe();
               browser.show();
             }, 300);
           });
