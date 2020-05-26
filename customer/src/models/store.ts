@@ -15,6 +15,7 @@ export class Store {
   address?: string;
   availability?:boolean;
   bookingGuestQty?:number;
+  maxUsQty?: number;
   canIopen?:boolean;
   categoryStore?: Array<CategoryStore>;
   city?: string;

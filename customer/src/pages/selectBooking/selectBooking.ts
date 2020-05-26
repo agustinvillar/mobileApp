@@ -136,10 +136,10 @@ export class SelectBookingPage {
             this.storeProvider.getStoreAsync(this.bookings[i].store.id).then(st => {
               let store: any = st;
               this.storeProvider.cancelBookingTransaction(bookDate, this.bookings[i].guestQuantity, store).then(res=>{
-                this.addDebt(this.bookings[i], customer);
+                // this.addDebt(this.bookings[i], customer);
                 this.orderProvider.cancelBookingOrders(this.bookings[i]);
                 this.bookingsProvider.caduceBooking(this.bookings[i].id);
-                this.userProvider.updateCustomerDebt(customer);
+                // this.userProvider.updateCustomerDebt(customer);
                 this.userProvider.addNotAssistedBooking();
               })
             });
@@ -221,6 +221,7 @@ export class SelectBookingPage {
   }
 
   deleteBooking(booking) {
+    this.loadingProvider.present('Cancelando reserva...');
     let subs = this.storeProvider.get(booking.store.id).subscribe(res => {
       subs.unsubscribe();
       if (res.isEditing || !res.inProduction || res.isBlocked) {
@@ -228,9 +229,11 @@ export class SelectBookingPage {
           'El restaurante está en mantenimiento, intente nuevamente en unos minutos',
           'error'
         );
+        this.loadingProvider.dismiss();
       } else {
         if (booking.bookingState == Enums.bookingStatus.Cancelada || booking.bookingState == Enums.bookingStatus.Caducada) {
           this.bookingsProvider.deleteBooking(booking.id);
+          this.loadingProvider.dismiss();
         } else {
           this.generalProvider.getServerTime().then(time => {
             let date = moment(booking.bookingDate);
@@ -242,7 +245,6 @@ export class SelectBookingPage {
               debt = potentialDebt;
             }
             this.swalProvider.showCancelBooking(debt);
-
             let btn = document.getElementById("btnBookingDismiss");
             btn.addEventListener("click", () => {
               setTimeout(function() { Swal.close(); }, 300);
@@ -251,7 +253,6 @@ export class SelectBookingPage {
             btn2.addEventListener("click", () => {
               this.storeProvider.getStoreAsync(booking.store.id).then(st => {
                 let store: any = st;
-                this.loadingProvider.present('Cancelando reserva...');
                 this.paymentProvider.refundBooking(booking.id).then(() => {
                   this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
                     this.orderProvider.cancelBookingOrders(booking);

@@ -69,12 +69,14 @@ export class BookingCreationPage {
       if (restoExist) {
         this.store = restoExist;
         this.storeChecks();
+        this.MAX_CUSTOMERS = restoExist.maxUsQty;
+        this.initAvailableCustomers();
       }
     });
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
     this.selectedDate = null;
-    this.initAvailableCustomers();
+
     /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
         this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
@@ -111,6 +113,9 @@ export class BookingCreationPage {
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showIsEditingError();
+      if(this.hoursModal){
+        this.hoursModal.dismiss()
+      }
       this.nav.push(HomePage);
     }
   }
