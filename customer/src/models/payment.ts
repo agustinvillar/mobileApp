@@ -22,6 +22,7 @@ export class Payment {
   firstSixDigits?: string;
   lastFourDigits?: string;
   paymentType?: string;
+  paymentId?:number;
 
   constructor() {
   }

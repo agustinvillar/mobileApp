@@ -80,6 +80,7 @@ export class PaymentProvider {
           type: "tableOpening",
           payMethod: pay.CardBrand,
           paymentType: pay.PaymentMethod,
+          paymentId:paymentId,
         };
         if (pay.Card) {
           payment.expirationMonth = pay.Card.ExpirationMonth
@@ -122,7 +123,8 @@ export class PaymentProvider {
           expirationMonth: payment.Card.ExpirationMonth,
           expirationYear: payment.Card.ExpirationYear,
           firstSixDigits: payment.Card.FirstSixDigits,
-          lastFourDigits: payment.Card.LastFourDigits
+          lastFourDigits: payment.Card.LastFourDigits,
+          paymentId:paymentId,
         }).catch((err) => { throw err; });
       }).catch(e => {
         const error: ErrorLog = {
@@ -160,7 +162,8 @@ export class PaymentProvider {
           expirationMonth: payment.Card.ExpirationMonth,
           expirationYear: payment.Card.ExpirationYear,
           firstSixDigits: payment.Card.FirstSixDigits,
-          lastFourDigits: payment.Card.LastFourDigits
+          lastFourDigits: payment.Card.LastFourDigits,
+          paymentId:paymentId,
         }).catch(error => { throw error; })
       }).catch((e) => {
         const error: ErrorLog = {
