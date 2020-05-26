@@ -3,7 +3,6 @@ import { IonicPage, NavController, NavParams } from 'ionic-angular';
 import { User } from '../../models/user';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Store } from '../../models/store';
-declare let cordova: any;
 declare let HWMapJsSDK: any;
 
 /**
@@ -23,9 +22,10 @@ export class MaphmsPage {
   stores: Array<Store>;
   userLat: any;
   userLong: any;
+  map: any;
+  marker: any;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public geolocation: Geolocation) {
-    // this.user = navParams.get('user');
     this.stores = navParams.get('stores');
   }
 
@@ -38,31 +38,38 @@ export class MaphmsPage {
   }
 
   initializeMap() {
-    var map;
-    var mapOptions = {
-      zoom: 14,
-      center: {lat: this.userLat, lng: this.userLong},
-      language: 'ENG',
-      scaleControl: false,
-      zoomSlider: false,
-      zoomControl: false,
-      rotateControl: false,
-      copyrightControl: false,
-    };
-    map = new HWMapJsSDK.HWMap(document.getElementById('map'), mapOptions);
-   
-      var mMarker = new HWMapJsSDK.HWMarker({
-      map: map,
-      position: { lat: -34.9059303, lng: -56.1988712},
-      label: 'A'
-    })
-    // for (let i = 0; i < this.stores.length; i++) {
-    //   console.log('lat', this.stores[i].lat, 'long', this.stores[i].long);
-    //   let mMarker = new HWMapJsSDK.HWMarker({
-    //     map: map,
-    //     position: { lat: this.stores[i].lat, lng: this.stores[i].long },
-    //     label: 'R'
-    //   });
-    // }
+    var mapOptions: any = {};
+    mapOptions.center = { lat: this.userLat, lng: this.userLong };
+    mapOptions.zoom = 16;
+    mapOptions.language = 'ENG';
+    this.map = new HWMapJsSDK.HWMap(document.getElementById('map'), mapOptions);
+    this.addStoreMarkers();
+  }
+
+  addStoreMarkers() {
+    for (let i = 0; i < this.stores.length; i++) {
+      this.marker = new HWMapJsSDK.HWMarker({
+        map: this.map,
+        position: { lat: this.stores[i].lat, lng: this.stores[i].long },
+        label: 'R',
+        icon: {
+          opacity: 0.5
+        }
+      });
+    }
+  }
+
+  showInformationWindow() {
+    const marker = this.marker;
+    let infoWindow = new HWMapJsSDK.HWInfoWindow({
+      map: this.map,
+      position: 10,
+      content: 'This is a InfoWindow.',
+      offset: [0, -40],
+    });
+    infoWindow.open(marker);
+    marker.addListener('click', () => {
+      infoWindow.open(marker);
+    });
   }
 }
