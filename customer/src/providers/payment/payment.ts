@@ -269,7 +269,10 @@ export class PaymentProvider {
     return this.DEFAULT_PAYMENT_PAGE;
   }
 
-  public getPaymentModal(data: { amount: number, type: PaymentOrderType, entityId: string, store: Store, card?: Card, service?: number },
+  public getPaymentModal(data: {
+    amount: number, type: PaymentOrderType, entityId: string,
+    store: Store, card?: Card, service?: number, fingerPrint?: string
+  },
     successCallback: (paymentId: number) => void, failCallback: () => void): Modal {
     const page = this.getPaymentPage(data.store);
     const modal = this.modalCtrl.create(page, {
@@ -278,7 +281,8 @@ export class PaymentProvider {
       store: data.store,
       service: data.service,
       card: data.card,
-      entityId: data.entityId
+      entityId: data.entityId,
+      fingerPrint: data.fingerPrint
     });
     modal.onDidDismiss(data => {
       if (data !== undefined && data.Payment === true)

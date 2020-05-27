@@ -71,7 +71,8 @@ export class GeoPayProvider implements IPaymentProvider {
   }
 
   pay(sessionToken: string, cardToken: string, amount: number, cardBrand: string,
-    storeId: string, type: number, card: Card, entityId: string, tip?: number, cardCVV?: string) {
+    storeId: string, type: number, card: Card, entityId: string, tip?: number, cardCVV?: string,
+    fingerPrint?: string) {
 
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/GeoPay/Payment';
@@ -89,7 +90,8 @@ export class GeoPayProvider implements IPaymentProvider {
         "StoreId": storeId,
         "Card": card,
         "Type": type,
-        "EntityId": entityId
+        "EntityId": entityId,
+        "FingerPrint": fingerPrint
       };
       return this.http.post<number>(url, body, options).toPromise();
     });

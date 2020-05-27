@@ -1,3 +1,4 @@
+import { API_URL } from './../../providers/constants';
 import { PaymentType, PaymentOrderType } from './../../providers/enums';
 import { Card } from './../../models/card';
 import { LoadingProvider } from './../../providers/loading/loading';
@@ -67,6 +68,7 @@ export class PayTACheckoutPage {
   CONSTANT_MIDNIGHT: number = 23;
   selectedCard: Card;
   entityId: string;
+  fingerPrintSessionId : string;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
@@ -115,6 +117,16 @@ export class PayTACheckoutPage {
         this.checkIfItsEditing(restoExist);
       }
     });
+  }
+  
+  ngOnInit() {
+    this.generateFingerPrint();
+  }
+
+  generateFingerPrint() {
+    this.fingerPrintSessionId = Date.now() + '';
+    const fp = document.getElementById('fingerprint') as HTMLIFrameElement;
+    fp.src = API_URL + `Payments/FingerPrint?merchantId=${this.store.merchantId}&sessionId=${this.fingerPrintSessionId}`
   }
 
   checkIfItsEditing(store) {
@@ -168,6 +180,7 @@ export class PayTACheckoutPage {
       entityId: this.entityId,
       store: this.store,
       card: this.selectedCard,
+      fingerPrint : this.fingerPrintSessionId
     }, paymentId => {
       this.completeTakeAway(paymentId);
     }, () => {
