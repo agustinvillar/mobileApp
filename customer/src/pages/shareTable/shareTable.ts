@@ -18,41 +18,47 @@ import { SettingsProvider } from '../../providers/settings/settings';
 export class ShareTablePage {
   public tableOpeningFamily: TableOpeningFamily;
   private shortCode: string;
+  private prevShortCode: string;
   private qrCode: string;
 
-  constructor(public nav: NavController, public tableProvider: TableProvider, 
-    public navParams: NavParams, public settingsProvider:SettingsProvider, public platform: Platform) {
+  constructor(public nav: NavController, public tableProvider: TableProvider,
+    public navParams: NavParams, public settingsProvider: SettingsProvider, public platform: Platform) {
 
-      this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
-      if(this.tableOpeningFamily){
-        let id = this.tableProvider.getCurrentFamilyOpenedId();
-        this.settingsProvider.getShareNums().take(1).subscribe(nums => {
-          let array:any = nums;
-          this.qrCode =  "https://www.menoo.com.uy/download.html?" + btoa(id +"_"+ this.tableOpeningFamily.tableNumberId+"_"+true);
-          this.shortCode = (Math.floor(Math.random()*900) + 100).toString();
-          while(this.checkIfContained(nums, this.shortCode)){
-            this.shortCode = (Math.floor(Math.random()*900) + 100).toString();
+    this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+    if (this.tableOpeningFamily) {
+      this.prevShortCode = this.tableOpeningFamily.shortCode;
+      let id = this.tableProvider.getCurrentTableOpeningFamily().id;
+      this.settingsProvider.getShareNums().take(1).subscribe(nums => {
+        let array: any = nums;
+        this.qrCode = "https://www.menoo.com.uy/download.html?" + btoa(id + "_" + this.tableOpeningFamily.tableNumberId + "_" + true);
+        this.shortCode = (Math.floor(Math.random() * 900) + 100).toString();
+        while (this.checkIfContained(nums, this.shortCode)) {
+          this.shortCode = (Math.floor(Math.random() * 900) + 100).toString();
+        }
+        this.settingsProvider.addShareNums(Number(this.shortCode));
+        tableProvider.addCodeToFamily(this.shortCode, this.qrCode).then(res => {
+          if (this.prevShortCode) {
+            this.settingsProvider.removeShareNum(this.prevShortCode);
           }
-          this.settingsProvider.addShareNums(Number(this.shortCode));
-          tableProvider.addCodeToFamily(this.shortCode,this.qrCode);
         });
-      }else{
-        this.nav.push(TableOpeningLandingPage);
-      }
-    }
-
-    checkIfContained(array, num){
-      for(let i of array.numbers){
-        if(i==Number(num)) return true;
-      }
-      return false;
-    }
-
-    ionViewWillEnter(){
-      this.platform.registerBackButtonAction(() =>{
-        this.nav.pop();
-      })
+      });
     }
   }
-  
- 
+
+  checkIfContained(array, num) {
+    if (array.numbers) {
+      for (let i of array.numbers) {
+        if (i == Number(num)) return true;
+      }
+    }
+    return false;
+  }
+
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
+      this.nav.pop();
+    })
+  }
+}
+
+

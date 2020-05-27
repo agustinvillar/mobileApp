@@ -11,6 +11,7 @@ export class Item {
   categoryFilters?: Array<NewCategory>;
   customCategory?: boolean;
   description: string;
+  guestComment?: string;
   name: string;
   price?: number;
   priceWithDiscount?: number;

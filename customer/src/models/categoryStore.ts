@@ -12,6 +12,7 @@ export class CategoryStore {
   promotions?: Array<CategoryPromotions>
   customCategory?: boolean;
   systemCategories?: Array<NewCategory>;
+  fileName?: string;
   constructor() {
   }
 }

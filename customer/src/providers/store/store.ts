@@ -38,7 +38,7 @@ export class StoreProvider {
       this.events.unsubscribe("gotTestingQuestion");
       this.storesSubject = new BehaviorSubject<Array<Store>>([]);
       this.storesSubscription = this.getStores().subscribe((stores: Store[]) => {
-        this.filterStores(stores);
+        this.stores = stores;
         this.storesSubject.next(this.stores);
       });
     });
@@ -387,7 +387,7 @@ export class StoreProvider {
           momentCheckingNextInInterval = momentCheckingNextInInterval.format('YYYY-MM-DD HH:mm');
           momentCheckingNextInSequence = momentCheckingNextInSequence.format('YYYY-MM-DD HH:mm');
           if (momentCheckingNextInInterval == momentCheckingNextInSequence) {
-            if (!this.checkDatesOfDateBooks(storeBookingGuestQty, intervalsArray[i].dateBooks, dateToCheck, qty)) {
+            if (!this.checkDatesOfDateBooksNoAdd(storeBookingGuestQty, intervalsArray[i].dateBooks, dateToCheck, qty)) {
               return false;
             }
           } else {
@@ -429,6 +429,18 @@ export class StoreProvider {
       }
     }
     date.push({ date: dateToCheck, qty: Number(storeBookingGuestQty) - qty })
+    return true;
+  }
+
+  checkDatesOfDateBooksNoAdd(storeBookingGuestQty, date, dateToCheck, qty) {
+    for (let i = 0; i < date.length; i++) {
+      if (date[i].date == dateToCheck) {
+        date[i].qty = date[i].qty - qty;
+        return date[i].qty >= 0;
+      } else if (date[i].date > dateToCheck) {
+        return true;
+      }
+    }
     return true;
   }
 
@@ -476,17 +488,22 @@ export class StoreProvider {
   }
 
   checkClosedDaysAndGeneratArray(store) {
-    let closedDaysArray = new Array<Number>();
-    if (store.daysSchedule && store.daysSchedule != "") {
-      for (let i = 0; i < store.daysSchedule.length; i++) {
-        this.evaluateAndPush(store.daysSchedule[this.commonCodeProvider.getTomorrow(i)], closedDaysArray, i);
-      }
-    }
-    return closedDaysArray;
+    return new Promise((resolve, reject) => {
+      let closedDaysArray = new Array<Number>();
+      this.getIntervalsOnce(store.id).then(res => {
+        let intervals: any = res;
+        if (intervals) {
+          for (let i = 0; i < intervals.length; i++) {
+            this.evaluateAndPush(intervals[this.commonCodeProvider.getTomorrow(i)].day, closedDaysArray, i);
+          }
+        }
+        resolve(closedDaysArray);
+      });
+    });
   }
 
   evaluateAndPush(day, closedDaysArray, num) {
-    if (!day.open || day.disableBookings) {
+    if (day.length == 0) {
       num++;
       if (num == 7) num = 0;
       closedDaysArray.push(num);

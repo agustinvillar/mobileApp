@@ -2,8 +2,7 @@ import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Store } from '../../models/store';
 import { DaySchedule } from '../../models/daySchedule';
-import { INTERVAL_MINUTES } from './../../providers/constants';
-import { SIXTY_MINUTES } from './../../providers/constants';
+import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR } from './../../providers/constants';
 
 @Injectable()
 export class CommonCodeProvider {
@@ -11,6 +10,8 @@ export class CommonCodeProvider {
   takeAwayTimes: any;
   sundayArrayPosition = 0
   saturdayArrayPosition = 6;
+  zeroMoment = this.buildDateFromMoment(moment(), ZERO_HOURS);
+  midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
 
 
   constructor() {
@@ -180,6 +181,118 @@ export class CommonCodeProvider {
 
   checkIfIneedToAddOneDay(now, firstDate, secondDate) {
     return secondDate < firstDate || moment(now + " " + firstDate, 'YYYY-MM-DD HH:mm').add(1, 'day').diff(moment(now + " " + secondDate, 'YYYY-MM-DD HH:mm'), 'hours') > this.hoursInAday;
+  }
+
+  setInterval(callback, delay) {
+    var dateNow = Date.now,
+      requestAnimation = window.requestAnimationFrame,
+      start = dateNow(),
+      stop,
+      intervalFunc = function() {
+        dateNow() - start < delay || (start += delay, callback());
+        stop || requestAnimation(intervalFunc)
+      }
+    requestAnimation(intervalFunc);
+    return {
+      clear: function() { stop = 1 }
+    }
+  }
+
+  //Moment management
+
+  //moment builders
+
+  buildDate(yearMonthDay, hour) {
+    return moment(yearMonthDay + " " + hour, 'YYYY-MM-DD HH:mm');
+  }
+
+  buildDateFromMoment(yearMonthDay, hour) {
+    return moment(yearMonthDay.format('YYYY-MM-DD') + " " + hour, 'YYYY-MM-DD HH:mm');
+  }
+
+  buildDateFormatted(yearMonthDay, hour) {
+    return moment(yearMonthDay + " " + hour, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+  }
+
+  buildDateFormattedFromMoment(yearMonthDay, hour) {
+    return moment(yearMonthDay.format('YYYY-MM-DD') + " " + hour, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+  }
+
+  //moment formatters 
+
+  formatDateYYYYMMDD(date) {
+    return moment(date).format('YYYY-MM-DD HH:mm');
+  }
+
+  formatDateYYYYMMDDHHmm(date) {
+    return moment(date).format('YYYY-MM-DD HH:mm');
+  }
+
+  formatDateHmm(date) {
+    return moment(date).format('HH:mm');
+  }
+
+  addDayIfNeccesary(date1, date2) {
+    if (date2 < date1) {
+      return date2.add(1, 'days');
+    }
+    return date2;
+  }
+
+  buildTimeText(open, closes, secondOpen, secondCloses) {
+    let text = '24 Horas';
+    if (open != this.zeroMoment && closes != this.midnightMoment) {
+      this.formatDateHmm(open) + "h a "
+
+      if (closes.day() != open.day()) {
+        text += this.formatDateHmm(closes) + "del " + closes.date();
+      } else {
+        text += this.formatDateHmm(closes);
+      }
+      if (secondOpen) {
+        text += " y de " + this.formatDateHmm(secondOpen) + "h a "
+        if (secondCloses.day() != secondOpen.day()) {
+          text += this.formatDateHmm(secondCloses) + "del " + secondCloses.date();
+        } else {
+          text += this.formatDateHmm(secondCloses);
+        }
+      }
+    }
+    return text;
+  }
+
+  checkShift(store, now) {
+    let daySchedule = store.daysSchedule[now.day()];
+    let open = this.buildDateFromMoment(now, daySchedule.open);
+    let closes = this.addDayIfNeccesary(open, this.buildDateFromMoment(now, daySchedule.closes));
+    let secondOpen;
+    let secondCloses;
+    if (daySchedule.open) {
+      if (daySchedule.open24Hours) {
+        return { open: this.zeroMoment, closes: this.midnightMoment, secondOpen: null, secondCloses: null, currentOpen: moment().subtract(12, 'hours'), currentCloses: moment().add(12, 'hours') }
+      } 
+      open = this.buildDateFromMoment(now, daySchedule.firstOpen);
+      closes = this.buildDateFromMoment(now, daySchedule.firstCloses);
+      if (daySchedule.secondShift) {
+        secondOpen = this.buildDateFromMoment(now, daySchedule.secondOpen);
+        secondCloses = this.addDayIfNeccesary(secondOpen, this.buildDateFromMoment(now, daySchedule.secondCloses));
+        if (now < secondCloses && secondOpen < now) {
+          return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: secondOpen, currentCloses: secondCloses }
+        }
+        if (now < closes && now > open) {
+          return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: open, currentCloses: closes }
+        } else {
+          return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: null, currentCloses: null }
+        }
+      }
+      if (now < closes && open > now) {
+        return { open: open, closes: closes, secondOpen: null, secondCloses: null, currentOpen: open, currentCloses: closes }
+      } else {
+        return { open: open, closes: closes, secondOpen: null, secondCloses: null, currentOpen: null, currentCloses: null }
+      }
+    } else {
+      return { open: null, closes: null, secondOpen: null, secondCloses: null, currentOpen: null, currentCloses: null }
+    }
   }
 
 }

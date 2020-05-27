@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController,NavParams, Platform } from 'ionic-angular';
+import { NavController, NavParams, Platform } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { TableOpening } from "../../models/tableOpening";
@@ -8,6 +8,7 @@ import { HomePage } from "../home/home";
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SwalProvider } from '../../providers/swal/swal';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 
 @Component({
@@ -22,41 +23,49 @@ export class ReviewStorePage {
   // working days
   myDate: any;
   store: any;
-  foodQuality: number = 1;
-  serviceSpeed: number = 1;
-  price: number = 1;
-  storeHygiene: number = 1;
-  storeScore: number = 1;
+  foodQuality: number = 5;
+  serviceSpeed: number = 5;
+  price: number = 5;
+  storeHygiene: number = 5;
+  storeScore: number = 5;
   customberObservations: string = "";
   tableOpening: TableOpening;
+  tableOpeningFamily: TableOpeningFamily;
+  openingDate: string;
+  openingHour: string;
   scores = [
-    {     
+    {
       textM: 'Pésimo',
       textF: 'Pésima',
-      value: 1
+      value: 1,
+      isSelected: false
     },
-    {     
+    {
       textM: 'Malo',
       textF: 'Mala',
-      value: 2
+      value: 2,
+      isSelected: false
     },
-    {     
+    {
       textM: 'Regular',
       textF: 'Regular',
-      value: 3
+      value: 3,
+      isSelected: false
     },
-    {     
+    {
       textM: 'Bueno',
       textF: 'Buena',
-      value: 4
+      value: 4,
+      isSelected: false
     },
-    {     
+    {
       textM: 'Excelente',
       textF: 'Excelente',
-      value: 5
+      value: 5,
+      isSelected: true
     }
   ];
-  
+
   constructor(
     public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, private generalProvider: GeneralProvider, public platform: Platform,
@@ -69,6 +78,11 @@ export class ReviewStorePage {
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
     });
+    let tableOpening = this.navParams.get("tableOpening");
+    let date: string[];
+    date = tableOpening.openedAt.split(" ");
+    this.openingDate = date[0];
+    this.openingHour = date[1];
   }
 
   calculateStoreScore() {
@@ -122,8 +136,8 @@ export class ReviewStorePage {
     return this.financial(price);
   }
 
-  ionViewWillEnter(){
-    this.platform.registerBackButtonAction(() =>{
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
       this.nav.pop();
     })
   }
