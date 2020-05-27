@@ -31,6 +31,8 @@ export class OrdersPage {
   ordersSub: Subscription;
   orderStatus = Enums.orderStatus;
   orderTypes = Enums.orderType;
+  orderTime: any;
+  timeNow: any;
   readonly filters = {
     takeAway: 'takeAway',
     restaurant: 'restaurant'
@@ -82,6 +84,18 @@ export class OrdersPage {
             return 0;
           });
           this.filteredOrders.forEach(order => {
+            order.cantCancel = true;
+              this.generalProvider.getServerTime().then(time=>{
+                let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
+                let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
+                console.log(timeNow.diff(orderTime, 'minutes'));
+                if(timeNow.diff(orderTime, 'minutes') > 10){
+                  order.cantCancel = true;
+                }
+                else{
+                  order.cantCancel = false;
+                }
+              })
             this.shownDescriptions.push(order.orderNumber);
           });
         } else {
