@@ -231,7 +231,7 @@ export class AboutPage {
           let aux: any = items;
           this.menu.push({
             name: category.name,
-            promotion: category.promotions      
+            promotion: category.promotions,    
             fileName: catego.fileName,
             items: aux
           });  
