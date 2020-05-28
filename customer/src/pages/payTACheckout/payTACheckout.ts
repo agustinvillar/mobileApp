@@ -219,6 +219,7 @@ export class PayTACheckoutPage {
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
       this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening, time)
         .then((resp) => {
+          this.takeAwayOpening.id = resp.id;
           let orderType = Enums.orderType.Reserva;
           if (!this.isBooking) {
             orderType = Enums.orderType.TakeAway;
