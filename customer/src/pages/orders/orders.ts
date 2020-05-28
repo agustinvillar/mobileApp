@@ -29,8 +29,11 @@ export class OrdersPage {
 
   public filteredOrders: Array<Order>;
   ordersSub: Subscription;
+  orderDiff: any;
   orderStatus = Enums.orderStatus;
   orderTypes = Enums.orderType;
+  orderTime: any;
+  timeNow: any;
   readonly filters = {
     takeAway: 'takeAway',
     restaurant: 'restaurant'
@@ -41,6 +44,7 @@ export class OrdersPage {
   isBooking: boolean = false;
   booking: Bookings;
   store: Store;
+  canCancelInterval: any;
 
   constructor(
     public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
@@ -49,6 +53,7 @@ export class OrdersPage {
     private paymentProvider: PaymentProvider, public nav: NavController, public storeProvider: StoreProvider,
     public commonCodeProvider: CommonCodeProvider, public generalProvider:GeneralProvider
   ) {
+
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
         this.navCtrl.pop();
@@ -82,6 +87,18 @@ export class OrdersPage {
             return 0;
           });
           this.filteredOrders.forEach(order => {
+            order.cantCancel = true;
+              this.generalProvider.getServerTime().then(time=>{
+                let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
+                let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
+                console.log(timeNow.diff(orderTime, 'minutes'));
+                if(timeNow.diff(orderTime, 'minutes') > 10){
+                  order.cantCancel = true;
+                }
+                else{
+                  order.cantCancel = false;
+                }
+              })
             this.shownDescriptions.push(order.orderNumber);
           });
         } else {
@@ -94,6 +111,10 @@ export class OrdersPage {
         }
       }
     });
+   this.canCancelInterval = setInterval(() => {
+      this.canCancel(); 
+     }, 10000);
+    this.canCancelInterval;
 
   }
 
@@ -105,6 +126,9 @@ export class OrdersPage {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+  }
+  ionViewDidLeave(){
+    clearInterval(this.canCancelInterval);
   }
 
   goBack() {
@@ -138,6 +162,17 @@ export class OrdersPage {
     });
   }
 
+  canCancel(){
+    this.generalProvider.getServerTime().then(time=>{
+      this.timeNow = moment(time, 'YYYY-MM-DD HH:mm');
+    });
+    this.filteredOrders.forEach(order => {
+          let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
+          if(this.timeNow.diff(orderTime, 'minutes') > 10){
+            order.cantCancel = true;
+          }
+        });
+}
   filterBookingOrders() {
     this.filteredOrders = this.orders.filter(order => {
       return order.bookingId == this.booking.id

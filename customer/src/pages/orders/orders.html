@@ -115,7 +115,7 @@
             </ion-col>
           </ion-row>
         </div>
-        <div *ngIf="order.status === orderStatus.Pendiente" class="card-action-container">
+        <div *ngIf="!order.cantCancel" class="card-action-container">
           <button ion-button outline (click)="confirmCancelOrder(order)">cancelar pedido</button>
         </div>
       </ion-card>
