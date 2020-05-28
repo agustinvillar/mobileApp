@@ -232,7 +232,7 @@ export class OrdersPage {
       if (this.store.daysSchedule[todayday].open24Hours) {
         startMoment = now;
       } else {
-        let shift = this.commonCodeProvider.checkShift(this.store, today);
+        let shift = this.commonCodeProvider.checkShift(this.store, today, false);
         if (!shift.currentOpen || shift.currentOpen <= now && shift.currentCloses >= now) {
           startMoment = now;
         } else if (shift.currentOpen) {

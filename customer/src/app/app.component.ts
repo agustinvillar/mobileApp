@@ -208,10 +208,10 @@ export class MyApp {
           }
           if (this.userProvider.isMailVerified()) {
             if (this.firstLoad) {
+              this.loadingProvider.present();
               this.userProvider.registerCurrentSession();
               this.firstLoad = false;
             } else {
-              this.loadingProvider.present();
               if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
                 if (!this.checkMorose) {
                   this.checkMorose = true;
