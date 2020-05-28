@@ -74,6 +74,7 @@ export class CloseTableCheckoutPage {
   orderSubscription: Subscription;
   showCards: boolean;
   disableBackButton: boolean = false;
+  fingerPrintSessionId : string;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -225,7 +226,8 @@ export class CloseTableCheckoutPage {
       entityId: this.tableOpening.id,
       store: this.store,
       card: this.selectedCard,
-      service: this.propinaCalcuada
+      service: this.propinaCalcuada,
+      fingerPrint: this.fingerPrintSessionId
     }, paymentId => {
       this.swalPaymentApproved();
       this.closeTableAndGoHome(paymentId);
@@ -456,7 +458,8 @@ export class CloseTableCheckoutPage {
         amount: this.totalToPay,
         type: PaymentOrderType.DEUDA,
         entityId: Date.now() + '',
-        store: { id: this.user.debt.tableOp.storeId }
+        store: { id: this.user.debt.tableOp.storeId },
+        fingerPrint : this.fingerPrintSessionId
       }, paymentId => {
         this.swalPaymentApproved();
         this.solveDebt();
@@ -495,7 +498,8 @@ export class CloseTableCheckoutPage {
         amount: this.totalDebt,
         type: PaymentOrderType.DEUDA,
         entityId: Date.now() + '',
-        store: { id: this.user.bookingDebt[0].storeId }
+        store: { id: this.user.bookingDebt[0].storeId },
+        fingerPrint: this.fingerPrintSessionId
       }, paymentId => {
         this.swalPaymentApproved();
         this.solveBookingDebt(paymentId);
@@ -639,7 +643,12 @@ export class CloseTableCheckoutPage {
 
   addCard() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
-    modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
+    modal.onDidDismiss(data => {
+      if (data && data.cards) {
+        this.cards = data.cards;
+        this.selectedCard = undefined;
+      }
+    });
     modal.present();
   }
   onChangePaymentMethod() {

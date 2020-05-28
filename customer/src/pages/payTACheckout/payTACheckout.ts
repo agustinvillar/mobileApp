@@ -1,3 +1,4 @@
+import { API_URL } from './../../providers/constants';
 import { PaymentType, PaymentOrderType } from './../../providers/enums';
 import { Card } from './../../models/card';
 import { LoadingProvider } from './../../providers/loading/loading';
@@ -65,16 +66,17 @@ export class PayTACheckoutPage {
   errorText: string;
   hourValues: string[];
   CONSTANT_MIDNIGHT: number = 23;
-  selectedCard : Card;
-  entityId : string;
+  selectedCard: Card;
+  entityId: string;
+  fingerPrintSessionId : string;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
     public modalCtrl: ModalController, public orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
     public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
-    private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform, 
-    public storeProvider:StoreProvider) {
+    private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform,
+    public storeProvider: StoreProvider) {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -83,7 +85,7 @@ export class PayTACheckoutPage {
     this.user = userProvider.getCurrentUser();
     this.calculateTotalToPay();
     this.isBooking = this.navParams.get('isBooking');
-    this.bookingRef = this.navParams.get('bookingRef');   
+    this.bookingRef = this.navParams.get('bookingRef');
     if (!this.takeAwayOpening.extras) {
       this.takeAwayOpening.extras = [];
     }
@@ -115,6 +117,16 @@ export class PayTACheckoutPage {
         this.checkIfItsEditing(restoExist);
       }
     });
+  }
+  
+  ngOnInit() {
+    this.generateFingerPrint();
+  }
+
+  generateFingerPrint() {
+    this.fingerPrintSessionId = Date.now() + '';
+    const fp = document.getElementById('fingerprint') as HTMLIFrameElement;
+    fp.src = API_URL + `Payments/FingerPrint?merchantId=${this.store.merchantId}&sessionId=${this.fingerPrintSessionId}`
   }
 
   checkIfItsEditing(store) {
@@ -168,6 +180,7 @@ export class PayTACheckoutPage {
       entityId: this.entityId,
       store: this.store,
       card: this.selectedCard,
+      fingerPrint : this.fingerPrintSessionId
     }, paymentId => {
       this.completeTakeAway(paymentId);
     }, () => {
@@ -347,8 +360,13 @@ export class PayTACheckoutPage {
 
   addCard() {
     const modal = this.paymentProvider.getAddCardModal(this.store);
+    modal.onDidDismiss(data => {
+      if (data && data.cards) {
+        this.cards = data.cards;
+        this.selectedCard = undefined;
+      }
+    });
     modal.present();
-    modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
   }
 
   checkTime() {
