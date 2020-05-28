@@ -591,3 +591,34 @@ exports.sendResetPasswordMail = functions.firestore.document('resetPassword/{res
 
 });
 
+
+exports.logStore = functions.firestore.document('stores/{storeId}').onUpdate(function (event) {
+  // Grab the current value of what was written to the Realtime Database
+  const newValue = event.data.data();
+  // Grab previous value for comparison
+  const previousValue = event.data.previous.data();
+  // order total value
+  let time = new Date();
+  console.log(event);
+  console.log(event.data);
+  var newStoreLogRef = admin.firestore().collection('storeLogs').doc(newValue.id);
+  let write = {
+    prevStoreValue:previousValue,
+    newStoreValue:newValue,
+    time:time,
+  };
+  let updates;
+  return new Promise((resolve, reject)=>{
+  newStoreLogRef.get().then(function (snapshot) {
+    if (snapshot.exists) {
+      updates = snapshot.data().updates;
+     
+    }else{
+      updates = [];
+    }
+    updates.push(write);
+    resolve(newStoreLogRef.set({updates: updates}));
+  });
+});
+});
+
