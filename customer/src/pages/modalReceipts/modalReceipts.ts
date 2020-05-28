@@ -18,14 +18,10 @@ export class ModalReceiptsPage {
     public nav: NavController, public viewCtrl: ViewController, public paymentProvider: PaymentProvider,
     public platform: Platform, public loadingProvider: LoadingProvider
   ) {
-    this.loadingProvider.present();
     platform.registerBackButtonAction(() =>{
       this.nav.pop();
     })
-    paymentProvider.all().subscribe(records => {
-      this.myPayments = records;
-      this.loadingProvider.dismiss();
-    });
+    this.myPayments = paymentProvider.getAll();
   }
 
   getOpening(payment: Payment) {
