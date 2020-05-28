@@ -30,10 +30,6 @@
           </ion-item>
         </ion-col>
       </ion-row>
-      <ion-row padding-left margin-bottom
-        *ngIf="(this.store && this.store.paymentProvider != paymentProviderEnum.GEOPAY)">
-        <ion-col><span (tap)="addCard()" class="link" tappable>agregar tarjeta</span></ion-col>
-      </ion-row>
     </div>
       
     <div *ngIf="this.payMethod == paymentMethod.TARJETA  && 
@@ -54,15 +50,22 @@
           </ion-item>
         </ion-col>
       </ion-row>
-      <div class="content-margin">
-        <ion-row padding-left margin-bottom>
-          <ion-col><span (tap)="addCard()" class="link">agregar tarjeta</span></ion-col>
-          <ion-col *ngIf="this.selectedCard">
-            <ion-icon name="trash" color="primary" item-start (click)="deleteCard()"> </ion-icon>
-          </ion-col>
+    </div>
+
+    <div *ngIf="this.payMethod == paymentMethod.TARJETA">
+      <div class="content-margin" *ngIf="this.cards && this.cards.length == 0">
+        <ion-row>
+          <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
         </ion-row>
       </div>
+      <ion-row padding-left margin-bottom *ngIf="this.cards">
+        <ion-col><span (tap)="addCard()" class="link" tappable>agregar tarjeta</span></ion-col>
+        <ion-col *ngIf="this.selectedCard">
+          <ion-icon name="trash" color="primary" item-start (click)="deleteCard()"> </ion-icon>
+        </ion-col>
+      </ion-row>
     </div>
+
     <div class="content-margin" *ngIf="this.payMethod == paymentMethod.TARJETA && !this.cards &&
        (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)">
       <ion-row>

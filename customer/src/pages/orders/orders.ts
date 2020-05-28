@@ -15,7 +15,7 @@ import { CategoriesPage } from '../categories/categories';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMIT } from '../../providers/constants';
+import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMIT, DEFAULT_STORE_LOGO } from '../../providers/constants';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { CartStore } from '../../models/cart-store';
 
@@ -250,10 +250,10 @@ export class OrdersPage {
         if(storeAux && storeAux.logoImage && storeAux.logoImage != "")
           store.logoImage = storeAux.logoImage;
         else
-          store.logoImage = 'assets/img/ionic.png';
+          store.logoImage = DEFAULT_STORE_LOGO;
         return store.logoImage;
       });
-        store.logoImage = 'assets/img/ionic.png';
+        store.logoImage = DEFAULT_STORE_LOGO;
         return store.logoImage;
     }
     return "";

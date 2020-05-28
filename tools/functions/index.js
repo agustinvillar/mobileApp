@@ -17,9 +17,13 @@
 
 const functions = require('firebase-functions');
 const mkdirp = require('mkdirp-promise');
+const firestore = require('@google-cloud/firestore');
+const client = new firestore.v1.FirestoreAdminClient();
+const bucket = 'gs://menoo_backup';
 // Include a Service Account Key to use a Signed URL
 const gcs = require('@google-cloud/storage')({keyFilename: 'service-account-credentials.json'});
 const admin = require('firebase-admin');
+
 admin.initializeApp(functions.config().firebase);
 const spawn = require('child-process-promise').spawn;
 const path = require('path');
@@ -142,6 +146,32 @@ const CASH = 'Efectivo';
 //     return admin.database().ref('images').push({path: fileUrl, thumbnail: thumbFileUrl});
 //   }).then(() => console.log('Thumbnail URLs saved to database.'));
 // });
+
+//daily backup
+exports.scheduledFirestoreExport = functions.pubsub
+                                            .schedule('0 4 * * 7')
+                                            .onRun((context) => {
+  const databaseName =
+    client.databasePath(process.env.GCP_PROJECT, '(default)');
+
+  return client.exportDocuments({
+    name: databaseName,
+    outputUriPrefix: bucket,
+    // Leave collectionIds empty to export all collections
+    // or set to a list of collection IDs to export,
+    // collectionIds: ['users', 'posts']
+    collectionIds: []
+    })
+  .then(responses => {
+    const response = responses[0];
+    console.log(`Operation Name: ${response['name']}`);
+    return response;
+  })
+  .catch(err => {
+    console.error(err);
+    throw new Error('Export operation failed');
+  });
+});
 
 // listen for new order created then calculate order value
 exports.newSubscriberNotification = functions.firestore.document('pushNotifications/{pushNotificationsId}').onCreate( function (event) {
@@ -435,7 +465,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const logoLink = "https://www.menoo.com.uy/"
   const color ="#ff5809";
   var header = `¡${displayName}, gracias por utilizar Menoo!`;
-  var detail = `Aquí está el recibo generado por la orden en: ${restaurant} el ${time}`;
+  var detail = `Aquí está el recibo generado por la órden en: ${restaurant} el ${time}`;
   var tableCol1 =  ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
   var tableCol12 =  ` <tr> <td left="5px" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 24px;">`;
   var tableCol2 = `</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
@@ -450,7 +480,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   body+= `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$U`+ taOrTo.totalToPay+`</strong><br><br></td> </tr>`;
   if(taOrTo.offerCupon!=null){
     body+=  tableCol1 +`Descuentos:<span style="color:#F55330;"> $U`+taOrTo.discountAmmount+`</span></td></tr>`;
-    body+=  tableCol1 +`Codigo de descuento:`+taOrTo.offerCupon.code+`</td></tr>`;
+    body+=  tableCol1 +`Código de descuento:`+taOrTo.offerCupon.code+`</td></tr>`;
   }
 
   body+=`</table></div></td><tr><td align="left" bgcolor="#ffffff" style="padding: 10%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 4%;"><h3>DETALLE</h3><table border="0" cellpadding="0" cellspacing="0" width="100%">`;
@@ -529,11 +559,11 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       to: email,
     };
     var footerText = "Éste correo es autogenerado, por favor no responder. Por cualquier consulta, comuníquese a info@menoo.com.uy";
-    var line1 = "Por más info, visitanos!";
-    var line2 = "Menoo ® 2019";
+    var line1 = "Por más info, visítanos!";
+    var line2 = "Menoo ® 2020";
     var line3 = "Pza Independencia 831 of. 306, +598 2904 4928";
     body += `</table></div></td> </tr><tr> <td align="center" bgcolor=${color} style="padding: 24px;"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"> <p style="margin: 0;">${footerText}</p> </td> </tr> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"><p style="margin: 0;">${line1}<br>${line2}<br>${line3}</p></td> </tr> </table> </td> </tr> </table></body>`;
-    mailOptions.subject = 'Recibo de tu compra por Menoo!';
+    mailOptions.subject = 'Recibo de tu compra por Menoo';
     mailOptions.html = body;
 
     return mailTransport.sendMail(mailOptions);

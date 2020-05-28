@@ -72,19 +72,6 @@
         <ion-row>
           <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
         </ion-row>
-        <ion-row padding-left margin-bottom>
-          <ion-col><span (tap)="addCard()" class="link">agregar tarjeta</span></ion-col>
-        </ion-row>
-      </div>
-
-      <div class="content-margin"
-        *ngIf="this.cards && this.cards.length > 0 && (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)">
-        <ion-row padding-left margin-bottom>
-          <ion-col><span (tap)="addCard()" class="link">agregar tarjeta</span></ion-col>
-          <ion-col *ngIf="this.selectedCard" >
-            <ion-icon name="trash" color="primary" item-start (click)="deleteCard()"> </ion-icon>
-          </ion-col>
-        </ion-row>
       </div>
 
       <div class="content-margin"
@@ -94,8 +81,15 @@
         </ion-row>
       </div>
 
+      <div class="content-margin" *ngIf="this.cards" >
+        <ion-row padding-left margin-bottom>
+          <ion-col><span (tap)="addCard()" class="link">agregar tarjeta</span></ion-col>
+          <ion-col *ngIf="this.selectedCard">
+            <ion-icon name="trash" color="primary" item-start (click)="deleteCard()"> </ion-icon>
+          </ion-col>
+        </ion-row>
       </div>
-
+      </div>
     <div>
       <ion-row class="coupon-button-container" text-right margin-bottom>
         <ion-col>
