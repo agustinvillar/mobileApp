@@ -14,6 +14,7 @@ import Swal from 'sweetalert2';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'page-setting',
@@ -29,6 +30,7 @@ export class SettingPage {
   newPassword: string;
   confirmPassword: string;
   updatePassword: boolean = false;
+  subscription:Subscription;
 
   constructor(
     public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController, public events: Events,
@@ -47,7 +49,7 @@ export class SettingPage {
 
     this.loadingProvider.present();
 
-    userProvider.getCurrent().subscribe(user => {
+    this.subscription = userProvider.getCurrent().subscribe(user => {
       this.user = user;
 
       this.paymentProvider.getCards().then(cards => {
@@ -91,6 +93,11 @@ export class SettingPage {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+  }
+  ionViewWillLeave(){
+    this.events.unsubscribe('menu:closed');
+    this.events.unsubscribe('menu:opened');
+    if(this.subscription) this.subscription.unsubscribe();
   }
 
   resetPassword() {

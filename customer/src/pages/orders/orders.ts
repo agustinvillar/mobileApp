@@ -72,7 +72,7 @@ export class OrdersPage {
 
     this.booking = this.navParams.get('booking');
 
-    this.orderProvider.ordersSubject.subscribe(res => {
+    this.ordersSub = this.orderProvider.ordersSubject.subscribe(res => {
       if (this.booking) {
         this.orders = res;
         this.isBooking = true;
@@ -271,6 +271,8 @@ export class OrdersPage {
 
   ionViewWillLeave() {
     if (this.ordersSub) { this.ordersSub.unsubscribe(); }
+    this.events.unsubscribe('menu:closed');
+    this.events.unsubscribe('menu:opened');
   }
 
   formatDate(date: string) {

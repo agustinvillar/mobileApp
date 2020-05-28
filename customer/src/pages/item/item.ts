@@ -28,7 +28,7 @@ export class ItemPage {
   selectedOptions: any;
   optionsToSave: Array<ItemVariableDetail>;
   subscription: Subscription;
-
+  itemSubscription: Subscription;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform,
@@ -55,14 +55,14 @@ export class ItemPage {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showIsEditingError();
       this.cartProvider.emptyCart();
-     this.nav.popToRoot();
+      this.nav.popToRoot();
     }
   }
 
   ionViewWillLeave() {
-    if (this.subscription) {
-      this.subscription.unsubscribe();
-    }
+    if (this.subscription)  this.subscription.unsubscribe();
+    if( this.itemSubscription) this.itemSubscription.unsubscribe();
+
   }
 
   goBack() {
@@ -97,7 +97,7 @@ export class ItemPage {
   addCart() {
     try {
       this.updateOptions();
-      if(this.guestComment == undefined || this.guestComment == null){
+      if (this.guestComment == undefined || this.guestComment == null) {
         this.guestComment = '';
       }
       this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave, this.guestComment);
@@ -120,15 +120,15 @@ export class ItemPage {
 
   onlyOneSelectOptions(index: number, option: any, list: ItemVariableDetail[], radioBPos: number) {
     if (option.checked == true) {
-      if(this.selectedOptions[index].length != 0) {
+      if (this.selectedOptions[index].length != 0) {
         this.selectedOptions[index].pop();
         this.selectedOptions[index].push(option);
         list.forEach(i => {
           i.checked = false;
         })
         list[radioBPos].checked = true;
-      }else
-      this.selectedOptions[index].push(option);
+      } else
+        this.selectedOptions[index].push(option);
     } else {
       this.selectedOptions[index] = this.selectedOptions[index].filter(function(opt) {
         return opt.name !== option.name;
@@ -149,7 +149,7 @@ export class ItemPage {
 
   // check si el plato sigue activo
   checkAvailableItem() {
-    this.itemProvider.get(this.item.id).subscribe(
+    this.itemSubscription = this.itemProvider.get(this.item.id).subscribe(
       it => {
         if (!it.isActive) {
           this.swalProvider.showInfo('El plato está momentáneamente no disponible', 'error');
@@ -161,7 +161,7 @@ export class ItemPage {
   updateOptions() {
     let option;
     this.optionsToSave = [];
-    if(this.item.options){
+    if (this.item.options) {
       for (let i = 0; i < this.item.options.length; i++) {
         option = this.item.options[i];
         this.checkOptionsRestrictions(option, i);
@@ -197,19 +197,19 @@ export class ItemPage {
   }
 
   checkRequiredOption(option: ItemVariable, index: number) {
-    if (this.selectedOptions[index].length == 0) {      
-      throw("Debes seleccionar al menos 1 ítem de '" + option.title + "'");
+    if (this.selectedOptions[index].length == 0) {
+      throw ("Debes seleccionar al menos 1 ítem de '" + option.title + "'");
     }
   }
 
   checkMultiSelectOption(option: ItemVariable, index: number) {
-    if(!option.optionalSelect && this.selectedOptions[index].length == 0){
+    if (!option.optionalSelect && this.selectedOptions[index].length == 0) {
       throw "Debes seleccionar al menos un ítem de '" + option.title + "'";
     }
-    if (this.selectedOptions[index].length < option.selectMinQty) {      
+    if (this.selectedOptions[index].length < option.selectMinQty) {
       throw "Debes seleccionar al menos " + option.selectMinQty + " ítem/s de '" + option.title + "'";
     }
-    if (this.selectedOptions[index].length > option.selectMaxQty) {      
+    if (this.selectedOptions[index].length > option.selectMaxQty) {
       throw "Debes seleccionar a lo sumo " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
     }
   }

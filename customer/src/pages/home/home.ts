@@ -157,6 +157,7 @@ export class HomePage {
   arrayTakeAway: any;
   navigation: number = 0;
   arrayBookings: any;
+  currentOrderSubscription:Subscription;
 
   filters = [
     {
@@ -1104,7 +1105,8 @@ export class HomePage {
   }
   
   getCurrentOrder() {
-    this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot => {
+    if(this.currentOrderSubscription)this.currentOrderSubscription.unsubscribe();
+    this.currentOrderSubscription = this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot => {
       this.orderProvider.getCurrentTAList(this.userProvider.getUid()).then(res => {
         let orders: any = res;
         this.currentTA = orders;
@@ -1181,7 +1183,10 @@ export class HomePage {
 
   ionViewWillLeave() {
     this.events.unsubscribe("userUpdated");
-    this.storesSubscription.unsubscribe();
+    this.events.unsubscribe('menu:closed');
+    this.events.unsubscribe('menu:opened');
+    if(this.storesSubscription) this.storesSubscription.unsubscribe();
+    if(this.currentOrderSubscription)this.currentOrderSubscription.unsubscribe();
   }
   
   initFavoriteFilter() {

@@ -222,8 +222,7 @@ export class AboutPage {
       this.categoryProvider.get(category.categoryId).then(cat => {
         catego = cat;
       });
-      this.loadingProvider.present('Cargando menú...');
-      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
+      this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
         items => {
           let aux: any = items;
           this.menu.push({

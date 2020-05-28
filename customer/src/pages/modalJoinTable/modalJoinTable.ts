@@ -162,6 +162,7 @@ export class ModalJoinTablePage {
 
   dismiss() {
     this.viewCtrl.dismiss();
+    this.events.unsubscribe('foundTableToOpenQR');
   }
 
 }

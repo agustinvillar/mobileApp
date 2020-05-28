@@ -8,6 +8,7 @@ import { NavController, ViewController, ModalController, AlertController, Platfo
 import swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'page-cards',
@@ -20,6 +21,7 @@ export class CardsPage {
   customerId: string;
   cardsId: string;
   html: any;
+  subscription:Subscription;
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public mercadoPagoProvider: MercadoPagoProvider,
     private modalCtrl: ModalController, private userProvider: UserProvider, private loadingProvider: LoadingProvider,
@@ -32,8 +34,8 @@ export class CardsPage {
     this.loadingProvider.present("Cargando...");
     this.platform.registerBackButtonAction(() => {
       this.nav.pop();
-    })
-    this.userProvider.getCurrent().subscribe(user => {
+    });
+    this.subscription = this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
       this.mercadoPagoProvider.getCards().then(cards => {
         this.cards = cards;
@@ -64,7 +66,9 @@ export class CardsPage {
   // dismiss modal
   dismiss() {
     this.viewCtrl.dismiss();
+    if (this.subscription) { this.subscription.unsubscribe(); }
   }
+  
   deleteCard(cardId, firtsDigits, lastDigits) {
     const cardNumber = firtsDigits + '********' + lastDigits;
     const alert = this.alertCtrl.create({

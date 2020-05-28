@@ -59,6 +59,10 @@ export class LandingPage {
       this.platform.exitApp();
     })
   }
+  ionViewWillLeave(){
+    this.events.unsubscribe('menu:closed');
+    this.events.unsubscribe('menu:opened');
+  }
 
   checkBook() {
     this.generalProvider.getServerTime().then(time => {

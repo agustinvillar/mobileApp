@@ -7,6 +7,7 @@ import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
 import { SwalProvider } from '../../providers/swal/swal';
 import { HelpPage } from '../help/help';
 import { AddCouponPage } from '../addCoupon/addCoupon';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -20,13 +21,14 @@ export class OfferPage {
   userCupons:Array<OfferCupon>;
   fromCheckout:boolean = false;
   selectedCupon : OfferCupon;
+  subscription:Subscription;
 
   constructor( 
     public userProvider: UserProvider, private swalProvider: SwalProvider, public platform: Platform, 
     public offerCuponProvider: OfferCuponProvider, public viewCtrl: ViewController,public navParams: NavParams, 
     public menuCtrl: MenuController, public nav: NavController
   ) {
-    offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
+    this.subscription = offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
     platform.registerBackButtonAction(() =>{
       this.nav.pop();
     });
@@ -40,6 +42,9 @@ export class OfferPage {
       this.userCupons = this.user.offerCupons.filter(e => e.active);
     }
     this.fromCheckout = this.navParams.get('fromCheckout');
+  }
+  ionViewWillLeave(){
+    if (this.subscription)  this.subscription.unsubscribe();
   }
 
   dismiss() {

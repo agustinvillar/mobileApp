@@ -71,8 +71,6 @@ export class SelectBookingPage {
     });
 
     this.user = userProvider.getCurrentUser();
-    // get list bookings from firebase
-    // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
     let bookingsPromise = this.getBookings();
     setTimeout(function() {
     }, 2000);
@@ -86,6 +84,11 @@ export class SelectBookingPage {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+  }
+
+  ionViewWillLeave(){
+    this.events.unsubscribe('menu:closed');
+    this.events.unsubscribe('menu:opened');
   }
 
   filterBookings() {

@@ -124,6 +124,7 @@ export class BookingCreationPage {
     if (this.hoursModal) {
       this.hoursModal.dismiss();
     }
+    this.loadingProvider.dismiss();
   }
 
   showHours() {
