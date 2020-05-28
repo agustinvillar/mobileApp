@@ -41,8 +41,9 @@ export class CloseTablePage {
   }
 
   feedback(store){
+    this.nav.push(ReviewStorePage, {store: store, tableOpening:JSON.parse(JSON.stringify(this.tableProvider.getCurrentTableOpening()))});
     this.setClosedTableQuestion();
-    this.nav.push(ReviewStorePage, {store: store});
+   
   }
 
   backToStart(){
@@ -52,6 +53,8 @@ export class CloseTablePage {
   }
 
   setClosedTableQuestion(){
+    this.tableProvider.stopSubscriptionToTableFamily();
     this.userProvider.removeCurrentFamilyFromUser();
+    this.tableProvider.setFirsTimeHeard(true);
   }
 }

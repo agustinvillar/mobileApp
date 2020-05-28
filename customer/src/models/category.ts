@@ -4,6 +4,7 @@ export class Category {
   name: string;
   thumbnail?: string;
   itemCount?: number;
+  fileName: string;
 
   constructor() {
   }

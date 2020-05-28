@@ -14,6 +14,7 @@ import { Subscription } from 'rxjs';
 import { ItemProvider } from '../../providers/item/item';
 import { ItemPage } from '../item/item';
 import { SwalProvider } from '../../providers/swal/swal';
+import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
 
 
@@ -30,24 +31,33 @@ export class CategoriesPage {
   storeIdForDemo: any;
   cart: Cart;
   public alertPresented: any;
-
-  storeSub: Subscription;
+  subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
   menu: Array<{ name: string, items: Array<Item> }> = [];
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
     public tableProvider: TableProvider, public apiStoreProvider: ApiStoreProvider, public menuCtrl: MenuController,
-    public platform: Platform, public cartProvider: CartProvider, public storeProvider: StoreProvider, 
+    public platform: Platform, public cartProvider: CartProvider, public storeProvider: StoreProvider,
     public loadingProvider: LoadingProvider, private swalProvider: SwalProvider
   ) {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
     let storeId = this.navParams.get('store').id;
-    this.storeSub = this.storeProvider.get(storeId).subscribe(st => {
-      this.store = st;
-      this.initItemsSubs();
+
+    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
+        return sto.id == storeId;
+      })
+      if (restoExist) {
+        this.store = restoExist;
+        this.checkIfItsEditing(restoExist);
+        this.initItemsSubs();
+      }else{
+        this.nav.push(HomePage);
+      }
     });
+
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.isBooking = this.navParams.get('isBooking') ? this.navParams.get('isBooking') : false;
     this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
@@ -69,21 +79,28 @@ export class CategoriesPage {
     });
   }
 
+  checkIfItsEditing(store) {
+    if (store.isEditing || !store.inProduction || store.isBlocked) {
+      this.swalProvider.showIsEditingError();
+      this.cartProvider.emptyCart();
+    this.nav.popToRoot();
+    }
+  }
+
   initItemsSubs() {
     this.menu = [];
+    this.loadingProvider.present('Cargando menú...');
     this.store.categoryStore.forEach(category => {
-      this.loadingProvider.present('Cargando menú...');
-      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').subscribe(
+      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
         items => {
+          let aux: any = items;
           this.menu.push({
             name: category.name,
-            items: items
+            items: aux
           });
           this.hideLoader();
-        }
-      );
-      this.itemsSubs.push(sub);
-    })
+        });
+    });
   }
 
   hideLoader() {
@@ -122,29 +139,29 @@ export class CategoriesPage {
       }
     });
   }
-  // ionViewDidLeave(){
-  //   this.platform.registerBackButtonAction(() =>{
-  //     if(this.nav.canGoBack()) {
-  //       this.nav.pop();
-  //     }
-  //     else{
-  //       this.platform.exitApp();
-  //     }
-  //   });
-  // }
+  ionViewDidLeave() {
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      }
+      else {
+        this.platform.exitApp();
+      }
+    });
+  }
 
   confirmLeaving() {
     this.swalProvider.showClearCart();
 
     let btn = document.getElementById("btnTakeAwayConfirm");
     btn.addEventListener("click", () => {
-      setTimeout(function(){ Swal.close(); }, 300);
+      setTimeout(function() { Swal.close(); }, 300);
       this.cartProvider.emptyCart();
       this.nav.pop();
     });
     let btn2 = document.getElementById("btnTakeAwayDismiss");
     btn2.addEventListener("click", () => {
-      setTimeout(function(){ Swal.close(); }, 300);
+      setTimeout(function() { Swal.close(); }, 300);
     });
   }
 
@@ -164,7 +181,7 @@ export class CategoriesPage {
   }
 
   mozo() {
-    this.tableProvider.askForWaiter(this.tableOpeningFamily);
+    this.tableProvider.askForWaiter();
     this.swalProvider.showInfo("Enviarémos un mozo a su mesa!", 'info');
   }
 
@@ -181,7 +198,11 @@ export class CategoriesPage {
   }
 
   ionViewWillLeave() {
-    this.storeSub.unsubscribe();
-    this.itemsSubs.forEach(sub => sub.unsubscribe());
+    if(this.subscription){
+      this.subscription.unsubscribe();
+    }
+    if(this.itemsSubs){
+      this.itemsSubs.forEach(sub => sub.unsubscribe());
+    }
   }
 }

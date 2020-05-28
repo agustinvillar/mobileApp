@@ -49,9 +49,9 @@ export class UserProvider {
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
-    public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, private generalProvider: GeneralProvider,
-    private http: HttpClient, private storage: Storage, private logProvider: LogProvider, private loading: LoadingProvider,
-    private swalProvider: SwalProvider) {
+    public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
+    public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
+    public swalProvider: SwalProvider, public loadingProvider:LoadingProvider) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
@@ -130,17 +130,16 @@ export class UserProvider {
   }
 
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); this.loading = null; }
+   this.loadingProvider.dismiss();
   }
   // register user
-  registerDotNet(name, phone, email, password) {
+  registerDotNet(name, email, password) {
     const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
     const url = API_URL + 'api/Login/CreateUser';
     const body = {
       "UserName": name,
       "Password": password,
       "Email": email,
-      "PhoneNumber": phone,
       "UserType": 2,
     };
     return this.http.post<any>(url, body, options).toPromise();
@@ -219,12 +218,6 @@ export class UserProvider {
             bookingShowUpPercent: user.bookingShowUpPercent,
           });
         });
-    });
-  }
-
-  updateTableOpened(user: User) {
-    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      currentFamilyOpened: user.currentFamilyOpened,
     });
   }
 

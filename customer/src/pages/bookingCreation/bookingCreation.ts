@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Platform } from 'ionic-angular';
+import { NavController, NavParams, Platform, Modal } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
@@ -23,6 +23,7 @@ import { ZERO_HOURS } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { INTERVAL_MINUTES } from './../../providers/constants';
+import { User } from '../../models/user';
 
 
 @Component({
@@ -44,10 +45,12 @@ export class BookingCreationPage {
   date: string;
   openText: string;
   bookingObservations: string = "";
+  currentUser: User;
   customerNumber: number = 2;
   MAX_CUSTOMERS: number = 10;
   availableCustomers: Object[] = [];
   subscription: Subscription;
+  hoursModal: Modal;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
@@ -57,20 +60,23 @@ export class BookingCreationPage {
     public userProvider: UserProvider
   ) {
 
+    this.currentUser = userProvider.getCurrentUser();
     this.store = this.navParams.get('store');
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
       })
-      if (restoExist && !restoExist.isEditing) {
+      if (restoExist) {
         this.store = restoExist;
         this.storeChecks();
+        this.MAX_CUSTOMERS = restoExist.maxUsQty;
+        this.initAvailableCustomers();
       }
     });
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
     this.selectedDate = null;
-    this.initAvailableCustomers();
+
     /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
         this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
@@ -106,12 +112,18 @@ export class BookingCreationPage {
 
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
-      this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');
+      this.swalProvider.showIsEditingError();
+      if(this.hoursModal){
+        this.hoursModal.dismiss()
+      }
       this.nav.push(HomePage);
     }
   }
   ionViewWillLeave() {
     if (this.subscription) { this.subscription.unsubscribe(); }
+    if (this.hoursModal) {
+      this.hoursModal.dismiss();
+    }
   }
 
   showHours() {
@@ -125,16 +137,17 @@ export class BookingCreationPage {
       );
     }
 
-    const hoursModal = this.modalCtrl.create(
+    this.hoursModal = this.modalCtrl.create(
       HoursModalPage,
       {
+        enableBackdropDismiss: true,
         hours: this.bookingHours,
         selectedHour: this.selectedHour
       }
     );
-    hoursModal.present();
+    this.hoursModal.present();
 
-    hoursModal.onDidDismiss((selectedHour: string) => {
+    this.hoursModal.onDidDismiss((selectedHour: string) => {
       this.selectedHour = selectedHour;
     });
   }
@@ -195,16 +208,24 @@ export class BookingCreationPage {
         let nextMonth = currentMonth + 1;
         this._daysConfig = [];
         if (todayNum <= daysLength) {
-          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, time);
+          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, time).then(res => {
+            if (currentMonth == 12) {
+              nextMonth = 1;
+              currentYear++;
+            }
+            let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+            let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+            resolve(this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time));
+          });
+        } else {
+          if (currentMonth == 12) {
+            nextMonth = 1;
+            currentYear++;
+          }
+          let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+          let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+          resolve(this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time));
         }
-        if (currentMonth == 12) {
-          nextMonth = 1;
-          currentYear++;
-        }
-        let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
-        let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-        this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time);
-        resolve();
       });
     });
   }
@@ -217,56 +238,60 @@ export class BookingCreationPage {
         disable: true
       })
     }
-    let closedDay = this.storeProvider.checkClosedDaysAndGeneratArray(store);
-    for (var i = startDay; i <= monthLength; i++) {
-      let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
-      if (closedDay && closedDay.length > 0) {
-        for (let day of closedDay) {
-          if (moment(date).day() == day) {
-            flag = false;
+    return this.storeProvider.checkClosedDaysAndGeneratArray(store).then(res => {
+      let closedDay: any = res;
+      for (var i = startDay; i <= monthLength; i++) {
+        let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
+        if (closedDay && closedDay.length > 0) {
+          for (let day of closedDay) {
+            let dayofdate = moment(date).day();
+            if (moment(date).day() == day) {
+              flag = false;
+              this._daysConfig.push({
+                date: date.toDate(),
+                disable: true
+              })
+            }
+          }
+          if (flag) {
             this._daysConfig.push({
               date: date.toDate(),
-              disable: true
+              disable: false
             })
           }
-        }
-        if (flag) {
+          flag = true;
+        } else {
           this._daysConfig.push({
             date: date.toDate(),
             disable: false
           })
         }
-        flag = true;
-      } else {
-        this._daysConfig.push({
-          date: date.toDate(),
-          disable: false
-        })
-      }
-      if (store.customDates) {
-        for (let day of store.customDates) {
-          if (day.date == moment(date).format("YYYY-MM-DD")) {
-            if (!day.state) {
-              this._daysConfig = this._daysConfig.filter(d => {
-                return moment(d.date).format('YYYY-MM-DD') != day.date;
-              });
-              this._daysConfig.push({
-                date: date.toDate(),
-                disable: false
-              });
-            } else {
-              this._daysConfig = this._daysConfig.filter(d => {
-                return moment(d.date).format('YYYY-MM-DD') != day.date;
-              });
+        if (store.customDates) {
+          for (let day of store.customDates) {
+            if (day.date == moment(date).format("YYYY-MM-DD")) {
+              if (!day.state) {
+                this._daysConfig = this._daysConfig.filter(d => {
+                  return moment(d.date).format('YYYY-MM-DD') != day.date;
+                });
+                this._daysConfig.push({
+                  date: date.toDate(),
+                  disable: false
+                });
+              } else {
+                this._daysConfig = this._daysConfig.filter(d => {
+                  return moment(d.date).format('YYYY-MM-DD') != day.date;
+                });
+              }
             }
           }
         }
       }
-    }
+    })
   }
 
   getHoursFromDataBase() {
     this.bookingHours = [];
+    this.loadingProvider.present('cargando horarios');
     if (this.selectedDate) {
       this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
         let intervalsArray: any = intervals;
@@ -297,6 +322,7 @@ export class BookingCreationPage {
             }
           }
         }
+        this.loadingProvider.dismiss();
         if (this.bookingHours.length == 0) {
           return this.swalProvider.showInfo(
             'Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.',
@@ -345,7 +371,7 @@ export class BookingCreationPage {
     this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
       this.generalProvider.getServerTime().then(t => {
         this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-          this.bookingObservations, t).then((x) => {
+          this.bookingObservations, t, this.currentUser.name, this.currentUser.email).then((x) => {
             this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
             this.loadingProvider.dismiss();
             this.userProvider.addBooking();

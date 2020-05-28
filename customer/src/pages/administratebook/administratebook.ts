@@ -49,9 +49,9 @@ export class AdministratebookPage {
   @ViewChild('tableInput') selectRef: Select;
 
   constructor(
-    public navParams: NavParams, public barcodeScanner: BarcodeScanner, public tableProvider: TableProvider, 
-    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider, 
-    public cartProvider: CartProvider, public nav: NavController, public loadingProvider: LoadingProvider, 
+    public navParams: NavParams, public barcodeScanner: BarcodeScanner, public tableProvider: TableProvider,
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
+    public cartProvider: CartProvider, public nav: NavController, public loadingProvider: LoadingProvider,
     public userProvider: UserProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
     public navCtrl: NavController
   ) {
@@ -118,10 +118,11 @@ export class AdministratebookPage {
 
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
-      this.swalProvider.showInfo('Restaurante en mantenimiento. Vuelve a intentar en unos minutos.', 'error');
+      this.swalProvider.showIsEditingError();
       this.nav.push(HomePage);
     }
   }
+
 
   checkAvaliableTabelSize(customerNumber) {
     this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
@@ -207,31 +208,24 @@ export class AdministratebookPage {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
     let tableOpening = new TableOpening();
+    tableOpening.id = Date.now().toString();
     tableOpening.userId = this.userId;
     tableOpening.userName = this.user.name;
     tableOpening.storeId = store.id;
-    tableOpening.bookingId = '';
-    tableOpening.tableNumber = this.currentTable.numberId;
-    tableOpening.tableCapacity = this.currentTable.capacity;
-    tableOpening.guestQuantity = this.currentTable.capacity;
-    tableOpening.bookingObservations = this.customberObservations;
     tableOpening.closed = false;
     tableOpening.openedAt = createdAt;
+    tableOpening.tableNumber = this.table.numberId;
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
     this.booking.stayConfirmed = true;
-    this.generalProvider.getServerTime().then(time => {
-      this.generalProvider.getServerIncremental().then(incremental => {
-        this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental, this.currentTable, null, this.booking.id).then(suc => {
-          this.hideLoader();
-        }, err => {
-          this.hideLoader();
-          this.booking.stayConfirmed = false;
-          this.bookingProvider.update(this.booking);
-          this.swalProvider.showInfo(err, 'error');
-        })
-      });
-    });
+    this.tableProvider.registerTableOpeningAndFamily(tableOpening, null, this.booking.id, this.customberObservations).then(suc => {
+      this.hideLoader();
+    }, err => {
+      this.hideLoader();
+      this.booking.stayConfirmed = false;
+      this.bookingProvider.update(this.booking);
+      this.swalProvider.showInfo(err, 'error');
+    })
   }
   hideLoader() {
     this.loadingProvider.dismiss();

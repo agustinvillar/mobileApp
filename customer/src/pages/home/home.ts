@@ -3,7 +3,6 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, MenuController, Platform } from 'ionic-angular';
 import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
 import { AboutPage } from "../about/about";
-import { AboutTAPage } from "../aboutTA/aboutTA";
 import { CategoriesPage } from "../categories/categories";
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider, ViewTypes } from "../../providers/user/user";
@@ -41,6 +40,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
+import { HomeSelectorPage } from '../homeSelector/homeSelector';
 
 @Component({
   selector: 'page-home',
@@ -310,30 +310,22 @@ export class HomePage {
           let now = moment(time, 'YYYY-MM-DD HH:mm');
           let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
           let tableOpening = new TableOpening();
+          tableOpening.id = Date.now().toString();
           tableOpening.userId = this.tableProvider.getUserId();
           tableOpening.storeId = store.id;
-          tableOpening.bookingId = '';
           tableOpening.tableNumber = table.numberId;
-          tableOpening.tableCapacity = table.capacity;
-          if (this.tableOpeningFamily != null) {
-            tableOpening.tableNumber = this.tableOpeningFamily.tableNumberId;
-            tableOpening.tableCapacity = this.tableOpeningFamily.tableCapacity;
-          }
           tableOpening.userName = this.user.name;
           tableOpening.closed = false;
           tableOpening.openedAt = createdAt;
           tableOpening.orders = [];
           tableOpening.totalToPay = 0;
-          this.generalProvider.getServerTime().then(time => {
-            this.generalProvider.getServerIncremental().then(incremental => {
-              this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental, table, this.tableOpeningFamily).then(suc => {
+
+              this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily).then(suc => {
                 this.hideLoader();
               }, () => {
                 this.hideLoader();
                 this.swalProvider.showInfo('no se ha podido abrir la mesa', 'error');
               })
-            });
-          });
         } else if (store.distanceFromUser >= NOT_SHOW_STORE_BEYOND) {
           this.hideLoader();
           this.swalProvider.showInfo('para abrir una mesa debe encontrarse dentro del restaurante.', 'error');
@@ -556,6 +548,7 @@ export class HomePage {
   }
 
   applyViewToRestosList() {
+    let indexOfWeek = moment().day();
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
         this.pageTitle = "¿Dónde querés reservar mesa?";
@@ -569,7 +562,7 @@ export class HomePage {
         this.pageTitle = "Busca tu restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && store.distanceFromUser <= NOT_SHOW_STORE_BEYOND && this.getIfOpen(store) && store.categoryStore && store.categoryStore.length>0 && store.tables && store.tables.length>0);
+          return (store.isResto && store.distanceFromUser <= NOT_SHOW_STORE_BEYOND && this.getIfOpen(store) && store.daysSchedule[indexOfWeek].open && store.categoryStore && store.categoryStore.length>0 && store.tables && store.tables.length>0);
         });
         break;
       }
@@ -577,7 +570,7 @@ export class HomePage {
         this.pageTitle = "Busca tu comida o tu restaurante";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isTakeAway && store.daysSchedule[moment().day()].open && store.categoryStore && store.categoryStore.length > 0);
+          return (store.isTakeAway && store.daysSchedule[indexOfWeek].open && store.categoryStore && store.categoryStore.length > 0);
         });
         break;
       }
@@ -981,65 +974,82 @@ export class HomePage {
       this.filterBySingleCat();
       this.filterCount++;
     }
-    if (this.filterCategories) {
+    else if (this.filterCategories) {
       this.filterBySelectedCategories();
       this.filterCount += this.categoriesFiltered.length;
     }
-    if (this.filterPriceRange) {
+    else if (this.filterPriceRange) {
       this.filterByPriceRange();
       this.filterCount++;
     }
-    if (this.filterAvailable) {
+    else if (this.filterAvailable) {
       this.onlyAvailable();
       this.filterCount++;
     }
-    if (this.filterName) {
+    else if (this.filterName) {
       this.orderByName();
       this.filterCount++;
     }
-    if (this.filterPrice) {
+    else if (this.filterPrice) {
       this.orderByPrice();
       this.filterCount++;
     }
-    if (this.filterFavorites) {
+    else if (this.filterFavorites) {
       this.filterByFav();
       this.filterCount++;
     }
-    if (this.filterCeliac) {
+    else if (this.filterCeliac) {
       this.OrderByCeliac();
       this.filterCount++;
     }
-    if (this.filterClose) {
+    else if (this.filterClose) {
       this.orderByCloser();
       this.filterCount++;
     }
-    if (this.filterDiabetic) {
+    else if (this.filterDiabetic) {
       this.OrderByDiabetic();
       this.filterCount++;
     }
-    if (this.filterHyper) {
+    else if (this.filterHyper) {
       this.OrderByHypertense();
       this.filterCount++;
     }
-    if (this.filterOpen) {
+    else if (this.filterOpen) {
       this.onlyOpen();
       this.filterCount++;
     }
-    if (this.filterStar) {
+    else if (this.filterStar) {
       this.orderByRating();
       this.filterCount++;
     }
-    if (this.filterPromotion) {
+    else if (this.filterPromotion) {
       this.OrderByPromotion();
       this.filterCount++;
     }
-    if(this.servicesFilters && this.servicesFilters.length > 0){
+    else if(this.servicesFilters && this.servicesFilters.length > 0){
       this.AppliServicesFilters();
     }
-    if(this.moodFilters && this.moodFilters.length > 0){
+    else if(this.moodFilters && this.moodFilters.length > 0){
       this.AppliMoodFilters();
     }
+    else{
+    this.sortStoresByDistance();
+    }
     this.checkEmptyList();
+  }
+
+  private sortStoresByDistance() {
+    this.storesInList = this.storesInList.sort((a, b) => {
+      let distanceA = this.distance(this.user.lat, this.user.long, a.lat, a.long);
+      let distanceb = this.distance(this.user.lat, this.user.long, b.lat, b.long);
+      if (distanceA < distanceb) {
+        return -1;
+      }
+      if (distanceA > distanceb) {
+        return 1;
+      }
+      return 0;
+    });
   }
 
   AppliServicesFilters() {
@@ -1092,129 +1102,7 @@ export class HomePage {
     this.promotionfilterButtonColor = "#ffa07a";
     this.promotionfilterButtonTextColor = "#ffffff";
   }
-
-  scanCode() {
-    this.events.subscribe('foundTableToOpenQR', (table) => {
-      if (table && table != null) {
-        this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
-        if (this.tableOpeningFamily) {
-          this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
-          this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
-        }
-        if (table.isBusy && this.tableOpeningFamily == null) {
-          this.hideLoader();
-          this.swalProvider.showInfo(
-            'Mesa Abierta. Si quieres unirte a la misma, pídele a la persona que la abrió que comparta la mesa.',
-            'warning'
-          );
-        } else {
-          this.generalProvider.getServerTime().then(time => {
-            this.openTable(table, time);
-          });
-        }
-      } else {
-        this.hideLoader();
-        this.swalProvider.showInfo('Código Inválido. Vuelve a intentarlo o espera unos segundos.', 'error');
-        this.platform.registerBackButtonAction(() => {
-          this.nav.setRoot(LandingPage);
-        });
-      }
-      this.clickedScanCode = false;
-      this.clickedInputCode = false;
-      this.events.unsubscribe('foundTableToOpenQR');
-    });
-    Swal({
-      title: 'Unirme a una mesa',
-      text: 'Escanea el codigo QR o ingresa el código debajo.',
-      html: 'Escanea el codigo QR o ingresa el código debajo ' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Ingresar código' + '</button>' +
-        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Escanear QR' + '</button><br></div>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    }).then(r => {
-      this.platform.registerBackButtonAction(() => {
-        this.nav.pop();
-      })
-    });
-    this.platform.registerBackButtonAction(() => {
-      Swal.close(() => {
-        this.platform.registerBackButtonAction(() => {
-          this.nav.pop();
-        })
-      })
-    })
-    let btn = document.getElementById("btnGiveOptionsOk");
-    btn.addEventListener("click", (e: Event) => {
-      if (!this.clickedScanCode) {
-        this.clickedScanCode = true;
-      }
-      let modal = this.modalCtrl.create(ModalqrPage);
-      modal.onDidDismiss((data: any) => {
-        this.barcodeData = data.barcodeData;
-        if (this.barcodeData.text) {
-          this.showOpenLoader();
-          this.tableProvider.getTableByQRCode(this.barcodeData.text);
-        }
-        if (this.barcodeData.text == "") {
-          this.platform.registerBackButtonAction(() => {
-            this.nav.setRoot(LandingPage);
-          });
-        }
-      });
-      modal.present();
-      Swal.close();
-    });
-    let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", (e: Event) => {
-      Swal.close();
-      this.platform.registerBackButtonAction(() => {
-        alert.dismiss();
-      })
-      let alert = this.alertCtrl.create({
-        title: 'Ingresa el Código',
-        inputs: [
-          {
-            name: 'Codigo',
-            placeholder: 'codigo'
-          }
-        ],
-        buttons: [
-          {
-            text: 'Cancelar',
-            role: 'cancel',
-            handler: data => {
-              this.clickedScanCode = false;
-              this.clickedInputCode = false;
-            }
-          },
-          {
-            text: 'Ingresar',
-            handler: data => {
-              if (!this.clickedInputCode) {
-                this.showOpenLoader();
-                this.clickedInputCode = true;
-                this.tableProvider.getTableByShortCode(data.Codigo);
-                this.clickedScanCode = false;
-              }
-
-            }
-          }
-        ]
-      });
-      alert.present().then(() => {
-        setTimeout(() => {
-          const firstInput: any = document.querySelector('ion-alert input');
-          firstInput.focus();
-        }, 200)
-        return;
-      });;
-      alert.onDidDismiss(() => {
-        this.platform.registerBackButtonAction(() => {
-          this.nav.pop();
-        })
-      })
-    });
-  }
+  
   getCurrentOrder() {
     this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot => {
       this.orderProvider.getCurrentTAList(this.userProvider.getUid()).then(res => {

@@ -1,0 +1,100 @@
+import { Store } from './../../models/store';
+import { Card } from './../../models/card';
+import { IPaymentProvider } from './../interfaces/IPayentProvider';
+import { API_URL } from './../constants';
+import { GeneralProvider } from './../API/general/general';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+
+@Injectable()
+export class GeoPayProvider implements IPaymentProvider {
+
+  constructor(public http: HttpClient, public generalProvider: GeneralProvider) {
+
+  }
+
+  deleteCard(card: Card, store?: Store): Promise<Card[]> {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/GeoPay/Cards';
+      const options = {
+        headers: new HttpHeaders().append('Authorization', token),
+        params: new HttpParams().append('sessionToken', card.SessionToken)
+          .append('cardToken', card.Token)
+          .append('merchantId', store.merchantId)
+      };
+      return new Promise<Card[]>((resolve, reject) => {
+        this.http.delete<{ SessionToken: string, NetId: string, CardsCode: string, Cards: Card[] }>(url, options)
+          .toPromise()
+          .then(response => {
+            if (response && response.Cards && response.Cards.length > 0) {
+              response.Cards.forEach(c => {
+                c.SessionToken = response.SessionToken;
+              });
+            }
+            return resolve(response.Cards);
+          }).catch(e => {
+            return reject(e);
+          });
+      });
+    });
+  }
+
+  getCards(store: Store): Promise<Card[]> {
+    return new Promise<Card[]>((resolve, reject) => {
+      if (store && store.merchantId) {
+        return this.clientCards(store.merchantId).then(response => {
+          if (response && response.Cards && response.Cards.length > 0) {
+            response.Cards.forEach(c => {
+              c.SessionToken = response.SessionToken;
+            });
+          }
+          return resolve(response.Cards);
+        }).catch(e => {
+          return reject(e);
+        });
+      } else {
+        return reject('Se nesecita especificar un restorán para obtener las tarjetas.')
+      }
+    });
+  }
+
+  clientCards(merchantId: string) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/GeoPay/Cards';
+      const options = {
+        headers: new HttpHeaders().append('Authorization', token),
+        params: new HttpParams().append('merchantId', merchantId)
+      };
+      return this.http.get<{ SessionToken: string, NetId: string, CardsCode: string, Cards: Card[] }>(url, options)
+        .toPromise();
+    });
+  }
+
+  pay(sessionToken: string, cardToken: string, amount: number, cardBrand: string,
+    storeId: string, type: number, card: Card, entityId: string, tip?: number, cardCVV?: string,
+    fingerPrint?: string) {
+
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/GeoPay/Payment';
+      const options = {
+        headers: new HttpHeaders().append('Authorization', token),
+        params: new HttpParams().append('Content-Type', 'application/json')
+      };
+      const body = {
+        "SessionToken": sessionToken,
+        "CardToken": cardToken,
+        "Amount": amount,
+        "CardCVV": cardCVV,
+        "TipAmount": tip,
+        "CardBrand": cardBrand,
+        "StoreId": storeId,
+        "Card": card,
+        "Type": type,
+        "EntityId": entityId,
+        "FingerPrint": fingerPrint
+      };
+      return this.http.post<number>(url, body, options).toPromise();
+    });
+  }
+
+}

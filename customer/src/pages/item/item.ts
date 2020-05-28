@@ -7,6 +7,9 @@ import { ItemProvider } from "../../providers/item/item";
 import { SwalProvider } from '../../providers/swal/swal';
 import { ItemVariable } from '../../models/itemVariable';
 import { ItemVariableDetail } from '../../models/itemVariableDetail';
+import { Subscription } from 'rxjs';
+import { StoreProvider } from '../../providers/store/store';
+import { HomePage } from '../home/home';
 
 
 @Component({
@@ -20,14 +23,16 @@ export class ItemPage {
   isTakeAway: any;
   isBooking: any;
   bookingRef: any;
+  guestComment: string;
   quantity: number = 1;
   selectedOptions: any;
   optionsToSave: Array<ItemVariableDetail>;
+  subscription: Subscription;
 
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform,
-    public itemProvider: ItemProvider, private swalProvider: SwalProvider) {
+    public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider) {
     this.item = navParams.get('item');
     this.initSelectedOptions();
     this.store = navParams.get('store');
@@ -35,10 +40,29 @@ export class ItemPage {
     this.isBooking = navParams.get('isBooking');
     this.bookingRef = navParams.get('bookingRef');
     this.checkAvailableItem();
+    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
+        return sto.id == this.store.id;
+      })
+      if (restoExist) {
+        this.store = restoExist;
+        this.checkIfItsEditing(restoExist);
+      }
+    });
+  }
 
-    // if (this.item.images.length == 0){
-    //   this.item.thumbnail = this.categoryPicture;
-    // }
+  checkIfItsEditing(store) {
+    if (store.isEditing || !store.inProduction || store.isBlocked) {
+      this.swalProvider.showIsEditingError();
+      this.cartProvider.emptyCart();
+     this.nav.popToRoot();
+    }
+  }
+
+  ionViewWillLeave() {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
   }
 
   goBack() {
@@ -47,8 +71,8 @@ export class ItemPage {
 
   initSelectedOptions() {
     this.selectedOptions = [];
-    if(this.item.options){
-      for (let i = 0; i < this.item.options.length; i++) { 
+    if (this.item.options) {
+      for (let i = 0; i < this.item.options.length; i++) {
         this.selectedOptions[i] = [];
         if (this.item.options[i].selectMultiple) {
           this.item.options[i].options.forEach(opt => {
@@ -71,9 +95,12 @@ export class ItemPage {
   }
 
   addCart() {
-    try {      
+    try {
       this.updateOptions();
-      this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave);
+      if(this.guestComment == undefined || this.guestComment == null){
+        this.guestComment = '';
+      }
+      this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave, this.guestComment);
       this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
       this.nav.pop();
     } catch (error) {
@@ -125,14 +152,14 @@ export class ItemPage {
     this.itemProvider.get(this.item.id).subscribe(
       it => {
         if (!it.isActive) {
-          this.swalProvider.showInfo('El plato está momentáneamente no disponible', 'error');          
+          this.swalProvider.showInfo('El plato está momentáneamente no disponible', 'error');
         }
       }
     );
   }
 
   updateOptions() {
-    let option;    
+    let option;
     this.optionsToSave = [];
     if(this.item.options){
       for (let i = 0; i < this.item.options.length; i++) {
@@ -161,8 +188,8 @@ export class ItemPage {
   }
 
   checkOptionsRestrictions(option: ItemVariable, index: number) {
-    if (option.selectMultiple) { 
-      this.checkMultiSelectOption(option, index); 
+    if (option.selectMultiple) {
+      this.checkMultiSelectOption(option, index);
     } else if (!option.optionalSelect) {
       this.checkRequiredOption(option, index);
     }
