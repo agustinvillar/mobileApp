@@ -44,6 +44,8 @@ export class FiltersPage {
   filterDiabetic: boolean;
   filterCeliac: boolean;
   sort: string;
+  showServices: boolean;
+  showMood: boolean;
   
   LOWER_RANGE = 100;
   UPPER_RANGE = 2500;
@@ -70,6 +72,8 @@ export class FiltersPage {
     platform.registerBackButtonAction(() =>{
         this.navCtrl.pop();
     });
+    this.showMood = false;
+    this.showServices = false;
   }
 
   resetFilters() {
