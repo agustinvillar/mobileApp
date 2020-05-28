@@ -243,6 +243,7 @@ export class PayTACheckoutPage {
           this.userProvider.update(this.user)
           // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
           //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
+          this.nav.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
           this.loadingProvider.dismiss();
           this.backToStart();
           this.swalProvider.showInfo('Tu pago ha sido confirmado', 'success', 2000, false);

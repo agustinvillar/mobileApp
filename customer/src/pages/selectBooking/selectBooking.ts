@@ -1,3 +1,4 @@
+import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
 import { NavController, MenuController, Events, Platform, ModalController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
@@ -23,7 +24,6 @@ import { BOOKING_DEBT_AMOUNT } from './../../providers/constants';
 import { ModalCancelledPage } from '../modalCancelled/modalCancelled'
 import { LoadingProvider } from '../../providers/loading/loading';
 import { OrdersPage } from '../orders/orders';
-import { PaymentProvider } from '../../providers/payment/payment';
 import { OrderProvider } from '../../providers/order/order';
 
 
@@ -220,7 +220,7 @@ export class SelectBookingPage {
     this.nav.push(BookingOpeningPage, { store: store, booking: booking });
   }
 
-  deleteBooking(booking) {
+  deleteBooking(booking: Bookings) {
     let subs = this.storeProvider.get(booking.store.id).subscribe(res => {
       subs.unsubscribe();
       if (res.isEditing || !res.inProduction || res.isBlocked) {
@@ -273,6 +273,7 @@ export class SelectBookingPage {
       }
     });
   }
+  
   goToMap(store) {
     this.nav.push(MapPage, { bookingStore: store });
   }
