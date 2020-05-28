@@ -163,7 +163,6 @@ export class OrdersPage {
   }
 
   canCancel(){
-    console.log('xd');
     this.generalProvider.getServerTime().then(time=>{
       this.timeNow = moment(time, 'YYYY-MM-DD HH:mm');
     });
