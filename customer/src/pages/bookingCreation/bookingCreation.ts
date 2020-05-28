@@ -51,6 +51,7 @@ export class BookingCreationPage {
   availableCustomers: Object[] = [];
   subscription: Subscription;
   hoursModal: Modal;
+  calendarModal:Modal;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
@@ -116,13 +117,20 @@ export class BookingCreationPage {
       if(this.hoursModal){
         this.hoursModal.dismiss()
       }
+      if(this.calendarModal){
+        this.calendarModal.dismiss();
+      }
       this.nav.push(HomePage);
     }
   }
+  
   ionViewWillLeave() {
     if (this.subscription) { this.subscription.unsubscribe(); }
     if (this.hoursModal) {
       this.hoursModal.dismiss();
+    }
+    if(this.calendarModal){
+      this.calendarModal.dismiss();
     }
   }
 
@@ -136,7 +144,6 @@ export class BookingCreationPage {
         'error'
       );
     }
-
     this.hoursModal = this.modalCtrl.create(
       HoursModalPage,
       {
@@ -158,7 +165,7 @@ export class BookingCreationPage {
     this.selectedHour = '';
     this.calculateOpenDays(this.store).then(res => {
       this.platform.registerBackButtonAction(() => {
-        myCalendar.dismiss();
+        this.calendarModal.dismiss();
       })
       moment.locale('es-ES', {
         monthsShort: 'Ene_Feb_Mar_Abr_May_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
@@ -174,13 +181,13 @@ export class BookingCreationPage {
         closeIcon: true,
         doneLabel: "Reservar"
       };
-      let myCalendar = this.modalCtrl.create(CalendarModal, {
+      this.calendarModal = this.modalCtrl.create(CalendarModal, {
         options: options
       });
-      myCalendar.present();
+      this.calendarModal.present();
       this.loadingProvider.dismiss();
 
-      myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
+      this.calendarModal.onDidDismiss((date: CalendarResult, type: string) => {
         if (date) {
           this.selectedDate = date;
           this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
