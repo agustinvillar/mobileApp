@@ -11,6 +11,7 @@
 </ion-header>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <iframe style="display: none;" id="fingerprint"></iframe>
   <ion-grid>
     <div class="payment-method-container">
       <ion-row>
@@ -154,7 +155,7 @@
         </ion-row>
       </div>
 
-      <div margin-bottom>
+      <div margin-bottom [hidden] = "true">
         <ion-row (click)="toggleRUT()" tappable>
           <ion-col>
             <h3>factura con RUT</h3>
