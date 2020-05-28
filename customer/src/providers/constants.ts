@@ -30,7 +30,7 @@ export const CATEGORY_ROUTE = "../assets/img/categories/";
 export const API_URL = 'https://testing.francisgerman.club/';
 export const MERCADOPAGO_PUBLICKEY = 'TEST-70478729-a1d9-4f6f-9611-428397399b6d';
 
-export let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;
+export let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{6,18}$/;
 export let emailPattern : RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 export let namePattern : RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ]+)([ ]+)?)+$/;
 export let phonePattern : RegExp = /^[0-9]+$/;

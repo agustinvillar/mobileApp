@@ -133,14 +133,13 @@ export class UserProvider {
    this.loadingProvider.dismiss();
   }
   // register user
-  registerDotNet(name, phone, email, password) {
+  registerDotNet(name, email, password) {
     const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
     const url = API_URL + 'api/Login/CreateUser';
     const body = {
       "UserName": name,
       "Password": password,
       "Email": email,
-      "PhoneNumber": phone,
       "UserType": 2,
     };
     return this.http.post<any>(url, body, options).toPromise();
