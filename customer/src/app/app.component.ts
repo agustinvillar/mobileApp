@@ -100,12 +100,6 @@ export class MyApp {
       count: 0,
       component: SelectBookingPage
     },
-    // {
-    //   title: 'Pedido Actual',
-    //   icon: 'ios-restaurant-outline',
-    //   count: 0,
-    //   component: CartPage
-    // },
     {
       title: 'Historial de órdenes',
       icon: 'history_icon.svg',

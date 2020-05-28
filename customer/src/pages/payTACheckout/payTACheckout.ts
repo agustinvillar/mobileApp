@@ -90,7 +90,7 @@ export class PayTACheckoutPage {
       this.takeAwayOpening.extras = [];
     }
     this.payMethod = Enums.PaymentType.TARJETA;
-    this.entityId = this.isBooking ? this.bookingRef : this.takeAwayProvider.generateId();
+    this.entityId = this.takeAwayProvider.generateId();
     this.paymentProvider.getCards(this.store).then(cards => {
       this.cards = cards;
       if (this.cards && this.cards.length == 0)
@@ -217,7 +217,6 @@ export class PayTACheckoutPage {
     this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
     this.generalProvider.getServerTime().then(time => {
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
-      this.takeAwayOpening.id = this.entityId;
       this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening, time)
         .then((resp) => {
           let orderType = Enums.orderType.Reserva;
@@ -241,7 +240,7 @@ export class PayTACheckoutPage {
           this.generalProvider.getServerTime().then(time => {
             this.generalProvider.getServerIncremental().then(incremental => {
               this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
-                this.orderProvider.addOrderTa(items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, this.guestComment, incremental, time, storeId, storeName, orderNum);
+                this.orderProvider.addOrderTa(this.entityId, items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, this.guestComment, incremental, time, storeId, storeName, orderNum);
                 this.orderProvider.addOrderFamily(items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, storeId, storeName);
               });
             });

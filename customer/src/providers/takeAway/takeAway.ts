@@ -37,7 +37,7 @@ export class TakeAwayOpeningProvider {
   //create new booking
   registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening, time) {
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
-    return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').doc(takeAwayOpening.id).set(data)
+    return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').ref.doc().set(data)
       .then(docRef => {
         let now = moment(time, 'YYYY-MM-DD HH:mm');
         let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
