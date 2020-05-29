@@ -23,7 +23,7 @@ export class ModalReceiptDetailsPage {
       this.opening = this.myPayment.taOpening;
       this.isTableOpening = false;
     }
-    this.datePayment =  moment(this.myPayment.paymentDate,"YYYY-MM-DD HH:mm").format("DD-MM-YYYY HH:mm");
+    this.datePayment =  moment(this.myPayment.paymentDate,"YYYY-MM-DD HH:mm").format("DD/MM/YYYY HH:mm");
   }
 
   joinOptions(options) {
@@ -31,10 +31,10 @@ export class ModalReceiptDetailsPage {
   }
 
   getDate(date: string){
-    return moment(date,"YYYY-MM-DD HH:mm").format("DD/MM/YYYY");
+    return moment(date,"DD/MM/YYYY HH:mm").format("DD/MM/YYYY");
   }
   getTime(date: string){
-    return moment(date,"YYYY-MM-DD HH:mm").format("HH:mm");
+    return moment(date,"DD/MM/YYYY HH:mm").format("HH:mm");
   }
 
   shareTicket() { }

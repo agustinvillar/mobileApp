@@ -110,7 +110,7 @@
           </ion-row>
 
           <ion-row>
-            <ion-col *ngIf="(order.status !== orderStatus.Cancelado) && !isTable && !isBooking" class="link-lg">
+            <ion-col (tap)="seeReceipt(order)" *ngIf="(order.status !== orderStatus.Cancelado)" class="link-lg">
               ver recibo
             </ion-col>
           </ion-row>

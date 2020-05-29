@@ -34,6 +34,7 @@ export class PaymentProvider {
   private paymentCollection: AngularFirestoreCollection<Payment>;
   private currentUser: User;
   private user: User;
+  private payments: Array<Payment>;
 
   constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider,
     public generalProvider: GeneralProvider, public geopay: GeoPayProvider, private mercadopago: MercadoPagoProvider,
@@ -44,6 +45,9 @@ export class PaymentProvider {
     this.userId = userId;
     this.paymentCollection = this.afs.collection<Payment>('payments',
       ref => ref.where('userId', '==', this.userId).orderBy('paymentDate', 'desc'));
+    this.all().subscribe((payments: Array<Payment>) => {
+      this.payments = payments;
+    });
     this.afs.doc<User>('customers/' + this.userId).valueChanges().take(1).subscribe(user => {
       this.user = user;
     })
@@ -188,6 +192,19 @@ export class PaymentProvider {
         return { id, ...data };
       });
     });
+  }
+
+  getAll() {
+    return this.payments;
+  }
+  getPaymentByTableOpeningId(tableOpeningId) {    
+    for (let payment of this.payments) {
+      if (payment.tableOpening && payment.tableOpening.id == tableOpeningId) {        
+        return payment;
+      } else if (payment.taOpening && payment.taOpening.id == tableOpeningId) {
+        return payment;
+      }
+    }
   }
 
   updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId) {
