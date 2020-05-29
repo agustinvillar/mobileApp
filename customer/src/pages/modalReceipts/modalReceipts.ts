@@ -39,7 +39,6 @@ export class ModalReceiptsPage {
   seeReceipt(payment: Payment){
     this.nav.push(ModalReceiptDetailsPage, {payment: payment});
   }
-
   dismiss() {
     this.viewCtrl.dismiss();
   }
