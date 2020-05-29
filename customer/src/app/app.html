@@ -32,7 +32,7 @@
         <span class="underline" >Salir</span>
       </button>
     </ion-list>    
-    <notificationUserAlert *ngIf="user.notificationsEnabled"></notificationUserAlert>
+    <notificationUserAlert *ngIf="user.notificationsEnabled && !checkMorose"></notificationUserAlert>
   </ion-content>
 
 </ion-menu>
