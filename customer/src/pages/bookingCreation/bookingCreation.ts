@@ -91,6 +91,10 @@ export class BookingCreationPage {
       this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
       this.storeChecks();
     });
+    this.platform.registerBackButtonAction(() => {
+      if( this.calendarModal) this.calendarModal.dismiss();
+      if(this.hoursModal) this.hoursModal.dismiss();
+    })
   }
   initAvailableCustomers() {
     let customers = [];
@@ -165,9 +169,6 @@ export class BookingCreationPage {
 
     this.selectedHour = '';
     this.calculateOpenDays(this.store).then(res => {
-      this.platform.registerBackButtonAction(() => {
-        this.calendarModal.dismiss();
-      })
       moment.locale('es-ES', {
         monthsShort: 'Ene_Feb_Mar_Abr_May_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
       });

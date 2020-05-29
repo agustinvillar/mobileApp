@@ -245,7 +245,7 @@ export class SelectBookingPage {
             if (dateDifference < this.hourLengthInMinutes) {
               debt = potentialDebt;
             }
-            this.swalProvider.showCancelBooking(debt);
+           let swal = this.swalProvider.showCancelBooking(debt);
             let btn = document.getElementById("btnBookingDismiss");
             btn.addEventListener("click", () => {
               setTimeout(function() { Swal.close(); }, 300);
@@ -260,6 +260,7 @@ export class SelectBookingPage {
 
                 //   setTimeout(function() { Swal.close(); }, 300);
                 // });
+                Swal.close();
                 this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
                   this.orderProvider.cancelBookingOrders(booking);
                   booking.bookingState = Enums.bookingStatus.Cancelada;
