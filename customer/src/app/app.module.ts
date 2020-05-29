@@ -129,6 +129,7 @@ import { PayGeoPayPage } from '../pages/pay-geo-pay/pay-geo-pay';
 import { MercadoPagoProvider } from '../providers/mercado-pago/mercado-pago';
 import { GeoPayAddCardPage } from '../pages/geo-pay-add-card/geo-pay-add-card';
 import { MercadoPagoAddCardPage } from '../pages/mpCardAdd/mpCardAdd';
+import { ModaltablepickerPage } from '../pages/modaltablepicker/modaltablepicker';
 
 // AF2 Settings
 //TOGGLE TO TESTING
@@ -191,6 +192,7 @@ import { MercadoPagoAddCardPage } from '../pages/mpCardAdd/mpCardAdd';
     OfferPage,
     RegisterPage,
     ReviewStorePage,
+    ModaltablepickerPage,
     SettingPage,
     ShareAppPage,
     ShareTablePage,
@@ -306,6 +308,7 @@ import { MercadoPagoAddCardPage } from '../pages/mpCardAdd/mpCardAdd';
     LocationerrorPage,
     CardsPage,
     HoursModalPage,
+    ModaltablepickerPage,
     ExtrasModalPage,
     ModalJoinTablePage,
     ModalCancelledPage,

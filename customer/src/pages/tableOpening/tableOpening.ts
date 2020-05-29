@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { NavController, NavParams, Events, MenuController, Platform, Select } from 'ionic-angular';
+import { NavController, NavParams, Events, MenuController, Platform, Select, ModalController } from 'ionic-angular';
 import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { CartProvider } from "../../providers/cart/cart";
@@ -18,6 +18,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { Subscription } from 'rxjs';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ModaltablepickerPage } from '../modaltablepicker/modaltablepicker';
 
 
 @Component({
@@ -26,7 +27,6 @@ import { LoadingProvider } from '../../providers/loading/loading';
 
 })
 export class TableOpeningPage {
-  @ViewChild('selectTable') select: Select;
   userId: string;
   user: User;
   currentTable: Table;
@@ -55,7 +55,8 @@ export class TableOpeningPage {
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider,
     public commonCodeProvider: CommonCodeProvider, public events: Events, public loadingProvider: LoadingProvider,
     private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
-    public menuCtrl: MenuController, public platform: Platform, private swalProvider: SwalProvider
+    public menuCtrl: MenuController, public platform: Platform, private swalProvider: SwalProvider,
+    private modalCtrl: ModalController
   ) {
 
     this.userId = tableProvider.getUserId();
@@ -97,15 +98,9 @@ export class TableOpeningPage {
     this.menuCtrl.enable(false);
   }
 
-  ionViewDidLoad() {
-    let selectTable = document.getElementById('selectTable') as HTMLSelectElement;
-    if (selectTable) {
-      selectTable.addEventListener('click', (ev) => {
-        this.platform.registerBackButtonAction(() => {
-          this.select.close();
-        });
-      });
-    }
+  openTablePicker(){
+    let modalTablePicker = this.modalCtrl.create(ModaltablepickerPage, {tables: this.availableTables});
+    modalTablePicker.present();
   }
 
   blurEvent(ev) {

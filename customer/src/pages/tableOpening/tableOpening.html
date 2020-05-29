@@ -74,18 +74,7 @@
 
         <ion-item *ngIf="!table">
           <ion-label stacked>Cuál mesa van a usar?</ion-label>
-          <ion-multi-picker 
-            item-content 
-            cancelText="cancelar"
-            doneText="confirmar"
-            placeholder="número de mesa"
-            [(ngModel)]="tableId" 
-            [multiPickerColumns]="availableTables" 
-            (click)="initAvailableTables()"
-            (ionChange)="setTable()"
-            required
-            tappable>
-          </ion-multi-picker>
+          <ion-input (tap)="openTablePicker()" type="text" disabled placeholder="numero de mesa" text-center [value]="selectedTable" tappable></ion-input>
         </ion-item>        
       </ion-list>
 
