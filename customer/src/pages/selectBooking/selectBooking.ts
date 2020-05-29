@@ -221,7 +221,7 @@ export class SelectBookingPage {
   }
 
   deleteBooking(booking) {
-    this.loadingProvider.present('Cancelando reserva...');
+   
     let subs = this.storeProvider.get(booking.store.id).subscribe(res => {
       subs.unsubscribe();
       if (res.isEditing || !res.inProduction || res.isBlocked) {
@@ -232,6 +232,7 @@ export class SelectBookingPage {
         this.loadingProvider.dismiss();
       } else {
         if (booking.bookingState == Enums.bookingStatus.Cancelada || booking.bookingState == Enums.bookingStatus.Caducada) {
+          this.loadingProvider.present('Eliminando...');
           this.bookingsProvider.deleteBooking(booking.id);
           this.loadingProvider.dismiss();
         } else {
@@ -248,24 +249,27 @@ export class SelectBookingPage {
             let btn = document.getElementById("btnBookingDismiss");
             btn.addEventListener("click", () => {
               setTimeout(function() { Swal.close(); }, 300);
+              this.loadingProvider.dismiss();
             });
             let btn2 = document.getElementById("btnBookingConfirm");
             btn2.addEventListener("click", () => {
+              this.loadingProvider.present('Cancelando reserva...');
               this.storeProvider.getStoreAsync(booking.store.id).then(st => {
                 let store: any = st;
-                this.paymentProvider.refundBooking(booking.id).then(() => {
-                  this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
-                    this.orderProvider.cancelBookingOrders(booking);
-                    booking.bookingState = Enums.bookingStatus.Cancelada;
-                    this.hideLoader();
-                    this.bookingsProvider.update(booking).then(() => {
-                      const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
-                      modalPhoto.present();
-                    });
-                  }, () => {
-                    this.hideLoader();
+                // this.paymentProvider.refundBooking(booking.id).then(() => {
+
+                //   setTimeout(function() { Swal.close(); }, 300);
+                // });
+                this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
+                  this.orderProvider.cancelBookingOrders(booking);
+                  booking.bookingState = Enums.bookingStatus.Cancelada;
+                  this.hideLoader();
+                  this.bookingsProvider.update(booking).then(() => {
+                    const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
+                    modalPhoto.present();
                   });
-                  setTimeout(function() { Swal.close(); }, 300);
+                }, () => {
+                  this.hideLoader();
                 });
               });
             });

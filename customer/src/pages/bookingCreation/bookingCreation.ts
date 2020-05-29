@@ -94,6 +94,7 @@ export class BookingCreationPage {
   }
   initAvailableCustomers() {
     let customers = [];
+    this.availableCustomers = [];
     for (let i = 1; i <= this.MAX_CUSTOMERS; i++) {
       customers.push({ text: i.toString(), value: i.toString() })
     }
@@ -312,18 +313,19 @@ export class BookingCreationPage {
         let hourEnd = dateEnd;
         let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
         let interval = intervalsArray[dayOFweek].day
-        let intervalTom = intervalsArray[dayTomorrow].day;
-        let intervalTodayOnly = this.commonCodeProvider.cloneArray(intervalsArray[dayOFweek].day);
+        let intervalTom = intervalsArray[dayTomorrow];
+        let intervalToCheck = this.commonCodeProvider.cloneArray(intervalsArray[dayOFweek].day);
         let amountOfIntervals = this.store.stay / INTERVAL_MINUTES;
         if (interval) {
           if (intervalTom) {
-            interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval, intervalTom, amountOfIntervals, today);
+            intervalTom = intervalTom.day;
+            intervalToCheck = this.commonCodeProvider.concatIntervalArray(intervalToCheck,intervalTom,amountOfIntervals,dateOnly);
           }
-          for (let int of intervalTodayOnly) {
+          for (let int of interval) {
             if (dateOnly != today || int.hour >= thisHour) {
               hourStart = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm');
               hourEnd = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes');
-              if (this.storeProvider.checkIfItFits(interval, dateOnly, hourStart, hourEnd, this.store, this.customerNumber, dayOFweek, amountOfIntervals)) {
+              if (this.storeProvider.checkIfItFits(intervalToCheck, dateOnly, hourStart, hourEnd, this.store, this.customerNumber, dayOFweek, amountOfIntervals)) {
                 this.bookingHours.push(int.hour);
               }
             }

@@ -231,6 +231,7 @@ export class StoreProvider {
           }
           if (intervalTom) {
             intervalTom = intervalTom.day;
+            intervalToCheck = this.commonCodeProvider.concatIntervalArray(intervalToCheck,intervalTom,amountOfIntervals,dateOnly);
           }
           if (this.checkIfItFits(intervalToCheck, dateOnly, date, dateEnd, store, guestQuantity, dayOFweek, amountOfIntervals)) {
             if (this.commonCodeProvider.checkIfIneedToAddOneDay(hourStart, hourEnd)) {
@@ -508,17 +509,6 @@ export class StoreProvider {
       if (num == 7) num = 0;
       closedDaysArray.push(num);
     }
-  }
-  checkIfIntrvalsContinueToNextDayAndConcatArray(intervalsToday, intervalsTomorrow, amountOfIntervals, today) {
-    let todayLength = intervalsToday.length;
-    let lastToday = intervalsToday[todayLength - 1].hour;
-    if (intervalsTomorrow && intervalsTomorrow.length > 0) {
-      let firstTomorrow = intervalsTomorrow[0].hour;
-      if (lastToday >= TWENTY_THREE_FORTY_FIVE && firstTomorrow == ZERO_HOURS) {
-        return this.commonCodeProvider.concatIntervalArray(intervalsToday, intervalsTomorrow, amountOfIntervals, today);
-      }
-    }
-    return intervalsToday;
   }
 
   ionViewDidLeave() {

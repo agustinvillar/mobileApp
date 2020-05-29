@@ -214,7 +214,9 @@ export class OrdersPage {
   bookingCancelOrder(order){
     let today = this.generalProvider.getCalculatedTime();
     if(moment(order.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > BOOKING_ORDER_CANCEL_LIMIT){
-      this.refundAndCancel(order);
+      this.cancel(order).then(res => {
+        this.hideLoader();
+      })
     }else{
       this.swalProvider.showInfo('No se puede cancelar la orden estando a menos de '+BOOKING_ORDER_CANCEL_LIMIT+' de la resera','error',null);
       this.hideLoader();
