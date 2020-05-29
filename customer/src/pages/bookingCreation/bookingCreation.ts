@@ -345,7 +345,8 @@ export class BookingCreationPage {
   }
 
   checkBeforeSaveBooking() {
-    if (this.customerNumber > this.store.maxUsQty) {
+    this.customerNumber = Number(this.customerNumber);
+    if (Number(this.customerNumber) > Number(this.store.maxUsQty)) {
       return this.swalProvider.showInfo('Éste restaurante no acepta más reservas de momento.', 'error');
     }
     if (this.selectedDate == null) {
