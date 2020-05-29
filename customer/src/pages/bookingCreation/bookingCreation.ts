@@ -51,6 +51,7 @@ export class BookingCreationPage {
   availableCustomers: Object[] = [];
   subscription: Subscription;
   hoursModal: Modal;
+  calendarModal:Modal;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
@@ -90,9 +91,14 @@ export class BookingCreationPage {
       this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
       this.storeChecks();
     });
+    this.platform.registerBackButtonAction(() => {
+      if( this.calendarModal) this.calendarModal.dismiss();
+      if(this.hoursModal) this.hoursModal.dismiss();
+    })
   }
   initAvailableCustomers() {
     let customers = [];
+    this.availableCustomers = [];
     for (let i = 1; i <= this.MAX_CUSTOMERS; i++) {
       customers.push({ text: i.toString(), value: i.toString() })
     }
@@ -116,13 +122,20 @@ export class BookingCreationPage {
       if(this.hoursModal){
         this.hoursModal.dismiss()
       }
+      if(this.calendarModal){
+        this.calendarModal.dismiss();
+      }
       this.nav.push(HomePage);
     }
   }
+  
   ionViewWillLeave() {
     if (this.subscription) { this.subscription.unsubscribe(); }
     if (this.hoursModal) {
       this.hoursModal.dismiss();
+    }
+    if(this.calendarModal){
+      this.calendarModal.dismiss();
     }
   }
 
@@ -136,7 +149,6 @@ export class BookingCreationPage {
         'error'
       );
     }
-
     this.hoursModal = this.modalCtrl.create(
       HoursModalPage,
       {
@@ -157,9 +169,6 @@ export class BookingCreationPage {
 
     this.selectedHour = '';
     this.calculateOpenDays(this.store).then(res => {
-      this.platform.registerBackButtonAction(() => {
-        myCalendar.dismiss();
-      })
       moment.locale('es-ES', {
         monthsShort: 'Ene_Feb_Mar_Abr_May_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
       });
@@ -174,13 +183,13 @@ export class BookingCreationPage {
         closeIcon: true,
         doneLabel: "Reservar"
       };
-      let myCalendar = this.modalCtrl.create(CalendarModal, {
+      this.calendarModal = this.modalCtrl.create(CalendarModal, {
         options: options
       });
-      myCalendar.present();
+      this.calendarModal.present();
       this.loadingProvider.dismiss();
 
-      myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
+      this.calendarModal.onDidDismiss((date: CalendarResult, type: string) => {
         if (date) {
           this.selectedDate = date;
           this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
@@ -305,18 +314,19 @@ export class BookingCreationPage {
         let hourEnd = dateEnd;
         let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
         let interval = intervalsArray[dayOFweek].day
-        let intervalTom = intervalsArray[dayTomorrow].day;
-        let intervalTodayOnly = this.commonCodeProvider.cloneArray(intervalsArray[dayOFweek].day);
+        let intervalTom = intervalsArray[dayTomorrow];
+        let intervalToCheck = this.commonCodeProvider.cloneArray(intervalsArray[dayOFweek].day);
         let amountOfIntervals = this.store.stay / INTERVAL_MINUTES;
         if (interval) {
           if (intervalTom) {
-            interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval, intervalTom, amountOfIntervals, today);
+            intervalTom = intervalTom.day;
+            intervalToCheck = this.commonCodeProvider.concatIntervalArray(intervalToCheck,intervalTom,amountOfIntervals,dateOnly);
           }
-          for (let int of intervalTodayOnly) {
+          for (let int of interval) {
             if (dateOnly != today || int.hour >= thisHour) {
               hourStart = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm');
               hourEnd = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes');
-              if (this.storeProvider.checkIfItFits(interval, dateOnly, hourStart, hourEnd, this.store, this.customerNumber, dayOFweek, amountOfIntervals)) {
+              if (this.storeProvider.checkIfItFits(intervalToCheck, dateOnly, hourStart, hourEnd, this.store, this.customerNumber, dayOFweek, amountOfIntervals)) {
                 this.bookingHours.push(int.hour);
               }
             }

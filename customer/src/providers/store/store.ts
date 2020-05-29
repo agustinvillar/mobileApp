@@ -221,16 +221,18 @@ export class StoreProvider {
           let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
           let interval = intervalsArray[dayOFweek]
           let intervalTom = intervalsArray[dayTomorrow];
-          let intervalToCheck = this.commonCodeProvider.cloneArray(intervalsArray[dayOFweek].day);
+          let intervalToCheck;
           let res2;
           let amountOfIntervals = store.stay / INTERVAL_MINUTES;
           if (interval) {
-            interval = interval.day
+            interval = this.commonCodeProvider.cloneArray(interval.day);
+            intervalToCheck = this.commonCodeProvider.cloneArray(intervalsArray[dayOFweek].day);
           } else {
             throw "booked";
           }
           if (intervalTom) {
-            intervalTom = intervalTom.day;
+            intervalTom = this.commonCodeProvider.cloneArray(intervalTom.day);
+            intervalToCheck = this.commonCodeProvider.concatIntervalArray(intervalToCheck,intervalTom,amountOfIntervals,dateOnly);
           }
           if (this.checkIfItFits(intervalToCheck, dateOnly, date, dateEnd, store, guestQuantity, dayOFweek, amountOfIntervals)) {
             if (this.commonCodeProvider.checkIfIneedToAddOneDay(hourStart, hourEnd)) {
@@ -435,8 +437,7 @@ export class StoreProvider {
   checkDatesOfDateBooksNoAdd(date, dateToCheck, qty) {
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
-        date[i].qty = date[i].qty - qty;
-        return date[i].qty >= 0;
+        return (date[i].qty - qty) >= 0;
       } else if (date[i].date > dateToCheck) {
         return true;
       }
@@ -508,17 +509,6 @@ export class StoreProvider {
       if (num == 7) num = 0;
       closedDaysArray.push(num);
     }
-  }
-  checkIfIntrvalsContinueToNextDayAndConcatArray(intervalsToday, intervalsTomorrow, amountOfIntervals, today) {
-    let todayLength = intervalsToday.length;
-    let lastToday = intervalsToday[todayLength - 1].hour;
-    if (intervalsTomorrow && intervalsTomorrow.length > 0) {
-      let firstTomorrow = intervalsTomorrow[0].hour;
-      if (lastToday >= TWENTY_THREE_FORTY_FIVE && firstTomorrow == ZERO_HOURS) {
-        return this.commonCodeProvider.concatIntervalArray(intervalsToday, intervalsTomorrow, amountOfIntervals, today);
-      }
-    }
-    return intervalsToday;
   }
 
   ionViewDidLeave() {
