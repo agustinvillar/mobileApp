@@ -10,6 +10,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { TableProvider } from '../../providers/table/table';
+import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
 import { Bookings } from '../../models/bookings';
 import { CategoriesPage } from '../categories/categories';
 import { Store } from '../../models/store';
@@ -26,7 +27,6 @@ import { CartStore } from '../../models/cart-store';
 })
 export class OrdersPage {
   public orders: Array<Order>;
-
   public filteredOrders: Array<Order>;
   ordersSub: Subscription;
   orderDiff: any;
@@ -67,7 +67,7 @@ export class OrdersPage {
       });
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
-    });
+    });    
     this.store = this.navParams.get('store');
 
     this.booking = this.navParams.get('booking');
@@ -214,7 +214,9 @@ export class OrdersPage {
   bookingCancelOrder(order){
     let today = this.generalProvider.getCalculatedTime();
     if(moment(order.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > BOOKING_ORDER_CANCEL_LIMIT){
-      this.refundAndCancel(order);
+      this.cancel(order).then(res => {
+        this.hideLoader();
+      })
     }else{
       this.swalProvider.showInfo('No se puede cancelar la orden estando a menos de '+BOOKING_ORDER_CANCEL_LIMIT+' de la resera','error',null);
       this.hideLoader();
@@ -277,6 +279,13 @@ export class OrdersPage {
 
   formatDate(date: string) {
     return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');
+  }
+
+  seeReceipt(order: Order) {
+    let payment = this.paymentProvider.getPaymentByTableOpeningId(order.tableOpeningId);
+    if (payment) {
+      this.navCtrl.push(ModalReceiptDetailsPage, { payment: payment });
+    }
   }
 
   getImage(store: CartStore){
