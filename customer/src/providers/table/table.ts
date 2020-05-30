@@ -71,6 +71,7 @@ export class TableProvider {
     });
   }
 
+
   destroy() {
     this.userId = "";
   }

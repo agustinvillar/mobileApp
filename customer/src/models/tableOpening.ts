@@ -20,5 +20,6 @@ export class TableOpening {
   orders?: Array<Order>;
   tableNumber?: number;
   paymentId?:string;
+  culteryPrice?:number;
 
 }

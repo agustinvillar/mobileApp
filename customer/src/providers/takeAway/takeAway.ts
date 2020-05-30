@@ -91,4 +91,31 @@ export class TakeAwayOpeningProvider {
     return this.afs.createId();
   }
 
+  calculateTotalToPay(TakeAway:TakeAwayOpening,promotionalCode,){
+    let totalToPay = 0;
+    for (let i = 0; i < TakeAway.orders.length; i++) {
+      totalToPay = totalToPay + TakeAway.orders[i].items[0].subTotal;
+    }
+    if (TakeAway.extras) {
+      for (let extra of TakeAway.extras) {
+       totalToPay += Number(extra.price);
+      }
+    }
+    if (promotionalCode) {
+      let discountAmmount;
+      if (promotionalCode.discountNumber != 0) {
+        discountAmmount = promotionalCode.discountNumber;
+        totalToPay = totalToPay - promotionalCode.discountNumber;
+      }
+      if (promotionalCode.discountPercent != 0) {
+       discountAmmount = ((totalToPay * promotionalCode.discountPercent) / 100);
+        totalToPay = totalToPay - discountAmmount;
+      }
+      if (totalToPay < 0) {
+        totalToPay = 0;
+      }
+    }
+    return totalToPay;
+  }
+
 }

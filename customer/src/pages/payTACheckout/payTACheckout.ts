@@ -83,7 +83,7 @@ export class PayTACheckoutPage {
     this.guestComment = this.navParams.get('guestComment');
     this.tableOpening = navParams.get('tableOpening');
     this.user = userProvider.getCurrentUser();
-    this.calculateTotalToPay();
+    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
     this.isBooking = this.navParams.get('isBooking');
     this.bookingRef = this.navParams.get('bookingRef');
     if (!this.takeAwayOpening.extras) {
@@ -134,34 +134,6 @@ export class PayTACheckoutPage {
       this.swalProvider.showIsEditingError();
       this.cartProvider.emptyCart();
       this.nav.push(HomePage);
-    }
-  }
-
-  calculateTotalToPay() {
-    let totalToPay = 0;
-    for (let i = 0; i < this.takeAwayOpening.orders.length; i++) {
-      totalToPay = totalToPay + this.takeAwayOpening.orders[i].items[0].subTotal;
-    }
-    this.totalToPay = totalToPay
-
-    if (this.takeAwayOpening.extras) {
-      for (let extra of this.takeAwayOpening.extras) {
-        this.totalToPay += Number(extra.price);
-      }
-    }
-
-    if (this.promotionalCode) {
-      if (this.promotionalCode.discountNumber != 0) {
-        this.discountAmmount = this.promotionalCode.discountNumber;
-        this.totalToPay = this.totalToPay - this.promotionalCode.discountNumber;
-      }
-      if (this.promotionalCode.discountPercent != 0) {
-        this.discountAmmount = ((this.totalToPay * this.promotionalCode.discountPercent) / 100);
-        this.totalToPay = this.totalToPay - this.discountAmmount;
-      }
-      if (this.totalToPay < 0) {
-        this.totalToPay = 0;
-      }
     }
   }
 
@@ -340,14 +312,14 @@ export class PayTACheckoutPage {
   setPromoCode(coupon) {
     if (coupon) {
       this.promotionalCode = coupon;
-      this.calculateTotalToPay();
+      this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
     }
   }
 
   unsetPromoCode() {
     this.promotionalCode = null;
     this.discountAmmount = 0;
-    this.calculateTotalToPay();
+    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
   }
 
   markCodeAsUsed() {

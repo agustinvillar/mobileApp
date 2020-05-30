@@ -74,7 +74,7 @@ export class CloseTableCheckoutPage {
   orderSubscription: Subscription;
   showCards: boolean;
   disableBackButton: boolean = false;
-  fingerPrintSessionId : string;
+  fingerPrintSessionId: string;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -166,7 +166,7 @@ export class CloseTableCheckoutPage {
   }
 
   orderTaken(order: Order) {
-    return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
+    return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando;
   }
 
   getStoreNames() {
@@ -240,11 +240,7 @@ export class CloseTableCheckoutPage {
 
   closeTableAndGoHome(paymentId) {
     let closed = this.tableProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
-    if (closed) {
-      this.executeCloseTableTransaction(closed, paymentId);
-    } else {
-      this.executeCloseTableTransaction(closed, paymentId)
-    }
+    this.executeCloseTableTransaction(closed, paymentId)
   }
 
   executeCloseTableTransaction(closed, paymentId) {
@@ -254,9 +250,10 @@ export class CloseTableCheckoutPage {
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
       })
-      .then(() => { this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening }); 
-      this.hideLoader(); this.loadingProvider.dismiss();
-    })
+      .then(() => {
+        this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+        this.hideLoader(); this.loadingProvider.dismiss();
+      })
       .catch((e) => {
         const error: ErrorLog = {
           error: JSON.stringify(e),
@@ -287,20 +284,24 @@ export class CloseTableCheckoutPage {
       this.totalToPay = this.totalToPay * (1 + (this.moroseDebt.overCharge / 100))
     } else {
       this.calculateTip();
+      if (this.promotionalCode) {
+        if (this.promotionalCode.discountNumber != 0) {
+          this.discountAmmount = this.promotionalCode.discountNumber;
+          this.totalToPay = this.totalToPay - this.promotionalCode.discountNumber;
+        }
+        if (this.promotionalCode.discountPercent != 0) {
+          this.discountAmmount = ((this.totalToPay * this.promotionalCode.discountPercent) / 100);
+          this.totalToPay = this.totalToPay - this.discountAmmount;
+        }
+        if (this.totalToPay < 0) {
+          this.totalToPay = 0;
+        }
+        this.tableOpening.discountAmmount = this.discountAmmount;
+      }
     }
-    if (this.promotionalCode) {
-      if (this.promotionalCode.discountNumber != 0) {
-        this.discountAmmount = this.promotionalCode.discountNumber;
-        this.totalToPay = this.totalToPay - this.promotionalCode.discountNumber;
-      }
-      if (this.promotionalCode.discountPercent != 0) {
-        this.discountAmmount = ((this.totalToPay * this.promotionalCode.discountPercent) / 100);
-        this.totalToPay = this.totalToPay - this.discountAmmount;
-      }
-      if (this.totalToPay < 0) {
-        this.totalToPay = 0;
-      }
-      this.calculateTip();
+    if (this.store.cutlery) {
+      this.tableOpening.culteryPrice = this.store.culteryPrice;
+      this.totalToPay += this.store.culteryPrice;
     }
     this.tableOpening.totalToPay = this.totalToPay;
     this.tableOpening.propina = this.propinaCalcuada;
@@ -375,11 +376,9 @@ export class CloseTableCheckoutPage {
       this.swalProvider.showInfo('Seleccione una tarjeta por favor.', 'error');
       return false;
     }
-
+    this.calculateTotalToPay();
     this.cartProvider.clearCart();
     if (this.promotionalCode != undefined) {
-      this.tableOpening.discountAmmount = this.discountAmmount;
-      this.tableOpening.offerCupon = this.promotionalCode;
       this.markCodeAsUsed();
     } else {
       this.tableOpening.discountAmmount = 0;
@@ -459,7 +458,7 @@ export class CloseTableCheckoutPage {
         type: PaymentOrderType.DEUDA,
         entityId: Date.now() + '',
         store: { id: this.user.debt.tableOp.storeId },
-        fingerPrint : this.fingerPrintSessionId
+        fingerPrint: this.fingerPrintSessionId
       }, paymentId => {
         this.swalPaymentApproved();
         this.solveDebt();
