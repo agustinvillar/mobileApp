@@ -202,7 +202,7 @@ export class PayTACheckoutPage {
     }
   }
   ionViewWillLeave() {
-    this.subscription.unsubscribe();
+    if(this.subscription) this.subscription.unsubscribe();
   }
 
   blurEvent(ev) {

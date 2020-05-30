@@ -73,7 +73,7 @@ export class OrdersPage {
 
     this.booking = this.navParams.get('booking');
 
-    this.orderProvider.ordersSubject.subscribe(res => {
+    this.ordersSub = this.orderProvider.ordersSubject.subscribe(res => {
       if (this.booking) {
         this.orders = res;
         this.isBooking = true;
@@ -215,9 +215,7 @@ export class OrdersPage {
   bookingCancelOrder(order){
     let today = this.generalProvider.getCalculatedTime();
     if(moment(order.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > BOOKING_ORDER_CANCEL_LIMIT){
-      this.cancel(order).then(res => {
-        this.hideLoader();
-      })
+      this.refundAndCancel(order);
     }else{
       this.swalProvider.showInfo('No se puede cancelar la orden estando a menos de '+BOOKING_ORDER_CANCEL_LIMIT+' de la resera','error',null);
       this.hideLoader();
@@ -293,6 +291,8 @@ export class OrdersPage {
 
   ionViewWillLeave() {
     if (this.ordersSub) { this.ordersSub.unsubscribe(); }
+    this.events.unsubscribe('menu:closed');
+    this.events.unsubscribe('menu:opened');
   }
 
   formatDate(date: string) {

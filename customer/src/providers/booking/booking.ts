@@ -9,6 +9,7 @@ import firebase from 'firebase';
 import { Table } from '../../models/table';
 import * as Enums from '../enums';
 import { DEFAULT_STORE_LOGO } from '../constants';
+import { BehaviorSubject } from 'rxjs';
 
 /*
  Generated class for the OrderProvider provider.
@@ -21,6 +22,8 @@ export class BookingProvider {
   private userId: string;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private tableBook: Table;
+  public bookingsSubject:BehaviorSubject<Array<Bookings>> = new BehaviorSubject<Array<Bookings>>([]);
+  private bookings:Array<Bookings>
 
 
   constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider) {
@@ -33,7 +36,11 @@ export class BookingProvider {
 
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
       ref => ref.where('userId', '==', this.userId).orderBy('bookingState','asc').orderBy('bookingDate', 'asc'));
-
+    this.all().subscribe(res=>{
+      let books = res;
+      this.bookings = books;
+      this.bookingsSubject.next(books);
+    })
   }
 
   destroy() {

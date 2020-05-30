@@ -5,6 +5,7 @@ import { Payment } from "../../models/payment";
 import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
 import * as moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -13,6 +14,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 })
 export class ModalReceiptsPage {
   myPayments: Array<Payment>;
+  subscription:Subscription;
 
   constructor(
     public nav: NavController, public viewCtrl: ViewController, public paymentProvider: PaymentProvider,
@@ -37,7 +39,6 @@ export class ModalReceiptsPage {
   seeReceipt(payment: Payment){
     this.nav.push(ModalReceiptDetailsPage, {payment: payment});
   }
-
   dismiss() {
     this.viewCtrl.dismiss();
   }

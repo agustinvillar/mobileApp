@@ -57,5 +57,8 @@ export class ModalGuestsPage {
       this.viewCtrl.dismiss();
     })
   }
+  ionViewWillLeave(){
+    if (this.subscription)  this.subscription.unsubscribe();
+  }
 
 }
