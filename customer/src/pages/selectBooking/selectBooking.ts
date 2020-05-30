@@ -25,6 +25,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { OrdersPage } from '../orders/orders';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { OrderProvider } from '../../providers/order/order';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 
 
 @Component({
@@ -53,7 +54,7 @@ export class SelectBookingPage {
     public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
     public menuCtrl: MenuController, public tableProvider: TableProvider, public settingsProvider: SettingsProvider,
     private swalProvider: SwalProvider, public modalCtrl: ModalController, public loadingProvider: LoadingProvider,
-    public paymentProvider:PaymentProvider, public orderProvider:OrderProvider
+    public paymentProvider:PaymentProvider, public orderProvider:OrderProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -266,6 +267,7 @@ export class SelectBookingPage {
                   booking.bookingState = Enums.bookingStatus.Cancelada;
                   this.hideLoader();
                   this.bookingsProvider.update(booking).then(() => {
+                    this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
                     const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
                     modalPhoto.present();
                   });
