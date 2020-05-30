@@ -117,6 +117,7 @@ export class PayTACheckoutPage {
         this.checkIfItsEditing(restoExist);
       }
     });
+    this.orderHour = "";
   }
   
   ngOnInit() {

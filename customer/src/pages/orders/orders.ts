@@ -19,6 +19,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMIT, DEFAULT_STORE_LOGO } from '../../providers/constants';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { CartStore } from '../../models/cart-store';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 
 
 @Component({
@@ -51,7 +52,7 @@ export class OrdersPage {
     public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events,
     public platform: Platform, private swalProvider: SwalProvider, public tableProvider: TableProvider,
     private paymentProvider: PaymentProvider, public nav: NavController, public storeProvider: StoreProvider,
-    public commonCodeProvider: CommonCodeProvider, public generalProvider:GeneralProvider
+    public commonCodeProvider: CommonCodeProvider, public generalProvider:GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
   ) {
 
     events.subscribe('menu:closed', () => {
@@ -261,6 +262,25 @@ export class OrdersPage {
 
   cancel(order) {
     return this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
+      if (order.orderType !== Enums.orderType.Reserva) {
+        this.adminNotificationBadgesProvider.addNotificationOrder(order.store.id, order.orderType);
+      } else {
+        this.generalProvider.getServerTime().then(time => {
+          this.storeProvider.getStoreById(order.store.id).then(res => {
+            this.store = res;
+            let now = moment(time, 'YYYY-MM-DD HH:mm');
+            let day = this.store.daysSchedule[now.day()];
+            let shift = this.storeProvider.getCurrentShift(day);
+  
+            let bookingDateString = moment(order.orderDate).format("YYYY-MM-DD");
+            let orderMoment = moment(bookingDateString + " " + order.takeAwayHour, "YYYY-MM-DD HH:mm");
+            let orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
+            if (orderDate <= shift.closes) {
+              this.adminNotificationBadgesProvider.addNotificationOrder(this.store.id, order.orderType);
+            }
+          });
+        })
+      }
       this.hideLoader();
     });
   }

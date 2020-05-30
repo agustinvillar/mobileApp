@@ -1,3 +1,5 @@
+export const DEPLOY_VERSION = '1.0.1';
+
 export let DEFAULT_AVATAR = 'assets/img/profile_image.svg';
 export let DEFAULT_CAT_THUMB = 'assets/imgs/default-thumbnail.jpg';
 export let DEFAULT_ITEM_THUMB = 'assets/imgs/default-thumbnail.jpg';
