@@ -26,6 +26,7 @@ import { OrdersPage } from '../orders/orders';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { OrderProvider } from '../../providers/order/order';
 import { Subscription } from 'rxjs';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 
 
 @Component({
@@ -55,7 +56,7 @@ export class SelectBookingPage {
     public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
     public menuCtrl: MenuController, public tableProvider: TableProvider, public settingsProvider: SettingsProvider,
     private swalProvider: SwalProvider, public modalCtrl: ModalController, public loadingProvider: LoadingProvider,
-    public paymentProvider: PaymentProvider, public orderProvider: OrderProvider
+    public paymentProvider:PaymentProvider, public orderProvider:OrderProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -107,11 +108,19 @@ export class SelectBookingPage {
             return now.diff(momentDate) - this.thirtyMinutesInMilliseconds < 0;
         });
 
-        this.filteredBookings.sort(function(a, b) {
-          if (a.bookingDate > b.bookingDate) { return 1 }
-          if (a.bookingDate < b.bookingDate) { return -1 }
-          return 0;
-        })
+        if (this.bookingFilter == this.filters.futuras){
+          this.filteredBookings.sort(function(a, b) {
+            if (a.bookingDate > b.bookingDate) { return 1 }
+            if (a.bookingDate < b.bookingDate) { return -1 }
+            return 0;
+          })
+        } else {
+          this.filteredBookings.sort(function(a, b) {
+            if (a.bookingDate > b.bookingDate) { return -1 }
+            if (a.bookingDate < b.bookingDate) { return 1 }
+            return 0;
+          })
+        }
 
         this.filteredBookings.sort(function(a, b) {
           if (a.bookingState == Enums.bookingStatus.Aceptada && b.bookingState != Enums.bookingStatus.Aceptada) { return -1 }
@@ -261,6 +270,7 @@ export class SelectBookingPage {
                   booking.bookingState = Enums.bookingStatus.Cancelada;
                   this.hideLoader();
                   this.bookingsProvider.update(booking).then(() => {
+                    this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
                     const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
                     modalPhoto.present();
                   });
