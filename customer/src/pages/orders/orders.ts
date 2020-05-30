@@ -251,7 +251,7 @@ export class OrdersPage {
   }
 
   refundAndCancel(order) {
-    this.paymentProvider.refundByOrder(order.tableOpeningId).then(() => {
+    this.paymentProvider.refundByOrder(order.id).then(() => {
       this.cancel(order).then(res => {
         this.hideLoader();
       })
