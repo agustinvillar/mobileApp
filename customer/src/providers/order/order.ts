@@ -153,7 +153,7 @@ export class OrderProvider {
     }
     return batch.commit();
   }
-  addOrderTa(items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
+  addOrderTa(id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
     incremental, time, storeId, storeName, orderNum) {
     bookingId = bookingId ? bookingId : 0;
@@ -174,7 +174,7 @@ export class OrderProvider {
       status = Enums.orderStatus.Preparando
     }
     if (items && items.length > 0) {
-      this.afs.collection<Order>('orders').add({
+      this.afs.doc<Order>('orders/'+id).set({
         userId: this.userId,
         address: address,
         tableOpeningId: tableOpeningId,
@@ -324,5 +324,9 @@ export class OrderProvider {
       }
       return batch.commit();
     }
+  }
+
+  generateId(){
+    return this.afs.createId();
   }
 }
