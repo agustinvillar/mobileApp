@@ -101,11 +101,19 @@ export class SelectBookingPage {
           return now.diff(momentDate) - this.thirtyMinutesInMilliseconds < 0;
         });
 
-        this.filteredBookings.sort(function(a, b) {
-          if (a.bookingDate > b.bookingDate) { return 1 }
-          if (a.bookingDate < b.bookingDate) { return -1 }
-          return 0;
-        })
+        if (this.bookingFilter == this.filters.futuras){
+          this.filteredBookings.sort(function(a, b) {
+            if (a.bookingDate > b.bookingDate) { return 1 }
+            if (a.bookingDate < b.bookingDate) { return -1 }
+            return 0;
+          })
+        } else {
+          this.filteredBookings.sort(function(a, b) {
+            if (a.bookingDate > b.bookingDate) { return -1 }
+            if (a.bookingDate < b.bookingDate) { return 1 }
+            return 0;
+          })
+        }
 
         this.filteredBookings.sort(function(a, b) {
           if (a.bookingState == Enums.bookingStatus.Aceptada && b.bookingState != Enums.bookingStatus.Aceptada) { return -1 }
