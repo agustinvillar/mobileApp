@@ -253,11 +253,9 @@ export class SelectBookingPage {
               this.loadingProvider.present('Cancelando reserva...');
               this.storeProvider.getStoreAsync(booking.store.id).then(st => {
                 let store: any = st;
-                // this.paymentProvider.refundBooking(booking.id).then(() => {
-
-                //   setTimeout(function() { Swal.close(); }, 300);
-                // });
-                Swal.close();
+                this.paymentProvider.refundBooking(booking.id).then(() => {
+                  setTimeout(function() { Swal.close(); }, 300);
+                });
                 this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
                   this.orderProvider.cancelBookingOrders(booking);
                   booking.bookingState = Enums.bookingStatus.Cancelada;
