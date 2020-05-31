@@ -129,6 +129,9 @@ import { PayGeoPayPage } from '../pages/pay-geo-pay/pay-geo-pay';
 import { MercadoPagoProvider } from '../providers/mercado-pago/mercado-pago';
 import { GeoPayAddCardPage } from '../pages/geo-pay-add-card/geo-pay-add-card';
 import { MercadoPagoAddCardPage } from '../pages/mpCardAdd/mpCardAdd';
+import { ModalShareReceiptPage } from '../pages/modal-share-receipt/modal-share-receipt';
+import { Screenshot } from '@ionic-native/screenshot';
+import { SocialSharing } from '@ionic-native/social-sharing';
 
 // AF2 Settings
 //TOGGLE TO TESTING
@@ -183,6 +186,7 @@ import { MercadoPagoAddCardPage } from '../pages/mpCardAdd/mpCardAdd';
     LocationerrorPage,
     IoslocationerrorPage,
     HelpTakeAwayPage,
+    ModalShareReceiptPage,
     HelpEatOnArrival,
     HomeSelectorPage,
     ItemPage,
@@ -289,6 +293,7 @@ import { MercadoPagoAddCardPage } from '../pages/mpCardAdd/mpCardAdd';
     ReviewStorePage,
     SettingPage,
     PhotosmodalPage,    
+    ModalShareReceiptPage,
     ShareAppPage,
     ShareTablePage,
     SplashPage,
@@ -321,9 +326,11 @@ import { MercadoPagoAddCardPage } from '../pages/mpCardAdd/mpCardAdd';
     Diagnostic,
     SplashScreen,
     Network,
+    SocialSharing,
     NewCategoryProvider,
     CategoryProvider,
     Keyboard,
+    Screenshot,
     CategoryStoreProvider,
     ItemProvider,
     OrderProvider,
