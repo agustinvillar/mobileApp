@@ -23,6 +23,7 @@ import { PayGeoPayPage } from '../../pages/pay-geo-pay/pay-geo-pay';
 import { MercadoPagoAddCardPage } from '../../pages/mpCardAdd/mpCardAdd';
 import { PaymentForEmail } from '../API/model/PaymentForEmail';
 import { ModalController, Modal } from 'ionic-angular';
+import * as Enums from '../../providers/enums';
 
 @Injectable()
 export class PaymentProvider {
@@ -59,8 +60,7 @@ export class PaymentProvider {
   getCurrentUser() {
     return this.currentUser;
   }
-
-
+  
   add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number) {
     let tot = tableOpening.totalToPay;
     if (debt) {
@@ -70,7 +70,9 @@ export class PaymentProvider {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
       let topening = JSON.parse(JSON.stringify(tableOpening));
-
+      topening.orders = topening.orders.filter(o=>{
+        return o.status != Enums.orderStatus.Cancelado;
+      });
       this.getPaymentInfo(paymentId).then(pay => {
         let payment: Payment = {
           userId: this.userId,
@@ -150,7 +152,6 @@ export class PaymentProvider {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
       let topening = JSON.parse(JSON.stringify(taOpening));
-
       this.getPaymentInfo(paymentId).then(payment => {
         this.afs.collection<Payment>('payments').add({
           userId: this.userId,
