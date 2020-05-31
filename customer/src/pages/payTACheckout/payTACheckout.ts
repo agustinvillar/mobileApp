@@ -157,6 +157,7 @@ export class PayTACheckoutPage {
     }, paymentId => {
       this.completeTakeAway(paymentId);
     }, () => {
+      this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo('Ups! No se ha podido realizar el pago', 'error');
     });
@@ -234,6 +235,7 @@ export class PayTACheckoutPage {
           this.swalProvider.showInfo('Tu pago ha sido confirmado', 'success', 2000, false);
         });
     }).catch(e => {
+      this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
       const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.user.email,
@@ -283,7 +285,7 @@ export class PayTACheckoutPage {
 
         this.takeAwayOpening.payMethod = this.payMethod;
         this.takeAwayOpening.storeLogoImage = this.store.logoImage;
-
+        this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
         if (this.payMethod == Enums.PaymentType.TARJETA) {
           this.payWithCard();
         }

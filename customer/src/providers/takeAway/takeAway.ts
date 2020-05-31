@@ -115,6 +115,7 @@ export class TakeAwayOpeningProvider {
         totalToPay = 0;
       }
     }
+    TakeAway.totalToPay = totalToPay;
     return totalToPay;
   }
 
