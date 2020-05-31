@@ -1,10 +1,8 @@
 import { Injectable } from '@angular/core';
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import { AngularFirestore } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
-import { Table } from "../../models/table";
 import { Store } from '../../models/store';
 import { StoreProvider } from "../store/store";
-import { Observable } from "rxjs/Observable";
 import { Events } from 'ionic-angular';
 import moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -13,11 +11,9 @@ import { ActivityLog } from '../../models/activityLog';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { User } from '../../models/user';
 import * as firebase from 'firebase/app';
-import { BookingProvider } from '../booking/booking';
 import { GeneralProvider } from '../API/general/general';
 import { AdminNotificationBadgesProvider } from '../adminNotificationBadges/adminNotificationBadges';
 import { LogProvider } from '../log/log';
-import { ErrorLog } from '../../models/ErrorLog';
 import * as Enums from '../../providers/enums';
 import { BehaviorSubject, Subscription } from 'rxjs';
 
@@ -87,8 +83,7 @@ export class TableProvider {
 
   getTableFamilyFromIdQuery(id: string) {
     let tf;
-    const db = firebase.firestore();
-    const document = db.doc('tableOpeningFamily/' + id);
+    const document = this.afs.collection('tableOpeningFamily').doc(id).ref;
     return new Promise((resolve, reject) => {
       document.get().then(doc => {
         tf = doc.data();
@@ -192,8 +187,7 @@ export class TableProvider {
   private returnTableFamilyByCode(code) {
     let tf;
     let tfs = [];
-    const db = firebase.firestore();
-    const collection = db.collection('tableOpeningFamily');
+    const collection = this.afs.collection('tableOpeningFamily').ref;
     let query = collection.where('closed', '==', false).where('shortCode', '==', code);
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
@@ -220,7 +214,7 @@ export class TableProvider {
   //TRANSACTIONS
 
   transactionConfirmationCash(paymentId, totalToPay, propinaCalculada) {
-    return firebase.firestore().runTransaction(t => {
+    return this.afs.firestore.runTransaction(t => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
       return t.get(documentReference.ref)
         .then(doc => {
@@ -255,7 +249,7 @@ export class TableProvider {
     return this.generalProvider.getServerIncremental().then(incre => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
       return this.generalProvider.getServerTime().then(time => {
-        return firebase.firestore().runTransaction(t => {
+        return this.afs.firestore.runTransaction(t => {
           return t.get(documentReference.ref)
             .then(doc => {
               let mom = moment(time, 'YYYY-MM-DD HH:mm');
@@ -328,7 +322,7 @@ export class TableProvider {
    return this.generalProvider.getServerIncremental().then(incre => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
       return this.generalProvider.getServerTime().then(time => {
-        return firebase.firestore().runTransaction(t => {
+        return this.afs.firestore.runTransaction(t => {
           return t.get(documentReference.ref)
             .then(doc => {
               this.currentTableFamily = doc.data();
@@ -363,7 +357,7 @@ export class TableProvider {
   // Updates table family with new table opening
   // adds tableFamily reference to the user
   transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily: TableOpeningFamily, tableOpening, time, incremental) {
-    return firebase.firestore().runTransaction(t => {
+    return this.afs.firestore.runTransaction(t => {
       const documentReference = this.afs.doc<Store>('tableOpeningFamily/' + tableOpeningFamily.id);
       return t.get(documentReference.ref)
         .then(doc => {
@@ -405,7 +399,7 @@ export class TableProvider {
 
     tableOpening.totalToPay = 0;
     let data;
-    return firebase.firestore().runTransaction(t => {
+    return this.afs.firestore.runTransaction(t => {
       const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
       let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
       let userRef = this.afs.doc<User>('customers/' + tableOpening.userId);
@@ -466,7 +460,7 @@ export class TableProvider {
   }
 
   askForWaiter() {
-    return firebase.firestore().runTransaction(t => {
+    return this.afs.firestore.runTransaction(t => {
       const documentReference = this.afs.doc<Store>('tableOpeningFamily/' + this.currentTableFamily.id);
       return t.get(documentReference.ref)
         .then(doc => {
