@@ -4,20 +4,22 @@ import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
 import { MenuController, NavParams, Events, NavController, Platform } from 'ionic-angular';
 import { Subscription } from 'rxjs';
-import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../providers/enums';
 import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
 import moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { TableProvider } from '../../providers/table/table';
+import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
 import { Bookings } from '../../models/bookings';
 import { CategoriesPage } from '../categories/categories';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMIT } from '../../providers/constants';
+import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMIT, DEFAULT_STORE_LOGO } from '../../providers/constants';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { CartStore } from '../../models/cart-store';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 
 
 @Component({
@@ -26,11 +28,13 @@ import { GeneralProvider } from '../../providers/API/general/general';
 })
 export class OrdersPage {
   public orders: Array<Order>;
-
   public filteredOrders: Array<Order>;
   ordersSub: Subscription;
+  orderDiff: any;
   orderStatus = Enums.orderStatus;
   orderTypes = Enums.orderType;
+  orderTime: any;
+  timeNow: any;
   readonly filters = {
     takeAway: 'takeAway',
     restaurant: 'restaurant'
@@ -41,14 +45,16 @@ export class OrdersPage {
   isBooking: boolean = false;
   booking: Bookings;
   store: Store;
+  canCancelInterval: any;
 
   constructor(
     public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
     public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events,
     public platform: Platform, private swalProvider: SwalProvider, public tableProvider: TableProvider,
     private paymentProvider: PaymentProvider, public nav: NavController, public storeProvider: StoreProvider,
-    public commonCodeProvider: CommonCodeProvider, public generalProvider:GeneralProvider
+    public commonCodeProvider: CommonCodeProvider, public generalProvider:GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
   ) {
+
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
         this.navCtrl.pop();
@@ -62,12 +68,12 @@ export class OrdersPage {
       });
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
-    });
+    });    
     this.store = this.navParams.get('store');
 
     this.booking = this.navParams.get('booking');
 
-    this.orderProvider.ordersSubject.subscribe(res => {
+    this.ordersSub = this.orderProvider.ordersSubject.subscribe(res => {
       if (this.booking) {
         this.orders = res;
         this.isBooking = true;
@@ -82,6 +88,18 @@ export class OrdersPage {
             return 0;
           });
           this.filteredOrders.forEach(order => {
+            order.cantCancel = true;
+              this.generalProvider.getServerTime().then(time=>{
+                let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
+                let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
+                console.log(timeNow.diff(orderTime, 'minutes'));
+                if(timeNow.diff(orderTime, 'minutes') > 10){
+                  order.cantCancel = true;
+                }
+                else{
+                  order.cantCancel = false;
+                }
+              })
             this.shownDescriptions.push(order.orderNumber);
           });
         } else {
@@ -94,6 +112,10 @@ export class OrdersPage {
         }
       }
     });
+   this.canCancelInterval = setInterval(() => {
+      this.canCancel(); 
+     }, 10000);
+    this.canCancelInterval;
 
   }
 
@@ -105,6 +127,9 @@ export class OrdersPage {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+  }
+  ionViewDidLeave(){
+    clearInterval(this.canCancelInterval);
   }
 
   goBack() {
@@ -138,6 +163,17 @@ export class OrdersPage {
     });
   }
 
+  canCancel(){
+    this.generalProvider.getServerTime().then(time=>{
+      this.timeNow = moment(time, 'YYYY-MM-DD HH:mm');
+    });
+    this.filteredOrders.forEach(order => {
+          let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
+          if(this.timeNow.diff(orderTime, 'minutes') > 10){
+            order.cantCancel = true;
+          }
+        });
+}
   filterBookingOrders() {
     this.filteredOrders = this.orders.filter(order => {
       return order.bookingId == this.booking.id
@@ -197,7 +233,7 @@ export class OrdersPage {
       if (this.store.daysSchedule[todayday].open24Hours) {
         startMoment = now;
       } else {
-        let shift = this.commonCodeProvider.checkShift(this.store, today);
+        let shift = this.commonCodeProvider.checkShift(this.store, today, false);
         if (!shift.currentOpen || shift.currentOpen <= now && shift.currentCloses >= now) {
           startMoment = now;
         } else if (shift.currentOpen) {
@@ -214,7 +250,7 @@ export class OrdersPage {
   }
 
   refundAndCancel(order) {
-    this.paymentProvider.refundByOrder(order.tableOpeningId).then(() => {
+    this.paymentProvider.refundByOrder(order.id).then(() => {
       this.cancel(order).then(res => {
         this.hideLoader();
       })
@@ -226,6 +262,25 @@ export class OrdersPage {
 
   cancel(order) {
     return this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
+      if (order.orderType !== Enums.orderType.Reserva) {
+        this.adminNotificationBadgesProvider.addNotificationOrder(order.store.id, order.orderType);
+      } else {
+        this.generalProvider.getServerTime().then(time => {
+          this.storeProvider.getStoreById(order.store.id).then(res => {
+            this.store = res;
+            let now = moment(time, 'YYYY-MM-DD HH:mm');
+            let day = this.store.daysSchedule[now.day()];
+            let shift = this.storeProvider.getCurrentShift(day);
+  
+            let bookingDateString = moment(order.orderDate).format("YYYY-MM-DD");
+            let orderMoment = moment(bookingDateString + " " + order.takeAwayHour, "YYYY-MM-DD HH:mm");
+            let orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
+            if (orderDate <= shift.closes) {
+              this.adminNotificationBadgesProvider.addNotificationOrder(this.store.id, order.orderType);
+            }
+          });
+        })
+      }
       this.hideLoader();
     });
   }
@@ -236,9 +291,35 @@ export class OrdersPage {
 
   ionViewWillLeave() {
     if (this.ordersSub) { this.ordersSub.unsubscribe(); }
+    this.events.unsubscribe('menu:closed');
+    this.events.unsubscribe('menu:opened');
   }
 
   formatDate(date: string) {
     return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');
+  }
+
+  seeReceipt(order: Order) {
+    let payment = this.paymentProvider.getPaymentByTableOpeningId(order.tableOpeningId);
+    if (payment) {
+      this.navCtrl.push(ModalReceiptDetailsPage, { payment: payment });
+    }
+  }
+
+  getImage(store: CartStore){
+    if(store){
+      let storeAux: any;
+      this.storeProvider.getStoreById(store.id).then(sto => {
+        storeAux = sto;
+        if(storeAux && storeAux.logoImage && storeAux.logoImage != "")
+          store.logoImage = storeAux.logoImage;
+        else
+          store.logoImage = DEFAULT_STORE_LOGO;
+        return store.logoImage;
+      });
+        store.logoImage = DEFAULT_STORE_LOGO;
+        return store.logoImage;
+    }
+    return "";
   }
 }

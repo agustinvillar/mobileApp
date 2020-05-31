@@ -40,6 +40,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
+import { HomeSelectorPage } from '../homeSelector/homeSelector';
 
 @Component({
   selector: 'page-home',
@@ -156,6 +157,7 @@ export class HomePage {
   arrayTakeAway: any;
   navigation: number = 0;
   arrayBookings: any;
+  currentOrderSubscription:Subscription;
 
   filters = [
     {
@@ -547,6 +549,7 @@ export class HomePage {
   }
 
   applyViewToRestosList() {
+    let indexOfWeek = moment().day();
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
         this.pageTitle = "¿Dónde querés reservar mesa?";
@@ -560,7 +563,7 @@ export class HomePage {
         this.pageTitle = "Busca tu restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && store.distanceFromUser <= NOT_SHOW_STORE_BEYOND && this.getIfOpen(store) && store.categoryStore && store.categoryStore.length>0 && store.tables && store.tables.length>0);
+          return (store.isResto && store.distanceFromUser <= NOT_SHOW_STORE_BEYOND && this.getIfOpen(store) && store.daysSchedule[indexOfWeek].open && store.categoryStore && store.categoryStore.length>0 && store.tables && store.tables.length>0);
         });
         break;
       }
@@ -568,7 +571,7 @@ export class HomePage {
         this.pageTitle = "Busca tu comida o tu restaurante";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isTakeAway && store.daysSchedule[moment().day()].open && store.categoryStore && store.categoryStore.length > 0);
+          return (store.isTakeAway && store.daysSchedule[indexOfWeek].open && store.categoryStore && store.categoryStore.length > 0);
         });
         break;
       }
@@ -972,65 +975,82 @@ export class HomePage {
       this.filterBySingleCat();
       this.filterCount++;
     }
-    if (this.filterCategories) {
+    else if (this.filterCategories) {
       this.filterBySelectedCategories();
       this.filterCount += this.categoriesFiltered.length;
     }
-    if (this.filterPriceRange) {
+    else if (this.filterPriceRange) {
       this.filterByPriceRange();
       this.filterCount++;
     }
-    if (this.filterAvailable) {
+    else if (this.filterAvailable) {
       this.onlyAvailable();
       this.filterCount++;
     }
-    if (this.filterName) {
+    else if (this.filterName) {
       this.orderByName();
       this.filterCount++;
     }
-    if (this.filterPrice) {
+    else if (this.filterPrice) {
       this.orderByPrice();
       this.filterCount++;
     }
-    if (this.filterFavorites) {
+    else if (this.filterFavorites) {
       this.filterByFav();
       this.filterCount++;
     }
-    if (this.filterCeliac) {
+    else if (this.filterCeliac) {
       this.OrderByCeliac();
       this.filterCount++;
     }
-    if (this.filterClose) {
+    else if (this.filterClose) {
       this.orderByCloser();
       this.filterCount++;
     }
-    if (this.filterDiabetic) {
+    else if (this.filterDiabetic) {
       this.OrderByDiabetic();
       this.filterCount++;
     }
-    if (this.filterHyper) {
+    else if (this.filterHyper) {
       this.OrderByHypertense();
       this.filterCount++;
     }
-    if (this.filterOpen) {
+    else if (this.filterOpen) {
       this.onlyOpen();
       this.filterCount++;
     }
-    if (this.filterStar) {
+    else if (this.filterStar) {
       this.orderByRating();
       this.filterCount++;
     }
-    if (this.filterPromotion) {
+    else if (this.filterPromotion) {
       this.OrderByPromotion();
       this.filterCount++;
     }
-    if(this.servicesFilters && this.servicesFilters.length > 0){
+    else if(this.servicesFilters && this.servicesFilters.length > 0){
       this.AppliServicesFilters();
     }
-    if(this.moodFilters && this.moodFilters.length > 0){
+    else if(this.moodFilters && this.moodFilters.length > 0){
       this.AppliMoodFilters();
     }
+    else{
+    this.sortStoresByDistance();
+    }
     this.checkEmptyList();
+  }
+
+  private sortStoresByDistance() {
+    this.storesInList = this.storesInList.sort((a, b) => {
+      let distanceA = this.distance(this.user.lat, this.user.long, a.lat, a.long);
+      let distanceb = this.distance(this.user.lat, this.user.long, b.lat, b.long);
+      if (distanceA < distanceb) {
+        return -1;
+      }
+      if (distanceA > distanceb) {
+        return 1;
+      }
+      return 0;
+    });
   }
 
   AppliServicesFilters() {
@@ -1085,7 +1105,8 @@ export class HomePage {
   }
   
   getCurrentOrder() {
-    this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot => {
+    if(this.currentOrderSubscription)this.currentOrderSubscription.unsubscribe();
+    this.currentOrderSubscription = this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot => {
       this.orderProvider.getCurrentTAList(this.userProvider.getUid()).then(res => {
         let orders: any = res;
         this.currentTA = orders;
@@ -1162,7 +1183,10 @@ export class HomePage {
 
   ionViewWillLeave() {
     this.events.unsubscribe("userUpdated");
-    this.storesSubscription.unsubscribe();
+    this.events.unsubscribe('menu:closed');
+    this.events.unsubscribe('menu:opened');
+    if(this.storesSubscription) this.storesSubscription.unsubscribe();
+    if(this.currentOrderSubscription)this.currentOrderSubscription.unsubscribe();
   }
   
   initFavoriteFilter() {

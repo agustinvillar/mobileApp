@@ -20,13 +20,14 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { PhotosmodalPage } from '../photosmodal/photosmodal';
 import { StoreProvider } from '../../providers/store/store';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { Subscription } from 'rxjs';
+import { Subscription, Observable } from 'rxjs';
 import { ItemProvider } from '../../providers/item/item';
 import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
+import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE } from "../../providers/constants";
+import { CategoryProvider } from '../../providers/category/category';
 declare var google: any;
 
 
@@ -59,9 +60,11 @@ export class AboutPage {
 
   openText: string;
   navigation: number = 0;
-  subscription: Subscription;
-  menu: Array<{ name: string, items: Array<Item> }> = [];
-
+  subscription:Subscription;
+  itemsSubs: Array<Subscription> = [];
+  menu: Array<{name: string, fileName: string, items: Array<Item>}> = [];
+  categoryRoute = CATEGORY_ROUTE;
+  
   readonly filters = {
     info: 'info',
     menu: 'menu'
@@ -74,9 +77,9 @@ export class AboutPage {
   constructor(
     public platform: Platform, public nav: NavController, public navParams: NavParams, private swalProvider: SwalProvider,
     private geolocation: Geolocation, public itemProvider: ItemProvider, public generalProvider: GeneralProvider,
-    public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider,
-    public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController,
-    public loadingProvider: LoadingProvider, public storeProvider: StoreProvider, public settingsProvider: SettingsProvider
+    public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, 
+    public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController, 
+    public loadingProvider: LoadingProvider, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider, public categoryProvider: CategoryProvider
   ) {
     this.alertPresented = false;
     this.store = this.navParams.get('store');
@@ -215,13 +218,18 @@ export class AboutPage {
     this.menu = [];
     this.loadingProvider.present('Cargando menú...');
     this.store.categoryStore.forEach(category => {
-      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
+      let catego;
+      this.categoryProvider.get(category.categoryId).then(cat => {
+        catego = cat;
+      });
+      this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
         items => {
           let aux: any = items;
           this.menu.push({
             name: category.name,
+            fileName: catego.fileName,
             items: aux
-          });
+          });  
           this.hideLoader();
         }
       );
@@ -319,7 +327,7 @@ export class AboutPage {
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let i = now.day();
-      if (this.store.daysSchedule && this.store.daysSchedule[i] && this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i], now)) {
+      if (this.store.daysSchedule && this.store.daysSchedule[i] && this.commonCodeProvider.storeIsOpen(this.store, now)) {
         this.loadingProvider.dismiss();
         this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
       } else {
@@ -453,18 +461,6 @@ export class AboutPage {
       isTakeAway: true
     })
   }
-
-  getCategoryPhoto(item: Item){
-    if(item.categoryFilters && item.categoryFilters.length > 0){
-      let aux = item.categoryFilters;
-      item.thumbnail = aux.pop().photo;
-      return item.thumbnail;
-    }
-    else{
-      item.thumbnail ='assets/img/ionic.png';
-      return item.thumbnail;
-    }
-}
 
   goToCart(){   
     this.nav.push(CartPage, {

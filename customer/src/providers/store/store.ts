@@ -221,19 +221,21 @@ export class StoreProvider {
           let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
           let interval = intervalsArray[dayOFweek]
           let intervalTom = intervalsArray[dayTomorrow];
-          let intervalToCheck = this.commonCodeProvider.cloneArray(intervalsArray[dayOFweek].day);
+          let intervalToCheck;
           let res2;
           let amountOfIntervals = store.stay / INTERVAL_MINUTES;
           if (interval) {
-            interval = interval.day
+            interval = this.commonCodeProvider.cloneArray(interval.day);
+            intervalToCheck = this.commonCodeProvider.cloneArray(intervalsArray[dayOFweek].day);
           } else {
             throw "booked";
           }
           if (intervalTom) {
-            intervalTom = intervalTom.day;
+            intervalTom = this.commonCodeProvider.cloneArray(intervalTom.day);
+            intervalToCheck = this.commonCodeProvider.concatIntervalArray(intervalToCheck,intervalTom,amountOfIntervals,dateOnly);
           }
           if (this.checkIfItFits(intervalToCheck, dateOnly, date, dateEnd, store, guestQuantity, dayOFweek, amountOfIntervals)) {
-            if (this.commonCodeProvider.checkIfIneedToAddOneDay(dateOnly, hourStart, hourEnd)) {
+            if (this.commonCodeProvider.checkIfIneedToAddOneDay(hourStart, hourEnd)) {
               if (intervalTom && interval[interval.length - 1].hour == TWENTY_THREE_FORTY_FIVE && intervalTom[0].hour == ZERO_HOURS) {
                 res2 = this.searchInIntervals(intervalTom, tomorroDateOnly, ZERO_HOURS, hourEnd, store, guestQuantity, dayOFweek)
                 hourEnd = TWENTY_FOUR;
@@ -289,7 +291,7 @@ export class StoreProvider {
           if (intervalTom) {
             intervalTom = intervalTom.day;
           }
-          if (this.commonCodeProvider.checkIfIneedToAddOneDay(dateOnly, hourStart, hourEnd)) {
+          if (this.commonCodeProvider.checkIfIneedToAddOneDay(hourStart, hourEnd)) {
             if (intervalTom && interval[interval.length - 1].hour == TWENTY_THREE_FORTY_FIVE && intervalTom[0].hour == ZERO_HOURS) {
               res2 = this.getCancelIntervals(intervalTom, tomorroDateOnly, ZERO_HOURS, hourEnd, store, guestQuantity)
               hourEnd = TWENTY_FOUR;
@@ -387,7 +389,7 @@ export class StoreProvider {
           momentCheckingNextInInterval = momentCheckingNextInInterval.format('YYYY-MM-DD HH:mm');
           momentCheckingNextInSequence = momentCheckingNextInSequence.format('YYYY-MM-DD HH:mm');
           if (momentCheckingNextInInterval == momentCheckingNextInSequence) {
-            if (!this.checkDatesOfDateBooks(storeBookingGuestQty, intervalsArray[i].dateBooks, dateToCheck, qty)) {
+            if (!this.checkDatesOfDateBooksNoAdd(intervalsArray[i].dateBooks, dateToCheck, qty)) {
               return false;
             }
           } else {
@@ -432,6 +434,17 @@ export class StoreProvider {
     return true;
   }
 
+  checkDatesOfDateBooksNoAdd(date, dateToCheck, qty) {
+    for (let i = 0; i < date.length; i++) {
+      if (date[i].date == dateToCheck) {
+        return (date[i].qty - qty) >= 0;
+      } else if (date[i].date > dateToCheck) {
+        return true;
+      }
+    }
+    return true;
+  }
+
   getCurrentShift(day: DaySchedule) {
     let now = moment(moment(), 'YYYY-MM-DD');
     let nowFormat = now.format('YYYY-MM-DD');
@@ -450,7 +463,7 @@ export class StoreProvider {
     } else if (day.secondShift) {
       storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm').add(-2, 'hours');
       storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
-      if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat, day.secondOpen, day.secondCloses)) {
+      if (this.commonCodeProvider.checkIfIneedToAddOneDay(day.secondOpen, day.secondCloses)) {
         storeCloses.add(1, 'day');
       }
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -462,7 +475,7 @@ export class StoreProvider {
     storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm').add(-2, 'hours');
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
     zeroHourFormatted = moment(nowFormat + " " + ZERO_HOURS, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
-    if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat, day.firstOpen, day.firstCloses)) {
+    if (this.commonCodeProvider.checkIfIneedToAddOneDay(day.firstCloses, day.firstCloses)) {
       storeCloses.add(1, 'day');
     }
     openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -476,32 +489,26 @@ export class StoreProvider {
   }
 
   checkClosedDaysAndGeneratArray(store) {
-    let closedDaysArray = new Array<Number>();
-    if (store.daysSchedule && store.daysSchedule != "") {
-      for (let i = 0; i < store.daysSchedule.length; i++) {
-        this.evaluateAndPush(store.daysSchedule[this.commonCodeProvider.getTomorrow(i)], closedDaysArray, i);
-      }
-    }
-    return closedDaysArray;
+    return new Promise((resolve, reject) => {
+      let closedDaysArray = new Array<Number>();
+      this.getIntervalsOnce(store.id).then(res => {
+        let intervals: any = res;
+        if (intervals) {
+          for (let i = 0; i < intervals.length; i++) {
+            this.evaluateAndPush(intervals[this.commonCodeProvider.getTomorrow(i)].day, closedDaysArray, i);
+          }
+        }
+        resolve(closedDaysArray);
+      });
+    });
   }
 
   evaluateAndPush(day, closedDaysArray, num) {
-    if (!day.open || day.disableBookings) {
+    if (day.length == 0) {
       num++;
       if (num == 7) num = 0;
       closedDaysArray.push(num);
     }
-  }
-  checkIfIntrvalsContinueToNextDayAndConcatArray(intervalsToday, intervalsTomorrow, amountOfIntervals, today) {
-    let todayLength = intervalsToday.length;
-    let lastToday = intervalsToday[todayLength - 1].hour;
-    if (intervalsTomorrow && intervalsTomorrow.length > 0) {
-      let firstTomorrow = intervalsTomorrow[0].hour;
-      if (lastToday >= TWENTY_THREE_FORTY_FIVE && firstTomorrow == ZERO_HOURS) {
-        return this.commonCodeProvider.concatIntervalArray(intervalsToday, intervalsTomorrow, amountOfIntervals, today);
-      }
-    }
-    return intervalsToday;
   }
 
   ionViewDidLeave() {

@@ -25,7 +25,8 @@ export class PayMercadoPagoPage extends PayPage {
     protected navParams: NavParams, private iab: InAppBrowser, private generalProvider: GeneralProvider,
     private mercadoPagoProvider: MercadoPagoProvider, private logProvider: LogProvider) {
     super(loadingProvider, viewCtrl, navParams);
-    this.loadingProvider.present('Cargando...');
+    this.loadingProvider.dismiss();
+    this.loadingProvider.present();
     this.checkout();
   }
 
@@ -42,9 +43,13 @@ export class PayMercadoPagoPage extends PayPage {
       this.mercadoPagoProvider.createPaymentReference().then(reference => {
         this.generalProvider.getJsonWebToken().then(token => {
 
-          const html = API_URL + `Payment/New?cards=${this.cardsId}&jwt=${token}&amount=${this.amount}&customerId=${this.customerId}&reference=${reference}&storeId=${this.store.id}&tipo=${this.type}&service=${this.service}`;
+          const url = API_URL + `MercadoPago/NewPayment?cards=${this.cardsId}&` +
+            `jwt=${token}&amount=${this.amount}&customerId=${this.customerId}&` +
+            `reference=${reference}&storeId=${this.store.id}&tipo=${this.type}&` +
+            `service=${this.service}&entityId=${this.entityId}`;
+
           const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
-          const browser = this.iab.create(html, '_blank', options);
+          const browser = this.iab.create(url, '_blank', options);
 
           browser.hide();
 
@@ -52,19 +57,20 @@ export class PayMercadoPagoPage extends PayPage {
             this.rejected();
           });
 
-          browser.on('loadstop').subscribe(() => {
+          const loadstop = browser.on('loadstop').subscribe(() => {
             setTimeout(() => {
+              loadstop.unsubscribe();
               browser.show();
-            }, 100);
+            }, 300);
           });
 
           this.mercadoPagoProvider.listenPaymentReference(reference).subscribe(pay => {
-            if (pay.status != PaymentStatus.IN_PROCESS && pay.status == PaymentStatus.APPROVED) {
+            if (pay.status == PaymentStatus.APPROVED) {
               subs.unsubscribe();
               browser.close();
               this.approved(pay.paymentId);
             }
-            if (pay.status != PaymentStatus.IN_PROCESS && pay.status == PaymentStatus.REJECTED) {
+            else if (pay.status == PaymentStatus.REJECTED) {
               subs.unsubscribe();
               browser.close();
               this.rejected();

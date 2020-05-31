@@ -4,6 +4,7 @@ import { ViewController, NavParams } from 'ionic-angular';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { PayPage } from '../abstracts/payment';
 import { Card } from '../../models/card';
+import { FormGroup, FormBuilder, FormControl, Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 
 @Component({
   selector: 'page-pay-geo-pay',
@@ -12,26 +13,45 @@ import { Card } from '../../models/card';
 export class PayGeoPayPage extends PayPage {
 
   card: Card;
-  cardCVV: string;
+  form: FormGroup;
+  procesing: boolean;
+  fingerPrint: string;
 
   constructor(public loadingProvider: LoadingProvider, public viewCtrl: ViewController,
-    public navParams: NavParams, private geopay: GeoPayProvider) {
+    public navParams: NavParams, private geopay: GeoPayProvider, public formBuilder: FormBuilder) {
+
     super(loadingProvider, viewCtrl, navParams);
 
     this.card = this.navParams.get('card');
-
-    console.log('Pagar Geopay');
+    this.fingerPrint = this.navParams.get('fingerPrint');
+    this.form = this.formBuilder.group({ cvv: new FormControl('', Validators.compose([this.cvvValid()])) });
+    if (this.card && !this.card.RequiresCVV)
+      this.checkout();
   }
 
   checkout() {
-    this.geopay.pay(this.card.SessionToken, this.card.Token, this.amount, this.cardCVV, this.service).then(payment => {
-      this.approved(payment.PaymentId);
-    }).catch(e => {
-      this.rejected();
-    });
+    this.procesing = true;
+    this.loadingProvider.dismiss();
+    this.loadingProvider.present();
+    this.geopay.pay(this.card.SessionToken, this.card.Token, this.amount, this.card.PaymentMethod.Name,
+      this.store.id, this.type, this.card, this.entityId, this.service, this.form.controls.cvv.value, this.fingerPrint).then(paymentId => {
+        this.approved(paymentId);
+      }).catch(e => {
+        this.rejected();
+      });
   }
   dispose() {
     this.rejected();
+  }
+
+  cvvValid(): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } => {
+      //returns null if is valid
+      let ccvPattern: RegExp = /^[0-9]{3,4}$/;
+      if (this.card.RequiresCVV)
+        return ccvPattern.test(control.value) ? null : { 'cvv': 'Invalid cvv' }
+      return null;
+    };
   }
 
 }

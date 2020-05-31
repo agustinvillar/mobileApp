@@ -7,6 +7,7 @@ export class Order {
   id?: string;
   userId: string;
   total?: number;
+  cantCancel?: boolean;
   address: string;
   status?: Enums.orderStatus;
   madeAt?: string;
@@ -21,9 +22,11 @@ export class Order {
   tableOpeningId?:string;
   takeAwayHour?: string;
   orderType: string;
+  guestComment?: string;
   bookingId?: any;
   orderDate?:string;
   cancelSource?:Enums.cancelSource;
   paymentId?:string;
+  closed?:boolean;
   
 }

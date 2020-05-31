@@ -368,7 +368,7 @@ export class SwalProvider {
     if (debt) {
       debtMsg += "<ion-row>"+
         "<ion-col>" + 
-          "estás a menos de una hora de la reserva, si cancelas se te asignará una multa de: $" + debt + 
+          "Seguro que desea cancelar la reserva?"
         "</ion-col>" +
       "</ion-row>";
     }

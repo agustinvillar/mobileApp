@@ -25,6 +25,7 @@ import * as Enums from '../../providers/enums';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 
 @Component({
   selector: 'page-cart',
@@ -50,9 +51,9 @@ export class CartPage {
   constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
     public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public itemProvider: ItemProvider,
     public logProvider: LogProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
-    public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider, 
-    public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController, 
-    private swalProvider: SwalProvider
+    public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider,
+    public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController,
+    private swalProvider: SwalProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
   ) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -67,7 +68,7 @@ export class CartPage {
         this.checkActiveItems();
         this.showCurrentTotal = this.cart.total;
       }
-    });    
+    });
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
@@ -77,7 +78,7 @@ export class CartPage {
         this.checkIfItsEditing(restoExist);
       }
     });
-    menuCtrl.enable(false);   
+    menuCtrl.enable(false);
     this.showCurrentTotal = this.cart.total;
   }
 
@@ -131,6 +132,9 @@ export class CartPage {
   }
 
   confirmTableOrder() {
+    if (this.guestComment == undefined || this.guestComment == null) {
+      this.guestComment = '';
+    }
     this.loadingProvider.present('Creando el pedido...');
     let totalToPay = 0;
 
@@ -166,10 +170,7 @@ export class CartPage {
         this.generalProvider.getServerIncremental().then(incremental => {
           this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
             try {
-              this.orderProvider.add(orders, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, "", incremental, time, storeId, storeName, orderNum);
-              this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, this.cart.stores[0].id, storeName);
-              this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage);
-              this.storeProvider.updateTableNotification(this.store, address).then(() => {
+              this.orderProvider.add(orders, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, incremental, time, storeId, storeName, orderNum).then(() => {
                 this.hideLoader();
                 this.swalProvider.showInfo(
                   "<p>Tu pedido ha sido creado y está a la espera de confirmación del restaurante.</p>" +
@@ -185,6 +186,10 @@ export class CartPage {
                   );
                 }
               });
+              this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, this.cart.stores[0].id, storeName)
+              this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage)
+              this.storeProvider.updateTableNotification(this.store, address)
+              this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
             } catch (e) {
               const error: ErrorLog = {
                 error: JSON.stringify(e),
@@ -216,7 +221,7 @@ export class CartPage {
     }
   }
 
-  confirmTA() {    
+  confirmTA() {
     this.loadingProvider.present('Creando el pedido...');
     this.generalProvider.getServerTime().then(() => {
       let takeAwayOpening = new TakeAwayOpening();
@@ -246,7 +251,7 @@ export class CartPage {
           bookingRef: this.bookingRef,
           guestComment: this.guestComment
         });
-      }      
+      }
       this.hideLoader();
     });
   }
@@ -268,17 +273,21 @@ export class CartPage {
   }
 
   checkActiveItems() {
-    this.cart.stores.forEach(cartStore => {
-      cartStore.items.forEach(cartItem => {
-        this.itemProvider.get(cartItem.id).subscribe(
-          item => {
-            if (!item.isActive)
-              this.forcedRemoveItem(cartItem);
-          }
-        );
+    this.itemProvider.findByStoreId(this.store.id, 'name', 'asc').then(res => {
+      let listItems: any = res;
+      let item;
+      this.cart.stores.forEach(cartStore => {
+        cartStore.items.forEach(cartItem => {
+          item = listItems.find(i => {
+            return i.id == cartItem.id;
+          });
+          if (item && !item.isActive)
+            this.forcedRemoveItem(cartItem);
+        });
       });
-    });
+    })
   }
+
 
   forcedRemoveItem(cartItem) {
     this.remove(cartItem, cartItem.quantity);
@@ -290,13 +299,13 @@ export class CartPage {
   }
 
   ionViewWillLeave() {
-    if(this.userSubscription){
+    if (this.userSubscription) {
       this.userSubscription.unsubscribe();
     }
-    if( this.subscription){
+    if (this.subscription) {
       this.subscription.unsubscribe();
     }
-   
+    this.hideLoader();
   }
   hideLoader() {
     this.loadingProvider.dismiss();

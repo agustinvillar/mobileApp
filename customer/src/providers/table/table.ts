@@ -166,12 +166,7 @@ export class TableProvider {
   istHost() {
     return this.currentTableFamily.hostUserId == this.userId;
   }
-
-  initializeAndAddNotification() {
-    this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
-    this.InitializeSubscriptionToTableOpeningFamily(this.currentTableFamily.id);
-  }
-
+  
   registerTableOpeningAndFamily(tableOpening, tableOpeningFamily, bookId?, bookingObservations?) {
     //If Family exists update it, if not create it
     if (tableOpeningFamily) {
@@ -187,6 +182,11 @@ export class TableProvider {
         this.initializeAndAddNotification();
       })
     }
+  }
+
+  initializeAndAddNotification() {
+    this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
+    this.InitializeSubscriptionToTableOpeningFamily(this.currentTableFamily.id);
   }
 
   private returnTableFamilyByCode(code) {
@@ -207,29 +207,13 @@ export class TableProvider {
     });
   }
 
-  //SETS 
-
   setFirsTimeHeard(value) {
     this.tableOpeningFamilyFirstTimeHeard = value;
   }
 
   setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number, itemMessage: string) {
     tableOpening.totalToPay += totalToPay;
-    try {
-      return this.transactionUpdateTableOpeningTotalAndMessage(totalToPay, itemMessage);
-    } catch (e) {
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        userId: this.user.email,
-        page: "PaymentProvider",
-        function: "setTableOpeningAddTotalToPay L485",
-        module: "mobileApp"
-      }
-      this.logProvider.addError(error)
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
-      throw e;
-    }
+    return this.transactionUpdateTableOpeningTotalAndMessage(totalToPay, itemMessage);
   }
 
 
@@ -243,7 +227,7 @@ export class TableProvider {
           this.currentTableFamily = doc.data();
           this.getTableOpeningFromFamily();
           this.currentTableFamily.tableOpenings.forEach(to => {
-            if (to.userId == this.currentTableOpening.userId) {
+            if (to.id == this.currentTableOpening.id) {
               to.totalToPay = totalToPay;
               to.propina = propinaCalculada;
               to.confirmationCash = true;
@@ -326,8 +310,6 @@ export class TableProvider {
                 return t.update(documentReference.ref, data);
               }
             })
-        }).then(() => {
-          this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
         });
       });
     });
@@ -341,12 +323,11 @@ export class TableProvider {
     return closed;
   }
 
-
   transactionUpdateTableOpeningTotalAndMessage(totalToPay: number, itemMessage: string) {
     // running the transaction
-    this.generalProvider.getServerIncremental().then(incre => {
+   return this.generalProvider.getServerIncremental().then(incre => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
-      this.generalProvider.getServerTime().then(time => {
+      return this.generalProvider.getServerTime().then(time => {
         return firebase.firestore().runTransaction(t => {
           return t.get(documentReference.ref)
             .then(doc => {
@@ -365,7 +346,7 @@ export class TableProvider {
                 });
               }
               for (let to of this.currentTableFamily.tableOpenings) {
-                if (to.userId == this.currentTableOpening) {
+                if (to.id == this.currentTableOpening.id) {
                   to.totalToPay += totalToPay;
                 }
                 this.currentTableFamily.totalToPay += to.totalToPay;
@@ -374,9 +355,7 @@ export class TableProvider {
               let data = JSON.parse(JSON.stringify(this.currentTableFamily));
               return t.update(documentReference.ref, data);
             })
-        }).then(() => {
-          this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
-        })
+        });
       });
     });
   }

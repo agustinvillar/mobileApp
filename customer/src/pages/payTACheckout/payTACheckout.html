@@ -5,6 +5,7 @@
 </ion-header>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <iframe style="display: none;" id="fingerprint"></iframe>
   <ion-grid>
     <div *ngIf="!this.isBooking" margin-bottom>
       <ion-row>
@@ -50,16 +51,15 @@
         </ion-col>
       </ion-row>
       
-      <ion-row radio-group *ngIf="this.showCards && this.cards && this.cards.length > 0" class="list-no-border"
-        [(ngModel)]="this.selectedCard">
+      <ion-row radio-group
+        *ngIf="(this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY) && this.cards && this.cards.length > 0"
+        class="list-no-border" [(ngModel)]="this.selectedCard">
         <ion-col>
           <ion-item *ngFor="let card of this.cards">
-            <!-- <ion-icon name="trash" color="primary" item-start
-              (click)="deleteCard(card.Token, card.FirstSixDigits, card.LastFourDigits)">
-            </ion-icon> -->
             <ion-avatar item-start>
               <img [src]="card.PaymentMethod.SecureThumbnail">
             </ion-avatar>
+          
             <ion-label>
               <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>
               <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
@@ -73,19 +73,24 @@
         <ion-row>
           <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
         </ion-row>
-        <ion-row padding-left margin-bottom>
-          <ion-col><span (tap)="addCard()" class="link">agregar tarjeta</span></ion-col>
-        </ion-row>
       </div>
 
-      <div class="content-margin" *ngIf="!this.cards">
+      <div class="content-margin"
+        *ngIf="!this.cards && (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)">
         <ion-row>
           <ion-col class="text-light">Cargando tarjetas...</ion-col>
         </ion-row>
       </div>
 
-    </div>
-
+      <div class="content-margin" *ngIf="this.cards" >
+        <ion-row padding-left margin-bottom>
+          <ion-col><span (tap)="addCard()" class="link">agregar tarjeta</span></ion-col>
+          <ion-col *ngIf="this.selectedCard">
+            <ion-icon name="trash" color="primary" item-start (click)="deleteCard()"> </ion-icon>
+          </ion-col>
+        </ion-row>
+      </div>
+      </div>
     <div>
       <ion-row class="coupon-button-container" text-right margin-bottom>
         <ion-col>

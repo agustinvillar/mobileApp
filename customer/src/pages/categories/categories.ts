@@ -99,9 +99,8 @@ export class CategoriesPage {
             items: aux
           });
           this.hideLoader();
-        }
-      );
-    })
+        });
+    });
   }
 
   hideLoader() {

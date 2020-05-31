@@ -9,6 +9,7 @@ import firebase from 'firebase';
 import { Table } from '../../models/table';
 import * as Enums from '../enums';
 import { DEFAULT_STORE_LOGO } from '../constants';
+import { BehaviorSubject } from 'rxjs';
 
 /*
  Generated class for the OrderProvider provider.
@@ -21,6 +22,8 @@ export class BookingProvider {
   private userId: string;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private tableBook: Table;
+  public bookingsSubject:BehaviorSubject<Array<Bookings>> = new BehaviorSubject<Array<Bookings>>([]);
+  private bookings:Array<Bookings>
 
 
   constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider) {
@@ -33,7 +36,11 @@ export class BookingProvider {
 
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
       ref => ref.where('userId', '==', this.userId).orderBy('bookingState','asc').orderBy('bookingDate', 'asc'));
-
+    this.all().subscribe(res=>{
+      let books = res;
+      this.bookings = books;
+      this.bookingsSubject.next(books);
+    })
   }
 
   destroy() {
@@ -74,7 +81,7 @@ export class BookingProvider {
   }
 
   //create new booking
-  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time) {
+  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time, userName, userEmail) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
@@ -83,13 +90,13 @@ export class BookingProvider {
     return new Promise<any>((resolve, reject) => {
       return this.generalProvider.getServerIncremental().then(incremental => {
         this.generalProvider.getServerTime().then(time => {
-          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental, store.logoImage));
+          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental, store.logoImage, userName, userEmail));
         });
       });
     });
   }
 
-  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval, logo: string) {
+  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval, logo: string, userName: string, userEmail: string) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
     let tableNumber = 0;
@@ -106,6 +113,8 @@ export class BookingProvider {
     }
     return this.afs.collection<Bookings>('bookings').add({
       userId: this.userId,
+      userName: userName,
+      userEmail: userEmail,
       bookingDate: bookingDateHour,
       bookingHour: bookingHour,
       bookingNumber: this.randomise(10000, 99999),

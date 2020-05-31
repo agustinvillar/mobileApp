@@ -120,40 +120,46 @@ export class OrderProvider {
       let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
       orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
     }
+    let batch = firebase.firestore().batch();
+    let orderRef;
     for (let o of orders) {
-      this.generalProvider.getServerIncremental().then(increment => {
-        if (o && o.items && o.items.length > 0) {
-          this.afs.collection<Order>('orders').add({
-            userId: this.userId,
-            address: address,
-            tableOpeningFamilyId: tableOpeningFamilyId,
-            tableOpeningId: tableOpeningId,
-            items: o.items,
-            takeAwayHour: takeAwayHour,
-            orderType: orderType,
-            bookingId: bookingId,
-            madeAt: nowFormatted,
-            userName: userName,
-            updatedAt: increment,
-            orderDate: orderDate,
-            orderNumber: orderNum,
-            status: Enums.orderStatus.Preparando,
-            total: o.items[0].price * o.items[0].quantity,
-            store: {
-              id: storeId,
-              name: storeName,
-            }
-          });
-        } else {
-          throw "no order error";
-        }
-      });
+      orderRef = this.afs.collection<Order>('orders').ref.doc();
+      if (o && o.items && o.items.length > 0) {
+        batch.set(orderRef, {
+          userId: this.userId,
+          address: address,
+          tableOpeningFamilyId: tableOpeningFamilyId,
+          tableOpeningId: tableOpeningId,
+          items: o.items,
+          takeAwayHour: takeAwayHour,
+          orderType: orderType,
+          bookingId: bookingId,
+          guestComment: guestComment,
+          madeAt: nowFormatted,
+          userName: userName,
+          updatedAt: incremental,
+          orderDate: orderDate,
+          orderNumber: orderNum,
+          status: Enums.orderStatus.Preparando,
+          total: o.items[0].price * o.items[0].quantity,
+          store: {
+            id: storeId,
+            name: storeName,
+          }
+        });
+      } else {
+        throw "no order error";
+      }
     }
+    return batch.commit();
   }
-  addOrderTa(items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
+  addOrderTa(id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
     incremental, time, storeId, storeName, orderNum) {
     bookingId = bookingId ? bookingId : 0;
+    if(!guestComment){
+      guestComment = "";
+    }
     let orderDate;
     let status = Enums.orderStatus.Pendiente;
     let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -168,13 +174,14 @@ export class OrderProvider {
       status = Enums.orderStatus.Preparando
     }
     if (items && items.length > 0) {
-      this.afs.collection<Order>('orders').add({
+      this.afs.doc<Order>('orders/'+id).set({
         userId: this.userId,
         address: address,
         tableOpeningId: tableOpeningId,
         items: items,
         takeAwayHour: takeAwayHour,
         orderType: orderType,
+        guestComment: guestComment,
         bookingId: bookingId,
         madeAt: nowFormatted,
         userName: userName,
@@ -189,6 +196,34 @@ export class OrderProvider {
       });
     } else {
       throw "no order error";
+    }
+  }
+
+  batchSendPendingToServed(tOpening) {
+    let orderRef;
+    let batch = firebase.firestore().batch();
+    this.cancelPendingOrders(tOpening);
+    let order;
+    if (tOpening.orders && tOpening.orders.length > 0) {
+      for (let i = 0; i < tOpening.orders.length; i++) {
+        order = tOpening.orders[i];
+        orderRef = this.afs.doc<Order>('orders/' + order.id)
+        batch.update(orderRef.ref, order);
+      }
+    }
+    return batch.commit();
+  }
+
+  cancelPendingOrders(to: TableOpening) {
+    for (let order of to.orders) {
+      if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
+        to.totalToPay += order.total;
+        if (order.status == Enums.orderStatus.Preparando) {
+          order.status = Enums.orderStatus.Servido;
+          order.cancelSource = Enums.cancelSource.pending
+        }
+      }
+      order.closed = true;
     }
   }
 
@@ -289,5 +324,9 @@ export class OrderProvider {
       }
       return batch.commit();
     }
+  }
+
+  generateId(){
+    return this.afs.createId();
   }
 }

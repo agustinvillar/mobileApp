@@ -3,6 +3,7 @@ export class CartStore {
   name: string;
   subTotal?: number;
   items?: Array<any>;
+  logoImage?: string;
 
   constructor() {
   }

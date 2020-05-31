@@ -14,9 +14,7 @@ import Swal from 'sweetalert2';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { AngularFirestore } from 'angularfire2/firestore';
-import { Action } from '../../providers/enums';
-
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'page-setting',
@@ -32,6 +30,7 @@ export class SettingPage {
   newPassword: string;
   confirmPassword: string;
   updatePassword: boolean = false;
+  subscription:Subscription;
 
   constructor(
     public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController, public events: Events,
@@ -50,7 +49,7 @@ export class SettingPage {
 
     this.loadingProvider.present();
 
-    userProvider.getCurrent().subscribe(user => {
+    this.subscription = userProvider.getCurrent().subscribe(user => {
       this.user = user;
 
       this.paymentProvider.getCards().then(cards => {
@@ -94,6 +93,11 @@ export class SettingPage {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+  }
+  ionViewWillLeave(){
+    this.events.unsubscribe('menu:closed');
+    this.events.unsubscribe('menu:opened');
+    if(this.subscription) this.subscription.unsubscribe();
   }
 
   resetPassword() {
@@ -200,8 +204,8 @@ export class SettingPage {
     }
   }
 
-  deleteCard(cardId, firtsDigits, lastDigits) {
-    const cardNumber = firtsDigits + '********' + lastDigits;
+  deleteCard(card: Card) {
+    const cardNumber = card.FirstSixDigits + '********' + card.LastFourDigits;
 
     this.swalProvider.showConfirm(
       'eliminar tarjeta',
@@ -217,7 +221,7 @@ export class SettingPage {
     btn.addEventListener("click", () => {
       this.loadingProvider.present('Borrando...');
       setTimeout(function () { Swal.close(); }, 300);
-      this.paymentProvider.deleteCard(cardId).then(cards => {
+      this.paymentProvider.deleteCard(card).then(cards => {
         this.cards = cards;
         this.loadingProvider.dismiss();
       }).catch(e => {
@@ -245,8 +249,7 @@ export class SettingPage {
   }
 
   addCard() {
-    const addCardPage = this.paymentProvider.getAddCardPage();
-    const modal = this.modalCtrl.create(addCardPage);
+    const modal = this.paymentProvider.getAddCardModal();
     modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
     return modal.present();
   }

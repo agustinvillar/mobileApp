@@ -1,7 +1,6 @@
 import { API_URL } from './../../providers/constants';
 import { SwalProvider } from './../../providers/swal/swal';
 import { GeoPayProvider } from './../../providers/geo-pay/geo-pay';
-import { StoreProvider } from './../../providers/store/store';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController } from 'ionic-angular';
@@ -24,29 +23,45 @@ export class GeoPayAddCardPage extends AddCardPage {
   constructor(protected navCtrl: NavController, protected navParams: NavParams, protected viewCtrl: ViewController,
     protected loadingProvider: LoadingProvider, private geopay: GeoPayProvider, private swalProvider: SwalProvider,
     private iab: InAppBrowser) {
-
     super(viewCtrl, loadingProvider);
     this.store = this.navParams.get('store');
+    this.show();
+  }
 
-    this.loading.present('Cargando...');
+  show() {
+    this.loadingProvider.present();
     this.geopay.clientCards(this.store.merchantId).then(response => {
       this.sessionToken = response.SessionToken;
       this.netId = response.NetId;
       this.cardBrands = response.CardsCode;
-      this.loading.dismiss();
 
       const url = API_URL + `GeoPayUI/AddCard?sessionToken=${this.sessionToken}&netId=${this.netId}&cardCodes=${this.cardBrands}`;
       const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
-      const browser = this.iab.create(url, '_self', options);
+      const browser = this.iab.create(url, '_blank', options);
+
+      browser.on('exit').subscribe(() => { this.finish(); });
+
+      browser.on('loadstop').subscribe(() => {
+        setTimeout(() => { this.loadingProvider.dismiss(); }, 200);
+      });
 
     }).catch(e => {
-      this.dispose();
       this.swalProvider.showNotification('Ocurrió un error, por favor intentelo nuevamente.', 'OK', 'error');
+      this.dispose();
     });
   }
 
   getCards(): Promise<Card[]> {
-    return this.geopay.getCards(this.store);
+    this.loadingProvider.present();
+    return new Promise((resolve, reject) => {
+      this.geopay.getCards(this.store).then(cards => {
+        this.loadingProvider.dismiss();
+        return resolve(cards);
+      }).catch(e => {
+        this.loadingProvider.dismiss();
+        return reject(e);
+      });
+    });
   }
 
 }

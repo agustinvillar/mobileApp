@@ -3,6 +3,7 @@ import { NavController, ViewController, NavParams, Platform } from 'ionic-angula
 import { HomePage } from "../home/home";
 import { NewCategory } from "../../models/newCategory";
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -15,6 +16,7 @@ export class FilterByCategoryPage {
   categoriesInList: Array<NewCategory>;
   searchTerm: string = '';
   filtered: string = '';
+  subscription: Subscription;
 
   constructor(public nav: NavController, public newCategoryProvider: NewCategoryProvider,
     public viewCtrl: ViewController, public navParams: NavParams, private platform: Platform) {
@@ -23,7 +25,7 @@ export class FilterByCategoryPage {
       })
       this.categoriesSelected = navParams.get('categoriesFiltered');
       this.filtered = navParams.get('filter');
-      newCategoryProvider.all().subscribe(categories => {
+      this.subscription = newCategoryProvider.all().subscribe(categories => {
       this.categories = categories.filter(category => {
         return category.storesWithCat && category.storesWithCat.length > 0;
       });
@@ -33,7 +35,9 @@ export class FilterByCategoryPage {
       }
     });
   }
-
+  ionViewWillLave(){
+    if (this.subscription) { this.subscription.unsubscribe(); }
+  }
   toogleFilter(categoryId: string) {
     this.isAdded(categoryId) ? this.removeFilter(categoryId) : this.addToFilter(categoryId);
   }

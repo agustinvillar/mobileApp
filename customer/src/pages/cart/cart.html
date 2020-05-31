@@ -34,7 +34,7 @@
                     <ion-col>
                       {{ item.quantity }} unidad<span *ngIf="item.quantity > 1">es</span>
                     </ion-col>
-                    <ion-col class="item-price">${{ item.price }}</ion-col>
+                    <ion-col class="item-price">${{ item.subTotal }}</ion-col>
                   </ion-row>  
                   <ion-row *ngIf="item.options && item.options.length > 0">
                     <ion-col>

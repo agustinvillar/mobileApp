@@ -5,6 +5,7 @@ import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { User } from '../../models/user';
 import { ErrorLog } from '../../models/ErrorLog';
+import { Subscription } from 'rxjs';
 
 
 declare var google;
@@ -18,17 +19,22 @@ export class StoreMapPage {
 
   map: any;
   user: User;
+  subscription:Subscription;
 
   constructor(
     private geolocation: Geolocation,public logProvider:LogProvider, public userProvider:UserProvider, public generalProvider: GeneralProvider
   ) {
-    userProvider.getCurrent().subscribe(user =>{
+    this.subscription = userProvider.getCurrent().subscribe(user =>{
       this.user = user;
     })
   }
 
   ionViewDidLoad(){
     this.getPosition();
+  }
+
+  ionViewWillLeave(){
+    if(this.subscription) this.subscription.unsubscribe();
   }
 
   getPosition():any{

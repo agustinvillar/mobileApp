@@ -27,7 +27,7 @@
         <ion-row class="slide-footer">
           <ion-col>
             <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
-            <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen" class="info-badge" color="danger">
+            <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen && navigation!=2" class="info-badge" color="danger">
               sin disponibilidad
             </ion-badge>
           </ion-col>
@@ -50,7 +50,7 @@
         <ion-row class="slide-footer">
           <ion-col>
             <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
-            <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen" class="info-badge" color="danger">
+            <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen && navigation!=2" class="info-badge" color="danger">
               sin disponibilidad
             </ion-badge>
           </ion-col>
@@ -319,7 +319,9 @@
             <ion-card *ngFor="let item of category.items" (tap)="viewItem(item)">
               <ion-item>
                 <ion-thumbnail no-margin item-start>
-                  <img src="{{ item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg' ? item.thumbnail : getCategoryPhoto(item) }}">
+                 
+                  <img *ngIf="item.thumbnail == '' || item.thumbnail == 'assets/img/default-thumbnail.jpg'" src="{{ category.fileName == null || category.fileName == ''? 'assets/img/categories/imagen de carga-37.png' : categoryRoute + category.fileName}}">
+                  <img *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" src="{{ item.thumbnail }}">
                 </ion-thumbnail>
                 <ion-label>   
                   <ion-row class="store-title-container">

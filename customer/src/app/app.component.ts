@@ -6,6 +6,8 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
 import Swal from 'sweetalert2'
 declare let swal: any;
+declare var kommunicate: any;
+import { KOMMUNICATE_APP_ID } from '../providers/constants';
 
 // import provider
 import { UserProvider } from "../providers/user/user";
@@ -98,12 +100,6 @@ export class MyApp {
       count: 0,
       component: SelectBookingPage
     },
-    // {
-    //   title: 'Pedido Actual',
-    //   icon: 'ios-restaurant-outline',
-    //   count: 0,
-    //   component: CartPage
-    // },
     {
       title: 'Historial de órdenes',
       icon: 'history_icon.svg',
@@ -127,8 +123,7 @@ export class MyApp {
       title: 'Contáctanos',
       icon: 'contact_us_icon.svg',
       count: 0,
-      component: HelpPage,
-      role: 'end-group'
+      role: 'end-group',
     }
   ];
 
@@ -207,10 +202,10 @@ export class MyApp {
           }
           if (this.userProvider.isMailVerified()) {
             if (this.firstLoad) {
+              this.loadingProvider.present();
               this.userProvider.registerCurrentSession();
               this.firstLoad = false;
             } else {
-              this.loadingProvider.present();
               if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
                 if (!this.checkMorose) {
                   this.checkMorose = true;
@@ -304,7 +299,18 @@ export class MyApp {
     btn2.addEventListener("click", () => { setTimeout(function() { Swal.close(); }, 300); });
   }
 
-
+  goToLiveService(){
+    this.loadingProvider.present('Cargando Servicio de Soporte');
+    let conversationObject = {
+      appId: KOMMUNICATE_APP_ID,
+      isUnique: true,
+      withPreChat: true,
+    };
+    kommunicate.conversationBuilder(conversationObject, () =>{
+    }, ()=>{
+    });
+    this.loadingProvider.dismiss();
+  }
 
   checkLocationPermission() {
     if (this.platform.is('android') || this.platform.is('ios')) {
@@ -362,12 +368,11 @@ export class MyApp {
                 this.loadingProvider.dismiss();
               }
             } else if(this.tableProvider.getFirstTimeHeard()){
-              if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && this.navCtrl.getActive().name !== 'CloseTableCheckoutPage') {
+              if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTableCheckoutPage')) {
                 this.nav.setRoot(CloseTableCheckoutPage, { store: store })
                 this.loadingProvider.dismiss();
               } else {
-                this.nav.setRoot(TableOpeningLandingPage);
-                this.loadingProvider.dismiss();
+                this.nav.setRoot(TableOpeningLandingPage, {storeId:tableFamily.storeId});
               }
             }
             this.tableProvider.setFirsTimeHeard(false);
@@ -515,7 +520,7 @@ export class MyApp {
 
   proceedOpenPage(page) {
     if (page.title === 'Contáctanos') {
-      this.nav.push(page.component, { liveChat: true });
+      this.goToLiveService();
     } else {
       if (!(page.title == "Inicio" && this.tableProvider.getCurrentTableOpeningFamily())) {
         this.nav.push(page.component);

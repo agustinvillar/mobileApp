@@ -66,8 +66,7 @@
 
         <ion-item>
           <ion-thumbnail item-start>
-            <!-- <img src="{{ order.store.logoImage? order.store.logoImage : 'assets/img/ionic.png' }}"> -->
-            <img src="assets/img/ionic.png">
+            <img src="{{ order.store.logoImage != null && order.store.logoImage !== ''? order.store.logoImage : getImage(order.store) }}">
           </ion-thumbnail>
           <ion-row class="store-title-container">
             <ion-col>
@@ -111,12 +110,12 @@
           </ion-row>
 
           <ion-row>
-            <ion-col *ngIf="(order.status !== orderStatus.Cancelado) && !isTable && !isBooking" class="link-lg">
+            <ion-col (tap)="seeReceipt(order)" *ngIf="order.status !== orderStatus.Cancelado && !isTable" class="link-lg">
               ver recibo
             </ion-col>
           </ion-row>
         </div>
-        <div *ngIf="order.status === orderStatus.Pendiente" class="card-action-container">
+        <div *ngIf="!order.cantCancel && order.status == orderStatus.Preparando" class="card-action-container">
           <button ion-button outline (click)="confirmCancelOrder(order)">cancelar pedido</button>
         </div>
       </ion-card>
