@@ -80,7 +80,7 @@ export class TableProvider {
       }
     }
     if (tableOpening.culteryPrice) {
-      totalToPay += tableOpening.culteryPrice;
+      totalToPay +=  Number(tableOpening.culteryPrice);
     }
     if (tableOpening.promotionalCode) {
       let discountAmmount = 0;
