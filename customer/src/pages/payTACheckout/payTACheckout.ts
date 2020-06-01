@@ -83,7 +83,7 @@ export class PayTACheckoutPage {
     this.guestComment = this.navParams.get('guestComment');
     this.tableOpening = navParams.get('tableOpening');
     this.user = userProvider.getCurrentUser();
-    this.calculateTotalToPay();
+    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
     this.isBooking = this.navParams.get('isBooking');
     this.bookingRef = this.navParams.get('bookingRef');
     if (!this.takeAwayOpening.extras) {
@@ -138,34 +138,6 @@ export class PayTACheckoutPage {
     }
   }
 
-  calculateTotalToPay() {
-    let totalToPay = 0;
-    for (let i = 0; i < this.takeAwayOpening.orders.length; i++) {
-      totalToPay = totalToPay + this.takeAwayOpening.orders[i].items[0].subTotal;
-    }
-    this.totalToPay = totalToPay
-
-    if (this.takeAwayOpening.extras) {
-      for (let extra of this.takeAwayOpening.extras) {
-        this.totalToPay += Number(extra.price);
-      }
-    }
-
-    if (this.promotionalCode) {
-      if (this.promotionalCode.discountNumber != 0) {
-        this.discountAmmount = this.promotionalCode.discountNumber;
-        this.totalToPay = this.totalToPay - this.promotionalCode.discountNumber;
-      }
-      if (this.promotionalCode.discountPercent != 0) {
-        this.discountAmmount = ((this.totalToPay * this.promotionalCode.discountPercent) / 100);
-        this.totalToPay = this.totalToPay - this.discountAmmount;
-      }
-      if (this.totalToPay < 0) {
-        this.totalToPay = 0;
-      }
-    }
-  }
-
   feedback(store) {
     this.nav.push(ReviewStorePage, { store: store });
   }
@@ -185,6 +157,7 @@ export class PayTACheckoutPage {
     }, paymentId => {
       this.completeTakeAway(paymentId);
     }, () => {
+      this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo('Ups! No se ha podido realizar el pago', 'error');
     });
@@ -262,6 +235,7 @@ export class PayTACheckoutPage {
           this.swalProvider.showInfo('Tu pago ha sido confirmado', 'success', 2000, false);
         });
     }).catch(e => {
+      this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
       const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.user.email,
@@ -311,7 +285,7 @@ export class PayTACheckoutPage {
 
         this.takeAwayOpening.payMethod = this.payMethod;
         this.takeAwayOpening.storeLogoImage = this.store.logoImage;
-
+        this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
         if (this.payMethod == Enums.PaymentType.TARJETA) {
           this.payWithCard();
         }
@@ -341,14 +315,14 @@ export class PayTACheckoutPage {
   setPromoCode(coupon) {
     if (coupon) {
       this.promotionalCode = coupon;
-      this.calculateTotalToPay();
+      this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
     }
   }
 
   unsetPromoCode() {
     this.promotionalCode = null;
     this.discountAmmount = 0;
-    this.calculateTotalToPay();
+    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
   }
 
   markCodeAsUsed() {

@@ -541,7 +541,7 @@ export class MyApp {
       this.user = null;
       this.firstLoad = true;
       this.firstLoadCheck = true;
-      this.userSubscription.unsubscribe();
+      if(this.userSubscription)  this.userSubscription.unsubscribe();
     });
   }
 }

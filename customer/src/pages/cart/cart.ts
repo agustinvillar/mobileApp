@@ -165,47 +165,48 @@ export class CartPage {
           itemMessage = items[0].name + "";
         }
       }
-
-      this.generalProvider.getServerTime().then(time => {
-        this.generalProvider.getServerIncremental().then(incremental => {
-          this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
-            try {
-              this.orderProvider.add(orders, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, incremental, time, storeId, storeName, orderNum).then(() => {
-                this.hideLoader();
-                this.swalProvider.showInfo(
-                  "<p>Tu pedido ha sido creado y está a la espera de confirmación del restaurante.</p>" +
-                  "<p>Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. Te enviaremos notificaciones cuando se actualice el estado.</p>" +
-                  "<p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>",
-                  "success"
-                );
-                this.cartProvider.emptyCart();
-                if (!this.currentTableOpening.closed) {
-                  this.nav.push(
-                    TableOpeningLandingPage,
-                    { store: this.store, tableOpening: this.currentTableFamily }
+      if (!this.currentTableOpening.closed) {
+        this.generalProvider.getServerTime().then(time => {
+          this.generalProvider.getServerIncremental().then(incremental => {
+            this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
+              try {
+                this.orderProvider.add(orders, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, incremental, time, storeId, storeName, orderNum).then(() => {
+                  this.hideLoader();
+                  this.swalProvider.showInfo(
+                    "<p>Tu pedido ha sido creado y está a la espera de confirmación del restaurante.</p>" +
+                    "<p>Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. Te enviaremos notificaciones cuando se actualice el estado.</p>" +
+                    "<p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>",
+                    "success"
                   );
+                  this.cartProvider.emptyCart();
+                  if (!this.currentTableOpening.closed) {
+                    this.nav.push(
+                      TableOpeningLandingPage,
+                      { store: this.store, tableOpening: this.currentTableFamily }
+                    );
+                  }
+                });
+                this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, this.cart.stores[0].id, storeName)
+                this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage)
+                this.storeProvider.updateTableNotification(this.store, address)
+                this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
+              } catch (e) {
+                const error: ErrorLog = {
+                  error: JSON.stringify(e),
+                  userId: this.user.email,
+                  page: "CheckoutPage",
+                  function: "buy L164",
+                  module: "mobileApp"
                 }
-              });
-              this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, this.cart.stores[0].id, storeName)
-              this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage)
-              this.storeProvider.updateTableNotification(this.store, address)
-              this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
-            } catch (e) {
-              const error: ErrorLog = {
-                error: JSON.stringify(e),
-                userId: this.user.email,
-                page: "CheckoutPage",
-                function: "buy L164",
-                module: "mobileApp"
+                this.logProvider.addError(error);
+                this.logProvider.logErrors(error);
+                this.logProvider.sendErrorViaEmail(error);
+                this.hideLoader();
               }
-              this.logProvider.addError(error);
-              this.logProvider.logErrors(error);
-              this.logProvider.sendErrorViaEmail(error);
-              this.hideLoader();
-            }
-          })
+            })
+          });
         });
-      });
+      }
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
