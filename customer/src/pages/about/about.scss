@@ -87,6 +87,41 @@ page-about {
 
   .info-container {
     flex: 1;
+    .promotions-row {
+      margin-top: 1rem;
+      ion-chip {
+        background-color: transparent !important;
+        border: solid 1px color($colors, primary);
+      }
+    }
+    .store-info {
+      font-size: 1.6rem;
+      margin-bottom: 1.6rem;
+
+      ion-row {
+        margin-bottom: 0.4rem;
+
+        p {
+          font-size: 1.4rem;
+        }
+        .img-col {
+          flex-grow: unset;
+          img {
+            max-width: unset;
+          }
+        }
+        .icon-col { 
+          flex-grow: unset;
+          white-space: nowrap;
+          font-weight: 600;
+          font-size: 1.6rem;
+        }
+        .mapCanvas {
+          height: 34vh;
+        }
+      }
+  
+    }
   }
 
   .menu-container {
@@ -103,79 +138,50 @@ page-about {
       font-size: 2rem;
       font-weight: 600;
     }
-  }
 
-  .store-name {
-    align-self: center;
-    font-family: Isidora;
-    font-size: 2rem;
-    font-weight: 600;
-  }
-  .store-info {
-    font-size: 1.6rem;
-    margin-bottom: 2rem;
-
-    p {
-      font-size: 1.4rem;
-    }
-    .img-col {
-      flex-grow: unset;
-      img {
-        max-width: unset;
-      }
-    }
-    .icon-col { 
-      flex-grow: unset;
-      white-space: nowrap;
-      font-weight: 600;
-      font-size: 1.6rem;
-    }
-    .mapCanvas {
-      height: 34vh;
-    }
-  }
-
-  ion-card {
-    ion-item {
-      background-color: color($colors, secondary) !important;
-      padding: 0 !important;
-      
-      ion-thumbnail {
-        margin: 0 !important;
-        img {
-          width: 8rem !important;
-          height: 8rem !important;
-        }
-      }
-      ion-label {
-        margin: 0.4rem 0 0.4rem 0.8rem !important;
-        white-space: normal;
-        ion-col {
-          align-self: center;
-        }
-      }
-      .store-title-container {
-        font-size: 1.6rem;
-        font-weight: 600;
-        .add-icon-container {
-          flex-grow: unset;
+    ion-card {
+      ion-item {
+        background-color: color($colors, secondary) !important;
+        padding: 0 !important;
+        
+        ion-thumbnail {
+          margin: 0 !important;
           img {
-            width: unset;
-            max-width: unset;
-            height: 1.6rem;
+            width: 8rem !important;
+            height: 8rem !important;
+          }
+        }
+        ion-label {
+          margin: 0.4rem 0 0.4rem 0.8rem !important;
+          white-space: normal;
+          ion-col {
+            align-self: center;
+          }
+        }
+        .store-title-container {
+          font-size: 1.6rem;
+          font-weight: 600;
+          .add-icon-container {
+            flex-grow: unset;
+            img {
+              width: unset;
+              max-width: unset;
+              height: 1.6rem;
+            }
+          }
+        }
+        .store-description {
+          font-size: 1.4rem;
+          .item-price {
+            flex-grow: unset;
+            align-self: flex-end;
+            font-size: 1.6rem;          
           }
         }
       }
-      .store-description {
-        font-size: 1.4rem;
-        .item-price {
-          flex-grow: unset;
-          align-self: flex-end;
-          font-size: 1.6rem;          
-        }
-      }
     }
   }
+
 }
 
 
