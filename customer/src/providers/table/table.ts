@@ -192,16 +192,19 @@ export class TableProvider {
   }
 
   getTableOpeningFromFamily() {
-    let found: any = this.currentTableFamily.tableOpenings.find(to => {
-      return to.userId == this.userId && !to.closed;
-    });
-    if (!found) {
-      found = this.currentTableFamily.tableOpenings.filter(to => {
-        return to.userId == this.userId;
+    let found = null;
+    if(this.currentTableFamily){
+     found = this.currentTableFamily.tableOpenings.find(to => {
+        return to.userId == this.userId && !to.closed;
       });
-      found = found.sort(function(a, b) {
-        return a.openedAt > b.openedAt
-      })[0];
+      if (!found) {
+        found = this.currentTableFamily.tableOpenings.filter(to => {
+          return to.userId == this.userId;
+        });
+        found = found.sort(function(a, b) {
+          return a.openedAt > b.openedAt
+        })[0];
+      }
     }
     return found;
   }
