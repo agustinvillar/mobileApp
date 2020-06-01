@@ -301,42 +301,6 @@ export class HomePage {
     }
     this.loaderDelay = true;
   }
-  
-  openTable(table:Table, time) {
-    let subs = this.storeProvider.get(table.storeId).subscribe(store => {
-      subs.unsubscribe();
-      if (this.getIfOpen(store)) {
-        store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
-        if (store.distanceFromUser <= NOT_SHOW_STORE_BEYOND) {
-          let now = moment(time, 'YYYY-MM-DD HH:mm');
-          let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-          let tableOpening = new TableOpening();
-          tableOpening.id = Date.now().toString();
-          tableOpening.userId = this.tableProvider.getUserId();
-          tableOpening.storeId = store.id;
-          tableOpening.tableNumber = table.numberId;
-          tableOpening.userName = this.user.name;
-          tableOpening.closed = false;
-          tableOpening.openedAt = createdAt;
-          tableOpening.orders = [];
-          tableOpening.totalToPay = 0;
-
-              this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily).then(suc => {
-                this.hideLoader();
-              }, () => {
-                this.hideLoader();
-                this.swalProvider.showInfo('no se ha podido abrir la mesa', 'error');
-              })
-        } else if (store.distanceFromUser >= NOT_SHOW_STORE_BEYOND) {
-          this.hideLoader();
-          this.swalProvider.showInfo('para abrir una mesa debe encontrarse dentro del restaurante.', 'error');
-        }
-      } else {
-        this.hideLoader();
-        this.swalProvider.showInfo('el restaurante está cerrado o por cerrar.', 'error');
-      }
-    });
-  }
 
   viewRestaurant(store) {
     this.nav.push(CategoriesPage, { store: store, isTakeAway: false });
