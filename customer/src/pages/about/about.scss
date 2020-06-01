@@ -126,60 +126,59 @@ page-about {
 
   .menu-container {
     flex: 1;
-    margin-bottom: 2rem;
+    margin: 1rem 0;
     font-size: 1.6rem;
 
     .category-container {
-      margin-bottom: 1rem;
-    }
-
-    .item-title {
-      font-family: Isidora;
-      font-size: 2rem;
-      font-weight: 600;
-    }
-
-    ion-card {
-      ion-item {
-        background-color: color($colors, secondary) !important;
-        padding: 0 !important;
-        
-        ion-thumbnail {
-          margin: 0 !important;
-          img {
-            width: 8rem !important;
-            height: 8rem !important;
-          }
-        }
-        ion-label {
-          margin: 0.4rem 0 0.4rem 0.8rem !important;
-          white-space: normal;
-          ion-col {
-            align-self: center;
-          }
-        }
-        .store-title-container {
-          font-size: 1.6rem;
-          font-weight: 600;
-          .add-icon-container {
-            flex-grow: unset;
+      .item-title {
+        font-family: Isidora;
+        font-size: 2rem;
+        font-weight: 600;
+      }
+  
+      ion-card {
+        ion-item {
+          background-color: color($colors, secondary) !important;
+          padding: 0 !important;
+          
+          ion-thumbnail {
+            margin: 0 !important;
             img {
-              width: unset;
-              max-width: unset;
-              height: 1.6rem;
+              width: 8rem !important;
+              height: 8rem !important;
             }
           }
-        }
-        .store-description {
-          font-size: 1.4rem;
-          .item-price {
-            flex-grow: unset;
-            align-self: flex-end;
-            font-size: 1.6rem;          
+          ion-label {
+            margin: 0.4rem 0 0.4rem 0.8rem !important;
+            white-space: normal;
+            ion-col {
+              align-self: center;
+            }
+          }
+          .store-title-container {
+            font-size: 1.6rem;
+            font-weight: 600;
+            .add-icon-container {
+              flex-grow: unset;
+              img {
+                width: unset;
+                max-width: unset;
+                height: 1.6rem;
+              }
+            }
+          }
+          .store-description {
+            font-size: 1.4rem;
+            .item-price {
+              flex-grow: unset;
+              align-self: flex-end;
+              font-size: 1.6rem;          
+            }
           }
         }
       }
     }
+
   }
 
 }
