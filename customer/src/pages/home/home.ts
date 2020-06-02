@@ -161,7 +161,7 @@ export class HomePage {
 
   filters = [
     {
-      id: 'sn7X0Q96ylTtErwQvf08',
+      id: 'poHyBGpFxILg9ivZp33w',
       img: 'assets/img/pizza_img.svg',
       // img: 'assets/img/categories/Originals/pizza.jpeg',
       title: 'pizza'
@@ -173,7 +173,7 @@ export class HomePage {
       title: 'sushi'
     },
     {
-      id: 'auqDzzZ15jLwsrDgC3Mt',
+      id: 'FgOtLjTpqrSuhrek2dmM',
       img: 'assets/img/drink_img.svg',
       // img: 'assets/img/categories/Originals/drink.jpg',
       title: 'bebida'
@@ -406,6 +406,7 @@ export class HomePage {
     if (data != this.filtered) {
       this.filtered = data;
     }
+    this.filterBySingleCat();
     this.resetFilters();
   }
 
