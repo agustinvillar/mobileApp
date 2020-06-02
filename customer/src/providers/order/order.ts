@@ -144,7 +144,7 @@ export class OrderProvider {
           store: {
             id: storeId,
             name: storeName,
-            logoImage:logoImage,
+            logoImage:logoImage?logoImage:"",
           }
         });
     }
@@ -189,7 +189,7 @@ export class OrderProvider {
         store: {
           id: storeId,
           name: storeName,
-          logoImage:logoImage,
+          logoImage:logoImage?logoImage:""
         },
       });
     } else {

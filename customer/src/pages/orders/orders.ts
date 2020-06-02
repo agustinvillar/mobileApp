@@ -28,6 +28,8 @@ import { AdminNotificationBadgesProvider } from '../../providers/adminNotificati
 export class OrdersPage {
   public orders: Array<Order>;
   public filteredOrders: Array<Order>;
+  public filteredTakeAwayOrders: Array<Order>;
+  public filteredTableOrders: Array<Order>;
   ordersSub: Subscription;
   orderDiff: any;
   orderStatus = Enums.orderStatus;
@@ -73,8 +75,8 @@ export class OrdersPage {
     this.booking = this.navParams.get('booking');
 
     this.ordersSub = this.orderProvider.ordersSubject.subscribe(res => {
+      this.orders = res;
       if (this.booking) {
-        this.orders = res;
         this.isBooking = true;
         this.filterBookingOrders();
       } else {
@@ -87,49 +89,25 @@ export class OrdersPage {
             return 0;
           });
           this.filteredOrders.forEach(order => {
-            order.cantCancel = true;
-            this.generalProvider.getServerTime().then(time => {
-              let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
-              let orderTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm');
-              console.log(timeNow.diff(orderTime, 'minutes'));
-              if (timeNow.diff(orderTime, 'minutes') > 10) {
-                order.cantCancel = true;
-              }
-              else {
-                order.cantCancel = false;
-              }
-            })
             this.shownDescriptions.push(order.orderNumber);
           });
-        } else {
-          this.orders = res.sort(function(a, b) {
-            if (a.orderDate > b.orderDate) { return -1 }
-            if (a.orderDate < b.orderDate) { return 1 }
-            return 0;
-          });
-          this.filterOrders();
         }
+        this.filterAllOrders();
+        this.filterOrders();
       }
-      this.getImageLogos();
     });
+    //DO CLEAR ON VIEW LEAVE
     this.canCancelInterval = this.commonCodeProvider.setInterval(() => {
       this.canCancel();
     }, 10000);
-    this.canCancelInterval;
-
   }
 
-  getImageLogos(){
-    let stores = this.storeProvider.getStoresFromMemory();
-    if(this.orders){
-      this.orders.forEach(order=>{
-        if(!order.store.logoImage || order.store.logoImage!="" || order.store.logoImage!= DEFAULT_STORE_LOGO){
-          let imageFound = stores.find(sto =>{
-            return sto.id == order.store.id;
-          })
-          imageFound.logoImage?order.store.logoImage = imageFound.logoImage:order.store.logoImage = DEFAULT_STORE_LOGO;
-        }
-      }) 
+  getImageLogos(order,stores) {
+    if (!order.store.logoImage || order.store.logoImage != "" || order.store.logoImage != DEFAULT_STORE_LOGO) {
+      let imageFound = stores.find(sto => {
+        return sto.id == order.store.id;
+      })
+      imageFound.logoImage ? order.store.logoImage = imageFound.logoImage : order.store.logoImage = DEFAULT_STORE_LOGO;
     }
   }
 
@@ -143,7 +121,7 @@ export class OrdersPage {
     menu.swipeEnable(true);
   }
   ionViewDidLeave() {
-    clearInterval(this.canCancelInterval);
+    this.canCancelInterval.clear();
   }
 
   goBack() {
@@ -164,27 +142,45 @@ export class OrdersPage {
   }
 
   filterOrders() {
-    this.filteredOrders = this.orders.filter(order => {
-      if (this.orderFilter == this.filters.takeAway)
-        return order.orderType == this.orderTypes.TakeAway;
-      else
-        return order.orderType != this.orderTypes.TakeAway;
-    });
-    this.filteredOrders = this.filteredOrders.sort(function(a, b) {
-      if (a.orderDate > b.orderDate) { return -1 }
-      if (a.orderDate < b.orderDate) { return 1 }
-      return 0;
-    });
+    this.orderFilter == this.filters.takeAway ? this.filteredOrders = this.filteredTakeAwayOrders : this.filteredOrders = this.filteredTableOrders;
   }
 
+  filterAllOrders() {
+    let stores = this.storeProvider.getStoresFromMemory();
+    this.canCancel();
+    if (this.orders) {
+      this.timeNow = this.generalProvider.getCalculatedTime();
+      this.orders = this.orders.sort(function(a, b) {
+        if (a.orderDate > b.orderDate) { return -1 }
+        if (a.orderDate < b.orderDate) { return 1 }
+        return 0;
+      });
+      this.filteredTakeAwayOrders = this.orders.filter(order => {
+        this.getImageLogos(order,stores);
+        return order.orderType == this.orderTypes.TakeAway;
+      });
+      this.filteredTableOrders = this.orders.filter(order => {
+        this.getImageLogos(order,stores);
+        return order.orderType != this.orderTypes.TakeAway;
+      });
+    }
+  }
+
+
   canCancel() {
-    this.generalProvider.getServerTime().then(time => {
-      this.timeNow = moment(time, 'YYYY-MM-DD HH:mm');
-    });
-    this.filteredOrders.forEach(order => {
+    this.timeNow = this.generalProvider.getCalculatedTime();
+    this.orders.forEach(order => {
       let orderTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm');
-      if (this.timeNow.diff(orderTime, 'minutes') > 10) {
-        order.cantCancel = true;
+      let madeAt = moment(order.madeAt, 'YYYY-MM-DD HH:mm');
+      let diffmade = this.timeNow.diff(madeAt, 'minutes');
+      if (diffmade <= 10) {
+        order.canCancel = true;
+      } else if (order.orderType == Enums.orderType.TakeAway && (diffmade <= TAKEAWAY_CANCEL_GRACE || orderTime.diff(this.timeNow, 'minutes') >= TAKEAWAY_CANCEL_LIMIT)) {
+        order.canCancel = true;
+      } else if (order.orderType == Enums.orderType.Reserva && orderTime.diff(this.timeNow, 'minutes') >= BOOKING_ORDER_CANCEL_LIMIT) {
+        order.canCancel = true;
+      } else {
+        order.canCancel = false;
       }
     });
   }
@@ -211,7 +207,7 @@ export class OrdersPage {
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
     let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () =>  this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
+    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
   }
 
   cancelOrder(order: Order) {
@@ -307,10 +303,6 @@ export class OrdersPage {
     if (this.ordersSub) { this.ordersSub.unsubscribe(); }
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
-  }
-
-  formatDate(date: string) {
-    return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');
   }
 
   seeReceipt(order: Order) {

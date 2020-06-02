@@ -157,11 +157,10 @@ export class CartPage {
         }
       }
       if (!this.currentTableOpening.closed) {
-        this.generalProvider.getServerTime().then(time => {
-          this.generalProvider.getServerIncremental().then(incremental => {
+        this.generalProvider.getServerIncrementalAndDate().then(increDate => {
             this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
               try {
-                this.orderProvider.add(this.cart.items, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, incremental, time, storeId, storeName,logoImage, orderNum).then(() => {
+                this.orderProvider.add(this.cart.items, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, increDate.Number, increDate.Date, storeId, storeName,logoImage, orderNum).then(() => {
                   this.hideLoader();
                   this.swalProvider.showInfo(
                     "<p>Tu pedido ha sido creado y está a la espera de confirmación del restaurante.</p>" +
@@ -195,7 +194,6 @@ export class CartPage {
                 this.hideLoader();
               }
             })
-          });
         });
       }
     } catch (e) {

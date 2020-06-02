@@ -5,7 +5,7 @@ export class Order {
   id?: string;
   userId: string;
   total?: number;
-  cantCancel?: boolean;
+  canCancel?: boolean;
   address: string;
   status?: Enums.orderStatus;
   madeAt?: string;
