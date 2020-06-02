@@ -1,12 +1,12 @@
 <ion-header no-border>
   <ion-navbar color="white" hideBackButton>
-    <div *ngIf="!isTable">
+    <div *ngIf="!isTable && !isBooking">
       <button ion-button menuToggle>
         <img src="assets/icon/menu_icon.svg">
       </button>
       <ion-title>historial de órdenes</ion-title>
     </div>
-    <div *ngIf="isTable">
+    <div *ngIf="isTable || isBooking">
       <ion-title>pedido actual</ion-title>
       <ion-buttons end>
         <button ion-button (click)="goBack()">
