@@ -92,13 +92,9 @@ export class OrdersPage {
               this.generalProvider.getServerTime().then(time=>{
                 let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
                 let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
-                console.log(timeNow.diff(orderTime, 'minutes'));
-                if(timeNow.diff(orderTime, 'minutes') > 10){
-                  order.cantCancel = true;
-                }
-                else{
-                  order.cantCancel = false;
-                }
+                  if(timeNow.diff(orderTime, 'minutes') > 10){
+                    order.cantCancel = true;
+                  }
               })
             this.shownDescriptions.push(order.orderNumber);
           });
@@ -151,8 +147,19 @@ export class OrdersPage {
 
   filterOrders() {
     this.filteredOrders = this.orders.filter(order => {
-      if (this.orderFilter == this.filters.takeAway)
+      if (this.orderFilter == this.filters.takeAway){
+          order.cantCancel = true;
+            this.generalProvider.getServerTime().then(time=>{
+              let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
+              let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
+              if(order.orderType == this.orderTypes.TakeAway){
+                if(orderTime.diff(timeNow, 'minutes') > 45){
+                  order.cantCancel = false;
+                }
+              }
+            })
         return order.orderType == this.orderTypes.TakeAway;
+      }
       else
         return order.orderType != this.orderTypes.TakeAway;
     });
@@ -165,14 +172,21 @@ export class OrdersPage {
 
   canCancel(){
     this.generalProvider.getServerTime().then(time=>{
-      this.timeNow = moment(time, 'YYYY-MM-DD HH:mm');
-    });
+      let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
     this.filteredOrders.forEach(order => {
           let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
-          if(this.timeNow.diff(orderTime, 'minutes') > 10){
-            order.cantCancel = true;
+          if(order.orderType == this.orderTypes.TakeAway){
+            if(orderTime.diff(this.timeNow, 'minutes') > 45){
+              order.cantCancel = false;
+            }
+          }
+          else{
+            if(timeNow.diff(orderTime, 'minutes') > 10){
+              order.cantCancel = true;
+            }
           }
         });
+      });
 }
   filterBookingOrders() {
     this.filteredOrders = this.orders.filter(order => {
