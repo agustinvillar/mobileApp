@@ -223,7 +223,6 @@ export class CartPage {
       takeAwayOpening.observations = this.guestComment;
       takeAwayOpening.extras = [];
       takeAwayOpening.orders = [];
-      debugger;
       if (this.isBooking) {
         this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
         this.nav.push(PayTACheckoutPage, {

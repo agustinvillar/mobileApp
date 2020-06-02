@@ -194,7 +194,6 @@ export class SelectBookingPage {
 
   confirmBookingOrStay(store, booking) {
     this.swalProvider.showManageBooking();
-
     let btn = document.getElementById("btnBookingConfirm");
     btn.addEventListener("click", () => {
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
