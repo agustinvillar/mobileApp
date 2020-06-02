@@ -59,7 +59,6 @@ export class ItemPage {
     }
   }
   ionViewWillEnter(){
-    debugger;
     this.initSelectedOptions();
   }
   ionViewWillLeave() {
@@ -98,7 +97,6 @@ export class ItemPage {
   }
 
   addCart() {
-    debugger;
     try {
       this.updateOptions();
       if (this.guestComment == undefined || this.guestComment == null) {

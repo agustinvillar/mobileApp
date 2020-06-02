@@ -139,7 +139,6 @@ export class CartProvider {
   // calculate cart total
   calculateCart() {
     let total = 0;
-    debugger;
     this.cart.items.map(item => {
       item.total = item.subTotal * item.quantity;
       total += item.total;

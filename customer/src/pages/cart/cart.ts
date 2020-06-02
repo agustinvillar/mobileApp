@@ -248,7 +248,6 @@ export class CartPage {
   }
 
   updateCartTotal() {
-    debugger;
     this.extrasTotal = this.extrasTotal || 0;
     this.showCurrentTotal = this.cart.total + this.extrasTotal;
   }
