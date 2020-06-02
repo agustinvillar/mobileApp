@@ -46,7 +46,6 @@ export class OrdersPage {
   booking: Bookings;
   store: Store;
   canCancelInterval: any;
-  cantCancelTAInterval: any;
 
   constructor(
     public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
@@ -105,6 +104,18 @@ export class OrdersPage {
             if (a.orderDate < b.orderDate) { return 1 }
             return 0;
           });
+          this.orders.forEach(order =>{
+            order.cantCancel = false;
+            this.generalProvider.getServerTime().then(time=>{
+              let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
+              let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
+              if(order.orderType == this.orderTypes.TakeAway){
+                if(orderTime.diff(timeNow, 'minutes') < 45){
+                  order.cantCancel = true;
+                }
+              }
+            });
+          })
           this.filterOrders();
         }
       }
@@ -113,6 +124,10 @@ export class OrdersPage {
       this.canCancel(); 
      }, 10000);
     this.canCancelInterval;
+    // this.cantCancelTAInterval = setInterval(()=>{
+    //   this.cantCancelTA()
+    // }, 10000)
+    // this.cantCancelTAInterval;
 
   }
 
@@ -127,7 +142,6 @@ export class OrdersPage {
   }
   ionViewDidLeave(){
     clearInterval(this.canCancelInterval);
-    clearInterval(this.cantCancelTAInterval);
   }
 
   goBack() {
@@ -147,49 +161,15 @@ export class OrdersPage {
     return this.shownDescriptions.indexOf(orderNumber) !== -1;
   }
 
-  cantCancelTA(){
-    this.filteredOrders = this.orders.filter(order => {
-      if (this.orderFilter == this.filters.takeAway){
-            this.generalProvider.getServerTime().then(time=>{
-              let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
-              let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
-              if(order.orderType == this.orderTypes.TakeAway){
-                if(orderTime.diff(timeNow, 'minutes') >= 45){
-                  order.cantCancel = false;
-                }
-              }
-            })
-        return order.orderType == this.orderTypes.TakeAway;
-      }
-      else
-        return order.orderType != this.orderTypes.TakeAway;
-    });
-  }
 
   filterOrders() {
     this.filteredOrders = this.orders.filter(order => {
       if (this.orderFilter == this.filters.takeAway){
-            this.generalProvider.getServerTime().then(time=>{
-              let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
-              let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
-              if(order.orderType == this.orderTypes.TakeAway){
-                if(orderTime.diff(timeNow, 'minutes') >= 45){
-                  order.cantCancel = false;
-                }
-                else{
-                  order.cantCancel = true;
-                }
-              }
-            })
         return order.orderType == this.orderTypes.TakeAway;
       }
       else
         return order.orderType != this.orderTypes.TakeAway;
     });
-   this.cantCancelTAInterval = setInterval(()=>{
-      this.cantCancelTA()
-    }, 10000)
-    this.cantCancelTAInterval
     this.filteredOrders = this.filteredOrders.sort(function(a, b) {
       if (a.orderDate > b.orderDate) { return -1 }
       if (a.orderDate < b.orderDate) { return 1 }
@@ -203,8 +183,8 @@ export class OrdersPage {
     this.filteredOrders.forEach(order => {
           let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
           if(order.orderType == this.orderTypes.TakeAway){
-            if(orderTime.diff(this.timeNow, 'minutes') > 45){
-              order.cantCancel = false;
+            if(orderTime.diff(this.timeNow, 'minutes') < 45){
+              order.cantCancel = true;
             }
           }
           else{
