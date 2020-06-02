@@ -173,7 +173,7 @@ export class HomePage {
       title: 'sushi'
     },
     {
-      id: 'auqDzzZ15jLwsrDgC3Mt',
+      id: 'xgf3ohWGBw3bDlGAe78Z',
       img: 'assets/img/drink_img.svg',
       // img: 'assets/img/categories/Originals/drink.jpg',
       title: 'bebida'
