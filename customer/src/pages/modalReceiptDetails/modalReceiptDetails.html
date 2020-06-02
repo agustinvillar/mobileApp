@@ -47,7 +47,7 @@
                 <ion-col class="align-end">${{ item.subTotal }}</ion-col>
               </ion-row> 
               <ion-row *ngIf="item.quantity > 1">
-                <ion-col>{{ item.quantity }} unidades x ${{ item.price }}</ion-col>
+                <ion-col>{{ item.quantity }} unidades x ${{ item.subTotal }}</ion-col>
               </ion-row> 
             </div>
           </div>
@@ -83,14 +83,19 @@
             -${{ opening.subTotal * opening.offerCupon.discountPercent / 100 }}
           </ion-col>
         </ion-row>
-
+        <ion-row *ngIf="opening.culteryPrice && opening.culteryPrice > 0">
+            <ion-col>Costo de cubierto:</ion-col>
+            <ion-col class="unset-grow nowrap">
+              ${{ opening.culteryPrice }}
+            </ion-col>
+          </ion-row>
         <ion-row *ngIf="opening.propina > 0">
           <ion-col>Servicio:</ion-col>
           <ion-col class="unset-grow">${{ opening.propina }}</ion-col>
         </ion-row>
         <ion-row class="total-row">
           <ion-col class="align-end">TOTAL:</ion-col>
-          <ion-col class="unset-grow">${{ opening.totalToPay }}</ion-col>
+          <ion-col class="unset-grow">${{ opening.totalToPayWithPropina }}</ion-col>
         </ion-row>
       </div>
     </div>
