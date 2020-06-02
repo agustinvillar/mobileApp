@@ -83,7 +83,7 @@ export class GeoPayProvider implements IPaymentProvider {
       const body = {
         "SessionToken": sessionToken,
         "CardToken": cardToken,
-        "Amount": amount - (tip ? tip : 0),
+        "Amount": amount,
         "CardCVV": cardCVV,
         "TipAmount": tip,
         "CardBrand": cardBrand,
