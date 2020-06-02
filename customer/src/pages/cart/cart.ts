@@ -144,6 +144,7 @@ export class CartPage {
       let itemMessage = "";
       let storeId = this.cart.store.id;
       let storeName = this.cart.store.name;
+      let logoImage = this.cart.store.logoImage;
       for (let item of this.cart.items) {
         items.push(item);
       }
@@ -160,7 +161,7 @@ export class CartPage {
           this.generalProvider.getServerIncremental().then(incremental => {
             this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
               try {
-                this.orderProvider.add(this.cart.items, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, incremental, time, storeId, storeName, orderNum).then(() => {
+                this.orderProvider.add(this.cart.items, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, incremental, time, storeId, storeName,logoImage, orderNum).then(() => {
                   this.hideLoader();
                   this.swalProvider.showInfo(
                     "<p>Tu pedido ha sido creado y está a la espera de confirmación del restaurante.</p>" +
@@ -222,7 +223,7 @@ export class CartPage {
       takeAwayOpening.observations = this.guestComment;
       takeAwayOpening.extras = [];
       takeAwayOpening.orders = [];
-
+      debugger;
       if (this.isBooking) {
         this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
         this.nav.push(PayTACheckoutPage, {

@@ -53,7 +53,7 @@ export class OrderProvider {
     });
   }
 
-  addOrderFamily(items: Array<Item>, address: string, tableOpeningFamilyId: string, orderType: string, takeAwayHour: string,
+  addOrderFamily(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, orderType: string, takeAwayHour: string,
     isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, storeId?: string, storeName?: string) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
@@ -105,7 +105,7 @@ export class OrderProvider {
   // create new order
   add(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
-    incremental, time, storeId, storeName, orderNum) {
+    incremental, time, storeId, storeName, logoImage,orderNum) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -144,6 +144,7 @@ export class OrderProvider {
           store: {
             id: storeId,
             name: storeName,
+            logoImage:logoImage,
           }
         });
     }
@@ -151,7 +152,7 @@ export class OrderProvider {
   }
   addOrderTa(id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
-    incremental, time, storeId, storeName, orderNum) {
+    incremental, time, storeId, storeName,logoImage, orderNum) {
     bookingId = bookingId ? bookingId : 0;
     if(!guestComment){
       guestComment = "";
@@ -188,6 +189,7 @@ export class OrderProvider {
         store: {
           id: storeId,
           name: storeName,
+          logoImage:logoImage,
         },
       });
     } else {

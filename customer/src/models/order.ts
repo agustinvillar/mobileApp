@@ -28,6 +28,7 @@ export class Order {
   store: {
     id: string,
     name: string,
+    logoImage?:string,
   }
   
 }

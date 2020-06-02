@@ -69,7 +69,8 @@ export class TakeAwayOpeningProvider {
         orderType: Enums.orderType.TakeAway,
         store: {
           id: cart.store.id,
-          name: cart.store.name
+          name: cart.store.name,
+          logoImage:cart.store.logoImage
         }
       });
     return takeAwayOpening;
@@ -89,8 +90,8 @@ export class TakeAwayOpeningProvider {
 
   calculateTotalToPay(TakeAway: TakeAwayOpening, promotionalCode, ) {
     let totalToPay = 0;
-    for (let i = 0; i < TakeAway.orders.length; i++) {
-      totalToPay = totalToPay + TakeAway.orders[i].items[0].total;
+    for (let i = 0; i < TakeAway.orders[0].items.length; i++) {
+      totalToPay = totalToPay + TakeAway.orders[0].items[i].total;
     }
     if (TakeAway.extras) {
       for (let extra of TakeAway.extras) {

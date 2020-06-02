@@ -107,6 +107,15 @@ export class OrdersPage {
             if (a.orderDate < b.orderDate) { return 1 }
             return 0;
           });
+          let stores = this.storeProvider.getStoresFromMemory();
+          this.orders.forEach(order=>{
+            if(!order.store.logoImage || order.store.logoImage!="" || order.store.logoImage!= DEFAULT_STORE_LOGO){
+              let imageFound = stores.find(sto =>{
+                return sto.id == order.store.id;
+              })
+              imageFound.logoImage?order.store.logoImage = imageFound.logoImage:order.store.logoImage = DEFAULT_STORE_LOGO;
+            }
+          }) 
           this.filterOrders();
         }
       }

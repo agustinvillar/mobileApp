@@ -8,5 +8,6 @@ export class Cart {
   store: {
     id: string,
     name:string,
+    logoImage?:string,
   }
 }

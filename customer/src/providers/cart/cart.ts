@@ -72,6 +72,7 @@ export class CartProvider {
         this.cart.store = {
           id: store.id,
           name: store.name,
+          logoImage:store.logoImage
         };
       }
       this.cart.items.push(
