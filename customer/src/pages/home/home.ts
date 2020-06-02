@@ -310,7 +310,7 @@ export class HomePage {
     this.showLoader();
     this.generalProvider.getServerTime().then(() => {
       if (this.getIfOpen(store) || this.navigation != 1) {
-        if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().stores[0].id != store.id) {
+        if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
           this.swalProvider.showClearCartEnter();
           let btn = document.getElementById("btnTakeAwayEnterConfirm");
           btn.addEventListener("click", () => {

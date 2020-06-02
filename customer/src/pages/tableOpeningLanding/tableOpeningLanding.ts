@@ -146,7 +146,7 @@ export class TableOpeningLandingPage {
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.nav.push(OrdersPage, { tableOpening: this.tableOpened });
+    this.nav.push(OrdersPage, {store:this.store, tableOpening: this.tableOpened });
   }
 
   seeGuests() {

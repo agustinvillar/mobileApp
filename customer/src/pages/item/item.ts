@@ -95,6 +95,7 @@ export class ItemPage {
   }
 
   addCart() {
+    debugger;
     try {
       this.updateOptions();
       if (this.guestComment == undefined || this.guestComment == null) {
@@ -210,7 +211,7 @@ export class ItemPage {
       throw "Debes seleccionar al menos " + option.selectMinQty + " ítem/s de '" + option.title + "'";
     }
     if (this.selectedOptions[index].length > option.selectMaxQty) {
-      throw "Debes seleccionar a lo sumo " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
+      throw "No puede seleccionar mas de " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
     }
   }
 }

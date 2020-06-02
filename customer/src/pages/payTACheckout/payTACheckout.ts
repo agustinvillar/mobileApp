@@ -188,7 +188,7 @@ export class PayTACheckoutPage {
 
   completeTakeAway(paymentId) {
     this.loadingProvider.present('Espere...');
-    this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
+    this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
     this.generalProvider.getServerTime().then(time => {
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
       this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening, time)

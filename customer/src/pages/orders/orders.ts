@@ -18,7 +18,6 @@ import { StoreProvider } from '../../providers/store/store';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMIT, DEFAULT_STORE_LOGO } from '../../providers/constants';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { CartStore } from '../../models/cart-store';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 
 
@@ -52,7 +51,7 @@ export class OrdersPage {
     public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events,
     public platform: Platform, private swalProvider: SwalProvider, public tableProvider: TableProvider,
     private paymentProvider: PaymentProvider, public nav: NavController, public storeProvider: StoreProvider,
-    public commonCodeProvider: CommonCodeProvider, public generalProvider:GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
+    public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
   ) {
 
     events.subscribe('menu:closed', () => {
@@ -68,7 +67,7 @@ export class OrdersPage {
       });
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
-    });    
+    });
     this.store = this.navParams.get('store');
 
     this.booking = this.navParams.get('booking');
@@ -89,17 +88,17 @@ export class OrdersPage {
           });
           this.filteredOrders.forEach(order => {
             order.cantCancel = true;
-              this.generalProvider.getServerTime().then(time=>{
-                let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
-                let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
-                console.log(timeNow.diff(orderTime, 'minutes'));
-                if(timeNow.diff(orderTime, 'minutes') > 10){
-                  order.cantCancel = true;
-                }
-                else{
-                  order.cantCancel = false;
-                }
-              })
+            this.generalProvider.getServerTime().then(time => {
+              let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
+              let orderTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm');
+              console.log(timeNow.diff(orderTime, 'minutes'));
+              if (timeNow.diff(orderTime, 'minutes') > 10) {
+                order.cantCancel = true;
+              }
+              else {
+                order.cantCancel = false;
+              }
+            })
             this.shownDescriptions.push(order.orderNumber);
           });
         } else {
@@ -112,9 +111,9 @@ export class OrdersPage {
         }
       }
     });
-   this.canCancelInterval = setInterval(() => {
-      this.canCancel(); 
-     }, 10000);
+    this.canCancelInterval = setInterval(() => {
+      this.canCancel();
+    }, 10000);
     this.canCancelInterval;
 
   }
@@ -128,7 +127,7 @@ export class OrdersPage {
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
   }
-  ionViewDidLeave(){
+  ionViewDidLeave() {
     clearInterval(this.canCancelInterval);
   }
 
@@ -163,17 +162,17 @@ export class OrdersPage {
     });
   }
 
-  canCancel(){
-    this.generalProvider.getServerTime().then(time=>{
+  canCancel() {
+    this.generalProvider.getServerTime().then(time => {
       this.timeNow = moment(time, 'YYYY-MM-DD HH:mm');
     });
     this.filteredOrders.forEach(order => {
-          let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
-          if(this.timeNow.diff(orderTime, 'minutes') > 10){
-            order.cantCancel = true;
-          }
-        });
-}
+      let orderTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm');
+      if (this.timeNow.diff(orderTime, 'minutes') > 10) {
+        order.cantCancel = true;
+      }
+    });
+  }
   filterBookingOrders() {
     this.filteredOrders = this.orders.filter(order => {
       return order.bookingId == this.booking.id
@@ -212,12 +211,12 @@ export class OrdersPage {
     }
   }
 
-  bookingCancelOrder(order){
+  bookingCancelOrder(order) {
     let today = this.generalProvider.getCalculatedTime();
-    if(moment(order.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > BOOKING_ORDER_CANCEL_LIMIT){
+    if (moment(order.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > BOOKING_ORDER_CANCEL_LIMIT) {
       this.refundAndCancel(order);
-    }else{
-      this.swalProvider.showInfo('No se puede cancelar la orden estando a menos de '+BOOKING_ORDER_CANCEL_LIMIT+' de la resera','error',null);
+    } else {
+      this.swalProvider.showInfo('No se puede cancelar la orden estando a menos de ' + BOOKING_ORDER_CANCEL_LIMIT + ' de la resera', 'error', null);
       this.hideLoader();
     }
   }
@@ -243,7 +242,7 @@ export class OrdersPage {
       if (startMoment.diff(orderDate, 'minutes') < TAKEAWAY_CANCEL_GRACE || moment(order.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > TAKEAWAY_CANCEL_LIMIT) {
         this.refundAndCancel(order);
       } else {
-        this.swalProvider.showInfo('El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_GRACE + ' minutos luego de haber sido creado, o estando anetes de ' + TAKEAWAY_CANCEL_LIMIT + ' minutos de la hora de retirada ','error',null);
+        this.swalProvider.showInfo('El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_GRACE + ' minutos luego de haber sido creado, o estando anetes de ' + TAKEAWAY_CANCEL_LIMIT + ' minutos de la hora de retirada ', 'error', null);
         this.hideLoader();
       }
     });
@@ -271,7 +270,7 @@ export class OrdersPage {
             let now = moment(time, 'YYYY-MM-DD HH:mm');
             let day = this.store.daysSchedule[now.day()];
             let shift = this.storeProvider.getCurrentShift(day);
-  
+
             let bookingDateString = moment(order.orderDate).format("YYYY-MM-DD");
             let orderMoment = moment(bookingDateString + " " + order.takeAwayHour, "YYYY-MM-DD HH:mm");
             let orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
@@ -304,22 +303,5 @@ export class OrdersPage {
     if (payment) {
       this.navCtrl.push(ModalReceiptDetailsPage, { payment: payment });
     }
-  }
-
-  getImage(store: CartStore){
-    if(store){
-      let storeAux: any;
-      this.storeProvider.getStoreById(store.id).then(sto => {
-        storeAux = sto;
-        if(storeAux && storeAux.logoImage && storeAux.logoImage != "")
-          store.logoImage = storeAux.logoImage;
-        else
-          store.logoImage = DEFAULT_STORE_LOGO;
-        return store.logoImage;
-      });
-        store.logoImage = DEFAULT_STORE_LOGO;
-        return store.logoImage;
-    }
-    return "";
   }
 }
