@@ -16,6 +16,7 @@ export class Bookings {
   bookingState?: string;
   createdAt?: string;
   updatedAt?: number;
+  cancellationDate?: string;
   store: Store;
   storeThumbnail: string;
   stayConfirmed?: boolean;
