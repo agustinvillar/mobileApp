@@ -1,97 +1,86 @@
-<!--
-  Generated template for the ProfilePage page.
+<ion-header no-border>
+   <ion-navbar color="white">
+      <ion-title>compartir recibo</ion-title>   
+      <ion-buttons end>
+         <button ion-button (click)="dismiss()">
+            <ion-icon name="close"></ion-icon>
+         </button>
+      </ion-buttons>
+   </ion-navbar>
+ </ion-header>
 
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
+ <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+   <ion-list no-lines class="form-list">
+      <ion-item>
+         <button
+            class="button"
+            ion-button
+            icon-right
+            block
+            padding-vertical
+            color="wa-color"
+            (click)="shareViaWhatsapp()">
+                  WhatsApp
+               <ion-icon ios="logo-whatsapp" md="logo-whatsapp"></ion-icon>
+         </button>
+      </ion-item>
 
-  <ion-navbar color="primary">
-    <ion-buttons end>
-      <button ion-button (click)="dismiss()">
-        <img src="assets/icon/close_icon.svg"/>
-      </button>
-    </ion-buttons>
-    <ion-title>Compartir recibo</ion-title>
-  </ion-navbar>
-
-</ion-header>
-
-<ion-content padding>
-
-   <ion-list>
-      <ion-item-group class="group">
-
-         <ion-item>
-            <button
-               class="button"
-               ion-button
-               icon-right
-               block
-               padding-vertical
-               color="wa-color"
-               (click)="shareViaWhatsapp()">
-                   WhatsApp
-                  <ion-icon ios="logo-whatsapp" md="logo-whatsapp"></ion-icon>
-            </button>
-         </ion-item>
-
-         <ion-item>
-            <button
-               class="button"
-               ion-button
-               icon-right
-               block
-               padding-vertical
-               color="fb-color"
-               (click)="shareViaFacebook()">
-                   Facebook
-                  <ion-icon ios="logo-facebook" md="logo-facebook"></ion-icon>
-            </button>
-         </ion-item>
+      <ion-item>
+         <button
+            class="button"
+            ion-button
+            icon-right
+            block
+            padding-vertical
+            color="fb-color"
+            (click)="shareViaFacebook()">
+                  Facebook
+               <ion-icon ios="logo-facebook" md="logo-facebook"></ion-icon>
+         </button>
+      </ion-item>
 
 
-         <ion-item>
-            <button
-               class="button"
-               ion-button
-               icon-right
-               block
-               padding-vertical
-               color="it-color"
-               (click)="shareViaInstagram()">
-                  Instagram
-                  <ion-icon ios="logo-instagram" md="logo-instagram"></ion-icon>
-            </button>
-         </ion-item>
+      <ion-item>
+         <button
+            class="button"
+            ion-button
+            icon-right
+            block
+            padding-vertical
+            color="it-color"
+            (click)="shareViaInstagram()">
+               Instagram
+               <ion-icon ios="logo-instagram" md="logo-instagram"></ion-icon>
+         </button>
+      </ion-item>
 
 
-         <ion-item>
-            <button
-               class="button"
-               ion-button
-               icon-right
-               block
-               padding-vertical
-               color="tw-color"
-               (click)="shareViaTwitter()">
-                  Twitter
-                  <ion-icon ios="logo-twitter" md="logo-twitter"></ion-icon>
-            </button>
-         </ion-item>
-
-         <ion-item>
-            <ion-label block>Para: </ion-label>
+      <ion-item>
+         <button
+            class="button"
+            ion-button
+            icon-right
+            block
+            padding-vertical
+            color="tw-color"
+            (click)="shareViaTwitter()">
+               Twitter
+               <ion-icon ios="logo-twitter" md="logo-twitter"></ion-icon>
+         </button>
+      </ion-item>
+      <hr>
+      <p class="email-label">
+         enviar por email <ion-icon ios="ios-mail" md="md-mail"></ion-icon> 
+      </p>
+      <ion-row>
+         <ion-col>
             <ion-input
-               block
                type="text"
-               placeholder="Dirección de correo"
-               [(ngModel)]="sendTo"></ion-input>
-         </ion-item>
-
-
-
-         <ion-item>
+               placeholder="correo electrónico"
+               [(ngModel)]="sendTo">
+            </ion-input>
+         </ion-col>
+         <ion-col class="send-button">
             <button
                class="button"
                ion-button
@@ -100,13 +89,9 @@
                padding-vertical
                color="primary"
                (click)="shareViaEmail()">
-                  Email
-                  <ion-icon ios="ios-mail" md="md-mail"></ion-icon>
+                  >
             </button>
-         </ion-item>
-      </ion-item-group>
-
-
+         </ion-col>
+      </ion-row>
    </ion-list>
-
 </ion-content>
