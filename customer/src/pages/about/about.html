@@ -71,18 +71,18 @@
     </ion-segment>
 
     <ion-grid>    
-      <div *ngIf="infoFilter == filters.info" class="info-container">
-        <ion-row *ngFor="let promotions of store.promotions">
-          <ion-col *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo">
-            <ion-chip (tap)="showPromotionModal(promotions)" tappable>
-              <ion-icon name="flame" color="primary-light"></ion-icon>
-              <ion-label>{{ promotions.title }}</ion-label>
-            </ion-chip>
-          </ion-col>
-        </ion-row>
-
+      <div *ngIf="infoFilter == filters.info" class="info-container">        
         <div class="store-info">
-          <!-- TITLE ROW -->
+          <ion-row class="promotions-row">
+            <div *ngFor="let promotions of store.promotions">
+              <ion-col *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo">
+                <ion-chip>
+                  <ion-label>{{ promotions.title }}</ion-label>
+                </ion-chip>
+              </ion-col>
+            </div>
+          </ion-row>
+
           <ion-row>
             <ion-col class="img-col">
               <img src="assets/icon/gps_description_icon.svg">
