@@ -297,7 +297,7 @@ export class HomePage {
   setDelay() {
     if (this.platform.is('ios') && this.loaderDelay) {
       this.showLoader();
-      setTimeout(() => this.hideLoader(), 1750);
+      this.commonCodeProvider.setTimeOut(() => this.hideLoader(), 1750);
     }
     this.loaderDelay = true;
   }
@@ -690,7 +690,7 @@ export class HomePage {
       this.user.long = resp.coords.longitude;
       this.initStores();
     });
-    setTimeout(() => {
+    this.commonCodeProvider.setTimeOut(() => {
       refresher.complete();
     }, 500);
   }

@@ -27,6 +27,7 @@ import { PaymentProvider } from '../../providers/payment/payment';
 import { OrderProvider } from '../../providers/order/order';
 import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 
 @Component({
@@ -56,7 +57,8 @@ export class SelectBookingPage {
     public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
     public menuCtrl: MenuController, public tableProvider: TableProvider, public settingsProvider: SettingsProvider,
     private swalProvider: SwalProvider, public modalCtrl: ModalController, public loadingProvider: LoadingProvider,
-    public paymentProvider:PaymentProvider, public orderProvider:OrderProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
+    public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
+    public commonCodeProvider: CommonCodeProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -93,39 +95,36 @@ export class SelectBookingPage {
   ionViewWillLeave() {
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
-    if(this.subscription) this.subscription.unsubscribe();
+    if (this.subscription) this.subscription.unsubscribe();
   }
 
   filterBookings() {
     if (this.bookings) {
-      this.generalProvider.getServerTime().then(time => {
-        let now = moment(time, 'YYYY-MM-DD HH:mm');
-        this.filteredBookings = this.bookings.filter(booking => {
-          let momentDate = moment(booking.bookingDate, 'YYYY-MM-DD HH:mm');
-          if (this.bookingFilter == this.filters.pasadas)
-            return now.diff(momentDate) - this.thirtyMinutesInMilliseconds - 1 > 0;
-          else
-            return now.diff(momentDate) - this.thirtyMinutesInMilliseconds < 0;
-        });
+      let now = moment(this.generalProvider.getCalculatedTime(), 'YYYY-MM-DD HH:mm');
+      this.filteredBookings = this.bookings.filter(booking => {
+        let momentDate = moment(booking.bookingDate, 'YYYY-MM-DD HH:mm');
+        if (this.bookingFilter == this.filters.pasadas)
+          return now.diff(momentDate) - this.thirtyMinutesInMilliseconds - 1 > 0;
+        else
+          return now.diff(momentDate) - this.thirtyMinutesInMilliseconds < 0;
+      });
 
-        if (this.bookingFilter == this.filters.futuras){
-          this.filteredBookings.sort(function(a, b) {
-            if (a.bookingDate > b.bookingDate) { return 1 }
-            if (a.bookingDate < b.bookingDate) { return -1 }
-            return 0;
-          })
-        } else {
-          this.filteredBookings.sort(function(a, b) {
-            if (a.bookingDate > b.bookingDate) { return -1 }
-            if (a.bookingDate < b.bookingDate) { return 1 }
-            return 0;
-          })
-        }
-
+      if (this.bookingFilter == this.filters.futuras) {
         this.filteredBookings.sort(function(a, b) {
-          if (a.bookingState == Enums.bookingStatus.Aceptada && b.bookingState != Enums.bookingStatus.Aceptada) { return -1 }
+          if (a.bookingDate > b.bookingDate) { return 1 }
+          if (a.bookingDate < b.bookingDate) { return -1 }
           return 0;
         })
+      } else {
+        this.filteredBookings.sort(function(a, b) {
+          if (a.bookingDate > b.bookingDate) { return -1 }
+          if (a.bookingDate < b.bookingDate) { return 1 }
+          return 0;
+        })
+      }
+      this.filteredBookings.sort(function(a, b) {
+        if (a.bookingState == Enums.bookingStatus.Aceptada && b.bookingState != Enums.bookingStatus.Aceptada) { return -1 }
+        return 0;
       });
     }
   }
@@ -142,9 +141,9 @@ export class SelectBookingPage {
       let bookDateSubstracted = moment(booking.bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
       let bookDateAdded = moment(booking.bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");
       if (booking.bookingState == Enums.bookingStatus.Aceptada && (now.isAfter(bookDateAdded))) {
-       await this.storeProvider.getStoreAsync(booking.store.id).then(async st => {
+        await this.storeProvider.getStoreAsync(booking.store.id).then(async st => {
           let store: any = st;
-          await this.storeProvider.cancelBookingTransaction(bookDate,booking.guestQuantity, store).then(res => {
+          await this.storeProvider.cancelBookingTransaction(bookDate, booking.guestQuantity, store).then(res => {
             // this.addDebt(this.bookings[i], customer);
             this.orderProvider.cancelBookingOrders(booking);
             this.bookingsProvider.caduceBooking(booking.id);
@@ -198,17 +197,17 @@ export class SelectBookingPage {
 
     let btn = document.getElementById("btnBookingConfirm");
     btn.addEventListener("click", () => {
-      setTimeout(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
       this.bookingsProvider.updateStayConfirmed(booking.id);
     });
     let btn2 = document.getElementById("btnBookingOpen");
     btn2.addEventListener("click", () => {
-      setTimeout(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
       this.nav.push(AdministratebookPage, { Store: store, Booking: booking });
     });
     let btn3 = document.getElementById("btnBookingDismiss");
     btn3.addEventListener("click", () => {
-      setTimeout(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
   }
 
@@ -254,7 +253,7 @@ export class SelectBookingPage {
             let swal = this.swalProvider.showCancelBooking(debt);
             let btn = document.getElementById("btnBookingDismiss");
             btn.addEventListener("click", () => {
-              setTimeout(function() { Swal.close(); }, 300);
+              Swal.close();
               this.loadingProvider.dismiss();
             });
             let btn2 = document.getElementById("btnBookingConfirm");
@@ -263,19 +262,21 @@ export class SelectBookingPage {
               this.storeProvider.getStoreAsync(booking.store.id).then(st => {
                 let store: any = st;
                 this.paymentProvider.refundBooking(booking.id).then(() => {
-                  setTimeout(function() { Swal.close(); }, 300);
-                });
-                this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
-                  this.orderProvider.cancelBookingOrders(booking);
-                  booking.bookingState = Enums.bookingStatus.Cancelada;
-                  this.hideLoader();
-                  this.bookingsProvider.update(booking).then(() => {
-                    this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
-                    const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
-                    modalPhoto.present();
+                  this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
+                    this.orderProvider.cancelBookingOrders(booking);
+                    booking.bookingState = Enums.bookingStatus.Cancelada;
+                    this.hideLoader();
+                    this.bookingsProvider.update(booking).then(() => {
+                      this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
+                      const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
+                      modalPhoto.present();
+                    });
+                  }, () => {
+                    Swal.close();
+                    this.hideLoader();
                   });
-                }, () => {
-                  this.hideLoader();
+                }, err => {
+                  this.swalProvider.showInfo("No se puedo efectuar la devolucion", 'error');
                 });
               });
             });

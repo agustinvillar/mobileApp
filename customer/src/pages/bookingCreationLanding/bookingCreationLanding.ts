@@ -9,6 +9,7 @@ import { LandingPage } from '../landing/landing';
 import { SelectBookingPage } from '../selectBooking/selectBooking';
 import { SwalProvider } from '../../providers/swal/swal';
 import Swal from 'sweetalert2'
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 /*
  Generated class for the LoginPage page.
@@ -29,7 +30,8 @@ export class BookingCreationLandingPage {
   bookingRef: DocumentReference;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-              public cartProvider: CartProvider, public platform: Platform, private swalProvider: SwalProvider) {
+              public cartProvider: CartProvider, public platform: Platform, private swalProvider: SwalProvider,
+              public commonCodeProvider:CommonCodeProvider) {
                 platform.registerBackButtonAction(() =>{
                 });
     this.cart = this.cartProvider.get();
@@ -45,13 +47,13 @@ export class BookingCreationLandingPage {
       
       let btn = document.getElementById("btnTakeAwayConfirm");
       btn.addEventListener("click", () => {
-        setTimeout(function(){ Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
         this.cartProvider.emptyCart();
         this.nav.setRoot(LandingPage);
       });
       let btn2 = document.getElementById("btnTakeAwayDismiss");
       btn2.addEventListener("click", () => {
-        setTimeout(function(){ Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
       });
     }
     else{

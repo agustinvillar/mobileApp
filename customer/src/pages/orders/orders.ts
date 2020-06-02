@@ -112,7 +112,7 @@ export class OrdersPage {
       }
       this.getImageLogos();
     });
-    this.canCancelInterval = setInterval(() => {
+    this.canCancelInterval = this.commonCodeProvider.setInterval(() => {
       this.canCancel();
     }, 10000);
     this.canCancelInterval;
@@ -206,10 +206,10 @@ export class OrdersPage {
     confirmBtn.addEventListener("click", () => {
       this.loadingProvider.present('Cancelando pedido...');
       this.cancelOrder(order);
-      setTimeout(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
     let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => setTimeout(function() { Swal.close(); }, 300));
+    backBtn.addEventListener("click", () =>  this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
   }
 
   cancelOrder(order: Order) {

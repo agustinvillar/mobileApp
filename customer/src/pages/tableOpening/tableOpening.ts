@@ -193,7 +193,7 @@ export class TableOpeningPage {
       });
       let btn2 = document.getElementById("btncheckCartCancel");
       btn2.addEventListener("click", () => {
-        setTimeout(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
         this.nav.setRoot(CartPage);
       });
 

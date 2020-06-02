@@ -10,6 +10,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 @Component({
   selector: 'page-landing',
@@ -24,7 +25,7 @@ export class LandingPage {
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
     private generalProvider: GeneralProvider, public modalCtrl: ModalController, private swalProvider: SwalProvider,
-    public cartProvider: CartProvider
+    public cartProvider: CartProvider, public commonCodeProvider:CommonCodeProvider
   ) {
 
     this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -76,11 +77,11 @@ export class LandingPage {
             let btn = document.getElementById("btnShowBookingsConfirm");
             btn.addEventListener("click", () => {
               this.navCtrl.push(SelectBookingPage);
-              setTimeout(function(){ Swal.close(); }, 300);
+              this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
             });
             let btn2 = document.getElementById("btnShowBookingsDismiss");
             btn2.addEventListener("click", () => {
-              setTimeout(function(){ Swal.close(); }, 300);
+              this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
             });
           }
         }

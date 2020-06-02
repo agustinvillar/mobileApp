@@ -401,7 +401,7 @@ export class AboutPage {
       this.store.distanceFromUser = Number(this.financial(distanceCalulated));
 
     });
-    setTimeout(() => {
+    this.commonCodeProvider.setTimeOut(() => {
       refresher.complete();
     }, 500);
   }

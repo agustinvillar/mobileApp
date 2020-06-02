@@ -149,6 +149,20 @@ export class CommonCodeProvider {
     }
   }
 
+  setTimeOut(callback, delay) {
+    var dateNow = Date.now,
+      requestAnimation = window.requestAnimationFrame,
+      start = dateNow(),
+      stop,
+      timeoutFunc = function() {
+        dateNow() - start < delay ? stop || requestAnimation(timeoutFunc) : callback()
+      };
+    requestAnimation(timeoutFunc);
+    return {
+      clear: function() { stop = 1 }
+    }
+  }
+
   //Moment management
 
   //moment builders
