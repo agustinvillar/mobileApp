@@ -1,0 +1,7 @@
+export const ERROR_TRANSACTION_CANT_READ_FAMILY = "No se pudo abrir mesa. Hay un problema con la mesa";
+export const ERROR_TRANSACTION_TABLE_BUSY = "Mesa abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.";
+
+export const ERROR_INVALID_CLODE = "Código Inválido. Vuelve a intentarlo o espera unos segundos.";
+export const ERROR_STORE_ABOUT_TO_CLOSE = "El restaurante está cerrado o por cerrar.";
+export const ERROR_NOT_IN_STORE = 'Para abrir una mesa debe encontrarse dentro del restaurante.';
+

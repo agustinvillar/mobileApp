@@ -17,6 +17,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
 import { NOT_SHOW_STORE_BEYOND } from '../../providers/constants';
+import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CLODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_NOT_IN_STORE } from '../../providers/errors';
 
 
 @Component({
@@ -47,7 +48,7 @@ export class ModalJoinTablePage {
         if (table.isBusy && this.tableOpeningFamily == null) {
           this.hideLoader();
           this.swalProvider.showInfo(
-            'Mesa abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.',
+            ERROR_TRANSACTION_TABLE_BUSY,
             'warning'
           );
         } else {
@@ -57,7 +58,7 @@ export class ModalJoinTablePage {
         }
       } else {
         this.hideLoader();
-        this.swalProvider.showInfo('Código Inválido. Vuelve a intentarlo o espera unos segundos.', 'error');
+        this.swalProvider.showInfo(ERROR_INVALID_CLODE, 'error');
       }
       this.clickedScanCode = false;
       this.clickedInputCode = false;
@@ -94,7 +95,8 @@ export class ModalJoinTablePage {
   }
 
   openTable(table, time) {
-    this.storeProvider.get(table.storeId).take(1).subscribe(store => {
+    this.storeProvider.getStoreById(table.storeId).then(res => {
+      let store:any = res;
       if (this.getIfOpen(store, time)) {
         this.geolocation.getCurrentPosition().then((resp) => {
           this.user.lat = resp.coords.latitude;
@@ -117,18 +119,18 @@ export class ModalJoinTablePage {
               this.hideLoader();
               this.dismiss();
               this.events.unsubscribe('foundTableToOpenQR');
-            }, () => {
+            }, (err) => {
               this.hideLoader();
-              this.swalProvider.showInfo('No se ha podido abrir la mesa', 'error');
+              this.swalProvider.showInfo(err, 'error');
             })
           } else {
             this.hideLoader();
-            this.swalProvider.showInfo('Para abrir una mesa debe encontrarse dentro del restaurante.', 'error');
+            this.swalProvider.showInfo(ERROR_NOT_IN_STORE, 'error');
           }
         });
       } else {
         this.hideLoader();
-        this.swalProvider.showInfo('El restaurante está cerrado o por cerrar.', 'error');
+        this.swalProvider.showInfo(ERROR_STORE_ABOUT_TO_CLOSE, 'error');
       }
     });
   }
