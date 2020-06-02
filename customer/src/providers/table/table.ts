@@ -77,7 +77,7 @@ export class TableProvider {
     let totalToPay = 0;
     for (let i = 0; i < tableOpening.orders.length; i++) {
       if (tableOpening.orders[i].items.length > 0 && this.orderTaken(tableOpening.orders[i])) {
-        totalToPay = totalToPay + tableOpening.orders[i].items[0].subTotal;
+        totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
     if (tableOpening.culteryPrice) {

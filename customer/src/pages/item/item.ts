@@ -58,7 +58,10 @@ export class ItemPage {
       this.nav.popToRoot();
     }
   }
-
+  ionViewWillEnter(){
+    debugger;
+    this.initSelectedOptions();
+  }
   ionViewWillLeave() {
     if (this.subscription)  this.subscription.unsubscribe();
     if( this.itemSubscription) this.itemSubscription.unsubscribe();
@@ -74,7 +77,7 @@ export class ItemPage {
     if (this.item.options) {
       for (let i = 0; i < this.item.options.length; i++) {
         this.selectedOptions[i] = [];
-        if (this.item.options[i].selectMultiple) {
+        if (this.item.options[i].selectMultiple || this.item.options[i].optionalSelect) {
           this.item.options[i].options.forEach(opt => {
             opt.checked = false;
           })

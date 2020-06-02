@@ -68,25 +68,24 @@ export class CartProvider {
           subtotal += Number(opt.price);
         });
       }
-      if (this.cart.store) {
-        this.cart.items.push(
-          {
-            id: item.id,
-            name: item.name,
-            guestComment: guestComment,
-            price: item.price,
-            quantity: quantity,
-            thumbnail: item.thumbnail,
-            options: options,
-            subTotal: subtotal,
-            total:subtotal,
-          });
-      } else {
+      if (!this.cart.store) {
         this.cart.store = {
           id: store.id,
           name: store.name,
         };
       }
+      this.cart.items.push(
+        {
+          id: item.id,
+          name: item.name,
+          guestComment: guestComment,
+          price: item.price,
+          quantity: quantity,
+          thumbnail: item.thumbnail,
+          options: options,
+          subTotal: subtotal,
+          total:subtotal,
+        });
     }
     this.calculateCart();
     this.save();
@@ -111,7 +110,7 @@ export class CartProvider {
   // remove item from cart
   removeItem(item: CartItem) {
     this.cart.items = this.cart.items.filter(i => {
-     return item.id != i.id;
+     return !this.isSame(item, i);
     });
     this.calculateCart();
     this.save();

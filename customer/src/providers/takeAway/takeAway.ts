@@ -90,7 +90,7 @@ export class TakeAwayOpeningProvider {
   calculateTotalToPay(TakeAway: TakeAwayOpening, promotionalCode, ) {
     let totalToPay = 0;
     for (let i = 0; i < TakeAway.orders.length; i++) {
-      totalToPay = totalToPay + TakeAway.orders[i].items[0].subTotal;
+      totalToPay = totalToPay + TakeAway.orders[i].items[0].total;
     }
     if (TakeAway.extras) {
       for (let extra of TakeAway.extras) {

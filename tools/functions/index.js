@@ -16,12 +16,10 @@
 'use strict';
 
 const functions = require('firebase-functions');
-const mkdirp = require('mkdirp-promise');
-// const firestore = require('@google-cloud/firestore');
-// const client = new firestore.v1.FirestoreAdminClient();
-// const bucket = 'gs://menoo_backup';
+
+const bucket = 'gs://menoo_backup';
 // Include a Service Account Key to use a Signed URL
-const gcs = require('@google-cloud/storage')({keyFilename: 'service-account-credentials.json'});
+
 const admin = require('firebase-admin');
 
 admin.initializeApp(functions.config().firebase);
@@ -230,7 +228,7 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   tableOpeningRef = admin.firestore().collection('tableOpenings').doc(original.tableOpeningId);
 
   original.items.map(item => {
-    total += item.subTotal;
+    total += item.total;
 
     // update item report
     itemDocRef = admin.firestore().collection('items').doc(item.id);
@@ -243,9 +241,12 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   });
 
   // send notifications to store
-  return admin.firestore().collection('notifications').doc(original.store.id).collection('orders').add({
+  admin.firestore().collection('notifications').doc(original.store.id).collection('orders').add({
     orderId: event.params.orderId
   });
+  // write total to firebase
+  // should convert total to float
+  return event.data.ref.set({total: total.toFixed(2) / 1}, {merge: true});
 });
 
 
