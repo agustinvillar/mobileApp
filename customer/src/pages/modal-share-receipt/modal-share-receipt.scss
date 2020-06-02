@@ -1,0 +1,26 @@
+page-modal-share-receipt {
+  .list-ios {
+    margin: 0;
+    .email-label {
+      padding: 0 1.6rem;
+      margin-bottom: 0;
+      font-size: 1.4rem;
+      color: color($colors, primary);
+      text-align: center;
+    }
+
+    ion-row {
+      padding: 0 1.6rem;
+      input {
+        width: 100%;
+      }
+      .send-button {
+        flex-grow: unset;
+        align-self: center;
+        button {
+          height: 1rem;
+        }
+      }
+    }
+  }
+}

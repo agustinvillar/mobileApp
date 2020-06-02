@@ -39,13 +39,13 @@ export class TakeAwayOpeningProvider {
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
     return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
       .then(docRef => {
-          let now = moment(time, 'YYYY-MM-DD HH:mm');
-          let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-          takeAwayOpening.createdAt = createdAt;
-          takeAwayOpening.id = docRef.id;
-          data = JSON.parse(JSON.stringify(takeAwayOpening));
-          this.afs.doc('takeAwayOpenings/' + docRef.id).update(data);
-        });
+        let now = moment(time, 'YYYY-MM-DD HH:mm');
+        let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+        takeAwayOpening.createdAt = createdAt;
+        data = JSON.parse(JSON.stringify(takeAwayOpening));
+        this.afs.collection('takeAwayOpenings').doc(docRef.id).update(data);
+        return docRef;
+      });
     // return takeAwayOpening;
   }
 
@@ -66,6 +66,7 @@ export class TakeAwayOpeningProvider {
         takeAwayOpening.orders.push({
           userId: this.userId,
           address: 'Null',
+          guestComment: guestComment,
           items: stores[i].items,
           orderType: Enums.orderType.TakeAway,
           store: {
@@ -84,6 +85,38 @@ export class TakeAwayOpeningProvider {
     takeAwayOpening.totalToPay = totalToPay;
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
     return this.afs.doc('takeAwayOpenings/' + takeAwayOpening.id).update(data);
+  }
+
+  generateId(){
+    return this.afs.createId();
+  }
+
+  calculateTotalToPay(TakeAway:TakeAwayOpening,promotionalCode,){
+    let totalToPay = 0;
+    for (let i = 0; i < TakeAway.orders.length; i++) {
+      totalToPay = totalToPay + TakeAway.orders[i].items[0].subTotal;
+    }
+    if (TakeAway.extras) {
+      for (let extra of TakeAway.extras) {
+       totalToPay += Number(extra.price);
+      }
+    }
+    if (promotionalCode) {
+      let discountAmmount;
+      if (promotionalCode.discountNumber != 0) {
+        discountAmmount = promotionalCode.discountNumber;
+        totalToPay = totalToPay - promotionalCode.discountNumber;
+      }
+      if (promotionalCode.discountPercent != 0) {
+       discountAmmount = ((totalToPay * promotionalCode.discountPercent) / 100);
+        totalToPay = totalToPay - discountAmmount;
+      }
+      if (totalToPay < 0) {
+        totalToPay = 0;
+      }
+    }
+    TakeAway.totalToPay = totalToPay;
+    return totalToPay;
   }
 
 }

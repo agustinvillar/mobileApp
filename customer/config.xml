@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.ionicframework.morfiCustomer0ce86dae" ios-CFBundleVersion="0.0.8" version="0.0.3" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget id="com.ionicframework.morfiCustomer0ce86dae" ios-CFBundleVersion="0.0.2" version="0.0.6" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>Menoo</name>
     <description>An awesome Ionic/Cordova app.</description>
     <author email="hi@ionicframework" href="http://ionicframework.com/">Morfi</author>
@@ -102,21 +102,22 @@
         <splash height="2688" src="resources/ios/splash/Default-2688h~iphone.png" width="1242" />
         <splash height="1792" src="resources/ios/splash/Default-1792h~iphone.png" width="828" />
         <splash height="2436" src="resources/ios/splash/Default-2436h.png" width="1125" />
-        <config-file overwrite="true" parent="NSLocationWhenInUseUsageDescription" platform="ios" target="*-Info.plist">
+        <edit-config file="*-Info.plist" mode="merge" target="NSLocationWhenInUseUsageDescription">
             <string>Necesitamos tu ubicación para mostrarte restaurantes cercanos a ti</string>
-        </config-file>
-        <config-file overwrite="true" parent="NSLocationAlwaysAndWhenInUseUsageDescription" platform="ios" target="*-Info.plist">
+        </edit-config>
+        <edit-config file="*-Info.plist" mode="merge" target="NSLocationAlwaysAndWhenInUseUsageDescription">
             <string>Necesitamos tu ubicación para mostrarte restaurantes cercanos a ti</string>
-        </config-file>
-        <config-file overwrite="true" parent="NSLocationAlwaysUsageDescription" platform="ios" target="*-Info.plist">
+        </edit-config>
+        <edit-config file="*-Info.plist" mode="merge" target="NSLocationAlwaysUsageDescription">
             <string>Necesitamos tu ubicación para mostrarte restaurantes cercanos a ti</string>
-        </config-file>
+        </edit-config>
         <config-file parent="NSCameraUsageDescription" platform="ios" target="*-Info.plist">
             <string>Para que puedas unirte a una mesa al leer el código QR</string>
         </config-file>
         <config-file parent="UIUserInterfaceStyle" platform="ios" target="*-Info.plist">
             <string>Light</string>
         </config-file>
+        <preference name="target-device" value="handset" />
     </platform>
     <platform name="browser">
         <preference name="SplashScreen" value="screen" />

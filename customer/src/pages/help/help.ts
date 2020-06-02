@@ -9,7 +9,7 @@ import { HelpBooking } from '../helpBooking/helpBooking';
 import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
 import * as faqQuestions from '../../providers/faqQuestions';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { KOMMUNICATE_APP_ID } from '../../providers/constants';
+import { DEPLOY_VERSION} from '../../providers/constants';
 
 @Component({
   selector: 'page-help',
@@ -23,6 +23,7 @@ export class HelpPage {
   isTakeAway:any;
   showDescription: number = 0;
   faq: Array<any> = faqQuestions.data;
+  deployVersion: string;
   
   constructor(
     public nav: NavController, public loadingProvider: LoadingProvider, public menuCtrl: MenuController,
@@ -32,8 +33,7 @@ export class HelpPage {
       this.nav.pop();
     })
     menuCtrl.enable(false);
-    if (this.navParams.get('liveChat')) { this.goToLiveService(); }
-
+    this.deployVersion = DEPLOY_VERSION;
     this.initFAQ();
   }
 
@@ -68,18 +68,5 @@ export class HelpPage {
   goToHelpEatOnArrival(){
     this.nav.push(HelpEatOnArrival);
   }
-  
-  goToLiveService(){
-    this.loadingProvider.present('Cargando Servicio de Soporte');
-    let conversationObject = {
-      appId: KOMMUNICATE_APP_ID,
-      isUnique: true,
-      withPreChat: true,
-    };
-    kommunicate.conversationBuilder(conversationObject, () =>{
-    }, ()=>{
-    });
-    this.loadingProvider.dismiss();
-  }
 }
-declare var kommunicate: any;
+

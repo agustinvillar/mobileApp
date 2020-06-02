@@ -16,6 +16,8 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
+import { NOT_SHOW_STORE_BEYOND } from '../../providers/constants';
+import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CLODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_NOT_IN_STORE } from '../../providers/errors';
 
 
 @Component({
@@ -28,30 +30,25 @@ export class ModalJoinTablePage {
   user: User;
   tableOpeningFamily: TableOpeningFamily;
   barcodeData: any;
-  readonly MAX_DISTANCE_FROM_STORE: number = 4;
 
   constructor(
-    public viewCtrl: ViewController, public modalCtrl: ModalController, public navCtrl: NavController, 
-    public loadingProvider: LoadingProvider, public tableProvider: TableProvider, public platform: Platform, 
-    public alertCtrl: AlertController, public events: Events, private swalProvider: SwalProvider, 
+    public viewCtrl: ViewController, public modalCtrl: ModalController, public navCtrl: NavController,
+    public loadingProvider: LoadingProvider, public tableProvider: TableProvider, public platform: Platform,
+    public alertCtrl: AlertController, public events: Events, private swalProvider: SwalProvider,
     public userProvider: UserProvider, private generalProvider: GeneralProvider, private geolocation: Geolocation,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, public menuCtrl: MenuController
-  ) { 
+  ) {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
     });
 
-    this.events.subscribe('foundTableToOpenQR', (table) => {    
+    this.events.subscribe('foundTableToOpenQR', (table) => {
       if (table && table != null) {
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
-        if (this.tableOpeningFamily) {
-          this.tableOpeningFamily.id = this.tableProvider.getCurrentFamilyOpenedId();
-          this.tableProvider.updateCurrentFamily(this.tableOpeningFamily.id);
-        }
         if (table.isBusy && this.tableOpeningFamily == null) {
           this.hideLoader();
           this.swalProvider.showInfo(
-            'Mesa abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.',
+            ERROR_TRANSACTION_TABLE_BUSY,
             'warning'
           );
         } else {
@@ -61,12 +58,12 @@ export class ModalJoinTablePage {
         }
       } else {
         this.hideLoader();
-        this.swalProvider.showInfo('Código Inválido. Vuelve a intentarlo o espera unos segundos.', 'error');
+        this.swalProvider.showInfo(ERROR_INVALID_CLODE, 'error');
       }
       this.clickedScanCode = false;
       this.clickedInputCode = false;
-      this.events.unsubscribe('foundTableToOpenQR');
-    });    
+
+    });
   }
 
   ionViewDidEnter() {
@@ -76,7 +73,7 @@ export class ModalJoinTablePage {
   showOpenLoader() {
     this.loadingProvider.present('Procesando código...');
   }
-  
+
   scanQR() {
     if (!this.clickedScanCode) {
       this.clickedScanCode = true;
@@ -98,56 +95,49 @@ export class ModalJoinTablePage {
   }
 
   openTable(table, time) {
-    this.storeProvider.get(table.storeId).take(1).subscribe(store => {
+    this.storeProvider.getStoreById(table.storeId).then(res => {
+      let store:any = res;
       if (this.getIfOpen(store, time)) {
         this.geolocation.getCurrentPosition().then((resp) => {
           this.user.lat = resp.coords.latitude;
           this.user.long = resp.coords.longitude;
           store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
-          if (store.distanceFromUser <= this.MAX_DISTANCE_FROM_STORE) {
-              let now = moment(time, 'YYYY-MM-DD HH:mm');
-              let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-              let tableOpening = new TableOpening();
-              tableOpening.userId = this.tableProvider.getUserId();
-              tableOpening.storeId = store.id;
-              tableOpening.bookingId = '';
-              tableOpening.tableNumber = table.numberId;
-              tableOpening.tableCapacity = table.capacity;
-              if (this.tableOpeningFamily != null) {
-                tableOpening.tableNumber = this.tableOpeningFamily.tableNumberId;
-                tableOpening.tableCapacity = this.tableOpeningFamily.tableCapacity;
-              }
-              tableOpening.userName = this.user.name;
-              tableOpening.closed = false;
-              tableOpening.openedAt = createdAt;
-              tableOpening.orders = [];
-              tableOpening.totalToPay = 0;
-              this.generalProvider.getServerTime().then(time => {
-                this.generalProvider.getServerIncremental().then(incremental => {
-                  this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental,table,this.tableOpeningFamily).then(suc => {
-                    this.hideLoader();
-                    this.dismiss();
-                  }, () => {
-                    this.hideLoader();
-                    this.swalProvider.showInfo('No se ha podido abrir la mesa', 'error');
-                  })
-                });
-              });
+          if (store.distanceFromUser <= NOT_SHOW_STORE_BEYOND) {
+            let now = moment(time, 'YYYY-MM-DD HH:mm');
+            let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+            let tableOpening = new TableOpening();
+            tableOpening.id = Date.now().toString();
+            tableOpening.userId = this.tableProvider.getUserId();
+            tableOpening.storeId = store.id;
+            tableOpening.tableNumber = table.numberId;
+            tableOpening.userName = this.user.name;
+            tableOpening.closed = false;
+            tableOpening.openedAt = createdAt;
+            tableOpening.orders = [];
+            tableOpening.totalToPay = 0;
+            this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily).then(suc => {
+              this.hideLoader();
+              this.dismiss();
+              this.events.unsubscribe('foundTableToOpenQR');
+            }, (err) => {
+              this.hideLoader();
+              this.swalProvider.showInfo(err, 'error');
+            })
           } else {
             this.hideLoader();
-            this.swalProvider.showInfo('Para abrir una mesa debe encontrarse dentro del restaurante.', 'error');
+            this.swalProvider.showInfo(ERROR_NOT_IN_STORE, 'error');
           }
         });
       } else {
         this.hideLoader();
-        this.swalProvider.showInfo('El restaurante está cerrado o por cerrar.', 'error');
+        this.swalProvider.showInfo(ERROR_STORE_ABOUT_TO_CLOSE, 'error');
       }
     });
   }
 
 
   getIfOpen(store, time) {
-    return this.commonCodeProvider.storeIsOpen(store, time).status!=false;;
+    return this.commonCodeProvider.storeIsOpen(store, time).status != false;;
   }
 
   distance(lat1, lon1, lat2, lon2) {
@@ -161,7 +151,7 @@ export class ModalJoinTablePage {
   }
 
   enterCode() {
-    this.navCtrl.push(EnterCodePage);    
+    this.navCtrl.push(EnterCodePage);
   }
 
   goToFAQ() {
@@ -171,9 +161,10 @@ export class ModalJoinTablePage {
   hideLoader() {
     this.loadingProvider.dismiss();
   }
-  
+
   dismiss() {
     this.viewCtrl.dismiss();
+    this.events.unsubscribe('foundTableToOpenQR');
   }
-  
+
 }

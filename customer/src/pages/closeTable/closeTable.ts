@@ -7,6 +7,8 @@ import { LandingPage } from '../landing/landing';
 import { SwalProvider } from '../../providers/swal/swal';
 import { UserProvider } from '../../providers/user/user';
 import { TableProvider } from '../../providers/table/table';
+import { PaymentProvider } from '../../providers/payment/payment';
+import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
 
 
 @Component({
@@ -27,7 +29,8 @@ export class CloseTablePage {
 
   constructor(
     public nav: NavController, public navParams: NavParams, public menuCtrl: MenuController, 
-    private swalProvider: SwalProvider, public userProvider:UserProvider, public tableProvider:TableProvider
+    private swalProvider: SwalProvider, public userProvider:UserProvider, public tableProvider:TableProvider,
+    private paymentProvider: PaymentProvider
   ) {
     this.tableOpening = this.navParams.get('tableOpening');
     this.store = this.navParams.get('store');
@@ -41,8 +44,9 @@ export class CloseTablePage {
   }
 
   feedback(store){
+    this.nav.push(ReviewStorePage, {store: store, tableOpening:JSON.parse(JSON.stringify(this.tableProvider.getCurrentTableOpening()))});
     this.setClosedTableQuestion();
-    this.nav.push(ReviewStorePage, {store: store});
+   
   }
 
   backToStart(){
@@ -52,6 +56,15 @@ export class CloseTablePage {
   }
 
   setClosedTableQuestion(){
+    this.tableProvider.stopSubscriptionToTableFamily();
     this.userProvider.removeCurrentFamilyFromUser();
+    this.tableProvider.setFirsTimeHeard(true);
+  }
+
+  seeReceipt() {
+    let payment = this.paymentProvider.getPaymentByTableOpeningId(this.tableOpening.id);
+    if (payment) {
+      this.nav.push(ModalReceiptDetailsPage, { payment: payment });
+    }
   }
 }

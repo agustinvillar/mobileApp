@@ -61,25 +61,20 @@ export class BookingOpeningPage {
     }
     this.generalProvider.getServerTime().then(time => {
       this.store = this.storeProvider.getStoreInUse();
-      this.bookingsProvider.deleteBooking(this.booking.id);
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
       let tableOpening = new TableOpening();
+      tableOpening.id = Date.now().toString();
       tableOpening.userId = this.userId;
       tableOpening.storeId = store.id;
-      tableOpening.bookingId = this.booking.id;
-      tableOpening.bookingObservations = this.booking.bookingObservations;
       tableOpening.tableNumber = this.tableNumber;
-      tableOpening.guestQuantity = this.customerNumber;
-      tableOpening.bookingObservations = this.customberObservations;
       tableOpening.closed = false;
       tableOpening.openedAt = createdAt;
       tableOpening.orders = [];
-      this.tableProvider.setTableinUse(this.store, this.tableNumber);
-      //  this.nav.setRoot(TableOpeningLandingPage, {store: store, table: this.tableNumber});
-      this.tableProvider.registerTableOpening(this.store, tableOpening);
-      //  .subscribe(tableOpening => this.nav.setRoot(TableOpeningLandingPage, {store: store, tableOpening: tableOpening}));
-      this.nav.push(TableOpeningLandingPage, {store: this.store, tableOpening: tableOpening});
+      this.tableProvider.registerTableOpeningAndFamily(tableOpening, null, this.booking.id,this.booking.bookingObservations).then(()=>{}, () => {
+   
+        // this.swalProvider.showInfo('no se ha podido abrir la mesa', 'error');
+      })
     });
   }
 

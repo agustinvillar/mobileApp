@@ -42,3 +42,10 @@ export enum tipType {
     PERCENT = 'PERCENT', 
     VALUE = 'VALUE' 
 }
+
+export enum PaymentOrderType {
+    TAKE_AWAY = 0,
+    TABLE_OPENING = 1,
+    DEUDA = 2,
+    BOOKING = 3
+}
