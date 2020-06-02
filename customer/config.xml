@@ -111,9 +111,9 @@
         <edit-config file="*-Info.plist" mode="merge" target="NSLocationAlwaysUsageDescription">
             <string>Necesitamos tu ubicación para mostrarte restaurantes cercanos a ti</string>
         </edit-config>
-        <config-file parent="NSCameraUsageDescription" platform="ios" target="*-Info.plist">
+        <edit-config file="*-Info.plist" mode="merge" target="NSCameraUsageDescription">
             <string>Para que puedas unirte a una mesa al leer el código QR</string>
-        </config-file>
+        </edit-config>
         <config-file parent="UIUserInterfaceStyle" platform="ios" target="*-Info.plist">
             <string>Light</string>
         </config-file>
