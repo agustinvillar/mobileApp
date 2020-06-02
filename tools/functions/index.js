@@ -431,7 +431,7 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
     let val = 2018000001;
     if (doc.exists) {
       val = doc.data().bookingNumber + 1;
-      bookingSettingDocRef.update({bookingNumber: val});
+      bookingSettingDocRef.update({bookingNumber: val, printed: true});
     } else {
       bookingSettingDocRef.set({bookingNumber: val});
     }
@@ -465,7 +465,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const logoLink = "https://www.menoo.com.uy/"
   const color ="#ff5809";
   var header = `¡${displayName}, gracias por utilizar Menoo!`;
-  var detail = `Aquí está el recibo generado por la órden en: ${restaurant} el ${time}`;
+  var detail = `Aquí está el comprobante generado por la órden en: ${restaurant} el ${time}`;
   var tableCol1 =  ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
   var tableCol12 =  ` <tr> <td left="5px" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 24px;">`;
   var tableCol2 = `</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
