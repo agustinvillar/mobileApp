@@ -110,7 +110,7 @@ export class OrdersPage {
               let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
               let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
               if(order.orderType == this.orderTypes.TakeAway){
-                if(orderTime.diff(timeNow, 'minutes') < 45){
+                if(orderTime.diff(timeNow, 'minutes') < 30){
                   order.cantCancel = true;
                 }
               }
@@ -183,7 +183,7 @@ export class OrdersPage {
     this.filteredOrders.forEach(order => {
           let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
           if(order.orderType == this.orderTypes.TakeAway){
-            if(orderTime.diff(this.timeNow, 'minutes') < 45){
+            if(orderTime.diff(this.timeNow, 'minutes') < 30){
               order.cantCancel = true;
             }
           }
