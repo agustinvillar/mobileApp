@@ -9,9 +9,7 @@ import { UserProvider, ViewTypes } from "../../providers/user/user";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { MapPage } from '../map/map';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
-import { Geolocation } from '@ionic-native/geolocation';
 import Swal from 'sweetalert2'
-import { HomePage } from '../home/home';
 import * as moment from 'moment';
 import { Store } from '../../models/store';
 import { Item } from '../../models/item';
@@ -64,7 +62,8 @@ export class AboutPage {
   itemsSubs: Array<Subscription> = [];
   menu: Array<{name: string, fileName: string, items: Array<Item>}> = [];
   categoryRoute = CATEGORY_ROUTE;
-  
+  distanceFromUser: number;
+
   readonly filters = {
     info: 'info',
     menu: 'menu'
@@ -76,14 +75,19 @@ export class AboutPage {
 
   constructor(
     public platform: Platform, public nav: NavController, public navParams: NavParams, private swalProvider: SwalProvider,
-    private geolocation: Geolocation, public itemProvider: ItemProvider, public generalProvider: GeneralProvider,
+    public itemProvider: ItemProvider, public generalProvider: GeneralProvider, public categoryProvider: CategoryProvider,
     public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, 
     public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController, 
-    public loadingProvider: LoadingProvider, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider, public categoryProvider: CategoryProvider
+    public loadingProvider: LoadingProvider, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider
   ) {
+    this.loadingProvider.present('Cargando menú...');
     this.alertPresented = false;
     this.store = this.navParams.get('store');
-    this.today = moment(moment.now()).format("DD [de] MMM");
+    this.user = this.navParams.get('user');
+    if (this.user == null || this.user == undefined) {
+      this.user = userProvider.getCurrentUser();
+    }
+    this.today = moment(moment.now()).format("DD [de] MMM");    
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
@@ -97,11 +101,7 @@ export class AboutPage {
         this.nav.pop();
       }
     });
-    this.applyNavigation();
-    this.user = this.navParams.get('user');
-    if (this.user == null || this.user == undefined) {
-      this.user = userProvider.getCurrentUser();
-    }
+    this.applyNavigation();    
     this.cart = this.cartProvider.get();
     platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
@@ -215,8 +215,7 @@ export class AboutPage {
   }
 
   initItemsSubs() {
-    this.menu = [];
-    this.loadingProvider.present('Cargando menú...');
+    this.menu = [];    
     this.store.categoryStore.forEach(category => {
       let catego;
       this.categoryProvider.get(category.categoryId).then(cat => {
@@ -244,11 +243,13 @@ export class AboutPage {
     this.store.hasAvailability = this.checkStoreHasAvailability();
     this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
     this.checkTakeAwayAvailability();
-    this.geolocation.getCurrentPosition().then((resp) => {
-      let lat = resp.coords.latitude;
-      let long = resp.coords.longitude;
-      let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
-      this.store.distanceFromUser = Number(this.financial(distanceCalulated));
+    this.userProvider.updateUserPosition(this.user).then(() => {
+      let distanceCalulated = this.distance(this.user.lat, this.user.long, this.store.lat, this.store.long);
+      let newDistance = Number(this.financial(distanceCalulated));
+      //update distance if it changed more than 50m
+      if ( !this.distanceFromUser || (Math.abs(newDistance - this.distanceFromUser) > 0.05) ) {
+        this.distanceFromUser = newDistance;
+      }
     });
   }
 
@@ -391,19 +392,6 @@ export class AboutPage {
 
   hideLoader() {
     this.loadingProvider.dismiss();
-  }
-
-  doRefresh(refresher) {
-    this.geolocation.getCurrentPosition().then((resp) => {
-      let lat = resp.coords.latitude;
-      let long = resp.coords.longitude;
-      let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
-      this.store.distanceFromUser = Number(this.financial(distanceCalulated));
-
-    });
-    setTimeout(() => {
-      refresher.complete();
-    }, 500);
   }
 
   distance(lat1, lon1, lat2, lon2) {

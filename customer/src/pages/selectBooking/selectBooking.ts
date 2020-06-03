@@ -74,6 +74,7 @@ export class SelectBookingPage {
     });
     this.loadingProvider.present('Cargando reservas...');
     this.user = userProvider.getCurrentUser();
+    this.userProvider.updateUserPosition(this.user);
     this.subscription = this.bookingsProvider.bookingsSubject.subscribe(res => {
       this.bookings = res;
       this.getBookings();
