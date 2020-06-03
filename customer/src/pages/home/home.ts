@@ -564,7 +564,7 @@ export class HomePage {
   setStoreDistance(store) {
     //calculate distance from user
     let distanceCalulated = this.distance(this.user.lat, this.user.long, store.lat, store.long);
-    store.distanceFromUser = this.financial(distanceCalulated);
+    store.distanceFromUser = Number(this.financial(distanceCalulated));
   }
 
 
