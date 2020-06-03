@@ -24,7 +24,7 @@ import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE } from "../../providers/constants";
+import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DISTANCE_ERROR } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
 declare var google: any;
 
@@ -247,7 +247,7 @@ export class AboutPage {
       let distanceCalulated = this.distance(this.user.lat, this.user.long, this.store.lat, this.store.long);
       let newDistance = Number(this.financial(distanceCalulated));
       //update distance if it changed more than 50m
-      if ( !this.distanceFromUser || (Math.abs(newDistance - this.distanceFromUser) > 0.05) ) {
+      if ( !this.distanceFromUser || (Math.abs(newDistance - this.distanceFromUser) > DISTANCE_ERROR) ) {
         this.distanceFromUser = newDistance;
       }
     });
