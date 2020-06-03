@@ -62,7 +62,6 @@ export class AboutPage {
   itemsSubs: Array<Subscription> = [];
   menu: Array<{name: string, fileName: string, items: Array<Item>}> = [];
   categoryRoute = CATEGORY_ROUTE;
-  distanceFromUser: number;
 
   readonly filters = {
     info: 'info',
@@ -243,14 +242,6 @@ export class AboutPage {
     this.store.hasAvailability = this.checkStoreHasAvailability();
     this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
     this.checkTakeAwayAvailability();
-    this.userProvider.updateUserPosition(this.user).then(() => {
-      let distanceCalulated = this.distance(this.user.lat, this.user.long, this.store.lat, this.store.long);
-      let newDistance = Number(this.financial(distanceCalulated));
-      //update distance if it changed more than 50m
-      if ( !this.distanceFromUser || (Math.abs(newDistance - this.distanceFromUser) > DISTANCE_ERROR) ) {
-        this.distanceFromUser = newDistance;
-      }
-    });
   }
 
   checkIfItsEditing(store) {

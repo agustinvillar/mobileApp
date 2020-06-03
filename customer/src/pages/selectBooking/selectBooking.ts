@@ -76,7 +76,6 @@ export class SelectBookingPage {
     });
     this.loadingProvider.present('Cargando reservas...');
     this.user = userProvider.getCurrentUser();
-    this.userProvider.updateUserPosition(this.user);
     this.subscription = this.bookingsProvider.bookingsSubject.subscribe(res => {
       this.bookings = res;
       this.getBookings();
@@ -135,8 +134,8 @@ export class SelectBookingPage {
     this.filterBookings();
 
     for (let booking of this.bookings) {
-      let distanceCalulated = this.distance(this.user.lat, this.user.long, booking.store.lat, booking.store.long);
-      booking.store.distanceFromUser = Number(this.financial(distanceCalulated));
+      let distanceCalulated = this.commonCodeProvider.distance(this.user.lat, this.user.long, booking.store.lat, booking.store.long);
+      booking.store.distanceFromUser = Number(this.commonCodeProvider.financial(distanceCalulated));
       let now = this.generalProvider.getCalculatedTime();
       let bookDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
       let bookDateSubstracted = moment(booking.bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
@@ -305,19 +304,6 @@ export class SelectBookingPage {
   //       return currentTime.isAfter(bookingHourAdded);
   //   }
   // }
-
-  distance(lat1, lon1, lat2, lon2) {
-    let p = 0.017453292519943295;    // Math.PI / 180
-    let c = Math.cos;
-    let a = 0.5 - c((lat2 - lat1) * p) / 2 +
-      c(lat1 * p) * c(lat2 * p) *
-      (1 - c((lon2 - lon1) * p)) / 2;
-
-    return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
-  }
-  financial(x) {
-    return Number.parseFloat(x).toFixed(2);
-  }
 
   formatDate(date: string) {
     return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');

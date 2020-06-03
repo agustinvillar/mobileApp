@@ -1,4 +1,3 @@
-import { UserProvider } from './../user/user';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { Store } from "../../models/store";
@@ -44,6 +43,12 @@ export class StoreProvider {
     });
   }
 
+  calculateDistance(user){
+    this.stores.forEach(store=>{
+      this.setStoreDistance(store,user);
+    });
+  }
+
   getStoreById(id) {
     let store;
     const db = firebase.firestore();
@@ -75,6 +80,15 @@ export class StoreProvider {
 
   filterStores(stores) {
     this.stores = stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction && s.daysSchedule && s.daysSchedule.length >= 7);
+  }
+
+  findTableInStoreById(id: Number, store) {
+    for (let table of store.tables) {
+      if (table.numberId == id) {
+        return table;
+      }
+    }
+    return null;
   }
 
   getStoresFromMemory() {
@@ -145,6 +159,16 @@ export class StoreProvider {
     });
   }
 
+  setStoreDistance(store, user) {
+    //calculate distance from user
+    let distanceCalulated = this.commonCodeProvider.distance(user.lat, user.long, store.lat, store.long);
+    store.distanceFromUser = Number(this.commonCodeProvider.financial(distanceCalulated));
+  }
+
+  update(store: Store) {
+    return this.afs.doc('stores/' + store.id).update(store);
+  }
+
   updateTableNotification(store: Store, tableNum: number) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
@@ -167,20 +191,6 @@ export class StoreProvider {
         throw err;
       });
   }
-
-  findTableInStoreById(id: Number, store) {
-    for (let table of store.tables) {
-      if (table.numberId == id) {
-        return table;
-      }
-    }
-    return null;
-  }
-
-  update(store: Store) {
-    return this.afs.doc('stores/' + store.id).update(store);
-  }
-
 
   updateRating(store: Store) {
     return this.afs.doc('stores/' + store.id).update({
@@ -232,7 +242,7 @@ export class StoreProvider {
           }
           if (intervalTom) {
             intervalTom = this.commonCodeProvider.cloneArray(intervalTom.day);
-            intervalToCheck = this.commonCodeProvider.concatIntervalArray(intervalToCheck,intervalTom,amountOfIntervals,dateOnly);
+            intervalToCheck = this.commonCodeProvider.concatIntervalArray(intervalToCheck, intervalTom, amountOfIntervals, dateOnly);
           }
           if (this.checkIfItFits(intervalToCheck, dateOnly, date, dateEnd, store, guestQuantity, dayOFweek, amountOfIntervals)) {
             if (this.commonCodeProvider.checkIfIneedToAddOneDay(hourStart, hourEnd)) {

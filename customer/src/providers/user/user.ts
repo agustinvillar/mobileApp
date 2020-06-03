@@ -27,6 +27,8 @@ import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../swal/swal';
 import { firebaseConfig } from '../../app/app.module';
 import { Geolocation } from '@ionic-native/geolocation';
+import { CommonCodeProvider } from '../commonCode/commonCode';
+import { StoreProvider } from '../store/store';
 
 
 export enum ViewTypes {
@@ -52,11 +54,14 @@ export class UserProvider {
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
-    public swalProvider: SwalProvider, public loadingProvider:LoadingProvider, private geolocation: Geolocation) {
+    public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
+    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
+    this.updateUserPosition();
     this.logoutDotNet();
+    this.calculateDistanceEveryFiveMinutes();
   }
 
   setNavigation(ViewTypes) {
@@ -70,6 +75,15 @@ export class UserProvider {
       this.logout();
     });
   }
+
+  calculateDistanceEveryFiveMinutes() {
+    this.commonCodeProvider.setInterval(() => {
+      this.updateUserPosition().then(res => {
+        this.storeProvider.calculateDistance(this.currentUser);
+      });
+    }, 1000 * 60);
+  }
+
 
   getNavigation() {
     return this.navigation;
@@ -131,7 +145,7 @@ export class UserProvider {
   }
 
   hideLoader() {
-   this.loadingProvider.dismiss();
+    this.loadingProvider.dismiss();
   }
   // register user
   registerDotNet(name, email, password) {
@@ -407,15 +421,15 @@ export class UserProvider {
   }
 
   removeCurrentFamilyFromUser() {
-    return this.afs.doc<User>('customers/' +this.authUser.uid).update({
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       currentFamilyOpened: "",
     });
   }
 
-  updateUserPosition(user) {
+  updateUserPosition() {
     return this.geolocation.getCurrentPosition().then((resp) => {
-      user.lat = resp.coords.latitude;
-      user.long = resp.coords.longitude;      
+      this.currentUser.lat = resp.coords.latitude;
+      this.currentUser.long = resp.coords.longitude;
     });
   }
 }
