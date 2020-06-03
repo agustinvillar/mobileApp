@@ -161,7 +161,7 @@ export class HomePage {
 
   filters = [
     {
-      id: 'poHyBGpFxILg9ivZp33w',
+      id: 'sn7X0Q96ylTtErwQvf08',
       img: 'assets/img/pizza_img.svg',
       // img: 'assets/img/categories/Originals/pizza.jpeg',
       title: 'pizza'
@@ -173,7 +173,7 @@ export class HomePage {
       title: 'sushi'
     },
     {
-      id: 'FgOtLjTpqrSuhrek2dmM',
+      id: 'xgf3ohWGBw3bDlGAe78Z',
       img: 'assets/img/drink_img.svg',
       // img: 'assets/img/categories/Originals/drink.jpg',
       title: 'bebida'
