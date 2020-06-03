@@ -26,6 +26,7 @@ import { JsonWebToken } from '../../models/jwt';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../swal/swal';
 import { firebaseConfig } from '../../app/app.module';
+import { Geolocation } from '@ionic-native/geolocation';
 
 
 export enum ViewTypes {
@@ -51,7 +52,7 @@ export class UserProvider {
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
-    public swalProvider: SwalProvider, public loadingProvider:LoadingProvider) {
+    public swalProvider: SwalProvider, public loadingProvider:LoadingProvider, private geolocation: Geolocation) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
@@ -408,6 +409,13 @@ export class UserProvider {
   removeCurrentFamilyFromUser() {
     return this.afs.doc<User>('customers/' +this.authUser.uid).update({
       currentFamilyOpened: "",
+    });
+  }
+
+  updateUserPosition(user) {
+    return this.geolocation.getCurrentPosition().then((resp) => {
+      user.lat = resp.coords.latitude;
+      user.long = resp.coords.longitude;      
     });
   }
 }

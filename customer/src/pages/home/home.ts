@@ -13,7 +13,6 @@ import { MapPage } from '../map/map';
 import { User } from "../../models/user";
 import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
-import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { Table } from '../../models/table';
@@ -26,12 +25,9 @@ import { Order } from '../../models/order';
 import { ModalOrderPage } from '../modal-order/modal-order';
 import { ItemProvider } from '../../providers/item/item';
 import { BookingProvider } from '../../providers/booking/booking';
-import { ModalqrPage } from '../modalqr/modalqr';
-import { LandingPage } from '../landing/landing';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { ModalbookorderPage } from '../modalbookorder/modalbookorder';
-import { Bookings } from '../../models/bookings';
 import { Item } from '../../models/item';
 import { CategoryStore } from '../../models/categoryStore';
 import { Subscription } from 'rxjs';
@@ -40,7 +36,6 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
-import { HomeSelectorPage } from '../homeSelector/homeSelector';
 
 @Component({
   selector: 'page-home',
@@ -92,7 +87,6 @@ export class HomePage {
   tables: Array<Table>;
   listWithFilter: any;
   itemList: any;
-  userBookings: Array<Bookings>;
 
 
   //lisf of filters applied
@@ -184,11 +178,13 @@ export class HomePage {
   storesSubscription: Subscription;
   loaderDelay: boolean = false;
 
+  pageFirstLoad: boolean = true;
+
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public categoryProvider: CategoryProvider,
     public modalCtrl: ModalController, public userProvider: UserProvider, public tableProvider: TableProvider,
-    public events: Events, private geolocation: Geolocation, public loadingProvider: LoadingProvider, public menuCtrl: MenuController,
+    public events: Events, public loadingProvider: LoadingProvider, public menuCtrl: MenuController,
     public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public orderProvider: OrderProvider,
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider,
@@ -225,13 +221,11 @@ export class HomePage {
     this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
       this.stores = stores;
       this.initStores();
-      this.hideLoader();
     });
 
     this.events.subscribe("userUpdated", () => {
       this.user = userProvider.getCurrentUser();
-      this.initStores();
-      this.hideLoader();
+      this.initStores();      
     });
     this.initButtonFilters();
   }
@@ -274,20 +268,15 @@ export class HomePage {
   }
 
   ionViewWillEnter() {
-    this.bookingProvider.allCreatedBookingsFromUser(this.userProvider.getUid()).then((books) => {
-      let aux: any = books;
-      this.userBookings = aux;
-      if (this.userBookings) {
-        this.userBookings = this.userBookings.filter(book => {
-          return !book.stayConfirmed && !book.bookingDisabled && book.bookingState != "eliminada" && book.bookingState != "caducada" && book.bookingState != "cancelada" && !book.stayConfirmed && !book.tableOpened
-        });
-      }
-    });
+    // refresh distances on returning to home
+    if (!this.pageFirstLoad) { this.setStoresDistances(); }
+    this.pageFirstLoad = false;
+
     this.initFavoriteFilter();
     this.setDelay();
   }
 
-  ionViewDidEnter() {    
+  ionViewDidEnter() {  
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
@@ -476,7 +465,9 @@ export class HomePage {
           }
         }
       }
-      this.applyFilters();
+      this.setStoresDistances().then(() => {
+        this.applyFilters();
+      });
     });
     filterModal.present();
   }
@@ -488,8 +479,10 @@ export class HomePage {
       this.itemList = items;
     });
     this.loadClosedOpenStatusForRestos();
-    this.setStoreUserData();
-    this.applyFilters();
+    this.setStoreUserData().then(() => {
+      this.applyFilters();
+      this.hideLoader();
+    })
   }
 
   checkEmptyList() {
@@ -497,13 +490,15 @@ export class HomePage {
   }
 
   setStoreUserData() {
-    this.stores.forEach((value, key) => {
-      // TODO limit by 6 cats
-      this.loadValuesForStore(this.stores[key]);
-
-      if (this.user.favorites && this.user.favorites.length > 0) {
-        this.stores[key].isFav = this.user.favorites.includes(value.id);
-      }
+    return this.userProvider.updateUserPosition(this.user).then(() => {
+      this.stores.forEach((value, key) => {
+        // TODO limit by 6 cats
+        this.loadValuesForStore(this.stores[key]);
+  
+        if (this.user.favorites && this.user.favorites.length > 0) {
+          this.stores[key].isFav = this.user.favorites.includes(value.id);
+        }
+      });
     });
   }
 
@@ -555,11 +550,21 @@ export class HomePage {
     if (store.photo == undefined) {
       store.photo = this.photoUndefined;
     }
+    this.setStoreDistance(store);    
+  }
+  
+  setStoresDistances() {
+    return this.userProvider.updateUserPosition(this.user).then(() => {
+      this.stores.forEach(store => {     
+        this.setStoreDistance(store);
+      });
+    });
+  }
+  
+  setStoreDistance(store) {
     //calculate distance from user
     let distanceCalulated = this.distance(this.user.lat, this.user.long, store.lat, store.long);
     store.distanceFromUser = this.financial(distanceCalulated);
-    // let storeLatLng = {lat: this.stores[key].lat, lng: this.stores[key].long};
-    //bring favorites
   }
 
 
@@ -682,17 +687,6 @@ export class HomePage {
   onCancelSearch(ev: any) {
     this.searchTerm = "";
     this.resetFilters();
-  }
-
-  doRefresh(refresher) {
-    this.geolocation.getCurrentPosition().then((resp) => {
-      this.user.lat = resp.coords.latitude;
-      this.user.long = resp.coords.longitude;
-      this.initStores();
-    });
-    this.commonCodeProvider.setTimeOut(() => {
-      refresher.complete();
-    }, 500);
   }
 
   bookmark(store) {
@@ -998,7 +992,7 @@ export class HomePage {
       this.AppliMoodFilters();
     }
     else{
-    this.sortStoresByDistance();
+      this.sortStoresByDistance();
     }
     this.checkEmptyList();
   }

@@ -65,7 +65,9 @@
             tappable
             cancelText="cancelar"
             doneText="confirmar"
+            (ionCancel)="handleCancel()"
             [(ngModel)]="customerNumber" 
+            (click)="handlePeopleClick()"
             [multiPickerColumns]="availableCustomers" 
             (ionChange)="checkAvailableTableSize()"
             required>
@@ -75,11 +77,13 @@
         <ion-item *ngIf="!table">
           <ion-label stacked>Cuál mesa van a usar?</ion-label>
           <ion-multi-picker 
+          #tablePicker
             item-content 
             cancelText="cancelar"
             doneText="confirmar"
             placeholder="número de mesa"
             [(ngModel)]="tableId" 
+            (ionCancel)="handleCancel()"
             [multiPickerColumns]="availableTables" 
             (click)="initAvailableTables()"
             (ionChange)="setTable()"

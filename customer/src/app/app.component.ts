@@ -5,7 +5,6 @@ import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
 import Swal from 'sweetalert2'
-declare let swal: any;
 declare var kommunicate: any;
 import { KOMMUNICATE_APP_ID } from '../providers/constants';
 
@@ -27,7 +26,6 @@ import { SettingsProvider } from '../providers/settings/settings';
 
 import { AngularFireAuth } from 'angularfire2/auth';
 import { TableProvider } from '../providers/table/table';
-import { TableOpeningFamily } from '../models/tableOpeningFamily';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 import { Network } from '@ionic-native/network';
 import { StoreProvider } from '../providers/store/store';
@@ -35,7 +33,6 @@ import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeni
 import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
-import { Geolocation } from '@ionic-native/geolocation';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic, Keyboard } from 'ionic-native';
 import { LogProvider } from '../providers/log/log';
@@ -180,11 +177,7 @@ export class MyApp {
         this.fcm.getToken(authData.uid);
         // set current user
         this.events.publish("gotTestingQuestion");
-        this.geolocation.getCurrentPosition().then((resp) => {
-          user.lat = resp.coords.latitude;
-          user.long = resp.coords.longitude;
-        }, err => {
-        });
+        this.userProvider.updateUserPosition(user);
         this.checkLocationPermission();
         this.checkDatabase();
         if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
