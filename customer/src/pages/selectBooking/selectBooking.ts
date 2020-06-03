@@ -267,13 +267,15 @@ export class SelectBookingPage {
                 });
                 this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
                   this.orderProvider.cancelBookingOrders(booking);
-                  booking.bookingState = Enums.bookingStatus.Cancelada;
-                  booking.cancellationDate = moment().format("DD-MM-YYYY HH:mm").toString()
-                  this.hideLoader();
-                  this.bookingsProvider.update(booking).then(() => {
-                    this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
-                    const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
-                    modalPhoto.present();
+                  booking.bookingState = Enums.bookingStatus.Cancelada
+                  this.generalProvider.getServerTime().then(time=>{ 
+                    booking.cancellationDate = moment(time).format('DD-MM-YYYY HH:mm').toString();
+                    this.hideLoader();
+                    this.bookingsProvider.update(booking).then(() => {
+                      this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
+                      const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
+                      modalPhoto.present();
+                    });
                   });
                 }, () => {
                   this.hideLoader();
