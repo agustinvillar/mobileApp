@@ -76,6 +76,7 @@ export class OrdersPage {
 
     this.ordersSub = this.orderProvider.ordersSubject.subscribe(res => {
       this.orders = res;
+      this.filterAllOrders();
       if (this.booking) {
         this.isBooking = true;
         this.filterBookingOrders();
@@ -91,9 +92,9 @@ export class OrdersPage {
           this.filteredOrders.forEach(order => {
             this.shownDescriptions.push(order.orderNumber);
           });
+        }else{
+          this.filterOrders();
         }
-        this.filterAllOrders();
-        this.filterOrders();
       }
     });
     //DO CLEAR ON VIEW LEAVE
