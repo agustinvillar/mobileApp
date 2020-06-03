@@ -190,9 +190,6 @@ export class TableOpeningPage {
       let btn = document.getElementById("btncheckCartOk");
       btn.addEventListener("click", () => {
         this.cartProvider.emptyCart();
-        for (let i = 0; i < this.cart.stores.length; i++) {
-          this.cart.stores[i].subTotal = 0;
-        }
         this.loadingProvider.present('Abriendo mesa...');
         this.generalProvider.getServerTime().then(time => {
             this.openTable(store, time, this.customerObservations);
@@ -201,7 +198,7 @@ export class TableOpeningPage {
       });
       let btn2 = document.getElementById("btncheckCartCancel");
       btn2.addEventListener("click", () => {
-        setTimeout(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
         this.nav.setRoot(CartPage);
       });
 

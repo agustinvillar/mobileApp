@@ -16,12 +16,10 @@
 'use strict';
 
 const functions = require('firebase-functions');
-const mkdirp = require('mkdirp-promise');
-const firestore = require('@google-cloud/firestore');
-const client = new firestore.v1.FirestoreAdminClient();
+
 const bucket = 'gs://menoo_backup';
 // Include a Service Account Key to use a Signed URL
-const gcs = require('@google-cloud/storage')({keyFilename: 'service-account-credentials.json'});
+
 const admin = require('firebase-admin');
 
 admin.initializeApp(functions.config().firebase);
@@ -148,30 +146,30 @@ const CASH = 'Efectivo';
 // });
 
 //daily backup
-exports.scheduledFirestoreExport = functions.pubsub
-                                            .schedule('0 4 * * 7')
-                                            .onRun((context) => {
-  const databaseName =
-    client.databasePath(process.env.GCP_PROJECT, '(default)');
+// exports.scheduledFirestoreExport = functions.pubsub
+//                                             .schedule('0 4 * * 7')
+//                                             .onRun((context) => {
+//   const databaseName =
+//     client.databasePath(process.env.GCP_PROJECT, '(default)');
 
-  return client.exportDocuments({
-    name: databaseName,
-    outputUriPrefix: bucket,
-    // Leave collectionIds empty to export all collections
-    // or set to a list of collection IDs to export,
-    // collectionIds: ['users', 'posts']
-    collectionIds: []
-    })
-  .then(responses => {
-    const response = responses[0];
-    console.log(`Operation Name: ${response['name']}`);
-    return response;
-  })
-  .catch(err => {
-    console.error(err);
-    throw new Error('Export operation failed');
-  });
-});
+//   return client.exportDocuments({
+//     name: databaseName,
+//     outputUriPrefix: bucket,
+//     // Leave collectionIds empty to export all collections
+//     // or set to a list of collection IDs to export,
+//     // collectionIds: ['users', 'posts']
+//     collectionIds: []
+//     })
+//   .then(responses => {
+//     const response = responses[0];
+//     console.log(`Operation Name: ${response['name']}`);
+//     return response;
+//   })
+//   .catch(err => {
+//     console.error(err);
+//     throw new Error('Export operation failed');
+//   });
+// });
 
 // listen for new order created then calculate order value
 exports.newSubscriberNotification = functions.firestore.document('pushNotifications/{pushNotificationsId}').onCreate( function (event) {
@@ -230,7 +228,7 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   tableOpeningRef = admin.firestore().collection('tableOpenings').doc(original.tableOpeningId);
 
   original.items.map(item => {
-    total += item.subTotal;
+    total += item.total;
 
     // update item report
     itemDocRef = admin.firestore().collection('items').doc(item.id);

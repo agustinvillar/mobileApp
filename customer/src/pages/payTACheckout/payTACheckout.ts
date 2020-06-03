@@ -188,7 +188,7 @@ export class PayTACheckoutPage {
 
   completeTakeAway(paymentId) {
     this.loadingProvider.present('Espere...');
-    this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
+    this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
     this.generalProvider.getServerTime().then(time => {
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
       this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening, time)
@@ -198,25 +198,14 @@ export class PayTACheckoutPage {
           if (!this.isBooking) {
             orderType = Enums.orderType.TakeAway;
           }
-          let items = [];
-          let orders = [];
-          let storeId = '';
-          let storeName = "";
-          for (let i in this.takeAwayOpening.orders) {
-            if (this.takeAwayOpening.orders[i] && this.takeAwayOpening.orders[i].items && this.takeAwayOpening.orders[i].items.length) {
-              if (this.takeAwayOpening.orders[i].items[0]) {
-                items.push(this.takeAwayOpening.orders[i].items[0]);
-                orders.push(this.takeAwayOpening.orders[i]);
-                storeId = this.takeAwayOpening.orders[i].store.id;
-                storeName = this.takeAwayOpening.orders[i].store.name;
-              }
-            }
-          }
+          let logoImage =  this.takeAwayOpening.orders[0].store.logoImage;
+          let storeId = this.takeAwayOpening.orders[0].store.id;
+          let storeName =  this.takeAwayOpening.orders[0].store.name;
           this.generalProvider.getServerTime().then(time => {
             this.generalProvider.getServerIncremental().then(incremental => {
               this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
-                this.orderProvider.addOrderTa(this.entityId, items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, this.guestComment, incremental, time, storeId, storeName, orderNum);
-                this.orderProvider.addOrderFamily(items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, storeId, storeName);
+                this.orderProvider.addOrderTa(this.entityId,this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, this.guestComment, incremental, time, storeId, storeName,logoImage, orderNum);
+                this.orderProvider.addOrderFamily(this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, storeId, storeName);
               });
             });
           });

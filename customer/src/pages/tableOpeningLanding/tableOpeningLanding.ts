@@ -27,6 +27,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 
 @Component({
@@ -59,7 +60,8 @@ export class TableOpeningLandingPage {
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider,
-    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
+    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
+    public commonCodeProvider:CommonCodeProvider
   ) {
     this.menuCtrl.enable(false);
     this.user = userProvider.getCurrentUser();
@@ -146,7 +148,7 @@ export class TableOpeningLandingPage {
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.nav.push(OrdersPage, { tableOpening: this.tableOpened });
+    this.nav.push(OrdersPage, {store:this.store, tableOpening: this.tableOpened });
   }
 
   seeGuests() {
@@ -181,7 +183,7 @@ export class TableOpeningLandingPage {
         }
       });
       let btn2 = document.getElementById("btncheckCartCancel");
-      btn2.addEventListener("click", () => setTimeout(function() { Swal.close(); }, 300));
+      btn2.addEventListener("click", () =>  this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
     } else {
       if (this.countTotalOrders && this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
         this.presentCloseTableQuestionSwal();
@@ -221,7 +223,7 @@ export class TableOpeningLandingPage {
       this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
     });
     let btn2 = document.getElementById("closeTableCancelBtn");
-    btn2.addEventListener("click", () => setTimeout(function() { Swal.close(); }, 300));
+    btn2.addEventListener("click", () =>  this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
   }
 
   presentNoConsumptionSwal() {

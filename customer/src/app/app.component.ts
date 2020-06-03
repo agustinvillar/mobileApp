@@ -43,6 +43,8 @@ import { SwalProvider } from '../providers/swal/swal';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
 import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
+import { OrderProvider } from '../providers/order/order';
+import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 
 // end import pages
 
@@ -129,8 +131,9 @@ export class MyApp {
     public push: Push, public firebase: Firebase, private network: Network, public toastCtrl: ToastController,
     public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public fcm: FcmProvider,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
-    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public modalCtrl: ModalController, 
-    public logProvider: LogProvider, public cartProvider: CartProvider, public loadingProvider: LoadingProvider
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
+    public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
+    public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider:CommonCodeProvider
   ) {
     platform.ready().then(() => {
       Keyboard.disableScroll(false);
@@ -271,12 +274,12 @@ export class MyApp {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
       Diagnostic.requestLocationAuthorization();
-      setTimeout(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => {
       this.nav.setRoot(LocationerrorPage);
-      setTimeout(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
   }
   activateLocationSwalIos() {
@@ -284,10 +287,10 @@ export class MyApp {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
       this.nav.setRoot(IoslocationerrorPage);
-      setTimeout(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", () => { setTimeout(function() { Swal.close(); }, 300); });
+    btn2.addEventListener("click", () => {  this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); });
   }
 
   goToLiveService(){
@@ -496,13 +499,13 @@ export class MyApp {
       this.swalProvider.showClearCart();
       let btn = document.getElementById("btnTakeAwayConfirm");
       btn.addEventListener("click", () => {
-        setTimeout(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
         this.cartProvider.emptyCart();
         this.proceedOpenPage(page);
       });
       let btn2 = document.getElementById("btnTakeAwayDismiss");
       btn2.addEventListener("click", () => {
-        setTimeout(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
       });
     } else {
       this.proceedOpenPage(page);

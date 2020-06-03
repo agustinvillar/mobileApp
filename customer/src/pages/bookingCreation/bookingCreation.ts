@@ -356,7 +356,7 @@ export class BookingCreationPage {
       return this.swalProvider.showInfo('Elija un horario por favor', 'error');
     }
     this.platform.registerBackButtonAction(() => {
-      setTimeout(function() {
+      this.commonCodeProvider.setTimeOut(function() {
         Swal.close(() => {
           this.platform.registerBackButtonAction(() => {
             this.nav.pop();
@@ -368,13 +368,13 @@ export class BookingCreationPage {
 
     let btn = document.getElementById("btnCreateBookingOk");
     btn.addEventListener("click", () => {
-      setTimeout(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
       let date = moment(this.selectedDate.string + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
       this.createBooking(date, this.customerNumber, this.store);
     });
     let btn2 = document.getElementById("btnCreateBookingCancel");
     btn2.addEventListener("click", () => {
-      setTimeout(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
   }
 
