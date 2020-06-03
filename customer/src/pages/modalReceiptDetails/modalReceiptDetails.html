@@ -44,7 +44,7 @@
                 <ion-col *ngIf="item.options && item.options.length > 0" class="text-light">
                   ({{ joinOptions(item.options) }})
                 </ion-col>
-                <ion-col class="align-end">${{ item.subTotal }}</ion-col>
+                <ion-col class="align-end">${{ item.total }}</ion-col>
               </ion-row> 
               <ion-row *ngIf="item.quantity > 1">
                 <ion-col>{{ item.quantity }} unidades x ${{ item.subTotal }}</ion-col>
