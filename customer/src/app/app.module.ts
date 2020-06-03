@@ -10,7 +10,6 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Diagnostic, Keyboard } from 'ionic-native';
-import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
@@ -132,6 +131,7 @@ import { MercadoPagoAddCardPage } from '../pages/mpCardAdd/mpCardAdd';
 import { ModalShareReceiptPage } from '../pages/modal-share-receipt/modal-share-receipt';
 import { Screenshot } from '@ionic-native/screenshot';
 import { SocialSharing } from '@ionic-native/social-sharing';
+import { Geolocation } from '@ionic-native/geolocation';
 
 // AF2 Settings
 //TOGGLE TO TESTING
@@ -326,6 +326,7 @@ import { SocialSharing } from '@ionic-native/social-sharing';
     Diagnostic,
     SplashScreen,
     Network,
+    Geolocation,
     SocialSharing,
     NewCategoryProvider,
     CategoryProvider,
@@ -348,7 +349,6 @@ import { SocialSharing } from '@ionic-native/social-sharing';
     ChatProvider,
     NotificationUserProvider,
     CommonCodeProvider,
-    Geolocation,
     WheelSelector,
     Push,
     BarcodeScanner,

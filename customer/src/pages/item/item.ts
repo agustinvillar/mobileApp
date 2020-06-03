@@ -58,7 +58,9 @@ export class ItemPage {
       this.nav.popToRoot();
     }
   }
-
+  ionViewWillEnter(){
+    this.initSelectedOptions();
+  }
   ionViewWillLeave() {
     if (this.subscription)  this.subscription.unsubscribe();
     if( this.itemSubscription) this.itemSubscription.unsubscribe();
@@ -74,7 +76,7 @@ export class ItemPage {
     if (this.item.options) {
       for (let i = 0; i < this.item.options.length; i++) {
         this.selectedOptions[i] = [];
-        if (this.item.options[i].selectMultiple) {
+        if (this.item.options[i].selectMultiple || this.item.options[i].optionalSelect) {
           this.item.options[i].options.forEach(opt => {
             opt.checked = false;
           })
@@ -210,7 +212,7 @@ export class ItemPage {
       throw "Debes seleccionar al menos " + option.selectMinQty + " ítem/s de '" + option.title + "'";
     }
     if (this.selectedOptions[index].length > option.selectMaxQty) {
-      throw "Debes seleccionar a lo sumo " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
+      throw "No puede seleccionar más de " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
     }
   }
 }

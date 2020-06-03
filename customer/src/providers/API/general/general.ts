@@ -104,6 +104,19 @@ export class GeneralProvider {
     });
   }
 
+  getServerIncrementalAndDate(): Promise<any> {
+    return this.getJsonWebToken().then(token => {
+      const options = {
+        headers: new HttpHeaders()
+          .append("Content-Type", "application/json")
+          .append("Authorization", token)
+      };
+      const url = API_URL + "api/Utils/CreateId";
+      const body = {};
+      return this.http.post(url, body, options).toPromise();
+    });
+  }
+
   resetPassword(email, password) {
     const url = API_URL + "api/Login/ResetPasswordFirebaseUser";
     const options = {

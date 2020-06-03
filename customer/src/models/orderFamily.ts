@@ -1,5 +1,6 @@
-import { Item } from "./item";
+
 import { Extra } from "./extra";
+import { CartItem } from "./cart-item";
 
 export class OrderFamily {
   id?: string;
@@ -12,7 +13,7 @@ export class OrderFamily {
   tableOpeningFamilyId?: string;
   takeAwayHour?: string;
   bookingId?:string;
-  items:Array<Item>;
+  items:Array<CartItem>;
   orderType: string;
   orderDate?:string;
   storeId?:string;

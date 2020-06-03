@@ -77,7 +77,7 @@ export class TableProvider {
     let totalToPay = 0;
     for (let i = 0; i < tableOpening.orders.length; i++) {
       if (tableOpening.orders[i].items.length > 0 && this.orderTaken(tableOpening.orders[i])) {
-        totalToPay = totalToPay + tableOpening.orders[i].items[0].subTotal;
+        totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
     if (tableOpening.culteryPrice) {
@@ -96,7 +96,7 @@ export class TableProvider {
       }
     }
     if (tableOpening.tipAmount) {
-      tableOpening.propina = Number(((tableOpening.tipAmount) / 100).toFixed(2));
+      tableOpening.propina = Number(tableOpening.tipAmount);
       tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.tipAmount;
     } else if (tableOpening.tipPercentage) {
       tableOpening.propina = Number((tableOpening.totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
