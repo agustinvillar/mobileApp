@@ -5,7 +5,6 @@ import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
 import Swal from 'sweetalert2'
-declare let swal: any;
 declare var kommunicate: any;
 import { KOMMUNICATE_APP_ID } from '../providers/constants';
 
@@ -27,7 +26,6 @@ import { SettingsProvider } from '../providers/settings/settings';
 
 import { AngularFireAuth } from 'angularfire2/auth';
 import { TableProvider } from '../providers/table/table';
-import { TableOpeningFamily } from '../models/tableOpeningFamily';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 import { Network } from '@ionic-native/network';
 import { StoreProvider } from '../providers/store/store';
@@ -35,7 +33,6 @@ import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeni
 import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
-import { Geolocation } from '@ionic-native/geolocation';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic, Keyboard } from 'ionic-native';
 import { LogProvider } from '../providers/log/log';
@@ -46,7 +43,6 @@ import { SwalProvider } from '../providers/swal/swal';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
 import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
-import { OrderProvider } from '../providers/order/order';
 
 // end import pages
 
@@ -133,9 +129,8 @@ export class MyApp {
     public push: Push, public firebase: Firebase, private network: Network, public toastCtrl: ToastController,
     public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public fcm: FcmProvider,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
-    public storeProvider: StoreProvider, private geolocation: Geolocation, public generalProvider: GeneralProvider,
-    public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
-    public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public modalCtrl: ModalController, 
+    public logProvider: LogProvider, public cartProvider: CartProvider, public loadingProvider: LoadingProvider
   ) {
     platform.ready().then(() => {
       Keyboard.disableScroll(false);
@@ -179,11 +174,7 @@ export class MyApp {
         this.fcm.getToken(authData.uid);
         // set current user
         this.events.publish("gotTestingQuestion");
-        this.geolocation.getCurrentPosition().then((resp) => {
-          user.lat = resp.coords.latitude;
-          user.long = resp.coords.longitude;
-        }, err => {
-        });
+        this.userProvider.updateUserPosition(user);
         this.checkLocationPermission();
         this.checkDatabase();
         if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
