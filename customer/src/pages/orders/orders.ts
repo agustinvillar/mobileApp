@@ -92,13 +92,9 @@ export class OrdersPage {
               this.generalProvider.getServerTime().then(time=>{
                 let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
                 let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
-                console.log(timeNow.diff(orderTime, 'minutes'));
-                if(timeNow.diff(orderTime, 'minutes') > 10){
-                  order.cantCancel = true;
-                }
-                else{
-                  order.cantCancel = false;
-                }
+                  if(timeNow.diff(orderTime, 'minutes') > 10){
+                    order.cantCancel = true;
+                  }
               })
             this.shownDescriptions.push(order.orderNumber);
           });
@@ -108,6 +104,18 @@ export class OrdersPage {
             if (a.orderDate < b.orderDate) { return 1 }
             return 0;
           });
+          this.orders.forEach(order =>{
+            order.cantCancel = false;
+            this.generalProvider.getServerTime().then(time=>{
+              let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
+              let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
+              if(order.orderType == this.orderTypes.TakeAway){
+                if(orderTime.diff(timeNow, 'minutes') < 30){
+                  order.cantCancel = true;
+                }
+              }
+            });
+          })
           this.filterOrders();
         }
       }
@@ -116,6 +124,10 @@ export class OrdersPage {
       this.canCancel(); 
      }, 10000);
     this.canCancelInterval;
+    // this.cantCancelTAInterval = setInterval(()=>{
+    //   this.cantCancelTA()
+    // }, 10000)
+    // this.cantCancelTAInterval;
 
   }
 
@@ -149,10 +161,12 @@ export class OrdersPage {
     return this.shownDescriptions.indexOf(orderNumber) !== -1;
   }
 
+
   filterOrders() {
     this.filteredOrders = this.orders.filter(order => {
-      if (this.orderFilter == this.filters.takeAway)
+      if (this.orderFilter == this.filters.takeAway){
         return order.orderType == this.orderTypes.TakeAway;
+      }
       else
         return order.orderType != this.orderTypes.TakeAway;
     });
@@ -165,14 +179,21 @@ export class OrdersPage {
 
   canCancel(){
     this.generalProvider.getServerTime().then(time=>{
-      this.timeNow = moment(time, 'YYYY-MM-DD HH:mm');
-    });
+      let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
     this.filteredOrders.forEach(order => {
           let orderTime = moment(order.orderDate,'YYYY-MM-DD HH:mm');
-          if(this.timeNow.diff(orderTime, 'minutes') > 10){
-            order.cantCancel = true;
+          if(order.orderType == this.orderTypes.TakeAway){
+            if(orderTime.diff(this.timeNow, 'minutes') < 30){
+              order.cantCancel = true;
+            }
+          }
+          else{
+            if(timeNow.diff(orderTime, 'minutes') > 10){
+              order.cantCancel = true;
+            }
           }
         });
+      });
 }
   filterBookingOrders() {
     this.filteredOrders = this.orders.filter(order => {

@@ -115,7 +115,10 @@
             </ion-col>
           </ion-row>
         </div>
-        <div *ngIf="!order.cantCancel && order.status == orderStatus.Preparando" class="card-action-container">
+        <div *ngIf="!order.cantCancel && order.status == orderStatus.Preparando && isTable" class="card-action-container">
+          <button ion-button outline (click)="confirmCancelOrder(order)">cancelar pedido</button>
+        </div>
+        <div *ngIf="!order.cantCancel && !isTable && order.status !== orderStatus.Pronto" class="card-action-container">
           <button ion-button outline (click)="confirmCancelOrder(order)">cancelar pedido</button>
         </div>
       </ion-card>
