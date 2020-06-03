@@ -78,7 +78,7 @@
       <div class="tip-buttons-container" margin-bottom>
         <ion-row>
           <ion-col>
-            <h3>propina</h3>
+            <h3>Servicio</h3>
           </ion-col>
         </ion-row>
         <ion-row>
@@ -110,7 +110,7 @@
           <ion-col class="money-icon">$</ion-col>
           <ion-col class="input-container">
             <ion-input type="number" onkeypress="return event.charCode >= 48" (ionChange)="validateNum()" min="1"
-              placeholder="propina" text-center [(ngModel)]="propinaCustom" (keyup)="customTip()"></ion-input>
+              placeholder="servicio" text-center [(ngModel)]="propinaCustom" (keyup)="customTip()"></ion-input>
           </ion-col>
         </ion-row>
       </div>
@@ -166,7 +166,7 @@
     <div *ngIf="!bookingDebt">
       <ion-row (click)="toggleDetail()" tappable>
         <ion-col>
-          <h3>detalle de tu orden</h3>
+          <h3>detalle de tu órden</h3>
         </ion-col>
         <ion-col class="unset-grow" align-self-center>
           <ion-icon *ngIf="hideDetail" name="ios-arrow-down"></ion-icon>

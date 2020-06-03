@@ -275,7 +275,7 @@ export class SelectBookingPage {
                     this.hideLoader();
                   });
                 }, err => {
-                  this.swalProvider.showInfo("No se puedo efectuar la devolucion", 'error');
+                  this.swalProvider.showInfo("No se puedo efectuar la devolución", 'error');
                 });
               });
             });
