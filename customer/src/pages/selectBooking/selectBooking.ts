@@ -257,6 +257,7 @@ export class SelectBookingPage {
             });
             let btn2 = document.getElementById("btnBookingConfirm");
             btn2.addEventListener("click", () => {
+              Swal.close();
               this.loadingProvider.present('Cancelando reserva...');
               this.storeProvider.getStoreAsync(booking.store.id).then(st => {
                 let store: any = st;
@@ -271,7 +272,6 @@ export class SelectBookingPage {
                       modalPhoto.present();
                     });
                   }, () => {
-                    Swal.close();
                     this.hideLoader();
                   });
                 }, err => {
