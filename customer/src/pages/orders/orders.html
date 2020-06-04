@@ -66,7 +66,7 @@
 
         <ion-item>
           <ion-thumbnail item-start>
-            <img src="{{ order.store && order.store.logoImage != null && order.store.logoImage !== ''? order.store.logoImage : DEFAULT_STORE_LOGO }}">
+            <img *ngIf="order && order.store" src="{{ order.store && order.store.logoImage != null && order.store.logoImage !== ''? order.store.logoImage : DEFAULT_STORE_LOGO }}">
           </ion-thumbnail>
           <ion-row class="store-title-container">
             <ion-col>
