@@ -97,7 +97,7 @@ export class ModalJoinTablePage {
     this.storeProvider.getStoreById(table.storeId).then(res => {
       let store:any = res;
       if (this.getIfOpen(store, time)) {
-        this.userProvider.updateUserPosition(this.user).then(() => {
+        this.userProvider.updateUserPosition().then(() => {
           store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
           if (store.distanceFromUser <= NOT_SHOW_STORE_BEYOND) {
             let now = moment(time, 'YYYY-MM-DD HH:mm');

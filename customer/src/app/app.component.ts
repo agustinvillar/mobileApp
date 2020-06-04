@@ -133,7 +133,7 @@ export class MyApp {
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
-    public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider:CommonCodeProvider
+    public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider
   ) {
     platform.ready().then(() => {
       Keyboard.disableScroll(false);
@@ -177,7 +177,6 @@ export class MyApp {
         this.fcm.getToken(authData.uid);
         // set current user
         this.events.publish("gotTestingQuestion");
-        this.userProvider.updateUserPosition(user);
         this.checkLocationPermission();
         this.checkDatabase();
         if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
@@ -189,6 +188,14 @@ export class MyApp {
           })
         } else {
           this.userProvider.setCurrentUser(user);
+          let sub = this.storeProvider.storesSubject.subscribe(res => {
+            if(res && res.length>0){
+              this.userProvider.updateUserPosition().then(usu => {
+                this.storeProvider.calculateDistance(user);
+              });
+              sub.unsubscribe();
+            }
+          });
           this.menuCtrl.swipeEnable(!user.morose);
           try {
             this.msgService.initializeFirebase(user.id);
@@ -225,7 +232,7 @@ export class MyApp {
                 this.userProvider.setCurrentUser(user);
                 if (this.firstLoadCheck || this.checkMorose) {
                   this.checkTableOpeningFamily();
-                }else{
+                } else {
                   this.loadingProvider.dismiss();
                 }
                 this.checkMorose = false;
@@ -290,18 +297,18 @@ export class MyApp {
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", () => {  this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); });
+    btn2.addEventListener("click", () => { this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); });
   }
 
-  goToLiveService(){
+  goToLiveService() {
     this.loadingProvider.present('Cargando Servicio de Soporte');
     let conversationObject = {
       appId: KOMMUNICATE_APP_ID,
       isUnique: true,
       withPreChat: true,
     };
-    kommunicate.conversationBuilder(conversationObject, () =>{
-    }, ()=>{
+    kommunicate.conversationBuilder(conversationObject, () => {
+    }, () => {
     });
     this.loadingProvider.dismiss();
   }
@@ -350,7 +357,7 @@ export class MyApp {
         let openedTable = this.tableProvider.getTableOpeningFromFamily();
         this.storeProvider.getStoreById(tableFamily.storeId).then(st => {
           let store = st;
-          if(tableFamily && openedTable){
+          if (tableFamily && openedTable) {
             if (tableFamily.pending && !openedTable.paymentId) {
               this.tableProvider.stopSubscriptionToTableFamily();
               this.nav.setRoot(HomeSelectorPage);
@@ -361,12 +368,12 @@ export class MyApp {
                 this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
                 this.loadingProvider.dismiss();
               }
-            } else if(this.tableProvider.getFirstTimeHeard()){
+            } else if (this.tableProvider.getFirstTimeHeard()) {
               if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTableCheckoutPage')) {
                 this.nav.setRoot(CloseTableCheckoutPage, { store: store })
                 this.loadingProvider.dismiss();
               } else {
-                this.nav.setRoot(TableOpeningLandingPage, {storeId:tableFamily.storeId});
+                this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
               }
             }
             this.tableProvider.setFirsTimeHeard(false);
@@ -535,7 +542,7 @@ export class MyApp {
       this.user = null;
       this.firstLoad = true;
       this.firstLoadCheck = true;
-      if(this.userSubscription)  this.userSubscription.unsubscribe();
+      if (this.userSubscription) this.userSubscription.unsubscribe();
     });
   }
 }
