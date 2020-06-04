@@ -93,9 +93,13 @@
           <ion-col>Servicio:</ion-col>
           <ion-col class="unset-grow">${{ opening.propina }}</ion-col>
         </ion-row>
-        <ion-row class="total-row">
+        <ion-row *ngIf="opening.totalToPayWithPropina" class="total-row">
           <ion-col class="align-end">TOTAL:</ion-col>
           <ion-col class="unset-grow">${{ opening.totalToPayWithPropina }}</ion-col>
+        </ion-row>
+        <ion-row *ngIf="!opening.totalToPayWithPropina" class="total-row">
+          <ion-col class="align-end">TOTAL:</ion-col>
+          <ion-col class="unset-grow">${{ opening.totalToPay }}</ion-col>
         </ion-row>
       </div>
     </div>

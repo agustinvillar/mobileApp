@@ -104,11 +104,18 @@ export class OrdersPage {
   }
 
   getImageLogos(order,stores) {
-    if (!order.store.logoImage || order.store.logoImage != "" || order.store.logoImage != DEFAULT_STORE_LOGO) {
-      let imageFound = stores.find(sto => {
-        return sto.id == order.store.id;
-      })
-      imageFound.logoImage ? order.store.logoImage = imageFound.logoImage : order.store.logoImage = DEFAULT_STORE_LOGO;
+    if(order && order.store){
+      if (!order.store.logoImage || order.store.logoImage != "" || order.store.logoImage != DEFAULT_STORE_LOGO) {
+        let imageFound = stores.find(sto => {
+          return sto.id == order.store.id;
+        })
+        if(imageFound){
+          imageFound.logoImage ? order.store.logoImage = imageFound.logoImage : order.store.logoImage = DEFAULT_STORE_LOGO;
+        }
+        else{
+          order.store.logoImage = DEFAULT_STORE_LOGO;
+        }
+      }
     }
   }
 
