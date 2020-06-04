@@ -54,7 +54,9 @@ export class BookingProvider {
 
   // mark order as reviewed
   cancelBooking(bookingId) {
-    return this.afs.doc('bookings/' + bookingId).update({ 'bookingState': 'cancelada' });
+    this.generalProvider.getServerTime().then(time=>{ 
+      return this.afs.doc('bookings/' + bookingId).update({ bookingState: 'cancelada', cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString()});
+    });
   }
 
   caduceBooking(bookingId) {
@@ -63,8 +65,11 @@ export class BookingProvider {
 
   //TODO:: Esto no puede ser asi... tiene que ser un estado "eliminada", que filtre por eso... se ve luego
   deleteBooking(bookingId) {
-    return this.afs.doc('bookings/' + bookingId).update({
-      bookingState: "eliminada"
+    this.generalProvider.getServerTime().then(time=>{ 
+      return this.afs.doc('bookings/' + bookingId).update({
+        bookingState: "eliminada",
+        cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString()
+      });
     });
   }
 
@@ -123,6 +128,7 @@ export class BookingProvider {
       bookingObservations: observations,
       bookingState: status,
       updatedAt: interval,
+      cancellationDate: "",
       createdAt: createdAt,
       storeThumbnail: logo,
       store: {

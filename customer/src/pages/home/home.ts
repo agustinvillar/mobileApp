@@ -270,7 +270,6 @@ export class HomePage {
 
   ionViewWillEnter() {
     // refresh distances on returning to home
-    if (!this.pageFirstLoad) { this.setStoresDistances(); }
     this.pageFirstLoad = false;
 
     this.initFavoriteFilter();
@@ -467,9 +466,7 @@ export class HomePage {
           }
         }
       }
-      this.setStoresDistances().then(() => {
-        this.applyFilters();
-      });
+      this.applyFilters();
     });
     filterModal.present();
   }
@@ -481,10 +478,9 @@ export class HomePage {
       this.itemList = items;
     });
     this.loadClosedOpenStatusForRestos();
-    this.setStoreUserData().then(() => {
-      this.applyFilters();
-      this.hideLoader();
-    })
+    this.setStoreUserData();
+    this.applyFilters();
+    this.hideLoader();
   }
 
   checkEmptyList() {
@@ -492,15 +488,13 @@ export class HomePage {
   }
 
   setStoreUserData() {
-    return this.userProvider.updateUserPosition(this.user).then(() => {
-      this.stores.forEach((value, key) => {
-        // TODO limit by 6 cats
-        this.loadValuesForStore(this.stores[key]);
-  
-        if (this.user.favorites && this.user.favorites.length > 0) {
-          this.stores[key].isFav = this.user.favorites.includes(value.id);
-        }
-      });
+    return this.stores.forEach((value, key) => {
+      // TODO limit by 6 cats
+      this.loadValuesForStore(this.stores[key]);
+
+      if (this.user.favorites && this.user.favorites.length > 0) {
+        this.stores[key].isFav = this.user.favorites.includes(value.id);
+      }
     });
   }
 
@@ -569,36 +563,6 @@ export class HomePage {
     if (store.photo == undefined) {
       store.photo = this.photoUndefined;
     }
-    this.setStoreDistance(store);    
-  }
-  
-  setStoresDistances() {
-    return this.userProvider.updateUserPosition(this.user).then(() => {
-      this.stores.forEach(store => {     
-        this.setStoreDistance(store);
-      });
-    });
-  }
-  
-  setStoreDistance(store) {
-    //calculate distance from user
-    let distanceCalulated = this.distance(this.user.lat, this.user.long, store.lat, store.long);
-    store.distanceFromUser = Number(this.financial(distanceCalulated));
-  }
-
-
-  distance(lat1, lon1, lat2, lon2) {
-    let p = 0.017453292519943295;    // Math.PI / 180
-    let c = Math.cos;
-    let a = 0.5 - c((lat2 - lat1) * p) / 2 +
-      c(lat1 * p) * c(lat2 * p) *
-      (1 - c((lon2 - lon1) * p)) / 2;
-
-    return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
-  }
-
-  financial(x) {
-    return Number.parseFloat(x).toFixed(2);
   }
 
   orderByName() {
@@ -1018,8 +982,8 @@ export class HomePage {
 
   private sortStoresByDistance() {
     this.storesInList = this.storesInList.sort((a, b) => {
-      let distanceA = this.distance(this.user.lat, this.user.long, a.lat, a.long);
-      let distanceb = this.distance(this.user.lat, this.user.long, b.lat, b.long);
+      let distanceA = this.commonCodeProvider.distance(this.user.lat, this.user.long, a.lat, a.long);
+      let distanceb = this.commonCodeProvider.distance(this.user.lat, this.user.long, b.lat, b.long);
       if (distanceA < distanceb) {
         return -1;
       }
