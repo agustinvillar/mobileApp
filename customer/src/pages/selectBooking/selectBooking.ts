@@ -36,6 +36,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 })
 export class SelectBookingPage {
   bookings: Array<Bookings>;
+  canCancelBookingInterval: any;
   filteredBookings: Array<Bookings>;
   store: Store;
   // list of restaurant
@@ -126,6 +127,20 @@ export class SelectBookingPage {
         if (a.bookingState == Enums.bookingStatus.Aceptada && b.bookingState != Enums.bookingStatus.Aceptada) { return -1 }
         return 0;
       });
+      this.filteredBookings.forEach(book =>{
+        book.canCancel = false;
+        this.generalProvider.getServerTime().then(time =>{
+          let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
+          let bookingDate = moment(book.bookingDate, 'YYYY-MM-DD HH:mm');
+          if(bookingDate.diff(timeNow, 'minutes') > 60){
+            book.canCancel = true;
+          }
+        });
+      })
+     this.canCancelBookingInterval = setInterval(()=>{
+       this.canCancelBooking();
+     }, 10000)
+     this.canCancelBookingInterval;
     }
   }
 
@@ -192,6 +207,10 @@ export class SelectBookingPage {
     this.loadingProvider.dismiss();
   }
 
+  ionViewDidLeave(){
+    clearInterval(this.canCancelBookingInterval);
+  }
+
   confirmBookingOrStay(store, booking) {
     this.swalProvider.showManageBooking();
     let btn = document.getElementById("btnBookingConfirm");
@@ -222,6 +241,21 @@ export class SelectBookingPage {
   confirmBooking(store, booking) {
     this.storeProvider.getStore(store.id);
     this.nav.push(BookingOpeningPage, { store: store, booking: booking });
+  }
+
+  canCancelBooking(){
+    this.filteredBookings.forEach(book =>{
+      this.generalProvider.getServerTime().then(time =>{
+        let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
+        let bookingDate = moment(book.bookingDate, 'YYYY-MM-DD HH:mm');
+        if(bookingDate.diff(timeNow, 'minutes') > 60){
+          book.canCancel = true;
+        }
+        else{
+          book.canCancel = false;
+        }
+      });
+    })
   }
 
   deleteBooking(booking) {
