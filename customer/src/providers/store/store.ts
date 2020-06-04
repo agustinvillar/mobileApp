@@ -72,6 +72,7 @@ export class StoreProvider {
     return this.afs.collection<Store>('stores').snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Store;
+        data.isLoaded = false;
         const id = a.payload.doc.id;
         return { id, ...data };
       });
