@@ -225,7 +225,7 @@ export class TableProvider {
     if (tableOpeningFamily) {
       return this.generalProvider.getServerTime().then(time => {
         return this.generalProvider.getServerIncremental().then(incremental => {
-          return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental).then(res => {
+          return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental, bookingObservations).then(res => {
             this.initializeAndAddNotification();
           });
         });
@@ -409,7 +409,7 @@ export class TableProvider {
 
   // Updates table family with new table opening
   // adds tableFamily reference to the user
-  transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily: TableOpeningFamily, tableOpening, time, incremental) {
+  transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily: TableOpeningFamily, tableOpening, time, incremental, bookingObservations?) {
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<Store>('tableOpeningFamily/' + tableOpeningFamily.id);
       return t.get(documentReference.ref)
@@ -424,12 +424,17 @@ export class TableProvider {
           tableOpeningFamily.guestQuantity++;
           tableOpeningFamily.newUser = true;
           tableOpeningFamily.activeGuestQuantity++;
+          tableOpeningFamily.activityLog = new Array<ActivityLog>();
           let mom = moment(time, 'YYYY-MM-DD HH:mm');
           let name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un nuevo usuario'
           tableOpeningFamily.activityLog.push({
             date: Date.now(),
             message: mom.format('HH:mm') + ' ' + name + ' se ha unido a la mesa!',
             type: "newUser"
+          },{
+            date: Date.now(),
+            message: bookingObservations,
+            type: "openingObservation"
           });
           let docRef = this.afs.collection('tableOpeningFamily').doc(tableOpeningFamily.id);
           tableOpeningFamily.updatedAt = incremental;
@@ -439,6 +444,7 @@ export class TableProvider {
           let userRef = this.afs.doc<User>('customers/' + tableOpening.userId);
           return t.update(userRef.ref, {
             currentFamilyOpened: tableOpeningFamily.id,
+            activityLog: tableOpeningFamily.activityLog
           })
         }).catch(err => {
           throw ERROR_TRANSACTION_CANT_READ_FAMILY;
@@ -490,12 +496,20 @@ export class TableProvider {
           tableOpeningFamily.totalToPay = 0;
           tableOpeningFamily.tableOpenings = data;
           tableOpeningFamily.activeGuestQuantity = 1;
-          tableOpeningFamily.activityLog = new Array<ActivityLog>();
           tableOpeningFamily.id = docRef.id;
           tableOpeningFamily.waiterNeeded = false;
+          tableOpeningFamily.activityLog = new Array<ActivityLog>();
+          tableOpeningFamily.activityLog.push({
+            date: tableOpeningFamily.openedAtNumber,
+            message: bookingObservations,
+            type: "openingObservation"
+          });
           let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
           this.currentTableFamily = tableOpeningFamily;
-          return t.set(docRef, data2);
+          return t.set(docRef, {
+            data2,
+            activityLog: this.currentTableFamily.activityLog
+          });
         }).then(t => {
           return t.update(userRef.ref, {
             currentFamilyOpened: docRef.id,
@@ -504,8 +518,7 @@ export class TableProvider {
           if (bookId) {
             let bookDocRef = this.afs.collection('bookings').doc(bookId);
             return t.update(bookDocRef.ref, {
-              bookingState: Enums.bookingStatus.asistida,
-              tableOpened: docRef.id
+              bookingState: Enums.bookingStatus.asistida
             });
           } else {
             return t;
