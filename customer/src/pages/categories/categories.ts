@@ -16,6 +16,7 @@ import { ItemPage } from '../item/item';
 import { SwalProvider } from '../../providers/swal/swal';
 import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 
 @Component({
@@ -39,7 +40,8 @@ export class CategoriesPage {
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
     public tableProvider: TableProvider, public apiStoreProvider: ApiStoreProvider, public menuCtrl: MenuController,
     public platform: Platform, public cartProvider: CartProvider, public storeProvider: StoreProvider,
-    public loadingProvider: LoadingProvider, private swalProvider: SwalProvider
+    public loadingProvider: LoadingProvider, private swalProvider: SwalProvider,
+    public commonCodeProvider:CommonCodeProvider
   ) {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
@@ -65,7 +67,7 @@ export class CategoriesPage {
     this.storeIdForDemo = 1;
     menuCtrl.enable(false);
 
-    this.apiStoreProvider.getItemListFromStore(this.storeIdForDemo);
+    // this.apiStoreProvider.getItemListFromStore(this.storeIdForDemo);
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
       if (view.component.name == "CategoriesPage") {
@@ -91,7 +93,7 @@ export class CategoriesPage {
     this.menu = [];
     this.loadingProvider.present('Cargando menú...');
     this.store.categoryStore.forEach(category => {
-      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
+     this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
         items => {
           let aux: any = items;
           this.menu.push({
@@ -155,13 +157,13 @@ export class CategoriesPage {
 
     let btn = document.getElementById("btnTakeAwayConfirm");
     btn.addEventListener("click", () => {
-      setTimeout(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
       this.cartProvider.emptyCart();
       this.nav.pop();
     });
     let btn2 = document.getElementById("btnTakeAwayDismiss");
     btn2.addEventListener("click", () => {
-      setTimeout(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
   }
 

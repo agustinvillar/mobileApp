@@ -23,6 +23,7 @@ export class Store {
   closedDays?:Array<CustomDate>;
   commentNumber?: number;
   costPerPerson?: number;
+  cutlery?:boolean;
   culteryPrice?:number;
   daysSchedule?:Array<DaySchedule>;
   disableBookings?: boolean;

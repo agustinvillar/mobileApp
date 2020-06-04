@@ -41,7 +41,11 @@ export class ModalReceiptDetailsPage {
 
   shareReceipt(){
     this.screenshot.URI(80).then(photo=>{
-      let modal = this.modalCtrl.create(ModalShareReceiptPage, {photoShare: photo});
+      let modal = this.modalCtrl.create(
+        ModalShareReceiptPage, 
+        {photoShare: photo}, 
+        { cssClass: "modal-auto-height" }
+      );
       modal.present();
     })
   }

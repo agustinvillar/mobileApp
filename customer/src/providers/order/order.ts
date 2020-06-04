@@ -53,7 +53,7 @@ export class OrderProvider {
     });
   }
 
-  addOrderFamily(items: Array<Item>, address: string, tableOpeningFamilyId: string, orderType: string, takeAwayHour: string,
+  addOrderFamily(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, orderType: string, takeAwayHour: string,
     isBooking?: boolean, bookingId?: any, bookingDate?: any, userName?: string, storeId?: string, storeName?: string) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
@@ -79,7 +79,7 @@ export class OrderProvider {
           takeAwayHour: takeAwayHour,
           orderType: orderType,
           bookingId: bookingId,
-          madeAt: nowFormatted,
+          madeAt: nowStringHours,
           userName: userName,
           createdAt: time,
           orderDate: orderDate,
@@ -103,9 +103,9 @@ export class OrderProvider {
     });
   }
   // create new order
-  add(orders: Array<Order>, address: string, tableOpeningFamilyId: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
+  add(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
-    incremental, time, storeId, storeName, orderNum) {
+    incremental, time, storeId, storeName, logoImage,orderNum) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -122,40 +122,37 @@ export class OrderProvider {
     }
     let batch = firebase.firestore().batch();
     let orderRef;
-    for (let o of orders) {
+    for (let i of items) {
       orderRef = this.afs.collection<Order>('orders').ref.doc();
-      if (o && o.items && o.items.length > 0) {
         batch.set(orderRef, {
           userId: this.userId,
           address: address,
           tableOpeningFamilyId: tableOpeningFamilyId,
           tableOpeningId: tableOpeningId,
-          items: o.items,
+          items: [i],
           takeAwayHour: takeAwayHour,
           orderType: orderType,
           bookingId: bookingId,
           guestComment: guestComment,
-          madeAt: nowFormatted,
+          madeAt: nowStringHours,
           userName: userName,
           updatedAt: incremental,
           orderDate: orderDate,
           orderNumber: orderNum,
           status: Enums.orderStatus.Preparando,
-          total: o.items[0].price * o.items[0].quantity,
+          total: i.total,
           store: {
             id: storeId,
             name: storeName,
+            logoImage:logoImage?logoImage:"",
           }
         });
-      } else {
-        throw "no order error";
-      }
     }
     return batch.commit();
   }
   addOrderTa(id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
-    incremental, time, storeId, storeName, orderNum) {
+    incremental, time, storeId, storeName,logoImage, orderNum) {
     bookingId = bookingId ? bookingId : 0;
     if(!guestComment){
       guestComment = "";
@@ -192,6 +189,7 @@ export class OrderProvider {
         store: {
           id: storeId,
           name: storeName,
+          logoImage:logoImage?logoImage:""
         },
       });
     } else {

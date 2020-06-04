@@ -71,7 +71,10 @@ export class BookingOpeningPage {
       tableOpening.closed = false;
       tableOpening.openedAt = createdAt;
       tableOpening.orders = [];
-      this.tableProvider.registerTableOpeningAndFamily(tableOpening, null, this.booking.id,this.booking.bookingObservations);
+      this.tableProvider.registerTableOpeningAndFamily(tableOpening, null, this.booking.id,this.booking.bookingObservations).then(()=>{}, () => {
+   
+        // this.swalProvider.showInfo('no se ha podido abrir la mesa', 'error');
+      })
     });
   }
 

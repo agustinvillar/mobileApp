@@ -83,7 +83,7 @@ export class PayTACheckoutPage {
     this.guestComment = this.navParams.get('guestComment');
     this.tableOpening = navParams.get('tableOpening');
     this.user = userProvider.getCurrentUser();
-    this.calculateTotalToPay();
+    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
     this.isBooking = this.navParams.get('isBooking');
     this.bookingRef = this.navParams.get('bookingRef');
     if (!this.takeAwayOpening.extras) {
@@ -138,34 +138,6 @@ export class PayTACheckoutPage {
     }
   }
 
-  calculateTotalToPay() {
-    let totalToPay = 0;
-    for (let i = 0; i < this.takeAwayOpening.orders.length; i++) {
-      totalToPay = totalToPay + this.takeAwayOpening.orders[i].items[0].subTotal;
-    }
-    this.totalToPay = totalToPay
-
-    if (this.takeAwayOpening.extras) {
-      for (let extra of this.takeAwayOpening.extras) {
-        this.totalToPay += Number(extra.price);
-      }
-    }
-
-    if (this.promotionalCode) {
-      if (this.promotionalCode.discountNumber != 0) {
-        this.discountAmmount = this.promotionalCode.discountNumber;
-        this.totalToPay = this.totalToPay - this.promotionalCode.discountNumber;
-      }
-      if (this.promotionalCode.discountPercent != 0) {
-        this.discountAmmount = ((this.totalToPay * this.promotionalCode.discountPercent) / 100);
-        this.totalToPay = this.totalToPay - this.discountAmmount;
-      }
-      if (this.totalToPay < 0) {
-        this.totalToPay = 0;
-      }
-    }
-  }
-
   feedback(store) {
     this.nav.push(ReviewStorePage, { store: store });
   }
@@ -185,6 +157,7 @@ export class PayTACheckoutPage {
     }, paymentId => {
       this.completeTakeAway(paymentId);
     }, () => {
+      this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo('Ups! No se ha podido realizar el pago', 'error');
     });
@@ -215,7 +188,7 @@ export class PayTACheckoutPage {
 
   completeTakeAway(paymentId) {
     this.loadingProvider.present('Espere...');
-    this.bookingProvider.addOrderToBooking(this.cart.stores, this.bookingRef);
+    this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
     this.generalProvider.getServerTime().then(time => {
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
       this.takeAwayProvider.registerTakeAwayOpening(this.store, this.takeAwayOpening, time)
@@ -225,25 +198,14 @@ export class PayTACheckoutPage {
           if (!this.isBooking) {
             orderType = Enums.orderType.TakeAway;
           }
-          let items = [];
-          let orders = [];
-          let storeId = '';
-          let storeName = "";
-          for (let i in this.takeAwayOpening.orders) {
-            if (this.takeAwayOpening.orders[i] && this.takeAwayOpening.orders[i].items && this.takeAwayOpening.orders[i].items.length) {
-              if (this.takeAwayOpening.orders[i].items[0]) {
-                items.push(this.takeAwayOpening.orders[i].items[0]);
-                orders.push(this.takeAwayOpening.orders[i]);
-                storeId = this.takeAwayOpening.orders[i].store.id;
-                storeName = this.takeAwayOpening.orders[i].store.name;
-              }
-            }
-          }
+          let logoImage =  this.takeAwayOpening.orders[0].store.logoImage;
+          let storeId = this.takeAwayOpening.orders[0].store.id;
+          let storeName =  this.takeAwayOpening.orders[0].store.name;
           this.generalProvider.getServerTime().then(time => {
             this.generalProvider.getServerIncremental().then(incremental => {
               this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
-                this.orderProvider.addOrderTa(this.entityId, items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, this.guestComment, incremental, time, storeId, storeName, orderNum);
-                this.orderProvider.addOrderFamily(items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, storeId, storeName);
+                this.orderProvider.addOrderTa(this.entityId,this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, this.guestComment, incremental, time, storeId, storeName,logoImage, orderNum);
+                this.orderProvider.addOrderFamily(this.takeAwayOpening.orders[0].items, "", this.takeAwayOpening.id, orderType, this.takeAwayOpening.takeAwayHour, this.isBooking, this.bookingRef, this.bookingDate, this.takeAwayOpening.userName, storeId, storeName);
               });
             });
           });
@@ -262,6 +224,7 @@ export class PayTACheckoutPage {
           this.swalProvider.showInfo('Tu pago ha sido confirmado', 'success', 2000, false);
         });
     }).catch(e => {
+      this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
       const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.user.email,
@@ -311,7 +274,7 @@ export class PayTACheckoutPage {
 
         this.takeAwayOpening.payMethod = this.payMethod;
         this.takeAwayOpening.storeLogoImage = this.store.logoImage;
-
+        this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
         if (this.payMethod == Enums.PaymentType.TARJETA) {
           this.payWithCard();
         }
@@ -341,14 +304,14 @@ export class PayTACheckoutPage {
   setPromoCode(coupon) {
     if (coupon) {
       this.promotionalCode = coupon;
-      this.calculateTotalToPay();
+      this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
     }
   }
 
   unsetPromoCode() {
     this.promotionalCode = null;
     this.discountAmmount = 0;
-    this.calculateTotalToPay();
+    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
   }
 
   markCodeAsUsed() {
