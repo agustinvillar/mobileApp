@@ -53,9 +53,12 @@ export class CategoryProvider {
 
     return new Promise((resolve, reject) => {
       collection.get().then(doc => {
-        cat = doc.data();
-        cat.id = doc.id;
-        resolve(cat);
+        if(doc.data()){
+          cat = doc.data();
+          cat.id = doc.id;
+          resolve(cat);
+        }
+        reject();
       });
     });
   }

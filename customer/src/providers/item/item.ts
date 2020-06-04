@@ -27,37 +27,39 @@ export class ItemProvider {
     const db = firebase.firestore();
     const collection = db.collection('items');
     return new Promise((resolve, reject) => {
-    collection.get().then(snapshot => {
-      snapshot.forEach(doc => {
-        item = doc.data();
-        item.id = doc.id;
-        if (item.isActive === true) { 
-          items.push(item) 
-        };
+      collection.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          item = doc.data();
+          item.id = doc.id;
+          if (item.isActive === true) {
+            items.push(item)
+          };
+        });
+        resolve(items);
       });
-      resolve(items);
     });
-  });
   }
 
   // get item by category id
   findByCategoryId(categoryId, storeId, orderBy, orderDirection) {
-      let item;
-      let items = [];
-      const db = firebase.firestore();
-      const collection = db.collection('items')
-      let query = collection.where('categoryId', '==', categoryId)
+    let item;
+    let items = [];
+    const db = firebase.firestore();
+    const collection = db.collection('items')
+    let query = collection.where('categoryId', '==', categoryId)
       .where('storeId', '==', storeId)
       .where('isActive', '==', true)
       .orderBy(orderBy, orderDirection)
-      return new Promise((resolve, reject) => {
+    return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
-          item = doc.data();
-          item.id = doc.id;
-          if (item.isActive === true) { 
-            items.push(item) 
-          };
+          if (doc.data()) {
+            item = doc.data();
+            item.id = doc.id;
+            if (item.isActive === true) {
+              items.push(item)
+            };
+          }
         });
         resolve(items);
       });
@@ -70,21 +72,21 @@ export class ItemProvider {
     const db = firebase.firestore();
     const collection = db.collection('items')
     let query = collection.where('storeId', '==', storeId)
-    .where('isActive', '==', true)
-    .orderBy(orderBy, orderDirection)
+      .where('isActive', '==', true)
+      .orderBy(orderBy, orderDirection)
     return new Promise((resolve, reject) => {
-    query.get().then(snapshot => {
-      snapshot.forEach(doc => {
-        item = doc.data();
-        item.id = doc.id;
-        if (item.isActive === true) { 
-          items.push(item) 
-        };
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          item = doc.data();
+          item.id = doc.id;
+          if (item.isActive === true) {
+            items.push(item)
+          };
+        });
+        resolve(items);
       });
-      resolve(items);
     });
-  });
-}
+  }
 
 
 
@@ -109,5 +111,5 @@ export class ItemProvider {
   get(id: string) {
     return this.afs.doc<Item>('items/' + id).valueChanges();
   }
-  
+
 }
