@@ -28,6 +28,8 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { Card } from '../../models/card';
 import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { NotificationUserProvider } from '../../providers/notificationUser/notificationUser';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 
 @Component({
@@ -75,13 +77,15 @@ export class CloseTableCheckoutPage {
   showCards: boolean;
   disableBackButton: boolean = false;
   fingerPrintSessionId: string;
+  notificationSubscription: Subscription;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public orderProvider: OrderProvider,
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
-    private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
+    private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
+    public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider
   ) {
     platform.registerBackButtonAction(() => {
       if (!this.disableBackButton) {
@@ -128,6 +132,20 @@ export class CloseTableCheckoutPage {
         this.tableOpening.orders = this.orderProvider.getOrdersForTable(this.tableOpening.id);
         this.calculateTotalToPay();
       });
+      this.notificationSubscription = this.notificationUserProvider.getUserNotifications().subscribe(res => {
+        let notis: any = res;
+        for (let noti of notis) {
+          if (noti.from == "cash") {
+            let type = noti.type !== undefined ? noti.type : 'info';
+            this.swalProvider.showNotificationSimple(noti.msg, type);
+            let btn2 = document.getElementById("btnGiveOptionsCancel");
+            btn2.addEventListener("click", e => {
+              this.notificationUserProvider.deleteNotification(noti);
+              this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+            })
+          }
+        }
+      })
     }
 
     this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
@@ -136,7 +154,7 @@ export class CloseTableCheckoutPage {
       })
       if (restoExist && !restoExist.isEditing) {
         this.store = restoExist;
-        if(restoExist.cutlery){
+        if (restoExist.cutlery) {
           this.tableOpening.culteryPrice = restoExist.culteryPrice;
         }
         this.calculateTotalToPay();
@@ -188,31 +206,15 @@ export class CloseTableCheckoutPage {
     this.bookingDebt.push({ total: debt.debt, storeId: debt.storeId, storeName: debt.storeId, count: 1 });
   }
 
-  payAmount(){
+  payAmount() {
     return this.tableOpening.totalToPay + this.propinaCalcuada;
   }
 
   payWithCash() {
-    let payAmount = this.payAmount();
-    this.paymentProvider.payWithCash(this.user.email, payAmount, this.store.id, PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.propinaCalcuada)
-      .then(paymentId => {
-        this.disableBackButton = true;
-        this.tableProvider.transactionConfirmationCash(paymentId,this.tableOpening).then(suc => {
-          this.orderProvider.batchSendPendingToServed(this.tableOpening);
-        });
-      }).catch(e => {
-        this.disableBackButton = false;
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "CloseTableCheckoutPage",
-          function: "payWithCash L101",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      });
+    this.disableBackButton = true;
+    this.tableProvider.transactionConfirmationCash(this.tableOpening).then(suc => {
+      // this.orderProvider.batchSendPendingToServed(this.tableOpening);
+    });
   }
 
   payWithCreditCard() {
@@ -341,7 +343,7 @@ export class CloseTableCheckoutPage {
     } else {
       this.tableOpening.discountAmmount = 0;
     }
-    this.tipoPropina === Enums.tipType.PERCENT? this.tableOpening.tipPercentage = this.propina:this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
+    this.tipoPropina === Enums.tipType.PERCENT ? this.tableOpening.tipPercentage = this.propina : this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
     if (this.store) {
       this.tableOpening.storeLogoImage = this.store.logoImage;
     }
@@ -385,7 +387,7 @@ export class CloseTableCheckoutPage {
     }
   }
 
-  calculateTotalToPay(){
+  calculateTotalToPay() {
     this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
     this.calculateTip();
   }
@@ -535,6 +537,7 @@ export class CloseTableCheckoutPage {
     if (this.storeSubscription) this.storeSubscription.unsubscribe(); this.storeSubscription = null;
     if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;
     if (this.orderSubscription) this.orderSubscription.unsubscribe(); this.orderSubscription = null;
+    if (this.notificationSubscription) this.notificationSubscription.unsubscribe(); this.notificationSubscription = null;
     this.hideLoader();
   }
   hideLoader() {

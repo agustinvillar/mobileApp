@@ -90,6 +90,11 @@ export class SwalProvider {
       this.getNotificationHtml(msg, confirmLabel, type)
     );
   }  
+  showNotificationSimple(msg: string,  type: string) {
+    return this.show(
+      this.getNotificationHtmlOnlyCancel(msg, type)
+    );
+  } 
 
   showCancelBooking(debt) {  
     return this.show(
@@ -292,6 +297,24 @@ export class SwalProvider {
     "<div class='footer'>"+
     "<ion-row>"+    
       '<button id="btnGiveOptionsAccept" type="button" role="button" class="button secondary-button">' + confirmLabel + '</button>' +
+      '<button id="btnGiveOptionsCancel" type="button" role="button" class="button primary-button">volver</button>' +
+    "</ion-row>"+
+    "</div>"+   
+    "</div>";
+  }
+
+  getNotificationHtmlOnlyCancel(msg: string, type: string) { 
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/" + this.getTypeImg(type) + "'></ion-col>"+
+    "</ion-row>"+            
+    "<div class='main-content main-content-wide'>"+
+    "<ion-row>"+
+      "<ion-col>" + msg + "</ion-col>" +
+    "</ion-row>"+ 
+    "</div>"+
+    "<div class='footer'>"+
+    "<ion-row>"+    
       '<button id="btnGiveOptionsCancel" type="button" role="button" class="button primary-button">volver</button>' +
     "</ion-row>"+
     "</div>"+   
