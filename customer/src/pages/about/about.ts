@@ -58,9 +58,9 @@ export class AboutPage {
 
   openText: string;
   navigation: number = 0;
-  subscription:Subscription;
+  subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
-  menu: Array<{name: string, fileName: string, items: Array<Item>}> = [];
+  menu: Array<{ name: string, fileName: string, items: Array<Item> }> = [];
   categoryRoute = CATEGORY_ROUTE;
   distanceFromUser: number;
 
@@ -76,9 +76,9 @@ export class AboutPage {
   constructor(
     public platform: Platform, public nav: NavController, public navParams: NavParams, private swalProvider: SwalProvider,
     public itemProvider: ItemProvider, public generalProvider: GeneralProvider, public categoryProvider: CategoryProvider,
-    public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, 
-    public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController, 
-    public loadingProvider: LoadingProvider, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider
+    public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider,
+    public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController,
+    public loadingProvider: LoadingProvider, public storeProvider: StoreProvider, public settingsProvider: SettingsProvider
   ) {
     this.loadingProvider.present('Cargando menú...');
     this.alertPresented = false;
@@ -87,7 +87,7 @@ export class AboutPage {
     if (this.user == null || this.user == undefined) {
       this.user = userProvider.getCurrentUser();
     }
-    this.today = moment(moment.now()).format("DD [de] MMM");    
+    this.today = moment(moment.now()).format("DD [de] MMM");
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
@@ -101,7 +101,7 @@ export class AboutPage {
         this.nav.pop();
       }
     });
-    this.applyNavigation();    
+    this.applyNavigation();
     this.cart = this.cartProvider.get();
     platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
@@ -215,24 +215,25 @@ export class AboutPage {
   }
 
   initItemsSubs() {
-    this.menu = [];    
+    this.menu = [];
     this.store.categoryStore.forEach(category => {
       let catego;
       this.categoryProvider.get(category.categoryId).then(cat => {
         catego = cat;
+        this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
+          items => {
+            let aux: any = items;
+            this.menu.push({
+              name: category.name,
+              fileName: catego.fileName,
+              items: aux
+            });
+            this.hideLoader();
+          }, err=>{
+          });
+      }, err=>{
       });
-      this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
-        items => {
-          let aux: any = items;
-          this.menu.push({
-            name: category.name,
-            fileName: catego.fileName,
-            items: aux
-          });  
-          this.hideLoader();
-        }
-      );
-    })
+    });
   }
 
   storeChecks() {
@@ -247,7 +248,7 @@ export class AboutPage {
       let distanceCalulated = this.distance(this.user.lat, this.user.long, this.store.lat, this.store.long);
       let newDistance = Number(this.financial(distanceCalulated));
       //update distance if it changed more than 50m
-      if ( !this.distanceFromUser || (Math.abs(newDistance - this.distanceFromUser) > DISTANCE_ERROR) ) {
+      if (!this.distanceFromUser || (Math.abs(newDistance - this.distanceFromUser) > DISTANCE_ERROR)) {
         this.distanceFromUser = newDistance;
       }
     });
@@ -450,7 +451,7 @@ export class AboutPage {
     })
   }
 
-  goToCart(){   
+  goToCart() {
     this.nav.push(CartPage, {
       isTakeAway: true, store: this.store
     });
