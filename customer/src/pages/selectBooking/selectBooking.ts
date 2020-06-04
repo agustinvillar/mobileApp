@@ -263,9 +263,13 @@ export class SelectBookingPage {
               this.storeProvider.getStoreAsync(booking.store.id).then(st => {
                 let store: any = st;
                 this.paymentProvider.refundBooking(booking.id).then(() => {
-                  this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
-                    this.orderProvider.cancelBookingOrders(booking);
-                    booking.bookingState = Enums.bookingStatus.Cancelada;
+                  setTimeout(function() { Swal.close(); }, 300);
+                });
+                this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
+                  this.orderProvider.cancelBookingOrders(booking);
+                  booking.bookingState = Enums.bookingStatus.Cancelada;
+                  this.generalProvider.getServerTime().then(time=>{ 
+                    booking.cancellationDate = moment(time).format('DD-MM-YYYY HH:mm').toString();
                     this.hideLoader();
                     this.bookingsProvider.update(booking).then(() => {
                       this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
