@@ -45,6 +45,7 @@ import { LoadingProvider } from '../providers/loading/loading';
 import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
 import { OrderProvider } from '../providers/order/order';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
+import { CategoryProvider } from '../providers/category/category';
 
 // end import pages
 
@@ -134,7 +135,8 @@ export class MyApp {
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
-    public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider
+    public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
+    public categoryProvider:CategoryProvider
   ) {
     platform.ready().then(() => {
       Keyboard.disableScroll(false);
@@ -204,6 +206,7 @@ export class MyApp {
           }
           if (this.userProvider.isMailVerified()) {
             if (this.firstLoad) {
+              this.categoryProvider.init();
               this.loadingProvider.present();
               this.userProvider.registerCurrentSession();
               this.firstLoad = false;

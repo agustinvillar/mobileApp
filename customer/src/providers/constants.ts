@@ -1,8 +1,8 @@
 export const DEPLOY_VERSION = '1.0.1';
 
 export let DEFAULT_AVATAR = 'assets/img/profile_image.svg';
-export let DEFAULT_CAT_THUMB = 'assets/imgs/default-thumbnail.jpg';
-export let DEFAULT_ITEM_THUMB = 'assets/imgs/default-thumbnail.jpg';
+export let DEFAULT_CAT_THUMB = 'assets/img/categories/defaultImage.png';
+export let DEFAULT_ITEM_THUMB = 'assets/img/categories/defaultImage.png';
 export let DEFAULT_STORE_LOGO = 'assets/img/ionic.png';
 export let BOOKING_DEBT_AMOUNT = 150;
 export let DENIED_ONCE = 'DENIED_ONCE';
