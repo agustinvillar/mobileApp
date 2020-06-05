@@ -1,7 +1,7 @@
 import { LoadingProvider } from './../loading/loading';
 import { LogProvider } from './../log/log';
 import { GeneralProvider } from './../API/general/general';
-import { API_URL } from './../constants';
+import { API_URL, DISTANCE_TIME_INTERVAL } from './../constants';
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
@@ -59,9 +59,8 @@ export class UserProvider {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
-    this.updateUserPosition();
     this.logoutDotNet();
-    this.calculateDistanceEveryFiveMinutes();
+    this.calculateDistanceInterval();
   }
 
   setNavigation(ViewTypes) {
@@ -76,12 +75,12 @@ export class UserProvider {
     });
   }
 
-  calculateDistanceEveryFiveMinutes() {
+  calculateDistanceInterval() {
     this.commonCodeProvider.setInterval(() => {
       this.updateUserPosition().then(res => {
         this.storeProvider.calculateDistance(this.currentUser);
       });
-    }, 1000 * 60);
+    }, DISTANCE_TIME_INTERVAL);
   }
 
 
@@ -427,9 +426,11 @@ export class UserProvider {
   }
 
   updateUserPosition() {
-    return this.geolocation.getCurrentPosition().then((resp) => {
-      this.currentUser.lat = resp.coords.latitude;
-      this.currentUser.long = resp.coords.longitude;
-    });
+    if (this.currentUser) {
+      return this.geolocation.getCurrentPosition().then((resp) => {
+        this.currentUser.lat = resp.coords.latitude;
+        this.currentUser.long = resp.coords.longitude;
+      });
+    }
   }
 }
