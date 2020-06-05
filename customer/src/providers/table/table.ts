@@ -271,7 +271,7 @@ export class TableProvider {
 
   //TRANSACTIONS
 
-  transactionConfirmationCash(paymentId, tableOpening) {
+  transactionConfirmationCash(tableOpening) {
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
       return t.get(documentReference.ref)
@@ -284,7 +284,6 @@ export class TableProvider {
 
           tableOpening.confirmationCash = true;
           tableOpening.cashPaymentConfirmed = false;
-          tableOpening.paymentId = paymentId;
           family.tableOpenings.push(tableOpening);
           this.calculateTotalToPayFamily(family);
           return t.update(documentReference.ref, {

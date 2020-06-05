@@ -68,11 +68,11 @@ export class CartProvider {
           subtotal += Number(opt.price);
         });
       }
-      if (!this.cart.store) {
+      if (!this.cart.store || this.cart.store.id != store.id) {
         this.cart.store = {
           id: store.id,
           name: store.name,
-          logoImage:store.logoImage
+          logoImage: store.logoImage
         };
       }
       this.cart.items.push(
@@ -85,7 +85,7 @@ export class CartProvider {
           thumbnail: item.thumbnail,
           options: options,
           subTotal: subtotal,
-          total:subtotal,
+          total: subtotal,
         });
     }
     this.calculateCart();
@@ -111,7 +111,7 @@ export class CartProvider {
   // remove item from cart
   removeItem(item: CartItem) {
     this.cart.items = this.cart.items.filter(i => {
-     return !this.isSame(item, i);
+      return !this.isSame(item, i);
     });
     this.calculateCart();
     this.save();

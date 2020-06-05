@@ -24,7 +24,7 @@ import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DISTANCE_ERROR } from "../../providers/constants";
+import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DISTANCE_ERROR, DEFAULT_ITEM_THUMB } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
 declare var google: any;
 
@@ -58,10 +58,12 @@ export class AboutPage {
 
   openText: string;
   navigation: number = 0;
-  subscription:Subscription;
+  subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
-  menu: Array<{name: string, fileName: string, items: Array<Item>}> = [];
+  menu: Array<{ name: string, fileName: string, items: Array<Item> }> = [];
   categoryRoute = CATEGORY_ROUTE;
+  categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
+
 
   readonly filters = {
     info: 'info',
@@ -75,9 +77,9 @@ export class AboutPage {
   constructor(
     public platform: Platform, public nav: NavController, public navParams: NavParams, private swalProvider: SwalProvider,
     public itemProvider: ItemProvider, public generalProvider: GeneralProvider, public categoryProvider: CategoryProvider,
-    public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, 
-    public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController, 
-    public loadingProvider: LoadingProvider, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider
+    public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider,
+    public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController,
+    public loadingProvider: LoadingProvider, public storeProvider: StoreProvider, public settingsProvider: SettingsProvider
   ) {
     this.loadingProvider.present('Cargando menú...');
     this.alertPresented = false;
@@ -86,7 +88,7 @@ export class AboutPage {
     if (this.user == null || this.user == undefined) {
       this.user = userProvider.getCurrentUser();
     }
-    this.today = moment(moment.now()).format("DD [de] MMM");    
+    this.today = moment(moment.now()).format("DD [de] MMM");
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
@@ -100,7 +102,7 @@ export class AboutPage {
         this.nav.pop();
       }
     });
-    this.applyNavigation();    
+    this.applyNavigation();
     this.cart = this.cartProvider.get();
     platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
@@ -154,6 +156,12 @@ export class AboutPage {
 
   ionViewWillLeave() {
     if (this.subscription) { this.subscription.unsubscribe(); }
+    if (this.categoryItemsSubscription && this.categoryItemsSubscription.length > 0) {
+      for (let sub of this.categoryItemsSubscription) {
+        sub.unsubscribe();
+      }
+      this.categoryItemsSubscription = [];
+    }
     this.hideLoader();
   }
 
@@ -213,25 +221,41 @@ export class AboutPage {
     this.showDescription = (this.showDescription !== name) ? name : '';
   }
 
-  initItemsSubs() {
-    this.menu = [];    
-    this.store.categoryStore.forEach(category => {
-      let catego;
-      this.categoryProvider.get(category.categoryId).then(cat => {
-        catego = cat;
-      });
-      this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
-        items => {
-          let aux: any = items;
-          this.menu.push({
-            name: category.name,
-            fileName: catego.fileName,
-            items: aux
-          });  
-          this.hideLoader();
+  async initItemsSubs() {
+    this.menu = [];
+    let catego;
+    await this.categoryItemsSubscription.push(this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
+      let aux: any = res;
+      for (let category of this.store.categoryStore) {
+        if (category.customCategory) {
+          let items = aux.filter(item => {
+            return item.categoryId == category.categoryId;
+          })
+          if (items.length > 0) {
+            this.menu.push({
+              name: category.name,
+              fileName: '',
+              items: items
+            });
+          }
+        } else {
+          let items = aux.filter(item => {
+            return item.categoryId == category.categoryId;
+          })
+          catego = this.categoryProvider.getCategories().find(cat => {
+            return cat.id == category.categoryId;
+          });
+          if (items.length > 0) {
+            this.menu.push({
+              name: category.name,
+              fileName: catego && catego.fileName ? catego.fileName : '',
+              items: items
+            });
+          }
         }
-      );
-    })
+      }
+      this.hideLoader();
+    }))
   }
 
   storeChecks() {
@@ -385,29 +409,12 @@ export class AboutPage {
     this.loadingProvider.dismiss();
   }
 
-  distance(lat1, lon1, lat2, lon2) {
-    let p = 0.017453292519943295;    // Math.PI / 180
-    let c = Math.cos;
-    let a = 0.5 - c((lat2 - lat1) * p) / 2 +
-      c(lat1 * p) * c(lat2 * p) *
-      (1 - c((lon2 - lon1) * p)) / 2;
-
-    return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
-  }
-
-  financial(x) {
-    return Number.parseFloat(x).toFixed(2);
-  }
-
   redirectInstagram() {
     window.open(this.store.instagram, '_system', 'location=no');
-
   }
 
   redirectWebPage() {
-
     window.open(this.store.webPageLink);
-
   }
 
   redirectFacebook() {
@@ -441,7 +448,7 @@ export class AboutPage {
     })
   }
 
-  goToCart(){   
+  goToCart() {
     this.nav.push(CartPage, {
       isTakeAway: true, store: this.store
     });

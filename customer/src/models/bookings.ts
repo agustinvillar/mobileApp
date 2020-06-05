@@ -14,6 +14,7 @@ export class Bookings {
   bookingOnDay?: boolean;
   bookingNumber?: string;
   bookingState?: string;
+  canCancel?: boolean;
   createdAt?: string;
   updatedAt?: number;
   cancellationDate?: string;

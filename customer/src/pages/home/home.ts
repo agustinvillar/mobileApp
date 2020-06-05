@@ -35,7 +35,8 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
-import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
+import { NOT_SHOW_STORE_BEYOND, ZERO_HOURS, TWENTY_THREE_FORTY_FIVE } from "../../providers/constants";
+import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
 
 @Component({
   selector: 'page-home',
@@ -509,7 +510,11 @@ export class HomePage {
         this.pageTitle = "¿Dónde querés reservar mesa?";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && !store.disableBookings && !this.userInBlacklist(store.id) && store.categoryStore && store.categoryStore.length > 0);
+          return (store.isResto 
+            && !store.disableBookings 
+            && !this.userInBlacklist(store.id) 
+            && store.categoryStore 
+            && store.categoryStore.length > 0);
         });
         break;
       }
@@ -517,15 +522,28 @@ export class HomePage {
         this.pageTitle = "Busca tu restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto && store.distanceFromUser <= NOT_SHOW_STORE_BEYOND && this.getIfOpen(store) && store.daysSchedule[indexOfWeek].open && store.categoryStore && store.categoryStore.length>0 && store.tables && store.tables.length>0);
+          return (store.isResto 
+            && store.distanceFromUser <= NOT_SHOW_STORE_BEYOND 
+            && this.getIfOpen(store) 
+            && store.daysSchedule[indexOfWeek].open 
+            && store.categoryStore 
+            && store.categoryStore.length>0 
+            && store.tables 
+            && store.tables.length>0);
         });
         break;
       }
       case ViewTypes.TAKE_AWAY: {
         this.pageTitle = "Busca tu comida o tu restaurante";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
+
+        let calculatedTime = this.generalProvider.getCalculatedTime().format('HH:mm');
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isTakeAway && store.daysSchedule[indexOfWeek].open && store.categoryStore && store.categoryStore.length > 0);
+          return (store.isTakeAway 
+            && store.daysSchedule[indexOfWeek].open 
+            && store.categoryStore 
+            && store.categoryStore.length > 0 
+            && this.commonCodeProvider.checkTaTime(moment(),store,calculatedTime).message!=ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY);
         });
         break;
       }

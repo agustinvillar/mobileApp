@@ -135,6 +135,7 @@ import { Geolocation } from '@ionic-native/geolocation';
 
 // AF2 Settings
 //TOGGLE TO TESTING
+ 
 /*  export const firebaseConfig = {
    apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
    authDomain: "comemosya.firebaseapp.com",
@@ -142,8 +143,8 @@ import { Geolocation } from '@ionic-native/geolocation';
    projectId: "comemosya",
    storageBucket: "comemosya.appspot.com",
    messagingSenderId: "713407117701"
- }; */
- export const firebaseConfig = {
+ };  */
+  export const firebaseConfig = {
   apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
   authDomain: "menootest-9fa5a.firebaseapp.com",
   databaseURL: "https://menootest-9fa5a.firebaseio.com",
@@ -151,7 +152,7 @@ import { Geolocation } from '@ionic-native/geolocation';
   storageBucket: "menootest-9fa5a.appspot.com",
   messagingSenderId: "152369353977",
   appId: "1:152369353977:web:713eecbc2f9db9786d3e28"
-}; 
+};  
 
 @NgModule({
   declarations: [
