@@ -48,6 +48,8 @@ export class TableOpeningPage {
   availableCustomers: Object[] = [];
   availableTables: Object[] = [];
   MAX_CUSTOMERS: number = 10;
+  is24Hours: boolean;
+  TWENTY_FOUR_HOURS: string = "24 Horas";
 
   constructor(
     public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
@@ -160,6 +162,7 @@ export class TableOpeningPage {
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
       this.isOpen = this.isOpen = result.status != false;
       this.openText = result.text;
+      this.is24Hours = (this.openText == this.TWENTY_FOUR_HOURS);
       this.freeTables = this.storeProvider.getFreeTablesComplete(this.store);
       this.tableOpenClicked = false;
       if (this.isOpen == false) {
