@@ -76,6 +76,7 @@ export class MyApp {
   currentTableSubscription: Subscription;
   checkMorose: boolean = false;
   pageBeforeConnectionLost: any;
+  subscription:subscription;
 
   public pages = [
     {
@@ -188,12 +189,12 @@ export class MyApp {
           })
         } else {
           this.userProvider.setCurrentUser(user);
-          let sub = this.storeProvider.storesSubject.subscribe(res => {
+          this.subscription = this.storeProvider.storesSubject.subscribe(res => {
             if(res && res.length>0){
-              this.userProvider.updateUserPosition().then(usu => {
+              this.userProvider.updateUserPositionWithUser(user).then(usu => {
                 this.storeProvider.calculateDistance(user);
               });
-              sub.unsubscribe();
+              this.subscription.unsubscribe();
             }
           });
           this.menuCtrl.swipeEnable(!user.morose);
@@ -245,6 +246,7 @@ export class MyApp {
           }
         }
       } else {
+        if(this.subscription) this.subscription.unsubscribe();
         this.swalProvider.showInfo('No existe el usuario.', 'error');
         this.logout();
         this.nav.setRoot(LoginPage);
