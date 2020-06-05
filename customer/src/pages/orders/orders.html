@@ -77,6 +77,9 @@
             <ion-row>
               <ion-col>{{  order.orderDate | date:'dd-MM-y HH:mm' }}</ion-col>
             </ion-row>
+            <ion-row *ngIf="orderFilter == filters.takeAway">
+              <ion-col>{{ order.userName }}</ion-col>
+            </ion-row>
             <ion-row (click)="toggleDescription(order.orderNumber)" tappable>
               <ion-col>Información de consumo</ion-col>
               <ion-col class="unset-grow">
