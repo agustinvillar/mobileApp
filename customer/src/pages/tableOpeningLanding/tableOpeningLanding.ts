@@ -271,8 +271,6 @@ export class TableOpeningLandingPage {
     });
   }
 
-
-
   initializeCountItems() {
     this.countItems = 0;
     if (this.tableOpened.orders) {
