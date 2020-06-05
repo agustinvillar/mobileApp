@@ -77,7 +77,7 @@ export class MyApp {
   currentTableSubscription: Subscription;
   checkMorose: boolean = false;
   pageBeforeConnectionLost: any;
-  subscription:subscription;
+  subscription:Subscription;
 
   public pages = [
     {
@@ -191,14 +191,16 @@ export class MyApp {
           })
         } else {
           this.userProvider.setCurrentUser(user);
-          this.subscription = this.storeProvider.storesSubject.subscribe(res => {
-            if(res && res.length>0){
-              this.userProvider.updateUserPositionWithUser(user).then(usu => {
-                this.storeProvider.calculateDistance(user);
-              });
-              this.subscription.unsubscribe();
-            }
-          });
+          if(this.firstLoadCheck){
+            this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+              if(res && res.length>0){
+                this.subscription.unsubscribe();
+                this.userProvider.updateUserPositionWithUser(user).then(usu => {
+                  this.storeProvider.calculateDistance(user);
+                });
+              }
+            });
+          }
           this.menuCtrl.swipeEnable(!user.morose);
           try {
             this.msgService.initializeFirebase(user.id);

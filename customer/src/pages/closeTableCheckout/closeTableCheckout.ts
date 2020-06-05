@@ -213,7 +213,6 @@ export class CloseTableCheckoutPage {
   payWithCash() {
     this.disableBackButton = true;
     this.tableProvider.transactionConfirmationCash(this.tableOpening).then(suc => {
-      // this.orderProvider.batchSendPendingToServed(this.tableOpening);
     });
   }
 
@@ -317,8 +316,6 @@ export class CloseTableCheckoutPage {
       this.swalSelectPaymentMethod();
       this.hideLoader();
       return false;
-    } else {
-      this.tableOpening.payMethod = this.payMethod.toString();
     }
 
     if (this.rut) {
@@ -352,6 +349,7 @@ export class CloseTableCheckoutPage {
       this.loading.present('Esperando confirmación del restaurante ...', false);
       this.payWithCash();
     } else if (this.payMethod == Enums.PaymentType.TARJETA) {
+      this.tableOpening.payMethod = this.payMethod.toString();
       this.payWithCreditCard();
     }
   }
