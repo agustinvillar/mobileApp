@@ -5,6 +5,7 @@ import { CartItem } from "../../models/cart-item";
 import { ItemReview } from "../../models/item-review";
 import { UserProvider } from "../user/user";
 import firebase from 'firebase';
+import { Subscription, BehaviorSubject } from 'rxjs';
 
 /*
  Generated class for the ItemProvider provider.
@@ -15,9 +16,33 @@ import firebase from 'firebase';
 @Injectable()
 export class ItemProvider {
   private itemCollection: AngularFirestoreCollection<Item>;
+  private subsToStoreItem: Array<{ subscription: Subscription, storeId: string, subject: BehaviorSubject<Array<Item>> }> = [];
 
   constructor(public afs: AngularFirestore, public userProvider: UserProvider) {
     this.itemCollection = this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true).limit(12));
+  }
+
+  subToStoreItems(storeId) {
+    let found = this.subsToStoreItem.find(sub => {
+      return sub.storeId == storeId;
+    })
+    if (found) {
+      return found.subject;
+    } else {
+      let newSub = { subscription: null, storeId: storeId, subject: new BehaviorSubject<Array<Item>>([]) }
+      let sub = this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true).where('storeId', '==', storeId)).snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as Item;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
+      }).subscribe(res => {
+        newSub.subject.next(res);
+        newSub.subscription = sub;
+      });
+      this.subsToStoreItem.push(newSub);
+      return newSub.subject;
+    }
   }
 
   // get all items

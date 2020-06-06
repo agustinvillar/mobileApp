@@ -45,6 +45,7 @@ import { LoadingProvider } from '../providers/loading/loading';
 import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
 import { OrderProvider } from '../providers/order/order';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
+import { CategoryProvider } from '../providers/category/category';
 
 // end import pages
 
@@ -76,6 +77,7 @@ export class MyApp {
   currentTableSubscription: Subscription;
   checkMorose: boolean = false;
   pageBeforeConnectionLost: any;
+  subscription:Subscription;
 
   public pages = [
     {
@@ -133,7 +135,8 @@ export class MyApp {
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
-    public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider
+    public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
+    public categoryProvider:CategoryProvider
   ) {
     platform.ready().then(() => {
       Keyboard.disableScroll(false);
@@ -188,14 +191,16 @@ export class MyApp {
           })
         } else {
           this.userProvider.setCurrentUser(user);
-          let sub = this.storeProvider.storesSubject.subscribe(res => {
-            if(res && res.length>0){
-              this.userProvider.updateUserPosition().then(usu => {
-                this.storeProvider.calculateDistance(user);
-              });
-              sub.unsubscribe();
-            }
-          });
+          if(this.firstLoadCheck){
+            this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+              if(res && res.length>0){
+                this.subscription.unsubscribe();
+                this.userProvider.updateUserPositionWithUser(user).then(usu => {
+                  this.storeProvider.calculateDistance(user);
+                });
+              }
+            });
+          }
           this.menuCtrl.swipeEnable(!user.morose);
           try {
             this.msgService.initializeFirebase(user.id);
@@ -203,6 +208,7 @@ export class MyApp {
           }
           if (this.userProvider.isMailVerified()) {
             if (this.firstLoad) {
+              this.categoryProvider.init();
               this.loadingProvider.present();
               this.userProvider.registerCurrentSession();
               this.firstLoad = false;
@@ -245,6 +251,7 @@ export class MyApp {
           }
         }
       } else {
+        if(this.subscription) this.subscription.unsubscribe();
         this.swalProvider.showInfo('No existe el usuario.', 'error');
         this.logout();
         this.nav.setRoot(LoginPage);

@@ -34,8 +34,12 @@ export class NotificationUserAlert {
   }
 
   displayNotification(notification: NotificationUser) {
-    let confirmButton = this.getConfirmButton(notification);
-    this.alert(notification, confirmButton);     
+    if(notification.redirectTo!=""){
+      let confirmButton = this.getConfirmButton(notification);
+      this.alert(notification, confirmButton);     
+    }else{
+      this.alertSimple(notification);
+    }
   }
 
   getConfirmButton(notification: NotificationUser) {
@@ -71,6 +75,18 @@ export class NotificationUserAlert {
         confirmButton.btnAction();
       })
     });
+    let btn2 = document.getElementById("btnGiveOptionsCancel");
+    btn2.addEventListener("click", e =>{
+      this.removeNotification(notification);
+      this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
+    })
+  }
+
+  alertSimple(notification: NotificationUser) {
+    let type = notification.type !== undefined ? notification.type : 'info';
+
+    this.swalProvider.showNotificationSimple(notification.msg, type);
+    
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", e =>{
       this.removeNotification(notification);

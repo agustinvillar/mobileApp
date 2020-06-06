@@ -24,7 +24,7 @@ import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DISTANCE_ERROR } from "../../providers/constants";
+import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DISTANCE_ERROR, DEFAULT_ITEM_THUMB } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
 declare var google: any;
 
@@ -62,6 +62,8 @@ export class AboutPage {
   itemsSubs: Array<Subscription> = [];
   menu: Array<{ name: string, fileName: string, items: Array<Item> }> = [];
   categoryRoute = CATEGORY_ROUTE;
+  categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
+
 
   readonly filters = {
     info: 'info',
@@ -154,6 +156,12 @@ export class AboutPage {
 
   ionViewWillLeave() {
     if (this.subscription) { this.subscription.unsubscribe(); }
+    if (this.categoryItemsSubscription && this.categoryItemsSubscription.length > 0) {
+      for (let sub of this.categoryItemsSubscription) {
+        sub.unsubscribe();
+      }
+      this.categoryItemsSubscription = [];
+    }
     this.hideLoader();
   }
 
@@ -213,26 +221,41 @@ export class AboutPage {
     this.showDescription = (this.showDescription !== name) ? name : '';
   }
 
-  initItemsSubs() {
+  async initItemsSubs() {
     this.menu = [];
-    this.store.categoryStore.forEach(category => {
-      let catego;
-      this.categoryProvider.get(category.categoryId).then(cat => {
-        catego = cat;
-        this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
-          items => {
-            let aux: any = items;
+    let catego;
+    await this.categoryItemsSubscription.push(this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
+      let aux: any = res;
+      for (let category of this.store.categoryStore) {
+        if (category.customCategory) {
+          let items = aux.filter(item => {
+            return item.categoryId == category.categoryId;
+          })
+          if (items.length > 0) {
             this.menu.push({
               name: category.name,
-              fileName: catego.fileName,
-              items: aux
+              fileName: '',
+              items: items
             });
-            this.hideLoader();
-          }, err=>{
+          }
+        } else {
+          let items = aux.filter(item => {
+            return item.categoryId == category.categoryId;
+          })
+          catego = this.categoryProvider.getCategories().find(cat => {
+            return cat.id == category.categoryId;
           });
-      }, err=>{
-      });
-    });
+          if (items.length > 0) {
+            this.menu.push({
+              name: category.name,
+              fileName: catego && catego.fileName ? catego.fileName : '',
+              items: items
+            });
+          }
+        }
+      }
+      this.hideLoader();
+    }))
   }
 
   storeChecks() {
@@ -386,29 +409,12 @@ export class AboutPage {
     this.loadingProvider.dismiss();
   }
 
-  distance(lat1, lon1, lat2, lon2) {
-    let p = 0.017453292519943295;    // Math.PI / 180
-    let c = Math.cos;
-    let a = 0.5 - c((lat2 - lat1) * p) / 2 +
-      c(lat1 * p) * c(lat2 * p) *
-      (1 - c((lon2 - lon1) * p)) / 2;
-
-    return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
-  }
-
-  financial(x) {
-    return Number.parseFloat(x).toFixed(2);
-  }
-
   redirectInstagram() {
     window.open(this.store.instagram, '_system', 'location=no');
-
   }
 
   redirectWebPage() {
-
     window.open(this.store.webPageLink);
-
   }
 
   redirectFacebook() {
