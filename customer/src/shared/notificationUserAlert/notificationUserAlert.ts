@@ -8,6 +8,7 @@ import Swal from 'sweetalert2';
 import { OrdersPage } from '../../pages/orders/orders';
 import { SelectBookingPage } from '../../pages/selectBooking/selectBooking';
 import { SwalProvider } from '../../providers/swal/swal';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 @Component({ 
   selector: 'notificationUserAlert',
@@ -20,7 +21,8 @@ export class NotificationUserAlert {
   constructor(
     private notificationUserProvider: NotificationUserProvider, 
     public appCtrl: App, 
-    public swalProvider: SwalProvider
+    public swalProvider: SwalProvider,
+    public commonCodeProvider:CommonCodeProvider
     ) { }
 
   ngOnInit() {
@@ -32,8 +34,12 @@ export class NotificationUserAlert {
   }
 
   displayNotification(notification: NotificationUser) {
-    let confirmButton = this.getConfirmButton(notification);
-    this.alert(notification, confirmButton);     
+    if(notification.redirectTo!=""){
+      let confirmButton = this.getConfirmButton(notification);
+      this.alert(notification, confirmButton);     
+    }else{
+      this.alertSimple(notification);
+    }
   }
 
   getConfirmButton(notification: NotificationUser) {
@@ -64,7 +70,7 @@ export class NotificationUserAlert {
     
     let btn1 = document.getElementById("btnGiveOptionsAccept");
     btn1.addEventListener("click", e =>{
-      setTimeout(function(){ Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
       this.removeNotification(notification).then(() =>{
         confirmButton.btnAction();
       })
@@ -72,7 +78,19 @@ export class NotificationUserAlert {
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", e =>{
       this.removeNotification(notification);
-      setTimeout(function(){ Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
+    })
+  }
+
+  alertSimple(notification: NotificationUser) {
+    let type = notification.type !== undefined ? notification.type : 'info';
+
+    this.swalProvider.showNotificationSimple(notification.msg, type);
+    
+    let btn2 = document.getElementById("btnGiveOptionsCancel");
+    btn2.addEventListener("click", e =>{
+      this.removeNotification(notification);
+      this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
     })
   }
   

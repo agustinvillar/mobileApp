@@ -2,11 +2,11 @@ import { API_URL } from "./../../constants";
 import { Injectable } from "@angular/core";
 import moment from "moment";
 import { Events } from "ionic-angular";
-import { interval } from "rxjs/observable/interval";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { JsonWebToken } from "../../../models/jwt";
 import { Storage } from "@ionic/storage";
 import { Device } from "ionic-native";
+import { CommonCodeProvider } from "../../commonCode/commonCode";
 
 /*
   Generated class for the ChatProvider provider.
@@ -22,16 +22,18 @@ export class GeneralProvider {
   constructor(
     private device: Device,
     private http: HttpClient,
+    public http: HttpClient,
     public events: Events,
-    private storage: Storage
+    private storage: Storage,
+    private commonProvider: CommonCodeProvider
   ) {
     this.getServerTime().then(time => {
       this.serverTime = time;
-      interval(1000 * 60).subscribe(x => {
+      this.commonProvider.setInterval(() => {
         this.getServerTime().then(time => {
           this.serverTime = time;
         });
-      });
+      }, 1000 * 60);
     });
   }
 
@@ -103,6 +105,19 @@ export class GeneralProvider {
           .append("Authorization", token)
       };
       const url = API_URL + "api/Utils/Incremental";
+      const body = {};
+      return this.http.post(url, body, options).toPromise();
+    });
+  }
+
+  getServerIncrementalAndDate(): Promise<any> {
+    return this.getJsonWebToken().then(token => {
+      const options = {
+        headers: new HttpHeaders()
+          .append("Content-Type", "application/json")
+          .append("Authorization", token)
+      };
+      const url = API_URL + "api/Utils/CreateId";
       const body = {};
       return this.http.post(url, body, options).toPromise();
     });

@@ -57,6 +57,9 @@ export class SwalProvider {
         timer: timer, 
         showConfirmButton: false, 
         customClass: customClass,
+        allowOutsideClick: false,
+        allowEnterKey: false,
+        allowEscapeKey: false
       }
     );  
     
@@ -87,6 +90,11 @@ export class SwalProvider {
       this.getNotificationHtml(msg, confirmLabel, type)
     );
   }  
+  showNotificationSimple(msg: string,  type: string) {
+    return this.show(
+      this.getNotificationHtmlOnlyCancel(msg, type)
+    );
+  } 
 
   showCancelBooking(debt) {  
     return this.show(
@@ -152,6 +160,9 @@ export class SwalProvider {
         allowOutsideClick: true
       }
     );
+  }
+  showIsEditingError(){
+    return this.showInfo('El restaurante no esta disponible.', 'error');
   }
 
   getInfoHtml(content: string, type: string, confirmButton: boolean) {
@@ -292,6 +303,24 @@ export class SwalProvider {
     "</div>";
   }
 
+  getNotificationHtmlOnlyCancel(msg: string, type: string) { 
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/" + this.getTypeImg(type) + "'></ion-col>"+
+    "</ion-row>"+            
+    "<div class='main-content main-content-wide'>"+
+    "<ion-row>"+
+      "<ion-col>" + msg + "</ion-col>" +
+    "</ion-row>"+ 
+    "</div>"+
+    "<div class='footer'>"+
+    "<ion-row>"+    
+      '<button id="btnGiveOptionsCancel" type="button" role="button" class="button primary-button">volver</button>' +
+    "</ion-row>"+
+    "</div>"+   
+    "</div>";
+  }
+
   getUpcomingBookingHtml() {
     return "<div class='swal-container'>"+
     "<ion-row class='swal-img'>"+
@@ -362,7 +391,7 @@ export class SwalProvider {
     if (debt) {
       debtMsg += "<ion-row>"+
         "<ion-col>" + 
-          "estás a menos de una hora de la reserva, si cancelas se te asignará una multa de: $" + debt + 
+          "Seguro que desea cancelar la reserva?"
         "</ion-col>" +
       "</ion-row>";
     }
@@ -449,7 +478,7 @@ export class SwalProvider {
     "<div class='main-content main-content-wide'>"+
     "<ion-row>"+
       "<ion-col>" + 
-        "Para poder usar la aplicación debes dar permisos de ubicación, actívalos en opciones de la aplicación." + 
+        "Para poder usar la aplicación debes dar permisos de ubicación, actívalos en opciones de la aplicación. " + 
         "Ésto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc." + 
       "</ion-col>" +
     "</ion-row>"+ 

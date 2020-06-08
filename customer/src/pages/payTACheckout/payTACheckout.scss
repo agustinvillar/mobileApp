@@ -1,12 +1,14 @@
 page-payTACheckout {
-  ion-datetime { 
+  ion-datetime {
     margin: 0.4rem 0;
     width: 100% !important;
     font-weight: 600;
   }
+
   .text-error {
     color: color($colors, danger);
   }
+
   .link {
     font-size: 1.4rem;
     font-weight: 600;
@@ -19,16 +21,23 @@ page-payTACheckout {
 
     ion-item {
       min-height: unset;
+
       ion-label {
         margin: 0;
       }
+
       .radio {
         margin-right: 0;
       }
     }
   }
-  
+
   .details-div {
     font-size: 1.6rem;
+  }
+
+  .item-ios ion-avatar ion-img,
+  .item-ios ion-avatar img {
+    border-radius: 0px;
   }
 }

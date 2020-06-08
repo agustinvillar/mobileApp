@@ -26,7 +26,6 @@ import { LoadingProvider } from '../../providers/loading/loading';
 
 })
 export class TableOpeningPage {
-  @ViewChild('selectTable') select: Select;
   userId: string;
   user: User;
   currentTable: Table;
@@ -53,8 +52,8 @@ export class TableOpeningPage {
   constructor(
     public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public cartProvider: CartProvider,
-    public commonCodeProvider: CommonCodeProvider, public events: Events, public loadingProvider: LoadingProvider, 
-    private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider, 
+    public commonCodeProvider: CommonCodeProvider, public events: Events, public loadingProvider: LoadingProvider,
+    private generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     public menuCtrl: MenuController, public platform: Platform, private swalProvider: SwalProvider
   ) {
 
@@ -77,7 +76,7 @@ export class TableOpeningPage {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
       })
-      if (restoExist && !restoExist.isEditing) {
+      if (restoExist) {
         this.store = restoExist;
         this.loadChecks();
       }
@@ -97,15 +96,6 @@ export class TableOpeningPage {
     this.menuCtrl.enable(false);
   }
 
-  ionViewDidLoad() {
-    let selectTable = document.getElementById('selectTable') as HTMLSelectElement;
-    selectTable.addEventListener('click', (ev) => {
-      this.platform.registerBackButtonAction(() => {
-        this.select.close();
-      });
-    });
-  }
-
   blurEvent(ev) {
     if (ev) {
       this.platform.registerBackButtonAction(() => {
@@ -121,6 +111,9 @@ export class TableOpeningPage {
     this.availableCustomers.push({ name: 'customers', options: customers });
   }
   initAvailableTables() {
+    this.platform.registerBackButtonAction(() => {
+    })
+    this.menuCtrl.enable(false);
     this.availableTables = [];
     this.currentTable = null;
     this.tableId = null;
@@ -136,8 +129,22 @@ export class TableOpeningPage {
     this.availableTables.push({ name: 'tables', options: tables });
   }
 
+  handlePeopleClick(){
+    this.platform.registerBackButtonAction(() => {
+    })
+  }
+
+  handleCancel(){
+    this.platform.registerBackButtonAction(() => {
+      this.nav.pop();
+    })
+  }
+
   // necesario porque el plugin de multi-picker solo se puede usar con strings
   setTable() {
+    this.platform.registerBackButtonAction(() => {
+      this.nav.pop();
+    })
     this.freeTables.forEach(table => {
       if (table.numberId == this.tableId) { this.currentTable = table; }
     })
@@ -163,7 +170,7 @@ export class TableOpeningPage {
   }
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
-      this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');
+      this.swalProvider.showIsEditingError();
       this.nav.push(HomePage);
     }
   }
@@ -183,29 +190,22 @@ export class TableOpeningPage {
       let btn = document.getElementById("btncheckCartOk");
       btn.addEventListener("click", () => {
         this.cartProvider.emptyCart();
-        for (let i = 0; i < this.cart.stores.length; i++) {
-          this.cart.stores[i].subTotal = 0;
-        }
         this.loadingProvider.present('Abriendo mesa...');
         this.generalProvider.getServerTime().then(time => {
-          this.generalProvider.getServerIncremental().then(incremental => {
-            this.openTable(store, time, incremental);
-          });
+            this.openTable(store, time, this.customerObservations);
         });
         Swal.close();
       });
       let btn2 = document.getElementById("btncheckCartCancel");
       btn2.addEventListener("click", () => {
-        setTimeout(function(){ Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
         this.nav.setRoot(CartPage);
       });
 
     } else {
       this.loadingProvider.present('Abriendo mesa...');
       this.generalProvider.getServerTime().then(time => {
-        this.generalProvider.getServerIncremental().then(incremental => {
-          this.openTable(store, time, incremental);
-        });
+          this.openTable(store, time, this.customerObservations);
       });
     }
   }
@@ -214,7 +214,7 @@ export class TableOpeningPage {
     this.loadingProvider.dismiss();
   }
 
-  openTable(store, time, incremental) {
+  openTable(store, time, customerObservations) {
     if (this.currentTable) {
       if (!this.currentTable.numberId || !this.customerNumber) {
         this.openTableClicked = false;
@@ -239,33 +239,28 @@ export class TableOpeningPage {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
     let tableOpening = new TableOpening();
+    tableOpening.id = Date.now().toString();
     tableOpening.userId = this.userId;
     tableOpening.userName = this.user.name;
     tableOpening.storeId = store.id;
-    tableOpening.bookingId = '';
     tableOpening.tableNumber = this.currentTable.numberId;
-    tableOpening.tableCapacity = this.currentTable.capacity;
-    tableOpening.guestQuantity = this.currentTable.capacity;
-    tableOpening.bookingObservations = this.customerObservations;
     tableOpening.closed = false;
     tableOpening.openedAt = createdAt;
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
-    this.generalProvider.getServerTime().then(time => {
-      this.generalProvider.getServerIncremental().then(incremental => {
-        this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental, null, null).then(suc => {
-          this.hideLoader();
-        }, err => {
-          this.hideLoader();
-          this.swalProvider.showInfo(err, 'error');
-        })
-      });
-    });
+    this.tableProvider.registerTableOpeningAndFamily(tableOpening, null).then(suc => {
+    }, err => {
+      this.hideLoader();
+      this.swalProvider.showInfo(err, 'La mesa ya fue ocupada');
+    })
   }
 
   checkAvailableTableSize() {
     this.initAvailableTables();
     this.sortTables();
+    this.platform.registerBackButtonAction(() => {
+      this.nav.pop();
+    })
   }
 
   sortTables() {
