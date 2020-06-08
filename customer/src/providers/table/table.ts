@@ -445,8 +445,7 @@ export class TableProvider {
         }).then(t => {
           let userRef = this.afs.doc<User>('customers/' + tableOpening.userId);
           return t.update(userRef.ref, {
-            currentFamilyOpened: tableOpeningFamily.id,
-            activityLog: tableOpeningFamily.activityLog
+            currentFamilyOpened: tableOpeningFamily.id
           })
         }).catch(err => {
           throw ERROR_TRANSACTION_CANT_READ_FAMILY;
@@ -462,6 +461,7 @@ export class TableProvider {
   // sets the booking to assisted if necessary
   transactionRegisterTableOpeningFamily(tableOpening: TableOpening, bookId?: string, openingObservations?: string) {
     tableOpening.totalToPay = 0;
+    tableOpening
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
       let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
@@ -491,7 +491,7 @@ export class TableProvider {
             tableOpeningFamily.bookingObservations = openingObservations;
             tableOpeningFamily.activityLog = new Array<ActivityLog>();
             tableOpeningFamily.activityLog.push({
-              date: tableOpeningFamily.openedAtNumber,
+              date: moment(tableOpening.openedAt, 'YYYY-MM-DD HH:mm').unix(),
               message: openingObservations,
               type: "openingObservation"
             });
@@ -508,7 +508,7 @@ export class TableProvider {
           tableOpeningFamily.waiterNeeded = false;
           let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
           this.currentTableFamily = tableOpeningFamily;
-          return t.set(docRef, { data2 });
+          return t.set(docRef, data2);
         }).then(t => {
           return t.update(userRef.ref, {
             currentFamilyOpened: docRef.id,
@@ -517,8 +517,7 @@ export class TableProvider {
           if (bookId) {
             let bookDocRef = this.afs.collection('bookings').doc(bookId);
             return t.update(bookDocRef.ref, {
-              bookingState: Enums.bookingStatus.asistida,
-              tableOpened: docRef.id
+              bookingState: Enums.bookingStatus.asistida
             });
           } else {
             return t;
