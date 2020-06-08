@@ -433,4 +433,11 @@ export class UserProvider {
       });
     }
   }
+  updateUserPositionWithUser(user) {
+    return this.geolocation.getCurrentPosition().then((resp) => {
+      this.currentUser = user;
+      user.lat = resp.coords.latitude;
+      user.long = resp.coords.longitude;
+    });
+  }
 }
