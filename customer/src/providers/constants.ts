@@ -24,7 +24,7 @@ export const HTTP_RESPONSE_500 = 500;
 export const HTTP_RESPONSE_503 = 503;
 export const HTTP_RESPONSE_400 = 400;
 export const CATEGORY_ROUTE = "../assets/img/categories/";
-export const DISTANCE_ERROR = 0.05;
+export const DISTANCE_TIME_INTERVAL = 1000 * 60;
 //TOGGLE TESTING PRODUCTION
 // export const API_URL = 'https://menooservices.xyz/';
 // export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
