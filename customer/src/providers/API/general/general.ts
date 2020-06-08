@@ -21,7 +21,6 @@ export class GeneralProvider {
 
   constructor(
     private device: Device,
-    private http: HttpClient,
     public http: HttpClient,
     public events: Events,
     private storage: Storage,

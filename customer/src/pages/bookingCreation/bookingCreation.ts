@@ -24,6 +24,7 @@ import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { INTERVAL_MINUTES } from './../../providers/constants';
 import { User } from '../../models/user';
+import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 
 
 @Component({
@@ -355,6 +356,7 @@ export class BookingCreationPage {
     if (this.selectedHour == null || this.selectedHour == '') {
       return this.swalProvider.showInfo('Elija un horario por favor', 'error');
     }
+
     this.platform.registerBackButtonAction(() => {
       this.commonCodeProvider.setTimeOut(function() {
         Swal.close(() => {
@@ -368,6 +370,13 @@ export class BookingCreationPage {
 
     let btn = document.getElementById("btnCreateBookingOk");
     btn.addEventListener("click", () => {
+    let userv = this.userProvider.getCurrentUser();
+
+      if(!userv.phoneVerified)
+      {
+        let modal = this.modalCtrl.create(SendCodePhonePage,null,{enableBackdropDismiss:false,showBackdrop:true});
+        modal.present();
+      }
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
       let date = moment(this.selectedDate.string + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
       this.createBooking(date, this.customerNumber, this.store);
