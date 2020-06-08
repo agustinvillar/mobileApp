@@ -27,6 +27,7 @@ export class forgotPasswordPage {
       this.loginForm = formBuilder.group({
         'email' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(emailRexExp)])),
         'newPassword' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)])),
+        'repeatPassword' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]))
       });
   }
   forgotPassword(){
@@ -93,7 +94,12 @@ export class forgotPasswordPage {
       throw "La contraseña debe tener un largo de 6 a 18 caracteres, al menos una mayúscula y una minúscula";
       if(controls.newPassword.errors.required)
       throw "Ingrese una contraseña";
+    }else if(!controls.repeatPassword.valid){
+      if(controls.repeatPassword.errors.required)
+      throw "Debe repetir la contraseña";
     }
+    if(controls.newPassword.value != controls.repeatPassword.value)
+    throw "Las contraseñas no coinciden";
   }
   isControlOk(name : string, typeError : string){
     let frmControl: AbstractControl = this.loginForm.get(name);
