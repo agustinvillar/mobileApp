@@ -39,4 +39,6 @@ export class ApiStoreProvider {
       return this.http.post<any>(url, body, options).toPromise();
     });
   }
+
+  //TODO: implementar los 2 servicios (CloseTable, SendPayment), con la misma url que los de arriba y el body que pase por correo.
 }

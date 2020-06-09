@@ -57,6 +57,11 @@ export class SRIntegrationProvider {
     return this.apiStoreProvider.sendOrderToStoreSR(store, 0, this.ConverOrderToSoftRestaurant(orders)).then((x) => {}); 
   }
 
+  //TODO: Agregar los dos nuevos metodos (CloseTable, SendPayment), contra el apiStoreProvider.
+
+  //TODO en paginas: llamar a el closeTable de este provider en el init del checkout de mesa
+  //TODO en paginas: llamar al sendPayment de este provider una vez que se se tiene un codigo 200 del servicio de pago de MercadoPago.
+
   ConverOrderToSoftRestaurant(orders){
       orders.forEach(item => {
         if (item.options){

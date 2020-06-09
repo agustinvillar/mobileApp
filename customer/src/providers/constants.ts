@@ -14,11 +14,11 @@ export const HTTP_RESPONSE_500 = 500;
 export const HTTP_RESPONSE_503 = 503;
 export const HTTP_RESPONSE_400 = 400;
 //TOGGLE TESTING PRODUCTION
-// export const API_URL = 'https://francisgerman.club/';
-// export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
+ //export const API_URL = 'https://menooservices.xyz/';
+ //export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
 
 //TOGGLE TO TESTING
-export const API_URL = 'https://testing.francisgerman.club/';
+export const API_URL = 'https://testing.menooservices.xyz/';
 export const MERCADOPAGO_PUBLICKEY = 'TEST-70478729-a1d9-4f6f-9611-428397399b6d';
 
 export let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;
