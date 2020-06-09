@@ -4,12 +4,21 @@ import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
 import { MenuController, NavParams, Events, NavController, Platform } from 'ionic-angular';
 import { Subscription } from 'rxjs';
-import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../providers/enums';
 import Swal from 'sweetalert2'
 import { SwalProvider } from '../../providers/swal/swal';
 import moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { TableProvider } from '../../providers/table/table';
+import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
+import { Bookings } from '../../models/bookings';
+import { CategoriesPage } from '../categories/categories';
+import { Store } from '../../models/store';
+import { StoreProvider } from '../../providers/store/store';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMIT, DEFAULT_STORE_LOGO } from '../../providers/constants';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 
 
 @Component({
@@ -18,11 +27,15 @@ import { LoadingProvider } from '../../providers/loading/loading';
 })
 export class OrdersPage {
   public orders: Array<Order>;
-
   public filteredOrders: Array<Order>;
+  public filteredTakeAwayOrders: Array<Order>;
+  public filteredTableOrders: Array<Order>;
   ordersSub: Subscription;
+  orderDiff: any;
   orderStatus = Enums.orderStatus;
   orderTypes = Enums.orderType;
+  orderTime: any;
+  timeNow: any;
   readonly filters = {
     takeAway: 'takeAway',
     restaurant: 'restaurant'
@@ -30,12 +43,19 @@ export class OrdersPage {
   orderFilter: string = this.filters.takeAway;
   shownDescriptions: Array<string> = [];
   isTable: boolean = false;
+  isBooking: boolean = false;
+  booking: Bookings;
+  store: Store;
+  canCancelInterval: any;
 
   constructor(
-    public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController, 
-    public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events, 
-    public platform: Platform, private swalProvider: SwalProvider, private paymentProvider : PaymentProvider
+    public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
+    public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events,
+    public platform: Platform, private swalProvider: SwalProvider, public tableProvider: TableProvider,
+    private paymentProvider: PaymentProvider, public nav: NavController, public storeProvider: StoreProvider,
+    public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
   ) {
+
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
         this.navCtrl.pop();
@@ -50,36 +70,66 @@ export class OrdersPage {
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
     });
+    this.store = this.navParams.get('store');
 
-    let tableOpening: TableOpening = this.navParams.get('tableOpening');
-    if (tableOpening) {
-      this.isTable = true;
-      this.ordersSub = this.orderProvider.getOrdersForTableById(tableOpening.id).subscribe((orders: Order[]) => {
-        this.filteredOrders = orders.sort(function(a, b) {
-          if (a.orderDate > b.orderDate) { return -1 }
-          if (a.orderDate < b.orderDate) { return 1 }
-          return 0;
-        });
-        orders.forEach(order => {
-          this.shownDescriptions.push(order.orderNumber);
-        });
-      });
-    } else {
-      this.ordersSub = orderProvider.all().subscribe((orders: Order[]) => {
-        this.orders = orders.sort(function(a, b) {
-          if (a.orderDate > b.orderDate) { return -1 }
-          if (a.orderDate < b.orderDate) { return 1 }
-          return 0;
-        });
-        this.filterOrders();
-      });
+    this.booking = this.navParams.get('booking');
+
+    this.ordersSub = this.orderProvider.ordersSubject.subscribe(res => {
+      this.orders = res;
+      this.filterAllOrders();
+      if (this.booking) {
+        this.isBooking = true;
+        this.filterBookingOrders();
+      } else {
+        let tableFam = this.tableProvider.getCurrentTableOpeningFamily();
+        if (tableFam && !tableFam.closed) {
+          this.isTable = true;
+          this.filteredOrders = this.orderProvider.getOrdersForTable(this.tableProvider.getCurrentTableOpening().id).sort(function(a, b) {
+            if (a.orderDate > b.orderDate) { return -1 }
+            if (a.orderDate < b.orderDate) { return 1 }
+            return 0;
+          });
+          this.filteredOrders.forEach(order => {
+            this.shownDescriptions.push(order.orderNumber);
+          });
+        }else{
+          this.filterOrders();
+        }
+      }
+    });
+    //DO CLEAR ON VIEW LEAVE
+    this.canCancelInterval = this.commonCodeProvider.setInterval(() => {
+      this.canCancel();
+    }, 10000);
+  }
+
+  getImageLogos(order,stores) {
+    if(order && order.store){
+      if (!order.store.logoImage || order.store.logoImage != "" || order.store.logoImage != DEFAULT_STORE_LOGO) {
+        let imageFound = stores.find(sto => {
+          return sto.id == order.store.id;
+        })
+        if(imageFound){
+          imageFound.logoImage ? order.store.logoImage = imageFound.logoImage : order.store.logoImage = DEFAULT_STORE_LOGO;
+        }
+        else{
+          order.store.logoImage = DEFAULT_STORE_LOGO;
+        }
+      }
     }
+  }
+
+  editOrder() {
+    this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.booking.id });
   }
 
   ionViewDidEnter() {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+  }
+  ionViewDidLeave() {
+    this.canCancelInterval.clear();
   }
 
   goBack() {
@@ -100,16 +150,52 @@ export class OrdersPage {
   }
 
   filterOrders() {
-    this.filteredOrders = this.orders.filter(order => {
-      if (this.orderFilter == this.filters.takeAway)
+    this.orderFilter == this.filters.takeAway ? this.filteredOrders = this.filteredTakeAwayOrders : this.filteredOrders = this.filteredTableOrders;
+  }
+
+  filterAllOrders() {
+    let stores = this.storeProvider.getStoresFromMemory();
+    this.canCancel();
+    if (this.orders) {
+      this.timeNow = this.generalProvider.getCalculatedTime();
+      this.orders = this.orders.sort(function(a, b) {
+        if (a.orderDate > b.orderDate) { return -1 }
+        if (a.orderDate < b.orderDate) { return 1 }
+        return 0;
+      });
+      this.filteredTakeAwayOrders = this.orders.filter(order => {
+        this.getImageLogos(order,stores);
         return order.orderType == this.orderTypes.TakeAway;
-      else
+      });
+      this.filteredTableOrders = this.orders.filter(order => {
+        this.getImageLogos(order,stores);
         return order.orderType != this.orderTypes.TakeAway;
+      });
+    }
+  }
+
+
+  canCancel() {
+    this.timeNow = this.generalProvider.getCalculatedTime();
+    this.orders.forEach(order => {
+      let orderTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm');
+      let madeAt = moment(order.madeAt, 'YYYY-MM-DD HH:mm');
+      let diffmade = this.timeNow.diff(madeAt, 'minutes');
+      if (diffmade <= 10) {
+        order.canCancel = true;
+      } else if (order.orderType == Enums.orderType.TakeAway && (diffmade <= TAKEAWAY_CANCEL_GRACE || orderTime.diff(this.timeNow, 'minutes') >= TAKEAWAY_CANCEL_LIMIT)) {
+        order.canCancel = true;
+      } else if (order.orderType == Enums.orderType.Reserva && orderTime.diff(this.timeNow, 'minutes') >= BOOKING_ORDER_CANCEL_LIMIT) {
+        order.canCancel = true;
+      } else {
+        order.canCancel = false;
+      }
     });
-    this.filteredOrders.sort(function(a, b) {
-      if (a.status != Enums.orderStatus.Cancelado && b.status == Enums.orderStatus.Cancelado) { return -1 }
-      return 0;
-    })
+  }
+  filterBookingOrders() {
+    this.filteredOrders = this.orders.filter(order => {
+      return order.bookingId == this.booking.id
+    });
   }
 
   confirmCancelOrder(order: Order) {
@@ -122,25 +208,98 @@ export class OrdersPage {
       '',
       'warning'
     );
-
     let confirmBtn = document.getElementById("confirmBtn");
     confirmBtn.addEventListener("click", () => {
       this.loadingProvider.present('Cancelando pedido...');
       this.cancelOrder(order);
-      setTimeout(function(){ Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
     let backBtn = document.getElementById("backBtn");
-    backBtn.addEventListener("click", () => setTimeout(function(){ Swal.close(); }, 300));
+    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
   }
 
   cancelOrder(order: Order) {
-    this.paymentProvider.refundByOrder(order.tableOpeningId).then(() => {
-      this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
-       this.hideLoader();
-      });
+    //DO CHANGES HERE
+    if (order.orderType == Enums.orderType.Mesa) {
+      this.cancel(order)
+    } else if (order.orderType == Enums.orderType.TakeAway) {
+      this.takeAwayCancelOrder(order);
+    } else {
+      //DO CHANGES HERE
+      this.bookingCancelOrder(order);
+    }
+  }
+
+  bookingCancelOrder(order) {
+    let today = this.generalProvider.getCalculatedTime();
+    if (moment(order.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > BOOKING_ORDER_CANCEL_LIMIT) {
+      this.refundAndCancel(order);
+    } else {
+      this.swalProvider.showInfo('No se puede cancelar la órden estando a menos de ' + BOOKING_ORDER_CANCEL_LIMIT + ' de la resera', 'error', null);
+      this.hideLoader();
+    }
+  }
+
+  takeAwayCancelOrder(order) {
+    this.storeProvider.getStoreById(order.store.id).then(res => {
+      this.store = res;
+      let today = this.generalProvider.getCalculatedTime();
+      let todayday = this.commonCodeProvider.getYesterday(today.day());
+      let now = moment(moment(), 'YYYY-MM-DD HH:mm');
+      let startMoment;
+      let orderDate = moment(order.madeAt, 'YYYY-MM-DD HH:mm');
+      if (this.store.daysSchedule[todayday].open24Hours) {
+        startMoment = now;
+      } else {
+        let shift = this.commonCodeProvider.checkShift(this.store, today, false);
+        if (!shift.currentOpen || shift.currentOpen <= now && shift.currentCloses >= now) {
+          startMoment = now;
+        } else if (shift.currentOpen) {
+          startMoment = shift.currentOpen;
+        }
+      }
+      if (startMoment.diff(orderDate, 'minutes') < TAKEAWAY_CANCEL_GRACE || moment(order.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > TAKEAWAY_CANCEL_LIMIT) {
+        this.refundAndCancel(order);
+      } else {
+        this.swalProvider.showInfo('El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_GRACE + ' minutos luego de haber sido creado, o estando anetes de ' + TAKEAWAY_CANCEL_LIMIT + ' minutos de la hora de retirada ', 'error', null);
+        this.hideLoader();
+      }
+    });
+  }
+
+  refundAndCancel(order) {
+    this.paymentProvider.refundByOrder(order.id).then(() => {
+      this.cancel(order).then(res => {
+        this.hideLoader();
+      })
     }).catch(() => {
-     this.hideLoader();
+      this.hideLoader();
       this.swalProvider.showInfo('No se ha podido cancelar el pedido, intentelo nuevamente.', 'warning', undefined, true);
+    });
+  }
+
+  cancel(order) {
+    return this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, Enums.cancelSource.customer).then(() => {
+      if (order.orderType !== Enums.orderType.Reserva) {
+        this.adminNotificationBadgesProvider.addNotificationOrder(order.store.id, order.orderType);
+      } else {
+        this.generalProvider.getServerTime().then(time => {
+          this.storeProvider.getStoreById(order.store.id).then(res => {
+            this.store = res;
+            let now = moment(time, 'YYYY-MM-DD HH:mm');
+            let day = this.store.daysSchedule[now.day()];
+            let shift = this.storeProvider.getCurrentShift(day);
+
+            let bookingDateString = moment(order.orderDate).format("YYYY-MM-DD");
+            let orderMoment = moment(bookingDateString + " " + order.takeAwayHour, "YYYY-MM-DD HH:mm");
+            let orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
+            if (orderDate <= shift.closes) {
+              this.adminNotificationBadgesProvider.addNotificationOrder(this.store.id, order.orderType);
+            }
+          });
+        })
+      }
+      this.hideLoader();
     });
   }
 
@@ -150,9 +309,14 @@ export class OrdersPage {
 
   ionViewWillLeave() {
     if (this.ordersSub) { this.ordersSub.unsubscribe(); }
+    this.events.unsubscribe('menu:closed');
+    this.events.unsubscribe('menu:opened');
   }
 
-  formatDate(date: string) {
-    return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');
+  seeReceipt(order: Order) {
+    let payment = this.paymentProvider.getPaymentByTableOpeningId(order.tableOpeningId);
+    if (payment) {
+      this.navCtrl.push(ModalReceiptDetailsPage, { payment: payment });
+    }
   }
 }

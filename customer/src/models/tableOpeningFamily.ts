@@ -1,12 +1,13 @@
-import { TableOpeningRef } from "./tableOpeningRef";
 import { ActivityLog } from "./activityLog";
+import { TableOpening } from "./tableOpening";
 
 export class TableOpeningFamily {
   id?:string;
   storeId?: string;
   closed?:boolean;
   hostUserId?:string;
-  createdAt?:number;
+  bookingId?: string;
+  bookingObservations?:string
   updatedAt?:number;
   openedAt?: string;
   openedAtNumber?:number;
@@ -14,15 +15,20 @@ export class TableOpeningFamily {
   guestQuantity?: number;
   activeGuestQuantity?: number;
   shareTableQr?:string;
+  customerObservation?: string;
   totalToPay?:number;
+  totalToPayWithPropina?:number;
   tableNumberId?:number;
   tableCapacity?:number;
   waiterNeeded?:boolean;
   qrCode?:string;
   shortCode?:string;
   newUser?:boolean;
-  tableOpenings?:Array<TableOpeningRef>;
+  tableOpenings?:Array<TableOpening>;
   activityLog?:Array<ActivityLog>;
   confirmationReceipt?:boolean;
+  culteryPricePerHead?:number;
   receiptNumber?:string;
+  pending?:boolean;
+  
 }

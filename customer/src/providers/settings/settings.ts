@@ -6,6 +6,8 @@ import { platformstatus } from '../../models/platformstatus';
 import { ShareTableNumber } from '../../models/shareTableNumber';
 import firebase from 'firebase';
 import { Constants } from '../../models/constants';
+import { ServicesProvided } from '../../models/ServicesProvided';
+import { MoodInPlace } from '../../models/MoodInPlace';
 
 /*
   Generated class for the SettingsProvider provider.
@@ -73,6 +75,28 @@ export class SettingsProvider {
   getShareNums() {
     return this.afs.collection('settings').doc<ShareTableNumber>('shareTableNumber').valueChanges();
   }
+
+  removeShareNum(code) {
+    const documentReference = this.afs.doc<settings>('settings/' + 'shareTableNumber');
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let shareTable = doc.data();
+          if (!shareTable.numbers || !shareTable.numbers.length) {
+            shareTable.numbers = [];
+          } else {
+            shareTable.numbers = shareTable.numbers.filter(num => {
+              return num != code;
+            });
+          }
+          t.update(documentReference.ref, {
+            numbers: shareTable.numbers,
+          });
+        });
+    });
+  }
+
   addShareNums(num) {
     const documentReference = this.afs.doc<settings>('settings/' + 'shareTableNumber');
     // running the transaction
@@ -94,5 +118,12 @@ export class SettingsProvider {
       err => {
         throw err;
       });
+  }
+  
+  getServicesProvided(){
+    return this.afs.collection('settings').doc<ServicesProvided>('ServicesProvided').valueChanges();
+  }
+  getMoodInPlace(){
+    return this.afs.collection('settings').doc<MoodInPlace>('Ambience').valueChanges();
   }
 }

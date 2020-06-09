@@ -7,6 +7,7 @@ import { TableOpening } from '../../models/tableOpening';
 import { ApiStoreProvider } from '../API/apiStoreProvider';
 import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
 import { Order } from '../../models/order';
+import { GeneralProvider } from '../API/general/general';
 
 
 @Injectable()
@@ -16,7 +17,9 @@ export class SRIntegrationProvider {
   private srOders: Array<ItemSoftRestaurant> = [];
   private srItemOptions: Array<ItemSoftRestaurant> = [];
 
-  constructor(public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider) {}
+  constructor(
+    public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider, public generalProvider: GeneralProvider
+  ) {}
 
   init() {
     this.externalTableOpeningCollection = this.afs.collection<ExternalTableOpening>('externalTableOpening',
@@ -33,23 +36,25 @@ export class SRIntegrationProvider {
     });
   }
 
-   addTableOpening(store: Store, tableOpening: TableOpening, time) {
-    let now = moment(time, 'YYYY-MM-DD HH:mm');
-    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-    return this.apiStoreProvider.sendTableOpeningSR(store, tableOpening, createdAt).then(() => {
-      return this.afs.collection<ExternalTableOpening>('externalTableOpening').add({
-          storeId: store.softId,
-          tableNumber: tableOpening.tableNumber,
-          guestQuantity: tableOpening.tableNumber,
-          tableOpeningId: tableOpening.id,
-          swIntegratorName: store.softName,
-          closed: false,
-          createdAt: createdAt
+   addTableOpening(store: Store, tableOpening: TableOpening) {
+    this.generalProvider.getServerTime().then(time => {
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+      return this.apiStoreProvider.sendTableOpeningSR(store, tableOpening, createdAt).then(() => {
+        return this.afs.collection<ExternalTableOpening>('externalTableOpening').add({
+            storeId: store.softId,
+            tableNumber: tableOpening.tableNumber,
+            guestQuantity: tableOpening.tableNumber,
+            tableOpeningId: tableOpening.id,
+            swIntegratorName: store.softName,
+            closed: false,
+            createdAt: createdAt
+        });
       });
     });
   }
 
-  sendOrdersToSoftRestaurant(store: Store, tableNumber: Number, orders: Array<Order>, time){
+  sendOrdersToSoftRestaurant(store: Store, tableNumber: Number, orders: Array<Order>){
     return this.apiStoreProvider.sendOrderToStoreSR(store, tableNumber, this.ConverOrderToSoftRestaurant(orders)).then((x) => {});
   }
 

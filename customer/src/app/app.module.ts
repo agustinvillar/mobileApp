@@ -1,5 +1,3 @@
-import { TokenizeCardPage } from './../pages/tokenizeCard/tokenizeCard';
-import { PayPage } from './../pages/pay/pay';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
 import { CardsPage } from './../pages/cards/cards';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +10,6 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Diagnostic, Keyboard } from 'ionic-native';
-import { Geolocation } from '@ionic-native/geolocation';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
@@ -62,7 +59,6 @@ import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration'
 // import pages
 import { AboutPage } from '../pages/about/about';
 import { ModalOrderPage } from '../pages/modal-order/modal-order';
-import { AboutTAPage } from '../pages/aboutTA/aboutTA';
 import { CartPage } from '../pages/cart/cart';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
@@ -127,19 +123,29 @@ import { FcmProvider } from '../providers/fcm/fcm';
 import { forgotPasswordPage } from '../pages/forgotPassword/forgotPassword';
 import { AdministratebookPage } from '../pages/administratebook/administratebook';
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
+import { GeoPayProvider } from '../providers/geo-pay/geo-pay';
+import { PayMercadoPagoPage } from '../pages/pay-mercado-pago/pay-mercado-pago';
+import { PayGeoPayPage } from '../pages/pay-geo-pay/pay-geo-pay';
+import { MercadoPagoProvider } from '../providers/mercado-pago/mercado-pago';
+import { GeoPayAddCardPage } from '../pages/geo-pay-add-card/geo-pay-add-card';
+import { MercadoPagoAddCardPage } from '../pages/mpCardAdd/mpCardAdd';
+import { ModalShareReceiptPage } from '../pages/modal-share-receipt/modal-share-receipt';
+import { Screenshot } from '@ionic-native/screenshot';
+import { SocialSharing } from '@ionic-native/social-sharing';
+import { Geolocation } from '@ionic-native/geolocation';
 
 // AF2 Settings
 //TOGGLE TO TESTING
  
- /*  export const firebaseConfig = {
+/*  export const firebaseConfig = {
    apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
    authDomain: "comemosya.firebaseapp.com",
    databaseURL: "https://comemosya.firebaseio.com",
    projectId: "comemosya",
    storageBucket: "comemosya.appspot.com",
    messagingSenderId: "713407117701"
- };  */ 
-   export const firebaseConfig = {
+ };  */
+  export const firebaseConfig = {
   apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
   authDomain: "menootest-9fa5a.firebaseapp.com",
   databaseURL: "https://menootest-9fa5a.firebaseio.com",
@@ -148,12 +154,10 @@ import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
   messagingSenderId: "152369353977",
   appId: "1:152369353977:web:713eecbc2f9db9786d3e28"
 };  
- 
 @NgModule({
   declarations: [
     MyApp,
     AboutPage,
-    AboutTAPage,
     forgotPasswordPage,
     ModalqrPage,
     CartPage,
@@ -183,6 +187,7 @@ import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
     LocationerrorPage,
     IoslocationerrorPage,
     HelpTakeAwayPage,
+    ModalShareReceiptPage,
     HelpEatOnArrival,
     HomeSelectorPage,
     ItemPage,
@@ -207,14 +212,16 @@ import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
     LandingPage,
     NotificationUserAlert,
     CardsPage,
-    PayPage,
-    TokenizeCardPage,
     HoursModalPage,
     ExtrasModalPage,
     ModalJoinTablePage,
     ModalCancelledPage,
     AddCouponPage,
-    EnterCodePage
+    EnterCodePage,
+    PayMercadoPagoPage,
+    PayGeoPayPage,
+    GeoPayAddCardPage,
+    MercadoPagoAddCardPage
   ],
   imports: [
     HttpModule,
@@ -253,7 +260,6 @@ import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
     AboutPage,
     ModalOrderPage,
     ModalbookorderPage,
-    AboutTAPage,
     ModalqrPage,
     NetworkunavailablePage,
     CartPage,
@@ -288,6 +294,7 @@ import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
     ReviewStorePage,
     SettingPage,
     PhotosmodalPage,    
+    ModalShareReceiptPage,
     ShareAppPage,
     ShareTablePage,
     SplashPage,
@@ -304,23 +311,28 @@ import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
     IoslocationerrorPage,
     LocationerrorPage,
     CardsPage,
-    PayPage,
-    TokenizeCardPage,
     HoursModalPage,
     ExtrasModalPage,
     ModalJoinTablePage,
     ModalCancelledPage,
     AddCouponPage,
-    EnterCodePage
+    EnterCodePage,
+    PayMercadoPagoPage,
+    PayGeoPayPage,
+    GeoPayAddCardPage,
+    MercadoPagoAddCardPage
   ],
   providers: [
     StatusBar,
     Diagnostic,
     SplashScreen,
     Network,
+    Geolocation,
+    SocialSharing,
     NewCategoryProvider,
     CategoryProvider,
     Keyboard,
+    Screenshot,
     CategoryStoreProvider,
     ItemProvider,
     OrderProvider,
@@ -335,11 +347,9 @@ import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
     LoadingProvider,
     CartProvider,
     NotificationProvider,
-    PaymentProvider,
     ChatProvider,
     NotificationUserProvider,
     CommonCodeProvider,
-    Geolocation,
     WheelSelector,
     Push,
     BarcodeScanner,
@@ -352,7 +362,10 @@ import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
     AdminNotificationBadgesProvider,
     FcmProvider,
     SwalProvider,
-    SRIntegrationProvider
+    SRIntegrationProvider,
+    GeoPayProvider,
+    MercadoPagoProvider,
+    PaymentProvider,
     /* import services */
   ]
 })

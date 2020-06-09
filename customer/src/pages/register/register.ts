@@ -5,8 +5,9 @@ import { LoadingProvider } from "../../providers/loading/loading";
 import { FormBuilder, Validators, FormControl, FormGroup, AbstractControl } from '@angular/forms';
 import { LoginWithMailPage } from '../loginWithMail/loginWithMail';
 import { AngularFireAuth } from 'angularfire2/auth';
-import { passRegex, emailPattern, phonePattern, namePattern } from '../../providers/constants';
+import { passRegex, emailPattern, namePattern } from '../../providers/constants';
 import { SwalProvider } from '../../providers/swal/swal';
+import { LoginPage } from '../login/login';
 
 
 @Component({
@@ -18,7 +19,6 @@ export class RegisterPage {
   password: any;
   confirmPassword: any;
   name: any;
-  phone: any;
   registerForm : FormGroup;
 
   constructor(
@@ -30,8 +30,7 @@ export class RegisterPage {
       'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
       'password' :  new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]) ),
       'confirmPassword' : new FormControl('', Validators.required),
-      'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
-      'phone' :  new FormControl('',Validators.compose([Validators.required, Validators.pattern(phonePattern)]))
+      'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)]))
     });
   }
 
@@ -55,7 +54,6 @@ export class RegisterPage {
       this.name = controls.name.value;
       this.password = controls.password.value;
       this.confirmPassword = controls.confirmPassword.value;
-      this.phone = controls.phone.value;
       this.email = controls.email.value;
 
       if (this.password != this.confirmPassword){
@@ -63,19 +61,18 @@ export class RegisterPage {
       }
     }
     else if(!controls.name.valid){
-      throw "El nombre no es válido";
+      if(controls.name.errors.required) throw "El nombre no puede ser vacío";
+      else throw "El nombre no es válido";
+    } 
+    else if (!controls.email.valid) {
+      if(controls.email.errors.required) throw "El email no puede ser vacío";
+      else throw "El correo electrónico no es válido";
     }
-    else if(!controls.phone.valid){
-      throw "El teléfono es incorrecto";
-    }
-    else if(!controls.email.valid){
-      throw "El correo electrónico no es válido";
-    }
-    else if(!controls.password.valid){
+    else if(!controls.password.valid) {
       if(controls.password.errors.pattern)
-      throw "La contraseña debe tener un largo de 6 a 18 caracteres, al menos una mayúscula y una minúscula";
+        throw "La contraseña debe tener un largo de 6 a 18 caracteres, al menos una mayúscula y una minúscula";
       if(controls.password.errors.required)
-      throw "Ingrese una contraseña";
+        throw "Ingrese una contraseña";
     }
     else if(!controls.confirmPassword.valid){
       throw 'Ingrese su constraseña nuevamente';
@@ -93,11 +90,12 @@ export class RegisterPage {
     
     this.loadingProvider.present('Cargando...');
 
-    this.userProvider.registerDotNet(this.name, this.phone, this.email, this.password).then(token => {
-      this.afAuth.auth.signInWithEmailAndPassword(this.email, this.password).then(authData => {
+    this.userProvider.registerDotNet(this.name, this.email, this.password).then(token => {
+      this.userProvider.secondaryApp.auth().signInWithEmailAndPassword(this.email, this.password).then(authData => {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
         authData.sendEmailVerification();
+        this.nav.setRoot(LoginPage);
       }).catch(error => {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error.error, 'error');

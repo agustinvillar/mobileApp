@@ -5,6 +5,7 @@ import { CartItem } from "../../models/cart-item";
 import { ItemReview } from "../../models/item-review";
 import { UserProvider } from "../user/user";
 import firebase from 'firebase';
+import { Subscription, BehaviorSubject } from 'rxjs';
 
 /*
  Generated class for the ItemProvider provider.
@@ -15,9 +16,33 @@ import firebase from 'firebase';
 @Injectable()
 export class ItemProvider {
   private itemCollection: AngularFirestoreCollection<Item>;
+  private subsToStoreItem: Array<{ subscription: Subscription, storeId: string, subject: BehaviorSubject<Array<Item>> }> = [];
 
   constructor(public afs: AngularFirestore, public userProvider: UserProvider) {
     this.itemCollection = this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true).limit(12));
+  }
+
+  subToStoreItems(storeId) {
+    let found = this.subsToStoreItem.find(sub => {
+      return sub.storeId == storeId;
+    })
+    if (found) {
+      return found.subject;
+    } else {
+      let newSub = { subscription: null, storeId: storeId, subject: new BehaviorSubject<Array<Item>>([]) }
+      let sub = this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true).where('storeId', '==', storeId)).snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as Item;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
+      }).subscribe(res => {
+        newSub.subject.next(res);
+        newSub.subscription = sub;
+      });
+      this.subsToStoreItem.push(newSub);
+      return newSub.subject;
+    }
   }
 
   // get all items
@@ -27,33 +52,68 @@ export class ItemProvider {
     const db = firebase.firestore();
     const collection = db.collection('items');
     return new Promise((resolve, reject) => {
-    collection.get().then(snapshot => {
-      snapshot.forEach(doc => {
-        item = doc.data();
-        item.id = doc.id;
-        if (item.isActive === true) { 
-          items.push(item) 
-        };
+      collection.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          item = doc.data();
+          item.id = doc.id;
+          if (item.isActive === true) {
+            items.push(item)
+          };
+        });
+        resolve(items);
       });
-      resolve(items);
     });
-  });
   }
 
   // get item by category id
   findByCategoryId(categoryId, storeId, orderBy, orderDirection) {
-    return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', categoryId)
+    let item;
+    let items = [];
+    const db = firebase.firestore();
+    const collection = db.collection('items')
+    let query = collection.where('categoryId', '==', categoryId)
       .where('storeId', '==', storeId)
       .where('isActive', '==', true)
-      .orderBy(orderBy, orderDirection))
-      .snapshotChanges().map(actions => {
-        return actions.map(a => {
-          const data = a.payload.doc.data() as Item;
-          const id = a.payload.doc.id;
-          return {id, ...data};
+      .orderBy(orderBy, orderDirection)
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          if (doc.data()) {
+            item = doc.data();
+            item.id = doc.id;
+            if (item.isActive === true) {
+              items.push(item)
+            };
+          }
         });
+        resolve(items);
       });
+    });
   }
+
+  findByStoreId(storeId, orderBy, orderDirection) {
+    let item;
+    let items = [];
+    const db = firebase.firestore();
+    const collection = db.collection('items')
+    let query = collection.where('storeId', '==', storeId)
+      .where('isActive', '==', true)
+      .orderBy(orderBy, orderDirection)
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          item = doc.data();
+          item.id = doc.id;
+          if (item.isActive === true) {
+            items.push(item)
+          };
+        });
+        resolve(items);
+      });
+    });
+  }
+
+
 
   // add review to item
   addReview(item: CartItem, userId: string) {
@@ -76,5 +136,5 @@ export class ItemProvider {
   get(id: string) {
     return this.afs.doc<Item>('items/' + id).valueChanges();
   }
-  
+
 }

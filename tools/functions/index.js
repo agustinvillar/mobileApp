@@ -16,10 +16,12 @@
 'use strict';
 
 const functions = require('firebase-functions');
-const mkdirp = require('mkdirp-promise');
+
+const bucket = 'gs://menoo_backup';
 // Include a Service Account Key to use a Signed URL
-const gcs = require('@google-cloud/storage')({keyFilename: 'service-account-credentials.json'});
+
 const admin = require('firebase-admin');
+
 admin.initializeApp(functions.config().firebase);
 const spawn = require('child-process-promise').spawn;
 const path = require('path');
@@ -143,6 +145,32 @@ const CASH = 'Efectivo';
 //   }).then(() => console.log('Thumbnail URLs saved to database.'));
 // });
 
+//daily backup
+// exports.scheduledFirestoreExport = functions.pubsub
+//                                             .schedule('0 4 * * 7')
+//                                             .onRun((context) => {
+//   const databaseName =
+//     client.databasePath(process.env.GCP_PROJECT, '(default)');
+
+//   return client.exportDocuments({
+//     name: databaseName,
+//     outputUriPrefix: bucket,
+//     // Leave collectionIds empty to export all collections
+//     // or set to a list of collection IDs to export,
+//     // collectionIds: ['users', 'posts']
+//     collectionIds: []
+//     })
+//   .then(responses => {
+//     const response = responses[0];
+//     console.log(`Operation Name: ${response['name']}`);
+//     return response;
+//   })
+//   .catch(err => {
+//     console.error(err);
+//     throw new Error('Export operation failed');
+//   });
+// });
+
 // listen for new order created then calculate order value
 exports.newSubscriberNotification = functions.firestore.document('pushNotifications/{pushNotificationsId}').onCreate( function (event) {
   const data = event.data.data();
@@ -200,7 +228,7 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   tableOpeningRef = admin.firestore().collection('tableOpenings').doc(original.tableOpeningId);
 
   original.items.map(item => {
-    total += item.subTotal;
+    total += item.total;
 
     // update item report
     itemDocRef = admin.firestore().collection('items').doc(item.id);
@@ -401,7 +429,7 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
     let val = 2018000001;
     if (doc.exists) {
       val = doc.data().bookingNumber + 1;
-      bookingSettingDocRef.update({bookingNumber: val});
+      bookingSettingDocRef.update({bookingNumber: val, printed: true});
     } else {
       bookingSettingDocRef.set({bookingNumber: val});
     }
@@ -435,7 +463,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const logoLink = "https://www.menoo.com.uy/"
   const color ="#ff5809";
   var header = `¡${displayName}, gracias por utilizar Menoo!`;
-  var detail = `Aquí está el recibo generado por la orden en: ${restaurant} el ${time}`;
+  var detail = `Aquí está el comprobante generado por la órden en: ${restaurant} el ${time}`;
   var tableCol1 =  ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
   var tableCol12 =  ` <tr> <td left="5px" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 24px;">`;
   var tableCol2 = `</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
@@ -450,7 +478,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   body+= `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$U`+ taOrTo.totalToPay+`</strong><br><br></td> </tr>`;
   if(taOrTo.offerCupon!=null){
     body+=  tableCol1 +`Descuentos:<span style="color:#F55330;"> $U`+taOrTo.discountAmmount+`</span></td></tr>`;
-    body+=  tableCol1 +`Codigo de descuento:`+taOrTo.offerCupon.code+`</td></tr>`;
+    body+=  tableCol1 +`Código de descuento:`+taOrTo.offerCupon.code+`</td></tr>`;
   }
 
   body+=`</table></div></td><tr><td align="left" bgcolor="#ffffff" style="padding: 10%;padding-top:2%; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;"><div style=" border: 1px solid #C8C1BF;padding: 4%;"><h3>DETALLE</h3><table border="0" cellpadding="0" cellspacing="0" width="100%">`;
@@ -529,11 +557,11 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       to: email,
     };
     var footerText = "Éste correo es autogenerado, por favor no responder. Por cualquier consulta, comuníquese a info@menoo.com.uy";
-    var line1 = "Por más info, visitanos!";
-    var line2 = "Menoo ® 2019";
+    var line1 = "Por más info, visítanos!";
+    var line2 = "Menoo ® 2020";
     var line3 = "Pza Independencia 831 of. 306, +598 2904 4928";
     body += `</table></div></td> </tr><tr> <td align="center" bgcolor=${color} style="padding: 24px;"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"> <p style="margin: 0;">${footerText}</p> </td> </tr> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"><p style="margin: 0;">${line1}<br>${line2}<br>${line3}</p></td> </tr> </table> </td> </tr> </table></body>`;
-    mailOptions.subject = 'Recibo de tu compra por Menoo!';
+    mailOptions.subject = 'Recibo de tu compra por Menoo';
     mailOptions.html = body;
 
     return mailTransport.sendMail(mailOptions);
@@ -541,19 +569,20 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   return null;
 });
 
-exports.sendResetPasswordMail = functions.firestore.document('resetPassword/{resetPasswordId}').onCreate(function (event) {  
+exports.sendResetPasswordMail = functions.firestore.document('resetPassword/{resetPasswordId}').onCreate((snap, context) => {  
   // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
+  const original = snap.data();
+
   const email = original.email; // The email of the user.
   const name = original.name;
   const url = original.url;
-  var body = "";
+
   const mailOptions = {
     from: `${APP_NAME} <noreply@menoo.com.uy>`,
     to: email,
   };
 
-  body += `<!DOCTYPE html><html><head><title>mail</title><meta name="cambio contraseña"><meta charset="utf-8"><style>*{margin:0;font-family: Arial, Helvetica, sans-serif;max-width: 850px}h1{color: black;font-style: normal;font-weight: 600;font-size: 36px;line-height: 40px;}p{color: black;font-style: normal;font-weight: normal;font-size: 26px;line-height: 31px;} .containermail a{font-style: normal;font-weight: 600;font-size: 29px;line-height: 35px;/* identical to box height */text-decoration-line: underline;text-align: center;display: block;color: #FF580A;padding: 12px 0;}.logo { margin: 32px 32px 8px; display: inline-block;}.macaquito {text-align: center;}.containermail {background: #FFFFFF;border: 3px solid #000000;box-sizing: border-box;border-radius: 30px;height: 260px;margin: -32px 125px -20px; padding: 30px 40px;}small{color: black;display: block;padding: 12px 0 16px;font-size: 20px;line-height: 24px;}footer{color: white;background-color: black;z-index: -2; position: absolute; width: 850px;padding: 35px 40px 30px;display: flex;justify-content: space-between;}footer a{/*text-align: right;*/font-style: normal;font-weight: 600;font-size: 16px;line-height: 19px;text-decoration: none;display: block;color: white;}svg{padding: 0 16px 0 0;}</style><meta name="viewport" content="width=device-width, initial-scale=1.0"></head><body><div class="logo"><img src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/logo.png?alt=media&token=8a992d92-aaf9-495d-944a-e6ce166eef02"></div><div class="macaquito"><img src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/macaquito_mail.png?alt=media&token=75890846-0b9b-484a-979d-e934c8f04e12"></div><div class="containermail"><h1> Hola ${name}! </h1><p> Si solicitaste cambio de contraseña; usa el siguiente link: </p><a href="${url}"> Haz click aquí </a><small> Si no es así ignora este mensaje. </small></div><footer><div class="containerfooter"><div> +598 2 904 4928 </div><div> info@menoo.com.uy </div><div> Plaza Independencia 831 of.306 Montevideo Ururguay </div></div><div class="containerfooter2"><a href="https://www.menoo.com.uy/"> menoo.com.uy </a> <a href="https://www.facebook.com/pg/menoo.uy/posts/"> <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.6562 0H2.34375C1.05151 0 0 1.05151 0 2.34375V13.6562C0 14.9485 1.05151 16 2.34375 16H7.0625V10.3438H5.1875V7.53125H7.0625V5.625C7.0625 4.0741 8.3241 2.8125 9.875 2.8125H12.7188V5.625H9.875V7.53125H12.7188L12.25 10.3438H9.875V16H13.6562C14.9485 16 16 14.9485 16 13.6562V2.34375C16 1.05151 14.9485 0 13.6562 0Z" fill="white"/></svg> menoo.uy </a><a href="https://www.instagram.com/menoo.uy/"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"> <path d="M11.6689 0H4.33105C1.94287 0 0 1.94287 0 4.33105V11.669C0 14.0571 1.94287 16 4.33105 16H11.669C14.0571 16 16 14.0571 16 11.669V4.33105C16 1.94287 14.0571 0 11.6689 0ZM7.99998 12.3749C5.58764 12.3749 3.62512 10.4123 3.62512 7.99998C3.62512 5.58764 5.58764 3.62512 7.99998 3.62512C10.4123 3.62512 12.3749 5.58764 12.3749 7.99998C12.3749 10.4123 10.4123 12.3749 7.99998 12.3749ZM12.4795 4.65685C11.7666 4.65685 11.1867 4.07702 11.1867 3.36413C11.1867 2.65124 11.7666 2.07129 12.4795 2.07129C13.1924 2.07129 13.7723 2.65124 13.7723 3.36413C13.7723 4.07702 13.1924 4.65685 12.4795 4.65685Z" fill="white"/> <path d="M7.99987 4.56299C6.10486 4.56299 4.56299 6.10473 4.56299 7.99987C4.56299 9.89489 6.10486 11.4368 7.99987 11.4368C9.89501 11.4368 11.4368 9.89489 11.4368 7.99987C11.4368 6.10473 9.89501 4.56299 7.99987 4.56299V4.56299Z" fill="white"/> </svg> @menoo.uy </a></div></footer></body></html>`;
+  let body = `<!DOCTYPE html><html><head><title>Menoo - Cambio de contraseña</title><meta name="cambio contraseña"><meta charset="utf-8"><style>html, body{width: 100%; padding: 0; margin: 0;}*{margin:0;font-family: Arial, Helvetica, sans-serif;}h1{color: black;font-style: normal;font-weight: 600;font-size: 36px;line-height: 40px;}p{color: black;font-style: normal;font-weight: normal;font-size: 26px;line-height: 31px;}.containermail a{font-style: normal;font-weight: 600;font-size: 29px;line-height: 35px;text-decoration-line: underline;text-align: center;display: block;color: #FF580A;padding: 12px 0;}.logo{margin: 32px 32px 8px; display: inline-block;}.logo img{width: 200px;height: 59px;}.macaquito{text-align: center;}.macaquito img{height: 300px;width: 287px;}.containermail{background: #FFFFFF;border: 3px solid #000000;box-sizing: border-box;border-radius: 30px;margin: -32px 13% -20px; padding: 30px 40px;}small{color: black;display: block;padding-top: 12px;font-size: 20px;line-height: 24px;}footer{color: white;background-color: black;z-index: -2; position: absolute; width: 100%;justify-content: space-between;font-size: 16px;}footer a{font-style: normal;font-weight: 600;line-height: 19px;text-decoration: none;display: block;color: white !important;}footer .footer-col{padding: 35px 5% 30px;}footer .social-network-logo{height: 16px;width: 16px;}svg{padding: 0 2px 0 0;}.desktop-footer{display: flex;}.mobile-footer{display: none;}@media (max-width: 600px){.desktop-footer{display: none;}.mobile-footer{display: block;}footer{display: block;padding-top: 35px;}footer .footer-col{padding: 0 7% 30px;}}</style><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta http-equiv="Content-Type" content="text/html charset=UTF-8"/><meta name="supported-color-schemes" content="light"></head><body><div class="logo"><img src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/menoo%20horizontal-09.png?alt=media&token=fc0e0414-965d-4036-beb3-f843c707b52c"></div><div class="macaquito"><img src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/FAQ_macaquito_300.png?alt=media&token=840a70bc-d352-49fc-b711-fc2bf3d145d6"></div><div class="containermail"><h1> ¡Hola ${name}! </h1><p> Si solicitaste cambio de contraseña; usa el siguiente link: </p><a href="${url}"> Haz click aquí </a><small> Si no es así ignora este mensaje. </small></div><footer class="desktop-footer"><div class="footer-col right-col"><div> +598 2 904 4928 </div><div> info@menoo.com.uy </div><div> Plaza Independencia 831 of.306 Montevideo Uruguay </div></div><div class="footer-col left-col"><a href="https://www.menoo.com.uy/"> menoo.com.uy </a><a href="https://www.facebook.com/pg/menoo.uy/posts/"><img class="social-network-logo" src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/facebook%201.png?alt=media&token=3ca75e64-8456-47b5-9ce0-c7af0b20c983"/> menoo.uy</a><a href="https://www.instagram.com/menoo.uy/"><img class="social-network-logo" src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/instagram%201.png?alt=media&token=5106db92-6617-4108-b08b-334a9506b4c9"/> @menoo.uy</a></div></footer><footer class="mobile-footer"><div class="footer-col right-col"><div> +598 2 904 4928 </div><div> info@menoo.com.uy </div><div> Plaza Independencia 831 of.306 Montevideo Ururguay </div></div><div class="footer-col left-col"><a href="https://www.menoo.com.uy/"> menoo.com.uy </a><a href="https://www.facebook.com/pg/menoo.uy/posts/"><img class="social-network-logo" src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/facebook%201.png?alt=media&token=3ca75e64-8456-47b5-9ce0-c7af0b20c983"/> menoo.uy</a><a href="https://www.instagram.com/menoo.uy/"><img class="social-network-logo" src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/instagram%201.png?alt=media&token=5106db92-6617-4108-b08b-334a9506b4c9"/> @menoo.uy</a></div></footer></body></html>`;
   mailOptions.subject = 'Reestablecer tu contraseña';
   mailOptions.html = body;
 

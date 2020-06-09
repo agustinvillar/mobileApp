@@ -4,6 +4,8 @@ import { Order } from "./order";
 export class Bookings {
   id?: string;
   userId: string;
+  userName?: string;
+  userEmail?: string;
   guestQuantity: number;
   bookingDate: string;
   bookingHour: string;
@@ -12,8 +14,10 @@ export class Bookings {
   bookingOnDay?: boolean;
   bookingNumber?: string;
   bookingState?: string;
+  canCancel?: boolean;
   createdAt?: string;
   updatedAt?: number;
+  cancellationDate?: string;
   store: Store;
   storeThumbnail: string;
   stayConfirmed?: boolean;

@@ -19,4 +19,5 @@ export class TakeAwayOpening implements ISrOpening{
   userName:string;
   discountAmmount?: number;
   storeLogoImage?: string;
+  paymentId?:string;
 }

@@ -26,6 +26,10 @@ import { JsonWebToken } from '../../models/jwt';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../swal/swal';
 import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
+import { firebaseConfig } from '../../app/app.module';
+import { Geolocation } from '@ionic-native/geolocation';
+import { CommonCodeProvider } from '../commonCode/commonCode';
+import { StoreProvider } from '../store/store';
 
 
 export enum ViewTypes {
@@ -40,6 +44,7 @@ export class UserProvider {
   public hasTakeAwayOpened: boolean;
   public takeAway: boolean;
   public navigation: ViewTypes;
+  secondaryApp: firebase.app.App;
 
   users: Observable<User[]>;
   user: User;
@@ -48,12 +53,17 @@ export class UserProvider {
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
-    public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, private generalProvider: GeneralProvider,
-    private http: HttpClient, private storage: Storage, private logProvider: LogProvider, private loading: LoadingProvider,
-    private swalProvider: SwalProvider,public srIntegrationProvider: SRIntegrationProvider) {
+    public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
+    public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
+    public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
+    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider
+  ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
+    this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
+    this.updateUserPosition();
     this.logoutDotNet();
+    this.calculateDistanceEveryFiveMinutes();
   }
 
   setNavigation(ViewTypes) {
@@ -67,6 +77,15 @@ export class UserProvider {
       this.logout();
     });
   }
+
+  calculateDistanceEveryFiveMinutes() {
+    this.commonCodeProvider.setInterval(() => {
+      this.updateUserPosition().then(res => {
+        this.storeProvider.calculateDistance(this.currentUser);
+      });
+    }, 1000 * 60);
+  }
+
 
   getNavigation() {
     return this.navigation;
@@ -128,17 +147,16 @@ export class UserProvider {
   }
 
   hideLoader() {
-    if (this.loading) { this.loading.dismiss(); this.loading = null; }
+    this.loadingProvider.dismiss();
   }
   // register user
-  registerDotNet(name, phone, email, password) {
+  registerDotNet(name, email, password) {
     const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
     const url = API_URL + 'api/Login/CreateUser';
     const body = {
       "UserName": name,
       "Password": password,
       "Email": email,
-      "PhoneNumber": phone,
       "UserType": 2,
     };
     return this.http.post<any>(url, body, options).toPromise();
@@ -217,12 +235,6 @@ export class UserProvider {
             bookingShowUpPercent: user.bookingShowUpPercent,
           });
         });
-    });
-  }
-
-  updateTableOpened(user: User) {
-    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
-      currentFamilyOpened: user.currentFamilyOpened,
     });
   }
 
@@ -411,6 +423,23 @@ export class UserProvider {
     });
   }
 
+  removeCurrentFamilyFromUser() {
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
+      currentFamilyOpened: "",
+    });
+  }
 
-
+  updateUserPosition() {
+    return this.geolocation.getCurrentPosition().then((resp) => {
+      this.currentUser.lat = resp.coords.latitude;
+      this.currentUser.long = resp.coords.longitude;
+    });
+  }
+  updateUserPositionWithUser(user) {
+    return this.geolocation.getCurrentPosition().then((resp) => {
+      this.currentUser = user;
+      user.lat = resp.coords.latitude;
+      user.long = resp.coords.longitude;
+    });
+  }
 }

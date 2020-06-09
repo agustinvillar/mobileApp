@@ -9,8 +9,10 @@ export class CartItem {
   thumbnail: string;
   options: Array<ItemVariableDetail>;
   subTotal: number;
+  total:number;
   review?: ItemReview;
   softId?: string;
+  guestComment?: string;
 
   constructor() {
   }
