@@ -18,14 +18,13 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { PhotosmodalPage } from '../photosmodal/photosmodal';
 import { StoreProvider } from '../../providers/store/store';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { Subscription, Observable } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { ItemProvider } from '../../providers/item/item';
 import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
-import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
 import { LoadingProvider } from '../../providers/loading/loading';
-import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DISTANCE_ERROR, DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
 declare var google: any;
 
