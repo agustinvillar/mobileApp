@@ -126,6 +126,12 @@ export class SwalProvider {
     );
   }
 
+  showActivateGPS(){
+    return this.show(
+      this.getActivateGPSHtml()
+    )
+  }
+
   showManageBooking() {  
     return this.show(
       this.getManageBookingHtml()
@@ -487,6 +493,30 @@ export class SwalProvider {
     "<ion-row>"+    
       '<button id="btnGiveOptionsOk" type="button" role="button" class="button secondary-button">activar ubicación</button>' +
       '<button id="btnGiveOptionsCancel" type="button" role="button" class="button primary-button">volver</button>' +
+    "</ion-row>"+
+    "</div>"+   
+    "</div>";
+  }
+
+  getActivateGPSHtml(){
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/" + this.getTypeImg('info') + "'></ion-col>"+
+    "</ion-row>"+            
+    "<ion-row class='swal-header'>"+
+      "<ion-col>activar localización</ion-col>"+
+    "</ion-row>"+    
+    "<div class='main-content main-content-wide'>"+
+    "<ion-row>"+
+      "<ion-col>" + 
+        "Para poder usar la aplicación debes de tener la localizacion activada. " + 
+        "Ésto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc." + 
+      "</ion-col>" +
+    "</ion-row>"+ 
+    "</div>"+
+    "<div class='footer'>"+
+    "<ion-row>"+    
+      '<button id="btnGiveOptionsOk" type="button" role="button" class="button secondary-button">activar ubicación</button>' +
     "</ion-row>"+
     "</div>"+   
     "</div>";

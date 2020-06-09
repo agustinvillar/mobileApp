@@ -34,7 +34,7 @@ import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCh
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
-import { Diagnostic, Keyboard } from 'ionic-native';
+import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { GeneralProvider } from '../providers/API/general/general';
@@ -60,6 +60,7 @@ export class MyApp {
   rootPage: any;
   user: any;
   showSplash = true;
+  locationInterval: any;
   nav: NavController;
   navCtrl: any;
   notiSubcriber: any;
@@ -181,6 +182,10 @@ export class MyApp {
         // set current user
         this.events.publish("gotTestingQuestion");
         this.checkLocationPermission();
+       this.locationInterval = setInterval(()=>{
+         this.checkLocationPermission();
+       }, 1000);
+       this.locationInterval;
         this.checkDatabase();
         if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
           this.logout().then(res => {
@@ -284,10 +289,14 @@ export class MyApp {
 
   activateLocationSwalAndroid() {
     this.swalProvider.showActivateLocation();
-
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
-      Diagnostic.requestLocationAuthorization();
+      Diagnostic.requestLocationAuthorization().then(()=>{
+        this.locationInterval = setInterval(()=>{
+          this.checkLocationPermission();
+        }, 1000)
+        this.locationInterval;
+      });
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -306,6 +315,23 @@ export class MyApp {
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => { this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); });
   }
+  activateGPS(){
+    clearInterval(this.locationInterval);
+    this.swalProvider.showActivateGPS();
+    let btn = document.getElementById('btnGiveOptionsOk');
+    btn.addEventListener('click', () =>{
+      LocationAccuracy.canRequest().then((canRequest: boolean) =>{
+        if(canRequest){
+          LocationAccuracy.request(LocationAccuracy.REQUEST_PRIORITY_HIGH_ACCURACY).then(()=>{
+            this.activateLocationCheck();
+          },err=>{
+            console.log(err);
+          })
+        }
+      });
+      this.commonCodeProvider.setTimeOut(function() {Swal.close();},300);
+    });
+  }
 
   goToLiveService() {
     this.loadingProvider.present('Cargando Servicio de Soporte');
@@ -321,6 +347,7 @@ export class MyApp {
   }
 
   checkLocationPermission() {
+    console.log('entro')
     if (this.platform.is('android') || this.platform.is('ios')) {
       this.activateLocationCheck();
       this.platform.resume.subscribe(() => {
@@ -332,14 +359,23 @@ export class MyApp {
   }
 
   activateLocationCheck() {
-    Diagnostic.isLocationAuthorized().then((auth) => {
-      if (!auth) {
-        Diagnostic.requestLocationAuthorization().then((status) => {
-          if (status == DENIED || status == DENIED_ONCE || status == DENIED_ALWAYS) {
-            this.requestAuthorization(status);
+    Diagnostic.isLocationEnabled().then(success =>{
+      if(success){
+        Diagnostic.isLocationAuthorized().then((auth) => {
+          if (!auth) {
+            Diagnostic.requestLocationAuthorization().then((status) => {
+              if (status == DENIED || status == DENIED_ONCE || status == DENIED_ALWAYS) {
+                this.requestAuthorization(status);
+              }
+            });
           }
         });
       }
+      else{
+        this.activateGPS();
+      }
+    }).catch((e) =>{
+      console.error(e);
     });
   }
 
