@@ -14,10 +14,23 @@ export class ApiStoreProvider {
 
   }
 
-  sendTableOpeningSR(store: Store, tableOpening: TableOpening, time) {
+  sendTableOpeningSR(store: Store, tableOpening: TableOpening) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/SoftRest/SendTable';
       const body = { storeId: Number(store.softId), tableNumber: tableOpening.tableNumber, guestQuantity: tableOpening.tableNumber }
+      const options = {
+        headers: new HttpHeaders()
+          .append('Content-Type', 'application/json')
+          .append('Authorization', token)
+      };
+      return this.http.post<any>(url, body, options).toPromise();
+    });
+  }
+
+  sendTableClosedSR(store: Store, tableOpening: TableOpening) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/SoftRest/CloseTable';
+      const body = { storeId: Number(store.softId), tableNumber: tableOpening.tableNumber, tableOpeningId: tableOpening.id }
       const options = {
         headers: new HttpHeaders()
           .append('Content-Type', 'application/json')

@@ -5,12 +5,12 @@ export class ExternalTableOpening {
   storeId?: string;
   tableNumber?: number;
   guestQuantity?: number;
-  tableOpeningId?: string;
   swIntegratorName?: string;
   responseCode?: number;
   responseMessage?: string;
   closed?: boolean;
   createdAt: string;
+  closedAt?: string;
 
 
 }

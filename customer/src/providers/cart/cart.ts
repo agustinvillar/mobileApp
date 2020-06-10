@@ -48,7 +48,6 @@ export class CartProvider {
   addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string) {
     let itemFound = false;
     options = (options && options.length) ? options : null;
-
     for (let cartItem of this.cart.items) {
       // if item has found, just minus the qty
       if ((cartItem.id == item.id)) {
@@ -78,7 +77,7 @@ export class CartProvider {
         {
           id: item.id,
           name: item.name,
-          softId: item.softId,
+          softId: item.softId || '',
           guestComment: guestComment,
           price: item.price,
           quantity: quantity,

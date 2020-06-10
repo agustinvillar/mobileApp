@@ -370,8 +370,9 @@ export class MyApp {
               this.loadingProvider.dismiss();
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
               if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
+                let consumption = openedTable.cashPaymentConfirmed ? true : false;
                 this.loadingProvider.dismiss();
-                this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                this.nav.setRoot(CloseTablePage, { store: store, tableOpening: openedTable, consumption: consumption })
                 this.loadingProvider.dismiss();
               }
             } else if (this.tableProvider.getFirstTimeHeard()) {

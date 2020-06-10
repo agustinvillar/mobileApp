@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { ExternalTableOpening } from "../../models/ExternalTableOpening";
 import { Store } from '../../models/store';
-import moment from 'moment';
 import { TableOpening } from '../../models/tableOpening';
 import { ApiStoreProvider } from '../API/apiStoreProvider';
 import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
 import { Order } from '../../models/order';
 import { GeneralProvider } from '../API/general/general';
+import { LogProvider } from '../log/log';
+import { ErrorLog } from '../../models/ErrorLog';
 
 
 @Injectable()
@@ -18,12 +19,12 @@ export class SRIntegrationProvider {
   private srItemOptions: Array<ItemSoftRestaurant> = [];
 
   constructor(
-    public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider, public generalProvider: GeneralProvider
+    public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider, public generalProvider: GeneralProvider,
+    public logProvider: LogProvider
   ) {}
 
   init() {
-    this.externalTableOpeningCollection = this.afs.collection<ExternalTableOpening>('externalTableOpening',
-      ref => ref.where('active', '==', true));
+    this.externalTableOpeningCollection = this.afs.collection<ExternalTableOpening>('externalTableOpening');
   }
 
   all() {
@@ -36,22 +37,60 @@ export class SRIntegrationProvider {
     });
   }
 
-   addTableOpening(store: Store, tableOpening: TableOpening) {
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-      return this.apiStoreProvider.sendTableOpeningSR(store, tableOpening, createdAt).then(() => {
-        return this.afs.collection<ExternalTableOpening>('externalTableOpening').add({
+  getExternalTableOpening(tableOpening: TableOpening) {
+    return this.externalTableOpeningCollection.doc(tableOpening.id).ref.get();
+  }
+
+  addTableOpening(store: Store, tableOpening: TableOpening) {
+     this.generalProvider.getServerMoment().then(createdAt => {
+      this.apiStoreProvider.sendTableOpeningSR(store, tableOpening).then(() => {
+        this.externalTableOpeningCollection.doc(tableOpening.id).set({
             storeId: store.softId,
             tableNumber: tableOpening.tableNumber,
             guestQuantity: tableOpening.tableNumber,
-            tableOpeningId: tableOpening.id,
             swIntegratorName: store.softName,
             closed: false,
             createdAt: createdAt
         });
+      }).catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: tableOpening.userId,
+          page: "SRIntegrationProvider",
+          function: "addTableOpening AT46",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
     });
+  }
+
+  closeTable(store: Store, tableOpening: TableOpening) {    
+    this.getExternalTableOpening(tableOpening).then(doc => {
+      if (doc.exists && !doc.data().closed) {
+        this.generalProvider.getServerMoment().then(closedAt => {
+          this.apiStoreProvider.sendTableClosedSR(store, tableOpening).then(() => {
+            this.externalTableOpeningCollection.doc(tableOpening.id).update({
+                closed: true,
+                closedAt: closedAt
+            });
+          }).catch(e => {
+            const error: ErrorLog = {
+              error: JSON.stringify(e),
+              userId: tableOpening.userId,
+              page: "SRIntegrationProvider",
+              function: "closeTable CT82",
+              module: "mobileApp"
+            }
+            this.logProvider.addError(error);
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
+          });
+        });
+      }
+    })
   }
 
   sendOrdersToSoftRestaurant(store: Store, tableNumber: Number, orders: Array<Order>){
@@ -62,9 +101,7 @@ export class SRIntegrationProvider {
     return this.apiStoreProvider.sendOrderToStoreSR(store, 0, this.ConverOrderToSoftRestaurant(orders)).then((x) => {}); 
   }
 
-  //TODO: Agregar los dos nuevos metodos (CloseTable, SendPayment), contra el apiStoreProvider.
-
-  //TODO en paginas: llamar a el closeTable de este provider en el init del checkout de mesa
+  //TODO: Agregar los dos nuevos metodos (SendPayment), contra el apiStoreProvider.
   //TODO en paginas: llamar al sendPayment de este provider una vez que se se tiene un codigo 200 del servicio de pago de MercadoPago.
 
   ConverOrderToSoftRestaurant(orders){

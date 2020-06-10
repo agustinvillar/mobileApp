@@ -242,7 +242,7 @@ export class TableProvider {
 
   checkSoft(tableOpening) {
     this.storeProvider.getStoreById(tableOpening.storeId).then((store: Store) => {
-      if (store.softIntegration != null && store.softName != null && store.softId != null) {
+      if (store.softIntegrated && store.softName && store.softId) {
         this.swIntegrationProvider.addTableOpening(store, tableOpening);
       }
     });

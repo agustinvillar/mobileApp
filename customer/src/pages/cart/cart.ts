@@ -157,7 +157,7 @@ export class CartPage {
       if (!this.currentTableOpening.closed) {
         this.generalProvider.getServerIncrementalAndDate().then(increDate => {
             this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
-              if (this.store.softIntegration != null && this.store.softName != null && this.store.softIf != null){
+              if (this.store.softIntegrated && this.store.softName && this.store.softId){
                 this.srIntegrationProvider.sendOrdersToSoftRestaurant(this.store, this.currentTableOpening.tableNumber, items).then(response => {});
               }
               try {

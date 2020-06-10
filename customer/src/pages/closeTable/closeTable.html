@@ -17,7 +17,7 @@
   </ion-grid>
   
   <div class="footer-fixed">
-    <ion-row text-center *ngIf="tableOpening">
+    <ion-row text-center *ngIf="tableOpening && consumption !== false">
       <ion-col class="link" (click)="seeReceipt()">ver recibo</ion-col>
     </ion-row>
     <ion-row>

@@ -263,7 +263,7 @@ export class TableOpeningLandingPage {
 
   executeCloseTableTransaction(closed) {
     this.tableProvider.transactionCloseTableOpening(closed,'',this.tableOpened).then(() => {
-      this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false });
+      this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpened, consumption: false });
       this.loadingProvider.dismiss();
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
     }, err => {

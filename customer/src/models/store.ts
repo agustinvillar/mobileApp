@@ -62,7 +62,7 @@ export class Store {
   promotions?: Array<Promotions>;
   publicInPlace?: string;
   rating?: any;
-  softIntegration?:boolean;
+  softIntegrated?:boolean;
   softName?: string;
   softId?: string;
   speciality?: string;
