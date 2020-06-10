@@ -28,6 +28,7 @@ import { OrderProvider } from '../../providers/order/order';
 import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { CartProvider } from '../../providers/cart/cart';
 
 
 @Component({
@@ -59,7 +60,7 @@ export class SelectBookingPage {
     public menuCtrl: MenuController, public tableProvider: TableProvider, public settingsProvider: SettingsProvider,
     private swalProvider: SwalProvider, public modalCtrl: ModalController, public loadingProvider: LoadingProvider,
     public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public commonCodeProvider: CommonCodeProvider
+    public commonCodeProvider: CommonCodeProvider, public cartProvider:CartProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -331,17 +332,9 @@ export class SelectBookingPage {
     var storeId = store.id;
     store = await this.storeProvider.getStoreAsync(storeId);
     store = await store.data();
+    this.cartProvider.clearCart();
     this.nav.push(CategoriesPage, { store: store, isBooking: true, isTakeAway: true, bookingRef: bookingId });
   }
-  // bookingOnHourAfter(time) {
-  //   for (let i = 0; i < this.bookings.length; i++) {
-  //       let now = moment(time, 'YYYY-MM-DD HH:mm');
-  //       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-  //       let currentTime = moment(currentTimeString, "HH:mm");
-  //       let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
-  //       return currentTime.isAfter(bookingHourAdded);
-  //   }
-  // }
 
   formatDate(date: string) {
     return moment(date, 'YYYY-MM-DD HH:mm').format('DD/MM/YYYY HH:mm');

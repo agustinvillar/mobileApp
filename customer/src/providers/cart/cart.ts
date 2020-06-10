@@ -27,7 +27,7 @@ export class CartProvider {
     this.cart = {
       items: [],
       total: 0,
-      userId: null,
+      userId: this.userId?this.userId:null,
       store: null,
     };
   }
@@ -47,9 +47,17 @@ export class CartProvider {
   // add item to cart
   addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string) {
     let itemFound = false;
-
     options = (options && options.length) ? options : null;
-
+    if(this.cart.items && this.cart.items.length>0 && this.cart.store && this.cart.store.id!= store.id){
+      throw 'ErrorCart';
+    }
+    if (!this.cart.store || this.cart.store.id != store.id) {
+      this.cart.store = {
+        id: store.id,
+        name: store.name,
+        logoImage: store.logoImage
+      };
+    }
     for (let cartItem of this.cart.items) {
       // if item has found, just minus the qty
       if ((cartItem.id == item.id)) {
@@ -68,13 +76,6 @@ export class CartProvider {
           subtotal += Number(opt.price);
         });
       }
-      if (!this.cart.store || this.cart.store.id != store.id) {
-        this.cart.store = {
-          id: store.id,
-          name: store.name,
-          logoImage: store.logoImage
-        };
-      }
       this.cart.items.push(
         {
           id: item.id,
@@ -89,7 +90,6 @@ export class CartProvider {
         });
     }
     this.calculateCart();
-    this.save();
   }
 
   // increase the quantity for item
@@ -105,7 +105,6 @@ export class CartProvider {
       }
     }
     this.calculateCart();
-    this.save();
   }
 
   // remove item from cart
@@ -114,7 +113,6 @@ export class CartProvider {
       return !this.isSame(item, i);
     });
     this.calculateCart();
-    this.save();
   }
 
   minusQty(item: CartItem, quantity: number) {
@@ -132,9 +130,7 @@ export class CartProvider {
         }
       }
     }
-
     this.calculateCart();
-    this.save();
   }
 
   // calculate cart total
@@ -146,24 +142,11 @@ export class CartProvider {
     });
     this.cart.total = total;
   }
-
-  save() {
-    this.afs.doc('carts/' + this.userId).set(this.cart);
-  }
-
   // setup init data for cart
   init(userId) {
+    this.clearCart();
     this.userId = userId;
     this.cart.userId = userId;
-
-    //con esto saco el store
-    this.afs.doc<Cart>('carts/' + userId).valueChanges().take(1).subscribe(cart => {
-      if (cart && cart.items) {
-        this.cart = cart;
-      } else {
-        this.clearCart();
-      }
-    });
   }
 
   get() {
@@ -177,6 +160,5 @@ export class CartProvider {
   emptyCart() {
     this.cart.items = [];
     this.calculateCart();
-    this.save();
   }
 }
