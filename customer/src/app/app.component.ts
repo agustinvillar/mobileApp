@@ -325,8 +325,11 @@ export class MyApp {
           LocationAccuracy.request(LocationAccuracy.REQUEST_PRIORITY_HIGH_ACCURACY).then(()=>{
             this.activateLocationCheck();
           },err=>{
-            console.log(err);
+            this.nav.setRoot(LocationerrorPage);
           })
+        }
+        else{
+          this.nav.setRoot(LocationerrorPage);
         }
       });
       this.commonCodeProvider.setTimeOut(function() {Swal.close();},300);
@@ -374,7 +377,7 @@ export class MyApp {
         this.activateGPS();
       }
     }).catch((e) =>{
-      console.error(e);
+      this.nav.setRoot(LocationerrorPage);
     });
   }
 
