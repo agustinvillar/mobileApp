@@ -184,7 +184,7 @@ export class MyApp {
         this.checkLocationPermission();
        this.locationInterval = setInterval(()=>{
          this.checkLocationPermission();
-       }, 1000);
+       }, 5000);
        this.locationInterval;
         this.checkDatabase();
         if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
@@ -294,7 +294,7 @@ export class MyApp {
       Diagnostic.requestLocationAuthorization().then(()=>{
         this.locationInterval = setInterval(()=>{
           this.checkLocationPermission();
-        }, 1000)
+        }, 5000)
         this.locationInterval;
       });
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
@@ -347,7 +347,6 @@ export class MyApp {
   }
 
   checkLocationPermission() {
-    console.log('entro')
     if (this.platform.is('android') || this.platform.is('ios')) {
       this.activateLocationCheck();
       this.platform.resume.subscribe(() => {
