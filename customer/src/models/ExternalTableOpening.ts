@@ -12,4 +12,5 @@ export class ExternalTableOpening {
   createdAt: string;
   closedAt?: string;
   orders?: Array<ItemSoftRestaurant>;
+  payment?: Array<any>;
 }

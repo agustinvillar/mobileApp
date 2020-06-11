@@ -5,25 +5,30 @@ import { Store } from '../../models/store';
 import { TableOpening } from '../../models/tableOpening';
 import { ApiStoreProvider } from '../API/apiStoreProvider';
 import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
-import { Order } from '../../models/order';
 import { GeneralProvider } from '../API/general/general';
 import { LogProvider } from '../log/log';
 import { ErrorLog } from '../../models/ErrorLog';
-import { Payment } from '../../models/payment';
 import { ItemVariableDetail } from '../../models/itemVariableDetail';
-
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { PaymentProvider } from '../payment/payment';
+import { PaymentForEmail } from '../API/model/PaymentForEmail';
+import { ExternalOrder } from '../../models/ExternalOrder';
+import { PaymentType } from '../enums';
 
 @Injectable()
 export class SRIntegrationProvider {
   private externalTableOpeningCollection: AngularFirestoreCollection<ExternalTableOpening>;
+  private externalOrderCollection: AngularFirestoreCollection<ExternalOrder>;
+  readonly UNDEFINED_TABLE_NUMBER = 0;
 
   constructor(
     public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider, public generalProvider: GeneralProvider,
-    public logProvider: LogProvider
+    public paymentProvider: PaymentProvider, public logProvider: LogProvider
   ) {}
 
   init() {
     this.externalTableOpeningCollection = this.afs.collection<ExternalTableOpening>('externalTableOpening');
+    this.externalOrderCollection = this.afs.collection<ExternalOrder>('externalOrder');
   }
 
   getExternalTableOpening(tableOpening: TableOpening) {
@@ -83,20 +88,28 @@ export class SRIntegrationProvider {
     })
   }
 
-  sendOrdersToSoftRestaurant(store: Store, orders: Array<Order>, tableOpening?: TableOpening) {
+  sendTakeAwayToSoftRestaurant(store: Store, takeAwayOpening: TakeAwayOpening, paymentId: number) {
+    this.sendOrdersToSoftRestaurant(store, takeAwayOpening.orders[0].items, null, takeAwayOpening).then(() => {
+      this.paymentProvider.getPaymentInfo(paymentId).then(payment => {
+        this.sendPaymentToSoftRestaurant(store, takeAwayOpening.totalToPay, payment, null, takeAwayOpening.id);
+      })
+    });
+  }
+
+  sendOrdersToSoftRestaurant(store: Store, items, tableOpening?: TableOpening, takeAwayOpening?: TakeAwayOpening) {
     try {
-      let softOrders = this.ConvertOrderToSoftRestaurant(orders);
-      this.apiStoreProvider.sendOrderToStoreSR(store, tableOpening.tableNumber, softOrders).then(() => {
+      let softOrders = this.ConvertOrderToSoftRestaurant(items);
+      let tableNumber = tableOpening ? tableOpening.tableNumber : this.UNDEFINED_TABLE_NUMBER;
+      return this.apiStoreProvider.sendOrderToStoreSR(store, tableNumber, softOrders).then(() => {
         if (tableOpening) {
           this.addExternalTableOrder(tableOpening, softOrders);
         } else {
-          this.addExternalTakeAwayOrder(softOrders);
+          this.addExternalTakeAwayOrder(takeAwayOpening, softOrders, store);
         }
       })
     } catch(e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
-        userId: orders[0].userId,
         page: "SRIntegrationProvider",
         function: "sendOrdersToSoftRestaurant SOT24",
         module: "mobileApp"
@@ -107,12 +120,20 @@ export class SRIntegrationProvider {
     }
   }
 
-  //TODO en paginas: llamar al sendPayment de este provider una vez que se se tiene un codigo 200 del servicio de pago de MercadoPago.
-  sendPaymentToSoftRestaurant(store: Store, tableNumber: Number, payment: Payment) {
-    this.apiStoreProvider.sendPaymentToSR(store, tableNumber, payment).catch(e => {
+  sendPaymentToSoftRestaurant(
+    store: Store, totalToPay: Number, payment: PaymentForEmail, tableOpeningId: string, takeAwayOpeningId: string, 
+    tableNumber: Number = this.UNDEFINED_TABLE_NUMBER
+  ) {
+    this.apiStoreProvider.sendPaymentToSR(store, totalToPay, payment, tableNumber)
+    .then(() => {
+      this.addExternalPayment(store, totalToPay, payment, tableNumber, tableOpeningId, takeAwayOpeningId);
+      if (tableNumber === this.UNDEFINED_TABLE_NUMBER) {
+      } else {
+
+      }
+    }).catch(e => {
       const error: ErrorLog = {
         error: JSON.stringify(e),
-        userId: payment.userId,
         page: "SRIntegrationProvider",
         function: "sendPaymentToSoftRestaurant SP17",
         module: "mobileApp"
@@ -125,7 +146,7 @@ export class SRIntegrationProvider {
 
   addExternalTableOrder(tableOpening: TableOpening, softOrders: Array<ItemSoftRestaurant>) {
     this.getExternalTableOpening(tableOpening).then(doc => {
-      this.externalTableOpeningCollection.doc(tableOpening.id).update({ 
+      return this.externalTableOpeningCollection.doc(tableOpening.id).update({ 
         orders: [...doc.data().orders, ...softOrders] 
       });
     }).catch(e => {
@@ -142,8 +163,39 @@ export class SRIntegrationProvider {
     });
   }
 
-  addExternalTakeAwayOrder(softOrders: Array<ItemSoftRestaurant>) {
-    // TO DO
+  addExternalTakeAwayOrder(takeAwayOpening: TakeAwayOpening, softOrders: Array<ItemSoftRestaurant>, store: Store) {
+    this.generalProvider.getServerMoment().then(createdAt => {
+      this.externalOrderCollection.doc(takeAwayOpening.id).set({
+        storeId: store.softId,
+        swIntegratorName: store.softName,
+        orders: softOrders,
+        createdAt: createdAt
+      });
+    });
+  }
+
+  addExternalPayment(
+    store: Store, totalToPay: Number, payment: PaymentForEmail, tableNumber: Number, 
+    tableOpeningId: string, takeAwayOpeningId: string,
+  ) {
+    let paymentSR = {
+      storeId: store.id, 
+      storeSoftId: store.softId, 
+      tableNumber: tableNumber, 
+      totalToPay: totalToPay, 
+      paymentMethod: payment.PaymentMethod, 
+      cash: (payment.PaymentMethod == PaymentType.EFECTIVO)
+    };
+
+    if (tableOpeningId) {
+      this.externalTableOpeningCollection.doc(tableOpeningId).update({
+        payment: paymentSR
+      });
+    } else {
+      this.externalOrderCollection.doc(takeAwayOpeningId).update({
+        payment: paymentSR
+      });
+    }
   }
 
   ConvertOrderToSoftRestaurant(orders) {

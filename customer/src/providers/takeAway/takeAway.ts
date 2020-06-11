@@ -6,7 +6,6 @@ import moment from 'moment';
 import { User } from '../../models/user';
 import * as Enums from '../enums';
 import { ApiStoreProvider } from '../API/apiStoreProvider';
-import { SRIntegrationProvider } from '../SRIntegration/SRIntegration';
 import { Cart } from '../../models/cart';
 
 @Injectable()
@@ -17,9 +16,7 @@ export class TakeAwayOpeningProvider {
   private takeAwayOpeningCollection: AngularFirestoreCollection<TakeAwayOpening>;
 
 
-  constructor(public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider, public srIntegrationProvider: SRIntegrationProvider) {
-
-  }
+  constructor(public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider) {}
 
   // find orders by userId, sort by created time
   init(userId) {
@@ -37,8 +34,7 @@ export class TakeAwayOpeningProvider {
   }
 
   //create new booking
-  registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening, time) {
-    //this.srIntegrationProvider.sendTaOrdersToSoftRestaurant(store, takeAwayOpening,time);
+  registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening, time) {        
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
     return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
       .then(docRef => {
@@ -49,7 +45,6 @@ export class TakeAwayOpeningProvider {
         this.afs.collection('takeAwayOpenings').doc(docRef.id).update(data);
         return docRef;
       });
-    // return takeAwayOpening;
   }
 
   allTheOpenings() {
@@ -76,13 +71,8 @@ export class TakeAwayOpeningProvider {
         logoImage:cart.store.logoImage
       }
     });
-    // let today = moment(moment.now());
-    // let minTime = moment(today, "YYYY-MM-DD HH:mm");
-    // this.srIntegrationProvider.sendTaOrdersToSoftRestaurant(stores[i], takeAwayOpening, minTime);
 
     return takeAwayOpening;
-    // let data = JSON.parse(JSON.stringify(takeAwayOpening));
-    // return this.afs.doc('takeAwayOpenings/' + takeAwayOpening.id).update(data);
   }
 
   setTakeAwayOpeningTotalToPay(takeAwayOpening: TakeAwayOpening, totalToPay: number) {

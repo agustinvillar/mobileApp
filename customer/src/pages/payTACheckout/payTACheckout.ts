@@ -29,6 +29,7 @@ import { Store, PAYMENT_PROVIDER } from '../../models/store';
 import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -76,7 +77,7 @@ export class PayTACheckoutPage {
     public paymentProvider: PaymentProvider, public bookingProvider: BookingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform,
-    public storeProvider: StoreProvider) {
+    public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider) {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -211,7 +212,10 @@ export class PayTACheckoutPage {
           });
         })
         .then(() => { this.cartProvider.emptyCart(); })
-        .then(() => { (this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId)); })
+        .then(() => { 
+          this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId);
+          this.srIntegrationProvider.sendTakeAwayToSoftRestaurant(this.store, this.takeAwayOpening, paymentId); 
+        })
         .then(() => {
           this.markCodeAsUsed();
           // this.presentPaymentConfirmation();

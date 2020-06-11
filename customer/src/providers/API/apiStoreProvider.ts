@@ -5,10 +5,10 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Store } from '../../models/store';
 import { TableOpening } from '../../models/tableOpening';
 import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
-import { Payment } from '../../models/payment';
 import { PaymentType } from './../../providers/enums';
 import { ErrorLog } from '../../models/ErrorLog';
 import { LogProvider } from '../log/log';
+import { PaymentForEmail } from './model/PaymentForEmail';
 
 @Injectable()
 export class ApiStoreProvider {
@@ -67,7 +67,7 @@ export class ApiStoreProvider {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/SoftRest/SendOrder';
       const body = { storeId: Number(store.softId), tableNumber: tableNumber, orders: orders };
-      console.log('sendOrderToStoreSR: ', body)
+console.log('sendOrderToStoreSR: ', body)
       const options = {
         headers: new HttpHeaders()
           .append('Content-Type', 'application/json')
@@ -87,16 +87,17 @@ export class ApiStoreProvider {
     });
   }
 
-  sendPaymentToSR(store: Store, tableNumber: Number, payment: Payment) {
+  sendPaymentToSR(store: Store, totalToPay: Number, payment: PaymentForEmail, tableNumber: Number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/SoftRest/SendPayment';
       const body = { 
         storeId: Number(store.softId), 
         tableNumber: tableNumber, 
-        monto: payment.totalToPay, 
-        formapago: payment.payMethod, 
-        efectivo: (payment.paymentType == PaymentType.EFECTIVO)
+        monto: totalToPay, 
+        formapago: payment.PaymentMethod, 
+        efectivo: (payment.PaymentMethod == PaymentType.EFECTIVO)
       };
+console.log('sendPaymentToSR: ', body)      
       const options = {
         headers: new HttpHeaders()
           .append('Content-Type', 'application/json')
