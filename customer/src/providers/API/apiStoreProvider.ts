@@ -5,14 +5,17 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Store } from '../../models/store';
 import { TableOpening } from '../../models/tableOpening';
 import { ItemSoftRestaurant } from '../../models/ItemSoftRestaurant';
+import { Payment } from '../../models/payment';
+import { PaymentType } from './../../providers/enums';
+import { ErrorLog } from '../../models/ErrorLog';
+import { LogProvider } from '../log/log';
 
 @Injectable()
 export class ApiStoreProvider {
 
-
-  constructor(private http: HttpClient, private generalProvider: GeneralProvider) {
-
-  }
+  constructor(
+    private http: HttpClient, private generalProvider: GeneralProvider, public logProvider: LogProvider
+  ) {}
 
   sendTableOpeningSR(store: Store, tableOpening: TableOpening) {
     return this.generalProvider.getJsonWebToken().then(token => {
@@ -23,7 +26,17 @@ export class ApiStoreProvider {
           .append('Content-Type', 'application/json')
           .append('Authorization', token)
       };
-      return this.http.post<any>(url, body, options).toPromise();
+      return this.http.post<any>(url, body, options).toPromise().catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          page: "ApiStoreProvider",
+          function: "sendTableOpeningSR SRTO46",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+      });
     });
   }
 
@@ -36,7 +49,17 @@ export class ApiStoreProvider {
           .append('Content-Type', 'application/json')
           .append('Authorization', token)
       };
-      return this.http.post<any>(url, body, options).toPromise();
+      return this.http.post<any>(url, body, options).toPromise().catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          page: "ApiStoreProvider",
+          function: "sendTableClosedSR SRTC73",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+      });
     });
   }
 
@@ -44,14 +67,52 @@ export class ApiStoreProvider {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/SoftRest/SendOrder';
       const body = { storeId: Number(store.softId), tableNumber: tableNumber, orders: orders };
+      console.log('sendOrderToStoreSR: ', body)
       const options = {
         headers: new HttpHeaders()
           .append('Content-Type', 'application/json')
           .append('Authorization', token)
       };
-      return this.http.post<any>(url, body, options).toPromise();
+      return this.http.post<any>(url, body, options).toPromise().catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          page: "ApiStoreProvider",
+          function: "sendOrderToStoreSR SRO64",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        // this.logProvider.logErrors(error);
+        // this.logProvider.sendErrorViaEmail(error);
+      });
     });
   }
 
-  //TODO: implementar los 2 servicios (CloseTable, SendPayment), con la misma url que los de arriba y el body que pase por correo.
+  sendPaymentToSR(store: Store, tableNumber: Number, payment: Payment) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/SoftRest/SendPayment';
+      const body = { 
+        storeId: Number(store.softId), 
+        tableNumber: tableNumber, 
+        monto: payment.totalToPay, 
+        formapago: payment.payMethod, 
+        efectivo: (payment.paymentType == PaymentType.EFECTIVO)
+      };
+      const options = {
+        headers: new HttpHeaders()
+          .append('Content-Type', 'application/json')
+          .append('Authorization', token)
+      };
+      return this.http.post<any>(url, body, options).toPromise().catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          page: "ApiStoreProvider",
+          function: "sendPaymentToSR SRP65",
+          module: "mobileApp"
+        }
+        this.logProvider.addError(error);
+        // this.logProvider.logErrors(error);
+        // this.logProvider.sendErrorViaEmail(error);
+      });
+    });
+  }
 }

@@ -1,4 +1,4 @@
-import { TableOpening } from "./tableOpening";
+import { ItemSoftRestaurant } from "./ItemSoftRestaurant";
 
 export class ExternalTableOpening {
   id?: string;
@@ -11,6 +11,5 @@ export class ExternalTableOpening {
   closed?: boolean;
   createdAt: string;
   closedAt?: string;
-
-
+  orders?: Array<ItemSoftRestaurant>;
 }

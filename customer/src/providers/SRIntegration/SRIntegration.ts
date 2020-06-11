@@ -9,14 +9,13 @@ import { Order } from '../../models/order';
 import { GeneralProvider } from '../API/general/general';
 import { LogProvider } from '../log/log';
 import { ErrorLog } from '../../models/ErrorLog';
+import { Payment } from '../../models/payment';
+import { ItemVariableDetail } from '../../models/itemVariableDetail';
 
 
 @Injectable()
 export class SRIntegrationProvider {
   private externalTableOpeningCollection: AngularFirestoreCollection<ExternalTableOpening>;
-
-  private srOders: Array<ItemSoftRestaurant> = [];
-  private srItemOptions: Array<ItemSoftRestaurant> = [];
 
   constructor(
     public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider, public generalProvider: GeneralProvider,
@@ -25,16 +24,6 @@ export class SRIntegrationProvider {
 
   init() {
     this.externalTableOpeningCollection = this.afs.collection<ExternalTableOpening>('externalTableOpening');
-  }
-
-  all() {
-    return this.externalTableOpeningCollection.snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as ExternalTableOpening;
-        const id = a.payload.doc.id;
-        return {id, ...data};
-      });
-    });
   }
 
   getExternalTableOpening(tableOpening: TableOpening) {
@@ -49,6 +38,7 @@ export class SRIntegrationProvider {
             tableNumber: tableOpening.tableNumber,
             guestQuantity: tableOpening.tableNumber,
             swIntegratorName: store.softName,
+            orders: [],
             closed: false,
             createdAt: createdAt
         });
@@ -93,38 +83,93 @@ export class SRIntegrationProvider {
     })
   }
 
-  sendOrdersToSoftRestaurant(store: Store, tableNumber: Number, orders: Array<Order>){
-    return this.apiStoreProvider.sendOrderToStoreSR(store, tableNumber, this.ConverOrderToSoftRestaurant(orders)).then((x) => {});
-  }
-
-  sendTaOrdersToSoftRestaurant(store: Store, orders: Array<Order>, time){
-    return this.apiStoreProvider.sendOrderToStoreSR(store, 0, this.ConverOrderToSoftRestaurant(orders)).then((x) => {}); 
-  }
-
-  //TODO: Agregar los dos nuevos metodos (SendPayment), contra el apiStoreProvider.
-  //TODO en paginas: llamar al sendPayment de este provider una vez que se se tiene un codigo 200 del servicio de pago de MercadoPago.
-
-  ConverOrderToSoftRestaurant(orders){
-      orders.forEach(item => {
-        if (item.options){
-          item.options.forEach(option => {
-            let itemSoftRestaurantOption : ItemSoftRestaurant = {
-              itemId :  option.externalSwId,
-              name :  option.name,
-              price : option.price
-            };
-            this.srItemOptions.push(itemSoftRestaurantOption);
-          });
+  sendOrdersToSoftRestaurant(store: Store, orders: Array<Order>, tableOpening?: TableOpening) {
+    try {
+      let softOrders = this.ConvertOrderToSoftRestaurant(orders);
+      this.apiStoreProvider.sendOrderToStoreSR(store, tableOpening.tableNumber, softOrders).then(() => {
+        if (tableOpening) {
+          this.addExternalTableOrder(tableOpening, softOrders);
+        } else {
+          this.addExternalTakeAwayOrder(softOrders);
         }
-        let itemSoftRestaurant : ItemSoftRestaurant = {
-          itemId :  item.softId,
-          name :  item.name,
-          price : item.price,
-          quantity : item.quantity,
-          variations : this.srItemOptions
-        };
-        this.srOders.push(itemSoftRestaurant);
-      }); 
-    return this.srOders;
+      })
+    } catch(e) {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: orders[0].userId,
+        page: "SRIntegrationProvider",
+        function: "sendOrdersToSoftRestaurant SOT24",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error);
+      // this.logProvider.logErrors(error);
+      // this.logProvider.sendErrorViaEmail(error);
+    }
+  }
+
+  //TODO en paginas: llamar al sendPayment de este provider una vez que se se tiene un codigo 200 del servicio de pago de MercadoPago.
+  sendPaymentToSoftRestaurant(store: Store, tableNumber: Number, payment: Payment) {
+    this.apiStoreProvider.sendPaymentToSR(store, tableNumber, payment).catch(e => {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: payment.userId,
+        page: "SRIntegrationProvider",
+        function: "sendPaymentToSoftRestaurant SP17",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error);
+      // this.logProvider.logErrors(error);
+      // this.logProvider.sendErrorViaEmail(error);
+    });
+  }
+
+  addExternalTableOrder(tableOpening: TableOpening, softOrders: Array<ItemSoftRestaurant>) {
+    this.getExternalTableOpening(tableOpening).then(doc => {
+      this.externalTableOpeningCollection.doc(tableOpening.id).update({ 
+        orders: [...doc.data().orders, ...softOrders] 
+      });
+    }).catch(e => {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: tableOpening.userId,
+        page: "SRIntegrationProvider",
+        function: "addExternalTableOrder ADDT54",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error);
+      // this.logProvider.logErrors(error);
+      // this.logProvider.sendErrorViaEmail(error);
+    });
+  }
+
+  addExternalTakeAwayOrder(softOrders: Array<ItemSoftRestaurant>) {
+    // TO DO
+  }
+
+  ConvertOrderToSoftRestaurant(orders) {
+    let srOders: Array<ItemSoftRestaurant> = [];
+    let srItemOptions: Array<ItemSoftRestaurant> = [];
+
+    orders.forEach(item => {
+      if (item.options){
+        item.options.forEach((option: ItemVariableDetail) => {
+          let itemSoftRestaurantOption : ItemSoftRestaurant = {
+            itemId: option.externalSwId || '',
+            name: option.name,
+            price: option.price
+          };
+          srItemOptions.push(itemSoftRestaurantOption);
+        });
+      }
+      let itemSoftRestaurant: ItemSoftRestaurant = {
+        itemId:item.softId,
+        name: item.name,
+        price: item.price,
+        quantity: item.quantity,
+        variations: srItemOptions
+      };
+      srOders.push(itemSoftRestaurant);
+    }); 
+    return srOders;
   }
 }
