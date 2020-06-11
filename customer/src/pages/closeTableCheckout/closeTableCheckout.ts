@@ -302,11 +302,24 @@ export class CloseTableCheckoutPage {
     this.calculateTip();
   }
 
-  closeTable() {
+  validateCards() {
     if (this.cards && this.payMethod == Enums.PaymentType.TARJETA && this.cards.length == 0) {
       this.swalAddCard();
       return false;
     }
+    if (this.payMethod == PaymentType.TARJETA && this.store
+      && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
+      this.swalProvider.showInfo('Seleccione una tarjeta por favor.', 'error');
+      return false;
+    }
+    return true;
+  }
+
+  closeTable() {
+
+    if (!this.validateCards())
+      return false;
+
     if (this.propina.length == 0 || this.propina == undefined) {
       this.swalProvider.showInfo('Seleccione propina por favor', 'error');
       this.hideLoader();
@@ -328,11 +341,7 @@ export class CloseTableCheckoutPage {
       return false;
     }
 
-    if (this.payMethod == PaymentType.TARJETA && this.store
-      && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
-      this.swalProvider.showInfo('Seleccione una tarjeta por favor.', 'error');
-      return false;
-    }
+   
 
     this.cartProvider.clearCart();
     if (this.promotionalCode != undefined) {
@@ -416,14 +425,18 @@ export class CloseTableCheckoutPage {
   }
 
   payDebt() {
+    if (!this.validateCards())
+      return false;
+
     this.loadingProvider.present();
     if (this.checkPaymentMethod() && this.payMethod == Enums.PaymentType.TARJETA) {
       const modal = this.paymentProvider.getPaymentModal({
         amount: this.totalToPay,
         type: PaymentOrderType.DEUDA,
-        entityId: Date.now() + '',
+        entityId: this.user.debt.tableOp.id,
         store: { id: this.user.debt.tableOp.storeId },
-        fingerPrint: this.fingerPrintSessionId
+        fingerPrint: this.fingerPrintSessionId,
+        card: this.selectedCard
       }, paymentId => {
         this.swalPaymentApproved();
         this.solveDebt();
@@ -456,14 +469,18 @@ export class CloseTableCheckoutPage {
   }
 
   payBookingDebt() {
+    if (!this.validateCards())
+      return false;
+
     this.loadingProvider.present();
     if (this.checkPaymentMethod() && this.payMethod == Enums.PaymentType.TARJETA) {
       const modal = this.paymentProvider.getPaymentModal({
         amount: this.totalDebt,
         type: PaymentOrderType.DEUDA,
-        entityId: Date.now() + '',
+        entityId: this.user.bookingDebt[0].bookingId,
         store: { id: this.user.bookingDebt[0].storeId },
-        fingerPrint: this.fingerPrintSessionId
+        fingerPrint: this.fingerPrintSessionId,
+        card: this.selectedCard
       }, paymentId => {
         this.swalPaymentApproved();
         this.solveBookingDebt(paymentId);
