@@ -70,7 +70,7 @@
     <div class="content-margin" *ngIf="this.payMethod == paymentMethod.TARJETA && !this.cards &&
        (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)">
       <ion-row>
-        <ion-col class="text-light">Cargando tarjetas...</ion-col>
+        <ion-col class="text-light">Cargando tarjetas ...</ion-col>
       </ion-row>
     </div>
 
@@ -166,7 +166,7 @@
     <div *ngIf="!bookingDebt">
       <ion-row (click)="toggleDetail()" tappable>
         <ion-col>
-          <h3>detalle de tu orden</h3>
+          <h3>detalle de tu órden</h3>
         </ion-col>
         <ion-col class="unset-grow" align-self-center>
           <ion-icon *ngIf="hideDetail" name="ios-arrow-down"></ion-icon>
