@@ -24,7 +24,7 @@ import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DISTANCE_ERROR, DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DISTANCE_ERROR, DEFAULT_ITEM_THUMB, MOBILE_PAGES } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
 declare var google: any;
 
@@ -106,7 +106,7 @@ export class AboutPage {
     this.cart = this.cartProvider.get();
     platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
-      if (view.component.name == "AboutPage") {
+      if (view.component.name == MOBILE_PAGES.ABOUT_PAGE) {
         if (this.navCtrl.canGoBack()) {
           if (this.cart.total > 0) {
             this.confirmLeaving();
@@ -200,7 +200,7 @@ export class AboutPage {
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
-      if (view.component.name == "AboutPage") {
+      if (view.component.name == MOBILE_PAGES.ABOUT_PAGE) {
         if (this.navCtrl.canGoBack()) {
           this.cart.total > 0 ? this.confirmLeaving() : this.nav.pop();
         }
