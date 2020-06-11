@@ -6,6 +6,7 @@ import { Store } from '../../models/store';
 import { CartItem } from "../../models/cart-item";
 import { ItemVariable } from '../../models/itemVariable';
 import { ItemVariableDetail } from '../../models/itemVariableDetail';
+import { DEFAULT_STORE_LOGO } from '../constants';
 
 /*
  Generated class for the CartProvider provider.
@@ -75,6 +76,16 @@ export class CartProvider {
         options.forEach(opt => {
           subtotal += Number(opt.price);
         });
+      }
+      if(!store.logoImage){
+        store.logoImage = DEFAULT_STORE_LOGO;
+      }
+      if (!this.cart.store || this.cart.store.id != store.id) {
+        this.cart.store = {
+          id: store.id,
+          name: store.name,
+          logoImage: store.logoImage
+        };
       }
       this.cart.items.push(
         {

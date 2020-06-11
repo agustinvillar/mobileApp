@@ -67,7 +67,7 @@ export class BookingProvider {
   deleteBooking(bookingId) {
     this.generalProvider.getServerTime().then(time=>{ 
       return this.afs.doc('bookings/' + bookingId).update({
-        bookingState: "eliminada",
+        deleted: true,
         cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString()
       });
     });

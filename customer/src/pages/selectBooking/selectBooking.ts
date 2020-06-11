@@ -199,7 +199,7 @@ export class SelectBookingPage {
   filterDeteledBookings() {
     if (this.bookings != null) {
       this.bookings = this.bookings.filter((book) => {
-        return book.bookingState != Enums.bookingStatus.Eliminada;
+        return book.bookingState != Enums.bookingStatus.Eliminada && !book.deleted;
       });
     }
   }
