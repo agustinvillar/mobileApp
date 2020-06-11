@@ -121,16 +121,15 @@ export class CloseTableCheckoutPage {
           this.culteryPrice = Number(this.store.culteryPrice);
           // this.tableOpening.culteryPricePerHead = this.culteryPrice;
         }
-console.log('SR checkSoftRestPayment Before', this.tableOpening)
+
         if (this.tableOpening.confirmationCash) {
           this.disableBackButton = true;
           this.loading.present('Esperando confirmación del restaurante ...', false);
-          if (this.tableOpening.cashPaymentConfirmed) {
-console.log('SR checkSoftRestPayment')
-            this.checkSoftRestPayment();
-            this.hideLoader();
-            this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
-          }
+        }
+        if (this.tableOpening.cashPaymentConfirmed) {
+          this.checkSoftRestPayment();
+          this.hideLoader();
+          this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
         }
       });
       this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {

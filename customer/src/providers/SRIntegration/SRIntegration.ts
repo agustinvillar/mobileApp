@@ -51,7 +51,8 @@ export class SRIntegrationProvider {
          
       let createdAt = await this.generalProvider.getServerMoment().then(createdAt => createdAt);
       this.externalTableOpeningCollection.doc(tableOpening.id).set({
-        storeId: store.softId,
+        storeId: store.id,
+        storeSoftId: store.softId,
         tableNumber: tableOpening.tableNumber,
         guestQuantity: tableOpening.tableNumber,
         swIntegratorName: store.softName,
@@ -192,7 +193,8 @@ export class SRIntegrationProvider {
   async addExternalTakeAwayOrder(takeAwayOpening: TakeAwayOpening, softOrders: Array<ItemSoftRestaurant>, store: Store) {
     let createdAt = await this.generalProvider.getServerMoment().then(createdAt => createdAt);
     this.externalOrderCollection.doc(takeAwayOpening.id).set({
-      storeId: store.softId,
+      storeId: store.id,
+      storeSoftId: store.softId,
       swIntegratorName: store.softName,
       orders: softOrders,
       createdAt: createdAt
@@ -224,14 +226,13 @@ export class SRIntegrationProvider {
 
   ConvertOrderToSoftRestaurant(orders) {
     let srOders: Array<ItemSoftRestaurant> = [];
-    let srItemOptions: Array<ItemSoftRestaurant> = [];
-
+    
     orders.forEach(item => {
+      let srItemOptions: Array<ItemSoftRestaurant> = [];
       if (item.options){
         item.options.forEach((option: ItemVariableDetail) => {
           let itemSoftRestaurantOption : ItemSoftRestaurant = {
-            // id: option.externalSwId || '',
-            id: '002', // SR TESTING
+            id: option.softId || '',
             itemId: item.id,
             name: option.name,
             price: option.price,
@@ -241,8 +242,7 @@ export class SRIntegrationProvider {
         });
       }
       let itemSoftRestaurant: ItemSoftRestaurant = {
-        // id:item.softId || '',
-        id: '001', // SR TESTING
+        id: item.softId || '',
         itemId: item.id,
         name: item.name,
         price: item.price,

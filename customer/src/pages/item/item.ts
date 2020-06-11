@@ -9,7 +9,6 @@ import { ItemVariable } from '../../models/itemVariable';
 import { ItemVariableDetail } from '../../models/itemVariableDetail';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
-import { HomePage } from '../home/home';
 
 
 @Component({
@@ -179,10 +178,9 @@ export class ItemPage {
       for (let j = 0; j < selectedOption.length; j++) {
         this.optionsToSave.push({
           name: selectedOption[j].name,
-          price: selectedOption[j].price
+          price: selectedOption[j].price,
+          softId: selectedOption[j].softId || ''
         });
-        // if(selectedOption[j].name!='ninguno'){
-        // }
       }
     } else if (selectedOption) {
       this.optionsToSave.push(selectedOption);
