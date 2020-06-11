@@ -30,6 +30,7 @@ import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { NotificationUserProvider } from '../../providers/notificationUser/notificationUser';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 
 @Component({
@@ -85,7 +86,8 @@ export class CloseTableCheckoutPage {
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider
+    public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider,
+    public srIntegrationProvider: SRIntegrationProvider
   ) {
     platform.registerBackButtonAction(() => {
       if (!this.disableBackButton) {
@@ -119,10 +121,13 @@ export class CloseTableCheckoutPage {
           this.culteryPrice = Number(this.store.culteryPrice);
           // this.tableOpening.culteryPricePerHead = this.culteryPrice;
         }
+console.log('SR checkSoftRestPayment Before', this.tableOpening)
         if (this.tableOpening.confirmationCash) {
           this.disableBackButton = true;
           this.loading.present('Esperando confirmación del restaurante ...', false);
           if (this.tableOpening.cashPaymentConfirmed) {
+console.log('SR checkSoftRestPayment')
+            this.checkSoftRestPayment();
             this.hideLoader();
             this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
           }
@@ -245,6 +250,7 @@ export class CloseTableCheckoutPage {
     this.tableProvider.transactionCloseTableOpening(closed, paymentId, this.tableOpening)
       .then(() => {
         this.paymentProvider.add(this.user, this.tableOpening, this.rut, null, paymentId);
+        this.checkSoftRestPayment(paymentId);
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
       })
       .then(() => {
@@ -266,6 +272,22 @@ export class CloseTableCheckoutPage {
         this.hideLoader();
       });
   }
+
+  async checkSoftRestPayment(paymentId?: number) {
+    if (this.store.softIntegrated && this.store.softName && this.store.softId) {
+      let payMethod;
+      if (paymentId) {
+        payMethod = await this.paymentProvider.getPaymentInfo(paymentId).then(payment => { return payment.CardBrand });
+      } else {
+        payMethod = PaymentType.EFECTIVO;
+      }
+
+      this.srIntegrationProvider.sendPaymentToSoftRestaurant(
+        this.store, this.tableOpening.totalToPay, payMethod, this.tableOpening.id, null, this.tableOpening.tableNumber
+      );
+    }
+  }
+
 
   toggleDetail() {
     this.hideDetail = !this.hideDetail;

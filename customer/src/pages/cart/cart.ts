@@ -158,7 +158,9 @@ export class CartPage {
         this.generalProvider.getServerIncrementalAndDate().then(increDate => {
             this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
               if (this.store.softIntegrated && this.store.softName && this.store.softId){
-                this.srIntegrationProvider.sendOrdersToSoftRestaurant(this.store, items, this.currentTableOpening);
+                this.srIntegrationProvider.sendOrdersToSoftRestaurant(
+                  this.store, items, this.currentTableOpening.tableNumber, this.currentTableOpening, null
+                );
               }
               try {
                 this.orderProvider.add(this.cart.items, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, increDate.Number, increDate.Date, storeId, storeName,logoImage, orderNum).then(() => {
