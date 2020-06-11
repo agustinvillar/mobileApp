@@ -1,7 +1,7 @@
 import { LoadingProvider } from './../loading/loading';
 import { LogProvider } from './../log/log';
 import { GeneralProvider } from './../API/general/general';
-import { API_URL } from './../constants';
+import { API_URL, DEPLOY_VERSION } from './../constants';
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
@@ -292,6 +292,59 @@ export class UserProvider {
   registerCurrentSession() {
     this.currentUser.currentSession = Date.now();
     this.updateCurrentSession(this.currentUser);
+    this.registerCurrentVersion();
+  }
+
+  registerCurrentVersion() {
+    let write = false;
+    this.getCurrentVersion().then(res => {
+      let doc: any = res;
+      let versions = { records: [] };
+      if (doc && doc.versions && doc.versions.records && doc.versions.records.length > 0) {
+        let lastInstalled = doc.versions.records[doc.versions.records.length - 1].version;
+        if (DEPLOY_VERSION != lastInstalled) {
+          this.addVersion(doc.versions);
+          write = true;
+        }
+        versions = doc.versions;
+      } else {
+        this.addVersion(versions);
+        write = true;
+      }
+      if(write){
+        this.afs.doc('customerVersions/' + this.authUser.uid).set({
+          versions: versions,
+          email: this.authUser.email,
+        });
+      }
+    },err=>{
+    })
+  }
+
+  addVersion(versions) {
+    versions.records.push({
+      version: DEPLOY_VERSION,
+      date: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+    })
+  }
+
+  getCurrentVersion() {
+    let versions;
+    const db = firebase.firestore();
+    const document = db.doc('customerVersions/' + this.authUser.uid);
+    return new Promise((resolve, reject) => {
+      return document.get().then(doc => {
+        if(doc.exists){
+          versions = doc.data();
+          versions.id = doc.id;
+          resolve(versions);
+        }else{
+          resolve(false);
+        }
+      }).catch(err=>{
+        resolve(false);
+      })
+    });
   }
 
   logOutIfNewSession() {

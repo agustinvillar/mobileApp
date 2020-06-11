@@ -9,7 +9,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
-import { Diagnostic, Keyboard } from 'ionic-native';
+import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
@@ -323,6 +323,7 @@ import { Geolocation } from '@ionic-native/geolocation';
     MercadoPagoAddCardPage
   ],
   providers: [
+    LocationAccuracy,
     StatusBar,
     Diagnostic,
     SplashScreen,

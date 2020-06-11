@@ -53,6 +53,7 @@ export class SettingPage {
 
     this.subscription = userProvider.getCurrent().subscribe(user => {
       this.user = user;
+      this.user.photoIsLoaded = false;
 
       this.paymentProvider.getCards().then(cards => {
         this.cards = cards;

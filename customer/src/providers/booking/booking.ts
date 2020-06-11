@@ -140,7 +140,8 @@ export class BookingProvider {
         lat: store.lat,
         long: store.long,
         photo: store.logoImage,
-        rating: store.rating
+        rating: store.rating,
+        isLoaded: store.isLoaded
       },
       orders: orders
     });
