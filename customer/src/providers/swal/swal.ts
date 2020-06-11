@@ -168,7 +168,7 @@ export class SwalProvider {
     );
   }
   showIsEditingError(){
-    return this.showInfo('El restaurante no esta disponible.', 'error');
+    return this.showInfo('El restaurante no está disponible.', 'error');
   }
 
   getInfoHtml(content: string, type: string, confirmButton: boolean) {
@@ -397,7 +397,7 @@ export class SwalProvider {
     if (debt) {
       debtMsg += "<ion-row>"+
         "<ion-col>" + 
-          "Seguro que desea cancelar la reserva?"
+          "Seguro que deseas cancelar la reserva?"
         "</ion-col>" +
       "</ion-row>";
     }
@@ -428,7 +428,7 @@ export class SwalProvider {
     "<div class='main-content main-content-wide'>"+
       "<p>" + 
           "Al confirmar estadía, todos los pedidos que realices en el restaurante se harán por fuera de Menoo." + 
-          "Si confirmas estadía y no te presentas el restaurante podría incluir costos por no presencia" + 
+          "Si confirmas estadía y no te presentas el restaurante podría incluir costos por no asistir" + 
       "</p>" + 
       "<p>Si quieres seguir utilizando Menoo, por favor selecciona 'Abrir Mesa' en el apartado anterior.</p>" +         
     "</div>"+
@@ -448,7 +448,7 @@ export class SwalProvider {
       "<ion-col><img src='assets/img/question_img.svg'></ion-col>"+
     "</ion-row>"+        
     "<ion-row class='swal-header'>"+
-      "<ion-col>confirmas la reserva?</ion-col>"+
+      "<ion-col>confirmar la reserva?</ion-col>"+
     "</ion-row>"+        
     "<div class='main-content'>"+
     "<ion-row>"+
@@ -485,7 +485,7 @@ export class SwalProvider {
     "<ion-row>"+
       "<ion-col>" + 
         "Para poder usar la aplicación debes dar permisos de ubicación, actívalos en opciones de la aplicación. " + 
-        "Ésto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc." + 
+        "Ésto es necesario para utilizar Menoo correctamente." + 
       "</ion-col>" +
     "</ion-row>"+ 
     "</div>"+
@@ -509,8 +509,8 @@ export class SwalProvider {
     "<div class='main-content main-content-wide'>"+
     "<ion-row>"+
       "<ion-col>" + 
-        "Para poder usar la aplicación debes de tener la localizacion activada. " + 
-        "Ésto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc." + 
+        "Para poder usar la aplicación debes de tener la localización activada. " + 
+        "Ésto es necesario para utilizar Menoo correctamente." + 
       "</ion-col>" +
     "</ion-row>"+ 
     "</div>"+
