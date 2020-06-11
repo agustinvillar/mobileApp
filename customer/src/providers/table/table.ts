@@ -423,7 +423,6 @@ export class TableProvider {
           tableOpeningFamily.guestQuantity++;
           tableOpeningFamily.newUser = true;
           tableOpeningFamily.activeGuestQuantity++;
-          tableOpeningFamily.activityLog = new Array<ActivityLog>();
           let mom = moment(time, 'YYYY-MM-DD HH:mm');
           let name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un nuevo usuario'
           tableOpeningFamily.activityLog.push({
@@ -487,9 +486,9 @@ export class TableProvider {
           if (bookId) {
             tableOpeningFamily.bookingId = bookId;
           }
+          tableOpeningFamily.activityLog = new Array<ActivityLog>();
           if (openingObservations && openingObservations != "") {
             tableOpeningFamily.bookingObservations = openingObservations;
-            tableOpeningFamily.activityLog = new Array<ActivityLog>();
             tableOpeningFamily.activityLog.push({
               date: moment(tableOpening.openedAt, 'YYYY-MM-DD HH:mm').unix(),
               message: openingObservations,
