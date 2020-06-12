@@ -187,7 +187,8 @@ export class MyApp {
        }, 5000);
        this.locationInterval;
         this.checkDatabase();
-        if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
+        let currentUser= this.userProvider.getCurrentUser();
+        if (currentUser && currentUser.currentSession != user.currentSession) {
           this.logout().then(res => {
             this.swalProvider.showInfo(
               'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
@@ -201,7 +202,7 @@ export class MyApp {
               if(res && res.length>0){
                 this.subscription.unsubscribe();
                 this.userProvider.updateUserPositionWithUser(user).then(usu => {
-                  this.storeProvider.calculateDistance(user);
+                  this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
                 });
               }
             });
@@ -231,7 +232,6 @@ export class MyApp {
                   // this.userProvider.update(user);
                   this.userProvider.verifyEmailDotNet();
                   this.userProvider.setLoggedIn();
-                  this.userProvider.setCurrentUser(user);
                 }
                 this.loadingProvider.dismiss();
               } else {
@@ -240,7 +240,6 @@ export class MyApp {
                 // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet();
                 this.userProvider.setLoggedIn();
-                this.userProvider.setCurrentUser(user);
                 if (this.firstLoadCheck || this.checkMorose) {
                   this.checkTableOpeningFamily();
                 } else {
@@ -584,6 +583,7 @@ export class MyApp {
   logout() {
     return this.userProvider.logout().then(() => {
       this.loadingProvider.dismiss();
+      this.userProvider.setCurrentUser(null);
       this.user = null;
       this.firstLoad = true;
       this.firstLoadCheck = true;
