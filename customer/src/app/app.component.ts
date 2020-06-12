@@ -60,11 +60,11 @@ export class MyApp {
   rootPage: any;
   user: any;
   showSplash = true;
-  locationInterval: any;
   nav: NavController;
   navCtrl: any;
   notiSubcriber: any;
   authLoc: any;
+  enteredSwal: boolean = false;
   isShowing: boolean;
   public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
   private subscribedToNetworkStatus: boolean = false;
@@ -182,10 +182,7 @@ export class MyApp {
         // set current user
         this.events.publish("gotTestingQuestion");
         this.checkLocationPermission();
-       this.locationInterval = setInterval(()=>{
-         this.checkLocationPermission();
-       }, 5000);
-       this.locationInterval;
+        this.startLocationInterval();
         this.checkDatabase();
         if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
           this.logout().then(res => {
@@ -286,18 +283,46 @@ export class MyApp {
       Keyboard.disableScroll(false);
     });
   }
-
+  startLocationInterval(){
+    var locationInterval1 = setInterval(()=>{
+      if(this.enteredSwal){
+        clearInterval(locationInterval1);
+      }
+      else{
+        this.checkLocationPermission();
+      }
+    },5000);
+  }
+  startSecondInterval(){
+    var locationInterval2 = setInterval(()=>{
+      if(this.enteredSwal){
+        clearInterval(locationInterval2);
+      }
+      else{
+        this.checkLocationPermission();
+      }
+    }, 5000)
+  }
   activateLocationSwalAndroid() {
+    this.enteredSwal = true;
     this.swalProvider.showActivateLocation();
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
-      Diagnostic.requestLocationAuthorization().then(()=>{
-        this.locationInterval = setInterval(()=>{
-          this.checkLocationPermission();
-        }, 5000)
-        this.locationInterval;
-      });
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      Diagnostic.getLocationAuthorizationStatus().then(success=>{
+        if(success == DENIED_ALWAYS){
+          this.nav.setRoot(LocationerrorPage);
+          this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        }
+        else{
+          Diagnostic.requestLocationAuthorization().then(()=>{
+            this.enteredSwal = false;
+            this.startSecondInterval();
+          },err=>{
+            this.nav.setRoot(LocationerrorPage);
+          });
+          this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        }
+      })
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => {
@@ -306,6 +331,7 @@ export class MyApp {
     });
   }
   activateLocationSwalIos() {
+    this.enteredSwal = true;
     this.swalProvider.showActivateLocation();
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
@@ -316,13 +342,14 @@ export class MyApp {
     btn2.addEventListener("click", () => { this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); });
   }
   activateGPS(){
-    clearInterval(this.locationInterval);
+    this.enteredSwal = true;
     this.swalProvider.showActivateGPS();
     let btn = document.getElementById('btnGiveOptionsOk');
     btn.addEventListener('click', () =>{
       LocationAccuracy.canRequest().then((canRequest: boolean) =>{
         if(canRequest){
           LocationAccuracy.request(LocationAccuracy.REQUEST_PRIORITY_HIGH_ACCURACY).then(()=>{
+            this.enteredSwal = false;
             this.activateLocationCheck();
           },err=>{
             this.nav.setRoot(LocationerrorPage);
@@ -350,13 +377,8 @@ export class MyApp {
   }
 
   checkLocationPermission() {
-    if (this.platform.is('android') || this.platform.is('ios')) {
+    if (this.platform.is('cordova')) {
       this.activateLocationCheck();
-      this.platform.resume.subscribe(() => {
-        Diagnostic.getLocationAuthorizationStatus().then(status => {
-          this.requestAuthorization(status)
-        })
-      });
     }
   }
 
