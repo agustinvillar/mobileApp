@@ -78,16 +78,21 @@ export class ModalJoinTablePage {
       this.clickedScanCode = true;
     }
     let modal = this.modalCtrl.create(ModalqrPage);
+
     modal.onDidDismiss((data: any) => {
-      this.barcodeData = data.barcodeData;
-      if (this.barcodeData.text) {
-        this.showOpenLoader();
-        this.tableProvider.getTableByQRCode(this.barcodeData.text);
-      }
-      if (this.barcodeData.text == "") {
-        this.platform.registerBackButtonAction(() => {
-          this.navCtrl.setRoot(LandingPage);
-        });
+      try {
+        this.barcodeData = data.barcodeData;
+        if (this.barcodeData.text) {
+          this.tableProvider.getTableByQRCode(this.barcodeData.text);
+          this.showOpenLoader();
+        }
+        if (this.barcodeData.text == "") {
+          this.platform.registerBackButtonAction(() => {
+            this.navCtrl.setRoot(LandingPage);
+          });
+        }
+      } catch (e) {
+        this.swalProvider.showInfo(ERROR_INVALID_CLODE, 'error');
       }
     });
     modal.present();
@@ -95,7 +100,7 @@ export class ModalJoinTablePage {
 
   openTable(table, time) {
     this.storeProvider.getStoreById(table.storeId).then(res => {
-      let store:any = res;
+      let store: any = res;
       if (this.getIfOpen(store, time)) {
         this.userProvider.updateUserPosition().then(() => {
           store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
