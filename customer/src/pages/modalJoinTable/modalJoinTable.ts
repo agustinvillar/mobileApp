@@ -112,6 +112,7 @@ export class ModalJoinTablePage {
             tableOpening.openedAt = createdAt;
             tableOpening.orders = [];
             tableOpening.totalToPay = 0;
+            tableOpening.capacity = table.capacity;
             this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily).then(suc => {
               this.hideLoader();
               this.dismiss();

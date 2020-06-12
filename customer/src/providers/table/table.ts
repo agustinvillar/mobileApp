@@ -35,7 +35,7 @@ export class TableProvider {
     public events: Events, public orderProvider: OrderProvider,
     public commonCodeProvider: CommonCodeProvider,
     public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public logProvider: LogProvider, public swIntegrationProvider: SRIntegrationProvider
+    public logProvider: LogProvider, public srIntegrationProvider: SRIntegrationProvider
   ) { }
 
   //INITIALIZERS
@@ -243,7 +243,7 @@ export class TableProvider {
   checkSoft(tableOpening) {
     this.storeProvider.getStoreById(tableOpening.storeId).then((store: Store) => {
       if (store.softIntegrated && store.softName && store.softId) {
-        this.swIntegrationProvider.openTable(store, tableOpening);
+        this.srIntegrationProvider.openTable(store, tableOpening);
       }
     });
   }

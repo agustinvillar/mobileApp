@@ -15,13 +15,13 @@ export class ApiStoreProvider {
     private http: HttpClient, private generalProvider: GeneralProvider, public logProvider: LogProvider
   ) {}
 
-  sendTableOpeningSR(store: Store, tableNumber) {
+  sendTableOpeningSR(store: Store, tableNumber, tableCapacity: Number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/SoftRest/SendTable';
       const body = { 
         storeId: Number(store.softId), 
         tableNumber: tableNumber, 
-        guestQuantity: tableNumber 
+        guestQuantity: tableCapacity 
       }
 console.log('sendTableOpeningSR: ', body)            
       const options = {

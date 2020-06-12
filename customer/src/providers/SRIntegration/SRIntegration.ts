@@ -19,6 +19,7 @@ export class SRIntegrationProvider {
   private externalTableOpeningCollection: AngularFirestoreCollection<ExternalTableOpening>;
   private externalOrderCollection: AngularFirestoreCollection<ExternalOrder>;
   readonly TA_TABLE_PREFIX = 'TA-';
+  readonly TA_TABLE_CAPACITY = 1;
 
   constructor(
     public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider, public generalProvider: GeneralProvider,
@@ -47,14 +48,14 @@ export class SRIntegrationProvider {
 
   async openTable(store: Store, tableOpening: TableOpening) {
     try {
-      await this.apiStoreProvider.sendTableOpeningSR(store, tableOpening.tableNumber);
+      await this.apiStoreProvider.sendTableOpeningSR(store, tableOpening.tableNumber, tableOpening.capacity);
          
       let createdAt = await this.generalProvider.getServerMoment().then(createdAt => createdAt);
       this.externalTableOpeningCollection.doc(tableOpening.id).set({
         storeId: store.id,
         storeSoftId: store.softId,
         tableNumber: tableOpening.tableNumber,
-        guestQuantity: tableOpening.tableNumber,
+        guestQuantity: tableOpening.capacity,
         swIntegratorName: store.softName,
         orders: [],
         closed: false,
@@ -107,7 +108,7 @@ export class SRIntegrationProvider {
   async openTakeAwayTable(store: Store, takeAwayOpeningId: string) {
     try {
       let tableNumber = this.TA_TABLE_PREFIX + takeAwayOpeningId.slice(takeAwayOpeningId.length - 4);
-      await this.apiStoreProvider.sendTableOpeningSR(store, tableNumber);
+      await this.apiStoreProvider.sendTableOpeningSR(store, tableNumber, this.TA_TABLE_CAPACITY);
       return tableNumber;
 
     } catch (e) {

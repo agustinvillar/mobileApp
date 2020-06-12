@@ -27,4 +27,5 @@ export class TableOpening implements ISrOpening{
   promotionalCode?:OfferCupon;
   tipAmount?:number;
   tipPercentage?:number;
+  capacity?:number;
 }

@@ -248,6 +248,7 @@ export class TableOpeningPage {
     tableOpening.openedAt = createdAt;
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
+    tableOpening.capacity = this.currentTable.capacity;
     this.tableProvider.registerTableOpeningAndFamily(tableOpening, null).then(suc => {
     }, err => {
       this.hideLoader();
