@@ -10,6 +10,7 @@ import { ItemVariableDetail } from '../../models/itemVariableDetail';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
 import { HomePage } from '../home/home';
+import { ERROR_CART_ADD_ITEM_STORE, ERROR_CART_ADD_ITEM_GENERIC } from '../../providers/errors';
 
 
 @Component({
@@ -106,7 +107,9 @@ export class ItemPage {
       this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
       this.nav.pop();
     } catch (error) {
-      this.swalProvider.showInfo(error, 'error');
+      let errorText = "";
+      error=='ErrorCart'?errorText=ERROR_CART_ADD_ITEM_STORE:errorText=ERROR_CART_ADD_ITEM_GENERIC;
+      this.swalProvider.showInfo(errorText, 'error');
     }
   }
 
