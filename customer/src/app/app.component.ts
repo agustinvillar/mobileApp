@@ -350,7 +350,7 @@ export class MyApp {
   }
 
   checkLocationPermission() {
-    if (this.platform.is('android') || this.platform.is('ios')) {
+    if (this.platform.is('cordova')) {
       this.activateLocationCheck();
       this.platform.resume.subscribe(() => {
         Diagnostic.getLocationAuthorizationStatus().then(status => {
