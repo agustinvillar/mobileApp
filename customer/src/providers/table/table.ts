@@ -165,17 +165,21 @@ export class TableProvider {
   }
 
   getTableByQRCode(code: string) {
-    let removeLink = code.split("?")
-    let codeDecoded = atob(removeLink[1]);
-    let codeDecodedArray = codeDecoded.split("_");
-    if (codeDecodedArray[2] == "true") {
-      this.getTableFamilyFromIdQuery(codeDecodedArray[0]).then(res => {
-        let fam: any = res;
-        this.currentTableFamily = fam;
-        this.getTableByCode(Number(codeDecodedArray[1]), fam.storeId);
-      });
-    } else {
-      this.getTableByCode(Number(codeDecodedArray[1]), codeDecodedArray[0]);
+    try {
+      let removeLink = code.split("?")
+      let codeDecoded = atob(removeLink[1]);
+      let codeDecodedArray = codeDecoded.split("_");
+      if (codeDecodedArray[2] == "true") {
+        this.getTableFamilyFromIdQuery(codeDecodedArray[0]).then(res => {
+          let fam: any = res;
+          this.currentTableFamily = fam;
+          this.getTableByCode(Number(codeDecodedArray[1]), fam.storeId);
+        });
+      } else {
+        this.getTableByCode(Number(codeDecodedArray[1]), codeDecodedArray[0]);
+      }
+    } catch (e) {
+      throw new Error();
     }
   }
 
@@ -201,7 +205,7 @@ export class TableProvider {
         found = this.currentTableFamily.tableOpenings.filter(to => {
           return to.userId == this.userId;
         });
-        found = found.sort(function(a, b) {
+        found = found.sort(function (a, b) {
           return a.openedAt > b.openedAt
         })[0];
       }
@@ -416,14 +420,13 @@ export class TableProvider {
           let tableOpeningFamily = doc.data();
           tableOpeningFamily.id = doc.id;
           tableOpeningFamily.tableOpenings = tableOpeningFamily.tableOpenings.filter(to => {
-            return (to.userId != tableOpening.userId || to.closed==true);
+            return (to.userId != tableOpening.userId || to.closed == true);
           });
           tableOpeningFamily.closed = false;
           tableOpeningFamily.tableOpenings.push(tableOpening);
           tableOpeningFamily.guestQuantity++;
           tableOpeningFamily.newUser = true;
           tableOpeningFamily.activeGuestQuantity++;
-          tableOpeningFamily.activityLog = new Array<ActivityLog>();
           let mom = moment(time, 'YYYY-MM-DD HH:mm');
           let name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un nuevo usuario'
           tableOpeningFamily.activityLog.push({
@@ -487,9 +490,9 @@ export class TableProvider {
           if (bookId) {
             tableOpeningFamily.bookingId = bookId;
           }
+          tableOpeningFamily.activityLog = new Array<ActivityLog>();
           if (openingObservations && openingObservations != "") {
             tableOpeningFamily.bookingObservations = openingObservations;
-            tableOpeningFamily.activityLog = new Array<ActivityLog>();
             tableOpeningFamily.activityLog.push({
               date: moment(tableOpening.openedAt, 'YYYY-MM-DD HH:mm').unix(),
               message: openingObservations,
