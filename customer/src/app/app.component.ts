@@ -141,7 +141,6 @@ export class MyApp {
     public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility
   ) {
     platform.ready().then(() => {
-      console.log(window.MobileAccessibility);
       if(mobileAccessibility){
         mobileAccessibility.usePreferredTextZoom(false);
      }
