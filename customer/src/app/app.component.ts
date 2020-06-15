@@ -350,12 +350,14 @@ export class MyApp {
 
   checkLocationPermission() {
     if (this.platform.is('cordova')) {
-      this.activateLocationCheck();
-      this.platform.resume.subscribe(() => {
-        Diagnostic.getLocationAuthorizationStatus().then(status => {
-          this.requestAuthorization(status)
-        })
-      });
+      if(this.platform.is('android') || this.platform.is('ios')){
+        this.activateLocationCheck();
+        this.platform.resume.subscribe(() => {
+          Diagnostic.getLocationAuthorizationStatus().then(status => {
+            this.requestAuthorization(status)
+          })
+        });
+      }
     }
   }
 
