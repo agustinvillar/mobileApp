@@ -199,7 +199,7 @@
                 <img src="assets/icon/dot_yellow_icon.svg">
               </ion-col>
               <ion-col>
-                Descuentos: <p><span>{{ store.promotions.join(", ") }}</span></p>
+                Descuentos: <p *ngFor="let promo of store.promotions">{{ promo.title }}
               </ion-col>
             </ion-row>
             <ion-row *ngIf="store.moodInPlace">
