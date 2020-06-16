@@ -195,7 +195,7 @@
         <ion-label stacked>Fecha de vencimiento</ion-label>
         <ion-datetime type="numeric" placeholder="MM/YY" formControlName="cardExpires" displayFormat="MM/YY" picker-format="MM/YY" yearValues="{{this.customYearValues}}"
         onselectstart="return false" onpaste="return false" onCopy="return false" onCut="return false"
-        onDrag="return false" onDrop="return false" autocomplete=off></ion-datetime>
+        onDrag="return false" onDrop="return false" autocomplete=off cancelText="cancelar" doneText="ingresar"></ion-datetime>
       </ion-item>
       <div class="validation-errors">
           <div *ngFor="let validation of validationMessages.cardExpires">

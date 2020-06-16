@@ -72,7 +72,6 @@ export class TableProvider {
       qrCode: qr,
     });
   }
-
   calculateTotalToPay(tableOpening: TableOpening) {
     let totalToPay = 0;
     for (let i = 0; i < tableOpening.orders.length; i++) {
@@ -106,7 +105,7 @@ export class TableProvider {
     tableOpening.totalToPay = totalToPay;
     return totalToPay;
   }
-
+  
   calculateTotalToPayFamily(family: TableOpeningFamily) {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;

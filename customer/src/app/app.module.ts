@@ -7,6 +7,7 @@ import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
+import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
@@ -136,14 +137,14 @@ import { Geolocation } from '@ionic-native/geolocation';
 // AF2 Settings
 //TOGGLE TO TESTING
  
-/*  export const firebaseConfig = {
+  /*export const firebaseConfig = {
    apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
    authDomain: "comemosya.firebaseapp.com",
    databaseURL: "https://comemosya.firebaseio.com",
    projectId: "comemosya",
    storageBucket: "comemosya.appspot.com",
    messagingSenderId: "713407117701"
- };  */
+ };*/
   export const firebaseConfig = {
   apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
   authDomain: "menootest-9fa5a.firebaseapp.com",
@@ -152,7 +153,7 @@ import { Geolocation } from '@ionic-native/geolocation';
   storageBucket: "menootest-9fa5a.appspot.com",
   messagingSenderId: "152369353977",
   appId: "1:152369353977:web:713eecbc2f9db9786d3e28"
-};  
+}; 
 
 @NgModule({
   declarations: [
@@ -330,6 +331,7 @@ import { Geolocation } from '@ionic-native/geolocation';
     Network,
     Geolocation,
     SocialSharing,
+    MobileAccessibility,
     NewCategoryProvider,
     CategoryProvider,
     Keyboard,
