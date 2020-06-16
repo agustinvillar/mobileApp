@@ -7,6 +7,7 @@ import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
+import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
 import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
@@ -330,6 +331,7 @@ import { Geolocation } from '@ionic-native/geolocation';
     Network,
     Geolocation,
     SocialSharing,
+    MobileAccessibility,
     NewCategoryProvider,
     CategoryProvider,
     Keyboard,
