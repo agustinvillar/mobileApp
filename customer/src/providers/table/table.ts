@@ -95,6 +95,7 @@ export class TableProvider {
         totalToPay = 0;
       }
     }
+    tableOpening.totalToPayWithPropina = totalToPay;
     if (tableOpening.tipAmount) {
       tableOpening.propina = Number(tableOpening.tipAmount);
       tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.tipAmount;

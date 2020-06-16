@@ -157,6 +157,7 @@ export class PayTACheckoutPage {
     }, paymentId => {
       this.completeTakeAway(paymentId);
     }, () => {
+      this.commonCodeProvider.buttonClickedFalse();
       this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo('Ups! No se ha podido realizar el pago', 'error');
@@ -214,16 +215,15 @@ export class PayTACheckoutPage {
         .then(() => { (this.paymentProvider.addTA(this.user, this.takeAwayOpening, paymentId)); })
         .then(() => {
           this.markCodeAsUsed();
-          // this.presentPaymentConfirmation();
           this.user.didTakeAway = true;
           this.userProvider.update(this.user)
-          // this.userProvider.update(this.user).then((x) => this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening}));
-          //this.nav.setRoot(CloseTablePage, {store: this.store, tableOpening: this.tableOpening});
+          this.commonCodeProvider.buttonClickedFalse();
           this.loadingProvider.dismiss();
           this.backToStart();
           this.swalProvider.showInfo('Tu pago ha sido confirmado', 'success', 2000, false);
         });
     }).catch(e => {
+      this.commonCodeProvider.buttonClickedFalse();
       this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -240,48 +240,54 @@ export class PayTACheckoutPage {
   }
 
   buy() {
-    this.loadingProvider.present();
-    if (this.cards && this.cards.length == 0) {
-      this.loadingProvider.dismiss();
-      return this.swalProvider.showInfo('No tiene tarjetas para pagar', 'error');
-    }
-    if (this.payMethod == undefined || this.payMethod.length == 0) {
-      this.loadingProvider.dismiss();
-      return this.swalProvider.showInfo('Seleccione método de pago por favor', 'error');
-    }
-    if (this.payMethod == PaymentType.TARJETA && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
-      this.loadingProvider.dismiss();
-      return this.swalProvider.showInfo('Seleccione una tarjeta por favor', 'error');
-    }
-    this.checkTime().then(res => {
-      let checkTime = res;
-      if (this.isBooking || (this.orderHour && checkTime)) {
-        this.takeAwayOpening.takeAwayHour = this.orderHour;
-        this.takeAwayOpening.userName = this.user.name;
-
-        if (this.promotionalCode != undefined) {
-          this.takeAwayOpening.discountAmmount = this.discountAmmount;
-
-          this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
-          this.takeAwayOpening.totalToPay = this.totalToPay;
-          this.takeAwayOpening.offerCupon = this.promotionalCode;
-
-        } else {
-          this.takeAwayOpening.discountAmmount = 0;
-          this.takeAwayOpening.subTotal = this.totalToPay;
-          this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
-        }
-
-        this.takeAwayOpening.payMethod = this.payMethod;
-        this.takeAwayOpening.storeLogoImage = this.store.logoImage;
-        this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
-        if (this.payMethod == Enums.PaymentType.TARJETA) {
-          this.payWithCard();
-        }
-      } else {
-        this.swalProvider.showInfo(this.errorText, 'error');
+    this.commonCodeProvider.clickButtonCall(()=>{
+      this.loadingProvider.present();
+      if (this.cards && this.cards.length == 0) {
+        this.loadingProvider.dismiss();
+        this.commonCodeProvider.buttonClickedFalse();
+        return this.swalProvider.showInfo('No tiene tarjetas para pagar', 'error');
       }
-    });
+      if (this.payMethod == undefined || this.payMethod.length == 0) {
+        this.loadingProvider.dismiss();
+        this.commonCodeProvider.buttonClickedFalse();
+        return this.swalProvider.showInfo('Seleccione método de pago por favor', 'error');
+      }
+      if (this.payMethod == PaymentType.TARJETA && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
+        this.loadingProvider.dismiss();
+        this.commonCodeProvider.buttonClickedFalse();
+        return this.swalProvider.showInfo('Seleccione una tarjeta por favor', 'error');
+      }
+      this.checkTime().then(res => {
+        let checkTime = res;
+        if (this.isBooking || (this.orderHour && checkTime)) {
+          this.takeAwayOpening.takeAwayHour = this.orderHour;
+          this.takeAwayOpening.userName = this.user.name;
+  
+          if (this.promotionalCode != undefined) {
+            this.takeAwayOpening.discountAmmount = this.discountAmmount;
+  
+            this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
+            this.takeAwayOpening.totalToPay = this.totalToPay;
+            this.takeAwayOpening.offerCupon = this.promotionalCode;
+  
+          } else {
+            this.takeAwayOpening.discountAmmount = 0;
+            this.takeAwayOpening.subTotal = this.totalToPay;
+            this.takeAwayOpening.totalToPay = this.takeAwayOpening.subTotal;
+          }
+  
+          this.takeAwayOpening.payMethod = this.payMethod;
+          this.takeAwayOpening.storeLogoImage = this.store.logoImage;
+          this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
+          if (this.payMethod == Enums.PaymentType.TARJETA) {
+            this.payWithCard();
+          }
+        } else {
+          this.commonCodeProvider.buttonClickedFalse();
+          this.swalProvider.showInfo(this.errorText, 'error');
+        }
+      });
+    })
   }
 
   backToStart() {
