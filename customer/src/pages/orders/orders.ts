@@ -156,6 +156,7 @@ export class OrdersPage {
   filterAllOrders() {
     let stores = this.storeProvider.getStoresFromMemory();
     this.canCancel();
+    this.canDeleteOrder();
     if (this.orders) {
       this.timeNow = this.generalProvider.getCalculatedTime();
       this.orders = this.orders.sort(function(a, b) {
@@ -267,6 +268,11 @@ export class OrdersPage {
     });
   }
 
+
+  deleteOrder(order){
+    this.orderProvider.deleteOrder(order.id);
+  }
+
   refundAndCancel(order) {
     this.paymentProvider.refundByOrder(order.id).then(() => {
       this.cancel(order).then(res => {
@@ -301,6 +307,20 @@ export class OrdersPage {
       }
       this.hideLoader();
     });
+  }
+
+  canDeleteOrder(){
+    this.timeNow = this.generalProvider.getCalculatedTime();
+    this.orders.forEach(order =>{
+      let orderTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm');
+      let diff = this.timeNow.diff(orderTime, 'days');
+      if(diff > 0){
+        order.canDelete = true;
+      }
+      else{
+        order.canDelete = false;
+      }
+    })
   }
 
   hideLoader() {
