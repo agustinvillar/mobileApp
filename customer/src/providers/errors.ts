@@ -9,3 +9,5 @@ export const ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY = 'El restaurante no permite real
 export const ERROR_CART_ADD_ITEM_GENERIC = 'No se pudo agregar el producto.';
 export const ERROR_CART_ADD_ITEM_STORE = 'Tiene productos de otro restaurante.';
 
+export const ERROR_BOOKING_WAS_CANCELED = 'Lo sentimos, la reserva fue cancelada.';
+

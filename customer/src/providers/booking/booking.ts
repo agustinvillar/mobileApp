@@ -33,7 +33,6 @@ export class BookingProvider {
   // find orders by userId, sort by created time
   init(userId) {
     this.userId = userId;
-
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
       ref => ref.where('userId', '==', this.userId).orderBy('bookingState','asc').orderBy('bookingDate', 'asc'));
     this.all().subscribe(res=>{
