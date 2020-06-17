@@ -38,9 +38,6 @@ export class CloseTablePage {
     this.consumption = this.navParams.get('consumption');
     if (this.consumption && this.tableOpening.payMethod === 'efectivo'){
       this.paymentIsCredit = false;
-    }    
-    if (this.tableOpening && this.store.softIntegrated && this.store.softName && this.store.softId) {
-      this.srIntegrationProvider.closeTable(this.store, this.tableOpening);
     }
   }
   ionViewWillEnter(){

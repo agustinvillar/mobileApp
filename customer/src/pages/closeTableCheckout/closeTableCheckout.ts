@@ -274,13 +274,14 @@ export class CloseTableCheckoutPage {
 
   async checkSoftRestPayment(paymentId?: number) {
     if (this.store.softIntegrated && this.store.softName && this.store.softId) {
+      await this.srIntegrationProvider.closeTable(this.store, this.tableOpening);
+
       let payMethod;
       if (paymentId) {
         payMethod = await this.paymentProvider.getPaymentInfo(paymentId).then(payment => { return payment.CardBrand });
       } else {
         payMethod = PaymentType.EFECTIVO;
-      }
-
+      }        
       this.srIntegrationProvider.sendPaymentToSoftRestaurant(
         this.store, this.tableOpening.totalToPay, payMethod, this.tableOpening.id, null, this.tableOpening.tableNumber
       );
