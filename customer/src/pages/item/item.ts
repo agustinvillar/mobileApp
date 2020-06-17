@@ -108,7 +108,7 @@ export class ItemPage {
       this.nav.pop();
     } catch (error) {
       let errorText = "";
-      error=='ErrorCart'?errorText=ERROR_CART_ADD_ITEM_STORE:errorText=ERROR_CART_ADD_ITEM_GENERIC;
+      error=='ErrorCart'?errorText=ERROR_CART_ADD_ITEM_STORE:errorText=error;
       this.swalProvider.showInfo(errorText, 'error');
     }
   }
