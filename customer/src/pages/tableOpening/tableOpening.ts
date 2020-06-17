@@ -249,7 +249,8 @@ export class TableOpeningPage {
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
     tableOpening.capacity = this.currentTable.capacity;
-    this.tableProvider.registerTableOpeningAndFamily(tableOpening, null).then(suc => {
+    tableOpening.userEmail = this.user.email;
+    this.tableProvider.registerTableOpeningAndFamily(tableOpening, null, null ,customerObservations).then(suc => {
     }, err => {
       this.hideLoader();
       this.swalProvider.showInfo(err, 'La mesa ya fue ocupada');

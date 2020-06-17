@@ -199,7 +199,7 @@
                 <img src="assets/icon/dot_yellow_icon.svg">
               </ion-col>
               <ion-col>
-                Descuentos: <p><span>{{ store.promotions.join(", ") }}</span></p>
+                Descuentos: <p *ngFor="let promo of store.promotions">{{ promo.title }}
               </ion-col>
             </ion-row>
             <ion-row *ngIf="store.moodInPlace">
@@ -321,7 +321,8 @@
                 <ion-thumbnail no-margin item-start>
                  
                   <img *ngIf="item.thumbnail == '' || item.thumbnail == 'assets/img/default-thumbnail.jpg'" src="{{ category.fileName == null || category.fileName == ''? 'assets/img/categories/imagen de carga-37.png' : categoryRoute + category.fileName}}">
-                  <img *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" src="{{ item.thumbnail }}">
+                  <img *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" (load)="item.loaded = true" [hidden]="!item.loaded" [src]="item.thumbnail">
+                  <img *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" src="{{ 'assets/img/categories/imagen de carga.png' }}" [hidden]="item.loaded">
                 </ion-thumbnail>
                 <ion-label>   
                   <ion-row class="store-title-container">

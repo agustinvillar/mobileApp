@@ -215,6 +215,7 @@ export class AdministratebookPage {
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
     tableOpening.capacity = this.table.capacity;
+    tableOpening.userEmail = this.user.email;
     this.booking.stayConfirmed = true;
     this.tableProvider.registerTableOpeningAndFamily(tableOpening, null, this.booking.id, this.customberObservations).then(suc => {
       this.hideLoader();

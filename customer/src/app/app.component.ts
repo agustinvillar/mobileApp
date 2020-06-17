@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Platform, ToastController, MenuController, Events, ModalController, Nav, NavController } from 'ionic-angular';
 import { FcmProvider } from '../providers/fcm/fcm';
+import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
@@ -34,7 +35,7 @@ import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCh
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
-import { Diagnostic, Keyboard } from 'ionic-native';
+import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { GeneralProvider } from '../providers/API/general/general';
@@ -60,6 +61,7 @@ export class MyApp {
   rootPage: any;
   user: any;
   showSplash = true;
+  locationInterval: any;
   nav: NavController;
   navCtrl: any;
   notiSubcriber: any;
@@ -135,9 +137,13 @@ export class MyApp {
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public modalCtrl: ModalController, 
     public logProvider: LogProvider, public cartProvider: CartProvider, public loadingProvider: LoadingProvider, 
-    public commonCodeProvider: CommonCodeProvider, public categoryProvider:CategoryProvider, public srIntegrationProvider: SRIntegrationProvider
+    public commonCodeProvider: CommonCodeProvider, public categoryProvider:CategoryProvider, 
+    private mobileAccessibility: MobileAccessibility, public srIntegrationProvider: SRIntegrationProvider
   ) {
     platform.ready().then(() => {
+      if(mobileAccessibility){
+        mobileAccessibility.usePreferredTextZoom(false);
+     }
       Keyboard.disableScroll(false);
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
@@ -180,8 +186,13 @@ export class MyApp {
         // set current user
         this.events.publish("gotTestingQuestion");
         this.checkLocationPermission();
+       this.locationInterval = setInterval(()=>{
+         this.checkLocationPermission();
+       }, 5000);
+       this.locationInterval;
         this.checkDatabase();
-        if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
+        let currentUser= this.userProvider.getCurrentUser();
+        if (currentUser && currentUser.currentSession != user.currentSession) {
           this.logout().then(res => {
             this.swalProvider.showInfo(
               'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
@@ -195,7 +206,7 @@ export class MyApp {
               if(res && res.length>0){
                 this.subscription.unsubscribe();
                 this.userProvider.updateUserPositionWithUser(user).then(usu => {
-                  this.storeProvider.calculateDistance(user);
+                  this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
                 });
               }
             });
@@ -225,7 +236,6 @@ export class MyApp {
                   // this.userProvider.update(user);
                   this.userProvider.verifyEmailDotNet();
                   this.userProvider.setLoggedIn();
-                  this.userProvider.setCurrentUser(user);
                 }
                 this.loadingProvider.dismiss();
               } else {
@@ -234,7 +244,6 @@ export class MyApp {
                 // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet();
                 this.userProvider.setLoggedIn();
-                this.userProvider.setCurrentUser(user);
                 if (this.firstLoadCheck || this.checkMorose) {
                   this.checkTableOpeningFamily();
                 } else {
@@ -283,10 +292,14 @@ export class MyApp {
 
   activateLocationSwalAndroid() {
     this.swalProvider.showActivateLocation();
-
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
-      Diagnostic.requestLocationAuthorization();
+      Diagnostic.requestLocationAuthorization().then(()=>{
+        this.locationInterval = setInterval(()=>{
+          this.checkLocationPermission();
+        }, 5000)
+        this.locationInterval;
+      });
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -305,6 +318,26 @@ export class MyApp {
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => { this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); });
   }
+  activateGPS(){
+    clearInterval(this.locationInterval);
+    this.swalProvider.showActivateGPS();
+    let btn = document.getElementById('btnGiveOptionsOk');
+    btn.addEventListener('click', () =>{
+      LocationAccuracy.canRequest().then((canRequest: boolean) =>{
+        if(canRequest){
+          LocationAccuracy.request(LocationAccuracy.REQUEST_PRIORITY_HIGH_ACCURACY).then(()=>{
+            this.activateLocationCheck();
+          },err=>{
+            this.nav.setRoot(LocationerrorPage);
+          })
+        }
+        else{
+          this.nav.setRoot(LocationerrorPage);
+        }
+      });
+      this.commonCodeProvider.setTimeOut(function() {Swal.close();},300);
+    });
+  }
 
   goToLiveService() {
     this.loadingProvider.present('Cargando Servicio de Soporte');
@@ -320,25 +353,36 @@ export class MyApp {
   }
 
   checkLocationPermission() {
-    if (this.platform.is('android') || this.platform.is('ios')) {
-      this.activateLocationCheck();
-      this.platform.resume.subscribe(() => {
-        Diagnostic.getLocationAuthorizationStatus().then(status => {
-          this.requestAuthorization(status)
-        })
-      });
+    if (this.platform.is('cordova')) {
+      if(this.platform.is('android') || this.platform.is('ios')){
+        this.activateLocationCheck();
+        this.platform.resume.subscribe(() => {
+          Diagnostic.getLocationAuthorizationStatus().then(status => {
+            this.requestAuthorization(status)
+          })
+        });
+      }
     }
   }
 
   activateLocationCheck() {
-    Diagnostic.isLocationAuthorized().then((auth) => {
-      if (!auth) {
-        Diagnostic.requestLocationAuthorization().then((status) => {
-          if (status == DENIED || status == DENIED_ONCE || status == DENIED_ALWAYS) {
-            this.requestAuthorization(status);
+    Diagnostic.isLocationEnabled().then(success =>{
+      if(success){
+        Diagnostic.isLocationAuthorized().then((auth) => {
+          if (!auth) {
+            Diagnostic.requestLocationAuthorization().then((status) => {
+              if (status == DENIED || status == DENIED_ONCE || status == DENIED_ALWAYS) {
+                this.requestAuthorization(status);
+              }
+            });
           }
         });
       }
+      else{
+        this.activateGPS();
+      }
+    }).catch((e) =>{
+      this.nav.setRoot(LocationerrorPage);
     });
   }
 
@@ -546,6 +590,7 @@ export class MyApp {
   logout() {
     return this.userProvider.logout().then(() => {
       this.loadingProvider.dismiss();
+      this.userProvider.setCurrentUser(null);
       this.user = null;
       this.firstLoad = true;
       this.firstLoadCheck = true;

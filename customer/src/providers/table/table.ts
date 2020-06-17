@@ -69,7 +69,6 @@ export class TableProvider {
       qrCode: qr,
     });
   }
-
   calculateTotalToPay(tableOpening: TableOpening) {
     let totalToPay = 0;
     for (let i = 0; i < tableOpening.orders.length; i++) {
@@ -92,6 +91,7 @@ export class TableProvider {
         totalToPay = 0;
       }
     }
+    tableOpening.totalToPayWithPropina = totalToPay;
     if (tableOpening.tipAmount) {
       tableOpening.propina = Number(tableOpening.tipAmount);
       tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.tipAmount;
@@ -102,7 +102,7 @@ export class TableProvider {
     tableOpening.totalToPay = totalToPay;
     return totalToPay;
   }
-
+  
   calculateTotalToPayFamily(family: TableOpeningFamily) {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;
@@ -162,17 +162,21 @@ export class TableProvider {
   }
 
   getTableByQRCode(code: string) {
-    let removeLink = code.split("?")
-    let codeDecoded = atob(removeLink[1]);
-    let codeDecodedArray = codeDecoded.split("_");
-    if (codeDecodedArray[2] == "true") {
-      this.getTableFamilyFromIdQuery(codeDecodedArray[0]).then(res => {
-        let fam: any = res;
-        this.currentTableFamily = fam;
-        this.getTableByCode(Number(codeDecodedArray[1]), fam.storeId);
-      });
-    } else {
-      this.getTableByCode(Number(codeDecodedArray[1]), codeDecodedArray[0]);
+    try {
+      let removeLink = code.split("?")
+      let codeDecoded = atob(removeLink[1]);
+      let codeDecodedArray = codeDecoded.split("_");
+      if (codeDecodedArray[2] == "true") {
+        this.getTableFamilyFromIdQuery(codeDecodedArray[0]).then(res => {
+          let fam: any = res;
+          this.currentTableFamily = fam;
+          this.getTableByCode(Number(codeDecodedArray[1]), fam.storeId);
+        });
+      } else {
+        this.getTableByCode(Number(codeDecodedArray[1]), codeDecodedArray[0]);
+      }
+    } catch (e) {
+      throw new Error();
     }
   }
 
@@ -198,7 +202,7 @@ export class TableProvider {
         found = this.currentTableFamily.tableOpenings.filter(to => {
           return to.userId == this.userId;
         });
-        found = found.sort(function(a, b) {
+        found = found.sort(function (a, b) {
           return a.openedAt > b.openedAt
         })[0];
       }
@@ -217,18 +221,18 @@ export class TableProvider {
     return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando;
   }
 
-  registerTableOpeningAndFamily(tableOpening, tableOpeningFamily, bookId?, bookingObservations?) {
+  registerTableOpeningAndFamily(tableOpening, tableOpeningFamily, bookId?, openingObservations?) {
     //If Family exists update it, if not create it
     if (tableOpeningFamily) {
       return this.generalProvider.getServerTime().then(time => {
         return this.generalProvider.getServerIncremental().then(incremental => {
-          return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental).then(res => {
+          return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental, openingObservations).then(res => {
             this.initializeAndAddNotification(tableOpening);
           });
         });
       });
     } else {
-      return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, bookingObservations ? bookingObservations : null).then(res => {
+      return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null).then(res => {
         this.initializeAndAddNotification(tableOpening);
       })
     }
@@ -414,7 +418,7 @@ export class TableProvider {
 
   // Updates table family with new table opening
   // adds tableFamily reference to the user
-  transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily: TableOpeningFamily, tableOpening, time, incremental) {
+  transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily: TableOpeningFamily, tableOpening, time, incremental, openingObservations?) {
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<Store>('tableOpeningFamily/' + tableOpeningFamily.id);
       return t.get(documentReference.ref)
@@ -422,7 +426,7 @@ export class TableProvider {
           let tableOpeningFamily = doc.data();
           tableOpeningFamily.id = doc.id;
           tableOpeningFamily.tableOpenings = tableOpeningFamily.tableOpenings.filter(to => {
-            return (to.userId != tableOpening.userId || to.closed==true);
+            return (to.userId != tableOpening.userId || to.closed == true);
           });
           tableOpeningFamily.closed = false;
           tableOpeningFamily.tableOpenings.push(tableOpening);
@@ -436,6 +440,13 @@ export class TableProvider {
             message: mom.format('HH:mm') + ' ' + name + ' se ha unido a la mesa!',
             type: "newUser"
           });
+          if(openingObservations && openingObservations != ""){
+            tableOpeningFamily.activityLog.push({
+              date: Date.now(),
+              message: openingObservations,
+              type: "openingObservation"
+            });
+          }
           let docRef = this.afs.collection('tableOpeningFamily').doc(tableOpeningFamily.id);
           tableOpeningFamily.updatedAt = incremental;
           let data = JSON.parse(JSON.stringify(tableOpeningFamily));
@@ -443,7 +454,7 @@ export class TableProvider {
         }).then(t => {
           let userRef = this.afs.doc<User>('customers/' + tableOpening.userId);
           return t.update(userRef.ref, {
-            currentFamilyOpened: tableOpeningFamily.id,
+            currentFamilyOpened: tableOpeningFamily.id
           })
         }).catch(err => {
           throw ERROR_TRANSACTION_CANT_READ_FAMILY;
@@ -457,8 +468,9 @@ export class TableProvider {
   // adds tableFamily reference to the user
   // ocuppies table in the store
   // sets the booking to assisted if necessary
-  transactionRegisterTableOpeningFamily(tableOpening: TableOpening, bookId?: string, bookingObservations?: string) {
+  transactionRegisterTableOpeningFamily(tableOpening: TableOpening, bookId?: string, openingObservations?: string) {
     tableOpening.totalToPay = 0;
+    tableOpening
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
       let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
@@ -484,8 +496,14 @@ export class TableProvider {
           if (bookId) {
             tableOpeningFamily.bookingId = bookId;
           }
-          if (bookingObservations) {
-            tableOpeningFamily.bookingObservations = bookingObservations
+          tableOpeningFamily.activityLog = new Array<ActivityLog>();
+          if (openingObservations && openingObservations != "") {
+            tableOpeningFamily.bookingObservations = openingObservations;
+            tableOpeningFamily.activityLog.push({
+              date: moment(tableOpening.openedAt, 'YYYY-MM-DD HH:mm').unix(),
+              message: openingObservations,
+              type: "openingObservation"
+            });
           }
           tableOpeningFamily.closed = false;
           tableOpeningFamily.openedAt = tableOpening.openedAt;
@@ -495,7 +513,6 @@ export class TableProvider {
           tableOpeningFamily.totalToPay = 0;
           tableOpeningFamily.tableOpenings = data;
           tableOpeningFamily.activeGuestQuantity = 1;
-          tableOpeningFamily.activityLog = new Array<ActivityLog>();
           tableOpeningFamily.id = docRef.id;
           tableOpeningFamily.waiterNeeded = false;
           let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
@@ -509,8 +526,7 @@ export class TableProvider {
           if (bookId) {
             let bookDocRef = this.afs.collection('bookings').doc(bookId);
             return t.update(bookDocRef.ref, {
-              bookingState: Enums.bookingStatus.asistida,
-              tableOpened: docRef.id
+              bookingState: Enums.bookingStatus.asistida
             });
           } else {
             return t;

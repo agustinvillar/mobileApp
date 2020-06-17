@@ -21,7 +21,8 @@ export class Item {
   images: Array<Image>;
   options: Array<ItemVariable>;
   review?: Array<ItemReview>;
-  isActive?: boolean;
+  isActive: boolean;
+  loaded?:boolean;
   softId?: string;
   constructor() {
   }

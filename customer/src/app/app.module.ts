@@ -7,9 +7,10 @@ import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
+import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
-import { Diagnostic, Keyboard } from 'ionic-native';
+import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
@@ -144,7 +145,7 @@ import { Geolocation } from '@ionic-native/geolocation';
 //    projectId: "comemosya",
 //    storageBucket: "comemosya.appspot.com",
 //    messagingSenderId: "713407117701"
-//  };  
+//  };
   export const firebaseConfig = {
   apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
   authDomain: "menootest-9fa5a.firebaseapp.com",
@@ -153,7 +154,8 @@ import { Geolocation } from '@ionic-native/geolocation';
   storageBucket: "menootest-9fa5a.appspot.com",
   messagingSenderId: "152369353977",
   appId: "1:152369353977:web:713eecbc2f9db9786d3e28"
-};  
+}; 
+
 @NgModule({
   declarations: [
     MyApp,
@@ -323,12 +325,14 @@ import { Geolocation } from '@ionic-native/geolocation';
     MercadoPagoAddCardPage
   ],
   providers: [
+    LocationAccuracy,
     StatusBar,
     Diagnostic,
     SplashScreen,
     Network,
     Geolocation,
     SocialSharing,
+    MobileAccessibility,
     NewCategoryProvider,
     CategoryProvider,
     Keyboard,

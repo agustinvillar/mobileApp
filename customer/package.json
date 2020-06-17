@@ -31,6 +31,8 @@
     "@ionic-native/geolocation": "^4.7.0",
     "@ionic-native/in-app-browser": "^4.20.0",
     "@ionic-native/keyboard": "^4.20.0",
+    "@ionic-native/location-accuracy": "^5.26.0",
+    "@ionic-native/mobile-accessibility": "^4.20.0",
     "@ionic-native/network": "^4.20.0",
     "@ionic-native/open-native-settings": "^4.20.0",
     "@ionic-native/push": "^4.11.0",
@@ -67,6 +69,7 @@
     "cordova-plugin-inappbrowser": "^3.2.0",
     "cordova-plugin-ionic-webview": "^4.2.1",
     "cordova-plugin-network-information": "2.0.2",
+    "cordova-plugin-request-location-accuracy": "^2.3.0",
     "cordova-plugin-splashscreen": "^5.0.3",
     "cordova-plugin-statusbar": "^2.4.3",
     "cordova-plugin-whitelist": "^1.3.4",
@@ -98,6 +101,7 @@
     "nodemailer": "^5.1.1",
     "npm": "^6.4.1",
     "phonegap-plugin-barcodescanner": "^8.1.0",
+    "phonegap-plugin-mobile-accessibility": "^1.0.5",
     "phonegap-plugin-multidex": "^1.0.0",
     "prod": "1.0.1",
     "promise-polyfill": "6.0.2",
@@ -165,7 +169,11 @@
         "FIREBASE_PERFORMANCE_COLLECTION_ENABLED": "true",
         "FIREBASE_CRASHLYTICS_COLLECTION_ENABLED": "true"
       },
-      "com.darktalker.cordova.screenshot": {}
+      "com.darktalker.cordova.screenshot": {},
+      "cordova-plugin-request-location-accuracy": {
+        "PLAY_SERVICES_LOCATION_VERSION": "16.+"
+      },
+      "phonegap-plugin-mobile-accessibility": {}
     },
     "platforms": [
       "browser"

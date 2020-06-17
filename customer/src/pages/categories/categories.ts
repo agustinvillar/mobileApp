@@ -50,7 +50,10 @@ export class CategoriesPage {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
     let storeId = this.navParams.get('store').id;
-
+    if(this.cart.store && this.cart.store.id != storeId){
+      this.cartProvider.clearCart();
+      this.cart = this.cartProvider.get();
+    }
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == storeId;
@@ -81,7 +84,6 @@ export class CategoriesPage {
           this.platform.exitApp();
         }
       }
-
     });
   }
 

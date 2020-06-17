@@ -8,6 +8,7 @@ import { StoreProvider } from "../../providers/store/store";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { TableOpeningLandingPage } from "../tableOpeningLanding/tableOpeningLanding";
 import { GeneralProvider } from '../../providers/API/general/general';
+import { UserProvider } from '../../providers/user/user';
 
 /*
  Generated class for the LoginPage page.
@@ -34,7 +35,7 @@ export class BookingOpeningPage {
   constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
     public bookingsProvider: BookingProvider, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider,
-    private generalProvider: GeneralProvider) {
+    private generalProvider: GeneralProvider, public userProvider:UserProvider) {
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
     this.booking = this.navParams.get('booking');
@@ -71,6 +72,7 @@ export class BookingOpeningPage {
       tableOpening.closed = false;
       tableOpening.openedAt = createdAt;
       tableOpening.orders = [];
+      tableOpening.userEmail = this.userProvider.getCurrentUser().email;
       this.tableProvider.registerTableOpeningAndFamily(tableOpening, null, this.booking.id,this.booking.bookingObservations).then(()=>{}, () => {
    
         // this.swalProvider.showInfo('no se ha podido abrir la mesa', 'error');

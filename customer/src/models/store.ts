@@ -78,6 +78,7 @@ export class Store {
   confirmationCashOpenings?:Array<any>;
   merchantId? : string;
   paymentProvider? : PAYMENT_PROVIDER;
+  isLoaded?: boolean;
 
   constructor() {
   }
