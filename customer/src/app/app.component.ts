@@ -35,7 +35,8 @@ import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCh
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
-import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
+import { Keyboard, LocationAccuracy } from 'ionic-native';
+import { Diagnostic } from "@ionic-native/diagnostic";
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { GeneralProvider } from '../providers/API/general/general';
@@ -43,7 +44,7 @@ import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
-import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
+import { DENIED_ONCE, DENIED_ALWAYS, DENIED, DENIED_IOS } from '../providers/constants';
 import { OrderProvider } from '../providers/order/order';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
@@ -137,7 +138,7 @@ export class MyApp {
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
-    public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
+    public loadingProvider: LoadingProvider, private app: App, public diagnostic: Diagnostic, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
     public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility
   ) {
     platform.ready().then(() => {
@@ -359,7 +360,7 @@ export class MyApp {
         this.platform.resume.subscribe(() => {
           Diagnostic.getLocationAuthorizationStatus().then(status => {
             this.requestAuthorization(status)
-          })
+          });
         });
       }
     }
@@ -386,19 +387,19 @@ export class MyApp {
     });
   }
 
-  requestAuthorization(status) {
-    if (this.user) {
-      if (status == DENIED || status == DENIED_ALWAYS || status == DENIED_ONCE) {
-        if (this.platform.is('android')) {
-          this.activateLocationSwalAndroid();
-        } else if (this.platform.is('ios')) {
-          this.activateLocationSwalIos();
-        }
+requestAuthorization(status){
+  if (this.user) {
+    if(status == DENIED || status == DENIED_ALWAYS || status == DENIED_ONCE || status == DENIED_IOS){
+      if (this.platform.is('android')) {
+        this.activateLocationSwalAndroid();
+      } else if (this.platform.is('ios')) {
+        this.activateLocationSwalIos();
       }
-    } else {
-      this.nav.setRoot(LoginPage);
     }
+  } else {
+    this.nav.setRoot(LoginPage);
   }
+}
 
   checkTableOpeningFamily() {
     this.tableProvider.tableOpeningFamilySubject.subscribe(res => {

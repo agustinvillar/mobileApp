@@ -27,6 +27,7 @@
     "@ionic-native/barcode-scanner": "^4.20.0",
     "@ionic-native/core": "4.3.3",
     "@ionic-native/date-picker": "^4.9.0",
+    "@ionic-native/diagnostic": "^4.20.0",
     "@ionic-native/firebase": "^4.20.0",
     "@ionic-native/geolocation": "^4.7.0",
     "@ionic-native/in-app-browser": "^4.20.0",
@@ -79,7 +80,7 @@
     "cordova-universal-links-plugin": "^1.2.1",
     "cordova-universal-links-plugin-fix": "1.2.1",
     "cordova-wheel-selector-plugin": "^1.1.3",
-    "cordova.plugins.diagnostic": "^5.0.1",
+    "cordova.plugins.diagnostic": "^3.9.2",
     "es6-promise-plugin": "^4.2.2",
     "firebase": "^4.12.1",
     "gradle": "^1.0.9",
@@ -157,9 +158,6 @@
       "kommunicate-cordova-plugin": {},
       "cordova-plugin-network-information": {},
       "cordova-open-native-settings": {},
-      "cordova.plugins.diagnostic": {
-        "ANDROID_SUPPORT_VERSION": "28.+"
-      },
       "ionic-plugin-keyboard": {},
       "cordova-plugin-ionic-webview": {},
       "cordova-plugin-inappbrowser": {},
@@ -169,6 +167,7 @@
         "FIREBASE_PERFORMANCE_COLLECTION_ENABLED": "true",
         "FIREBASE_CRASHLYTICS_COLLECTION_ENABLED": "true"
       },
+      "cordova.plugins.diagnostic": {},
       "com.darktalker.cordova.screenshot": {},
       "cordova-plugin-request-location-accuracy": {
         "PLAY_SERVICES_LOCATION_VERSION": "16.+"
