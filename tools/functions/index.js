@@ -603,9 +603,20 @@ exports.sendRefundMail = functions.firestore.document('payments/{paymentsId}').o
 
   // send notification if order's status has changed
   if (newValue.status !== previousValue.status && newValue.status == "Refunded") {
-    const email = newValue.user.email; // The email of the user.
-    const name = newValue.user.name;
-    const store = newValue.taOpening.orders.store.name;
+    console.log('user', newValue.user);
+    email = newValue.user.email; // The email of the user.
+    const name;
+    if(newValue && newValue.user)
+      name = newValue.user.name;
+    else
+      name = "";
+    
+    const store;
+    if(newValue && newValue.taOpening && newValue.taOpening.order && newValue.taOpening.orders.store && newValue.taOpening.orders.store.name)  
+      store = newValue.taOpening.orders.store.name;
+    else
+      store = "";
+
     const date = newValue.paymentDate;
 
     const mailOptions = {
