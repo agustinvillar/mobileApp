@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Platform, ToastController, MenuController, Events, Toast, ModalController, Nav, NavController, App } from 'ionic-angular';
 import { FcmProvider } from '../providers/fcm/fcm';
+import { MobileAccessibility } from '@ionic-native/mobile-accessibility'
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
@@ -137,9 +138,12 @@ export class MyApp {
     public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
-    public categoryProvider:CategoryProvider
+    public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility
   ) {
     platform.ready().then(() => {
+      if(mobileAccessibility){
+        mobileAccessibility.usePreferredTextZoom(false);
+     }
       Keyboard.disableScroll(false);
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
@@ -184,7 +188,8 @@ export class MyApp {
         this.checkLocationPermission();
         this.startLocationInterval();
         this.checkDatabase();
-        if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
+        let currentUser= this.userProvider.getCurrentUser();
+        if (currentUser && currentUser.currentSession != user.currentSession) {
           this.logout().then(res => {
             this.swalProvider.showInfo(
               'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
@@ -198,7 +203,7 @@ export class MyApp {
               if(res && res.length>0){
                 this.subscription.unsubscribe();
                 this.userProvider.updateUserPositionWithUser(user).then(usu => {
-                  this.storeProvider.calculateDistance(user);
+                  this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
                 });
               }
             });
@@ -228,7 +233,6 @@ export class MyApp {
                   // this.userProvider.update(user);
                   this.userProvider.verifyEmailDotNet();
                   this.userProvider.setLoggedIn();
-                  this.userProvider.setCurrentUser(user);
                 }
                 this.loadingProvider.dismiss();
               } else {
@@ -237,7 +241,6 @@ export class MyApp {
                 // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet();
                 this.userProvider.setLoggedIn();
-                this.userProvider.setCurrentUser(user);
                 if (this.firstLoadCheck || this.checkMorose) {
                   this.checkTableOpeningFamily();
                 } else {
@@ -378,7 +381,14 @@ export class MyApp {
 
   checkLocationPermission() {
     if (this.platform.is('cordova')) {
-      this.activateLocationCheck();
+      if(this.platform.is('android') || this.platform.is('ios')){
+        this.activateLocationCheck();
+        this.platform.resume.subscribe(() => {
+          Diagnostic.getLocationAuthorizationStatus().then(status => {
+            this.requestAuthorization(status)
+          })
+        });
+      }
     }
   }
 
@@ -606,6 +616,7 @@ export class MyApp {
   logout() {
     return this.userProvider.logout().then(() => {
       this.loadingProvider.dismiss();
+      this.userProvider.setCurrentUser(null);
       this.user = null;
       this.firstLoad = true;
       this.firstLoadCheck = true;

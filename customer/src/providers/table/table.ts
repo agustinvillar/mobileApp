@@ -72,7 +72,6 @@ export class TableProvider {
       qrCode: qr,
     });
   }
-
   calculateTotalToPay(tableOpening: TableOpening) {
     let totalToPay = 0;
     for (let i = 0; i < tableOpening.orders.length; i++) {
@@ -95,6 +94,7 @@ export class TableProvider {
         totalToPay = 0;
       }
     }
+    tableOpening.totalToPayWithPropina = totalToPay;
     if (tableOpening.tipAmount) {
       tableOpening.propina = Number(tableOpening.tipAmount);
       tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.tipAmount;
@@ -105,7 +105,7 @@ export class TableProvider {
     tableOpening.totalToPay = totalToPay;
     return totalToPay;
   }
-
+  
   calculateTotalToPayFamily(family: TableOpeningFamily) {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;
@@ -491,6 +491,13 @@ export class TableProvider {
             tableOpeningFamily.bookingId = bookId;
           }
           tableOpeningFamily.activityLog = new Array<ActivityLog>();
+          let mom = this.generalProvider.getCalculatedTime();
+          let name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un nuevo usuario'
+          tableOpeningFamily.activityLog.push({
+            date: Date.now(),
+            message: mom.format('HH:mm') + ' ' + name + ' ha abierto la mesa!',
+            type: "newUser"
+          });
           if (openingObservations && openingObservations != "") {
             tableOpeningFamily.bookingObservations = openingObservations;
             tableOpeningFamily.activityLog.push({

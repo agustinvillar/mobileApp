@@ -248,6 +248,7 @@ export class TableOpeningPage {
     tableOpening.openedAt = createdAt;
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
+    tableOpening.userEmail = this.user.email;
     this.tableProvider.registerTableOpeningAndFamily(tableOpening, null, null ,customerObservations).then(suc => {
     }, err => {
       this.hideLoader();

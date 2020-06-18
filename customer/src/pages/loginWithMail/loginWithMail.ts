@@ -8,6 +8,7 @@ import { RegisterPage } from "../register/register";
 import { SettingsProvider } from '../../providers/settings/settings';
 import { forgotPasswordPage } from '../forgotPassword/forgotPassword';
 import { SwalProvider } from '../../providers/swal/swal';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -18,6 +19,8 @@ export class LoginWithMailPage {
   email: any;
   password: any;
   loginForm : FormGroup;
+  loginSubscription:Subscription;
+
 
   constructor(
     public nav: NavController, public userProvider: UserProvider, private swalProvider: SwalProvider,
@@ -88,11 +91,6 @@ export class LoginWithMailPage {
     this.swalProvider.showInfo('Error al conectarse con la base de datos. Intente mas tarde.', 'error');
   }
 
-  // go to login page
-  backToLogin() {
-    this.nav.setRoot(LoginPage);
-  }
-
   // login with facebook
   loginWithFacebook() {
     this.userProvider.loginWithFacebook();
@@ -101,5 +99,9 @@ export class LoginWithMailPage {
   // login with google
   loginWithGoogle() {
     this.userProvider.loginWithGoogle();
+  }
+
+  ionViewWillLeave(){
+    if(this.loginSubscription) this.loginSubscription.unsubscribe();
   }
 }

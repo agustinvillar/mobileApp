@@ -287,22 +287,20 @@ export class SelectBookingPage {
             let swal = this.swalProvider.showCancelBooking(debt);
             let btn = document.getElementById("btnBookingDismiss");
             btn.addEventListener("click", () => {
-              Swal.close();
+              setTimeout(function () { Swal.close(); }, 300);
               this.loadingProvider.dismiss();
             });
             let btn2 = document.getElementById("btnBookingConfirm");
             btn2.addEventListener("click", () => {
               Swal.close();
-              this.loadingProvider.present('Cancelando reserva...');
+              this.loadingProvider.dismiss();
+              this.loadingProvider.present();
               this.storeProvider.getStoreAsync(booking.store.id).then(st => {
                 let store: any = st;
                 this.paymentProvider.refundBooking(booking.id).then(() => {
-                  setTimeout(function() { Swal.close(); }, 300);
-                });
-                this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
-                  this.orderProvider.cancelBookingOrders(booking);
-                  booking.bookingState = Enums.bookingStatus.Cancelada;
-                  this.generalProvider.getServerTime().then(time=>{ 
+                  this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
+                    this.orderProvider.cancelBookingOrders(booking);
+                    booking.bookingState = Enums.bookingStatus.Cancelada;
                     booking.cancellationDate = moment(time).format('DD-MM-YYYY HH:mm').toString();
                     this.hideLoader();
                     this.bookingsProvider.update(booking).then(() => {
@@ -313,8 +311,9 @@ export class SelectBookingPage {
                   }, () => {
                     this.hideLoader();
                   });
-                }, err => {
-                  this.swalProvider.showInfo("No se puedo efectuar la devolución", 'error');
+                }).catch(e => {
+                  this.hideLoader();
+                  this.swalProvider.showInfo('La reserva no se ha cancelado.', 'error');
                 });
               });
             });

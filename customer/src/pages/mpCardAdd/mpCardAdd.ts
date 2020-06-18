@@ -69,7 +69,8 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     this.validationMessages = {
       'cardNumber': [
         { type: 'required', message: 'Numero de tarjeta requerido' },
-        { type: 'pattern', message: 'Numero de tarjeta inválido' }
+        { type: 'pattern', message: 'Numero de tarjeta inválido' },
+        { type: 'luhn', message: 'La tarjeta ingresada no es una tarjeta válida'}
       ],
       'cardOwner': [
         { type: 'required', message: 'Ingrese un nombre de titular' },
