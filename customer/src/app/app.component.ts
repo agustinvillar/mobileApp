@@ -7,7 +7,7 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
 import Swal from 'sweetalert2'
 declare var kommunicate: any;
-import { KOMMUNICATE_APP_ID } from '../providers/constants';
+import { KOMMUNICATE_APP_ID, MOBILE_PAGES } from '../providers/constants';
 
 // import provider
 import { UserProvider } from "../providers/user/user";
@@ -84,46 +84,46 @@ export class MyApp {
   public pages = [
     {
       title: 'Inicio',
-      icon: 'home_icon.svg',
+      icon: MOBILE_PAGES.HOME_ICON,
       count: 0,
       component: HomeSelectorPage,
       role: 'title'
     },
     {
       title: 'Perfil y ajustes',
-      icon: 'profile_icon.svg',
+      icon: MOBILE_PAGES.SETTING_ICON,
       count: 0,
       component: SettingPage,
       role: 'end-group'
     },
     {
       title: 'Mis Reservas',
-      icon: 'bookings_icon.svg',
+      icon: MOBILE_PAGES.SELECT_BOOKING_ICON,
       count: 0,
       component: SelectBookingPage
     },
     {
       title: 'Historial de órdenes',
-      icon: 'history_icon.svg',
+      icon: MOBILE_PAGES.ORDERS_PAGE_ICON,
       count: 0,
       component: OrdersPage,
       role: 'end-group'
     },
     {
       title: 'Mis Cupones',
-      icon: 'coupons_icon.svg',
+      icon: MOBILE_PAGES.OFFER_PAGE_ICON,
       count: 0,
       component: OfferPage
     },
     {
       title: 'Preguntas frecuentes',
-      icon: 'info_icon.svg',
+      icon: MOBILE_PAGES.HELP_PAGE_ICON,
       count: 0,
       component: HelpPage
     },
     {
       title: 'Contáctanos',
-      icon: 'contact_us_icon.svg',
+      icon: MOBILE_PAGES.CONTACT_PAGE_ICON,
       count: 0,
       role: 'end-group',
     }

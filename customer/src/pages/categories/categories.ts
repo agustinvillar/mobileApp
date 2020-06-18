@@ -17,7 +17,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
-import { DEFAULT_ITEM_THUMB, CATEGORY_ROUTE } from '../../providers/constants';
+import { DEFAULT_ITEM_THUMB, CATEGORY_ROUTE, MOBILE_PAGES } from '../../providers/constants';
 import { CategoryProvider } from '../../providers/category/category';
 import { BookingProvider } from '../../providers/booking/booking';
 import * as Enums from '../../providers/enums';
@@ -95,7 +95,7 @@ export class CategoriesPage {
     // this.apiStoreProvider.getItemListFromStore(this.storeIdForDemo);
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
-      if (view.component.name == "CategoriesPage") {
+      if (view.component.name == MOBILE_PAGES.CATEGORIES_PAGE) {
         if (this.nav.canGoBack()) {
           this.cart.total > 0 ? this.confirmLeaving() : this.nav.pop();
         } else {
@@ -168,7 +168,7 @@ export class CategoriesPage {
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
-      if (view.component.name == "CategoriesPage") {
+      if (view.component.name == MOBILE_PAGES.CATEGORIES_PAGE) {
         this.cart.total > 0 ? this.confirmLeaving() : this.nav.pop();
       }
     });
@@ -176,7 +176,7 @@ export class CategoriesPage {
   ionViewDidEnter() {
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
-      if (view.component.name == "CategoriesPage") {
+      if (view.component.name == MOBILE_PAGES.CATEGORIES_PAGE) {
         if (this.cart.total > 0) {
           this.confirmLeaving();
         }
