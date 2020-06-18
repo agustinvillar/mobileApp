@@ -29,6 +29,7 @@ import { firebaseConfig } from '../../app/app.module';
 import { Geolocation } from '@ionic-native/geolocation';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { StoreProvider } from '../store/store';
+import moment from 'moment';
 
 
 export enum ViewTypes {
@@ -94,6 +95,14 @@ export class UserProvider {
       this.authenticateInDotNet(email, password).then(token => {
         this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
           observer.next();
+          if(!this.isMailVerified()){
+            this.generalProvider.getServerTime().then(time=>{
+              let now = moment(time, 'YYYY-MM-DD HH:mm');
+              if(now.diff(this.user.lastVerificationMailSended, 'minutes')){
+                
+              }
+            })
+          }
         }).catch(e => {
           this.swalProvider.showInfo('Usuario o Contraseña incorrecto, verifique e intente nuevamente', 'error');
           this.hideLoader();
@@ -174,6 +183,12 @@ export class UserProvider {
     this.currentUser = user;
     this.updateUserDotNet(user);
     return this.afs.doc<User>('customers/' + this.authUser.uid).update(user);
+  }
+
+  updateFromId(user: User) {
+    this.currentUser = user;
+    this.updateUserDotNet(user);
+    return this.afs.doc<User>('customers/' + user.id).update(user);
   }
 
   updateUserDotNet(user: User) {
@@ -259,6 +274,10 @@ export class UserProvider {
 
   getCurrent() {
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges();
+  }
+
+  getUserById(id) {
+    return this.afs.doc<User>('customers/' + id).valueChanges();
   }
 
   // init other service providers with userId
