@@ -9,7 +9,10 @@ import { ItemVariable } from '../../models/itemVariable';
 import { ItemVariableDetail } from '../../models/itemVariableDetail';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
-import { ERROR_CART_ADD_ITEM_STORE } from '../../providers/errors';
+import { ERROR_CART_ADD_ITEM_STORE, ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
+import { BookingProvider } from '../../providers/booking/booking';
+import * as Enums from '../../providers/enums';
+
 
 @Component({
   selector: 'page-item',
@@ -28,10 +31,12 @@ export class ItemPage {
   optionsToSave: Array<ItemVariableDetail>;
   subscription: Subscription;
   itemSubscription: Subscription;
+  bookingSubscription: Subscription;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform,
-    public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider) {
+    public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider,
+    public bookingProvider:BookingProvider) {
     this.item = navParams.get('item');
     this.initSelectedOptions();
     this.store = navParams.get('store');
@@ -48,6 +53,18 @@ export class ItemPage {
         this.checkIfItsEditing(restoExist);
       }
     });
+    if(this.bookingRef){
+      this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
+        let books: any = res;
+        let found = books.find(b => {
+          return this.bookingRef == b.id;
+        })
+        if (found && found.bookingState == Enums.bookingStatus.Cancelada) {
+          this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED,'error');
+          this.nav.popToRoot();
+        }
+      })
+    }
   }
 
   checkIfItsEditing(store) {
@@ -63,6 +80,7 @@ export class ItemPage {
   ionViewWillLeave() {
     if (this.subscription)  this.subscription.unsubscribe();
     if( this.itemSubscription) this.itemSubscription.unsubscribe();
+    if(this.bookingSubscription) this.bookingSubscription.unsubscribe();
 
   }
 
