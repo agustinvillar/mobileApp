@@ -19,6 +19,9 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { DEFAULT_ITEM_THUMB, CATEGORY_ROUTE } from '../../providers/constants';
 import { CategoryProvider } from '../../providers/category/category';
+import { BookingProvider } from '../../providers/booking/booking';
+import * as Enums from '../../providers/enums';
+import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 
 
 @Component({
@@ -39,13 +42,15 @@ export class CategoriesPage {
   categoryRoute = CATEGORY_ROUTE;
   menu: Array<{ name: string, fileName: string, items: Array<Item> }> = [];
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
+  bookingSubscription: Subscription;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
     public tableProvider: TableProvider, public apiStoreProvider: ApiStoreProvider, public menuCtrl: MenuController,
     public platform: Platform, public cartProvider: CartProvider, public storeProvider: StoreProvider,
     public loadingProvider: LoadingProvider, private swalProvider: SwalProvider,
-    public commonCodeProvider: CommonCodeProvider, public categoryProvider: CategoryProvider
+    public commonCodeProvider: CommonCodeProvider, public categoryProvider: CategoryProvider, 
+    public bookingProvider:BookingProvider,
   ) {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
@@ -73,6 +78,19 @@ export class CategoriesPage {
     this.bookingRef = this.navParams.get('bookingRef');
     this.storeIdForDemo = 1;
     menuCtrl.enable(false);
+
+    if(this.bookingRef){
+      this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res=>{
+        let books:any = res;
+        let found = books.find(b=>{
+          return this.bookingRef == b.id;
+        })
+        if(found && found.bookingState == Enums.bookingStatus.Cancelada){
+          this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED,'error');
+          this.nav.popToRoot();
+        }
+      })
+    }
 
     // this.apiStoreProvider.getItemListFromStore(this.storeIdForDemo);
     this.platform.registerBackButtonAction(() => {
@@ -233,6 +251,7 @@ export class CategoriesPage {
     if (this.itemsSubs) {
       this.itemsSubs.forEach(sub => sub.unsubscribe());
     }
+    if(this.bookingSubscription) this.bookingSubscription.unsubscribe();
     if (this.categoryItemsSubscription && this.categoryItemsSubscription.length > 0) {
       for (let sub of this.categoryItemsSubscription) {
         sub.unsubscribe();
