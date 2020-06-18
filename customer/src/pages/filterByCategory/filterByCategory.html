@@ -25,7 +25,8 @@
           tappable
         >
           <div class="category-image">
-            <img [src]="category.photo" [alt]="category.name">
+            <img [src]="category.photo" (load)="category.loaded = true" [alt]="category.name" [hidden]="!category.loaded" />
+            <img src="{{ 'assets/img/categories/imagen de carga.png' }}" [hidden]="category.loaded">
           </div>
           <span class="category-title">{{ category.name }}</span>
         </div>

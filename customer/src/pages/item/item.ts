@@ -10,6 +10,9 @@ import { ItemVariableDetail } from '../../models/itemVariableDetail';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
 import { HomePage } from '../home/home';
+import { ERROR_CART_ADD_ITEM_STORE, ERROR_CART_ADD_ITEM_GENERIC, ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
+import { BookingProvider } from '../../providers/booking/booking';
+import * as Enums from '../../providers/enums';
 
 
 @Component({
@@ -29,10 +32,12 @@ export class ItemPage {
   optionsToSave: Array<ItemVariableDetail>;
   subscription: Subscription;
   itemSubscription: Subscription;
+  bookingSubscription: Subscription;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform,
-    public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider) {
+    public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider,
+    public bookingProvider:BookingProvider) {
     this.item = navParams.get('item');
     this.initSelectedOptions();
     this.store = navParams.get('store');
@@ -49,6 +54,18 @@ export class ItemPage {
         this.checkIfItsEditing(restoExist);
       }
     });
+    if(this.bookingRef){
+      this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
+        let books: any = res;
+        let found = books.find(b => {
+          return this.bookingRef == b.id;
+        })
+        if (found && found.bookingState == Enums.bookingStatus.Cancelada) {
+          this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED,'error');
+          this.nav.popToRoot();
+        }
+      })
+    }
   }
 
   checkIfItsEditing(store) {
@@ -58,10 +75,13 @@ export class ItemPage {
       this.nav.popToRoot();
     }
   }
-
+  ionViewWillEnter(){
+    this.initSelectedOptions();
+  }
   ionViewWillLeave() {
     if (this.subscription)  this.subscription.unsubscribe();
     if( this.itemSubscription) this.itemSubscription.unsubscribe();
+    if(this.bookingSubscription) this.bookingSubscription.unsubscribe();
 
   }
 
@@ -74,7 +94,7 @@ export class ItemPage {
     if (this.item.options) {
       for (let i = 0; i < this.item.options.length; i++) {
         this.selectedOptions[i] = [];
-        if (this.item.options[i].selectMultiple) {
+        if (this.item.options[i].selectMultiple || this.item.options[i].optionalSelect) {
           this.item.options[i].options.forEach(opt => {
             opt.checked = false;
           })
@@ -104,7 +124,9 @@ export class ItemPage {
       this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
       this.nav.pop();
     } catch (error) {
-      this.swalProvider.showInfo(error, 'error');
+      let errorText = "";
+      error=='ErrorCart'?errorText=ERROR_CART_ADD_ITEM_STORE:errorText=error;
+      this.swalProvider.showInfo(errorText, 'error');
     }
   }
 
@@ -210,7 +232,7 @@ export class ItemPage {
       throw "Debes seleccionar al menos " + option.selectMinQty + " ítem/s de '" + option.title + "'";
     }
     if (this.selectedOptions[index].length > option.selectMaxQty) {
-      throw "Debes seleccionar a lo sumo " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
+      throw "No puede seleccionar más de " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
     }
   }
 }

@@ -1,12 +1,12 @@
 <ion-header no-border>
   <ion-navbar color="white" hideBackButton>
-    <div *ngIf="!isTable">
+    <div *ngIf="!isTable && !isBooking">
       <button ion-button menuToggle>
         <img src="assets/icon/menu_icon.svg">
       </button>
       <ion-title>historial de órdenes</ion-title>
     </div>
-    <div *ngIf="isTable">
+    <div *ngIf="isTable || isBooking">
       <ion-title>pedido actual</ion-title>
       <ion-buttons end>
         <button ion-button (click)="goBack()">
@@ -19,7 +19,7 @@
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <div>
-    <ion-segment *ngIf="!isTable && !isBooking" [(ngModel)]="orderFilter" (ionChange)="filterOrders($event)" color="primary">
+    <ion-segment *ngIf="!isTable && !isBooking" [(ngModel)]="orderFilter" (ionChange)="filterOrders()" color="primary">
       <ion-segment-button [value]="filters.takeAway">
         <ion-label>take away</ion-label>
       </ion-segment-button>
@@ -60,13 +60,13 @@
           *ngIf="orderFilter == filters.restaurant && order.status != orderStatus.Cancelado && order.orderType == orderTypes.Reserva && !isBooking"
           text-center color="white" class="background-primary">
           <ion-item>
-            Reserva para el {{ formatDate(order.orderDate) }}
+            Reserva para el {{ order.orderDate | date:'dd-MM-y HH:mm' }}
           </ion-item>
         </ion-card-header>
 
         <ion-item>
           <ion-thumbnail item-start>
-            <img src="{{ order.store.logoImage != null && order.store.logoImage !== ''? order.store.logoImage : getImage(order.store) }}">
+            <img *ngIf="order && order.store" src="{{ order.store && order.store.logoImage != null && order.store.logoImage !== ''? order.store.logoImage : DEFAULT_STORE_LOGO }}">
           </ion-thumbnail>
           <ion-row class="store-title-container">
             <ion-col>
@@ -75,7 +75,8 @@
           </ion-row>
           <div class="store-description">
             <ion-row>
-              <ion-col>{{ formatDate(order.orderDate) }}</ion-col>
+              <ion-col *ngIf="orderFilter != filters.takeAway">{{  order.orderDate | date:'dd-MM-y HH:mm' }}</ion-col>
+              <ion-col *ngIf="orderFilter == filters.takeAway">{{  order.madeAt | date:'dd-MM-y HH:mm' }}</ion-col>
             </ion-row>
             <ion-row (click)="toggleDescription(order.orderNumber)" tappable>
               <ion-col>Información de consumo</ion-col>
@@ -110,12 +111,12 @@
           </ion-row>
 
           <ion-row>
-            <ion-col (tap)="seeReceipt(order)" *ngIf="order.status !== orderStatus.Cancelado && !isTable" class="link-lg">
+            <ion-col (tap)="seeReceipt(order)" *ngIf="(order.orderType == orderTypes.Reserva || (order.status !== orderStatus.Preparando && order.status !== orderStatus.Cancelado)) && !isTable" class="link-lg">
               ver recibo
             </ion-col>
           </ion-row>
         </div>
-        <div *ngIf="!order.cantCancel && order.status == orderStatus.Preparando" class="card-action-container">
+        <div *ngIf="order.canCancel && (order.status == orderStatus.Pendiente || order.status == orderStatus.Preparando)" class="card-action-container">
           <button ion-button outline (click)="confirmCancelOrder(order)">cancelar pedido</button>
         </div>
       </ion-card>

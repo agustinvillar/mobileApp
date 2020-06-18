@@ -72,12 +72,11 @@ export class TableProvider {
       qrCode: qr,
     });
   }
-
   calculateTotalToPay(tableOpening: TableOpening) {
     let totalToPay = 0;
     for (let i = 0; i < tableOpening.orders.length; i++) {
       if (tableOpening.orders[i].items.length > 0 && this.orderTaken(tableOpening.orders[i])) {
-        totalToPay = totalToPay + tableOpening.orders[i].items[0].subTotal;
+        totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
     if (tableOpening.culteryPrice) {
@@ -95,8 +94,9 @@ export class TableProvider {
         totalToPay = 0;
       }
     }
+    tableOpening.totalToPayWithPropina = totalToPay;
     if (tableOpening.tipAmount) {
-      tableOpening.propina = Number(((tableOpening.tipAmount) / 100).toFixed(2));
+      tableOpening.propina = Number(tableOpening.tipAmount);
       tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.tipAmount;
     } else if (tableOpening.tipPercentage) {
       tableOpening.propina = Number((tableOpening.totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
@@ -105,7 +105,7 @@ export class TableProvider {
     tableOpening.totalToPay = totalToPay;
     return totalToPay;
   }
-
+  
   calculateTotalToPayFamily(family: TableOpeningFamily) {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;
@@ -165,17 +165,21 @@ export class TableProvider {
   }
 
   getTableByQRCode(code: string) {
-    let removeLink = code.split("?")
-    let codeDecoded = atob(removeLink[1]);
-    let codeDecodedArray = codeDecoded.split("_");
-    if (codeDecodedArray[2] == "true") {
-      this.getTableFamilyFromIdQuery(codeDecodedArray[0]).then(res => {
-        let fam: any = res;
-        this.currentTableFamily = fam;
-        this.getTableByCode(Number(codeDecodedArray[1]), fam.storeId);
-      });
-    } else {
-      this.getTableByCode(Number(codeDecodedArray[1]), codeDecodedArray[0]);
+    try {
+      let removeLink = code.split("?")
+      let codeDecoded = atob(removeLink[1]);
+      let codeDecodedArray = codeDecoded.split("_");
+      if (codeDecodedArray[2] == "true") {
+        this.getTableFamilyFromIdQuery(codeDecodedArray[0]).then(res => {
+          let fam: any = res;
+          this.currentTableFamily = fam;
+          this.getTableByCode(Number(codeDecodedArray[1]), fam.storeId);
+        });
+      } else {
+        this.getTableByCode(Number(codeDecodedArray[1]), codeDecodedArray[0]);
+      }
+    } catch (e) {
+      throw new Error();
     }
   }
 
@@ -201,7 +205,7 @@ export class TableProvider {
         found = this.currentTableFamily.tableOpenings.filter(to => {
           return to.userId == this.userId;
         });
-        found = found.sort(function(a, b) {
+        found = found.sort(function (a, b) {
           return a.openedAt > b.openedAt
         })[0];
       }
@@ -220,18 +224,18 @@ export class TableProvider {
     return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando;
   }
 
-  registerTableOpeningAndFamily(tableOpening, tableOpeningFamily, bookId?, bookingObservations?) {
+  registerTableOpeningAndFamily(tableOpening, tableOpeningFamily, bookId?, openingObservations?) {
     //If Family exists update it, if not create it
     if (tableOpeningFamily) {
       return this.generalProvider.getServerTime().then(time => {
         return this.generalProvider.getServerIncremental().then(incremental => {
-          return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental).then(res => {
+          return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental, openingObservations).then(res => {
             this.initializeAndAddNotification();
           });
         });
       });
     } else {
-      return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, bookingObservations ? bookingObservations : null).then(res => {
+      return this.transactionRegisterTableOpeningFamily(tableOpening, bookId ? bookId : null, openingObservations ? openingObservations : null).then(res => {
         this.initializeAndAddNotification();
       })
     }
@@ -271,7 +275,7 @@ export class TableProvider {
 
   //TRANSACTIONS
 
-  transactionConfirmationCash(paymentId, tableOpening) {
+  transactionConfirmationCash(tableOpening) {
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
       return t.get(documentReference.ref)
@@ -284,7 +288,6 @@ export class TableProvider {
 
           tableOpening.confirmationCash = true;
           tableOpening.cashPaymentConfirmed = false;
-          tableOpening.paymentId = paymentId;
           family.tableOpenings.push(tableOpening);
           this.calculateTotalToPayFamily(family);
           return t.update(documentReference.ref, {
@@ -409,7 +412,7 @@ export class TableProvider {
 
   // Updates table family with new table opening
   // adds tableFamily reference to the user
-  transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily: TableOpeningFamily, tableOpening, time, incremental) {
+  transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily: TableOpeningFamily, tableOpening, time, incremental, openingObservations?) {
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<Store>('tableOpeningFamily/' + tableOpeningFamily.id);
       return t.get(documentReference.ref)
@@ -417,7 +420,7 @@ export class TableProvider {
           let tableOpeningFamily = doc.data();
           tableOpeningFamily.id = doc.id;
           tableOpeningFamily.tableOpenings = tableOpeningFamily.tableOpenings.filter(to => {
-            return (to.userId != tableOpening.userId || to.closed==true);
+            return (to.userId != tableOpening.userId || to.closed == true);
           });
           tableOpeningFamily.closed = false;
           tableOpeningFamily.tableOpenings.push(tableOpening);
@@ -431,6 +434,13 @@ export class TableProvider {
             message: mom.format('HH:mm') + ' ' + name + ' se ha unido a la mesa!',
             type: "newUser"
           });
+          if(openingObservations && openingObservations != ""){
+            tableOpeningFamily.activityLog.push({
+              date: Date.now(),
+              message: openingObservations,
+              type: "openingObservation"
+            });
+          }
           let docRef = this.afs.collection('tableOpeningFamily').doc(tableOpeningFamily.id);
           tableOpeningFamily.updatedAt = incremental;
           let data = JSON.parse(JSON.stringify(tableOpeningFamily));
@@ -438,7 +448,7 @@ export class TableProvider {
         }).then(t => {
           let userRef = this.afs.doc<User>('customers/' + tableOpening.userId);
           return t.update(userRef.ref, {
-            currentFamilyOpened: tableOpeningFamily.id,
+            currentFamilyOpened: tableOpeningFamily.id
           })
         }).catch(err => {
           throw ERROR_TRANSACTION_CANT_READ_FAMILY;
@@ -452,8 +462,9 @@ export class TableProvider {
   // adds tableFamily reference to the user
   // ocuppies table in the store
   // sets the booking to assisted if necessary
-  transactionRegisterTableOpeningFamily(tableOpening: TableOpening, bookId?: string, bookingObservations?: string) {
+  transactionRegisterTableOpeningFamily(tableOpening: TableOpening, bookId?: string, openingObservations?: string) {
     tableOpening.totalToPay = 0;
+    tableOpening
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
       let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
@@ -479,8 +490,21 @@ export class TableProvider {
           if (bookId) {
             tableOpeningFamily.bookingId = bookId;
           }
-          if (bookingObservations) {
-            tableOpeningFamily.bookingObservations = bookingObservations
+          tableOpeningFamily.activityLog = new Array<ActivityLog>();
+          let mom = this.generalProvider.getCalculatedTime();
+          let name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un nuevo usuario'
+          tableOpeningFamily.activityLog.push({
+            date: Date.now(),
+            message: mom.format('HH:mm') + ' ' + name + ' ha abierto la mesa!',
+            type: "newUser"
+          });
+          if (openingObservations && openingObservations != "") {
+            tableOpeningFamily.bookingObservations = openingObservations;
+            tableOpeningFamily.activityLog.push({
+              date: moment(tableOpening.openedAt, 'YYYY-MM-DD HH:mm').unix(),
+              message: openingObservations,
+              type: "openingObservation"
+            });
           }
           tableOpeningFamily.closed = false;
           tableOpeningFamily.openedAt = tableOpening.openedAt;
@@ -490,7 +514,6 @@ export class TableProvider {
           tableOpeningFamily.totalToPay = 0;
           tableOpeningFamily.tableOpenings = data;
           tableOpeningFamily.activeGuestQuantity = 1;
-          tableOpeningFamily.activityLog = new Array<ActivityLog>();
           tableOpeningFamily.id = docRef.id;
           tableOpeningFamily.waiterNeeded = false;
           let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
@@ -504,8 +527,7 @@ export class TableProvider {
           if (bookId) {
             let bookDocRef = this.afs.collection('bookings').doc(bookId);
             return t.update(bookDocRef.ref, {
-              bookingState: Enums.bookingStatus.asistida,
-              tableOpened: docRef.id
+              bookingState: Enums.bookingStatus.asistida
             });
           } else {
             return t;

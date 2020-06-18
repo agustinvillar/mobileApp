@@ -90,6 +90,11 @@ export class SwalProvider {
       this.getNotificationHtml(msg, confirmLabel, type)
     );
   }  
+  showNotificationSimple(msg: string,  type: string) {
+    return this.show(
+      this.getNotificationHtmlOnlyCancel(msg, type)
+    );
+  } 
 
   showCancelBooking(debt) {  
     return this.show(
@@ -119,6 +124,12 @@ export class SwalProvider {
     return this.show(
       this.getActivateLocationHtml()
     );
+  }
+
+  showActivateGPS(){
+    return this.show(
+      this.getActivateGPSHtml()
+    )
   }
 
   showManageBooking() {  
@@ -157,7 +168,7 @@ export class SwalProvider {
     );
   }
   showIsEditingError(){
-    return this.showInfo('El restaurante no esta disponible.', 'error');
+    return this.showInfo('El restaurante no está disponible.', 'error');
   }
 
   getInfoHtml(content: string, type: string, confirmButton: boolean) {
@@ -298,6 +309,24 @@ export class SwalProvider {
     "</div>";
   }
 
+  getNotificationHtmlOnlyCancel(msg: string, type: string) { 
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/" + this.getTypeImg(type) + "'></ion-col>"+
+    "</ion-row>"+            
+    "<div class='main-content main-content-wide'>"+
+    "<ion-row>"+
+      "<ion-col>" + msg + "</ion-col>" +
+    "</ion-row>"+ 
+    "</div>"+
+    "<div class='footer'>"+
+    "<ion-row>"+    
+      '<button id="btnGiveOptionsCancel" type="button" role="button" class="button primary-button">volver</button>' +
+    "</ion-row>"+
+    "</div>"+   
+    "</div>";
+  }
+
   getUpcomingBookingHtml() {
     return "<div class='swal-container'>"+
     "<ion-row class='swal-img'>"+
@@ -368,7 +397,7 @@ export class SwalProvider {
     if (debt) {
       debtMsg += "<ion-row>"+
         "<ion-col>" + 
-          "Seguro que desea cancelar la reserva?"
+          "Seguro que deseas cancelar la reserva?"
         "</ion-col>" +
       "</ion-row>";
     }
@@ -399,7 +428,7 @@ export class SwalProvider {
     "<div class='main-content main-content-wide'>"+
       "<p>" + 
           "Al confirmar estadía, todos los pedidos que realices en el restaurante se harán por fuera de Menoo." + 
-          "Si confirmas estadía y no te presentas el restaurante podría incluir costos por no presencia" + 
+          "Si confirmas estadía y no te presentas el restaurante podría incluir costos por no asistir" + 
       "</p>" + 
       "<p>Si quieres seguir utilizando Menoo, por favor selecciona 'Abrir Mesa' en el apartado anterior.</p>" +         
     "</div>"+
@@ -419,7 +448,7 @@ export class SwalProvider {
       "<ion-col><img src='assets/img/question_img.svg'></ion-col>"+
     "</ion-row>"+        
     "<ion-row class='swal-header'>"+
-      "<ion-col>confirmas la reserva?</ion-col>"+
+      "<ion-col>confirmar la reserva?</ion-col>"+
     "</ion-row>"+        
     "<div class='main-content'>"+
     "<ion-row>"+
@@ -456,7 +485,7 @@ export class SwalProvider {
     "<ion-row>"+
       "<ion-col>" + 
         "Para poder usar la aplicación debes dar permisos de ubicación, actívalos en opciones de la aplicación. " + 
-        "Ésto es necesario para reservar y abrir mesas en restaurantes, saber la distancia a los mismos, etc." + 
+        "Ésto es necesario para utilizar Menoo correctamente." + 
       "</ion-col>" +
     "</ion-row>"+ 
     "</div>"+
@@ -464,6 +493,30 @@ export class SwalProvider {
     "<ion-row>"+    
       '<button id="btnGiveOptionsOk" type="button" role="button" class="button secondary-button">activar ubicación</button>' +
       '<button id="btnGiveOptionsCancel" type="button" role="button" class="button primary-button">volver</button>' +
+    "</ion-row>"+
+    "</div>"+   
+    "</div>";
+  }
+
+  getActivateGPSHtml(){
+    return "<div class='swal-container'>"+
+    "<ion-row class='swal-img'>"+
+      "<ion-col><img src='assets/img/" + this.getTypeImg('info') + "'></ion-col>"+
+    "</ion-row>"+            
+    "<ion-row class='swal-header'>"+
+      "<ion-col>activar localización</ion-col>"+
+    "</ion-row>"+    
+    "<div class='main-content main-content-wide'>"+
+    "<ion-row>"+
+      "<ion-col>" + 
+        "Para poder usar la aplicación debes de tener la localización activada. " + 
+        "Ésto es necesario para utilizar Menoo correctamente." + 
+      "</ion-col>" +
+    "</ion-row>"+ 
+    "</div>"+
+    "<div class='footer'>"+
+    "<ion-row>"+    
+      '<button id="btnGiveOptionsOk" type="button" role="button" class="button secondary-button">activar ubicación</button>' +
     "</ion-row>"+
     "</div>"+   
     "</div>";

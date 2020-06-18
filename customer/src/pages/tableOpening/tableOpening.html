@@ -50,7 +50,7 @@
       </ion-row> 
       <hr>
       <ion-row class="opening-time">
-        <ion-col text-center><h3>Hora de apertura {{ myDate }}</h3></ion-col>
+        <ion-col text-center><h3>Hora de apertura de mesa {{ myDate }}</h3></ion-col>
       </ion-row>
 
       <ion-list no-lines class="form-list">
@@ -65,7 +65,9 @@
             tappable
             cancelText="cancelar"
             doneText="confirmar"
+            (ionCancel)="handleCancel()"
             [(ngModel)]="customerNumber" 
+            (click)="handlePeopleClick()"
             [multiPickerColumns]="availableCustomers" 
             (ionChange)="checkAvailableTableSize()"
             required>
@@ -75,11 +77,13 @@
         <ion-item *ngIf="!table">
           <ion-label stacked>Cuál mesa van a usar?</ion-label>
           <ion-multi-picker 
+          #tablePicker
             item-content 
             cancelText="cancelar"
             doneText="confirmar"
             placeholder="número de mesa"
             [(ngModel)]="tableId" 
+            (ionCancel)="handleCancel()"
             [multiPickerColumns]="availableTables" 
             (click)="initAvailableTables()"
             (ionChange)="setTable()"

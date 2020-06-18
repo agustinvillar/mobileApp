@@ -40,6 +40,7 @@ export class MapPage {
         this.fromBooking = true;
       }
       this.menuCtrl.enable(false);
+      this.stores = this.stores.filter(s => s.inProduction && s.inProduction == true);
     }
     
   ngOnInit() {

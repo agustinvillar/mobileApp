@@ -7,11 +7,12 @@ import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
+import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
-import { Keyboard } from 'ionic-native';
 import { Diagnostic } from '@ionic-native/diagnostic';
 import { Geolocation } from '@ionic-native/geolocation';
+import { Keyboard, LocationAccuracy} from 'ionic-native';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
@@ -133,18 +134,20 @@ import { MercadoPagoAddCardPage } from '../pages/mpCardAdd/mpCardAdd';
 import { ModalShareReceiptPage } from '../pages/modal-share-receipt/modal-share-receipt';
 import { Screenshot } from '@ionic-native/screenshot';
 import { SocialSharing } from '@ionic-native/social-sharing';
+import { Geolocation } from '@ionic-native/geolocation';
 
 // AF2 Settings
 //TOGGLE TO TESTING
-/*  export const firebaseConfig = {
+ 
+  /*export const firebaseConfig = {
    apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
    authDomain: "comemosya.firebaseapp.com",
    databaseURL: "https://comemosya.firebaseio.com",
    projectId: "comemosya",
    storageBucket: "comemosya.appspot.com",
    messagingSenderId: "713407117701"
- }; */
- export const firebaseConfig = {
+ };*/
+  export const firebaseConfig = {
   apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
   authDomain: "menootest-9fa5a.firebaseapp.com",
   databaseURL: "https://menootest-9fa5a.firebaseio.com",
@@ -323,11 +326,14 @@ import { SocialSharing } from '@ionic-native/social-sharing';
     MercadoPagoAddCardPage
   ],
   providers: [
+    LocationAccuracy,
     StatusBar,
     Diagnostic,
     SplashScreen,
     Network,
+    Geolocation,
     SocialSharing,
+    MobileAccessibility,
     NewCategoryProvider,
     CategoryProvider,
     Keyboard,
@@ -349,7 +355,6 @@ import { SocialSharing } from '@ionic-native/social-sharing';
     ChatProvider,
     NotificationUserProvider,
     CommonCodeProvider,
-    Geolocation,
     WheelSelector,
     Push,
     BarcodeScanner,

@@ -12,7 +12,6 @@ import { StoreProvider } from '../../providers/store/store';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
-import { Geolocation } from '@ionic-native/geolocation';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
@@ -35,7 +34,7 @@ export class ModalJoinTablePage {
     public viewCtrl: ViewController, public modalCtrl: ModalController, public navCtrl: NavController,
     public loadingProvider: LoadingProvider, public tableProvider: TableProvider, public platform: Platform,
     public alertCtrl: AlertController, public events: Events, private swalProvider: SwalProvider,
-    public userProvider: UserProvider, private generalProvider: GeneralProvider, private geolocation: Geolocation,
+    public userProvider: UserProvider, private generalProvider: GeneralProvider,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, public menuCtrl: MenuController
   ) {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -79,16 +78,21 @@ export class ModalJoinTablePage {
       this.clickedScanCode = true;
     }
     let modal = this.modalCtrl.create(ModalqrPage);
+
     modal.onDidDismiss((data: any) => {
-      this.barcodeData = data.barcodeData;
-      if (this.barcodeData.text) {
-        this.showOpenLoader();
-        this.tableProvider.getTableByQRCode(this.barcodeData.text);
-      }
-      if (this.barcodeData.text == "") {
-        this.platform.registerBackButtonAction(() => {
-          this.navCtrl.setRoot(LandingPage);
-        });
+      try {
+        this.barcodeData = data.barcodeData;
+        if (this.barcodeData.text) {
+          this.tableProvider.getTableByQRCode(this.barcodeData.text);
+          this.showOpenLoader();
+        }
+        if (this.barcodeData.text == "") {
+          this.platform.registerBackButtonAction(() => {
+            this.navCtrl.setRoot(LandingPage);
+          });
+        }
+      } catch (e) {
+        this.swalProvider.showInfo(ERROR_INVALID_CLODE, 'error');
       }
     });
     modal.present();
@@ -96,11 +100,9 @@ export class ModalJoinTablePage {
 
   openTable(table, time) {
     this.storeProvider.getStoreById(table.storeId).then(res => {
-      let store:any = res;
+      let store: any = res;
       if (this.getIfOpen(store, time)) {
-        this.geolocation.getCurrentPosition().then((resp) => {
-          this.user.lat = resp.coords.latitude;
-          this.user.long = resp.coords.longitude;
+        this.userProvider.updateUserPosition().then(() => {
           store.distanceFromUser = this.distance(this.user.lat, this.user.long, store.lat, store.long);
           if (store.distanceFromUser <= NOT_SHOW_STORE_BEYOND) {
             let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -115,6 +117,7 @@ export class ModalJoinTablePage {
             tableOpening.openedAt = createdAt;
             tableOpening.orders = [];
             tableOpening.totalToPay = 0;
+            tableOpening.userEmail = this.user.email;
             this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily).then(suc => {
               this.hideLoader();
               this.dismiss();

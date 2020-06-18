@@ -16,12 +16,10 @@
 'use strict';
 
 const functions = require('firebase-functions');
-const mkdirp = require('mkdirp-promise');
-const firestore = require('@google-cloud/firestore');
-const client = new firestore.v1.FirestoreAdminClient();
+
 const bucket = 'gs://menoo_backup';
 // Include a Service Account Key to use a Signed URL
-const gcs = require('@google-cloud/storage')({keyFilename: 'service-account-credentials.json'});
+
 const admin = require('firebase-admin');
 
 admin.initializeApp(functions.config().firebase);
@@ -148,30 +146,30 @@ const CASH = 'Efectivo';
 // });
 
 //daily backup
-exports.scheduledFirestoreExport = functions.pubsub
-                                            .schedule('0 4 * * 7')
-                                            .onRun((context) => {
-  const databaseName =
-    client.databasePath(process.env.GCP_PROJECT, '(default)');
+// exports.scheduledFirestoreExport = functions.pubsub
+//                                             .schedule('0 4 * * 7')
+//                                             .onRun((context) => {
+//   const databaseName =
+//     client.databasePath(process.env.GCP_PROJECT, '(default)');
 
-  return client.exportDocuments({
-    name: databaseName,
-    outputUriPrefix: bucket,
-    // Leave collectionIds empty to export all collections
-    // or set to a list of collection IDs to export,
-    // collectionIds: ['users', 'posts']
-    collectionIds: []
-    })
-  .then(responses => {
-    const response = responses[0];
-    console.log(`Operation Name: ${response['name']}`);
-    return response;
-  })
-  .catch(err => {
-    console.error(err);
-    throw new Error('Export operation failed');
-  });
-});
+//   return client.exportDocuments({
+//     name: databaseName,
+//     outputUriPrefix: bucket,
+//     // Leave collectionIds empty to export all collections
+//     // or set to a list of collection IDs to export,
+//     // collectionIds: ['users', 'posts']
+//     collectionIds: []
+//     })
+//   .then(responses => {
+//     const response = responses[0];
+//     console.log(`Operation Name: ${response['name']}`);
+//     return response;
+//   })
+//   .catch(err => {
+//     console.error(err);
+//     throw new Error('Export operation failed');
+//   });
+// });
 
 // listen for new order created then calculate order value
 exports.newSubscriberNotification = functions.firestore.document('pushNotifications/{pushNotificationsId}').onCreate( function (event) {
@@ -230,7 +228,7 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
   tableOpeningRef = admin.firestore().collection('tableOpenings').doc(original.tableOpeningId);
 
   original.items.map(item => {
-    total += item.subTotal;
+    total += item.total;
 
     // update item report
     itemDocRef = admin.firestore().collection('items').doc(item.id);
@@ -563,7 +561,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     var line2 = "Menoo ® 2020";
     var line3 = "Pza Independencia 831 of. 306, +598 2904 4928";
     body += `</table></div></td> </tr><tr> <td align="center" bgcolor=${color} style="padding: 24px;"> <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;"> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"> <p style="margin: 0;">${footerText}</p> </td> </tr> <tr> <td align="center" bgcolor=${color} style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: white;"><p style="margin: 0;">${line1}<br>${line2}<br>${line3}</p></td> </tr> </table> </td> </tr> </table></body>`;
-    mailOptions.subject = 'Recibo de tu compra por Menoo';
+    mailOptions.subject = 'Comprobante de compra por Menoo';
     mailOptions.html = body;
 
     return mailTransport.sendMail(mailOptions);

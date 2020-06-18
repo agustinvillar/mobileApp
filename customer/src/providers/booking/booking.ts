@@ -2,7 +2,6 @@ import { GeneralProvider } from './../API/general/general';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Bookings } from "../../models/bookings";
-import { CartStore } from '../../models/cart-store';
 import { Store } from '../../models/store';
 import moment from 'moment';
 import firebase from 'firebase';
@@ -10,6 +9,7 @@ import { Table } from '../../models/table';
 import * as Enums from '../enums';
 import { DEFAULT_STORE_LOGO } from '../constants';
 import { BehaviorSubject } from 'rxjs';
+import { Cart } from '../../models/cart';
 
 /*
  Generated class for the OrderProvider provider.
@@ -33,7 +33,6 @@ export class BookingProvider {
   // find orders by userId, sort by created time
   init(userId) {
     this.userId = userId;
-
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
       ref => ref.where('userId', '==', this.userId).orderBy('bookingState','asc').orderBy('bookingDate', 'asc'));
     this.all().subscribe(res=>{
@@ -54,7 +53,9 @@ export class BookingProvider {
 
   // mark order as reviewed
   cancelBooking(bookingId) {
-    return this.afs.doc('bookings/' + bookingId).update({ 'bookingState': 'cancelada' });
+    this.generalProvider.getServerTime().then(time=>{ 
+      return this.afs.doc('bookings/' + bookingId).update({ bookingState: 'cancelada', cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString()});
+    });
   }
 
   caduceBooking(bookingId) {
@@ -63,8 +64,11 @@ export class BookingProvider {
 
   //TODO:: Esto no puede ser asi... tiene que ser un estado "eliminada", que filtre por eso... se ve luego
   deleteBooking(bookingId) {
-    return this.afs.doc('bookings/' + bookingId).update({
-      bookingState: "eliminada"
+    this.generalProvider.getServerTime().then(time=>{ 
+      return this.afs.doc('bookings/' + bookingId).update({
+        deleted: true,
+        cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString()
+      });
     });
   }
 
@@ -123,6 +127,7 @@ export class BookingProvider {
       bookingObservations: observations,
       bookingState: status,
       updatedAt: interval,
+      cancellationDate: "",
       createdAt: createdAt,
       storeThumbnail: logo,
       store: {
@@ -134,7 +139,8 @@ export class BookingProvider {
         lat: store.lat,
         long: store.long,
         photo: store.logoImage,
-        rating: store.rating
+        rating: store.rating,
+        isLoaded: store.isLoaded
       },
       orders: orders
     });
@@ -152,21 +158,14 @@ export class BookingProvider {
     return booking.data();
   }
 
-  async addOrderToBooking(stores: Array<CartStore>, bookingRef: string) {
+  async addOrderToBooking(cart:Cart, bookingRef: string) {
     let booking = await this.getBooking(bookingRef);
-    for (let i in stores) {
-      if (stores[i] && stores[i].items && stores[i].items.length) {
-        booking.orders.push({
-          userId: this.userId,
-          address: 'Null',
-          items: stores[i].items,
-          store: {
-            id: stores[i].id,
-            name: stores[i].name
-          }
-        });
-      }
-    }
+    booking.orders.push({
+      userId: this.userId,
+      address: 'Null',
+      items: cart.items,
+      store: cart.store,
+    });
     this.afs.collection("bookings")
       .doc(bookingRef).ref.update(booking);
   }

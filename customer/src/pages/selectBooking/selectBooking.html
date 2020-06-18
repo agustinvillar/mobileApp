@@ -115,7 +115,7 @@
             (click)="viewAddOrders(booking.store, booking)">
             Ver y agregar ordenes
           </button>
-          <button ion-button outline (click)="deleteBooking(booking)">cancelar reserva</button>
+          <button *ngIf="booking.canCancel" ion-button outline (click)="deleteBooking(booking)">cancelar reserva</button>
         </div>
       </ion-card>
     </ion-list>

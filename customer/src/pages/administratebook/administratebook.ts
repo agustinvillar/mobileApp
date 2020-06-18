@@ -155,9 +155,6 @@ export class AdministratebookPage {
       btn.addEventListener("click", (e: Event) => {
         Swal.close();
         this.cartProvider.emptyCart();
-        for (let i = 0; i < this.cart.stores.length; i++) {
-          this.cart.stores[i].subTotal = 0;
-        }
         this.loadingProvider.present('Abriendo mesa...');
         this.generalProvider.getServerTime().then(time => {
           this.generalProvider.getServerIncremental().then(incremental => {
@@ -217,6 +214,7 @@ export class AdministratebookPage {
     tableOpening.tableNumber = this.table.numberId;
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
+    tableOpening.userEmail = this.user.email;
     this.booking.stayConfirmed = true;
     this.tableProvider.registerTableOpeningAndFamily(tableOpening, null, this.booking.id, this.customberObservations).then(suc => {
       this.hideLoader();

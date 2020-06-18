@@ -15,6 +15,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Subscription } from 'rxjs';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 @Component({
   selector: 'page-setting',
@@ -36,7 +37,8 @@ export class SettingPage {
     public nav: NavController, public userProvider: UserProvider, private modalCtrl: ModalController, public events: Events,
     public formBuilder: FormBuilder, public alertCtrl: AlertController, public menuCtrl: MenuController,
     public logProvider: LogProvider, private loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
-    public platform: Platform, private swalProvider: SwalProvider, public paymentProvider: PaymentProvider
+    public platform: Platform, private swalProvider: SwalProvider, public paymentProvider: PaymentProvider,
+    public commonCodeProvider:CommonCodeProvider
   ) {
     events.subscribe('menu:closed', () => {
       let menu = this.menuCtrl.get('myMenu')
@@ -51,6 +53,7 @@ export class SettingPage {
 
     this.subscription = userProvider.getCurrent().subscribe(user => {
       this.user = user;
+      this.user.photoIsLoaded = false;
 
       this.paymentProvider.getCards().then(cards => {
         this.cards = cards;
@@ -220,7 +223,7 @@ export class SettingPage {
     let btn = document.getElementById("btnDeleteCardOk");
     btn.addEventListener("click", () => {
       this.loadingProvider.present('Borrando...');
-      setTimeout(function () { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
       this.paymentProvider.deleteCard(card).then(cards => {
         this.cards = cards;
         this.loadingProvider.dismiss();
@@ -244,7 +247,7 @@ export class SettingPage {
     });
     let btn2 = document.getElementById("btnDeleteCardCancel");
     btn2.addEventListener("click", () => {
-      setTimeout(function () { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
     });
   }
 
