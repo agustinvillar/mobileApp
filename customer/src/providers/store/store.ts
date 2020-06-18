@@ -43,8 +43,8 @@ export class StoreProvider {
     });
   }
 
-  calculateDistance(user){
-    this.stores.forEach(store=>{
+  calculateDistance(user, stores){
+    stores.forEach(store=>{
       this.setStoreDistance(store,user);
     });
   }
@@ -162,6 +162,9 @@ export class StoreProvider {
 
   setStoreDistance(store, user) {
     //calculate distance from user
+    if(store.name == 'Resto Agus'){
+      debugger;
+    }
     let distanceCalulated = this.commonCodeProvider.distance(user.lat, user.long, store.lat, store.long);
     store.distanceFromUser = Number(this.commonCodeProvider.financial(distanceCalulated));
   }

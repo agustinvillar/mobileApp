@@ -206,7 +206,7 @@ export class MyApp {
               if(res && res.length>0){
                 this.subscription.unsubscribe();
                 this.userProvider.updateUserPositionWithUser(user).then(usu => {
-                  this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
+                  this.storeProvider.calculateDistance(this.userProvider.getCurrentUser(), res);
                 });
               }
             });

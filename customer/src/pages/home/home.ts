@@ -223,11 +223,15 @@ export class HomePage {
       this.stores = stores;
       this.initStores();
     });
-
     this.events.subscribe("userUpdated", () => {
       this.user = userProvider.getCurrentUser();
       this.initStores();      
     });
+    this.events.subscribe('UpdatedCoords', ()=>{
+      if(this.storesInList){
+        this.storeProvider.calculateDistance(this.userProvider.getCurrentUser(), this.storesInList);
+      }
+    })
     this.initButtonFilters();
   }
 
@@ -479,6 +483,7 @@ export class HomePage {
     });
     this.loadClosedOpenStatusForRestos();
     this.setStoreUserData();
+    debugger;
     this.applyFilters();
     this.hideLoader();
   }
@@ -491,11 +496,11 @@ export class HomePage {
     return this.stores.forEach((value, key) => {
       // TODO limit by 6 cats
       this.loadValuesForStore(this.stores[key]);
-
       if (this.user.favorites && this.user.favorites.length > 0) {
         this.stores[key].isFav = this.user.favorites.includes(value.id);
       }
     });
+    
   }
 
   userInBlacklist(storeId: String) {
@@ -522,6 +527,8 @@ export class HomePage {
         this.pageTitle = "Busca tu restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
+          console.log(store.name)
+          console.log(store.distanceFromUser)
           return (store.isResto 
             && store.distanceFromUser <= NOT_SHOW_STORE_BEYOND 
             && this.getIfOpen(store) 
@@ -531,6 +538,7 @@ export class HomePage {
             && store.tables 
             && store.tables.length>0);
         });
+        console.log("now stores",this.storesInList);
         break;
       }
       case ViewTypes.TAKE_AWAY: {
@@ -690,19 +698,6 @@ export class HomePage {
     this.nav.push(MapPage, { stores: this.stores });
   }
 
-  /* 
-        orderByCloserQuick(){
-          this.storesInList = this.stores;
-          if(this.activeChipFilter!="close"){
-            this.orderByCloser();
-            this.activeChipFilter = "close";
-          }else{
-            this.resetSortActive();
-          }
-          this.searchOnFilter();
-        } */
-
-
   orderByCloser() {
     this.ClosefilterButtonColor = "#ffffff";
     this.ClosefilterButtonTextColor = "#ffa07a";
@@ -810,6 +805,7 @@ export class HomePage {
     this.filterCount = 0;
     this.resetChipFilters();
     this.orderByDistance();
+    debugger;
     this.applyFilters();
     this.searchByWord();
     this.checkEmptyList();
@@ -910,6 +906,7 @@ export class HomePage {
   applyFilters() {    
     this.filterCount = 0;
     this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
+    this.storeProvider.calculateDistance(this.userProvider.getCurrentUser(), this.storesInList);
     this.applyViewToRestosList();
     this.isFiltered();
     if (this.filterSingleCategory) {
@@ -1126,6 +1123,7 @@ export class HomePage {
     this.events.unsubscribe("userUpdated");
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
+    this.events.unsubscribe('UpdatedCoords');
     if(this.storesSubscription) this.storesSubscription.unsubscribe();
     if(this.currentOrderSubscription)this.currentOrderSubscription.unsubscribe();
   }

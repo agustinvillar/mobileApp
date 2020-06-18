@@ -78,9 +78,7 @@ export class UserProvider {
 
   calculateDistanceEveryFiveMinutes() {
     this.commonCodeProvider.setInterval(() => {
-      this.updateUserPosition().then(res => {
-        this.storeProvider.calculateDistance(this.currentUser);
-      });
+      this.updateUserPosition();
     }, 1000 * 60);
   }
 
@@ -483,6 +481,7 @@ export class UserProvider {
     return this.geolocation.getCurrentPosition().then((resp) => {
       this.currentUser.lat = resp.coords.latitude;
       this.currentUser.long = resp.coords.longitude;
+      this.events.publish('UpdatedCoords');
     });
   }
   updateUserPositionWithUser(user) {
