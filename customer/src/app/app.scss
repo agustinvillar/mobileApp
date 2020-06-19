@@ -495,6 +495,12 @@ ion-menu {
     .background-cancelada {
       background-color: color($colors, 'cancelada');
     }
+    .background-servida{
+      background-color: color($colors, 'servido');
+    }
+    .background-preparando{
+      background-color: color($colors, 'preparando')
+    }
     ion-card-header {
       padding: 0;
       
