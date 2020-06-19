@@ -53,14 +53,14 @@
         <ion-card-header *ngIf="orderFilter == filters.takeAway && order.status != orderStatus.Cancelado && !isBooking && !isTable "
           text-center color="white" class="background-primary">
           <ion-item>
-            retirar pedido a las {{ order.takeAwayHour }}
+            retirar pedido a las {{ order.takeAwayHour}}
           </ion-item>
         </ion-card-header>
         <ion-card-header
           *ngIf="orderFilter == filters.restaurant && order.status != orderStatus.Cancelado && order.orderType == orderTypes.Reserva && !isBooking"
           text-center color="white" class="background-primary">
           <ion-item>
-            Reserva para el {{ order.orderDate | date:'dd-MM-y HH:mm' }}
+            Reserva para el {{ order.orderDate | datePipe: 'DD-MM-YYYY HH:mm' }}
           </ion-item>
         </ion-card-header>
 
@@ -75,8 +75,8 @@
           </ion-row>
           <div class="store-description">
             <ion-row>
-              <ion-col *ngIf="orderFilter != filters.takeAway">{{  order.orderDate | date:'dd-MM-y HH:mm' }}</ion-col>
-              <ion-col *ngIf="orderFilter == filters.takeAway">{{  order.madeAt | date:'dd-MM-y HH:mm' }}</ion-col>
+              <ion-col *ngIf="orderFilter != filters.takeAway">{{  order.orderDate  | datePipe: 'DD-MM-YYYY HH:mm' }}</ion-col>
+              <ion-col *ngIf="orderFilter == filters.takeAway">{{  order.madeAt | datePipe: 'DD-MM-YYYY HH:mm' }}</ion-col>
             </ion-row>
             <ion-row (click)="toggleDescription(order.orderNumber)" tappable>
               <ion-col>Información de consumo</ion-col>
