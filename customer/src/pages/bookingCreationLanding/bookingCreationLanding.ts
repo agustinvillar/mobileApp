@@ -1,15 +1,12 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController, NavParams, Platform } from 'ionic-angular';
-import { CategoriesPage } from "../categories/categories";
-import { CloseTablePage } from "../closeTable/closeTable";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { DocumentReference } from '@firebase/firestore-types';
-import { LandingPage } from '../landing/landing';
-import { SelectBookingPage } from '../selectBooking/selectBooking';
 import { SwalProvider } from '../../providers/swal/swal';
 import Swal from 'sweetalert2'
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 /*
  Generated class for the LoginPage page.
@@ -49,7 +46,7 @@ export class BookingCreationLandingPage {
       btn.addEventListener("click", () => {
         this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
         this.cartProvider.emptyCart();
-        this.nav.setRoot(LandingPage);
+        this.nav.setRoot(MOBILE_PAGES.LANDING_PAGE);
       });
       let btn2 = document.getElementById("btnTakeAwayDismiss");
       btn2.addEventListener("click", () => {
@@ -57,16 +54,16 @@ export class BookingCreationLandingPage {
       });
     }
     else{
-      this.nav.setRoot(LandingPage);
+      this.nav.setRoot(MOBILE_PAGES.LANDING_PAGE);
     }
   }
     
   viewBookings() {
-  this.nav.setRoot(SelectBookingPage);
+  this.nav.setRoot(MOBILE_PAGES.SELECT_BOOKING_PAGE);
   }
 
   editOrder(){
-    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef});
+    this.nav.push(MOBILE_PAGES.CATEGORIES_PAGE, {store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef});
   }
 
   closeTable(){
@@ -83,7 +80,7 @@ export class BookingCreationLandingPage {
           text: 'Cerrar',
           handler: data => {
             this.cartProvider.emptyCart();
-            this.nav.setRoot(CloseTablePage);
+            this.nav.setRoot(MOBILE_PAGES.CLOSE_TABLE_PAGE);
           }
         }
       ]

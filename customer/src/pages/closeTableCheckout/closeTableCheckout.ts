@@ -4,15 +4,12 @@ import { PaymentProvider } from './../../providers/payment/payment';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
 import { NavController, NavParams, ModalController, Platform, Select } from 'ionic-angular';
-import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CartProvider } from "../../providers/cart/cart";
-import { CloseTablePage } from '../closeTable/closeTable';
 import { TableOpening } from "../../models/tableOpening";
 import { ToastController } from 'ionic-angular';
-import { OfferPage } from "../offer/offer";
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { MoroseDebt } from '../../models/moroseDebt';
@@ -20,7 +17,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { OrderProvider } from '../../providers/order/order';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { RUT_LENGTH } from "../../providers/constants";
+import { RUT_LENGTH, MOBILE_PAGES } from "../../providers/constants";
 import { Order } from '../../models/order';
 import * as Enums from '../../providers/enums';
 import { ErrorLog } from '../../models/ErrorLog';
@@ -124,7 +121,7 @@ export class CloseTableCheckoutPage {
           this.loading.present('Esperando confirmación del restaurante ...', false);
           if (this.tableOpening.cashPaymentConfirmed) {
             this.hideLoader();
-            this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+            this.nav.push(MOBILE_PAGES.CLOSE_TABLE_PAGE, { store: this.store, tableOpening: this.tableOpening });
           }
         }
       });
@@ -248,7 +245,7 @@ export class CloseTableCheckoutPage {
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
       })
       .then(() => {
-        this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+        this.nav.push(MOBILE_PAGES.CLOSE_TABLE_PAGE, { store: this.store, tableOpening: this.tableOpening });
         this.hideLoader(); this.loadingProvider.dismiss();
       })
       .catch((e) => {
@@ -355,7 +352,7 @@ export class CloseTableCheckoutPage {
   }
 
   backToStart() {
-    this.nav.push(HomePage);
+    this.nav.push(MOBILE_PAGES.HOME_PAGE);
   }
 
   presentPaymentConfirmation() {
@@ -368,7 +365,7 @@ export class CloseTableCheckoutPage {
   }
 
   getPromoCodes() {
-    let filterModal = this.modalCtrl.create(OfferPage, { fromCheckout: true });
+    let filterModal = this.modalCtrl.create(MOBILE_PAGES.OFFER_PAGE, { fromCheckout: true });
     filterModal.onDidDismiss(data => {
       this.setPromoCode(data);
     });

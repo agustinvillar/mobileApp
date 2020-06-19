@@ -4,11 +4,11 @@ import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { TableOpening } from "../../models/tableOpening";
 import { StoreFeedback } from "../../models/storeFeedback";
-import { HomePage } from "../home/home";
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SwalProvider } from '../../providers/swal/swal';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 
 @Component({
@@ -111,7 +111,7 @@ export class ReviewStorePage {
     this.store.price = this.calculateTotalStorePrice();
     this.storeProvider.update(this.store);
     this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, 'swal-auto-width');
-    this.nav.push(HomePage);
+    this.nav.push(MOBILE_PAGES.HOME_PAGE);
   }
 
   calculateTotalStoreScore() {

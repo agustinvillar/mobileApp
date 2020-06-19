@@ -1,10 +1,10 @@
-import { LandingPage } from './../landing/landing';
 import { Component,ViewChild  } from '@angular/core';
 import { NavController,Slides  } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { User } from "../../models/user";
 import Swal from 'sweetalert2'
 import { LoadingProvider } from '../../providers/loading/loading';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 
 @Component({
@@ -124,7 +124,7 @@ export class HomeSelectorPage {
   next(){
     if (this.slides.isEnd()){
       this.userProvider.removeFirstLogin();
-      this.nav.setRoot(LandingPage);
+      this.nav.setRoot(MOBILE_PAGES.LANDING_PAGE);
     }
     else{
       this.slidesImgIndex++;
@@ -134,10 +134,10 @@ export class HomeSelectorPage {
 
   skip() {
     this.userProvider.removeFirstLogin();
-    this.nav.setRoot(LandingPage);
+    this.nav.setRoot(MOBILE_PAGES.LANDING_PAGE);
   }
 
   goHome(){
-    this.nav.setRoot(LandingPage);
+    this.nav.setRoot(MOBILE_PAGES.LANDING_PAGE);
   }
 }

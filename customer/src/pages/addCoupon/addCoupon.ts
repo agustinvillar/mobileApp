@@ -7,6 +7,7 @@ import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { Subscription } from 'rxjs';
+import { MOBILE_PAGES } from "../../providers/constants";
 
 
 @Component({

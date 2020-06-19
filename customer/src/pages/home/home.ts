@@ -1,15 +1,11 @@
 import { NewCategory } from '../../models/newCategory';
 import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, MenuController, Platform } from 'ionic-angular';
-import { FilterByCategoryPage } from "../filterByCategory/filterByCategory";
-import { AboutPage } from "../about/about";
-import { CategoriesPage } from "../categories/categories";
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider, ViewTypes } from "../../providers/user/user";
 import { TableProvider } from "../../providers/table/table";
 import { CategoryProvider } from "../../providers/category/category";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
-import { MapPage } from '../map/map';
 import { User } from "../../models/user";
 import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
@@ -18,24 +14,20 @@ import { Events } from 'ionic-angular';
 import { Table } from '../../models/table';
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { FiltersPage } from '../filters/filters';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { OrderProvider } from '../../providers/order/order';
 import { Order } from '../../models/order';
-import { ModalOrderPage } from '../modal-order/modal-order';
 import { ItemProvider } from '../../providers/item/item';
 import { BookingProvider } from '../../providers/booking/booking';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { ModalbookorderPage } from '../modalbookorder/modalbookorder';
 import { Item } from '../../models/item';
 import { CategoryStore } from '../../models/categoryStore';
 import { Subscription } from 'rxjs';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
-import { NOT_SHOW_STORE_BEYOND, ZERO_HOURS, TWENTY_THREE_FORTY_FIVE } from "../../providers/constants";
+import { NOT_SHOW_STORE_BEYOND, ZERO_HOURS, TWENTY_THREE_FORTY_FIVE, MOBILE_PAGES } from "../../providers/constants";
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
 
 @Component({
@@ -292,7 +284,7 @@ export class HomePage {
   }
 
   viewRestaurant(store) {
-    this.nav.push(CategoriesPage, { store: store, isTakeAway: false });
+    this.nav.push(MOBILE_PAGES.CATEGORIES_PAGE, { store: store, isTakeAway: false });
   }
 
   seeDetails(store) {
@@ -305,14 +297,14 @@ export class HomePage {
           btn.addEventListener("click", () => {
             Swal.close();
             this.cartProvider.emptyCart();
-            this.nav.push(AboutPage, { store: store, user: this.user });
+            this.nav.push(MOBILE_PAGES.ABOUT_PAGE, { store: store, user: this.user });
           });
           let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
           btn2.addEventListener("click", () => {
             Swal.close();
           });
         } else {
-          this.nav.push(AboutPage, { store: store, user: this.user });
+          this.nav.push(MOBILE_PAGES.ABOUT_PAGE, { store: store, user: this.user });
         }
       } else if (this.navigation == 1) {
         this.swalProvider.showInfo('el restaurante acaba de cerrar', 'error');
@@ -325,7 +317,7 @@ export class HomePage {
   }
 
   goToMap() {
-    this.nav.push(MapPage);
+    this.nav.push(MOBILE_PAGES.MAP_PAGE);
   }
 
   filterByFav() {
@@ -339,7 +331,7 @@ export class HomePage {
 
   async showCategoriesFilters() {
     this.filterSingleCategory = false;
-    let filterModal = this.modalCtrl.create(FilterByCategoryPage,
+    let filterModal = this.modalCtrl.create(MOBILE_PAGES.FILTER_BY_CATEGORY_PAGE,
       { filter: this.filtered, categoriesFiltered: this.categoriesFiltered });
 
     filterModal.onDidDismiss(categories => {
@@ -440,11 +432,11 @@ export class HomePage {
   }
 
   showStoresByCategories() {
-    this.nav.push(FilterByCategoryPage);
+    this.nav.push(MOBILE_PAGES.FILTER_BY_CATEGORY_PAGE);
   }
 
   showFilters() {
-    let filterModal = this.modalCtrl.create(FiltersPage, {
+    let filterModal = this.modalCtrl.create(MOBILE_PAGES.FILTERS_PAGE, {
       hasAvailabilityFilter: this.filterAvailable,
       isOpenFilter: this.filterOpen,
       favoritesFilter: this.filterFavorites,
@@ -687,7 +679,7 @@ export class HomePage {
   }
 
   restauratsMap() {
-    this.nav.push(MapPage, { stores: this.stores });
+    this.nav.push(MOBILE_PAGES.MAP_PAGE, { stores: this.stores });
   }
 
   /* 
@@ -1101,11 +1093,11 @@ export class HomePage {
     }
   }
   viewOrder(order) {
-    let modal = this.modalCtrl.create(ModalOrderPage, { order: order }, { cssClass: 'orderModal' });
+    let modal = this.modalCtrl.create(MOBILE_PAGES.MODAL_ORDER_PAGE, { order: order }, { cssClass: 'orderModal' });
     modal.present();
   }
   viewBookingOrder(book) {
-    let modal = this.modalCtrl.create(ModalbookorderPage, { booking: book }, { cssClass: 'orderModal' });
+    let modal = this.modalCtrl.create(MOBILE_PAGES.MODAL_BOOK_ORDER_PAGE, { booking: book }, { cssClass: 'orderModal' });
     modal.present();
   }
 
@@ -1113,13 +1105,13 @@ export class HomePage {
     event.stopPropagation();
     let subs = this.storeProvider.get(book.store.id).subscribe(store => {
       subs.unsubscribe();
-      this.nav.push(CategoriesPage, { store: store, isTakeAway: true, isBooking: true, bookingRef: book.id });
+      this.nav.push(MOBILE_PAGES.CATEGORIES_PAGE, { store: store, isTakeAway: true, isBooking: true, bookingRef: book.id });
     })
 
   }
 
   joinTable() {
-    this.modalCtrl.create(ModalJoinTablePage).present();
+    this.modalCtrl.create(MOBILE_PAGES.MODAL_JOIN_TABLE_PAGE).present();
   }
 
   ionViewWillLeave() {

@@ -5,9 +5,8 @@ import { OfferCupon } from "../../models/offerCupon";
 import { UserProvider } from "../../providers/user/user";
 import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
 import { SwalProvider } from '../../providers/swal/swal';
-import { HelpPage } from '../help/help';
-import { AddCouponPage } from '../addCoupon/addCoupon';
 import { Subscription } from 'rxjs';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 
 @Component({
@@ -69,10 +68,10 @@ export class OfferPage {
   }
 
   addCupon() {
-    this.nav.push(AddCouponPage);
+    this.nav.push(MOBILE_PAGES.ADD_COUPON_PAGE);
   }
 
   goToFAQ() {
-    this.nav.push(HelpPage);
+    this.nav.push(MOBILE_PAGES.HELP_PAGE);
   }
 }

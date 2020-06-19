@@ -1,16 +1,14 @@
-import { HomePage } from './../home/home';
 import { Component } from '@angular/core';
 import { NavController, Events, MenuController, Platform, ModalController } from 'ionic-angular';
 import { ViewTypes, UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
 import Swal from 'sweetalert2'
-import { SelectBookingPage } from '../selectBooking/selectBooking';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SwalProvider } from '../../providers/swal/swal';
-import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 @Component({
   selector: 'page-landing',
@@ -76,7 +74,7 @@ export class LandingPage {
 
             let btn = document.getElementById("btnShowBookingsConfirm");
             btn.addEventListener("click", () => {
-              this.navCtrl.push(SelectBookingPage);
+              this.navCtrl.push(MOBILE_PAGES.SELECT_BOOKING_PAGE);
               this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
             });
             let btn2 = document.getElementById("btnShowBookingsDismiss");
@@ -114,14 +112,14 @@ export class LandingPage {
     this.checkBook();
     if (!this.blockBook) {
       this.userProvider.setNavigation(ViewTypes.BOOKING);
-      this.navCtrl.push(HomePage, { viewType: ViewTypes.BOOKING });
+      this.navCtrl.push(MOBILE_PAGES.HOME_PAGE, { viewType: ViewTypes.BOOKING });
     }
   }
 
   scheduledDish() {
     //Plato programado
     this.userProvider.setNavigation(ViewTypes.BOOKING);
-    this.navCtrl.push(HomePage, { viewType: ViewTypes.SCHEDULE_DISH });
+    this.navCtrl.push(MOBILE_PAGES.HOME_PAGE, { viewType: ViewTypes.SCHEDULE_DISH });
   }
 
   eatInRestaurant() {
@@ -148,16 +146,16 @@ export class LandingPage {
     this.checkBook();
     if (!this.blockBook) {
       this.userProvider.setNavigation(ViewTypes.EAT_IN_RESTAURANT);
-      this.navCtrl.push(HomePage, { viewType: ViewTypes.EAT_IN_RESTAURANT });
+      this.navCtrl.push(MOBILE_PAGES.HOME_PAGE, { viewType: ViewTypes.EAT_IN_RESTAURANT });
     }
   }
   takeAway() {
     //Takeaway
     this.userProvider.setNavigation(ViewTypes.TAKE_AWAY);
-    this.navCtrl.push(HomePage, { viewType: ViewTypes.TAKE_AWAY });
+    this.navCtrl.push(MOBILE_PAGES.HOME_PAGE, { viewType: ViewTypes.TAKE_AWAY });
   }
 
   joinTable() {
-    this.modalCtrl.create(ModalJoinTablePage).present();
+    this.modalCtrl.create(MOBILE_PAGES.MODAL_JOIN_TABLE_PAGE).present();
   }
 }

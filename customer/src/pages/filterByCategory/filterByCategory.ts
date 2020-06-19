@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { NavController, ViewController, NavParams, Platform } from 'ionic-angular';
-import { HomePage } from "../home/home";
 import { NewCategory } from "../../models/newCategory";
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 import { Subscription } from 'rxjs';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 
 @Component({
@@ -79,7 +79,7 @@ export class FilterByCategoryPage {
 
   // enable editing info
   goToCategory() {
-    this.nav.push(HomePage);
+    this.nav.push(MOBILE_PAGES.HOME_PAGE);
   }
 
   cancel() {

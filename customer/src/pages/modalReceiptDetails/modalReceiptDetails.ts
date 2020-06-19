@@ -2,8 +2,8 @@ import { Component } from '@angular/core';
 import { NavParams, ModalController } from 'ionic-angular';
 import { Payment } from "../../models/payment";
 import * as moment from 'moment';
-import { ModalShareReceiptPage } from '../modal-share-receipt/modal-share-receipt';
 import { Screenshot } from '@ionic-native/screenshot';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 
 @Component({
@@ -42,7 +42,7 @@ export class ModalReceiptDetailsPage {
   shareReceipt(){
     this.screenshot.URI(80).then(photo=>{
       let modal = this.modalCtrl.create(
-        ModalShareReceiptPage, 
+        MOBILE_PAGES.MODAL_SHARE_RECEIPT_PAGE, 
         {photoShare: photo}, 
         { cssClass: "modal-auto-height" }
       );

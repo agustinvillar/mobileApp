@@ -3,31 +3,25 @@ import { NavController, MenuController, Events, Platform, ModalController } from
 import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
-import { BookingOpeningPage } from "../bookingOpening/bookingOpening";
-import { MapPage } from "../map/map";
-import { AboutPage } from "../about/about";
 import { TableOpening } from "../../models/tableOpening";
 import { Bookings } from "../../models/bookings";
 import { UserProvider } from "../../providers/user/user";
-import { CategoriesPage } from '../categories/categories';
 import moment from 'moment';
 import Swal from 'sweetalert2'
 import { Store } from '../../models/store';
 import { BookingDebt } from '../../models/bookingDebt';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { AdministratebookPage } from '../administratebook/administratebook';
 import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
 import { BOOKING_DEBT_AMOUNT } from './../../providers/constants';
-import { ModalCancelledPage } from '../modalCancelled/modalCancelled'
 import { LoadingProvider } from '../../providers/loading/loading';
-import { OrdersPage } from '../orders/orders';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { OrderProvider } from '../../providers/order/order';
 import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 
 @Component({
@@ -221,7 +215,7 @@ export class SelectBookingPage {
     let btn2 = document.getElementById("btnBookingOpen");
     btn2.addEventListener("click", () => {
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-      this.nav.push(AdministratebookPage, { Store: store, Booking: booking });
+      this.nav.push(MOBILE_PAGES.ADMINISTRATE_BOOK_PAGE, { Store: store, Booking: booking });
     });
     let btn3 = document.getElementById("btnBookingDismiss");
     btn3.addEventListener("click", () => {
@@ -230,17 +224,17 @@ export class SelectBookingPage {
   }
 
   viewAddOrders(store, booking) {
-    this.nav.push(OrdersPage, { store: store, booking: booking });
+    this.nav.push(MOBILE_PAGES.ORDERS_PAGE, { store: store, booking: booking });
   }
 
   seeDetails(store) {
-    this.nav.push(AboutPage, { store: store });
+    this.nav.push(MOBILE_PAGES.ABOUT_PAGE, { store: store });
   }
 
   // opens the booking
   confirmBooking(store, booking) {
     this.storeProvider.getStore(store.id);
-    this.nav.push(BookingOpeningPage, { store: store, booking: booking });
+    this.nav.push(MOBILE_PAGES.BOOKING_OPENING_PAGE, { store: store, booking: booking });
   }
 
   canCancelBooking(){
@@ -306,7 +300,7 @@ export class SelectBookingPage {
                     this.hideLoader();
                     this.bookingsProvider.update(booking).then(() => {
                       this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
-                      const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
+                      const modalPhoto = this.modalCtrl.create(MOBILE_PAGES.MODAL_CANCELLED_PAGE, { type: 'booking' });
                       modalPhoto.present();
                     });
                   }, () => {
@@ -323,7 +317,7 @@ export class SelectBookingPage {
     });
   }
   goToMap(store) {
-    this.nav.push(MapPage, { bookingStore: store });
+    this.nav.push(MOBILE_PAGES.MAP_PAGE, { bookingStore: store });
   }
 
   async addOrder(bookingId: string, store: any) {
@@ -331,7 +325,7 @@ export class SelectBookingPage {
     var storeId = store.id;
     store = await this.storeProvider.getStoreAsync(storeId);
     store = await store.data();
-    this.nav.push(CategoriesPage, { store: store, isBooking: true, isTakeAway: true, bookingRef: bookingId });
+    this.nav.push(MOBILE_PAGES.CATEGORIES_PAGE, { store: store, isBooking: true, isTakeAway: true, bookingRef: bookingId });
   }
   // bookingOnHourAfter(time) {
   //   for (let i = 0; i < this.bookings.length; i++) {

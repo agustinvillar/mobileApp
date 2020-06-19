@@ -4,20 +4,19 @@ import { TableProvider } from "../../providers/table/table";
 import { StoreProvider } from "../../providers/store/store";
 import { CartProvider } from "../../providers/cart/cart";
 import { Cart } from "../../models/cart";
-import { CartPage } from "../cart/cart";
 import { TableOpening } from "../../models/tableOpening";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import Swal from 'sweetalert2'
 import moment from 'moment';
 import { Table } from '../../models/table';
 import { UserProvider } from '../../providers/user/user';
-import { HomePage } from '../home/home';
 import { User } from '../../models/user';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { Subscription } from 'rxjs';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 
 @Component({
@@ -171,7 +170,7 @@ export class TableOpeningPage {
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showIsEditingError();
-      this.nav.push(HomePage);
+      this.nav.push(MOBILE_PAGES.HOME_PAGE);
     }
   }
   //Checks if cart has pending orders and notifies the user. If user continues, cart is emptied.
@@ -199,7 +198,7 @@ export class TableOpeningPage {
       let btn2 = document.getElementById("btncheckCartCancel");
       btn2.addEventListener("click", () => {
         this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-        this.nav.setRoot(CartPage);
+        this.nav.setRoot(MOBILE_PAGES.CART_PAGE);
       });
 
     } else {

@@ -1,15 +1,10 @@
 import { Component } from '@angular/core';
 import { NavController, MenuController, Platform, NavParams } from 'ionic-angular';
-import { ShareAppPage } from "../shareApp/shareApp";
 import { Item } from "../../models/item";
 import { Store } from "../../models/store";
-import { HelpTakeAwayPage } from '../helpTakeAway/helpTakeAway';
-import { HelpOpenTable } from '../helpOpenTable/helpOpenTable';
-import { HelpBooking } from '../helpBooking/helpBooking';
-import { HelpEatOnArrival } from '../helpEatOnArrival/helpEatOnArrival';
 import * as faqQuestions from '../../providers/faqQuestions';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { DEPLOY_VERSION} from '../../providers/constants';
+import { DEPLOY_VERSION, MOBILE_PAGES} from '../../providers/constants';
 
 @Component({
   selector: 'page-help',
@@ -50,23 +45,23 @@ export class HelpPage {
   }
 
   goToShare(){
-    this.nav.push(ShareAppPage);
+    this.nav.push(MOBILE_PAGES.SHARE_APP_PAGE);
   }
 
   goToHelpTakeAway(){
-    this.nav.push(HelpTakeAwayPage);
+    this.nav.push(MOBILE_PAGES.HELP_TAKE_AWAY_PAGE);
   }
 
   goToHelpOpenTable(){
-    this.nav.push(HelpOpenTable);
+    this.nav.push(MOBILE_PAGES.HELP_OPEN_TABLE_PAGE);
   }
 
   goToHelpBooking(){
-    this.nav.push(HelpBooking);
+    this.nav.push(MOBILE_PAGES.HELP_BOOKING_PAGE);
   }
 
   goToHelpEatOnArrival(){
-    this.nav.push(HelpEatOnArrival);
+    this.nav.push(MOBILE_PAGES.HELP_EAT_ON_ARRIVAL_PAGE);
   }
 }
 

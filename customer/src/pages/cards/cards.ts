@@ -1,4 +1,3 @@
-import { MercadoPagoAddCardPage } from './../mpCardAdd/mpCardAdd';
 import { MercadoPagoProvider } from './../../providers/mercado-pago/mercado-pago';
 import { ErrorLog } from './../../models/ErrorLog';
 import { LoadingProvider } from './../../providers/loading/loading';
@@ -9,6 +8,7 @@ import swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
 import { Subscription } from 'rxjs';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 @Component({
   selector: 'page-cards',
@@ -99,7 +99,7 @@ export class CardsPage {
     alert.present();
   }
   addCard() {
-    const modal = this.modalCtrl.create(MercadoPagoAddCardPage);
+    const modal = this.modalCtrl.create(MOBILE_PAGES.MERCADO_PAGO_ADD_CARD_PAGE);
     modal.present();
     modal.onDidDismiss(() => {
       this.init();

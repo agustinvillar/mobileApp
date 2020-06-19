@@ -1,8 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController, MenuController, Platform } from 'ionic-angular';
-import { RegisterPage } from "../register/register";
-import { LoginWithMailPage } from "../loginWithMail/loginWithMail";
 import { UserProvider } from "../../providers/user/user";
+import { MOBILE_PAGES } from '../../providers/constants';
 
 /*
  Generated class for the LoginPage page.
@@ -32,12 +31,12 @@ export class LoginPage {
 
   // go to register page
   register() {
-    this.nav.push(RegisterPage);
+    this.nav.push(MOBILE_PAGES.REGISTER_PAGE);
   }
 
   // login and go to home page
   loginWithMail() {
-    this.nav.push(LoginWithMailPage);
+    this.nav.push(MOBILE_PAGES.LOGIN_WITH_MAIL_PAGE);
   }
 
   // login with facebook

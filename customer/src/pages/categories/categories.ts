@@ -3,7 +3,6 @@ import { NavController, NavParams, MenuController, Platform } from 'ionic-angula
 import { TableProvider } from "../../providers/table/table";
 import { ApiStoreProvider } from "../../providers/API/apiStoreProvider";
 import { Item } from "../../models/item";
-import { CartPage } from "../cart/cart";
 import Swal from 'sweetalert2'
 import { DocumentReference } from '@firebase/firestore-types';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -12,9 +11,7 @@ import { CartProvider } from '../../providers/cart/cart';
 import { StoreProvider } from "../../providers/store/store";
 import { Subscription } from 'rxjs';
 import { ItemProvider } from '../../providers/item/item';
-import { ItemPage } from '../item/item';
 import { SwalProvider } from '../../providers/swal/swal';
-import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { DEFAULT_ITEM_THUMB, CATEGORY_ROUTE, MOBILE_PAGES } from '../../providers/constants';
@@ -60,7 +57,7 @@ export class CategoriesPage {
         this.checkIfItsEditing(restoExist);
         this.initItemsSubs();
       } else {
-        this.nav.push(HomePage);
+        this.nav.push(MOBILE_PAGES.HOME_PAGE);
       }
     });
 
@@ -135,7 +132,7 @@ export class CategoriesPage {
   }
 
   viewItem(item) {
-    this.nav.push(ItemPage, {
+    this.nav.push(MOBILE_PAGES.ITEM_PAGE, {
       item: item,
       store: this.store,
       isTakeAway: this.isTakeAway,
@@ -198,12 +195,12 @@ export class CategoriesPage {
       if (this.isBooking) {
         data["isBooking"] = true;
         data["bookingRef"] = this.bookingRef;
-        this.nav.push(CartPage, data);
+        this.nav.push(MOBILE_PAGES.CART_PAGE, data);
       } else {
-        this.nav.push(CartPage, data);
+        this.nav.push(MOBILE_PAGES.CART_PAGE, data);
       }
     } else {
-      this.nav.push(CartPage, data);
+      this.nav.push(MOBILE_PAGES.CART_PAGE, data);
     }
   }
 

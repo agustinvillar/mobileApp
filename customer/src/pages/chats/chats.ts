@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController } from 'ionic-angular';
-import { ChatDetailPage } from "../chat-detail/chat-detail";
 import { ChatProvider } from "../../providers/chat/chat";
+import { MOBILE_PAGES } from '../../providers/constants';
 
 /*
  Generated class for the LoginPage page.
@@ -21,6 +21,6 @@ export class ChatsPage {
   }
 
   viewChat(id) {
-    this.nav.push(ChatDetailPage, {id: id});
+    this.nav.push(MOBILE_PAGES.CHAT_DETAIL_PAGE, {id: id});
   }
 }

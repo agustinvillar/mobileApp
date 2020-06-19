@@ -1,8 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController } from 'ionic-angular';
-import { ItemPage } from "../item/item";
-import { CartPage } from "../cart/cart";
 import { ItemProvider } from "../../providers/item/item";
+import { MOBILE_PAGES } from '../../providers/constants';
 
 /*
  Generated class for the LoginPage page.
@@ -27,7 +26,7 @@ export class FavoritePage {
 
   // view item detail
   viewItem(id) {
-    this.nav.push(ItemPage, {id: id})
+    this.nav.push(MOBILE_PAGES.ITEM_PAGE, {id: id})
   }
 
   // remove item from cart
@@ -37,6 +36,6 @@ export class FavoritePage {
 
   // add to cart
   addCart(item) {
-    this.nav.push(CartPage);
+    this.nav.push(MOBILE_PAGES.CART_PAGE);
   }
 }

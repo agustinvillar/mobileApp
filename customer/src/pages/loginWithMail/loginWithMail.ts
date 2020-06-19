@@ -3,12 +3,9 @@ import { Component } from '@angular/core';
 import { NavController, MenuController, ModalController, Platform } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
-import { LoginPage } from "../login/login";
-import { RegisterPage } from "../register/register";
 import { SettingsProvider } from '../../providers/settings/settings';
-import { forgotPasswordPage } from '../forgotPassword/forgotPassword';
 import { SwalProvider } from '../../providers/swal/swal';
-
+import { MOBILE_PAGES } from '../../providers/constants';
 
 @Component({
   selector: 'page-loginWithMail',
@@ -46,10 +43,10 @@ export class LoginWithMailPage {
   }
   // go to register page
   register() {
-    this.nav.push(RegisterPage);
+    this.nav.push(MOBILE_PAGES.REGISTER_PAGE);
   }
   forgotPassword(){
-    this.nav.push(forgotPasswordPage);
+    this.nav.push(MOBILE_PAGES.FORGOT_PASSWORD_PAGE);
   }
   validateForm(){
     let controls = this.loginForm.controls;
@@ -90,7 +87,7 @@ export class LoginWithMailPage {
 
   // go to login page
   backToLogin() {
-    this.nav.setRoot(LoginPage);
+    this.nav.setRoot(MOBILE_PAGES.LOGIN_PAGE);
   }
 
   // login with facebook

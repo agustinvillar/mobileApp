@@ -4,7 +4,6 @@ import { Card } from './../../models/card';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component, ViewChild } from '@angular/core';
 import { NavController, NavParams, ModalController, Platform, Select } from 'ionic-angular';
-import { HomePage } from "../home/home";
 import { User } from "../../models/user";
 import { Cart } from "../../models/cart";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
@@ -13,8 +12,6 @@ import { OrderProvider } from "../../providers/order/order";
 import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { PaymentProvider } from "../../providers/payment/payment";
 import { CartProvider } from "../../providers/cart/cart";
-import { ReviewStorePage } from '../reviewStore/reviewStore';
-import { OfferPage } from "../offer/offer";
 import { BookingProvider } from '../../providers/booking/booking';
 import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../providers/enums';
@@ -29,6 +26,7 @@ import { Store, PAYMENT_PROVIDER } from '../../models/store';
 import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -134,12 +132,12 @@ export class PayTACheckoutPage {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showIsEditingError();
       this.cartProvider.emptyCart();
-      this.nav.push(HomePage);
+      this.nav.push(MOBILE_PAGES.HOME_PAGE);
     }
   }
 
   feedback(store) {
-    this.nav.push(ReviewStorePage, { store: store });
+    this.nav.push(MOBILE_PAGES.REVIEW_STORE_PAGE, { store: store });
   }
 
   showDetail() {
@@ -285,7 +283,7 @@ export class PayTACheckoutPage {
   }
 
   backToStart() {
-    this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY });
+    this.nav.setRoot(MOBILE_PAGES.HOME_PAGE, { viewType: ViewTypes.TAKE_AWAY });
   }
 
   public handleRefusalToSetEmail(dismissMethod: string): void {
@@ -294,7 +292,7 @@ export class PayTACheckoutPage {
   }
 
   getPromoCodes() {
-    let filterModal = this.modalCtrl.create(OfferPage, { fromCheckout: true });
+    let filterModal = this.modalCtrl.create(MOBILE_PAGES.OFFER_PAGE, { fromCheckout: true });
     filterModal.onDidDismiss(data => {
       this.setPromoCode(data);
     });

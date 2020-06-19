@@ -5,7 +5,7 @@ import { LoadingProvider } from "../../providers/loading/loading";
 import { FormBuilder, Validators, FormControl, FormGroup, AbstractControl } from '@angular/forms';
 import { LoginWithMailPage } from '../loginWithMail/loginWithMail';
 import { AngularFireAuth } from 'angularfire2/auth';
-import { passRegex, emailPattern, namePattern } from '../../providers/constants';
+import { passRegex, emailPattern, namePattern, MOBILE_PAGES } from '../../providers/constants';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoginPage } from '../login/login';
 
@@ -95,7 +95,7 @@ export class RegisterPage {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
         authData.sendEmailVerification();
-        this.nav.setRoot(LoginPage);
+        this.nav.setRoot(MOBILE_PAGES.LOGIN_PAGE);
       }).catch(error => {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error.error, 'error');
@@ -108,6 +108,6 @@ export class RegisterPage {
 
   // go to login page
   login() {
-    this.nav.push(LoginWithMailPage);
+    this.nav.push(MOBILE_PAGES.LOGIN_WITH_MAIL_PAGE);
   }
 }

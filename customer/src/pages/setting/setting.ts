@@ -5,17 +5,16 @@ import { Component } from '@angular/core';
 import { NavController, AlertController, MenuController, Platform, ModalController, Events } from 'ionic-angular';
 import { User } from "../../models/user";
 import { UserProvider } from "../../providers/user/user";
-import { ModalReceiptsPage } from '../modalReceipts/modalReceipts';
 import * as firebase from 'firebase';
 import { LogProvider } from '../../providers/log/log';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ErrorLog } from './../../models/ErrorLog';
 import Swal from 'sweetalert2';
 import { SwalProvider } from '../../providers/swal/swal';
-import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 @Component({
   selector: 'page-setting',
@@ -104,7 +103,7 @@ export class SettingPage {
   }
 
   resetPassword() {
-    this.nav.push(ResetpasswordPage);
+    this.nav.push(MOBILE_PAGES.RESET_PASSWORD_PAGE);
   }
 
   validateForm() {
@@ -183,7 +182,7 @@ export class SettingPage {
   }
 
   seeMyReceipts() {
-    this.nav.push(ModalReceiptsPage);
+    this.nav.push(MOBILE_PAGES.MODAL_RECEIPTS_PAGE);
   }
 
   uploadUserPhoto() {

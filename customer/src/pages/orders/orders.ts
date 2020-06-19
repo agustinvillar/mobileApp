@@ -10,15 +10,14 @@ import { SwalProvider } from '../../providers/swal/swal';
 import moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { TableProvider } from '../../providers/table/table';
-import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
 import { Bookings } from '../../models/bookings';
-import { CategoriesPage } from '../categories/categories';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMIT, DEFAULT_STORE_LOGO } from '../../providers/constants';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 
 @Component({
@@ -120,7 +119,7 @@ export class OrdersPage {
   }
 
   editOrder() {
-    this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.booking.id });
+    this.nav.push(MOBILE_PAGES.CATEGORIES_PAGE, { store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.booking.id });
   }
 
   ionViewDidEnter() {
@@ -316,7 +315,7 @@ export class OrdersPage {
   seeReceipt(order: Order) {
     let payment = this.paymentProvider.getPaymentByTableOpeningId(order.tableOpeningId);
     if (payment) {
-      this.navCtrl.push(ModalReceiptDetailsPage, { payment: payment });
+      this.navCtrl.push(MOBILE_PAGES.MODAL_RECEIPT_DETAILS_PAGE, { payment: payment });
     }
   }
 }

@@ -26,6 +26,7 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 @Component({
   selector: 'page-cart',
@@ -171,7 +172,7 @@ export class CartPage {
                   this.cartProvider.emptyCart();
                   if (!this.currentTableOpening.closed) {
                     this.nav.push(
-                      TableOpeningLandingPage,
+                      MOBILE_PAGES.TABLE_OPENING_LANDING_PAGE,
                       { store: this.store, tableOpening: this.currentTableFamily }
                     );
                   }
@@ -223,7 +224,7 @@ export class CartPage {
       takeAwayOpening.orders = [];
       if (this.isBooking) {
         this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
-        this.nav.push(PayTACheckoutPage, {
+        this.nav.push(MOBILE_PAGES.PAY_TA_CHECKOUT_PAGE, {
           store: this.store,
           takeAwayOpening: this.takeAwayOpening,
           cart: this.cart,
@@ -233,7 +234,7 @@ export class CartPage {
         });
       } else {
         this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
-        this.nav.push(PayTACheckoutPage, {
+        this.nav.push(MOBILE_PAGES.PAY_TA_CHECKOUT_PAGE, {
           store: this.store,
           takeAwayOpening: this.takeAwayOpening,
           cart: this.cart,

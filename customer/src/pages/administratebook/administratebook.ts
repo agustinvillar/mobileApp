@@ -9,9 +9,7 @@ import moment from 'moment';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { CartProvider } from '../../providers/cart/cart';
 import { Cart } from '../../models/cart';
-import { HomePage } from '../home/home';
 import { Store } from '../../models/store';
-import { CartPage } from '../cart/cart';
 import { TableOpening } from '../../models/tableOpening';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
@@ -20,7 +18,7 @@ import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { HelpPage } from '../help/help';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 
 @Component({
@@ -119,7 +117,7 @@ export class AdministratebookPage {
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showIsEditingError();
-      this.nav.push(HomePage);
+      this.nav.push(MOBILE_PAGES.HOME_PAGE);
     }
   }
 
@@ -167,7 +165,7 @@ export class AdministratebookPage {
       let btn2 = document.getElementById("btncheckCartCancel");
       btn2.addEventListener("click", () => {
         Swal.close();
-        this.nav.setRoot(CartPage);
+        this.nav.setRoot(MOBILE_PAGES.CART_PAGE);
       });
 
     } else {
@@ -228,6 +226,6 @@ export class AdministratebookPage {
     this.loadingProvider.dismiss();
   }
   goToFAQ() {
-    this.navCtrl.push(HelpPage);
+    this.navCtrl.push(MOBILE_PAGES.HELP_PAGE);
   }
 }

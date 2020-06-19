@@ -3,9 +3,9 @@ import { NavController, NavParams, Platform, MenuController } from 'ionic-angula
 import { Geolocation } from '@ionic-native/geolocation';
 declare var google: any;
 import { SwalProvider } from '../../providers/swal/swal';
-import { AboutPage } from '../about/about';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 @Component({
   selector: 'page-map',
@@ -110,7 +110,7 @@ export class MapPage {
             let openText = this.commonCodeProvider.storeIsOpen(this.selectedStore, time).text;
             this.swalProvider.showStoreInfo(this.selectedStore, openText).then((result) => {
               if (result.value) {
-                this.nav.push(AboutPage, { store: this.selectedStore });
+                this.nav.push(MOBILE_PAGES.ABOUT_PAGE, { store: this.selectedStore });
               }
             });
           });

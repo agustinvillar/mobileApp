@@ -1,14 +1,12 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, MenuController } from 'ionic-angular';
 import { User } from "../../models/user";
-import { ReviewStorePage } from '../reviewStore/reviewStore';
 import { TableOpening } from "../../models/tableOpening";
-import { LandingPage } from '../landing/landing';
 import { SwalProvider } from '../../providers/swal/swal';
 import { UserProvider } from '../../providers/user/user';
 import { TableProvider } from '../../providers/table/table';
 import { PaymentProvider } from '../../providers/payment/payment';
-import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 
 @Component({
@@ -44,7 +42,7 @@ export class CloseTablePage {
   }
 
   feedback(store){
-    this.nav.push(ReviewStorePage, {store: store, tableOpening:JSON.parse(JSON.stringify(this.tableProvider.getCurrentTableOpening()))});
+    this.nav.push(MOBILE_PAGES.REVIEW_STORE_PAGE, {store: store, tableOpening:JSON.parse(JSON.stringify(this.tableProvider.getCurrentTableOpening()))});
     this.setClosedTableQuestion();
    
   }
@@ -52,7 +50,7 @@ export class CloseTablePage {
   backToStart(){
     this.setClosedTableQuestion();
     this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, 'swal-auto-width');
-    this.nav.setRoot(LandingPage);
+    this.nav.setRoot(MOBILE_PAGES.LANDING_PAGE);
   }
 
   setClosedTableQuestion(){
@@ -64,7 +62,7 @@ export class CloseTablePage {
   seeReceipt() {
     let payment = this.paymentProvider.getPaymentByTableOpeningId(this.tableOpening.id);
     if (payment) {
-      this.nav.push(ModalReceiptDetailsPage, { payment: payment });
+      this.nav.push(MOBILE_PAGES.MODAL_RECEIPT_DETAILS_PAGE, { payment: payment });
     }
   }
 }

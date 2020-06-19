@@ -1,8 +1,5 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, Events, MenuController, Platform } from 'ionic-angular';
-import { CartPage } from "../cart/cart";
-import { CategoriesPage } from "../categories/categories";
-import { CloseTableCheckoutPage } from "../closeTableCheckout/closeTableCheckout";
 import { OrderProvider } from "../../providers/order/order";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
@@ -14,20 +11,16 @@ import { Order } from "../../models/order";
 import { ToastController } from 'ionic-angular';
 import Swal from 'sweetalert2'
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { ShareTablePage } from '../shareTable/shareTable';
-import { CloseTablePage } from '../closeTable/closeTable';
 import { CartProvider } from '../../providers/cart/cart';
-import { ModalGuestsPage } from '../modalGuests/modalGuests';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { OrdersPage } from '../orders/orders';
 import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 
 @Component({
@@ -92,7 +85,7 @@ export class TableOpeningLandingPage {
           this.tableProvider.updateTableOpeningFamilyNoNewUser();
         }
       } else {
-        this.nav.push(HomeSelectorPage);
+        this.nav.push(MOBILE_PAGES.HOME_SELECTOR_PAGE);
       }
     });
     this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
@@ -121,14 +114,14 @@ export class TableOpeningLandingPage {
   }
 
   shareTableQR() {
-    this.nav.push(ShareTablePage, { store: this.store, tableOpeningFamily: this.tableOpeningFamily });
+    this.nav.push(MOBILE_PAGES.SHARE_TABLE_PAGE, { store: this.store, tableOpeningFamily: this.tableOpeningFamily });
   }
 
   goToCart() {
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.nav.push(CartPage, { store: this.store, isTakeAway: false });
+    this.nav.push(MOBILE_PAGES.CART_PAGE, { store: this.store, isTakeAway: false });
   }
 
   mozo() {
@@ -141,18 +134,18 @@ export class TableOpeningLandingPage {
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.nav.push(CategoriesPage, { store: this.store, isTakeAway: false, tableOpeningFamily: this.tableOpeningFamily });
+    this.nav.push(MOBILE_PAGES.CATEGORIES_PAGE, { store: this.store, isTakeAway: false, tableOpeningFamily: this.tableOpeningFamily });
   }
 
   viewTableOrders() {
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.nav.push(OrdersPage, {store:this.store, tableOpening: this.tableOpened });
+    this.nav.push(MOBILE_PAGES.ORDERS_PAGE, {store:this.store, tableOpening: this.tableOpened });
   }
 
   seeGuests() {
-    this.nav.push(ModalGuestsPage, { tableOpeningFamily: this.tableOpeningFamily });
+    this.nav.push(MOBILE_PAGES.MODAL_GUESTS_PAGE, { tableOpeningFamily: this.tableOpeningFamily });
   }
 
   closeTable() {
@@ -220,7 +213,7 @@ export class TableOpeningLandingPage {
     let btn = document.getElementById("closeTableBtn");
     btn.addEventListener("click", () => {
       setTimeout(function() { Swal.close(); }, 300);
-      this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
+      this.nav.push(MOBILE_PAGES.CLOSE_TABLE_CHECKOUT_PAGE, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
     });
     let btn2 = document.getElementById("closeTableCancelBtn");
     btn2.addEventListener("click", () =>  this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
@@ -263,7 +256,7 @@ export class TableOpeningLandingPage {
 
   executeCloseTableTransaction(closed) {
     this.tableProvider.transactionCloseTableOpening(closed,'',this.tableOpened).then(() => {
-      this.nav.push(CloseTablePage, { store: this.store, tableOpening: null, consumption: false });
+      this.nav.push(MOBILE_PAGES.CLOSE_TABLE_PAGE, { store: this.store, tableOpening: null, consumption: false });
       this.loadingProvider.dismiss();
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
     }, err => {

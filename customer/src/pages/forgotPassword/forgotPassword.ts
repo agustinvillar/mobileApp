@@ -1,13 +1,12 @@
 import { Component } from '@angular/core';
 import { NavController } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
-import Swal from 'sweetalert2'
-import { LoginPage } from '../login/login';
-import { RegisterPage } from '../register/register';
+import Swal from 'sweetalert2';
 import { FormBuilder, FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { passRegex } from '../../providers/constants';
 import { SwalProvider } from '../../providers/swal/swal';
+import { MOBILE_PAGES } from '../../providers/constants';
 
 
 @Component({
@@ -53,7 +52,7 @@ export class forgotPasswordPage {
           Swal.close();
           this.generalProvider.resetPassword(this.email, this.newPassword)
           this.swalProvider.showInfo('Por favor revise su mail.', 'success', 1200, false);
-          this.nav.setRoot(LoginPage);
+          this.nav.setRoot(MOBILE_PAGES.LOGIN_PAGE);
         });
         let btn2 = document.getElementById("btnforgotPasswordCancel");
         btn2.addEventListener("click", () =>  Swal.close());
@@ -72,7 +71,7 @@ export class forgotPasswordPage {
         let btn = document.getElementById("btnNewAccOk");
         btn.addEventListener("click", () => {
           Swal.close();
-          this.nav.setRoot(RegisterPage);
+          this.nav.setRoot(MOBILE_PAGES.REGISTER_PAGE);
         });
         let btn2 = document.getElementById("btnNewAccCancel");
         btn2.addEventListener("click", () =>  Swal.close());

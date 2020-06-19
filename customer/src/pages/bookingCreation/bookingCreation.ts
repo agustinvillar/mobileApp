@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, Platform, Modal } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
-import { BookingCreationLandingPage } from "../bookingCreationLanding/bookingCreationLanding";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import moment from 'moment';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
@@ -9,17 +8,15 @@ import { ModalController } from 'ionic-angular';
 import Swal from 'sweetalert2'
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
-import { HomePage } from '../home/home';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
 import { UserProvider } from '../../providers/user/user';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import * as Enums from '../../providers/enums';
 import { Subscription } from 'rxjs';
-import { HoursModalPage } from '../hoursModal/hoursModal';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { ZERO_HOURS } from './../../providers/constants';
+import { ZERO_HOURS, MOBILE_PAGES } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { INTERVAL_MINUTES } from './../../providers/constants';
@@ -125,7 +122,7 @@ export class BookingCreationPage {
       if(this.calendarModal){
         this.calendarModal.dismiss();
       }
-      this.nav.push(HomePage);
+      this.nav.push(MOBILE_PAGES.HOME_PAGE);
     }
   }
   
@@ -151,7 +148,7 @@ export class BookingCreationPage {
       );
     }
     this.hoursModal = this.modalCtrl.create(
-      HoursModalPage,
+      MOBILE_PAGES.HOURS_MODAL_PAGE,
       {
         enableBackdropDismiss: true,
         hours: this.bookingHours,
@@ -387,7 +384,7 @@ export class BookingCreationPage {
             this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
             this.loadingProvider.dismiss();
             this.userProvider.addBooking();
-            this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
+            this.nav.push(MOBILE_PAGES.BOOKING_CREATION_LANDING_PAGE, { store: this.store, bookingRef: x.id });
           }, (x) => {
             this.loadingProvider.dismiss();
             this.swalProvider.showInfo('Ocurrió un problema con tu reserva', 'error');

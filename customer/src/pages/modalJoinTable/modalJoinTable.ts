@@ -1,8 +1,6 @@
 import { Component } from '@angular/core';
 import { ViewController, ModalController, NavController, Platform, AlertController, Events, MenuController } from 'ionic-angular';
-import { ModalqrPage } from '../modalqr/modalqr';
 import { TableProvider } from '../../providers/table/table';
-import { LandingPage } from '../landing/landing';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { SwalProvider } from '../../providers/swal/swal';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -13,9 +11,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { HelpPage } from '../help/help';
-import { EnterCodePage } from '../enterCode/enterCode';
-import { NOT_SHOW_STORE_BEYOND } from '../../providers/constants';
+import { NOT_SHOW_STORE_BEYOND, MOBILE_PAGES } from '../../providers/constants';
 import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CLODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_NOT_IN_STORE } from '../../providers/errors';
 
 
@@ -77,7 +73,7 @@ export class ModalJoinTablePage {
     if (!this.clickedScanCode) {
       this.clickedScanCode = true;
     }
-    let modal = this.modalCtrl.create(ModalqrPage);
+    let modal = this.modalCtrl.create(MOBILE_PAGES.MODAL_QR_PAGE);
     modal.onDidDismiss((data: any) => {
       this.barcodeData = data.barcodeData;
       if (this.barcodeData.text) {
@@ -86,7 +82,7 @@ export class ModalJoinTablePage {
       }
       if (this.barcodeData.text == "") {
         this.platform.registerBackButtonAction(() => {
-          this.navCtrl.setRoot(LandingPage);
+          this.navCtrl.setRoot(MOBILE_PAGES.LANDING_PAGE);
         });
       }
     });
@@ -148,11 +144,11 @@ export class ModalJoinTablePage {
   }
 
   enterCode() {
-    this.navCtrl.push(EnterCodePage);
+    this.navCtrl.push(MOBILE_PAGES.ENTER_CODE_PAGE);
   }
 
   goToFAQ() {
-    this.navCtrl.push(HelpPage);
+    this.navCtrl.push(MOBILE_PAGES.HELP_PAGE);
   }
 
   hideLoader() {
