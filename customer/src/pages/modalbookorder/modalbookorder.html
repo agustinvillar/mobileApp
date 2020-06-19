@@ -19,7 +19,7 @@
         <span class="pull-left" ion-text color="light-dark">Número de Reserva: {{ booking.bookingNumber }} &nbsp;</span>
       </div>
       <span class="pull-left" ion-text color="light-dark">Fecha de Reserva:
-        {{ booking.bookingDate | date: 'dd/MM/yyyy H:mm'}}</span>
+        {{ booking.bookingDate | datePipe: 'DD-MM-YYYY HH:mm' }}</span>
     </div>
 
     <ion-list class="list-full-border" margin-top>

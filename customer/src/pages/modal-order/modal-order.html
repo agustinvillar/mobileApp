@@ -26,7 +26,7 @@
         <ion-badge color="{{ currentTA.status }}">{{ currentTA.status }}</ion-badge>
       </div>
       <span class="pull-left" ion-text color="light-dark" *ngIf="currentTA.address != 'Take Away'">Fecha:
-        {{ currentTA.orderDate | date: 'dd/MM/yyyy H:mm'}}</span>
+        {{ currentTA.orderDate |  datePipe: 'DD-MM-YYYY HH:mm' }}</span>
       <span class="pull-left" ion-text color="light-dark" *ngIf="currentTA.address == 'Take Away'">Take Away &bull;
         Retira: {{ currentTA.takeAwayHour }}</span>
     </div>
