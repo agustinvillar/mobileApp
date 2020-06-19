@@ -82,7 +82,8 @@
             class="background-cancelada">
             <ion-item>
               órden cancelada
-              <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right (click)="deleteOrder(order)">
+              <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right
+                (click)="deleteOrder(order)">
             </ion-item>
           </ion-card-header>
           <ion-card-header
@@ -104,14 +105,14 @@
             </ion-item>
           </ion-card-header>
           <ion-card-header
-          *ngIf="orderFilter == filters.restaurant && order.status == orderStatus.Pendiente && order.orderType == orderTypes.Mesa"
-          text-center color="white" class="background-primary">
-          <ion-item>
-            órden pendiente
-            <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right
-              (click)="deleteOrder(order)">
-          </ion-item>
-        </ion-card-header>
+            *ngIf="orderFilter == filters.restaurant && order.status == orderStatus.Pendiente && order.orderType == orderTypes.Mesa"
+            text-center color="white" class="background-primary">
+            <ion-item>
+              órden pendiente
+              <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right
+                (click)="deleteOrder(order)">
+            </ion-item>
+          </ion-card-header>
 
           <ion-item>
             <ion-thumbnail item-start>
@@ -125,7 +126,8 @@
             </ion-row>
             <div class="store-description">
               <ion-row>
-                <ion-col>{{  order.orderDate | date:'dd-MM-y HH:mm' }}</ion-col>
+                <ion-col *ngIf="orderFilter != filters.takeAway">{{  order.orderDate | date:'dd-MM-y HH:mm' }}</ion-col>
+                <ion-col *ngIf="orderFilter == filters.takeAway">{{  order.madeAt | date:'dd-MM-y HH:mm' }}</ion-col>
               </ion-row>
               <ion-row (click)="toggleDescription(order.orderNumber)" tappable>
                 <ion-col>Información de consumo</ion-col>
@@ -143,35 +145,56 @@
                 <ion-col class="unset-grow"><span *ngIf="item.quantity>1">{{ item.quantity }}x</span> ${{ item.price }}
                 </ion-col>
               </ion-row>
-              <div margin-left>
-                <ion-row *ngFor="let option of item.options">
-                  <ion-col>{{ option.name }}</ion-col>
-                  <ion-col class="unset-grow" *ngIf="option.price != 0">${{ option.price }}</ion-col>
+              <div class="store-description">
+                <ion-row>
+                  <ion-col>{{  order.orderDate | date:'dd-MM-y HH:mm' }}</ion-col>
+                </ion-row>
+                <ion-row (click)="toggleDescription(order.orderNumber)" tappable>
+                  <ion-col>Información de consumo</ion-col>
+                  <ion-col class="unset-grow">
+                    <ion-icon *ngIf="showDescription(order.orderNumber)" name="ios-arrow-up"></ion-icon>
+                    <ion-icon *ngIf="!showDescription(order.orderNumber)" name="ios-arrow-down"></ion-icon>
+                  </ion-col>
                 </ion-row>
               </div>
             </ion-item>
           </ion-row>
-          <div class="summary-row">
-            <ion-row class="nowrap">
-              <ion-col class="card-badge-container">
-                <ion-badge [color]="order.status">{{ order.status }}</ion-badge>
-              </ion-col>
-              <ion-col class="item-total">Total: ${{ order.total }}</ion-col>
+            <ion-row *ngIf="showDescription(order.orderNumber)" class="items-description">
+              <ion-item *ngFor="let item of order.items">
+                <ion-row class="text-bold">
+                  <ion-col>{{ item.name }}</ion-col>
+                  <ion-col class="unset-grow"><span *ngIf="item.quantity>1">{{ item.quantity }}x</span>
+                    ${{ item.price }}
+                  </ion-col>
+                </ion-row>
+                <div margin-left>
+                  <ion-row *ngFor="let option of item.options">
+                    <ion-col>{{ option.name }}</ion-col>
+                    <ion-col class="unset-grow" *ngIf="option.price != 0">${{ option.price }}</ion-col>
+                  </ion-row>
+                </div>
+              </ion-item>
             </ion-row>
-
-            <ion-row>
-              <ion-col (tap)="seeReceipt(order)"
-                *ngIf="order.status !== orderStatus.Preparando && order.status !== orderStatus.Cancelado && !isTable"
-                class="link-lg">
-                ver recibo
-              </ion-col>
-            </ion-row>
-          </div>
-          <div
-            *ngIf="order.canCancel && (order.status == orderStatus.Pendiente || order.status == orderStatus.Preparando)"
-            class="card-action-container">
-            <button ion-button outline (click)="confirmCancelOrder(order)">cancelar pedido</button>
-          </div>
+            <div class="summary-row">
+              <ion-row class="nowrap">
+                <ion-col class="card-badge-container">
+                  <ion-badge [color]="order.status">{{ order.status }}</ion-badge>
+                </ion-col>
+                <ion-col class="item-total">Total: ${{ order.total }}</ion-col>
+              </ion-row>
+              <ion-row>
+                <ion-col (tap)="seeReceipt(order)"
+                  *ngIf="(order.orderType == orderTypes.Reserva || (order.status !== orderStatus.Preparando && order.status !== orderStatus.Cancelado)) && !isTable"
+                  class="link-lg">
+                  ver recibo
+                </ion-col>
+              </ion-row>
+            </div>
+            <div
+              *ngIf="order.canCancel && (order.status == orderStatus.Pendiente || order.status == orderStatus.Preparando)"
+              class="card-action-container">
+              <button ion-button outline (click)="confirmCancelOrder(order)">cancelar pedido</button>
+            </div>
         </ion-card>
       </div>
     </ion-list>
