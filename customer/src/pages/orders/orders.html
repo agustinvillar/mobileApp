@@ -49,84 +49,159 @@
     </ion-row>
 
     <ion-list *ngIf="filteredOrders?.length !== 0" no-lines class="cards-container">
-      <ion-card *ngFor="let order of filteredOrders">
-        <ion-card-header *ngIf="orderFilter == filters.takeAway && order.status != orderStatus.Cancelado && !isBooking && !isTable "
-          text-center color="white" class="background-primary">
-          <ion-item>
-            retirar pedido a las {{ order.takeAwayHour }}
-          </ion-item>
-        </ion-card-header>
-        <ion-card-header
-          *ngIf="orderFilter == filters.restaurant && order.status != orderStatus.Cancelado && order.orderType == orderTypes.Reserva && !isBooking"
-          text-center color="white" class="background-primary">
-          <ion-item>
-            Reserva para el {{ order.orderDate | date:'dd-MM-y HH:mm' }}
-          </ion-item>
-        </ion-card-header>
+      <div *ngFor="let order of filteredOrders">
+        <ion-card *ngIf="!order.deleted">
+          <ion-card-header
+            *ngIf="orderFilter == filters.takeAway && order.status != orderStatus.Cancelado && order.status != orderStatus.Servido && order.status != orderStatus.Servido && !isBooking && !isTable "
+            text-center color="white" class="background-primary">
+            <ion-item>
+              retirar pedido a las {{ order.takeAwayHour }}
+              <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right
+                (click)="deleteOrder(order)">
+            </ion-item>
+          </ion-card-header>
+          <ion-card-header
+            *ngIf="orderFilter == filters.takeAway && order.status == orderStatus.Servido && !isBooking && !isTable"
+            text-center color="white" class="background-servida">
+            <ion-item>
+              órden servida
+              <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right
+                (click)="deleteOrder(order)">
+            </ion-item>
+          </ion-card-header>
+          <ion-card-header
+            *ngIf="orderFilter == filters.restaurant && order.status != orderStatus.Cancelado && order.orderType == orderTypes.Reserva && !isBooking"
+            text-center color="white" class="background-primary">
+            <ion-item>
+              Reserva para el {{ order.orderDate | date:'dd-MM-y HH:mm' }}
+              <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right
+                (click)="deleteOrder(order)">
+            </ion-item>
+          </ion-card-header>
+          <ion-card-header *ngIf="order.status == orderStatus.Cancelado" text-center color="white"
+            class="background-cancelada">
+            <ion-item>
+              órden cancelada
+              <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right
+                (click)="deleteOrder(order)">
+            </ion-item>
+          </ion-card-header>
+          <ion-card-header
+            *ngIf="orderFilter == filters.restaurant && order.status == orderStatus.Servido && order.orderType == orderTypes.Mesa"
+            text-center color="white" class="background-servida">
+            <ion-item>
+              órden servida
+              <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right
+                (click)="deleteOrder(order)">
+            </ion-item>
+          </ion-card-header>
+          <ion-card-header
+            *ngIf="orderFilter == filters.restaurant && order.status == orderStatus.Preparando && order.orderType == orderTypes.Mesa"
+            text-center color="white" class="background-preparando">
+            <ion-item>
+              órden en preparacion
+              <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right
+                (click)="deleteOrder(order)">
+            </ion-item>
+          </ion-card-header>
+          <ion-card-header
+            *ngIf="orderFilter == filters.restaurant && order.status == orderStatus.Pendiente && order.orderType == orderTypes.Mesa"
+            text-center color="white" class="background-primary">
+            <ion-item>
+              órden pendiente
+              <img *ngIf="order.canDelete" src="assets/icon/trash_white_icon.svg" item-right
+                (click)="deleteOrder(order)">
+            </ion-item>
+          </ion-card-header>
 
-        <ion-item>
-          <ion-thumbnail item-start>
-            <img *ngIf="order && order.store" src="{{ order.store && order.store.logoImage != null && order.store.logoImage !== ''? order.store.logoImage : DEFAULT_STORE_LOGO }}">
-          </ion-thumbnail>
-          <ion-row class="store-title-container">
-            <ion-col>
-              {{ order.store.name }}
-            </ion-col>
-          </ion-row>
-          <div class="store-description">
-            <ion-row>
-              <ion-col *ngIf="orderFilter != filters.takeAway">{{  order.orderDate | date:'dd-MM-y HH:mm' }}</ion-col>
-              <ion-col *ngIf="orderFilter == filters.takeAway">{{  order.madeAt | date:'dd-MM-y HH:mm' }}</ion-col>
-            </ion-row>
-            <ion-row (click)="toggleDescription(order.orderNumber)" tappable>
-              <ion-col>Información de consumo</ion-col>
-              <ion-col class="unset-grow">
-                <ion-icon *ngIf="showDescription(order.orderNumber)" name="ios-arrow-up"></ion-icon>
-                <ion-icon *ngIf="!showDescription(order.orderNumber)" name="ios-arrow-down"></ion-icon>
+          <ion-item>
+            <ion-thumbnail item-start>
+              <img *ngIf="order && order.store"
+                src="{{ order.store && order.store.logoImage != null && order.store.logoImage !== ''? order.store.logoImage : DEFAULT_STORE_LOGO }}">
+            </ion-thumbnail>
+            <ion-row class="store-title-container">
+              <ion-col>
+                {{ order.store.name }}
               </ion-col>
             </ion-row>
-          </div>
-        </ion-item>
-        <ion-row *ngIf="showDescription(order.orderNumber)" class="items-description">
-          <ion-item *ngFor="let item of order.items">
-            <ion-row class="text-bold">
-              <ion-col>{{ item.name }}</ion-col>
-              <ion-col class="unset-grow"><span *ngIf="item.quantity>1">{{ item.quantity }}x</span> ${{ item.price }}
-              </ion-col>
-            </ion-row>
-            <div margin-left>
-              <ion-row *ngFor="let option of item.options">
-                <ion-col>{{ option.name }}</ion-col>
-                <ion-col class="unset-grow" *ngIf="option.price != 0">${{ option.price }}</ion-col>
+            <div class="store-description">
+              <ion-row>
+                <ion-col *ngIf="orderFilter != filters.takeAway">{{  order.orderDate | date:'dd-MM-y HH:mm' }}</ion-col>
+                <ion-col *ngIf="orderFilter == filters.takeAway">{{  order.madeAt | date:'dd-MM-y HH:mm' }}</ion-col>
+              </ion-row>
+              <ion-row (click)="toggleDescription(order.orderNumber)" tappable>
+                <ion-col>Información de consumo</ion-col>
+                <ion-col class="unset-grow">
+                  <ion-icon *ngIf="showDescription(order.orderNumber)" name="ios-arrow-up"></ion-icon>
+                  <ion-icon *ngIf="!showDescription(order.orderNumber)" name="ios-arrow-down"></ion-icon>
+                </ion-col>
               </ion-row>
             </div>
           </ion-item>
-        </ion-row>
-        <div class="summary-row">
-          <ion-row class="nowrap">
-            <ion-col class="card-badge-container">
-              <ion-badge [color]="order.status">{{ order.status }}</ion-badge>
-            </ion-col>
-            <ion-col class="item-total">Total: ${{ order.total }}</ion-col>
+          <ion-row *ngIf="showDescription(order.orderNumber)" class="items-description">
+            <ion-item *ngFor="let item of order.items">
+              <ion-row class="text-bold">
+                <ion-col>{{ item.name }}</ion-col>
+                <ion-col class="unset-grow"><span *ngIf="item.quantity>1">{{ item.quantity }}x</span> ${{ item.price }}
+                </ion-col>
+              </ion-row>
+              <div class="store-description">
+                <ion-row>
+                  <ion-col>{{  order.orderDate | date:'dd-MM-y HH:mm' }}</ion-col>
+                </ion-row>
+                <ion-row (click)="toggleDescription(order.orderNumber)" tappable>
+                  <ion-col>Información de consumo</ion-col>
+                  <ion-col class="unset-grow">
+                    <ion-icon *ngIf="showDescription(order.orderNumber)" name="ios-arrow-up"></ion-icon>
+                    <ion-icon *ngIf="!showDescription(order.orderNumber)" name="ios-arrow-down"></ion-icon>
+                  </ion-col>
+                </ion-row>
+              </div>
+            </ion-item>
           </ion-row>
-
-          <ion-row>
-            <ion-col (tap)="seeReceipt(order)" *ngIf="(order.orderType == orderTypes.Reserva || (order.status !== orderStatus.Preparando && order.status !== orderStatus.Cancelado)) && !isTable" class="link-lg">
-              ver recibo
-            </ion-col>
-          </ion-row>
-        </div>
-        <div *ngIf="order.canCancel && (order.status == orderStatus.Pendiente || order.status == orderStatus.Preparando)" class="card-action-container">
-          <button ion-button outline (click)="confirmCancelOrder(order)">cancelar pedido</button>
-        </div>
-      </ion-card>
+            <ion-row *ngIf="showDescription(order.orderNumber)" class="items-description">
+              <ion-item *ngFor="let item of order.items">
+                <ion-row class="text-bold">
+                  <ion-col>{{ item.name }}</ion-col>
+                  <ion-col class="unset-grow"><span *ngIf="item.quantity>1">{{ item.quantity }}x</span>
+                    ${{ item.price }}
+                  </ion-col>
+                </ion-row>
+                <div margin-left>
+                  <ion-row *ngFor="let option of item.options">
+                    <ion-col>{{ option.name }}</ion-col>
+                    <ion-col class="unset-grow" *ngIf="option.price != 0">${{ option.price }}</ion-col>
+                  </ion-row>
+                </div>
+              </ion-item>
+            </ion-row>
+            <div class="summary-row">
+              <ion-row class="nowrap">
+                <ion-col class="card-badge-container">
+                  <ion-badge [color]="order.status">{{ order.status }}</ion-badge>
+                </ion-col>
+                <ion-col class="item-total">Total: ${{ order.total }}</ion-col>
+              </ion-row>
+              <ion-row>
+                <ion-col (tap)="seeReceipt(order)"
+                  *ngIf="(order.orderType == orderTypes.Reserva || (order.status !== orderStatus.Preparando && order.status !== orderStatus.Cancelado)) && !isTable"
+                  class="link-lg">
+                  ver recibo
+                </ion-col>
+              </ion-row>
+            </div>
+            <div
+              *ngIf="order.canCancel && (order.status == orderStatus.Pendiente || order.status == orderStatus.Preparando)"
+              class="card-action-container">
+              <button ion-button outline (click)="confirmCancelOrder(order)">cancelar pedido</button>
+            </div>
+        </ion-card>
+      </div>
     </ion-list>
   </ion-grid>
   <ion-row class="footer-fixed" *ngIf="isBooking">
-    <button
-      (click)="editOrder()"
-      ion-button block color="primary" >
-      Agregar orden 
+    <button (click)="editOrder()" ion-button block color="primary">
+      Agregar órden
     </button>
   </ion-row>
 </ion-content>
