@@ -472,10 +472,18 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   var item;
   var itemPrice = 0;
   var variations = "";
-  // if(original.rut!=undefined && original.rut!=""){
-  //     body+= tableCol1 +`Rut: `+ tableCol2+ original.rut+`</td></tr>`;
-  // }
-  body+= `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$U`+ taOrTo.totalToPay+`</strong><br><br></td> </tr>`;
+  var culteryPrice = taOrTo.culteryPrice;
+  var cultery = true;
+  var total; 
+  if(original.tableOpening!=undefined){
+    taOrTo = original.tableOpening;
+    total = taOrTo.totalToPayWithPropina
+  }else{
+    taOrTo = original.taOpening;
+    total = taOrTo.totalToPay;
+    cultery = false;
+  }
+  body+= `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$U`+ total +`</strong><br><br></td> </tr>`;
   if(taOrTo.offerCupon!=null){
     body+=  tableCol1 +`Descuentos:<span style="color:#F55330;"> $U`+taOrTo.discountAmmount+`</span></td></tr>`;
     body+=  tableCol1 +`Código de descuento:`+taOrTo.offerCupon.code+`</td></tr>`;
@@ -485,17 +493,17 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
 
   for (var i = 0; i < orders.length; i++) {
 
-    if(orders[i].status=='servido' || original.taOpening!=undefined){
+    if(orders[i].status=!'cancelado' || original.taOpening!=undefined){
       flag = true;
       for (var j = 0; j < orders[i].items.length; j++){
         item = orders[i].items[j];
-        itemPrice = item.subTotal;
+        itemPrice = item.price;
         //check the variations of the order.item, if there is any, set the html string to var to add to body later (to keep hierarchy in the table).
         //this is done first because I need to discount the price from the subtotal, since its already added beforehand and I need the original number.
+        variations = "";
         if(orders[i].items[j].options!=null){
           for(var h = 0; h< item.options.length;h++){
             variations+=  tableCol12 +` -`+ item.options[h].name+tableCol2+` $U`+ item.options[h].price+`</td></tr>`;
-            itemPrice -= item.options[h].price;
           }
         }else{
           variations="";
@@ -520,26 +528,13 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   }
 
   if(flag){
-    var culteryPrice = taOrTo.culteryPricePerHead;
-    var cultery = culteryPrice!= null && culteryPrice > 0;
-    var customerQuant = taOrTo.guestQuantity;
-    if(original.tableOpening!=undefined){
-      taOrTo =original.tableOpening;
-    }else{
-      taOrTo = original.taOpening;
-      cultery = false;
-    }
     if(cultery && culteryPrice>0){
-      if(customerQuant>1){
-        body+=  tableCol1 +`costo por cubiertos `+customerQuant+` unidades`+tableCol2+` $U`+(culteryPrice*customerQuant)+`</td></tr>`;
-      }else{
-        body+=  tableCol1 +`costo por cubiertos:`+tableCol2+` $U`+culteryPrice+`</td></tr>`;
-      }
+      body+=  tableCol1 +`costo por cubiertos:`+tableCol2+` $U`+culteryPrice+`</td></tr>`;
     }
     if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
         body+=  tableCol1 +`servicio:`+tableCol2+` $U`+original.tableOpening.propina+`</td></tr>`;
     }
-    body+=`<hr color="#C8C1BF" align="left" width="100%" size="2">`+ tableCol1 +` <b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U`+taOrTo.totalToPay+`</b></span></td></tr>`;
+    body+=`<hr color="#C8C1BF" align="left" width="100%" size="2">`+ tableCol1 +` <b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U`+total+`</b></span></td></tr>`;
     
     var payMethodText;
     if (original.paymentType === CASH) {
