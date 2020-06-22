@@ -14,7 +14,7 @@
     <ion-input maxlength="12" class="input" text-center [(ngModel)]="phoneNumber" *ngIf="!retrievedNumber" placeholder="Ingrese su numero de telefono">{{phoneNumber}}</ion-input>
     <ion-input maxlength="5" class="input" text-center [(ngModel)]="code" *ngIf="retrievedNumber" placeholder="Ingrese el codigo recibido"></ion-input>
     <button ion-button style="border-radius: 5px;" *ngIf="!retrievedNumber" (click)=sendCodeNumber()> enviar codigo </button>
-    <button ion-button style="border-radius: 5px;"  *ngIf="retrievedNumber" (click)=verificateNumber()> verificar codigo</button>
+    <button ion-button style="border-radius: 5px;"  *ngIf="retrievedNumber" (click)=verifyNumber()> verificar codigo</button>
     <p class="p" ion-button *ngIf="retrievedNumber" (click)=sendCodeNumber()>no recibi mi codigo</p>
     <p style="color: black;" *ngIf="retrievedNumber" (click)=goback() ><u><h5>{{phoneNumber}} no es mi numero</h5></u></p>
   </div>
