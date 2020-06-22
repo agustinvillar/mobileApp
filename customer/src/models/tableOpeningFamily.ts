@@ -17,6 +17,7 @@ export class TableOpeningFamily {
   shareTableQr?:string;
   customerObservation?: string;
   totalToPay?:number;
+  totalToPayWithPropina?:number;
   tableNumberId?:number;
   tableCapacity?:number;
   waiterNeeded?:boolean;

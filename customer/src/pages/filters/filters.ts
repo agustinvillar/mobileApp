@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { NavParams, ViewController, Platform, NavController } from 'ionic-angular';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -44,6 +45,8 @@ export class FiltersPage {
   filterDiabetic: boolean;
   filterCeliac: boolean;
   sort: string;
+  showServices: boolean;
+  showMood: boolean;
   
   LOWER_RANGE = 100;
   UPPER_RANGE = 2500;
@@ -55,13 +58,16 @@ export class FiltersPage {
   servicesFilters: string[] = [];
   moodFilters: string[] = [];
 
+  serviceSubscription:Subscription;
+  moodSubscription:Subscription;
+
   constructor(public viewCtrl: ViewController, params: NavParams, platform: Platform, public navCtrl: NavController, public settingProvider: SettingsProvider) {
     
-    this.settingProvider.getServicesProvided().subscribe(ser => {
+    this.serviceSubscription = this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
     });
 
-    this.settingProvider.getMoodInPlace().subscribe(mood => {
+  this.moodSubscription = this.settingProvider.getMoodInPlace().subscribe(mood => {
       this.moodInPlace = mood.Options;
     });
 
@@ -70,6 +76,8 @@ export class FiltersPage {
     platform.registerBackButtonAction(() =>{
         this.navCtrl.pop();
     });
+    this.showMood = false;
+    this.showServices = false;
   }
 
   resetFilters() {
@@ -101,6 +109,8 @@ export class FiltersPage {
   // hide modal
   dismiss() {
     this.viewCtrl.dismiss('dismiss');
+    if(this.serviceSubscription) this.serviceSubscription.unsubscribe();
+    if(this.moodSubscription) this.moodSubscription.unsubscribe();
   }
 
   addServiceFilter(service: string){

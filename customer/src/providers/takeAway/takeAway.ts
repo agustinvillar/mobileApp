@@ -2,10 +2,10 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
 import { Store } from '../../models/store';
-import { CartStore } from '../../models/cart-store';
 import moment from 'moment';
 import { User } from '../../models/user';
 import * as Enums from '../enums';
+import { Cart } from '../../models/cart';
 
 @Injectable()
 export class TakeAwayOpeningProvider {
@@ -37,13 +37,14 @@ export class TakeAwayOpeningProvider {
   //create new booking
   registerTakeAwayOpening(store: Store, takeAwayOpening: TakeAwayOpening, time) {
     let data = JSON.parse(JSON.stringify(takeAwayOpening));
-    return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').doc(takeAwayOpening.id).set(data)
+    return this.afs.collection<TakeAwayOpening>('takeAwayOpenings').add(data)
       .then(docRef => {
         let now = moment(time, 'YYYY-MM-DD HH:mm');
         let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
         takeAwayOpening.createdAt = createdAt;
         data = JSON.parse(JSON.stringify(takeAwayOpening));
-        this.afs.collection('takeAwayOpenings').doc(takeAwayOpening.id).update(data);
+        this.afs.collection('takeAwayOpenings').doc(docRef.id).update(data);
+        return docRef;
       });
     // return takeAwayOpening;
   }
@@ -59,22 +60,19 @@ export class TakeAwayOpeningProvider {
   }
 
   // create new order
-  addOrderToTakeAwayOpening(stores: Array<CartStore>, takeAwayOpening: TakeAwayOpening, guestComment: string) {
-    for (let i in stores) {
-      if (stores[i] && stores[i].items && stores[i].items.length) {
-        takeAwayOpening.orders.push({
-          userId: this.userId,
-          address: 'Null',
-          guestComment: guestComment,
-          items: stores[i].items,
-          orderType: Enums.orderType.TakeAway,
-          store: {
-            id: stores[i].id,
-            name: stores[i].name
-          }
-        });
-      }
-    }
+  addOrderToTakeAwayOpening(cart: Cart, takeAwayOpening: TakeAwayOpening, guestComment: string) {
+      takeAwayOpening.orders.push({
+        userId: this.userId,
+        address: 'Null',
+        guestComment: guestComment,
+        items: cart.items,
+        orderType: Enums.orderType.TakeAway,
+        store: {
+          id: cart.store.id,
+          name: cart.store.name,
+          logoImage:cart.store.logoImage
+        }
+      });
     return takeAwayOpening;
     // let data = JSON.parse(JSON.stringify(takeAwayOpening));
     // return this.afs.doc('takeAwayOpenings/' + takeAwayOpening.id).update(data);
@@ -86,8 +84,36 @@ export class TakeAwayOpeningProvider {
     return this.afs.doc('takeAwayOpenings/' + takeAwayOpening.id).update(data);
   }
 
-  generateId(){
+  generateId() {
     return this.afs.createId();
+  }
+
+  calculateTotalToPay(TakeAway: TakeAwayOpening, promotionalCode, ) {
+    let totalToPay = 0;
+    for (let i = 0; i < TakeAway.orders[0].items.length; i++) {
+      totalToPay = totalToPay + TakeAway.orders[0].items[i].total;
+    }
+    if (TakeAway.extras) {
+      for (let extra of TakeAway.extras) {
+        totalToPay += Number(extra.price);
+      }
+    }
+    if (promotionalCode) {
+      let discountAmmount;
+      if (promotionalCode.discountNumber != 0) {
+        discountAmmount = promotionalCode.discountNumber;
+        totalToPay = totalToPay - promotionalCode.discountNumber;
+      }
+      if (promotionalCode.discountPercent != 0) {
+        discountAmmount = ((totalToPay * promotionalCode.discountPercent) / 100);
+        totalToPay = totalToPay - discountAmmount;
+      }
+      if (totalToPay < 0) {
+        totalToPay = 0;
+      }
+    }
+    TakeAway.totalToPay = totalToPay;
+    return totalToPay;
   }
 
 }

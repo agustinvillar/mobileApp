@@ -21,7 +21,6 @@ export class LoadingProvider {
           cssClass: 'logo-animation-loader'
         }      
       }
-  
       this.loading = this.loadingCtrl.create(opts);
       this.loading.present();    
     }

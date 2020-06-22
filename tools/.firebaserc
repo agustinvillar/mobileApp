@@ -1,5 +1,8 @@
 {
   "projects": {
-    "default": "comemosya"
+    "default": "comemosya",
+    "aaa": "comemosya",
+    "test": "menootest-9fa5a",
+    "com": "comemosya"
   }
 }

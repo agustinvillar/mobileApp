@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
 import { Platform, ToastController, MenuController, Events, Toast, ModalController, Nav, NavController, App } from 'ionic-angular';
 import { FcmProvider } from '../providers/fcm/fcm';
+import { MobileAccessibility } from '@ionic-native/mobile-accessibility'
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
 import Swal from 'sweetalert2'
-declare let swal: any;
 declare var kommunicate: any;
 import { KOMMUNICATE_APP_ID } from '../providers/constants';
 
@@ -27,7 +27,6 @@ import { SettingsProvider } from '../providers/settings/settings';
 
 import { AngularFireAuth } from 'angularfire2/auth';
 import { TableProvider } from '../providers/table/table';
-import { TableOpeningFamily } from '../models/tableOpeningFamily';
 import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
 import { Network } from '@ionic-native/network';
 import { StoreProvider } from '../providers/store/store';
@@ -35,9 +34,8 @@ import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeni
 import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
-import { Geolocation } from '@ionic-native/geolocation';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
-import { Diagnostic, Keyboard } from 'ionic-native';
+import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { GeneralProvider } from '../providers/API/general/general';
@@ -47,6 +45,8 @@ import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
 import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
 import { OrderProvider } from '../providers/order/order';
+import { CommonCodeProvider } from '../providers/commonCode/commonCode';
+import { CategoryProvider } from '../providers/category/category';
 
 // end import pages
 
@@ -65,6 +65,7 @@ export class MyApp {
   navCtrl: any;
   notiSubcriber: any;
   authLoc: any;
+  enteredSwal: boolean = false;
   isShowing: boolean;
   public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
   private subscribedToNetworkStatus: boolean = false;
@@ -78,6 +79,7 @@ export class MyApp {
   currentTableSubscription: Subscription;
   checkMorose: boolean = false;
   pageBeforeConnectionLost: any;
+  subscription:Subscription;
 
   public pages = [
     {
@@ -100,12 +102,6 @@ export class MyApp {
       count: 0,
       component: SelectBookingPage
     },
-    // {
-    //   title: 'Pedido Actual',
-    //   icon: 'ios-restaurant-outline',
-    //   count: 0,
-    //   component: CartPage
-    // },
     {
       title: 'Historial de órdenes',
       icon: 'history_icon.svg',
@@ -139,11 +135,15 @@ export class MyApp {
     public push: Push, public firebase: Firebase, private network: Network, public toastCtrl: ToastController,
     public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public fcm: FcmProvider,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
-    public storeProvider: StoreProvider, private geolocation: Geolocation, public generalProvider: GeneralProvider,
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
-    public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider
+    public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
+    public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility
   ) {
     platform.ready().then(() => {
+      if(mobileAccessibility){
+        mobileAccessibility.usePreferredTextZoom(false);
+     }
       Keyboard.disableScroll(false);
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
@@ -185,14 +185,11 @@ export class MyApp {
         this.fcm.getToken(authData.uid);
         // set current user
         this.events.publish("gotTestingQuestion");
-        this.geolocation.getCurrentPosition().then((resp) => {
-          user.lat = resp.coords.latitude;
-          user.long = resp.coords.longitude;
-        }, err => {
-        });
         this.checkLocationPermission();
+        this.startLocationInterval();
         this.checkDatabase();
-        if (this.userProvider.getCurrentUser() && this.userProvider.getCurrentUser().currentSession != user.currentSession) {
+        let currentUser= this.userProvider.getCurrentUser();
+        if (currentUser && currentUser.currentSession != user.currentSession) {
           this.logout().then(res => {
             this.swalProvider.showInfo(
               'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
@@ -201,6 +198,16 @@ export class MyApp {
           })
         } else {
           this.userProvider.setCurrentUser(user);
+          if(this.firstLoadCheck){
+            this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+              if(res && res.length>0){
+                this.subscription.unsubscribe();
+                this.userProvider.updateUserPositionWithUser(user).then(usu => {
+                  this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
+                });
+              }
+            });
+          }
           this.menuCtrl.swipeEnable(!user.morose);
           try {
             this.msgService.initializeFirebase(user.id);
@@ -208,10 +215,11 @@ export class MyApp {
           }
           if (this.userProvider.isMailVerified()) {
             if (this.firstLoad) {
+              this.categoryProvider.init();
+              this.loadingProvider.present();
               this.userProvider.registerCurrentSession();
               this.firstLoad = false;
             } else {
-              this.loadingProvider.present();
               if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
                 if (!this.checkMorose) {
                   this.checkMorose = true;
@@ -225,7 +233,6 @@ export class MyApp {
                   // this.userProvider.update(user);
                   this.userProvider.verifyEmailDotNet();
                   this.userProvider.setLoggedIn();
-                  this.userProvider.setCurrentUser(user);
                 }
                 this.loadingProvider.dismiss();
               } else {
@@ -234,10 +241,9 @@ export class MyApp {
                 // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet();
                 this.userProvider.setLoggedIn();
-                this.userProvider.setCurrentUser(user);
                 if (this.firstLoadCheck || this.checkMorose) {
                   this.checkTableOpeningFamily();
-                }else{
+                } else {
                   this.loadingProvider.dismiss();
                 }
                 this.checkMorose = false;
@@ -250,6 +256,7 @@ export class MyApp {
           }
         }
       } else {
+        if(this.subscription) this.subscription.unsubscribe();
         this.swalProvider.showInfo('No existe el usuario.', 'error');
         this.logout();
         this.nav.setRoot(LoginPage);
@@ -279,65 +286,130 @@ export class MyApp {
       Keyboard.disableScroll(false);
     });
   }
-
+  startLocationInterval(){
+    var locationInterval1 = setInterval(()=>{
+      if(this.enteredSwal){
+        clearInterval(locationInterval1);
+      }
+      else{
+        this.checkLocationPermission();
+      }
+    },5000);
+  }
+  startSecondInterval(){
+    var locationInterval2 = setInterval(()=>{
+      if(this.enteredSwal){
+        clearInterval(locationInterval2);
+      }
+      else{
+        this.checkLocationPermission();
+      }
+    }, 5000)
+  }
   activateLocationSwalAndroid() {
+    this.enteredSwal = true;
     this.swalProvider.showActivateLocation();
-
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
-      Diagnostic.requestLocationAuthorization();
-      setTimeout(function() { Swal.close(); }, 300);
+      Diagnostic.getLocationAuthorizationStatus().then(success=>{
+        if(success == DENIED_ALWAYS){
+          this.nav.setRoot(LocationerrorPage);
+          this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        }
+        else{
+          Diagnostic.requestLocationAuthorization().then(()=>{
+            this.enteredSwal = false;
+            this.startSecondInterval();
+          },err=>{
+            this.nav.setRoot(LocationerrorPage);
+          });
+          this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        }
+      })
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => {
       this.nav.setRoot(LocationerrorPage);
-      setTimeout(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
   }
   activateLocationSwalIos() {
+    this.enteredSwal = true;
     this.swalProvider.showActivateLocation();
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
       this.nav.setRoot(IoslocationerrorPage);
-      setTimeout(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", () => { setTimeout(function() { Swal.close(); }, 300); });
+    btn2.addEventListener("click", () => { this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); });
+  }
+  activateGPS(){
+    this.enteredSwal = true;
+    this.swalProvider.showActivateGPS();
+    let btn = document.getElementById('btnGiveOptionsOk');
+    btn.addEventListener('click', () =>{
+      LocationAccuracy.canRequest().then((canRequest: boolean) =>{
+        if(canRequest){
+          LocationAccuracy.request(LocationAccuracy.REQUEST_PRIORITY_HIGH_ACCURACY).then(()=>{
+            this.enteredSwal = false;
+            this.activateLocationCheck();
+          },err=>{
+            this.nav.setRoot(LocationerrorPage);
+          })
+        }
+        else{
+          this.nav.setRoot(LocationerrorPage);
+        }
+      });
+      this.commonCodeProvider.setTimeOut(function() {Swal.close();},300);
+    });
   }
 
-  goToLiveService(){
+  goToLiveService() {
     this.loadingProvider.present('Cargando Servicio de Soporte');
     let conversationObject = {
       appId: KOMMUNICATE_APP_ID,
       isUnique: true,
       withPreChat: true,
     };
-    kommunicate.conversationBuilder(conversationObject, () =>{
-    }, ()=>{
+    kommunicate.conversationBuilder(conversationObject, () => {
+    }, () => {
     });
     this.loadingProvider.dismiss();
   }
 
   checkLocationPermission() {
-    if (this.platform.is('android') || this.platform.is('ios')) {
-      this.activateLocationCheck();
-      this.platform.resume.subscribe(() => {
-        Diagnostic.getLocationAuthorizationStatus().then(status => {
-          this.requestAuthorization(status)
-        })
-      });
+    if (this.platform.is('cordova')) {
+      if(this.platform.is('android') || this.platform.is('ios')){
+        this.activateLocationCheck();
+        this.platform.resume.subscribe(() => {
+          Diagnostic.getLocationAuthorizationStatus().then(status => {
+            this.requestAuthorization(status)
+          })
+        });
+      }
     }
   }
 
   activateLocationCheck() {
-    Diagnostic.isLocationAuthorized().then((auth) => {
-      if (!auth) {
-        Diagnostic.requestLocationAuthorization().then((status) => {
-          if (status == DENIED || status == DENIED_ONCE || status == DENIED_ALWAYS) {
-            this.requestAuthorization(status);
+    Diagnostic.isLocationEnabled().then(success =>{
+      if(success){
+        Diagnostic.isLocationAuthorized().then((auth) => {
+          if (!auth) {
+            Diagnostic.requestLocationAuthorization().then((status) => {
+              if (status == DENIED || status == DENIED_ONCE || status == DENIED_ALWAYS) {
+                this.requestAuthorization(status);
+              }
+            });
           }
         });
       }
+      else{
+        this.activateGPS();
+      }
+    }).catch((e) =>{
+      this.nav.setRoot(LocationerrorPage);
     });
   }
 
@@ -362,7 +434,7 @@ export class MyApp {
         let openedTable = this.tableProvider.getTableOpeningFromFamily();
         this.storeProvider.getStoreById(tableFamily.storeId).then(st => {
           let store = st;
-          if(tableFamily && openedTable){
+          if (tableFamily && openedTable) {
             if (tableFamily.pending && !openedTable.paymentId) {
               this.tableProvider.stopSubscriptionToTableFamily();
               this.nav.setRoot(HomeSelectorPage);
@@ -373,12 +445,12 @@ export class MyApp {
                 this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
                 this.loadingProvider.dismiss();
               }
-            } else if(this.tableProvider.getFirstTimeHeard()){
+            } else if (this.tableProvider.getFirstTimeHeard()) {
               if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTableCheckoutPage')) {
                 this.nav.setRoot(CloseTableCheckoutPage, { store: store })
                 this.loadingProvider.dismiss();
               } else {
-                this.nav.setRoot(TableOpeningLandingPage, {storeId:tableFamily.storeId});
+                this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
               }
             }
             this.tableProvider.setFirsTimeHeard(false);
@@ -511,13 +583,13 @@ export class MyApp {
       this.swalProvider.showClearCart();
       let btn = document.getElementById("btnTakeAwayConfirm");
       btn.addEventListener("click", () => {
-        setTimeout(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
         this.cartProvider.emptyCart();
         this.proceedOpenPage(page);
       });
       let btn2 = document.getElementById("btnTakeAwayDismiss");
       btn2.addEventListener("click", () => {
-        setTimeout(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
       });
     } else {
       this.proceedOpenPage(page);
@@ -544,10 +616,11 @@ export class MyApp {
   logout() {
     return this.userProvider.logout().then(() => {
       this.loadingProvider.dismiss();
+      this.userProvider.setCurrentUser(null);
       this.user = null;
       this.firstLoad = true;
       this.firstLoadCheck = true;
-      this.userSubscription.unsubscribe();
+      if (this.userSubscription) this.userSubscription.unsubscribe();
     });
   }
 }

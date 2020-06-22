@@ -23,6 +23,7 @@ import { PayGeoPayPage } from '../../pages/pay-geo-pay/pay-geo-pay';
 import { MercadoPagoAddCardPage } from '../../pages/mpCardAdd/mpCardAdd';
 import { PaymentForEmail } from '../API/model/PaymentForEmail';
 import { ModalController, Modal } from 'ionic-angular';
+import * as Enums from '../../providers/enums';
 
 @Injectable()
 export class PaymentProvider {
@@ -34,6 +35,7 @@ export class PaymentProvider {
   private paymentCollection: AngularFirestoreCollection<Payment>;
   private currentUser: User;
   private user: User;
+  private payments: Array<Payment>;
 
   constructor(public afs: AngularFirestore, public http: HttpClient, public logProvider: LogProvider,
     public generalProvider: GeneralProvider, public geopay: GeoPayProvider, private mercadopago: MercadoPagoProvider,
@@ -44,6 +46,9 @@ export class PaymentProvider {
     this.userId = userId;
     this.paymentCollection = this.afs.collection<Payment>('payments',
       ref => ref.where('userId', '==', this.userId).orderBy('paymentDate', 'desc'));
+    this.all().subscribe((payments: Array<Payment>) => {
+      this.payments = payments;
+    });
     this.afs.doc<User>('customers/' + this.userId).valueChanges().take(1).subscribe(user => {
       this.user = user;
     })
@@ -55,8 +60,7 @@ export class PaymentProvider {
   getCurrentUser() {
     return this.currentUser;
   }
-
-
+  
   add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number) {
     let tot = tableOpening.totalToPay;
     if (debt) {
@@ -66,7 +70,9 @@ export class PaymentProvider {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
       let topening = JSON.parse(JSON.stringify(tableOpening));
-
+      topening.orders = topening.orders.filter(o=>{
+        return o.status != Enums.orderStatus.Cancelado;
+      });
       this.getPaymentInfo(paymentId).then(pay => {
         let payment: Payment = {
           userId: this.userId,
@@ -146,7 +152,6 @@ export class PaymentProvider {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
       let topening = JSON.parse(JSON.stringify(taOpening));
-
       this.getPaymentInfo(paymentId).then(payment => {
         this.afs.collection<Payment>('payments').add({
           userId: this.userId,
@@ -188,6 +193,19 @@ export class PaymentProvider {
         return { id, ...data };
       });
     });
+  }
+
+  getAll() {
+    return this.payments;
+  }
+  getPaymentByTableOpeningId(tableOpeningId) {    
+    for (let payment of this.payments) {
+      if (payment.tableOpening && payment.tableOpening.id == tableOpeningId) {        
+        return payment;
+      } else if (payment.taOpening && payment.taOpening.id == tableOpeningId) {
+        return payment;
+      }
+    }
   }
 
   updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId) {
@@ -269,7 +287,10 @@ export class PaymentProvider {
     return this.DEFAULT_PAYMENT_PAGE;
   }
 
-  public getPaymentModal(data: { amount: number, type: PaymentOrderType, entityId: string, store: Store, card?: Card, service?: number },
+  public getPaymentModal(data: {
+    amount: number, type: PaymentOrderType, entityId: string,
+    store: Store, card?: Card, service?: number, fingerPrint?: string
+  },
     successCallback: (paymentId: number) => void, failCallback: () => void): Modal {
     const page = this.getPaymentPage(data.store);
     const modal = this.modalCtrl.create(page, {
@@ -278,7 +299,8 @@ export class PaymentProvider {
       store: data.store,
       service: data.service,
       card: data.card,
-      entityId: data.entityId
+      entityId: data.entityId,
+      fingerPrint: data.fingerPrint
     });
     modal.onDidDismiss(data => {
       if (data !== undefined && data.Payment === true)

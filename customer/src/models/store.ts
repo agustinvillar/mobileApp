@@ -15,6 +15,7 @@ export class Store {
   address?: string;
   availability?:boolean;
   bookingGuestQty?:number;
+  maxUsQty?: number;
   canIopen?:boolean;
   categoryStore?: Array<CategoryStore>;
   city?: string;
@@ -22,6 +23,7 @@ export class Store {
   closedDays?:Array<CustomDate>;
   commentNumber?: number;
   costPerPerson?: number;
+  cutlery?:boolean;
   culteryPrice?:number;
   daysSchedule?:Array<DaySchedule>;
   disableBookings?: boolean;
@@ -74,6 +76,7 @@ export class Store {
   confirmationCashOpenings?:Array<any>;
   merchantId? : string;
   paymentProvider? : PAYMENT_PROVIDER;
+  isLoaded?: boolean;
 
   constructor() {
   }

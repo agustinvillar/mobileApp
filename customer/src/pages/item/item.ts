@@ -10,6 +10,9 @@ import { ItemVariableDetail } from '../../models/itemVariableDetail';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
 import { HomePage } from '../home/home';
+import { ERROR_CART_ADD_ITEM_STORE, ERROR_CART_ADD_ITEM_GENERIC, ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
+import { BookingProvider } from '../../providers/booking/booking';
+import * as Enums from '../../providers/enums';
 
 
 @Component({
@@ -28,11 +31,13 @@ export class ItemPage {
   selectedOptions: any;
   optionsToSave: Array<ItemVariableDetail>;
   subscription: Subscription;
-
+  itemSubscription: Subscription;
+  bookingSubscription: Subscription;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform,
-    public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider) {
+    public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider,
+    public bookingProvider:BookingProvider) {
     this.item = navParams.get('item');
     this.initSelectedOptions();
     this.store = navParams.get('store');
@@ -49,20 +54,35 @@ export class ItemPage {
         this.checkIfItsEditing(restoExist);
       }
     });
+    if(this.bookingRef){
+      this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
+        let books: any = res;
+        let found = books.find(b => {
+          return this.bookingRef == b.id;
+        })
+        if (found && found.bookingState == Enums.bookingStatus.Cancelada) {
+          this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED,'error');
+          this.nav.popToRoot();
+        }
+      })
+    }
   }
 
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showIsEditingError();
       this.cartProvider.emptyCart();
-     this.nav.popToRoot();
+      this.nav.popToRoot();
     }
   }
-
+  ionViewWillEnter(){
+    this.initSelectedOptions();
+  }
   ionViewWillLeave() {
-    if (this.subscription) {
-      this.subscription.unsubscribe();
-    }
+    if (this.subscription)  this.subscription.unsubscribe();
+    if( this.itemSubscription) this.itemSubscription.unsubscribe();
+    if(this.bookingSubscription) this.bookingSubscription.unsubscribe();
+
   }
 
   goBack() {
@@ -74,7 +94,7 @@ export class ItemPage {
     if (this.item.options) {
       for (let i = 0; i < this.item.options.length; i++) {
         this.selectedOptions[i] = [];
-        if (this.item.options[i].selectMultiple) {
+        if (this.item.options[i].selectMultiple || this.item.options[i].optionalSelect) {
           this.item.options[i].options.forEach(opt => {
             opt.checked = false;
           })
@@ -97,14 +117,16 @@ export class ItemPage {
   addCart() {
     try {
       this.updateOptions();
-      if(this.guestComment == undefined || this.guestComment == null){
+      if (this.guestComment == undefined || this.guestComment == null) {
         this.guestComment = '';
       }
       this.cartProvider.addItem(this.item, this.quantity, this.store, this.optionsToSave, this.guestComment);
       this.swalProvider.showInfo('Plato agregado', 'success', 1200, false, 'swal-auto-width');
       this.nav.pop();
     } catch (error) {
-      this.swalProvider.showInfo(error, 'error');
+      let errorText = "";
+      error=='ErrorCart'?errorText=ERROR_CART_ADD_ITEM_STORE:errorText=error;
+      this.swalProvider.showInfo(errorText, 'error');
     }
   }
 
@@ -120,15 +142,15 @@ export class ItemPage {
 
   onlyOneSelectOptions(index: number, option: any, list: ItemVariableDetail[], radioBPos: number) {
     if (option.checked == true) {
-      if(this.selectedOptions[index].length != 0) {
+      if (this.selectedOptions[index].length != 0) {
         this.selectedOptions[index].pop();
         this.selectedOptions[index].push(option);
         list.forEach(i => {
           i.checked = false;
         })
         list[radioBPos].checked = true;
-      }else
-      this.selectedOptions[index].push(option);
+      } else
+        this.selectedOptions[index].push(option);
     } else {
       this.selectedOptions[index] = this.selectedOptions[index].filter(function(opt) {
         return opt.name !== option.name;
@@ -149,7 +171,7 @@ export class ItemPage {
 
   // check si el plato sigue activo
   checkAvailableItem() {
-    this.itemProvider.get(this.item.id).subscribe(
+    this.itemSubscription = this.itemProvider.get(this.item.id).subscribe(
       it => {
         if (!it.isActive) {
           this.swalProvider.showInfo('El plato está momentáneamente no disponible', 'error');
@@ -161,7 +183,7 @@ export class ItemPage {
   updateOptions() {
     let option;
     this.optionsToSave = [];
-    if(this.item.options){
+    if (this.item.options) {
       for (let i = 0; i < this.item.options.length; i++) {
         option = this.item.options[i];
         this.checkOptionsRestrictions(option, i);
@@ -197,20 +219,20 @@ export class ItemPage {
   }
 
   checkRequiredOption(option: ItemVariable, index: number) {
-    if (this.selectedOptions[index].length == 0) {      
-      throw("Debes seleccionar al menos 1 ítem de '" + option.title + "'");
+    if (this.selectedOptions[index].length == 0) {
+      throw ("Debes seleccionar al menos 1 ítem de '" + option.title + "'");
     }
   }
 
   checkMultiSelectOption(option: ItemVariable, index: number) {
-    if(!option.optionalSelect && this.selectedOptions[index].length == 0){
+    if (!option.optionalSelect && this.selectedOptions[index].length == 0) {
       throw "Debes seleccionar al menos un ítem de '" + option.title + "'";
     }
-    if (this.selectedOptions[index].length < option.selectMinQty) {      
+    if (this.selectedOptions[index].length < option.selectMinQty) {
       throw "Debes seleccionar al menos " + option.selectMinQty + " ítem/s de '" + option.title + "'";
     }
-    if (this.selectedOptions[index].length > option.selectMaxQty) {      
-      throw "Debes seleccionar a lo sumo " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
+    if (this.selectedOptions[index].length > option.selectMaxQty) {
+      throw "No puede seleccionar más de " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
     }
   }
 }

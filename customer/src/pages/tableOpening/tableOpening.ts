@@ -26,7 +26,6 @@ import { LoadingProvider } from '../../providers/loading/loading';
 
 })
 export class TableOpeningPage {
-  @ViewChild('selectTable') select: Select;
   userId: string;
   user: User;
   currentTable: Table;
@@ -97,17 +96,6 @@ export class TableOpeningPage {
     this.menuCtrl.enable(false);
   }
 
-  ionViewDidLoad() {
-    let selectTable = document.getElementById('selectTable') as HTMLSelectElement;
-    if (selectTable) {
-      selectTable.addEventListener('click', (ev) => {
-        this.platform.registerBackButtonAction(() => {
-          this.select.close();
-        });
-      });
-    }
-  }
-
   blurEvent(ev) {
     if (ev) {
       this.platform.registerBackButtonAction(() => {
@@ -123,6 +111,9 @@ export class TableOpeningPage {
     this.availableCustomers.push({ name: 'customers', options: customers });
   }
   initAvailableTables() {
+    this.platform.registerBackButtonAction(() => {
+    })
+    this.menuCtrl.enable(false);
     this.availableTables = [];
     this.currentTable = null;
     this.tableId = null;
@@ -138,8 +129,22 @@ export class TableOpeningPage {
     this.availableTables.push({ name: 'tables', options: tables });
   }
 
+  handlePeopleClick(){
+    this.platform.registerBackButtonAction(() => {
+    })
+  }
+
+  handleCancel(){
+    this.platform.registerBackButtonAction(() => {
+      this.nav.pop();
+    })
+  }
+
   // necesario porque el plugin de multi-picker solo se puede usar con strings
   setTable() {
+    this.platform.registerBackButtonAction(() => {
+      this.nav.pop();
+    })
     this.freeTables.forEach(table => {
       if (table.numberId == this.tableId) { this.currentTable = table; }
     })
@@ -185,9 +190,6 @@ export class TableOpeningPage {
       let btn = document.getElementById("btncheckCartOk");
       btn.addEventListener("click", () => {
         this.cartProvider.emptyCart();
-        for (let i = 0; i < this.cart.stores.length; i++) {
-          this.cart.stores[i].subTotal = 0;
-        }
         this.loadingProvider.present('Abriendo mesa...');
         this.generalProvider.getServerTime().then(time => {
             this.openTable(store, time, this.customerObservations);
@@ -196,7 +198,7 @@ export class TableOpeningPage {
       });
       let btn2 = document.getElementById("btncheckCartCancel");
       btn2.addEventListener("click", () => {
-        setTimeout(function() { Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
         this.nav.setRoot(CartPage);
       });
 
@@ -246,7 +248,8 @@ export class TableOpeningPage {
     tableOpening.openedAt = createdAt;
     tableOpening.orders = [];
     tableOpening.totalToPay = 0;
-    this.tableProvider.registerTableOpeningAndFamily(tableOpening, null).then(suc => {
+    tableOpening.userEmail = this.user.email;
+    this.tableProvider.registerTableOpeningAndFamily(tableOpening, null, null ,customerObservations).then(suc => {
     }, err => {
       this.hideLoader();
       this.swalProvider.showInfo(err, 'La mesa ya fue ocupada');
@@ -256,6 +259,9 @@ export class TableOpeningPage {
   checkAvailableTableSize() {
     this.initAvailableTables();
     this.sortTables();
+    this.platform.registerBackButtonAction(() => {
+      this.nav.pop();
+    })
   }
 
   sortTables() {

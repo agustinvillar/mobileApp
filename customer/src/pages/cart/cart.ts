@@ -26,6 +26,8 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { BookingProvider } from '../../providers/booking/booking';
+import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 
 @Component({
   selector: 'page-cart',
@@ -47,13 +49,15 @@ export class CartPage {
   userSubscription: Subscription;
   subscription: Subscription;
   orderSwal: any;
+  bookingSubscription: Subscription;
 
   constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
     public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public itemProvider: ItemProvider,
     public logProvider: LogProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
-    public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider, 
-    public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController, 
-    private swalProvider: SwalProvider,public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
+    public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider,
+    public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController,
+    private swalProvider: SwalProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
+    public bookingProvider:BookingProvider
   ) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -68,7 +72,20 @@ export class CartPage {
         this.checkActiveItems();
         this.showCurrentTotal = this.cart.total;
       }
-    });    
+    });
+
+    if(this.bookingRef){
+      this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res=>{
+        let books:any = res;
+        let found = books.find(b=>{
+          return this.bookingRef == b.id;
+        })
+        if(found && found.bookingState == Enums.bookingStatus.Cancelada){
+          this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED,'error');
+          this.nav.popToRoot();
+        }
+      })
+    }
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
@@ -78,7 +95,7 @@ export class CartPage {
         this.checkIfItsEditing(restoExist);
       }
     });
-    menuCtrl.enable(false);   
+    menuCtrl.enable(false);
     this.showCurrentTotal = this.cart.total;
   }
 
@@ -109,13 +126,12 @@ export class CartPage {
     if (item.quantity < 2) {
       return;
     }
-
-    this.cartProvider.removeItem(item, 1);
+    this.cartProvider.minusQty(item, 1);
   }
 
   // remove item from cart
-  remove(restId, index) {
-    this.cartProvider.removeItem(restId, index);
+  remove(item) {
+    this.cartProvider.removeItem(item);
     this.updateCartTotal();
     if (this.cartProvider.calculateItemsCount() == 0) {
       this.nav.pop();
@@ -132,7 +148,7 @@ export class CartPage {
   }
 
   confirmTableOrder() {
-    if(this.guestComment == undefined || this.guestComment == null){
+    if (this.guestComment == undefined || this.guestComment == null) {
       this.guestComment = '';
     }
     this.loadingProvider.present('Creando el pedido...');
@@ -143,20 +159,12 @@ export class CartPage {
       totalToPay += Number(this.cart.total);
       let items = [];
       let itemMessage = "";
-      let orders = [];
-      let storeId = '';
-      let storeName = "";
-      for (let i in this.cart.stores) {
-        if (this.cart.stores[i] && this.cart.stores[i].items && this.cart.stores[i].items.length) {
-          if (this.cart.stores[i].items[0]) {
-            items.push(this.cart.stores[i].items[0]);
-            orders.push(this.cart.stores[i]);
-            storeId = this.cart.stores[i].id;
-            storeName = this.cart.stores[i].name;
-          }
-        }
+      let storeId = this.cart.store.id;
+      let storeName = this.cart.store.name;
+      let logoImage = this.cart.store.logoImage;
+      for (let item of this.cart.items) {
+        items.push(item);
       }
-
       if (items) {
         if (items.length > 1) {
 
@@ -165,47 +173,46 @@ export class CartPage {
           itemMessage = items[0].name + "";
         }
       }
-
-      this.generalProvider.getServerTime().then(time => {
-        this.generalProvider.getServerIncremental().then(incremental => {
-          this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
-            try {
-              this.orderProvider.add(orders, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, incremental, time, storeId, storeName, orderNum).then(() => {
-                this.hideLoader();
-                this.swalProvider.showInfo(
-                  "<p>Tu pedido ha sido creado y está a la espera de confirmación del restaurante.</p>" +
-                  "<p>Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. Te enviaremos notificaciones cuando se actualice el estado.</p>" +
-                  "<p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>",
-                  "success"
-                );
-                this.cartProvider.emptyCart();
-                if (!this.currentTableOpening.closed) {
-                  this.nav.push(
-                    TableOpeningLandingPage,
-                    { store: this.store, tableOpening: this.currentTableFamily }
+      if (!this.currentTableOpening.closed) {
+        this.generalProvider.getServerIncrementalAndDate().then(increDate => {
+            this.settingsProvider.getOrderNumberAndIncrease().then(orderNum => {
+              try {
+                this.orderProvider.add(this.cart.items, address, this.currentTableFamily.id, this.currentTableOpening.id, 'Mesas', "", false, null, null, this.currentTableOpening.userName, this.guestComment, increDate.Number, increDate.Date, storeId, storeName,logoImage, orderNum).then(() => {
+                  this.hideLoader();
+                  this.swalProvider.showInfo(
+                    "<p>Tu pedido ha sido creado y está a la espera de confirmación del restaurante.</p>" +
+                    "<p>Podrás ver los cambios de estado de tu pedido en 'Ver mi pedido'. Te enviaremos notificaciones cuando se actualice el estado.</p>" +
+                    "<p>¡Recuerda que siempre puedes pedir asistencia a un mozo!</p>",
+                    "success"
                   );
+                  this.cartProvider.emptyCart();
+                  if (!this.currentTableOpening.closed) {
+                    this.nav.push(
+                      TableOpeningLandingPage,
+                      { store: this.store, tableOpening: this.currentTableFamily }
+                    );
+                  }
+                });
+                this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, storeId, storeName)
+                this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage)
+                this.storeProvider.updateTableNotification(this.store, address)
+                this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
+              } catch (e) {
+                const error: ErrorLog = {
+                  error: JSON.stringify(e),
+                  userId: this.user.email,
+                  page: "CheckoutPage",
+                  function: "buy L164",
+                  module: "mobileApp"
                 }
-              });
-              this.orderProvider.addOrderFamily(items, address, this.currentTableFamily.id, 'Mesas', undefined, false, null, null, this.currentTableOpening.userName, this.cart.stores[0].id, storeName)
-              this.tableProvider.setTableOpeningAddTotalToPay(this.currentTableOpening, totalToPay, itemMessage)
-              this.storeProvider.updateTableNotification(this.store, address)
-              this.adminNotificationBadgesProvider.addNotificationTableActivity(this.currentTableFamily.storeId);
-            } catch (e) {
-              const error: ErrorLog = {
-                error: JSON.stringify(e),
-                userId: this.user.email,
-                page: "CheckoutPage",
-                function: "buy L164",
-                module: "mobileApp"
+                this.logProvider.addError(error);
+                this.logProvider.logErrors(error);
+                this.logProvider.sendErrorViaEmail(error);
+                this.hideLoader();
               }
-              this.logProvider.addError(error);
-              this.logProvider.logErrors(error);
-              this.logProvider.sendErrorViaEmail(error);
-              this.hideLoader();
-            }
-          })
+            })
         });
-      });
+      }
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -221,7 +228,7 @@ export class CartPage {
     }
   }
 
-  confirmTA() {    
+  confirmTA() {
     this.loadingProvider.present('Creando el pedido...');
     this.generalProvider.getServerTime().then(() => {
       let takeAwayOpening = new TakeAwayOpening();
@@ -231,9 +238,8 @@ export class CartPage {
       takeAwayOpening.observations = this.guestComment;
       takeAwayOpening.extras = [];
       takeAwayOpening.orders = [];
-
       if (this.isBooking) {
-        this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
+        this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
         this.nav.push(PayTACheckoutPage, {
           store: this.store,
           takeAwayOpening: this.takeAwayOpening,
@@ -243,7 +249,7 @@ export class CartPage {
           guestComment: this.guestComment
         });
       } else {
-        this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart.stores, takeAwayOpening, this.guestComment);
+        this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
         this.nav.push(PayTACheckoutPage, {
           store: this.store,
           takeAwayOpening: this.takeAwayOpening,
@@ -251,7 +257,7 @@ export class CartPage {
           bookingRef: this.bookingRef,
           guestComment: this.guestComment
         });
-      }      
+      }
       this.hideLoader();
     });
   }
@@ -267,26 +273,25 @@ export class CartPage {
 
   emptyCart() {
     this.cartProvider.emptyCart();
-    for (let i = 0; i < this.cart.stores.length; i++) {
-      this.cart.stores[i].subTotal = 0;
-    }
   }
 
   checkActiveItems() {
-    this.cart.stores.forEach(cartStore => {
-      cartStore.items.forEach(cartItem => {
-        this.itemProvider.get(cartItem.id).subscribe(
-          item => {
-            if (!item.isActive)
-              this.forcedRemoveItem(cartItem);
-          }
-        );
+    this.itemProvider.findByStoreId(this.store.id, 'name', 'asc').then(res => {
+      let listItems: any = res;
+      let item;
+      this.cart.items.forEach(cartItem => {
+        item = listItems.find(i => {
+          return i.id == cartItem.id;
+        });
+        if (item && !item.isActive)
+          this.forcedRemoveItem(cartItem);
       });
-    });
+    })
   }
 
+
   forcedRemoveItem(cartItem) {
-    this.remove(cartItem, cartItem.quantity);
+    this.remove(cartItem);
     this.alertCartChanges();
   }
 
@@ -295,13 +300,14 @@ export class CartPage {
   }
 
   ionViewWillLeave() {
-    if(this.userSubscription){
+    if (this.userSubscription) {
       this.userSubscription.unsubscribe();
     }
-    if( this.subscription){
+    if (this.subscription) {
       this.subscription.unsubscribe();
     }
-   
+    if(this.bookingSubscription) this.bookingSubscription.unsubscribe();
+    this.hideLoader();
   }
   hideLoader() {
     this.loadingProvider.dismiss();

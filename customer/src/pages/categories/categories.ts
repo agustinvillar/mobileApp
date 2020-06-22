@@ -16,6 +16,12 @@ import { ItemPage } from '../item/item';
 import { SwalProvider } from '../../providers/swal/swal';
 import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { DEFAULT_ITEM_THUMB, CATEGORY_ROUTE } from '../../providers/constants';
+import { CategoryProvider } from '../../providers/category/category';
+import { BookingProvider } from '../../providers/booking/booking';
+import * as Enums from '../../providers/enums';
+import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 
 
 @Component({
@@ -33,18 +39,26 @@ export class CategoriesPage {
   public alertPresented: any;
   subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
-  menu: Array<{ name: string, items: Array<Item> }> = [];
+  categoryRoute = CATEGORY_ROUTE;
+  menu: Array<{ name: string, fileName: string, items: Array<Item> }> = [];
+  categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
+  bookingSubscription: Subscription;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
     public tableProvider: TableProvider, public apiStoreProvider: ApiStoreProvider, public menuCtrl: MenuController,
     public platform: Platform, public cartProvider: CartProvider, public storeProvider: StoreProvider,
-    public loadingProvider: LoadingProvider, private swalProvider: SwalProvider
+    public loadingProvider: LoadingProvider, private swalProvider: SwalProvider,
+    public commonCodeProvider: CommonCodeProvider, public categoryProvider: CategoryProvider, 
+    public bookingProvider:BookingProvider,
   ) {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
     let storeId = this.navParams.get('store').id;
-
+    if(this.cart.store && this.cart.store.id != storeId){
+      this.cartProvider.clearCart();
+      this.cart = this.cartProvider.get();
+    }
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == storeId;
@@ -53,7 +67,7 @@ export class CategoriesPage {
         this.store = restoExist;
         this.checkIfItsEditing(restoExist);
         this.initItemsSubs();
-      }else{
+      } else {
         this.nav.push(HomePage);
       }
     });
@@ -65,7 +79,20 @@ export class CategoriesPage {
     this.storeIdForDemo = 1;
     menuCtrl.enable(false);
 
-    this.apiStoreProvider.getItemListFromStore(this.storeIdForDemo);
+    if(this.bookingRef){
+      this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res=>{
+        let books:any = res;
+        let found = books.find(b=>{
+          return this.bookingRef == b.id;
+        })
+        if(found && found.bookingState == Enums.bookingStatus.Cancelada){
+          this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED,'error');
+          this.nav.popToRoot();
+        }
+      })
+    }
+
+    // this.apiStoreProvider.getItemListFromStore(this.storeIdForDemo);
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
       if (view.component.name == "CategoriesPage") {
@@ -75,7 +102,6 @@ export class CategoriesPage {
           this.platform.exitApp();
         }
       }
-
     });
   }
 
@@ -83,24 +109,45 @@ export class CategoriesPage {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showIsEditingError();
       this.cartProvider.emptyCart();
-    this.nav.popToRoot();
+      this.nav.popToRoot();
     }
   }
 
-  initItemsSubs() {
+  async initItemsSubs() {
     this.menu = [];
-    this.loadingProvider.present('Cargando menú...');
-    this.store.categoryStore.forEach(category => {
-      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').then(
-        items => {
-          let aux: any = items;
-          this.menu.push({
-            name: category.name,
-            items: aux
+    let catego;
+    await this.categoryItemsSubscription.push(this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
+      let aux: any = res;
+      for (let category of this.store.categoryStore) {
+        if (category.customCategory) {
+          let items = aux.filter(item => {
+            return item.categoryId == category.categoryId;
+          })
+          if (items.length > 0) {
+            this.menu.push({
+              name: category.name,
+              fileName: '',
+              items: items
+            });
+          }
+        } else {
+          let items = aux.filter(item => {
+            return item.categoryId == category.categoryId;
+          })
+          catego = this.categoryProvider.getCategories().find(cat => {
+            return cat.id == category.categoryId;
           });
-          this.hideLoader();
-        });
-    });
+          if (items.length > 0) {
+            this.menu.push({
+              name: category.name,
+              fileName: catego && catego.fileName ? catego.fileName : '',
+              items: items
+            });
+          }
+        }
+      }
+      this.hideLoader();
+    }))
   }
 
   hideLoader() {
@@ -155,13 +202,13 @@ export class CategoriesPage {
 
     let btn = document.getElementById("btnTakeAwayConfirm");
     btn.addEventListener("click", () => {
-      setTimeout(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
       this.cartProvider.emptyCart();
       this.nav.pop();
     });
     let btn2 = document.getElementById("btnTakeAwayDismiss");
     btn2.addEventListener("click", () => {
-      setTimeout(function() { Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
   }
 
@@ -185,24 +232,31 @@ export class CategoriesPage {
     this.swalProvider.showInfo("Enviarémos un mozo a su mesa!", 'info');
   }
 
-  getCategoryPhoto(item: Item){
-    	if(item.categoryFilters && item.categoryFilters.length > 0){
-        let aux = item.categoryFilters;
-        item.thumbnail = aux.pop().photo;
-        return item.thumbnail;
-      }
-      else{
-        item.thumbnail ='assets/img/ionic.png';
-        return item.thumbnail;
-      }
+  getCategoryPhoto(item: Item) {
+    if (item.categoryFilters && item.categoryFilters.length > 0) {
+      let aux = item.categoryFilters;
+      item.thumbnail = aux.pop().photo;
+      return item.thumbnail;
+    }
+    else {
+      item.thumbnail = 'assets/img/ionic.png';
+      return item.thumbnail;
+    }
   }
 
   ionViewWillLeave() {
-    if(this.subscription){
+    if (this.subscription) {
       this.subscription.unsubscribe();
     }
-    if(this.itemsSubs){
+    if (this.itemsSubs) {
       this.itemsSubs.forEach(sub => sub.unsubscribe());
+    }
+    if(this.bookingSubscription) this.bookingSubscription.unsubscribe();
+    if (this.categoryItemsSubscription && this.categoryItemsSubscription.length > 0) {
+      for (let sub of this.categoryItemsSubscription) {
+        sub.unsubscribe();
+      }
+      this.categoryItemsSubscription = [];
     }
   }
 }

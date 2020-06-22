@@ -1,7 +1,7 @@
 import { LoadingProvider } from './../loading/loading';
 import { LogProvider } from './../log/log';
 import { GeneralProvider } from './../API/general/general';
-import { API_URL } from './../constants';
+import { API_URL, DEPLOY_VERSION } from './../constants';
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
@@ -26,6 +26,9 @@ import { JsonWebToken } from '../../models/jwt';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../swal/swal';
 import { firebaseConfig } from '../../app/app.module';
+import { Geolocation } from '@ionic-native/geolocation';
+import { CommonCodeProvider } from '../commonCode/commonCode';
+import { StoreProvider } from '../store/store';
 
 
 export enum ViewTypes {
@@ -51,11 +54,14 @@ export class UserProvider {
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
-    public swalProvider: SwalProvider, public loadingProvider:LoadingProvider) {
+    public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
+    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
+    this.updateUserPosition();
     this.logoutDotNet();
+    this.calculateDistanceEveryFiveMinutes();
   }
 
   setNavigation(ViewTypes) {
@@ -69,6 +75,15 @@ export class UserProvider {
       this.logout();
     });
   }
+
+  calculateDistanceEveryFiveMinutes() {
+    this.commonCodeProvider.setInterval(() => {
+      this.updateUserPosition().then(res => {
+        this.storeProvider.calculateDistance(this.currentUser);
+      });
+    }, 1000 * 60);
+  }
+
 
   getNavigation() {
     return this.navigation;
@@ -130,17 +145,16 @@ export class UserProvider {
   }
 
   hideLoader() {
-   this.loadingProvider.dismiss();
+    this.loadingProvider.dismiss();
   }
   // register user
-  registerDotNet(name, phone, email, password) {
+  registerDotNet(name, email, password) {
     const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
     const url = API_URL + 'api/Login/CreateUser';
     const body = {
       "UserName": name,
       "Password": password,
       "Email": email,
-      "PhoneNumber": phone,
       "UserType": 2,
     };
     return this.http.post<any>(url, body, options).toPromise();
@@ -278,6 +292,59 @@ export class UserProvider {
   registerCurrentSession() {
     this.currentUser.currentSession = Date.now();
     this.updateCurrentSession(this.currentUser);
+    this.registerCurrentVersion();
+  }
+
+  registerCurrentVersion() {
+    let write = false;
+    this.getCurrentVersion().then(res => {
+      let doc: any = res;
+      let versions = { records: [] };
+      if (doc && doc.versions && doc.versions.records && doc.versions.records.length > 0) {
+        let lastInstalled = doc.versions.records[doc.versions.records.length - 1].version;
+        if (DEPLOY_VERSION != lastInstalled) {
+          this.addVersion(doc.versions);
+          write = true;
+        }
+        versions = doc.versions;
+      } else {
+        this.addVersion(versions);
+        write = true;
+      }
+      if(write){
+        this.afs.doc('customerVersions/' + this.authUser.uid).set({
+          versions: versions,
+          email: this.authUser.email,
+        });
+      }
+    },err=>{
+    })
+  }
+
+  addVersion(versions) {
+    versions.records.push({
+      version: DEPLOY_VERSION,
+      date: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+    })
+  }
+
+  getCurrentVersion() {
+    let versions;
+    const db = firebase.firestore();
+    const document = db.doc('customerVersions/' + this.authUser.uid);
+    return new Promise((resolve, reject) => {
+      return document.get().then(doc => {
+        if(doc.exists){
+          versions = doc.data();
+          versions.id = doc.id;
+          resolve(versions);
+        }else{
+          resolve(false);
+        }
+      }).catch(err=>{
+        resolve(false);
+      })
+    });
   }
 
   logOutIfNewSession() {
@@ -407,8 +474,23 @@ export class UserProvider {
   }
 
   removeCurrentFamilyFromUser() {
-    return this.afs.doc<User>('customers/' +this.authUser.uid).update({
+    return this.afs.doc<User>('customers/' + this.authUser.uid).update({
       currentFamilyOpened: "",
+    });
+  }
+
+  updateUserPosition() {
+    return this.geolocation.getCurrentPosition().then((resp) => {
+      this.currentUser.lat = resp.coords.latitude;
+      this.currentUser.long = resp.coords.longitude;
+    });
+  }
+  updateUserPositionWithUser(user) {
+    return this.geolocation.getCurrentPosition().then((resp) => {
+      this.currentUser.lat = resp.coords.latitude;
+      this.currentUser.long = resp.coords.longitude;
+      user.lat =  this.currentUser.lat;
+      user.long = this.currentUser.long;
     });
   }
 }

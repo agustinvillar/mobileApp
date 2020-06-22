@@ -27,7 +27,7 @@
         <ion-row class="slide-footer">
           <ion-col>
             <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
-            <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen" class="info-badge" color="danger">
+            <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen && navigation!=2" class="info-badge" color="danger">
               sin disponibilidad
             </ion-badge>
           </ion-col>
@@ -50,12 +50,9 @@
         <ion-row class="slide-footer">
           <ion-col>
             <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">cerrado</ion-badge>
-            <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen" class="info-badge" color="danger">
+            <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen && navigation!=2" class="info-badge" color="danger">
               sin disponibilidad
             </ion-badge>
-          </ion-col>
-          <ion-col class="share-icon-container">
-            <img src="assets/icon/social_share_icon.svg">
           </ion-col>
         </ion-row> 
       </ion-slide>
@@ -71,9 +68,18 @@
     </ion-segment>
 
     <ion-grid>    
-      <div *ngIf="infoFilter == filters.info" class="info-container">
+      <div *ngIf="infoFilter == filters.info" class="info-container">        
         <div class="store-info">
-          <!-- TITLE ROW -->
+          <ion-row class="promotions-row">
+            <div *ngFor="let promotions of store.promotions">
+              <ion-col *ngIf="promotions.dateFrom >= today && today <= promotions.dateTo">
+                <ion-chip>
+                  <ion-label>{{ promotions.title }}</ion-label>
+                </ion-chip>
+              </ion-col>
+            </div>
+          </ion-row>
+
           <ion-row>
             <ion-col class="img-col">
               <img src="assets/icon/gps_description_icon.svg">
@@ -190,7 +196,7 @@
                 <img src="assets/icon/dot_yellow_icon.svg">
               </ion-col>
               <ion-col>
-                Descuentos: <p><span>{{ store.promotions.join(", ") }}</span></p>
+                Descuentos: <p *ngFor="let promo of store.promotions">{{ promo.title }}
               </ion-col>
             </ion-row>
             <ion-row *ngIf="store.moodInPlace">
@@ -319,7 +325,8 @@
                 <ion-thumbnail no-margin item-start>
                  
                   <img *ngIf="item.thumbnail == '' || item.thumbnail == 'assets/img/default-thumbnail.jpg'" src="{{ category.fileName == null || category.fileName == ''? 'assets/img/categories/imagen de carga-37.png' : categoryRoute + category.fileName}}">
-                  <img *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" src="{{ item.thumbnail }}">
+                  <img *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" (load)="item.loaded = true" [hidden]="!item.loaded" [src]="item.thumbnail">
+                  <img *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" src="{{ 'assets/img/categories/imagen de carga.png' }}" [hidden]="item.loaded">
                 </ion-thumbnail>
                 <ion-label>   
                   <ion-row class="store-title-container">
