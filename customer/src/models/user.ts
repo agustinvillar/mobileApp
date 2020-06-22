@@ -29,6 +29,7 @@ export class User {
   bookingShowUpPercent?:number;
   blacklistedInStores?: Array<String>;
   phoneVerified: boolean;
+  photoIsLoaded?: boolean;
   constructor() {
   }
 }

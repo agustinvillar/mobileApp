@@ -1,4 +1,4 @@
-export const ERROR_TRANSACTION_CANT_READ_FAMILY = "No se pudo abrir mesa. Hay un problema con la mesa";
+export const ERROR_TRANSACTION_CANT_READ_FAMILY = "No se pudo abrir mesa. Hay un problema con la mesa.";
 export const ERROR_TRANSACTION_TABLE_BUSY = "Mesa abierta. Si quieres unirte, pídele a la persona que la abrió que comparta la mesa.";
 
 export const ERROR_INVALID_CLODE = "Código Inválido. Vuelve a intentarlo o espera unos segundos.";
@@ -6,4 +6,8 @@ export const ERROR_STORE_ABOUT_TO_CLOSE = "El restaurante está cerrado o por ce
 export const ERROR_NOT_IN_STORE = 'Para abrir una mesa debe encontrarse dentro del restaurante.';
 
 export const ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY = 'El restaurante no permite realizar más Take Away por hoy.';
+export const ERROR_CART_ADD_ITEM_GENERIC = 'No se pudo agregar el producto.';
+export const ERROR_CART_ADD_ITEM_STORE = 'Tiene productos de otro restaurante.';
+
+export const ERROR_BOOKING_WAS_CANCELED = 'Lo sentimos, la reserva fue cancelada.';
 

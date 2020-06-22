@@ -33,7 +33,6 @@ export class BookingProvider {
   // find orders by userId, sort by created time
   init(userId) {
     this.userId = userId;
-
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
       ref => ref.where('userId', '==', this.userId).orderBy('bookingState','asc').orderBy('bookingDate', 'asc'));
     this.all().subscribe(res=>{
@@ -67,7 +66,7 @@ export class BookingProvider {
   deleteBooking(bookingId) {
     this.generalProvider.getServerTime().then(time=>{ 
       return this.afs.doc('bookings/' + bookingId).update({
-        bookingState: "eliminada",
+        deleted: true,
         cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString()
       });
     });
@@ -140,7 +139,8 @@ export class BookingProvider {
         lat: store.lat,
         long: store.long,
         photo: store.logoImage,
-        rating: store.rating
+        rating: store.rating,
+        isLoaded: store.isLoaded
       },
       orders: orders
     });

@@ -52,7 +52,8 @@ export class BookingCreationPage {
   availableCustomers: Object[] = [];
   subscription: Subscription;
   hoursModal: Modal;
-  calendarModal:Modal;
+  calendarModal: Modal;
+
 
   constructor(
     public nav: NavController, public navParams: NavParams, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
@@ -93,8 +94,8 @@ export class BookingCreationPage {
       this.storeChecks();
     });
     this.platform.registerBackButtonAction(() => {
-      if( this.calendarModal) this.calendarModal.dismiss();
-      if(this.hoursModal) this.hoursModal.dismiss();
+      if (this.calendarModal) this.calendarModal.dismiss();
+      if (this.hoursModal) this.hoursModal.dismiss();
     })
   }
   initAvailableCustomers() {
@@ -120,24 +121,25 @@ export class BookingCreationPage {
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showIsEditingError();
-      if(this.hoursModal){
+      if (this.hoursModal) {
         this.hoursModal.dismiss()
       }
-      if(this.calendarModal){
+      if (this.calendarModal) {
         this.calendarModal.dismiss();
       }
       this.nav.push(HomePage);
     }
   }
-  
+
   ionViewWillLeave() {
     if (this.subscription) { this.subscription.unsubscribe(); }
     if (this.hoursModal) {
       this.hoursModal.dismiss();
     }
-    if(this.calendarModal){
+    if (this.calendarModal) {
       this.calendarModal.dismiss();
     }
+    this.commonCodeProvider.buttonClickedFalse();
     this.loadingProvider.dismiss();
   }
 
@@ -322,7 +324,7 @@ export class BookingCreationPage {
         if (interval) {
           if (intervalTom) {
             intervalTom = intervalTom.day;
-            intervalToCheck = this.commonCodeProvider.concatIntervalArray(intervalToCheck,intervalTom,amountOfIntervals,dateOnly);
+            intervalToCheck = this.commonCodeProvider.concatIntervalArray(intervalToCheck, intervalTom, amountOfIntervals, dateOnly);
           }
           for (let int of interval) {
             if (dateOnly != today || int.hour >= thisHour) {
@@ -367,7 +369,6 @@ export class BookingCreationPage {
       }, 300);
     });
     this.swalProvider.showBookingConfirm(this.displayedDate, this.selectedHour, this.customerNumber);
-
     let btn = document.getElementById("btnCreateBookingOk");
     btn.addEventListener("click", () => {
     let userv = this.userProvider.getCurrentUser();
@@ -379,7 +380,9 @@ export class BookingCreationPage {
       }
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
       let date = moment(this.selectedDate.string + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
-      this.createBooking(date, this.customerNumber, this.store);
+      this.commonCodeProvider.clickButtonCall(() => {
+        this.createBooking(date, this.customerNumber, this.store);
+      })
     });
     let btn2 = document.getElementById("btnCreateBookingCancel");
     btn2.addEventListener("click", () => {
@@ -397,13 +400,16 @@ export class BookingCreationPage {
             this.loadingProvider.dismiss();
             this.userProvider.addBooking();
             this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
+            this.commonCodeProvider.buttonClickedFalse();
           }, (x) => {
             this.loadingProvider.dismiss();
+            this.commonCodeProvider.buttonClickedFalse();
             this.swalProvider.showInfo('Ocurrió un problema con tu reserva', 'error');
           });
       });
     }, err => {
       this.loadingProvider.dismiss();
+      this.commonCodeProvider.buttonClickedFalse();
       this.swalProvider.showInfo('La hora no está disponible para esa cantidad de personas', 'error');
     });
   }

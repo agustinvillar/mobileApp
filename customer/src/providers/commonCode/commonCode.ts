@@ -13,6 +13,7 @@ export class CommonCodeProvider {
   zeroMoment = this.buildDateFromMoment(moment(), ZERO_HOURS);
   midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
   quarterToMidnight = this.buildDateFromMoment(moment(), TWENTY_THREE_FORTY_FIVE);
+  buttonClicked:boolean = false;
 
 
   constructor() {
@@ -346,6 +347,16 @@ export class CommonCodeProvider {
       }
     }
     return closes
+  }
+
+  clickButtonCall(callback){
+    if(!this.buttonClicked){
+      this.buttonClicked = true;
+      callback();
+    }
+  }
+  buttonClickedFalse(){
+    this.buttonClicked = false;
   }
 
 }

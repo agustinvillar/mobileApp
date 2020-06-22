@@ -213,6 +213,7 @@ export class CloseTableCheckoutPage {
   payWithCash() {
     this.disableBackButton = true;
     this.tableProvider.transactionConfirmationCash(this.tableOpening).then(suc => {
+      this.commonCodeProvider.buttonClickedFalse();
     });
   }
 
@@ -226,9 +227,11 @@ export class CloseTableCheckoutPage {
       service: this.propinaCalcuada,
       fingerPrint: this.fingerPrintSessionId
     }, paymentId => {
+      this.commonCodeProvider.buttonClickedFalse();
       this.swalPaymentApproved();
       this.closeTableAndGoHome(paymentId);
     }, () => {
+      this.commonCodeProvider.buttonClickedFalse();
       this.loadingProvider.dismiss();
       this.swalPaymentDeclined();
     });
@@ -302,56 +305,65 @@ export class CloseTableCheckoutPage {
     this.calculateTip();
   }
 
-  closeTable() {
+  validateCards() {
     if (this.cards && this.payMethod == Enums.PaymentType.TARJETA && this.cards.length == 0) {
       this.swalAddCard();
       return false;
     }
-    if (this.propina.length == 0 || this.propina == undefined) {
-      this.swalProvider.showInfo('Seleccione propina por favor', 'error');
-      this.hideLoader();
-      return false;
-    }
-    if (this.payMethod == undefined) {
-      this.swalSelectPaymentMethod();
-      this.hideLoader();
-      return false;
-    }
-
-    if (this.rut) {
-      if (!Number(this.rut) || this.rut.length !== RUT_LENGTH) {
-        this.swalProvider.showInfo('RUT inválido', 'error');
-        return false;
-      }
-    }
-    if (!this.validateNum()) {
-      return false;
-    }
-
     if (this.payMethod == PaymentType.TARJETA && this.store
       && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && !this.selectedCard) {
       this.swalProvider.showInfo('Seleccione una tarjeta por favor.', 'error');
       return false;
     }
+    return true;
+  }
 
-    this.cartProvider.clearCart();
-    if (this.promotionalCode != undefined) {
-      this.markCodeAsUsed();
-    } else {
-      this.tableOpening.discountAmmount = 0;
-    }
-    this.tipoPropina === Enums.tipType.PERCENT ? this.tableOpening.tipPercentage = this.propina : this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
-    if (this.store) {
-      this.tableOpening.storeLogoImage = this.store.logoImage;
-    }
-    this.calculateTotalToPay();
-    if (this.payMethod == Enums.PaymentType.EFECTIVO) {
-      this.loading.present('Esperando confirmación del restaurante ...', false);
-      this.payWithCash();
-    } else if (this.payMethod == Enums.PaymentType.TARJETA) {
-      this.tableOpening.payMethod = this.payMethod.toString();
-      this.payWithCreditCard();
-    }
+  closeTable() {
+    this.commonCodeProvider.clickButtonCall(() => {
+      if (!this.validateCards())
+        return false;
+      if (this.propina.length == 0 || this.propina == undefined) {
+        this.swalProvider.showInfo('Seleccione propina por favor', 'error');
+        this.commonCodeProvider.buttonClickedFalse();
+        this.hideLoader();
+        return false;
+      }
+      if (this.payMethod == undefined) {
+        this.swalSelectPaymentMethod();
+        this.hideLoader();
+        this.commonCodeProvider.buttonClickedFalse();
+        return false;
+      }
+      if (this.rut) {
+        if (!Number(this.rut) || this.rut.length !== RUT_LENGTH) {
+          this.swalProvider.showInfo('RUT inválido', 'error');
+          this.commonCodeProvider.buttonClickedFalse();
+          return false;
+        }
+      }
+      if (!this.validateNum()) {
+        this.commonCodeProvider.buttonClickedFalse();
+        return false;
+      }
+      this.cartProvider.clearCart();
+      if (this.promotionalCode != undefined) {
+        this.markCodeAsUsed();
+      } else {
+        this.tableOpening.discountAmmount = 0;
+      }
+      this.tipoPropina === Enums.tipType.PERCENT ? this.tableOpening.tipPercentage = this.propina : this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
+      if (this.store) {
+        this.tableOpening.storeLogoImage = this.store.logoImage;
+      }
+      this.calculateTotalToPay();
+      if (this.payMethod == Enums.PaymentType.EFECTIVO) {
+        this.loading.present('Esperando confirmación del restaurante ...', false);
+        this.payWithCash();
+      } else if (this.payMethod == Enums.PaymentType.TARJETA) {
+        this.tableOpening.payMethod = this.payMethod.toString();
+        this.payWithCreditCard();
+      }
+    })
   }
 
   backToStart() {
@@ -416,14 +428,18 @@ export class CloseTableCheckoutPage {
   }
 
   payDebt() {
+    if (!this.validateCards())
+      return false;
+
     this.loadingProvider.present();
     if (this.checkPaymentMethod() && this.payMethod == Enums.PaymentType.TARJETA) {
       const modal = this.paymentProvider.getPaymentModal({
         amount: this.totalToPay,
         type: PaymentOrderType.DEUDA,
-        entityId: Date.now() + '',
+        entityId: this.user.debt.tableOp.id,
         store: { id: this.user.debt.tableOp.storeId },
-        fingerPrint: this.fingerPrintSessionId
+        fingerPrint: this.fingerPrintSessionId,
+        card: this.selectedCard
       }, paymentId => {
         this.swalPaymentApproved();
         this.solveDebt();
@@ -456,14 +472,18 @@ export class CloseTableCheckoutPage {
   }
 
   payBookingDebt() {
+    if (!this.validateCards())
+      return false;
+
     this.loadingProvider.present();
     if (this.checkPaymentMethod() && this.payMethod == Enums.PaymentType.TARJETA) {
       const modal = this.paymentProvider.getPaymentModal({
         amount: this.totalDebt,
         type: PaymentOrderType.DEUDA,
-        entityId: Date.now() + '',
+        entityId: this.user.bookingDebt[0].bookingId,
         store: { id: this.user.bookingDebt[0].storeId },
-        fingerPrint: this.fingerPrintSessionId
+        fingerPrint: this.fingerPrintSessionId,
+        card: this.selectedCard
       }, paymentId => {
         this.swalPaymentApproved();
         this.solveBookingDebt(paymentId);
