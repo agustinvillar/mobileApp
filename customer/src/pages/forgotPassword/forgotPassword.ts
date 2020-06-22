@@ -32,53 +32,52 @@ export class forgotPasswordPage {
   forgotPassword(){
     try{
       this.validateForm();
-    }
-    catch(error){
+      if(this.email){
+        this.userProvider.isEmailUsed(this.email).then(() => {
+          this.swalProvider.showConfirm(
+            'confirmar', 
+            'btnforgotPasswordOk', 
+            'volver', 
+            'btnforgotPasswordCancel',
+            '¿Solicitar cambio de contraseña?',
+            '',
+            'question'
+          );
+
+          let btn = document.getElementById("btnforgotPasswordOk");
+          btn.addEventListener("click", () => {
+            Swal.close();
+            this.generalProvider.resetPassword(this.email, this.newPassword)
+            this.swalProvider.showInfo('Por favor revise su mail.', 'success', 1200, false);
+            this.nav.setRoot(LoginPage);
+          });
+          let btn2 = document.getElementById("btnforgotPasswordCancel");
+          btn2.addEventListener("click", () =>  Swal.close());
+
+        }).catch(() =>  {
+          this.swalProvider.showConfirm(
+            'crear cuenta', 
+            'btnNewAccOk', 
+            'volver', 
+            'btnNewAccCancel',
+            'El correo electrónico no está registrado',
+            '¿Desea crear una cuenta nueva?',
+            'error'
+          );              
+
+          let btn = document.getElementById("btnNewAccOk");
+          btn.addEventListener("click", () => {
+            Swal.close();
+            this.nav.setRoot(RegisterPage);
+          });
+          let btn2 = document.getElementById("btnNewAccCancel");
+          btn2.addEventListener("click", () =>  Swal.close());
+        });
+      }else{
+        this.swalProvider.showInfo('Ingrese su correo por favor.', 'warning');
+      }
+    } catch(error) {
       this.swalProvider.showInfo(error, 'error');
-    }
-    if(this.email){
-      this.userProvider.isEmailUsed(this.email).then(() => {
-        this.swalProvider.showConfirm(
-          'confirmar', 
-          'btnforgotPasswordOk', 
-          'volver', 
-          'btnforgotPasswordCancel',
-          '¿Solicitar cambio de contraseña?',
-          '',
-          'question'
-        );
-
-        let btn = document.getElementById("btnforgotPasswordOk");
-        btn.addEventListener("click", () => {
-          Swal.close();
-          this.generalProvider.resetPassword(this.email, this.newPassword)
-          this.swalProvider.showInfo('Por favor revise su mail.', 'success', 1200, false);
-          this.nav.setRoot(LoginPage);
-        });
-        let btn2 = document.getElementById("btnforgotPasswordCancel");
-        btn2.addEventListener("click", () =>  Swal.close());
-
-      }).catch(() =>  {
-        this.swalProvider.showConfirm(
-          'crear cuenta', 
-          'btnNewAccOk', 
-          'volver', 
-          'btnNewAccCancel',
-          'El correo electrónico no está registrado',
-          '¿Desea crear una cuenta nueva?',
-          'error'
-        );              
-
-        let btn = document.getElementById("btnNewAccOk");
-        btn.addEventListener("click", () => {
-          Swal.close();
-          this.nav.setRoot(RegisterPage);
-        });
-        let btn2 = document.getElementById("btnNewAccCancel");
-        btn2.addEventListener("click", () =>  Swal.close());
-      });
-    }else{
-      this.swalProvider.showInfo('Ingrese su correo por favor.', 'warning');
     }
   }
   validateForm(){
