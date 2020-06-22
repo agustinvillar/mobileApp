@@ -47,6 +47,7 @@ import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
 import { OrderProvider } from '../providers/order/order';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
+import moment from 'moment';
 
 // end import pages
 
@@ -254,8 +255,40 @@ export class MyApp {
               this.firstLoadCheck = false;
             }
           } else {
-            this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
-            this.logout();
+            this.generalProvider.getServerTime().then(time=>{
+              let now = moment(time, 'YYYY-MM-DD HH:mm');
+
+              this.userProvider.getUserById(authData.uid).subscribe(user =>{
+                if(now.diff(user.lastVerificationMailSended, 'minutes') > 1){
+                  Swal({
+                    type: 'error',
+                    title: 'Verificar mail',
+                    html: '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Volver' + '</button>' +
+                      '<button id="btnResendMail" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Reenviar mail' + '</button><br></div>',
+                    showCancelButton: false,
+                    showConfirmButton: false,
+                  });
+                  let btn = document.getElementById("btnResendMail");
+                  btn.addEventListener("click", (e: Event) => {
+                    Swal.close();
+                    authData.sendEmailVerification();
+                    Swal({
+                      title: 'Mail reenviado. Revisa tu dirección de correo para validar tu cuenta Menoo!',
+                      type: 'success',
+                      timer: 3000,
+                      showCloseButton: false,
+                      showCancelButton: false,
+                      showConfirmButton: false,
+                    });
+                  });
+                  this.loadingProvider.dismiss();
+                  this.nav.setRoot(LoginPage);
+                }else{
+                  this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
+                  this.logout();
+                }
+            })
+          });
           }
         }
       } else {

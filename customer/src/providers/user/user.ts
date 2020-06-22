@@ -25,6 +25,7 @@ import { Storage } from '@ionic/storage';
 import { JsonWebToken } from '../../models/jwt';
 import { ErrorLog } from '../../models/ErrorLog';
 import { SwalProvider } from '../swal/swal';
+import Swal from 'sweetalert2'
 import { firebaseConfig } from '../../app/app.module';
 import { Geolocation } from '@ionic-native/geolocation';
 import { CommonCodeProvider } from '../commonCode/commonCode';
@@ -95,14 +96,40 @@ export class UserProvider {
       this.authenticateInDotNet(email, password).then(token => {
         this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
           observer.next();
-          if(!this.isMailVerified()){
+          /*if(!this.isMailVerified()){
             this.generalProvider.getServerTime().then(time=>{
               let now = moment(time, 'YYYY-MM-DD HH:mm');
-              if(now.diff(this.user.lastVerificationMailSended, 'minutes')){
-                
-              }
+
+              this.getUserById(authData.uid).subscribe(user =>{
+                if(now.diff(user.lastVerificationMailSended, 'minutes') > 1){
+                  Swal({
+                    type: 'error',
+                    title: 'Verificar mail',
+                    html: '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Volver' + '</button>' +
+                      '<button id="btnResendMail" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Reenviar mail' + '</button><br></div>',
+                    showCancelButton: false,
+                    showConfirmButton: false,
+                  });
+                  let btn = document.getElementById("btnResendMail");
+                  btn.addEventListener("click", (e: Event) => {
+                    Swal.close();
+                    authData.sendEmailVerification();
+                    Swal({
+                      title: 'Mail reenviado. Revisa tu dirección de correo para validar tu cuenta Menoo!',
+                      type: 'success',
+                      timer: 3000,
+                      showCloseButton: false,
+                      showCancelButton: false,
+                      showConfirmButton: false,
+                    });
+                  });
+                }else{
+                  this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
+                  this.logout();
+                }
             })
-          }
+          });
+          }*/
         }).catch(e => {
           this.swalProvider.showInfo('Usuario o Contraseña incorrecto, verifique e intente nuevamente', 'error');
           this.hideLoader();
