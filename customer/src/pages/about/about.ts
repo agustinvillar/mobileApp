@@ -238,7 +238,8 @@ export class AboutPage {
             this.menu.push({
               name: category.name,
               fileName: '',
-              items: items
+              items: items,
+              promotion: category.promotions
             });
           }
         } else {
@@ -252,7 +253,8 @@ export class AboutPage {
             this.menu.push({
               name: category.name,
               fileName: catego && catego.fileName ? catego.fileName : '',
-              items: items
+              items: items,
+              promotion: category.promotions
             });
           }
         }

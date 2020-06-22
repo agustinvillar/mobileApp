@@ -40,21 +40,22 @@
                       <span *ngIf="i > 0">, </span>{{ option.name }}
                     </span>
                   </ion-col>
-                </ion-row>  
+                </ion-row>
                 <div class="store-description">
                   <ion-row>
                     <ion-col>
                       {{ item.quantity }} unidad<span *ngIf="item.quantity > 1">es</span>
                     </ion-col>
                     <ion-col class="item-price">${{ item.priceWithDiscount }}</ion-col>
-                  </ion-row>  
+                  </ion-row>
                   <ion-row *ngIf="item.options && item.options.length > 0">
                     <ion-col>
                       <span *ngFor="let option of item.options, let i = index">
                         <span *ngIf="i > 0">, </span>{{ option.name }}
                       </span>
                     </ion-col>
-                  </ion-row> 
+                  </ion-row>
+                </div>
               </div>
             </ion-label>
           </ion-item>

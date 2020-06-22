@@ -8,6 +8,7 @@ export class CartItem {
   quantity: number;
   thumbnail: string;
   options: Array<ItemVariableDetail>;
+  priceWithDiscount: number;
   subTotal: number;
   total:number;
   review?: ItemReview;
