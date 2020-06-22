@@ -316,7 +316,8 @@
                 <span class="text-bold">{{ item.name }}</span><div *ngFor="let prom of item.promotions"><span *ngIf="prom">{{ prom.discount }}</span></div>
                 <span> ({{ item.description }})</span>
               </ion-col> 
-              <ion-col class="unset-grow">${{ item.price }}</ion-col> 
+              <ion-col class="unset-grow" [style.text-decoration]="(item.promotions.length > 0 && item.promotions[0].activated) || (category.promotion && category.promotion.length > 0 && category.promotion[0].activated) ? 'line-through' : 'none'">${{ item.price }}</ion-col>
+              <ion-col class="unset-grow" *ngIf="(item.promotions.length > 0 && item.promotions[0].activated) || (category.promotion && category.promotion.length > 0 && category.promotion[0].activated)">${{ item.priceWithDiscount }}</ion-col>
             </ion-row>
           </div>
           <div *ngIf="navigation==2 && isTakeAwayOpen">
