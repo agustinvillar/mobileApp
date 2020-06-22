@@ -19,6 +19,7 @@ export class forgotPasswordPage {
   email: string;
   newPassword: string;
   loginForm: FormGroup;
+  resend: boolean = false;
 
   constructor(public userProvider: UserProvider,
     public nav: NavController, public formBuilder: FormBuilder,
@@ -53,7 +54,7 @@ export class forgotPasswordPage {
           Swal.close();
           this.generalProvider.resetPassword(this.email, this.newPassword)
           this.swalProvider.showInfo('Por favor revise su mail.', 'success', 1200, false);
-          this.nav.setRoot(LoginPage);
+          this.resend=true;
         });
         let btn2 = document.getElementById("btnforgotPasswordCancel");
         btn2.addEventListener("click", () =>  Swal.close());
@@ -102,5 +103,12 @@ export class forgotPasswordPage {
   wasTouched(name : string){
     let frmControl: AbstractControl = this.loginForm.get(name);
     return frmControl.touched;
+  }
+
+  resendMail(){
+    this.userProvider.isEmailUsed(this.email).then(() => {
+      this.generalProvider.resetPassword(this.email, this.newPassword)
+      this.swalProvider.showInfo('El mail fue reenviado, por favor revise su mail.', 'success', 2000, false);
+    });
   }
 }
