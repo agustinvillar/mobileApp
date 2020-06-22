@@ -160,7 +160,7 @@ export class CartProvider {
       else{
         item.subTotal = item.subTotal * item.quantity
       }
-      item.total = item.subTotal * item.quantity;
+      item.total = item.subTotal;
       total += item.total;
     });
     this.cart.total = total;
