@@ -144,6 +144,7 @@ page-about {
           ion-thumbnail {
             margin: 0 !important;
             img {
+              object-fit: cover;
               width: 8rem !important;
               height: 8rem !important;
             }
