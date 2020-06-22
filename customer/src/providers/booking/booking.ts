@@ -166,11 +166,14 @@ export class BookingProvider {
       items: cart.items,
       store: cart.store,
     });
-    this.afs.collection("bookings")
+    if(booking){
+      this.afs.collection("bookings")
       .doc(bookingRef).ref.update({
         orders:booking.orders,
-        asistida:true,
+        // bookingState:Enums.bookingStatus.asistida,
+        stayConfirmed:true
       });
+    }
   }
 
   all() {
