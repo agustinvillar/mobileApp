@@ -167,7 +167,10 @@ export class BookingProvider {
       store: cart.store,
     });
     this.afs.collection("bookings")
-      .doc(bookingRef).ref.update(booking);
+      .doc(bookingRef).ref.update({
+        orders:booking.orders,
+        asistida:true,
+      });
   }
 
   all() {
