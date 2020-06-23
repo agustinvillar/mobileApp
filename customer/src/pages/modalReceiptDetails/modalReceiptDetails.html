@@ -1,5 +1,5 @@
 <ion-header no-border>
-  <ion-navbar color="white"></ion-navbar>
+  <ion-navbar></ion-navbar>
 </ion-header>
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
@@ -124,6 +124,9 @@
         </ion-row>
       </div>
     </div>
+    <ion-item *ngIf="myPayment.status == paymentStatus.REFUNDED">
+      <h1 class="refunded">REEMBOLSADO</h1>
+    </ion-item>
   </ion-grid>  
 
   <ion-row class="footer-fixed" (tap)="shareReceipt()" tappable>
