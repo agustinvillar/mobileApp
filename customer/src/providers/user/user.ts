@@ -18,7 +18,7 @@ import { NotificationProvider } from "../notification/notification";
 import * as firebase from 'firebase/app';
 import 'rxjs/add/operator/take';
 import { Events } from 'ionic-angular';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { TableProvider } from '../table/table';
 import { HttpHeaders, HttpClient } from '@angular/common/http';
 import { Storage } from '@ionic/storage';
@@ -29,6 +29,8 @@ import { firebaseConfig } from '../../app/app.module';
 import { Geolocation } from '@ionic-native/geolocation';
 import { CommonCodeProvider } from '../commonCode/commonCode';
 import { StoreProvider } from '../store/store';
+import moment from 'moment';
+import * as Enums from '../../providers/enums';
 
 
 export enum ViewTypes {
@@ -44,6 +46,8 @@ export class UserProvider {
   public takeAway: boolean;
   public navigation: ViewTypes;
   secondaryApp: firebase.app.App;
+  bookingSubscription:Subscription;
+  storeSubscription:Subscription;
 
   users: Observable<User[]>;
   user: User;
@@ -277,7 +281,59 @@ export class UserProvider {
     //this.tableMovementsProvider.init(authData.uid);
     this.bookingProvider.init(authData.uid);
     this.notificationProvider.init(authData.uid);
+    this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res=>{
+      this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto=>{
+        if(res && res.length > 0 && sto && sto.length>0){
+          this.bookingChecks();
+          this.storeSubscription.unsubscribe();
+          this.bookingSubscription.unsubscribe();
+          this.events.subscribe('IntervalOneMinute', () => {
+            this.bookingChecks();
+          });
+        }
+      })
+    });
   }
+
+  bookingChecks() {
+    let bookings = this.bookingProvider.getBookings();
+    this.bookingProvider.bookingCloseToNow = null;
+    let store;
+    if(bookings){
+      for (let booking of bookings) {
+        if (booking.bookingState == Enums.bookingStatus.Aceptada) {
+          let distanceCalulated = this.commonCodeProvider.distance(this.currentUser.lat,this.currentUser.long, booking.store.lat, booking.store.long);
+          booking.store.distanceFromUser = Number(this.commonCodeProvider.financial(distanceCalulated));
+          let now = this.generalProvider.getCalculatedTime();
+          let bookDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
+          let bookDateSubstracted = moment(booking.bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
+          let bookDateAdded = moment(booking.bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");
+          if (now.isAfter(bookDateAdded)) {
+            store = this.storeProvider.findStoreById(booking.store.id);
+            this.storeProvider.cancelBookingTransaction(bookDate, booking.guestQuantity, store).then(res => {
+              this.orderProvider.cancelBookingOrders(booking);
+              this.bookingProvider.caduceBooking(booking.id);
+              this.addNotAssistedBooking();
+            });
+          }
+          booking.canCancel = bookDate.diff(now, 'minutes') > 60;
+          if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
+            booking.bookingDisabled = true;
+          }
+          else {
+            booking.bookingDisabled = false;
+            this.bookingProvider.bookingCloseToNow = booking;
+            this.events.publish("bookingIsClose",booking);
+          }
+        } else {
+          booking.bookingDisabled = true;
+          booking.canCancel = false;
+        }
+      }
+    }
+  }
+
+
 
   destroyProviders() {
     this.cartProvider.clearCart();
@@ -311,13 +367,13 @@ export class UserProvider {
         this.addVersion(versions);
         write = true;
       }
-      if(write){
+      if (write) {
         this.afs.doc('customerVersions/' + this.authUser.uid).set({
           versions: versions,
           email: this.authUser.email,
         });
       }
-    },err=>{
+    }, err => {
     })
   }
 
@@ -334,14 +390,14 @@ export class UserProvider {
     const document = db.doc('customerVersions/' + this.authUser.uid);
     return new Promise((resolve, reject) => {
       return document.get().then(doc => {
-        if(doc.exists){
+        if (doc.exists) {
           versions = doc.data();
           versions.id = doc.id;
           resolve(versions);
-        }else{
+        } else {
           resolve(false);
         }
-      }).catch(err=>{
+      }).catch(err => {
         resolve(false);
       })
     });
@@ -489,7 +545,7 @@ export class UserProvider {
     return this.geolocation.getCurrentPosition().then((resp) => {
       this.currentUser.lat = resp.coords.latitude;
       this.currentUser.long = resp.coords.longitude;
-      user.lat =  this.currentUser.lat;
+      user.lat = this.currentUser.lat;
       user.long = this.currentUser.long;
     });
   }

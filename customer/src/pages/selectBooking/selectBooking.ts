@@ -37,7 +37,6 @@ import { CartProvider } from '../../providers/cart/cart';
 })
 export class SelectBookingPage {
   bookings: Array<Bookings>;
-  canCancelBookingInterval: any;
   filteredBookings: Array<Bookings>;
   store: Store;
   // list of restaurant
@@ -60,7 +59,7 @@ export class SelectBookingPage {
     public menuCtrl: MenuController, public tableProvider: TableProvider, public settingsProvider: SettingsProvider,
     private swalProvider: SwalProvider, public modalCtrl: ModalController, public loadingProvider: LoadingProvider,
     public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public commonCodeProvider: CommonCodeProvider, public cartProvider:CartProvider
+    public commonCodeProvider: CommonCodeProvider, public cartProvider: CartProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -81,6 +80,7 @@ export class SelectBookingPage {
     this.subscription = this.bookingsProvider.bookingsSubject.subscribe(res => {
       this.bookings = res;
       this.getBookings();
+      this.userProvider.bookingChecks();
     })
   }
 
@@ -110,7 +110,6 @@ export class SelectBookingPage {
         else
           return now.diff(momentDate) - this.thirtyMinutesInMilliseconds < 0;
       });
-
       if (this.bookingFilter == this.filters.futuras) {
         this.filteredBookings.sort(function(a, b) {
           if (a.bookingDate > b.bookingDate) { return 1 }
@@ -128,53 +127,12 @@ export class SelectBookingPage {
         if (a.bookingState == Enums.bookingStatus.Aceptada && b.bookingState != Enums.bookingStatus.Aceptada) { return -1 }
         return 0;
       });
-      this.filteredBookings.forEach(book =>{
-        book.canCancel = false;
-        this.generalProvider.getServerTime().then(time =>{
-          let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
-          let bookingDate = moment(book.bookingDate, 'YYYY-MM-DD HH:mm');
-          if(bookingDate.diff(timeNow, 'minutes') > 60){
-            book.canCancel = true;
-          }
-        });
-      })
-     this.canCancelBookingInterval = setInterval(()=>{
-       this.canCancelBooking();
-     }, 10000)
-     this.canCancelBookingInterval;
     }
   }
 
   async getBookings() {
     this.filterDeteledBookings();
     this.filterBookings();
-
-    for (let booking of this.bookings) {
-      let distanceCalulated = this.commonCodeProvider.distance(this.user.lat, this.user.long, booking.store.lat, booking.store.long);
-      booking.store.distanceFromUser = Number(this.commonCodeProvider.financial(distanceCalulated));
-      let now = this.generalProvider.getCalculatedTime();
-      let bookDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
-      let bookDateSubstracted = moment(booking.bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
-      let bookDateAdded = moment(booking.bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");
-      if (booking.bookingState == Enums.bookingStatus.Aceptada && (now.isAfter(bookDateAdded))) {
-        await this.storeProvider.getStoreAsync(booking.store.id).then(async st => {
-          let store: any = st;
-          await this.storeProvider.cancelBookingTransaction(bookDate, booking.guestQuantity, store).then(res => {
-            // this.addDebt(this.bookings[i], customer);
-            this.orderProvider.cancelBookingOrders(booking);
-            this.bookingsProvider.caduceBooking(booking.id);
-            // this.userProvider.updateCustomerDebt(customer);
-            this.userProvider.addNotAssistedBooking();
-          })
-        });
-      }
-      if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
-        booking.bookingDisabled = true;
-      }
-      else if (booking.bookingState == Enums.bookingStatus.Aceptada) {
-        booking.bookingDisabled = false;
-      }
-    }
     this.loadingProvider.dismiss();
   }
 
@@ -208,17 +166,19 @@ export class SelectBookingPage {
     this.loadingProvider.dismiss();
   }
 
-  ionViewDidLeave(){
-    clearInterval(this.canCancelBookingInterval);
+  ionViewDidLeave() {
+
   }
 
   confirmBookingOrStay(store, booking) {
     this.swalProvider.showManageBooking(booking.stayConfirmed);
-    let btn = document.getElementById("btnBookingConfirm");
-    btn.addEventListener("click", () => {
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-      this.bookingsProvider.updateStayConfirmed(booking.id);
-    });
+    if (!booking.stayConfirmed) {
+      let btn = document.getElementById("btnBookingConfirm");
+      btn.addEventListener("click", () => {
+        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        this.bookingsProvider.updateStayConfirmed(booking.id);
+      });
+    }
     let btn2 = document.getElementById("btnBookingOpen");
     btn2.addEventListener("click", () => {
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
@@ -242,21 +202,6 @@ export class SelectBookingPage {
   confirmBooking(store, booking) {
     this.storeProvider.getStore(store.id);
     this.nav.push(BookingOpeningPage, { store: store, booking: booking });
-  }
-
-  canCancelBooking(){
-    this.filteredBookings.forEach(book =>{
-      this.generalProvider.getServerTime().then(time =>{
-        let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
-        let bookingDate = moment(book.bookingDate, 'YYYY-MM-DD HH:mm');
-        if(bookingDate.diff(timeNow, 'minutes') > 60){
-          book.canCancel = true;
-        }
-        else{
-          book.canCancel = false;
-        }
-      });
-    })
   }
 
   deleteBooking(booking) {
@@ -287,7 +232,7 @@ export class SelectBookingPage {
             let swal = this.swalProvider.showCancelBooking(debt);
             let btn = document.getElementById("btnBookingDismiss");
             btn.addEventListener("click", () => {
-              setTimeout(function () { Swal.close(); }, 300);
+              setTimeout(function() { Swal.close(); }, 300);
               this.loadingProvider.dismiss();
             });
             let btn2 = document.getElementById("btnBookingConfirm");
