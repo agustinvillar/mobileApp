@@ -17,8 +17,6 @@ export class FcmProvider {
 
   async getToken(userId) {
     let token;
-
-    console.log(HMSPush.getToken);
     HMSPush.getToken(success => {
     }, error => {
       token = error;
@@ -27,8 +25,9 @@ export class FcmProvider {
   }
 
   private saveTokenToFirestore(token, userId) {
-    debugger;
     if (!token) return;
+
+    console.log('asdadsasdasdasd', token);
 
     const devicesRef = this.afs.collection('devices')
 

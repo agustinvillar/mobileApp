@@ -145,7 +145,7 @@ export class MyApp {
     public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility,public pushNotification: PushnotificationProvider
   ) {
     platform.ready().then(() => {
-      HMSLocationKit.init()
+      HMSLocationKit.init();
       HMSFusedLocation.init();
       if(mobileAccessibility){
         mobileAccessibility.usePreferredTextZoom(false);

@@ -1,7 +1,56 @@
 page-maphms {
     #map { 
         height: 800px; 
-        width: 80%; 
+        width: 100%; 
         margin: 0 auto; 
     } 
+    .back-button {
+        color: color($colors, black);
+      }
+      .scroll-content {
+        margin-top: 0 !important;
+      }
 }
+
+.swal2-container {
+    .swal-bottom {
+      .swal2-header {
+        height: 0;
+      }
+      .swal2-content {
+        flex: 1;
+      }
+      .logo-container {
+        width: 25%;
+        img {
+          border-radius: 12px;
+        }
+      }
+      
+      .icon-col { 
+        flex-grow: unset;
+        white-space: nowrap;
+        font-weight: 600;
+        font-size: 1.6rem;
+      }
+      .new-badge {
+        border-radius: 12px;
+        padding: 0.4rem 0.8rem;
+        color: color($colors, primary);
+        background-color: color($colors, primary-light);
+        font-size: 1.4rem !important;
+        align-self: center;
+      }
+      .img-col {
+        img {
+          max-width: unset;
+        }
+      }
+      .swal2-confirm {
+        width: 65%;
+        color: color($colors, primary) !important;
+        background: color($colors, white) !important;
+        border: solid 1px color($colors, primary) !important;
+      }
+    }
+  }

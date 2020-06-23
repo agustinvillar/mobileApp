@@ -3,6 +3,10 @@ import { IonicPage, NavController, NavParams } from 'ionic-angular';
 import { User } from '../../models/user';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Store } from '../../models/store';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { SwalProvider } from '../../providers/swal/swal';
+import { AboutPage } from '../about/about';
 declare let HWMapJsSDK: any;
 
 /**
@@ -21,11 +25,14 @@ export class MaphmsPage {
   // user: User;
   stores: Array<Store>;
   userLat: any;
+  selectedStore: any;
   userLong: any;
   map: any;
   marker: any;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public geolocation: Geolocation) {
+  constructor(public navParams: NavParams, public geolocation: Geolocation, 
+    private generalProvider: GeneralProvider, private commonCodeProvider: CommonCodeProvider, private swalProvider: SwalProvider,
+    private nav: NavController) {
     this.stores = navParams.get('stores');
   }
 
@@ -51,25 +58,20 @@ export class MaphmsPage {
       this.marker = new HWMapJsSDK.HWMarker({
         map: this.map,
         position: { lat: this.stores[i].lat, lng: this.stores[i].long },
-        label: 'R',
-        icon: {
-          opacity: 0.5
-        }
+        label: 'R'
       });
+      this.marker.addListener('click', ()=>{
+        this.selectedStore = this.stores[i];
+  
+        this.generalProvider.getServerTime().then(time => {
+          let openText = this.commonCodeProvider.storeIsOpen(this.selectedStore, time).text;
+          this.swalProvider.showStoreInfo(this.selectedStore, openText).then((result) => {
+            if (result.value) {
+              this.nav.push(AboutPage, { store: this.selectedStore });
+            }
+          });
+        });
+      })
     }
-  }
-
-  showInformationWindow() {
-    const marker = this.marker;
-    let infoWindow = new HWMapJsSDK.HWInfoWindow({
-      map: this.map,
-      position: 10,
-      content: 'This is a InfoWindow.',
-      offset: [0, -40],
-    });
-    infoWindow.open(marker);
-    marker.addListener('click', () => {
-      infoWindow.open(marker);
-    });
   }
 }
