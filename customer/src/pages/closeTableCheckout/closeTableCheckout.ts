@@ -138,10 +138,13 @@ export class CloseTableCheckoutPage {
           let nowCancAmount = this.tableOpening.orders.filter(or => {
             return or.status == Enums.orderStatus.Cancelado;
           }).length;
-          if (prevCancAmount != nowCancAmount) {
+          if (prevCancAmount != nowCancAmount && this.tableOpening.orders.length == nowCancAmount) {
             this.nav.pop();
+            this.loading.dismiss();
+          }else{
+            this.calculateTotalToPay();
+            this.loading.dismiss();
           }
-          this.loading.dismiss();
         } else {
           this.tableOpening.orders = this.orderProvider.getOrdersForTable(this.tableOpening.id);
           this.prevOrders = this.commonCodeProvider.cloneArray(this.tableOpening.orders);
