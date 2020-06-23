@@ -46,8 +46,6 @@ export class UserProvider {
   public takeAway: boolean;
   public navigation: ViewTypes;
   secondaryApp: firebase.app.App;
-  bookingSubscription:Subscription;
-  storeSubscription:Subscription;
 
   users: Observable<User[]>;
   user: User;
@@ -281,18 +279,6 @@ export class UserProvider {
     //this.tableMovementsProvider.init(authData.uid);
     this.bookingProvider.init(authData.uid);
     this.notificationProvider.init(authData.uid);
-    this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res=>{
-      this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto=>{
-        if(res && res.length > 0 && sto && sto.length>0){
-          this.bookingChecks();
-          this.storeSubscription.unsubscribe();
-          this.bookingSubscription.unsubscribe();
-          this.events.subscribe('IntervalOneMinute', () => {
-            this.bookingChecks();
-          });
-        }
-      })
-    });
   }
 
   bookingChecks() {

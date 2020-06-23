@@ -80,7 +80,6 @@ export class SelectBookingPage {
     this.subscription = this.bookingsProvider.bookingsSubject.subscribe(res => {
       this.bookings = res;
       this.getBookings();
-      this.userProvider.bookingChecks();
     })
   }
 

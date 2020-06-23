@@ -34,7 +34,6 @@ export class LandingPage {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
       this.blockBook = false;
-      this.checkBook();
     });
     events.subscribe('menu:opened', () => {
       platform.registerBackButtonAction(() => {
@@ -76,15 +75,19 @@ export class LandingPage {
         this.blockBook = true;
         this.swalProvider.showUpcomingBooking();
         let btn = document.getElementById("btnShowBookingsConfirm");
-        btn.addEventListener("click", () => {
-          this.navCtrl.push(SelectBookingPage);
-          this.swalInprogress = false;
-          this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
-        });
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          btn.addEventListener("click", () => {
+            this.navCtrl.push(SelectBookingPage);
+            Swal.close();
+            this.swalInprogress = false;
+          });
+          return false; //handled click
+      };
         let btn2 = document.getElementById("btnShowBookingsDismiss");
         btn2.addEventListener("click", () => {
+          Swal.close();
           this.swalInprogress = false;
-          this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
         });
       }
     }
@@ -104,7 +107,6 @@ export class LandingPage {
       let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
       btn2.addEventListener("click", () => {
         Swal.close();
-
       });
     } else {
       this.proceedBooking()
