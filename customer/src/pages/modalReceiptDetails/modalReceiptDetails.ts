@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavParams, ModalController } from 'ionic-angular';
 import { Payment } from "../../models/payment";
 import * as moment from 'moment';
+import * as Enums from '../../providers/enums';
 import { ModalShareReceiptPage } from '../modal-share-receipt/modal-share-receipt';
 import { Screenshot } from '@ionic-native/screenshot';
 
@@ -11,6 +12,7 @@ import { Screenshot } from '@ionic-native/screenshot';
   templateUrl: 'modalReceiptDetails.html',
 })
 export class ModalReceiptDetailsPage {
+  paymentStatus = Enums.PaymentStatus
   myPayment: Payment;
   opening: any;
   isTableOpening: boolean;
