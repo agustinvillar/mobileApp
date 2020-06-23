@@ -12,17 +12,12 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">  
   <ion-grid>
     <div class="main-img-container">
-      <ion-row *ngIf="item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg'">
-        <ion-col no-padding>
-          <img src="{{ item.thumbnail }}">
+      <ion-row *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'">
+        <ion-col>
+          <img imageViewer (load)="item.loaded = true" [hidden]="!item.loaded" [src]="item.thumbnail">
         </ion-col>
       </ion-row>
     </div>
-    
-    <ion-row *ngIf="!(item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg')" text-center>
-      <ion-col><h2>{{ item.name }}</h2></ion-col>
-    </ion-row>
-
     <div class="selections-container">
       <ion-row>
         <ion-col><h3>Cantidad:</h3></ion-col>
@@ -45,9 +40,9 @@
               <ion-row>
                 <ion-col><h3>{{ option.title }}</h3></ion-col>
               </ion-row>
+              <div *ngFor="let opt of option.options, let j = index">
 
-              <div *ngFor="let opt of option.options">
-                <ion-row *ngIf="item.options[i].selectMultiple" class="option-row">               
+                <ion-row *ngIf="item.options[i].selectMultiple && item.options[i].optionalSelect" class="option-row">               
                   <ion-col>{{ opt.name }}</ion-col>
                   <ion-col *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</ion-col>
                   <ion-col class="unset-grow">
@@ -60,7 +55,20 @@
                   </ion-col>
                 </ion-row>  
 
-                <ion-row *ngIf="!item.options[i].selectMultiple" 
+                <ion-row *ngIf="item.options[i].selectMultiple && !item.options[i].optionalSelect" class="option-row">
+                  <ion-col>{{ opt.name }}</ion-col>
+                  <ion-col *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</ion-col>
+                  <ion-col class="unset-grow">
+                    <ion-checkbox                       
+                      [(ngModel)]="opt.checked"
+                      (click)="multiSelectOptions(i, opt)"
+                      color="white" 
+                      item-right>
+                    </ion-checkbox>
+                  </ion-col>
+                </ion-row>  
+
+                <ion-row *ngIf="!item.options[i].selectMultiple && !item.options[i].optionalSelect" 
                   [(ngModel)]="selectedOptions[i]" 
                   radio-group 
                   class="option-row"
@@ -69,6 +77,19 @@
                   <ion-col *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</ion-col>
                   <ion-col class="unset-grow">
                     <ion-radio [value]="{ name:opt.name, price:opt.price }"></ion-radio>
+                  </ion-col>
+                </ion-row>   
+
+                <ion-row *ngIf="!item.options[i].selectMultiple && item.options[i].optionalSelect" class="option-row">     
+                  <ion-col>{{ opt.name }}</ion-col>
+                  <ion-col *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</ion-col>
+                  <ion-col class="unset-grow">
+                    <ion-checkbox                       
+                      [(ngModel)]="opt.checked"
+                      (click)="onlyOneSelectOptions(i, opt, option.options, j)"
+                      color="white" 
+                      item-right>
+                    </ion-checkbox>
                   </ion-col>
                 </ion-row>   
               </div>
@@ -82,7 +103,7 @@
       </ion-row>
       <ion-row class="comments-container" text-center margin-bottom>
         <ion-col>
-          <ion-textarea></ion-textarea>
+          <ion-textarea [(ngModel)]="guestComment"></ion-textarea>
         </ion-col>
       </ion-row>      
     </div>

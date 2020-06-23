@@ -22,6 +22,13 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { BOOKING_DEBT_AMOUNT } from './../../providers/constants';
 import { ModalCancelledPage } from '../modalCancelled/modalCancelled'
 import { LoadingProvider } from '../../providers/loading/loading';
+import { OrdersPage } from '../orders/orders';
+import { PaymentProvider } from '../../providers/payment/payment';
+import { OrderProvider } from '../../providers/order/order';
+import { Subscription } from 'rxjs';
+import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { CartProvider } from '../../providers/cart/cart';
 
 
 @Component({
@@ -30,6 +37,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 })
 export class SelectBookingPage {
   bookings: Array<Bookings>;
+  canCancelBookingInterval: any;
   filteredBookings: Array<Bookings>;
   store: Store;
   // list of restaurant
@@ -37,18 +45,22 @@ export class SelectBookingPage {
   bookingDisabled: boolean;
   user: any;
   tablesOpened: Array<TableOpening>;
+  subscription: Subscription;
   readonly filters = {
     futuras: 'futuras',
     pasadas: 'pasadas'
   };
   bookingFilter: string = this.filters.futuras;
   hourLengthInMinutes = 60;
+  thirtyMinutesInMilliseconds = 1800000;
 
   constructor(
     public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform, private generalProvider: GeneralProvider,
     public userProvider: UserProvider, public storeProvider: StoreProvider, public events: Events, public navCtrl: NavController,
-    public menuCtrl: MenuController, public tableProvider: TableProvider, public settingsProvider: SettingsProvider, 
-    private swalProvider: SwalProvider, public modalCtrl: ModalController, public loadingProvider: LoadingProvider
+    public menuCtrl: MenuController, public tableProvider: TableProvider, public settingsProvider: SettingsProvider,
+    private swalProvider: SwalProvider, public modalCtrl: ModalController, public loadingProvider: LoadingProvider,
+    public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
+    public commonCodeProvider: CommonCodeProvider, public cartProvider:CartProvider
   ) {
     events.subscribe('menu:closed', () => {
       platform.registerBackButtonAction(() => {
@@ -64,13 +76,12 @@ export class SelectBookingPage {
       let menu = this.menuCtrl.get('myMenu')
       menu.swipeEnable(true);
     });
-
+    this.loadingProvider.present('Cargando reservas...');
     this.user = userProvider.getCurrentUser();
-    // get list bookings from firebase
-    // bookingsProvider.all().subscribe(bookings => this.bookings = bookings);
-    let bookingsPromise = this.getBookings();
-    setTimeout(function() {
-    }, 2000);
+    this.subscription = this.bookingsProvider.bookingsSubject.subscribe(res => {
+      this.bookings = res;
+      this.getBookings();
+    })
   }
 
   ionViewDidLoad() {
@@ -83,71 +94,88 @@ export class SelectBookingPage {
     menu.swipeEnable(true);
   }
 
+  ionViewWillLeave() {
+    this.events.unsubscribe('menu:closed');
+    this.events.unsubscribe('menu:opened');
+    if (this.subscription) this.subscription.unsubscribe();
+  }
+
   filterBookings() {
     if (this.bookings) {
-      this.generalProvider.getServerTime().then(time => {
-        let now = moment(time, 'YYYY-MM-DD HH:mm');
-        this.filteredBookings = this.bookings.filter(booking => {
-          let momentDate = moment(booking.bookingDate, 'YYYY-MM-DD HH:mm');
-          if (this.bookingFilter == this.filters.pasadas)
-            return now.diff(momentDate) > 0;
-          else
-            return now.diff(momentDate) < 0;
-        });
+      let now = moment(this.generalProvider.getCalculatedTime(), 'YYYY-MM-DD HH:mm');
+      this.filteredBookings = this.bookings.filter(booking => {
+        let momentDate = moment(booking.bookingDate, 'YYYY-MM-DD HH:mm');
+        if (this.bookingFilter == this.filters.pasadas)
+          return now.diff(momentDate) - this.thirtyMinutesInMilliseconds - 1 > 0;
+        else
+          return now.diff(momentDate) - this.thirtyMinutesInMilliseconds < 0;
+      });
 
+      if (this.bookingFilter == this.filters.futuras) {
         this.filteredBookings.sort(function(a, b) {
           if (a.bookingDate > b.bookingDate) { return 1 }
           if (a.bookingDate < b.bookingDate) { return -1 }
           return 0;
         })
-
+      } else {
         this.filteredBookings.sort(function(a, b) {
-          if (a.bookingState == Enums.bookingStatus.Aceptada && b.bookingState != Enums.bookingStatus.Aceptada) { return -1 }
+          if (a.bookingDate > b.bookingDate) { return -1 }
+          if (a.bookingDate < b.bookingDate) { return 1 }
           return 0;
         })
+      }
+      this.filteredBookings.sort(function(a, b) {
+        if (a.bookingState == Enums.bookingStatus.Aceptada && b.bookingState != Enums.bookingStatus.Aceptada) { return -1 }
+        return 0;
       });
+      this.filteredBookings.forEach(book =>{
+        book.canCancel = false;
+        this.generalProvider.getServerTime().then(time =>{
+          let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
+          let bookingDate = moment(book.bookingDate, 'YYYY-MM-DD HH:mm');
+          if(bookingDate.diff(timeNow, 'minutes') > 60){
+            book.canCancel = true;
+          }
+        });
+      })
+     this.canCancelBookingInterval = setInterval(()=>{
+       this.canCancelBooking();
+     }, 10000)
+     this.canCancelBookingInterval;
     }
   }
 
-  async getBookings(): Promise<void> {
-    await this.bookingsProvider.all().subscribe(bookings => {
-      this.userProvider.getCurrent().take(1).subscribe(customer => {
-        this.bookings = bookings;
-        let prevDebt;
-        if (customer.bookingDebt) {
-          prevDebt = customer.bookingDebt.length;
-        }
-        this.filterDeteledBookings();
-        this.filterBookings();
+  async getBookings() {
+    this.filterDeteledBookings();
+    this.filterBookings();
 
-        for (let i = 0; i < this.bookings.length; i++) {
-          let distanceCalulated = this.distance(this.user.lat, this.user.long, this.bookings[i].store.lat, this.bookings[i].store.long);
-          this.bookings[i].store.distanceFromUser = Number(this.financial(distanceCalulated));
-          let now = this.generalProvider.getCalculatedTime();
-          let bookDate = moment(this.bookings[i].bookingDate, "YYYY-MM-DD HH:mm");
-          let bookDateSubstracted = moment(this.bookings[i].bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
-          let bookDateAdded = moment(this.bookings[i].bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");
-          if (this.bookings[i].bookingState == Enums.bookingStatus.Aceptada && (now.isAfter(bookDateAdded))) {
-            this.storeProvider.getStoreAsync(this.bookings[i].store.id).then(st => {
-              let store: any = st;
-              this.storeProvider.cancelBookingTransaction(bookDate, this.bookings[i].guestQuantity, store);
-              this.addDebt(this.bookings[i], customer);
-              this.bookingsProvider.caduceBooking(this.bookings[i].id);
-            });
-          }
-          if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
-            this.bookings[i].bookingDisabled = true;
-          }
-          else if (this.bookings[i].bookingState == Enums.bookingStatus.Aceptada) {
-            this.bookings[i].bookingDisabled = false;
-          }
-        }
-        if (customer.bookingDebt && customer.bookingDebt && customer.bookingDebt.length > 0 && customer.bookingDebt.length > prevDebt) {
-          this.userProvider.updateCustomerDebt(customer);
-          this.userProvider.addNotAssistedBooking();
-        }
-      });
-    });
+    for (let booking of this.bookings) {
+      let distanceCalulated = this.commonCodeProvider.distance(this.user.lat, this.user.long, booking.store.lat, booking.store.long);
+      booking.store.distanceFromUser = Number(this.commonCodeProvider.financial(distanceCalulated));
+      let now = this.generalProvider.getCalculatedTime();
+      let bookDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
+      let bookDateSubstracted = moment(booking.bookingDate).subtract(15, 'minutes').format("YYYY-MM-DD HH:mm");
+      let bookDateAdded = moment(booking.bookingDate).add(30, 'minutes').format("YYYY-MM-DD HH:mm");
+      if (booking.bookingState == Enums.bookingStatus.Aceptada && (now.isAfter(bookDateAdded))) {
+        await this.storeProvider.getStoreAsync(booking.store.id).then(async st => {
+          let store: any = st;
+          await this.storeProvider.cancelBookingTransaction(bookDate, booking.guestQuantity, store).then(res => {
+            // this.addDebt(this.bookings[i], customer);
+            this.orderProvider.cancelBookingOrders(booking);
+            this.bookingsProvider.caduceBooking(booking.id);
+            // this.userProvider.updateCustomerDebt(customer);
+            this.userProvider.addNotAssistedBooking();
+          })
+        });
+      }
+      if (now.isBefore(moment(bookDateSubstracted)) || now.isAfter(moment(bookDateAdded))) {
+        booking.bookingDisabled = true;
+      }
+      else if (booking.bookingState == Enums.bookingStatus.Aceptada) {
+        booking.bookingDisabled = false;
+      }
+    }
+    this.loadingProvider.dismiss();
   }
 
   addDebt(book: Bookings, customer) {
@@ -169,67 +197,41 @@ export class SelectBookingPage {
   }
 
   filterDeteledBookings() {
-    this.loadingProvider.present('Cargando reservas...');
     if (this.bookings != null) {
       this.bookings = this.bookings.filter((book) => {
-        return book.bookingState != Enums.bookingStatus.Eliminada;
+        return book.bookingState != Enums.bookingStatus.Eliminada && !book.deleted;
       });
     }
-    this.hideLoader();
   }
 
   hideLoader() {
     this.loadingProvider.dismiss();
   }
 
+  ionViewDidLeave(){
+    clearInterval(this.canCancelBookingInterval);
+  }
+
   confirmBookingOrStay(store, booking) {
     this.swalProvider.showManageBooking();
-
     let btn = document.getElementById("btnBookingConfirm");
     btn.addEventListener("click", () => {
-      setTimeout(function(){ Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
       this.bookingsProvider.updateStayConfirmed(booking.id);
     });
     let btn2 = document.getElementById("btnBookingOpen");
     btn2.addEventListener("click", () => {
-      setTimeout(function(){ Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
       this.nav.push(AdministratebookPage, { Store: store, Booking: booking });
     });
     let btn3 = document.getElementById("btnBookingDismiss");
     btn3.addEventListener("click", () => {
-      setTimeout(function(){ Swal.close(); }, 300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
   }
 
-  openTable(store, book) {
-    this.loadingProvider.present('Abriendo mesa...');
-    this.generalProvider.getServerTime().then(time => {
-      this.generalProvider.getServerIncremental().then(incremental => {
-        let now = moment(time, 'YYYY-MM-DD HH:mm');
-        let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-        let tableOpening = new TableOpening();
-        tableOpening.userId = book.userId;
-        tableOpening.userName = this.user.name;
-        tableOpening.storeId = store.id;
-        tableOpening.bookingId = book.id;
-        tableOpening.tableNumber = book.tableNumber;
-        tableOpening.tableCapacity = book.tableCapacity;
-        tableOpening.guestQuantity = book.guestQuantity;
-        tableOpening.bookingObservations = book.customberObservations;
-        tableOpening.closed = false;
-        tableOpening.openedAt = createdAt;
-        tableOpening.orders = [];
-        tableOpening.totalToPay = 0;
-        this.generalProvider.getServerTime().then(time => {
-          this.generalProvider.getServerIncremental().then(incremental => {
-            this.tableProvider.registerTableOpeningAndFamily(tableOpening, store, time, incremental, null, null).then(suc => {
-            }, () => {
-              this.swalProvider.showInfo('No se ha podido abrir la mesa', 'error');
-            })
-          });
-        });
-      });
-    });
+  viewAddOrders(store, booking) {
+    this.nav.push(OrdersPage, { store: store, booking: booking });
   }
 
   seeDetails(store) {
@@ -242,7 +244,23 @@ export class SelectBookingPage {
     this.nav.push(BookingOpeningPage, { store: store, booking: booking });
   }
 
+  canCancelBooking(){
+    this.filteredBookings.forEach(book =>{
+      this.generalProvider.getServerTime().then(time =>{
+        let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
+        let bookingDate = moment(book.bookingDate, 'YYYY-MM-DD HH:mm');
+        if(bookingDate.diff(timeNow, 'minutes') > 60){
+          book.canCancel = true;
+        }
+        else{
+          book.canCancel = false;
+        }
+      });
+    })
+  }
+
   deleteBooking(booking) {
+
     let subs = this.storeProvider.get(booking.store.id).subscribe(res => {
       subs.unsubscribe();
       if (res.isEditing || !res.inProduction || res.isBlocked) {
@@ -250,9 +268,12 @@ export class SelectBookingPage {
           'El restaurante está en mantenimiento, intente nuevamente en unos minutos',
           'error'
         );
+        this.loadingProvider.dismiss();
       } else {
         if (booking.bookingState == Enums.bookingStatus.Cancelada || booking.bookingState == Enums.bookingStatus.Caducada) {
+          this.loadingProvider.present('Eliminando...');
           this.bookingsProvider.deleteBooking(booking.id);
+          this.loadingProvider.dismiss();
         } else {
           this.generalProvider.getServerTime().then(time => {
             let date = moment(booking.bookingDate);
@@ -263,28 +284,37 @@ export class SelectBookingPage {
             if (dateDifference < this.hourLengthInMinutes) {
               debt = potentialDebt;
             }
-            this.swalProvider.showCancelBooking(debt);
-
+            let swal = this.swalProvider.showCancelBooking(debt);
             let btn = document.getElementById("btnBookingDismiss");
             btn.addEventListener("click", () => {
-              setTimeout(function(){ Swal.close(); }, 300);
+              setTimeout(function () { Swal.close(); }, 300);
+              this.loadingProvider.dismiss();
             });
             let btn2 = document.getElementById("btnBookingConfirm");
             btn2.addEventListener("click", () => {
+              Swal.close();
+              this.loadingProvider.dismiss();
+              this.loadingProvider.present();
               this.storeProvider.getStoreAsync(booking.store.id).then(st => {
                 let store: any = st;
-                this.loadingProvider.present('Cancelando reserva...');
-                this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
-                  booking.bookingState = Enums.bookingStatus.Cancelada;
-                  this.hideLoader();
-                  this.bookingsProvider.update(booking).then(() => {                    
-                    const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
-                    modalPhoto.present();
+                this.paymentProvider.refundBooking(booking.id).then(() => {
+                  this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity, store).then(() => {
+                    this.orderProvider.cancelBookingOrders(booking);
+                    booking.bookingState = Enums.bookingStatus.Cancelada;
+                    booking.cancellationDate = moment(time).format('DD-MM-YYYY HH:mm').toString();
+                    this.hideLoader();
+                    this.bookingsProvider.update(booking).then(() => {
+                      this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Cancelada)
+                      const modalPhoto = this.modalCtrl.create(ModalCancelledPage, { type: 'booking' });
+                      modalPhoto.present();
+                    });
+                  }, () => {
+                    this.hideLoader();
                   });
-                }, () => {
+                }).catch(e => {
                   this.hideLoader();
+                  this.swalProvider.showInfo('La reserva no se ha cancelado.', 'error');
                 });
-                setTimeout(function(){ Swal.close(); }, 300);
               });
             });
           });
@@ -301,29 +331,8 @@ export class SelectBookingPage {
     var storeId = store.id;
     store = await this.storeProvider.getStoreAsync(storeId);
     store = await store.data();
+    this.cartProvider.clearCart();
     this.nav.push(CategoriesPage, { store: store, isBooking: true, isTakeAway: true, bookingRef: bookingId });
-  }
-  // bookingOnHourAfter(time) {
-  //   for (let i = 0; i < this.bookings.length; i++) {
-  //       let now = moment(time, 'YYYY-MM-DD HH:mm');
-  //       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-  //       let currentTime = moment(currentTimeString, "HH:mm");
-  //       let bookingHourAdded = moment((this.bookings[i].bookingHour), 'HH:mm').add(30, 'minutes');
-  //       return currentTime.isAfter(bookingHourAdded);
-  //   }
-  // }
-
-  distance(lat1, lon1, lat2, lon2) {
-    let p = 0.017453292519943295;    // Math.PI / 180
-    let c = Math.cos;
-    let a = 0.5 - c((lat2 - lat1) * p) / 2 +
-      c(lat1 * p) * c(lat2 * p) *
-      (1 - c((lon2 - lon1) * p)) / 2;
-
-    return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
-  }
-  financial(x) {
-    return Number.parseFloat(x).toFixed(2);
   }
 
   formatDate(date: string) {

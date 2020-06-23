@@ -97,8 +97,12 @@
         <ion-card (click)="seeDetails(store)">
           <ion-item>
             <ion-thumbnail item-start>
-              <ion-row>
-                <img src="{{ store.logoImage ? store.logoImage : 'assets/img/ionic.png' }}">
+              <ion-row *ngIf="store.logoImage">
+                <img [src]="store.logoImage" (load)="store.loaded = true" [hidden]="!store.loaded" />
+                <img src="{{ 'assets/img/categories/imagen de carga.png' }}" [hidden]="store.loaded">
+              </ion-row>
+              <ion-row *ngIf="!store.logoImage">
+                <img src="'assets/img/ionic.png'">
               </ion-row>
               <ion-row *ngIf="!store.canIopen" class="card-badge-container">
                 <ion-badge color="danger">cerrado</ion-badge>
@@ -134,10 +138,10 @@
                     <img src="assets/icon/gps_description_icon.svg">
                   </ion-col>
                   <ion-col>       
-                    <span *ngIf="!(store.distanceFromUser < 1)">
+                    <span *ngIf="store.distanceFromUser && !(store.distanceFromUser < 1)">
                       {{ store.distanceFromUser | number:'1.1-1'}} km de distancia
                     </span>           
-                    <span *ngIf="store.distanceFromUser < 1">
+                    <span *ngIf="store.distanceFromUser && store.distanceFromUser < 1">
                       {{store.distanceFromUser * 1000}} m de distancia
                     </span>           
                   </ion-col>

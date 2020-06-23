@@ -495,6 +495,12 @@ ion-menu {
     .background-cancelada {
       background-color: color($colors, 'cancelada');
     }
+    .background-servida{
+      background-color: color($colors, 'servido');
+    }
+    .background-preparando{
+      background-color: color($colors, 'preparando')
+    }
     ion-card-header {
       padding: 0;
       
@@ -836,7 +842,8 @@ ion-segment {
     flex-direction: column;
     min-width: $alert-min-width;
     max-height: $alert-max-height;
-    max-width: $alert-md-max-width;
+    max-width: 80%;
+    width: 80%;
     box-shadow: 0px 0px 20px rgba(80, 80, 80, 0.15);
     border-radius: 12px;
     height: auto;
@@ -885,7 +892,7 @@ ion-segment {
     .main-content {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      align-items: flex-start;   
       margin: 0 20%;
       ion-row {
         width: 100%;
@@ -899,6 +906,12 @@ ion-segment {
       p {
         margin-top: 0;
         font-size: 1.4rem;
+        word-wrap: break-word;
+        overflow: visible;
+        text-overflow: unset;
+        overflow-wrap: break-word;
+        white-space: normal;
+        word-break: break-all;
       }
     }
     .main-content-wide {

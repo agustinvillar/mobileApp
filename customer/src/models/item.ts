@@ -11,6 +11,7 @@ export class Item {
   categoryFilters?: Array<NewCategory>;
   customCategory?: boolean;
   description: string;
+  guestComment?: string;
   name: string;
   price?: number;
   stock?: number;
@@ -21,6 +22,7 @@ export class Item {
   options: Array<ItemVariable>;
   review?: Array<ItemReview>;
   isActive: boolean;
+  loaded?:boolean;
   constructor() {
   }
 }

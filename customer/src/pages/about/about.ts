@@ -9,9 +9,7 @@ import { UserProvider, ViewTypes } from "../../providers/user/user";
 import { CommonCodeProvider } from "../../providers/commonCode/commonCode";
 import { MapPage } from '../map/map';
 import { BookingCreationPage } from "../bookingCreation/bookingCreation";
-import { Geolocation } from '@ionic-native/geolocation';
 import Swal from 'sweetalert2'
-import { HomePage } from '../home/home';
 import * as moment from 'moment';
 import { Store } from '../../models/store';
 import { Item } from '../../models/item';
@@ -20,13 +18,14 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { PhotosmodalPage } from '../photosmodal/photosmodal';
 import { StoreProvider } from '../../providers/store/store';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { Subscription } from 'rxjs';
+import { Subscription, Observable } from 'rxjs';
 import { ItemProvider } from '../../providers/item/item';
 import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { NOT_SHOW_STORE_BEYOND } from "../../providers/constants";
+import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DISTANCE_ERROR, DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { CategoryProvider } from '../../providers/category/category';
 declare var google: any;
 
 
@@ -44,12 +43,12 @@ export class AboutPage {
   slideOptsOne = {
     initialSlide: 0,
     slidesPerView: 1,
-    autoplay:true
-   };
+    autoplay: true
+  };
   today: string;
   canIopen: boolean = false;
   alertPresented: any;
-  hideElLugar : boolean = true;
+  hideElLugar: boolean = true;
   hidePhotos: boolean = true;
   hideFoods: boolean = true;
   hideServices: boolean = true;
@@ -59,10 +58,13 @@ export class AboutPage {
 
   openText: string;
   navigation: number = 0;
-  subscription:Subscription;
+  subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
-  menu: Array<{name: string, items: Array<Item>}> = [];
-  
+  menu: Array<{ name: string, fileName: string, items: Array<Item> }> = [];
+  categoryRoute = CATEGORY_ROUTE;
+  categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
+
+
   readonly filters = {
     info: 'info',
     menu: 'menu'
@@ -74,60 +76,66 @@ export class AboutPage {
 
   constructor(
     public platform: Platform, public nav: NavController, public navParams: NavParams, private swalProvider: SwalProvider,
-    private geolocation: Geolocation, public itemProvider: ItemProvider, public generalProvider: GeneralProvider,
-    public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, 
-    public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController, 
-    public loadingProvider: LoadingProvider, public storeProvider:StoreProvider, public settingsProvider:SettingsProvider    
+    public itemProvider: ItemProvider, public generalProvider: GeneralProvider, public categoryProvider: CategoryProvider,
+    public cartProvider: CartProvider, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider,
+    public modalCtrl: ModalController, public menuCtrl: MenuController, public navCtrl: NavController,
+    public loadingProvider: LoadingProvider, public storeProvider: StoreProvider, public settingsProvider: SettingsProvider
   ) {
-      this.alertPresented = false;
-      this.store = this.navParams.get('store');
-      this.today = moment(moment.now()).format("DD [de] MMM");
-      this.subscription = this.storeProvider.storesSubject.subscribe(res=>{
-        let restoExist = res.find(sto =>{
-          return sto.id == this.store.id;
-        })
-        if(restoExist && !restoExist.isEditing){
-          this.store = restoExist; 
-          this.storeChecks();
-          this.checkIfItsEditing(this.store);
-          this.initItemsSubs();
-        }
-      });
-      this.applyNavigation();
-      this.user = this.navParams.get('user');
-      if (this.user == null || this.user == undefined){
+    this.loadingProvider.present('Cargando menú...');
+    this.alertPresented = false;
+    this.store = this.navParams.get('store');
+    this.user = this.navParams.get('user');
+    if (this.user == null || this.user == undefined) {
       this.user = userProvider.getCurrentUser();
-      }
-      this.cart = this.cartProvider.get();
-      platform.registerBackButtonAction(() =>{
-        let view = this.nav.getActive();
-        if(view.component.name == "AboutPage"){
-          if(this.navCtrl.canGoBack()) {
-            if (this.cart.total > 0)
-            {
-              this.confirmLeaving();
-            }
-            else{
-              this.nav.pop();
-            }
-          }
-          else{
-            platform.exitApp();
-          }
-        }
-      });
     }
-    
-  ionViewDidLeave(){
-      this.platform.registerBackButtonAction(() =>{
-        if(this.navCtrl.canGoBack()) {
-          this.navCtrl.pop();
+    this.today = moment(moment.now()).format("DD [de] MMM");
+    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
+        return sto.id == this.store.id;
+      })
+      if (restoExist) {
+        this.store = restoExist;
+        this.storeChecks();
+        this.checkIfItsEditing(this.store);
+        this.initItemsSubs();
+      } else {
+        this.nav.pop();
+      }
+    });
+    this.applyNavigation();
+    this.cart = this.cartProvider.get();
+    platform.registerBackButtonAction(() => {
+      let view = this.nav.getActive();
+      if (view.component.name == "AboutPage") {
+        if (this.navCtrl.canGoBack()) {
+          if (this.cart.total > 0) {
+            this.confirmLeaving();
+          }
+          else {
+            this.nav.pop();
+          }
         }
-        else{
-          this.platform.exitApp();
-        }
-      });
-    
+      }
+    });
+  }
+
+  setFavoriteProperty() {
+    if (this.user && this.user.favorites && this.store && this.user.favorites.includes(this.store.id))
+      this.store.isFav = true;
+    else
+      this.store.isFav = false;
+  }
+
+  ionViewDidLeave() {
+    this.platform.registerBackButtonAction(() => {
+      if (this.navCtrl.canGoBack()) {
+        this.navCtrl.pop();
+      }
+      else {
+        this.platform.exitApp();
+      }
+    });
+
     this.cart = this.cartProvider.get();
     this.storeChecks();
   }
@@ -136,26 +144,30 @@ export class AboutPage {
     if (this.infoFilter == this.filters.info) { this.initializeMap(); }
   }
 
-  ionViewDidEnter(){
+  ionViewDidEnter() {
     this.navBar.backButtonClick = () => {
       if (this.cart.total > 0) {
         this.confirmLeaving();
-      }else{
+      } else {
         this.nav.pop();
       }
     }
   }
 
-  ionViewWillLeave(){
-    if (this.subscription) { this.subscription.unsubscribe(); }    
-    this.itemsSubs.forEach(sub => {
-      if (sub) {  sub.unsubscribe(); }
-    });
+  ionViewWillLeave() {
+    if (this.subscription) { this.subscription.unsubscribe(); }
+    if (this.categoryItemsSubscription && this.categoryItemsSubscription.length > 0) {
+      for (let sub of this.categoryItemsSubscription) {
+        sub.unsubscribe();
+      }
+      this.categoryItemsSubscription = [];
+    }
+    this.hideLoader();
   }
 
   confirmLeaving() {
     this.swalProvider.showClearCart();
-      
+
     let btn = document.getElementById("btnTakeAwayConfirm");
     btn.addEventListener("click", () => {
       Swal.close();
@@ -185,69 +197,81 @@ export class AboutPage {
       }
     }
   }
-    ionViewWillEnter(){
-      this.platform.registerBackButtonAction(() =>{
-        let view = this.nav.getActive();
-        if(view.component.name == "AboutPage"){
-          if(this.navCtrl.canGoBack()) {
-            this.cart.total > 0 ? this.confirmLeaving() : this.nav.pop();
-          }
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
+      let view = this.nav.getActive();
+      if (view.component.name == "AboutPage") {
+        if (this.navCtrl.canGoBack()) {
+          this.cart.total > 0 ? this.confirmLeaving() : this.nav.pop();
         }
-      });
-      this.menuCtrl.enable(false);
+      }
+    });
+    this.menuCtrl.enable(false);
   }
 
   showSegment() {
     if (this.infoFilter === this.filters.menu) {
-      if (this.itemsSubs.length === 0) {
-        this.initItemsSubs();     
-      }
+      this.initItemsSubs();
     } else {
       this.initializeMap();
     }
   }
 
   toggleDescription(name: string) {
-    this.showDescription= (this.showDescription !== name) ? name : '';
+    this.showDescription = (this.showDescription !== name) ? name : '';
   }
 
-  initItemsSubs() {    
+  async initItemsSubs() {
     this.menu = [];
-    this.store.categoryStore.forEach(category => {
-      this.loadingProvider.present('Cargando menú...');
-      let sub = this.itemProvider.findByCategoryId(category.categoryId, this.store.id, 'name', 'asc').subscribe(
-        items => {
-          this.menu.push({
-            name: category.name,
-            items: items
-          });          
-          this.hideLoader();
+    let catego;
+    await this.categoryItemsSubscription.push(this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
+      let aux: any = res;
+      for (let category of this.store.categoryStore) {
+        if (category.customCategory) {
+          let items = aux.filter(item => {
+            return item.categoryId == category.categoryId;
+          })
+          if (items.length > 0) {
+            this.menu.push({
+              name: category.name,
+              fileName: '',
+              items: items
+            });
+          }
+        } else {
+          let items = aux.filter(item => {
+            return item.categoryId == category.categoryId;
+          })
+          catego = this.categoryProvider.getCategories().find(cat => {
+            return cat.id == category.categoryId;
+          });
+          if (items.length > 0) {
+            this.menu.push({
+              name: category.name,
+              fileName: catego && catego.fileName ? catego.fileName : '',
+              items: items
+            });
+          }
         }
-      );
-      this.itemsSubs.push(sub);
-    })
+      }
+      this.hideLoader();
+    }))
   }
 
   storeChecks() {
-    this.generalProvider.getServerTime().then(time => {
-      let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = result.status!=false;
-      this.openText = result.text;
-      this.store.hasAvailability = this.checkStoreHasAvailability();
-      this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
-      this.checkTakeAwayAvailability();
-      this.geolocation.getCurrentPosition().then((resp) => {
-        let lat = resp.coords.latitude;
-        let long = resp.coords.longitude;
-        let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
-        this.store.distanceFromUser = Number(this.financial(distanceCalulated));
-      });
-    });
+    let time = this.generalProvider.getCalculatedTime();
+    let result = this.commonCodeProvider.storeIsOpen(this.store, time);
+    this.isOpen = result.status != false;
+    this.openText = result.text;
+    this.store.hasAvailability = this.checkStoreHasAvailability();
+    this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
+    this.checkTakeAwayAvailability();
   }
+
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
-      this.swalProvider.showInfo('El restaurante está en mantenimiento', 'error');
-      this.nav.setRoot(HomePage);
+      this.swalProvider.showIsEditingError();
+      this.nav.popToRoot();
     }
   }
 
@@ -263,12 +287,13 @@ export class AboutPage {
   }
 
   bookmark() {
-    if(!this.user.favorites){
+    if (!this.user.favorites) {
       this.user.favorites = [];
     }
     if (this.store.isFav) {
       //remove
       let newFav = this.user.favorites.filter(e => e !== this.store.id);
+      this.store.isFav = false;
       this.user.favorites = newFav;
     }
     else {
@@ -277,8 +302,8 @@ export class AboutPage {
         this.user.favorites = [];
       }
       this.user.favorites.push(this.store.id);
+      this.store.isFav = true;
     }
-    this.store.isFav = !this.store.isFav;
     this.userProvider.updateFavs(this.user);
   }
 
@@ -316,15 +341,15 @@ export class AboutPage {
   openTable(store) {
     this.loadingProvider.present('Cargando...');
     this.generalProvider.getServerTime().then(time => {
-      let now =moment(time, 'YYYY-MM-DD HH:mm');
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
       let i = now.day();
-      if (this.store.daysSchedule && this.store.daysSchedule[i] && this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i], now)) {
+      if (this.store.daysSchedule && this.store.daysSchedule[i] && this.commonCodeProvider.storeIsOpen(this.store, now)) {
         this.loadingProvider.dismiss();
         this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
       } else {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(
-          'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre', 
+          'El restaurante no acepta más aperturas de mesa dado que está proximo a la hora de cierre',
           'error'
         );
         this.isOpen = false;
@@ -365,8 +390,8 @@ export class AboutPage {
 
     let icon = {
       url: "assets/icon/menoo_map_marker.svg",
-      anchor: new google.maps.Point(25,50),
-      scaledSize: new google.maps.Size(50,50)
+      anchor: new google.maps.Point(25, 50),
+      scaledSize: new google.maps.Size(50, 50)
     }
 
     google.maps.event.addListenerOnce(this.map, 'idle', () => {
@@ -384,42 +409,12 @@ export class AboutPage {
     this.loadingProvider.dismiss();
   }
 
-  doRefresh(refresher) {
-    this.geolocation.getCurrentPosition().then((resp) => {
-      let lat = resp.coords.latitude;
-      let long = resp.coords.longitude;
-      let distanceCalulated = this.distance(lat, long, this.store.lat, this.store.long);
-      this.store.distanceFromUser = Number(this.financial(distanceCalulated));
-
-    });
-    setTimeout(() => {
-      refresher.complete();
-    }, 500);
-  }
-
-  distance(lat1, lon1, lat2, lon2) {
-    let p = 0.017453292519943295;    // Math.PI / 180
-    let c = Math.cos;
-    let a = 0.5 - c((lat2 - lat1) * p) / 2 +
-      c(lat1 * p) * c(lat2 * p) *
-      (1 - c((lon2 - lon1) * p)) / 2;
-
-    return 12742 * Math.asin(Math.sqrt(a)); // 2 * R; R = 6371 km
-  }
-
-  financial(x) {
-    return Number.parseFloat(x).toFixed(2);
-  }
-
   redirectInstagram() {
     window.open(this.store.instagram, '_system', 'location=no');
-
   }
 
   redirectWebPage() {
-
     window.open(this.store.webPageLink);
-
   }
 
   redirectFacebook() {
@@ -435,10 +430,10 @@ export class AboutPage {
   redirectTwitter() {
     window.open(this.store.twitter, '_system', 'location=no');
   }
-  
-  openPhotosModal(){
-  const modalPhoto = this.modalCtrl.create(PhotosmodalPage, {store: this.store});
-  modalPhoto.present();
+
+  openPhotosModal() {
+    const modalPhoto = this.modalCtrl.create(PhotosmodalPage, { store: this.store });
+    modalPhoto.present();
   }
   showPromotionModal(promotion) {
     let modal = this.modalCtrl.create(PromotionmodalPage, { promotion: promotion }, { cssClass: 'promotionModal' });
@@ -453,7 +448,7 @@ export class AboutPage {
     })
   }
 
-  goToCart(){   
+  goToCart() {
     this.nav.push(CartPage, {
       isTakeAway: true, store: this.store
     });

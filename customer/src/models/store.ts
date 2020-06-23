@@ -1,4 +1,3 @@
-
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./storeFeedback";
 import { Table } from "./table";
@@ -7,11 +6,16 @@ import { CustomDate } from "./customDate";
 import { DaySchedule } from "./daySchedule";
 import { Promotions } from "./promotions";
 
+export enum PAYMENT_PROVIDER {
+  NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
+}
+
 export class Store {
   acceptedCards?:Array<string>;
   address?: string;
   availability?:boolean;
   bookingGuestQty?:number;
+  maxUsQty?: number;
   canIopen?:boolean;
   categoryStore?: Array<CategoryStore>;
   city?: string;
@@ -19,6 +23,7 @@ export class Store {
   closedDays?:Array<CustomDate>;
   commentNumber?: number;
   costPerPerson?: number;
+  cutlery?:boolean;
   culteryPrice?:number;
   daysSchedule?:Array<DaySchedule>;
   disableBookings?: boolean;
@@ -68,6 +73,11 @@ export class Store {
   takeAwayMargin?: number;
   twitter?:string;
   webPageLink?:string;
+  confirmationCashOpenings?:Array<any>;
+  merchantId? : string;
+  paymentProvider? : PAYMENT_PROVIDER;
+  isLoaded?: boolean;
+
   constructor() {
   }
 }

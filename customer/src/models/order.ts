@@ -1,27 +1,36 @@
 import { CartItem } from "./cart-item";
-import { CartStore } from "./cart-store";
-import { Extra } from "./extra";
 import * as Enums from '../providers/enums';
 
 export class Order {
   id?: string;
   userId: string;
   total?: number;
+  canCancel?: boolean;
+  canDelete?: boolean;
   address: string;
+  deleted?: boolean;
   status?: Enums.orderStatus;
   madeAt?: string;
   orderNumber?: string;
   userName?:string;
   createdAt?: number;
   updatedAt?: number;
-  store: CartStore;
   items: Array<CartItem>;
   isReviewed?: boolean;
-  tableOpeningId?: string;
+  tableOpeningFamilyId?: string;
+  tableOpeningId?:string;
   takeAwayHour?: string;
   orderType: string;
+  guestComment?: string;
   bookingId?: any;
   orderDate?:string;
-  extras?: Array<Extra>;
-  cancelSource?:Enums.cancelSource
+  cancelSource?:Enums.cancelSource;
+  paymentId?:string;
+  closed?:boolean;
+  store: {
+    id: string,
+    name: string,
+    logoImage?:string,
+  }
+  
 }

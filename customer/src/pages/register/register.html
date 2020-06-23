@@ -26,14 +26,7 @@
         </ion-input>
       </ion-item>
       <p class="error-msg" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">El correo electrónico es requerido</p>
-      <p class="error-msg" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un correo electrónico válido</p>
-      
-      <ion-item>
-        <ion-label stacked>Teléfono</ion-label>
-        <ion-input type="string" formControlName="phone" placeholder="099887766" text-center></ion-input>
-      </ion-item>
-      <p class="error-msg" *ngIf="!isControlOk('phone', 'required') && wasTouched('phone')">El teléfono es requerido</p>
-      <p class="error-msg" *ngIf="!isControlOk('phone', 'pattern') && wasTouched('phone')">Solamente números</p>          
+      <p class="error-msg" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un correo electrónico válido</p>  
       
       <ion-item>
         <ion-label stacked>Contraseña</ion-label>
