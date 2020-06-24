@@ -222,10 +222,10 @@ export class AboutPage {
   }
 
   async initItemsSubs() {
-    this.menu = [];
     let catego;
     await this.categoryItemsSubscription.push(this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
       let aux: any = res;
+      this.menu = [];
       for (let category of this.store.categoryStore) {
         if (category.customCategory) {
           let items = aux.filter(item => {
@@ -234,7 +234,7 @@ export class AboutPage {
           if (items.length > 0) {
             this.menu.push({
               name: category.name,
-              fileName: '',
+              fileName: category.thumbnail,
               items: items
             });
           }
@@ -248,7 +248,7 @@ export class AboutPage {
           if (items.length > 0) {
             this.menu.push({
               name: category.name,
-              fileName: catego && catego.fileName ? catego.fileName : '',
+              fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
               items: items
             });
           }

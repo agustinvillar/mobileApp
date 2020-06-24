@@ -78,6 +78,7 @@ export class CloseTableCheckoutPage {
   disableBackButton: boolean = false;
   fingerPrintSessionId: string;
   notificationSubscription: Subscription;
+  prevOrders: Array<Order>;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -129,8 +130,27 @@ export class CloseTableCheckoutPage {
         }
       });
       this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
-        this.tableOpening.orders = this.orderProvider.getOrdersForTable(this.tableOpening.id);
-        this.calculateTotalToPay();
+        this.loading.present();
+        if (this.prevOrders) {
+          let prevCancAmount = this.prevOrders.filter(or => {
+            return or.status == Enums.orderStatus.Cancelado;
+          }).length;
+          let nowCancAmount = this.tableOpening.orders.filter(or => {
+            return or.status == Enums.orderStatus.Cancelado;
+          }).length;
+          if (prevCancAmount != nowCancAmount && this.tableOpening.orders.length == nowCancAmount) {
+            this.nav.pop();
+            this.loading.dismiss();
+          }else{
+            this.calculateTotalToPay();
+            this.loading.dismiss();
+          }
+        } else {
+          this.tableOpening.orders = this.orderProvider.getOrdersForTable(this.tableOpening.id);
+          this.prevOrders = this.commonCodeProvider.cloneArray(this.tableOpening.orders);
+          this.calculateTotalToPay();
+          this.loading.dismiss();
+        }
       });
       this.notificationSubscription = this.notificationUserProvider.getUserNotifications().subscribe(res => {
         let notis: any = res;
@@ -398,8 +418,17 @@ export class CloseTableCheckoutPage {
   }
 
   calculateTotalToPay() {
-    this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
-    this.calculateTip();
+    let nonCanceledOrders = this.tableOpening.orders.filter(ord => {
+      return ord.status != Enums.orderStatus.Cancelado;
+    }).length
+    if (nonCanceledOrders > 0) {
+      this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
+      this.calculateTip();
+    } else {
+      this.totalToPay = 0;
+      this.totalToPayWithPropina = 0;
+    }
+
   }
 
   unsetPromoCode() {
