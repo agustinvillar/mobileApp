@@ -26,6 +26,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DISTANCE_ERROR, DEFAULT_ITEM_THUMB } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
+import { Promotions } from '../../models/promotions';
 declare var google: any;
 
 
@@ -55,6 +56,7 @@ export class AboutPage {
   distanceBeyond: number = NOT_SHOW_STORE_BEYOND;
   isCloseDayCalendar: boolean = true;
   isTakeAwayOpen: boolean = true;
+  promotions: Promotions[];
 
   openText: string;
   navigation: number = 0;
@@ -101,6 +103,8 @@ export class AboutPage {
       } else {
         this.nav.pop();
       }
+      if(this.store && this.store.promotions)
+        this.promotions = this.store.promotions.filter(p => p.active == true);
     });
     this.applyNavigation();
     this.cart = this.cartProvider.get();
