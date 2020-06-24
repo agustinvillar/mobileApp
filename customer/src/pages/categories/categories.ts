@@ -43,6 +43,7 @@ export class CategoriesPage {
   menu: Array<{ name: string, fileName: string, items: Array<Item> }> = [];
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   bookingSubscription: Subscription;
+  enteredOnceAlready:boolean = true;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
@@ -59,6 +60,7 @@ export class CategoriesPage {
       this.cartProvider.clearCart();
       this.cart = this.cartProvider.get();
     }
+    this.enteredOnceAlready = true;
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == storeId;
@@ -121,7 +123,7 @@ export class CategoriesPage {
       for (let category of this.store.categoryStore) {
         if (category.customCategory) {
           let items = aux.filter(item => {
-            return item.categoryId == category.categoryId;
+            return item.categoryId == category.categoryId && item.isActive;
           })
           if (items.length > 0) {
             this.menu.push({
@@ -132,10 +134,10 @@ export class CategoriesPage {
           }
         } else {
           let items = aux.filter(item => {
-            return item.categoryId == category.categoryId;
+            return item.categoryId == category.categoryId && item.isActive;
           })
           catego = this.categoryProvider.getCategories().find(cat => {
-            return cat.id == category.categoryId;
+            return cat.id == category.categoryId; 
           });
           if (items.length > 0) {
             this.menu.push({
@@ -146,9 +148,11 @@ export class CategoriesPage {
           }
         }
       }
+      this.cartProvider.refreshCart();
       this.hideLoader();
     }))
   }
+
 
   hideLoader() {
     this.loadingProvider.dismiss();
@@ -166,6 +170,7 @@ export class CategoriesPage {
   }
 
   ionViewWillEnter() {
+    if(!this.enteredOnceAlready ) this.initItemsSubs();
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
       if (view.component.name == "CategoriesPage") {
@@ -173,6 +178,7 @@ export class CategoriesPage {
       }
     });
   }
+
   ionViewDidEnter() {
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
@@ -245,6 +251,7 @@ export class CategoriesPage {
   }
 
   ionViewWillLeave() {
+    this.enteredOnceAlready = false;
     if (this.subscription) {
       this.subscription.unsubscribe();
     }

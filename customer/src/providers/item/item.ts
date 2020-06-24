@@ -3,7 +3,6 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { Item } from "../../models/item";
 import { CartItem } from "../../models/cart-item";
 import { ItemReview } from "../../models/item-review";
-import { UserProvider } from "../user/user";
 import firebase from 'firebase';
 import { Subscription, BehaviorSubject } from 'rxjs';
 
@@ -17,8 +16,9 @@ import { Subscription, BehaviorSubject } from 'rxjs';
 export class ItemProvider {
   private itemCollection: AngularFirestoreCollection<Item>;
   private subsToStoreItem: Array<{ subscription: Subscription, storeId: string, subject: BehaviorSubject<Array<Item>> }> = [];
+  items:Array<Item>;
 
-  constructor(public afs: AngularFirestore, public userProvider: UserProvider) {
+  constructor(public afs: AngularFirestore) {
     this.itemCollection = this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true).limit(12));
   }
 
@@ -37,12 +37,17 @@ export class ItemProvider {
           return { id, ...data };
         });
       }).subscribe(res => {
+        this.items = res;
         newSub.subject.next(res);
         newSub.subscription = sub;
       });
       this.subsToStoreItem.push(newSub);
       return newSub.subject;
     }
+  }
+
+  getAllMemory(){
+    return this.items;
   }
 
   // get all items
@@ -109,21 +114,6 @@ export class ItemProvider {
           };
         });
         resolve(items);
-      });
-    });
-  }
-
-
-
-  // add review to item
-  addReview(item: CartItem, userId: string) {
-    return this.userProvider.getCurrent().take(1).subscribe(user => {
-      user.id = userId;
-
-      return this.afs.collection<ItemReview>('items/' + item.id + '/reviews').add({
-        user: user,
-        rating: item.review.rating,
-        comment: item.review.comment
       });
     });
   }
