@@ -95,5 +95,8 @@ export class SendCodePhonePage {
   goback() {
     this.retrievedNumber = false;
   }
+  modalClose(){
+    this.viewCtrl.dismiss();
+  }
 
 }
