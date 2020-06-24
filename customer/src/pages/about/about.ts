@@ -62,7 +62,7 @@ export class AboutPage {
   navigation: number = 0;
   subscription: Subscription;
   itemsSubs: Array<Subscription> = [];
-  menu: Array<{name: string, fileName: string, items: Array<Item>, promotion: Array<CategoryPromotions>}> = [];
+  menu: Array<{name: string, fileName: string, items: Array<Item>, promotion: CategoryPromotions}> = [];
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
 

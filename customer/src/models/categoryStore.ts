@@ -9,7 +9,7 @@ export class CategoryStore {
   photoThumb?: string;
   itemCount?: number;
   itemActiveCount?: number;
-  promotions?: Array<CategoryPromotions>
+  promotions?: CategoryPromotions;
   customCategory?: boolean;
   systemCategories?: Array<NewCategory>;
   fileName?: string;
