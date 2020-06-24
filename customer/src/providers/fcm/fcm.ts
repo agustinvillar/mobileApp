@@ -21,13 +21,13 @@ export class FcmProvider {
     }, error => {
       token = error;
     return this.saveTokenToFirestore(token, userId)
+    },arg0=>{
+      console.log(arg0);
     });
   }
 
   private saveTokenToFirestore(token, userId) {
     if (!token) return;
-
-    console.log('asdadsasdasdasd', token);
 
     const devicesRef = this.afs.collection('devices')
 
