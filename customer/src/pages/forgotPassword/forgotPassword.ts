@@ -77,8 +77,7 @@ export class forgotPasswordPage {
       }else{
         this.swalProvider.showInfo('Ingrese su correo por favor.', 'warning');
       }
-    }
-    catch(error){
+    } catch(error) {
       this.swalProvider.showInfo(error, 'error');
     }
   }
