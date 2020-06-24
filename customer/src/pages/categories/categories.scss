@@ -26,6 +26,11 @@ page-categories {
       
       ion-thumbnail {
         margin: 0 !important;
+        img {
+          object-fit: cover;
+          width: 8rem;
+          height: 8rem;
+        }
       }
       ion-label {
         margin: 0.4rem 0.8rem !important;

@@ -191,12 +191,12 @@
               </ion-col>
               <ion-col>En el entorno de ${{ store.costPerPerson }} por persona</ion-col>
             </ion-row>   
-            <ion-row *ngIf="store.hasActivePromotions">
+            <ion-row *ngIf="promotions.length > 0">
               <ion-col class="img-col">
                 <img src="assets/icon/dot_yellow_icon.svg">
               </ion-col>
               <ion-col>
-                Descuentos: <p *ngFor="let promo of store.promotions">{{ promo.title }}
+                Descuentos: <p *ngFor="let promo of promotions">{{ promo.title }}
               </ion-col>
             </ion-row>
             <ion-row *ngIf="store.moodInPlace">
@@ -316,8 +316,7 @@
             <ion-card *ngFor="let item of category.items" (tap)="viewItem(item)">
               <ion-item>
                 <ion-thumbnail no-margin item-start>
-                 
-                  <img *ngIf="item.thumbnail == '' || item.thumbnail == 'assets/img/default-thumbnail.jpg'" src="{{ category.fileName == null || category.fileName == ''? 'assets/img/categories/imagen de carga-37.png' : categoryRoute + category.fileName}}">
+                  <img *ngIf="item.thumbnail == '' || item.thumbnail == 'assets/img/default-thumbnail.jpg'" src="{{ category.fileName == null || category.fileName == ''? 'assets/img/categories/imagen de carga.png' : category.fileName}}">
                   <img *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" (load)="item.loaded = true" [hidden]="!item.loaded" [src]="item.thumbnail">
                   <img *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" src="{{ 'assets/img/categories/imagen de carga.png' }}" [hidden]="item.loaded">
                 </ion-thumbnail>

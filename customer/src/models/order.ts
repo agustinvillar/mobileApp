@@ -6,7 +6,9 @@ export class Order {
   userId: string;
   total?: number;
   canCancel?: boolean;
+  canDelete?: boolean;
   address: string;
+  deleted?: boolean;
   status?: Enums.orderStatus;
   madeAt?: string;
   orderNumber?: string;

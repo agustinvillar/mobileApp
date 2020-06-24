@@ -36,7 +36,7 @@ export class ItemPage {
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform,
     public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider,
-    public bookingProvider:BookingProvider) {
+    public bookingProvider: BookingProvider) {
     this.item = navParams.get('item');
     this.initSelectedOptions();
     this.store = navParams.get('store');
@@ -53,14 +53,14 @@ export class ItemPage {
         this.checkIfItsEditing(restoExist);
       }
     });
-    if(this.bookingRef){
+    if (this.bookingRef) {
       this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
         let books: any = res;
         let found = books.find(b => {
           return this.bookingRef == b.id;
         })
         if (found && found.bookingState == Enums.bookingStatus.Cancelada) {
-          this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED,'error');
+          this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED, 'error');
           this.nav.popToRoot();
         }
       })
@@ -74,13 +74,13 @@ export class ItemPage {
       this.nav.popToRoot();
     }
   }
-  ionViewWillEnter(){
+  ionViewWillEnter() {
     this.initSelectedOptions();
   }
   ionViewWillLeave() {
-    if (this.subscription)  this.subscription.unsubscribe();
-    if( this.itemSubscription) this.itemSubscription.unsubscribe();
-    if(this.bookingSubscription) this.bookingSubscription.unsubscribe();
+    if (this.subscription) this.subscription.unsubscribe();
+    if (this.itemSubscription) this.itemSubscription.unsubscribe();
+    if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
 
   }
 
@@ -124,7 +124,7 @@ export class ItemPage {
       this.nav.pop();
     } catch (error) {
       let errorText = "";
-      error=='ErrorCart'?errorText=ERROR_CART_ADD_ITEM_STORE:errorText=error;
+      error == 'ErrorCart' ? errorText = ERROR_CART_ADD_ITEM_STORE : errorText = error;
       this.swalProvider.showInfo(errorText, 'error');
     }
   }
@@ -174,6 +174,8 @@ export class ItemPage {
       it => {
         if (!it.isActive) {
           this.swalProvider.showInfo('El plato está momentáneamente no disponible', 'error');
+          this.cartProvider.refreshCart();
+          this.nav.pop();
         }
       }
     );

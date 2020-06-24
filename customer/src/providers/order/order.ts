@@ -327,4 +327,10 @@ export class OrderProvider {
   generateId(){
     return this.afs.createId();
   }
+
+  deleteOrder(orderId){
+    this.afs.doc<Order>('orders/' + orderId).update({
+      deleted: true
+    })
+  }
 }

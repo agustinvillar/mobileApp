@@ -1,4 +1,6 @@
-page-filterByCategory {  
+page-filterByCategory {
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
   .categories-container {
     margin: 0;
 

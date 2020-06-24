@@ -7,6 +7,8 @@ import { CartItem } from "../../models/cart-item";
 import { ItemVariable } from '../../models/itemVariable';
 import { ItemVariableDetail } from '../../models/itemVariableDetail';
 import { DEFAULT_STORE_LOGO } from '../constants';
+import { ItemProvider } from '../item/item';
+import { SwalProvider } from '../swal/swal';
 
 /*
  Generated class for the CartProvider provider.
@@ -19,7 +21,7 @@ export class CartProvider {
   private cart: Cart;
   private userId: string;
 
-  constructor(public afs: AngularFirestore) {
+  constructor(public afs: AngularFirestore, public itemProvider: ItemProvider, public swalProvider:SwalProvider) {
     this.clearCart();
   }
 
@@ -28,7 +30,7 @@ export class CartProvider {
     this.cart = {
       items: [],
       total: 0,
-      userId: this.userId?this.userId:null,
+      userId: this.userId ? this.userId : null,
       store: null,
     };
   }
@@ -49,7 +51,7 @@ export class CartProvider {
   addItem(item: Item, quantity: number, store: Store, options: Array<ItemVariableDetail>, guestComment: string) {
     let itemFound = false;
     options = (options && options.length) ? options : null;
-    if(this.cart.items && this.cart.items.length>0 && this.cart.store && this.cart.store.id!= store.id){
+    if (this.cart.items && this.cart.items.length > 0 && this.cart.store && this.cart.store.id != store.id) {
       throw 'ErrorCart';
     }
     if (!this.cart.store || this.cart.store.id != store.id) {
@@ -77,7 +79,7 @@ export class CartProvider {
           subtotal += Number(opt.price);
         });
       }
-      if(!store.logoImage){
+      if (!store.logoImage) {
         store.logoImage = DEFAULT_STORE_LOGO;
       }
       if (!this.cart.store || this.cart.store.id != store.id) {
@@ -142,6 +144,23 @@ export class CartProvider {
         }
       }
     }
+    this.calculateCart();
+  }
+
+  refreshCart() {
+    let allIts = this.itemProvider.getAllMemory();
+    let foundIt;
+    let auxArray = [];
+    for(let cartIt of this.cart.items){
+      foundIt = allIts.find(it=>{
+        return it.id === cartIt.id && it.isActive;
+      });
+      if(foundIt) auxArray.push(cartIt);
+    }
+    if(this.cart.items.length != auxArray.length){
+      this.swalProvider.showInfo('Un artículo de su carrito ya no se encuentra disponible', 'error');
+    }
+    this.cart.items = auxArray;
     this.calculateCart();
   }
 
