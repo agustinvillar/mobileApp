@@ -16,11 +16,6 @@ import { InAppBrowserOptions, InAppBrowser } from '@ionic-native/in-app-browser'
 export class GeoPayAddCardPage extends AddCardPage {
 
   store: Store;
-  sessionToken: string;
-  netId: string;
-  cardBrands: string;
-  email: string;
-  commerceOperation: string;
 
   constructor(protected navCtrl: NavController, protected navParams: NavParams, protected viewCtrl: ViewController,
     protected loadingProvider: LoadingProvider, private geopay: GeoPayProvider, private swalProvider: SwalProvider,
@@ -33,18 +28,13 @@ export class GeoPayAddCardPage extends AddCardPage {
   show() {
     this.loadingProvider.present();
     this.geopay.clientCards(this.store.merchantId).then(response => {
-      this.sessionToken = response.SessionToken;
-      this.netId = response.NetId;
-      this.cardBrands = response.CardsCode;
-      this.email = response.Email;
       this.geopay.createGeopayAddCardReference().then(code => {
-        this.commerceOperation = code;
         const url = API_URL + `GeoPayUI/AddCard?` +
-          `sessionToken=${this.sessionToken}` +
-          `&netId=${this.netId}` +
-          `&cardCodes=${this.cardBrands}` +
-          `&email=${this.email}` +
-          `&commerceOperation=${this.commerceOperation}` +
+          `sessionToken=${response.SessionToken}` +
+          `&netId=${response.NetId}` +
+          `&cardCodes=${response.CardsCode}` +
+          `&email=${response.Email}` +
+          `&commerceOperation=${code}` +
           `&url=${response.CallbackUrl}`;
 
         const options: InAppBrowserOptions = { zoom: 'no', hardwareback: 'no', location: 'no' };
