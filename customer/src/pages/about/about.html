@@ -303,7 +303,7 @@
           <ion-row class="item-title">
             <ion-col>{{ category.name }}</ion-col>
             <div>
-              <ion-col *ngIf="prom && prom.activated">
+              <ion-col *ngIf="category.promotion && category.promotion.activated">
                 <ion-chip color="primary" outline="true">
                   <ion-label>{{ category.promotion.discount }}  de descuento</ion-label>
                 </ion-chip>
@@ -313,7 +313,7 @@
           <div margin-left *ngIf="navigation!==2">
             <ion-row *ngFor="let item of category.items">
               <ion-col>
-                <span class="text-bold">{{ item.name }}</span><div *ngFor="let prom of item.promotions"><span *ngIf="prom">{{ category.promotion.discount }}</span></div>
+                <span class="text-bold">{{ item.name }}</span>
                 <span> ({{ item.description }})</span>
               </ion-col> 
               <ion-col class="unset-grow" [style.text-decoration]="(item.promotions && item.promotions.activated) || (category.promotion && category.promotion.activated) ? 'line-through' : 'none'">${{ item.price }}</ion-col>
