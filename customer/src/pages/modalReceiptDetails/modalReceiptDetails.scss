@@ -47,4 +47,8 @@ page-modalreceiptdetails {
 		white-space: nowrap;
 		font-family: Poppins;
 	}
+	.refunded{
+		color: color($colors, 'primary');
+		text-align: center;
+	}
 }

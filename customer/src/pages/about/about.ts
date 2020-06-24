@@ -57,6 +57,7 @@ export class AboutPage {
   distanceBeyond: number = NOT_SHOW_STORE_BEYOND;
   isCloseDayCalendar: boolean = true;
   isTakeAwayOpen: boolean = true;
+  promotions: Promotions[];
 
   openText: string;
   navigation: number = 0;
@@ -65,6 +66,7 @@ export class AboutPage {
   menu: Array<{name: string, fileName: string, items: Array<Item>, promotion: CategoryPromotions}> = [];
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
+  enteredOnceAlready:boolean = true;
 
 
   readonly filters = {
@@ -90,6 +92,7 @@ export class AboutPage {
     if (this.user == null || this.user == undefined) {
       this.user = userProvider.getCurrentUser();
     }
+    this.enteredOnceAlready=true;
     this.today = moment(moment.now()).format("DD [de] MMM");
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
@@ -103,6 +106,8 @@ export class AboutPage {
       } else {
         this.nav.pop();
       }
+      if(this.store && this.store.promotions)
+        this.promotions = this.store.promotions.filter(p => p.active == true);
     });
     this.applyNavigation();
     this.cart = this.cartProvider.get();
@@ -157,6 +162,7 @@ export class AboutPage {
   }
 
   ionViewWillLeave() {
+    this.enteredOnceAlready = false;
     if (this.subscription) { this.subscription.unsubscribe(); }
     if (this.categoryItemsSubscription && this.categoryItemsSubscription.length > 0) {
       for (let sub of this.categoryItemsSubscription) {
@@ -200,6 +206,7 @@ export class AboutPage {
     }
   }
   ionViewWillEnter() {
+    if(!this.enteredOnceAlready) this.initItemsSubs();
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
       if (view.component.name == "AboutPage") {
@@ -225,40 +232,41 @@ export class AboutPage {
   }
 
   async initItemsSubs() {
-    this.menu = [];
     let catego;
     await this.categoryItemsSubscription.push(this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
       let aux: any = res;
+      this.menu = [];
       for (let category of this.store.categoryStore) {
         if (category.customCategory) {
           let items = aux.filter(item => {
-            return item.categoryId == category.categoryId;
+            return item.categoryId == category.categoryId && item.isActive;
           })
           if (items.length > 0) {
             this.menu.push({
               name: category.name,
-              fileName: '',
-              items: items,
-              promotion: category.promotions
+              promotion: category.promotions,
+              fileName: category.thumbnail,
+              items: items
             });
           }
         } else {
           let items = aux.filter(item => {
-            return item.categoryId == category.categoryId;
+            return item.categoryId == category.categoryId && item.isActive;
           })
           catego = this.categoryProvider.getCategories().find(cat => {
-            return cat.id == category.categoryId;
+            return cat.id == category.categoryId; 
           });
           if (items.length > 0) {
             this.menu.push({
               name: category.name,
-              fileName: catego && catego.fileName ? catego.fileName : '',
-              items: items,
-              promotion: category.promotions
+              promotion: category.promotions,
+              fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
+              items: items
             });
           }
         }
       }
+      this.cartProvider.refreshCart();
       this.hideLoader();
     }))
   }

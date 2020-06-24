@@ -44,6 +44,7 @@ export class CategoriesPage {
   menu: Array<{ name: string, fileName: string, items: Array<Item>, promotion: Array<CategoryPromotions>}> = [];
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   bookingSubscription: Subscription;
+  enteredOnceAlready:boolean = true;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
@@ -60,6 +61,7 @@ export class CategoriesPage {
       this.cartProvider.clearCart();
       this.cart = this.cartProvider.get();
     }
+    this.enteredOnceAlready = true;
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == storeId;
@@ -115,43 +117,45 @@ export class CategoriesPage {
   }
 
   async initItemsSubs() {
-    this.menu = [];
     let catego;
     await this.categoryItemsSubscription.push(this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
       let aux: any = res;
+      this.menu = [];
       for (let category of this.store.categoryStore) {
         if (category.customCategory) {
           let items = aux.filter(item => {
-            return item.categoryId == category.categoryId;
+            return item.categoryId == category.categoryId && item.isActive;
           })
           if (items.length > 0) {
             this.menu.push({
               name: category.name,
-              fileName: '',
-              items: items,
-              promotion: category.promotions
+              promotion: category.promotions,
+              fileName: category.thumbnail,
+              items: items
             });
           }
         } else {
           let items = aux.filter(item => {
-            return item.categoryId == category.categoryId;
+            return item.categoryId == category.categoryId && item.isActive;
           })
           catego = this.categoryProvider.getCategories().find(cat => {
-            return cat.id == category.categoryId;
+            return cat.id == category.categoryId; 
           });
           if (items.length > 0) {
             this.menu.push({
               name: category.name,
-              fileName: catego && catego.fileName ? catego.fileName : '',
-              items: items,
-              promotion: category.promotions
+              promotion: category.promotions,
+              fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
+              items: items
             });
           }
         }
       }
+      this.cartProvider.refreshCart();
       this.hideLoader();
     }))
   }
+
 
   hideLoader() {
     this.loadingProvider.dismiss();
@@ -169,6 +173,7 @@ export class CategoriesPage {
   }
 
   ionViewWillEnter() {
+    if(!this.enteredOnceAlready ) this.initItemsSubs();
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
       if (view.component.name == "CategoriesPage") {
@@ -176,6 +181,7 @@ export class CategoriesPage {
       }
     });
   }
+
   ionViewDidEnter() {
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
@@ -248,6 +254,7 @@ export class CategoriesPage {
   }
 
   ionViewWillLeave() {
+    this.enteredOnceAlready = false;
     if (this.subscription) {
       this.subscription.unsubscribe();
     }

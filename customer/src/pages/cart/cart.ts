@@ -296,7 +296,7 @@ export class CartPage {
   }
 
   alertCartChanges() {
-    this.swalProvider.showInfo('Un producto de tu carrito ya no está disponible.', 'warning');
+    this.swalProvider.showInfo('Un artículo de su pedido ya no se encuentra disponible..', 'warning');
   }
 
   ionViewWillLeave() {

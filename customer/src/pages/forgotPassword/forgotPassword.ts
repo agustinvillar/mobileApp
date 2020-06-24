@@ -27,58 +27,58 @@ export class forgotPasswordPage {
       this.loginForm = formBuilder.group({
         'email' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(emailRexExp)])),
         'newPassword' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)])),
+        'repeatPassword' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]))
       });
   }
   forgotPassword(){
     try{
       this.validateForm();
-    }
-    catch(error){
+      if(this.email){
+        this.userProvider.isEmailUsed(this.email).then(() => {
+          this.swalProvider.showConfirm(
+            'confirmar', 
+            'btnforgotPasswordOk', 
+            'volver', 
+            'btnforgotPasswordCancel',
+            '¿Solicitar cambio de contraseña?',
+            '',
+            'question'
+          );
+
+          let btn = document.getElementById("btnforgotPasswordOk");
+          btn.addEventListener("click", () => {
+            Swal.close();
+            this.generalProvider.resetPassword(this.email, this.newPassword)
+            this.swalProvider.showInfo('Por favor revise su mail.', 'success', 1200, false);
+            this.nav.setRoot(LoginPage);
+          });
+          let btn2 = document.getElementById("btnforgotPasswordCancel");
+          btn2.addEventListener("click", () =>  Swal.close());
+
+        }).catch(() =>  {
+          this.swalProvider.showConfirm(
+            'crear cuenta', 
+            'btnNewAccOk', 
+            'volver', 
+            'btnNewAccCancel',
+            'El correo electrónico no está registrado',
+            '¿Desea crear una cuenta nueva?',
+            'error'
+          );              
+
+          let btn = document.getElementById("btnNewAccOk");
+          btn.addEventListener("click", () => {
+            Swal.close();
+            this.nav.setRoot(RegisterPage);
+          });
+          let btn2 = document.getElementById("btnNewAccCancel");
+          btn2.addEventListener("click", () =>  Swal.close());
+        });
+      }else{
+        this.swalProvider.showInfo('Ingrese su correo por favor.', 'warning');
+      }
+    } catch(error) {
       this.swalProvider.showInfo(error, 'error');
-    }
-    if(this.email){
-      this.userProvider.isEmailUsed(this.email).then(() => {
-        this.swalProvider.showConfirm(
-          'confirmar', 
-          'btnforgotPasswordOk', 
-          'volver', 
-          'btnforgotPasswordCancel',
-          '¿Solicitar cambio de contraseña?',
-          '',
-          'question'
-        );
-
-        let btn = document.getElementById("btnforgotPasswordOk");
-        btn.addEventListener("click", () => {
-          Swal.close();
-          this.generalProvider.resetPassword(this.email, this.newPassword)
-          this.swalProvider.showInfo('Por favor revise su mail.', 'success', 1200, false);
-          this.nav.setRoot(LoginPage);
-        });
-        let btn2 = document.getElementById("btnforgotPasswordCancel");
-        btn2.addEventListener("click", () =>  Swal.close());
-
-      }).catch(() =>  {
-        this.swalProvider.showConfirm(
-          'crear cuenta', 
-          'btnNewAccOk', 
-          'volver', 
-          'btnNewAccCancel',
-          'El correo electrónico no está registrado',
-          '¿Desea crear una cuenta nueva?',
-          'error'
-        );              
-
-        let btn = document.getElementById("btnNewAccOk");
-        btn.addEventListener("click", () => {
-          Swal.close();
-          this.nav.setRoot(RegisterPage);
-        });
-        let btn2 = document.getElementById("btnNewAccCancel");
-        btn2.addEventListener("click", () =>  Swal.close());
-      });
-    }else{
-      this.swalProvider.showInfo('Ingrese su correo por favor.', 'warning');
     }
   }
   validateForm(){
@@ -93,7 +93,12 @@ export class forgotPasswordPage {
       throw "La contraseña debe tener un largo de 6 a 18 caracteres, al menos una mayúscula y una minúscula";
       if(controls.newPassword.errors.required)
       throw "Ingrese una contraseña";
+    }else if(!controls.repeatPassword.valid){
+      if(controls.repeatPassword.errors.required)
+      throw "Debe repetir la contraseña";
     }
+    if(controls.newPassword.value != controls.repeatPassword.value)
+    throw "Las contraseñas no coinciden";
   }
   isControlOk(name : string, typeError : string){
     let frmControl: AbstractControl = this.loginForm.get(name);
