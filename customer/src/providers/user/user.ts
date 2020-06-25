@@ -281,14 +281,14 @@ export class UserProvider {
     this.notificationProvider.init(authData.uid);
   }
 
-  bookingChecks() {
+  bookingChecks(pageName) {
     let bookings = this.bookingProvider.getBookings();
     this.bookingProvider.bookingCloseToNow = null;
     let store;
-    if(bookings){
+    if (bookings) {
       for (let booking of bookings) {
         if (booking.bookingState == Enums.bookingStatus.Aceptada) {
-          let distanceCalulated = this.commonCodeProvider.distance(this.currentUser.lat,this.currentUser.long, booking.store.lat, booking.store.long);
+          let distanceCalulated = this.commonCodeProvider.distance(this.currentUser.lat, this.currentUser.long, booking.store.lat, booking.store.long);
           booking.store.distanceFromUser = Number(this.commonCodeProvider.financial(distanceCalulated));
           let now = this.generalProvider.getCalculatedTime();
           let bookDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
@@ -309,7 +309,7 @@ export class UserProvider {
           else {
             booking.bookingDisabled = false;
             this.bookingProvider.bookingCloseToNow = booking;
-            this.events.publish("bookingIsClose",booking);
+            if (pageName != 'SelectBookingPage') this.events.publish("bookingIsClose", booking);
           }
         } else {
           booking.bookingDisabled = true;

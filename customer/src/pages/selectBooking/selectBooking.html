@@ -111,7 +111,7 @@
             (click)="confirmBookingOrStay(booking.store, booking)">
             confirmar reserva
           </button>
-          <button ion-button *ngIf="booking.store.distanceFromUser > 1 || booking.bookingDisabled"
+          <button ion-button *ngIf="booking.bookingDisabled"
             (click)="viewAddOrders(booking.store, booking)">
             Ver y agregar ordenes
           </button>

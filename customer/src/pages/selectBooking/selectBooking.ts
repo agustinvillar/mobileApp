@@ -78,6 +78,7 @@ export class SelectBookingPage {
     this.loadingProvider.present('Cargando reservas...');
     this.user = userProvider.getCurrentUser();
     this.subscription = this.bookingsProvider.bookingsSubject.subscribe(res => {
+      this.userProvider.bookingChecks('SelectBookingPage');
       this.bookings = res;
       this.getBookings();
     })
@@ -97,6 +98,10 @@ export class SelectBookingPage {
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
     if (this.subscription) this.subscription.unsubscribe();
+  }
+
+  ionViewWillEnter(){
+    this.userProvider.bookingChecks('SelectBookingPage');
   }
 
   filterBookings() {
@@ -204,7 +209,6 @@ export class SelectBookingPage {
   }
 
   deleteBooking(booking) {
-
     let subs = this.storeProvider.get(booking.store.id).subscribe(res => {
       subs.unsubscribe();
       if (res.isEditing || !res.inProduction || res.isBlocked) {
