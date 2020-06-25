@@ -19,7 +19,7 @@ import { SettingsProvider } from '../../providers/settings/settings';
 import { AdministratebookPage } from '../administratebook/administratebook';
 import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
-import { BOOKING_DEBT_AMOUNT } from './../../providers/constants';
+import { BOOKING_DEBT_AMOUNT, NOT_SHOW_STORE_BEYOND } from './../../providers/constants';
 import { ModalCancelledPage } from '../modalCancelled/modalCancelled'
 import { LoadingProvider } from '../../providers/loading/loading';
 import { OrdersPage } from '../orders/orders';
@@ -52,6 +52,7 @@ export class SelectBookingPage {
   bookingFilter: string = this.filters.futuras;
   hourLengthInMinutes = 60;
   thirtyMinutesInMilliseconds = 1800000;
+  distanceBeyond: number = NOT_SHOW_STORE_BEYOND;
 
   constructor(
     public nav: NavController, public bookingsProvider: BookingProvider, public platform: Platform, private generalProvider: GeneralProvider,
