@@ -234,6 +234,17 @@ export class AboutPage {
     await this.categoryItemsSubscription.push(this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
       let aux: any = res;
       this.menu = [];
+      this.store.categoryStore.sort(function(a, b) {
+        let nameA = a.name.toUpperCase(); // ignore upper and lowercase
+        let nameB = b.name.toUpperCase(); // ignore upper and lowercase
+        if (nameA < nameB) {
+          return -1;
+        }
+        if (nameA > nameB) {
+          return 1;
+        }
+        return 0;
+      });
       for (let category of this.store.categoryStore) {
         if (category.customCategory) {
           let items = aux.filter(item => {

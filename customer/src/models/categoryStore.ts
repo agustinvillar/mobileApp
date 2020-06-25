@@ -7,7 +7,6 @@ export class CategoryStore {
   thumbnail?: string;
   photoThumb?: string;
   itemCount?: number;
-  itemActiveCount?: number;
   customCategory?: boolean;
   systemCategories?: Array<NewCategory>;
   fileName?: string;

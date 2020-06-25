@@ -106,16 +106,7 @@ export class CommonCodeProvider {
     let text = this.buildTimeText(result.open, result.closes, result.secondOpen, result.secondCloses);
     return { text: text, status: status };
   }
-
-  storeHasActiveItems(store: Store) {
-    let hasActiveItems = false;
-    store.categoryStore.forEach(category => {
-      if (category.itemActiveCount > 0) {
-        hasActiveItems = true;
-      }
-    });
-    return hasActiveItems;
-  }
+  
   concatIntervalArray(array1, array2, amountOfIntervals, today) {
     let i = 0;
     while (i < array2.length && i <= amountOfIntervals &&
