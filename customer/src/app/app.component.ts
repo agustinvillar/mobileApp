@@ -225,7 +225,6 @@ export class MyApp {
               this.userProvider.registerCurrentSession();
               this.firstLoad = false;
               this.userProvider.setDeviceBrand(this.deviceBrand);
-              this.swalProvider.showInfo('Su teléfono es: '+ this.userProvider.getDeviceBrand(), 'info');
             } else {
               if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
                 if (!this.checkMorose) {
