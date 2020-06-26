@@ -5,6 +5,7 @@ import { MobileAccessibility } from '@ionic-native/mobile-accessibility'
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
+import { Device } from '@ionic-native/device';
 import Swal from 'sweetalert2'
 declare var kommunicate: any;
 import { KOMMUNICATE_APP_ID } from '../providers/constants';
@@ -43,7 +44,7 @@ import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
-import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
+import { DENIED_ONCE, DENIED_ALWAYS, DENIED, DEVICE_BRAND } from '../providers/constants';
 import { OrderProvider } from '../providers/order/order';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
@@ -80,6 +81,7 @@ export class MyApp {
   checkMorose: boolean = false;
   pageBeforeConnectionLost: any;
   subscription:Subscription;
+  deviceBrand: string;
 
   public pages = [
     {
@@ -135,7 +137,7 @@ export class MyApp {
     public push: Push, public firebase: Firebase, private network: Network, public toastCtrl: ToastController,
     public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public fcm: FcmProvider,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
-    public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, private device: Device,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
     public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility
@@ -143,6 +145,9 @@ export class MyApp {
     platform.ready().then(() => {
       if(mobileAccessibility){
         mobileAccessibility.usePreferredTextZoom(false);
+     }
+     if (platform.is('android')){
+      this.deviceBrand = this.device.manufacturer;
      }
       Keyboard.disableScroll(false);
       this.nav.swipeBackEnabled = false;
@@ -219,6 +224,8 @@ export class MyApp {
               this.loadingProvider.present();
               this.userProvider.registerCurrentSession();
               this.firstLoad = false;
+              this.userProvider.setDeviceBrand(this.deviceBrand);
+              this.swalProvider.showInfo('Su teléfono es: '+ this.userProvider.getDeviceBrand(), 'info');
             } else {
               if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
                 if (!this.checkMorose) {

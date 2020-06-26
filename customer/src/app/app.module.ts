@@ -13,6 +13,7 @@ import { IonicStorageModule } from '@ionic/storage';
 import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
+import { Device } from '@ionic-native/device';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BrMaskerModule } from 'brmasker-ionic-3';
@@ -359,6 +360,7 @@ import { DatePipe } from '../pipes/date/date';
     Push,
     BarcodeScanner,
     Firebase,
+    Device,
     SettingsProvider,
     ApiStoreProvider,
     LogProvider,

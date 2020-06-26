@@ -40,6 +40,7 @@ export class UserProvider {
   private authUser: firebase.User;
   public currentUser: User;
   private loggedIn: boolean;
+  private deviceBrand: string;
   public hasTakeAwayOpened: boolean;
   public takeAway: boolean;
   public navigation: ViewTypes;
@@ -111,6 +112,18 @@ export class UserProvider {
 
   setLoggedIn() {
     this.loggedIn = true;
+  }
+
+  getDeviceBrand() {
+    if (this.deviceBrand == null || this.deviceBrand == '')
+    {
+      return 'none';
+    }
+    return this.deviceBrand;
+  }
+
+  setDeviceBrand(brand: string) {
+    this.deviceBrand = brand;
   }
 
   isEmailUsed(email) {
