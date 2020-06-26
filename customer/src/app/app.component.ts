@@ -250,8 +250,6 @@ export class MyApp {
                   (message)=>console.log('Success', message), // Success callback, message will be  string of 'true' or 'false'
                   (message)=>console.log('Error', message), // Error callback
               );
-                this.fcm.getToken(authData.uid);
-                this.pushNotification.sendPush('noti', 'notiprueba', authData.uid);
                 user.emailVerified = true;
                 // this.userProvider.update(user);
                 this.userProvider.verifyEmailDotNet();
@@ -264,6 +262,9 @@ export class MyApp {
                 this.checkMorose = false;
               }
               this.firstLoadCheck = false;
+              console.log('authid', authData.uid);
+              this.fcm.getToken(authData.uid);
+              this.pushNotification.sendPush('noti', 'notiprueba', authData.uid);
             }
           } else {
             this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
