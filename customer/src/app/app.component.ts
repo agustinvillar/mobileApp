@@ -81,7 +81,7 @@ export class MyApp {
   checkMorose: boolean = false;
   pageBeforeConnectionLost: any;
   subscription:Subscription;
-  deviceBrand: string;
+  deviceBrand: string = '';
 
   public pages = [
     {
