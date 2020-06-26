@@ -47,6 +47,7 @@ import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
 import { OrderProvider } from '../providers/order/order';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
+import moment from 'moment';
 
 // end import pages
 
@@ -182,6 +183,7 @@ export class MyApp {
     this.userProvider.initProviders(authData);
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       if (user) {
+        if (this.userProvider.isMailVerified()) {
         this.fcm.getToken(authData.uid);
         // set current user
         this.events.publish("gotTestingQuestion");
@@ -213,7 +215,7 @@ export class MyApp {
             this.msgService.initializeFirebase(user.id);
           } catch (e) {
           }
-          if (this.userProvider.isMailVerified()) {
+          
             if (this.firstLoad) {
               this.categoryProvider.init();
               this.loadingProvider.present();
@@ -250,11 +252,46 @@ export class MyApp {
               }
               this.firstLoadCheck = false;
             }
-          } else {
-            this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
-            this.logout();
-          }
         }
+
+      } else {
+        this.generalProvider.getServerTime().then(time=>{
+        let now = moment(time, 'YYYY-MM-DD HH:mm');
+          if(now.diff(user.lastVerificationMailSended, 'minutes') > 1){
+
+            this.swalProvider.showConfirm(
+              'Reenviar mail',
+              'btnResendMail',
+              'Volver',
+              'btnCancel',
+              'Verificar mail',
+              'Su usuario no ha sido verificado    revise su correo o reenvíe el mail',
+              'warning'
+            );
+            let btnResend = document.getElementById("btnResendMail");
+            btnResend.addEventListener("click", (e: Event) => {
+              Swal.close();
+              authData.sendEmailVerification();
+              Swal({
+                title: 'Mail reenviado. Revisa tu dirección de correo para validar tu cuenta Menoo!',
+                type: 'success',
+                timer: 3000,
+                showCloseButton: false,
+                showCancelButton: false,
+                showConfirmButton: false,
+              });
+            });
+            let btnCancel = document.getElementById("btnCancel");
+            btnCancel.addEventListener("click", (e: Event) => {
+              Swal.close();
+            });
+          }else{
+            this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
+          }
+        });
+        this.logout();
+      }
+
       } else {
         if(this.subscription) this.subscription.unsubscribe();
         this.swalProvider.showInfo('No existe el usuario.', 'error');
