@@ -257,7 +257,7 @@ export class MyApp {
       } else {
         this.generalProvider.getServerTime().then(time=>{
         let now = moment(time, 'YYYY-MM-DD HH:mm');
-          if(now.diff(user.lastVerificationMailSended, 'minutes') > 1){
+          if(now.diff(user.lastVerificationMailSended, 'hour') > 2){
 
             this.swalProvider.showConfirm(
               'Reenviar mail',
