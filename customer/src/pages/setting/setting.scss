@@ -1,4 +1,6 @@
-page-setting,
+page-setting{
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
 .setting {
   .top-right-button {    
     padding: 1rem 2rem;
@@ -100,4 +102,5 @@ page-setting,
       }
     }
   }
+}
 }
