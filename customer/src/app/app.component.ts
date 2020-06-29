@@ -147,6 +147,7 @@ export class MyApp {
     platform.ready().then(() => {
       HMSLocationKit.init();
       HMSFusedLocation.init();
+      console.log(cordova.plugins);
       if(mobileAccessibility){
         mobileAccessibility.usePreferredTextZoom(false);
      }
@@ -263,8 +264,13 @@ export class MyApp {
               }
               this.firstLoadCheck = false;
               console.log('authid', authData.uid);
-              this.fcm.getToken(authData.uid);
-              this.pushNotification.sendPush('noti', 'notiprueba', authData.uid);
+              this.pushNotification.getHuaweiWebToken().then(token=>{
+                console.log('asdasdasdasdasdasd', token);
+              })
+              this.fcm.getToken().then(token=>{
+                console.log('tokenPromise', token);
+                this.fcm.saveTokenToFirestore(token, authData.uid);
+              });
             }
           } else {
             this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');

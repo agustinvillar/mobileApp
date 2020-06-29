@@ -1,0 +1,16 @@
+{
+  "android": {
+    "release":{
+      "keystore": "./menoo.jks",
+      "storePassword": "mEnOO.meNoo",
+      "alias": "menoo",
+      "password": "mEnOO.meNoo"
+    },
+    "debug":{
+      "keystore": "./menoo.jks",
+      "storePassword": "mEnOO.meNoo",
+      "alias": "menoo",
+      "password": "mEnOO.meNoo"
+    }
+  }
+}

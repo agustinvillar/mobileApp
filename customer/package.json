@@ -50,7 +50,7 @@
     "card": "^2.4.0",
     "com.huawei.hmsmapplugin": "file:../../../../Downloads/cordova-hms-map-plugin-master",
     "com.darktalker.cordova.screenshot": "^0.1.6",
-    "cordova-android": "8.1.0",
+    "cordova-android": "^8.1.0",
     "cordova-browser": "6.0.0",
     "cordova-ios": "^5.1.1",
     "cordova-open-native-settings": "^1.5.2",
@@ -68,7 +68,7 @@
     "cordova-plugin-firebasex": "^7.0.2",
     "cordova-plugin-geolocation": "^2.4.3",
     "cordova-plugin-hms-location": "file:../../../../Downloads/cordova-plugin-hms-location",
-    "cordova-plugin-hms-push": "file:../../../../Downloads/cordova-plugin-hms-push 2",
+    "cordova-plugin-hms-push": "file:../../../../Downloads/cordova-plugin-hms-push 3",
     "cordova-plugin-inappbrowser": "^3.2.0",
     "cordova-plugin-ionic-webview": "^4.2.1",
     "cordova-plugin-network-information": "2.0.2",
@@ -185,13 +185,13 @@
       },
       "cordova-plugin-hms-location": {},
       "com.huawei.hmsmapplugin": {},
+      "com.darktalker.cordova.screenshot": {},
+      "cordova-plugin-request-location-accuracy": {
+        "PLAY_SERVICES_LOCATION_VERSION": "16.+"
+      },
+      "phonegap-plugin-mobile-accessibility": {},
       "cordova-plugin-hms-push": {}
-    },
-    "com.darktalker.cordova.screenshot": {},
-    "cordova-plugin-request-location-accuracy": {
-      "PLAY_SERVICES_LOCATION_VERSION": "16.+"
-    },
-    "phonegap-plugin-mobile-accessibility": {}
+    }
   },
   "platforms": [
     "browser"

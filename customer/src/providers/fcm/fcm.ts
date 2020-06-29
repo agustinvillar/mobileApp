@@ -15,18 +15,21 @@ export class FcmProvider {
     private platform: Platform
   ) { }
 
-  async getToken(userId) {
-    let token;
-    HMSPush.getToken(success => {
-    }, error => {
-      token = error;
-    return this.saveTokenToFirestore(token, userId)
-    },arg0=>{
-      console.log(arg0);
-    });
+  async getToken(){
+    return new Promise<string>((resolve, reject)=>{
+      let token;
+      HMSPush.getToken(success => {
+        console.log(success);
+        token = success;
+        resolve(success);
+      }, error => {
+        resolve(error)
+        console.log(error);
+      });
+    })
   }
 
-  private saveTokenToFirestore(token, userId) {
+  saveTokenToFirestore(token, userId) {
     if (!token) return;
 
     const devicesRef = this.afs.collection('devices')
