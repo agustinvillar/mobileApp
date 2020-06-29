@@ -285,6 +285,13 @@ export class MyApp {
             btnCancel.addEventListener("click", (e: Event) => {
               Swal.close();
             });
+            this.userProvider.getUserById(authData.uid).subscribe(user =>{
+              this.generalProvider.getServerTime().then(time =>{
+                user.id = authData.uid;
+                user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
+                this.userProvider.updateFromId(user);
+              })
+            });
           }else{
             this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
           }
