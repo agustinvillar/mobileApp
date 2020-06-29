@@ -253,25 +253,24 @@ export class PayTACheckoutPage {
     });
   }
 
-  verifyuser() {
-    let userv = this.userProvider.getCurrentUser();
-    if (userv.phoneVerified != true) {
-      let modal = this.modalCtrl.create(SendCodePhonePage, null, { enableBackdropDismiss: false, showBackdrop: true });
+  // verifyuser() {
+  //   let userv = this.userProvider.getCurrentUser();
+  //   if (userv.phoneVerified != true) {
+  //     let modal = this.modalCtrl.create(SendCodePhonePage, null, { enableBackdropDismiss: false, showBackdrop: true });
       
-      modal.onDidDismiss(() => {
-        debugger;
-        this.swalProvider.showInfo('¡Codigo verificado con exito!',
-        'success',
-        2000,
-        false,
-        'swal-auto-width');
-        this.buy()
-      });
-      modal.present();
-    }
-    else
-      this.buy()
-  } 
+  //     modal.onDidDismiss(() => {
+  //       this.swalProvider.showInfo('¡Codigo verificado con exito!',
+  //       'success',
+  //       2000,
+  //       false,
+  //       'swal-auto-width');
+  //       this.buy()
+  //     });
+  //     modal.present();
+  //   }
+  //   else
+  //     this.buy()
+  // } 
 
   buy() {
     this.commonCodeProvider.clickButtonCall(()=>{
