@@ -178,7 +178,6 @@ export class UserProvider {
 
   updateFromId(user: User) {
     this.currentUser = user;
-    this.updateUserDotNet(user);
     return this.afs.doc<User>('customers/' + user.id).update(user);
   }
 
