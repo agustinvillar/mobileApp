@@ -47,6 +47,7 @@ import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
 import { OrderProvider } from '../providers/order/order';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
+import moment from 'moment';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { BookingProvider } from '../providers/booking/booking';
 
