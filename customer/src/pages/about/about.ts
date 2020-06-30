@@ -93,21 +93,7 @@ export class AboutPage {
     }
     this.enteredOnceAlready=true;
     this.today = moment(moment.now()).format("DD [de] MMM");
-    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
-      let restoExist = res.find(sto => {
-        return sto.id == this.store.id;
-      })
-      if (restoExist) {
-        this.store = restoExist;
-        this.storeChecks();
-        this.checkIfItsEditing(this.store);
-        this.initItemsSubs();
-      } else {
-        this.nav.pop();
-      }
-      if(this.store && this.store.promotions)
-        this.promotions = this.store.promotions.filter(p => p.active == true);
-    });
+
     this.applyNavigation();
     this.cart = this.cartProvider.get();
     platform.registerBackButtonAction(() => {
@@ -205,6 +191,21 @@ export class AboutPage {
     }
   }
   ionViewWillEnter() {
+    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
+        return sto.id == this.store.id;
+      })
+      if (restoExist) {
+        this.store = restoExist;
+        this.storeChecks();
+        this.checkIfItsEditing(this.store);
+        this.initItemsSubs();
+      } else {
+        this.nav.pop();
+      }
+      if(this.store && this.store.promotions)
+        this.promotions = this.store.promotions.filter(p => p.active == true);
+    });
     if(!this.enteredOnceAlready) this.initItemsSubs();
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();

@@ -271,8 +271,6 @@ export class TableProvider {
   setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number, itemMessage: string) {
     return this.transactionUpdateTableOpeningTotalAndMessage(tableOpening, totalToPay, itemMessage);
   }
-
-
   //TRANSACTIONS
 
   transactionConfirmationCash(tableOpening) {

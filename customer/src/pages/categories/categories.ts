@@ -44,6 +44,7 @@ export class CategoriesPage {
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   bookingSubscription: Subscription;
   enteredOnceAlready: boolean = true;
+  storeId:string;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
@@ -55,24 +56,12 @@ export class CategoriesPage {
   ) {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
-    let storeId = this.navParams.get('store').id;
-    if (this.cart.store && this.cart.store.id != storeId) {
+    this.storeId = this.navParams.get('store').id;
+    if (this.cart.store && this.cart.store.id != this.storeId) {
       this.cartProvider.clearCart();
       this.cart = this.cartProvider.get();
     }
     this.enteredOnceAlready = true;
-    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
-      let restoExist = res.find(sto => {
-        return sto.id == storeId;
-      })
-      if (restoExist) {
-        this.store = restoExist;
-        this.checkIfItsEditing(restoExist);
-        this.initItemsSubs();
-      } else {
-        this.nav.push(HomePage);
-      }
-    });
 
     this.isTakeAway = this.navParams.get('isTakeAway');
     this.isBooking = this.navParams.get('isBooking') ? this.navParams.get('isBooking') : false;
@@ -181,6 +170,18 @@ export class CategoriesPage {
   }
 
   ionViewWillEnter() {
+    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
+        return sto.id == this.storeId;
+      })
+      if (restoExist) {
+        this.store = restoExist;
+        this.checkIfItsEditing(restoExist);
+        this.initItemsSubs();
+      } else {
+        this.nav.push(HomePage);
+      }
+    });
     if (!this.enteredOnceAlready) this.initItemsSubs();
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
