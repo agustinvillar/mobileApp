@@ -66,6 +66,7 @@ export class AboutPage {
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   enteredOnceAlready:boolean = true;
+  speciality: string = "";
 
 
   readonly filters = {
@@ -123,6 +124,20 @@ export class AboutPage {
         }
       }
     });
+    this.initializeSpecials();
+  }
+
+  private initializeSpecials() {
+    if (this.store && this.store.speciality && this.store.speciality.length > 0) {
+      let aux: any = this.store.speciality;
+      let i: number = 0;
+      aux.forEach(special => {
+        if (i == aux.length - 1)
+          this.speciality += special;
+        else
+          this.speciality += special + ", ";
+      });
+    }
   }
 
   setFavoriteProperty() {

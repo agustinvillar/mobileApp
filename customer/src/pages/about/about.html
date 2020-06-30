@@ -158,11 +158,11 @@
             </ion-col>
           </ion-row>
           <div *ngIf="showDescription == 'food'">
-            <ion-row *ngIf="store.speciality">
+            <ion-row *ngIf="speciality && speciality!=''">
               <ion-col class="img-col">
                 <img src="assets/icon/cutlery_icon.svg">
               </ion-col>
-              <ion-col>{{ store.speciality }}</ion-col>
+              <ion-col>{{ speciality }}</ion-col>
             </ion-row>    
             <ion-row *ngIf="store.categoryStore && store.categoryStore.length > 0">
               <ion-col *ngFor="let cat of store.categoryStore" class="unset-grow">
