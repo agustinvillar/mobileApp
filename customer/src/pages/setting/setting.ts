@@ -256,4 +256,8 @@ export class SettingPage {
     modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
     return modal.present();
   }
+  
+  removePhoto(user){
+    user.photoUrl = 'assets/img/profile_image.svg'
+  }
 }
