@@ -4,6 +4,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { Push } from '../../models/push';
 import { Platform } from 'ionic-angular';
 import { HuaweiAccessToken } from '../../models/huaweiAccessToken';
+import { API_URL } from '../constants';
 
 /*
   Generated class for the PushnotificationProvider provider.
@@ -26,7 +27,7 @@ export class PushnotificationProvider {
     });
     }
     else{
-        const url = '';
+        const url = API_URL + "api/";
         const options = {
           headers: new HttpHeaders().append("Content-Type", "application/json")
         };
