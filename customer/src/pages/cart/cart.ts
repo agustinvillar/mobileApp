@@ -69,7 +69,6 @@ export class CartPage {
       if (!this.isTakeAway) {
         this.currentTableFamily = tableProvider.getCurrentTableOpeningFamily();
         this.currentTableOpening = tableProvider.getCurrentTableOpening();
-        this.checkActiveItems();
         this.showCurrentTotal = this.cart.total;
       }
     });
@@ -93,6 +92,7 @@ export class CartPage {
       if (restoExist) {
         this.store = restoExist;
         this.checkIfItsEditing(restoExist);
+        this.checkActiveItems();
       }
     });
     menuCtrl.enable(false);
