@@ -13,6 +13,7 @@ export class CommonCodeProvider {
   zeroMoment = this.buildDateFromMoment(moment(), ZERO_HOURS);
   midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
   quarterToMidnight = this.buildDateFromMoment(moment(), TWENTY_THREE_FORTY_FIVE);
+  buttonClicked: boolean = false;
 
 
   constructor() {
@@ -50,9 +51,9 @@ export class CommonCodeProvider {
     let shift = this.checkShift(store, takeAwayHour, true);
     if (shift.currentOpen) {
       shiftWithMargins = this.getTaShiftResult(todayFormatted, shift.currentCloses, store, time);
-      if(this.evaluateShiftMargins(shiftWithMargins)){
+      if (this.evaluateShiftMargins(shiftWithMargins)) {
         result = false;
-      }else{
+      } else {
         result = shiftWithMargins.nowPlusLimit < takeAwayHour && shiftWithMargins.storeCloseWithCloseMargin > takeAwayHour;
         message = "El horario debe estar entre las " + shiftWithMargins.nowPlusLimit.format('HH:mm') + " y las " + shiftWithMargins.storeCloseWithCloseMargin.format('HH:mm');
       }
@@ -69,14 +70,14 @@ export class CommonCodeProvider {
     return { result: result, message: message };
   }
 
-  evaluateShiftMargins(shiftWithMargins){
+  evaluateShiftMargins(shiftWithMargins) {
     return shiftWithMargins.nowPlusLimit > shiftWithMargins.storeCloseWithCloseMargin
   }
 
   getTaShiftResult(todayFormatted, closes, store, time) {
     let storeCloseWithCloseMargin = this.substractIfMargin(closes, store.takeAwayBeforeClose);
     let differenceFromMidnightToClosing = storeCloseWithCloseMargin.diff(this.midnightMoment, 'minutes');
-    if (differenceFromMidnightToClosing>0) {
+    if (differenceFromMidnightToClosing > 0) {
       let differenceFromMidnightToMargin = differenceFromMidnightToClosing - Number(store.takeAwayBeforeClose);
       if (differenceFromMidnightToMargin > 0) {
         storeCloseWithCloseMargin = moment(todayFormatted + " " + TWENTY_FOUR);
@@ -106,15 +107,6 @@ export class CommonCodeProvider {
     return { text: text, status: status };
   }
 
-  storeHasActiveItems(store: Store) {
-    let hasActiveItems = false;
-    store.categoryStore.forEach(category => {
-      if (category.itemActiveCount > 0) {
-        hasActiveItems = true;
-      }
-    });
-    return hasActiveItems;
-  }
   concatIntervalArray(array1, array2, amountOfIntervals, today) {
     let i = 0;
     while (i < array2.length && i <= amountOfIntervals &&
@@ -132,7 +124,11 @@ export class CommonCodeProvider {
     })
     return array2;
   }
-  
+
+  cloneObject(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
   distance(lat1, lon1, lat2, lon2) {
     let p = 0.017453292519943295;    // Math.PI / 180
     let c = Math.cos;
@@ -179,7 +175,7 @@ export class CommonCodeProvider {
       clear: function() { stop = 1 }
     }
   }
-  
+
 
   setTimeOut(callback, delay) {
     var dateNow = Date.now,
@@ -229,7 +225,7 @@ export class CommonCodeProvider {
     return moment(date).format('HH:mm');
   }
 
-  resetDate(date){
+  resetDate(date) {
     return moment(date.format('YYYY-MM-DD HH:mm'));
   }
 
@@ -346,6 +342,17 @@ export class CommonCodeProvider {
       }
     }
     return closes
+  }
+
+  clickButtonCall(callback) {
+    if (!this.buttonClicked) {
+      this.buttonClicked = true;
+      callback();
+    }
+  }
+
+  buttonClickedFalse() {
+    this.buttonClicked = false;
   }
 
 }

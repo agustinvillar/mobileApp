@@ -69,21 +69,21 @@ export class LoginWithMailPage {
   login() {
     try {
       this.validateForm();
+      if(this.settingsProvider.getServerStatus()){
+        this.loadingProvider.present('Ingresando...');
+        this.userProvider.login(this.email, this.password).subscribe(authData => {
+        }, error => {
+          this.loadingProvider.dismiss();
+          this.swalProvider.showInfo(
+            "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.", 
+            'error'
+          );
+        });
+      }else{
+        this.databaseError();
+      }
     } catch (error) {
       this.swalProvider.showInfo(error, 'error');
-    }
-    if(this.settingsProvider.getServerStatus()){
-      this.loadingProvider.present('Ingresando...');
-      this.userProvider.login(this.email, this.password).subscribe(authData => {
-      }, error => {
-        this.loadingProvider.dismiss();
-        this.swalProvider.showInfo(
-          "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.", 
-          'error'
-        );
-      });
-    }else{
-      this.databaseError();
     }
   }
 

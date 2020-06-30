@@ -26,6 +26,8 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { BookingProvider } from '../../providers/booking/booking';
+import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 
 @Component({
   selector: 'page-cart',
@@ -47,13 +49,15 @@ export class CartPage {
   userSubscription: Subscription;
   subscription: Subscription;
   orderSwal: any;
+  bookingSubscription: Subscription;
 
   constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
     public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public itemProvider: ItemProvider,
     public logProvider: LogProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public orderProvider: OrderProvider, public storeProvider: StoreProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public userProvider: UserProvider, public modalCtrl: ModalController,
-    private swalProvider: SwalProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
+    private swalProvider: SwalProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
+    public bookingProvider:BookingProvider
   ) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -69,6 +73,19 @@ export class CartPage {
         this.showCurrentTotal = this.cart.total;
       }
     });
+
+    if(this.bookingRef){
+      this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res=>{
+        let books:any = res;
+        let found = books.find(b=>{
+          return this.bookingRef == b.id;
+        })
+        if(found && found.bookingState == Enums.bookingStatus.Cancelada){
+          this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED,'error');
+          this.nav.popToRoot();
+        }
+      })
+    }
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
@@ -279,7 +296,7 @@ export class CartPage {
   }
 
   alertCartChanges() {
-    this.swalProvider.showInfo('Un producto de tu carrito ya no está disponible.', 'warning');
+    this.swalProvider.showInfo('Un artículo de su pedido ya no se encuentra disponible..', 'warning');
   }
 
   ionViewWillLeave() {
@@ -289,6 +306,7 @@ export class CartPage {
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
+    if(this.bookingSubscription) this.bookingSubscription.unsubscribe();
     this.hideLoader();
   }
   hideLoader() {

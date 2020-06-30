@@ -11,9 +11,13 @@
 
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">  
   <ion-grid>
-    <ion-row text-center>
-      <img imageViewer *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" (load)="item.loaded = true" [hidden]="!item.loaded" [src]="item.thumbnail">
-    </ion-row>
+    <div class="main-img-container">
+      <ion-row *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'">
+        <ion-col>
+          <img imageViewer (load)="item.loaded = true" [hidden]="!item.loaded" [src]="item.thumbnail">
+        </ion-col>
+      </ion-row>
+    </div>
     <div class="selections-container">
       <ion-row>
         <ion-col><h3>Cantidad:</h3></ion-col>

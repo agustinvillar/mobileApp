@@ -78,6 +78,7 @@ export class CloseTableCheckoutPage {
   disableBackButton: boolean = false;
   fingerPrintSessionId: string;
   notificationSubscription: Subscription;
+  prevOrders: Array<Order>;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -129,8 +130,27 @@ export class CloseTableCheckoutPage {
         }
       });
       this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
-        this.tableOpening.orders = this.orderProvider.getOrdersForTable(this.tableOpening.id);
-        this.calculateTotalToPay();
+        this.loading.present();
+        if (this.prevOrders) {
+          let prevCancAmount = this.prevOrders.filter(or => {
+            return or.status == Enums.orderStatus.Cancelado;
+          }).length;
+          let nowCancAmount = this.tableOpening.orders.filter(or => {
+            return or.status == Enums.orderStatus.Cancelado;
+          }).length;
+          if (prevCancAmount != nowCancAmount && this.tableOpening.orders.length == nowCancAmount) {
+            this.nav.pop();
+            this.loading.dismiss();
+          }else{
+            this.calculateTotalToPay();
+            this.loading.dismiss();
+          }
+        } else {
+          this.tableOpening.orders = this.orderProvider.getOrdersForTable(this.tableOpening.id);
+          this.prevOrders = this.commonCodeProvider.cloneArray(this.tableOpening.orders);
+          this.calculateTotalToPay();
+          this.loading.dismiss();
+        }
       });
       this.notificationSubscription = this.notificationUserProvider.getUserNotifications().subscribe(res => {
         let notis: any = res;
@@ -213,6 +233,7 @@ export class CloseTableCheckoutPage {
   payWithCash() {
     this.disableBackButton = true;
     this.tableProvider.transactionConfirmationCash(this.tableOpening).then(suc => {
+      this.commonCodeProvider.buttonClickedFalse();
     });
   }
 
@@ -226,9 +247,11 @@ export class CloseTableCheckoutPage {
       service: this.propinaCalcuada,
       fingerPrint: this.fingerPrintSessionId
     }, paymentId => {
+      this.commonCodeProvider.buttonClickedFalse();
       this.swalPaymentApproved();
       this.closeTableAndGoHome(paymentId);
     }, () => {
+      this.commonCodeProvider.buttonClickedFalse();
       this.loadingProvider.dismiss();
       this.swalPaymentDeclined();
     });
@@ -316,51 +339,51 @@ export class CloseTableCheckoutPage {
   }
 
   closeTable() {
-
-    if (!this.validateCards())
-      return false;
-
-    if (this.propina.length == 0 || this.propina == undefined) {
-      this.swalProvider.showInfo('Seleccione propina por favor', 'error');
-      this.hideLoader();
-      return false;
-    }
-    if (this.payMethod == undefined) {
-      this.swalSelectPaymentMethod();
-      this.hideLoader();
-      return false;
-    }
-
-    if (this.rut) {
-      if (!Number(this.rut) || this.rut.length !== RUT_LENGTH) {
-        this.swalProvider.showInfo('RUT inválido', 'error');
+    this.commonCodeProvider.clickButtonCall(() => {
+      if (!this.validateCards())
+        return false;
+      if (this.propina.length == 0 || this.propina == undefined) {
+        this.swalProvider.showInfo('Seleccione propina por favor', 'error');
+        this.commonCodeProvider.buttonClickedFalse();
+        this.hideLoader();
         return false;
       }
-    }
-    if (!this.validateNum()) {
-      return false;
-    }
-
-   
-
-    this.cartProvider.clearCart();
-    if (this.promotionalCode != undefined) {
-      this.markCodeAsUsed();
-    } else {
-      this.tableOpening.discountAmmount = 0;
-    }
-    this.tipoPropina === Enums.tipType.PERCENT ? this.tableOpening.tipPercentage = this.propina : this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
-    if (this.store) {
-      this.tableOpening.storeLogoImage = this.store.logoImage;
-    }
-    this.calculateTotalToPay();
-    if (this.payMethod == Enums.PaymentType.EFECTIVO) {
-      this.loading.present('Esperando confirmación del restaurante ...', false);
-      this.payWithCash();
-    } else if (this.payMethod == Enums.PaymentType.TARJETA) {
-      this.tableOpening.payMethod = this.payMethod.toString();
-      this.payWithCreditCard();
-    }
+      if (this.payMethod == undefined) {
+        this.swalSelectPaymentMethod();
+        this.hideLoader();
+        this.commonCodeProvider.buttonClickedFalse();
+        return false;
+      }
+      if (this.rut) {
+        if (!Number(this.rut) || this.rut.length !== RUT_LENGTH) {
+          this.swalProvider.showInfo('RUT inválido', 'error');
+          this.commonCodeProvider.buttonClickedFalse();
+          return false;
+        }
+      }
+      if (!this.validateNum()) {
+        this.commonCodeProvider.buttonClickedFalse();
+        return false;
+      }
+      this.cartProvider.clearCart();
+      if (this.promotionalCode != undefined) {
+        this.markCodeAsUsed();
+      } else {
+        this.tableOpening.discountAmmount = 0;
+      }
+      this.tipoPropina === Enums.tipType.PERCENT ? this.tableOpening.tipPercentage = this.propina : this.tableOpening.tipAmount = Number(this.propina.toFixed(2));
+      if (this.store) {
+        this.tableOpening.storeLogoImage = this.store.logoImage;
+      }
+      this.calculateTotalToPay();
+      if (this.payMethod == Enums.PaymentType.EFECTIVO) {
+        this.loading.present('Esperando confirmación del restaurante ...', false);
+        this.payWithCash();
+      } else if (this.payMethod == Enums.PaymentType.TARJETA) {
+        this.tableOpening.payMethod = this.payMethod.toString();
+        this.payWithCreditCard();
+      }
+    })
   }
 
   backToStart() {
@@ -395,8 +418,17 @@ export class CloseTableCheckoutPage {
   }
 
   calculateTotalToPay() {
-    this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
-    this.calculateTip();
+    let nonCanceledOrders = this.tableOpening.orders.filter(ord => {
+      return ord.status != Enums.orderStatus.Cancelado;
+    }).length
+    if (nonCanceledOrders > 0) {
+      this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
+      this.calculateTip();
+    } else {
+      this.totalToPay = 0;
+      this.totalToPayWithPropina = 0;
+    }
+
   }
 
   unsetPromoCode() {

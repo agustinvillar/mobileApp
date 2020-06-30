@@ -1,3 +1,24 @@
-.guestName:first-letter{
-    text-transform: capitalize
-   }
+page-modalguests {
+  .guests-div {
+    margin-top: 0;
+    font-family: Poppins;
+    font-size: 2rem;
+    font-weight: 600;
+  }
+  .guests-details-row {
+    font-size: 1.6rem;
+    margin-bottom: 1.2rem;
+    .img-col {
+      flex-grow: unset;
+      img {
+        max-width: unset;
+      }
+    }
+    .active-guest {
+      color: color($colors, primary);
+    }
+    .inactive-guest {
+      color: color($colors, light-dark);
+    }
+  }
+}

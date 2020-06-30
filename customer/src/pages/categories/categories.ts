@@ -19,6 +19,9 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { DEFAULT_ITEM_THUMB, CATEGORY_ROUTE } from '../../providers/constants';
 import { CategoryProvider } from '../../providers/category/category';
+import { BookingProvider } from '../../providers/booking/booking';
+import * as Enums from '../../providers/enums';
+import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 
 
 @Component({
@@ -39,21 +42,25 @@ export class CategoriesPage {
   categoryRoute = CATEGORY_ROUTE;
   menu: Array<{ name: string, fileName: string, items: Array<Item> }> = [];
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
+  bookingSubscription: Subscription;
+  enteredOnceAlready: boolean = true;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
     public tableProvider: TableProvider, public apiStoreProvider: ApiStoreProvider, public menuCtrl: MenuController,
     public platform: Platform, public cartProvider: CartProvider, public storeProvider: StoreProvider,
     public loadingProvider: LoadingProvider, private swalProvider: SwalProvider,
-    public commonCodeProvider: CommonCodeProvider, public categoryProvider: CategoryProvider
+    public commonCodeProvider: CommonCodeProvider, public categoryProvider: CategoryProvider,
+    public bookingProvider: BookingProvider,
   ) {
     this.alertPresented = false;
     this.cart = this.cartProvider.get();
     let storeId = this.navParams.get('store').id;
-    if(this.cart.store && this.cart.store.id != storeId){
+    if (this.cart.store && this.cart.store.id != storeId) {
       this.cartProvider.clearCart();
       this.cart = this.cartProvider.get();
     }
+    this.enteredOnceAlready = true;
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == storeId;
@@ -73,6 +80,19 @@ export class CategoriesPage {
     this.bookingRef = this.navParams.get('bookingRef');
     this.storeIdForDemo = 1;
     menuCtrl.enable(false);
+
+    if (this.bookingRef) {
+      this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
+        let books: any = res;
+        let found = books.find(b => {
+          return this.bookingRef == b.id;
+        })
+        if (found && found.bookingState == Enums.bookingStatus.Cancelada) {
+          this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED, 'error');
+          this.nav.popToRoot();
+        }
+      })
+    }
 
     // this.apiStoreProvider.getItemListFromStore(this.storeIdForDemo);
     this.platform.registerBackButtonAction(() => {
@@ -96,25 +116,36 @@ export class CategoriesPage {
   }
 
   async initItemsSubs() {
-    this.menu = [];
     let catego;
     await this.categoryItemsSubscription.push(this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
       let aux: any = res;
+      this.menu = [];
+      this.store.categoryStore.sort(function(a, b) {
+        let nameA = a.name.toUpperCase(); // ignore upper and lowercase
+        let nameB = b.name.toUpperCase(); // ignore upper and lowercase
+        if (nameA < nameB) {
+          return -1;
+        }
+        if (nameA > nameB) {
+          return 1;
+        }
+        return 0;
+      });
       for (let category of this.store.categoryStore) {
         if (category.customCategory) {
           let items = aux.filter(item => {
-            return item.categoryId == category.categoryId;
+            return item.categoryId == category.categoryId && item.isActive;
           })
           if (items.length > 0) {
             this.menu.push({
               name: category.name,
-              fileName: '',
+              fileName: category.thumbnail,
               items: items
             });
           }
         } else {
           let items = aux.filter(item => {
-            return item.categoryId == category.categoryId;
+            return item.categoryId == category.categoryId && item.isActive;
           })
           catego = this.categoryProvider.getCategories().find(cat => {
             return cat.id == category.categoryId;
@@ -122,15 +153,17 @@ export class CategoriesPage {
           if (items.length > 0) {
             this.menu.push({
               name: category.name,
-              fileName: catego && catego.fileName ? catego.fileName : '',
+              fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
               items: items
             });
           }
         }
       }
+      this.cartProvider.refreshCart();
       this.hideLoader();
     }))
   }
+
 
   hideLoader() {
     this.loadingProvider.dismiss();
@@ -148,6 +181,7 @@ export class CategoriesPage {
   }
 
   ionViewWillEnter() {
+    if (!this.enteredOnceAlready) this.initItemsSubs();
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
       if (view.component.name == "CategoriesPage") {
@@ -155,6 +189,7 @@ export class CategoriesPage {
       }
     });
   }
+
   ionViewDidEnter() {
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
@@ -227,12 +262,14 @@ export class CategoriesPage {
   }
 
   ionViewWillLeave() {
+    this.enteredOnceAlready = false;
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
     if (this.itemsSubs) {
       this.itemsSubs.forEach(sub => sub.unsubscribe());
     }
+    if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
     if (this.categoryItemsSubscription && this.categoryItemsSubscription.length > 0) {
       for (let sub of this.categoryItemsSubscription) {
         sub.unsubscribe();

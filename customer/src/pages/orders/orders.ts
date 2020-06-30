@@ -19,6 +19,8 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_CANCEL_LIMIT, BOOKING_ORDER_CANCEL_LIMIT, DEFAULT_STORE_LOGO } from '../../providers/constants';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
+import { BookingProvider } from '../../providers/booking/booking';
+import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 
 
 @Component({
@@ -47,13 +49,15 @@ export class OrdersPage {
   booking: Bookings;
   store: Store;
   canCancelInterval: any;
+  bookingSubscription:Subscription;
 
   constructor(
     public orderProvider: OrderProvider, public menuCtrl: MenuController, public navCtrl: NavController,
     public navParams: NavParams, public loadingProvider: LoadingProvider, public events: Events,
     public platform: Platform, private swalProvider: SwalProvider, public tableProvider: TableProvider,
     private paymentProvider: PaymentProvider, public nav: NavController, public storeProvider: StoreProvider,
-    public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider
+    public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider, 
+    public adminNotificationBadgesProvider: AdminNotificationBadgesProvider, public bookingProvider:BookingProvider
   ) {
 
     events.subscribe('menu:closed', () => {
@@ -80,6 +84,16 @@ export class OrdersPage {
       if (this.booking) {
         this.isBooking = true;
         this.filterBookingOrders();
+        this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res=>{
+          let books:any = res;
+          let found = books.find(b=>{
+            return this.booking.id == b.id;
+          })
+          if(found && found.bookingState == Enums.bookingStatus.Cancelada){
+            this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED,'error');
+            this.nav.popToRoot();
+          }
+        })
       } else {
         let tableFam = this.tableProvider.getCurrentTableOpeningFamily();
         if (tableFam && !tableFam.closed) {
@@ -97,6 +111,7 @@ export class OrdersPage {
         }
       }
     });
+
     //DO CLEAR ON VIEW LEAVE
     this.canCancelInterval = this.commonCodeProvider.setInterval(() => {
       this.canCancel();
@@ -156,6 +171,7 @@ export class OrdersPage {
   filterAllOrders() {
     let stores = this.storeProvider.getStoresFromMemory();
     this.canCancel();
+    this.canDeleteOrder();
     if (this.orders) {
       this.timeNow = this.generalProvider.getCalculatedTime();
       this.orders = this.orders.sort(function(a, b) {
@@ -267,6 +283,11 @@ export class OrdersPage {
     });
   }
 
+
+  deleteOrder(order){
+    this.orderProvider.deleteOrder(order.id);
+  }
+
   refundAndCancel(order) {
     this.paymentProvider.refundByOrder(order.id).then(() => {
       this.cancel(order).then(res => {
@@ -303,12 +324,27 @@ export class OrdersPage {
     });
   }
 
+  canDeleteOrder(){
+    this.timeNow = this.generalProvider.getCalculatedTime();
+    this.orders.forEach(order =>{
+      let orderTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm');
+      let diff = this.timeNow.diff(orderTime, 'days');
+      if(diff > 0){
+        order.canDelete = true;
+      }
+      else{
+        order.canDelete = false;
+      }
+    })
+  }
+
   hideLoader() {
     this.loadingProvider.dismiss();
   }
 
   ionViewWillLeave() {
     if (this.ordersSub) { this.ordersSub.unsubscribe(); }
+    if (this.bookingSubscription) { this.bookingSubscription.unsubscribe()}
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
   }

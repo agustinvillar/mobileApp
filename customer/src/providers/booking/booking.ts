@@ -24,6 +24,7 @@ export class BookingProvider {
   private tableBook: Table;
   public bookingsSubject:BehaviorSubject<Array<Bookings>> = new BehaviorSubject<Array<Bookings>>([]);
   private bookings:Array<Bookings>
+  public bookingCloseToNow:Bookings;
 
 
   constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider) {
@@ -33,14 +34,13 @@ export class BookingProvider {
   // find orders by userId, sort by created time
   init(userId) {
     this.userId = userId;
-
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
       ref => ref.where('userId', '==', this.userId).orderBy('bookingState','asc').orderBy('bookingDate', 'asc'));
     this.all().subscribe(res=>{
       let books = res;
       this.bookings = books;
       this.bookingsSubject.next(books);
-    })
+    });
   }
 
   destroy() {
@@ -152,7 +152,10 @@ export class BookingProvider {
       .doc(id).ref.get()
     return store;
   }
-
+  getBookings(){
+    return this.bookings;
+  }
+  
   async getBooking(bookingRef: string) {
     let booking = await this.afs.collection("bookings")
       .doc(bookingRef).ref.get()
@@ -167,8 +170,14 @@ export class BookingProvider {
       items: cart.items,
       store: cart.store,
     });
-    this.afs.collection("bookings")
-      .doc(bookingRef).ref.update(booking);
+    if(booking){
+      this.afs.collection("bookings")
+      .doc(bookingRef).ref.update({
+        orders:booking.orders,
+        // bookingState:Enums.bookingStatus.asistida,
+        stayConfirmed:true
+      });
+    }
   }
 
   all() {
