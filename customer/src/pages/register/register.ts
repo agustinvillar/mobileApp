@@ -8,6 +8,8 @@ import { AngularFireAuth } from 'angularfire2/auth';
 import { passRegex, emailPattern, namePattern } from '../../providers/constants';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoginPage } from '../login/login';
+import { GeneralProvider } from '../../providers/API/general/general';
+import moment from 'moment';
 
 
 @Component({
@@ -24,7 +26,7 @@ export class RegisterPage {
   constructor(
     public nav: NavController, public userProvider: UserProvider, public loadingProvider: LoadingProvider,
     public afAuth: AngularFireAuth, private platform: Platform, public formBuilder : FormBuilder, 
-    private swalProvider: SwalProvider
+    private swalProvider: SwalProvider, public generalProvider: GeneralProvider
   ) {              
     this.registerForm = formBuilder.group({
       'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
@@ -93,8 +95,16 @@ export class RegisterPage {
     this.userProvider.registerDotNet(this.name, this.email, this.password).then(token => {
       this.userProvider.secondaryApp.auth().signInWithEmailAndPassword(this.email, this.password).then(authData => {
         this.loadingProvider.dismiss();
+        this.userProvider.getCurrentUser();
         this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
         authData.sendEmailVerification();
+        this.userProvider.getUserById(authData.uid).subscribe(user =>{
+          this.generalProvider.getServerTime().then(time =>{
+            user.id = authData.uid;
+            user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
+            this.userProvider.updateFromId(user);
+          })
+        });
         this.nav.setRoot(LoginPage);
       }).catch(error => {
         this.loadingProvider.dismiss();
