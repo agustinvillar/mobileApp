@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, MenuController } from 'ionic-angular';
 import { User } from '../../models/user';
 import { Geolocation } from '@ionic-native/geolocation';
 import { Store } from '../../models/store';
@@ -32,8 +32,9 @@ export class MaphmsPage {
 
   constructor(public navParams: NavParams, public geolocation: Geolocation, 
     private generalProvider: GeneralProvider, private commonCodeProvider: CommonCodeProvider, private swalProvider: SwalProvider,
-    private nav: NavController) {
+    private nav: NavController, private menuCtrl: MenuController) {
     this.stores = navParams.get('stores');
+    this.menuCtrl.enable(false);
   }
 
   ngOnInit() {
@@ -58,7 +59,7 @@ export class MaphmsPage {
       this.marker = new HWMapJsSDK.HWMarker({
         map: this.map,
         position: { lat: this.stores[i].lat, lng: this.stores[i].long },
-        label: 'R'
+        icon: 'assets/icon/menoo_map_marker.png'
       });
       this.marker.addListener('click', ()=>{
         this.selectedStore = this.stores[i];

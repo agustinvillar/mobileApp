@@ -264,9 +264,6 @@ export class MyApp {
               }
               this.firstLoadCheck = false;
               console.log('authid', authData.uid);
-              this.pushNotification.getHuaweiWebToken().then(token=>{
-                console.log('asdasdasdasdasdasd', token);
-              })
               this.fcm.getToken().then(token=>{
                 console.log('tokenPromise', token);
                 this.fcm.saveTokenToFirestore(token, authData.uid);
