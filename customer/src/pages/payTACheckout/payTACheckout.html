@@ -120,7 +120,6 @@
         </ion-col>
       </ion-row>
     </div>
-
     <div>
       <ion-row (click)="showDetail()" tappable>
         <ion-col><h3>detalle de tu orden</h3></ion-col>
@@ -130,14 +129,12 @@
         </ion-col>
       </ion-row>
     </div>
-
     <div [hidden]="hideDetail" class="details-div">
       <div>
         <ion-row>
           <ion-col><h2>{{ store.name}}</h2></ion-col>
         </ion-row>
       </div>
-
       <div *ngFor="let order of takeAwayOpening.orders">
         <div *ngFor="let item of order.items" padding-left>
           <ion-row>
@@ -150,14 +147,12 @@
           </ion-row>
         </div>
       </div>
-
       <div *ngIf="takeAwayOpening.extras">
         <ion-row *ngFor="let extra of takeAwayOpening.extras" padding-left>
           <ion-col *ngIf="(extra.price>0)">{{ extra.name }}</ion-col>
           <ion-col class="unset-grow" *ngIf="(extra.price>0)">${{ extra.price }}</ion-col>
         </ion-row>
-      </div>      
-
+      </div>     
       <div>
         <ion-row *ngIf="promotionalCode!=undefined" padding-left>
           <ion-col>Cupón</ion-col>

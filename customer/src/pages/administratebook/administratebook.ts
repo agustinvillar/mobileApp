@@ -218,15 +218,13 @@ export class AdministratebookPage {
     tableOpening.totalToPay = 0;
     tableOpening.userEmail = this.user.email;
     this.booking.stayConfirmed = true;
-    this.commonCodeProvider.clickButtonCall(() => {
-      this.tableProvider.registerTableOpeningAndFamily(tableOpening, null, this.booking.id, this.customberObservations).then(suc => {
-        this.hideLoader();
-      }, err => {
-        this.hideLoader();
-        this.booking.stayConfirmed = false;
-        this.bookingProvider.update(this.booking);
-        this.swalProvider.showInfo(err, 'error');
-      })
+    this.tableProvider.registerTableOpeningAndFamily(tableOpening, null, this.booking.id, this.customberObservations).then(suc => {
+      this.hideLoader();
+    }, err => {
+      this.hideLoader();
+      this.booking.stayConfirmed = false;
+      this.bookingProvider.update(this.booking);
+      this.swalProvider.showInfo(err, 'error');
     })
   }
   hideLoader() {
