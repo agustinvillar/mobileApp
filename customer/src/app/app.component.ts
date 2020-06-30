@@ -48,6 +48,8 @@ import { OrderProvider } from '../providers/order/order';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
 import moment from 'moment';
+import { IntervalsProvider } from '../providers/intervals/intervals';
+import { BookingProvider } from '../providers/booking/booking';
 
 // end import pages
 
@@ -81,6 +83,8 @@ export class MyApp {
   checkMorose: boolean = false;
   pageBeforeConnectionLost: any;
   subscription:Subscription;
+  bookingSubscription:Subscription;
+  storeSubscription:Subscription;
 
   public pages = [
     {
@@ -139,7 +143,8 @@ export class MyApp {
     public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
-    public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility
+    public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility, 
+    public intervalProvider:IntervalsProvider, public bookingProvider:BookingProvider
   ) {
     platform.ready().then(() => {
       if(mobileAccessibility){
@@ -156,6 +161,7 @@ export class MyApp {
       this.firstLoad = true;
       this.firstLoadCheck = true;
       this.settingsProvider.getConstantsOnce();
+      this.intervalProvider.init();
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
@@ -221,6 +227,18 @@ export class MyApp {
               this.loadingProvider.present();
               this.userProvider.registerCurrentSession();
               this.firstLoad = false;
+              this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res=>{
+                this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto=>{
+                  if(res && res.length > 0 && sto && sto.length>0){
+                    this.userProvider.bookingChecks(this.nav.getActive().name);
+                    this.storeSubscription.unsubscribe();
+                    this.bookingSubscription.unsubscribe();
+                    this.events.subscribe('IntervalOneMinute', () => {
+                      this.userProvider.bookingChecks(this.nav.getActive().name);
+                    });
+                  }
+                })
+              });
             } else {
               if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
                 if (!this.checkMorose) {
