@@ -49,3 +49,7 @@ export enum PaymentOrderType {
     DEUDA = 2,
     BOOKING = 3
 }
+
+export enum PaymentStatus{
+    REFUNDED = 'REFUNDED'
+}

@@ -47,10 +47,13 @@ import { SwalProvider } from '../providers/swal/swal';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
 import { PushnotificationProvider } from '../providers/pushnotification/pushnotification';
-import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
+import { DENIED_ONCE, DENIED_ALWAYS, DENIED,RETRY_ACCOUNT_VERIFICATION } from '../providers/constants';
 import { OrderProvider } from '../providers/order/order';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
+import moment from 'moment';
+import { IntervalsProvider } from '../providers/intervals/intervals';
+import { BookingProvider } from '../providers/booking/booking';
 
 // end import pages
 
@@ -84,6 +87,8 @@ export class MyApp {
   checkMorose: boolean = false;
   pageBeforeConnectionLost: any;
   subscription:Subscription;
+  bookingSubscription:Subscription;
+  storeSubscription:Subscription;
 
   public pages = [
     {
@@ -142,7 +147,9 @@ export class MyApp {
     public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
-    public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility,public pushNotification: PushnotificationProvider
+    public pushNotification: PushnotificationProvider,
+    public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility, 
+    public intervalProvider:IntervalsProvider, public bookingProvider:BookingProvider
   ) {
     platform.ready().then(() => {
       HMSLocationKit.init();
@@ -162,6 +169,7 @@ export class MyApp {
       this.firstLoad = true;
       this.firstLoadCheck = true;
       this.settingsProvider.getConstantsOnce();
+      this.intervalProvider.init();
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
@@ -189,6 +197,7 @@ export class MyApp {
     this.userProvider.initProviders(authData);
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       if (user) {
+        if (this.userProvider.isMailVerified()) {
         // set current user
         this.events.publish("gotTestingQuestion");
         this.checkLocationPermission();
@@ -219,12 +228,24 @@ export class MyApp {
             this.msgService.initializeFirebase(user.id);
           } catch (e) {
           }
-          if (this.userProvider.isMailVerified()) {
+          
             if (this.firstLoad) {
               this.categoryProvider.init();
               this.loadingProvider.present();
               this.userProvider.registerCurrentSession();
               this.firstLoad = false;
+              this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res=>{
+                this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto=>{
+                  if(res && res.length > 0 && sto && sto.length>0){
+                    this.userProvider.bookingChecks(this.nav.getActive().name);
+                    this.storeSubscription.unsubscribe();
+                    this.bookingSubscription.unsubscribe();
+                    this.events.subscribe('IntervalOneMinute', () => {
+                      this.userProvider.bookingChecks(this.nav.getActive().name);
+                    });
+                  }
+                })
+              });
             } else {
               if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
                 if (!this.checkMorose) {
@@ -269,11 +290,53 @@ export class MyApp {
                 this.fcm.saveTokenToFirestore(token, authData.uid);
               });
             }
-          } else {
-            this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
-            this.logout();
-          }
         }
+
+      } else {
+        this.generalProvider.getServerTime().then(time=>{
+        let now = moment(time, 'YYYY-MM-DD HH:mm');
+          if(now.diff(user.lastVerificationMailSended, 'minutes') > RETRY_ACCOUNT_VERIFICATION){
+
+            this.swalProvider.showConfirm(
+              'Reenviar mail',
+              'btnResendMail',
+              'Volver',
+              'btnCancel',
+              'Usuario sin verificar',
+              '¿Desea volver a verificar?',
+              'warning'
+            );
+            let btnResend = document.getElementById("btnResendMail");
+            btnResend.addEventListener("click", (e: Event) => {
+              Swal.close();
+              authData.sendEmailVerification();
+              Swal({
+                title: 'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta Menoo!',
+                type: 'success',
+                timer: 2000,
+                showCloseButton: false,
+                showCancelButton: false,
+                showConfirmButton: false,
+              });
+            });
+            let btnCancel = document.getElementById("btnCancel");
+            btnCancel.addEventListener("click", (e: Event) => {
+              Swal.close();
+            });
+            this.userProvider.getUserById(authData.uid).subscribe(user =>{
+              this.generalProvider.getServerTime().then(time =>{
+                user.id = authData.uid;
+                user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
+                this.userProvider.updateFromId(user);
+              })
+            });
+          }else{
+            this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
+          }
+        });
+        this.logout();
+      }
+
       } else {
         if(this.subscription) this.subscription.unsubscribe();
         this.swalProvider.showInfo('No existe el usuario.', 'error');

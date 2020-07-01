@@ -492,7 +492,6 @@ export class HomePage {
     return this.stores.forEach((value, key) => {
       // TODO limit by 6 cats
       this.loadValuesForStore(this.stores[key]);
-
       if (this.user.favorites && this.user.favorites.length > 0) {
         this.stores[key].isFav = this.user.favorites.includes(value.id);
       }
@@ -506,6 +505,7 @@ export class HomePage {
 
   applyViewToRestosList() {
     let indexOfWeek = moment().day();
+    this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
         this.pageTitle = "¿Dónde querés reservar mesa?";
