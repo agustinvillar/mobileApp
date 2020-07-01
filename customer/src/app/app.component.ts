@@ -43,7 +43,7 @@ import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
-import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
+import { DENIED_ONCE, DENIED_ALWAYS, DENIED,RETRY_ACCOUNT_VERIFICATION } from '../providers/constants';
 import { OrderProvider } from '../providers/order/order';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
@@ -275,15 +275,15 @@ export class MyApp {
       } else {
         this.generalProvider.getServerTime().then(time=>{
         let now = moment(time, 'YYYY-MM-DD HH:mm');
-          if(now.diff(user.lastVerificationMailSended, 'hour') > 2){
+          if(now.diff(user.lastVerificationMailSended, 'minutes') > RETRY_ACCOUNT_VERIFICATION){
 
             this.swalProvider.showConfirm(
               'Reenviar mail',
               'btnResendMail',
               'Volver',
               'btnCancel',
-              'Verificar mail',
-              'Su usuario no ha sido verificado    revise su correo o reenvíe el mail',
+              'Usuario sin verificar',
+              '¿Desea volver a verificar?',
               'warning'
             );
             let btnResend = document.getElementById("btnResendMail");
@@ -291,9 +291,9 @@ export class MyApp {
               Swal.close();
               authData.sendEmailVerification();
               Swal({
-                title: 'Mail reenviado. Revisa tu dirección de correo para validar tu cuenta Menoo!',
+                title: 'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta Menoo!',
                 type: 'success',
-                timer: 3000,
+                timer: 2000,
                 showCloseButton: false,
                 showCancelButton: false,
                 showConfirmButton: false,
