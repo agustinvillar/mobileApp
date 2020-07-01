@@ -136,6 +136,7 @@ export class AboutPage {
           this.speciality += special;
         else
           this.speciality += special + ", ";
+        i++;
       });
     }
   }
