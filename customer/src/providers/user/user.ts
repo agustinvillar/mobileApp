@@ -178,6 +178,11 @@ export class UserProvider {
     return this.afs.doc<User>('customers/' + this.authUser.uid).update(user);
   }
 
+  updateFromId(user: User) {
+    this.currentUser = user;
+    return this.afs.doc<User>('customers/' + user.id).update(user);
+  }
+
   updateUserDotNet(user: User) {
     this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Login/SetUser';
@@ -479,6 +484,11 @@ export class UserProvider {
   getUid() {
     return this.authUser.uid;
   }
+
+  getUserById(id) {
+    return this.afs.doc<User>('customers/' + id).valueChanges();
+  }
+
   getCurrentTakeAway() {
     return this.afs.doc<User>('customers/' + this.authUser.uid).valueChanges().subscribe(snapshot => {
       this.events.publish('takea', snapshot.didTakeAway);

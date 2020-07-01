@@ -1,4 +1,4 @@
-export const DEPLOY_VERSION = '1.0.1';
+export const DEPLOY_VERSION = '1.0.25';
 
 export let DEFAULT_AVATAR = 'assets/img/profile_image.svg';
 export let DEFAULT_CAT_THUMB = 'assets/img/categories/defaultImage.png';
@@ -19,15 +19,17 @@ export const INTERVAL_MINUTES = 15;
 export const SIXTY_MINUTES = 60;
 export const KOMMUNICATE_APP_ID = '27273abc08727d1ac5850d038f4d6599e';
 export const NOT_SHOW_STORE_BEYOND = 4; // 4 km
+export const NOT_OPEN_TABLE_BEYOND = 0.1; // 100 mts
 export const HTTP_RESPONSE_200 = 200;
 export const HTTP_RESPONSE_500 = 500;
 export const HTTP_RESPONSE_503 = 503;
 export const HTTP_RESPONSE_400 = 400;
 export const CATEGORY_ROUTE = "../assets/img/categories/";
 export const DISTANCE_ERROR = 0.05;
+export const RETRY_ACCOUNT_VERIFICATION = 10;
 //TOGGLE TESTING PRODUCTION
-// export const API_URL = 'https://menooservices.com/';
-// export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
+//export const API_URL = 'https://menooservices.com/';
+//export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';
 
 //TOGGLE TO TESTING
 export const API_URL = 'https://testing.menooservices.com/';
