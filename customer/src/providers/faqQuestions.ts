@@ -5,7 +5,7 @@ export const data: Array<any> = [
   },
   {
     title: 'Cómo funcionamos?',
-    description: 'Busca el restorán que más se ajuste a tus preferencias. Una vez seleccionado podrás hacer una reserva de mesa, ordenar un take away oabrir mesa para ordenar mediante nuestra carta electrónica y pagar on line.'
+    description: 'Busca el restorán que más se ajuste a tus preferencias. Una vez seleccionado podrás hacer una reserva de mesa, ordenar un take away o abrir mesa para ordenar mediante nuestra carta electrónica y pagar on line.'
   },
   {
     title: 'Cómo puedo pagar?',
@@ -17,10 +17,10 @@ export const data: Array<any> = [
   },
   {
     title: 'Cómo hago una reserva?',
-    description: 'Puedes reservar desde tu dispositivo Android o iOS.1) Una vez instalada la App, activa la localización de tu celular para que Menoo te muestre los restaurantes más cercanos a tu ubicación.\n2) Accede a la lista de restaurantes y elige el que más se adapte a tus gustos.\n3) Elige fecha y hora para proceder con la creación de la reserva.\n4) Luego de creada la reserva, tendrás la opción de pre ordenar tu comida para que al llegar al restaurante tengan listo tu plato.\n5) Al seleccionar “Pre ordenar comida” se desplegará el menú del restaurante para que hagas tu pedido.\n6) Realiza tu pedido y completa el pago. Recuerda que luego puedes revisartus reservas en “Mis Reservas” y desde este mismo espacio podrás agregar mas platos al pre pedido'
+    description: 'Puedes reservar desde tu dispositivo Android o iOS. 1) Una vez instalada la App, activa la localización de tu celular para que Menoo te muestre los restaurantes más cercanos a tu ubicación.\n2) Accede a la lista de restaurantes y elige el que más se adapte a tus gustos.\n3) Elige fecha y hora para proceder con la creación de la reserva.\n4) Luego de creada la reserva, tendrás la opción de pre ordenar tu comida para que al llegar al restaurante tengan listo tu plato.\n5) Al seleccionar “Pre ordenar comida” se desplegará el menú del restaurante para que hagas tu pedido.\n6) Realiza tu pedido y completa el pago. Recuerda que luego puedes revisartus reservas en “Mis Reservas” y desde este mismo espacio podrás agregar mas platos al pre pedido'
   },
   {
-    title: '¿Qué ocurre si no asisto a la reserva?',
+    title: 'Qué ocurre si no asisto a la reserva?',
     description: 'En el caso de no asistir a la reserva, o si cancelas fuera de los plazos establecidos en la App, se aplicará una multa equivalente a la suma de $150 (ciento cincuenta pesos uruguayos) correspondiente a una mesa para hasta dos personas, incrementándose $150 por cada persona adicional.'
   },
   {
