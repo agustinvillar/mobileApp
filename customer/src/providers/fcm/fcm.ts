@@ -24,7 +24,6 @@ export class FcmProvider {
       this.firebaseNative.grantPermission().then(success=>{
         if(success){
           this.firebaseNative.getToken().then(t =>{
-            console.log('TOKENNNNNNAINIANFIAENFIAEIFNAINFIANEF', t);
             token = t;
             this.saveTokenToFirestore(token, userId)
           });
@@ -36,7 +35,6 @@ export class FcmProvider {
   }
 
   private saveTokenToFirestore(token, userId) {
-    console.log('AIEFNEIPOEGNIENIGPENAPGNPIAENGPIONAEIPNPSNROGINPRSG', token);
     if (!token) return;
 
     const devicesRef = this.afs.collection('devices')
