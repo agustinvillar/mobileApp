@@ -49,7 +49,6 @@ export class TableProvider {
 
   InitializeSubscriptionToTableOpeningFamily(id) {
     this.subscriptionCurrentTableFamily = this.getTableFamilyFromId(id).subscribe(res => {
-      debugger;
       this.currentTableFamily = res;
       this.currentTableOpening = this.getTableOpeningFromFamily();
       this.tableOpeningFamilySubject.next(res);
@@ -174,7 +173,6 @@ export class TableProvider {
       if (codeDecodedArray[2] == "true") {
         this.getTableFamilyFromIdQuery(codeDecodedArray[0]).then(res => {
           let fam: any = res;
-          debugger;
           this.currentTableFamily = fam;
           if(!preStoreId || fam.storeId == preStoreId){
             resolve(this.getTableByCode(Number(codeDecodedArray[1]), fam.storeId));

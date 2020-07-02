@@ -50,7 +50,6 @@ export class ModalJoinTablePage {
     this.booking = this.navParams.get('booking');
     this.events.subscribe('foundTableToOpenQR', (table) => {
       if (table && table != null) {
-        debugger;
         this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
         if (table.isBusy && this.tableOpeningFamily == null) {
           this.hideLoader();
@@ -93,7 +92,6 @@ export class ModalJoinTablePage {
           this.tableProvider.getTableByQRCode(this.barcodeData.text,this.preSelectedStore).then(res=>{
             this.showOpenLoader();
           },e=>{
-            debugger;
             if(e==ERROR_WRONG_STORE){
               this.swalProvider.showInfo(ERROR_WRONG_STORE, 'error');
             }else{

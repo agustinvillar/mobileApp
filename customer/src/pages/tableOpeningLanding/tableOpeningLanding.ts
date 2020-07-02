@@ -83,7 +83,6 @@ export class TableOpeningLandingPage {
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       this.loadingProvider.dismiss();
       this.tableOpeningFamily = res;
-      debugger
       this.tableOpened = this.tableProvider.getCurrentTableOpening();
       if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
         this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
