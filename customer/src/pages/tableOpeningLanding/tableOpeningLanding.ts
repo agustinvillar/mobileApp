@@ -83,16 +83,15 @@ export class TableOpeningLandingPage {
     this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
       this.loadingProvider.dismiss();
       this.tableOpeningFamily = res;
+      debugger
       this.tableOpened = this.tableProvider.getCurrentTableOpening();
-      this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
       if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
+        this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
         this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
         if (this.host && this.tableOpeningFamily.newUser) {
           this.swalProvider.showInfo('¡Nuevo invitado en tu mesa!', 'info');
           this.tableProvider.updateTableOpeningFamilyNoNewUser();
         }
-      } else {
-        this.nav.push(HomeSelectorPage);
       }
     });
     this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {

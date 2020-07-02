@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
 import { Navbar, ModalController, MenuController } from 'ionic-angular';
 import { NavController, NavParams, Platform } from 'ionic-angular';
-import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { UserProvider, ViewTypes } from "../../providers/user/user";
@@ -27,6 +26,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DISTANCE_ERROR, DEFAULT_ITEM_THUMB } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
+import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 declare var google: any;
 
 
@@ -366,7 +366,7 @@ export class AboutPage {
       let i = now.day();
       if (this.store.daysSchedule && this.store.daysSchedule[i] && this.commonCodeProvider.storeIsOpen(this.store, now)) {
         this.loadingProvider.dismiss();
-        this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
+        this.nav.push(ModalJoinTablePage, {storeId:store.id});
       } else {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(

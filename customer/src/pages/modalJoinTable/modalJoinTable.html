@@ -30,7 +30,7 @@
     <ion-col class="link">      
       <span (tap)="goToFAQ()" tappable>¿cómo abrir una mesa?</span>      
     </ion-col>
-    <button ion-button outline block color="primary" (click)="enterCode()">ingresar el código</button>
+    <button *ngIf="preSelectedStore==null" ion-button outline block color="primary" (click)="enterCode()">ingresar el código</button>
     <button ion-button block color="primary" (click)="scanQR()">escanea el QR</button>
   </ion-row>
 </ion-content>
