@@ -38,6 +38,6 @@ export const data: Array<any> = [
   },
   {
     title: 'Mis datos están protegidos?',
-    description: 'En Menoo nos esforzamos por proteger la privacidad de nuestros usuarios. Por este motivo, si tienes alguna duda de cómo almacenamos y protegemostus datos, no dudes en visitar nuestras Políticas de Privacidad disponibles ennuestra web.'
+    description: 'En Menoo nos esforzamos por proteger la privacidad de nuestros usuarios. Por este motivo, si tienes alguna duda de cómo almacenamos y protegemos tus datos, no dudes en visitar nuestras Políticas de Privacidad disponibles en nuestra web.'
   }  
 ];
