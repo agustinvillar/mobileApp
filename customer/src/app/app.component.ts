@@ -190,7 +190,9 @@ export class MyApp {
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       if (user) {
         if (this.userProvider.isMailVerified()) {
-        this.fcm.getToken(authData.uid);
+        this.fcm.getToken(authData.uid).then(token =>{
+          console.log('EL TOKEN DE IPHONE ES: ', token);
+        });
         // set current user
         this.events.publish("gotTestingQuestion");
         this.checkLocationPermission();

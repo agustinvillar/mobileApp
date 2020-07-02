@@ -21,14 +21,22 @@ export class FcmProvider {
     } 
   
     if (this.platform.is('ios')) {
-      token = await this.firebaseNative.getToken();
-      await this.firebaseNative.grantPermission();
+      this.firebaseNative.grantPermission().then(success=>{
+        if(success){
+          this.firebaseNative.getToken().then(t =>{
+            console.log('TOKENNNNNNAINIANFIAENFIAEIFNAINFIANEF', t);
+            token = t;
+            this.saveTokenToFirestore(token, userId)
+          });
+        }
+      });
     } 
     
-    return this.saveTokenToFirestore(token, userId)
+    // return this.saveTokenToFirestore(token, userId);
   }
 
   private saveTokenToFirestore(token, userId) {
+    console.log('AIEFNEIPOEGNIENIGPENAPGNPIAENGPIONAEIPNPSNROGINPRSG', token);
     if (!token) return;
 
     const devicesRef = this.afs.collection('devices')
