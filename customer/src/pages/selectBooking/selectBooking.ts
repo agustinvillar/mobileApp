@@ -3,7 +3,6 @@ import { NavController, MenuController, Events, Platform, ModalController } from
 import { BookingProvider } from "../../providers/booking/booking";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from "../../providers/table/table";
-import { BookingOpeningPage } from "../bookingOpening/bookingOpening";
 import { MapPage } from "../map/map";
 import { AboutPage } from "../about/about";
 import { TableOpening } from "../../models/tableOpening";
@@ -16,7 +15,6 @@ import { Store } from '../../models/store';
 import { BookingDebt } from '../../models/bookingDebt';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { AdministratebookPage } from '../administratebook/administratebook';
 import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
 import { BOOKING_DEBT_AMOUNT, NOT_SHOW_STORE_BEYOND } from './../../providers/constants';
@@ -29,6 +27,7 @@ import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { CartProvider } from '../../providers/cart/cart';
+import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 
 
 @Component({
@@ -187,7 +186,7 @@ export class SelectBookingPage {
     let btn2 = document.getElementById("btnBookingOpen");
     btn2.addEventListener("click", () => {
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-      this.nav.push(AdministratebookPage, { Store: store, Booking: booking });
+      this.nav.push(ModalJoinTablePage, { storeId: store.id, booking: booking});
     });
     let btn3 = document.getElementById("btnBookingDismiss");
     btn3.addEventListener("click", () => {
@@ -206,7 +205,7 @@ export class SelectBookingPage {
   // opens the booking
   confirmBooking(store, booking) {
     this.storeProvider.getStore(store.id);
-    this.nav.push(BookingOpeningPage, { store: store, booking: booking });
+    this.nav.push(ModalJoinTablePage,{storeId:store.id});
   }
 
   deleteBooking(booking) {
