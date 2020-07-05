@@ -15,7 +15,7 @@ import { UserProvider } from '../../providers/user/user';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
-import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CLODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_NOT_IN_STORE, ERROR_WRONG_STORE } from '../../providers/errors';
+import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CLODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_NOT_IN_STORE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION } from '../../providers/errors';
 import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -45,7 +45,9 @@ export class ModalJoinTablePage {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
     });
-
+    this.events.subscribe('dismissJoinTable', res=>{
+      this.dismiss();
+    })
     this.preSelectedStore = this.navParams.get('storeId');
     this.booking = this.navParams.get('booking');
     this.events.subscribe('foundTableToOpenQR', (table) => {
@@ -114,33 +116,36 @@ export class ModalJoinTablePage {
   openTable(table, time) {
     this.storeProvider.getStoreById(table.storeId).then(res => {
       let store: any = res;
-      if (this.getIfOpen(store, time)) {
-        this.userProvider.updateUserPosition().then(() => {
-          let now = moment(time, 'YYYY-MM-DD HH:mm');
-          let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-          let tableOpening = new TableOpening();
-          tableOpening.id = Date.now().toString();
-          tableOpening.userId = this.tableProvider.getUserId();
-          tableOpening.storeId = store.id;
-          tableOpening.tableNumber = table.numberId;
-          tableOpening.userName = this.user.name;
-          tableOpening.closed = false;
-          tableOpening.openedAt = createdAt;
-          tableOpening.orders = [];
-          tableOpening.totalToPay = 0;
-          tableOpening.userEmail = this.user.email;
-          this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily, this.booking?this.booking.id:null,  this.booking?this.booking.bookingObservations:null).then(suc => {
-            this.hideLoader();
-            this.dismiss();
-            this.events.unsubscribe('foundTableToOpenQR');
-          }, (err) => {
-            this.hideLoader();
-            this.swalProvider.showInfo(err, 'error');
-          })
-        });
-      } else {
+      if(store.inProduction){
+        if (this.getIfOpen(store, time)) {
+          this.userProvider.updateUserPosition().then(() => {
+            let now = moment(time, 'YYYY-MM-DD HH:mm');
+            let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+            let tableOpening = new TableOpening();
+            tableOpening.id = Date.now().toString();
+            tableOpening.userId = this.tableProvider.getUserId();
+            tableOpening.storeId = store.id;
+            tableOpening.tableNumber = table.numberId;
+            tableOpening.userName = this.user.name;
+            tableOpening.closed = false;
+            tableOpening.openedAt = createdAt;
+            tableOpening.orders = [];
+            tableOpening.totalToPay = 0;
+            tableOpening.userEmail = this.user.email;
+            this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily, this.booking?this.booking.id:null,  this.booking?this.booking.bookingObservations:null).then(suc => {
+              this.events.unsubscribe('foundTableToOpenQR');
+            }, (err) => {
+              this.hideLoader();
+              this.swalProvider.showInfo(err, 'error');
+            })
+          });
+        } else {
+          this.hideLoader();
+          this.swalProvider.showInfo(ERROR_STORE_ABOUT_TO_CLOSE, 'error');
+        }
+      }else{
         this.hideLoader();
-        this.swalProvider.showInfo(ERROR_STORE_ABOUT_TO_CLOSE, 'error');
+        this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error');
       }
     });
   }
@@ -175,6 +180,7 @@ export class ModalJoinTablePage {
   dismiss() {
     this.viewCtrl.dismiss();
     this.events.unsubscribe('foundTableToOpenQR');
+    this.events.unsubscribe('dismissJoinTable');
   }
 
 }
