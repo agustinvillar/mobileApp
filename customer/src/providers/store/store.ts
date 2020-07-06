@@ -178,6 +178,14 @@ export class StoreProvider {
     return this.afs.doc('stores/' + store.id).update(store);
   }
 
+  updateReviewRating(store: Store) {
+    return this.afs.doc('stores/' + store.id).update({
+      storeFeedbacks:store.storeFeedbacks,
+      feedbackCount:store.feedbackCount,
+      rating:store.rating
+    });
+  }
+
   updateTableNotification(store: Store, tableNum: number) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
