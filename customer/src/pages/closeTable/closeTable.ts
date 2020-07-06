@@ -44,7 +44,7 @@ export class CloseTablePage {
   }
 
   feedback(store){
-    this.nav.push(ReviewStorePage, {store: store, tableOpening:JSON.parse(JSON.stringify(this.tableProvider.getCurrentTableOpening()))});
+    this.nav.setRoot(ReviewStorePage, {store: store, tableOpening:JSON.parse(JSON.stringify(this.tableProvider.getCurrentTableOpening()))});
     this.setClosedTableQuestion();
    
   }
@@ -64,7 +64,7 @@ export class CloseTablePage {
   seeReceipt() {
     let payment = this.paymentProvider.getPaymentByTableOpeningId(this.tableOpening.id);
     if (payment) {
-      this.nav.push(ModalReceiptDetailsPage, { payment: payment });
+      this.nav.setRoot(ModalReceiptDetailsPage, { payment: payment });
     }
   }
 }
