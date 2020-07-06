@@ -168,24 +168,36 @@ export class MyApp {
       this.settingsProvider.getConstantsOnce();
       this.intervalProvider.init();
       this.events.subscribe('network:offline', ()=>{
+        this.platform.registerBackButtonAction(()=>{
+        })
       this.netUnavailable = swalProvider.show('Por favor verifique su conexion a internet antes de continuar utilizando Menoo!', {title:'Problema de conexion', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false})
        });
        this.events.subscribe('network:online', ()=>{
          if(this.netUnavailable){
+           if(this.nav.canGoBack()){
+             platform.registerBackButtonAction(()=>{
+               this.nav.pop();
+             })
+           }
            Swal.close();
          }
        });
        this.events.subscribe('status', (stat)=>{
          if(!stat){
+           this.platform.registerBackButtonAction(()=>{})
           this.databaseStatus = swalProvider.show('Menoo no esta disponible en este momento, intente mas tarde!', {title: 'Menoo no disponible'})
          }
          else{
            if(this.databaseStatus){
+             if(this.nav.canGoBack()){
+               platform.registerBackButtonAction(()=>{
+                 this.nav.pop();
+               })
+             }
              Swal.close();
            }
          }
        })
-      this.events.subscribe('')
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
@@ -569,13 +581,6 @@ export class MyApp {
   public setSubscriptions() {
     if (!this.subscribedToNetworkStatus && this.platform.is("cordova")) {
       this.subscribedToNetworkStatus = true;
-      if ("none" === this.network.type) {
-        this.nav.setRoot(NetworkunavailablePage);
-        this.network.onDisconnect().subscribe((val) => {
-          this.connected.next(false);
-          this.nav.setRoot(NetworkunavailablePage);
-        });
-      }
     }
   }
 
