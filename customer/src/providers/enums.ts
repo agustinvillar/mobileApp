@@ -53,3 +53,8 @@ export enum PaymentOrderType {
 export enum PaymentStatus{
     REFUNDED = 'REFUNDED'
 }
+
+export enum ConnectionStatus{
+    Online,
+    Offline
+}

@@ -50,6 +50,7 @@ import { CategoryProvider } from '../providers/category/category';
 import moment from 'moment';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { BookingProvider } from '../providers/booking/booking';
+import { NetworkProvider } from '../providers/network/network';
 
 // end import pages
 
@@ -68,6 +69,7 @@ export class MyApp {
   navCtrl: any;
   notiSubcriber: any;
   authLoc: any;
+  databaseStatus: any;
   enteredSwal: boolean = false;
   isShowing: boolean;
   public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
@@ -77,6 +79,7 @@ export class MyApp {
   prevOrder: any;
   isLoggedIn: boolean;
   serverStatus: boolean;
+  netUnavailable: any;
   lastExecutedNotification: number;
   userSubscription: Subscription;
   currentTableSubscription: Subscription;
@@ -144,12 +147,14 @@ export class MyApp {
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
     public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility, 
-    public intervalProvider:IntervalsProvider, public bookingProvider:BookingProvider
+    public intervalProvider:IntervalsProvider, public bookingProvider:BookingProvider, public networkProvider: NetworkProvider
   ) {
     platform.ready().then(() => {
       if(mobileAccessibility){
         mobileAccessibility.usePreferredTextZoom(false);
      }
+     networkProvider.initializeNetwork();
+     settingsProvider.serverStatus();
       Keyboard.disableScroll(false);
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
@@ -162,6 +167,25 @@ export class MyApp {
       this.firstLoadCheck = true;
       this.settingsProvider.getConstantsOnce();
       this.intervalProvider.init();
+      this.events.subscribe('network:offline', ()=>{
+      this.netUnavailable = swalProvider.show('Por favor verifique su conexion a internet antes de continuar utilizando Menoo!', {title:'Problema de conexion', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false})
+       });
+       this.events.subscribe('network:online', ()=>{
+         if(this.netUnavailable){
+           Swal.close();
+         }
+       });
+       this.events.subscribe('status', (stat)=>{
+         if(!stat){
+          this.databaseStatus = swalProvider.show('Menoo no esta disponible en este momento, intente mas tarde!', {title: 'Menoo no disponible'})
+         }
+         else{
+           if(this.databaseStatus){
+             Swal.close();
+           }
+         }
+       })
+      this.events.subscribe('')
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
@@ -195,7 +219,7 @@ export class MyApp {
         this.events.publish("gotTestingQuestion");
         this.checkLocationPermission();
         this.startLocationInterval();
-        this.checkDatabase();
+        // this.checkDatabase();
         let currentUser= this.userProvider.getCurrentUser();
         if (currentUser && currentUser.currentSession != user.currentSession) {
           this.logout().then(res => {
