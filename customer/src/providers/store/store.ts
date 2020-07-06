@@ -44,9 +44,11 @@ export class StoreProvider {
   }
 
   calculateDistance(user){
-    this.stores.forEach(store=>{
-      this.setStoreDistance(store,user);
-    });
+    if(this.stores){
+      this.stores.forEach(store=>{
+        this.setStoreDistance(store,user);
+      });
+    }
   }
 
   getStoreById(id) {

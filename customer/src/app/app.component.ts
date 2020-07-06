@@ -230,11 +230,11 @@ export class MyApp {
               this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res=>{
                 this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto=>{
                   if(res && res.length > 0 && sto && sto.length>0){
-                    this.userProvider.bookingChecks(this.nav.getActive().name);
+                    this.userProvider.bookingChecks(this.nav.getActive()?this.nav.getActive().name:null);
                     this.storeSubscription.unsubscribe();
                     this.bookingSubscription.unsubscribe();
                     this.events.subscribe('IntervalOneMinute', () => {
-                      this.userProvider.bookingChecks(this.nav.getActive().name);
+                      this.userProvider.bookingChecks(this.nav.getActive()?this.nav.getActive().name:null);
                     });
                   }
                 })
@@ -263,8 +263,6 @@ export class MyApp {
                 this.userProvider.setLoggedIn();
                 if (this.firstLoadCheck || this.checkMorose) {
                   this.checkTableOpeningFamily();
-                } else {
-                  this.loadingProvider.dismiss();
                 }
                 this.checkMorose = false;
               }
@@ -534,7 +532,6 @@ export class MyApp {
       this.serverStatus = serverstatus;
       if (serverstatus == false) {
         this.isLoggedIn = false;
-        console.log("doing the logout")
         this.userProvider.logout();
         this.nav.push(LoginPage);
         this.databaseError();

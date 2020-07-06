@@ -28,6 +28,7 @@ import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { ERROR_REDIRECTION_FAILED } from '../../providers/errors';
 
 
 @Component({
@@ -61,49 +62,66 @@ export class TableOpeningLandingPage {
     public tableProvider: TableProvider, public events: Events, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider,
     public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public commonCodeProvider:CommonCodeProvider
+    public commonCodeProvider: CommonCodeProvider
   ) {
-    this.menuCtrl.enable(false);
-    this.user = userProvider.getCurrentUser();
-    this.host = false;
 
-    this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
-      let storeId = this.navParams.get("storeId");
-      this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
-      if(this.tableOpeningFamily){
-        storeId = this.tableOpeningFamily.storeId;
-      }
-      let restoExist = res.find(sto => {
-        return sto.id == storeId;
-      })
-      if (restoExist && !restoExist.isEditing) {
-        this.store = restoExist;
-      }
-    });
-    this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
-      this.loadingProvider.dismiss();
-      this.tableOpeningFamily = res;
-      this.tableOpened = this.tableProvider.getCurrentTableOpening();
-      if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
-        this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
-        this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
-        if (this.host && this.tableOpeningFamily.newUser) {
-          this.swalProvider.showInfo('¡Nuevo invitado en tu mesa!', 'info');
-          this.tableProvider.updateTableOpeningFamilyNoNewUser();
+    try {
+      this.menuCtrl.enable(false);
+      this.user = userProvider.getCurrentUser();
+      this.host = false;
+      this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
+        try {
+          let storeId = this.navParams.get("storeId");
+          this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
+          if (this.tableOpeningFamily) {
+            storeId = this.tableOpeningFamily.storeId;
+          }
+          let restoExist = res.find(sto => {
+            return sto.id == storeId;
+          });
+
+          if (restoExist && !restoExist.isEditing) {
+            this.store = restoExist;
+          }
+        } catch (err) {
+          this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
-      }
-    });
-    this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
-      this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
-      if (this.tableOpened && this.tableOpened.orders) {
-        this.initializeCountItems();
-      }
-    });
-
+      });
+      this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+        try {
+          this.tableOpeningFamily = res;
+          this.tableOpened = this.tableProvider.getCurrentTableOpening();
+          if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
+            this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
+            this.events.publish('dismissJoinTable');
+            this.loadingProvider.dismiss();
+            this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
+            if (this.host && this.tableOpeningFamily.newUser) {
+              this.swalProvider.showInfo('¡Nuevo invitado en tu mesa!', 'info');
+              this.tableProvider.updateTableOpeningFamilyNoNewUser();
+            }
+          }
+        } catch (err) {
+          this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
+        }
+      });
+      this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
+        try {
+          this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
+          if (this.tableOpened && this.tableOpened.orders) {
+            this.initializeCountItems();
+          }
+        } catch (err) {
+          this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
+        }
+      });
+    } catch (err) {
+      this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
+    }
   }
+
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
-
     })
     this.menuCtrl.enable(false);
   }
@@ -146,7 +164,7 @@ export class TableOpeningLandingPage {
     if (this.store == undefined || this.store == null) {
       this.store = this.storeProvider.getStoreInUse();
     }
-    this.nav.push(OrdersPage, {store:this.store, tableOpening: this.tableOpened });
+    this.nav.push(OrdersPage, { store: this.store, tableOpening: this.tableOpened });
   }
 
   seeGuests() {
@@ -181,7 +199,7 @@ export class TableOpeningLandingPage {
         }
       });
       let btn2 = document.getElementById("btncheckCartCancel");
-      btn2.addEventListener("click", () =>  this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
+      btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
     } else {
       if (this.countTotalOrders && this.countTotalOrders != 0 && this.countsPending != this.countTotalOrders) {
         this.presentCloseTableQuestionSwal();
@@ -221,7 +239,7 @@ export class TableOpeningLandingPage {
       this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
     });
     let btn2 = document.getElementById("closeTableCancelBtn");
-    btn2.addEventListener("click", () =>  this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
+    btn2.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
   }
 
   presentNoConsumptionSwal() {
