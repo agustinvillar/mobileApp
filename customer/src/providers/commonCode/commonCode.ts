@@ -95,7 +95,7 @@ export class CommonCodeProvider {
 
   checkIfDateIsValid(store, date) {
     let i = date.day();
-    if (!store.availability || (store.daysSchedule && !store.daysSchedule[i].open)) {
+    if (!store.availability || (store.daysSchedule && store.daysSchedule[i] && !store.daysSchedule[i].open)) {
       return { text: 'Cerrado hoy', status: false };
     }
     if (!store.daysSchedule || !store.daysSchedule[i]) {
