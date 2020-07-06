@@ -356,7 +356,7 @@ export class MyApp {
 
       } else {
         if(this.subscription) this.subscription.unsubscribe();
-        this.swalProvider.showInfo('No existe el usuario.', 'error');
+        this.swalProvider.showInfo('Ha ocurrido un error al cargar el usuario, intente nuevamente', 'error');
         this.logout();
         this.nav.setRoot(LoginPage);
       }
