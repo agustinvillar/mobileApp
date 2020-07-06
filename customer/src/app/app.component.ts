@@ -168,8 +168,8 @@ export class MyApp {
       this.settingsProvider.getConstantsOnce();
       this.intervalProvider.init();
       this.events.subscribe('network:offline', ()=>{
-        this.platform.registerBackButtonAction(()=>{
-        })
+        this.platform.registerBackButtonAction(()=>{})
+        this.hideLoader();
       this.netUnavailable = swalProvider.show('Por favor verifique su conexion a internet antes de continuar utilizando Menoo!', {title:'Problema de conexion', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false})
        });
        this.events.subscribe('network:online', ()=>{
@@ -185,6 +185,7 @@ export class MyApp {
        this.events.subscribe('status', (stat)=>{
          if(!stat){
            this.platform.registerBackButtonAction(()=>{})
+           this.hideLoader()
           this.databaseStatus = swalProvider.show('Menoo no esta disponible en este momento, intente mas tarde!', {title: 'Menoo no disponible'})
          }
          else{
@@ -462,6 +463,10 @@ export class MyApp {
       });
       this.commonCodeProvider.setTimeOut(function() {Swal.close();},300);
     });
+  }
+
+  hideLoader() {
+    this.loadingProvider.dismiss();
   }
 
   goToLiveService() {
