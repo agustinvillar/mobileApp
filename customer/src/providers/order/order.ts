@@ -87,7 +87,7 @@ export class OrderProvider {
           items: items,
           storeId: storeId,
           storeName: storeName,
-          printed: false,
+          printed: true,
         }).then(() => {
           //no notificar ordenes de reservas para turnos posteriores al actual
           let sub = this.storeProvider.get(storeId).subscribe(store => {
