@@ -9,6 +9,7 @@ import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SwalProvider } from '../../providers/swal/swal';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { UserProvider } from '../../providers/user/user';
 
 
 @Component({
@@ -69,7 +70,7 @@ export class ReviewStorePage {
   constructor(
     public nav: NavController, public navParams: NavParams, public tableProvider: TableProvider,
     public storeProvider: StoreProvider, private generalProvider: GeneralProvider, public platform: Platform,
-    private swalProvider: SwalProvider
+    private swalProvider: SwalProvider, public userProvider:UserProvider
   ) {
     this.userId = tableProvider.getUserId();
     this.store = this.navParams.get('store');
@@ -109,6 +110,7 @@ export class ReviewStorePage {
     }
     this.store.rating = this.calculateTotalStoreScore();
     this.store.price = this.calculateTotalStorePrice();
+    this.setClosedTableQuestion();
     this.storeProvider.updateReviewRating(this.store);
     this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, 'swal-auto-width');
     this.nav.push(HomePage);
@@ -140,6 +142,12 @@ export class ReviewStorePage {
     this.platform.registerBackButtonAction(() => {
       this.nav.pop();
     })
+  }
+
+  setClosedTableQuestion() {
+    this.tableProvider.stopSubscriptionToTableFamily();
+    this.userProvider.removeCurrentFamilyFromUser();
+    this.tableProvider.setFirsTimeHeard(true);
   }
 
 }

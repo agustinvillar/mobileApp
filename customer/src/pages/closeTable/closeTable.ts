@@ -28,34 +28,40 @@ export class CloseTablePage {
   paymentIsCredit: boolean = true;
 
   constructor(
-    public nav: NavController, public navParams: NavParams, public menuCtrl: MenuController, 
-    private swalProvider: SwalProvider, public userProvider:UserProvider, public tableProvider:TableProvider,
+    public nav: NavController, public navParams: NavParams, public menuCtrl: MenuController,
+    private swalProvider: SwalProvider, public userProvider: UserProvider, public tableProvider: TableProvider,
     private paymentProvider: PaymentProvider
   ) {
-    this.tableOpening = this.navParams.get('tableOpening');
+   
     this.store = this.navParams.get('store');
     this.consumption = this.navParams.get('consumption');
-    if (this.consumption && this.tableOpening.payMethod === 'efectivo'){
+    if (this.consumption && this.tableOpening.payMethod === 'efectivo') {
       this.paymentIsCredit = false;
     }
   }
-  ionViewWillEnter(){
+  ionViewWillEnter() {
     this.menuCtrl.enable(false);
+    this.store = this.navParams.get('store');
+    this.tableOpening = this.navParams.get('tableOpening');
+    if (!this.store) {
+      this.store = this.nav.getPrevious().data.store;
+    }
+    if(!this.tableOpening){
+      this.tableOpening = this.nav.getPrevious().data.tableOpening;
+    }
   }
 
-  feedback(store){
-    this.nav.setRoot(ReviewStorePage, {store: store, tableOpening:JSON.parse(JSON.stringify(this.tableProvider.getCurrentTableOpening()))});
-    this.setClosedTableQuestion();
-   
+  feedback(store) {
+    this.nav.push(ReviewStorePage, { store: store, tableOpening: JSON.parse(JSON.stringify(this.tableProvider.getCurrentTableOpening())) });
   }
 
-  backToStart(){
+  backToStart() {
     this.setClosedTableQuestion();
     this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, 'swal-auto-width');
     this.nav.setRoot(LandingPage);
   }
 
-  setClosedTableQuestion(){
+  setClosedTableQuestion() {
     this.tableProvider.stopSubscriptionToTableFamily();
     this.userProvider.removeCurrentFamilyFromUser();
     this.tableProvider.setFirsTimeHeard(true);
