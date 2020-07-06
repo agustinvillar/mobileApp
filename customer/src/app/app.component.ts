@@ -44,9 +44,13 @@ import { SwalProvider } from '../providers/swal/swal';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
-import { DENIED_ONCE, DENIED_ALWAYS, DENIED } from '../providers/constants';
+import { DENIED_ONCE, DENIED_ALWAYS, DENIED,RETRY_ACCOUNT_VERIFICATION } from '../providers/constants';
+import { OrderProvider } from '../providers/order/order';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
+import moment from 'moment';
+import { IntervalsProvider } from '../providers/intervals/intervals';
+import { BookingProvider } from '../providers/booking/booking';
 
 // end import pages
 
@@ -61,11 +65,11 @@ export class MyApp {
   rootPage: any;
   user: any;
   showSplash = true;
-  locationInterval: any;
   nav: NavController;
   navCtrl: any;
   notiSubcriber: any;
   authLoc: any;
+  enteredSwal: boolean = false;
   isShowing: boolean;
   public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
   private subscribedToNetworkStatus: boolean = false;
@@ -80,6 +84,8 @@ export class MyApp {
   checkMorose: boolean = false;
   pageBeforeConnectionLost: any;
   subscription:Subscription;
+  bookingSubscription:Subscription;
+  storeSubscription:Subscription;
 
   public pages = [
     {
@@ -135,10 +141,11 @@ export class MyApp {
     public push: Push, public firebase: Firebase, private network: Network, public toastCtrl: ToastController,
     public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public fcm: FcmProvider,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
-    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public modalCtrl: ModalController, 
-    public logProvider: LogProvider, public cartProvider: CartProvider, public loadingProvider: LoadingProvider, 
-    public commonCodeProvider: CommonCodeProvider, public categoryProvider:CategoryProvider, 
-    private mobileAccessibility: MobileAccessibility, public srIntegrationProvider: SRIntegrationProvider
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
+    public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
+    public loadingProvider: LoadingProvider, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
+    public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility, 
+    public intervalProvider:IntervalsProvider, public bookingProvider:BookingProvider, public srIntegrationProvider: SRIntegrationProvider
   ) {
     platform.ready().then(() => {
       if(mobileAccessibility){
@@ -155,6 +162,7 @@ export class MyApp {
       this.firstLoad = true;
       this.firstLoadCheck = true;
       this.settingsProvider.getConstantsOnce();
+      this.intervalProvider.init();
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
@@ -182,14 +190,12 @@ export class MyApp {
     this.userProvider.initProviders(authData);
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       if (user) {
+        if (this.userProvider.isMailVerified()) {
         this.fcm.getToken(authData.uid);
         // set current user
         this.events.publish("gotTestingQuestion");
         this.checkLocationPermission();
-       this.locationInterval = setInterval(()=>{
-         this.checkLocationPermission();
-       }, 5000);
-       this.locationInterval;
+        this.startLocationInterval();
         this.checkDatabase();
         let currentUser= this.userProvider.getCurrentUser();
         if (currentUser && currentUser.currentSession != user.currentSession) {
@@ -216,12 +222,24 @@ export class MyApp {
             this.msgService.initializeFirebase(user.id);
           } catch (e) {
           }
-          if (this.userProvider.isMailVerified()) {
+          
             if (this.firstLoad) {
               this.categoryProvider.init();
               this.loadingProvider.present();
               this.userProvider.registerCurrentSession();
               this.firstLoad = false;
+              this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res=>{
+                this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto=>{
+                  if(res && res.length > 0 && sto && sto.length>0){
+                    this.userProvider.bookingChecks(this.nav.getActive().name);
+                    this.storeSubscription.unsubscribe();
+                    this.bookingSubscription.unsubscribe();
+                    this.events.subscribe('IntervalOneMinute', () => {
+                      this.userProvider.bookingChecks(this.nav.getActive().name);
+                    });
+                  }
+                })
+              });
             } else {
               if (user.morose || (user.bookingDebt && user.bookingDebt.length > 0)) {
                 if (!this.checkMorose) {
@@ -253,11 +271,53 @@ export class MyApp {
               }
               this.firstLoadCheck = false;
             }
-          } else {
-            this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
-            this.logout();
-          }
         }
+
+      } else {
+        this.generalProvider.getServerTime().then(time=>{
+        let now = moment(time, 'YYYY-MM-DD HH:mm');
+          if(now.diff(user.lastVerificationMailSended, 'minutes') > RETRY_ACCOUNT_VERIFICATION){
+
+            this.swalProvider.showConfirm(
+              'Reenviar mail',
+              'btnResendMail',
+              'Volver',
+              'btnCancel',
+              'Usuario sin verificar',
+              '¿Desea volver a verificar?',
+              'warning'
+            );
+            let btnResend = document.getElementById("btnResendMail");
+            btnResend.addEventListener("click", (e: Event) => {
+              Swal.close();
+              authData.sendEmailVerification();
+              Swal({
+                title: 'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta Menoo!',
+                type: 'success',
+                timer: 2000,
+                showCloseButton: false,
+                showCancelButton: false,
+                showConfirmButton: false,
+              });
+            });
+            let btnCancel = document.getElementById("btnCancel");
+            btnCancel.addEventListener("click", (e: Event) => {
+              Swal.close();
+            });
+            this.userProvider.getUserById(authData.uid).subscribe(user =>{
+              this.generalProvider.getServerTime().then(time =>{
+                user.id = authData.uid;
+                user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
+                this.userProvider.updateFromId(user);
+              })
+            });
+          }else{
+            this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
+          }
+        });
+        this.logout();
+      }
+
       } else {
         if(this.subscription) this.subscription.unsubscribe();
         this.swalProvider.showInfo('No existe el usuario.', 'error');
@@ -289,18 +349,46 @@ export class MyApp {
       Keyboard.disableScroll(false);
     });
   }
-
+  startLocationInterval(){
+    var locationInterval1 = setInterval(()=>{
+      if(this.enteredSwal){
+        clearInterval(locationInterval1);
+      }
+      else{
+        this.checkLocationPermission();
+      }
+    },5000);
+  }
+  startSecondInterval(){
+    var locationInterval2 = setInterval(()=>{
+      if(this.enteredSwal){
+        clearInterval(locationInterval2);
+      }
+      else{
+        this.checkLocationPermission();
+      }
+    }, 5000)
+  }
   activateLocationSwalAndroid() {
+    this.enteredSwal = true;
     this.swalProvider.showActivateLocation();
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
-      Diagnostic.requestLocationAuthorization().then(()=>{
-        this.locationInterval = setInterval(()=>{
-          this.checkLocationPermission();
-        }, 5000)
-        this.locationInterval;
-      });
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+      Diagnostic.getLocationAuthorizationStatus().then(success=>{
+        if(success == DENIED_ALWAYS){
+          this.nav.setRoot(LocationerrorPage);
+          this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        }
+        else{
+          Diagnostic.requestLocationAuthorization().then(()=>{
+            this.enteredSwal = false;
+            this.startSecondInterval();
+          },err=>{
+            this.nav.setRoot(LocationerrorPage);
+          });
+          this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+        }
+      })
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => {
@@ -309,6 +397,7 @@ export class MyApp {
     });
   }
   activateLocationSwalIos() {
+    this.enteredSwal = true;
     this.swalProvider.showActivateLocation();
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
@@ -319,13 +408,14 @@ export class MyApp {
     btn2.addEventListener("click", () => { this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); });
   }
   activateGPS(){
-    clearInterval(this.locationInterval);
+    this.enteredSwal = true;
     this.swalProvider.showActivateGPS();
     let btn = document.getElementById('btnGiveOptionsOk');
     btn.addEventListener('click', () =>{
       LocationAccuracy.canRequest().then((canRequest: boolean) =>{
         if(canRequest){
           LocationAccuracy.request(LocationAccuracy.REQUEST_PRIORITY_HIGH_ACCURACY).then(()=>{
+            this.enteredSwal = false;
             this.activateLocationCheck();
           },err=>{
             this.nav.setRoot(LocationerrorPage);

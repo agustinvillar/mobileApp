@@ -1,4 +1,6 @@
-page-filters,
+page-filters{
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
 .filters {  
   .filter-title {
     margin: 1.4rem 0 0 0.4rem;
@@ -68,4 +70,5 @@ page-filters,
     font-weight: 600;
     font-size: 1.6rem;
   }
+}
 }

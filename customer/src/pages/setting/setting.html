@@ -17,11 +17,13 @@
     <div>
       <ion-row text-center class="profile-img-row">
         <ion-col *ngIf="user">
-          <img class="profile-picture" [src]="user?.photoUrl" (load)="user.photoIsLoaded = true" [hidden]="!user.photoIsLoaded" (click)="chooseFileUserPhoto()">
-          <img src="{{ 'assets/img/profile_image.svg' }}" [hidden]="user.photoIsLoaded">
+          <img class="profile-picture" [src]="user?.photoUrl" (ionImgDidLoad)="imageDidLoad()" (click)="chooseFileUserPhoto()">
           <form ngNoForm>
             <input id="avatar" name="file" type="file" (change)="uploadUserPhoto()" hidden>
           </form>
+          <ion-col *ngIf="user.photoIsLoaded" class="link">
+            <span (tap)="removePhoto(user)" tappable>quitar foto</span>              
+          </ion-col>
         </ion-col>
       </ion-row>
     </div>
@@ -38,7 +40,7 @@
           </ion-item>
           <ion-item>
             <ion-label stacked color="primary">correo</ion-label>
-            <ion-input *ngIf="user" type="text" formControlName="email"></ion-input>
+            <ion-input *ngIf="user" type="text" formControlName="email" disabled></ion-input>
           </ion-item>
           <ion-item>
             <ion-label stacked color="primary">teléfono</ion-label>

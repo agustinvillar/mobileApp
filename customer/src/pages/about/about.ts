@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { ViewChild } from '@angular/core';
 import { Navbar, ModalController, MenuController } from 'ionic-angular';
 import { NavController, NavParams, Platform } from 'ionic-angular';
-import { TableOpeningPage } from "../tableOpening/tableOpening";
 import { Cart } from "../../models/cart";
 import { CartProvider } from "../../providers/cart/cart";
 import { UserProvider, ViewTypes } from "../../providers/user/user";
@@ -26,6 +25,8 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
+import { Promotions } from '../../models/promotions';
+import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 declare var google: any;
 
 @Component({
@@ -54,6 +55,7 @@ export class AboutPage {
   distanceBeyond: number = NOT_SHOW_STORE_BEYOND;
   isCloseDayCalendar: boolean = true;
   isTakeAwayOpen: boolean = true;
+  promotions: Promotions[];
 
   openText: string;
   navigation: number = 0;
@@ -62,6 +64,7 @@ export class AboutPage {
   menu: Array<{ name: string, fileName: string, items: Array<Item> }> = [];
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
+  enteredOnceAlready:boolean = true;
 
 
   readonly filters = {
@@ -87,20 +90,9 @@ export class AboutPage {
     if (this.user == null || this.user == undefined) {
       this.user = userProvider.getCurrentUser();
     }
+    this.enteredOnceAlready=true;
     this.today = moment(moment.now()).format("DD [de] MMM");
-    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
-      let restoExist = res.find(sto => {
-        return sto.id == this.store.id;
-      })
-      if (restoExist) {
-        this.store = restoExist;
-        this.storeChecks();
-        this.checkIfItsEditing(this.store);
-        this.initItemsSubs();
-      } else {
-        this.nav.pop();
-      }
-    });
+
     this.applyNavigation();
     this.cart = this.cartProvider.get();
     platform.registerBackButtonAction(() => {
@@ -154,6 +146,7 @@ export class AboutPage {
   }
 
   ionViewWillLeave() {
+    this.enteredOnceAlready = false;
     if (this.subscription) { this.subscription.unsubscribe(); }
     if (this.categoryItemsSubscription && this.categoryItemsSubscription.length > 0) {
       for (let sub of this.categoryItemsSubscription) {
@@ -197,6 +190,22 @@ export class AboutPage {
     }
   }
   ionViewWillEnter() {
+    this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
+        return sto.id == this.store.id;
+      })
+      if (restoExist) {
+        this.store = restoExist;
+        this.storeChecks();
+        this.checkIfItsEditing(this.store);
+        this.initItemsSubs();
+      } else {
+        this.nav.pop();
+      }
+      if(this.store && this.store.promotions)
+        this.promotions = this.store.promotions.filter(p => p.active == true);
+    });
+    if(!this.enteredOnceAlready) this.initItemsSubs();
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
       if (view.component.name == "AboutPage") {
@@ -221,38 +230,50 @@ export class AboutPage {
   }
 
   async initItemsSubs() {
-    this.menu = [];
     let catego;
     await this.categoryItemsSubscription.push(this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
       let aux: any = res;
+      this.menu = [];
+      this.store.categoryStore.sort(function(a, b) {
+        let nameA = a.name.toUpperCase(); // ignore upper and lowercase
+        let nameB = b.name.toUpperCase(); // ignore upper and lowercase
+        if (nameA < nameB) {
+          return -1;
+        }
+        if (nameA > nameB) {
+          return 1;
+        }
+        return 0;
+      });
       for (let category of this.store.categoryStore) {
         if (category.customCategory) {
           let items = aux.filter(item => {
-            return item.categoryId == category.categoryId;
+            return item.categoryId == category.categoryId && item.isActive;
           })
           if (items.length > 0) {
             this.menu.push({
               name: category.name,
-              fileName: '',
+              fileName: category.thumbnail,
               items: items
             });
           }
         } else {
           let items = aux.filter(item => {
-            return item.categoryId == category.categoryId;
+            return item.categoryId == category.categoryId && item.isActive;
           })
           catego = this.categoryProvider.getCategories().find(cat => {
-            return cat.id == category.categoryId;
+            return cat.id == category.categoryId; 
           });
           if (items.length > 0) {
             this.menu.push({
               name: category.name,
-              fileName: catego && catego.fileName ? catego.fileName : '',
+              fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
               items: items
             });
           }
         }
       }
+      this.cartProvider.refreshCart();
       this.hideLoader();
     }))
   }
@@ -343,7 +364,7 @@ export class AboutPage {
       let i = now.day();
       if (this.store.daysSchedule && this.store.daysSchedule[i] && this.commonCodeProvider.storeIsOpen(this.store, now)) {
         this.loadingProvider.dismiss();
-        this.nav.push(TableOpeningPage, { store: this.store, isTakeAway: false, table: null });
+        this.nav.push(ModalJoinTablePage, {storeId:store.id});
       } else {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(

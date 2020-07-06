@@ -26,7 +26,7 @@ export class StoreProvider {
   currentStore: Store;
   stores: Array<Store>;
   firstLoad: boolean = true;
-  storesSubject: BehaviorSubject<Array<Store>>;
+  public storesSubject: BehaviorSubject<Array<Store>> = new BehaviorSubject<Array<Store>>([]);
   allStores: Array<Store>;
   private storesSubscription: Subscription;
 
@@ -145,6 +145,12 @@ export class StoreProvider {
 
   getStoreInUse() {
     return this.storeInUse;
+  }
+
+  findStoreById(stoId){
+    return this.stores? this.stores.find(sto=>{
+      return sto.id == stoId;
+    }):null;
   }
 
   async getStoreAsync(id: string) {

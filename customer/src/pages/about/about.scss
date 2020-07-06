@@ -1,4 +1,6 @@
 page-about {
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
   ion-slides {
     height: 35vh;
     .swiper-container {
@@ -144,6 +146,7 @@ page-about {
           ion-thumbnail {
             margin: 0 !important;
             img {
+              object-fit: cover;
               width: 8rem !important;
               height: 8rem !important;
             }

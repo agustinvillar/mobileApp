@@ -1,4 +1,6 @@
 page-help {
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
   ion-grid {
     overflow-y: unset;
     background-image: url('../assets/img/faq_img.svg');
@@ -52,5 +54,8 @@ page-help {
         }
       }
     }
+  }
+  .questDesc{
+    color: white;
   }
 }

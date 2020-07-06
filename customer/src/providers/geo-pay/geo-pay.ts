@@ -5,11 +5,13 @@ import { API_URL } from './../constants';
 import { GeneralProvider } from './../API/general/general';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { AngularFirestore } from 'angularfire2/firestore';
+import { DateTime } from 'ionic-angular';
 
 @Injectable()
 export class GeoPayProvider implements IPaymentProvider {
 
-  constructor(public http: HttpClient, public generalProvider: GeneralProvider) {
+  constructor(private afs: AngularFirestore, public http: HttpClient, public generalProvider: GeneralProvider) {
 
   }
 
@@ -65,7 +67,7 @@ export class GeoPayProvider implements IPaymentProvider {
         headers: new HttpHeaders().append('Authorization', token),
         params: new HttpParams().append('merchantId', merchantId)
       };
-      return this.http.get<{ SessionToken: string, NetId: string, CardsCode: string, Cards: Card[] }>(url, options)
+      return this.http.get<{ SessionToken: string, NetId: string, CardsCode: string, Cards: Card[], Email: string, CallbackUrl: string }>(url, options)
         .toPromise();
     });
   }
@@ -95,6 +97,20 @@ export class GeoPayProvider implements IPaymentProvider {
       };
       return this.http.post<number>(url, body, options).toPromise();
     });
+  }
+
+  createGeopayAddCardReference() {
+    return new Promise<string>((resolve, reject) => {
+      this.afs.collection('geopayCards').add({ created: Date.now() }).then(ref => {
+        return resolve(ref.id);
+      }).catch(e => {
+        return reject(e)
+      });
+    });
+  }
+
+  listenAddCardReference(id: string) {
+    return this.afs.collection('geopayCards').doc<any>(id).valueChanges();
   }
 
 }

@@ -1,5 +1,6 @@
-page-setting,
-.setting {
+page-setting{
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
   .top-right-button {    
     padding: 1rem 2rem;
   }
@@ -7,12 +8,20 @@ page-setting,
   .profile-img-row {
     margin-bottom: 0.6rem;
 
-    img.profile-picture {
+    .profile-picture {
       width: 7em;
       height: 7em;
       margin-top: 0.75em;
       border-radius: 50%;
     }
+    .prof-image{
+        width: 7em;
+        height: 7em;
+        margin-top: 0.75em;
+        border-radius: 50%;
+        border: solid 1 black;
+    }
+
   }
 
   .data-block {
