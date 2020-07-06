@@ -99,10 +99,20 @@ export class UserProvider {
         this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
           observer.next();
         }).catch(e => {
+          if(e.statusText == 'Unknown Error'){
+            this.swalProvider.showInfo('Problemas al conectarse a menoo, intente de nuevo', 'error');
+            this.hideLoader()
+            return;
+          }
           this.swalProvider.showInfo('Usuario o Contraseña incorrecto, verifique e intente nuevamente', 'error');
           this.hideLoader();
         });
       }).catch(e => {
+        if(e.statusText == 'Unknown Error'){
+          this.hideLoader();
+          this.swalProvider.showInfo('Problemas al conectarse a menoo, intente de nuevo', 'error');
+          return;
+        }
         this.storage.remove('token');
         this.swalProvider.showInfo('Usuario o Contraseña incorrecto, verifique e intente nuevamente', 'error');
         this.hideLoader();

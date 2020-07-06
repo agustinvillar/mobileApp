@@ -133,6 +133,7 @@ import { SocialSharing } from '@ionic-native/social-sharing';
 import { Geolocation } from '@ionic-native/geolocation';
 import { DatePipe } from '../pipes/date/date';
 import { IntervalsProvider } from '../providers/intervals/intervals';
+import { NetworkProvider } from '../providers/network/network';
 
 // AF2 Settings
 //TOGGLE TO TESTING
@@ -364,7 +365,8 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
     GeoPayProvider,
     MercadoPagoProvider,
     PaymentProvider,
-    IntervalsProvider
+    IntervalsProvider,
+    NetworkProvider
     /* import services */
   ]
 })

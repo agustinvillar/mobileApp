@@ -392,6 +392,14 @@ export class SwalProvider {
       "</div>";
   }
 
+  getNetworkUnavailableHTML(){
+    return "Por favor verifique su conexion a internet antes de continuar utilizando Menoo!";
+  }
+
+  getDatabaseStatusHTML(){
+    return "Menoo no esta disponible en este momento, intente mas tarde!"
+  }
+
   getCancelBookingHtml(debt) {
     let debtMsg = "<div class='main-content main-content-wide'>";
     if (debt) {

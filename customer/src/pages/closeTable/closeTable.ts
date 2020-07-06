@@ -33,33 +33,39 @@ export class CloseTablePage {
     private swalProvider: SwalProvider, public userProvider:UserProvider, public tableProvider:TableProvider,
     private paymentProvider: PaymentProvider, public srIntegrationProvider: SRIntegrationProvider
   ) {
-    this.tableOpening = this.navParams.get('tableOpening');
+   
     this.store = this.navParams.get('store');
     this.consumption = this.navParams.get('consumption');
-    if (this.consumption && this.tableOpening.payMethod === 'efectivo'){
+    if (this.consumption && this.tableOpening.payMethod === 'efectivo') {
       this.paymentIsCredit = false;
     }    
     if (!this.tableOpening.payMethod && this.store.softIntegrated && this.store.softName && this.store.softId) {
       this.srIntegrationProvider.closeTable(this.store, this.tableOpening);
     }
   }
-  ionViewWillEnter(){
+  ionViewWillEnter() {
     this.menuCtrl.enable(false);
+    this.store = this.navParams.get('store');
+    this.tableOpening = this.navParams.get('tableOpening');
+    if (!this.store) {
+      this.store = this.nav.getPrevious().data.store;
+    }
+    if(!this.tableOpening){
+      this.tableOpening = this.nav.getPrevious().data.tableOpening;
+    }
   }
 
-  feedback(store){
-    this.nav.push(ReviewStorePage, {store: store, tableOpening:JSON.parse(JSON.stringify(this.tableProvider.getCurrentTableOpening()))});
-    this.setClosedTableQuestion();
-   
+  feedback(store) {
+    this.nav.push(ReviewStorePage, { store: store, tableOpening: JSON.parse(JSON.stringify(this.tableProvider.getCurrentTableOpening())) });
   }
 
-  backToStart(){
+  backToStart() {
     this.setClosedTableQuestion();
     this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, 'swal-auto-width');
     this.nav.setRoot(LandingPage);
   }
 
-  setClosedTableQuestion(){
+  setClosedTableQuestion() {
     this.tableProvider.stopSubscriptionToTableFamily();
     this.userProvider.removeCurrentFamilyFromUser();
     this.tableProvider.setFirsTimeHeard(true);
@@ -68,7 +74,7 @@ export class CloseTablePage {
   seeReceipt() {
     let payment = this.paymentProvider.getPaymentByTableOpeningId(this.tableOpening.id);
     if (payment) {
-      this.nav.push(ModalReceiptDetailsPage, { payment: payment });
+      this.nav.setRoot(ModalReceiptDetailsPage, { payment: payment });
     }
   }
 }
