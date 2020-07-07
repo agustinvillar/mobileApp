@@ -33,7 +33,7 @@
     "@ionic-native/in-app-browser": "^4.20.0",
     "@ionic-native/keyboard": "^4.20.0",
     "@ionic-native/location-accuracy": "^5.26.0",
-    "@ionic-native/market": "^5.27.0",
+    "@ionic-native/market": "^4.20.0",
     "@ionic-native/mobile-accessibility": "^4.20.0",
     "@ionic-native/network": "^4.20.0",
     "@ionic-native/open-native-settings": "^4.20.0",
