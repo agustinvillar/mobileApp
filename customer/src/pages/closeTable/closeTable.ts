@@ -32,10 +32,16 @@ export class CloseTablePage {
     public nav: NavController, public navParams: NavParams, public menuCtrl: MenuController, 
     private swalProvider: SwalProvider, public userProvider:UserProvider, public tableProvider:TableProvider,
     private paymentProvider: PaymentProvider, public srIntegrationProvider: SRIntegrationProvider
-  ) {
-   
+  ) {   
     this.store = this.navParams.get('store');
     this.consumption = this.navParams.get('consumption');
+    this.tableOpening = this.navParams.get('tableOpening');
+    if (!this.store) {
+      this.store = this.nav.getPrevious().data.store;
+    }
+    if(!this.tableOpening){
+      this.tableOpening = this.nav.getPrevious().data.tableOpening;
+    }
     if (this.consumption && this.tableOpening && this.tableOpening.payMethod === 'efectivo') {
       this.paymentIsCredit = false;
     }    
@@ -46,13 +52,6 @@ export class CloseTablePage {
   ionViewWillEnter() {
     this.menuCtrl.enable(false);
     this.store = this.navParams.get('store');
-    this.tableOpening = this.navParams.get('tableOpening');
-    if (!this.store) {
-      this.store = this.nav.getPrevious().data.store;
-    }
-    if(!this.tableOpening){
-      this.tableOpening = this.nav.getPrevious().data.tableOpening;
-    }
   }
 
   feedback(store) {
