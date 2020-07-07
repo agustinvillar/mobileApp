@@ -67,7 +67,7 @@ export class RegisterPage {
       else throw "El nombre no es válido";
     } 
     else if (!controls.email.valid) {
-      if(controls.email.errors.required) throw "El email no puede ser vacío";
+      if(controls.email.errors.required) throw "El correo no puede ser vacío";
       else throw "El correo electrónico no es válido";
     }
     else if(!controls.password.valid) {
@@ -90,12 +90,12 @@ export class RegisterPage {
       return;
     }
     
-    this.loadingProvider.present('Cargando...');
+    this.loadingProvider.present('Cargando ...');
 
     this.userProvider.registerDotNet(this.name, this.email, this.password).then(token => {
       this.userProvider.secondaryApp.auth().signInWithEmailAndPassword(this.email, this.password).then(authData => {
         this.loadingProvider.dismiss();
-        this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
+        this.swalProvider.showInfo('Cuenta creada con éxito. Te enviamos un correo para validar la cuenta. Si el correo de verificación no se encuentra en tu casilla principal, verifica spam', 'success');
         authData.sendEmailVerification();
         this.userProvider.getUserById(authData.uid).subscribe(user =>{
           this.generalProvider.getServerTime().then(time =>{
