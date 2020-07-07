@@ -7,7 +7,7 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
 import Swal from 'sweetalert2'
 declare var kommunicate: any;
-import { KOMMUNICATE_APP_ID } from '../providers/constants';
+import { KOMMUNICATE_APP_ID, PROD_VERSION } from '../providers/constants';
 
 // import provider
 import { UserProvider } from "../providers/user/user";
@@ -36,6 +36,7 @@ import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
+import { Market } from '@ionic-native/market/ngx'
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { GeneralProvider } from '../providers/API/general/general';
@@ -147,7 +148,8 @@ export class MyApp {
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
     public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility, 
-    public intervalProvider:IntervalsProvider, public bookingProvider:BookingProvider, public networkProvider: NetworkProvider
+    public intervalProvider:IntervalsProvider, public bookingProvider:BookingProvider, public networkProvider: NetworkProvider,
+    public market: Market
   ) {
     platform.ready().then(() => {
       if(mobileAccessibility){
@@ -168,6 +170,7 @@ export class MyApp {
       this.firstLoadCheck = true;
     
       this.intervalProvider.init();
+
       this.events.subscribe('network:offline', ()=>{
         this.platform.registerBackButtonAction(()=>{})
         this.hideLoader();
@@ -365,6 +368,13 @@ export class MyApp {
   checkVersionCompatibility(){
     this.settingsProvider.getConstantsOnce().then(res=>{
       let result = this.settingsProvider.getCurrentMinVersion();
+      if(!result){
+        this.swalProvider.showMinVersion('Su version actual no coincide con la ultima version disponible de menoo, por favor actualice la aplicacion para continuar utilizandola', 'actualizar', 'info');
+        let btn = document.getElementById('btnGiveOptionsAccept');
+        btn.addEventListener('click', (e: Event)=>{
+          this.market.open('com.menoouy.menoouy');
+        })
+      }
     })
   }
 
@@ -411,6 +421,8 @@ export class MyApp {
       }
     }, 5000)
   }
+
+
   activateLocationSwalAndroid() {
     this.enteredSwal = true;
     this.swalProvider.showActivateLocation();

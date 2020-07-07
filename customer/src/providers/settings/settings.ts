@@ -44,7 +44,7 @@ export class SettingsProvider {
     let minAllowedArray = this.minAllowedVersion.split('.');
     let flag = true;
     for (let checking of minAllowedArray) {
-      flag = flag && Number(checking) <= Number(splitCurrentVersionArray[0]);
+      flag = flag && Number(checking) == Number(splitCurrentVersionArray[0]);
     }
     return flag;
   }

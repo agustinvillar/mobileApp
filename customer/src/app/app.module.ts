@@ -133,6 +133,7 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { DatePipe } from '../pipes/date/date';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { NetworkProvider } from '../providers/network/network';
+import { Market } from '@ionic-native/market/ngx';
 
 // AF2 Settings
 //TOGGLE TO TESTING
@@ -330,6 +331,7 @@ import { NetworkProvider } from '../providers/network/network';
     NewCategoryProvider,
     CategoryProvider,
     Keyboard,
+    Market,
     Screenshot,
     CategoryStoreProvider,
     ItemProvider,
