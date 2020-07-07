@@ -16,7 +16,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
 import { NOT_SHOW_STORE_BEYOND } from '../../providers/constants';
-import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CLODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_NOT_IN_STORE } from '../../providers/errors';
+import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_NOT_IN_STORE } from '../../providers/errors';
 
 
 @Component({
@@ -57,7 +57,7 @@ export class ModalJoinTablePage {
         }
       } else {
         this.hideLoader();
-        this.swalProvider.showInfo(ERROR_INVALID_CLODE, 'error');
+        this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
       }
       this.clickedScanCode = false;
       this.clickedInputCode = false;
@@ -92,7 +92,7 @@ export class ModalJoinTablePage {
           });
         }
       } catch (e) {
-        this.swalProvider.showInfo(ERROR_INVALID_CLODE, 'error');
+        this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
       }
     });
     modal.present();

@@ -1,36 +1,81 @@
-<ion-header>
-
-  <ion-navbar color="primary">
+<ion-header no-border>
+  <ion-navbar color="white">
     <ion-title>
-      Verifique su usuario
+      verificar usuario
     </ion-title>
-    <ion-buttons>
+    <ion-buttons end>
       <button ion-button (click)="modalClose()">
-        <img src="assets/icon/arrow-back-outline.svg" />
+        <img src="assets/icon/close_icon.svg"/>
       </button>
     </ion-buttons>
   </ion-navbar>
-
 </ion-header>
 
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+  <ion-grid>
+    <ion-row class="text-row">
+      <ion-col>
+        <p *ngIf=!retrievedNumber>Ingresa tu número de teléfono para poder verificarlo</p>
+        <p *ngIf=retrievedNumber>Ingresa el código recibido por mensaje para verificar tu teléfono</p>
+      </ion-col>
+    </ion-row>
 
-<ion-content padding>
-  <div class="contenido">
-    <p *ngIf=!retrievedNumber>Por favor, ingrese su numero telefonico </p>
-    <p *ngIf=retrievedNumber> Por favor, ingrese el codigo recibido en su bandeja de mensajes </p>
-    <ion-input maxlength="12" class="input" text-center [(ngModel)]="phoneNumber" *ngIf="!retrievedNumber"
-      placeholder="Ingrese su numero de telefono">{{phoneNumber}}</ion-input>
-    <ion-input maxlength="5" class="input" text-center [(ngModel)]="code" *ngIf="retrievedNumber"
-      placeholder="Ingrese el codigo recibido"></ion-input>
-    <button ion-button style="border-radius: 5px;" *ngIf="!retrievedNumber" (click)=sendCodeNumber()> enviar codigo
+    <ion-list color="primary" class="form-list">
+      <ion-item no-padding>
+        <ion-input 
+          *ngIf="!retrievedNumber"
+          [(ngModel)]="phoneNumber" 
+          type="number"
+          maxlength="12" 
+          text-center 
+          placeholder="número de teléfono"
+        >
+          {{phoneNumber}}
+        </ion-input>
+        <ion-input 
+          *ngIf="retrievedNumber"
+          [(ngModel)]="code" 
+          type="text"
+          maxlength="12" 
+          text-center 
+          placeholder="ingresa el código"
+        >
+          {{phoneNumber}}
+        </ion-input>
+      </ion-item>
+    </ion-list>
+
+    <ion-row class="img-row">
+      <ion-col><img src="assets/img/add_coupon_img.svg"/></ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <ion-row text-center class="footer-fixed">
+    <ion-col class="link" margin-bottom>
+      <span *ngIf="retrievedNumber" (tap)="sendCodeNumber()" tappable>reenviar código</span>      
+    </ion-col>
+
+    <button ion-button block
+      *ngIf="!retrievedNumber"
+      [disabled]="!phoneNumber"
+      (click)="sendCodeNumber()"
+      class="button-with-icon"
+      color="primary"
+    >
+      <ion-row>
+        <ion-col>enviar</ion-col>
+      </ion-row>
     </button>
-    <button ion-button style="border-radius: 5px;" *ngIf="retrievedNumber" (click)=verifyNumber()> verificar
-      codigo</button>
-    <p class="p" ion-button *ngIf="retrievedNumber" (click)=sendCodeNumber()>no recibi mi codigo</p>
-    <p style="color: black;" *ngIf="retrievedNumber" (click)=goback()>
-      <u>
-        <h5>{{phoneNumber}} no es mi numero</h5>
-      </u>
-    </p>
-  </div>
+    <button ion-button block
+      *ngIf="retrievedNumber"
+      [disabled]="!code"
+      (click)="verifyCode()"
+      class="button-with-icon"
+      color="primary"
+    >
+      <ion-row>
+        <ion-col>verificar código</ion-col>
+      </ion-row>
+    </button>
+  </ion-row>
 </ion-content>

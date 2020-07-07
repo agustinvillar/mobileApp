@@ -1,102 +1,59 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController } from 'ionic-angular';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import Swal from 'sweetalert2';
+import { HttpClient } from '@angular/common/http';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { BuiltinType } from '@angular/compiler/src/output/output_ast';
 import { UserProvider } from '../../providers/user/user';
-import { delay } from 'rxjs/operator/delay';
+import { SwalProvider } from '../../providers/swal/swal';
+import { ERROR_INVALID_PHONE, ERROR_TRY_AGAIN, ERROR_INVALID_CODE } from '../../providers/errors';
 
 @Component({
   selector: 'page-verify-number-phone',
   templateUrl: 'verify-number-phone.html',
 })
 export class SendCodePhonePage {
-
-  phoneNumber = this.userProv.currentUser.phone;
-  code: string
-  error: any;
+  phoneNumber = this.userProvider.currentUser.phone;
+  code: string;
   retrievedNumber: boolean;
   Authorized: boolean = false;
-  constructor(public navCtrl: NavController, public navParams: NavParams,
-    public httpClient: HttpClient, public viewCtrl: ViewController,
-    private userProv: UserProvider, private generalProvider: GeneralProvider,
-    private loader: LoadingProvider) {
-  }
 
+  constructor(
+    public navCtrl: NavController, public navParams: NavParams, public httpClient: HttpClient, 
+    public viewCtrl: ViewController, private userProvider: UserProvider, private generalProvider: GeneralProvider,
+    private loader: LoadingProvider, private swalProvider: SwalProvider
+  ) {}
 
   sendCodeNumber() {
     const regular = /^09[0-9]{7}$/;
     const regular1 = /^.+598[0-9]{8}$/;
-    if (regular.test(this.phoneNumber) || regular1.test(this.phoneNumber)) {
-      if (regular.test(this.phoneNumber)) {
-        this.phoneNumber = "+598" + this.phoneNumber.substring(1, 9)
-      }
-      this.loader.present("Cargando...");
-      this.generalProvider.sendCodeNumber(this.phoneNumber, this.userProv.currentUser.email).then(() => {
-        this.retrievedNumber = true;
-        this.loader.dismiss();
-      }).catch(error => {
-        console.log('erororororooror', error);
-        this.loader.dismiss();
-        Swal({
-          title: "Ocurrio un problema!",
-          html: 'Al parecer ocurrio un error desonocido. Intentelo mas tarde, nuestro equipo tecnico esta trabajando para solucionar el problema.' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsR" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'OK' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-          allowOutsideClick: true,
-        });
-        let btn = document.getElementById("btnGiveOptionsR");
-        btn.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
-      });
+    if (!regular.test(this.phoneNumber) && !regular1.test(this.phoneNumber)) {
+      return this.swalProvider.showInfo(ERROR_INVALID_PHONE, 'error');
     }
-    else {
 
-      Swal({
-        title: "Usuario incorrecto!",
-        html: 'Por favor ingrese un numero telefonico valido. <br> con formato: +598 xx xxx xxx o 09x xxx xxx . <br> Gracias!  ' +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsR" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Reintentar' + '</button>',
-        showCancelButton: false,
-        showConfirmButton: false,
-        allowOutsideClick: true,
-      });
-      let btn = document.getElementById("btnGiveOptionsR");
-      btn.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
+    if (regular.test(this.phoneNumber)) {
+      this.phoneNumber = "+598" + this.phoneNumber.substring(1, 9);
     }
+
+    this.loader.present();
+    this.generalProvider.sendCodeNumber(this.phoneNumber, this.userProvider.currentUser.email).then(() => {
+      this.retrievedNumber = true;
+      this.loader.dismiss();
+    }).catch(() => {
+      this.loader.dismiss();
+      this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
+    });
   }
 
-  verifyNumber() {
-    this.userProv.verifyNumber(this.phoneNumber, this.code).then(() => {
+  verifyCode() {
+    this.userProvider.verifyNumber(this.phoneNumber, this.code).then(() => {
       this.viewCtrl.dismiss();
-      (err) => {
-        this.Authorized = false;
-        Swal({
-          title: "Usuario incorrecto!",
-          html: 'Codigo incorrecto, por favor intente nuevamente.' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsR" type="button" role="button" class="customSwalBtnRed roundedButton">' + 'Reintentar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-          allowOutsideClick: true,
-        });
-        let btn = document.getElementById("btnGiveOptionsR");
-        btn.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
-      }
-    }).catch(error => {});
+    }).catch(() => {
+      this.Authorized = false;
+      this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
+    });
   }
-
-  goback() {
-    this.retrievedNumber = false;
-  }
+  
   modalClose(){
     this.viewCtrl.dismiss();
   }
-
 }
