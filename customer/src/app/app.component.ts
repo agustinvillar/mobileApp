@@ -54,6 +54,7 @@ import { CategoryProvider } from '../providers/category/category';
 import moment from 'moment';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { BookingProvider } from '../providers/booking/booking';
+import { NetworkProvider } from '../providers/network/network';
 
 // end import pages
 
@@ -72,6 +73,7 @@ export class MyApp {
   navCtrl: any;
   notiSubcriber: any;
   authLoc: any;
+  databaseStatus: any;
   enteredSwal: boolean = false;
   isShowing: boolean;
   public connected: BehaviorSubject<boolean> = new BehaviorSubject(true);
@@ -81,6 +83,7 @@ export class MyApp {
   prevOrder: any;
   isLoggedIn: boolean;
   serverStatus: boolean;
+  netUnavailable: any;
   lastExecutedNotification: number;
   userSubscription: Subscription;
   currentTableSubscription: Subscription;
@@ -149,7 +152,7 @@ export class MyApp {
     public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
     public pushNotification: PushnotificationProvider,
     public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility, 
-    public intervalProvider:IntervalsProvider, public bookingProvider:BookingProvider
+    public intervalProvider:IntervalsProvider, public bookingProvider:BookingProvider, public networkProvider: NetworkProvider
   ) {
     platform.ready().then(() => {
       HMSLocationKit.init();
@@ -158,6 +161,8 @@ export class MyApp {
       if(mobileAccessibility){
         mobileAccessibility.usePreferredTextZoom(false);
      }
+     networkProvider.initializeNetwork();
+     settingsProvider.serverStatus();
       Keyboard.disableScroll(false);
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
@@ -170,6 +175,38 @@ export class MyApp {
       this.firstLoadCheck = true;
       this.settingsProvider.getConstantsOnce();
       this.intervalProvider.init();
+      this.events.subscribe('network:offline', ()=>{
+        this.platform.registerBackButtonAction(()=>{})
+        this.hideLoader();
+      this.netUnavailable = swalProvider.show('Por favor verifique su conexion a internet antes de continuar utilizando Menoo!', {title:'Problema de conexion', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false})
+       });
+       this.events.subscribe('network:online', ()=>{
+         if(this.netUnavailable){
+           if(this.nav.canGoBack()){
+             platform.registerBackButtonAction(()=>{
+               this.nav.pop();
+             })
+           }
+           Swal.close();
+         }
+       });
+       this.events.subscribe('status', (stat)=>{
+         if(!stat){
+           this.platform.registerBackButtonAction(()=>{})
+           this.hideLoader()
+          this.databaseStatus = swalProvider.show('Menoo no esta disponible en este momento, intente mas tarde!', {title: 'Menoo no disponible'})
+         }
+         else{
+           if(this.databaseStatus){
+             if(this.nav.canGoBack()){
+               platform.registerBackButtonAction(()=>{
+                 this.nav.pop();
+               })
+             }
+             Swal.close();
+           }
+         }
+       })
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
@@ -202,7 +239,7 @@ export class MyApp {
         this.events.publish("gotTestingQuestion");
         this.checkLocationPermission();
         this.startLocationInterval();
-        this.checkDatabase();
+        // this.checkDatabase();
         let currentUser= this.userProvider.getCurrentUser();
         if (currentUser && currentUser.currentSession != user.currentSession) {
           this.logout().then(res => {
@@ -237,11 +274,11 @@ export class MyApp {
               this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res=>{
                 this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto=>{
                   if(res && res.length > 0 && sto && sto.length>0){
-                    this.userProvider.bookingChecks(this.nav.getActive().name);
+                    this.userProvider.bookingChecks(this.nav.getActive()?this.nav.getActive().name:null);
                     this.storeSubscription.unsubscribe();
                     this.bookingSubscription.unsubscribe();
                     this.events.subscribe('IntervalOneMinute', () => {
-                      this.userProvider.bookingChecks(this.nav.getActive().name);
+                      this.userProvider.bookingChecks(this.nav.getActive()?this.nav.getActive().name:null);
                     });
                   }
                 })
@@ -278,8 +315,6 @@ export class MyApp {
                 this.userProvider.setLoggedIn();
                 if (this.firstLoadCheck || this.checkMorose) {
                   this.checkTableOpeningFamily();
-                } else {
-                  this.loadingProvider.dismiss();
                 }
                 this.checkMorose = false;
               }
@@ -339,7 +374,7 @@ export class MyApp {
 
       } else {
         if(this.subscription) this.subscription.unsubscribe();
-        this.swalProvider.showInfo('No existe el usuario.', 'error');
+        this.swalProvider.showInfo('Ha ocurrido un error al cargar el usuario, intente nuevamente', 'error');
         this.logout();
         this.nav.setRoot(LoginPage);
       }
@@ -448,6 +483,10 @@ export class MyApp {
     });
   }
 
+  hideLoader() {
+    this.loadingProvider.dismiss();
+  }
+
   goToLiveService() {
     this.loadingProvider.present('Cargando Servicio de Soporte');
     let conversationObject = {
@@ -554,7 +593,6 @@ export class MyApp {
       this.serverStatus = serverstatus;
       if (serverstatus == false) {
         this.isLoggedIn = false;
-        console.log("doing the logout")
         this.userProvider.logout();
         this.nav.push(LoginPage);
         this.databaseError();
@@ -565,13 +603,6 @@ export class MyApp {
   public setSubscriptions() {
     if (!this.subscribedToNetworkStatus && this.platform.is("cordova")) {
       this.subscribedToNetworkStatus = true;
-      if ("none" === this.network.type) {
-        this.nav.setRoot(NetworkunavailablePage);
-        this.network.onDisconnect().subscribe((val) => {
-          this.connected.next(false);
-          this.nav.setRoot(NetworkunavailablePage);
-        });
-      }
     }
   }
 

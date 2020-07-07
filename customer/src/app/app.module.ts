@@ -62,10 +62,8 @@ import { ModalOrderPage } from '../pages/modal-order/modal-order';
 import { CartPage } from '../pages/cart/cart';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
-import { BookingOpeningPage } from '../pages/bookingOpening/bookingOpening';
 import { BookingCreationPage } from '../pages/bookingCreation/bookingCreation';
 import { BookingCreationLandingPage } from '../pages/bookingCreationLanding/bookingCreationLanding';
-import { TableOpeningPage } from '../pages/tableOpening/tableOpening';
 import { PayTACheckoutPage } from '../pages/payTACheckout/payTACheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { PromotionmodalPage } from '../pages/promotionmodal/promotionmodal';
@@ -121,7 +119,6 @@ import { NotificationUserAlert } from '../shared/notificationUserAlert/notificat
 import { ModalbookorderPage } from '../pages/modalbookorder/modalbookorder';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { forgotPasswordPage } from '../pages/forgotPassword/forgotPassword';
-import { AdministratebookPage } from '../pages/administratebook/administratebook';
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
 import { MaphmsPage } from '../pages/maphms/maphms';
 import { PushnotificationProvider } from '../providers/pushnotification/pushnotification';
@@ -137,6 +134,7 @@ import { SocialSharing } from '@ionic-native/social-sharing';
 import { Geolocation } from '@ionic-native/geolocation';
 import { DatePipe } from '../pipes/date/date';
 import { IntervalsProvider } from '../providers/intervals/intervals';
+import { NetworkProvider } from '../providers/network/network';
 
 // AF2 Settings
 //TOGGLE TO TESTING
@@ -170,10 +168,8 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
     ModalOrderPage,
     SelectBookingPage,
     NetworkunavailablePage,
-    BookingOpeningPage,
     BookingCreationPage,
     BookingCreationLandingPage,
-    TableOpeningPage,
     CloseTablePage,
     CloseTableCheckoutPage,
     StoreMapPage,
@@ -183,7 +179,6 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
     ChatDetailPage,
     ChatsPage,
     MaphmsPage,
-    AdministratebookPage,
     ResetpasswordPage,
     FiltersPage,
     FavoritePage,
@@ -273,10 +268,8 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
     forgotPasswordPage,
     ResetpasswordPage,
     SelectBookingPage,
-    BookingOpeningPage,
     BookingCreationPage,
     BookingCreationLandingPage,
-    TableOpeningPage,
     PromotionmodalPage,
     StoreMapPage,
     CategoriesPage,
@@ -284,7 +277,6 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
     FiltersPage,
     CloseTablePage,
     CloseTableCheckoutPage,
-    AdministratebookPage,
     MaphmsPage,
     ChatDetailPage,
     ChatsPage,
@@ -376,7 +368,8 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
     GeoPayProvider,
     MercadoPagoProvider,
     PaymentProvider,
-    IntervalsProvider
+    IntervalsProvider,
+    NetworkProvider
     /* import services */
   ]
 })

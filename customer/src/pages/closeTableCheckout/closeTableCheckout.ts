@@ -125,7 +125,7 @@ export class CloseTableCheckoutPage {
           this.loading.present('Esperando confirmación del restaurante ...', false);
           if (this.tableOpening.cashPaymentConfirmed) {
             this.hideLoader();
-            this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+            this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
           }
         }
       });
@@ -271,7 +271,7 @@ export class CloseTableCheckoutPage {
         this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableFamily.storeId);
       })
       .then(() => {
-        this.nav.push(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+        this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
         this.hideLoader(); this.loadingProvider.dismiss();
       })
       .catch((e) => {

@@ -96,6 +96,7 @@ export class SettingPage {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+    this.checkIfUploadedPhoto();
   }
   ionViewWillLeave(){
     this.events.unsubscribe('menu:closed');
@@ -169,6 +170,7 @@ export class SettingPage {
               'error'
             )});
         } else {
+          this.checkIfUploadedPhoto();
           this.swalProvider.showInfo('¡Cambios guardados!', 'success');
         }
       })
@@ -202,6 +204,7 @@ export class SettingPage {
         let iRef = storageRef.child(path);
         iRef.put(selectedFile).then((snapshot) => {
           this.user.photoUrl = snapshot.downloadURL;
+          this.user.photoIsLoaded = true;
         })
       }
     }
@@ -255,5 +258,25 @@ export class SettingPage {
     const modal = this.paymentProvider.getAddCardModal();
     modal.onDidDismiss(data => { if (data && data.cards) this.cards = data.cards });
     return modal.present();
+  }
+  
+  removePhoto(user){
+    user.photoUrl = 'assets/img/profile_image.svg'
+    user.photoIsLoaded = false;
+  }
+
+  imageDidLoad(){
+    if(this.user.photoUrl != 'assets/img/profile_image.svg'){
+      this.user.photoIsLoaded = true;
+    }
+  }
+
+  checkIfUploadedPhoto(){
+    if(this.user.photoUrl == 'assets/img/profile_image.svg'){
+      this.user.photoIsLoaded = false;
+    }
+    else{
+      this.user.photoIsLoaded = true;
+    }
   }
 }

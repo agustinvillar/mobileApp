@@ -44,9 +44,11 @@ export class StoreProvider {
   }
 
   calculateDistance(user){
-    this.stores.forEach(store=>{
-      this.setStoreDistance(store,user);
-    });
+    if(this.stores){
+      this.stores.forEach(store=>{
+        this.setStoreDistance(store,user);
+      });
+    }
   }
 
   getStoreById(id) {
@@ -174,6 +176,14 @@ export class StoreProvider {
 
   update(store: Store) {
     return this.afs.doc('stores/' + store.id).update(store);
+  }
+
+  updateReviewRating(store: Store) {
+    return this.afs.doc('stores/' + store.id).update({
+      storeFeedbacks:store.storeFeedbacks,
+      feedbackCount:store.feedbackCount,
+      rating:store.rating
+    });
   }
 
   updateTableNotification(store: Store, tableNum: number) {
