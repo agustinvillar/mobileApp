@@ -39,7 +39,7 @@ export class CloseTablePage {
     if (this.consumption && this.tableOpening.payMethod === 'efectivo') {
       this.paymentIsCredit = false;
     }    
-    if (!this.tableOpening.payMethod && this.store.softIntegrated && this.store.softName && this.store.softId) {
+    if (this.tableOpening && !this.tableOpening.payMethod && this.store.softIntegrated && this.store.softName && this.store.softId) {
       this.srIntegrationProvider.closeTable(this.store, this.tableOpening);
     }
   }
