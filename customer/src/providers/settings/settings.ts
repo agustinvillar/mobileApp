@@ -42,11 +42,9 @@ export class SettingsProvider {
   getCurrentMinVersion() {
     let splitCurrentVersionArray = PROD_VERSION.split('.');
     let minAllowedArray = this.minAllowedVersion.split('.');
-    let flag = true;
-    for (let checking of minAllowedArray) {
-      flag = flag && Number(checking) == Number(splitCurrentVersionArray[0]);
-    }
-    return flag;
+    let current = splitCurrentVersionArray[0]+splitCurrentVersionArray[1]+splitCurrentVersionArray[2]
+    let min = minAllowedArray[0]+minAllowedArray[1]+minAllowedArray[2];
+    return Number(current)>=Number(min);
   }
 
   getConstantBookingTimeLimit() {
