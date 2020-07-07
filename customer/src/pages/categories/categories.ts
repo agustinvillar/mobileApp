@@ -45,6 +45,7 @@ export class CategoriesPage {
   bookingSubscription: Subscription;
   enteredOnceAlready: boolean = true;
   storeId:string;
+  immediateTA?:boolean;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
@@ -64,6 +65,7 @@ export class CategoriesPage {
     this.enteredOnceAlready = true;
 
     this.isTakeAway = this.navParams.get('isTakeAway');
+    this.immediateTA = this.navParams.get('immediateTA');
     this.isBooking = this.navParams.get('isBooking') ? this.navParams.get('isBooking') : false;
     this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
     this.bookingRef = this.navParams.get('bookingRef');
@@ -231,11 +233,12 @@ export class CategoriesPage {
   }
 
   goToCart() {
-    let data = { isTakeAway: this.isTakeAway, store: this.store };
+    let data = { isTakeAway: this.isTakeAway, store: this.store, immediateTA:this.immediateTA };
     if (this.isTakeAway) {
       if (this.isBooking) {
         data["isBooking"] = true;
         data["bookingRef"] = this.bookingRef;
+        
         this.nav.push(CartPage, data);
       } else {
         this.nav.push(CartPage, data);

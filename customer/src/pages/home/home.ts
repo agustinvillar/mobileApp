@@ -37,6 +37,7 @@ import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { NOT_SHOW_STORE_BEYOND, ZERO_HOURS, TWENTY_THREE_FORTY_FIVE } from "../../providers/constants";
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
+import { ModalTakeAwayQRPage } from '../modalTakeAwayQR/modalTakeAwayQR';
 
 @Component({
   selector: 'page-home',
@@ -1120,6 +1121,10 @@ export class HomePage {
 
   joinTable() {
     this.modalCtrl.create(ModalJoinTablePage).present();
+  }
+
+  scanTA(){
+    this.modalCtrl.create(ModalTakeAwayQRPage).present();
   }
 
   ionViewWillLeave() {

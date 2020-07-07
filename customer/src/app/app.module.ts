@@ -133,6 +133,7 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { DatePipe } from '../pipes/date/date';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { NetworkProvider } from '../providers/network/network';
+import { ModalTakeAwayQRPage } from '../pages/modalTakeAwayQR/modalTakeAwayQR';
 
 // AF2 Settings
 //TOGGLE TO TESTING
@@ -220,7 +221,8 @@ import { NetworkProvider } from '../providers/network/network';
     PayMercadoPagoPage,
     PayGeoPayPage,
     GeoPayAddCardPage,
-    MercadoPagoAddCardPage
+    MercadoPagoAddCardPage,
+    ModalTakeAwayQRPage
   ],
   imports: [
     HttpModule,
@@ -316,7 +318,8 @@ import { NetworkProvider } from '../providers/network/network';
     PayMercadoPagoPage,
     PayGeoPayPage,
     GeoPayAddCardPage,
-    MercadoPagoAddCardPage
+    MercadoPagoAddCardPage,
+    ModalTakeAwayQRPage
   ],
   providers: [
     LocationAccuracy,
