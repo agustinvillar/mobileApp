@@ -170,7 +170,7 @@ export class MyApp {
       this.events.subscribe('network:offline', ()=>{
         this.platform.registerBackButtonAction(()=>{})
         this.hideLoader();
-      this.netUnavailable = swalProvider.show('Por favor verifique su conexion a internet antes de continuar utilizando Menoo!', {title:'Problema de conexion', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false})
+      this.netUnavailable = swalProvider.show('Por favor, verifique su conexión a Internet antes de continuar utilizando Menoo!', {title:'Problema de conexión', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false})
        });
        this.events.subscribe('network:online', ()=>{
          if(this.netUnavailable){
@@ -186,7 +186,7 @@ export class MyApp {
          if(!stat){
            this.platform.registerBackButtonAction(()=>{})
            this.hideLoader()
-          this.databaseStatus = swalProvider.show('Menoo no esta disponible en este momento, intente mas tarde!', {title: 'Menoo no disponible'})
+          this.databaseStatus = swalProvider.show('Menoo no está disponible en éste momento, intente más tarde!', {title: 'Menoo no disponible'})
          }
          else{
            if(this.databaseStatus){
@@ -326,9 +326,9 @@ export class MyApp {
               Swal.close();
               authData.sendEmailVerification();
               Swal({
-                title: 'Mail reenviado. Revisa tu correo para verificar tu cuenta Menoo!. En caso de no encontrarse en la casilla principal, verifique spam',
+                title: 'Te enviamos correo para verificar tu cuenta. Ten en cuenta que, según tu proveedor de correo, nuestro mensaje podría caer en spam',
                 type: 'success',
-                timer: 2000,
+                timer: 1500,
                 showCloseButton: false,
                 showCancelButton: false,
                 showConfirmButton: false,
@@ -468,7 +468,7 @@ export class MyApp {
   }
 
   goToLiveService() {
-    this.loadingProvider.present('Cargando Servicio de Soporte');
+    this.loadingProvider.present('Cargando servicio de soporte');
     let conversationObject = {
       appId: KOMMUNICATE_APP_ID,
       isUnique: true,
