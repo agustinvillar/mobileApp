@@ -153,6 +153,7 @@ export class MyApp {
       if(mobileAccessibility){
         mobileAccessibility.usePreferredTextZoom(false);
      }
+     this.checkVersionCompatibility();
      networkProvider.initializeNetwork();
      settingsProvider.serverStatus();
       Keyboard.disableScroll(false);
@@ -165,7 +166,7 @@ export class MyApp {
       this.isShowing = false;
       this.firstLoad = true;
       this.firstLoadCheck = true;
-      this.settingsProvider.getConstantsOnce();
+    
       this.intervalProvider.init();
       this.events.subscribe('network:offline', ()=>{
         this.platform.registerBackButtonAction(()=>{})
@@ -360,6 +361,13 @@ export class MyApp {
       }
     });
   }
+
+  checkVersionCompatibility(){
+    this.settingsProvider.getConstantsOnce().then(res=>{
+      let result = this.settingsProvider.getCurrentMinVersion();
+    })
+  }
+
 
   menuClosed() {
     this.events.publish('menu:closed', '');

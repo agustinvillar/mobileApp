@@ -8,6 +8,7 @@ import firebase from 'firebase';
 import { Constants } from '../../models/constants';
 import { ServicesProvided } from '../../models/ServicesProvided';
 import { MoodInPlace } from '../../models/MoodInPlace';
+import { PROD_VERSION } from '../constants';
 
 /*
   Generated class for the SettingsProvider provider.
@@ -21,16 +22,31 @@ export class SettingsProvider {
   private numbers: Array<number>;
   private bookingTimeLimitFromNow: number;
   private defaultTAMaring: number;
+  private minAllowedVersion: string
 
   constructor(public afs: AngularFirestore, public events: Events) {
   }
 
 
   getConstantsOnce() {
-    return this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res => {
-      this.bookingTimeLimitFromNow = res.bookingTimeLimitFromNow;
-      this.defaultTAMaring = res.defaultTAMaring;
-    });
+    return new Promise((resolve) => {
+      this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res => {
+        this.bookingTimeLimitFromNow = res.bookingTimeLimitFromNow;
+        this.defaultTAMaring = res.defaultTAMaring;
+        this.minAllowedVersion = res.minVersion;
+        resolve();
+      });
+    })
+  }
+
+  getCurrentMinVersion() {
+    let splitCurrentVersionArray = PROD_VERSION.split('.');
+    let minAllowedArray = this.minAllowedVersion.split('.');
+    let flag = true;
+    for (let checking of minAllowedArray) {
+      flag = flag && Number(checking) <= Number(splitCurrentVersionArray[0]);
+    }
+    return flag;
   }
 
   getConstantBookingTimeLimit() {
@@ -119,11 +135,11 @@ export class SettingsProvider {
         throw err;
       });
   }
-  
-  getServicesProvided(){
+
+  getServicesProvided() {
     return this.afs.collection('settings').doc<ServicesProvided>('ServicesProvided').valueChanges();
   }
-  getMoodInPlace(){
+  getMoodInPlace() {
     return this.afs.collection('settings').doc<MoodInPlace>('Ambience').valueChanges();
   }
 }
