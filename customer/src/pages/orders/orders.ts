@@ -251,7 +251,7 @@ export class OrdersPage {
     if (moment(order.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > BOOKING_ORDER_CANCEL_LIMIT) {
       this.refundAndCancel(order);
     } else {
-      this.swalProvider.showInfo('No se puede cancelar la órden estando a menos de ' + BOOKING_ORDER_CANCEL_LIMIT + ' minutos de la resera', 'error', null);
+      this.swalProvider.showInfo('No se puede cancelar la orden estando a menos de ' + BOOKING_ORDER_CANCEL_LIMIT + ' minutos de la resera', 'error', null);
       this.hideLoader();
     }
   }
