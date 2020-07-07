@@ -326,7 +326,7 @@ export class MyApp {
               Swal.close();
               authData.sendEmailVerification();
               Swal({
-                title: 'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta Menoo!',
+                title: 'Mail reenviado. Revisa tu correo para verificar tu cuenta Menoo!. En caso de no encontrarse en la casilla principal, verifique spam',
                 type: 'success',
                 timer: 2000,
                 showCloseButton: false,

@@ -95,7 +95,7 @@ export class RegisterPage {
     this.userProvider.registerDotNet(this.name, this.email, this.password).then(token => {
       this.userProvider.secondaryApp.auth().signInWithEmailAndPassword(this.email, this.password).then(authData => {
         this.loadingProvider.dismiss();
-        this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
+        this.swalProvider.showInfo('Tu cuenta ha sido creada con éxito. verifica tu email, y valida tu cuenta. si el correo de verificación no se encuentra en tu casilla principal, verifique spam', 'success');
         authData.sendEmailVerification();
         this.userProvider.getUserById(authData.uid).subscribe(user =>{
           this.generalProvider.getServerTime().then(time =>{
