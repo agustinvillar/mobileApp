@@ -36,7 +36,7 @@ export class CloseTablePage {
    
     this.store = this.navParams.get('store');
     this.consumption = this.navParams.get('consumption');
-    if (this.consumption && this.tableOpening.payMethod === 'efectivo') {
+    if (this.consumption && this.tableOpening && this.tableOpening.payMethod === 'efectivo') {
       this.paymentIsCredit = false;
     }    
     if (this.tableOpening && !this.tableOpening.payMethod && this.store.softIntegrated && this.store.softName && this.store.softId) {

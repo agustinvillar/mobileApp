@@ -126,11 +126,11 @@ export class CloseTableCheckoutPage {
         if (this.tableOpening.confirmationCash) {
           this.disableBackButton = true;
           this.loading.present('Esperando confirmación del restaurante ...', false);
-          if (this.tableOpening.cashPaymentConfirmed) {
-            this.checkSoftRestPayment();
-            this.hideLoader();
-            this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
-          }
+        }
+        if (this.tableOpening.cashPaymentConfirmed) {
+          this.checkSoftRestPayment();
+          this.hideLoader();
+          this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
         }
       });
       this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
