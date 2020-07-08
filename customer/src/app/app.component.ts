@@ -540,6 +540,7 @@ export class MyApp {
               this.tableProvider.stopSubscriptionToTableFamily();
               this.nav.setRoot(HomeSelectorPage);
               this.loadingProvider.dismiss();
+              return;
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
               if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
                 this.loadingProvider.dismiss();
