@@ -141,7 +141,7 @@ export class ReviewStorePage {
 
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
-      this.nav.setRoot(LandingPage);
+      this.nav.pop();
     })
   }
 
