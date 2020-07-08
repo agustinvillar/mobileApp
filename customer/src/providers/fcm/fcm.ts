@@ -22,7 +22,10 @@ export class FcmProvider {
   
     if (this.platform.is('ios')) {
       token = await this.firebaseNative.getToken();
-      await this.firebaseNative.grantPermission();
+      let permission = await this.firebaseNative.hasPermission();      
+      if (!permission.isEnabled) {
+        await this.firebaseNative.grantPermission();
+      }
     } 
     
     return this.saveTokenToFirestore(token, userId)

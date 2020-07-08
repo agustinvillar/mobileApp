@@ -632,24 +632,28 @@ export class MyApp {
   }
 
   initializeFirebaseIOS() {
-    this.firebase.grantPermission()
-      .then(() => {
-        this.firebase.getToken().then(token => { });
-        this.firebase.onTokenRefresh().subscribe(token => { })
-        this.subscribeToPushNotifications();
-      })
-      .catch(e => {
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "App Component",
-          function: "initializeFirebaseIOS",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      });
+    this.firebase.hasPermission().then(permission => {
+      if (!permission.isEnabled) {
+        this.firebase.grantPermission()
+          .then(() => {
+            this.firebase.getToken().then(token => { });
+            this.firebase.onTokenRefresh().subscribe(token => { })
+            this.subscribeToPushNotifications();
+          })
+          .catch(e => {
+            const error: ErrorLog = {
+              error: JSON.stringify(e),
+              userId: this.user.email,
+              page: "App Component",
+              function: "initializeFirebaseIOS",
+              module: "mobileApp"
+            }
+            this.logProvider.addError(error)
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
+          });
+      }
+    });
   }
 
   subscribeToPushNotifications() {
