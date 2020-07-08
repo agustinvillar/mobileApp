@@ -61,20 +61,6 @@ export class SelectBookingPage {
     public paymentProvider: PaymentProvider, public orderProvider: OrderProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public commonCodeProvider: CommonCodeProvider, public cartProvider: CartProvider
   ) {
-    events.subscribe('menu:closed', () => {
-      platform.registerBackButtonAction(() => {
-        this.navCtrl.pop();
-      });
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
-    events.subscribe('menu:opened', () => {
-      platform.registerBackButtonAction(() => {
-        this.menuCtrl.close();
-      });
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
     this.loadingProvider.present('Cargando reservas...');
     this.user = userProvider.getCurrentUser();
     this.subscription = this.bookingsProvider.bookingsSubject.subscribe(res => {
@@ -100,8 +86,22 @@ export class SelectBookingPage {
     if (this.subscription) this.subscription.unsubscribe();
   }
 
-  ionViewWillEnter(){
+  ionViewWillEnter() {
     this.userProvider.bookingChecks('SelectBookingPage');
+    this.events.subscribe('menu:closed', () => {
+      this.platform.registerBackButtonAction(() => {
+        this.navCtrl.pop();
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+    this.events.subscribe('menu:opened', () => {
+      this.platform.registerBackButtonAction(() => {
+        this.menuCtrl.close();
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
   }
 
   filterBookings() {
@@ -186,7 +186,7 @@ export class SelectBookingPage {
     let btn2 = document.getElementById("btnBookingOpen");
     btn2.addEventListener("click", () => {
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-      this.nav.push(ModalJoinTablePage, { storeId: store.id, booking: booking});
+      this.nav.push(ModalJoinTablePage, { storeId: store.id, booking: booking });
     });
     let btn3 = document.getElementById("btnBookingDismiss");
     btn3.addEventListener("click", () => {
@@ -205,7 +205,7 @@ export class SelectBookingPage {
   // opens the booking
   confirmBooking(store, booking) {
     this.storeProvider.getStore(store.id);
-    this.nav.push(ModalJoinTablePage,{storeId:store.id});
+    this.nav.push(ModalJoinTablePage, { storeId: store.id });
   }
 
   deleteBooking(booking) {

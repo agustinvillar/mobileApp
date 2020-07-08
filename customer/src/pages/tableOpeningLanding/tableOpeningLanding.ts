@@ -122,6 +122,9 @@ export class TableOpeningLandingPage {
 
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      }
     })
     this.menuCtrl.enable(false);
   }
@@ -278,7 +281,7 @@ export class TableOpeningLandingPage {
   }
 
   executeCloseTableTransaction(closed) {
-    this.tableProvider.transactionCloseTableOpening(closed,'',this.tableOpened).then(() => {
+    this.tableProvider.transactionCloseTableOpening(closed, '', this.tableOpened).then(() => {
       this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: null, consumption: false });
       this.loadingProvider.dismiss();
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);

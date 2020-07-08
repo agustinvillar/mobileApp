@@ -10,6 +10,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { SwalProvider } from '../../providers/swal/swal';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
+import { LandingPage } from '../landing/landing';
 
 
 @Component({
@@ -113,7 +114,7 @@ export class ReviewStorePage {
     this.setClosedTableQuestion();
     this.storeProvider.updateReviewRating(this.store);
     this.swalProvider.showInfo('¡Gracias por usar Menoo!', 'success', 1200, false, 'swal-auto-width');
-    this.nav.push(HomePage);
+    this.nav.setRoot(LandingPage);
   }
 
   calculateTotalStoreScore() {
@@ -140,7 +141,7 @@ export class ReviewStorePage {
 
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
-      this.nav.pop();
+      this.nav.setRoot(LandingPage);
     })
   }
 

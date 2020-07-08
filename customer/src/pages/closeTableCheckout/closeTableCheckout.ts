@@ -88,11 +88,6 @@ export class CloseTableCheckoutPage {
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
     public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider
   ) {
-    platform.registerBackButtonAction(() => {
-      if (!this.disableBackButton) {
-        nav.pop();
-      }
-    });
     this.moroseDebt = this.navParasm.get('morose');
     let bookDebtArray = this.navParasm.get('bookDebt');
     let storeId;
@@ -141,7 +136,7 @@ export class CloseTableCheckoutPage {
           if (prevCancAmount != nowCancAmount && this.tableOpening.orders.length == nowCancAmount) {
             this.nav.pop();
             this.loading.dismiss();
-          }else{
+          } else {
             this.calculateTotalToPay();
             this.loading.dismiss();
           }
@@ -454,6 +449,16 @@ export class CloseTableCheckoutPage {
         });
       });
     }
+  }
+
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
+      if (!this.disableBackButton) {
+        if (this.nav.canGoBack()) {
+          this.nav.pop();
+        }
+      }
+    });
   }
 
   payDebt() {
