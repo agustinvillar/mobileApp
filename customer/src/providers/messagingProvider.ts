@@ -41,7 +41,7 @@ export class MessagingProvider {
 
   initializeFirebaseIOS() {    
     this.firebase.hasPermission().then(permission => {
-        if (!permission.isEnabled) {            
+        if (!permission) {            
           this.firebase.grantPermission()
             .then(() => {
               this.firebase.getToken().then(token => {
