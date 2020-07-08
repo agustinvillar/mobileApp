@@ -369,11 +369,20 @@ export class MyApp {
     this.settingsProvider.getConstantsOnce().then(res=>{
       let result = this.settingsProvider.getCurrentMinVersion();
       if(!result){
-        this.swalProvider.showMinVersion('Su version actual no coincide con la ultima version disponible de menoo, por favor actualice la aplicacion para continuar utilizandola', 'actualizar', 'info');
-        let btn = document.getElementById('btnGiveOptionsAccept');
-        btn.addEventListener('click', (e: Event)=>{
-          this.market.open('com.menoouy.menoouy');
-        })
+        if(this.platform.is('android')){
+          this.swalProvider.showMinVersion('Su version actual no coincide con la ultima version disponible de menoo, por favor actualice la aplicacion para continuar utilizandola', 'actualizar', 'info');
+          let btn = document.getElementById('btnGiveOptionsAccept');
+          btn.addEventListener('click', (e: Event)=>{
+            this.market.open('com.menoouy.menoouy');
+          })
+        }
+        else if(this.platform.is('ios')){
+          this.swalProvider.showMinVersion('Su version actual no coincide con la ultima version disponible de menoo, por favor actualice la aplicacion para continuar utilizandola', 'actualizar', 'info');
+          let btn = document.getElementById('btnGiveOptionsAccept');
+          btn.addEventListener('click', (e: Event)=>{
+            this.market.open('1483860480');
+          })
+        }
       }
     })
   }
