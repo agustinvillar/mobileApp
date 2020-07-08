@@ -174,7 +174,7 @@ export class MyApp {
       this.events.subscribe('network:offline', ()=>{
         this.platform.registerBackButtonAction(()=>{})
         this.hideLoader();
-      this.netUnavailable = swalProvider.show('Por favor verifique su conexion a internet antes de continuar utilizando Menoo!', {title:'Problema de conexion', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false})
+      this.netUnavailable = swalProvider.show('Por favor, verifique su conexión a Internet antes de continuar utilizando Menoo!', {title:'Problema de conexión', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false})
        });
        this.events.subscribe('network:online', ()=>{
          if(this.netUnavailable){
@@ -190,7 +190,7 @@ export class MyApp {
          if(!stat){
            this.platform.registerBackButtonAction(()=>{})
            this.hideLoader()
-          this.databaseStatus = swalProvider.show('Menoo no esta disponible en este momento, intente mas tarde!', {title: 'Menoo no disponible'})
+          this.databaseStatus = swalProvider.show('Menoo no está disponible en éste momento, intente más tarde!', {title: 'Menoo no disponible'})
          }
          else{
            if(this.databaseStatus){
@@ -330,7 +330,7 @@ export class MyApp {
               Swal.close();
               authData.sendEmailVerification();
               Swal({
-                title: 'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta Menoo!',
+                title: 'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta!',
                 type: 'success',
                 timer: 2000,
                 showCloseButton: false,
@@ -370,14 +370,14 @@ export class MyApp {
       let result = this.settingsProvider.getCurrentMinVersion();
       if(!result){
         if(this.platform.is('android')){
-          this.swalProvider.showMinVersion('Su version actual no coincide con la ultima version disponible de menoo, por favor actualice la aplicacion para continuar utilizandola', 'actualizar', 'info');
+          this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponibl, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
           let btn = document.getElementById('btnGiveOptionsAccept');
           btn.addEventListener('click', (e: Event)=>{
             this.market.open('com.menoouy.menoouy');
           })
         }
         else if(this.platform.is('ios')){
-          this.swalProvider.showMinVersion('Su version actual no coincide con la ultima version disponible de menoo, por favor actualice la aplicacion para continuar utilizandola', 'actualizar', 'info');
+          this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponibl, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
           let btn = document.getElementById('btnGiveOptionsAccept');
           btn.addEventListener('click', (e: Event)=>{
             this.market.open('1483860480');
