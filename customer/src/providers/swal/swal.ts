@@ -132,6 +132,12 @@ export class SwalProvider {
     )
   }
 
+  showMinVersion(msg, buttonmsg, type){
+    return this.show(
+      this.getMinVersionHtml(msg, buttonmsg, type)
+    )
+  }
+
   showManageBooking(confirmStay: boolean) {
     return this.show(
       this.getManageBookingHtml(confirmStay)
@@ -304,6 +310,24 @@ export class SwalProvider {
       "<ion-row>" +
       '<button id="btnGiveOptionsAccept" type="button" role="button" class="button secondary-button">' + confirmLabel + '</button>' +
       '<button id="btnGiveOptionsCancel" type="button" role="button" class="button primary-button">volver</button>' +
+      "</ion-row>" +
+      "</div>" +
+      "</div>";
+  }
+
+  getMinVersionHtml(msg: string, confirmLabel: string, type: string){
+   return "<div class='swal-container'>" +
+      "<ion-row class='swal-img'>" +
+      "<ion-col><img src='assets/img/" + this.getTypeImg(type) + "'></ion-col>" +
+      "</ion-row>" +
+      "<div class='main-content main-content-wide'>" +
+      "<ion-row>" +
+      "<ion-col>" + msg + "</ion-col>" +
+      "</ion-row>" +
+      "</div>" +
+      "<div class='footer'>" +
+      "<ion-row>" +
+      '<button id="btnGiveOptionsAccept" type="button" role="button" class="button secondary-button">' + confirmLabel + '</button>' +
       "</ion-row>" +
       "</div>" +
       "</div>";

@@ -132,6 +132,7 @@ import { SocialSharing } from '@ionic-native/social-sharing';
 import { Geolocation } from '@ionic-native/geolocation';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { NetworkProvider } from '../providers/network/network';
+import { Market } from '@ionic-native/market';
 import { PipesModule } from '../pipes/pipes.module';
 
 // AF2 Settings
@@ -330,6 +331,7 @@ import { PipesModule } from '../pipes/pipes.module';
     NewCategoryProvider,
     CategoryProvider,
     Keyboard,
+    Market,
     Screenshot,
     CategoryStoreProvider,
     ItemProvider,

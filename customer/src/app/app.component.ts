@@ -7,7 +7,7 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
 import Swal from 'sweetalert2'
 declare var kommunicate: any;
-import { KOMMUNICATE_APP_ID } from '../providers/constants';
+import { KOMMUNICATE_APP_ID, PROD_VERSION } from '../providers/constants';
 
 // import provider
 import { UserProvider } from "../providers/user/user";
@@ -36,6 +36,7 @@ import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
 import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
+import { Market } from '@ionic-native/market';
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { GeneralProvider } from '../providers/API/general/general';
@@ -147,12 +148,14 @@ export class MyApp {
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
     public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility, 
-    public intervalProvider:IntervalsProvider, public bookingProvider:BookingProvider, public networkProvider: NetworkProvider
+    public intervalProvider:IntervalsProvider, public bookingProvider:BookingProvider, public networkProvider: NetworkProvider,
+    public market: Market
   ) {
     platform.ready().then(() => {
       if(mobileAccessibility){
         mobileAccessibility.usePreferredTextZoom(false);
      }
+     this.checkVersionCompatibility();
      networkProvider.initializeNetwork();
      settingsProvider.serverStatus();
       Keyboard.disableScroll(false);
@@ -165,12 +168,13 @@ export class MyApp {
       this.isShowing = false;
       this.firstLoad = true;
       this.firstLoadCheck = true;
-      this.settingsProvider.getConstantsOnce();
+    
       this.intervalProvider.init();
+
       this.events.subscribe('network:offline', ()=>{
         this.platform.registerBackButtonAction(()=>{})
         this.hideLoader();
-      this.netUnavailable = swalProvider.show('Por favor verifique su conexion a internet antes de continuar utilizando Menoo!', {title:'Problema de conexion', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false})
+      this.netUnavailable = swalProvider.show('Por favor, verifique su conexión a Internet antes de continuar utilizando Menoo!', {title:'Problema de conexión', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false})
        });
        this.events.subscribe('network:online', ()=>{
          if(this.netUnavailable){
@@ -186,7 +190,7 @@ export class MyApp {
          if(!stat){
            this.platform.registerBackButtonAction(()=>{})
            this.hideLoader()
-          this.databaseStatus = swalProvider.show('Menoo no esta disponible en este momento, intente mas tarde!', {title: 'Menoo no disponible'})
+          this.databaseStatus = swalProvider.show('Menoo no está disponible en éste momento, intente más tarde!', {title: 'Menoo no disponible'})
          }
          else{
            if(this.databaseStatus){
@@ -326,7 +330,7 @@ export class MyApp {
               Swal.close();
               authData.sendEmailVerification();
               Swal({
-                title: 'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta Menoo!',
+                title: 'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta!',
                 type: 'success',
                 timer: 2000,
                 showCloseButton: false,
@@ -360,6 +364,29 @@ export class MyApp {
       }
     });
   }
+
+  checkVersionCompatibility(){
+    this.settingsProvider.getConstantsOnce().then(res=>{
+      let result = this.settingsProvider.getCurrentMinVersion();
+      if(!result){
+        if(this.platform.is('android')){
+          this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponibl, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
+          let btn = document.getElementById('btnGiveOptionsAccept');
+          btn.addEventListener('click', (e: Event)=>{
+            this.market.open('com.menoouy.menoouy');
+          })
+        }
+        else if(this.platform.is('ios')){
+          this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponibl, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
+          let btn = document.getElementById('btnGiveOptionsAccept');
+          btn.addEventListener('click', (e: Event)=>{
+            this.market.open('1483860480');
+          })
+        }
+      }
+    })
+  }
+
 
   menuClosed() {
     this.events.publish('menu:closed', '');
@@ -403,6 +430,8 @@ export class MyApp {
       }
     }, 5000)
   }
+
+
   activateLocationSwalAndroid() {
     this.enteredSwal = true;
     this.swalProvider.showActivateLocation();
