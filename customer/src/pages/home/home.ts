@@ -542,8 +542,7 @@ export class HomePage {
           return (store.isTakeAway 
             && store.daysSchedule[indexOfWeek].open 
             && store.categoryStore 
-            && store.categoryStore.length > 0 
-            && this.commonCodeProvider.checkTaTime(moment(),store,calculatedTime).message!=ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY);
+            && store.categoryStore.length > 0);
         });
         break;
       }
