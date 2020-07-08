@@ -141,7 +141,9 @@ export class ReviewStorePage {
 
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
-      this.nav.pop();
+      if(this.nav.canGoBack()){
+        this.nav.pop();
+      }
     })
   }
 
