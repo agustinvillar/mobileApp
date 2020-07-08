@@ -17,3 +17,7 @@ export const ERROR_BOOKING_WAS_CANCELED = 'Lo sentimos, la reserva fue cancelada
 
 export const ERROR_REDIRECTION_FAILED = 'Hubo un problema, por favor reinicie la aplicación.';
 
+export const ERROR_TAKEAWAY_QR_NOT_FOUND = 'No se encontro el código.';
+
+
+

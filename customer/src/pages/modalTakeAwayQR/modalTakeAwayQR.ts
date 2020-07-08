@@ -11,6 +11,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { CartPage } from '../cart/cart';
 import { ModalqrPage } from '../modalqr/modalqr';
 import { CategoriesPage } from '../categories/categories';
+import { ERROR_TAKEAWAY_QR_NOT_FOUND } from '../../providers/errors';
 
 
 @Component({
@@ -52,10 +53,14 @@ export class ModalTakeAwayQRPage {
             this.nav.push(CategoriesPage, {
               isTakeAway: true, store: store, immediateTA:true
             });
+          }else{
+            this.swalProvider.showInfo(ERROR_TAKEAWAY_QR_NOT_FOUND, 'error');
           }
+        }else{
+          this.swalProvider.showInfo(ERROR_TAKEAWAY_QR_NOT_FOUND, 'error');
         }
       }catch(err){
-        this.swalProvider.showInfo('No se encontro el codigo', 'error');
+        this.swalProvider.showInfo(ERROR_TAKEAWAY_QR_NOT_FOUND, 'error');
       }
     });
     modal.present();
