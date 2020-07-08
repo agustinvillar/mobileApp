@@ -46,7 +46,7 @@ export class SendCodePhonePage {
 
   verifyCode() {
     this.userProvider.verifyNumber(this.phoneNumber, this.code).then(() => {
-      this.viewCtrl.dismiss();
+      this.viewCtrl.dismiss({'verified': true});
     }).catch(() => {
       this.Authorized = false;
       this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');

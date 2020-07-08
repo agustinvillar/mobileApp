@@ -253,24 +253,19 @@ export class PayTACheckoutPage {
     });
   }
 
-  // verifyuser() {
-  //   let userv = this.userProvider.getCurrentUser();
-  //   if (userv.phoneVerified != true) {
-  //     let modal = this.modalCtrl.create(SendCodePhonePage, null, { enableBackdropDismiss: false, showBackdrop: true });
-      
-  //     modal.onDidDismiss(() => {
-  //       this.swalProvider.showInfo('¡Codigo verificado con exito!',
-  //       'success',
-  //       2000,
-  //       false,
-  //       'swal-auto-width');
-  //       this.buy()
-  //     });
-  //     modal.present();
-  //   }
-  //   else
-  //     this.buy()
-  // } 
+  finishTA() {
+    if (this.user.phoneVerified) {
+      this.buy();
+    } else {
+      let modal = this.modalCtrl.create(SendCodePhonePage, null, { enableBackdropDismiss: false, showBackdrop: true });
+      modal.present();
+      modal.onDidDismiss(response => {
+        if (response && response.verified === true) {
+          this.buy();
+        }
+      });
+    }
+  } 
 
   buy() {
     this.commonCodeProvider.clickButtonCall(()=>{

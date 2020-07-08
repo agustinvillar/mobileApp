@@ -54,9 +54,6 @@ export class GeneralProvider {
     }
   }
 
-
-
-
   getJsonWebToken() {
     return new Promise<string>((resolve, reject) => {
       this.storage.ready().then(() => {

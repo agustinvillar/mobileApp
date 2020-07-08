@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, MenuController, Platform, ModalController } from 'ionic-angular';
-import { HomePage } from "../home/home";
+import { NavController, NavParams, Events, MenuController, Platform } from 'ionic-angular';
 import { CartPage } from "../cart/cart";
 import { CategoriesPage } from "../categories/categories";
 import { CloseTableCheckoutPage } from "../closeTableCheckout/closeTableCheckout";
@@ -25,7 +24,6 @@ import { OrdersPage } from '../orders/orders';
 import * as Enums from '../../providers/enums';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 import { HomeSelectorPage } from '../homeSelector/homeSelector';
 import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
@@ -58,7 +56,7 @@ export class TableOpeningLandingPage {
   orderSubscription: Subscription;
 
   constructor(
-    public nav: NavController, private modalCtrl: ModalController, public navParasm: NavParams, public platform: Platform, public menuCtrl: MenuController,
+    public nav: NavController, public navParams: NavParams, public platform: Platform, public menuCtrl: MenuController,
     public orderProvider: OrderProvider, public cartProvider: CartProvider, public userProvider: UserProvider,
     public tableProvider: TableProvider, public events: Events, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public toastCtrl: ToastController, public logProvider: LogProvider,
@@ -70,7 +68,7 @@ export class TableOpeningLandingPage {
     this.host = false;
 
     this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
-      let storeId = this.navParasm.get("storeId");
+      let storeId = this.navParams.get("storeId");
       this.tableOpeningFamily = this.tableProvider.getCurrentTableOpeningFamily();
       if(this.tableOpeningFamily){
         storeId = this.tableOpeningFamily.storeId;
@@ -221,12 +219,6 @@ export class TableOpeningLandingPage {
 
     let btn = document.getElementById("closeTableBtn");
     btn.addEventListener("click", () => {
-      let userv = this.userProvider.getCurrentUser();
-      if (userv.phoneVerified != true) {
-        let modal = this.modalCtrl.create(SendCodePhonePage, null, { enableBackdropDismiss: false, showBackdrop: true });
-        modal.present();
-      }
-      setTimeout(function(){ Swal.close(); }, 300);
       setTimeout(function() { Swal.close(); }, 300);
       this.nav.push(CloseTableCheckoutPage, { store: this.store, tableOpening: this.tableOpened, tableFamily: this.tableOpeningFamily });
     });

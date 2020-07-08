@@ -25,7 +25,6 @@ import * as Enums from '../../providers/enums';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { HomePage } from '../home/home';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { BookingProvider } from '../../providers/booking/booking';
 import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
@@ -239,14 +238,6 @@ export class CartPage {
       takeAwayOpening.observations = this.guestComment;
       takeAwayOpening.extras = [];
       takeAwayOpening.orders = [];
-
-      let userv = this.userProvider.getCurrentUser();
-
-      if(!userv.phoneVerified)
-      {
-        let modal = this.modalCtrl.create(SendCodePhonePage,null,{enableBackdropDismiss:false,showBackdrop:true});
-        modal.present();
-      }
       
       if (this.isBooking) {
         this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);

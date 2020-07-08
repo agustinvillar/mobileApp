@@ -65,21 +65,16 @@ export class UserProvider {
   }
 
   verifyNumber(phoneNumber: string, code: string) {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      let userifo = this.currentUser;
-
+    return this.generalProvider.getJsonWebToken().then(token => {      
       this.http.post(API_URL + 'api/Login/ValidatePhoneCode', {
         Phone: phoneNumber,
         Code: code,
-        Email: userifo.email
+        Email: this.currentUser.email
       }, {
-        headers: new HttpHeaders().append('Authorization', token)
-          .append('content-type', 'application/json')
-      })
-        .toPromise()
+        headers: new HttpHeaders().append('Authorization', token).append('content-type', 'application/json')
+      }).toPromise();
     });
   }
-
 
   setNavigation(ViewTypes) {
     this.navigation = ViewTypes;
