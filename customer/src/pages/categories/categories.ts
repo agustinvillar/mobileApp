@@ -82,18 +82,6 @@ export class CategoriesPage {
         }
       })
     }
-
-    // this.apiStoreProvider.getItemListFromStore(this.storeIdForDemo);
-    this.platform.registerBackButtonAction(() => {
-      let view = this.nav.getActive();
-      if (view.component.name == "CategoriesPage") {
-        if (this.nav.canGoBack()) {
-          this.cart.total > 0 ? this.confirmLeaving() : this.nav.pop();
-        } else {
-          this.platform.exitApp();
-        }
-      }
-    });
   }
 
   checkIfItsEditing(store) {
@@ -199,7 +187,9 @@ export class CategoriesPage {
           this.confirmLeaving();
         }
         else {
-          this.nav.pop();
+          if(this.nav.canGoBack()){
+            this.nav.pop();
+          }
         }
       }
     });
@@ -208,9 +198,6 @@ export class CategoriesPage {
     this.platform.registerBackButtonAction(() => {
       if (this.nav.canGoBack()) {
         this.nav.pop();
-      }
-      else {
-        this.platform.exitApp();
       }
     });
   }

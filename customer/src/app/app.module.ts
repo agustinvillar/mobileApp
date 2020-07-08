@@ -234,7 +234,8 @@ import { PipesModule } from '../pipes/pipes.module';
       iconMode: 'md',
       swipeBackEnabled: false,
       scrollAssist: false,
-      autoFocusAssist: false
+      autoFocusAssist: false,
+      navExitApp: false
     }),
     AngularFireModule.initializeApp(firebaseConfig),
     SweetAlert2Module.forRoot(),

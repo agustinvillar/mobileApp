@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController, Platform, NavParams } from 'ionic-angular';
+import { LandingPage } from '../landing/landing';
 
 @Component({
   selector: 'page-modalCancelled',
@@ -14,6 +15,8 @@ export class ModalCancelledPage {
     this.platform.registerBackButtonAction(() =>{
       if(this.navCtrl.canGoBack()){
         this.navCtrl.pop();
+      }else{
+        this.navCtrl.setRoot(LandingPage)
       }
     })
     this.type = navParams.get('type');

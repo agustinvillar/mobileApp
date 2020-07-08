@@ -8,6 +8,7 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { HelpPage } from '../help/help';
 import { AddCouponPage } from '../addCoupon/addCoupon';
 import { Subscription } from 'rxjs';
+import { LandingPage } from '../landing/landing';
 
 
 @Component({
@@ -18,40 +19,44 @@ import { Subscription } from 'rxjs';
 export class OfferPage {
   user: User;
   offerCupons: Array<OfferCupon>;
-  userCupons:Array<OfferCupon>;
-  fromCheckout:boolean = false;
-  selectedCupon : OfferCupon;
-  subscription:Subscription;
+  userCupons: Array<OfferCupon>;
+  fromCheckout: boolean = false;
+  selectedCupon: OfferCupon;
+  subscription: Subscription;
 
-  constructor( 
-    public userProvider: UserProvider, private swalProvider: SwalProvider, public platform: Platform, 
-    public offerCuponProvider: OfferCuponProvider, public viewCtrl: ViewController,public navParams: NavParams, 
+  constructor(
+    public userProvider: UserProvider, private swalProvider: SwalProvider, public platform: Platform,
+    public offerCuponProvider: OfferCuponProvider, public viewCtrl: ViewController, public navParams: NavParams,
     public menuCtrl: MenuController, public nav: NavController
   ) {
     this.subscription = offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
-    platform.registerBackButtonAction(() =>{
-      this.nav.pop();
-    });
     this.menuCtrl.enable(false);
   }
-  
+
   ionViewWillEnter() {
     this.user = this.userProvider.getCurrentUser();
     this.userCupons = this.user.offerCupons;
-    if(this.userCupons){
+    if (this.userCupons) {
       this.userCupons = this.user.offerCupons.filter(e => e.active);
     }
     this.fromCheckout = this.navParams.get('fromCheckout');
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      } else {
+        this.nav.setRoot(LandingPage)
+      }
+    });
   }
-  ionViewWillLeave(){
-    if (this.subscription)  this.subscription.unsubscribe();
+  ionViewWillLeave() {
+    if (this.subscription) this.subscription.unsubscribe();
   }
 
   dismiss() {
     this.viewCtrl.dismiss();
   }
 
-  cuponInfo(cupon: OfferCupon) {    
+  cuponInfo(cupon: OfferCupon) {
     this.swalProvider.showCouponDescription(cupon);
   }
 
@@ -64,8 +69,8 @@ export class OfferPage {
   }
 
   deleteCupon(cupon: OfferCupon) {
-   cupon.active = false;
-   this.userProvider.updateOfferCupons(this.user);
+    cupon.active = false;
+    this.userProvider.updateOfferCupons(this.user);
   }
 
   addCupon() {

@@ -14,12 +14,18 @@ export class EnterCodePage {
   code: string;
   tableOpeningFamily: TableOpeningFamily;
 
-  constructor( 
+  constructor(
     public platform: Platform, public menuCtrl: MenuController, public nav: NavController,
     public loadingProvider: LoadingProvider, public tableProvider: TableProvider
   ) {
-    platform.registerBackButtonAction(() =>{
-      this.nav.pop();
+
+  }
+
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      }
     });
   }
 

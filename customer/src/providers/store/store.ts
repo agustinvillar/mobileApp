@@ -43,10 +43,10 @@ export class StoreProvider {
     });
   }
 
-  calculateDistance(user){
-    if(this.stores){
-      this.stores.forEach(store=>{
-        this.setStoreDistance(store,user);
+  calculateDistance(user) {
+    if (this.stores && user.lat && user.long) {
+      this.stores.forEach(store => {
+        this.setStoreDistance(store, user);
       });
     }
   }
@@ -149,10 +149,10 @@ export class StoreProvider {
     return this.storeInUse;
   }
 
-  findStoreById(stoId){
-    return this.stores? this.stores.find(sto=>{
+  findStoreById(stoId) {
+    return this.stores ? this.stores.find(sto => {
       return sto.id == stoId;
-    }):null;
+    }) : null;
   }
 
   async getStoreAsync(id: string) {
@@ -180,9 +180,9 @@ export class StoreProvider {
 
   updateReviewRating(store: Store) {
     return this.afs.doc('stores/' + store.id).update({
-      storeFeedbacks:store.storeFeedbacks,
-      feedbackCount:store.feedbackCount,
-      rating:store.rating
+      storeFeedbacks: store.storeFeedbacks,
+      feedbackCount: store.feedbackCount,
+      rating: store.rating
     });
   }
 
