@@ -67,7 +67,7 @@ export class UserProvider {
 
   verifyNumber(phoneNumber: string, code: string) {
     return this.generalProvider.getJsonWebToken().then(token => {      
-      this.http.post(API_URL + 'api/Login/ValidatePhoneCode', {
+      return this.http.post(API_URL + 'api/Login/ValidatePhoneCode', {
         Phone: phoneNumber,
         Code: code,
         Email: this.currentUser.email

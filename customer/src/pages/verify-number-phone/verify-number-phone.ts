@@ -45,11 +45,12 @@ export class SendCodePhonePage {
   }
 
   verifyCode() {
-    this.userProvider.verifyNumber(this.phoneNumber, this.code).then(() => {
+    this.userProvider.verifyNumber(this.phoneNumber, this.code).then(response => {
+      if (response["Message"] !== 'OK') return this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
       this.viewCtrl.dismiss({'verified': true});
     }).catch(() => {
       this.Authorized = false;
-      this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
+      this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
     });
   }
   

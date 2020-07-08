@@ -374,7 +374,7 @@ export class BookingCreationPage {
     btn.addEventListener("click", () => {
       if (!this.currentUser.phoneVerified) {
         Swal.close();
-        let modal = this.modalCtrl.create(SendCodePhonePage,null,{enableBackdropDismiss:false,showBackdrop:true});
+        let modal = this.modalCtrl.create(SendCodePhonePage);
         modal.present();
         modal.onDidDismiss(response => {
           if (response && response.verified === true) {
