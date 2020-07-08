@@ -16,10 +16,6 @@ page-filters{
 
   ion-item {
     padding: 0 !important;
-
-    .item-inner {
-      border-bottom: none !important;
-    }
     ion-radio {
       margin-right: 1rem !important;
     }    
@@ -58,11 +54,8 @@ page-filters{
     }
   }
   .icon-col-arrow { 
-    flex-grow: unset;
-    white-space: nowrap;
-    font-weight: 600;
-    font-size: 1.6rem;
-    margin: 1.4rem 0 0 0.4rem;
+    float: right, center;
+    align-self: center;
   }
   .icon-col { 
     flex-grow: unset;
@@ -70,5 +63,28 @@ page-filters{
     font-weight: 600;
     font-size: 1.6rem;
   }
+}
+.item-inner {
+  border-bottom: none !important;
+  border-style: unset !important;
+}
+.item-md .radio-md[item-left], .item-md .radio-md[item-start] {
+  margin: 11px 10px 10px 4px;
+}
+.item-md{
+  padding-left: 0px;
+}
+.icon .icon-md .ion-ios-arrow-down, .icon .icon-md .ion-ios-arrow-up{
+  margin-top: 12px;
+  margin-bottom: 12px;
+  float: right;
+}
+.ion-ios-arrow-down:before, .ion-ios-arrow-up:before{
+  margin-top: 12px;
+  margin-bottom: 12px;
+  float: right;
+}
+.arrow-col{
+  text-align: right;
 }
 }
