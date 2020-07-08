@@ -515,9 +515,23 @@ export class HomePage {
     return false;
   }
 
+
+
+  checkUserPositionAndApplyView() {
+    let user = this.userProvider.getCurrentUser();
+    if (user.long && user.lat) {
+      this.storeProvider.calculateDistance(user);
+      this.applyViewToRestosList();
+    } else {
+      this.userProvider.updateUserPosition().then(res => {
+        this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
+        this.applyViewToRestosList();
+      });
+    }
+  }
+
   applyViewToRestosList() {
     let indexOfWeek = moment().day();
-    this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
         this.pageTitle = "¿Dónde querés reservar mesa?";
@@ -922,7 +936,7 @@ export class HomePage {
   applyFilters() {
     this.filterCount = 0;
     this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
-    this.applyViewToRestosList();
+    this.checkUserPositionAndApplyView();
     this.isFiltered();
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
