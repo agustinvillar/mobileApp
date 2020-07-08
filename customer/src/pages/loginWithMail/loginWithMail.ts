@@ -25,7 +25,7 @@ export class LoginWithMailPage {
   constructor(
     public nav: NavController, public userProvider: UserProvider, private swalProvider: SwalProvider,
     public loadingProvider: LoadingProvider, private menuCtrl: MenuController, public formBuilder : FormBuilder,
-    public settingsProvider: SettingsProvider, public modalCtrl: ModalController, private platform: Platform    
+    public settingsProvider: SettingsProvider, public modalCtrl: ModalController, private platform: Platform   
   ) {
       this.menuCtrl.swipeEnable(false);
       platform.registerBackButtonAction(()=>{
@@ -69,20 +69,17 @@ export class LoginWithMailPage {
   login() {
     try {
       this.validateForm();
-      if(this.settingsProvider.getServerStatus()){
-        this.loadingProvider.present('Ingresando...');
-        this.userProvider.login(this.email, this.password).subscribe(authData => {
-        }, error => {
-          this.loadingProvider.dismiss();
-          this.swalProvider.showInfo(
-            "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.", 
-            'error'
-          );
-        });
-      }else{
-        this.databaseError();
-      }
-    } catch (error) {
+            this.loadingProvider.present('Ingresando...');
+            this.userProvider.login(this.email, this.password).subscribe(authData => {
+            }, error => {
+              this.loadingProvider.dismiss();
+              this.swalProvider.showInfo(
+                "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.", 
+                'error'
+              );
+            });
+          }
+          catch (error) {
       this.swalProvider.showInfo(error, 'error');
     }
   }

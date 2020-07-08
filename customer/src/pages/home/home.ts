@@ -491,7 +491,6 @@ export class HomePage {
     return this.stores.forEach((value, key) => {
       // TODO limit by 6 cats
       this.loadValuesForStore(this.stores[key]);
-
       if (this.user.favorites && this.user.favorites.length > 0) {
         this.stores[key].isFav = this.user.favorites.includes(value.id);
       }
@@ -505,6 +504,7 @@ export class HomePage {
 
   applyViewToRestosList() {
     let indexOfWeek = moment().day();
+    this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
         this.pageTitle = "¿Dónde querés reservar mesa?";
@@ -542,8 +542,7 @@ export class HomePage {
           return (store.isTakeAway 
             && store.daysSchedule[indexOfWeek].open 
             && store.categoryStore 
-            && store.categoryStore.length > 0 
-            && this.commonCodeProvider.checkTaTime(moment(),store,calculatedTime).message!=ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY);
+            && store.categoryStore.length > 0);
         });
         break;
       }

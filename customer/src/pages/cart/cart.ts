@@ -69,7 +69,6 @@ export class CartPage {
       if (!this.isTakeAway) {
         this.currentTableFamily = tableProvider.getCurrentTableOpeningFamily();
         this.currentTableOpening = tableProvider.getCurrentTableOpening();
-        this.checkActiveItems();
         this.showCurrentTotal = this.cart.total;
       }
     });
@@ -93,6 +92,7 @@ export class CartPage {
       if (restoExist) {
         this.store = restoExist;
         this.checkIfItsEditing(restoExist);
+        this.checkActiveItems();
       }
     });
     menuCtrl.enable(false);
@@ -297,7 +297,7 @@ export class CartPage {
   }
 
   alertCartChanges() {
-    this.swalProvider.showInfo('Un producto de tu carrito ya no está disponible.', 'warning');
+    this.swalProvider.showInfo('Un artículo de su pedido ya no se encuentra disponible..', 'warning');
   }
 
   ionViewWillLeave() {

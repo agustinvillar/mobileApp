@@ -19,6 +19,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 export class LandingPage {
   user: User;
   blockBook: boolean;
+  swalInprogress:boolean = false;
 
 
   constructor(
@@ -27,11 +28,12 @@ export class LandingPage {
     private generalProvider: GeneralProvider, public modalCtrl: ModalController, private swalProvider: SwalProvider,
     public cartProvider: CartProvider, public commonCodeProvider:CommonCodeProvider
   ) {
-
+    this.events.subscribe("bookingIsClose", book =>{
+      this.checkBook();
+    })
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
       this.blockBook = false;
-      this.checkBook();
     });
     events.subscribe('menu:opened', () => {
       platform.registerBackButtonAction(() => {
@@ -66,27 +68,29 @@ export class LandingPage {
   }
 
   checkBook() {
-    this.generalProvider.getServerTime().then(time => {
-      this.bookingProvider.checkForCloseBooking(this.userProvider.getUid(), time).then(res => {
-        if (res) {
-          let book: any = res;
-          if (book.stayConfirmed != true) {
-            this.blockBook = true;
-            this.swalProvider.showUpcomingBooking();
-
-            let btn = document.getElementById("btnShowBookingsConfirm");
-            btn.addEventListener("click", () => {
-              this.navCtrl.push(SelectBookingPage);
-              this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
-            });
-            let btn2 = document.getElementById("btnShowBookingsDismiss");
-            btn2.addEventListener("click", () => {
-              this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
-            });
-          }
-        }
-      });
-    });
+    let book = this.bookingProvider.bookingCloseToNow;
+    if(book && !this.swalInprogress){
+      if (book.stayConfirmed != true) {
+        this.swalInprogress = true;
+        this.blockBook = true;
+        this.swalProvider.showUpcomingBooking();
+        let btn = document.getElementById("btnShowBookingsConfirm");
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          btn.addEventListener("click", () => {
+            this.navCtrl.push(SelectBookingPage);
+            Swal.close();
+            this.swalInprogress = false;
+          });
+          return false; //handled click
+      };
+        let btn2 = document.getElementById("btnShowBookingsDismiss");
+        btn2.addEventListener("click", () => {
+          Swal.close();
+          this.swalInprogress = false;
+        });
+      }
+    }
   }
 
   booking() {
@@ -103,7 +107,6 @@ export class LandingPage {
       let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
       btn2.addEventListener("click", () => {
         Swal.close();
-
       });
     } else {
       this.proceedBooking()

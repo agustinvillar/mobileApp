@@ -26,7 +26,7 @@ export class StoreProvider {
   currentStore: Store;
   stores: Array<Store>;
   firstLoad: boolean = true;
-  storesSubject: BehaviorSubject<Array<Store>>;
+  public storesSubject: BehaviorSubject<Array<Store>> = new BehaviorSubject<Array<Store>>([]);
   allStores: Array<Store>;
   private storesSubscription: Subscription;
 
@@ -44,9 +44,11 @@ export class StoreProvider {
   }
 
   calculateDistance(user){
-    this.stores.forEach(store=>{
-      this.setStoreDistance(store,user);
-    });
+    if(this.stores){
+      this.stores.forEach(store=>{
+        this.setStoreDistance(store,user);
+      });
+    }
   }
 
   getStoreById(id) {
@@ -147,6 +149,12 @@ export class StoreProvider {
     return this.storeInUse;
   }
 
+  findStoreById(stoId){
+    return this.stores? this.stores.find(sto=>{
+      return sto.id == stoId;
+    }):null;
+  }
+
   async getStoreAsync(id: string) {
     let store;
     const db = firebase.firestore();
@@ -168,6 +176,14 @@ export class StoreProvider {
 
   update(store: Store) {
     return this.afs.doc('stores/' + store.id).update(store);
+  }
+
+  updateReviewRating(store: Store) {
+    return this.afs.doc('stores/' + store.id).update({
+      storeFeedbacks:store.storeFeedbacks,
+      feedbackCount:store.feedbackCount,
+      rating:store.rating
+    });
   }
 
   updateTableNotification(store: Store, tableNum: number) {

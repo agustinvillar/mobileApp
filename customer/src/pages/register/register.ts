@@ -8,6 +8,8 @@ import { AngularFireAuth } from 'angularfire2/auth';
 import { passRegex, emailPattern, namePattern } from '../../providers/constants';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoginPage } from '../login/login';
+import { GeneralProvider } from '../../providers/API/general/general';
+import moment from 'moment';
 
 
 @Component({
@@ -24,13 +26,13 @@ export class RegisterPage {
   constructor(
     public nav: NavController, public userProvider: UserProvider, public loadingProvider: LoadingProvider,
     public afAuth: AngularFireAuth, private platform: Platform, public formBuilder : FormBuilder, 
-    private swalProvider: SwalProvider
+    private swalProvider: SwalProvider, private generalProvider: GeneralProvider
   ) {              
     this.registerForm = formBuilder.group({
       'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
       'password' :  new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]) ),
       'confirmPassword' : new FormControl('', Validators.required),
-      'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)]))
+      'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern(namePattern)]))
     });
   }
 
@@ -95,6 +97,13 @@ export class RegisterPage {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
         authData.sendEmailVerification();
+        this.userProvider.getUserById(authData.uid).subscribe(user =>{
+          this.generalProvider.getServerTime().then(time =>{
+            user.id = authData.uid;
+            user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
+            this.userProvider.updateFromId(user);
+          })
+        });
         this.nav.setRoot(LoginPage);
       }).catch(error => {
         this.loadingProvider.dismiss();

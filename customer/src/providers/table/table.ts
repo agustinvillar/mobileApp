@@ -21,7 +21,7 @@ import { ErrorLog } from '../../models/ErrorLog';
 import * as Enums from '../../providers/enums';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Order } from '../../models/order';
-import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY } from '../errors';
+import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE } from '../errors';
 
 @Injectable()
 export class TableProvider {
@@ -164,7 +164,8 @@ export class TableProvider {
     });
   }
 
-  getTableByQRCode(code: string) {
+  getTableByQRCode(code: string, preStoreId) {
+    return new Promise<any>((resolve, reject) => {
     try {
       let removeLink = code.split("?")
       let codeDecoded = atob(removeLink[1]);
@@ -173,14 +174,25 @@ export class TableProvider {
         this.getTableFamilyFromIdQuery(codeDecodedArray[0]).then(res => {
           let fam: any = res;
           this.currentTableFamily = fam;
-          this.getTableByCode(Number(codeDecodedArray[1]), fam.storeId);
+          if(!preStoreId || fam.storeId == preStoreId){
+            resolve(this.getTableByCode(Number(codeDecodedArray[1]), fam.storeId));
+          }else{
+            reject(ERROR_WRONG_STORE);
+          }
+        }).catch(err=>{
+          reject(err);
         });
       } else {
-        this.getTableByCode(Number(codeDecodedArray[1]), codeDecodedArray[0]);
+        if(!preStoreId || preStoreId==codeDecodedArray[0]){
+          resolve(this.getTableByCode(Number(codeDecodedArray[1]), codeDecodedArray[0]));
+        }else{
+          throw ERROR_WRONG_STORE;
+        }
       }
     } catch (e) {
-      throw new Error();
+      reject(e);
     }
+  });
   }
 
   getTableByShortCode(code: string) {
@@ -229,7 +241,7 @@ export class TableProvider {
     if (tableOpeningFamily) {
       return this.generalProvider.getServerTime().then(time => {
         return this.generalProvider.getServerIncremental().then(incremental => {
-          return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental, openingObservations).then(res => {
+          return this.transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily, tableOpening, time, incremental, openingObservations, bookId ? bookId : null).then(res => {
             this.initializeAndAddNotification();
           });
         });
@@ -271,8 +283,6 @@ export class TableProvider {
   setTableOpeningAddTotalToPay(tableOpening: TableOpening, totalToPay: number, itemMessage: string) {
     return this.transactionUpdateTableOpeningTotalAndMessage(tableOpening, totalToPay, itemMessage);
   }
-
-
   //TRANSACTIONS
 
   transactionConfirmationCash(tableOpening) {
@@ -412,7 +422,7 @@ export class TableProvider {
 
   // Updates table family with new table opening
   // adds tableFamily reference to the user
-  transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily: TableOpeningFamily, tableOpening, time, incremental, openingObservations?) {
+  transactionUpdateFamilyWithNewTableOpening(tableOpeningFamily: TableOpeningFamily, tableOpening, time, incremental, openingObservations?, bookId?) {
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<Store>('tableOpeningFamily/' + tableOpeningFamily.id);
       return t.get(documentReference.ref)
@@ -450,6 +460,15 @@ export class TableProvider {
           return t.update(userRef.ref, {
             currentFamilyOpened: tableOpeningFamily.id
           })
+        }).then(t=>{
+          if (bookId) {
+            let bookDocRef = this.afs.collection('bookings').doc(bookId);
+            return t.update(bookDocRef.ref, {
+              bookingState: Enums.bookingStatus.asistida,
+              stayConfirmed:true,
+              tableFamilyId:tableOpeningFamily.id,
+            });
+          }
         }).catch(err => {
           throw ERROR_TRANSACTION_CANT_READ_FAMILY;
         });
@@ -527,7 +546,9 @@ export class TableProvider {
           if (bookId) {
             let bookDocRef = this.afs.collection('bookings').doc(bookId);
             return t.update(bookDocRef.ref, {
-              bookingState: Enums.bookingStatus.asistida
+              bookingState: Enums.bookingStatus.asistida,
+              stayConfirmed:true,
+              tableFamilyId:docRef.id,
             });
           } else {
             return t;

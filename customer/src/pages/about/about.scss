@@ -1,4 +1,6 @@
 page-about {
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
   ion-slides {
     height: 35vh;
     .swiper-container {

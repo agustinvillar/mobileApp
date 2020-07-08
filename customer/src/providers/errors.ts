@@ -3,7 +3,9 @@ export const ERROR_TRANSACTION_TABLE_BUSY = "Mesa abierta. Si quieres unirte, p�
 
 export const ERROR_INVALID_CODE = "Código Inválido. Vuelve a intentarlo o espera unos segundos.";
 export const ERROR_STORE_ABOUT_TO_CLOSE = "El restaurante está cerrado o por cerrar.";
+export const ERROR_STORE_NOT_INPRODUCTION = "El restaurante no está disponible en Menoo.";
 export const ERROR_NOT_IN_STORE = 'Para abrir una mesa debe encontrarse dentro del restaurante.';
+export const ERROR_WRONG_STORE = 'La mesa que esta escaneando no corresponde al restaurante que seleccionó';
 
 export const ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY = 'El restaurante no permite realizar más Take Away por hoy.';
 export const ERROR_CART_ADD_ITEM_GENERIC = 'No se pudo agregar el producto.';
@@ -13,4 +15,6 @@ export const ERROR_BOOKING_WAS_CANCELED = 'Lo sentimos, la reserva fue cancelada
 
 export const ERROR_INVALID_PHONE = 'Por favor, ingrese un número de teléfono con formato:<br> +598 xx xxx xxx ó 09x xxx xxx';
 export const ERROR_TRY_AGAIN = 'Por favor, vuelva intentarlo más tarde. Nuestro equipo técnico está trabajando para solucionar el problema';
+
+export const ERROR_REDIRECTION_FAILED = 'Hubo un problema, por favor reinicie la aplicación.';
 

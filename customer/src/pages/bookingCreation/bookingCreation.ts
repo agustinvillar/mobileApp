@@ -377,7 +377,6 @@ export class BookingCreationPage {
         let modal = this.modalCtrl.create(SendCodePhonePage,null,{enableBackdropDismiss:false,showBackdrop:true});
         modal.present();
         modal.onDidDismiss(response => {
-          console.log('fde response', response)
           if (response && response.verified === true) {
             this.createBooking(this.customerNumber, this.store);
           }

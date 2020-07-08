@@ -1,4 +1,6 @@
 page-item {
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
   ion-content {
     background-color: color($colors, secondary) !important;
 

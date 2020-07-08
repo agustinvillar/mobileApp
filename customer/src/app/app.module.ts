@@ -63,10 +63,8 @@ import { ModalOrderPage } from '../pages/modal-order/modal-order';
 import { CartPage } from '../pages/cart/cart';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { SelectBookingPage } from '../pages/selectBooking/selectBooking';
-import { BookingOpeningPage } from '../pages/bookingOpening/bookingOpening';
 import { BookingCreationPage } from '../pages/bookingCreation/bookingCreation';
 import { BookingCreationLandingPage } from '../pages/bookingCreationLanding/bookingCreationLanding';
-import { TableOpeningPage } from '../pages/tableOpening/tableOpening';
 import { PayTACheckoutPage } from '../pages/payTACheckout/payTACheckout';
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { PromotionmodalPage } from '../pages/promotionmodal/promotionmodal';
@@ -122,7 +120,6 @@ import { NotificationUserAlert } from '../shared/notificationUserAlert/notificat
 import { ModalbookorderPage } from '../pages/modalbookorder/modalbookorder';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { forgotPasswordPage } from '../pages/forgotPassword/forgotPassword';
-import { AdministratebookPage } from '../pages/administratebook/administratebook';
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
 import { GeoPayProvider } from '../providers/geo-pay/geo-pay';
 import { PayMercadoPagoPage } from '../pages/pay-mercado-pago/pay-mercado-pago';
@@ -134,7 +131,10 @@ import { ModalShareReceiptPage } from '../pages/modal-share-receipt/modal-share-
 import { Screenshot } from '@ionic-native/screenshot';
 import { SocialSharing } from '@ionic-native/social-sharing';
 import { Geolocation } from '@ionic-native/geolocation';
-import { DatePipe } from '../pipes/date/date';
+import { IntervalsProvider } from '../providers/intervals/intervals';
+import { NetworkProvider } from '../providers/network/network';
+import { Market } from '@ionic-native/market';
+import { PipesModule } from '../pipes/pipes.module';
 
 // AF2 Settings
 //TOGGLE TO TESTING
@@ -161,7 +161,6 @@ import { DatePipe } from '../pipes/date/date';
   declarations: [
     SendCodePhonePage,
     MyApp,
-    DatePipe,
     AboutPage,
     forgotPasswordPage,
     ModalqrPage,
@@ -169,10 +168,8 @@ import { DatePipe } from '../pipes/date/date';
     ModalOrderPage,
     SelectBookingPage,
     NetworkunavailablePage,
-    BookingOpeningPage,
     BookingCreationPage,
     BookingCreationLandingPage,
-    TableOpeningPage,
     CloseTablePage,
     CloseTableCheckoutPage,
     StoreMapPage,
@@ -181,7 +178,6 @@ import { DatePipe } from '../pipes/date/date';
     ModalbookorderPage,
     ChatDetailPage,
     ChatsPage,
-    AdministratebookPage,
     ResetpasswordPage,
     FiltersPage,
     FavoritePage,
@@ -256,7 +252,8 @@ import { DatePipe } from '../pipes/date/date';
     IonicStorageModule.forRoot({
       name: '__menoo',
       driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
-    })
+    }),
+    PipesModule
     // CloudModule.forRoot(cloudSettings)
   ],
   bootstrap: [IonicApp],
@@ -272,10 +269,8 @@ import { DatePipe } from '../pipes/date/date';
     forgotPasswordPage,
     ResetpasswordPage,
     SelectBookingPage,
-    BookingOpeningPage,
     BookingCreationPage,
     BookingCreationLandingPage,
-    TableOpeningPage,
     PromotionmodalPage,
     StoreMapPage,
     CategoriesPage,
@@ -283,7 +278,6 @@ import { DatePipe } from '../pipes/date/date';
     FiltersPage,
     CloseTablePage,
     CloseTableCheckoutPage,
-    AdministratebookPage,
     ChatDetailPage,
     ChatsPage,
     MapPage,
@@ -341,6 +335,7 @@ import { DatePipe } from '../pipes/date/date';
     NewCategoryProvider,
     CategoryProvider,
     Keyboard,
+    Market,
     Screenshot,
     CategoryStoreProvider,
     ItemProvider,
@@ -374,6 +369,8 @@ import { DatePipe } from '../pipes/date/date';
     GeoPayProvider,
     MercadoPagoProvider,
     PaymentProvider,
+    IntervalsProvider,
+    NetworkProvider
     /* import services */
   ]
 })

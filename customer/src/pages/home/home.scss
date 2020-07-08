@@ -1,4 +1,6 @@
 page-home {    
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
   .main-title {
     margin: 2.7vh 0;
   }
