@@ -576,6 +576,7 @@ export class MyApp {
               this.tableProvider.stopSubscriptionToTableFamily();
               this.nav.setRoot(HomeSelectorPage);
               this.loadingProvider.dismiss();
+              return;
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
               if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
                 this.loadingProvider.dismiss();
@@ -639,24 +640,28 @@ export class MyApp {
   }
 
   initializeFirebaseIOS() {
-    this.firebase.grantPermission()
-      .then(() => {
-        this.firebase.getToken().then(token => { });
-        this.firebase.onTokenRefresh().subscribe(token => { })
-        this.subscribeToPushNotifications();
-      })
-      .catch(e => {
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "App Component",
-          function: "initializeFirebaseIOS",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      });
+    this.firebase.hasPermission().then(permission => {
+      if (!permission.isEnabled) {
+        this.firebase.grantPermission()
+          .then(() => {
+            this.firebase.getToken().then(token => { });
+            this.firebase.onTokenRefresh().subscribe(token => { })
+            this.subscribeToPushNotifications();
+          })
+          .catch(e => {
+            const error: ErrorLog = {
+              error: JSON.stringify(e),
+              userId: this.user.email,
+              page: "App Component",
+              function: "initializeFirebaseIOS",
+              module: "mobileApp"
+            }
+            this.logProvider.addError(error)
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
+          });
+      }
+    });
   }
 
   subscribeToPushNotifications() {
