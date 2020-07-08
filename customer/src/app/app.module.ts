@@ -130,9 +130,9 @@ import { ModalShareReceiptPage } from '../pages/modal-share-receipt/modal-share-
 import { Screenshot } from '@ionic-native/screenshot';
 import { SocialSharing } from '@ionic-native/social-sharing';
 import { Geolocation } from '@ionic-native/geolocation';
-import { DatePipe } from '../pipes/date/date';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { NetworkProvider } from '../providers/network/network';
+import { PipesModule } from '../pipes/pipes.module';
 
 // AF2 Settings
 //TOGGLE TO TESTING
@@ -158,7 +158,6 @@ import { NetworkProvider } from '../providers/network/network';
 @NgModule({
   declarations: [
     MyApp,
-    DatePipe,
     AboutPage,
     forgotPasswordPage,
     ModalqrPage,
@@ -250,7 +249,8 @@ import { NetworkProvider } from '../providers/network/network';
     IonicStorageModule.forRoot({
       name: '__menoo',
       driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
-    })
+    }),
+    PipesModule
     // CloudModule.forRoot(cloudSettings)
   ],
   bootstrap: [IonicApp],
