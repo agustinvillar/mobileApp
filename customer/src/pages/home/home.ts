@@ -542,7 +542,8 @@ export class HomePage {
           return (store.isTakeAway 
             && store.daysSchedule[indexOfWeek].open 
             && store.categoryStore 
-            && store.categoryStore.length > 0);
+            && store.categoryStore.length > 0)
+            && store.availability;
         });
         break;
       }
