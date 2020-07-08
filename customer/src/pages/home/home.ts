@@ -536,8 +536,6 @@ export class HomePage {
       case ViewTypes.TAKE_AWAY: {
         this.pageTitle = "Busca tu comida o tu restaurante";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
-
-        let calculatedTime = this.generalProvider.getCalculatedTime().format('HH:mm');
         this.storesInList = this.storesInList.filter((store) => {
           return (store.isTakeAway 
             && store.daysSchedule[indexOfWeek].open 
