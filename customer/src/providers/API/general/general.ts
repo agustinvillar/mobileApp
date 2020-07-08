@@ -5,7 +5,6 @@ import { Events } from "ionic-angular";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { JsonWebToken } from "../../../models/jwt";
 import { Storage } from "@ionic/storage";
-import { Device } from "ionic-native";
 import { CommonCodeProvider } from "../../commonCode/commonCode";
 
 /*
@@ -20,7 +19,6 @@ export class GeneralProvider {
   private serverTime: string;
 
   constructor(
-    private device: Device,
     public http: HttpClient,
     public events: Events,
     private storage: Storage,

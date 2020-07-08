@@ -11,7 +11,7 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { IonicStorageModule } from '@ionic/storage';
-import { Diagnostic, Keyboard, Device, LocationAccuracy} from 'ionic-native';
+import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
 import { Firebase } from '@ionic-native/firebase';
 import { HttpModule } from '@angular/http';
 // import { CloudSettings, CloudModule } from '@ionic/cloud-angular';
@@ -323,7 +323,6 @@ import { PipesModule } from '../pipes/pipes.module';
     MercadoPagoAddCardPage
   ],
   providers: [
-    Device,
     LocationAccuracy,
     StatusBar,
     Diagnostic,
