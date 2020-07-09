@@ -30,46 +30,54 @@ export class BookingCreationLandingPage {
   bookingRef: DocumentReference;
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
-              public cartProvider: CartProvider, public platform: Platform, private swalProvider: SwalProvider,
-              public commonCodeProvider:CommonCodeProvider) {
-                platform.registerBackButtonAction(() =>{
-                });
+    public cartProvider: CartProvider, public platform: Platform, private swalProvider: SwalProvider,
+    public commonCodeProvider: CommonCodeProvider) {
+
     this.cart = this.cartProvider.get();
     this.isEditing = true;
     this.store = this.navParams.get('store');
     this.bookingRef = this.navParams.get('bookingRef');
   }
 
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      } else {
+        this.nav.setRoot(LandingPage)
+      }
+    })
+  }
+
   homePage() {
-    if (this.cart.total > 0)
-    {
+    if (this.cart.total > 0) {
       this.swalProvider.showClearCart();
-      
+
       let btn = document.getElementById("btnTakeAwayConfirm");
       btn.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
         this.cartProvider.emptyCart();
         this.nav.setRoot(LandingPage);
       });
       let btn2 = document.getElementById("btnTakeAwayDismiss");
       btn2.addEventListener("click", () => {
-        this.commonCodeProvider.setTimeOut(function(){ Swal.close(); }, 300);
+        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
       });
     }
-    else{
+    else {
       this.nav.setRoot(LandingPage);
     }
   }
-    
+
   viewBookings() {
-  this.nav.setRoot(SelectBookingPage);
+    this.nav.setRoot(SelectBookingPage);
   }
 
-  editOrder(){
-    this.nav.push(CategoriesPage, {store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef});
+  editOrder() {
+    this.nav.push(CategoriesPage, { store: this.store, isTakeAway: true, isBooking: true, bookingRef: this.bookingRef });
   }
 
-  closeTable(){
+  closeTable() {
     let alert = this.alertController.create({
       title: 'Cierre de Mesa',
       subTitle: 'Seguro de cerrar tu mesa?',

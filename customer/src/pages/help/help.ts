@@ -29,12 +29,18 @@ export class HelpPage {
     public nav: NavController, public loadingProvider: LoadingProvider, public menuCtrl: MenuController,
     public navParams: NavParams, public platform: Platform
   ) {
-    platform.registerBackButtonAction(() =>{
-      this.nav.pop();
-    })
+   
     menuCtrl.enable(false);
     this.deployVersion = DEPLOY_VERSION;
     this.initFAQ();
+  }
+
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() =>{
+      if(this.nav.canGoBack()){
+        this.nav.pop();
+      }
+    })
   }
 
   initFAQ() {

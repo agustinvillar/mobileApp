@@ -9,6 +9,7 @@ import { UserProvider } from '../../providers/user/user';
 import { TableProvider } from '../../providers/table/table';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
+import { Platform } from 'ionic-angular/platform/platform';
 
 
 @Component({
@@ -30,9 +31,9 @@ export class CloseTablePage {
   constructor(
     public nav: NavController, public navParams: NavParams, public menuCtrl: MenuController,
     private swalProvider: SwalProvider, public userProvider: UserProvider, public tableProvider: TableProvider,
-    private paymentProvider: PaymentProvider
+    private paymentProvider: PaymentProvider, public platform: Platform
   ) {
-   
+
     this.store = this.navParams.get('store');
     this.consumption = this.navParams.get('consumption');
     if (this.consumption && this.tableOpening.payMethod === 'efectivo') {
@@ -46,9 +47,14 @@ export class CloseTablePage {
     if (!this.store) {
       this.store = this.nav.getPrevious().data.store;
     }
-    if(!this.tableOpening){
+    if (!this.tableOpening) {
       this.tableOpening = this.nav.getPrevious().data.tableOpening;
     }
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      }
+    })
   }
 
   feedback(store) {

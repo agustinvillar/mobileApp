@@ -38,6 +38,7 @@ import { MaphmsPage } from '../maphms/maphms';
 import { CartProvider } from '../../providers/cart/cart';
 import { NOT_SHOW_STORE_BEYOND, ZERO_HOURS, TWENTY_THREE_FORTY_FIVE } from "../../providers/constants";
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
+import { LandingPage } from '../landing/landing';
 
 @Component({
   selector: 'page-home',
@@ -153,7 +154,7 @@ export class HomePage {
   arrayTakeAway: any;
   navigation: number = 0;
   arrayBookings: any;
-  currentOrderSubscription:Subscription;
+  currentOrderSubscription: Subscription;
 
   filters = [
     {
@@ -194,23 +195,6 @@ export class HomePage {
   ) {
     this.showLoader();
     this.loaderDelay = false;
-    platform.registerBackButtonAction(() => {
-      nav.pop();
-    });
-    events.subscribe('menu:closed', () => {
-      platform.registerBackButtonAction(() => {
-        this.navCtrl.pop();
-      });
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
-    events.subscribe('menu:opened', () => {
-      platform.registerBackButtonAction(() => {
-        this.menuCtrl.close();
-      });
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
     this.today = moment(moment.now()).format("DD [de] MMM");
 
     this.viewType = this.userProvider.getNavigation();
@@ -227,7 +211,7 @@ export class HomePage {
 
     this.events.subscribe("userUpdated", () => {
       this.user = userProvider.getCurrentUser();
-      this.initStores();      
+      this.initStores();
     });
     this.initButtonFilters();
   }
@@ -275,9 +259,34 @@ export class HomePage {
 
     this.initFavoriteFilter();
     this.setDelay();
+    this.platform.registerBackButtonAction(() => {
+      if (this.navCtrl.canGoBack()) {
+        this.navCtrl.pop();
+      } else {
+        this.navCtrl.setRoot(LandingPage)
+      }
+    });
+    this.events.subscribe('menu:closed', () => {
+      this.platform.registerBackButtonAction(() => {
+        if (this.navCtrl.canGoBack()) {
+          this.navCtrl.pop();
+        } else {
+          this.navCtrl.setRoot(LandingPage)
+        }
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
+    this.events.subscribe('menu:opened', () => {
+      this.platform.registerBackButtonAction(() => {
+        this.menuCtrl.close();
+      });
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
   }
 
-  ionViewDidEnter() {  
+  ionViewDidEnter() {
     this.menuCtrl.enable(true);
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
@@ -332,7 +341,7 @@ export class HomePage {
   filterByFav() {
     if (this.filterFavorites) {
       this.storesInList = this.storesInList.filter((store) => {
-        if(!this.user || !this.user.favorites || this.user.favorites.length == 0) return false;
+        if (!this.user || !this.user.favorites || this.user.favorites.length == 0) return false;
         return this.user.favorites.includes(store.id);
       });
     }
@@ -345,8 +354,12 @@ export class HomePage {
 
     filterModal.onDidDismiss(categories => {
       this.setDelay();
-      this.platform.registerBackButtonAction(()=>{
-        this.nav.pop();
+      this.platform.registerBackButtonAction(() => {
+        if (this.navCtrl.canGoBack()) {
+          this.navCtrl.pop();
+        } else {
+          this.navCtrl.setRoot(LandingPage)
+        }
       })
       this.categoriesFiltered = categories;
       this.filterSingleCategory = false;
@@ -503,18 +516,32 @@ export class HomePage {
     return false;
   }
 
+
+
+  checkUserPositionAndApplyView() {
+    let user = this.userProvider.getCurrentUser();
+    if (user.long && user.lat) {
+      this.storeProvider.calculateDistance(user);
+      this.applyViewToRestosList();
+    } else {
+      this.userProvider.updateUserPosition().then(res => {
+        this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
+        this.applyViewToRestosList();
+      });
+    }
+  }
+
   applyViewToRestosList() {
     let indexOfWeek = moment().day();
-    this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
         this.pageTitle = "¿Dónde querés reservar mesa?";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto 
-            && !store.disableBookings 
-            && !this.userInBlacklist(store.id) 
-            && store.categoryStore 
+          return (store.isResto
+            && !store.disableBookings
+            && !this.userInBlacklist(store.id)
+            && store.categoryStore
             && store.categoryStore.length > 0);
         });
         break;
@@ -523,28 +550,26 @@ export class HomePage {
         this.pageTitle = "Busca tu restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto 
-            && store.distanceFromUser <= NOT_SHOW_STORE_BEYOND 
-            && this.getIfOpen(store) 
-            && store.daysSchedule[indexOfWeek].open 
-            && store.categoryStore 
-            && store.categoryStore.length>0 
-            && store.tables 
-            && store.tables.length>0);
+          return (store.isResto
+            && store.distanceFromUser <= NOT_SHOW_STORE_BEYOND
+            && this.getIfOpen(store)
+            && store.daysSchedule[indexOfWeek].open
+            && store.categoryStore
+            && store.categoryStore.length > 0
+            && store.tables
+            && store.tables.length > 0);
         });
         break;
       }
       case ViewTypes.TAKE_AWAY: {
         this.pageTitle = "Busca tu comida o tu restaurante";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
-
-        let calculatedTime = this.generalProvider.getCalculatedTime().format('HH:mm');
         this.storesInList = this.storesInList.filter((store) => {
           return (store.isTakeAway 
             && store.daysSchedule[indexOfWeek].open 
             && store.categoryStore 
-            && store.categoryStore.length > 0 
-            && this.commonCodeProvider.checkTaTime(moment(),store,calculatedTime).message!=ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY);
+            && store.categoryStore.length > 0)
+            && store.availability;
         });
         break;
       }
@@ -908,10 +933,10 @@ export class HomePage {
     }
   }
 
-  applyFilters() {    
+  applyFilters() {
     this.filterCount = 0;
     this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
-    this.applyViewToRestosList();
+    this.checkUserPositionAndApplyView();
     this.isFiltered();
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
@@ -969,13 +994,13 @@ export class HomePage {
       this.OrderByPromotion();
       this.filterCount++;
     }
-    else if(this.servicesFilters && this.servicesFilters.length > 0){
+    else if (this.servicesFilters && this.servicesFilters.length > 0) {
       this.AppliServicesFilters();
     }
-    else if(this.moodFilters && this.moodFilters.length > 0){
+    else if (this.moodFilters && this.moodFilters.length > 0) {
       this.AppliMoodFilters();
     }
-    else{
+    else {
       this.sortStoresByDistance();
     }
     this.checkEmptyList();
@@ -998,10 +1023,10 @@ export class HomePage {
   AppliServicesFilters() {
     this.servicesFilters.forEach(service => {
       this.storesInList = this.storesInList.filter((store) => {
-        let ret:boolean = false;
-        if(!store.services || store.services.length == 0) return false;
+        let ret: boolean = false;
+        if (!store.services || store.services.length == 0) return false;
         store.services.forEach(s => {
-          if(s == service || s == (" "+service+" ")) ret = true;
+          if (s == service || s == (" " + service + " ")) ret = true;
         });
         return ret;
       });
@@ -1012,10 +1037,10 @@ export class HomePage {
   AppliMoodFilters() {
     this.moodFilters.forEach(mood => {
       this.storesInList = this.storesInList.filter((store) => {
-        let ret:boolean = false;
-        if(!store.moodInPlace || store.moodInPlace.length == 0) return false;
+        let ret: boolean = false;
+        if (!store.moodInPlace || store.moodInPlace.length == 0) return false;
         store.moodInPlace.forEach(m => {
-          if(m == mood || m == (" "+mood+" ")) ret = true;
+          if (m == mood || m == (" " + mood + " ")) ret = true;
         });
         return ret;
       });
@@ -1045,9 +1070,9 @@ export class HomePage {
     this.promotionfilterButtonColor = "#ffa07a";
     this.promotionfilterButtonTextColor = "#ffffff";
   }
-  
+
   getCurrentOrder() {
-    if(this.currentOrderSubscription)this.currentOrderSubscription.unsubscribe();
+    if (this.currentOrderSubscription) this.currentOrderSubscription.unsubscribe();
     this.currentOrderSubscription = this.orderProvider.getCurrentTA(this.userProvider.getUid()).subscribe(snapshot => {
       this.orderProvider.getCurrentTAList(this.userProvider.getUid()).then(res => {
         let orders: any = res;
@@ -1127,12 +1152,12 @@ export class HomePage {
     this.events.unsubscribe("userUpdated");
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
-    if(this.storesSubscription) this.storesSubscription.unsubscribe();
-    if(this.currentOrderSubscription)this.currentOrderSubscription.unsubscribe();
+    if (this.storesSubscription) this.storesSubscription.unsubscribe();
+    if (this.currentOrderSubscription) this.currentOrderSubscription.unsubscribe();
   }
-  
+
   initFavoriteFilter() {
-    if (this.filterFavorites){
+    if (this.filterFavorites) {
       this.filterByFav();
       this.checkEmptyList();
     }

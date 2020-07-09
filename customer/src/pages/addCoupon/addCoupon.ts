@@ -7,6 +7,7 @@ import { OfferCuponProvider } from "../../providers/offerCupon/offerCupon";
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { Subscription } from 'rxjs';
+import { LandingPage } from '../landing/landing';
 
 
 @Component({
@@ -17,48 +18,55 @@ import { Subscription } from 'rxjs';
 export class AddCouponPage {
   user: User;
   offerCupons: Array<OfferCupon>;
-  userCupons:Array<OfferCupon>;
+  userCupons: Array<OfferCupon>;
   code: string;
-  subscription:Subscription;
+  subscription: Subscription;
 
-  constructor( 
-    public userProvider: UserProvider, private swalProvider: SwalProvider, public platform: Platform, 
+  constructor(
+    public userProvider: UserProvider, private swalProvider: SwalProvider, public platform: Platform,
     public offerCuponProvider: OfferCuponProvider, public menuCtrl: MenuController, public nav: NavController,
     public loadingProvider: LoadingProvider
   ) {
-   this.subscription = offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
-    platform.registerBackButtonAction(() =>{
-      this.nav.pop();
-    });
+    this.subscription = offerCuponProvider.all().subscribe(offerCupons => this.offerCupons = offerCupons);
     this.user = userProvider.getCurrentUser();
     this.userCupons = this.user.offerCupons;
-    if(this.userCupons){
+    if (this.userCupons) {
       this.userCupons = this.user.offerCupons.filter(e => e.active);
-    }    
+    }
     menuCtrl.enable(false);
   }
 
-  ionViewWillLeave(){
-    if(this.subscription){
+  ionViewWillLeave() {
+    if (this.subscription) {
       this.subscription.unsubscribe();
     }
   }
 
-  addCupon() {    
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      } else {
+        this.nav.setRoot(LandingPage)
+      }
+    });
+  }
+
+  addCupon() {
     let validCupon = this.offerCupons.find(e => e.code.toUpperCase() === this.code.toUpperCase());
 
-    if (validCupon == undefined){
+    if (validCupon == undefined) {
       this.swalProvider.showInfo('Cupón inválido', 'error');
     } else {
       let sameCupon;
       if (this.user.offerCupons) {
-          sameCupon = this.user.offerCupons.find(e => e.id === validCupon.id);
+        sameCupon = this.user.offerCupons.find(e => e.id === validCupon.id);
       } else {
         this.user.offerCupons = new Array<OfferCupon>();
         this.userProvider.updateOfferCupons(this.user);
       }
 
-      if (sameCupon == undefined){
+      if (sameCupon == undefined) {
         this.loadingProvider.present();
         this.user.offerCupons.push(validCupon);
         this.userCupons = this.user.offerCupons.filter(e => e.active);
@@ -67,7 +75,7 @@ export class AddCouponPage {
           this.swalProvider.showInfo('¡Disfruta tu descuento!', 'success', 2000);
           this.nav.pop();
         });
-      } else{
+      } else {
         this.swalProvider.showInfo('Cupón ya utilizado', 'error');
       }
     }
