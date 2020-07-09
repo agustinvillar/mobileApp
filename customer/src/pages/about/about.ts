@@ -31,7 +31,6 @@ import { LandingPage } from '../landing/landing';
 import { HomePage } from '../home/home';
 declare var google: any;
 
-
 @Component({
   selector: 'page-about',
   templateUrl: 'about.html'
@@ -230,10 +229,8 @@ export class AboutPage {
       });
       for (let category of this.store.categoryStore) {
         if (category.customCategory) {
-          let items = aux.sort(function(a,b){
-            if(a.name.toLowerCase() < b.name.toLowerCase()){ return -1; }
-            if(a.name.toLowercase() > b.name.toLowerCase()){ return 1; }
-            return 0;
+          let items = aux.sort((a,b)=>{
+            return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base'});
           }).filter(item => {
             return item.categoryId == category.categoryId && item.isActive;
           })
@@ -245,10 +242,8 @@ export class AboutPage {
             });
           }
         } else {
-          let items = aux.sort(function(a,b){
-            if(a.name.toLowerCase() < b.name.toLowerCase()){ return -1; }
-            if(a.name.toLowerCase() > b.name.toLowerCase()){ return 1; }
-            return 0;
+          let items = aux.sort((a,b)=>{
+            return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base'});
           }).filter(item => {
             return item.categoryId == category.categoryId && item.isActive;
           })
