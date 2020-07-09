@@ -61,7 +61,6 @@ export class UserProvider {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
-    this.updateUserPosition();
     this.logoutDotNet();
     this.calculateDistanceEveryFiveMinutes();
   }
@@ -81,7 +80,9 @@ export class UserProvider {
   calculateDistanceEveryFiveMinutes() {
     this.commonCodeProvider.setInterval(() => {
       this.updateUserPosition().then(res => {
-        this.storeProvider.calculateDistance(this.currentUser);
+        if(this.currentUser){
+          this.storeProvider.calculateDistance(this.currentUser);
+        }
       });
     }, 1000 * 60);
   }
@@ -95,6 +96,7 @@ export class UserProvider {
     return Observable.create(observer => {
       this.authenticateInDotNet(email, password).then(token => {
         this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
+          this.updateUserPosition();
           observer.next();
         }).catch(e => {
           if(e.statusText == 'Unknown Error'){

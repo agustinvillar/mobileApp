@@ -195,7 +195,9 @@ export class PayTACheckoutPage {
   blurEvent(ev) {
     if (ev) {
       this.platform.registerBackButtonAction(() => {
-        this.nav.pop();
+        if(this.nav.canGoBack()){
+          this.nav.pop();
+        }
       })
     }
   }

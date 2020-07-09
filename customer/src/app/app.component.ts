@@ -7,7 +7,7 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
 import Swal from 'sweetalert2'
 declare var kommunicate: any;
-import { KOMMUNICATE_APP_ID } from '../providers/constants';
+import { KOMMUNICATE_APP_ID, PROD_VERSION } from '../providers/constants';
 
 // import provider
 import { UserProvider } from "../providers/user/user";
@@ -35,7 +35,8 @@ import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCh
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
-import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
+import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
+import { Market } from '@ionic-native/market';
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
 import { GeneralProvider } from '../providers/API/general/general';
@@ -43,7 +44,7 @@ import { ErrorLog } from '../models/ErrorLog';
 import { SwalProvider } from '../providers/swal/swal';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
-import { DENIED_ONCE, DENIED_ALWAYS, DENIED,RETRY_ACCOUNT_VERIFICATION } from '../providers/constants';
+import { DENIED_ONCE, DENIED_ALWAYS, DENIED, RETRY_ACCOUNT_VERIFICATION } from '../providers/constants';
 import { OrderProvider } from '../providers/order/order';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
@@ -85,9 +86,9 @@ export class MyApp {
   currentTableSubscription: Subscription;
   checkMorose: boolean = false;
   pageBeforeConnectionLost: any;
-  subscription:Subscription;
-  bookingSubscription:Subscription;
-  storeSubscription:Subscription;
+  subscription: Subscription;
+  bookingSubscription: Subscription;
+  storeSubscription: Subscription;
 
   public pages = [
     {
@@ -146,15 +147,22 @@ export class MyApp {
     public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
     public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
-    public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility, 
-    public intervalProvider:IntervalsProvider, public bookingProvider:BookingProvider, public networkProvider: NetworkProvider
+    public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility,
+    public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
+    public market: Market
   ) {
     platform.ready().then(() => {
-      if(mobileAccessibility){
+      if (mobileAccessibility) {
         mobileAccessibility.usePreferredTextZoom(false);
-     }
-     networkProvider.initializeNetwork();
-     settingsProvider.serverStatus();
+      }
+      this.platform.registerBackButtonAction(() => {
+        if (this.nav.canGoBack()) {
+          this.nav.pop();
+        }
+      })
+      this.checkVersionCompatibility();
+      networkProvider.initializeNetwork();
+      settingsProvider.serverStatus();
       Keyboard.disableScroll(false);
       this.nav.swipeBackEnabled = false;
       this.setSubscriptions();
@@ -165,40 +173,42 @@ export class MyApp {
       this.isShowing = false;
       this.firstLoad = true;
       this.firstLoadCheck = true;
-      this.settingsProvider.getConstantsOnce();
+
       this.intervalProvider.init();
-      this.events.subscribe('network:offline', ()=>{
-        this.platform.registerBackButtonAction(()=>{})
+      this.events.subscribe('network:offline', () => {
         this.hideLoader();
-      this.netUnavailable = swalProvider.show('Por favor verifique su conexion a internet antes de continuar utilizando Menoo!', {title:'Problema de conexion', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false})
-       });
-       this.events.subscribe('network:online', ()=>{
-         if(this.netUnavailable){
-           if(this.nav.canGoBack()){
-             platform.registerBackButtonAction(()=>{
-               this.nav.pop();
-             })
-           }
-           Swal.close();
-         }
-       });
-       this.events.subscribe('status', (stat)=>{
-         if(!stat){
-           this.platform.registerBackButtonAction(()=>{})
-           this.hideLoader()
-          this.databaseStatus = swalProvider.show('Menoo no esta disponible en este momento, intente mas tarde!', {title: 'Menoo no disponible'})
-         }
-         else{
-           if(this.databaseStatus){
-             if(this.nav.canGoBack()){
-               platform.registerBackButtonAction(()=>{
-                 this.nav.pop();
-               })
-             }
-             Swal.close();
-           }
-         }
-       })
+        this.netUnavailable = swalProvider.show('Por favor, verifique su conexión a Internet antes de continuar utilizando Menoo!', { title: 'Problema de conexión', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false })
+      });
+      this.events.subscribe('network:online', () => {
+        if (this.netUnavailable) {
+          if (this.nav.canGoBack()) {
+            platform.registerBackButtonAction(() => {
+              if (this.nav.canGoBack()) {
+                this.nav.pop();
+              }
+            })
+          }
+          Swal.close();
+        }
+      });
+      this.events.subscribe('status', (stat) => {
+        if (!stat) {
+          this.hideLoader()
+          this.databaseStatus = swalProvider.show('Menoo no está disponible en éste momento, intente más tarde!', { title: 'Menoo no disponible' })
+        }
+        else {
+          if (this.databaseStatus) {
+            if (this.nav.canGoBack()) {
+              platform.registerBackButtonAction(() => {
+                if (this.nav.canGoBack()) {
+                  this.nav.pop();
+                }
+              })
+            }
+            Swal.close();
+          }
+        }
+      })
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
@@ -227,51 +237,51 @@ export class MyApp {
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       if (user) {
         if (this.userProvider.isMailVerified()) {
-        this.fcm.getToken(authData.uid);
-        // set current user
-        this.events.publish("gotTestingQuestion");
-        this.checkLocationPermission();
-        this.startLocationInterval();
-        // this.checkDatabase();
-        let currentUser= this.userProvider.getCurrentUser();
-        if (currentUser && currentUser.currentSession != user.currentSession) {
-          this.logout().then(res => {
-            this.swalProvider.showInfo(
-              'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
-              'warning'
-            );
-          })
-        } else {
-          this.userProvider.setCurrentUser(user);
-          if(this.firstLoadCheck){
-            this.subscription = this.storeProvider.storesSubject.subscribe(res => {
-              if(res && res.length>0){
-                this.subscription.unsubscribe();
-                this.userProvider.updateUserPositionWithUser(user).then(usu => {
-                  this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
-                });
-              }
-            });
-          }
-          this.menuCtrl.swipeEnable(!user.morose);
-          try {
-            this.msgService.initializeFirebase(user.id);
-          } catch (e) {
-          }
-          
+          this.fcm.getToken(authData.uid);
+          // set current user
+          this.events.publish("gotTestingQuestion");
+          this.checkLocationPermission();
+          this.startLocationInterval();
+          // this.checkDatabase();
+          let currentUser = this.userProvider.getCurrentUser();
+          if (currentUser && currentUser.currentSession != user.currentSession) {
+            this.logout().then(res => {
+              this.swalProvider.showInfo(
+                'Se ha iniciado sesión desde otro dispositivo. Si no ha sido usted, cambie su contraseña.',
+                'warning'
+              );
+            })
+          } else {
+            this.userProvider.setCurrentUser(user);
+            if (this.firstLoadCheck) {
+              this.subscription = this.storeProvider.storesSubject.subscribe(res => {
+                if (res && res.length > 0) {
+                  this.subscription.unsubscribe();
+                  this.userProvider.updateUserPositionWithUser(user).then(usu => {
+                    this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
+                  });
+                }
+              });
+            }
+            this.menuCtrl.swipeEnable(!user.morose);
+            try {
+              this.msgService.initializeFirebase(user.id);
+            } catch (e) {
+            }
+
             if (this.firstLoad) {
               this.categoryProvider.init();
               this.loadingProvider.present();
               this.userProvider.registerCurrentSession();
               this.firstLoad = false;
-              this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res=>{
-                this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto=>{
-                  if(res && res.length > 0 && sto && sto.length>0){
-                    this.userProvider.bookingChecks(this.nav.getActive()?this.nav.getActive().name:null);
+              this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
+                this.storeSubscription = this.storeProvider.storesSubject.subscribe(sto => {
+                  if (res && res.length > 0 && sto && sto.length > 0) {
+                    this.userProvider.bookingChecks(this.nav.getActive() ? this.nav.getActive().name : null);
                     this.storeSubscription.unsubscribe();
                     this.bookingSubscription.unsubscribe();
                     this.events.subscribe('IntervalOneMinute', () => {
-                      this.userProvider.bookingChecks(this.nav.getActive()?this.nav.getActive().name:null);
+                      this.userProvider.bookingChecks(this.nav.getActive() ? this.nav.getActive().name : null);
                     });
                   }
                 })
@@ -305,61 +315,85 @@ export class MyApp {
               }
               this.firstLoadCheck = false;
             }
+          }
+
+        } else {
+          this.generalProvider.getServerTime().then(time => {
+            let now = moment(time, 'YYYY-MM-DD HH:mm');
+            if (now.diff(user.lastVerificationMailSended, 'minutes') > RETRY_ACCOUNT_VERIFICATION) {
+
+              this.swalProvider.showConfirm(
+                'Reenviar mail',
+                'btnResendMail',
+                'Volver',
+                'btnCancel',
+                'Usuario sin verificar',
+                '¿Desea volver a verificar?',
+                'warning'
+              );
+              let btnResend = document.getElementById("btnResendMail");
+              btnResend.addEventListener("click", (e: Event) => {
+                Swal.close();
+                authData.sendEmailVerification();
+                Swal({
+                  title: 'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta!',
+                  type: 'success',
+                  timer: 2000,
+                  showCloseButton: false,
+                  showCancelButton: false,
+                  showConfirmButton: false,
+                });
+              });
+              let btnCancel = document.getElementById("btnCancel");
+              btnCancel.addEventListener("click", (e: Event) => {
+                Swal.close();
+              });
+              this.userProvider.getUserById(authData.uid).subscribe(user => {
+                this.generalProvider.getServerTime().then(time => {
+                  user.id = authData.uid;
+                  user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
+                  this.userProvider.updateFromId(user);
+                })
+              });
+            } else {
+              this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
+            }
+          });
+          this.logout();
         }
 
       } else {
-        this.generalProvider.getServerTime().then(time=>{
-        let now = moment(time, 'YYYY-MM-DD HH:mm');
-          if(now.diff(user.lastVerificationMailSended, 'minutes') > RETRY_ACCOUNT_VERIFICATION){
-
-            this.swalProvider.showConfirm(
-              'Reenviar mail',
-              'btnResendMail',
-              'Volver',
-              'btnCancel',
-              'Usuario sin verificar',
-              '¿Desea volver a verificar?',
-              'warning'
-            );
-            let btnResend = document.getElementById("btnResendMail");
-            btnResend.addEventListener("click", (e: Event) => {
-              Swal.close();
-              authData.sendEmailVerification();
-              Swal({
-                title: 'Mail reenviado. Revisa tu dirección de correo para verificar tu cuenta Menoo!',
-                type: 'success',
-                timer: 2000,
-                showCloseButton: false,
-                showCancelButton: false,
-                showConfirmButton: false,
-              });
-            });
-            let btnCancel = document.getElementById("btnCancel");
-            btnCancel.addEventListener("click", (e: Event) => {
-              Swal.close();
-            });
-            this.userProvider.getUserById(authData.uid).subscribe(user =>{
-              this.generalProvider.getServerTime().then(time =>{
-                user.id = authData.uid;
-                user.lastVerificationMailSended = moment(time, 'YYYY-MM-DD HH:mm').toString();
-                this.userProvider.updateFromId(user);
-              })
-            });
-          }else{
-            this.swalProvider.showInfo('Su usuario no ha sido verificado, por favor revise su mail.', 'error');
-          }
-        });
-        this.logout();
-      }
-
-      } else {
-        if(this.subscription) this.subscription.unsubscribe();
+        if (this.subscription) this.subscription.unsubscribe();
         this.swalProvider.showInfo('Ha ocurrido un error al cargar el usuario, intente nuevamente', 'error');
         this.logout();
         this.nav.setRoot(LoginPage);
       }
     });
   }
+
+  checkVersionCompatibility() {
+    this.settingsProvider.getConstantsOnce().then(res => {
+      let result = this.settingsProvider.getCurrentMinVersion();
+      if (!result) {
+        if (this.platform.is('android')) {
+          this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponibl, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
+          let btn = document.getElementById('btnGiveOptionsAccept');
+          btn.addEventListener('click', (e: Event) => {
+            this.market.open('com.menoouy.menoouy');
+          })
+        }
+        else if (this.platform.is('ios')) {
+          this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponibl, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
+          let btn = document.getElementById('btnGiveOptionsAccept');
+          btn.addEventListener('click', (e: Event) => {
+            this.market.open('1483860480');
+          })
+        }
+      }
+    })
+  }
+
+
 
   menuClosed() {
     this.events.publish('menu:closed', '');
@@ -383,41 +417,43 @@ export class MyApp {
       Keyboard.disableScroll(false);
     });
   }
-  startLocationInterval(){
-    var locationInterval1 = setInterval(()=>{
-      if(this.enteredSwal){
+  startLocationInterval() {
+    var locationInterval1 = setInterval(() => {
+      if (this.enteredSwal) {
         clearInterval(locationInterval1);
       }
-      else{
+      else {
         this.checkLocationPermission();
       }
-    },5000);
+    }, 5000);
   }
-  startSecondInterval(){
-    var locationInterval2 = setInterval(()=>{
-      if(this.enteredSwal){
+  startSecondInterval() {
+    var locationInterval2 = setInterval(() => {
+      if (this.enteredSwal) {
         clearInterval(locationInterval2);
       }
-      else{
+      else {
         this.checkLocationPermission();
       }
     }, 5000)
   }
+
+
   activateLocationSwalAndroid() {
     this.enteredSwal = true;
     this.swalProvider.showActivateLocation();
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", () => {
-      Diagnostic.getLocationAuthorizationStatus().then(success=>{
-        if(success == DENIED_ALWAYS){
+      Diagnostic.getLocationAuthorizationStatus().then(success => {
+        if (success == DENIED_ALWAYS) {
           this.nav.setRoot(LocationerrorPage);
           this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
         }
-        else{
-          Diagnostic.requestLocationAuthorization().then(()=>{
+        else {
+          Diagnostic.requestLocationAuthorization().then(() => {
             this.enteredSwal = false;
             this.startSecondInterval();
-          },err=>{
+          }, err => {
             this.nav.setRoot(LocationerrorPage);
           });
           this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
@@ -441,25 +477,25 @@ export class MyApp {
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => { this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); });
   }
-  activateGPS(){
+  activateGPS() {
     this.enteredSwal = true;
     this.swalProvider.showActivateGPS();
     let btn = document.getElementById('btnGiveOptionsOk');
-    btn.addEventListener('click', () =>{
-      LocationAccuracy.canRequest().then((canRequest: boolean) =>{
-        if(canRequest){
-          LocationAccuracy.request(LocationAccuracy.REQUEST_PRIORITY_HIGH_ACCURACY).then(()=>{
+    btn.addEventListener('click', () => {
+      LocationAccuracy.canRequest().then((canRequest: boolean) => {
+        if (canRequest) {
+          LocationAccuracy.request(LocationAccuracy.REQUEST_PRIORITY_HIGH_ACCURACY).then(() => {
             this.enteredSwal = false;
             this.activateLocationCheck();
-          },err=>{
+          }, err => {
             this.nav.setRoot(LocationerrorPage);
           })
         }
-        else{
+        else {
           this.nav.setRoot(LocationerrorPage);
         }
       });
-      this.commonCodeProvider.setTimeOut(function() {Swal.close();},300);
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
   }
 
@@ -482,7 +518,7 @@ export class MyApp {
 
   checkLocationPermission() {
     if (this.platform.is('cordova')) {
-      if(this.platform.is('android') || this.platform.is('ios')){
+      if (this.platform.is('android') || this.platform.is('ios')) {
         this.activateLocationCheck();
         this.platform.resume.subscribe(() => {
           Diagnostic.getLocationAuthorizationStatus().then(status => {
@@ -494,8 +530,8 @@ export class MyApp {
   }
 
   activateLocationCheck() {
-    Diagnostic.isLocationEnabled().then(success =>{
-      if(success){
+    Diagnostic.isLocationEnabled().then(success => {
+      if (success) {
         Diagnostic.isLocationAuthorized().then((auth) => {
           if (!auth) {
             Diagnostic.requestLocationAuthorization().then((status) => {
@@ -506,10 +542,10 @@ export class MyApp {
           }
         });
       }
-      else{
+      else {
         this.activateGPS();
       }
-    }).catch((e) =>{
+    }).catch((e) => {
       this.nav.setRoot(LocationerrorPage);
     });
   }
@@ -540,6 +576,7 @@ export class MyApp {
               this.tableProvider.stopSubscriptionToTableFamily();
               this.nav.setRoot(HomeSelectorPage);
               this.loadingProvider.dismiss();
+              return;
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
               if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
                 this.loadingProvider.dismiss();
@@ -603,24 +640,28 @@ export class MyApp {
   }
 
   initializeFirebaseIOS() {
-    this.firebase.grantPermission()
-      .then(() => {
-        this.firebase.getToken().then(token => { });
-        this.firebase.onTokenRefresh().subscribe(token => { })
-        this.subscribeToPushNotifications();
-      })
-      .catch(e => {
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "App Component",
-          function: "initializeFirebaseIOS",
-          module: "mobileApp"
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-      });
+    this.firebase.hasPermission().then(permission => {
+      if (!permission.isEnabled) {
+        this.firebase.grantPermission()
+          .then(() => {
+            this.firebase.getToken().then(token => { });
+            this.firebase.onTokenRefresh().subscribe(token => { })
+            this.subscribeToPushNotifications();
+          })
+          .catch(e => {
+            const error: ErrorLog = {
+              error: JSON.stringify(e),
+              userId: this.user.email,
+              page: "App Component",
+              function: "initializeFirebaseIOS",
+              module: "mobileApp"
+            }
+            this.logProvider.addError(error)
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
+          });
+      }
+    });
   }
 
   subscribeToPushNotifications() {
