@@ -185,8 +185,7 @@ export class SettingPage {
   }
 
   seeMyReceipts() {
-    let modalReceipt = this.modalCtrl.create(ModalReceiptsPage);
-    modalReceipt.present();
+    this.nav.push(ModalReceiptsPage);
   }
 
   uploadUserPhoto() {
