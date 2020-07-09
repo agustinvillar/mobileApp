@@ -51,12 +51,12 @@ export class forgotPasswordPage {
               this.nav.setRoot(LoginPage);
             }).catch((e)=>{
               this.swalProvider.showConfirm(
-                'crear cuenta', 
+                'registrarse', 
                 'btnNewAccOk', 
                 'volver', 
                 'btnNewAccCancel',
                 e.error,
-                '¿Desea crear una cuenta nueva?',
+                '¿Desea registrarse?',
                 'error'
               );             
               let btn = document.getElementById("btnNewAccOk");
