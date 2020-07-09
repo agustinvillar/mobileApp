@@ -230,7 +230,11 @@ export class AboutPage {
       });
       for (let category of this.store.categoryStore) {
         if (category.customCategory) {
-          let items = aux.filter(item => {
+          let items = aux.sort(function(a,b){
+            if(a.name.toLowerCase() < b.name.toLowerCase()){ return -1; }
+            if(a.name.toLowercase() > b.name.toLowerCase()){ return 1; }
+            return 0;
+          }).filter(item => {
             return item.categoryId == category.categoryId && item.isActive;
           })
           if (items.length > 0) {
@@ -241,7 +245,11 @@ export class AboutPage {
             });
           }
         } else {
-          let items = aux.filter(item => {
+          let items = aux.sort(function(a,b){
+            if(a.name.toLowerCase() < b.name.toLowerCase()){ return -1; }
+            if(a.name.toLowerCase() > b.name.toLowerCase()){ return 1; }
+            return 0;
+          }).filter(item => {
             return item.categoryId == category.categoryId && item.isActive;
           })
           catego = this.categoryProvider.getCategories().find(cat => {
