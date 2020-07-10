@@ -181,7 +181,7 @@ exports.newSubscriberNotification = functions.firestore.document('pushNotificati
         body: content,
     }
   }
-  const db = admin.firestore()
+
   const devicesRef  =  admin.firestore().collection('devices').where('userId', '==', userId);
   return new Promise((resolve, reject)=>{
     devicesRef.get()
@@ -418,9 +418,6 @@ var updateItemCount = function (storeId) {
 
 // listen for new booking created and notify
 exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').onCreate((snap, context) => {  
-  // Grab the current value of what was written to the Realtime Database
-  const original = snap.data();
-
   // log record detail
   console.log('Received booking', context.params.bookingId);
 
