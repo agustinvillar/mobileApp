@@ -211,19 +211,13 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((sn
   console.log('Order data', original);
 
   let orderToUpdate = original;
-  let orderTableOpening = original.tableOpeningId;
   orderToUpdate.id = context.params.orderId;
   orderToUpdate.createdAt = Date.now();
 
   // calculate order data
   let total = 0;
   let itemDocRef;
-  let tableOpeningRef;
   let soldCount = 0;
-  let tableOpening;
-
-  //update tableOpenings
-  tableOpeningRef = admin.firestore().collection('tableOpenings').doc(original.tableOpeningId);
 
   original.items.map(item => {
     total += item.total;
@@ -249,11 +243,11 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((sn
 
 
 // listen to order update
-exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((snap, context) => {  
+exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((change, context) => {  
   // Grab the current value of what was written to the Realtime Database
-  const newValue = snap.data();
+  const newValue = change.after.data();
   // Grab previous value for comparison
-  const previousValue = snap.previous.data();
+  const previousValue = change.before.data();
 
   // order total value
   const orderTotal = parseFloat(newValue.total);
@@ -353,7 +347,7 @@ exports.itemOnCreate = functions.firestore.document('items/{itemId}').onCreate((
 // listen to item deleted
 exports.itemOnDelete = functions.firestore.document('items/{itemId}').onDelete((snap, context) => {  
   // Grab the current value of what was written to the Realtime Database
-  const original = snap.previous.data();
+  const original = snap.data();
 
   return updateItemCount(original.storeId);
 });
