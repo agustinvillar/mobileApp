@@ -317,6 +317,37 @@ export class TableProvider {
     });
   }
 
+  transactionConfirmationPos(tableOpening){
+    return firebase.firestore().runTransaction(t=>{
+      const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
+      return t.get(documentReference.ref).then(doc =>{
+        let family = doc.data();
+        family.tableOpenings = family.tableOpenings.filter(to =>{
+          return to.id != tableOpening.id;
+        });
+        this.calculateTotalToPay(tableOpening);
+
+        tableOpening.confirmationPOS = true;
+        tableOpening.POSPaymentConfirmed = false;
+        family.tableOpenings.push(tableOpening);
+        this.calculateTotalToPayFamily(family);
+        return t.update(documentReference.ref, {
+          tableOpenings: family.tableOpenings,
+          totalToPay: family.totalToPay,
+          totalToPayWithPropina: family.totalToPayWithPropina,
+        });
+      }).then(t =>{
+        let confirmReference = this.afs.collection('posConfirmations/' + this.currentTableFamily.storeId + '/posConfirmations').ref.doc();
+        return t.set(confirmReference, {
+          tableOpeningFamilyId : this.currentTableFamily.id,
+          userId: this.currentTableOpening.userId,
+          pending: true,
+          storeId: this.currentTableFamily.storeId
+        });
+      });
+    });
+  }
+
   transactionCloseTableOpening(closed, paymentId, tableOpening) {
     // running the transaction
     return this.generalProvider.getServerIncremental().then(incre => {

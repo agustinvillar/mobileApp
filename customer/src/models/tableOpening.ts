@@ -18,7 +18,9 @@ export class TableOpening {
   payMethod?: string;
   storeLogoImage?: string;
   confirmationCash?: boolean;
+  confirmationPOS?: boolean;
   cashPaymentConfirmed?: boolean;
+  posPaymentConfirmed?: boolean;
   orders?: Array<Order>;
   tableNumber?: number;
   paymentId?:string;
