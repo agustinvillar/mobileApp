@@ -249,90 +249,14 @@ exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((c
   // Grab previous value for comparison
   const previousValue = change.before.data();
 
-  // order total value
-  const orderTotal = parseFloat(newValue.total);
-  const date = new Date();
-
-  console.log('status', newValue.status, previousValue.status);
-
   // send notification if order's status has changed
+  console.log('status', newValue.status, previousValue.status);
   if (newValue.status !== previousValue.status) {
-
-    // notify to user if order has changed status
     if (previousValue.status) {
       admin.firestore().collection('notifications').doc(newValue.userId).collection('orders').add({
         orderId: context.params.orderId
-      });
-      
+      });      
     }
-
-    // build report data
-    const reportDocRef = admin.firestore().collection('reports').doc(newValue.store.id);
-    var reportData;
-
-    reportDocRef.get().then(function (doc) {
-      // set initial data
-      if (doc.exists) {
-        reportData = doc.data();
-
-        if (reportData.order) {
-          if (reportData.order[newValue.status]) {
-            reportData.order[newValue.status]++;
-          } else {
-            reportData.order[newValue.status] = 1;
-          }
-
-          if (reportData.order[previousValue.status] && (reportData.order[previousValue.status] > 1)) {
-            reportData.order[previousValue.status]--;
-          } else {
-            reportData.order[previousValue.status] = 0;
-          }
-        } else {
-          reportData.order = {};
-          reportData.order[newValue.status] = 1;
-        }
-      } else {
-        reportData = {order: {}, sale: {}};
-        reportData.order[newValue.status] = 1;
-      }
-
-      if (newValue.status == STATUS_COMPLETE) {
-        if (reportData.sale.total) {
-          reportData.sale.total += orderTotal;
-        } else {
-          reportData.sale.total = orderTotal;
-        }
-
-        const year = date.getFullYear();
-        if (reportData.sale[year]) {
-          reportData.sale[year].total += orderTotal;
-        } else {
-          reportData.sale[year] = {
-            total: orderTotal
-          };
-        }
-
-        const month = date.getMonth() + 1;
-        if (reportData.sale[year][month]) {
-          reportData.sale[year][month].total += orderTotal;
-        } else {
-          reportData.sale[year][month] = {
-            total: orderTotal
-          };
-        }
-
-        const today = date.getDate();
-        if (reportData.sale[year][month][today]) {
-          reportData.sale[year][month][today].total += orderTotal;
-        } else {
-          reportData.sale[year][month][today] = {
-            total: orderTotal
-          };
-        }
-      }
-    });
-    console.log('report', reportData);
-    return reportDocRef.set(reportData);
   }
 });
 
