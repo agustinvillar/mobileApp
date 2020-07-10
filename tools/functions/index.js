@@ -48,7 +48,8 @@ const THUMB_MAX_WIDTH = 512;
 const THUMB_PREFIX = 'thumb_'; // Thumbnail prefix added to file names.
 
 // Order status
-const STATUS_COMPLETE = 'servido';
+const STATUS_SERVED = "servido";
+const STATUS_REFUND = "REFUNDED";
 
 const CREDIT_CARD = 'Tarjeta de Crédito';
 const CASH = 'Efectivo';
@@ -402,7 +403,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
 
   for (var i = 0; i < orders.length; i++) {
 
-    if(orders[i].status=='servido' || original.taOpening!=undefined){
+    if(orders[i].status==STATUS_SERVED || original.taOpening!=undefined){
       flag = true;
       for (var j = 0; j < orders[i].items.length; j++){
         item = orders[i].items[j];
@@ -508,41 +509,32 @@ exports.sendResetPasswordMail = functions.firestore.document('resetPassword/{res
 });
 
 // listen to payment update
-exports.sendRefundMail = functions.firestore.document('payments/{paymentsId}').onUpdate(function (event) {
-  debugger;
+exports.sendRefundMail = functions.firestore.document('payments/{paymentsId}').onUpdate((change, context) => {  
   // Grab the current value of what was written to the Realtime Database
-  const newValue = event.data.data();
+  const newValue = change.after.data();
   // Grab previous value for comparison
-  const previousValue = event.data.previous.data();
-  // order total value
-  const orderTotal = parseFloat(newValue.total);
-  const date = new Date();
+  const previousValue = change.before.data();
 
-  // send notification if order's status has changed
-  if (newValue.status !== previousValue.status && newValue.status == "Refunded") {
-    email = newValue.user.email; // The email of the user.
-    const name;
-    if(newValue && newValue.user)
-      name = newValue.user.name;
-    else
-      name = "";
-    
-    const store;
-    if(newValue && newValue.taOpening && newValue.taOpening.order && newValue.taOpening.orders.store && newValue.taOpening.orders.store.name)  
-      store = newValue.taOpening.orders.store.name;
-    else
-      store = "";
+  // send notification if order's status has changed to refunded
+  if (newValue.status !== previousValue.status && newValue.status == STATUS_REFUND) {
+    const email = newValue.user.email;
+    const name = (newValue && newValue.user) ? newValue.user.name : "";
+    const date = newValue.paymentDate;    
+    const totalToPay = newValue.totalToPay;    
 
-    const date = newValue.paymentDate;
+    let store = ""; 
+    if (newValue.taOpening && newValue.taOpening.orders) {
+      store = newValue.taOpening.orders[0].store.name;
+    } else if (newValue.tableOpening && newValue.tableOpening.orders) {
+      store = newValue.tableOpening.orders[0].store.name;
+    }
 
-    const mailOptions = {
+    let mailOptions = {
       from: `${APP_NAME} <noreply@menoo.com.uy>`,
       to: email,
     };
-
-    let body = `<!DOCTYPE html><html><head><title>Menoo - Devolución</title><meta name="devolucion"><meta charset="utf-8"><style>html, body{width: 100%; padding: 0; margin: 0;}*{margin:0;font-family: Arial, Helvetica, sans-serif;}h1{color: black;font-style: normal;font-weight: 600;font-size: 36px;line-height: 40px;}p{color: black;font-style: normal;font-weight: normal;font-size: 26px;line-height: 31px;}.containermail a{font-style: normal;font-weight: 600;font-size: 29px;line-height: 35px;text-decoration-line: underline;text-align: center;display: block;color: #FF580A;padding: 12px 0;}.logo{margin: 32px 32px 8px; display: inline-block;}.logo img{width: 200px;height: 59px;}.macaquito{text-align: center;}.macaquito img{height: 300px;width: 287px;}.containermail{background: #FFFFFF;border: 3px solid #000000;box-sizing: border-box;border-radius: 30px;margin: -32px 13% -20px; padding: 30px 40px;}small{color: black;display: block;padding-top: 12px;font-size: 20px;line-height: 24px;}footer{color: white;background-color: black;z-index: -2; position: absolute; width: 100%;justify-content: space-between;font-size: 16px;}footer a{font-style: normal;font-weight: 600;line-height: 19px;text-decoration: none;display: block;color: white !important;}footer .footer-col{padding: 35px 5% 30px;}footer .social-network-logo{height: 16px;width: 16px;}svg{padding: 0 2px 0 0;}.desktop-footer{display: flex;}.mobile-footer{display: none;}@media (max-width: 600px){.desktop-footer{display: none;}.mobile-footer{display: block;}footer{display: block;padding-top: 35px;}footer .footer-col{padding: 0 7% 30px;}}</style><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta http-equiv="Content-Type" content="text/html charset=UTF-8"/><meta name="supported-color-schemes" content="light"></head><body><div class="logo"><img src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/menoo%20horizontal-09.png?alt=media&token=fc0e0414-965d-4036-beb3-f843c707b52c"></div><div class="macaquito"><img src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/FAQ_macaquito_300.png?alt=media&token=840a70bc-d352-49fc-b711-fc2bf3d145d6"></div><div class="containermail"><h1> ¡Hola ${name}! </h1><p>Tu devolución está en camino!</p><p>Devolucion para el pago realizado en el restoran ${store} en la fecha ${date}</p></div><footer class="desktop-footer"><div class="footer-col right-col"><div> +598 2 904 4928 </div><div> info@menoo.com.uy </div><div> Plaza Independencia 831 of.306 Montevideo Uruguay </div></div><div class="footer-col left-col"><a href="https://www.menoo.com.uy/"> menoo.com.uy </a><a href="https://www.facebook.com/pg/menoo.uy/posts/"><img class="social-network-logo" src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/facebook%201.png?alt=media&token=3ca75e64-8456-47b5-9ce0-c7af0b20c983"/> menoo.uy</a><a href="https://www.instagram.com/menoo.uy/"><img class="social-network-logo" src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/instagram%201.png?alt=media&token=5106db92-6617-4108-b08b-334a9506b4c9"/> @menoo.uy</a></div></footer><footer class="mobile-footer"><div class="footer-col right-col"><div> +598 2 904 4928 </div><div> info@menoo.com.uy </div><div> Plaza Independencia 831 of.306 Montevideo Ururguay </div></div><div class="footer-col left-col"><a href="https://www.menoo.com.uy/"> menoo.com.uy </a><a href="https://www.facebook.com/pg/menoo.uy/posts/"><img class="social-network-logo" src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/facebook%201.png?alt=media&token=3ca75e64-8456-47b5-9ce0-c7af0b20c983"/> menoo.uy</a><a href="https://www.instagram.com/menoo.uy/"><img class="social-network-logo" src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/instagram%201.png?alt=media&token=5106db92-6617-4108-b08b-334a9506b4c9"/> @menoo.uy</a></div></footer></body></html>`;
     mailOptions.subject = 'Devolución de pago';
-    mailOptions.html = body;
+    mailOptions.html = `<!DOCTYPE html><html><head><title>Menoo - Devolución</title><meta name="devolucion"><meta charset="utf-8"><style>html, body{width: 100%; padding: 0; margin: 0;}*{margin:0;font-family: Arial, Helvetica, sans-serif;}h1{color: black;font-style: normal;font-weight: 600;font-size: 36px;line-height: 40px;}p{color: black;font-style: normal;font-weight: normal;font-size: 26px;line-height: 31px;}.containermail a{font-style: normal;font-weight: 600;font-size: 29px;line-height: 35px;text-decoration-line: underline;text-align: center;display: block;color: #FF580A;padding: 12px 0;}.logo{margin: 32px 32px 8px; display: inline-block;}.logo img{width: 200px;height: 59px;}.macaquito{text-align: center;}.macaquito img{height: 300px;width: 287px;}.containermail{background: #FFFFFF;border: 3px solid #000000;box-sizing: border-box;border-radius: 30px;margin: -32px 13% -20px; padding: 30px 40px;}small{color: black;display: block;padding-top: 12px;font-size: 20px;line-height: 24px;}footer{color: white;background-color: black;z-index: -2; position: absolute; width: 100%;justify-content: space-between;font-size: 16px;}footer a{font-style: normal;font-weight: 600;line-height: 19px;text-decoration: none;display: block;color: white !important;}footer .footer-col{padding: 35px 5% 30px;}footer .social-network-logo{height: 16px;width: 16px;}svg{padding: 0 2px 0 0;}.desktop-footer{display: flex;}.mobile-footer{display: none;}@media (max-width: 600px){.desktop-footer{display: none;}.mobile-footer{display: block;}footer{display: block;padding-top: 35px;}footer .footer-col{padding: 0 7% 30px;}}</style><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta http-equiv="Content-Type" content="text/html charset=UTF-8"/><meta name="supported-color-schemes" content="light"></head><body><div class="logo"><img src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/menoo%20horizontal-09.png?alt=media&token=fc0e0414-965d-4036-beb3-f843c707b52c"></div><div class="macaquito"><img src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/FAQ_macaquito_300.png?alt=media&token=840a70bc-d352-49fc-b711-fc2bf3d145d6"></div><div class="containermail"><h1> ¡Hola ${name}! </h1><br><p>Tu devolución está en camino.</p><br><p>Devolución del pago realizado en ${store}</p><br><p>Fecha: ${date}</p><br><p>Monto: $${totalToPay}</p></div><footer class="desktop-footer"><div class="footer-col right-col"><div> +598 2 904 4928 </div><div> info@menoo.com.uy </div><div> Plaza Independencia 831 of.306 Montevideo Uruguay </div></div><div class="footer-col left-col"><a href="https://www.menoo.com.uy/"> menoo.com.uy </a><a href="https://www.facebook.com/pg/menoo.uy/posts/"><img class="social-network-logo" src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/facebook%201.png?alt=media&token=3ca75e64-8456-47b5-9ce0-c7af0b20c983"/> menoo.uy</a><a href="https://www.instagram.com/menoo.uy/"><img class="social-network-logo" src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/instagram%201.png?alt=media&token=5106db92-6617-4108-b08b-334a9506b4c9"/> @menoo.uy</a></div></footer><footer class="mobile-footer"><div class="footer-col right-col"><div> +598 2 904 4928 </div><div> info@menoo.com.uy </div><div> Plaza Independencia 831 of.306 Montevideo Ururguay </div></div><div class="footer-col left-col"><a href="https://www.menoo.com.uy/"> menoo.com.uy </a><a href="https://www.facebook.com/pg/menoo.uy/posts/"><img class="social-network-logo" src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/facebook%201.png?alt=media&token=3ca75e64-8456-47b5-9ce0-c7af0b20c983"/> menoo.uy</a><a href="https://www.instagram.com/menoo.uy/"><img class="social-network-logo" src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/instagram%201.png?alt=media&token=5106db92-6617-4108-b08b-334a9506b4c9"/> @menoo.uy</a></div></footer></body></html>`;
 
     return mailTransport.sendMail(mailOptions);
   }
