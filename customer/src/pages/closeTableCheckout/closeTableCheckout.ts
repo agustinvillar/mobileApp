@@ -123,6 +123,14 @@ export class CloseTableCheckoutPage {
             this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
           }
         }
+        if(this.tableOpening.confirmationPOS){
+          this.disableBackButton = true;
+          this.loading.present('Esperando confirmación del restaurante ...', false);
+          if(this.tableOpening.posPaymentConfirmed){
+            this.hideLoader();
+            this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening});
+          }
+        }
       });
       this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
         this.loading.present();
@@ -230,6 +238,13 @@ export class CloseTableCheckoutPage {
     this.tableProvider.transactionConfirmationCash(this.tableOpening).then(suc => {
       this.commonCodeProvider.buttonClickedFalse();
     });
+  }
+  payWithPos(){
+    this.disableBackButton = true;
+    this.tableProvider.transactionConfirmationPos(this.tableOpening).then(suc =>{
+      this.commonCodeProvider.buttonClickedFalse();
+    })
+
   }
 
   payWithCreditCard() {
@@ -377,6 +392,10 @@ export class CloseTableCheckoutPage {
       } else if (this.payMethod == Enums.PaymentType.TARJETA) {
         this.tableOpening.payMethod = this.payMethod.toString();
         this.payWithCreditCard();
+      } else if (this.payMethod == Enums.PaymentType.POS) {
+        this.loading.present('Esperando confirmación del restaurante ...', false);
+        this.payWithPos();
+
       }
     })
   }
@@ -673,7 +692,7 @@ export class CloseTableCheckoutPage {
   onChangePaymentMethod() {
     this.showTip = this.store && ((this.store.paymentProvider != PAYMENT_PROVIDER.GEOPAY) ||
       (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && this.selectedCard && this.selectedCard.TipAccepted) ||
-      this.payMethod == PaymentType.EFECTIVO);
+      this.payMethod == PaymentType.EFECTIVO || this.payMethod == PaymentType.POS);
     if (!this.showTip)
       this.fixedTip(0);
   }

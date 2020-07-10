@@ -29,6 +29,10 @@
             <ion-label>efectivo</ion-label>
             <ion-radio [value]="payMethods.EFECTIVO" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
           </ion-item>
+          <ion-item no-lines *ngIf="!moroseDebt && !bookingDebt">
+            <ion-label>pos (maestro)</ion-label>
+            <ion-radio [value]="payMethods.POS" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
+          </ion-item>
         </ion-col>
       </ion-row>
     </div>
