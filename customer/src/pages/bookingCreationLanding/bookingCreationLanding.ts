@@ -80,7 +80,7 @@ export class BookingCreationLandingPage {
   closeTable() {
     let alert = this.alertController.create({
       title: 'Cierre de Mesa',
-      subTitle: 'Seguro de cerrar tu mesa?',
+      subTitle: '¿Seguro de cerrar tu mesa?',
       buttons: [
         {
           text: 'Cancelar',
