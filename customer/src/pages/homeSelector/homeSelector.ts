@@ -19,7 +19,7 @@ export class HomeSelectorPage {
     {
       img: "tutorial_1.svg",
       title: "Reservar mesa",
-      description: "Reserva tu mesa en los mejores restaurantes evitando esperas, es fácil, cómodo y seguro."
+      description: "Reservá tu mesa en los mejores restaurantes evitando esperas, es fácil, cómodo y seguro."
     },
     {
       img: "tutorial_2.svg",
@@ -56,7 +56,7 @@ export class HomeSelectorPage {
       title: '<strong>Abrir una Mesa</strong>',
       type: 'info',
       html:
-        'Desde aquí podras abrir una mesa reservada o no. Simplemente, cuando estes en el restaurante, selecciona el mismo de la lista, y elige abrir mesa. Si tienes una reserva, selecciona la misma.',
+        'Desde aquí podras abrir una mesa reservada o no. Simplemente escaneando el código QR que hay en las mesas, ya puedes pedir tu plato. Si tienes una reserva, selecciona la misma.',
       showCloseButton: true,
       focusConfirm: false,
       confirmButtonText:
@@ -72,7 +72,7 @@ export class HomeSelectorPage {
       title: '<strong>Take Away</strong>',
       type: 'info',
       html:
-        'Necesitas tener un pedido pronto y lo queres ir a buscar? Selecciona el restaurante el la lista, y hace el pedido!',
+        '¿Necesitás tener un pedido pronto y lo querés ir a buscar? Seleccioná el restaurante el la lista, y hacé el pedido!',
       showCloseButton: true,
       focusConfirm: false,
       confirmButtonText:
@@ -88,7 +88,7 @@ export class HomeSelectorPage {
     title: '<strong>Reservar una Mesa</strong>',
     type: 'info',
     html:
-      'Buscas reservar mesa en un restaurante? Seleccionalo en la lista, y simplemente seguí los pasos para reservar tu mesa.',
+      '¿Buscás reservar mesa en un restaurante? Seleccionalo en la lista, y haz tu reserva. ¡También podes pre ordenar tu plato!',
     showCloseButton: true,
     focusConfirm: false,
     confirmButtonText:
