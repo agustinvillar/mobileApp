@@ -72,7 +72,7 @@ export class HomeSelectorPage {
       title: '<strong>Take Away</strong>',
       type: 'info',
       html:
-        'Necesitas tener un pedido pronto y lo queres ir a buscar? Selecciona el restaurante el la lista, y hace el pedido!',
+        '¿Necesitas tener un pedido pronto y lo queres ir a buscar? Selecciona el restaurante el la lista, y hace el pedido!',
       showCloseButton: true,
       focusConfirm: false,
       confirmButtonText:
@@ -88,7 +88,7 @@ export class HomeSelectorPage {
     title: '<strong>Reservar una Mesa</strong>',
     type: 'info',
     html:
-      'Buscas reservar mesa en un restaurante? Seleccionalo en la lista, y simplemente seguí los pasos para reservar tu mesa.',
+      '¿Buscas reservar mesa en un restaurante? Seleccionalo en la lista, y simplemente seguí los pasos para reservar tu mesa.',
     showCloseButton: true,
     focusConfirm: false,
     confirmButtonText:

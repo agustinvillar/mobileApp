@@ -429,7 +429,7 @@ export class SwalProvider {
     if (debt) {
       debtMsg += "<ion-row>" +
         "<ion-col>" +
-        "Seguro que deseas cancelar la reserva?"
+        "¿Seguro que deseas cancelar la reserva?"
       "</ion-col>" +
         "</ion-row>";
     }
@@ -483,7 +483,7 @@ export class SwalProvider {
       "<ion-col><img src='assets/img/question_img.svg'></ion-col>" +
       "</ion-row>" +
       "<ion-row class='swal-header'>" +
-      "<ion-col>confirmar la reserva?</ion-col>" +
+      "<ion-col>¿Confirmar la reserva?</ion-col>" +
       "</ion-row>" +
       "<div class='main-content'>" +
       "<ion-row>" +
