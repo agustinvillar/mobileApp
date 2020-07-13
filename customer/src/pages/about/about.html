@@ -182,6 +182,14 @@
             </ion-col>
           </ion-row>
           <div *ngIf="showDescription == 'services'">
+            <ion-row *ngIf="store.services && store.services.length!=0">
+              <ion-col class="img-col">
+                <img src="assets/icon/dot_yellow_icon.svg">
+              </ion-col>
+              <ion-col>
+                {{store.services}}
+              </ion-col>
+            </ion-row>
             <ion-row *ngIf="store.costPerPerson && store.costPerPerson > 0">
               <ion-col class="img-col">
                 <img src="assets/icon/dot_yellow_icon.svg">
