@@ -227,16 +227,9 @@ export class CloseTableCheckoutPage {
 
   payWithCash(isPOS?: boolean) {
     this.disableBackButton = true;
-    if(isPOS){
       this.tableProvider.transactionConfirmationCash(this.tableOpening, isPOS).then(suc => {
         this.commonCodeProvider.buttonClickedFalse();
       });
-    }
-    else{
-      this.tableProvider.transactionConfirmationCash(this.tableOpening).then(suc => {
-        this.commonCodeProvider.buttonClickedFalse();
-      });
-    }
   }
 
   payWithCreditCard() {
@@ -380,7 +373,7 @@ export class CloseTableCheckoutPage {
       this.calculateTotalToPay();
       if (this.payMethod == Enums.PaymentType.EFECTIVO) {
         this.loading.present('Esperando confirmación del restaurante ...', false);
-        this.payWithCash();
+        this.payWithCash(false);
       } else if (this.payMethod == Enums.PaymentType.TARJETA) {
         this.tableOpening.payMethod = this.payMethod.toString();
         this.payWithCreditCard();
