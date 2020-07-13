@@ -19,12 +19,10 @@ import { Subscription } from 'rxjs';
 import { HoursModalPage } from '../hoursModal/hoursModal';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { ZERO_HOURS } from './../../providers/constants';
-import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
-import { TWENTY_FOUR } from './../../providers/constants';
-import { INTERVAL_MINUTES } from './../../providers/constants';
+import { INTERVAL_MINUTES } from '../../providers/constants';
 import { User } from '../../models/user';
 import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
+import { LandingPage } from '../landing/landing';
 
 
 @Component({
@@ -93,10 +91,6 @@ export class BookingCreationPage {
       this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
       this.storeChecks();
     });
-    this.platform.registerBackButtonAction(() => {
-      if (this.calendarModal) this.calendarModal.dismiss();
-      if (this.hoursModal) this.hoursModal.dismiss();
-    })
   }
   initAvailableCustomers() {
     let customers = [];
@@ -129,6 +123,20 @@ export class BookingCreationPage {
       }
       this.nav.push(HomePage);
     }
+  }
+
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
+      if (this.calendarModal) this.calendarModal.dismiss();
+      if (this.hoursModal) this.hoursModal.dismiss();
+    })
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      } else {
+        this.nav.setRoot(LandingPage)
+      }
+    })
   }
 
   ionViewWillLeave() {
@@ -202,10 +210,6 @@ export class BookingCreationPage {
           this.selectedDate = null;
           this.displayedDate = "";
         }
-
-        this.platform.registerBackButtonAction(() => {
-          this.nav.pop();
-        })
       });
     }).catch(() => { this.loadingProvider.dismiss(); });
   }
@@ -358,17 +362,6 @@ export class BookingCreationPage {
     if (this.selectedHour == null || this.selectedHour == '') {
       return this.swalProvider.showInfo('Elija un horario por favor', 'error');
     }
-
-    this.platform.registerBackButtonAction(() => {
-      this.commonCodeProvider.setTimeOut(function() {
-        Swal.close(() => {
-          this.platform.registerBackButtonAction(() => {
-            this.nav.pop();
-          })
-        });
-      }, 300);
-    });
-
     this.swalProvider.showBookingConfirm(this.displayedDate, this.selectedHour, this.customerNumber);
     let btn = document.getElementById("btnCreateBookingOk");
     btn.addEventListener("click", () => {
@@ -406,7 +399,7 @@ export class BookingCreationPage {
               this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
               this.loadingProvider.dismiss();
               this.userProvider.addBooking();
-              this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
+              this.nav.setRoot(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
               this.commonCodeProvider.buttonClickedFalse();
             }, () => {
               this.loadingProvider.dismiss();

@@ -35,7 +35,8 @@ export enum cancelSource {
 
 export enum PaymentType { 
     TARJETA = 'TARJETA', 
-    EFECTIVO = 'EFECTIVO' 
+    EFECTIVO = 'EFECTIVO',
+    POS = 'POS'
 }
 
 export enum tipType { 

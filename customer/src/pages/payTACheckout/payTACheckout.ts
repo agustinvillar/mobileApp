@@ -160,6 +160,7 @@ export class PayTACheckoutPage {
   }
 
   payWithCard() {
+    this.loadingProvider.dismiss();
     const modal = this.paymentProvider.getPaymentModal({
       amount: this.takeAwayOpening.totalToPay,
       type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
@@ -170,6 +171,7 @@ export class PayTACheckoutPage {
     }, paymentId => {
       this.completeTakeAway(paymentId);
     }, () => {
+      this.loadingProvider.present();
       this.commonCodeProvider.buttonClickedFalse();
       this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
       this.loadingProvider.dismiss();
@@ -196,7 +198,9 @@ export class PayTACheckoutPage {
   blurEvent(ev) {
     if (ev) {
       this.platform.registerBackButtonAction(() => {
-        this.nav.pop();
+        if(this.nav.canGoBack()){
+          this.nav.pop();
+        }
       })
     }
   }
