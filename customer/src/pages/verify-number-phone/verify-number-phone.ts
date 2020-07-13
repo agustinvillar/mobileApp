@@ -45,12 +45,15 @@ export class SendCodePhonePage {
   }
 
   verifyCode() {
+    this.loader.present();
     this.userProvider.verifyNumber(this.phoneNumber, this.code).then(response => {
+      this.loader.dismiss();
       if (response["Message"] !== 'OK') return this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
-      this.viewCtrl.dismiss({'verified': true});
-    }).catch(() => {
+      this.viewCtrl.dismiss({ 'verified': true });
+    }).catch((e) => {
+      this.loader.dismiss();
       this.Authorized = false;
-      this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
+      this.swalProvider.showInfo(e.error, 'error');
     });
   }
   

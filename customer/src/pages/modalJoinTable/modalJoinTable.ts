@@ -100,7 +100,7 @@ export class ModalJoinTablePage {
             if (e == ERROR_WRONG_STORE) {
               this.swalProvider.showInfo(ERROR_WRONG_STORE, 'error');
             } else {
-              this.swalProvider.showInfo(ERROR_INVALID_CLODE, 'error');
+              this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
             }
           })
         }
