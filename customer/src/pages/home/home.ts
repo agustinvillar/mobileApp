@@ -466,9 +466,10 @@ export class HomePage {
       this.setDelay();
       if (data != null) {
         if (data != "dismiss") {
-          this.filterPriceRange = data.price;
+
+          this.filterAvailable = data.availability;
+          this.filterOpen = data.open;
           this.priceRange = data.priceRange;
-          this.filterFavorites = data.favorite
           this.filterHyper = data.hyper;
           this.filterDiabetic = data.diabetic;
           this.filterCeliac = data.celiac;
@@ -871,10 +872,15 @@ export class HomePage {
     switch (filter) {
       case "fav": {
         this.filterFavorites = !this.filterFavorites;
+        this.filterName = false;
+        this.filterStar = false;
+        this.filterClose = false;
+        this.filterPrice = false;
         break;
       }
       case "name": {
         this.filterName = !this.filterName;
+        this.filterFavorites = false;
         this.filterStar = false;
         this.filterClose = false;
         this.filterPrice = false;
@@ -882,6 +888,7 @@ export class HomePage {
       }
       case "price": {
         this.filterPrice = !this.filterPrice;
+        this.filterFavorites = false;
         this.filterStar = false;
         this.filterClose = false;
         this.filterName = false;
@@ -889,6 +896,7 @@ export class HomePage {
       }
       case "star": {
         this.filterStar = !this.filterStar;
+        this.filterFavorites = false;
         this.filterClose = false;
         this.filterPrice = false;
         this.filterName = false;
@@ -896,38 +904,11 @@ export class HomePage {
       }
       case "close": {
         this.filterClose = !this.filterClose;
+        this.filterFavorites = false;
         this.filterStar = false;
         this.filterPrice = false;
         this.filterName = false;
         break;
-      }
-      case "open": {
-        this.filterOpen = !this.filterOpen;
-
-        break;
-      }
-      case "available": {
-        this.filterAvailable = !this.filterAvailable;
-
-        break;
-      }
-      case "celiac": {
-        this.filterCeliac = !this.filterCeliac;
-
-        break;
-      }
-      case "diabetic": {
-        this.filterDiabetic = !this.filterDiabetic;
-
-        break;
-      }
-      case "hyper": {
-        this.filterHyper = !this.filterHyper;
-
-        break;
-      }
-      case "promotion": {
-        this.filterPromotion = !this.filterPromotion;
       }
     }
   }
@@ -937,69 +918,86 @@ export class HomePage {
     this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
     this.checkUserPositionAndApplyView();
     this.isFiltered();
+    let filterApplied = false;
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterCategories) {
+    if (this.filterCategories) {
       this.filterBySelectedCategories();
       this.filterCount += this.categoriesFiltered.length;
+      filterApplied = true;
     }
-    else if (this.filterPriceRange) {
+    if (this.filterPriceRange) {
       this.filterByPriceRange();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterAvailable) {
+    if (this.filterAvailable) {
       this.onlyAvailable();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterName) {
+    if (this.filterName) {
       this.orderByName();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterPrice) {
+    if (this.filterPrice) {
       this.orderByPrice();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterFavorites) {
+    if (this.filterFavorites) {
       this.filterByFav();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterCeliac) {
+    if (this.filterCeliac) {
       this.OrderByCeliac();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterClose) {
+    if (this.filterClose) {
       this.orderByCloser();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterDiabetic) {
+    if (this.filterDiabetic) {
       this.OrderByDiabetic();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterHyper) {
+    if (this.filterHyper) {
       this.OrderByHypertense();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterOpen) {
+    if (this.filterOpen) {
       this.onlyOpen();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterStar) {
+    if (this.filterStar) {
       this.orderByRating();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.filterPromotion) {
+    if (this.filterPromotion) {
       this.OrderByPromotion();
       this.filterCount++;
+      filterApplied = true;
     }
-    else if (this.servicesFilters && this.servicesFilters.length > 0) {
+    if (this.servicesFilters && this.servicesFilters.length > 0) {
       this.AppliServicesFilters();
+      filterApplied = true;
     }
-    else if (this.moodFilters && this.moodFilters.length > 0) {
+    if (this.moodFilters && this.moodFilters.length > 0) {
       this.AppliMoodFilters();
+      filterApplied = true;
     }
-    else {
+    if(!filterApplied) {
       this.sortStoresByDistance();
     }
     this.checkEmptyList();
