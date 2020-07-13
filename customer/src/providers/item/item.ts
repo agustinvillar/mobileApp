@@ -27,6 +27,7 @@ export class ItemProvider {
       return sub.storeId == storeId;
     })
     if (found) {
+      this.items = found.subject.value;
       return found.subject;
     } else {
       let newSub = { subscription: null, storeId: storeId, subject: new BehaviorSubject<Array<Item>>([]) }

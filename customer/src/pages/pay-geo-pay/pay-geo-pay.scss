@@ -1,11 +1,34 @@
 page-pay-geo-pay {
-
-  .item-ios ion-avatar ion-img,
-  .item-ios ion-avatar img {
-    border-radius: 0px;
+  ion-content {
+    form {
+      flex: 1;
+      .form-list {
+        flex: 1;
+        margin-top: 1.2rem;      
+        .item-ios ion-avatar ion-img,
+        .item-ios ion-avatar img {
+          border-radius: 0px;
+        }
+        ion-item {
+          ion-label {
+            h3 {
+              font-size: 1.6rem;
+            }
+          }
+        }
+  
+        .item-cvv {
+          margin-top: 2rem;      
+          ion-label {
+            font-size: 1.4rem;
+          }
+        }
+      }
+    }
+  
+    h3 {
+      margin: 0 auto;
+    }
   }
 
-  h3 {
-    margin: 0 auto;
-  }
 }
