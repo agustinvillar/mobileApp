@@ -388,7 +388,7 @@ export class BookingCreationPage {
             this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
             this.loadingProvider.dismiss();
             this.userProvider.addBooking();
-            this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
+            this.nav.setRoot(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
             this.commonCodeProvider.buttonClickedFalse();
           }, (x) => {
             this.loadingProvider.dismiss();
