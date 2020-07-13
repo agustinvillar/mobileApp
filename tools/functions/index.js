@@ -17,7 +17,9 @@
 
 const functions = require('firebase-functions');
 
-const bucket = 'gs://menoo_backup';
+const firestore = require('@google-cloud/firestore');
+const client = new firestore.v1.FirestoreAdminClient();
+const bucket = 'gs://menootest-9fa5a.appspot.com';
 // Include a Service Account Key to use a Signed URL
 
 const admin = require('firebase-admin');
@@ -144,30 +146,32 @@ const CASH = 'Efectivo';
 // });
 
 //daily backup
-// exports.scheduledFirestoreExport = functions.pubsub
-//                                             .schedule('0 4 * * 7')
-//                                             .onRun((context) => {
-//   const databaseName =
-//     client.databasePath(process.env.GCP_PROJECT, '(default)');
+exports.scheduledFirestoreExport = functions.pubsub
+                                            .schedule('0 4 * * 7')
+                                            .onRun((context) => {
+  
+  const projectId = process.env.GCP_PROJECT || process.env.GCLOUD_PROJECT;
+  const databaseName =
+    client.databasePath(projectId, '(default)');
 
-//   return client.exportDocuments({
-//     name: databaseName,
-//     outputUriPrefix: bucket,
-//     // Leave collectionIds empty to export all collections
-//     // or set to a list of collection IDs to export,
-//     // collectionIds: ['users', 'posts']
-//     collectionIds: []
-//     })
-//   .then(responses => {
-//     const response = responses[0];
-//     console.log(`Operation Name: ${response['name']}`);
-//     return response;
-//   })
-//   .catch(err => {
-//     console.error(err);
-//     throw new Error('Export operation failed');
-//   });
-// });
+  return client.exportDocuments({
+    name: databaseName,
+    outputUriPrefix: bucket,
+    // Leave collectionIds empty to export all collections
+    // or set to a list of collection IDs to export,
+    // collectionIds: ['users', 'posts']
+    collectionIds: []
+    })
+  .then(responses => {
+    const response = responses[0];
+    console.log(`Operation Name: ${response['name']}`);
+    return response;
+  })
+  .catch(err => {
+    console.error(err);
+    throw new Error('Export operation failed');
+  });
+});
 
 // listen for new order created then calculate order value
 exports.newSubscriberNotification = functions.firestore.document('pushNotifications/{pushNotificationsId}').onCreate((snap, context) => {  
@@ -381,7 +385,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const logoLink = "https://www.menoo.com.uy/"
   const color ="#ff5809";
   var header = `¡${displayName}, gracias por utilizar Menoo!`;
-  var detail = `Aquí está el comprobante generado por la órden en: ${restaurant} el ${time}`;
+  var detail = `Aquí está el comprobante generado por la orden en: ${restaurant} el ${time}`;
   var tableCol1 =  ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
   var tableCol12 =  ` <tr> <td left="5px" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 24px;">`;
   var tableCol2 = `</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
