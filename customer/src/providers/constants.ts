@@ -1,5 +1,5 @@
-export const DEPLOY_VERSION = '1.0.25';
-export const PROD_VERSION = '1.0.1';
+export const DEPLOY_VERSION = '1.0.28';
+export const PROD_VERSION = '1.0.3';
 export let DEFAULT_AVATAR = 'assets/img/profile_image.svg';
 export let DEFAULT_CAT_THUMB = 'assets/img/categories/defaultImage.png';
 export let DEFAULT_ITEM_THUMB = 'assets/img/categories/defaultImage.png';
