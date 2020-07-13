@@ -19,57 +19,58 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 export class LandingPage {
   user: User;
   blockBook: boolean;
-  swalInprogress:boolean = false;
+  swalInprogress: boolean = false;
 
 
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
     private generalProvider: GeneralProvider, public modalCtrl: ModalController, private swalProvider: SwalProvider,
-    public cartProvider: CartProvider, public commonCodeProvider:CommonCodeProvider
+    public cartProvider: CartProvider, public commonCodeProvider: CommonCodeProvider
   ) {
-    this.events.subscribe("bookingIsClose", book =>{
+    this.events.subscribe("bookingIsClose", book => {
       this.checkBook();
     })
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
       this.blockBook = false;
     });
-    events.subscribe('menu:opened', () => {
-      platform.registerBackButtonAction(() => {
-        this.menuCtrl.close().then(() => {
-          platform.registerBackButtonAction(() => {
-            this.platform.exitApp();
-          })
-        });
-      });
-    });
-    events.subscribe('menu:closed', () => {
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
+
   }
 
   ionViewDidEnter() {
     let menu = this.menuCtrl.get('myMenu')
     menu.swipeEnable(true);
+    this.events.subscribe('menu:closed', () => {
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
+    });
   }
   ionViewWillEnter() {
     let menu = this.menuCtrl.get();
     menu.swipeEnable(true);
     this.menuCtrl.enable(true);
     this.platform.registerBackButtonAction(() => {
-      this.platform.exitApp();
-    })
+      if (this.navCtrl.canGoBack()) {
+        this.navCtrl.pop();
+      }
+    });
+    this.events.subscribe('menu:opened', () => {
+      this.platform.registerBackButtonAction(() => {
+        if (this.navCtrl.canGoBack()) {
+          this.navCtrl.pop();
+        }
+      });
+    });
   }
-  ionViewWillLeave(){
+  ionViewWillLeave() {
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
   }
 
   checkBook() {
     let book = this.bookingProvider.bookingCloseToNow;
-    if(book && !this.swalInprogress){
+    if (book && !this.swalInprogress) {
       if (book.stayConfirmed != true) {
         this.swalInprogress = true;
         this.blockBook = true;
@@ -83,7 +84,7 @@ export class LandingPage {
             this.swalInprogress = false;
           });
           return false; //handled click
-      };
+        };
         let btn2 = document.getElementById("btnShowBookingsDismiss");
         btn2.addEventListener("click", () => {
           Swal.close();

@@ -50,7 +50,11 @@ export class MercadoPagoAddCardPage extends AddCardPage {
     public platform: Platform
   ) {
     super(viewCtrl, loadingProvider);
-    platform.registerBackButtonAction(() => { this.nav.pop(); })
+    platform.registerBackButtonAction(() => {
+      if(this.nav.canGoBack()){
+        this.nav.pop();
+      }
+     })
     this.userProvider.getCurrent().subscribe(user => { this.user = user; });
 
     let onlyNumbers: RegExp = /^[0-9]+$/;

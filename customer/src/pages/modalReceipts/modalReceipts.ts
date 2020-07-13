@@ -6,6 +6,7 @@ import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDeta
 import * as moment from 'moment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { Subscription } from 'rxjs';
+import { LandingPage } from '../landing/landing';
 
 
 @Component({
@@ -21,7 +22,11 @@ export class ModalReceiptsPage {
     public platform: Platform, public loadingProvider: LoadingProvider
   ) {
     platform.registerBackButtonAction(() =>{
-      this.nav.pop();
+      if(this.nav.canGoBack()){
+        this.nav.pop();
+      }else{
+        this.nav.setRoot(LandingPage)
+      }
     })
     this.myPayments = paymentProvider.getAll();
   }

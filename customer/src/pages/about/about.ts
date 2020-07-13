@@ -17,16 +17,17 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { PhotosmodalPage } from '../photosmodal/photosmodal';
 import { StoreProvider } from '../../providers/store/store';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { Subscription, Observable } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { ItemProvider } from '../../providers/item/item';
 import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DISTANCE_ERROR, DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
+import { HomePage } from '../home/home';
 declare var google: any;
 
 
@@ -65,7 +66,7 @@ export class AboutPage {
   menu: Array<{ name: string, fileName: string, items: Array<Item> }> = [];
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
-  enteredOnceAlready:boolean = true;
+  enteredOnceAlready: boolean = true;
 
 
   readonly filters = {
@@ -91,24 +92,11 @@ export class AboutPage {
     if (this.user == null || this.user == undefined) {
       this.user = userProvider.getCurrentUser();
     }
-    this.enteredOnceAlready=true;
+    this.enteredOnceAlready = true;
     this.today = moment(moment.now()).format("DD [de] MMM");
 
     this.applyNavigation();
     this.cart = this.cartProvider.get();
-    platform.registerBackButtonAction(() => {
-      let view = this.nav.getActive();
-      if (view.component.name == "AboutPage") {
-        if (this.navCtrl.canGoBack()) {
-          if (this.cart.total > 0) {
-            this.confirmLeaving();
-          }
-          else {
-            this.nav.pop();
-          }
-        }
-      }
-    });
   }
 
   setFavoriteProperty() {
@@ -119,15 +107,6 @@ export class AboutPage {
   }
 
   ionViewDidLeave() {
-    this.platform.registerBackButtonAction(() => {
-      if (this.navCtrl.canGoBack()) {
-        this.navCtrl.pop();
-      }
-      else {
-        this.platform.exitApp();
-      }
-    });
-
     this.cart = this.cartProvider.get();
     this.storeChecks();
   }
@@ -203,15 +182,17 @@ export class AboutPage {
       } else {
         this.nav.pop();
       }
-      if(this.store && this.store.promotions)
+      if (this.store && this.store.promotions)
         this.promotions = this.store.promotions.filter(p => p.active == true);
     });
-    if(!this.enteredOnceAlready) this.initItemsSubs();
+    if (!this.enteredOnceAlready) this.initItemsSubs();
     this.platform.registerBackButtonAction(() => {
       let view = this.nav.getActive();
       if (view.component.name == "AboutPage") {
         if (this.navCtrl.canGoBack()) {
           this.cart.total > 0 ? this.confirmLeaving() : this.nav.pop();
+        } else {
+          this.nav.setRoot(HomePage)
         }
       }
     });
@@ -263,7 +244,7 @@ export class AboutPage {
             return item.categoryId == category.categoryId && item.isActive;
           })
           catego = this.categoryProvider.getCategories().find(cat => {
-            return cat.id == category.categoryId; 
+            return cat.id == category.categoryId;
           });
           if (items.length > 0) {
             this.menu.push({
@@ -366,7 +347,7 @@ export class AboutPage {
       let i = now.day();
       if (this.store.daysSchedule && this.store.daysSchedule[i] && this.commonCodeProvider.storeIsOpen(this.store, now)) {
         this.loadingProvider.dismiss();
-        this.nav.push(ModalJoinTablePage, {storeId:store.id});
+        this.nav.push(ModalJoinTablePage, { storeId: store.id });
       } else {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(

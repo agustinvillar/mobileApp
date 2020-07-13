@@ -28,6 +28,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { BookingProvider } from '../../providers/booking/booking';
 import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
+import { LandingPage } from '../landing/landing';
 
 @Component({
   selector: 'page-cart',
@@ -113,7 +114,9 @@ export class CartPage {
   }
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
-      this.nav.pop();
+      if(this.nav.canGoBack()){
+        this.nav.pop();
+      }
     })
   }
 
