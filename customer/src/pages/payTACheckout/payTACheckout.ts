@@ -267,6 +267,7 @@ export class PayTACheckoutPage {
       modal.present();
       modal.onDidDismiss(response => {
         if (response && response.verified === true) {
+          this.user.phoneVerified = true;
           this.buy();
         }
       });
