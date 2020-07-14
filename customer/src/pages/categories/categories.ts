@@ -111,7 +111,7 @@ export class CategoriesPage {
       for (let category of this.store.categoryStore) {
         if (category.customCategory) {
           let items = aux.filter(item => {
-            return item.categoryId == category.categoryId && item.isActive;
+            return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
           })
           if (items.length > 0) {
             this.menu.push({
@@ -122,10 +122,10 @@ export class CategoriesPage {
           }
         } else {
           let items = aux.filter(item => {
-            return item.categoryId == category.categoryId && item.isActive;
+            return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
           })
           catego = this.categoryProvider.getCategories().find(cat => {
-            return cat.id == category.categoryId;
+            return cat.id == category.categoryId || cat.id == category.id;
           });
           if (items.length > 0) {
             this.menu.push({

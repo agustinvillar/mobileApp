@@ -189,7 +189,7 @@ export class TableOpeningLandingPage {
         'volver',
         'btncheckCartCancel',
         '¡Algunos de sus pedidos están siendo preparados aún!',
-        'Si continuas los pedidos se cancelarán y seran facturados.',
+        'Si continuas los pedidos se \ncancelarán y serán facturados.',
         'warning'
       );
       let btn = document.getElementById("btncheckCartOk");
@@ -285,6 +285,7 @@ export class TableOpeningLandingPage {
       this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: null, consumption: false });
       this.loadingProvider.dismiss();
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
+      this.tableProvider.closedTablePush(this.tableOpened);
     }, err => {
       this.loadingProvider.dismiss();
     });
