@@ -427,7 +427,6 @@ export class TableProvider {
   }
 
   closedTablePush(tableOpening: TableOpening){
-    return this.generalProvider.getServerIncremental().then(time =>{
       this.afs.collection<CloseTableConfirmation>('closeTableConfirmations').add({
         tableId: tableOpening.id,
         tableNumber: tableOpening.tableNumber,
@@ -436,7 +435,6 @@ export class TableProvider {
         dismissed: false,
         storeId: tableOpening.storeId
       });
-    });
   }
 
   // Updates table family with new table opening

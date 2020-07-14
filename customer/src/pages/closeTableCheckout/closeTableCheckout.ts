@@ -228,7 +228,6 @@ export class CloseTableCheckoutPage {
   payWithCash(isPOS?: boolean) {
     this.disableBackButton = true;
       this.tableProvider.transactionConfirmationCash(this.tableOpening, isPOS).then(suc => {
-        this.tableProvider.closedTablePush(this.tableOpening);
         this.commonCodeProvider.buttonClickedFalse();
       });
   }
