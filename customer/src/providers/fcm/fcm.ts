@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Firebase } from '@ionic-native/firebase';
 import { Platform } from 'ionic-angular';
 import { AngularFirestore } from 'angularfire2/firestore';
+import firebase from 'firebase';
 
 declare let HMSPush: any;
 
@@ -41,4 +42,5 @@ export class FcmProvider {
 
     return devicesRef.doc(token).set(docData)
   }
+
 }

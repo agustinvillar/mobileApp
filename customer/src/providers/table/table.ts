@@ -285,7 +285,7 @@ export class TableProvider {
   }
   //TRANSACTIONS
 
-  transactionConfirmationCash(tableOpening) {
+  transactionConfirmationCash(tableOpening, isPOS?: boolean) {
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
       return t.get(documentReference.ref)
@@ -295,9 +295,11 @@ export class TableProvider {
             return to.id != tableOpening.id;
           });
           this.calculateTotalToPay(tableOpening);
-
+          let posPay = false;
+          if(isPOS){ posPay = true; }
           tableOpening.confirmationCash = true;
           tableOpening.cashPaymentConfirmed = false;
+          tableOpening.payWithPOS = posPay;
           family.tableOpenings.push(tableOpening);
           this.calculateTotalToPayFamily(family);
           return t.update(documentReference.ref, {
@@ -307,11 +309,14 @@ export class TableProvider {
           })
         }).then(t => {
           let confirmReference = this.afs.collection('cashConfirmations/' + this.currentTableFamily.storeId + '/cashConfirmations').ref.doc();
+          let posPay = false;
+          if(isPOS){ posPay = true; }
           return t.set(confirmReference, {
             tableOpeningFamilyId: this.currentTableFamily.id,
             userId: this.currentTableOpening.userId,
             pending: true,
             storeId: this.currentTableFamily.storeId,
+            isPOS: posPay
           })
         })
     });

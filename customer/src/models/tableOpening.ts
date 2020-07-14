@@ -21,6 +21,7 @@ export class TableOpening {
   cashPaymentConfirmed?: boolean;
   orders?: Array<Order>;
   tableNumber?: number;
+  payWithPOS?: boolean;
   paymentId?:string;
   culteryPrice?:number;
   promotionalCode?:OfferCupon;
