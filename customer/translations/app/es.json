@@ -1,5 +1,5 @@
 {
-  "app" : {
+  "app_ios" : {
     "PreChatViewNameTitle" : "Nombre",
     "PreChatViewEmailTitle" : "Email",
     "PreChatViewPhoneNumberTitle" : "Teléfono",
@@ -15,5 +15,20 @@
     "offline" : "Sin conexión",
     "noName" : "Sin nombre",
     "FaqTitle" : "FAQ"
-	}
+  },
+  "app_android" : {
+    "emailEt": "Email",
+    "nameEt": "Nombre",
+    "phoneNumberEt": "Teléfono",
+    "prechat_screen_text": "¡Necesitamos algunos datos para poder comenzar!",
+    "start_conversation": "Iniciar Conversación",
+    "enter_message_hint": "Escribir un mensaje...",
+    "invalid_email_id": "Por favor, ingrese una dirección de email válida",
+    "invalid_contact_number": "Por favor, ingrese un télefono válido",
+    "prechat_screen_toast_error_message": "Neceistamos un email o un teléfono para continuar!",
+    "online" : "Conectado",
+    "offline" : "Sin conexión",
+    "noName" : "Sin nombre",
+    "FaqTitle" : "FAQ"
+  }
 }
