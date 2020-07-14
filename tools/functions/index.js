@@ -147,7 +147,8 @@ const CASH = 'Efectivo';
 
 //daily backup
 exports.scheduledFirestoreExport = functions.pubsub
-                                            .schedule('0 4 * * 7')
+                                            .schedule('0 4 * * *')
+                                            .timeZone('America/Montevideo')
                                             .onRun((context) => {
   
   const projectId = process.env.GCP_PROJECT || process.env.GCLOUD_PROJECT;
