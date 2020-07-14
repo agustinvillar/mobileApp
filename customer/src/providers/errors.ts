@@ -13,6 +13,7 @@ export const ERROR_CART_ADD_ITEM_STORE = 'Tiene productos de otro restaurante.';
 
 export const ERROR_BOOKING_WAS_CANCELED = 'Lo sentimos, la reserva fue cancelada.';
 
+export const ERROR_TAKEAWAY_UNAVAILABLE = 'Lo sentimos, el restaurante está cerrado.';
 export const ERROR_INVALID_PHONE = 'Por favor, ingrese un número de teléfono con formato:<br> +598 xx xxx xxx ó 09x xxx xxx';
 export const ERROR_TRY_AGAIN = 'Por favor, vuelva intentarlo más tarde. Nuestro equipo técnico está trabajando para solucionar el problema';
 

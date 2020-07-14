@@ -50,6 +50,7 @@
             <ion-badge *ngIf="isOpen && store.hasAvailability == false && isOpen && navigation!=2" class="info-badge" color="danger">
               sin disponibilidad
             </ion-badge>
+            <ion-badge *ngIf="!isOpen" class="info-badge" color="danger">Lejano</ion-badge>
           </ion-col>
         </ion-row> 
       </ion-slide>
@@ -309,8 +310,8 @@
               <ion-col class="unset-grow">${{ item.price }}</ion-col> 
             </ion-row>
           </div>
-          <div *ngIf="navigation==2 && isTakeAwayOpen">
-            <ion-card *ngFor="let item of category.items" (tap)="viewItem(item)">
+          <div *ngIf="navigation==2">
+            <ion-card *ngFor="let item of category.items" (tap)="isTakeAwayOpen?viewItem(item):doNothing()">
               <ion-item>
                 <ion-thumbnail no-margin item-start>
                   <img *ngIf="item.thumbnail == '' || item.thumbnail == 'assets/img/default-thumbnail.jpg'" src="{{ category.fileName == null || category.fileName == '' || category.fileName == 'assets/img/default-thumbnail.jpg' ? 'assets/img/categories/imagen de carga.png' : category.fileName}}">
