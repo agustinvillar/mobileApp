@@ -1,7 +1,7 @@
 <ion-header no-border>
   <ion-navbar color="white">
     <ion-title>
-      verificar usuario
+      verificación de usuario
     </ion-title>
     <ion-buttons end>
       <button ion-button (click)="modalClose()">
@@ -15,7 +15,7 @@
   <ion-grid>
     <ion-row class="text-row">
       <ion-col>
-        <p *ngIf=!retrievedNumber>Ingresa tu número de teléfono para poder verificarlo</p>
+        <p *ngIf=!retrievedNumber>Ingresa tu número de teléfono para verificar tu usuario</p>
         <p *ngIf=retrievedNumber>Ingresa el código recibido por mensaje para verificar tu teléfono</p>
       </ion-col>
     </ion-row>
@@ -25,6 +25,7 @@
         <ion-input 
           *ngIf="!retrievedNumber"
           [(ngModel)]="phoneNumber" 
+          inputmode="numeric"
           type="number"
           maxlength="12" 
           text-center 
@@ -35,6 +36,7 @@
         <ion-input 
           *ngIf="retrievedNumber"
           [(ngModel)]="code" 
+          inputmode="numeric"
           type="number"
           maxlength="12" 
           text-center 
