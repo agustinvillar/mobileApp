@@ -307,7 +307,6 @@ export class HomePage {
   seeDetails(store) {
     this.showLoader();
     this.generalProvider.getServerTime().then(() => {
-      if (this.getIfOpen(store)) {
         if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
           this.swalProvider.showClearCartEnter();
           let btn = document.getElementById("btnTakeAwayEnterConfirm");
@@ -323,9 +322,6 @@ export class HomePage {
         } else {
           this.nav.push(AboutPage, { store: store, user: this.user });
         }
-      } else if (this.navigation == 1) {
-        this.nav.push(AboutPage, { store: store, user: this.user });
-      }
       this.hideLoader();
     }).catch(() => {
       this.swalProvider.showInfo('hubo un problema, vuelva a intentarlo', 'error');
