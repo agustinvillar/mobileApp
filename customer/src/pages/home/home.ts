@@ -470,6 +470,8 @@ export class HomePage {
           this.filterAvailable = data.availability;
           this.filterOpen = data.open;
           this.priceRange = data.priceRange;
+          if(this.priceRange.upper != 2500 || this.priceRange.lower != 100) 
+            this.filterPriceRange = true;
           this.filterHyper = data.hyper;
           this.filterDiabetic = data.diabetic;
           this.filterCeliac = data.celiac;
