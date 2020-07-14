@@ -47,11 +47,14 @@ export class SendCodePhonePage {
   }
 
   verifyCode() {
+    this.loader.present();
     this.userProvider.verifyNumber(this.phoneNumber, this.code).then(response => {
+      this.loader.dismiss();
       if (response["Message"] !== 'OK') return this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
       this.viewCtrl.dismiss({'verified': true});
     }).catch(response => {
       this.Authorized = false;
+      this.loader.dismiss();
       let errorMsg = response.error ? response.error : ERROR_TRY_AGAIN;
       this.swalProvider.showInfo(errorMsg, 'error');
     });
