@@ -38,9 +38,11 @@ export class SendCodePhonePage {
     this.generalProvider.sendCodeNumber(this.phoneNumber, this.userProvider.currentUser.email).then(() => {
       this.retrievedNumber = true;
       this.loader.dismiss();
-    }).catch(() => {
+    }).catch(response => {
+      this.phoneNumber = "";
       this.loader.dismiss();
-      this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
+      let errorMsg = response.error ? response.error : ERROR_TRY_AGAIN;
+      this.swalProvider.showInfo(errorMsg, 'error');
     });
   }
 
@@ -48,9 +50,10 @@ export class SendCodePhonePage {
     this.userProvider.verifyNumber(this.phoneNumber, this.code).then(response => {
       if (response["Message"] !== 'OK') return this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
       this.viewCtrl.dismiss({'verified': true});
-    }).catch(() => {
+    }).catch(response => {
       this.Authorized = false;
-      this.swalProvider.showInfo(ERROR_TRY_AGAIN, 'error');
+      let errorMsg = response.error ? response.error : ERROR_TRY_AGAIN;
+      this.swalProvider.showInfo(errorMsg, 'error');
     });
   }
   
