@@ -44,8 +44,15 @@
           </ion-item>
           <ion-item>
             <ion-label stacked color="primary">teléfono</ion-label>
-            <ion-input *ngIf="user" type="text" formControlName="phone"></ion-input>
+            <ion-input *ngIf="user && user.phone" type="text" value="{{ user.phone }}" disabled></ion-input>
           </ion-item>
+          <ion-row>
+            <ion-col class="link">
+              <span (tap)="changePhone()" tappable>
+                {{ (user && user.phone) ? 'cambiar' : 'agregar' }}
+              </span>              
+            </ion-col>
+          </ion-row>
         </ion-list>
       </div>
 
