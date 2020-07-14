@@ -136,6 +136,7 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
 import { NetworkProvider } from '../providers/network/network';
 import { Market } from '@ionic-native/market';
 import { PipesModule } from '../pipes/pipes.module';
+import { Device } from '@ionic-native/device';
 
 // AF2 Settings
 //TOGGLE TO TESTING
@@ -338,6 +339,7 @@ import { PipesModule } from '../pipes/pipes.module';
     Keyboard,
     Market,
     Screenshot,
+    Device,
     CategoryStoreProvider,
     ItemProvider,
     OrderProvider,

@@ -38,7 +38,8 @@ import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCh
 import { CloseTablePage } from '../pages/closeTable/closeTable';
 import { SplashPage } from '../pages/splash/splash';
 import { LocationerrorPage } from '../pages/locationerror/locationerror';
-import { Diagnostic, Keyboard, LocationAccuracy } from 'ionic-native';
+import { Diagnostic, Keyboard, LocationAccuracy} from 'ionic-native';
+import { Device } from '@ionic-native/device'
 import { Market } from '@ionic-native/market';
 import { LogProvider } from '../providers/log/log';
 import { IoslocationerrorPage } from '../pages/ioslocationerror/ioslocationerror';
@@ -154,7 +155,7 @@ export class MyApp {
     public pushNotification: PushnotificationProvider,
     public categoryProvider:CategoryProvider, private mobileAccessibility: MobileAccessibility, 
     public intervalProvider:IntervalsProvider, public bookingProvider:BookingProvider, public networkProvider: NetworkProvider,
-    public market: Market
+    public market: Market, public device: Device
   ) {
     platform.ready().then(() => {
       HMSLocationKit.init();
@@ -395,11 +396,20 @@ export class MyApp {
       let result = this.settingsProvider.getCurrentMinVersion();
       if (!result) {
         if (this.platform.is('android')) {
-          this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponibl, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
-          let btn = document.getElementById('btnGiveOptionsAccept');
-          btn.addEventListener('click', (e: Event) => {
-            this.market.open('com.menoouy.menoouy');
-          })
+          if(this.device.manufacturer == 'HUAWEI'){
+            this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponibl, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
+            let btn = document.getElementById('btnGiveOptionsAccept');
+            btn.addEventListener('click', (e: Event) => {
+              this.market.open('com.ionicframework.morfiCustomer0ce86dae');
+            })
+          }
+          else{
+            this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponibl, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
+            let btn = document.getElementById('btnGiveOptionsAccept');
+            btn.addEventListener('click', (e: Event) => {
+              this.market.open('com.menoouy.menoouy');
+            })
+          }
         }
         else if (this.platform.is('ios')) {
           this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponibl, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
