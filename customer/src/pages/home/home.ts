@@ -307,7 +307,7 @@ export class HomePage {
   seeDetails(store) {
     this.showLoader();
     this.generalProvider.getServerTime().then(() => {
-      if (this.getIfOpen(store) || this.navigation != 1) {
+      if (this.getIfOpen(store)) {
         if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
           this.swalProvider.showClearCartEnter();
           let btn = document.getElementById("btnTakeAwayEnterConfirm");
@@ -324,7 +324,7 @@ export class HomePage {
           this.nav.push(AboutPage, { store: store, user: this.user });
         }
       } else if (this.navigation == 1) {
-        this.swalProvider.showInfo('el restaurante acaba de cerrar', 'error');
+        this.nav.push(AboutPage, { store: store, user: this.user });
       }
       this.hideLoader();
     }).catch(() => {
@@ -531,7 +531,6 @@ export class HomePage {
   }
 
   applyViewToRestosList() {
-    let indexOfWeek = moment().day();
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
         this.pageTitle = "¿Dónde querés reservar mesa?";
@@ -549,14 +548,7 @@ export class HomePage {
         this.pageTitle = "Busca tu restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isResto
-            && store.distanceFromUser <= NOT_SHOW_STORE_BEYOND
-            && this.getIfOpen(store)
-            && store.daysSchedule[indexOfWeek].open
-            && store.categoryStore
-            && store.categoryStore.length > 0
-            && store.tables
-            && store.tables.length > 0);
+          return store.isResto;
         });
         break;
       }
@@ -564,11 +556,7 @@ export class HomePage {
         this.pageTitle = "Busca tu comida o tu restaurante";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
-          return (store.isTakeAway 
-            && store.daysSchedule[indexOfWeek].open 
-            && store.categoryStore 
-            && store.categoryStore.length > 0)
-            && store.availability;
+          return store.isTakeAway
         });
         break;
       }
