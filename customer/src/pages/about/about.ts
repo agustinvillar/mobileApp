@@ -323,7 +323,7 @@ export class AboutPage {
       && this.store.categoryStore
       && this.store.categoryStore.length > 0
       && this.store.availability;
-    if (!this.isTakeAwayOpen && this.showSign) this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info')
+    if (!this.isTakeAwayOpen && this.navigation!=0 && this.showSign) this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info')
     this.showSign = false;
   }
 
