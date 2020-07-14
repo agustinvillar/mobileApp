@@ -228,6 +228,7 @@ export class CloseTableCheckoutPage {
   payWithCash(isPOS?: boolean) {
     this.disableBackButton = true;
       this.tableProvider.transactionConfirmationCash(this.tableOpening, isPOS).then(suc => {
+        this.tableProvider.closedTablePush(this.tableOpening);
         this.commonCodeProvider.buttonClickedFalse();
       });
   }
@@ -267,6 +268,7 @@ export class CloseTableCheckoutPage {
       })
       .then(() => {
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+        this.tableProvider.closedTablePush(this.tableOpening);
         this.hideLoader(); this.loadingProvider.dismiss();
       })
       .catch((e) => {

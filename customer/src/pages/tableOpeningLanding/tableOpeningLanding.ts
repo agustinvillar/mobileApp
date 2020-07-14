@@ -285,6 +285,7 @@ export class TableOpeningLandingPage {
       this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: null, consumption: false });
       this.loadingProvider.dismiss();
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
+      this.tableProvider.closedTablePush(this.tableOpened);
     }, err => {
       this.loadingProvider.dismiss();
     });
