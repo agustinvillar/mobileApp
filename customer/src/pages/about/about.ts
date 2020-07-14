@@ -30,7 +30,6 @@ import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { HomePage } from '../home/home';
 declare var google: any;
 
-
 @Component({
   selector: 'page-about',
   templateUrl: 'about.html'
@@ -229,8 +228,10 @@ export class AboutPage {
       });
       for (let category of this.store.categoryStore) {
         if (category.customCategory) {
-          let items = aux.filter(item => {
-            return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
+          let items = aux.sort((a,b)=>{
+            return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base'});
+          }).filter(item => {
+            return item.categoryId == category.categoryId && item.isActive;
           })
           if (items.length > 0) {
             this.menu.push({
@@ -240,8 +241,10 @@ export class AboutPage {
             });
           }
         } else {
-          let items = aux.filter(item => {
-            return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
+          let items = aux.sort((a,b)=>{
+            return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base'});
+          }).filter(item => {
+            return item.categoryId == category.categoryId && item.isActive;
           })
           catego = this.categoryProvider.getCategories().find(cat => {
             return cat.id == category.categoryId || cat.id == category.id;
