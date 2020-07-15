@@ -6,6 +6,7 @@ export class PaymentForEmail {
     Card: PaymentForEmailCard;
     PaymentMethod : string;
     Provider : number;
+    Discount : number;
 }
 export class PaymentForEmailCard {
     ExpirationMonth: string;

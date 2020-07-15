@@ -55,6 +55,7 @@ const STATUS_REFUND = "REFUNDED";
 
 const CREDIT_CARD = 'Tarjeta de Crédito';
 const CASH = 'Efectivo';
+const GEOPAY = 2;
 
 /**
  * When an image is uploaded in the Storage bucket We generate a thumbnail automatically using
@@ -462,6 +463,11 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
         body+=  tableCol1 +`servicio:`+tableCol2+` $U`+original.tableOpening.propina+`</td></tr>`;
     }
+
+    if(original.provider == GEOPAY){
+      taOrTo.totalToPay -= original.discount;
+    }
+
     body+=`<hr color="#C8C1BF" align="left" width="100%" size="2">`+ tableCol1 +` <b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U`+taOrTo.totalToPay+`</b></span></td></tr>`;
     
     var payMethodText;
@@ -469,6 +475,10 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       payMethodText = original.paymentType;
     } else if (original.paymentType === CREDIT_CARD) {
       payMethodText = original.payMethod.toUpperCase() + " terminada en " + original.lastFourDigits;  
+    }
+
+    if(original.provider == GEOPAY){
+      body += tableCol1 + `Descuento Ley N° 17934: $${original.discount}`;
     }
     
     if (payMethodText) {

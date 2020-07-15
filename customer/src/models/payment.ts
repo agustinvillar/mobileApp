@@ -23,7 +23,8 @@ export class Payment {
   lastFourDigits?: string;
   paymentType?: string;
   paymentId?:number;
-  provider : number;
+  provider? : number;
+  discount? : number;
 
   constructor() {
   }
