@@ -7,7 +7,7 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { Firebase } from '@ionic-native/firebase';
 import Swal from 'sweetalert2'
 declare var kommunicate: any;
-import { KOMMUNICATE_APP_ID, PROD_VERSION } from '../providers/constants';
+import { KOMMUNICATE_APP_ID } from '../providers/constants';
 
 // import provider
 import { UserProvider } from "../providers/user/user";
