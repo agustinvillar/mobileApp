@@ -417,11 +417,11 @@ export class SwalProvider {
   }
 
   getNetworkUnavailableHTML(){
-    return "Por favor verifique su conexion a internet antes de continuar utilizando Menoo!";
+    return "¡Por favor verifique su conexion a internet antes de continuar utilizando Menoo!";
   }
 
   getDatabaseStatusHTML(){
-    return "Menoo no esta disponible en este momento, intente mas tarde!"
+    return "¡Menoo no esta disponible en este momento, intente mas tarde!"
   }
 
   getCancelBookingHtml(debt) {
