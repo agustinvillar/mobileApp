@@ -23,22 +23,21 @@
         <ion-col>
           <ion-item no-lines *ngIf="!moroseDebt && !bookingDebt">
             <ion-label>efectivo</ion-label>
-            <ion-radio [value]="payMethods.EFECTIVO" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
+            <ion-radio [value]="payMethods.EFECTIVO" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
           </ion-item>
           <ion-item no-lines *ngIf="!moroseDebt && !bookingDebt">
             <ion-label>POS (maestro)</ion-label>
-            <ion-radio [value]="payMethods.POS" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
+            <ion-radio [value]="payMethods.POS" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
           </ion-item>
-          <ion-item no-lines>
+          <ion-item no-lines [hidden]="this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY">
             <ion-label>tarjeta</ion-label>
-            <ion-radio [value]="payMethods.TARJETA" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
+            <ion-radio [value]="payMethods.TARJETA" item-right (ionSelect)="selectCashOrPos()"></ion-radio>
           </ion-item>
         </ion-col>
       </ion-row>
     </div>
 
-    <div *ngIf="this.payMethod == paymentMethod.TARJETA  && 
-    (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY) && this.cards && this.cards.length > 0">
+    <div *ngIf="(this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY) && this.cards && this.cards.length > 0">
 
       <ion-row radio-group class="list-no-border" [(ngModel)]="this.selectedCard">
         <ion-col>
@@ -52,7 +51,7 @@
                 <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>
                 <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
               </ion-label>
-              <ion-radio [value]="card" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
+              <ion-radio [value]="card" item-right (ionSelect)="selectCreditCard()"></ion-radio>
             </ion-item>
             <ion-row *ngIf="this.selectedCard == card" padding-left margin-bottom>
               <ion-col>                
@@ -65,10 +64,10 @@
       </ion-row>
     </div>
 
-    <div *ngIf="this.payMethod == paymentMethod.TARJETA">
+    <div>
       <div class="content-margin" *ngIf="this.cards && this.cards.length == 0">
-        <ion-row>
-          <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
+        <ion-row padding-left>
+          <ion-col class="text-light">aún no tienes tarjetas agregadas</ion-col>
         </ion-row>
       </div>
       <ion-row padding-left margin-bottom *ngIf="this.cards">
@@ -76,11 +75,7 @@
       </ion-row>
     </div>
 
-    <div class="content-margin"
-      *ngIf="this.payMethod == paymentMethod.TARJETA 
-        && !this.cards 
-        && (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)"
-    >
+    <div *ngIf="!this.cards && (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)" class="content-margin">
       <ion-row padding-left>
         <ion-col class="text-light">
           cargando tarjetas...<ion-spinner name="crescent" color="primary"></ion-spinner>

@@ -683,5 +683,14 @@ export class CloseTableCheckoutPage {
     );
     if (!this.showTip) { this.fixedTip(0) };
   }
+
+  selectCashOrPos() {
+    this.selectedCard = null; 
+    this.onChangePaymentMethod();
+  }
+  selectCreditCard() {
+    this.payMethod = PaymentType.TARJETA; 
+    this.onChangePaymentMethod();
+  }
 }
 declare var kommunicate: any;
