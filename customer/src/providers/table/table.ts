@@ -22,6 +22,7 @@ import * as Enums from '../../providers/enums';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Order } from '../../models/order';
 import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE } from '../errors';
+import { CloseTableConfirmation } from '../../models/closeTableConfirmation';
 
 @Injectable()
 export class TableProvider {
@@ -423,6 +424,17 @@ export class TableProvider {
         });
       });
     });
+  }
+
+  closedTablePush(tableOpening: TableOpening){
+      this.afs.collection<CloseTableConfirmation>('closeTableConfirmations').add({
+        tableId: tableOpening.id,
+        tableNumber: tableOpening.tableNumber,
+        closedAt: tableOpening.closedAt,
+        userName: tableOpening.userName,
+        dismissed: false,
+        storeId: tableOpening.storeId
+      });
   }
 
   // Updates table family with new table opening

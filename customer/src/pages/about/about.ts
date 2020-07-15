@@ -28,6 +28,7 @@ import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { HomePage } from '../home/home';
+import { ERROR_TAKEAWAY_UNAVAILABLE } from '../../providers/errors';
 declare var google: any;
 
 
@@ -38,6 +39,7 @@ declare var google: any;
 
 export class AboutPage {
   @ViewChild('navbar') navBar: Navbar;
+
   user: any;
   store: Store;
   cart: Cart;
@@ -58,7 +60,7 @@ export class AboutPage {
   isCloseDayCalendar: boolean = true;
   isTakeAwayOpen: boolean = true;
   promotions: Promotions[];
-
+  showSign: boolean = true;
   openText: string;
   navigation: number = 0;
   subscription: Subscription;
@@ -67,6 +69,7 @@ export class AboutPage {
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   enteredOnceAlready: boolean = true;
+
 
 
   readonly filters = {
@@ -229,7 +232,9 @@ export class AboutPage {
       });
       for (let category of this.store.categoryStore) {
         if (category.customCategory) {
-          let items = aux.filter(item => {
+          let items = aux.sort((a, b) => {
+            return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+          }).filter(item => {
             return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
           })
           if (items.length > 0) {
@@ -240,7 +245,9 @@ export class AboutPage {
             });
           }
         } else {
-          let items = aux.filter(item => {
+          let items = aux.sort((a, b) => {
+            return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+          }).filter(item => {
             return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
           })
           catego = this.categoryProvider.getCategories().find(cat => {
@@ -269,6 +276,7 @@ export class AboutPage {
     this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
     this.checkTakeAwayAvailability();
   }
+
 
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
@@ -310,7 +318,13 @@ export class AboutPage {
   }
 
   checkTakeAwayAvailability() {
-    this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
+    let indexOfWeek = moment().day();
+    this.isTakeAwayOpen = this.store.daysSchedule[indexOfWeek].open
+      && this.store.categoryStore
+      && this.store.categoryStore.length > 0
+      && this.store.availability;
+    if (!this.isTakeAwayOpen && this.navigation != 0 && this.showSign) this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info')
+    this.showSign = false;
   }
 
   createBooking(store) {
@@ -454,5 +468,9 @@ export class AboutPage {
     this.nav.push(CartPage, {
       isTakeAway: true, store: this.store
     });
+  }
+
+  doNothing() {
+    return;
   }
 }

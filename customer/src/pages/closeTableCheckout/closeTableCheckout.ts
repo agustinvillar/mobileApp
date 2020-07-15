@@ -267,6 +267,7 @@ export class CloseTableCheckoutPage {
       })
       .then(() => {
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+        this.tableProvider.closedTablePush(this.tableOpening);
         this.hideLoader(); this.loadingProvider.dismiss();
       })
       .catch((e) => {

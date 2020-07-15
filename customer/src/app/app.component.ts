@@ -10,7 +10,7 @@ declare let HMSFusedLocation: any;
 declare let HMSLocationKit: any;
 declare let HMSPush: any;
 declare var kommunicate: any;
-import { KOMMUNICATE_APP_ID, PROD_VERSION } from '../providers/constants';
+import { KOMMUNICATE_APP_ID } from '../providers/constants';
 
 // import provider
 import { UserProvider } from "../providers/user/user";

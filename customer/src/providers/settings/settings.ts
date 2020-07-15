@@ -33,7 +33,13 @@ export class SettingsProvider {
       this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res => {
         this.bookingTimeLimitFromNow = res.bookingTimeLimitFromNow;
         this.defaultTAMaring = res.defaultTAMaring;
-        this.minAllowedVersion = res.minVersion;
+        //DEPLOY CHANGES
+        // //toggle IOS
+        // this.minAllowedVersion = res.IOS_VERSION;
+        // //toggle HUAWEI
+        // this.minAllowedVersion = res.HUAWEI_VERSION;
+        //toggle ANDROID
+        this.minAllowedVersion = res.ANDROID_VERSION;
         resolve();
       });
     })
@@ -42,9 +48,9 @@ export class SettingsProvider {
   getCurrentMinVersion() {
     let splitCurrentVersionArray = PROD_VERSION.split('.');
     let minAllowedArray = this.minAllowedVersion.split('.');
-    let current = splitCurrentVersionArray[0]+splitCurrentVersionArray[1]+splitCurrentVersionArray[2]
-    let min = minAllowedArray[0]+minAllowedArray[1]+minAllowedArray[2];
-    return Number(current)>=Number(min);
+    let current = splitCurrentVersionArray[0] + splitCurrentVersionArray[1] + splitCurrentVersionArray[2]
+    let min = minAllowedArray[0] + minAllowedArray[1] + minAllowedArray[2];
+    return Number(current) >= Number(min);
   }
 
   getConstantBookingTimeLimit() {

@@ -5,6 +5,7 @@ import { NgModule } from '@angular/core';
 import { IonicImageViewerModule } from 'ionic-img-viewer';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
+import { SendCodePhonePage } from '../pages/verify-number-phone/verify-number-phone';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
 import { MobileAccessibility } from '@ionic-native/mobile-accessibility';
@@ -139,6 +140,7 @@ import { PipesModule } from '../pipes/pipes.module';
 import { Device } from '@ionic-native/device';
 
 // AF2 Settings
+//DEPLOY CHANGES
 //TOGGLE TO TESTING
  
   export const firebaseConfig = {
@@ -161,6 +163,7 @@ import { Device } from '@ionic-native/device';
 
 @NgModule({
   declarations: [
+    SendCodePhonePage,
     MyApp,
     AboutPage,
     forgotPasswordPage,
@@ -261,6 +264,7 @@ import { Device } from '@ionic-native/device';
   ],
   bootstrap: [IonicApp],
   entryComponents: [
+    SendCodePhonePage,
     MyApp,
     AboutPage,
     ModalOrderPage,

@@ -47,9 +47,9 @@ export class UserProvider {
   public navigation: ViewTypes;
   secondaryApp: firebase.app.App;
 
+  phoneVerified?: boolean;
   users: Observable<User[]>;
   user: User;
-
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
@@ -63,6 +63,18 @@ export class UserProvider {
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
     this.logoutDotNet();
     this.calculateDistanceEveryFiveMinutes();
+  }
+
+  verifyNumber(phoneNumber: string, code: string) {
+    return this.generalProvider.getJsonWebToken().then(token => {      
+      return this.http.post(API_URL + 'api/Login/ValidatePhoneCode', {
+        Phone: phoneNumber,
+        Code: code,
+        Email: this.currentUser.email
+      }, {
+        headers: new HttpHeaders().append('Authorization', token).append('content-type', 'application/json')
+      }).toPromise();
+    });
   }
 
   setNavigation(ViewTypes) {
@@ -416,9 +428,9 @@ export class UserProvider {
 
   // login with facebook
   loginWithFacebook() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.FacebookAuthProvider()).then(function() {
+    return this.afAuth.auth.signInWithRedirect(new firebase.auth.FacebookAuthProvider()).then(function () {
       return firebase.auth().getRedirectResult();
-    }).then(function(result) {
+    }).then(function (result) {
       // This gives you a Google Access Token.
       // You can use it to access the Google API.
       var token = result.credential.accessToken;
@@ -456,9 +468,9 @@ export class UserProvider {
 
   // login with google
   loginWithGoogle() {
-    return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function() {
+    return this.afAuth.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).then(function () {
       return firebase.auth().getRedirectResult();
-    }).then(function(result) {
+    }).then(function (result) {
       // This gives you a Google Access Token.
       // You can use it to access the Google API.
       var token = result.credential.accessToken;

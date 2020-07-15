@@ -1,0 +1,19 @@
+{
+  "app" : {
+    "PreChatViewNameTitle" : "Nombre",
+    "PreChatViewEmailTitle" : "Email",
+    "PreChatViewPhoneNumberTitle" : "Teléfono",
+    "PreChatViewNamePlaceholder" : "Nombre",
+    "PreChatViewEmailPlaceholder" : "Email",
+    "PreChatViewPhoneNumberPlaceholder" : "Teléfono",
+    "PreChatViewEmailAndPhoneNumberEmptyError" : "Por favor, ingrese un teléfono o email",
+    "PreChatViewEmailInvalidError" : "Por favor, ingrese una dirección de email válida",
+    "PreChatViewPhoneNumberInvalidError" : "Por favor, ingrese un número de teléfono válido",
+    "PreChatViewSendInstructionsButtonTitle" : "ENVIAR",
+    "PreChatViewGetStartedDescription" : "¡Necesitamos algunos datos para poder comenzar!",
+    "online" : "Conectado",
+    "offline" : "Sin conexión",
+    "noName" : "Sin nombre",
+    "FaqTitle" : "FAQ"
+	}
+}
