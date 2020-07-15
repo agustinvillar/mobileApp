@@ -137,6 +137,7 @@ import { Market } from '@ionic-native/market';
 import { PipesModule } from '../pipes/pipes.module';
 
 // AF2 Settings
+//DEPLOY CHANGES
 //TOGGLE TO TESTING
  
   /*export const firebaseConfig = {
