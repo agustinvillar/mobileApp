@@ -675,11 +675,22 @@ export class CloseTableCheckoutPage {
     modal.present();
   }
   onChangePaymentMethod() {
-    this.showTip = this.store && ((this.store.paymentProvider != PAYMENT_PROVIDER.GEOPAY) ||
+    this.showTip = this.store && (
+      (this.store.paymentProvider != PAYMENT_PROVIDER.GEOPAY) ||
       (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && this.selectedCard && this.selectedCard.TipAccepted) ||
-      this.payMethod == PaymentType.EFECTIVO);
-    if (!this.showTip)
-      this.fixedTip(0);
+      this.payMethod == PaymentType.EFECTIVO ||
+      this.payMethod == PaymentType.POS
+    );
+    if (!this.showTip) { this.fixedTip(0) };
+  }
+
+  selectCashOrPos() {
+    this.selectedCard = null; 
+    this.onChangePaymentMethod();
+  }
+  selectCreditCard() {
+    this.payMethod = PaymentType.TARJETA; 
+    this.onChangePaymentMethod();
   }
 }
 declare var kommunicate: any;
