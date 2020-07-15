@@ -22,6 +22,7 @@ import * as Enums from '../../providers/enums';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Order } from '../../models/order';
 import { ERROR_TRANSACTION_CANT_READ_FAMILY, ERROR_TRANSACTION_TABLE_BUSY, ERROR_WRONG_STORE } from '../errors';
+import { CloseTableConfirmation } from '../../models/closeTableConfirmation';
 
 @Injectable()
 export class TableProvider {
@@ -285,7 +286,7 @@ export class TableProvider {
   }
   //TRANSACTIONS
 
-  transactionConfirmationCash(tableOpening) {
+  transactionConfirmationCash(tableOpening, isPOS?: boolean) {
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
       return t.get(documentReference.ref)
@@ -295,9 +296,11 @@ export class TableProvider {
             return to.id != tableOpening.id;
           });
           this.calculateTotalToPay(tableOpening);
-
+          let posPay = false;
+          if(isPOS){ posPay = true; }
           tableOpening.confirmationCash = true;
           tableOpening.cashPaymentConfirmed = false;
+          tableOpening.payWithPOS = posPay;
           family.tableOpenings.push(tableOpening);
           this.calculateTotalToPayFamily(family);
           return t.update(documentReference.ref, {
@@ -307,11 +310,14 @@ export class TableProvider {
           })
         }).then(t => {
           let confirmReference = this.afs.collection('cashConfirmations/' + this.currentTableFamily.storeId + '/cashConfirmations').ref.doc();
+          let posPay = false;
+          if(isPOS){ posPay = true; }
           return t.set(confirmReference, {
             tableOpeningFamilyId: this.currentTableFamily.id,
             userId: this.currentTableOpening.userId,
             pending: true,
             storeId: this.currentTableFamily.storeId,
+            isPOS: posPay
           })
         })
     });
@@ -418,6 +424,17 @@ export class TableProvider {
         });
       });
     });
+  }
+
+  closedTablePush(tableOpening: TableOpening){
+      this.afs.collection<CloseTableConfirmation>('closeTableConfirmations').add({
+        tableId: tableOpening.id,
+        tableNumber: tableOpening.tableNumber,
+        closedAt: tableOpening.closedAt,
+        userName: tableOpening.userName,
+        dismissed: false,
+        storeId: tableOpening.storeId
+      });
   }
 
   // Updates table family with new table opening

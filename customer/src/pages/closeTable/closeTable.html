@@ -2,7 +2,7 @@
   <ion-grid>
     <div class="info-container">      
       <ion-row class="title-row">
-        <ion-col><h1>Has cerrado la mesa!</h1></ion-col>
+        <ion-col><h1>¡Has cerrado la mesa!</h1></ion-col>
       </ion-row>
         <!-- <p style="text-align: center;" *ngIf="consumption"><strong>En minutos te llevaremos la factura a la mesa, o podes pasar a retirarla por mostrador!</strong></p> -->
       <ion-row class="msg-row">
@@ -17,9 +17,6 @@
   </ion-grid>
   
   <div class="footer-fixed">
-    <ion-row text-center *ngIf="tableOpening">
-      <ion-col class="link" (click)="seeReceipt()">ver recibo</ion-col>
-    </ion-row>
     <ion-row>
       <button ion-button block outline (click)="backToStart()" class="white-button">Volver a Inicio</button>
       <button ion-button block (click)="feedback(store)">Calificar Restaurante</button>

@@ -225,11 +225,11 @@ export class CloseTableCheckoutPage {
     return this.tableOpening.totalToPay + this.propinaCalcuada;
   }
 
-  payWithCash() {
+  payWithCash(isPOS?: boolean) {
     this.disableBackButton = true;
-    this.tableProvider.transactionConfirmationCash(this.tableOpening).then(suc => {
-      this.commonCodeProvider.buttonClickedFalse();
-    });
+      this.tableProvider.transactionConfirmationCash(this.tableOpening, isPOS).then(suc => {
+        this.commonCodeProvider.buttonClickedFalse();
+      });
   }
 
   payWithCreditCard() {
@@ -267,6 +267,7 @@ export class CloseTableCheckoutPage {
       })
       .then(() => {
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+        this.tableProvider.closedTablePush(this.tableOpening);
         this.hideLoader(); this.loadingProvider.dismiss();
       })
       .catch((e) => {
@@ -373,11 +374,14 @@ export class CloseTableCheckoutPage {
       this.calculateTotalToPay();
       if (this.payMethod == Enums.PaymentType.EFECTIVO) {
         this.loading.present('Esperando confirmación del restaurante ...', false);
-        this.payWithCash();
+        this.payWithCash(false);
       } else if (this.payMethod == Enums.PaymentType.TARJETA) {
         this.tableOpening.payMethod = this.payMethod.toString();
         this.payWithCreditCard();
-      }
+      } else if(this.payMethod == Enums.PaymentType.POS) {
+        this.loading.present('Esperando confirmación del restaurante ...' , false);
+        this.payWithCash(true);
+      } 
     })
   }
 

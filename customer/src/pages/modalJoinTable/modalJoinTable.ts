@@ -15,7 +15,7 @@ import { UserProvider } from '../../providers/user/user';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
-import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CLODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_NOT_IN_STORE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION } from '../../providers/errors';
+import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION } from '../../providers/errors';
 import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -69,7 +69,7 @@ export class ModalJoinTablePage {
         }
       } else {
         this.hideLoader();
-        this.swalProvider.showInfo(ERROR_INVALID_CLODE, 'error');
+        this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
       }
       this.clickedScanCode = false;
       this.clickedInputCode = false;
@@ -100,7 +100,7 @@ export class ModalJoinTablePage {
             if (e == ERROR_WRONG_STORE) {
               this.swalProvider.showInfo(ERROR_WRONG_STORE, 'error');
             } else {
-              this.swalProvider.showInfo(ERROR_INVALID_CLODE, 'error');
+              this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
             }
           })
         }

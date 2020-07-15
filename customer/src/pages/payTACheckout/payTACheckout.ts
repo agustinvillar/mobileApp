@@ -25,6 +25,7 @@ import { ErrorLog } from '../../models/ErrorLog';
 import moment from 'moment';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SwalProvider } from '../../providers/swal/swal';
+import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 import { Store, PAYMENT_PROVIDER } from '../../models/store';
 import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
@@ -257,6 +258,21 @@ export class PayTACheckoutPage {
       this.loadingProvider.dismiss();
     });
   }
+
+  finishTA() {
+    if (this.user.phoneVerified) {
+      this.buy();
+    } else {
+      let modal = this.modalCtrl.create(SendCodePhonePage);
+      modal.present();
+      modal.onDidDismiss(response => {
+        if (response && response.verified === true) {
+          this.user.phoneVerified = true;
+          this.buy();
+        }
+      });
+    }
+  } 
 
   buy() {
     this.commonCodeProvider.clickButtonCall(()=>{

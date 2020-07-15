@@ -19,11 +19,9 @@ import { Subscription } from 'rxjs';
 import { HoursModalPage } from '../hoursModal/hoursModal';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { ZERO_HOURS } from '../../providers/constants';
-import { TWENTY_THREE_FORTY_FIVE } from '../../providers/constants';
-import { TWENTY_FOUR } from '../../providers/constants';
 import { INTERVAL_MINUTES } from '../../providers/constants';
 import { User } from '../../models/user';
+import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 import { LandingPage } from '../landing/landing';
 
 
@@ -367,39 +365,53 @@ export class BookingCreationPage {
     this.swalProvider.showBookingConfirm(this.displayedDate, this.selectedHour, this.customerNumber);
     let btn = document.getElementById("btnCreateBookingOk");
     btn.addEventListener("click", () => {
-      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-      let date = moment(this.selectedDate.string + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
-      this.commonCodeProvider.clickButtonCall(() => {
-        this.createBooking(date, this.customerNumber, this.store);
-      })
+      if (!this.currentUser.phoneVerified) {
+        Swal.close();
+        let modal = this.modalCtrl.create(SendCodePhonePage);
+        modal.present();
+        modal.onDidDismiss(response => {
+          if (response && response.verified === true) {
+            this.createBooking(this.customerNumber, this.store);
+          }
+        });
+      } else {
+        this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300); 
+        this.createBooking(this.customerNumber, this.store);
+      }
+
     });
+
     let btn2 = document.getElementById("btnCreateBookingCancel");
     btn2.addEventListener("click", () => {
       this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
     });
   }
 
-  createBooking(date, guestQuantity, store) {
-    this.loadingProvider.present('Creando reserva...');
-    this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
-      this.generalProvider.getServerTime().then(t => {
-        this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-          this.bookingObservations, t, this.currentUser.name, this.currentUser.email).then((x) => {
-            this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
-            this.loadingProvider.dismiss();
-            this.userProvider.addBooking();
-            this.nav.push(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
-            this.commonCodeProvider.buttonClickedFalse();
-          }, (x) => {
-            this.loadingProvider.dismiss();
-            this.commonCodeProvider.buttonClickedFalse();
-            this.swalProvider.showInfo('Ocurrió un problema con tu reserva', 'error');
-          });
+  createBooking(guestQuantity, store) {    
+    this.commonCodeProvider.clickButtonCall(() => {
+      this.loadingProvider.present('Creando reserva...');
+      let date = moment(this.selectedDate.string + " " + this.selectedHour, 'YYYY-MM-DD HH:mm');
+      
+      this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
+        this.generalProvider.getServerTime().then(t => {
+          this.bookingsProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
+            this.bookingObservations, t, this.currentUser.name, this.currentUser.email).then((x) => {
+              this.adminNotificationBadgesProvider.addNotificationBooking(store.id, Enums.bookingStatus.Aceptada)
+              this.loadingProvider.dismiss();
+              this.userProvider.addBooking();
+              this.nav.setRoot(BookingCreationLandingPage, { store: this.store, bookingRef: x.id });
+              this.commonCodeProvider.buttonClickedFalse();
+            }, () => {
+              this.loadingProvider.dismiss();
+              this.commonCodeProvider.buttonClickedFalse();
+              this.swalProvider.showInfo('Ocurrió un problema con tu reserva', 'error');
+            });
+        });
+      }, () => {
+        this.loadingProvider.dismiss();
+        this.commonCodeProvider.buttonClickedFalse();
+        this.swalProvider.showInfo('La hora no está disponible para esa cantidad de personas', 'error');
       });
-    }, err => {
-      this.loadingProvider.dismiss();
-      this.commonCodeProvider.buttonClickedFalse();
-      this.swalProvider.showInfo('La hora no está disponible para esa cantidad de personas', 'error');
     });
   }
 

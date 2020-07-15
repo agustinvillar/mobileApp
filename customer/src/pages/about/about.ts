@@ -17,18 +17,18 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { PhotosmodalPage } from '../photosmodal/photosmodal';
 import { StoreProvider } from '../../providers/store/store';
 import { SettingsProvider } from '../../providers/settings/settings';
-import { Subscription, Observable } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { ItemProvider } from '../../providers/item/item';
 import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DISTANCE_ERROR, DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
-import { LandingPage } from '../landing/landing';
 import { HomePage } from '../home/home';
+import { ERROR_TAKEAWAY_UNAVAILABLE } from '../../providers/errors';
 declare var google: any;
 
 
@@ -39,6 +39,7 @@ declare var google: any;
 
 export class AboutPage {
   @ViewChild('navbar') navBar: Navbar;
+
   user: any;
   store: Store;
   cart: Cart;
@@ -59,7 +60,7 @@ export class AboutPage {
   isCloseDayCalendar: boolean = true;
   isTakeAwayOpen: boolean = true;
   promotions: Promotions[];
-
+  showSign: boolean = true;
   openText: string;
   navigation: number = 0;
   subscription: Subscription;
@@ -68,6 +69,7 @@ export class AboutPage {
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   enteredOnceAlready: boolean = true;
+
 
 
   readonly filters = {
@@ -230,7 +232,9 @@ export class AboutPage {
       });
       for (let category of this.store.categoryStore) {
         if (category.customCategory) {
-          let items = aux.filter(item => {
+          let items = aux.sort((a, b) => {
+            return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+          }).filter(item => {
             return item.categoryId == category.categoryId && item.isActive;
           })
           if (items.length > 0) {
@@ -241,11 +245,13 @@ export class AboutPage {
             });
           }
         } else {
-          let items = aux.filter(item => {
+          let items = aux.sort((a, b) => {
+            return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+          }).filter(item => {
             return item.categoryId == category.categoryId && item.isActive;
           })
           catego = this.categoryProvider.getCategories().find(cat => {
-            return cat.id == category.categoryId;
+            return cat.id == category.categoryId || cat.id == category.id;
           });
           if (items.length > 0) {
             this.menu.push({
@@ -270,6 +276,7 @@ export class AboutPage {
     this.isCloseDayCalendar = this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store, time)
     this.checkTakeAwayAvailability();
   }
+
 
   checkIfItsEditing(store) {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
@@ -311,7 +318,13 @@ export class AboutPage {
   }
 
   checkTakeAwayAvailability() {
-    this.isTakeAwayOpen = this.isCloseDayCalendar && this.store.availability;
+    let indexOfWeek = moment().day();
+    this.isTakeAwayOpen = this.store.daysSchedule[indexOfWeek].open
+      && this.store.categoryStore
+      && this.store.categoryStore.length > 0
+      && this.store.availability;
+    if (!this.isTakeAwayOpen && this.navigation!=0 && this.showSign) this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info')
+    this.showSign = false;
   }
 
   createBooking(store) {
@@ -455,5 +468,9 @@ export class AboutPage {
     this.nav.push(CartPage, {
       isTakeAway: true, store: this.store
     });
+  }
+
+  doNothing() {
+    return;
   }
 }
