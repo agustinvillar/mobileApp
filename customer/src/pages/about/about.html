@@ -78,14 +78,11 @@
           </ion-row>
 
           <ion-row>
-            <ion-col class="img-col">
-              <img src="assets/icon/gps_description_icon.svg">
+            <ion-col class="icon-col">
+              <ion-icon class="info-icon" name="ios-information-circle-outline" style="font-size: 1.3rem; FONT-WEIGHT: 600;"></ion-icon>
             </ion-col>
-            <ion-col *ngIf="!(store.distanceFromUser < 1)">
-              {{ store.distanceFromUser | number:'1.1-1'}} km de distancia
-            </ion-col>
-            <ion-col *ngIf="store.distanceFromUser < 1">
-                {{store.distanceFromUser * 1000}} m de distancia
+            <ion-col>
+              {{ store.description }}
             </ion-col>
             <ion-col class="icon-col" *ngIf="store.rating > 0">
               <span>{{ store.rating | number:'1.1-1' }}</span>
@@ -128,6 +125,17 @@
               {{ store.address }}. {{ store.neighborhood ? store.neighborhood.name : store.city }}
             </ion-col>        
           </ion-row> 
+          <ion-row>
+            <ion-col class="img-col">
+              <img src="assets/icon/gps_description_icon.svg">
+            </ion-col>
+            <ion-col *ngIf="!(store.distanceFromUser < 1)">
+              {{ store.distanceFromUser | number:'1.1-1'}} km de distancia
+            </ion-col>
+            <ion-col *ngIf="store.distanceFromUser < 1">
+                {{store.distanceFromUser * 1000}} m de distancia
+            </ion-col>
+          </ion-row>
           <div *ngIf="showDescription == 'address'">
             <ion-row>
               <ion-col class="img-col">
@@ -182,6 +190,14 @@
             </ion-col>
           </ion-row>
           <div *ngIf="showDescription == 'services'">
+            <ion-row *ngIf="store.services && store.services.length!=0">
+              <ion-col class="img-col">
+                <img src="assets/icon/dot_yellow_icon.svg">
+              </ion-col>
+              <ion-col>
+                {{store.services}}
+              </ion-col>
+            </ion-row>
             <ion-row *ngIf="store.costPerPerson && store.costPerPerson > 0">
               <ion-col class="img-col">
                 <img src="assets/icon/dot_yellow_icon.svg">
