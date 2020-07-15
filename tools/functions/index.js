@@ -19,7 +19,7 @@ const functions = require('firebase-functions');
 
 const firestore = require('@google-cloud/firestore');
 const client = new firestore.v1.FirestoreAdminClient();
-const bucket = 'gs://menootest-9fa5a.appspot.com';
+const bucket = 'gs://comemosya.appspot.com';
 // Include a Service Account Key to use a Signed URL
 
 const admin = require('firebase-admin');
