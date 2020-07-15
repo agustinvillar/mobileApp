@@ -21,10 +21,6 @@
       </ion-row>
       <ion-row radio-group [(ngModel)]="payMethod">
         <ion-col>
-          <ion-item no-lines>
-            <ion-label>tarjeta</ion-label>
-            <ion-radio [value]="payMethods.TARJETA" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
-          </ion-item>
           <ion-item no-lines *ngIf="!moroseDebt && !bookingDebt">
             <ion-label>efectivo</ion-label>
             <ion-radio [value]="payMethods.EFECTIVO" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
@@ -32,6 +28,10 @@
           <ion-item no-lines *ngIf="!moroseDebt && !bookingDebt">
             <ion-label>POS (maestro)</ion-label>
             <ion-radio [value]="payMethods.POS" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
+          </ion-item>
+          <ion-item no-lines>
+            <ion-label>tarjeta</ion-label>
+            <ion-radio [value]="payMethods.TARJETA" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
           </ion-item>
         </ion-col>
       </ion-row>
@@ -42,17 +42,25 @@
 
       <ion-row radio-group class="list-no-border" [(ngModel)]="this.selectedCard">
         <ion-col>
-          <ion-item *ngFor="let card of this.cards">
-            <ion-avatar item-start>
-              <img [src]="card.PaymentMethod.SecureThumbnail">
-            </ion-avatar>
+          <div *ngFor="let card of this.cards">
+            <ion-item>
+              <ion-avatar item-start>
+                <img [src]="card.PaymentMethod.SecureThumbnail">
+              </ion-avatar>
 
-            <ion-label>
-              <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>
-              <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
-            </ion-label>
-            <ion-radio [value]="card" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
-          </ion-item>
+              <ion-label>
+                <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>
+                <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
+              </ion-label>
+              <ion-radio [value]="card" item-right (ionSelect)="onChangePaymentMethod()"></ion-radio>
+            </ion-item>
+            <ion-row *ngIf="this.selectedCard == card" padding-left margin-bottom>
+              <ion-col>                
+                <ion-icon name="trash" color="primary" item-start></ion-icon>
+                <span (tap)="deleteCard()" class="link">eliminar tarjeta</span>
+              </ion-col>              
+            </ion-row>
+          </div>
         </ion-col>
       </ion-row>
     </div>
@@ -65,21 +73,23 @@
       </div>
       <ion-row padding-left margin-bottom *ngIf="this.cards">
         <ion-col><span (tap)="addCard()" class="link" tappable>agregar tarjeta</span></ion-col>
-        <ion-col *ngIf="this.selectedCard">
-          <ion-icon name="trash" color="primary" item-start (click)="deleteCard()"> </ion-icon>
+      </ion-row>
+    </div>
+
+    <div class="content-margin"
+      *ngIf="this.payMethod == paymentMethod.TARJETA 
+        && !this.cards 
+        && (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)"
+    >
+      <ion-row padding-left>
+        <ion-col class="text-light">
+          cargando tarjetas...<ion-spinner name="crescent" color="primary"></ion-spinner>
         </ion-col>
       </ion-row>
     </div>
 
-    <div class="content-margin" *ngIf="this.payMethod == paymentMethod.TARJETA && !this.cards &&
-       (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)">
-      <ion-row>
-        <ion-col class="text-light">Cargando tarjetas ...</ion-col>
-      </ion-row>
-    </div>
-
-    <div *ngIf="!this.debt && this.showTip">
-      <div class="tip-buttons-container" margin-bottom>
+    <div *ngIf="!this.debt">
+      <div *ngIf="this.showTip" class="tip-buttons-container" margin-bottom>
         <ion-row>
           <ion-col>
             <h3>Servicio</h3>
