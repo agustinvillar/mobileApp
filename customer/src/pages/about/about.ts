@@ -235,7 +235,7 @@ export class AboutPage {
           let items = aux.sort((a, b) => {
             return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
           }).filter(item => {
-            return item.categoryId == category.categoryId && item.isActive;
+            return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
           })
           if (items.length > 0) {
             this.menu.push({
@@ -248,7 +248,7 @@ export class AboutPage {
           let items = aux.sort((a, b) => {
             return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
           }).filter(item => {
-            return item.categoryId == category.categoryId && item.isActive;
+            return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
           })
           catego = this.categoryProvider.getCategories().find(cat => {
             return cat.id == category.categoryId || cat.id == category.id;
@@ -323,7 +323,7 @@ export class AboutPage {
       && this.store.categoryStore
       && this.store.categoryStore.length > 0
       && this.store.availability;
-    if (!this.isTakeAwayOpen && this.navigation!=0 && this.showSign) this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info')
+    if (!this.isTakeAwayOpen && this.navigation != 0 && this.showSign) this.swalProvider.showInfo(ERROR_TAKEAWAY_UNAVAILABLE, 'info')
     this.showSign = false;
   }
 
