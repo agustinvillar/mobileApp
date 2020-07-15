@@ -190,7 +190,7 @@ export class CartPage {
                   );
                   this.cartProvider.emptyCart();
                   if (!this.currentTableOpening.closed) {
-                    this.nav.push(
+                    this.nav.setRoot(
                       TableOpeningLandingPage,
                       { store: this.store, tableOpening: this.currentTableFamily }
                     );
