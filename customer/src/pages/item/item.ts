@@ -25,6 +25,7 @@ export class ItemPage {
   categoryPicture: any;
   isTakeAway: any;
   isBooking: any;
+  hasActiveOptions: boolean = false;
   bookingRef: any;
   guestComment: string;
   quantity: number = 1;
@@ -39,6 +40,12 @@ export class ItemPage {
     public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider,
     public bookingProvider: BookingProvider) {
     this.item = navParams.get('item');
+    for(let opt of this.item.options){
+      if(opt.active){
+        this.hasActiveOptions = true;
+        return;
+      }
+    }
     this.initSelectedOptions();
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
