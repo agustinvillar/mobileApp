@@ -458,7 +458,7 @@ export class TableProvider {
           let name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un nuevo usuario'
           tableOpeningFamily.activityLog.push({
             date: Date.now(),
-            message: mom.format('HH:mm') + ' ' + name + ' se ha unido a la mesa!',
+            message: mom.format('HH:mm') + ' ¡' + name + ' se ha unido a la mesa!',
             type: "newUser"
           });
           if(openingObservations && openingObservations != ""){
@@ -531,7 +531,7 @@ export class TableProvider {
           let name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un nuevo usuario'
           tableOpeningFamily.activityLog.push({
             date: Date.now(),
-            message: mom.format('HH:mm') + ' ' + name + ' ha abierto la mesa!',
+            message: mom.format('HH:mm') + ' ¡' + name + ' ha abierto la mesa!',
             type: "newUser"
           });
           if (openingObservations && openingObservations != "") {

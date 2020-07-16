@@ -17,7 +17,9 @@
 
 const functions = require('firebase-functions');
 
-const bucket = 'gs://menoo_backup';
+const firestore = require('@google-cloud/firestore');
+const client = new firestore.v1.FirestoreAdminClient();
+const bucket = 'gs://comemosya.appspot.com';
 // Include a Service Account Key to use a Signed URL
 
 const admin = require('firebase-admin');
@@ -29,8 +31,6 @@ const os = require('os');
 const fs = require('fs');
 
 const nodemailer = require('nodemailer');
-const gmailEmail = 'noreply@menoo.com.uy';
-const gmailPassword = 'M3n002019';
 const mailTransport = nodemailer.createTransport({
   service: 'gmail',
   host: 'smtp.gmail.com',
@@ -50,8 +50,8 @@ const THUMB_MAX_WIDTH = 512;
 const THUMB_PREFIX = 'thumb_'; // Thumbnail prefix added to file names.
 
 // Order status
-const STATUS_PENDING = 'pendiente';
-const STATUS_COMPLETE = 'servido';
+const STATUS_SERVED = "servido";
+const STATUS_REFUND = "REFUNDED";
 
 const CREDIT_CARD = 'Tarjeta de Crédito';
 const CASH = 'Efectivo';
@@ -146,34 +146,38 @@ const CASH = 'Efectivo';
 // });
 
 //daily backup
-// exports.scheduledFirestoreExport = functions.pubsub
-//                                             .schedule('0 4 * * 7')
-//                                             .onRun((context) => {
-//   const databaseName =
-//     client.databasePath(process.env.GCP_PROJECT, '(default)');
+exports.scheduledFirestoreExport = functions.pubsub
+                                            .schedule('0 4 * * *')
+                                            .timeZone('America/Montevideo')
+                                            .onRun((context) => {
+  
+  const projectId = process.env.GCP_PROJECT || process.env.GCLOUD_PROJECT;
+  const databaseName =
+    client.databasePath(projectId, '(default)');
 
-//   return client.exportDocuments({
-//     name: databaseName,
-//     outputUriPrefix: bucket,
-//     // Leave collectionIds empty to export all collections
-//     // or set to a list of collection IDs to export,
-//     // collectionIds: ['users', 'posts']
-//     collectionIds: []
-//     })
-//   .then(responses => {
-//     const response = responses[0];
-//     console.log(`Operation Name: ${response['name']}`);
-//     return response;
-//   })
-//   .catch(err => {
-//     console.error(err);
-//     throw new Error('Export operation failed');
-//   });
-// });
+  return client.exportDocuments({
+    name: databaseName,
+    outputUriPrefix: bucket,
+    // Leave collectionIds empty to export all collections
+    // or set to a list of collection IDs to export,
+    // collectionIds: ['users', 'posts']
+    collectionIds: []
+    })
+  .then(responses => {
+    const response = responses[0];
+    console.log(`Operation Name: ${response['name']}`);
+    return response;
+  })
+  .catch(err => {
+    console.error(err);
+    throw new Error('Export operation failed');
+  });
+});
 
 // listen for new order created then calculate order value
-exports.newSubscriberNotification = functions.firestore.document('pushNotifications/{pushNotificationsId}').onCreate( function (event) {
-  const data = event.data.data();
+exports.newSubscriberNotification = functions.firestore.document('pushNotifications/{pushNotificationsId}').onCreate((snap, context) => {  
+  // Grab the current value of what was written to the Realtime Database
+  const data = snap.data();
   const userId = data.userId;
   const title = data.title;
   const content = data.content;
@@ -183,7 +187,7 @@ exports.newSubscriberNotification = functions.firestore.document('pushNotificati
         body: content,
     }
   }
-  const db = admin.firestore()
+
   const devicesRef  =  admin.firestore().collection('devices').where('userId', '==', userId);
   return new Promise((resolve, reject)=>{
     devicesRef.get()
@@ -204,28 +208,22 @@ exports.newSubscriberNotification = functions.firestore.document('pushNotificati
   })
 });
 
-exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(function (event) {
+exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate((snap, context) => {  
   // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
+  const original = snap.data();
 
   // log record detail
-  console.log('Received order', event.params.orderId);
+  console.log('Received order', context.params.orderId);
   console.log('Order data', original);
 
   let orderToUpdate = original;
-  let orderTableOpening = original.tableOpeningId;
-  orderToUpdate.id = event.params.orderId;
+  orderToUpdate.id = context.params.orderId;
   orderToUpdate.createdAt = Date.now();
 
   // calculate order data
   let total = 0;
   let itemDocRef;
-  let tableOpeningRef;
   let soldCount = 0;
-  let tableOpening;
-
-  //update tableOpenings
-  tableOpeningRef = admin.firestore().collection('tableOpenings').doc(original.tableOpeningId);
 
   original.items.map(item => {
     total += item.total;
@@ -242,127 +240,54 @@ exports.calOrder = functions.firestore.document('orders/{orderId}').onCreate(fun
 
   // send notifications to store
   admin.firestore().collection('notifications').doc(original.store.id).collection('orders').add({
-    orderId: event.params.orderId
+    orderId: context.params.orderId
   });
   // write total to firebase
   // should convert total to float
-  return event.data.ref.set({total: total.toFixed(2) / 1}, {merge: true});
+  return snap.ref.set({total: total.toFixed(2) / 1}, {merge: true});
 });
 
 
 // listen to order update
-exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate(function (event) {
+exports.calReport = functions.firestore.document('orders/{orderId}').onUpdate((change, context) => {  
   // Grab the current value of what was written to the Realtime Database
-  const newValue = event.data.data();
+  const newValue = change.after.data();
   // Grab previous value for comparison
-  const previousValue = event.data.previous.data();
-  // order total value
-  const orderTotal = parseFloat(newValue.total);
-  const date = new Date();
-
-  console.log('status', newValue.status, previousValue.status);
+  const previousValue = change.before.data();
 
   // send notification if order's status has changed
+  console.log('status', newValue.status, previousValue.status);
   if (newValue.status !== previousValue.status) {
-
-    // notify to user if order has changed status
     if (previousValue.status) {
       admin.firestore().collection('notifications').doc(newValue.userId).collection('orders').add({
-        orderId: event.params.orderId
-      });
-      
+        orderId: context.params.orderId
+      });      
     }
-
-    // build report data
-    const reportDocRef = admin.firestore().collection('reports').doc(newValue.store.id);
-    var reportData;
-
-    reportDocRef.get().then(function (doc) {
-      // set initial data
-      if (doc.exists) {
-        reportData = doc.data();
-
-        if (reportData.order) {
-          if (reportData.order[newValue.status]) {
-            reportData.order[newValue.status]++;
-          } else {
-            reportData.order[newValue.status] = 1;
-          }
-
-          if (reportData.order[previousValue.status] && (reportData.order[previousValue.status] > 1)) {
-            reportData.order[previousValue.status]--;
-          } else {
-            reportData.order[previousValue.status] = 0;
-          }
-        } else {
-          reportData.order = {};
-          reportData.order[newValue.status] = 1;
-        }
-      } else {
-        reportData = {order: {}, sale: {}};
-        reportData.order[newValue.status] = 1;
-      }
-
-      if (newValue.status == STATUS_COMPLETE) {
-        if (reportData.sale.total) {
-          reportData.sale.total += orderTotal;
-        } else {
-          reportData.sale.total = orderTotal;
-        }
-
-        const year = date.getFullYear();
-        if (reportData.sale[year]) {
-          reportData.sale[year].total += orderTotal;
-        } else {
-          reportData.sale[year] = {
-            total: orderTotal
-          };
-        }
-
-        const month = date.getMonth() + 1;
-        if (reportData.sale[year][month]) {
-          reportData.sale[year][month].total += orderTotal;
-        } else {
-          reportData.sale[year][month] = {
-            total: orderTotal
-          };
-        }
-
-        const today = date.getDate();
-        if (reportData.sale[year][month][today]) {
-          reportData.sale[year][month][today].total += orderTotal;
-        } else {
-          reportData.sale[year][month][today] = {
-            total: orderTotal
-          };
-        }
-      }
-    });
-    console.log('report', reportData);
-    return reportDocRef.set(reportData);
   }
 });
 
 // listen to item created
-exports.itemOnCreate = functions.firestore.document('items/{itemId}').onCreate(function (event) {
+exports.itemOnCreate = functions.firestore.document('items/{itemId}').onCreate((snap, context) => {  
   // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
+  const original = snap.data();
+
   return updateItemCount(original.storeId);
 });
 
 // listen to item deleted
-exports.itemOnDelete = functions.firestore.document('items/{itemId}').onDelete(function (event) {
-  // Grab the previous value of what was written to the Realtime Database
-  const original = event.data.previous.data();
+exports.itemOnDelete = functions.firestore.document('items/{itemId}').onDelete((snap, context) => {  
+  // Grab the current value of what was written to the Realtime Database
+  const original = snap.data();
 
   return updateItemCount(original.storeId);
 });
 
 // listen for item review then update item & store rating
-exports.calRate = functions.firestore.document('items/{itemId}/reviews/{reviewId}').onCreate(function (event) {
+exports.calRate = functions.firestore.document('items/{itemId}/reviews/{reviewId}').onCreate((snap, context) => {  
   // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
-  var itemDocRef = admin.firestore().collection('items').doc(event.params.itemId);
+  const original = snap.data();
+  
+  var itemDocRef = admin.firestore().collection('items').doc(context.params.itemId);
 
   // calculate avg rating for item
   itemDocRef.get().then(function (doc) {
@@ -416,12 +341,9 @@ var updateItemCount = function (storeId) {
 }
 
 // listen for new booking created and notify
-exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').onCreate(function (event) {
-  // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
-
+exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').onCreate((snap, context) => {  
   // log record detail
-  console.log('Received booking', event.params.bookingId);
+  console.log('Received booking', context.params.bookingId);
 
   // set order number
   var bookingSettingDocRef = admin.firestore().collection('settings').doc('booking');
@@ -433,7 +355,7 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
     } else {
       bookingSettingDocRef.set({bookingNumber: val});
     }
-    event.data.ref.set({bookingNumber: val}, {merge: true});
+    snap.ref.set({bookingNumber: val}, {merge: true});
   });
 });
 
@@ -444,9 +366,10 @@ exports.bookingCreation = functions.firestore.document('bookings/{bookingId}').o
   // });
 
 
-exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').onCreate(function (event) {  
+exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').onCreate((snap, context) => {  
   // Grab the current value of what was written to the Realtime Database
-  const original = event.data.data();
+  const original = snap.data();
+
   //check if it's a tableOpening or a TakeAwayOpening
   var taOrTo = "";
   if(original.tableOpening!=undefined){
@@ -463,7 +386,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const logoLink = "https://www.menoo.com.uy/"
   const color ="#ff5809";
   var header = `¡${displayName}, gracias por utilizar Menoo!`;
-  var detail = `Aquí está el comprobante generado por la órden en: ${restaurant} el ${time}`;
+  var detail = `Aquí está el comprobante generado por la orden en: ${restaurant} el ${time}`;
   var tableCol1 =  ` <tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
   var tableCol12 =  ` <tr> <td left="5px" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 24px;">`;
   var tableCol2 = `</td> <td align="left" width="25%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">`;
@@ -485,7 +408,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
 
   for (var i = 0; i < orders.length; i++) {
 
-    if(orders[i].status=='servido' || original.taOpening!=undefined){
+    if(orders[i].status==STATUS_SERVED || original.taOpening!=undefined){
       flag = true;
       for (var j = 0; j < orders[i].items.length; j++){
         item = orders[i].items[j];
@@ -588,5 +511,37 @@ exports.sendResetPasswordMail = functions.firestore.document('resetPassword/{res
 
   return mailTransport.sendMail(mailOptions);
 
+});
+
+// listen to payment update
+exports.sendRefundMail = functions.firestore.document('payments/{paymentsId}').onUpdate((change, context) => {  
+  // Grab the current value of what was written to the Realtime Database
+  const newValue = change.after.data();
+  // Grab previous value for comparison
+  const previousValue = change.before.data();
+
+  // send notification if order's status has changed to refunded
+  if (newValue.status !== previousValue.status && newValue.status == STATUS_REFUND) {
+    const email = newValue.user.email;
+    const name = (newValue && newValue.user) ? newValue.user.name : "";
+    const date = newValue.paymentDate;    
+    const totalToPay = newValue.totalToPay;    
+
+    let store = ""; 
+    if (newValue.taOpening && newValue.taOpening.orders) {
+      store = newValue.taOpening.orders[0].store.name;
+    } else if (newValue.tableOpening && newValue.tableOpening.orders) {
+      store = newValue.tableOpening.orders[0].store.name;
+    }
+
+    let mailOptions = {
+      from: `${APP_NAME} <noreply@menoo.com.uy>`,
+      to: email,
+    };
+    mailOptions.subject = 'Devolución de pago';
+    mailOptions.html = `<!DOCTYPE html><html><head><title>Menoo - Devolución</title><meta name="devolucion"><meta charset="utf-8"><style>html, body{width: 100%; padding: 0; margin: 0;}*{margin:0;font-family: Arial, Helvetica, sans-serif;}h1{color: black;font-style: normal;font-weight: 600;font-size: 36px;line-height: 40px;}p{color: black;font-style: normal;font-weight: normal;font-size: 26px;line-height: 31px;}.containermail a{font-style: normal;font-weight: 600;font-size: 29px;line-height: 35px;text-decoration-line: underline;text-align: center;display: block;color: #FF580A;padding: 12px 0;}.logo{margin: 32px 32px 8px; display: inline-block;}.logo img{width: 200px;height: 59px;}.macaquito{text-align: center;}.macaquito img{height: 300px;width: 287px;}.containermail{background: #FFFFFF;border: 3px solid #000000;box-sizing: border-box;border-radius: 30px;margin: -32px 13% -20px; padding: 30px 40px;}small{color: black;display: block;padding-top: 12px;font-size: 20px;line-height: 24px;}footer{color: white;background-color: black;z-index: -2; position: absolute; width: 100%;justify-content: space-between;font-size: 16px;}footer a{font-style: normal;font-weight: 600;line-height: 19px;text-decoration: none;display: block;color: white !important;}footer .footer-col{padding: 35px 5% 30px;}footer .social-network-logo{height: 16px;width: 16px;}svg{padding: 0 2px 0 0;}.desktop-footer{display: flex;}.mobile-footer{display: none;}@media (max-width: 600px){.desktop-footer{display: none;}.mobile-footer{display: block;}footer{display: block;padding-top: 35px;}footer .footer-col{padding: 0 7% 30px;}}</style><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta http-equiv="Content-Type" content="text/html charset=UTF-8"/><meta name="supported-color-schemes" content="light"></head><body><div class="logo"><img src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/menoo%20horizontal-09.png?alt=media&token=fc0e0414-965d-4036-beb3-f843c707b52c"></div><div class="macaquito"><img src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/FAQ_macaquito_300.png?alt=media&token=840a70bc-d352-49fc-b711-fc2bf3d145d6"></div><div class="containermail"><h1> ¡Hola ${name}! </h1><br><p>Tu devolución está en camino.</p><br><p>Devolución del pago realizado en ${store}</p><br><p>Fecha: ${date}</p><br><p>Monto: $${totalToPay}</p></div><footer class="desktop-footer"><div class="footer-col right-col"><div> +598 2 904 4928 </div><div> info@menoo.com.uy </div><div> Plaza Independencia 831 of.306 Montevideo Uruguay </div></div><div class="footer-col left-col"><a href="https://www.menoo.com.uy/"> menoo.com.uy </a><a href="https://www.facebook.com/pg/menoo.uy/posts/"><img class="social-network-logo" src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/facebook%201.png?alt=media&token=3ca75e64-8456-47b5-9ce0-c7af0b20c983"/> menoo.uy</a><a href="https://www.instagram.com/menoo.uy/"><img class="social-network-logo" src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/instagram%201.png?alt=media&token=5106db92-6617-4108-b08b-334a9506b4c9"/> @menoo.uy</a></div></footer><footer class="mobile-footer"><div class="footer-col right-col"><div> +598 2 904 4928 </div><div> info@menoo.com.uy </div><div> Plaza Independencia 831 of.306 Montevideo Ururguay </div></div><div class="footer-col left-col"><a href="https://www.menoo.com.uy/"> menoo.com.uy </a><a href="https://www.facebook.com/pg/menoo.uy/posts/"><img class="social-network-logo" src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/facebook%201.png?alt=media&token=3ca75e64-8456-47b5-9ce0-c7af0b20c983"/> menoo.uy</a><a href="https://www.instagram.com/menoo.uy/"><img class="social-network-logo" src="https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/instagram%201.png?alt=media&token=5106db92-6617-4108-b08b-334a9506b4c9"/> @menoo.uy</a></div></footer></body></html>`;
+
+    return mailTransport.sendMail(mailOptions);
+  }
 });
 
