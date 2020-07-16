@@ -41,9 +41,8 @@ export class ItemPage {
     public bookingProvider: BookingProvider) {
     this.item = navParams.get('item');
     for(let opt of this.item.options){
-      if(opt.active){
+      if(opt.active || opt.active == undefined){
         this.hasActiveOptions = true;
-        return;
       }
     }
     this.initSelectedOptions();

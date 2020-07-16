@@ -36,14 +36,14 @@
         </ion-row>
         <ion-row>
           <div *ngFor="let option of item.options, let i = index">
-          <ion-item *ngIf="option.active">
+          <ion-item *ngIf="option.active || option.active == undefined">
             <ion-label class="options-text">
               <ion-row>
                 <ion-col><h3>{{ option.title }}</h3></ion-col>
               </ion-row>
               <div *ngFor="let opt of option.options, let j = index">
 
-                <ion-row *ngIf="item.options[i].selectMultiple && item.options[i].optionalSelect" class="option-row">               
+                <ion-row *ngIf="item.options[i].selectMultiple && item.options[i].optionalSelect && (opt.active || opt.active == undefined)" class="option-row">               
                   <ion-col>{{ opt.name }}</ion-col>
                   <ion-col *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</ion-col>
                   <ion-col class="unset-grow">
@@ -56,7 +56,7 @@
                   </ion-col>
                 </ion-row>  
 
-                <ion-row *ngIf="item.options[i].selectMultiple && !item.options[i].optionalSelect" class="option-row">
+                <ion-row *ngIf="item.options[i].selectMultiple && !item.options[i].optionalSelect && (opt.active || opt.active == undefined)" class="option-row">
                   <ion-col>{{ opt.name }}</ion-col>
                   <ion-col *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</ion-col>
                   <ion-col class="unset-grow">
@@ -69,7 +69,7 @@
                   </ion-col>
                 </ion-row>  
 
-                <ion-row *ngIf="!item.options[i].selectMultiple && !item.options[i].optionalSelect" 
+                <ion-row *ngIf="!item.options[i].selectMultiple && !item.options[i].optionalSelect && (opt.active || opt.active == undefined)" 
                   [(ngModel)]="selectedOptions[i]" 
                   radio-group 
                   class="option-row"
@@ -81,7 +81,7 @@
                   </ion-col>
                 </ion-row>   
 
-                <ion-row *ngIf="!item.options[i].selectMultiple && item.options[i].optionalSelect" class="option-row">     
+                <ion-row *ngIf="!item.options[i].selectMultiple && item.options[i].optionalSelect && (opt.active || opt.active == undefined)" class="option-row">     
                   <ion-col>{{ opt.name }}</ion-col>
                   <ion-col *ngIf="opt.price != 0" class="price-col">${{ opt.price }}</ion-col>
                   <ion-col class="unset-grow">
