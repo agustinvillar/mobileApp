@@ -122,6 +122,7 @@ export class ItemPage {
 
   addCart() {
     try {
+      debugger;
       this.updateOptions();
       if (this.guestComment == undefined || this.guestComment == null) {
         this.guestComment = '';
@@ -194,6 +195,7 @@ export class ItemPage {
     if (this.item.options) {
       for (let i = 0; i < this.item.options.length; i++) {
         option = this.item.options[i];
+        debugger;
         this.checkOptionsRestrictions(option, i);
         this.addSelections(i);
       }
@@ -218,6 +220,7 @@ export class ItemPage {
   }
 
   checkOptionsRestrictions(option: ItemVariable, index: number) {
+    debugger;
     if (option.selectMultiple) {
       this.checkMultiSelectOption(option, index);
     } else if (!option.optionalSelect) {
@@ -227,19 +230,19 @@ export class ItemPage {
   }
 
   checkRequiredOption(option: ItemVariable, index: number) {
-    if (this.selectedOptions[index].length == 0 && option.active) {
+    if (this.selectedOptions[index].length == 0 && (option.active==undefined || option.active)) {
       throw ("Debes seleccionar al menos 1 ítem de '" + option.title + "'");
     }
   }
 
   checkMultiSelectOption(option: ItemVariable, index: number) {
-    if (!option.optionalSelect && this.selectedOptions[index].length == 0 && option.active) {
+    if (!option.optionalSelect && this.selectedOptions[index].length == 0 && (option.active==undefined || option.active)) {
       throw "Debes seleccionar al menos un ítem de '" + option.title + "'";
     }
-    if (this.selectedOptions[index].length < option.selectMinQty && option.active) {
+    if (this.selectedOptions[index].length < option.selectMinQty && (option.active!=undefined || option.active)) {
       throw "Debes seleccionar al menos " + option.selectMinQty + " ítem/s de '" + option.title + "'";
     }
-    if (this.selectedOptions[index].length > option.selectMaxQty && option.active) {
+    if (this.selectedOptions[index].length > option.selectMaxQty && (option.active!=undefined || option.active)) {
       throw "No puede seleccionar más de " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
     }
   }
