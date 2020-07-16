@@ -4,9 +4,11 @@ export class PaymentForEmail {
     Status: string;
     CardBrand: string;
     Card: PaymentForEmailCard;
-    PaymentMethod : string;
-    Provider : number;
-    Discount : number;
+    PaymentMethod: string;
+    Provider: number;
+    Discount: number;
+    RestoPercent: number;
+    MenooPercent: number;
 }
 export class PaymentForEmailCard {
     ExpirationMonth: string;

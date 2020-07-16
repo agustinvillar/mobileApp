@@ -22,9 +22,11 @@ export class Payment {
   firstSixDigits?: string;
   lastFourDigits?: string;
   paymentType?: string;
-  paymentId?:number;
-  provider? : number;
-  discount? : number;
+  paymentId?: number;
+  provider?: number;
+  discount?: number;
+  restoPercent?: number;
+  menooPercent?: number;
 
   constructor() {
   }

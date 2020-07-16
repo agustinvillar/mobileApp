@@ -88,7 +88,9 @@ export class PaymentProvider {
           paymentType: pay.PaymentMethod,
           paymentId:paymentId,
           provider : pay.Provider,
-          discount : pay.Discount
+          discount : pay.Discount,
+          menooPercent : pay.MenooPercent,
+          restoPercent : pay.RestoPercent
         };
         if (pay.Card) {
           payment.expirationMonth = pay.Card.ExpirationMonth
@@ -134,7 +136,9 @@ export class PaymentProvider {
           lastFourDigits: payment.Card.LastFourDigits,
           paymentId:paymentId,
           provider : payment.Provider,
-          discount : payment.Discount
+          discount : payment.Discount,
+          menooPercent : payment.MenooPercent,
+          restoPercent : payment.RestoPercent
         }).catch((err) => { throw err; });
       }).catch(e => {
         const error: ErrorLog = {
@@ -174,7 +178,9 @@ export class PaymentProvider {
           lastFourDigits: payment.Card.LastFourDigits,
           paymentId:paymentId,
           provider : payment.Provider,
-          discount : payment.Discount
+          discount : payment.Discount,
+          menooPercent : payment.MenooPercent,
+          restoPercent : payment.RestoPercent
         }).catch(error => { throw error; })
       }).catch((e) => {
         const error: ErrorLog = {
