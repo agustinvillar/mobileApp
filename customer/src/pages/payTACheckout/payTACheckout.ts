@@ -379,13 +379,11 @@ export class PayTACheckoutPage {
   }
 
   applyCutleryIfCorresponds() {
-    debugger;
     this.isBooking && this.store.cutlery && this.store.culteryPrice && !this.cutleryPriceCharged ? this.appliedCultery = this.store.culteryPrice : this.appliedCultery = false;
     return this.appliedCultery;
   }
 
   calculateTotToPay() {
-    debugger;
     this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode, this.applyCutleryIfCorresponds());
   }
 

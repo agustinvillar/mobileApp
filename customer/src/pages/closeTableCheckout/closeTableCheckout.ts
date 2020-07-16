@@ -336,7 +336,6 @@ export class CloseTableCheckoutPage {
         return ord.status != Enums.orderStatus.Cancelado;
       }).length
       if (nonCanceledOrders > 0) {
-        debugger;
         this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, this.booking && this.booking.cutleryPriceCharged && this.booking.userId == this.tableOpening.userId);
         this.calculateTip();
       } else {

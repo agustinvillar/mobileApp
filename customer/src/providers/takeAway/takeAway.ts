@@ -98,7 +98,6 @@ export class TakeAwayOpeningProvider {
         totalToPay += Number(extra.price);
       }
     }
-    debugger;
     if (cutlery) {
       totalToPay += Number(cutlery);
     }
