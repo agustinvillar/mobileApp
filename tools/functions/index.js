@@ -399,6 +399,10 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   // if(original.rut!=undefined && original.rut!=""){
   //     body+= tableCol1 +`Rut: `+ tableCol2+ original.rut+`</td></tr>`;
   // }
+  if(original.provider == GEOPAY){
+    taOrTo.totalToPay -= original.discount;
+  }
+
   body+= `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$U`+ taOrTo.totalToPay+`</strong><br><br></td> </tr>`;
   if(taOrTo.offerCupon!=null){
     body+=  tableCol1 +`Descuentos:<span style="color:#F55330;"> $U`+taOrTo.discountAmmount+`</span></td></tr>`;
@@ -465,7 +469,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     }
 
     if(original.provider == GEOPAY){
-      taOrTo.totalToPay -= original.discount;
+      body += tableCol1 + `Descuento Ley N° 17934: ${tableCol2}-$${original.discount}</td></tr>`;
     }
 
     body+=`<hr color="#C8C1BF" align="left" width="100%" size="2">`+ tableCol1 +` <b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U`+taOrTo.totalToPay+`</b></span></td></tr>`;
@@ -477,9 +481,6 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       payMethodText = original.payMethod.toUpperCase() + " terminada en " + original.lastFourDigits;  
     }
 
-    if(original.provider == GEOPAY){
-      body += tableCol1 + `Descuento Ley N° 17934: $${original.discount}`;
-    }
     
     if (payMethodText) {
       body+=tableCol1 +`Método de pago:`+ tableCol2 +`<span>`+payMethodText+`</span></td></tr>`;
