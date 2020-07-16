@@ -239,10 +239,10 @@ export class ItemPage {
     if (!option.optionalSelect && this.selectedOptions[index].length == 0 && (option.active==undefined || option.active)) {
       throw "Debes seleccionar al menos un ítem de '" + option.title + "'";
     }
-    if (this.selectedOptions[index].length < option.selectMinQty && (option.active!=undefined || option.active)) {
+    if (this.selectedOptions[index].length < option.selectMinQty && (option.active==undefined || option.active)) {
       throw "Debes seleccionar al menos " + option.selectMinQty + " ítem/s de '" + option.title + "'";
     }
-    if (this.selectedOptions[index].length > option.selectMaxQty && (option.active!=undefined || option.active)) {
+    if (this.selectedOptions[index].length > option.selectMaxQty && (option.active==undefined || option.active)) {
       throw "No puede seleccionar más de " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
     }
   }
