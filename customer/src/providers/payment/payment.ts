@@ -60,7 +60,7 @@ export class PaymentProvider {
   getCurrentUser() {
     return this.currentUser;
   }
-  
+
   add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number) {
     let tot = tableOpening.totalToPay;
     if (debt) {
@@ -70,7 +70,7 @@ export class PaymentProvider {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
       let topening = JSON.parse(JSON.stringify(tableOpening));
-      topening.orders = topening.orders.filter(o=>{
+      topening.orders = topening.orders.filter(o => {
         return o.status != Enums.orderStatus.Cancelado;
       });
       this.getPaymentInfo(paymentId).then(pay => {
@@ -86,11 +86,13 @@ export class PaymentProvider {
           type: "tableOpening",
           payMethod: pay.CardBrand,
           paymentType: pay.PaymentMethod,
-          paymentId:paymentId,
-          provider : pay.Provider,
-          discount : pay.Discount,
-          menooPercent : pay.MenooPercent,
-          restoPercent : pay.RestoPercent
+          paymentId: paymentId,
+          provider: pay.Provider,
+          discount: pay.Discount,
+          menooPercent: pay.MenooPercent,
+          restoPercent: pay.RestoPercent,
+          restoAmount: pay.RestoAmount,
+          menooAmount: pay.MenooAmount
         };
         if (pay.Card) {
           payment.expirationMonth = pay.Card.ExpirationMonth
@@ -134,11 +136,13 @@ export class PaymentProvider {
           expirationYear: payment.Card.ExpirationYear,
           firstSixDigits: payment.Card.FirstSixDigits,
           lastFourDigits: payment.Card.LastFourDigits,
-          paymentId:paymentId,
-          provider : payment.Provider,
-          discount : payment.Discount,
-          menooPercent : payment.MenooPercent,
-          restoPercent : payment.RestoPercent
+          paymentId: paymentId,
+          provider: payment.Provider,
+          discount: payment.Discount,
+          menooPercent: payment.MenooPercent,
+          restoPercent: payment.RestoPercent,
+          restoAmount: payment.RestoAmount,
+          menooAmount: payment.MenooAmount
         }).catch((err) => { throw err; });
       }).catch(e => {
         const error: ErrorLog = {
@@ -176,11 +180,13 @@ export class PaymentProvider {
           expirationYear: payment.Card.ExpirationYear,
           firstSixDigits: payment.Card.FirstSixDigits,
           lastFourDigits: payment.Card.LastFourDigits,
-          paymentId:paymentId,
-          provider : payment.Provider,
-          discount : payment.Discount,
-          menooPercent : payment.MenooPercent,
-          restoPercent : payment.RestoPercent
+          paymentId: paymentId,
+          provider: payment.Provider,
+          discount: payment.Discount,
+          menooPercent: payment.MenooPercent,
+          restoPercent: payment.RestoPercent,
+          restoAmount: payment.RestoAmount,
+          menooAmount: payment.MenooAmount
         }).catch(error => { throw error; })
       }).catch((e) => {
         const error: ErrorLog = {
@@ -210,9 +216,9 @@ export class PaymentProvider {
   getAll() {
     return this.payments;
   }
-  getPaymentByTableOpeningId(tableOpeningId) {    
+  getPaymentByTableOpeningId(tableOpeningId) {
     for (let payment of this.payments) {
-      if (payment.tableOpening && payment.tableOpening.id == tableOpeningId) {        
+      if (payment.tableOpening && payment.tableOpening.id == tableOpeningId) {
         return payment;
       } else if (payment.taOpening && payment.taOpening.id == tableOpeningId) {
         return payment;

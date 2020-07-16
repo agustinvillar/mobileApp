@@ -27,6 +27,8 @@ export class Payment {
   discount?: number;
   restoPercent?: number;
   menooPercent?: number;
+  restoAmount?: number;
+  menooAmount?: number;
 
   constructor() {
   }

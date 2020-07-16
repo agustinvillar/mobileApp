@@ -469,25 +469,25 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     }
 
     if(original.provider == GEOPAY){
-      body += tableCol1 + `Descuento Ley N° 17934: ${tableCol2}-$${original.discount}**</td></tr>`;
+      body += tableCol1 + `Devolución: ${tableCol2}-$U${original.discount}</td></tr>`;
     }
 
     body+=`<hr color="#C8C1BF" align="left" width="100%" size="2">`+ tableCol1 +` <b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U`+taOrTo.totalToPay+`</b></span></td></tr>`;
     
+    if(original.provider == GEOPAY){
+      body+=tableCol1 +`Pago ${restaurant}:${tableCol2}<span>$U${original.restoAmount}</span></td></tr>`;
+      body+=tableCol1 +`Pago Menoo:${tableCol2}<span>$U${original.menooAmount}</span></td></tr>`;
+    }
+
     var payMethodText;
     if (original.paymentType === CASH) {
       payMethodText = original.paymentType;
     } else if (original.paymentType === CREDIT_CARD) {
       payMethodText = original.payMethod.toUpperCase() + " terminada en " + original.lastFourDigits;  
     }
-
     
     if (payMethodText) {
       body+=tableCol1 +`Método de pago:`+ tableCol2 +`<span>`+payMethodText+`</span></td></tr>`;
-    }
-
-    if(original.provider == GEOPAY){
-      body+= `${tableCol1}${tableCol2}<span style='font-size:10px'>** El descuento realizado sobre la compra aplica al ${original.restoPercent}% de la transacción realizada.</span></td></tr>`;
     }
 
     const mailOptions = {

@@ -9,6 +9,8 @@ export class PaymentForEmail {
     Discount: number;
     RestoPercent: number;
     MenooPercent: number;
+    RestoAmount: number;
+    MenooAmount: number;
 }
 export class PaymentForEmailCard {
     ExpirationMonth: string;
