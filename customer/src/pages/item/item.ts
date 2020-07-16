@@ -122,7 +122,6 @@ export class ItemPage {
 
   addCart() {
     try {
-      debugger;
       this.updateOptions();
       if (this.guestComment == undefined || this.guestComment == null) {
         this.guestComment = '';
@@ -195,7 +194,6 @@ export class ItemPage {
     if (this.item.options) {
       for (let i = 0; i < this.item.options.length; i++) {
         option = this.item.options[i];
-        debugger;
         this.checkOptionsRestrictions(option, i);
         this.addSelections(i);
       }
@@ -220,7 +218,6 @@ export class ItemPage {
   }
 
   checkOptionsRestrictions(option: ItemVariable, index: number) {
-    debugger;
     if (option.selectMultiple) {
       this.checkMultiSelectOption(option, index);
     } else if (!option.optionalSelect) {
