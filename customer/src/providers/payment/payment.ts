@@ -80,7 +80,7 @@ export class PaymentProvider {
           tableOpening: topening,
           mailSended: false,
           status: "Confirmed",
-          totalToPay: tot,
+          totalToPay: pay.Amount,
           paymentDate: createdAt,
           rut: rut,
           type: "tableOpening",
@@ -92,7 +92,8 @@ export class PaymentProvider {
           menooPercent: pay.MenooPercent,
           restoPercent: pay.RestoPercent,
           restoAmount: pay.RestoAmount,
-          menooAmount: pay.MenooAmount
+          menooAmount: pay.MenooAmount,
+          surcharge: pay.Surcharge
         };
         if (pay.Card) {
           payment.expirationMonth = pay.Card.ExpirationMonth
@@ -127,7 +128,7 @@ export class PaymentProvider {
           user: user,
           mailSended: false,
           status: "Confirmed",
-          totalToPay: debt,
+          totalToPay: payment.Amount,
           paymentDate: createdAt,
           type: "bookingDebt",
           payMethod: payment.CardBrand,
@@ -142,7 +143,8 @@ export class PaymentProvider {
           menooPercent: payment.MenooPercent,
           restoPercent: payment.RestoPercent,
           restoAmount: payment.RestoAmount,
-          menooAmount: payment.MenooAmount
+          menooAmount: payment.MenooAmount,
+          surcharge: payment.Surcharge
         }).catch((err) => { throw err; });
       }).catch(e => {
         const error: ErrorLog = {
@@ -171,7 +173,7 @@ export class PaymentProvider {
           taOpening: topening,
           mailSended: false,
           status: "Confirmed",
-          totalToPay: taOpening.totalToPay,
+          totalToPay: payment.Amount,
           paymentDate: createdAt,
           type: "takeAway",
           payMethod: payment.CardBrand,
@@ -186,7 +188,8 @@ export class PaymentProvider {
           menooPercent: payment.MenooPercent,
           restoPercent: payment.RestoPercent,
           restoAmount: payment.RestoAmount,
-          menooAmount: payment.MenooAmount
+          menooAmount: payment.MenooAmount,
+          surcharge: payment.Surcharge
         }).catch(error => { throw error; })
       }).catch((e) => {
         const error: ErrorLog = {

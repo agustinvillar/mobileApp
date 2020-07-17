@@ -29,7 +29,7 @@ export class Payment {
   menooPercent?: number;
   restoAmount?: number;
   menooAmount?: number;
-
+  surcharge:number;
   constructor() {
   }
 }

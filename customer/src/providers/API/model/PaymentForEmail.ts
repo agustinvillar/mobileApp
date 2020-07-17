@@ -11,6 +11,7 @@ export class PaymentForEmail {
     MenooPercent: number;
     RestoAmount: number;
     MenooAmount: number;
+    Surcharge : number;
 }
 export class PaymentForEmailCard {
     ExpirationMonth: string;
