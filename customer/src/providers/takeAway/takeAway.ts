@@ -100,6 +100,7 @@ export class TakeAwayOpeningProvider {
     }
     if (cutlery) {
       totalToPay += Number(cutlery);
+      TakeAway.culteryPrice = Number(cutlery);
     }
     if (promotionalCode) {
       let discountAmmount;
