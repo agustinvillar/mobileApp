@@ -486,8 +486,8 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     }
 
     if(original.provider == GEOPAY){
-      body+=tableCol1 +`<span style='font-size:9px;font-style: italic'>*Pago ${restaurant}:</span>${tableCol2}<span style='font-size:9px;font-style: italic'>$U${original.restoAmount}</span></td></tr>`;
-      body+=tableCol1 +`<span style='font-size:9px;font-style: italic'>*Pago Menoo:</span>${tableCol2}<span style='font-size:9px;font-style: italic'>$U${original.menooAmount}</Pago></td></tr>`;
+      body+=`${tableCol1}${tableCol2}<div style='font-size:8px;font-style: italic'>*Pago ${restaurant}: $U${original.restoAmount}</div>`;
+      body+=`<div style='font-size:8px;font-style: italic'>*Pago Menoo: $U${original.menooAmount}</div>`;
     }
     
     const mailOptions = {
