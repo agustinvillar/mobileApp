@@ -1,4 +1,4 @@
-import { API_URL } from './../../providers/constants';
+import { API_URL, SURCHARGE } from './../../providers/constants';
 import { PaymentType, PaymentOrderType } from './../../providers/enums';
 import { Card } from './../../models/card';
 import { LoadingProvider } from './../../providers/loading/loading';
@@ -72,6 +72,7 @@ export class PayTACheckoutPage {
   selectedCard: Card;
   entityId: string;
   fingerPrintSessionId: string;
+  surcharge = SURCHARGE;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,

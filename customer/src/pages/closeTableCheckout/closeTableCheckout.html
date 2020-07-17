@@ -244,6 +244,13 @@
             <ion-col class="unset-grow">{{ moroseDebt.overCharge }}%</ion-col>
           </ion-row>
         </div>
+
+        <div>
+          <ion-row>
+            <ion-col>Costo por Servicio</ion-col>
+            <ion-col class="unset-grow">${{ this.surcharge }}</ion-col>
+          </ion-row>
+        </div>
       </div>
 
       <div *ngIf="bookingDebt" padding-left>

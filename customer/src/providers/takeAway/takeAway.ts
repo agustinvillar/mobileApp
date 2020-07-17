@@ -1,3 +1,4 @@
+import { SURCHARGE } from './../constants';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
@@ -112,6 +113,7 @@ export class TakeAwayOpeningProvider {
         totalToPay = 0;
       }
     }
+    totalToPay+= SURCHARGE;
     TakeAway.totalToPay = totalToPay;
     return totalToPay;
   }

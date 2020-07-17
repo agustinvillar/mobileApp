@@ -1,3 +1,4 @@
+import { SURCHARGE } from './../../providers/constants';
 import { PaymentOrderType, PaymentType } from './../../providers/enums';
 import { Store, PAYMENT_PROVIDER } from './../../models/store';
 import { PaymentProvider } from './../../providers/payment/payment';
@@ -79,6 +80,7 @@ export class CloseTableCheckoutPage {
   fingerPrintSessionId: string;
   notificationSubscription: Subscription;
   prevOrders: Array<Order>;
+  surcharge = SURCHARGE;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -222,7 +224,7 @@ export class CloseTableCheckoutPage {
   }
 
   payAmount() {
-    return this.tableOpening.totalToPay + this.propinaCalcuada;
+    return this.tableOpening.totalToPay + this.propinaCalcuada + SURCHARGE;
   }
 
   payWithCash(isPOS?: boolean) {
