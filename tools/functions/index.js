@@ -472,7 +472,14 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       body += tableCol1 + `Devolución: ${tableCol2}-$U${original.discount}</td></tr>`;
     }
 
-    body+=`<hr color="#C8C1BF" align="left" width="100%" size="2">`+ tableCol1 +` <b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U`+taOrTo.totalToPay+`</b></span></td></tr>`;
+    body+= `<hr color="#C8C1BF" align="left" width="100%" size="2">`;
+
+    if(original.provider == GEOPAY){
+      body+=`${tableCol1}<div style='font-size:8px;font-style: italic'>* ${restaurant}: $U${original.restoAmount}</div>`;
+      body+=`<div style='font-size:8px;font-style: italic'>* Menoo: $U${original.menooAmount}</div>`;
+    }
+
+    body+= tableCol1 +`<b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U`+taOrTo.totalToPay+`</b></span></td></tr>`;
     
     var payMethodText;
     if (original.paymentType === CASH) {
@@ -485,10 +492,6 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       body+=tableCol1 +`Método de pago:`+ tableCol2 +`<span>`+payMethodText+`</span></td></tr>`;
     }
 
-    if(original.provider == GEOPAY){
-      body+=`${tableCol1}${tableCol2}<div style='font-size:8px;font-style: italic'>*Pago ${restaurant}: $U${original.restoAmount}</div>`;
-      body+=`<div style='font-size:8px;font-style: italic'>*Pago Menoo: $U${original.menooAmount}</div>`;
-    }
     
     const mailOptions = {
       from: `${APP_NAME} <noreply@menoo.com.uy>`,
