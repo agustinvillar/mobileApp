@@ -35,9 +35,8 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
-import { NOT_SHOW_STORE_BEYOND, ZERO_HOURS, TWENTY_THREE_FORTY_FIVE } from "../../providers/constants";
-import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
+import { LoginPage } from '../login/login';
 
 @Component({
   selector: 'page-home',
@@ -199,9 +198,11 @@ export class HomePage {
     this.viewType = this.userProvider.getNavigation();
 
     //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table    
-    this.user = userProvider.getCurrentUser();
     this.applyNavigation();
-    this.getCurrentOrder();
+    this.user = userProvider.getCurrentUser();
+    if (this.user) {
+      this.getCurrentOrder();
+    }
 
     this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
       this.stores = stores;
@@ -503,29 +504,31 @@ export class HomePage {
     return this.stores.forEach((value, key) => {
       // TODO limit by 6 cats
       this.loadValuesForStore(this.stores[key]);
-      if (this.user.favorites && this.user.favorites.length > 0) {
+      if (this.user && this.user.favorites && this.user.favorites.length > 0) {
         this.stores[key].isFav = this.user.favorites.includes(value.id);
       }
     });
   }
 
   userInBlacklist(storeId: String) {
-    if (this.user.blacklistedInStores) { return this.user.blacklistedInStores.indexOf(storeId) !== -1; }
-    return false;
+    return (this.user && this.user.blacklistedInStores) ? this.user.blacklistedInStores.indexOf(storeId) !== -1 : false;
   }
-
-
 
   checkUserPositionAndApplyView() {
     let user = this.userProvider.getCurrentUser();
-    if (user.long && user.lat) {
-      this.storeProvider.calculateDistance(user);
-      this.applyViewToRestosList();
-    } else {
-      this.userProvider.updateUserPosition().then(res => {
-        this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
+    if (user) {
+      if (user.long && user.lat) {
+        this.storeProvider.calculateDistance(user);
         this.applyViewToRestosList();
-      });
+      } else {
+        this.userProvider.updateUserPosition().then(res => {
+          this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
+          this.applyViewToRestosList();
+        });
+      }
+    } else {
+      // calculateDistance con geolocation
+      this.applyViewToRestosList();
     }
   }
 
@@ -990,17 +993,29 @@ export class HomePage {
   }
 
   private sortStoresByDistance() {
-    this.storesInList = this.storesInList.sort((a, b) => {
-      let distanceA = this.commonCodeProvider.distance(this.user.lat, this.user.long, a.lat, a.long);
-      let distanceb = this.commonCodeProvider.distance(this.user.lat, this.user.long, b.lat, b.long);
-      if (distanceA < distanceb) {
-        return -1;
+    let userDistance;
+    if (this.user) {
+      userDistance = {
+        lat: this.user.lat,
+        long: this.user.long
       }
-      if (distanceA > distanceb) {
-        return 1;
-      }
-      return 0;
-    });
+    } else {
+      //userDistance por geoLocation
+    }
+
+    if (this.user) { // remove if
+      this.storesInList = this.storesInList.sort((a, b) => {
+        let distanceA = this.commonCodeProvider.distance(userDistance.lat, userDistance.long, a.lat, a.long);
+        let distanceb = this.commonCodeProvider.distance(userDistance.lat, userDistance.long, b.lat, b.long);
+        if (distanceA < distanceb) {
+          return -1;
+        }
+        if (distanceA > distanceb) {
+          return 1;
+        }
+        return 0;
+      });
+    }
   }
 
   AppliServicesFilters() {
@@ -1128,7 +1143,7 @@ export class HomePage {
   }
 
   joinTable() {
-    this.modalCtrl.create(ModalJoinTablePage).present();
+    this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }
 
   ionViewWillLeave() {

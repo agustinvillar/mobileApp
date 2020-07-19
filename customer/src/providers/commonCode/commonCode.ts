@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Store } from '../../models/store';
-import { DaySchedule } from '../../models/daySchedule';
 import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../errors';
 
@@ -14,11 +13,9 @@ export class CommonCodeProvider {
   midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
   quarterToMidnight = this.buildDateFromMoment(moment(), TWENTY_THREE_FORTY_FIVE);
   buttonClicked: boolean = false;
+  showTutorial: boolean = true;
 
-
-  constructor() {
-
-  }
+  constructor() {}
 
   capitalize(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
@@ -355,4 +352,10 @@ export class CommonCodeProvider {
     this.buttonClicked = false;
   }
 
+  showGuestTutorial() {
+    return this.showTutorial;
+  }
+  guestTutorialShown() {
+    this.showTutorial = false;
+  }
 }

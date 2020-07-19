@@ -14,12 +14,7 @@ import { ZERO_HOURS, INTERVAL_MINUTES } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 
-/*
- Generated class for the StoreProvider provider.
 
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class StoreProvider {
   storeInUse: any;
@@ -34,7 +29,6 @@ export class StoreProvider {
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider) {
 
     this.events.subscribe("gotTestingQuestion", () => {
-      this.events.unsubscribe("gotTestingQuestion");
       this.storesSubject = new BehaviorSubject<Array<Store>>([]);
       this.storesSubscription = this.getStores().subscribe((stores: Store[]) => {
         this.stores = stores;

@@ -50,14 +50,17 @@ export class UserProvider {
   phoneVerified?: boolean;
   users: Observable<User[]>;
   user: User;
-  constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
+
+  constructor(
+    public afAuth: AngularFireAuth, public afs: AngularFirestore, public cartProvider: CartProvider,
     public orderProvider: OrderProvider, public bookingProvider: BookingProvider,
     public tableProvider: TableProvider, public notificationProvider: NotificationProvider, public notificationUserProvider: NotificationUserProvider,
     public newCategoryProvider: NewCategoryProvider, public offerCuponProvider: OfferCuponProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public paymentProvider: PaymentProvider, public events: Events, public generalProvider: GeneralProvider,
     public http: HttpClient, public storage: Storage, public logProvider: LogProvider,
     public swalProvider: SwalProvider, public loadingProvider: LoadingProvider, private geolocation: Geolocation,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider) {
+    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider
+  ) {
     this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
@@ -91,11 +94,11 @@ export class UserProvider {
 
   calculateDistanceEveryFiveMinutes() {
     this.commonCodeProvider.setInterval(() => {
-      this.updateUserPosition().then(res => {
-        if(this.currentUser){
+      if (this.currentUser) {
+        this.updateUserPosition().then(res => {
           this.storeProvider.calculateDistance(this.currentUser);
-        }
-      });
+        });
+      }
     }, 1000 * 60);
   }
 
@@ -557,8 +560,10 @@ export class UserProvider {
 
   updateUserPosition() {
     return this.geolocation.getCurrentPosition().then((resp) => {
-      this.currentUser.lat = resp.coords.latitude;
-      this.currentUser.long = resp.coords.longitude;
+      if (this.currentUser) {
+        this.currentUser.lat = resp.coords.latitude;
+        this.currentUser.long = resp.coords.longitude;
+      }
     });
   }
   updateUserPositionWithUser(user) {

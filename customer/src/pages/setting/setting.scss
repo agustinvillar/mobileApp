@@ -107,11 +107,35 @@ page-setting{
       }
     }
 
+    .notifications-list {
+      margin-top: 1rem;
+      margin-bottom: 0;
+    }
+
     .unset-grow {
       img {
         height: 2rem;
         max-width: unset;
         vertical-align: middle;
+      }
+    }
+  }
+
+  .logout-block {
+    margin-bottom: 1.4rem;
+    ion-row {
+      ion-col {
+        text-align: center;
+        font-family: Isidora;
+        font-size: 1.6rem;
+        font-weight: 600;
+        color: color($colors, primary);
+        ion-icon {
+          margin-right: 0.3rem;
+          vertical-align: middle;
+          font-size: 2rem;
+          font-weight: 900;
+        }
       }
     }
   }

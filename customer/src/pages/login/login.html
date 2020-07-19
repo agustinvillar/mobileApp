@@ -1,3 +1,9 @@
+<ion-header *ngIf="loginNeeded" no-border>
+  <ion-navbar>
+    <ion-title>inicia sesión para continuar</ion-title>
+  </ion-navbar>
+</ion-header>
+
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">  
   <ion-grid>
     <ion-row class="img-row">
@@ -8,12 +14,18 @@
       </ion-col>
     </ion-row>
   </ion-grid>
-  <div class="footer-fixed">     
+  <div text-center class="footer-fixed">      
     <button ion-button block outline color="primary" (click)="loginWithMail()" margin-bottom>
       iniciar sesión
     </button>
     <button ion-button block color="primary" (click)="register()">
       registrarse
     </button>
+
+    <ion-row *ngIf="!loginNeeded" class="link">
+      <ion-col>
+        <span (tap)="guestAccess()" tappable>seguir como invitado</span>      
+      </ion-col>
+    </ion-row> 
   </div>
 </ion-content>

@@ -5,6 +5,7 @@ import { UserProvider } from "../../providers/user/user";
 import { User } from "../../models/user";
 import Swal from 'sweetalert2'
 import { LoadingProvider } from '../../providers/loading/loading';
+import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 
 
 @Component({
@@ -41,15 +42,19 @@ export class HomeSelectorPage {
   @ViewChild('slides') slides: Slides;
   slidesImgIndex = 0;
   user: User;
+  showTutorial: boolean = true;
 
-  constructor(public nav: NavController,public userProvider: UserProvider, loadingProvider:LoadingProvider) {
-      this.user = userProvider.getCurrentUser();
-      if (!this.user.firstLogin)
-      {
-        this.goHome();
-      }
-      loadingProvider.dismiss();
+  constructor(
+    public nav: NavController,public userProvider: UserProvider, loadingProvider:LoadingProvider,
+    public commonCodeProvider: CommonCodeProvider
+  ) {
+    this.user = userProvider.getCurrentUser();
+    this.showTutorial = (this.user && this.user.firstLogin) || (!this.user && this.commonCodeProvider.showGuestTutorial());
+    if (!this.showTutorial) {            
+      this.goHome(); 
     }
+    loadingProvider.dismiss();
+  }
 
   goToHome(){
         Swal({
@@ -133,7 +138,7 @@ export class HomeSelectorPage {
   }
 
   skip() {
-    this.userProvider.removeFirstLogin();
+    this.user ? this.userProvider.removeFirstLogin() : this.commonCodeProvider.guestTutorialShown();
     this.nav.setRoot(LandingPage);
   }
 

@@ -109,6 +109,9 @@ ion-navbar {
   .ion-ios-arrow-back {
     font-size: 2.8rem;
   }
+  .back-button-md {
+    color: color($colors, primary);
+  }
 }
 
 ion-title { 
@@ -447,7 +450,7 @@ ion-menu {
     font-weight: 600;
   }
   .add-margin-bottom {
-    margin-bottom: 5vh;
+    margin-bottom: 7vh;
   }  
   @media (max-width: 320px) {
     .label {
@@ -461,7 +464,7 @@ ion-menu {
   }
   @media (min-height: 670px) {
     .add-margin-bottom {
-      margin-bottom: 6vh;
+      margin-bottom: 8vh;
     }
     .label {
       font-size: 1.8rem !important;
