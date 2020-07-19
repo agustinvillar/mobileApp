@@ -96,7 +96,7 @@ export class UserProvider {
     this.commonCodeProvider.setInterval(() => {
       if (this.currentUser) {
         this.updateUserPosition().then(res => {
-          this.storeProvider.calculateDistance(this.currentUser);
+          this.storeProvider.calculateDistance(this.currentUser.lat, this.currentUser.long);
         });
       }
     }, 1000 * 60);

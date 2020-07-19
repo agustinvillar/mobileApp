@@ -37,6 +37,7 @@ import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { LandingPage } from '../landing/landing';
 import { LoginPage } from '../login/login';
+import { Geolocation } from '@ionic-native/geolocation';
 
 @Component({
   selector: 'page-home',
@@ -189,7 +190,7 @@ export class HomePage {
     public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public orderProvider: OrderProvider,
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider,
-    public cartProvider: CartProvider
+    public cartProvider: CartProvider, public geolocation: Geolocation
   ) {
     this.showLoader();
     this.loaderDelay = false;
@@ -514,22 +515,20 @@ export class HomePage {
     return (this.user && this.user.blacklistedInStores) ? this.user.blacklistedInStores.indexOf(storeId) !== -1 : false;
   }
 
-  checkUserPositionAndApplyView() {
-    let user = this.userProvider.getCurrentUser();
-    if (user) {
-      if (user.long && user.lat) {
-        this.storeProvider.calculateDistance(user);
-        this.applyViewToRestosList();
-      } else {
-        this.userProvider.updateUserPosition().then(res => {
-          this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
-          this.applyViewToRestosList();
-        });
+  async checkUserPositionAndApplyView() {
+    this.user = this.userProvider.getCurrentUser();
+
+    if (this.user) {
+      if (!this.user.long || !this.user.lat) {
+        await this.userProvider.updateUserPosition();
+        this.user = this.userProvider.getCurrentUser();
       }
+      this.storeProvider.calculateDistance(this.user.lat, this.user.long);
     } else {
-      // calculateDistance con geolocation
-      this.applyViewToRestosList();
+      let userLocation = await this.geolocation.getCurrentPosition();
+      this.storeProvider.calculateDistance(userLocation.coords.latitude, userLocation.coords.longitude);
     }
+    this.applyViewToRestosList();
   }
 
   applyViewToRestosList() {
@@ -992,7 +991,7 @@ export class HomePage {
     this.checkEmptyList();
   }
 
-  private sortStoresByDistance() {
+  async sortStoresByDistance() {
     let userDistance;
     if (this.user) {
       userDistance = {
@@ -1000,22 +999,20 @@ export class HomePage {
         long: this.user.long
       }
     } else {
-      //userDistance por geoLocation
+      let userLocation = await this.geolocation.getCurrentPosition();
+      userDistance = {
+        lat: userLocation.coords.latitude,
+        long: userLocation.coords.longitude
+      }
     }
 
-    if (this.user) { // remove if
-      this.storesInList = this.storesInList.sort((a, b) => {
-        let distanceA = this.commonCodeProvider.distance(userDistance.lat, userDistance.long, a.lat, a.long);
-        let distanceb = this.commonCodeProvider.distance(userDistance.lat, userDistance.long, b.lat, b.long);
-        if (distanceA < distanceb) {
-          return -1;
-        }
-        if (distanceA > distanceb) {
-          return 1;
-        }
-        return 0;
-      });
-    }
+    this.storesInList = this.storesInList.sort((a, b) => {
+      let distanceA = this.commonCodeProvider.distance(userDistance.lat, userDistance.long, a.lat, a.long);
+      let distanceb = this.commonCodeProvider.distance(userDistance.lat, userDistance.long, b.lat, b.long);
+      if (distanceA < distanceb) return -1;
+      if (distanceA > distanceb) return 1;
+      return 0;
+    });
   }
 
   AppliServicesFilters() {

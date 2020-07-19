@@ -37,10 +37,10 @@ export class StoreProvider {
     });
   }
 
-  calculateDistance(user) {
-    if (this.stores && user.lat && user.long) {
+  calculateDistance(userLat, userLong) {
+    if (this.stores && userLat && userLong) {
       this.stores.forEach(store => {
-        this.setStoreDistance(store, user);
+        this.setStoreDistance(store, userLat, userLong);
       });
     }
   }
@@ -162,9 +162,9 @@ export class StoreProvider {
     });
   }
 
-  setStoreDistance(store, user) {
+  setStoreDistance(store, userLat, userLong) {
     //calculate distance from user
-    let distanceCalulated = this.commonCodeProvider.distance(user.lat, user.long, store.lat, store.long);
+    let distanceCalulated = this.commonCodeProvider.distance(userLat, userLong, store.lat, store.long);
     store.distanceFromUser = Number(this.commonCodeProvider.financial(distanceCalulated));
   }
 
