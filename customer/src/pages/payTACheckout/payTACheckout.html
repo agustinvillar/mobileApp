@@ -171,16 +171,16 @@
           <ion-col class="align-end nowrap">-${{discountAmmount}}</ion-col>
         </ion-row>
       </div>
-      <div>
+      <div *ngIf="this.surchargeEnabled" >
         <ion-row padding-left>
-          <ion-col>Costo de Servicio</ion-col>
+          <ion-col>Servicio Menoo</ion-col>
           <ion-col class="align-end nowrap">$ {{this.surcharge}}</ion-col>
         </ion-row>
       </div>
     </div>  
     <div margin-bottom>
       <ion-row text-end>
-        <ion-col><h2>total: $ {{takeAwayOpening.totalToPay}}</h2></ion-col>
+        <ion-col><h2>total: $ {{takeAwayOpening.totalToPay + this.surcharge}}</h2></ion-col>
       </ion-row>
     </div>      
   </ion-grid>

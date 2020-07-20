@@ -73,6 +73,7 @@ export class PayTACheckoutPage {
   entityId: string;
   fingerPrintSessionId: string;
   surcharge: number;
+  surchargeEnabled: boolean;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
@@ -82,6 +83,7 @@ export class PayTACheckoutPage {
     private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform,
     public storeProvider: StoreProvider) {
     this.surcharge = this.settingsProvider.getSurcharge();
+    this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -163,8 +165,13 @@ export class PayTACheckoutPage {
 
   payWithCard() {
     this.loadingProvider.dismiss();
+
+    const total = this.store && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY ?
+      this.takeAwayOpening.totalToPay
+      : this.takeAwayOpening.totalToPay + this.surcharge;
+
     const modal = this.paymentProvider.getPaymentModal({
-      amount: this.takeAwayOpening.totalToPay,
+      amount: total,
       type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
       entityId: this.entityId,
       store: this.store,

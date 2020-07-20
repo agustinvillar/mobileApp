@@ -81,6 +81,7 @@ export class CloseTableCheckoutPage {
   notificationSubscription: Subscription;
   prevOrders: Array<Order>;
   surcharge :number;
+  surchargeEnabled: boolean;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -91,6 +92,7 @@ export class CloseTableCheckoutPage {
     public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, private settingProvider : SettingsProvider
   ) {
     this.surcharge = this.settingProvider.getSurcharge();
+    this.surchargeEnabled = this.settingProvider.getSurchargeEnabled();
     this.moroseDebt = this.navParasm.get('morose');
     let bookDebtArray = this.navParasm.get('bookDebt');
     let storeId;
@@ -225,7 +227,9 @@ export class CloseTableCheckoutPage {
   }
 
   payAmount() {
-    return this.tableOpening.totalToPay + this.propinaCalcuada + this.surcharge;
+    return this.store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO ?
+      this.tableOpening.totalToPay + this.propinaCalcuada + this.surcharge
+      : this.tableOpening.totalToPay + this.propinaCalcuada;
   }
 
   payWithCash(isPOS?: boolean) {

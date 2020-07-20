@@ -245,7 +245,7 @@
           </ion-row>
         </div>
 
-        <div>
+        <div *ngIf="this.surchargeEnabled" >
           <ion-row>
             <ion-col>Servicio Menoo</ion-col>
             <ion-col class="unset-grow">${{ this.surcharge }}</ion-col>

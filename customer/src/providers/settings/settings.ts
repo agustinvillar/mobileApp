@@ -24,6 +24,7 @@ export class SettingsProvider {
   private defaultTAMaring: number;
   private minAllowedVersion: string
   private surcharge : number;
+  private surchargeEnabled : boolean;
   constructor(public afs: AngularFirestore, public events: Events) {
   }
 
@@ -41,6 +42,7 @@ export class SettingsProvider {
         //toggle ANDROID
         this.minAllowedVersion = res.ANDROID_VERSION;
         this.surcharge = res.surcharge;
+        this.surchargeEnabled = res.surchargeEnabled;
         resolve();
       });
     })
@@ -58,12 +60,18 @@ export class SettingsProvider {
     return this.bookingTimeLimitFromNow;
   }
 
+  getSurchargeEnabled() {
+    return this.surchargeEnabled;
+  }
+
   getDefaultTAMaring() {
     return this.defaultTAMaring;
   }
 
-  getSurcharge(){
-    return this.surcharge;
+  getSurcharge(): number {
+    if (!this.surchargeEnabled)
+      return 0;
+    return Number(this.surcharge);
   }
 
   serverStatus() {

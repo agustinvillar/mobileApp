@@ -397,7 +397,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   var itemPrice = 0;
   var variations = "";
 
-  body+= `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$U`+ original.totalToPay+`</strong><br><br></td> </tr>`;
+  body+= `<tr> <td align="left" width="75%" style="padding: 6px 12px;font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 46px ; line-height: 24px;"><strong>$U${original.totalToPay}</strong><br><br></td> </tr>`;
   if(taOrTo.offerCupon!=null){
     body+=  tableCol1 +`Descuentos:<span style="color:#F55330;"> $U`+taOrTo.discountAmmount+`</span></td></tr>`;
     body+=  tableCol1 +`Código de descuento:`+taOrTo.offerCupon.code+`</td></tr>`;
@@ -475,7 +475,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       body+=`<div style='font-size:8px;font-style: italic'>* Menoo: $U${original.menooAmount}</div>`;
     }
 
-    body+= tableCol1 +`<b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U`+original.totalToPay+`</b></span></td></tr>`;
+    body+= tableCol1 +`<b>TOTAL:</b>`+ tableCol2 +`<span style="color:#F55330;"><b> $U${original.totalToPay}</b></span></td></tr>`;
     
     var payMethodText;
     if (original.paymentType === CASH) {

@@ -12,11 +12,8 @@ import { Cart } from '../../models/cart';
 export class TakeAwayOpeningProvider {
   private userId: string;
   private takeAwayOpeningCollection: AngularFirestoreCollection<TakeAwayOpening>;
-  private surcharge : number;
 
-  constructor(public afs: AngularFirestore, private settingProvider : SettingsProvider) {
-    this.surcharge = this.settingProvider.getSurcharge();
-  }
+  constructor(public afs: AngularFirestore) {  }
 
   // find orders by userId, sort by created time
   init(userId) {
@@ -111,7 +108,6 @@ export class TakeAwayOpeningProvider {
         totalToPay = 0;
       }
     }
-    totalToPay += this.surcharge;
     TakeAway.totalToPay = totalToPay;
     return totalToPay;
   }
