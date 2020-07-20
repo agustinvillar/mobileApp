@@ -39,11 +39,11 @@ export class ItemPage {
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform,
     public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider,
-    public bookingProvider: BookingProvider, public loadingProvider:LoadingProvider) {
-    this.item = navParams.get('item');
+    public bookingProvider: BookingProvider, public loadingProvider: LoadingProvider) {
     this.loadingProvider.dismiss();
-    for(let opt of this.item.options){
-      if(opt.active || opt.active == undefined){
+    this.item = navParams.get('item');
+    for (let opt of this.item.options) {
+      if (opt.active || opt.active == undefined) {
         this.hasActiveOptions = true;
       }
     }
@@ -229,19 +229,19 @@ export class ItemPage {
   }
 
   checkRequiredOption(option: ItemVariable, index: number) {
-    if (this.selectedOptions[index].length == 0 && (option.active==undefined || option.active)) {
+    if (this.selectedOptions[index].length == 0 && (option.active == undefined || option.active)) {
       throw ("Debes seleccionar al menos 1 ítem de '" + option.title + "'");
     }
   }
 
   checkMultiSelectOption(option: ItemVariable, index: number) {
-    if (!option.optionalSelect && this.selectedOptions[index].length == 0 && (option.active==undefined || option.active)) {
+    if (!option.optionalSelect && this.selectedOptions[index].length == 0 && (option.active == undefined || option.active)) {
       throw "Debes seleccionar al menos un ítem de '" + option.title + "'";
     }
-    if (this.selectedOptions[index].length < option.selectMinQty && (option.active==undefined || option.active)) {
+    if (this.selectedOptions[index].length < option.selectMinQty && (option.active == undefined || option.active)) {
       throw "Debes seleccionar al menos " + option.selectMinQty + " ítem/s de '" + option.title + "'";
     }
-    if (this.selectedOptions[index].length > option.selectMaxQty && (option.active==undefined || option.active)) {
+    if (this.selectedOptions[index].length > option.selectMaxQty && (option.active == undefined || option.active)) {
       throw "No puede seleccionar más de " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
     }
   }
