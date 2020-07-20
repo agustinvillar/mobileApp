@@ -50,6 +50,7 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
 import { BookingProvider } from '../providers/booking/booking';
 import { NetworkProvider } from '../providers/network/network';
 import { ERROR_CHECK_NETWORK, ERROR_APP_UNAVAILABLE } from '../providers/errors';
+import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 
 // end import pages
 
@@ -150,7 +151,7 @@ export class MyApp {
     public loadingProvider: LoadingProvider, public commonCodeProvider: CommonCodeProvider,
     public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility,
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
-    public market: Market
+    public newCategoryProvider: NewCategoryProvider, public market: Market
   ) {
     platform.ready().then(() => {
       if (mobileAccessibility) {
@@ -225,7 +226,7 @@ export class MyApp {
           // no auth
           this.user = null;
           this.events.publish("gotTestingQuestion");   
-          this.categoryProvider.init();     
+          this.initGuestProviders();
           this.loadingProvider.dismiss();  
           this.nav.setRoot(LoginPage);
         }
@@ -752,6 +753,11 @@ export class MyApp {
 
   viewAccount() {
     this.nav.push(SettingPage);
+  }
+
+  initGuestProviders() {
+    this.categoryProvider.init();    
+    this.newCategoryProvider.init(); 
   }
 
   redirectAfterLogin() {
