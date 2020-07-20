@@ -163,6 +163,7 @@ export class LandingPage {
   }
 
   joinTable() {
+    this.user = this.userProvider.getCurrentUser();
     this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }
 }

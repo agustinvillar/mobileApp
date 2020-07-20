@@ -104,7 +104,7 @@ export class RegisterPage {
             this.userProvider.updateFromId(user);
           })
         });
-        this.nav.setRoot(LoginPage);
+        this.nav.push(LoginPage);
       }).catch(error => {
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error.error, 'error');

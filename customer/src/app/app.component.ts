@@ -582,7 +582,7 @@ export class MyApp {
           if (tableFamily && openedTable) {
             if (tableFamily.pending && !openedTable.paymentId) {
               this.tableProvider.stopSubscriptionToTableFamily();
-              this.nav.setRoot(HomeSelectorPage);
+              this.redirectAfterLogin();
               this.loadingProvider.dismiss();
               return;
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
@@ -608,8 +608,8 @@ export class MyApp {
       this.tableProvider.InitializeSubscriptionToTableOpeningFamily(this.user.currentFamilyOpened);
     } else {
       this.tableProvider.stopSubscriptionToTableFamily();
-      this.loadingProvider.dismiss();
-      this.nav.setRoot(HomeSelectorPage);
+      this.loadingProvider.dismiss();      
+      this.redirectAfterLogin();
     }
   }
 
@@ -752,6 +752,23 @@ export class MyApp {
 
   viewAccount() {
     this.nav.push(SettingPage);
+  }
+
+  redirectAfterLogin() {
+    let currentRootPage = this.nav.getByIndex(0);
+
+    if (currentRootPage && currentRootPage.name !== 'LoginPage') {
+      //redirect to previous page to login/register
+      const loginViews = ['LoginPage', 'LoginWithMailPage', 'RegisterPage'];
+
+      this.nav.getViews().forEach(view => {
+        if (loginViews.indexOf(view.name) !== -1) { 
+          this.nav.removeView(view);
+        }
+      });
+    } else {
+      this.nav.setRoot(HomeSelectorPage);
+    }
   }
 
   login() {

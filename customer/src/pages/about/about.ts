@@ -329,6 +329,7 @@ export class AboutPage {
   }
 
   createBooking(store) {
+    this.user = this.userProvider.getCurrentUser();
     this.user ? this.nav.push(BookingCreationPage, { store: store }) : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }
 
@@ -356,6 +357,7 @@ export class AboutPage {
   }
 
   openTable(store) {
+    this.user = this.userProvider.getCurrentUser();
     if (!this.user) { return this.navCtrl.push(LoginPage, { loginNeeded: true }); }
 
     this.loadingProvider.present('Cargando...');
@@ -461,6 +463,8 @@ export class AboutPage {
 
   viewItem(item) {
     if (!this.isTakeAwayOpen) return;
+    
+    this.user = this.userProvider.getCurrentUser();
     if (!this.user) return this.navCtrl.push(LoginPage, { loginNeeded: true });
 
     this.nav.push(ItemPage, {
@@ -471,6 +475,7 @@ export class AboutPage {
   }
 
   goToCart() {
+    this.user = this.userProvider.getCurrentUser();
     this.user ? this.nav.push(CartPage, { isTakeAway: true, store: this.store }) : this.navCtrl.push(LoginPage, { loginNeeded: true });    
   }
 }
