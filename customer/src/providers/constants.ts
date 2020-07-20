@@ -28,7 +28,6 @@ export const HTTP_RESPONSE_400 = 400;
 export const CATEGORY_ROUTE = "../assets/img/categories/";
 export const DISTANCE_ERROR = 0.05;
 export const RETRY_ACCOUNT_VERIFICATION = 10;
-export const SURCHARGE = 15;
 
 //DEPLOY CHANGES
 //TOGGLE TESTING PRODUCTION

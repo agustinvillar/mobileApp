@@ -459,10 +459,10 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       }
     }
     if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
-        body+=  tableCol1 +`servicio:`+tableCol2+` $U`+original.tableOpening.propina+`</td></tr>`;
+        body+=  tableCol1 +`Servicio:`+tableCol2+` $U`+original.tableOpening.propina+`</td></tr>`;
     }
 
-    body += tableCol1 + `Costo Servicio: ${tableCol2}$U${original.surcharge}</td></tr>`;
+    body += tableCol1 + `Menoo: ${tableCol2}$U${original.surcharge}</td></tr>`;
 
     if(original.provider == GEOPAY){
       body += tableCol1 + `Devolución: ${tableCol2}-$U${original.discount}</td></tr>`;

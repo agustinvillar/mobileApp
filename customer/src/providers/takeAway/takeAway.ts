@@ -1,4 +1,4 @@
-import { SURCHARGE } from './../constants';
+import { SettingsProvider } from './../settings/settings';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TakeAwayOpening } from "../../models/takeAwayOpening";
@@ -11,13 +11,11 @@ import { Cart } from '../../models/cart';
 @Injectable()
 export class TakeAwayOpeningProvider {
   private userId: string;
-  private storeId: string;
-  private user: User;
   private takeAwayOpeningCollection: AngularFirestoreCollection<TakeAwayOpening>;
+  private surcharge : number;
 
-
-  constructor(public afs: AngularFirestore) {
-
+  constructor(public afs: AngularFirestore, private settingProvider : SettingsProvider) {
+    this.surcharge = this.settingProvider.getSurcharge();
   }
 
   // find orders by userId, sort by created time
@@ -113,7 +111,7 @@ export class TakeAwayOpeningProvider {
         totalToPay = 0;
       }
     }
-    totalToPay+= SURCHARGE;
+    totalToPay += this.surcharge;
     TakeAway.totalToPay = totalToPay;
     return totalToPay;
   }

@@ -1,4 +1,4 @@
-import { API_URL, SURCHARGE } from './../../providers/constants';
+import { API_URL } from './../../providers/constants';
 import { PaymentType, PaymentOrderType } from './../../providers/enums';
 import { Card } from './../../models/card';
 import { LoadingProvider } from './../../providers/loading/loading';
@@ -72,7 +72,7 @@ export class PayTACheckoutPage {
   selectedCard: Card;
   entityId: string;
   fingerPrintSessionId: string;
-  surcharge = SURCHARGE;
+  surcharge: number;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
@@ -81,6 +81,7 @@ export class PayTACheckoutPage {
     public generalProvider: GeneralProvider, public settingsProvider: SettingsProvider,
     private loadingProvider: LoadingProvider, public logProvider: LogProvider, public platform: Platform,
     public storeProvider: StoreProvider) {
+    this.surcharge = this.settingsProvider.getSurcharge();
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
@@ -112,7 +113,7 @@ export class PayTACheckoutPage {
             return this.bookingRef == b.id;
           })
           if (found && found.bookingState == Enums.bookingStatus.Cancelada) {
-            this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED,'error');
+            this.swalProvider.showInfo(ERROR_BOOKING_WAS_CANCELED, 'error');
             this.nav.popToRoot();
           }
         })
@@ -174,7 +175,7 @@ export class PayTACheckoutPage {
     }, () => {
       this.loadingProvider.present();
       this.commonCodeProvider.buttonClickedFalse();
-      this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
+      this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode);
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo('Ups! No se ha podido realizar el pago', 'error');
     });
@@ -199,7 +200,7 @@ export class PayTACheckoutPage {
   blurEvent(ev) {
     if (ev) {
       this.platform.registerBackButtonAction(() => {
-        if(this.nav.canGoBack()){
+        if (this.nav.canGoBack()) {
           this.nav.pop();
         }
       })
@@ -208,7 +209,7 @@ export class PayTACheckoutPage {
 
   completeTakeAway(paymentId) {
     this.loadingProvider.present('Espere...');
-    if(this.isBooking){
+    if (this.isBooking) {
       this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
     }
     this.generalProvider.getServerTime().then(time => {
@@ -245,7 +246,7 @@ export class PayTACheckoutPage {
         });
     }).catch(e => {
       this.commonCodeProvider.buttonClickedFalse();
-      this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
+      this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode);
       const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.user.email,
@@ -273,10 +274,10 @@ export class PayTACheckoutPage {
         }
       });
     }
-  } 
+  }
 
   buy() {
-    this.commonCodeProvider.clickButtonCall(()=>{
+    this.commonCodeProvider.clickButtonCall(() => {
       this.loadingProvider.present();
       if (this.cards && this.cards.length == 0) {
         this.loadingProvider.dismiss();
@@ -298,14 +299,14 @@ export class PayTACheckoutPage {
         if (this.isBooking || (this.orderHour && checkTime)) {
           this.takeAwayOpening.takeAwayHour = this.orderHour;
           this.takeAwayOpening.userName = this.user.name;
-  
+
           if (this.promotionalCode != undefined) {
             this.takeAwayOpening.discountAmmount = this.discountAmmount;
-  
+
             this.takeAwayOpening.subTotal = this.totalToPay + this.discountAmmount;
             this.takeAwayOpening.totalToPay = this.totalToPay;
             this.takeAwayOpening.offerCupon = this.promotionalCode;
-  
+
           } else {
             this.takeAwayOpening.discountAmmount = 0;
             this.takeAwayOpening.subTotal = this.totalToPay;
@@ -313,7 +314,7 @@ export class PayTACheckoutPage {
           }
           this.takeAwayOpening.payMethod = this.payMethod;
           this.takeAwayOpening.storeLogoImage = this.store.logoImage;
-          this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
+          this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode);
           if (this.payMethod == Enums.PaymentType.TARJETA) {
             this.payWithCard();
           }

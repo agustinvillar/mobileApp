@@ -1,4 +1,4 @@
-import { SURCHARGE } from './../../providers/constants';
+import { SettingsProvider } from './../../providers/settings/settings';
 import { PaymentOrderType, PaymentType } from './../../providers/enums';
 import { Store, PAYMENT_PROVIDER } from './../../models/store';
 import { PaymentProvider } from './../../providers/payment/payment';
@@ -80,7 +80,7 @@ export class CloseTableCheckoutPage {
   fingerPrintSessionId: string;
   notificationSubscription: Subscription;
   prevOrders: Array<Order>;
-  surcharge = SURCHARGE;
+  surcharge :number;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -88,8 +88,9 @@ export class CloseTableCheckoutPage {
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider
+    public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, private settingProvider : SettingsProvider
   ) {
+    this.surcharge = this.settingProvider.getSurcharge();
     this.moroseDebt = this.navParasm.get('morose');
     let bookDebtArray = this.navParasm.get('bookDebt');
     let storeId;
@@ -224,7 +225,7 @@ export class CloseTableCheckoutPage {
   }
 
   payAmount() {
-    return this.tableOpening.totalToPay + this.propinaCalcuada + SURCHARGE;
+    return this.tableOpening.totalToPay + this.propinaCalcuada + this.surcharge;
   }
 
   payWithCash(isPOS?: boolean) {
@@ -313,7 +314,7 @@ export class CloseTableCheckoutPage {
     } else {
       this.propinaCalcuada = Number(this.propina.toFixed(2));
     }
-    this.totalToPayWithPropina = this.totalToPay + this.propinaCalcuada;
+    this.totalToPayWithPropina = this.totalToPay + this.propinaCalcuada + this.surcharge;
   }
 
   setTip(tip: number, tipType: Enums.tipType) {

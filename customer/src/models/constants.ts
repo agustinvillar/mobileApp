@@ -6,7 +6,7 @@ export class Constants {
   ANDROID_VERSION: string;
   IOS_VERSION: string;
   HUAWEI_VERSION: string;
-
+  surcharge : number;
   constructor() {
   }
 }
