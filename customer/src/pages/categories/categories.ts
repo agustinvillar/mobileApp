@@ -44,7 +44,7 @@ export class CategoriesPage {
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   bookingSubscription: Subscription;
   enteredOnceAlready: boolean = true;
-  storeId:string;
+  storeId: string;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
@@ -147,6 +147,7 @@ export class CategoriesPage {
   }
 
   viewItem(item) {
+    this.loadingProvider.present();
     this.nav.push(ItemPage, {
       item: item,
       store: this.store,
@@ -187,7 +188,7 @@ export class CategoriesPage {
           this.confirmLeaving();
         }
         else {
-          if(this.nav.canGoBack()){
+          if (this.nav.canGoBack()) {
             this.nav.pop();
           }
         }
