@@ -247,9 +247,11 @@ export class HomePage {
       this.selectedFilters[filter.id] = false;
     });
   }
-  activateFilter(id: string) {
+  toggleFilter(id: string) {
+    let toggleValue = !this.selectedFilters[id];
     this.initButtonFilters();
-    this.selectedFilters[id] = true;
+    this.selectedFilters[id] = toggleValue;
+    return toggleValue;
   }
 
   ionViewWillEnter() {
@@ -395,15 +397,18 @@ export class HomePage {
     this.filterCategories = this.categoriesFiltered && this.categoriesFiltered.length > 0;
   }
 
-  filterByButton(data) {
-    this.activateFilter(data);
-    this.filterSingleCategory = true;
+  filterByButton(data) {    
     this.filterCategories = false;
-    if (data != this.filtered) {
+    
+    if (this.toggleFilter(data)) {
+      this.filterSingleCategory = true;
       this.filtered = data;
+      this.filterBySingleCat();
+    } else {
+      this.categoriesFiltered = [];
+      this.filterSingleCategory = false;
     }
-    this.filterBySingleCat();
-    this.resetFilters();
+    this.resetFilters();    
   }
 
   filterBySingleCat() {
@@ -814,16 +819,18 @@ export class HomePage {
     this.resetFilters();
   }
 
-  resetFilters() {
+  async resetFilters() {
+    this.showLoader();
     this.filterCount = 0;
     this.resetChipFilters();
     this.orderByDistance();
-    this.applyFilters();
     this.searchByWord();
+    await this.applyFilters();
     this.checkEmptyList();
+    this.hideLoader();
   }
 
-  deleteAllFilters() {
+  async deleteAllFilters() {
     this.categoriesFiltered = [];
     this.filterCategories = false;
     this.filterSingleCategory = false;
@@ -845,7 +852,7 @@ export class HomePage {
     }
     this.servicesFilters = [];
     this.moodFilters = [];
-    this.resetFilters();
+    await this.resetFilters();
     this.initButtonFilters();
   }
 
