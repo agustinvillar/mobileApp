@@ -10,14 +10,14 @@
     <div *ngIf="!this.isBooking" margin-bottom>
       <ion-row>
         <ion-col>
-          <h3>1. programar hora de retirada</h3>
+          <h3>1. programar horario para retirar</h3>
         </ion-col>
       </ion-row>
       <ion-row>
         <ion-col no-padding>
           <!-- value="{{takeAwayOpening.takeAwayHour}}"  -->
           <ion-datetime displayFormat="HH:mm" doneText="aceptar" cancelText="cancelar" [(ngModel)]="orderHour"
-            (ionChange)="checkTime()" [hourValues]="hourValues" placeholder="retirar pedido a las 13:30hs" required
+            (ionChange)="checkTime()" [hourValues]="hourValues" placeholder="retirar pedido a las 13:30 hrs" required
             text-center>
           </ion-datetime>
         </ion-col>

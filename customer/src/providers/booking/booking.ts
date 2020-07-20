@@ -27,6 +27,7 @@ export class BookingProvider {
   public bookingCloseToNow: Bookings;
 
 
+
   constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider) {
 
   }
@@ -213,20 +214,7 @@ export class BookingProvider {
       });
     });
   }
-  checkForCloseBooking(userId, time) {
-    return new Promise((resolve, reject) => {
-      this.allCreatedBookingsFromUser(userId).then(list => {
-        let books: any = list;
-        for (let book of books) {
-          console.log(moment(book.bookingDate).diff(time, 'minutes'));
-          if (moment(book.bookingDate).diff(time, 'minutes') > -15 && moment(book.bookingDate).diff(time, 'minutes') < 30) {
-            resolve(book);
-          }
-          resolve(null);
-        }
-      })
-    })
-  }
+
   update(booking: Bookings) {
     return this.afs.doc<Bookings>('bookings/' + booking.id).update(booking);
   }
