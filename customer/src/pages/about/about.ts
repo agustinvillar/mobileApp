@@ -457,6 +457,7 @@ export class AboutPage {
   }
 
   viewItem(item) {
+    this.loadingProvider.present();
     this.nav.push(ItemPage, {
       item: item,
       store: this.store,

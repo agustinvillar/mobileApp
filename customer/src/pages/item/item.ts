@@ -13,6 +13,7 @@ import { HomePage } from '../home/home';
 import { ERROR_CART_ADD_ITEM_STORE, ERROR_CART_ADD_ITEM_GENERIC, ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 import { BookingProvider } from '../../providers/booking/booking';
 import * as Enums from '../../providers/enums';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -38,8 +39,9 @@ export class ItemPage {
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform,
     public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider,
-    public bookingProvider: BookingProvider) {
+    public bookingProvider: BookingProvider, public loadingProvider:LoadingProvider) {
     this.item = navParams.get('item');
+    this.loadingProvider.dismiss();
     for(let opt of this.item.options){
       if(opt.active || opt.active == undefined){
         this.hasActiveOptions = true;
