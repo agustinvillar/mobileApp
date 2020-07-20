@@ -223,9 +223,6 @@ export class HomePage {
   hideLoader() {
     this.loadingProvider.dismiss();
   }
-  showOpenLoader() {
-    this.loadingProvider.present('Procesando código...');
-  }
 
   applyNavigation() {
     switch (this.userProvider.getNavigation()) {
@@ -485,15 +482,13 @@ export class HomePage {
     filterModal.present();
   }
 
-  initStores() {
+  async initStores() {
     this.storesInList = this.stores;
     this.categoriesFiltered = new Array<NewCategory>();
-    this.itemProvider.all(this.itemList).then(items => {
-      this.itemList = items;
-    });
+    this.itemList = await this.itemProvider.all(this.itemList);
     this.loadClosedOpenStatusForRestos();
     this.setStoreUserData();
-    this.applyFilters();
+    await this.applyFilters();
     this.hideLoader();
   }
 
@@ -901,10 +896,10 @@ export class HomePage {
     }
   }
 
-  applyFilters() {
+  async applyFilters() {
     this.filterCount = 0;
     this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
-    this.checkUserPositionAndApplyView();
+    await this.checkUserPositionAndApplyView();
     this.isFiltered();
     let filterApplied = false;
     if (this.filterSingleCategory) {
@@ -978,15 +973,15 @@ export class HomePage {
       filterApplied = true;
     }
     if (this.servicesFilters && this.servicesFilters.length > 0) {
-      this.AppliServicesFilters();
+      this.ApplyServicesFilters();
       filterApplied = true;
     }
     if (this.moodFilters && this.moodFilters.length > 0) {
-      this.AppliMoodFilters();
+      this.ApplyMoodFilters();
       filterApplied = true;
     }
     if(!filterApplied) {
-      this.sortStoresByDistance();
+      await this.sortStoresByDistance();
     }
     this.checkEmptyList();
   }
@@ -1015,7 +1010,7 @@ export class HomePage {
     });
   }
 
-  AppliServicesFilters() {
+  ApplyServicesFilters() {
     this.servicesFilters.forEach(service => {
       this.storesInList = this.storesInList.filter((store) => {
         let ret: boolean = false;
@@ -1029,7 +1024,7 @@ export class HomePage {
     this.filterCount += this.servicesFilters.length;
   }
 
-  AppliMoodFilters() {
+  ApplyMoodFilters() {
     this.moodFilters.forEach(mood => {
       this.storesInList = this.storesInList.filter((store) => {
         let ret: boolean = false;
