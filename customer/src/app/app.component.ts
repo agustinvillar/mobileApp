@@ -772,7 +772,7 @@ export class MyApp {
   }
 
   login() {
-    this.nav.setRoot(LoginPage);
+    this.nav.push(LoginPage);
   }
 
   // logout

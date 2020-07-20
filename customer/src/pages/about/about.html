@@ -18,7 +18,7 @@
             <img (tap)="openPhotosModal()" src="assets/icon/open_img_icon.svg" tappable>
           </ion-col>
         </ion-row>
-        <ion-row class="slide-main">
+        <ion-row *ngIf="user" class="slide-main">
           <ion-col>
             <ion-icon name="ios-heart-outline" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav" tappable></ion-icon>
             <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav" tappable></ion-icon>
@@ -38,7 +38,7 @@
         <ion-row class="slide-header">
           <ion-col><h1>{{ store.name}}</h1></ion-col>
         </ion-row>
-        <ion-row class="slide-main">
+        <ion-row *ngIf="user" class="slide-main">
           <ion-col>
             <ion-icon name="ios-heart-outline" class ="iconHeart" (click)="bookmark(store)" [hidden]="store.isFav" tappable></ion-icon>
             <ion-icon name="ios-heart" color="primary" class ="iconHeart" (click)="bookmark(store)" [hidden]="!store.isFav" tappable></ion-icon>

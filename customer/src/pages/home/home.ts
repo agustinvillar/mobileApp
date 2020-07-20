@@ -70,6 +70,7 @@ export class HomePage {
   tA: TakeAwayOpening;
   stores: any;
   storesInList: any;
+  processedStoreList: any;
   storesWithType: any;
   searchTerm: String = '';
   staticStoreProvider: any;
@@ -191,7 +192,7 @@ export class HomePage {
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider,
     public cartProvider: CartProvider, public geolocation: Geolocation
-  ) {
+  ) {    
     this.showLoader();
     this.loaderDelay = false;
     this.today = moment(moment.now()).format("DD [de] MMM");
@@ -207,12 +208,12 @@ export class HomePage {
 
     this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
       this.stores = stores;
-      this.initStores();
+      this.initStores();      
     });
-
+    
     this.events.subscribe("userUpdated", () => {
       this.user = userProvider.getCurrentUser();
-      this.initStores();
+      this.initStores();      
     });
     this.initButtonFilters();
   }
@@ -252,10 +253,8 @@ export class HomePage {
   }
 
   ionViewWillEnter() {
-    // refresh distances on returning to home
     this.pageFirstLoad = false;
 
-    this.initFavoriteFilter();
     this.setDelay();
     this.platform.registerBackButtonAction(() => {
       if (this.navCtrl.canGoBack()) {
@@ -482,7 +481,7 @@ export class HomePage {
     filterModal.present();
   }
 
-  async initStores() {
+  async initStores() {    
     this.storesInList = this.stores;
     this.categoriesFiltered = new Array<NewCategory>();
     this.itemList = await this.itemProvider.all(this.itemList);
@@ -984,6 +983,7 @@ export class HomePage {
       await this.sortStoresByDistance();
     }
     this.checkEmptyList();
+    this.processedStoreList = this.storesInList;
   }
 
   async sortStoresByDistance() {
@@ -1001,13 +1001,15 @@ export class HomePage {
       }
     }
 
-    this.storesInList = this.storesInList.sort((a, b) => {
-      let distanceA = this.commonCodeProvider.distance(userDistance.lat, userDistance.long, a.lat, a.long);
-      let distanceb = this.commonCodeProvider.distance(userDistance.lat, userDistance.long, b.lat, b.long);
-      if (distanceA < distanceb) return -1;
-      if (distanceA > distanceb) return 1;
-      return 0;
-    });
+    if (userDistance.lat && userDistance.long) {
+      this.storesInList = this.storesInList.sort((a, b) => {
+        let distanceA = this.commonCodeProvider.distance(userDistance.lat, userDistance.long, a.lat, a.long);
+        let distanceb = this.commonCodeProvider.distance(userDistance.lat, userDistance.long, b.lat, b.long);
+        if (distanceA < distanceb) return -1;
+        if (distanceA > distanceb) return 1;
+        return 0;
+      });
+    }
   }
 
   ApplyServicesFilters() {
@@ -1145,12 +1147,5 @@ export class HomePage {
     this.events.unsubscribe('menu:opened');
     if (this.storesSubscription) this.storesSubscription.unsubscribe();
     if (this.currentOrderSubscription) this.currentOrderSubscription.unsubscribe();
-  }
-
-  initFavoriteFilter() {
-    if (this.filterFavorites) {
-      this.filterByFav();
-      this.checkEmptyList();
-    }
   }
 }
