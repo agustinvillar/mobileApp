@@ -1,0 +1,36 @@
+<ion-header no-border>
+    <ion-navbar color="white">
+      <ion-title>Take away al instante!</ion-title>   
+      <ion-buttons end>
+        <button ion-button (click)="dismiss()">
+          <img src="assets/icon/close_icon.svg"/>
+        </button>
+      </ion-buttons>
+    </ion-navbar>
+  </ion-header>
+  
+  
+  <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
+    <ion-grid>
+      <ion-row class="img-row">
+        <ion-col>
+          <img src="assets/img/join_table_img.svg">
+        </ion-col>
+      </ion-row>
+  
+      <ion-row class="text-row">
+        <ion-col>
+          <p>Te encuentras en un restaurante y quieres hacer un pedido para llevar?
+           escanea el código de Take Away accede a la carta, ordena y paga en el instante! 
+          </p>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+    
+    <ion-row class="footer-fixed" text-center>
+      <ion-col class="link">        
+      </ion-col>
+      <button ion-button block color="primary" (click)="scanQR()">escanea el QR</button>
+    </ion-row>
+  </ion-content>
+  

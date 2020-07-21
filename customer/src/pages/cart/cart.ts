@@ -51,6 +51,7 @@ export class CartPage {
   subscription: Subscription;
   orderSwal: any;
   bookingSubscription: Subscription;
+  immediateTA?:boolean;
 
   constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
     public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public itemProvider: ItemProvider,
@@ -62,6 +63,7 @@ export class CartPage {
   ) {
     this.cart = this.cartProvider.get();
     this.isTakeAway = this.navParams.get('isTakeAway');
+    this.immediateTA = this.navParams.get('immediateTA');
     this.store = this.navParams.get('store');
     this.bookingRef = this.navParams.get('bookingRef');
     this.isBooking = this.navParams.get('isBooking');
@@ -250,7 +252,7 @@ export class CartPage {
           cart: this.cart,
           isBooking: this.isBooking,
           bookingRef: this.bookingRef,
-          guestComment: this.guestComment
+          guestComment: this.guestComment,
         });
       } else {
         this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
@@ -259,7 +261,8 @@ export class CartPage {
           takeAwayOpening: this.takeAwayOpening,
           cart: this.cart,
           bookingRef: this.bookingRef,
-          guestComment: this.guestComment
+          guestComment: this.guestComment,
+          immediateTA:this.immediateTA
         });
       }
       this.hideLoader();

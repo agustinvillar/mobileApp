@@ -135,6 +135,7 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
 import { NetworkProvider } from '../providers/network/network';
 import { Market } from '@ionic-native/market';
 import { PipesModule } from '../pipes/pipes.module';
+import { ModalTakeAwayQRPage } from '../pages/modalTakeAwayQR/modalTakeAwayQR';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -223,7 +224,8 @@ import { PipesModule } from '../pipes/pipes.module';
     PayMercadoPagoPage,
     PayGeoPayPage,
     GeoPayAddCardPage,
-    MercadoPagoAddCardPage
+    MercadoPagoAddCardPage,
+    ModalTakeAwayQRPage
   ],
   imports: [
     HttpModule,
@@ -322,7 +324,8 @@ import { PipesModule } from '../pipes/pipes.module';
     PayMercadoPagoPage,
     PayGeoPayPage,
     GeoPayAddCardPage,
-    MercadoPagoAddCardPage
+    MercadoPagoAddCardPage,
+    ModalTakeAwayQRPage
   ],
   providers: [
     LocationAccuracy,

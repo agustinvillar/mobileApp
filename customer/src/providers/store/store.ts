@@ -119,6 +119,12 @@ export class StoreProvider {
     return tables;
   }
 
+  getStoreByTakeAwayQR(qrCode){
+    return this.stores.find(st=>{
+      return qrCode == st.takeAwayQR;
+    })
+  }
+
   setStoreAvailability(storeId: string, available: boolean) {
     return this.afs.doc('stores/' + storeId).update({ 'hasAvailability': available });
   }

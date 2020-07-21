@@ -166,4 +166,10 @@
       <span>unirte a una mesa</span>
     </button>
   </div>
+  <div class="footer-fixed" *ngIf="viewType === viewTypes.TAKE_AWAY">
+    <button ion-button block color="primary" (click)="scanTA()">
+      <img src="assets/icon/qr_icon.svg" class="button-icon">
+      <span>Pedir para llevar</span>
+    </button>
+  </div>
 </ion-content>

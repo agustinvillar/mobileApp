@@ -72,6 +72,7 @@ export class PayTACheckoutPage {
   selectedCard: Card;
   entityId: string;
   fingerPrintSessionId: string;
+  immediateTA?:boolean;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
@@ -83,6 +84,7 @@ export class PayTACheckoutPage {
     this.cart = navParams.get('cart');
     this.store = this.navParams.get('store');
     this.takeAwayOpening = this.navParams.get('takeAwayOpening');
+    this.immediateTA = this.navParams.get('immediateTA');
     this.guestComment = this.navParams.get('guestComment');
     this.tableOpening = navParams.get('tableOpening');
     this.user = userProvider.getCurrentUser();
@@ -117,8 +119,16 @@ export class PayTACheckoutPage {
         })
       });
     } else {
-      this.orderHour = this.store.takeAwayMargin ? moment().add(this.store.takeAwayMargin, 'minutes').format('HH:mm') : moment().add(30, 'minutes').format('HH:mm');
-      this.generateHourValues(this.orderHour);
+      debugger;
+      if(this.immediateTA){
+     
+        this.orderHour = moment().format('HH:mm');
+      }else{
+        this.orderHour = "";
+        this.orderHour = this.store.takeAwayMargin ? moment().add(this.store.takeAwayMargin, 'minutes').format('HH:mm') : moment().add(30, 'minutes').format('HH:mm');
+        this.generateHourValues(this.orderHour);
+      }
+   
     }
 
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
@@ -130,7 +140,7 @@ export class PayTACheckoutPage {
         this.checkIfItsEditing(restoExist);
       }
     });
-    this.orderHour = "";
+  
   }
 
   ngOnInit() {
@@ -294,7 +304,8 @@ export class PayTACheckoutPage {
       }
       this.checkTime().then(res => {
         let checkTime = res;
-        if (this.isBooking || (this.orderHour && checkTime)) {
+        if (this.isBooking || this.immediateTA || (this.orderHour && checkTime)) {
+          debugger;
           this.takeAwayOpening.takeAwayHour = this.orderHour;
           this.takeAwayOpening.userName = this.user.name;
   

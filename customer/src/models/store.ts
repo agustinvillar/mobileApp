@@ -80,6 +80,7 @@ export class Store {
   isLoaded?: boolean;
   isMarket?:boolean;
   market?:Market;
+  takeAwayQR?:string;
 
   constructor() {
   }

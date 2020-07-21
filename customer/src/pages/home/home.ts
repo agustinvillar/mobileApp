@@ -40,6 +40,7 @@ import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
 import { Market } from '../../models/market';
 import { NavParams } from 'ionic-angular/navigation/nav-params';
+import { ModalTakeAwayQRPage } from '../modalTakeAwayQR/modalTakeAwayQR';
 
 @Component({
   selector: 'page-home',
@@ -1152,6 +1153,10 @@ export class HomePage {
 
   joinTable() {
     this.modalCtrl.create(ModalJoinTablePage).present();
+  }
+
+  scanTA(){
+    this.modalCtrl.create(ModalTakeAwayQRPage).present();
   }
 
   ionViewWillLeave() {
