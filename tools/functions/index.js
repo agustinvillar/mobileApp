@@ -442,7 +442,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   }
 
   if(flag){
-    var culteryPrice = taOrTo.culteryPricePerHead;
+    var culteryPrice = parseFloat(taOrTo.culteryPrice);
     var cultery = culteryPrice!= null && culteryPrice > 0;
     var customerQuant = taOrTo.guestQuantity;
     if(original.tableOpening!=undefined){
@@ -453,9 +453,9 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     }
     if(cultery && culteryPrice>0){
       if(customerQuant>1){
-        body+=  tableCol1 +`costo por cubiertos `+customerQuant+` unidades`+tableCol2+` $U`+(culteryPrice*customerQuant)+`</td></tr>`;
+        body+=  tableCol1 +`Costo por cubiertos `+customerQuant+` unidades`+tableCol2+` $U`+(culteryPrice*customerQuant)+`</td></tr>`;
       }else{
-        body+=  tableCol1 +`costo por cubiertos:`+tableCol2+` $U`+culteryPrice+`</td></tr>`;
+        body+=  tableCol1 +`Costo por cubiertos:`+tableCol2+` $U`+culteryPrice+`</td></tr>`;
       }
     }
     if(original.tableOpening!=undefined && original.tableOpening.propina!=null && original.tableOpening.propina>0){
@@ -463,7 +463,7 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
     }
 
     if(original.surcharge && original.surcharge > 0){
-      body += tableCol1 + `Menoo: ${tableCol2}$U${original.surcharge}</td></tr>`;
+      body += tableCol1 + `Costo Menoo: ${tableCol2}$U${original.surcharge}</td></tr>`;
     }
 
     if(original.provider == GEOPAY){
