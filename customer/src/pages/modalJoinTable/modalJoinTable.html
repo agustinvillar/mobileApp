@@ -1,6 +1,6 @@
 <ion-header no-border>
   <ion-navbar color="white">
-    <ion-title>unirte a una mesa</ion-title>   
+    <ion-title>Escanea tu código</ion-title>   
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
         <img src="assets/icon/close_icon.svg"/>
@@ -20,8 +20,7 @@
 
     <ion-row class="text-row">
       <ion-col>
-        <p>Para compartir mesa con tus amigos y disfrutar de todas las ventajas de Menoo, 
-        como hacer tu pedido online o pagar a través de la app.</p>
+        <p>Descubre todo lo que puedes hacer a través de Menoo simplemente escaneando un código!</p>
       </ion-col>
     </ion-row>
   </ion-grid>
@@ -30,7 +29,7 @@
     <ion-col class="link">      
       <span (tap)="goToFAQ()" tappable>¿cómo abrir una mesa?</span>      
     </ion-col>
-    <button ion-button outline block color="primary" (click)="enterCode()">ingresar el código</button>
+    <button ion-button outline block color="primary" (click)="enterCode()">¿Tienes un código?</button>
     <button ion-button block color="primary" (click)="scanQR()">escanea el QR</button>
   </ion-row>
 </ion-content>
