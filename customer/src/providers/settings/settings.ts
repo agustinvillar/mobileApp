@@ -68,10 +68,10 @@ export class SettingsProvider {
     return this.defaultTAMaring;
   }
 
-  getSurcharge(): number {
-    if (!this.surchargeEnabled)
-      return 0;
-    return Number(this.surcharge);
+  getSurcharge() {
+    if (this.surchargeEnabled == undefined) return 0;
+    if (this.surchargeEnabled == false) return 0;
+    return this.surcharge;
   }
 
   serverStatus() {
