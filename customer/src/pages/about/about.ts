@@ -467,6 +467,7 @@ export class AboutPage {
     this.user = this.userProvider.getCurrentUser();
     if (!this.user) return this.navCtrl.push(LoginPage, { loginNeeded: true });
 
+    this.loadingProvider.present();
     this.nav.push(ItemPage, {
       item: item,
       store: this.store,
