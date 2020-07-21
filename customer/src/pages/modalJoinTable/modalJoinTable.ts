@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ViewController, ModalController, NavController, Platform, AlertController, Events, MenuController } from 'ionic-angular';
+import { ViewController, ModalController, NavController, Platform, AlertController, Events, MenuController, App } from 'ionic-angular';
 import { ModalqrPage } from '../modalqr/modalqr';
 import { TableProvider } from '../../providers/table/table';
 import { LandingPage } from '../landing/landing';
@@ -43,7 +43,8 @@ export class ModalJoinTablePage {
     public alertCtrl: AlertController, public events: Events, private swalProvider: SwalProvider,
     public userProvider: UserProvider, private generalProvider: GeneralProvider,
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider,
-    public menuCtrl: MenuController, public navParams: NavParams, public bookingProvider: BookingProvider
+    public menuCtrl: MenuController, public navParams: NavParams, public bookingProvider: BookingProvider,
+    public appCtrl: App
   ) {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
@@ -192,7 +193,7 @@ export class ModalJoinTablePage {
         if (codeAction.length <= 1) {
           codeDecoded = atob(removeLink[1]);
           codeDecodedTables = codeDecoded.split("_");
-          this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0])
+          resolve(this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0]));
         } else {
           switch (Number(codeAction[0])) {
             case QR_ACTION_OPEN_TABLE: {
@@ -210,7 +211,8 @@ export class ModalJoinTablePage {
             case QR_ACTION_TAKE_AWAY_ON_DEMAND: {
               let store = this.storeProvider.getStoreByTakeAwayQR(codeAction[1]);
               if (store) {
-                this.navCtrl.push(CategoriesPage, {
+                this.dismiss();
+                this.appCtrl.getRootNav().push(CategoriesPage, {
                   isTakeAway: true, store: store, immediateTA: true
                 });
               } else {
@@ -222,7 +224,8 @@ export class ModalJoinTablePage {
               let result = this.storeProvider.getStoresByMarketQR(codeAction[1]);
               if (result && result.length > 0) {
                 this.userProvider.setNavigation(ViewTypes.MARKET_PLACE);
-                this.navCtrl.setRoot(HomePage, { market: result[0].market })
+                this.dismiss();
+                this.appCtrl.getRootNav().push(HomePage, { market: result[0].market })
               } else {
                 throw ERROR_INVALID_CODE;
               }
@@ -232,6 +235,7 @@ export class ModalJoinTablePage {
               //DO SOMETHING HERE
             }
           }
+          resolve();
         }
       } catch (e) {
         this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');

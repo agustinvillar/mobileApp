@@ -31,6 +31,7 @@ import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
 import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
+import { Market } from '../../models/market';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -73,6 +74,7 @@ export class PayTACheckoutPage {
   entityId: string;
   fingerPrintSessionId: string;
   immediateTA?:boolean;
+  marketPlace:Market;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
@@ -87,6 +89,7 @@ export class PayTACheckoutPage {
     this.immediateTA = this.navParams.get('immediateTA');
     this.guestComment = this.navParams.get('guestComment');
     this.tableOpening = navParams.get('tableOpening');
+    this.marketPlace = this.navParams.get('market');
     this.user = userProvider.getCurrentUser();
     this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode);
     this.isBooking = this.navParams.get('isBooking');
@@ -156,7 +159,7 @@ export class PayTACheckoutPage {
     if (store.isEditing || !store.inProduction || store.isBlocked) {
       this.swalProvider.showIsEditingError();
       this.cartProvider.emptyCart();
-      this.nav.push(HomePage);
+      this.nav.push(HomePage, {market:this.marketPlace});
     }
   }
 
@@ -334,7 +337,7 @@ export class PayTACheckoutPage {
   }
 
   backToStart() {
-    this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY });
+    this.nav.setRoot(HomePage, { viewType: ViewTypes.TAKE_AWAY, market:this.marketPlace });
   }
 
   public handleRefusalToSetEmail(dismissMethod: string): void {

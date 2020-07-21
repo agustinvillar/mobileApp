@@ -38,14 +38,7 @@ export class LandingPage {
 
   }
 
-  ionViewDidEnter() {
-    let menu = this.menuCtrl.get('myMenu')
-    menu.swipeEnable(true);
-    this.events.subscribe('menu:closed', () => {
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
-    });
-  }
+
   ionViewWillEnter() {
     let menu = this.menuCtrl.get();
     menu.swipeEnable(true);
@@ -61,6 +54,11 @@ export class LandingPage {
           this.navCtrl.pop();
         }
       });
+    });
+    menu.swipeEnable(true);
+    this.events.subscribe('menu:closed', () => {
+      let menu = this.menuCtrl.get('myMenu')
+      menu.swipeEnable(true);
     });
   }
   ionViewWillLeave() {

@@ -29,6 +29,7 @@ import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { HomePage } from '../home/home';
 import { ERROR_TAKEAWAY_UNAVAILABLE } from '../../providers/errors';
+import { Market } from 'ionic-native';
 declare var google: any;
 
 
@@ -70,6 +71,7 @@ export class AboutPage {
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   enteredOnceAlready: boolean = true;
   immediateTA: boolean;
+  marketPlace: Market;
 
 
 
@@ -93,6 +95,7 @@ export class AboutPage {
     this.alertPresented = false;
     this.store = this.navParams.get('store');
     this.user = this.navParams.get('user');
+    this.marketPlace = this.navParams.get('market');
     this.immediateTA = this.navParams.get('immediateTA');
     if (this.user == null || this.user == undefined) {
       this.user = userProvider.getCurrentUser();
@@ -473,7 +476,7 @@ export class AboutPage {
 
   goToCart() {
     this.nav.push(CartPage, {
-      isTakeAway: true, store: this.store, immediateTA: this.immediateTA
+      isTakeAway: true, store: this.store, immediateTA: this.immediateTA, market:this.marketPlace
     });
   }
 

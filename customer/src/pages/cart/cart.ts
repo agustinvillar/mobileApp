@@ -29,6 +29,7 @@ import { AdminNotificationBadgesProvider } from '../../providers/adminNotificati
 import { BookingProvider } from '../../providers/booking/booking';
 import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
+import { Market } from '../../models/market';
 
 @Component({
   selector: 'page-cart',
@@ -52,6 +53,7 @@ export class CartPage {
   orderSwal: any;
   bookingSubscription: Subscription;
   immediateTA?:boolean;
+  marketPlace:Market;
 
   constructor(public nav: NavController, public cartProvider: CartProvider, public tableProvider: TableProvider,
     public navParams: NavParams, public menuCtrl: MenuController, public platform: Platform, public itemProvider: ItemProvider,
@@ -67,6 +69,7 @@ export class CartPage {
     this.store = this.navParams.get('store');
     this.bookingRef = this.navParams.get('bookingRef');
     this.isBooking = this.navParams.get('isBooking');
+    this.marketPlace = this.navParams.get('market');
     this.userSubscription = this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
       if (!this.isTakeAway) {
@@ -262,7 +265,8 @@ export class CartPage {
           cart: this.cart,
           bookingRef: this.bookingRef,
           guestComment: this.guestComment,
-          immediateTA:this.immediateTA
+          immediateTA:this.immediateTA,
+          market:this.marketPlace
         });
       }
       this.hideLoader();

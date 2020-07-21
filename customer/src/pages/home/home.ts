@@ -275,6 +275,9 @@ export class HomePage {
         this.navCtrl.setRoot(LandingPage)
       }
     });
+    let menu = this.menuCtrl.get('myMenu')
+    menu.swipeEnable(true);
+    this.menuCtrl.enable(true);
     this.events.subscribe('menu:closed', () => {
       this.platform.registerBackButtonAction(() => {
         if (this.navCtrl.canGoBack()) {
@@ -290,16 +293,13 @@ export class HomePage {
       this.platform.registerBackButtonAction(() => {
         this.menuCtrl.close();
       });
-      let menu = this.menuCtrl.get('myMenu')
-      menu.swipeEnable(true);
     });
+    this.marketPlace = this.navParams.get('market');
+    if (this.marketPlace) {
+      this.pageTitle = this.marketPlace.marketName;
+    }
   }
 
-  ionViewDidEnter() {
-    this.menuCtrl.enable(true);
-    let menu = this.menuCtrl.get('myMenu')
-    menu.swipeEnable(true);
-  }
 
   // fix temporal: clicks desactivados en iOS por unos segundos al entrar por nav.pop()
   setDelay() {
@@ -330,7 +330,7 @@ export class HomePage {
           Swal.close();
         });
       } else {
-        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA:this.navigation==3?true:false});
+        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA: this.navigation == 3 ? true : false, market: this.marketPlace });
       }
       this.hideLoader();
     }).catch(() => {
