@@ -28,6 +28,13 @@ export const HTTP_RESPONSE_400 = 400;
 export const CATEGORY_ROUTE = "../assets/img/categories/";
 export const DISTANCE_ERROR = 0.05;
 export const RETRY_ACCOUNT_VERIFICATION = 10;
+export const QR_ACTION_OPEN_TABLE = 1;
+export const QR_ACTION_JOIN_TABLE = 2;
+export const QR_ACTION_TAKE_AWAY_ON_DEMAND = 3;
+export const QR_ACTION_MARKET_PLACE = 4;
+export const QR_ACTION_BOOKING = 5;
+
+export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
 
 //DEPLOY CHANGES
 //TOGGLE TESTING PRODUCTION

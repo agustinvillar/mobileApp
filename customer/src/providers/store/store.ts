@@ -145,6 +145,13 @@ export class StoreProvider {
       .get().then((x) => this.storeInUse = x.data());
   }
 
+  getStoresByMarketQR(code){
+   return this.stores.filter(store=>{
+     if(store.name == 'Trost (Plaza Independencia Comidas)')debugger;
+     return store.market?store.market.marketCode==code:false;
+   })
+  }
+
   getStoreInUse() {
     return this.storeInUse;
   }

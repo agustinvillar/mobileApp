@@ -106,7 +106,7 @@ export class TableProvider {
     tableOpening.totalToPay = totalToPay;
     return totalToPay;
   }
-  
+
   calculateTotalToPayFamily(family: TableOpeningFamily) {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;
@@ -158,42 +158,37 @@ export class TableProvider {
     return this.tableOpeningFamilyFirstTimeHeard;
   }
 
-  getTableByCode(numberId: number, storeId: string) {
+  findTableByCode(numberId: number, storeId: string) {
     this.storeProvider.getStoreById(storeId).then(store => {
       this.storeProvider.setCurrentStore(store);
       this.events.publish('foundTableToOpenQR', this.storeProvider.findTableInStoreById(numberId, store));
     });
   }
 
-  getTableByQRCode(code: string, preStoreId) {
+  getTableByQRCode(code: string, storeId) {
     return new Promise<any>((resolve, reject) => {
-    try {
-      let removeLink = code.split("?")
-      let codeDecoded = atob(removeLink[1]);
-      let codeDecodedArray = codeDecoded.split("_");
-      if (codeDecodedArray[2] == "true") {
-        this.getTableFamilyFromIdQuery(codeDecodedArray[0]).then(res => {
+      try {
+        resolve(this.findTableByCode(Number(code), storeId));
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  getJoinTableByCode(tableFamilyCode, tableCode) {
+    return new Promise<any>((resolve, reject) => {
+      try {
+        this.getTableFamilyFromIdQuery(tableFamilyCode).then(res => {
           let fam: any = res;
           this.currentTableFamily = fam;
-          if(!preStoreId || fam.storeId == preStoreId){
-            resolve(this.getTableByCode(Number(codeDecodedArray[1]), fam.storeId));
-          }else{
-            reject(ERROR_WRONG_STORE);
-          }
-        }).catch(err=>{
+          resolve(this.findTableByCode(Number(tableCode), fam.stoareId));
+        }).catch(err => {
           reject(err);
         });
-      } else {
-        if(!preStoreId || preStoreId==codeDecodedArray[0]){
-          resolve(this.getTableByCode(Number(codeDecodedArray[1]), codeDecodedArray[0]));
-        }else{
-          throw ERROR_WRONG_STORE;
-        }
+      } catch (e) {
+        reject(e);
       }
-    } catch (e) {
-      reject(e);
-    }
-  });
+    });
   }
 
   getTableByShortCode(code: string) {
@@ -201,7 +196,7 @@ export class TableProvider {
       let tableFamily: any = tFamilies[0];
       if (tableFamily) {
         this.currentTableFamily = tableFamily;
-        this.getTableByCode(tableFamily.tableNumberId, tableFamily.storeId);
+        this.findTableByCode(tableFamily.tableNumberId, tableFamily.storeId);
       } else {
         this.events.publish('foundTableToOpenQR', null);
       }
@@ -218,7 +213,7 @@ export class TableProvider {
         found = this.currentTableFamily.tableOpenings.filter(to => {
           return to.userId == this.userId;
         });
-        found = found.sort(function (a, b) {
+        found = found.sort(function(a, b) {
           return a.openedAt > b.openedAt
         })[0];
       }
@@ -297,7 +292,7 @@ export class TableProvider {
           });
           this.calculateTotalToPay(tableOpening);
           let posPay = false;
-          if(isPOS){ posPay = true; }
+          if (isPOS) { posPay = true; }
           tableOpening.confirmationCash = true;
           tableOpening.cashPaymentConfirmed = false;
           tableOpening.payWithPOS = posPay;
@@ -311,7 +306,7 @@ export class TableProvider {
         }).then(t => {
           let confirmReference = this.afs.collection('cashConfirmations/' + this.currentTableFamily.storeId + '/cashConfirmations').ref.doc();
           let posPay = false;
-          if(isPOS){ posPay = true; }
+          if (isPOS) { posPay = true; }
           return t.set(confirmReference, {
             tableOpeningFamilyId: this.currentTableFamily.id,
             userId: this.currentTableOpening.userId,
@@ -426,15 +421,15 @@ export class TableProvider {
     });
   }
 
-  closedTablePush(tableOpening: TableOpening){
-      this.afs.collection<CloseTableConfirmation>('closeTableConfirmations').add({
-        tableId: tableOpening.id,
-        tableNumber: tableOpening.tableNumber,
-        closedAt: tableOpening.closedAt,
-        userName: tableOpening.userName,
-        dismissed: false,
-        storeId: tableOpening.storeId
-      });
+  closedTablePush(tableOpening: TableOpening) {
+    this.afs.collection<CloseTableConfirmation>('closeTableConfirmations').add({
+      tableId: tableOpening.id,
+      tableNumber: tableOpening.tableNumber,
+      closedAt: tableOpening.closedAt,
+      userName: tableOpening.userName,
+      dismissed: false,
+      storeId: tableOpening.storeId
+    });
   }
 
   // Updates table family with new table opening
@@ -461,7 +456,7 @@ export class TableProvider {
             message: mom.format('HH:mm') + ' ¡' + name + ' se ha unido a la mesa!',
             type: "newUser"
           });
-          if(openingObservations && openingObservations != ""){
+          if (openingObservations && openingObservations != "") {
             tableOpeningFamily.activityLog.push({
               date: Date.now(),
               message: openingObservations,
@@ -477,13 +472,13 @@ export class TableProvider {
           return t.update(userRef.ref, {
             currentFamilyOpened: tableOpeningFamily.id
           })
-        }).then(t=>{
+        }).then(t => {
           if (bookId) {
             let bookDocRef = this.afs.collection('bookings').doc(bookId);
             return t.update(bookDocRef.ref, {
               bookingState: Enums.bookingStatus.asistida,
-              stayConfirmed:true,
-              tableFamilyId:tableOpeningFamily.id,
+              stayConfirmed: true,
+              tableFamilyId: tableOpeningFamily.id,
             });
           }
         }).catch(err => {
@@ -564,8 +559,8 @@ export class TableProvider {
             let bookDocRef = this.afs.collection('bookings').doc(bookId);
             return t.update(bookDocRef.ref, {
               bookingState: Enums.bookingStatus.asistida,
-              stayConfirmed:true,
-              tableFamilyId:docRef.id,
+              stayConfirmed: true,
+              tableFamilyId: docRef.id,
             });
           } else {
             return t;

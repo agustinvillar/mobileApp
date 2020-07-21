@@ -38,6 +38,8 @@ import { CartProvider } from '../../providers/cart/cart';
 import { NOT_SHOW_STORE_BEYOND, ZERO_HOURS, TWENTY_THREE_FORTY_FIVE } from "../../providers/constants";
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
+import { Market } from '../../models/market';
+import { NavParams } from 'ionic-angular/navigation/nav-params';
 
 @Component({
   selector: 'page-home',
@@ -181,6 +183,7 @@ export class HomePage {
   loaderDelay: boolean = false;
 
   pageFirstLoad: boolean = true;
+  marketPlace: Market;
 
 
   constructor(
@@ -190,14 +193,17 @@ export class HomePage {
     public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public orderProvider: OrderProvider,
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider,
-    public cartProvider: CartProvider
+    public cartProvider: CartProvider, public navParams: NavParams
   ) {
     this.showLoader();
     this.loaderDelay = false;
     this.today = moment(moment.now()).format("DD [de] MMM");
 
     this.viewType = this.userProvider.getNavigation();
-
+    this.marketPlace = this.navParams.get('market');
+    if (this.marketPlace) {
+      this.pageTitle = this.marketPlace.marketName;
+    }
     //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table    
     this.user = userProvider.getCurrentUser();
     this.applyNavigation();
@@ -237,6 +243,10 @@ export class HomePage {
       }
       case ViewTypes.TAKE_AWAY: {
         this.navigation = 2
+        break;
+      }
+      case ViewTypes.MARKET_PLACE: {
+        this.navigation = 3
         break;
       }
     }
@@ -307,21 +317,21 @@ export class HomePage {
   seeDetails(store) {
     this.showLoader();
     this.generalProvider.getServerTime().then(() => {
-        if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
-          this.swalProvider.showClearCartEnter();
-          let btn = document.getElementById("btnTakeAwayEnterConfirm");
-          btn.addEventListener("click", () => {
-            Swal.close();
-            this.cartProvider.emptyCart();
-            this.nav.push(AboutPage, { store: store, user: this.user });
-          });
-          let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
-          btn2.addEventListener("click", () => {
-            Swal.close();
-          });
-        } else {
+      if (this.navigation == 2 && this.cartProvider.calculateItemsCount() > 0 && this.cartProvider.get().store.id != store.id) {
+        this.swalProvider.showClearCartEnter();
+        let btn = document.getElementById("btnTakeAwayEnterConfirm");
+        btn.addEventListener("click", () => {
+          Swal.close();
+          this.cartProvider.emptyCart();
           this.nav.push(AboutPage, { store: store, user: this.user });
-        }
+        });
+        let btn2 = document.getElementById("btnTakeAwayEnterDismiss");
+        btn2.addEventListener("click", () => {
+          Swal.close();
+        });
+      } else {
+        this.nav.push(AboutPage, { store: store, user: this.user });
+      }
       this.hideLoader();
     }).catch(() => {
       this.swalProvider.showInfo('hubo un problema, vuelva a intentarlo', 'error');
@@ -439,11 +449,13 @@ export class HomePage {
 
   filterStoresByType() {
     let newStoreArray = [];
-    if (this.navigation != 2) {
+    if (this.navigation != 2 && this.navigation != 3) {
       newStoreArray = this.storesInList.filter(e => e.isResto);
     }
-    else {
+    else if (this.navigation != 3) {
       newStoreArray = this.storesInList.filter(e => !e.isResto && e.isTakeAway);
+    } else {
+      newStoreArray = this.storesInList.filter(e => !e.isResto && !e.isTakeAway && e.isMarket);
     }
     return newStoreArray;
   }
@@ -466,7 +478,7 @@ export class HomePage {
           this.filterAvailable = data.availability;
           this.filterOpen = data.open;
           this.priceRange = data.priceRange;
-          if(this.priceRange.upper != 2500 || this.priceRange.lower != 100) 
+          if (this.priceRange.upper != 2500 || this.priceRange.lower != 100)
             this.filterPriceRange = true;
           this.filterHyper = data.hyper;
           this.filterDiabetic = data.diabetic;
@@ -484,7 +496,7 @@ export class HomePage {
   }
 
   initStores() {
-    this.storesInList = this.stores;
+    this.storesInList = this.stores
     this.categoriesFiltered = new Array<NewCategory>();
     this.itemProvider.all(this.itemList).then(items => {
       this.itemList = items;
@@ -556,6 +568,14 @@ export class HomePage {
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
           return store.isTakeAway
+        });
+        break;
+      }
+      case ViewTypes.MARKET_PLACE: {
+        this.pageTitle = this.marketPlace.marketName;
+        this.searchPlaceholder = "chivito, mandala, bar, celíacos";
+        this.storesInList = this.storesInList.filter((store) => {
+          return store.isMarket;
         });
         break;
       }
@@ -902,6 +922,9 @@ export class HomePage {
   applyFilters() {
     this.filterCount = 0;
     this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
+    if (this.marketPlace) {
+      this.storesInList = this.storesInList.filter(store => { return store.market && store.market.id == this.marketPlace.id });
+    }
     this.checkUserPositionAndApplyView();
     this.isFiltered();
     let filterApplied = false;
@@ -983,7 +1006,7 @@ export class HomePage {
       this.AppliMoodFilters();
       filterApplied = true;
     }
-    if(!filterApplied) {
+    if (!filterApplied) {
       this.sortStoresByDistance();
     }
     this.checkEmptyList();
