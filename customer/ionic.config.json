@@ -8,7 +8,7 @@
   "proxies": [
     {
       "path": "/api",
-      "proxyUrl": "https://delivery.emestudio.com.uy:8443/SROrdenesWeb_test"
+      "proxyUrl": "https://delivery.emestudio.com.uy:8443/SROrdenesWeb"
     }
   ]
 }
