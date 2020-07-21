@@ -121,7 +121,7 @@ export class StoreProvider {
 
   getStoreByTakeAwayQR(qrCode){
     return this.stores.find(st=>{
-      return qrCode == st.takeAwayQR;
+      return qrCode == st.takeAwayCode;
     })
   }
 
@@ -153,7 +153,6 @@ export class StoreProvider {
 
   getStoresByMarketQR(code){
    return this.stores.filter(store=>{
-     if(store.name == 'Trost (Plaza Independencia Comidas)')debugger;
      return store.market?store.market.marketCode==code:false;
    })
   }

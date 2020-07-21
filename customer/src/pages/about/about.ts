@@ -69,6 +69,7 @@ export class AboutPage {
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   enteredOnceAlready: boolean = true;
+  immediateTA: boolean;
 
 
 
@@ -92,6 +93,7 @@ export class AboutPage {
     this.alertPresented = false;
     this.store = this.navParams.get('store');
     this.user = this.navParams.get('user');
+    this.immediateTA = this.navParams.get('immediateTA');
     if (this.user == null || this.user == undefined) {
       this.user = userProvider.getCurrentUser();
     }
@@ -168,6 +170,10 @@ export class AboutPage {
       case ViewTypes.TAKE_AWAY: {
         this.navigation = 2;
         this.infoFilter = this.filters.menu;
+        break;
+      }
+      case ViewTypes.MARKET_PLACE: {
+        this.navigation = 3;
         break;
       }
     }
@@ -467,7 +473,7 @@ export class AboutPage {
 
   goToCart() {
     this.nav.push(CartPage, {
-      isTakeAway: true, store: this.store
+      isTakeAway: true, store: this.store, immediateTA: this.immediateTA
     });
   }
 

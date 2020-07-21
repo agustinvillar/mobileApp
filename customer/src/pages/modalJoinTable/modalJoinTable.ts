@@ -15,12 +15,13 @@ import { UserProvider, ViewTypes } from '../../providers/user/user';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
-import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION } from '../../providers/errors';
+import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION, ERROR_TAKEAWAY_QR_NOT_FOUND } from '../../providers/errors';
 import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
 import { HomePage } from '../home/home';
 import { QR_ACTION_OPEN_TABLE, QR_ACTION_JOIN_TABLE, QR_ACTION_TAKE_AWAY_ON_DEMAND, QR_ACTION_MARKET_PLACE, QR_ACTION_BOOKING } from '../../providers/constants';
+import { CategoriesPage } from '../categories/categories';
 
 
 @Component({
@@ -95,7 +96,6 @@ export class ModalJoinTablePage {
       try {
         this.barcodeData = data.barcodeData;
         if (this.barcodeData.text) {
-          debugger;
           this.showOpenLoader();
           this.evaluateQRCode(this.barcodeData.text);
         }
@@ -199,14 +199,24 @@ export class ModalJoinTablePage {
               codeDecoded = atob(codeAction[1]);
               codeDecodedTables = codeDecoded.split("_");
               this.tableProvider.getTableByQRCode(codeDecodedTables[1], codeDecodedTables[0])
+              break;
             }
             case QR_ACTION_JOIN_TABLE: {
               codeDecoded = atob(codeAction[1]);
               codeDecodedTables = codeDecoded.split("_");
               this.tableProvider.getJoinTableByCode(codeDecodedTables[0], codeDecodedTables[1]);
+              break;
             }
             case QR_ACTION_TAKE_AWAY_ON_DEMAND: {
-              //DO SOMETHING HERE
+              let store = this.storeProvider.getStoreByTakeAwayQR(codeAction[1]);
+              if (store) {
+                this.navCtrl.push(CategoriesPage, {
+                  isTakeAway: true, store: store, immediateTA: true
+                });
+              } else {
+                this.swalProvider.showInfo(ERROR_TAKEAWAY_QR_NOT_FOUND, 'error');
+              }
+              break;
             }
             case QR_ACTION_MARKET_PLACE: {
               let result = this.storeProvider.getStoresByMarketQR(codeAction[1]);
@@ -216,6 +226,7 @@ export class ModalJoinTablePage {
               } else {
                 throw ERROR_INVALID_CODE;
               }
+              break;
             }
             case QR_ACTION_BOOKING: {
               //DO SOMETHING HERE

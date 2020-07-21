@@ -119,7 +119,6 @@ export class PayTACheckoutPage {
         })
       });
     } else {
-      debugger;
       if(this.immediateTA){
      
         this.orderHour = moment().format('HH:mm');
@@ -305,7 +304,6 @@ export class PayTACheckoutPage {
       this.checkTime().then(res => {
         let checkTime = res;
         if (this.isBooking || this.immediateTA || (this.orderHour && checkTime)) {
-          debugger;
           this.takeAwayOpening.takeAwayHour = this.orderHour;
           this.takeAwayOpening.userName = this.user.name;
   

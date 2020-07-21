@@ -331,7 +331,7 @@ export class HomePage {
           Swal.close();
         });
       } else {
-        this.nav.push(AboutPage, { store: store, user: this.user });
+        this.nav.push(AboutPage, { store: store, user: this.user, immediateTA:this.navigation==3?true:false});
       }
       this.hideLoader();
     }).catch(() => {
@@ -1153,10 +1153,6 @@ export class HomePage {
 
   joinTable() {
     this.modalCtrl.create(ModalJoinTablePage).present();
-  }
-
-  scanTA(){
-    this.modalCtrl.create(ModalTakeAwayQRPage).present();
   }
 
   ionViewWillLeave() {
