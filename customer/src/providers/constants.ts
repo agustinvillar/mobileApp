@@ -1,5 +1,6 @@
 export const DEPLOY_VERSION = '1.0.25';
-
+//DEPLOY CHANGES
+export const PROD_VERSION = '1.0.4';
 export let DEFAULT_AVATAR = 'assets/img/profile_image.svg';
 export let DEFAULT_CAT_THUMB = 'assets/img/categories/defaultImage.png';
 export let DEFAULT_ITEM_THUMB = 'assets/img/categories/defaultImage.png';
@@ -27,6 +28,8 @@ export const HTTP_RESPONSE_400 = 400;
 export const CATEGORY_ROUTE = "../assets/img/categories/";
 export const DISTANCE_ERROR = 0.05;
 export const RETRY_ACCOUNT_VERIFICATION = 10;
+
+//DEPLOY CHANGES
 //TOGGLE TESTING PRODUCTION
 //export const API_URL = 'https://menooservices.com/';
 //export const MERCADOPAGO_PUBLICKEY = 'APP_USR-50898020-5b28-405a-948a-5adc034c43bd';

@@ -33,6 +33,7 @@
     "@ionic-native/in-app-browser": "^4.20.0",
     "@ionic-native/keyboard": "^4.20.0",
     "@ionic-native/location-accuracy": "^5.26.0",
+    "@ionic-native/market": "^4.20.0",
     "@ionic-native/mobile-accessibility": "^4.20.0",
     "@ionic-native/network": "^4.20.0",
     "@ionic-native/open-native-settings": "^4.20.0",
@@ -70,6 +71,8 @@
     "cordova-plugin-geolocation": "^2.4.3",
     "cordova-plugin-inappbrowser": "^3.2.0",
     "cordova-plugin-ionic-webview": "^4.2.1",
+    "cordova-plugin-localization-strings": "3.2.1",
+    "cordova-plugin-market": "^1.2.0",
     "cordova-plugin-network-information": "2.0.2",
     "cordova-plugin-request-location-accuracy": "^2.3.0",
     "cordova-plugin-splashscreen": "^5.0.3",
@@ -181,7 +184,9 @@
         "APP_NAME": "Menoo",
         "FACEBOOK_HYBRID_APP_EVENTS": "false",
         "FACEBOOK_ANDROID_SDK_VERSION": "5.13.0"
-      }
+      },
+      "cordova-plugin-market": {},
+      "cordova-plugin-localization-strings": {}
     },
     "platforms": [
       "browser"

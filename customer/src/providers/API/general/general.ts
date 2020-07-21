@@ -137,10 +137,26 @@ export class GeneralProvider {
     return this.getJsonWebToken().then(token => {
       const url = API_URL + "api/Login/ChangePassword";
       const options = {
-        headers: new HttpHeaders().append("Content-Type", "application/json").append('Authorization', token)
+        headers: new HttpHeaders().append("Content-Type", "application/json")
+        .append('Authorization', token)
       };
       const body = { CurrentPassword: currentpassword, NewPassword: newpassword };
       return this.http.post(url, body, options).toPromise();
     });
   }
+
+  sendCodeNumber(phoneNumber, email) {
+    return this.getJsonWebToken().then(token => {
+      const body = {
+        Phone: phoneNumber,
+        Email: email,
+        SistemaOperativo: ""
+      };
+      return this.http.post( API_URL + "api/Login/SendPhoneAuthentication", body,
+        { headers: new HttpHeaders().append('Authorization', token).append('content-type', 'application/json') }).toPromise();
+    });
+  }
+
+
+
 }

@@ -42,11 +42,14 @@
       </ion-row>
 
 
-      <ion-row radio-group [(ngModel)]="payMethod">
+      <ion-row radio-group 
+        [(ngModel)]="payMethod"
+        [(hidden)]="this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY"
+      >
         <ion-col>
           <ion-item no-lines>
             <ion-label>tarjeta</ion-label>
-            <ion-radio value="TARJETA" item-right></ion-radio>
+            <ion-radio item-right value="TARJETA"></ion-radio>
           </ion-item>
         </ion-col>
       </ion-row>
@@ -55,39 +58,47 @@
         *ngIf="(this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY) && this.cards && this.cards.length > 0"
         class="list-no-border" [(ngModel)]="this.selectedCard">
         <ion-col>
-          <ion-item *ngFor="let card of this.cards">
-            <ion-avatar item-start>
-              <img [src]="card.PaymentMethod.SecureThumbnail">
-            </ion-avatar>
-          
-            <ion-label>
-              <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>
-              <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
-            </ion-label>
-            <ion-radio [value]="card" item-right></ion-radio>
-          </ion-item>
+          <div *ngFor="let card of this.cards">
+            <ion-item>
+              <ion-avatar item-start>
+                <img [src]="card.PaymentMethod.SecureThumbnail">
+              </ion-avatar>
+            
+              <ion-label>
+                <h3>{{card.FirstSixDigits}}**********{{card.LastFourDigits}}</h3>
+                <p class="text-small">Vencimiento: {{card.ExpirationMonth}}/{{card.ExpirationYear}}</p>
+              </ion-label>
+              <ion-radio [value]="card" item-right></ion-radio>
+            </ion-item>
+            <ion-row *ngIf="this.selectedCard == card" padding-left margin-bottom>
+              <ion-col>                
+                <ion-icon name="trash" color="primary" item-start></ion-icon>
+                <span (tap)="deleteCard()" class="link">eliminar tarjeta</span>
+              </ion-col>              
+            </ion-row>
+          </div>
         </ion-col>
       </ion-row>
 
       <div class="content-margin" *ngIf="this.cards && this.cards.length == 0">
         <ion-row>
-          <ion-col class="text-light">Aún no tienes tarjetas agregadas</ion-col>
+          <ion-col class="text-light">aún no tienes tarjetas agregadas</ion-col>
         </ion-row>
       </div>
 
       <div class="content-margin"
-        *ngIf="!this.cards && (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)">
-        <ion-row>
-          <ion-col class="text-light">Cargando tarjetas...</ion-col>
+        *ngIf="!this.cards && (this.store && this.store.paymentProvider == paymentProviderEnum.GEOPAY)"
+      >
+        <ion-row padding-left>
+          <ion-col class="text-light">
+            cargando tarjetas...<ion-spinner name="crescent" color="primary"></ion-spinner>
+          </ion-col>
         </ion-row>
       </div>
 
       <div class="content-margin" *ngIf="this.cards" >
         <ion-row padding-left margin-bottom>
           <ion-col><span (tap)="addCard()" class="link">agregar tarjeta</span></ion-col>
-          <ion-col *ngIf="this.selectedCard">
-            <ion-icon name="trash" color="primary" item-start (click)="deleteCard()"> </ion-icon>
-          </ion-col>
         </ion-row>
       </div>
       </div>
@@ -169,6 +180,6 @@
   </ion-grid>
 
   <ion-row class="footer-fixed">
-    <button ion-button block (click)="buy()">finalizar pedido</button>
+    <button ion-button block (click)="finishTA()">finalizar pedido</button>
   </ion-row>  
 </ion-content>

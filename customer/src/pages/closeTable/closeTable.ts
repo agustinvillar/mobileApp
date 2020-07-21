@@ -10,6 +10,7 @@ import { TableProvider } from '../../providers/table/table';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { ModalReceiptDetailsPage } from '../modalReceiptDetails/modalReceiptDetails';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { Platform } from 'ionic-angular/platform/platform';
 
 
 @Component({
@@ -26,12 +27,11 @@ export class CloseTablePage {
   totalToPay = 0;
   payMethod: any;
   consumption: boolean;
-  paymentIsCredit: boolean = true;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public menuCtrl: MenuController, 
     private swalProvider: SwalProvider, public userProvider:UserProvider, public tableProvider:TableProvider,
-    private paymentProvider: PaymentProvider, public srIntegrationProvider: SRIntegrationProvider
+    private paymentProvider: PaymentProvider, public platform: Platform, public srIntegrationProvider: SRIntegrationProvider
   ) {   
     this.store = this.navParams.get('store');
     this.consumption = this.navParams.get('consumption');
@@ -39,19 +39,17 @@ export class CloseTablePage {
     if (!this.store) {
       this.store = this.nav.getPrevious().data.store;
     }
-    if(!this.tableOpening){
+    if (!this.tableOpening) {
       this.tableOpening = this.nav.getPrevious().data.tableOpening;
-    }
-    if (this.consumption && this.tableOpening && this.tableOpening.payMethod === 'efectivo') {
-      this.paymentIsCredit = false;
-    }    
+    } 
     if (this.tableOpening && !this.tableOpening.payMethod && this.store.softIntegrated && this.store.softName && this.store.softId) {
       this.srIntegrationProvider.closeTable(this.store, this.tableOpening);
     }
-  }
-  ionViewWillEnter() {
-    this.menuCtrl.enable(false);
-    this.store = this.navParams.get('store');
+    this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      }
+    })
   }
 
   feedback(store) {

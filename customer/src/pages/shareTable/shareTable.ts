@@ -4,6 +4,7 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { TableProvider } from '../../providers/table/table';
 import { TableOpeningLandingPage } from '../tableOpeningLanding/tableOpeningLanding';
 import { SettingsProvider } from '../../providers/settings/settings';
+import { LandingPage } from '../landing/landing';
 
 /*
  Generated class for the LoginPage page.
@@ -56,7 +57,11 @@ export class ShareTablePage {
 
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
-      this.nav.pop();
+      if(this.nav.canGoBack()){
+        this.nav.pop();
+      }else{
+        this.nav.setRoot(LandingPage)
+      }
     })
   }
 }

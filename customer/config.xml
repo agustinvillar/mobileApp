@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.ionicframework.morfiCustomer0ce86dae" ios-CFBundleVersion="0.0.2" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget id="com.ionicframework.morfiCustomer0ce86dae" ios-CFBundleVersion="0.0.2" version="1.0.1" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>Menoo</name>
     <description>An awesome Ionic/Cordova app.</description>
     <author email="hi@ionicframework" href="http://ionicframework.com/">Morfi</author>
@@ -150,7 +150,6 @@
     </universal-links>
     <allow-navigation href="http://192.168.1.47:8100" />
     <plugin name="cordova-plugin-console" spec="^1.1.0" />
-    <plugin name="cordova-plugin-device" spec="^1.1.7" />
     <plugin name="cordova-plugin-statusbar" spec="^2.4.3" />
     <plugin name="cordova-plugin-whitelist" spec="^1.3.4" />
     <plugin name="cordova-plugin-geolocation" spec="^2.4.3">
@@ -179,4 +178,5 @@
     <plugin name="phonegap-plugin-barcodescanner" spec="~8.0.1" />
     <plugin name="kommunicate-cordova-plugin" spec="0.4.14" />
     <plugin name="cordova-plugin-splashscreen" spec="^5.0.3" />
+    <plugin name="cordova-plugin-device" spec="^1.1.7" />
 </widget>

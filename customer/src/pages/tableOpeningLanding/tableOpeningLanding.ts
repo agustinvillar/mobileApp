@@ -122,6 +122,9 @@ export class TableOpeningLandingPage {
 
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
+      if (this.nav.canGoBack()) {
+        this.nav.pop();
+      }
     })
     this.menuCtrl.enable(false);
   }
@@ -186,7 +189,7 @@ export class TableOpeningLandingPage {
         'volver',
         'btncheckCartCancel',
         '¡Algunos de sus pedidos están siendo preparados aún!',
-        'Si continuas los pedidos se cancelarán y seran facturados.',
+        'Si continuas los pedidos se \ncancelarán y serán facturados.',
         'warning'
       );
       let btn = document.getElementById("btncheckCartOk");
@@ -278,10 +281,11 @@ export class TableOpeningLandingPage {
   }
 
   executeCloseTableTransaction(closed) {
-    this.tableProvider.transactionCloseTableOpening(closed,'',this.tableOpened).then(() => {
+    this.tableProvider.transactionCloseTableOpening(closed, '', this.tableOpened).then(() => {
       this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpened, consumption: false });
       this.loadingProvider.dismiss();
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
+      this.tableProvider.closedTablePush(this.tableOpened);
     }, err => {
       this.loadingProvider.dismiss();
     });

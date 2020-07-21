@@ -16,6 +16,7 @@ import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 
 @Component({
   selector: 'page-setting',
@@ -74,14 +75,12 @@ export class SettingPage {
 
       //Regular Expressions
       let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-      let phonePattern: RegExp = /^[0-9]+$/;
       let namePattern: RegExp = /^(([a-zA-ZñÑáéíóúÁÉÍÓÚ]+)([ ]+)?)+$/;
       let passRegex: RegExp = /^(?=.*[A-Z])(?=.*[a-z])\S{8,18}$/;
 
       this.settingsForm = formBuilder.group({
         email: new FormControl(this.user.email, Validators.compose([Validators.pattern(emailPattern), Validators.required])),
-        name: new FormControl(this.user.name, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
-        phone: new FormControl(this.user.phone, Validators.compose([Validators.required, Validators.pattern(phonePattern)])),
+        name: new FormControl(this.user.name, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),       
         currentPassword: new FormControl(''),
         newPassword: new FormControl('', Validators.compose([Validators.pattern(passRegex)])),
         confirmPassword: new FormControl(''),
@@ -108,7 +107,7 @@ export class SettingPage {
     this.nav.push(ResetpasswordPage);
   }
 
-  validateForm() {
+  validateForm() {    
     let controls = this.settingsForm.controls;
 
     if (controls.newPassword.value) {
@@ -119,7 +118,6 @@ export class SettingPage {
     if (this.settingsForm.valid) {
       this.user.email = controls.email.value;
       this.user.name = controls.name.value;
-      this.user.phone = controls.phone.value;
       this.user.notificationsEnabled = controls.notificationsEnabled.value;
       this.user.mailSubscriptionEnabled = controls.mailSubscriptionEnabled.value;
     } else {
@@ -129,7 +127,6 @@ export class SettingPage {
         throw "Nombre debe tener entre 5 y 30 letras";
       }
       if (!controls.email.valid) { throw "El email no es válido"; }
-      if (!controls.phone.valid) { throw "Teléfono debe tener solo números"; }
     }
   }
 
@@ -278,5 +275,15 @@ export class SettingPage {
     else{
       this.user.photoIsLoaded = true;
     }
+  }
+
+  changePhone() {
+    let modal = this.modalCtrl.create(SendCodePhonePage);
+    modal.present();
+    modal.onDidDismiss(response => {
+      if (response && response.verified === true) {
+        this.swalProvider.showInfo("¡Teléfono actualizado!", 'success');
+      }
+    });
   }
 }

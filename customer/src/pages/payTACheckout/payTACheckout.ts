@@ -25,6 +25,7 @@ import { ErrorLog } from '../../models/ErrorLog';
 import moment from 'moment';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { SwalProvider } from '../../providers/swal/swal';
+import { SendCodePhonePage } from '../verify-number-phone/verify-number-phone';
 import { Store, PAYMENT_PROVIDER } from '../../models/store';
 import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
@@ -160,6 +161,7 @@ export class PayTACheckoutPage {
   }
 
   payWithCard() {
+    this.loadingProvider.dismiss();
     const modal = this.paymentProvider.getPaymentModal({
       amount: this.takeAwayOpening.totalToPay,
       type: this.isBooking ? PaymentOrderType.BOOKING : PaymentOrderType.TAKE_AWAY,
@@ -170,6 +172,7 @@ export class PayTACheckoutPage {
     }, paymentId => {
       this.completeTakeAway(paymentId);
     }, () => {
+      this.loadingProvider.present();
       this.commonCodeProvider.buttonClickedFalse();
       this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening,this.promotionalCode);
       this.loadingProvider.dismiss();
@@ -196,7 +199,9 @@ export class PayTACheckoutPage {
   blurEvent(ev) {
     if (ev) {
       this.platform.registerBackButtonAction(() => {
-        this.nav.pop();
+        if(this.nav.canGoBack()){
+          this.nav.pop();
+        }
       })
     }
   }
@@ -259,6 +264,21 @@ export class PayTACheckoutPage {
       this.loadingProvider.dismiss();
     });
   }
+
+  finishTA() {
+    if (this.user.phoneVerified) {
+      this.buy();
+    } else {
+      let modal = this.modalCtrl.create(SendCodePhonePage);
+      modal.present();
+      modal.onDidDismiss(response => {
+        if (response && response.verified === true) {
+          this.user.phoneVerified = true;
+          this.buy();
+        }
+      });
+    }
+  } 
 
   buy() {
     this.commonCodeProvider.clickButtonCall(()=>{

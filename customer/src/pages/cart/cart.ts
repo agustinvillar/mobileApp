@@ -111,7 +111,9 @@ export class CartPage {
   }
   ionViewWillEnter() {
     this.platform.registerBackButtonAction(() => {
-      this.nav.pop();
+      if(this.nav.canGoBack()){
+        this.nav.pop();
+      }
     })
   }
 
@@ -190,7 +192,7 @@ export class CartPage {
                   );
                   this.cartProvider.emptyCart();
                   if (!this.currentTableOpening.closed) {
-                    this.nav.push(
+                    this.nav.setRoot(
                       TableOpeningLandingPage,
                       { store: this.store, tableOpening: this.currentTableFamily }
                     );
@@ -241,6 +243,7 @@ export class CartPage {
       takeAwayOpening.observations = this.guestComment;
       takeAwayOpening.extras = [];
       takeAwayOpening.orders = [];
+      
       if (this.isBooking) {
         this.takeAwayOpening = this.takeAwayProvider.addOrderToTakeAwayOpening(this.cart, takeAwayOpening, this.guestComment);
         this.nav.push(PayTACheckoutPage, {

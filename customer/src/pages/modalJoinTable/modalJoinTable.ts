@@ -15,7 +15,7 @@ import { UserProvider } from '../../providers/user/user';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
-import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CLODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_NOT_IN_STORE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION } from '../../providers/errors';
+import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION } from '../../providers/errors';
 import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -31,23 +31,26 @@ export class ModalJoinTablePage {
   user: User;
   tableOpeningFamily: TableOpeningFamily;
   barcodeData: any;
-  preSelectedStore:string;
-  booking:Bookings;
+  preSelectedStore: string;
+  booking: Bookings;
 
   constructor(
     public viewCtrl: ViewController, public modalCtrl: ModalController, public navCtrl: NavController,
     public loadingProvider: LoadingProvider, public tableProvider: TableProvider, public platform: Platform,
     public alertCtrl: AlertController, public events: Events, private swalProvider: SwalProvider,
     public userProvider: UserProvider, private generalProvider: GeneralProvider,
-    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider, 
-    public menuCtrl: MenuController, public navParams:NavParams, public bookingProvider:BookingProvider
+    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider,
+    public menuCtrl: MenuController, public navParams: NavParams, public bookingProvider: BookingProvider
   ) {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
     });
-    this.events.subscribe('dismissJoinTable', res=>{
+    this.events.subscribe('dismissJoinTable', res => {
       this.dismiss();
     })
+    this.platform.registerBackButtonAction(() => {
+      this.dismiss();
+    });
     this.preSelectedStore = this.navParams.get('storeId');
     this.booking = this.navParams.get('booking');
     this.events.subscribe('foundTableToOpenQR', (table) => {
@@ -66,7 +69,7 @@ export class ModalJoinTablePage {
         }
       } else {
         this.hideLoader();
-        this.swalProvider.showInfo(ERROR_INVALID_CLODE, 'error');
+        this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
       }
       this.clickedScanCode = false;
       this.clickedInputCode = false;
@@ -91,13 +94,13 @@ export class ModalJoinTablePage {
       try {
         this.barcodeData = data.barcodeData;
         if (this.barcodeData.text) {
-          this.tableProvider.getTableByQRCode(this.barcodeData.text,this.preSelectedStore).then(res=>{
+          this.tableProvider.getTableByQRCode(this.barcodeData.text, this.preSelectedStore).then(res => {
             this.showOpenLoader();
-          },e=>{
-            if(e==ERROR_WRONG_STORE){
+          }, e => {
+            if (e == ERROR_WRONG_STORE) {
               this.swalProvider.showInfo(ERROR_WRONG_STORE, 'error');
-            }else{
-              this.swalProvider.showInfo(ERROR_INVALID_CLODE, 'error');
+            } else {
+              this.swalProvider.showInfo(ERROR_INVALID_CODE, 'error');
             }
           })
         }
@@ -107,7 +110,7 @@ export class ModalJoinTablePage {
           });
         }
       } catch (e) {
-     
+
       }
     });
     modal.present();
@@ -116,7 +119,7 @@ export class ModalJoinTablePage {
   openTable(table, time) {
     this.storeProvider.getStoreById(table.storeId).then(res => {
       let store: any = res;
-      if(store.inProduction){
+      if (store.inProduction) {
         if (this.getIfOpen(store, time)) {
           this.userProvider.updateUserPosition().then(() => {
             let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -133,7 +136,7 @@ export class ModalJoinTablePage {
             tableOpening.totalToPay = 0;
             tableOpening.userEmail = this.user.email;
             tableOpening.capacity = table.capacity;
-            this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily, this.booking?this.booking.id:null,  this.booking?this.booking.bookingObservations:null).then(suc => {
+            this.tableProvider.registerTableOpeningAndFamily(tableOpening, this.tableOpeningFamily, this.booking ? this.booking.id : null, this.booking ? this.booking.bookingObservations : null).then(suc => {
               this.events.unsubscribe('foundTableToOpenQR');
             }, (err) => {
               this.hideLoader();
@@ -144,7 +147,7 @@ export class ModalJoinTablePage {
           this.hideLoader();
           this.swalProvider.showInfo(ERROR_STORE_ABOUT_TO_CLOSE, 'error');
         }
-      }else{
+      } else {
         this.hideLoader();
         this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error');
       }

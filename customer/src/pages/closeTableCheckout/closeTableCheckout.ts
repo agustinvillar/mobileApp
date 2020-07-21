@@ -90,11 +90,6 @@ export class CloseTableCheckoutPage {
     public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider,
     public srIntegrationProvider: SRIntegrationProvider
   ) {
-    platform.registerBackButtonAction(() => {
-      if (!this.disableBackButton) {
-        nav.pop();
-      }
-    });
     this.moroseDebt = this.navParasm.get('morose');
     let bookDebtArray = this.navParasm.get('bookDebt');
     let storeId;
@@ -145,7 +140,7 @@ export class CloseTableCheckoutPage {
           if (prevCancAmount != nowCancAmount && this.tableOpening.orders.length == nowCancAmount) {
             this.nav.pop();
             this.loading.dismiss();
-          }else{
+          } else {
             this.calculateTotalToPay();
             this.loading.dismiss();
           }
@@ -234,11 +229,11 @@ export class CloseTableCheckoutPage {
     return this.tableOpening.totalToPay + this.propinaCalcuada;
   }
 
-  payWithCash() {
+  payWithCash(isPOS?: boolean) {
     this.disableBackButton = true;
-    this.tableProvider.transactionConfirmationCash(this.tableOpening).then(suc => {
-      this.commonCodeProvider.buttonClickedFalse();
-    });
+      this.tableProvider.transactionConfirmationCash(this.tableOpening, isPOS).then(suc => {
+        this.commonCodeProvider.buttonClickedFalse();
+      });
   }
 
   payWithCreditCard() {
@@ -277,6 +272,7 @@ export class CloseTableCheckoutPage {
       })
       .then(() => {
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+        this.tableProvider.closedTablePush(this.tableOpening);
         this.hideLoader(); this.loadingProvider.dismiss();
       })
       .catch((e) => {
@@ -400,11 +396,14 @@ export class CloseTableCheckoutPage {
       this.calculateTotalToPay();
       if (this.payMethod == Enums.PaymentType.EFECTIVO) {
         this.loading.present('Esperando confirmación del restaurante ...', false);
-        this.payWithCash();
+        this.payWithCash(false);
       } else if (this.payMethod == Enums.PaymentType.TARJETA) {
         this.tableOpening.payMethod = this.payMethod.toString();
         this.payWithCreditCard();
-      }
+      } else if(this.payMethod == Enums.PaymentType.POS) {
+        this.loading.present('Esperando confirmación del restaurante ...' , false);
+        this.payWithCash(true);
+      } 
     })
   }
 
@@ -476,6 +475,16 @@ export class CloseTableCheckoutPage {
         });
       });
     }
+  }
+
+  ionViewWillEnter() {
+    this.platform.registerBackButtonAction(() => {
+      if (!this.disableBackButton) {
+        if (this.nav.canGoBack()) {
+          this.nav.pop();
+        }
+      }
+    });
   }
 
   payDebt() {
@@ -688,11 +697,22 @@ export class CloseTableCheckoutPage {
     modal.present();
   }
   onChangePaymentMethod() {
-    this.showTip = this.store && ((this.store.paymentProvider != PAYMENT_PROVIDER.GEOPAY) ||
+    this.showTip = this.store && (
+      (this.store.paymentProvider != PAYMENT_PROVIDER.GEOPAY) ||
       (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && this.selectedCard && this.selectedCard.TipAccepted) ||
-      this.payMethod == PaymentType.EFECTIVO);
-    if (!this.showTip)
-      this.fixedTip(0);
+      this.payMethod == PaymentType.EFECTIVO ||
+      this.payMethod == PaymentType.POS
+    );
+    if (!this.showTip) { this.fixedTip(0) };
+  }
+
+  selectCashOrPos() {
+    this.selectedCard = null; 
+    this.onChangePaymentMethod();
+  }
+  selectCreditCard() {
+    this.payMethod = PaymentType.TARJETA; 
+    this.onChangePaymentMethod();
   }
 }
 declare var kommunicate: any;
