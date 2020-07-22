@@ -83,6 +83,10 @@
             -${{ opening.subTotal * opening.offerCupon.discountPercent / 100 }}
           </ion-col>
         </ion-row>
+        <ion-row *ngIf="myPayment.discount && myPayment.discount > 0">
+          <ion-col>Descuento:</ion-col>
+          <ion-col class="unset-grow">-${{ myPayment.discount }}</ion-col>
+        </ion-row>
         <ion-row *ngIf="opening.culteryPrice && opening.culteryPrice > 0">
             <ion-col>Costo de cubierto:</ion-col>
             <ion-col class="unset-grow nowrap">
@@ -93,13 +97,17 @@
           <ion-col>Servicio:</ion-col>
           <ion-col class="unset-grow">${{ opening.propina }}</ion-col>
         </ion-row>
-        <ion-row *ngIf="opening.totalToPayWithPropina" class="total-row">
+        <ion-row *ngIf="myPayment.surcharge > 0">
+          <ion-col>Costo Menoo:</ion-col>
+          <ion-col class="unset-grow">${{ myPayment.surcharge }}</ion-col>
+        </ion-row>
+        <!-- <ion-row *ngIf="opening.totalToPayWithPropina" class="total-row">
           <ion-col class="align-end">TOTAL:</ion-col>
           <ion-col class="unset-grow">${{ opening.totalToPayWithPropina }}</ion-col>
-        </ion-row>
-        <ion-row *ngIf="!opening.totalToPayWithPropina" class="total-row">
+        </ion-row> -->
+        <ion-row  class="total-row">
           <ion-col class="align-end">TOTAL:</ion-col>
-          <ion-col class="unset-grow">${{ opening.totalToPay }}</ion-col>
+          <ion-col class="unset-grow">${{ myPayment.totalToPay }}</ion-col>
         </ion-row>
       </div>
     </div>

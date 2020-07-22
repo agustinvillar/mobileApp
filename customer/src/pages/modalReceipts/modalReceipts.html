@@ -50,8 +50,8 @@
             <ion-col class="link-lg">
               <span (tap)="seeReceipt(payment)">ver recibo</span>
             </ion-col>
-            <ion-col *ngIf="getOpening(payment).propina" class="item-total">Total: ${{(getOpening(payment).totalToPay + getOpening(payment).propina).toFixed(2)}}</ion-col>
-            <ion-col *ngIf="!getOpening(payment).propina" class="item-total">Total: ${{getOpening(payment).totalToPay.toFixed(2)}}</ion-col>
+            <!-- <ion-col *ngIf="getOpening(payment).propina" class="item-total">Total: ${{(getOpening(payment).totalToPay + getOpening(payment).propina).toFixed(2)}}</ion-col> -->
+            <ion-col class="item-total">Total: ${{payment.totalToPay}}</ion-col>
           </ion-row>
         </div>        
       </ion-card>
