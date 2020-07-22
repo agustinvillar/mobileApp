@@ -173,6 +173,13 @@ export class AboutPage {
     }
   }
   ionViewWillEnter() {
+    //reset images placeholders
+    if (this.menu) {
+      this.menu.forEach(category => {
+        if (category.items) category.items.forEach(item => item.loaded = false);
+      })
+    }
+
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
