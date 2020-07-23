@@ -12,8 +12,12 @@ page-item {
     }
   
     .main-img-container {
+      background-image: url('../assets/img/categories/imagen_de_carga.png');
+      background-position: center;
+      background-size: cover;
       margin: 0 -6.15vw;
       height: 30vh;
+      
       ion-row {
         height: 100%;
         .img-content {
