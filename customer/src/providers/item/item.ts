@@ -126,9 +126,27 @@ export class ItemProvider {
   getRecommended(quantity: number, currentItem?: Item) {
     let recommendedItems = this.items.filter(item => {
       let filterItem = currentItem ? (currentItem.id != item.id) : true;
-      return item.isActive && this.hasImage(item) && item.recommended && filterItem;
+      return this.hasImage(item) && item.recommended && filterItem;
     });
-    return this.commonProvider.getRandomItems(recommendedItems, quantity);
+
+    if (recommendedItems.length > 0)
+      return this.commonProvider.getRandomItems(recommendedItems, quantity);
+    else
+      return this.getByMostSold(quantity, currentItem);
+  }
+
+  getByMostSold(quantity?: number, currentItem?: Item) {
+    let mostSoldItems = this.items.filter(item => {
+      let filterItem = currentItem ? (currentItem.id != item.id) : true;
+      return this.hasImage(item) && filterItem;
+    });
+
+    mostSoldItems.sort((a,b) => {
+      if (a.soldCount > b.soldCount) { return -1 }
+      if (a.soldCount < b.soldCount) { return 1 }
+      return 0;
+    });
+    return quantity ? mostSoldItems.slice(0, quantity) : mostSoldItems;
   }
 
   hasImage(item: Item) {
