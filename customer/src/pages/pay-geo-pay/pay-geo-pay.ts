@@ -5,6 +5,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { PayPage } from '../abstracts/payment';
 import { Card } from '../../models/card';
 import { FormGroup, FormBuilder, FormControl, Validators, ValidatorFn, AbstractControl } from '@angular/forms';
+import { PaymentOrderType } from '../../providers/enums';
 
 @Component({
   selector: 'page-pay-geo-pay',
@@ -33,13 +34,24 @@ export class PayGeoPayPage extends PayPage {
     this.procesing = true;
     this.loadingProvider.dismiss();
     this.loadingProvider.present();
-    this.geopay.pay(this.card.SessionToken, this.card.Token, this.amount, this.card.PaymentMethod.Name,
-      this.store.id, this.type, this.card, this.entityId, this.service, this.form.controls.cvv.value, this.fingerPrint).then(paymentId => {
-        this.approved(paymentId);
-      }).catch(e => {
-        this.rejected();
-      });
+    
+    if (this.type == PaymentOrderType.TAKE_AWAY.valueOf()) {
+      this.geopay.authorizePayment(this.card.SessionToken, this.card.Token, this.amount, this.card.PaymentMethod.Name,
+        this.store.id, this.type, this.card, this.entityId, this.service, this.form.controls.cvv.value, this.fingerPrint).then(paymentId => {
+          this.approved(paymentId);
+        }).catch(e => {
+          this.rejected();
+        });
+    } else {
+      this.geopay.pay(this.card.SessionToken, this.card.Token, this.amount, this.card.PaymentMethod.Name,
+        this.store.id, this.type, this.card, this.entityId, this.service, this.form.controls.cvv.value, this.fingerPrint).then(paymentId => {
+          this.approved(paymentId);
+        }).catch(e => {
+          this.rejected();
+        });
+    }
   }
+
   dispose() {
     this.rejected();
   }
