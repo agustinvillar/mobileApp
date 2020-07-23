@@ -32,7 +32,7 @@ export class RegisterPage {
       'email' : new FormControl('', Validators.compose([Validators.pattern(emailPattern), Validators.required])),
       'password' :  new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)]) ),
       'confirmPassword' : new FormControl('', Validators.required),
-      'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern(namePattern)]))
+      'name' : new FormControl('', Validators.compose([Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(namePattern)]))
     });
   }
 
