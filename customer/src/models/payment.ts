@@ -13,7 +13,7 @@ export class Payment {
   confirmationCode?: string;
   status?: string;
   rut?: string;
-  paymentDate?: string;
+  paymentDate?: number;
   mailSended?: boolean;
   type?: string;
   bookingId?: string;
@@ -24,12 +24,17 @@ export class Payment {
   paymentType?: string;
   paymentId?: number;
   provider?: number;
-  discount?: number;
   restoPercent?: number;
   menooPercent?: number;
   restoAmount?: number;
   menooAmount?: number;
-  surcharge:number;
+  surcharge?: number;
+  discounts?: Discount[];
   constructor() {
   }
+}
+
+export class Discount {
+  name: string;
+  amount: number;
 }

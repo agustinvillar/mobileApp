@@ -67,8 +67,7 @@ export class PaymentProvider {
       tot = debt;
     }
     this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+      let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
       let topening = JSON.parse(JSON.stringify(tableOpening));
       topening.orders = topening.orders.filter(o => {
         return o.status != Enums.orderStatus.Cancelado;
@@ -88,12 +87,14 @@ export class PaymentProvider {
           paymentType: pay.PaymentMethod,
           paymentId: paymentId,
           provider: pay.Provider,
-          discount: pay.Discount,
           menooPercent: pay.MenooPercent,
           restoPercent: pay.RestoPercent,
           restoAmount: pay.RestoAmount,
           menooAmount: pay.MenooAmount,
-          surcharge: pay.Surcharge
+          surcharge: pay.Surcharge,
+          discounts: pay.Discounts.map(d => {
+            return { amount: d.Amount, name: d.Name }
+          })
         };
         if (pay.Card) {
           payment.expirationMonth = pay.Card.ExpirationMonth
@@ -119,9 +120,7 @@ export class PaymentProvider {
 
   addBookingDebt(user: User, debt: number, payMethod, paymentId: number) {
     this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-
+      let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
       this.getPaymentInfo(paymentId).then(payment => {
         this.afs.collection<Payment>('payments').add({
           userId: this.userId,
@@ -139,12 +138,14 @@ export class PaymentProvider {
           lastFourDigits: payment.Card.LastFourDigits,
           paymentId: paymentId,
           provider: payment.Provider,
-          discount: payment.Discount,
           menooPercent: payment.MenooPercent,
           restoPercent: payment.RestoPercent,
           restoAmount: payment.RestoAmount,
           menooAmount: payment.MenooAmount,
-          surcharge: payment.Surcharge
+          surcharge: payment.Surcharge,
+          discounts: payment.Discounts.map(d => {
+            return { amount: d.Amount, name: d.Name }
+          })
         }).catch((err) => { throw err; });
       }).catch(e => {
         const error: ErrorLog = {
@@ -163,8 +164,7 @@ export class PaymentProvider {
 
   addTA(user: User, taOpening: TakeAwayOpening, paymentId: number) {
     this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+      let createdAt = moment(time, 'YYYY-MM-DD HH:mm').toDate().valueOf();
       let topening = JSON.parse(JSON.stringify(taOpening));
       this.getPaymentInfo(paymentId).then(payment => {
         this.afs.collection<Payment>('payments').add({
@@ -184,12 +184,14 @@ export class PaymentProvider {
           lastFourDigits: payment.Card.LastFourDigits,
           paymentId: paymentId,
           provider: payment.Provider,
-          discount: payment.Discount,
           menooPercent: payment.MenooPercent,
           restoPercent: payment.RestoPercent,
           restoAmount: payment.RestoAmount,
           menooAmount: payment.MenooAmount,
-          surcharge: payment.Surcharge
+          surcharge: payment.Surcharge,
+          discounts: payment.Discounts.map(d => {
+            return { amount: d.Amount, name: d.Name }
+          })
         }).catch(error => { throw error; })
       }).catch((e) => {
         const error: ErrorLog = {

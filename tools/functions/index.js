@@ -466,8 +466,11 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
       body += tableCol1 + `Costo Menoo: ${tableCol2}$U${original.surcharge}</td></tr>`;
     }
 
-    if(original.provider == GEOPAY){
-      body += tableCol1 + `Devolución: ${tableCol2}-$U${original.discount}</td></tr>`;
+    if(original.discounts && original.discounts.length > 0){
+      for (let i = 0; i < original.discounts.length; i++) {
+        const discount = original.discounts[i];
+        body += tableCol1 + `${discount.name}: ${tableCol2}-$U${discount.amount}</td></tr>`;
+      }
     }
 
     body+= `<hr color="#C8C1BF" align="left" width="100%" size="2">`;
