@@ -128,7 +128,23 @@
           >
           </ion-textarea>
         </ion-col>
-      </ion-row>      
+      </ion-row>        
+    </div>
+
+    <div *ngIf="!hasImage && recommendedItems.length > 0" class="recommended-container">
+      <ion-row>
+        <ion-col><h3>Sugerencias del restaurante:</h3></ion-col>
+      </ion-row>
+      <ion-row class="recommended-row" [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''">
+        <ion-col *ngFor="let recommended of recommendedItems" (click)="viewRecommended(recommended)">
+          <div class="recommended-img-div">
+            <img (load)="recommended.loaded = true" [hidden]="!recommended.loaded" [src]="recommended.thumbnail"/>
+            <img src="{{ 'assets/img/categories/imagen_de_carga.png' }}" [hidden]="recommended.loaded">
+          </div>
+          <p class="recommended-name">{{ recommended.name }}</p>
+          <p class="recommended-price">${{ recommended.price }}</p>
+        </ion-col>
+      </ion-row>
     </div>
   </ion-grid>
 

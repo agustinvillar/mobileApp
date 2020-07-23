@@ -20,6 +20,8 @@ import { LoadingProvider } from '../../providers/loading/loading';
   templateUrl: 'item.html'
 })
 export class ItemPage {
+  readonly RECOMMENDED_QUANTITY: number = 5;
+
   item: Item;
   store: Store;
   categoryPicture: any;
@@ -36,6 +38,7 @@ export class ItemPage {
   bookingSubscription: Subscription;
   hasImage: boolean;
   priceTotal: number;
+  recommendedItems: Array<Item> = [];  
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform,
@@ -44,13 +47,13 @@ export class ItemPage {
     this.loadingProvider.dismiss();
     this.item = navParams.get('item');
     
-    this.hasImage = this.item.thumbnail != '' && this.item.thumbnail != 'assets/img/default-thumbnail.jpg';
+    this.hasImage = this.itemProvider.hasImage(this.item);
     this.priceTotal = this.item.price;
     for (let opt of this.item.options) {
       if (opt.active || opt.active == undefined) {
         this.hasActiveOptions = true;
       }
-    }
+    }    
     this.initSelectedOptions();
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -78,6 +81,7 @@ export class ItemPage {
         }
       })
     }
+    this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.item);
   }
 
   checkIfItsEditing(store) {
@@ -253,5 +257,17 @@ export class ItemPage {
     if (this.selectedOptions[index].length > option.selectMaxQty && (option.active == undefined || option.active)) {
       throw "No puede seleccionar más de " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
     }
+  }
+
+  viewRecommended(recommended) {
+    this.loadingProvider.present();
+    this.nav.pop();
+    this.nav.push(ItemPage, {
+      item: recommended,
+      store: this.store,
+      isTakeAway: this.isTakeAway,
+      isBooking: this.isBooking,
+      bookingRef: this.bookingRef
+    })
   }
 }

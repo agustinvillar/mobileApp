@@ -4,6 +4,11 @@ page-item {
 
   ion-content {
     background-color: color($colors, secondary) !important;
+    h3 {
+      font-family: Poppins;
+      font-size: 1.6rem;
+      font-weight: 600;
+    }
 
     ion-title {
       .toolbar-title {
@@ -26,7 +31,7 @@ page-item {
         flex-direction: column;     
         
         .img-content {
-          background: rgba(0, 0, 0, 0.25);
+          background: radial-gradient(circle, rgba(255,255,255,0) 38%, rgba(41,40,40,0.7441351540616247) 100%);
           padding: 0.8rem 1.4rem;
 
           ion-row {
@@ -66,13 +71,7 @@ page-item {
     
     .selections-container {
       flex: 1;      
-      padding-left: 1rem;
-
-      h3 {
-        font-family: Poppins;
-        font-size: 1.6rem;
-        font-weight: 600;
-      }
+      padding-left: 1rem;      
   
       ion-item {
         background-color: inherit;     
@@ -126,6 +125,45 @@ page-item {
           border-radius: 12px;
           font-size: 1.6rem;
           padding: 1rem;
+        }
+      }
+    }
+
+    .recommended-container {
+      h3 {
+        padding-left: 1rem;
+      }
+
+      .recommended-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin: 0 -6.15vw 1.6rem -6.15vw;
+        
+        ion-col {
+          flex-grow: 0.5;
+          min-width: 45%;
+                    
+          p {
+            margin: 0;
+          }
+          .recommended-img-div {
+            margin-bottom: 0.4rem;
+            height: 12vh;
+            img {
+              height: 100%;
+              width: 100%;
+              object-fit: cover;
+              border-radius: 8px;
+            }            
+          }
+          .recommended-name {
+            font-size: 1.2rem;
+          }
+          .recommended-price {
+            font-family: Isidora;
+            font-size: 1.8rem;
+            font-weight: 600;
+          }
         }
       }
     }
