@@ -51,6 +51,9 @@ import { BookingProvider } from '../providers/booking/booking';
 import { NetworkProvider } from '../providers/network/network';
 import { ERROR_CHECK_NETWORK, ERROR_APP_UNAVAILABLE } from '../providers/errors';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
+import { LandingPage } from '../pages/landing/landing';
+import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
+import { RegisterPage } from '../pages/register/register';
 
 // end import pages
 
@@ -762,16 +765,20 @@ export class MyApp {
 
   redirectAfterLogin() {
     let currentRootPage = this.nav.getByIndex(0);
-
-    if (currentRootPage && currentRootPage.name !== 'LoginPage') {
+    if (currentRootPage && currentRootPage.component !== LoginPage) {
       //redirect to previous page to login/register
-      const loginViews = ['LoginPage', 'LoginWithMailPage', 'RegisterPage'];
+      let redirectToLanding = true;
+      const loginViews = [LoginPage, LoginWithMailPage, RegisterPage];
 
       this.nav.getViews().forEach(view => {
-        if (loginViews.indexOf(view.name) !== -1) { 
+        if (loginViews.indexOf(view.component) !== -1) { 
           this.nav.removeView(view);
+        } else if (view.component != LandingPage) {
+          redirectToLanding = false;
         }
       });
+
+      if (redirectToLanding) { this.nav.setRoot(LandingPage); }
     } else {
       this.nav.setRoot(HomeSelectorPage);
     }
