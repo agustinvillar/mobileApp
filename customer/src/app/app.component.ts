@@ -376,14 +376,14 @@ export class MyApp {
       let result = this.settingsProvider.getCurrentMinVersion();
       if (!result) {
         if (this.platform.is('android')) {
-          this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponibl, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
+          this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponible, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
           let btn = document.getElementById('btnGiveOptionsAccept');
           btn.addEventListener('click', (e: Event) => {
             this.market.open('com.menoouy.menoouy');
           })
         }
         else if (this.platform.is('ios')) {
-          this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponibl, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
+          this.swalProvider.showMinVersion('Su versión actual no coincide con la última versión disponible, por favor actualice la aplicación para continuar.', 'actualizar', 'info');
           let btn = document.getElementById('btnGiveOptionsAccept');
           btn.addEventListener('click', (e: Event) => {
             this.market.open('1483860480');

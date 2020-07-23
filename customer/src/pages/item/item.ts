@@ -13,6 +13,7 @@ import { HomePage } from '../home/home';
 import { ERROR_CART_ADD_ITEM_STORE, ERROR_CART_ADD_ITEM_GENERIC, ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
 import { BookingProvider } from '../../providers/booking/booking';
 import * as Enums from '../../providers/enums';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -25,6 +26,7 @@ export class ItemPage {
   categoryPicture: any;
   isTakeAway: any;
   isBooking: any;
+  hasActiveOptions: boolean = false;
   bookingRef: any;
   guestComment: string;
   quantity: number = 1;
@@ -37,8 +39,14 @@ export class ItemPage {
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform,
     public itemProvider: ItemProvider, private swalProvider: SwalProvider, public storeProvider: StoreProvider,
-    public bookingProvider: BookingProvider) {
+    public bookingProvider: BookingProvider, public loadingProvider: LoadingProvider) {
+    this.loadingProvider.dismiss();
     this.item = navParams.get('item');
+    for (let opt of this.item.options) {
+      if (opt.active || opt.active == undefined) {
+        this.hasActiveOptions = true;
+      }
+    }
     this.initSelectedOptions();
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -221,19 +229,19 @@ export class ItemPage {
   }
 
   checkRequiredOption(option: ItemVariable, index: number) {
-    if (this.selectedOptions[index].length == 0) {
+    if (this.selectedOptions[index].length == 0 && (option.active == undefined || option.active)) {
       throw ("Debes seleccionar al menos 1 ítem de '" + option.title + "'");
     }
   }
 
   checkMultiSelectOption(option: ItemVariable, index: number) {
-    if (!option.optionalSelect && this.selectedOptions[index].length == 0) {
+    if (!option.optionalSelect && this.selectedOptions[index].length == 0 && (option.active == undefined || option.active)) {
       throw "Debes seleccionar al menos un ítem de '" + option.title + "'";
     }
-    if (this.selectedOptions[index].length < option.selectMinQty) {
+    if (this.selectedOptions[index].length < option.selectMinQty && (option.active == undefined || option.active)) {
       throw "Debes seleccionar al menos " + option.selectMinQty + " ítem/s de '" + option.title + "'";
     }
-    if (this.selectedOptions[index].length > option.selectMaxQty) {
+    if (this.selectedOptions[index].length > option.selectMaxQty && (option.active == undefined || option.active)) {
       throw "No puede seleccionar más de " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
     }
   }
