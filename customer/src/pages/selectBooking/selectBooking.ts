@@ -218,7 +218,7 @@ export class SelectBookingPage {
         );
         this.loadingProvider.dismiss();
       } else {
-        if (booking.bookingState == Enums.bookingStatus.Cancelada || booking.bookingState == Enums.bookingStatus.Caducada) {
+        if (booking.bookingState == Enums.bookingStatus.Cancelada || booking.bookingState == Enums.bookingStatus.Caducada || booking.bookingState == Enums.bookingStatus.asistida) {
           this.loadingProvider.present('Eliminando...');
           this.bookingsProvider.deleteBooking(booking.id);
           this.loadingProvider.dismiss();
