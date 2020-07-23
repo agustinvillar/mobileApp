@@ -17,23 +17,29 @@ page-item {
       background-size: cover;
       margin: 0 -6.15vw;
       height: 30vh;
-      
-      ion-row {
+
+      .img-row {
         height: 100%;
+        background-position: center;
+        background-size: cover;
+        display: flex;
+        flex-direction: column;     
+        
         .img-content {
-          background-position: center;
-          background-size: cover;
+          background: rgba(0, 0, 0, 0.25);
           padding: 0.8rem 1.4rem;
-          display: flex;
-          flex-direction: column;          
-          .item-photo-title {
-            align-self: flex-end;            
-            font-family: Isidora;
-            font-size: 2.4rem;
-            font-weight: 600;
-            color: color($colors, white);
+
+          ion-row {
+            height: 100%;
+            .item-photo-title {
+              align-self: flex-end;            
+              font-family: Isidora;
+              font-size: 2.4rem;
+              font-weight: 600;
+              color: color($colors, white);
+            }
           }
-        }
+        }     
       }
     }
     .item-close-button {

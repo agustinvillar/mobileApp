@@ -9,15 +9,13 @@
     </div>
 
     <div *ngIf="hasImage" class="main-img-container">
-      <ion-row>
-        <ion-col class="img-content" [ngStyle]="{'background-image': 'url(' + item.thumbnail + ')'}">
+      <ion-row class="img-row" [ngStyle]="{'background-image': 'url(' + item.thumbnail + ')'}">
+        <ion-col class="img-content">
           <ion-row>
+            <ion-col class="item-photo-title">{{ item.name }}</ion-col>
             <ion-col class="item-close-button">
               <img src="assets/icon/close_icon_white.svg" (click)="goBack()"/>
             </ion-col>
-          </ion-row>
-          <ion-row>
-            <ion-col class="item-photo-title">{{ item.name }}</ion-col>
           </ion-row>
         </ion-col>
       </ion-row>
