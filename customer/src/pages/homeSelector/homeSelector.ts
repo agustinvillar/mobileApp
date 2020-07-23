@@ -29,7 +29,7 @@ export class HomeSelectorPage {
     {
       img: "tutorial_3.svg",
       title: "Unirte a una mesa",
-      description: "Abrí mesa escaneando el QR o uníte a la mesa de tus amigos para compartir la cuenta."
+      description: "Abrí mesa escaneando el QR o unite a la mesa de tus amigos para compartir la cuenta."
     },
     {
       img: "tutorial_4.svg",
