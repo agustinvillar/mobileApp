@@ -8,6 +8,9 @@ body {
   display: none;
 }
 
+.justify-center {
+  justify-content: center;
+}
 .pull-left {
   float: left;
 }
@@ -497,6 +500,12 @@ ion-menu {
     }
     .background-cancelada {
       background-color: color($colors, 'cancelada');
+    }
+    .background-asistida {
+      background-color: color($colors, 'asistida');
+    }
+    .background-aceptada {
+      background-color: color($colors, 'aceptada');
     }
     .background-servida{
       background-color: color($colors, 'servido');

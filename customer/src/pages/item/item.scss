@@ -1,8 +1,14 @@
 page-item {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
+
   ion-content {
     background-color: color($colors, secondary) !important;
+    h3 {
+      font-family: Poppins;
+      font-size: 1.6rem;
+      font-weight: 600;
+    }
 
     ion-title {
       .toolbar-title {
@@ -11,35 +17,61 @@ page-item {
     }
   
     .main-img-container {
-      ion-row {
-        flex: 1;
-        margin: 0 -6.15vw;
-        ion-col {
-          display: flex;
-          padding: 0;
-          max-height: 30vh;
-          overflow: hidden;
-          align-items: center;
-          justify-content: center;
-          img {
-            width: 100%;
+      background-image: url('../assets/img/categories/imagen_de_carga.png');
+      background-position: center;
+      background-size: cover;
+      margin: 0 -6.15vw;
+      height: 30vh;
+
+      .img-row {
+        height: 100%;
+        background-position: center;
+        background-size: cover;
+        display: flex;
+        flex-direction: column;     
+        
+        .img-content {
+          background: radial-gradient(circle, rgba(17,17,17,0) 38%, rgb(17, 17, 17) 100%);
+          padding: 0.8rem 1.4rem;
+
+          ion-row {
+            height: 100%;
+            .item-photo-title {
+              align-self: flex-end;            
+              font-family: Isidora;
+              font-size: 2.4rem;
+              font-weight: 600;
+              color: color($colors, white);
+            }
           }
-        }
+        }     
       }
+    }
+    .item-close-button {
+      text-align: end;
     }
   
     .main-title-small {
       margin-top: 1.2rem;
     }
-    .selections-container {
-      flex: 1;
+
+    .info-container {
       margin-top: 0.4rem;
-  
-      h3 {
-        font-family: Poppins;
-        font-size: 1.6rem;
+
+      h2 {
+        margin-bottom: 0;
+        font-size: 2rem;
         font-weight: 600;
       }
+      .item-description {
+        margin-top: 0;
+        font-size: 1.6rem;
+      }
+    }
+    
+    .selections-container {
+      flex: 1;      
+      padding-left: 1rem;      
   
       ion-item {
         background-color: inherit;     
@@ -49,7 +81,7 @@ page-item {
       }
   
       .quantity-container {
-        margin: 1.4rem 0 1.8rem 0;
+        margin: 0.8rem 0 1.8rem 0;
         font-size: 1.6rem;
         ion-col {
           span {
@@ -91,18 +123,57 @@ page-item {
           height: 16vh;
           border: none;
           border-radius: 12px;
-          font-size: 1.2rem;
+          font-size: 1.6rem;
+          padding: 1rem;
+        }
+      }
+    }
+
+    .recommended-container {
+      h3 {
+        padding-left: 1rem;
+      }
+
+      .recommended-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin: 0 -6.15vw 1.6rem -6.15vw;
+        
+        ion-col {
+          flex-grow: 0.5;
+          min-width: 45%;
+                    
+          p {
+            margin: 0;
+          }
+          .recommended-img-div {
+            margin-bottom: 0.4rem;
+            height: 12vh;
+            img {
+              height: 100%;
+              width: 100%;
+              object-fit: cover;
+              border-radius: 8px;
+            }            
+          }
+          .recommended-name {
+            font-size: 1.2rem;
+          }
+          .recommended-price {
+            font-family: Isidora;
+            font-size: 1.8rem;
+            font-weight: 600;
+          }
         }
       }
     }
   
     .add-button-container {
-      align-self: center;
-  
-      .button {
-        height: 4.6rem;
-        width: 18.4rem;
-        font-size: 2rem;
+      ion-col {
+        .button {
+          height: 4.6rem;
+          font-size: 2rem;
+        }
       }
     }
   }

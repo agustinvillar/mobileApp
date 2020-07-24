@@ -358,4 +358,19 @@ export class CommonCodeProvider {
   guestTutorialShown() {
     this.showTutorial = false;
   }
+  getRandomItems(arr: Array<any>, n: number) {
+    let len = arr.length;
+    n = n > len ? len : n;
+
+    let result = new Array(n);
+    let taken = new Array(len);
+    
+    while (n--) {
+        let x = Math.floor(Math.random() * len);
+        result[n] = arr[x in taken ? taken[x] : x];
+        taken[x] = --len in taken ? taken[len] : len;
+    }
+    return result;
+  }
+
 }

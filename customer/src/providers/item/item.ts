@@ -1,24 +1,19 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Item } from "../../models/item";
-import { CartItem } from "../../models/cart-item";
 import { ItemReview } from "../../models/item-review";
 import firebase from 'firebase';
 import { Subscription, BehaviorSubject } from 'rxjs';
+import { CommonCodeProvider } from '../commonCode/commonCode';
 
-/*
- Generated class for the ItemProvider provider.
 
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class ItemProvider {
   private itemCollection: AngularFirestoreCollection<Item>;
   private subsToStoreItem: Array<{ subscription: Subscription, storeId: string, subject: BehaviorSubject<Array<Item>> }> = [];
   items:Array<Item>;
 
-  constructor(public afs: AngularFirestore) {
+  constructor(public afs: AngularFirestore, private commonProvider: CommonCodeProvider) {
     this.itemCollection = this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true).limit(12));
   }
 
@@ -126,6 +121,36 @@ export class ItemProvider {
 
   get(id: string) {
     return this.afs.doc<Item>('items/' + id).valueChanges();
+  }
+
+  getRecommended(quantity: number, currentItem?: Item) {
+    let recommendedItems = this.items.filter(item => {
+      let filterItem = currentItem ? (currentItem.id != item.id) : true;
+      return this.hasImage(item) && item.recommended && filterItem;
+    });
+
+    if (recommendedItems.length > 0)
+      return this.commonProvider.getRandomItems(recommendedItems, quantity);
+    else
+      return this.getByMostSold(quantity, currentItem);
+  }
+
+  getByMostSold(quantity?: number, currentItem?: Item) {
+    let mostSoldItems = this.items.filter(item => {
+      let filterItem = currentItem ? (currentItem.id != item.id) : true;
+      return this.hasImage(item) && filterItem;
+    });
+
+    mostSoldItems.sort((a,b) => {
+      if (a.soldCount > b.soldCount) { return -1 }
+      if (a.soldCount < b.soldCount) { return 1 }
+      return 0;
+    });
+    return quantity ? mostSoldItems.slice(0, quantity) : mostSoldItems;
+  }
+
+  hasImage(item: Item) {
+    return item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg';
   }
 
 }

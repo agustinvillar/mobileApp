@@ -335,9 +335,9 @@
             <ion-card *ngFor="let item of category.items" (tap)="viewItem(item)">
               <ion-item>
                 <ion-thumbnail no-margin item-start>
-                  <img *ngIf="item.thumbnail == '' || item.thumbnail == 'assets/img/default-thumbnail.jpg'" src="{{ category.fileName == null || category.fileName == '' || category.fileName == 'assets/img/default-thumbnail.jpg' ? 'assets/img/categories/imagen de carga.png' : category.fileName}}">
+                  <img *ngIf="item.thumbnail == '' || item.thumbnail == 'assets/img/default-thumbnail.jpg'" src="{{ category.fileName == null || category.fileName == '' || category.fileName == 'assets/img/default-thumbnail.jpg' ? 'assets/img/categories/imagen_de_carga.png' : category.fileName}}">
                   <img *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" (load)="item.loaded = true" [hidden]="!item.loaded" [src]="item.thumbnail">
-                  <img *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" src="{{ 'assets/img/categories/imagen de carga.png' }}" [hidden]="item.loaded">
+                  <img *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" src="{{ 'assets/img/categories/imagen_de_carga.png' }}" [hidden]="item.loaded">
                 </ion-thumbnail>
                 <ion-label>   
                   <ion-row class="store-title-container">
