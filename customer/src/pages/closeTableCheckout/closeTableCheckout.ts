@@ -31,6 +31,8 @@ import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { NotificationUserProvider } from '../../providers/notificationUser/notificationUser';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { Bookings } from '../../models/bookings';
+import { BookingProvider } from '../../providers/booking/booking';
 
 
 @Component({
@@ -65,6 +67,7 @@ export class CloseTableCheckoutPage {
   discountAmmount: number = 0;
   rut: string;
   culteryPrice: number = 0;
+  booking: Bookings;
   moroseDebt: MoroseDebt;
   bookingDebt: any;
   totalDebt: number;
@@ -89,99 +92,9 @@ export class CloseTableCheckoutPage {
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, private settingProvider : SettingsProvider
+    public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider
   ) {
-    this.surcharge = this.settingProvider.getSurcharge();
-    this.surchargeEnabled = this.settingProvider.getSurchargeEnabled();
-    this.moroseDebt = this.navParasm.get('morose');
-    let bookDebtArray = this.navParasm.get('bookDebt');
-    let storeId;
-    this.store = this.navParasm.get('store');
-    if (this.store) {
-      storeId = this.store.id;
-    } else if (this.moroseDebt) {
-      storeId = this.moroseDebt.tableOp.storeId;
-    }
-    this.user = userProvider.getCurrentUser();
-    // this.tableFamily = this.navParasm.get('tableFamily');
-    // this.tableOpening = this.tableProvider.getTableOpeningFromFamily(this.tableFamily, this.user.id);
-    this.debt = this.moroseDebt || bookDebtArray;
-    if (this.moroseDebt) {
-      this.tableOpening = this.moroseDebt.tableOp;
-      this.totalToPay = this.tableOpening.totalToPay * (1 + (this.moroseDebt.overCharge / 100))
-      this.debtSwal();
-    } else {
-      this.propina = 10;
-      this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
-        this.tableFamily = res;
-        this.tableOpening = this.tableProvider.getCurrentTableOpening();
-        this.rut = "";
-        if (this.store && this.store.culteryPrice && this.store.culteryPrice > 0) {
-          this.culteryPrice = Number(this.store.culteryPrice);
-          // this.tableOpening.culteryPricePerHead = this.culteryPrice;
-        }
-        if (this.tableOpening.confirmationCash) {
-          this.disableBackButton = true;
-          this.loading.present('Esperando confirmación del restaurante ...', false);
-          if (this.tableOpening.cashPaymentConfirmed) {
-            this.hideLoader();
-            this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
-          }
-        }
-      });
-      this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
-        this.loading.present();
-        if (this.prevOrders) {
-          let prevCancAmount = this.prevOrders.filter(or => {
-            return or.status == Enums.orderStatus.Cancelado;
-          }).length;
-          let nowCancAmount = this.tableOpening.orders.filter(or => {
-            return or.status == Enums.orderStatus.Cancelado;
-          }).length;
-          if (prevCancAmount != nowCancAmount && this.tableOpening.orders.length == nowCancAmount) {
-            this.nav.pop();
-            this.loading.dismiss();
-          } else {
-            this.calculateTotalToPay();
-            this.loading.dismiss();
-          }
-        } else {
-          this.tableOpening.orders = this.orderProvider.getOrdersForTable(this.tableOpening.id);
-          this.prevOrders = this.commonCodeProvider.cloneArray(this.tableOpening.orders);
-          this.calculateTotalToPay();
-          this.loading.dismiss();
-        }
-      });
-      this.notificationSubscription = this.notificationUserProvider.getUserNotifications().subscribe(res => {
-        let notis: any = res;
-        for (let noti of notis) {
-          if (noti.from == "cash") {
-            let type = noti.type !== undefined ? noti.type : 'info';
-            this.swalProvider.showNotificationSimple(noti.msg, type);
-            let btn2 = document.getElementById("btnGiveOptionsCancel");
-            btn2.addEventListener("click", e => {
-              this.notificationUserProvider.deleteNotification(noti);
-              this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
-            })
-          }
-        }
-      })
-    }
 
-    this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
-      let restoExist = res.find(sto => {
-        return sto.id == storeId;
-      })
-      if (restoExist && !restoExist.isEditing) {
-        this.store = restoExist;
-        if (restoExist.cutlery) {
-          this.tableOpening.culteryPrice = restoExist.culteryPrice;
-        }
-        this.calculateTotalToPay();
-        this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
-        this.paymentProvider.getCards(this.store).then(cards => { this.cards = cards; });
-      }
-    });
   }
 
   validateNum() {
@@ -234,9 +147,9 @@ export class CloseTableCheckoutPage {
 
   payWithCash(isPOS?: boolean) {
     this.disableBackButton = true;
-      this.tableProvider.transactionConfirmationCash(this.tableOpening, isPOS).then(suc => {
-        this.commonCodeProvider.buttonClickedFalse();
-      });
+    this.tableProvider.transactionConfirmationCash(this.tableOpening, isPOS, this.booking).then(suc => {
+      this.commonCodeProvider.buttonClickedFalse();
+    });
   }
 
   payWithCreditCard() {
@@ -254,7 +167,7 @@ export class CloseTableCheckoutPage {
       this.closeTableAndGoHome(paymentId);
     }, () => {
       this.commonCodeProvider.buttonClickedFalse();
-      this.loadingProvider.dismiss();
+      this.dismiss();
       this.swalPaymentDeclined();
     });
     modal.present();
@@ -275,7 +188,8 @@ export class CloseTableCheckoutPage {
       .then(() => {
         this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
         this.tableProvider.closedTablePush(this.tableOpening);
-        this.hideLoader(); this.loadingProvider.dismiss();
+        this.hideLoader();
+        this.dismiss();
       })
       .catch((e) => {
         const error: ErrorLog = {
@@ -285,7 +199,7 @@ export class CloseTableCheckoutPage {
           function: "closeTableAndGoHome L186",
           module: "mobileApp"
         }
-        this.loadingProvider.dismiss();
+        this.dismiss();
         this.logProvider.addError(error)
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error);
@@ -385,10 +299,10 @@ export class CloseTableCheckoutPage {
       } else if (this.payMethod == Enums.PaymentType.TARJETA) {
         this.tableOpening.payMethod = this.payMethod.toString();
         this.payWithCreditCard();
-      } else if(this.payMethod == Enums.PaymentType.POS) {
-        this.loading.present('Esperando confirmación del restaurante ...' , false);
+      } else if (this.payMethod == Enums.PaymentType.POS) {
+        this.loading.present('Esperando confirmación del restaurante ...', false);
         this.payWithCash(true);
-      } 
+      }
     })
   }
 
@@ -424,17 +338,18 @@ export class CloseTableCheckoutPage {
   }
 
   calculateTotalToPay() {
-    let nonCanceledOrders = this.tableOpening.orders.filter(ord => {
-      return ord.status != Enums.orderStatus.Cancelado;
-    }).length
-    if (nonCanceledOrders > 0) {
-      this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening);
-      this.calculateTip();
-    } else {
-      this.totalToPay = 0;
-      this.totalToPayWithPropina = 0;
+    if (this.tableFamily && (!this.tableFamily.bookingId || (this.tableFamily.bookingId && this.booking))) {
+      let nonCanceledOrders = this.tableOpening.orders.filter(ord => {
+        return ord.status != Enums.orderStatus.Cancelado;
+      }).length
+      if (nonCanceledOrders > 0) {
+        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, this.booking && this.booking.cutleryPriceCharged && this.booking.userId == this.tableOpening.userId);
+        this.calculateTip();
+      } else {
+        this.totalToPay = 0;
+        this.totalToPayWithPropina = 0;
+      }
     }
-
   }
 
   unsetPromoCode() {
@@ -463,6 +378,105 @@ export class CloseTableCheckoutPage {
   }
 
   ionViewWillEnter() {
+    this.loadingProvider.present();
+    this.moroseDebt = this.navParasm.get('morose');
+    let bookDebtArray = this.navParasm.get('bookDebt');
+    let storeId;
+    this.store = this.navParasm.get('store');
+    if (this.store) {
+      storeId = this.store.id;
+    } else if (this.moroseDebt) {
+      storeId = this.moroseDebt.tableOp.storeId;
+    }
+    this.user = this.userProvider.getCurrentUser();
+    this.debt = this.moroseDebt || bookDebtArray;
+    if (this.moroseDebt) {
+      this.tableOpening = this.moroseDebt.tableOp;
+      this.totalToPay = this.tableOpening.totalToPay * (1 + (this.moroseDebt.overCharge / 100))
+      this.dismiss();
+      this.debtSwal();
+    } else {
+      this.propina = 10;
+      this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
+        this.tableFamily = res;
+        this.tableOpening = this.tableProvider.getCurrentTableOpening();
+        if (this.tableFamily.bookingId) {
+          this.bookingProvider.getBooking(this.tableFamily.bookingId).then(res => {
+            let aux: any = res;
+            this.booking = aux;
+            this.calculateTotalToPay();
+            this.dismiss();
+          })
+        } else {
+          this.dismiss();
+        }
+        this.rut = "";
+        if (this.store && this.store.culteryPrice && this.store.culteryPrice > 0) {
+          this.culteryPrice = Number(this.store.culteryPrice);
+          // this.tableOpening.culteryPricePerHead = this.culteryPrice;
+        }
+        if (this.tableOpening.confirmationCash) {
+          this.disableBackButton = true;
+          this.loading.present('Esperando confirmación del restaurante ...', false);
+          if (this.tableOpening.cashPaymentConfirmed) {
+            this.hideLoader();
+            this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
+          }
+        }
+      });
+      this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
+        this.loading.present();
+        if (this.prevOrders) {
+          let prevCancAmount = this.prevOrders.filter(or => {
+            return or.status == Enums.orderStatus.Cancelado;
+          }).length;
+          let nowCancAmount = this.tableOpening.orders.filter(or => {
+            return or.status == Enums.orderStatus.Cancelado;
+          }).length;
+          if (prevCancAmount != nowCancAmount && this.tableOpening.orders.length == nowCancAmount) {
+            this.nav.pop();
+            this.dismiss();
+          } else {
+            this.calculateTotalToPay();
+            this.dismiss();
+          }
+        } else {
+          this.tableOpening.orders = this.orderProvider.getOrdersForTable(this.tableOpening.id);
+          this.prevOrders = this.commonCodeProvider.cloneArray(this.tableOpening.orders);
+          this.calculateTotalToPay();
+          this.dismiss();
+        }
+      });
+      this.notificationSubscription = this.notificationUserProvider.getUserNotifications().subscribe(res => {
+        let notis: any = res;
+        for (let noti of notis) {
+          if (noti.from == "cash") {
+            let type = noti.type !== undefined ? noti.type : 'info';
+            this.swalProvider.showNotificationSimple(noti.msg, type);
+            let btn2 = document.getElementById("btnGiveOptionsCancel");
+            btn2.addEventListener("click", e => {
+              this.notificationUserProvider.deleteNotification(noti);
+              this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+            })
+          }
+        }
+      })
+    }
+
+    this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
+      let restoExist = res.find(sto => {
+        return sto.id == storeId;
+      })
+      if (restoExist && !restoExist.isEditing) {
+        this.store = restoExist;
+        if (restoExist.cutlery) {
+          this.tableOpening.culteryPrice = restoExist.culteryPrice;
+        }
+        this.calculateTotalToPay();
+        this.showCards = this.store != null && this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY;
+        this.paymentProvider.getCards(this.store).then(cards => { this.cards = cards; });
+      }
+    });
     this.platform.registerBackButtonAction(() => {
       if (!this.disableBackButton) {
         if (this.nav.canGoBack()) {
@@ -489,7 +503,7 @@ export class CloseTableCheckoutPage {
         this.swalPaymentApproved();
         this.solveDebt();
       }, () => {
-        this.loadingProvider.dismiss();
+        this.dismiss();
         this.hideLoader();
         this.swalPaymentDeclined();
       });
@@ -501,7 +515,7 @@ export class CloseTableCheckoutPage {
     this.userProvider.solveDebt(this.user);
     this.swalDebtCleared();
     this.hideLoader();
-    this.loadingProvider.dismiss();
+    this.dismiss();
     this.nav.pop();
   }
   solveBookingDebt(paymentId) {
@@ -512,7 +526,7 @@ export class CloseTableCheckoutPage {
     this.userProvider.updateCustomerDebt(this.user);
     this.swalDebtCleared();
     this.hideLoader();
-    this.loadingProvider.dismiss();
+    this.dismiss();
     this.nav.pop();
   }
 
@@ -534,7 +548,7 @@ export class CloseTableCheckoutPage {
         this.solveBookingDebt(paymentId);
       }, () => {
         this.hideLoader();
-        this.loadingProvider.dismiss();
+        this.dismiss();
         this.swalPaymentDeclined();
       });
       modal.present();
@@ -543,12 +557,12 @@ export class CloseTableCheckoutPage {
 
   checkPaymentMethod() {
     if (this.cards && this.payMethod == Enums.PaymentType.TARJETA && this.cards.length == 0) {
-      this.loadingProvider.dismiss();
+      this.dismiss();
       this.swalAddCard();
       return false;
     }
     if (this.payMethod == undefined) {
-      this.loadingProvider.dismiss();
+      this.dismiss();
       this.swalSelectPaymentMethod();
       this.hideLoader();
       return false;
@@ -626,13 +640,13 @@ export class CloseTableCheckoutPage {
       this.loadingProvider.present('Borrando...');
       this.paymentProvider.deleteCard(this.selectedCard, this.store).then(cards => {
         this.cards = cards;
-        this.loadingProvider.dismiss();
+        this.dismiss();
       }).catch(e => {
         this.swalProvider.showInfo(
           'Ocurrió un error al borrar la tarjeta por favor, inténtelo nuevamente.',
           'error'
         );
-        this.loadingProvider.dismiss();
+        this.dismiss();
         const error: ErrorLog = {
           error: JSON.stringify(e),
           userId: this.user.email,
@@ -692,12 +706,17 @@ export class CloseTableCheckoutPage {
   }
 
   selectCashOrPos() {
-    this.selectedCard = null; 
+    this.selectedCard = null;
     this.onChangePaymentMethod();
   }
   selectCreditCard() {
-    this.payMethod = PaymentType.TARJETA; 
+    this.payMethod = PaymentType.TARJETA;
     this.onChangePaymentMethod();
+  }
+  dismiss() {
+    if (!this.tableOpening.confirmationCash || !(this.tableOpening.confirmationCash && !this.tableOpening.cashPaymentConfirmed)) {
+      this.loadingProvider.dismiss()
+    };
   }
 }
 declare var kommunicate: any;

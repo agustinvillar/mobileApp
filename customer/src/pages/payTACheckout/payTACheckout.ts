@@ -74,6 +74,8 @@ export class PayTACheckoutPage {
   fingerPrintSessionId: string;
   surcharge: number;
   surchargeEnabled: boolean;
+  cutleryPriceCharged: any;
+  appliedCultery:any;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
@@ -103,12 +105,14 @@ export class PayTACheckoutPage {
       if (this.cards && this.cards.length == 0)
         this.swalProvider.showInfo('Para continuar con el pago debe agregar tarjetas', 'warning');
     })
-
     if (this.isBooking) {
       this.bookingProvider.getBooking(this.bookingRef).then(booking => {
         this.orderHour = booking.bookingHour;
         this.bookingDate = moment(booking.bookingDate, "YYYY-MM-DD HH:mm").toString();
         this.generateHourValues(this.orderHour);
+        this.cutleryPriceCharged = booking.cutleryPriceCharged;
+      
+        this.calculateTotToPay();
         this.bookingSubscription = this.bookingProvider.bookingsSubject.subscribe(res => {
           let books: any = res;
           let found = books.find(b => {
@@ -181,8 +185,8 @@ export class PayTACheckoutPage {
       this.completeTakeAway(paymentId);
     }, () => {
       this.loadingProvider.present();
+      this.calculateTotToPay();
       this.commonCodeProvider.buttonClickedFalse();
-      this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode);
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo('Ups! No se ha podido realizar el pago', 'error');
     });
@@ -218,6 +222,7 @@ export class PayTACheckoutPage {
     this.loadingProvider.present('Espere...');
     if (this.isBooking) {
       this.bookingProvider.addOrderToBooking(this.cart, this.bookingRef);
+      if (this.applyCutleryIfCorresponds()) this.bookingProvider.addCutleryFlagToBooking(this.bookingRef);
     }
     this.generalProvider.getServerTime().then(time => {
       // TODO: que despues de insertar se agregue la orden. Ahi ya quedaría pronto el TA.
@@ -253,7 +258,7 @@ export class PayTACheckoutPage {
         });
     }).catch(e => {
       this.commonCodeProvider.buttonClickedFalse();
-      this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode);
+      this.calculateTotToPay();
       const error: ErrorLog = {
         error: JSON.stringify(e),
         userId: this.user.email,
@@ -321,7 +326,7 @@ export class PayTACheckoutPage {
           }
           this.takeAwayOpening.payMethod = this.payMethod;
           this.takeAwayOpening.storeLogoImage = this.store.logoImage;
-          this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode);
+          this.calculateTotToPay();
           if (this.payMethod == Enums.PaymentType.TARJETA) {
             this.payWithCard();
           }
@@ -353,14 +358,14 @@ export class PayTACheckoutPage {
   setPromoCode(coupon) {
     if (coupon) {
       this.promotionalCode = coupon;
-      this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode);
+      this.calculateTotToPay();
     }
   }
 
   unsetPromoCode() {
     this.promotionalCode = null;
     this.discountAmmount = 0;
-    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode);
+    this.calculateTotToPay();
   }
 
   markCodeAsUsed() {
@@ -380,6 +385,15 @@ export class PayTACheckoutPage {
       }
     });
     modal.present();
+  }
+
+  applyCutleryIfCorresponds() {
+    this.isBooking && this.store.cutlery && this.store.culteryPrice && !this.cutleryPriceCharged ? this.appliedCultery = this.store.culteryPrice : this.appliedCultery = false;
+    return this.appliedCultery;
+  }
+
+  calculateTotToPay() {
+    this.takeAwayProvider.calculateTotalToPay(this.takeAwayOpening, this.promotionalCode, this.applyCutleryIfCorresponds());
   }
 
   checkTime() {

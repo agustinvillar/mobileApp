@@ -57,18 +57,18 @@ export class TakeAwayOpeningProvider {
 
   // create new order
   addOrderToTakeAwayOpening(cart: Cart, takeAwayOpening: TakeAwayOpening, guestComment: string) {
-      takeAwayOpening.orders.push({
-        userId: this.userId,
-        address: 'Null',
-        guestComment: guestComment,
-        items: cart.items,
-        orderType: Enums.orderType.TakeAway,
-        store: {
-          id: cart.store.id,
-          name: cart.store.name,
-          logoImage:cart.store.logoImage
-        }
-      });
+    takeAwayOpening.orders.push({
+      userId: this.userId,
+      address: 'Null',
+      guestComment: guestComment,
+      items: cart.items,
+      orderType: Enums.orderType.TakeAway,
+      store: {
+        id: cart.store.id,
+        name: cart.store.name,
+        logoImage: cart.store.logoImage
+      }
+    });
     return takeAwayOpening;
     // let data = JSON.parse(JSON.stringify(takeAwayOpening));
     // return this.afs.doc('takeAwayOpenings/' + takeAwayOpening.id).update(data);
@@ -84,7 +84,7 @@ export class TakeAwayOpeningProvider {
     return this.afs.createId();
   }
 
-  calculateTotalToPay(TakeAway: TakeAwayOpening, promotionalCode, ) {
+  calculateTotalToPay(TakeAway: TakeAwayOpening, promotionalCode, cutlery?) {
     let totalToPay = 0;
     for (let i = 0; i < TakeAway.orders[0].items.length; i++) {
       totalToPay = totalToPay + TakeAway.orders[0].items[i].total;
@@ -93,6 +93,10 @@ export class TakeAwayOpeningProvider {
       for (let extra of TakeAway.extras) {
         totalToPay += Number(extra.price);
       }
+    }
+    if (cutlery) {
+      totalToPay += Number(cutlery);
+      TakeAway.culteryPrice = Number(cutlery);
     }
     if (promotionalCode) {
       let discountAmmount;
