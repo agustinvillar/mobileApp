@@ -408,7 +408,7 @@ export class HomePage {
       this.categoriesFiltered = [];
       this.filterSingleCategory = false;
     }
-    this.resetFilters();    
+    this.resetFilters(false);    
   }
 
   filterBySingleCat() {
@@ -618,7 +618,7 @@ export class HomePage {
     // set val to the value of the searchbar
     let val = ev.target.value;
     this.searchTerm = val;
-    this.resetFilters();
+    this.resetFilters(true);
   }
 
   searchByWord() {
@@ -682,7 +682,7 @@ export class HomePage {
 
   onCancelSearch(ev: any) {
     this.searchTerm = "";
-    this.resetFilters();
+    this.resetFilters(false);
   }
 
   bookmark(store) {
@@ -816,15 +816,17 @@ export class HomePage {
 
   evaluateFilters(filter) {
     this.setCurrentFilter(filter);
-    this.resetFilters();
+    this.resetFilters(false);
   }
 
-  async resetFilters() {
-    this.showLoader();
+  async resetFilters(sBW: boolean) {
+    if(!sBW){
+      this.showLoader();
+    }
     this.filterCount = 0;
     this.resetChipFilters();
-    this.orderByDistance();
     this.searchByWord();
+    this.orderByDistance();
     await this.applyFilters();
     this.checkEmptyList();
     this.hideLoader();
@@ -852,7 +854,7 @@ export class HomePage {
     }
     this.servicesFilters = [];
     this.moodFilters = [];
-    await this.resetFilters();
+    await this.resetFilters(false);
     this.initButtonFilters();
   }
 
