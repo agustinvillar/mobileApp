@@ -10,6 +10,7 @@
   <ion-grid>    
     <div class="title-container">
       <p *ngIf="user" left class="title capitalize" color="primary">¡Hola {{user.name}}!</p>
+      <p *ngIf="!user" left class="title capitalize" color="primary">¡Hola!</p>
       <p left class="subtitle">¿En qué podemos ayudarte?</p>
     </div>
 

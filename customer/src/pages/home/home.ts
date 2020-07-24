@@ -35,9 +35,9 @@ import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
-import { NOT_SHOW_STORE_BEYOND, ZERO_HOURS, TWENTY_THREE_FORTY_FIVE } from "../../providers/constants";
-import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../../providers/errors';
 import { LandingPage } from '../landing/landing';
+import { LoginPage } from '../login/login';
+import { Geolocation } from '@ionic-native/geolocation';
 
 @Component({
   selector: 'page-home',
@@ -70,6 +70,7 @@ export class HomePage {
   tA: TakeAwayOpening;
   stores: any;
   storesInList: any;
+  processedStoreList: any;
   storesWithType: any;
   searchTerm: String = '';
   staticStoreProvider: any;
@@ -190,8 +191,8 @@ export class HomePage {
     public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider, public orderProvider: OrderProvider,
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider,
-    public cartProvider: CartProvider
-  ) {
+    public cartProvider: CartProvider, public geolocation: Geolocation
+  ) {    
     this.showLoader();
     this.loaderDelay = false;
     this.today = moment(moment.now()).format("DD [de] MMM");
@@ -199,18 +200,20 @@ export class HomePage {
     this.viewType = this.userProvider.getNavigation();
 
     //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table    
-    this.user = userProvider.getCurrentUser();
     this.applyNavigation();
-    this.getCurrentOrder();
+    this.user = userProvider.getCurrentUser();
+    if (this.user) {
+      this.getCurrentOrder();
+    }
 
     this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
       this.stores = stores;
-      this.initStores();
+      this.initStores();      
     });
-
+    
     this.events.subscribe("userUpdated", () => {
       this.user = userProvider.getCurrentUser();
-      this.initStores();
+      this.initStores();      
     });
     this.initButtonFilters();
   }
@@ -220,9 +223,6 @@ export class HomePage {
   }
   hideLoader() {
     this.loadingProvider.dismiss();
-  }
-  showOpenLoader() {
-    this.loadingProvider.present('Procesando código...');
   }
 
   applyNavigation() {
@@ -247,16 +247,16 @@ export class HomePage {
       this.selectedFilters[filter.id] = false;
     });
   }
-  activateFilter(id: string) {
+  toggleFilter(id: string) {
+    let toggleValue = !this.selectedFilters[id];
     this.initButtonFilters();
-    this.selectedFilters[id] = true;
+    this.selectedFilters[id] = toggleValue;
+    return toggleValue;
   }
 
   ionViewWillEnter() {
-    // refresh distances on returning to home
     this.pageFirstLoad = false;
 
-    this.initFavoriteFilter();
     this.setDelay();
     this.platform.registerBackButtonAction(() => {
       if (this.navCtrl.canGoBack()) {
@@ -397,15 +397,18 @@ export class HomePage {
     this.filterCategories = this.categoriesFiltered && this.categoriesFiltered.length > 0;
   }
 
-  filterByButton(data) {
-    this.activateFilter(data);
-    this.filterSingleCategory = true;
+  filterByButton(data) {    
     this.filterCategories = false;
-    if (data != this.filtered) {
+    
+    if (this.toggleFilter(data)) {
+      this.filterSingleCategory = true;
       this.filtered = data;
+      this.filterBySingleCat();
+    } else {
+      this.categoriesFiltered = [];
+      this.filterSingleCategory = false;
     }
-    this.filterBySingleCat();
-    this.resetFilters();
+    this.resetFilters();    
   }
 
   filterBySingleCat() {
@@ -483,15 +486,13 @@ export class HomePage {
     filterModal.present();
   }
 
-  initStores() {
+  async initStores() {    
     this.storesInList = this.stores;
     this.categoriesFiltered = new Array<NewCategory>();
-    this.itemProvider.all(this.itemList).then(items => {
-      this.itemList = items;
-    });
+    this.itemList = await this.itemProvider.all(this.itemList);
     this.loadClosedOpenStatusForRestos();
     this.setStoreUserData();
-    this.applyFilters();
+    await this.applyFilters();
     this.hideLoader();
   }
 
@@ -503,30 +504,30 @@ export class HomePage {
     return this.stores.forEach((value, key) => {
       // TODO limit by 6 cats
       this.loadValuesForStore(this.stores[key]);
-      if (this.user.favorites && this.user.favorites.length > 0) {
+      if (this.user && this.user.favorites && this.user.favorites.length > 0) {
         this.stores[key].isFav = this.user.favorites.includes(value.id);
       }
     });
   }
 
   userInBlacklist(storeId: String) {
-    if (this.user.blacklistedInStores) { return this.user.blacklistedInStores.indexOf(storeId) !== -1; }
-    return false;
+    return (this.user && this.user.blacklistedInStores) ? this.user.blacklistedInStores.indexOf(storeId) !== -1 : false;
   }
 
+  async checkUserPositionAndApplyView() {
+    this.user = this.userProvider.getCurrentUser();
 
-
-  checkUserPositionAndApplyView() {
-    let user = this.userProvider.getCurrentUser();
-    if (user.long && user.lat) {
-      this.storeProvider.calculateDistance(user);
-      this.applyViewToRestosList();
+    if (this.user) {
+      if (!this.user.long || !this.user.lat) {
+        await this.userProvider.updateUserPosition();
+        this.user = this.userProvider.getCurrentUser();
+      }
+      this.storeProvider.calculateDistance(this.user.lat, this.user.long);
     } else {
-      this.userProvider.updateUserPosition().then(res => {
-        this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
-        this.applyViewToRestosList();
-      });
+      let userLocation = await this.geolocation.getCurrentPosition();
+      this.storeProvider.calculateDistance(userLocation.coords.latitude, userLocation.coords.longitude);
     }
+    this.applyViewToRestosList();
   }
 
   applyViewToRestosList() {
@@ -818,16 +819,18 @@ export class HomePage {
     this.resetFilters();
   }
 
-  resetFilters() {
+  async resetFilters() {
+    this.showLoader();
     this.filterCount = 0;
     this.resetChipFilters();
     this.orderByDistance();
-    this.applyFilters();
     this.searchByWord();
+    await this.applyFilters();
     this.checkEmptyList();
+    this.hideLoader();
   }
 
-  deleteAllFilters() {
+  async deleteAllFilters() {
     this.categoriesFiltered = [];
     this.filterCategories = false;
     this.filterSingleCategory = false;
@@ -849,7 +852,7 @@ export class HomePage {
     }
     this.servicesFilters = [];
     this.moodFilters = [];
-    this.resetFilters();
+    await this.resetFilters();
     this.initButtonFilters();
   }
 
@@ -899,10 +902,10 @@ export class HomePage {
     }
   }
 
-  applyFilters() {
+  async applyFilters() {
     this.filterCount = 0;
     this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
-    this.checkUserPositionAndApplyView();
+    await this.checkUserPositionAndApplyView();
     this.isFiltered();
     let filterApplied = false;
     if (this.filterSingleCategory) {
@@ -976,34 +979,47 @@ export class HomePage {
       filterApplied = true;
     }
     if (this.servicesFilters && this.servicesFilters.length > 0) {
-      this.AppliServicesFilters();
+      this.ApplyServicesFilters();
       filterApplied = true;
     }
     if (this.moodFilters && this.moodFilters.length > 0) {
-      this.AppliMoodFilters();
+      this.ApplyMoodFilters();
       filterApplied = true;
     }
     if(!filterApplied) {
-      this.sortStoresByDistance();
+      await this.sortStoresByDistance();
     }
     this.checkEmptyList();
+    this.processedStoreList = this.storesInList;
   }
 
-  private sortStoresByDistance() {
-    this.storesInList = this.storesInList.sort((a, b) => {
-      let distanceA = this.commonCodeProvider.distance(this.user.lat, this.user.long, a.lat, a.long);
-      let distanceb = this.commonCodeProvider.distance(this.user.lat, this.user.long, b.lat, b.long);
-      if (distanceA < distanceb) {
-        return -1;
+  async sortStoresByDistance() {
+    let userDistance;
+    if (this.user) {
+      userDistance = {
+        lat: this.user.lat,
+        long: this.user.long
       }
-      if (distanceA > distanceb) {
-        return 1;
+    } else {
+      let userLocation = await this.geolocation.getCurrentPosition();
+      userDistance = {
+        lat: userLocation.coords.latitude,
+        long: userLocation.coords.longitude
       }
-      return 0;
-    });
+    }
+
+    if (userDistance.lat && userDistance.long) {
+      this.storesInList = this.storesInList.sort((a, b) => {
+        let distanceA = this.commonCodeProvider.distance(userDistance.lat, userDistance.long, a.lat, a.long);
+        let distanceb = this.commonCodeProvider.distance(userDistance.lat, userDistance.long, b.lat, b.long);
+        if (distanceA < distanceb) return -1;
+        if (distanceA > distanceb) return 1;
+        return 0;
+      });
+    }
   }
 
-  AppliServicesFilters() {
+  ApplyServicesFilters() {
     this.servicesFilters.forEach(service => {
       this.storesInList = this.storesInList.filter((store) => {
         let ret: boolean = false;
@@ -1017,7 +1033,7 @@ export class HomePage {
     this.filterCount += this.servicesFilters.length;
   }
 
-  AppliMoodFilters() {
+  ApplyMoodFilters() {
     this.moodFilters.forEach(mood => {
       this.storesInList = this.storesInList.filter((store) => {
         let ret: boolean = false;
@@ -1128,7 +1144,8 @@ export class HomePage {
   }
 
   joinTable() {
-    this.modalCtrl.create(ModalJoinTablePage).present();
+    this.user = this.userProvider.getCurrentUser();
+    this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }
 
   ionViewWillLeave() {
@@ -1137,12 +1154,5 @@ export class HomePage {
     this.events.unsubscribe('menu:opened');
     if (this.storesSubscription) this.storesSubscription.unsubscribe();
     if (this.currentOrderSubscription) this.currentOrderSubscription.unsubscribe();
-  }
-
-  initFavoriteFilter() {
-    if (this.filterFavorites) {
-      this.filterByFav();
-      this.checkEmptyList();
-    }
   }
 }
