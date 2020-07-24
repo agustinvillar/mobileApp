@@ -382,7 +382,8 @@ exports.sendEmailReceipt = functions.firestore.document('payments/{paymentId}').
   const displayName = original.user.name; // The display name of the user.
   const orders = taOrTo.orders;
   const restaurant = orders[0].store.name;
-  const time = original.paymentDate;
+  const paymentDate = new Date(original.paymentDate);    
+  const time = `${paymentDate.getDate()}/${paymentDate.getMonth()+1}/${paymentDate.getFullYear()}`;
   const logo = "https://firebasestorage.googleapis.com/v0/b/comemosya.appspot.com/o/Menoo1.png?alt=media&token=f4abbe26-25b2-4bf8-b020-75d7da35ec2c";
   const logoLink = "https://www.menoo.com.uy/"
   const color ="#ff5809";
@@ -543,7 +544,8 @@ exports.sendRefundMail = functions.firestore.document('payments/{paymentsId}').o
   if (newValue.status !== previousValue.status && newValue.status == STATUS_REFUND) {
     const email = newValue.user.email;
     const name = (newValue && newValue.user) ? newValue.user.name : "";
-    const date = newValue.paymentDate;    
+    const paymentDate = new Date(newValue.paymentDate);    
+    const date = `${paymentDate.getDate()}/${paymentDate.getMonth()+1}/${paymentDate.getFullYear()}`;
     const totalToPay = newValue.totalToPay;    
 
     let store = ""; 
