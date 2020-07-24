@@ -63,7 +63,7 @@ export class PayTACheckoutPage {
   showCards: boolean;
   subscription: Subscription;
   bookingSubscription: Subscription;
-  orderHour: string;
+  orderHour: string = "";
   openTime: any;
   closesTime: any;
   errorText: string;
@@ -280,6 +280,7 @@ export class PayTACheckoutPage {
   }
 
   buy() {
+    if(this.orderHour == "") this.swalProvider.showInfo("", 'error');
     this.commonCodeProvider.clickButtonCall(() => {
       this.loadingProvider.present();
       if (this.cards && this.cards.length == 0) {
@@ -322,6 +323,8 @@ export class PayTACheckoutPage {
             this.payWithCard();
           }
         } else {
+          if(!this.orderHour || this.orderHour == "") 
+            this.errorText = "Debe indicar una hora para retirar el pedido.";
           this.commonCodeProvider.buttonClickedFalse();
           this.swalProvider.showInfo(this.errorText, 'error');
         }
