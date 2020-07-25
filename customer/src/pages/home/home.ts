@@ -906,7 +906,7 @@ export class HomePage {
 
   async applyFilters() {
     this.filterCount = 0;
-    this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
+    this.storesInList = this.storesInList.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
     await this.checkUserPositionAndApplyView();
     this.isFiltered();
     let filterApplied = false;
@@ -989,6 +989,9 @@ export class HomePage {
       filterApplied = true;
     }
     if(!filterApplied) {
+      if(this.searchTerm == ''){
+        this.storesInList = this.stores;
+      }
       await this.sortStoresByDistance();
     }
     this.checkEmptyList();
