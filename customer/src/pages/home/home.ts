@@ -443,10 +443,10 @@ export class HomePage {
   filterStoresByType() {
     let newStoreArray = [];
     if (this.navigation != 2) {
-      newStoreArray = this.storesInList.filter(e => e.isResto);
+      newStoreArray = this.storesInList.filter(e => e.isResto && e.inProduction);
     }
     else {
-      newStoreArray = this.storesInList.filter(e => !e.isResto && e.isTakeAway);
+      newStoreArray = this.storesInList.filter(e => !e.isResto && e.isTakeAway && e.inProduction);
     }
     return newStoreArray;
   }
@@ -537,6 +537,7 @@ export class HomePage {
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
           return (store.isResto
+            && store.inProduction
             && !store.disableBookings
             && !this.userInBlacklist(store.id)
             && store.categoryStore
@@ -548,7 +549,7 @@ export class HomePage {
         this.pageTitle = "Busca tu restaurante";
         this.searchPlaceholder = "escribe el nombre del restaurante";
         this.storesInList = this.storesInList.filter((store) => {
-          return store.isResto;
+          return (store.isResto && store.inProduction);
         });
         break;
       }
@@ -556,7 +557,7 @@ export class HomePage {
         this.pageTitle = "Busca tu comida o tu restaurante";
         this.searchPlaceholder = "chivito, mandala, bar, celíacos";
         this.storesInList = this.storesInList.filter((store) => {
-          return store.isTakeAway
+          return (store.isTakeAway && store.inProduction);
         });
         break;
       }
@@ -995,7 +996,9 @@ export class HomePage {
       await this.sortStoresByDistance();
     }
     this.checkEmptyList();
-    this.processedStoreList = this.storesInList;
+    this.processedStoreList = this.storesInList.filter((store) => {
+      return (store.inProduction);
+    });;
   }
 
   async sortStoresByDistance() {
