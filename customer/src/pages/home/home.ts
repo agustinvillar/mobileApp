@@ -193,29 +193,7 @@ export class HomePage {
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider,
     public cartProvider: CartProvider, public geolocation: Geolocation
   ) {
-    this.showLoader();
-    this.loaderDelay = false;
-    this.today = moment(moment.now()).format("DD [de] MMM");
 
-    this.viewType = this.userProvider.getNavigation();
-
-    //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table    
-    this.applyNavigation();
-    this.user = userProvider.getCurrentUser();
-    if (this.user) {
-      this.getCurrentOrder();
-    }
-
-    this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
-      this.stores = stores;
-      this.initStores();
-    });
-
-    this.events.subscribe("userUpdated", () => {
-      this.user = userProvider.getCurrentUser();
-      this.initStores();
-    });
-    this.initButtonFilters();
   }
 
   showLoader() {
@@ -256,7 +234,30 @@ export class HomePage {
 
   ionViewWillEnter() {
     this.pageFirstLoad = false;
+    this.showLoader();
+    this.loaderDelay = false;
+    this.today = moment(moment.now()).format("DD [de] MMM");
 
+    this.viewType = this.userProvider.getNavigation();
+
+    //I wait until the provider call in scanCode() finishes checking the QR code and then I open a new table    
+    this.applyNavigation();
+    this.user = this.userProvider.getCurrentUser();
+    if (this.user) {
+      this.getCurrentOrder();
+    }
+    this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
+      this.stores = stores;
+      this.initStores();
+    });
+    this.itemProvider.subsToAllItemSubject.subscribe(res => {
+      this.itemList = res;
+    })
+    this.events.subscribe("userUpdated", () => {
+      this.user = this.userProvider.getCurrentUser();
+      this.initStores();
+    });
+    this.initButtonFilters();
     this.setDelay();
     this.platform.registerBackButtonAction(() => {
       if (this.navCtrl.canGoBack()) {
@@ -489,11 +490,12 @@ export class HomePage {
   async initStores() {
     this.storesInList = this.stores;
     this.categoriesFiltered = new Array<NewCategory>();
-    this.itemList = await this.itemProvider.all(this.itemList);
+    this.itemList = this.itemProvider.getAllMemoryNoStore();
     this.setStoreUserData();
     await this.checkUserPositionAndApplyView();
     await this.applyFilters();
     this.hideLoader();
+
   }
 
   checkEmptyList() {
@@ -989,7 +991,7 @@ export class HomePage {
       }
       this.applyViewToRestosList();
       await this.sortStoresByDistance();
-    }else{
+    } else {
       this.applyViewToRestosList();
     }
     this.checkEmptyList();
@@ -1151,7 +1153,7 @@ export class HomePage {
     this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }
 
-  ionViewWillLeave() {
+  ionViewDidLeave() {
     this.events.unsubscribe("userUpdated");
     this.events.unsubscribe('menu:closed');
     this.events.unsubscribe('menu:opened');
