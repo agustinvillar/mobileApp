@@ -68,9 +68,11 @@ export class HomePage {
   eating: any;
   staturord: any;
   tA: TakeAwayOpening;
-  stores: any;
+  
   storesInList: any;
+  filteredStoreList: any;
   processedStoreList: any;
+
   storesWithType: any;
   searchTerm: String = '';
   staticStoreProvider: any;
@@ -179,9 +181,8 @@ export class HomePage {
   selectedFilters: Array<boolean> = [];
 
   storesSubscription: Subscription;
+  itemsSubscription: Subscription;
   loaderDelay: boolean = false;
-
-  pageFirstLoad: boolean = true;
 
 
   constructor(
@@ -192,9 +193,7 @@ export class HomePage {
     public itemProvider: ItemProvider, public bookingProvider: BookingProvider, private generalProvider: GeneralProvider,
     public settingsProvider: SettingsProvider, public platform: Platform, public navCtrl: NavController, private swalProvider: SwalProvider,
     public cartProvider: CartProvider, public geolocation: Geolocation
-  ) {
-
-  }
+  ) { }
 
   showLoader() {
     this.loadingProvider.present('Cargando restaurantes...');
@@ -233,7 +232,6 @@ export class HomePage {
   }
 
   ionViewWillEnter() {
-    this.pageFirstLoad = false;
     this.showLoader();
     this.loaderDelay = false;
     this.today = moment(moment.now()).format("DD [de] MMM");
@@ -247,16 +245,18 @@ export class HomePage {
       this.getCurrentOrder();
     }
     this.storesSubscription = this.storeProvider.storesSubject.subscribe((stores: Store[]) => {
-      this.stores = stores;
+      this.storesInList = stores;
       this.initStores();
     });
-    this.itemProvider.subsToAllItemSubject.subscribe(res => {
+    this.itemsSubscription = this.itemProvider.subsToAllItemSubject.subscribe(res => {
       this.itemList = res;
     })
     this.events.subscribe("userUpdated", () => {
       this.user = this.userProvider.getCurrentUser();
       this.initStores();
     });
+    this.categoriesFiltered = new Array<NewCategory>();
+
     this.initButtonFilters();
     this.setDelay();
     this.platform.registerBackButtonAction(() => {
@@ -336,7 +336,7 @@ export class HomePage {
 
   filterByFav() {
     if (this.filterFavorites) {
-      this.storesInList = this.storesInList.filter((store) => {
+      this.filteredStoreList = this.filteredStoreList.filter((store) => {
         if (!this.user || !this.user.favorites || this.user.favorites.length == 0) return false;
         return this.user.favorites.includes(store.id);
       });
@@ -369,7 +369,7 @@ export class HomePage {
   filterBySelectedCategories() {
     let hasAll = true;
     let hasOne = false;
-    this.storesInList = this.storesInList.filter(
+    this.filteredStoreList = this.filteredStoreList.filter(
       //Cambiar esta funcion por los metodos que trae javascript.
       (store) => {
         for (let j = 0; j < this.categoriesFiltered.length; j++) {
@@ -408,12 +408,13 @@ export class HomePage {
     } else {
       this.categoriesFiltered = [];
       this.filterSingleCategory = false;
+      this.filtered = "";
     }
     this.resetFilters(false);
   }
 
   filterBySingleCat() {
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       if (store.categoryStore) {
         return (store.categoryStore.find((cat: CategoryStore) =>
           (!cat.customCategory && cat.categoryId === this.filtered)
@@ -444,10 +445,10 @@ export class HomePage {
   filterStoresByType() {
     let newStoreArray = [];
     if (this.navigation != 2) {
-      newStoreArray = this.storesInList.filter(e => e.isResto);
+      newStoreArray = this.filteredStoreList.filter(e => e.isResto);
     }
     else {
-      newStoreArray = this.storesInList.filter(e => !e.isResto && e.isTakeAway);
+      newStoreArray = this.filteredStoreList.filter(e => !e.isResto && e.isTakeAway);
     }
     return newStoreArray;
   }
@@ -487,29 +488,27 @@ export class HomePage {
     filterModal.present();
   }
 
-  async initStores() {
-    this.storesInList = this.stores;
-    this.categoriesFiltered = new Array<NewCategory>();
+  async initStores() {    
     this.itemList = this.itemProvider.getAllMemoryNoStore();
+    this.applyViewToRestosList();
     this.setStoreUserData();
     await this.checkUserPositionAndApplyView();
     await this.applyFilters();
     this.hideLoader();
-
   }
 
   checkEmptyList() {
-    this.noStoresInList = this.storesInList == undefined || this.storesInList.length == 0;
+    this.noStoresInList = this.processedStoreList == undefined || this.processedStoreList.length == 0;
   }
 
   setStoreUserData() {
-    return this.stores.forEach((value, key) => {
+    return this.storesInList.forEach((value, key) => {
       // TODO limit by 6 cats
-      this.loadValuesForStore(this.stores[key]);
+      this.loadValuesForStore(this.storesInList[key]);
       if (this.user && this.user.favorites && this.user.favorites.length > 0) {
-        this.stores[key].isFav = this.user.favorites.includes(value.id);
+        this.storesInList[key].isFav = this.user.favorites.includes(value.id);
       }
-      this.stores[key].canIopen = this.getIfOpen(this.stores[key]);
+      this.storesInList[key].canIopen = this.getIfOpen(this.storesInList[key]);
     });
   }
 
@@ -565,7 +564,6 @@ export class HomePage {
         break;
       }
     }
-    this.checkEmptyList();
   }
 
   loadValuesForStore(store) {
@@ -578,7 +576,7 @@ export class HomePage {
 
   orderByName() {
     // sort by name
-    this.storesInList.sort(function(a, b) {
+    this.filteredStoreList.sort(function(a, b) {
       let nameA = a.name.toUpperCase(); // ignore upper and lowercase
       let nameB = b.name.toUpperCase(); // ignore upper and lowercase
       if (nameA < nameB) {
@@ -592,20 +590,20 @@ export class HomePage {
   }
 
   orderByDistance() {
-    this.storesInList.sort(function(a, b) {
+    this.filteredStoreList.sort(function(a, b) {
       return a.distanceFromUser - b.distanceFromUser;
     });
   }
 
 
   orderByScore() {
-    this.storesInList.sort(function(a, b) {
+    this.filteredStoreList.sort(function(a, b) {
       return b.rating - a.rating;
     });
   }
 
   orderByPrice() {
-    this.storesInList.sort(function(a, b) {
+    this.filteredStoreList.sort(function(a, b) {
       return a.costPerPerson - b.costPerPerson;
     });
   }
@@ -628,7 +626,7 @@ export class HomePage {
     }
   }
 
-  filterBySearchTerm(searchTerm: String) {
+  async filterBySearchTerm(searchTerm: String) {
     let aux = this.itemList.filter((item: Item) => {
       // fix para items viejos con category como Object en vez de String
       let category;
@@ -644,7 +642,7 @@ export class HomePage {
         || this.compareSearchStrings(item.description, searchTerm)
         || (item.customCategory && this.searchInCategoryFilters(item, searchTerm));
     });
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       let ret
       for (let au of aux) {
         ret = ret || (au.storeId == store.id);
@@ -698,21 +696,8 @@ export class HomePage {
   }
 
   restauratsMap() {
-    this.nav.push(MapPage, { stores: this.stores });
+    this.nav.push(MapPage, { stores: this.processedStoreList });
   }
-
-  /* 
-        orderByCloserQuick(){
-          this.storesInList = this.stores;
-          if(this.activeChipFilter!="close"){
-            this.orderByCloser();
-            this.activeChipFilter = "close";
-          }else{
-            this.resetSortActive();
-          }
-          this.searchOnFilter();
-        } */
-
 
   orderByCloser() {
     this.ClosefilterButtonColor = "#ffffff";
@@ -723,7 +708,7 @@ export class HomePage {
   orderByRating() {
     this.StarfilterButtonColor = "#ffffff";
     this.StarfilterButtonTextColor = "#ffa07a";
-    this.storesInList.sort(function(a, b) {
+    this.filteredStoreList.sort(function(a, b) {
       if (a.rating > b.rating) { return -1 }
       if (a.rating < b.rating) { return 1 }
       return 0;
@@ -734,7 +719,7 @@ export class HomePage {
   onlyOpen() {
     this.OpenfilterButtonColor = "#ffffff";
     this.OpenfilterButtonTextColor = "#ffa07a";
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       return (this.getIfOpen(store));
     });
   }
@@ -747,7 +732,7 @@ export class HomePage {
   onlyAvailable() {
     this.AvailablefilterButtonColor = "#ffffff";
     this.AvailablefilterButtonTextColor = "#ffa07a";
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       return this.getIfOpen(store);
     });
   }
@@ -755,7 +740,7 @@ export class HomePage {
   onlyTakeAway() {
     this.TAfilterButtonColor = "#ffffff";
     this.TAfilterButtonTextColor = "#ffa07a";
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       return (store.isTakeAway);
     });
   }
@@ -763,7 +748,7 @@ export class HomePage {
   OrderByCeliac() {
     this.celiacfilterButtonColor = "#ffffff";
     this.celiacfilterButtonTextColor = "#ffa07a";
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       return (store.isCeliac);
     });
   }
@@ -771,7 +756,7 @@ export class HomePage {
   OrderByHypertense() {
     this.hypertensefilterButtonColor = "#ffffff";
     this.hypertensefilterButtonTextColor = "#ffa07a";
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       return (store.isHyperTense);
     });
   }
@@ -779,7 +764,7 @@ export class HomePage {
   OrderByPromotion() {
     this.promotionfilterButtonColor = "#ffffff";
     this.promotionfilterButtonTextColor = "#ffa07a";
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       if (store.hasActivePromotions) {
         for (let i = 0; i < store.promotions.length; i++) {
           if (moment(store.promotions[i].dateFrom.i).isSameOrAfter(moment(moment.now())) && moment(moment.now()).isSameOrBefore(moment(store.promotions[i].dateTo.i))) {
@@ -791,7 +776,7 @@ export class HomePage {
   }
 
   filterByPriceRange() {
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       return store.costPerPerson <= this.priceRange.upper && store.costPerPerson >= this.priceRange.lower;
     });
   }
@@ -799,14 +784,14 @@ export class HomePage {
   OrderByDiabetic() {
     this.diabeticfilterButtonColor = "#ffffff";
     this.diabeticfilterButtonTextColor = "#ffa07a";
-    this.storesInList = this.storesInList.filter((store) => {
+    this.filteredStoreList = this.filteredStoreList.filter((store) => {
       return (store.isDiabetic);
     });
   }
 
   searchOnFilter() {
     if (this.searchTerm && this.searchTerm.trim() != '') {
-      this.storesInList = this.storesInList.filter((store) => {
+      this.filteredStoreList = this.filteredStoreList.filter((store) => {
         return (store.name.toLowerCase().indexOf(this.searchTerm.toLowerCase()) > -1);
       });
     }
@@ -821,10 +806,7 @@ export class HomePage {
     if (!sBW) {
       this.showLoader();
     }
-    this.filterCount = 0;
-    this.orderByDistance();
-    await this.applyFilters();
-    this.checkEmptyList();
+    await this.applyFilters();    
     this.hideLoader();
   }
 
@@ -904,6 +886,8 @@ export class HomePage {
     this.filterCount = 0;
     this.isFiltered();
     let filterApplied = false;
+
+    this.filteredStoreList = this.storesInList;
     if (this.filterSingleCategory) {
       this.filterBySingleCat();
       this.filterCount++;
@@ -985,17 +969,12 @@ export class HomePage {
     if (this.searchTerm) {
       this.searchByWord();
     }
+    
     if (!filterApplied) {
-      if (this.searchTerm == '') {
-        this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
-      }
-      this.applyViewToRestosList();
       await this.sortStoresByDistance();
-    } else {
-      this.applyViewToRestosList();
-    }
+    }    
+    this.processedStoreList = this.filteredStoreList;
     this.checkEmptyList();
-    this.processedStoreList = this.storesInList;
   }
 
   async sortStoresByDistance() {
@@ -1014,7 +993,7 @@ export class HomePage {
     }
 
     if (userDistance.lat && userDistance.long) {
-      this.storesInList = this.storesInList.sort((a, b) => {
+      this.filteredStoreList = this.filteredStoreList.sort((a, b) => {
         let distanceA = this.commonCodeProvider.distance(userDistance.lat, userDistance.long, a.lat, a.long);
         let distanceb = this.commonCodeProvider.distance(userDistance.lat, userDistance.long, b.lat, b.long);
         if (distanceA < distanceb) return -1;
@@ -1026,7 +1005,7 @@ export class HomePage {
 
   ApplyServicesFilters() {
     this.servicesFilters.forEach(service => {
-      this.storesInList = this.storesInList.filter((store) => {
+      this.filteredStoreList = this.filteredStoreList.filter((store) => {
         let ret: boolean = false;
         if (!store.services || store.services.length == 0) return false;
         store.services.forEach(s => {
@@ -1040,7 +1019,7 @@ export class HomePage {
 
   ApplyMoodFilters() {
     this.moodFilters.forEach(mood => {
-      this.storesInList = this.storesInList.filter((store) => {
+      this.filteredStoreList = this.filteredStoreList.filter((store) => {
         let ret: boolean = false;
         if (!store.moodInPlace || store.moodInPlace.length == 0) return false;
         store.moodInPlace.forEach(m => {
@@ -1159,5 +1138,6 @@ export class HomePage {
     this.events.unsubscribe('menu:opened');
     if (this.storesSubscription) this.storesSubscription.unsubscribe();
     if (this.currentOrderSubscription) this.currentOrderSubscription.unsubscribe();
+    if (this.itemsSubscription) this.itemsSubscription.unsubscribe();
   }
 }
