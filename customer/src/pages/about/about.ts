@@ -29,6 +29,7 @@ import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { HomePage } from '../home/home';
 import { ERROR_TAKEAWAY_UNAVAILABLE } from '../../providers/errors';
+import { LoginPage } from '../login/login';
 declare var google: any;
 
 
@@ -173,6 +174,13 @@ export class AboutPage {
     }
   }
   ionViewWillEnter() {
+    //reset images placeholders
+    if (this.menu) {
+      this.menu.forEach(category => {
+        if (category.items) category.items.forEach(item => item.loaded = false);
+      })
+    }
+
     this.subscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == this.store.id;
@@ -328,7 +336,8 @@ export class AboutPage {
   }
 
   createBooking(store) {
-    this.nav.push(BookingCreationPage, { store: store });
+    this.user = this.userProvider.getCurrentUser();
+    this.user ? this.nav.push(BookingCreationPage, { store: store }) : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }
 
   //Tal vez mostrar eso cuando van a reservar en un restaurante cercano 
@@ -355,6 +364,9 @@ export class AboutPage {
   }
 
   openTable(store) {
+    this.user = this.userProvider.getCurrentUser();
+    if (!this.user) { return this.navCtrl.push(LoginPage, { loginNeeded: true }); }
+
     this.loadingProvider.present('Cargando...');
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -457,6 +469,12 @@ export class AboutPage {
   }
 
   viewItem(item) {
+    if (!this.isTakeAwayOpen) return;
+    
+    this.user = this.userProvider.getCurrentUser();
+    if (!this.user) return this.navCtrl.push(LoginPage, { loginNeeded: true });
+
+    this.loadingProvider.present();
     this.nav.push(ItemPage, {
       item: item,
       store: this.store,
@@ -465,12 +483,7 @@ export class AboutPage {
   }
 
   goToCart() {
-    this.nav.push(CartPage, {
-      isTakeAway: true, store: this.store
-    });
-  }
-
-  doNothing() {
-    return;
+    this.user = this.userProvider.getCurrentUser();
+    this.user ? this.nav.push(CartPage, { isTakeAway: true, store: this.store }) : this.navCtrl.push(LoginPage, { loginNeeded: true });    
   }
 }

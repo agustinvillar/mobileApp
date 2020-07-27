@@ -22,9 +22,10 @@ export class BookingProvider {
   private userId: string;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private tableBook: Table;
-  public bookingsSubject:BehaviorSubject<Array<Bookings>> = new BehaviorSubject<Array<Bookings>>([]);
-  private bookings:Array<Bookings>
-  public bookingCloseToNow:Bookings;
+  public bookingsSubject: BehaviorSubject<Array<Bookings>> = new BehaviorSubject<Array<Bookings>>([]);
+  private bookings: Array<Bookings>
+  public bookingCloseToNow: Bookings;
+
 
 
   constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider) {
@@ -35,8 +36,8 @@ export class BookingProvider {
   init(userId) {
     this.userId = userId;
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
-      ref => ref.where('userId', '==', this.userId).orderBy('bookingState','asc').orderBy('bookingDate', 'asc'));
-    this.all().subscribe(res=>{
+      ref => ref.where('userId', '==', this.userId).orderBy('bookingState', 'asc').orderBy('bookingDate', 'asc'));
+    this.all().subscribe(res => {
       let books = res;
       this.bookings = books;
       this.bookingsSubject.next(books);
@@ -54,8 +55,8 @@ export class BookingProvider {
 
   // mark order as reviewed
   cancelBooking(bookingId) {
-    this.generalProvider.getServerTime().then(time=>{ 
-      return this.afs.doc('bookings/' + bookingId).update({ bookingState: 'cancelada', cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString()});
+    this.generalProvider.getServerTime().then(time => {
+      return this.afs.doc('bookings/' + bookingId).update({ bookingState: 'cancelada', cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString() });
     });
   }
 
@@ -65,7 +66,7 @@ export class BookingProvider {
 
   //TODO:: Esto no puede ser asi... tiene que ser un estado "eliminada", que filtre por eso... se ve luego
   deleteBooking(bookingId) {
-    this.generalProvider.getServerTime().then(time=>{ 
+    this.generalProvider.getServerTime().then(time => {
       return this.afs.doc('bookings/' + bookingId).update({
         deleted: true,
         cancellationDate: moment(time).format('DD-MM-YYYY HH:mm').toString()
@@ -113,7 +114,7 @@ export class BookingProvider {
       tableNumber = this.tableBook.numberId;
       tableCapacity = this.tableBook.capacity;
     }
-    if(!store.logoImage){
+    if (!store.logoImage) {
       store.logoImage = DEFAULT_STORE_LOGO;
     }
     return this.afs.collection<Bookings>('bookings').add({
@@ -152,17 +153,23 @@ export class BookingProvider {
       .doc(id).ref.get()
     return store;
   }
-  getBookings(){
+  getBookings() {
     return this.bookings;
   }
-  
+
   async getBooking(bookingRef: string) {
     let booking = await this.afs.collection("bookings")
       .doc(bookingRef).ref.get()
     return booking.data();
   }
 
-  async addOrderToBooking(cart:Cart, bookingRef: string) {
+  addCutleryFlagToBooking(id) {
+    return this.afs.doc<Bookings>('bookings/' + id).update({
+      cutleryPriceCharged: true
+    });
+  }
+
+  async addOrderToBooking(cart: Cart, bookingRef: string) {
     let booking = await this.getBooking(bookingRef);
     booking.orders.push({
       userId: this.userId,
@@ -170,13 +177,13 @@ export class BookingProvider {
       items: cart.items,
       store: cart.store,
     });
-    if(booking){
+    if (booking) {
       this.afs.collection("bookings")
-      .doc(bookingRef).ref.update({
-        orders:booking.orders,
-        // bookingState:Enums.bookingStatus.asistida,
-        stayConfirmed:true
-      });
+        .doc(bookingRef).ref.update({
+          orders: booking.orders,
+          // bookingState:Enums.bookingStatus.asistida,
+          stayConfirmed: true
+        });
     }
   }
 
@@ -207,28 +214,15 @@ export class BookingProvider {
       });
     });
   }
-  checkForCloseBooking(userId,time){
-    return new Promise((resolve, reject) => {
-    this.allCreatedBookingsFromUser(userId).then(list => {
-      let books:any = list;
-      for(let book of books){
-        console.log(moment(book.bookingDate).diff(time, 'minutes'));
-        if(moment(book.bookingDate).diff(time, 'minutes')>-15 && moment(book.bookingDate).diff(time, 'minutes')<30){
-          resolve(book);
-         }
-        resolve(null);
-      }
-    })
-  })
-  }
+
   update(booking: Bookings) {
     return this.afs.doc<Bookings>('bookings/' + booking.id).update(booking);
   }
 
   updateStayConfirmed(bookingId: string) {
     return this.afs.doc<Bookings>('bookings/' + bookingId).update({
-      bookingState:Enums.bookingStatus.asistida,
-      stayConfirmed:true
+      bookingState: Enums.bookingStatus.asistida,
+      stayConfirmed: true
     });
   }
 

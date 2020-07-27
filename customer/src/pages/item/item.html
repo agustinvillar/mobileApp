@@ -1,23 +1,40 @@
-<ion-header no-border>
-  <ion-navbar hideBackButton>
-    <ion-title *ngIf="item.thumbnail && item.thumbnail !== 'assets/img/default-thumbnail.jpg'">{{ item.name }}</ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="goBack()">
-        <img src="assets/icon/close_icon.svg"/>
-      </button>
-    </ion-buttons>
-  </ion-navbar>
-</ion-header>
-
-<ion-content no-bounce has-bouncing="false" forceOverscroll="false">  
+<ion-content no-bounce has-bouncing="false" forceOverscroll="false">    
   <ion-grid>
-    <div class="main-img-container">
-      <ion-row *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'">
-        <ion-col>
-          <img imageViewer (load)="item.loaded = true" [hidden]="!item.loaded" [src]="item.thumbnail">
+    <div *ngIf="!hasImage">
+      <ion-row margin-top>
+        <ion-col class="item-close-button">
+          <img src="assets/icon/close_icon.svg" (click)="goBack()"/>
         </ion-col>
       </ion-row>
     </div>
+
+    <div *ngIf="hasImage" class="main-img-container">
+      <ion-row class="img-row" [ngStyle]="{'background-image': 'url(' + item.thumbnail + ')'}">
+        <ion-col class="img-content">
+          <ion-row>
+            <ion-col class="item-photo-title">{{ item.name }}</ion-col>
+            <ion-col class="item-close-button">
+              <img src="assets/icon/close_icon_white.svg" (click)="goBack()"/>
+            </ion-col>
+          </ion-row>
+        </ion-col>
+      </ion-row>
+    </div>
+
+    <div class="info-container">
+      <ion-row *ngIf="!hasImage">
+        <ion-col>
+          <h1>{{ item.name }}</h1>
+        </ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col><h2>${{ item.price }}</h2></ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col><p class="item-description">{{ item.description }}</p></ion-col>
+      </ion-row>
+    </div>
+
     <div class="selections-container">
       <ion-row>
         <ion-col><h3>Cantidad:</h3></ion-col>
@@ -105,15 +122,38 @@
       </ion-row>
       <ion-row class="comments-container" text-center margin-bottom>
         <ion-col>
-          <ion-textarea [(ngModel)]="guestComment"></ion-textarea>
+          <ion-textarea 
+            [(ngModel)]="guestComment" 
+            placeholder="Podés agregar alguna aclaración a tu plato"
+          >
+          </ion-textarea>
         </ion-col>
-      </ion-row>      
+      </ion-row>        
+    </div>
+
+    <div *ngIf="!hasImage && recommendedItems.length > 0" class="recommended-container">
+      <ion-row>
+        <ion-col><h3>Sugerencias del restaurante:</h3></ion-col>
+      </ion-row>
+      <ion-row class="recommended-row" [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''">
+        <ion-col *ngFor="let recommended of recommendedItems" (click)="viewRecommended(recommended)">
+          <div class="recommended-img-div">
+            <img (load)="recommended.loaded = true" [hidden]="!recommended.loaded" [src]="recommended.thumbnail"/>
+            <img src="{{ 'assets/img/categories/imagen_de_carga.png' }}" [hidden]="recommended.loaded">
+          </div>
+          <p class="recommended-name">{{ recommended.name }}</p>
+          <p class="recommended-price">${{ recommended.price }}</p>
+        </ion-col>
+      </ion-row>
     </div>
   </ion-grid>
 
   <ion-row class="footer-fixed add-button-container">
     <ion-col>
-      <button (click)="addCart()" ion-button color="primary">añadir plato</button>
+      <button (click)="addCart()" ion-button block color="primary">
+        añadir plato
+        <span margin-left>(${{ priceTotal }})</span>
+      </button>
     </ion-col>
   </ion-row>
 </ion-content>

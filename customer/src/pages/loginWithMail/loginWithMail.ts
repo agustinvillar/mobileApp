@@ -3,7 +3,6 @@ import { Component } from '@angular/core';
 import { NavController, MenuController, ModalController, Platform } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
-import { LoginPage } from "../login/login";
 import { RegisterPage } from "../register/register";
 import { SettingsProvider } from '../../providers/settings/settings';
 import { forgotPasswordPage } from '../forgotPassword/forgotPassword';

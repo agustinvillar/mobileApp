@@ -27,6 +27,8 @@ export const HTTP_RESPONSE_400 = 400;
 export const CATEGORY_ROUTE = "../assets/img/categories/";
 export const DISTANCE_ERROR = 0.05;
 export const RETRY_ACCOUNT_VERIFICATION = 10;
+export const BOOKING_PROXIMITY_MIN_LIMIT= 15;
+export const BOOKING_PROXIMITY_MAX_LIMIT = 30;
 
 //DEPLOY CHANGES
 //TOGGLE TESTING PRODUCTION
