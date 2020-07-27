@@ -280,7 +280,6 @@ export class PayTACheckoutPage {
   }
 
   buy() {
-    if(this.orderHour == "") this.swalProvider.showInfo("", 'error');
     this.commonCodeProvider.clickButtonCall(() => {
       this.loadingProvider.present();
       if (this.cards && this.cards.length == 0) {
@@ -300,7 +299,7 @@ export class PayTACheckoutPage {
       }
       this.checkTime().then(res => {
         let checkTime = res;
-        if (this.isBooking || (this.orderHour && checkTime)) {
+        if (this.isBooking || (this.orderHour && this.orderHour != "" && checkTime)) {
           this.takeAwayOpening.takeAwayHour = this.orderHour;
           this.takeAwayOpening.userName = this.user.name;
 
