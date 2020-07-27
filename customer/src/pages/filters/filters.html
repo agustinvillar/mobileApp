@@ -68,7 +68,7 @@
       </ion-item>
     </div>   
 
-    <div>
+    <div class="expandable-filter">
       <ion-row 
         *ngIf="servicesProvided && servicesProvided.length != 0" 
         (click)="showServices = !showServices" tappable 
@@ -91,7 +91,7 @@
       </ion-row>
     </div>
 
-    <div>
+    <div class="expandable-filter">
       <ion-row 
         *ngIf="moodInPlace && moodInPlace.length != 0" 
         (click)="showMood = !showMood" tappable 
