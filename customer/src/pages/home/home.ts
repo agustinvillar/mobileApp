@@ -906,7 +906,6 @@ export class HomePage {
 
   async applyFilters() {
     this.filterCount = 0;
-    this.storesInList = this.storesInList.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
     await this.checkUserPositionAndApplyView();
     this.isFiltered();
     let filterApplied = false;
@@ -990,10 +989,11 @@ export class HomePage {
     }
     if(!filterApplied) {
       if(this.searchTerm == ''){
-        this.storesInList = this.stores;
+        this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
       }
       await this.sortStoresByDistance();
     }
+    this.storesInList = this.storesInList.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
     this.checkEmptyList();
     this.processedStoreList = this.storesInList;
   }
