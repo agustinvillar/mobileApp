@@ -10,11 +10,17 @@ import { CommonCodeProvider } from '../commonCode/commonCode';
 @Injectable()
 export class ItemProvider {
   private itemCollection: AngularFirestoreCollection<Item>;
+  private allItems: Array<Item>;
   private subsToStoreItem: Array<{ subscription: Subscription, storeId: string, subject: BehaviorSubject<Array<Item>> }> = [];
-  items:Array<Item>;
+  public subsToAllItemSubject: BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
+  items: Array<Item>;
 
   constructor(public afs: AngularFirestore, private commonProvider: CommonCodeProvider) {
     this.itemCollection = this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true).limit(12));
+    this.allSnapshot().subscribe(res => {
+      this.allItems = res;
+      this.subsToAllItemSubject.next(res);
+    })
   }
 
   subToStoreItems(storeId) {
@@ -42,8 +48,12 @@ export class ItemProvider {
     }
   }
 
-  getAllMemory(){
+  getAllMemory() {
     return this.items;
+  }
+
+  getAllMemoryNoStore() {
+    return this.allItems;
   }
 
   // get all items
@@ -64,6 +74,16 @@ export class ItemProvider {
         resolve(items);
       });
     });
+  }
+
+  allSnapshot() {
+    return this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Item;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    })
   }
 
   // get item by category id
@@ -141,7 +161,7 @@ export class ItemProvider {
       return this.hasImage(item) && filterItem;
     });
 
-    mostSoldItems.sort((a,b) => {
+    mostSoldItems.sort((a, b) => {
       if (a.soldCount > b.soldCount) { return -1 }
       if (a.soldCount < b.soldCount) { return 1 }
       return 0;
