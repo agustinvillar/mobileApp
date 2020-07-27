@@ -532,6 +532,7 @@ export class HomePage {
   }
 
   applyViewToRestosList() {
+    this.storesInList = this.storesInList.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
     switch (this.userProvider.getNavigation()) {
       case ViewTypes.BOOKING: {
         this.pageTitle = "¿Dónde querés reservar mesa?";
@@ -986,10 +987,11 @@ export class HomePage {
       if (this.searchTerm == '') {
         this.storesInList = this.stores.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
       }
+      this.applyViewToRestosList();
       await this.sortStoresByDistance();
+    }else{
+      this.applyViewToRestosList();
     }
-    this.storesInList = this.storesInList.filter(s => !s.isBlocked && !s.isEditing && s.inProduction);
-    this.applyViewToRestosList();
     this.checkEmptyList();
     this.processedStoreList = this.storesInList;
   }
