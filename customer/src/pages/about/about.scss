@@ -24,6 +24,7 @@ page-about {
         text-align: start;
         padding: 0.3rem 0 0 0.5rem;
         color: color($colors, white);
+        background: linear-gradient(0deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6797093837535014) 100%);
   
         .slide-header {
           flex-grow: unset;
@@ -68,6 +69,7 @@ page-about {
     
     .no-photos {      
       .slide-zoom {
+        background: none;
         color: color($colors, black);        
         .slide-header {
           padding-top: 0;
