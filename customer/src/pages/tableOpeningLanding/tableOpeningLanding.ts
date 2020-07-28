@@ -29,6 +29,7 @@ import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { ERROR_REDIRECTION_FAILED } from '../../providers/errors';
+import { LandingPage } from '../landing/landing';
 
 
 @Component({
@@ -79,10 +80,9 @@ export class TableOpeningLandingPage {
           let restoExist = res.find(sto => {
             return sto.id == storeId;
           });
-
-          if (restoExist && !restoExist.isEditing) {
+          if (restoExist) {
             this.store = restoExist;
-          }
+          } 
         } catch (err) {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
