@@ -26,6 +26,9 @@ page-categories {
       
       ion-thumbnail {
         margin: 0 !important;
+        background-image: url('../assets/img/categories/imagen_de_carga.png');
+        background-position: center;
+        background-size: cover;
         img {
           object-fit: cover;
           width: 8rem;

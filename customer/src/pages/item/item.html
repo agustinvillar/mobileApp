@@ -138,8 +138,7 @@
       <ion-row class="recommended-row" [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''">
         <ion-col *ngFor="let recommended of recommendedItems" (click)="viewRecommended(recommended)">
           <div class="recommended-img-div">
-            <img (load)="recommended.loaded = true" [hidden]="!recommended.loaded" [src]="recommended.thumbnail"/>
-            <img src="{{ 'assets/img/categories/imagen_de_carga.png' }}" [hidden]="recommended.loaded">
+            <img [src]="recommended.thumbnail"/>
           </div>
           <p class="recommended-name">{{ recommended.name }}</p>
           <p class="recommended-price">${{ recommended.price }}</p>

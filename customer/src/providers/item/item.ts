@@ -148,7 +148,6 @@ export class ItemProvider {
       let filterItem = currentItem ? (currentItem.id != item.id) : true;
       return this.hasImage(item) && item.recommended && filterItem;
     });
-    recommendedItems.map(item => item.loaded = false);
 
     if (recommendedItems.length > 0)
       return this.commonProvider.getRandomItems(recommendedItems, quantity);
@@ -161,7 +160,6 @@ export class ItemProvider {
       let filterItem = currentItem ? (currentItem.id != item.id) : true;
       return this.hasImage(item) && filterItem;
     });
-    mostSoldItems.map(item => item.loaded = false);
 
     mostSoldItems.sort((a, b) => {
       if (a.soldCount > b.soldCount) { return -1 }

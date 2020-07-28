@@ -147,6 +147,9 @@ page-item {
             margin: 0;
           }
           .recommended-img-div {
+            background-image: url('../assets/img/categories/imagen_de_carga.png');
+            background-position: center;
+            background-size: cover;
             margin-bottom: 0.4rem;
             height: 12vh;
             img {
