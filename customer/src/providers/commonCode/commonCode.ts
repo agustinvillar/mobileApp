@@ -264,7 +264,7 @@ export class CommonCodeProvider {
     if (open != this.zeroMoment && closes != this.midnightMoment) {
       text = this.formatDateHmm(open) + " a "
       if (closes.day() != open.day()) {
-        text += this.formatDateHmm(closes) + this.formatDateHmm(closes);
+        text += this.formatDateHmm(closes);
       }
       if (secondOpen) {
         text += " y de " + this.formatDateHmm(secondOpen) + " a " + this.formatDateHmm(secondCloses);
