@@ -34,6 +34,7 @@ page-categories {
           border-radius: 8px;
           height: 12vh;
           img {
+            background-color: color($colors, secondary);
             height: 100%;
             width: 100%;
             object-fit: cover;
@@ -67,6 +68,7 @@ page-categories {
         background-position: center;
         background-size: cover;
         img {
+          background-color: color($colors, secondary);
           object-fit: cover;
           width: 8rem;
           height: 8rem;
