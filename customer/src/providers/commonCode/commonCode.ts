@@ -262,10 +262,8 @@ export class CommonCodeProvider {
   buildTimeText(open, closes, secondOpen, secondCloses) {
     let text = '24 Horas';
     if (open != this.zeroMoment && closes != this.midnightMoment) {
-      text = this.formatDateHmm(open) + " a "
-      if (closes.day() != open.day()) {
-        text += this.formatDateHmm(closes);
-      }
+      text = this.formatDateHmm(open) + " a " + this.formatDateHmm(closes);
+
       if (secondOpen) {
         text += " y de " + this.formatDateHmm(secondOpen) + " a " + this.formatDateHmm(secondCloses);
       }
