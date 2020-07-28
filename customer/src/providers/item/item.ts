@@ -9,14 +9,12 @@ import { CommonCodeProvider } from '../commonCode/commonCode';
 
 @Injectable()
 export class ItemProvider {
-  private itemCollection: AngularFirestoreCollection<Item>;
   private allItems: Array<Item>;
   private subsToStoreItem: Array<{ subscription: Subscription, storeId: string, subject: BehaviorSubject<Array<Item>> }> = [];
   public subsToAllItemSubject: BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
   items: Array<Item>;
 
   constructor(public afs: AngularFirestore, private commonProvider: CommonCodeProvider) {
-    this.itemCollection = this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true).limit(12));
     this.allSnapshot().subscribe(res => {
       this.allItems = res;
       this.subsToAllItemSubject.next(res);

@@ -40,6 +40,7 @@ declare var google: any;
 
 export class AboutPage {
   @ViewChild('navbar') navBar: Navbar;
+  readonly RECOMMENDED_QUANTITY: number = 5;
 
   user: any;
   store: Store;
@@ -70,8 +71,7 @@ export class AboutPage {
   categoryRoute = CATEGORY_ROUTE;
   categoryItemsSubscription: Array<Subscription> = new Array<Subscription>();
   enteredOnceAlready: boolean = true;
-
-
+  recommendedItems: Array<Item> = [];  
 
   readonly filters = {
     info: 'info',
@@ -100,7 +100,7 @@ export class AboutPage {
     this.today = moment(moment.now()).format("DD [de] MMM");
 
     this.applyNavigation();
-    this.cart = this.cartProvider.get();
+    this.cart = this.cartProvider.get();    
   }
 
   setFavoriteProperty() {
@@ -182,7 +182,7 @@ export class AboutPage {
         this.store = restoExist;
         this.storeChecks();
         this.checkIfItsEditing(this.store);
-        this.initItemsSubs();
+        this.initItemsSubs();        
       } else {
         this.nav.pop();
       }
@@ -215,57 +215,62 @@ export class AboutPage {
     this.showDescription = (this.showDescription !== name) ? name : '';
   }
 
-  async initItemsSubs() {
+  initItemsSubs() {
     let catego;
-    await this.categoryItemsSubscription.push(this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
-      let aux: any = res;
-      this.menu = [];
-      this.store.categoryStore.sort(function(a, b) {
-        let nameA = a.name.toUpperCase(); // ignore upper and lowercase
-        let nameB = b.name.toUpperCase(); // ignore upper and lowercase
-        if (nameA < nameB) {
-          return -1;
-        }
-        if (nameA > nameB) {
-          return 1;
-        }
-        return 0;
-      });
-      for (let category of this.store.categoryStore) {
-        if (category.customCategory) {
-          let items = aux.sort((a, b) => {
-            return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
-          }).filter(item => {
-            return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
-          })
-          if (items.length > 0) {
-            this.menu.push({
-              name: category.name,
-              fileName: category.thumbnail,
-              items: items
-            });
+    this.categoryItemsSubscription.push(
+      this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
+        if (res.length === 0) { return; }
+
+        let aux: any = res;
+        this.menu = [];
+        this.store.categoryStore.sort(function(a, b) {
+          let nameA = a.name.toUpperCase(); // ignore upper and lowercase
+          let nameB = b.name.toUpperCase(); // ignore upper and lowercase
+          if (nameA < nameB) {
+            return -1;
           }
-        } else {
-          let items = aux.sort((a, b) => {
-            return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
-          }).filter(item => {
-            return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
-          })
-          catego = this.categoryProvider.getCategories().find(cat => {
-            return cat.id == category.categoryId || cat.id == category.id;
-          });
-          if (items.length > 0) {
-            this.menu.push({
-              name: category.name,
-              fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
-              items: items
+          if (nameA > nameB) {
+            return 1;
+          }
+          return 0;
+        });
+        for (let category of this.store.categoryStore) {
+          if (category.customCategory) {
+            let items = aux.sort((a, b) => {
+              return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+            }).filter(item => {
+              return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
+            })
+            if (items.length > 0) {
+              this.menu.push({
+                name: category.name,
+                fileName: category.thumbnail,
+                items: items
+              });
+            }
+          } else {
+            let items = aux.sort((a, b) => {
+              return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+            }).filter(item => {
+              return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
+            })
+            catego = this.categoryProvider.getCategories().find(cat => {
+              return cat.id == category.categoryId || cat.id == category.id;
             });
+            if (items.length > 0) {
+              this.menu.push({
+                name: category.name,
+                fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
+                items: items
+              });
+            }
           }
         }
-      }
-      this.cartProvider.refreshCart();
-      this.hideLoader();
-    }))
+        this.cartProvider.refreshCart();      
+        this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY);
+        this.hideLoader();
+      })
+    )
   }
 
   storeChecks() {

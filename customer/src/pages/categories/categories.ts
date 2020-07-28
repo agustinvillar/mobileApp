@@ -29,6 +29,8 @@ import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
   templateUrl: 'categories.html'
 })
 export class CategoriesPage {
+  readonly RECOMMENDED_QUANTITY: number = 5;
+  
   store: any;
   isTakeAway: boolean = false;
   isBooking: boolean;
@@ -45,6 +47,7 @@ export class CategoriesPage {
   bookingSubscription: Subscription;
   enteredOnceAlready: boolean = true;
   storeId:string;
+  recommendedItems: Array<Item> = [];  
 
   constructor(
     public nav: NavController, public navParams: NavParams, public itemProvider: ItemProvider,
@@ -92,53 +95,58 @@ export class CategoriesPage {
     }
   }
 
-  async initItemsSubs() {
+  initItemsSubs() {
     let catego;
-    await this.categoryItemsSubscription.push(this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
-      let aux: any = res;
-      this.menu = [];
-      this.store.categoryStore.sort(function(a, b) {
-        let nameA = a.name.toUpperCase(); // ignore upper and lowercase
-        let nameB = b.name.toUpperCase(); // ignore upper and lowercase
-        if (nameA < nameB) {
-          return -1;
-        }
-        if (nameA > nameB) {
-          return 1;
-        }
-        return 0;
-      });
-      for (let category of this.store.categoryStore) {
-        if (category.customCategory) {
-          let items = aux.filter(item => {
-            return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
-          })
-          if (items.length > 0) {
-            this.menu.push({
-              name: category.name,
-              fileName: category.thumbnail,
-              items: items
-            });
+    this.categoryItemsSubscription.push(
+      this.itemProvider.subToStoreItems(this.store.id).subscribe(res => {
+        if (res.length === 0) { return; }
+        
+        let aux: any = res;
+        this.menu = [];
+        this.store.categoryStore.sort(function(a, b) {
+          let nameA = a.name.toUpperCase(); // ignore upper and lowercase
+          let nameB = b.name.toUpperCase(); // ignore upper and lowercase
+          if (nameA < nameB) {
+            return -1;
           }
-        } else {
-          let items = aux.filter(item => {
-            return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
-          })
-          catego = this.categoryProvider.getCategories().find(cat => {
-            return cat.id == category.categoryId || cat.id == category.id;
-          });
-          if (items.length > 0) {
-            this.menu.push({
-              name: category.name,
-              fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
-              items: items
+          if (nameA > nameB) {
+            return 1;
+          }
+          return 0;
+        });
+        for (let category of this.store.categoryStore) {
+          if (category.customCategory) {
+            let items = aux.filter(item => {
+              return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
+            })
+            if (items.length > 0) {
+              this.menu.push({
+                name: category.name,
+                fileName: category.thumbnail,
+                items: items
+              });
+            }
+          } else {
+            let items = aux.filter(item => {
+              return item.categoryId == category.categoryId || item.categoryId == category.id && item.isActive;
+            })
+            catego = this.categoryProvider.getCategories().find(cat => {
+              return cat.id == category.categoryId || cat.id == category.id;
             });
+            if (items.length > 0) {
+              this.menu.push({
+                name: category.name,
+                fileName: catego && catego.fileName ? this.categoryRoute + catego.fileName : '',
+                items: items
+              });
+            }
           }
         }
-      }
-      this.cartProvider.refreshCart();
-      this.hideLoader();
-    }))
+        this.cartProvider.refreshCart();
+        this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY);
+        this.hideLoader();
+      })
+    )
   }
 
 

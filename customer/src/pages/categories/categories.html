@@ -13,6 +13,21 @@
 <ion-content no-bounce has-bouncing="false" forceOverscroll="false">
   <ion-grid>
     <div class="menu-container">
+      <div *ngIf="recommendedItems.length > 0" class="recommended-container">
+        <ion-row>
+          <ion-col><h2>Sugerencias del restaurante:</h2></ion-col>
+        </ion-row>
+        <ion-row class="recommended-row" [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''">
+          <ion-col *ngFor="let recommended of recommendedItems" (click)="viewItem(recommended)">
+            <div class="recommended-img-div">
+              <img [src]="recommended.thumbnail"/>
+            </div>
+            <p class="recommended-name">{{ recommended.name }}</p>
+            <p class="recommended-price">${{ recommended.price }}</p>
+          </ion-col>
+        </ion-row>
+      </div>
+      
       <div *ngFor="let category of menu" class="category-container">
         <ion-row class="item-title">
           <ion-col>{{ category.name }}</ion-col>

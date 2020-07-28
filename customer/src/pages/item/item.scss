@@ -152,11 +152,12 @@ page-item {
             background-size: cover;
             margin-bottom: 0.4rem;
             height: 12vh;
+            border-radius: 8px;
             img {
               height: 100%;
               width: 100%;
-              object-fit: cover;
               border-radius: 8px;
+              object-fit: cover;
             }            
           }
           .recommended-name {
