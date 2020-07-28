@@ -232,6 +232,13 @@
             </ion-col>
           </ion-row>
 
+          <div *ngIf="this.surchargeEnabled" >
+            <ion-row>
+              <ion-col>Costo Menoo</ion-col>
+              <ion-col class="unset-grow">${{ this.surcharge }}</ion-col>
+            </ion-row>
+          </div>
+
           <ion-row *ngIf="promotionalCode!=undefined">
             <ion-col>Cupón</ion-col>
             <ion-col class="align-center">{{promotionalCode.code}}</ion-col>
@@ -248,13 +255,6 @@
           <ion-row>
             <ion-col>Recargo</ion-col>
             <ion-col class="unset-grow">{{ moroseDebt.overCharge }}%</ion-col>
-          </ion-row>
-        </div>
-
-        <div *ngIf="this.surchargeEnabled" >
-          <ion-row>
-            <ion-col>Servicio Menoo</ion-col>
-            <ion-col class="unset-grow">${{ this.surcharge }}</ion-col>
           </ion-row>
         </div>
       </div>

@@ -83,7 +83,7 @@ export class CloseTableCheckoutPage {
   fingerPrintSessionId: string;
   notificationSubscription: Subscription;
   prevOrders: Array<Order>;
-  surcharge :number;
+  surcharge: number;
   surchargeEnabled: boolean;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
@@ -92,9 +92,11 @@ export class CloseTableCheckoutPage {
     private storeProvider: StoreProvider, private loading: LoadingProvider, private swalProvider: SwalProvider,
     public generalProvider: GeneralProvider, public logProvider: LogProvider, private platform: Platform,
     private paymentProvider: PaymentProvider, private loadingProvider: LoadingProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider,
-    public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider
+    public notificationUserProvider: NotificationUserProvider, public commonCodeProvider: CommonCodeProvider, public bookingProvider: BookingProvider,
+    private settingsProvider: SettingsProvider
   ) {
-
+    this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
+    this.surcharge = this.settingsProvider.getSurcharge();
   }
 
   validateNum() {
@@ -456,7 +458,7 @@ export class CloseTableCheckoutPage {
             let btn2 = document.getElementById("btnGiveOptionsCancel");
             btn2.addEventListener("click", e => {
               this.notificationUserProvider.deleteNotification(noti);
-              this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+              this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
             })
           }
         }
