@@ -23,6 +23,10 @@ body {
   float: right;
 }
 
+.background-secondary {
+  background-color: color($colors, secondary);
+}
+
 .iconHeart {
     font-size: 2.2em;
 }

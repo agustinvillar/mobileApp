@@ -484,4 +484,8 @@ export class AboutPage {
     this.user = this.userProvider.getCurrentUser();
     this.user ? this.nav.push(CartPage, { isTakeAway: true, store: this.store }) : this.navCtrl.push(LoginPage, { loginNeeded: true });    
   }
+
+  onImageLoad(e) {
+    e.target.className = "background-secondary";
+  }
 }

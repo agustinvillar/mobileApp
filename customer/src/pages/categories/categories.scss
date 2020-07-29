@@ -33,8 +33,7 @@ page-categories {
           margin-bottom: 0.4rem;
           border-radius: 8px;
           height: 12vh;
-          img {
-            background-color: color($colors, secondary);
+          img {            
             height: 100%;
             width: 100%;
             object-fit: cover;
@@ -67,8 +66,7 @@ page-categories {
         background-image: url('../assets/img/categories/imagen_de_carga.png');
         background-position: center;
         background-size: cover;
-        img {
-          background-color: color($colors, secondary);
+        img {          
           object-fit: cover;
           width: 8rem;
           height: 8rem;

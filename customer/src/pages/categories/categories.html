@@ -20,7 +20,7 @@
         <ion-row class="recommended-row" [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''">
           <ion-col *ngFor="let recommended of recommendedItems" (click)="viewItem(recommended)">
             <div class="recommended-img-div">
-              <img [src]="recommended.thumbnail"/>
+              <img [src]="recommended.thumbnail" (load)="onImageLoad($event)"/>
             </div>
             <p class="recommended-name">{{ recommended.name }}</p>
             <p class="recommended-price">${{ recommended.price }}</p>
@@ -39,10 +39,12 @@
                 <img 
                   *ngIf="item.thumbnail == '' || item.thumbnail == 'assets/img/default-thumbnail.jpg'" 
                   src="{{ !category.fileName || category.fileName == 'assets/img/default-thumbnail.jpg' ? 'assets/img/categories/imagen_de_carga.png' : category.fileName }}"
+                  class="background-secondary"
                 >
                 <img 
                   *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" 
                   [src]="item.thumbnail"
+                  (load)="onImageLoad($event)"
                 >
               </ion-thumbnail>
               <ion-label>   

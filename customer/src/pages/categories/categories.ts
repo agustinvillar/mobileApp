@@ -274,4 +274,8 @@ export class CategoriesPage {
       this.categoryItemsSubscription = [];
     }
   }
+
+  onImageLoad(e) {
+    e.target.className = "background-secondary";
+  }
 }

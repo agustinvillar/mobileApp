@@ -273,4 +273,8 @@ export class ItemPage {
       bookingRef: this.bookingRef
     })
   }
+
+  onImageLoad(e) {
+    e.target.className = "background-secondary";
+  }
 }
