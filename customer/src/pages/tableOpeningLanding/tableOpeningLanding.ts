@@ -80,10 +80,9 @@ export class TableOpeningLandingPage {
           let restoExist = res.find(sto => {
             return sto.id == storeId;
           });
-
-          if (restoExist && !restoExist.isEditing) {
+          if (restoExist) {
             this.store = restoExist;
-          }
+          } 
         } catch (err) {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
