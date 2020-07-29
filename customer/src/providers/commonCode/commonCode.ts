@@ -15,7 +15,7 @@ export class CommonCodeProvider {
   buttonClicked: boolean = false;
   showTutorial: boolean = true;
 
-  constructor() {}
+  constructor() { }
 
   capitalize(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
@@ -262,19 +262,10 @@ export class CommonCodeProvider {
   buildTimeText(open, closes, secondOpen, secondCloses) {
     let text = '24 Horas';
     if (open != this.zeroMoment && closes != this.midnightMoment) {
-      text = this.formatDateHmm(open) + " a "
-      if (closes.day() != open.day()) {
-        text += this.formatDateHmm(closes) + " del " + this.getInvertedDaysArrayPos(closes.day());
-      } else {
-        text += this.formatDateHmm(closes);
-      }
+      text = this.formatDateHmm(open) + " a " + this.formatDateHmm(closes);
+
       if (secondOpen) {
-        text += " y de " + this.formatDateHmm(secondOpen) + " a "
-        if (secondCloses.day() != secondOpen.day()) {
-          text += this.formatDateHmm(secondCloses) + " del " + this.getInvertedDaysArrayPos(secondCloses.day())
-        } else {
-          text += this.formatDateHmm(secondCloses);
-        }
+        text += " y de " + this.formatDateHmm(secondOpen) + " a " + this.formatDateHmm(secondCloses);
       }
     }
     return text;
@@ -364,11 +355,11 @@ export class CommonCodeProvider {
 
     let result = new Array(n);
     let taken = new Array(len);
-    
+
     while (n--) {
-        let x = Math.floor(Math.random() * len);
-        result[n] = arr[x in taken ? taken[x] : x];
-        taken[x] = --len in taken ? taken[len] : len;
+      let x = Math.floor(Math.random() * len);
+      result[n] = arr[x in taken ? taken[x] : x];
+      taken[x] = --len in taken ? taken[len] : len;
     }
     return result;
   }
