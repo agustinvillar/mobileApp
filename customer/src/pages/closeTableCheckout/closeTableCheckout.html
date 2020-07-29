@@ -196,12 +196,12 @@
       </div>
 
       <div *ngIf="!bookingDebt && tableOpening" padding-left>
-        <div margin-bottom>
-          <ion-row class="text-small">
+        <div class="text-small text-light">
+          <ion-row>
             <ion-col>{{ tableOpening.openedAt }}</ion-col>
             <ion-col class="unset-grow nowrap">Mesa #{{ tableOpening.tableNumber}}</ion-col>
           </ion-row>
-          <ion-row class="text-small">
+          <ion-row>
             <ion-col *ngIf="tableFamily && tableFamily.bookingId && tableFamily.bookingId.length > 0">
               Con reserva
             </ion-col>
@@ -215,20 +215,32 @@
             <div *ngFor="let item of order.items">
               <ion-row>
                 <ion-col>{{ item.name }}</ion-col>
-                <ion-col class="align-end"><span *ngIf="item.quantity>1">x{{ item.quantity }}</span>
-                  ${{ item.subTotal }}</ion-col>
+                <ion-col class="unset-grow text-price">
+                  <span *ngIf="item.quantity>1" class="text-options text-light">(x{{ item.quantity}})</span>
+                  ${{ item.subTotal }}
+                </ion-col>
               </ion-row>
-              <ion-row *ngIf="item.options && item.options.length > 0" class="text-small" padding-left>
+              <ion-row *ngIf="item.options && item.options.length > 0" class="text-options" padding-left>
                 <ion-col>{{ joinOptions(item.options) }}</ion-col>
               </ion-row>
             </div>
           </div>
         </div>
+        <ion-row
+          *ngIf="((moroseDebt && tableOpening.culteryPrice && tableOpening.culteryPrice> 0) || (totalToPayWithPropina>0 && culteryPrice > 0)) && (!booking || !booking.cutleryPriceCharged || booking.userId != tableOpening.userId )">
+          <ion-col>Costo por cubiertos</ion-col>
+          <ion-col class="align-end" *ngIf="!moroseDebt && culteryPrice && culteryPrice>0">
+            ${{ culteryPrice }}
+          </ion-col>
+          <ion-col class="align-end" *ngIf="moroseDebt && tableOpening.culteryPrice && tableOpening.culteryPrice> 0">
+            ${{ tableOpening.culteryPrice }}
+          </ion-col>
+        </ion-row>
         <div *ngIf="!debt">
           <ion-row
             *ngIf="totalToPayWithPropina>0 && culteryPrice > 0 && (!booking || !booking.cutleryPriceCharged || booking.userId != tableOpening.userId )">
             <ion-col>Costo por cubiertos</ion-col>
-            <ion-col class="align-end">
+            <ion-col class="unset-grow">
               ${{ culteryPrice }}
             </ion-col>
           </ion-row>
@@ -309,10 +321,10 @@
       pagar pedido
     </button>
     <button *ngIf="moroseDebt" ion-button block (click)="payDebt()">
-      pagar pedido
+      pagar deuda.
     </button>
     <button *ngIf="bookingDebt" ion-button block (click)="payBookingDebt()">
-      pagar deuda
+      pagar deuda.
     </button>
   </ion-row>
 </ion-content>
