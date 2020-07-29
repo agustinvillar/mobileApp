@@ -286,4 +286,24 @@ export class SettingPage {
       }
     });
   }
+
+  logout() {
+    this.swalProvider.showConfirm(
+      'cerrar sesión',
+      'confirmBtn',
+      'volver',
+      'backBtn',
+      '¿Está seguro que quiere salir?',
+      '',
+      'warning'
+    );
+    let confirmBtn = document.getElementById("confirmBtn");
+    confirmBtn.addEventListener("click", () => {
+      this.loadingProvider.present();
+      this.events.publish("user:logout");
+      this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+    });
+    let backBtn = document.getElementById("backBtn");
+    backBtn.addEventListener("click", () => this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300));
+  }
 }

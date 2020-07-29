@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Store } from '../../models/store';
-import { DaySchedule } from '../../models/daySchedule';
 import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { ERROR_NO_TAKEAWAY_HOURS_FOR_TODAY } from '../errors';
 
@@ -14,11 +13,9 @@ export class CommonCodeProvider {
   midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
   quarterToMidnight = this.buildDateFromMoment(moment(), TWENTY_THREE_FORTY_FIVE);
   buttonClicked: boolean = false;
+  showTutorial: boolean = true;
 
-
-  constructor() {
-
-  }
+  constructor() { }
 
   capitalize(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
@@ -265,19 +262,10 @@ export class CommonCodeProvider {
   buildTimeText(open, closes, secondOpen, secondCloses) {
     let text = '24 Horas';
     if (open != this.zeroMoment && closes != this.midnightMoment) {
-      text = this.formatDateHmm(open) + " a "
-      if (closes.day() != open.day()) {
-        text += this.formatDateHmm(closes) + " del " + this.getInvertedDaysArrayPos(closes.day());
-      } else {
-        text += this.formatDateHmm(closes);
-      }
+      text = this.formatDateHmm(open) + " a " + this.formatDateHmm(closes);
+
       if (secondOpen) {
-        text += " y de " + this.formatDateHmm(secondOpen) + " a "
-        if (secondCloses.day() != secondOpen.day()) {
-          text += this.formatDateHmm(secondCloses) + " del " + this.getInvertedDaysArrayPos(secondCloses.day())
-        } else {
-          text += this.formatDateHmm(secondCloses);
-        }
+        text += " y de " + this.formatDateHmm(secondOpen) + " a " + this.formatDateHmm(secondCloses);
       }
     }
     return text;
@@ -353,6 +341,27 @@ export class CommonCodeProvider {
 
   buttonClickedFalse() {
     this.buttonClicked = false;
+  }
+
+  showGuestTutorial() {
+    return this.showTutorial;
+  }
+  guestTutorialShown() {
+    this.showTutorial = false;
+  }
+  getRandomItems(arr: Array<any>, n: number) {
+    let len = arr.length;
+    n = n > len ? len : n;
+
+    let result = new Array(n);
+    let taken = new Array(len);
+
+    while (n--) {
+      let x = Math.floor(Math.random() * len);
+      result[n] = arr[x in taken ? taken[x] : x];
+      taken[x] = --len in taken ? taken[len] : len;
+    }
+    return result;
   }
 
 }

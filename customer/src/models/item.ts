@@ -23,6 +23,7 @@ export class Item {
   review?: Array<ItemReview>;
   isActive: boolean;
   loaded?:boolean;
+  recommended?:boolean;
   constructor() {
   }
 }

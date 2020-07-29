@@ -3,6 +3,8 @@ import { NavParams, ViewController, Platform, NavController } from 'ionic-angula
 import { SettingsProvider } from '../../providers/settings/settings';
 import { Subscription } from 'rxjs';
 import { LandingPage } from '../landing/landing';
+import { UserProvider } from '../../providers/user/user';
+import { User } from '../../models/user';
 
 
 @Component({
@@ -34,7 +36,8 @@ export class FiltersPage {
     {
       id: 5,
       name: "favoritos",
-      sortName: "fav"
+      sortName: "fav",
+      auth: true
     }
   ];
 
@@ -61,9 +64,13 @@ export class FiltersPage {
 
   serviceSubscription: Subscription;
   moodSubscription: Subscription;
+  user: User;
 
-  constructor(public viewCtrl: ViewController, params: NavParams,private platform: Platform, public navCtrl: NavController, public settingProvider: SettingsProvider) {
-
+  constructor(
+    public viewCtrl: ViewController, params: NavParams,private platform: Platform, public navCtrl: NavController, 
+    public settingProvider: SettingsProvider, public userProvider: UserProvider
+  ) {
+    this.user = this.userProvider.getCurrentUser();
     this.serviceSubscription = this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
     });

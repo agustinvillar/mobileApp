@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Platform, ToastController, MenuController, Events, Toast, ModalController, Nav, NavController, App } from 'ionic-angular';
+import { Platform, ToastController, MenuController, Events, ModalController, Nav, NavController } from 'ionic-angular';
 import { FcmProvider } from '../providers/fcm/fcm';
 import { MobileAccessibility } from '@ionic-native/mobile-accessibility'
 import { ViewChild } from '@angular/core';
@@ -27,8 +27,6 @@ import { SettingsProvider } from '../providers/settings/settings';
 
 import { AngularFireAuth } from 'angularfire2/auth';
 import { TableProvider } from '../providers/table/table';
-import { NetworkunavailablePage } from '../pages/networkunavailable/networkunavailable';
-import { Network } from '@ionic-native/network';
 import { StoreProvider } from '../providers/store/store';
 import { TableOpeningLandingPage } from '../pages/tableOpeningLanding/tableOpeningLanding';
 import { CloseTableCheckoutPage } from '../pages/closeTableCheckout/closeTableCheckout';
@@ -45,13 +43,17 @@ import { SwalProvider } from '../providers/swal/swal';
 import { CartProvider } from '../providers/cart/cart';
 import { LoadingProvider } from '../providers/loading/loading';
 import { DENIED_ONCE, DENIED_ALWAYS, DENIED, RETRY_ACCOUNT_VERIFICATION } from '../providers/constants';
-import { OrderProvider } from '../providers/order/order';
 import { CommonCodeProvider } from '../providers/commonCode/commonCode';
 import { CategoryProvider } from '../providers/category/category';
 import moment from 'moment';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { BookingProvider } from '../providers/booking/booking';
 import { NetworkProvider } from '../providers/network/network';
+import { ERROR_CHECK_NETWORK, ERROR_APP_UNAVAILABLE } from '../providers/errors';
+import { NewCategoryProvider } from '../providers/newCategory/newCategory';
+import { LandingPage } from '../pages/landing/landing';
+import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
+import { RegisterPage } from '../pages/register/register';
 
 // end import pages
 
@@ -96,7 +98,8 @@ export class MyApp {
       icon: 'home_icon.svg',
       count: 0,
       component: HomeSelectorPage,
-      role: 'title'
+      role: 'title',
+      noAuth: true
     },
     {
       title: 'Perfil y ajustes',
@@ -128,28 +131,30 @@ export class MyApp {
       title: 'Preguntas frecuentes',
       icon: 'info_icon.svg',
       count: 0,
-      component: HelpPage
+      component: HelpPage,
+      noAuth: true
     },
     {
       title: 'Contáctanos',
       icon: 'contact_us_icon.svg',
       count: 0,
       role: 'end-group',
+      noAuth: true
     }
   ];
 
 
   constructor(
     public platform: Platform, statusBar: StatusBar, public afAuth: AngularFireAuth, public userProvider: UserProvider,
-    public push: Push, public firebase: Firebase, private network: Network, public toastCtrl: ToastController,
+    public push: Push, public firebase: Firebase, public toastCtrl: ToastController,
     public msgService: MessagingProvider, private menuCtrl: MenuController, public events: Events, public fcm: FcmProvider,
     public settingsProvider: SettingsProvider, private tableProvider: TableProvider, private swalProvider: SwalProvider,
     public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public logProvider: LogProvider, public cartProvider: CartProvider,
-    public loadingProvider: LoadingProvider, private app: App, private orderProvider: OrderProvider, public commonCodeProvider: CommonCodeProvider,
+    public loadingProvider: LoadingProvider, public commonCodeProvider: CommonCodeProvider,
     public categoryProvider: CategoryProvider, private mobileAccessibility: MobileAccessibility,
     public intervalProvider: IntervalsProvider, public bookingProvider: BookingProvider, public networkProvider: NetworkProvider,
-    public market: Market
+    public newCategoryProvider: NewCategoryProvider, public market: Market
   ) {
     platform.ready().then(() => {
       if (mobileAccessibility) {
@@ -162,6 +167,8 @@ export class MyApp {
       })
       this.checkVersionCompatibility();
       networkProvider.initializeNetwork();
+      this.checkLocationPermission();
+      this.startLocationInterval();      
       settingsProvider.serverStatus();
       Keyboard.disableScroll(false);
       this.nav.swipeBackEnabled = false;
@@ -177,7 +184,7 @@ export class MyApp {
       this.intervalProvider.init();
       this.events.subscribe('network:offline', () => {
         this.hideLoader();
-        this.netUnavailable = swalProvider.show('Por favor, verifique su conexión a Internet antes de continuar utilizando Menoo!', { title: 'Problema de conexión', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false })
+        this.netUnavailable = swalProvider.show(ERROR_CHECK_NETWORK, { title: 'Problema de conexión', showCancelButton: false, showCloseButton: false, showConfirmButton: false, allowEnterKey: false, allowEscapeKey: false, allowOutsideClick: false })
       });
       this.events.subscribe('network:online', () => {
         if (this.netUnavailable) {
@@ -193,8 +200,8 @@ export class MyApp {
       });
       this.events.subscribe('status', (stat) => {
         if (!stat) {
-          this.hideLoader()
-          this.databaseStatus = swalProvider.show('Menoo no está disponible en éste momento, intente más tarde!', { title: 'Menoo no disponible' })
+          this.hideLoader();
+          this.databaseStatus = swalProvider.show(ERROR_APP_UNAVAILABLE, { title: 'Menoo no disponible' })
         }
         else {
           if (this.databaseStatus) {
@@ -209,6 +216,7 @@ export class MyApp {
           }
         }
       })
+      
       afAuth.authState.subscribe(authData => {
         // if user logged in
         if (authData) {
@@ -220,7 +228,9 @@ export class MyApp {
         } else {
           // no auth
           this.user = null;
-          this.loadingProvider.dismiss();
+          this.events.publish("gotTestingQuestion");   
+          this.initGuestProviders();
+          this.loadingProvider.dismiss();  
           this.nav.setRoot(LoginPage);
         }
         settingsProvider.serverStatus();
@@ -228,6 +238,9 @@ export class MyApp {
     });
     events.subscribe('photo:Updated', (userphoto) => {
       this.user = userphoto
+    });
+    this.events.subscribe('user:logout', () => {
+      this.logout();
     });
   }
 
@@ -240,8 +253,6 @@ export class MyApp {
           this.fcm.getToken(authData.uid);
           // set current user
           this.events.publish("gotTestingQuestion");
-          this.checkLocationPermission();
-          this.startLocationInterval();
           // this.checkDatabase();
           let currentUser = this.userProvider.getCurrentUser();
           if (currentUser && currentUser.currentSession != user.currentSession) {
@@ -258,7 +269,8 @@ export class MyApp {
                 if (res && res.length > 0) {
                   this.subscription.unsubscribe();
                   this.userProvider.updateUserPositionWithUser(user).then(usu => {
-                    this.storeProvider.calculateDistance(this.userProvider.getCurrentUser());
+                    let user = this.userProvider.getCurrentUser();
+                    this.storeProvider.calculateDistance(user.lat, user.long);
                   });
                 }
               });
@@ -574,7 +586,7 @@ export class MyApp {
           if (tableFamily && openedTable) {
             if (tableFamily.pending && !openedTable.paymentId) {
               this.tableProvider.stopSubscriptionToTableFamily();
-              this.nav.setRoot(HomeSelectorPage);
+              this.redirectAfterLogin();
               this.loadingProvider.dismiss();
               return;
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
@@ -600,8 +612,8 @@ export class MyApp {
       this.tableProvider.InitializeSubscriptionToTableOpeningFamily(this.user.currentFamilyOpened);
     } else {
       this.tableProvider.stopSubscriptionToTableFamily();
-      this.loadingProvider.dismiss();
-      this.nav.setRoot(HomeSelectorPage);
+      this.loadingProvider.dismiss();      
+      this.redirectAfterLogin();
     }
   }
 
@@ -744,6 +756,36 @@ export class MyApp {
 
   viewAccount() {
     this.nav.push(SettingPage);
+  }
+
+  initGuestProviders() {
+    this.categoryProvider.init();    
+    this.newCategoryProvider.init(); 
+  }
+
+  redirectAfterLogin() {
+    let currentRootPage = this.nav.getByIndex(0);
+    if (currentRootPage && currentRootPage.component !== LoginPage) {
+      //redirect to previous page to login/register
+      let redirectToLanding = true;
+      const loginViews = [LoginPage, LoginWithMailPage, RegisterPage];
+
+      this.nav.getViews().forEach(view => {
+        if (loginViews.indexOf(view.component) !== -1) { 
+          this.nav.removeView(view);
+        } else if (view.component != LandingPage) {
+          redirectToLanding = false;
+        }
+      });
+
+      if (redirectToLanding) { this.nav.setRoot(LandingPage); }
+    } else {
+      this.nav.setRoot(HomeSelectorPage);
+    }
+  }
+
+  login() {
+    this.nav.push(LoginPage);
   }
 
   // logout
