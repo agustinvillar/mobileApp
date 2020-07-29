@@ -181,16 +181,23 @@
         </ion-row>
       </div>
       <div *ngIf="this.discounts">
-        <ion-row *ngFor="let discount of this.discounts">
+        <ion-row *ngFor="let discount of this.discounts" padding-left>
           <ion-col>{{discount.Name}}</ion-col>
           <ion-col class="unset-grow">-${{ discount.Amount }}</ion-col>
+        </ion-row>
+      </div>
+      <div class="content-margin" *ngIf="this.loadingDiscounts">
+        <ion-row padding-left>
+          <ion-col class="text-light">
+            calculando descuentos...<ion-spinner name="crescent" color="primary"></ion-spinner>
+          </ion-col>
         </ion-row>
       </div>
     </div>
     <div margin-bottom>
       <ion-row text-end>
         <ion-col>
-          <h2>total: $ {{takeAwayOpening.totalToPay + this.surcharge -  - this.totalDiscounts()}}</h2>
+          <h2>total: $ {{takeAwayOpening.totalToPay + this.surcharge - this.totalDiscounts()}}</h2>
         </ion-col>
       </ion-row>
     </div>

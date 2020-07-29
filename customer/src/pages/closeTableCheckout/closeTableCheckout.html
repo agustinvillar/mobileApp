@@ -247,6 +247,14 @@
             </ion-row>
           </div>
 
+          <div *ngIf="this.loadingDiscounts" class="content-margin">
+            <ion-row padding-left>
+              <ion-col class="text-light"> cargando descuentos...<ion-spinner name="crescent" color="primary">
+                </ion-spinner>
+              </ion-col>
+            </ion-row>
+          </div>
+
           <ion-row *ngIf="promotionalCode!=undefined">
             <ion-col>Cupón</ion-col>
             <ion-col class="align-center">{{promotionalCode.code}}</ion-col>

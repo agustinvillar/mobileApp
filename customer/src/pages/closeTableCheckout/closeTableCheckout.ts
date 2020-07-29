@@ -87,6 +87,7 @@ export class CloseTableCheckoutPage {
   surcharge: number;
   surchargeEnabled: boolean;
   discounts: Discount[];
+  loadingDiscounts : boolean;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -730,8 +731,13 @@ export class CloseTableCheckoutPage {
   selectCreditCard() {
     this.payMethod = PaymentType.TARJETA;
     this.onChangePaymentMethod();
+    this.discounts = [];
+    this.loadingDiscounts = true;
     this.paymentProvider.getDiscounts(this.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
       this.discounts = discounts;
+      this.loadingDiscounts = false;
+    }).catch(()=>{
+      this.loadingDiscounts = false;
     });
   }
   dismiss() {

@@ -78,6 +78,7 @@ export class PayTACheckoutPage {
   cutleryPriceCharged: any;
   appliedCultery:any;
   discounts: Discount[];
+  loadingDiscounts : boolean;
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
@@ -482,8 +483,13 @@ export class PayTACheckoutPage {
     });
   }
   selectCreditCard(){
+    this.discounts = [];
+    this.loadingDiscounts = true;
     this.paymentProvider.getDiscounts(this.takeAwayOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
       this.discounts = discounts;
+      this.loadingDiscounts = false;
+    }).catch(()=>{
+      this.loadingDiscounts = false;
     });
   }
   totalDiscounts(): number {
