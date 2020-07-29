@@ -71,17 +71,10 @@ page-item {
     
     .selections-container {
       flex: 1;      
-      padding-left: 1rem;      
-  
-      ion-item {
-        background-color: inherit;     
-        .item-inner {
-          border: none !important;
-        }
-      }
+      padding-left: 1rem;   
   
       .quantity-container {
-        margin: 0.8rem 0 1.8rem 0;
+        margin: 0.8rem 0 2.2rem 0;
         font-size: 1.6rem;
         ion-col {
           span {
@@ -92,28 +85,48 @@ page-item {
             margin: 0 3.2rem;
           }
         }
-      }
+      }   
+
+      .option-container {
+        padding: 0;
+        margin-bottom: 1.4rem;
+        
+        ion-item {
+          background-color: inherit;     
+          padding: 0;
   
-      .options-text {
-        white-space: normal;
-        font-size: 1.6rem !important;
-        margin: 0 0.8rem 0 0;
+          .item-inner {
+            border: none !important;
   
-        .option-row {
-          margin-bottom: 0.6rem;
-  
-          .price-col {
-            flex-grow: unset;
-            padding-right: 2.2rem;
-          }
-          .radio {
-            margin: 0;
-          }    
-          .checkbox {
-            margin: 0 !important;
+            .options-text {
+              white-space: normal;
+              font-size: 1.6rem;
+              margin: 0 0.8rem 0 0;
+        
+              h3 {
+                font-size: 1.6rem;
+                font-weight: 600;
+              }
+              .option-row {
+                margin-bottom: 0.6rem;
+                flex-wrap: nowrap;
+        
+                .price-col {
+                  flex-grow: unset;
+                  padding-right: 2.2rem;
+                }
+                .radio {
+                  margin: 0;
+                }    
+                .checkbox {
+                  margin: 0 !important;
+                }
+              }
+            }
           }
         }
       }
+  
   
       .comments-container {
         textarea {
