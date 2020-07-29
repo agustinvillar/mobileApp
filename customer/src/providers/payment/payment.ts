@@ -21,7 +21,7 @@ import firebase from 'firebase';
 import { Store, PAYMENT_PROVIDER } from '../../models/store';
 import { PayGeoPayPage } from '../../pages/pay-geo-pay/pay-geo-pay';
 import { MercadoPagoAddCardPage } from '../../pages/mpCardAdd/mpCardAdd';
-import { PaymentForEmail } from '../API/model/PaymentForEmail';
+import { PaymentForEmail, Discount } from '../API/model/PaymentForEmail';
 import { ModalController, Modal } from 'ionic-angular';
 import * as Enums from '../../providers/enums';
 
@@ -361,4 +361,14 @@ export class PaymentProvider {
     return this.mercadopago.getCards();
   }
 
+  getDiscounts(total: number, bin: string, storeId: string) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + '/api/Payments/Discounts';
+      const options = {
+        headers: new HttpHeaders().append('Authorization', token),
+        params: new HttpParams().append('total', total.toString()).append('bin', bin).append('storeId', storeId)
+      };
+      return this.http.get<Discount[]>(url, options).toPromise();
+    });
+  }
 }

@@ -33,6 +33,7 @@ import { NotificationUserProvider } from '../../providers/notificationUser/notif
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
+import { Discount } from '../../providers/API/model/PaymentForEmail';
 
 
 @Component({
@@ -85,6 +86,7 @@ export class CloseTableCheckoutPage {
   prevOrders: Array<Order>;
   surcharge: number;
   surchargeEnabled: boolean;
+  discounts: Discount[];
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -234,6 +236,7 @@ export class CloseTableCheckoutPage {
     } else {
       this.propinaCalcuada = Number(this.propina.toFixed(2));
     }
+  
     this.totalToPayWithPropina = this.totalToPay + this.propinaCalcuada + this.surcharge;
   }
 
@@ -366,6 +369,16 @@ export class CloseTableCheckoutPage {
       this.user.offerCupons.filter(e => e.code !== this.promotionalCode.code);
       this.userProvider.updateOfferCupons(this.user);
     }
+  }
+
+  totalDiscounts(): number {
+    let totalDiscounts = 0.0
+    if (this.discounts) {
+      for (const discount of this.discounts) {
+        totalDiscounts += discount.Amount;
+      }
+    }
+    return totalDiscounts;
   }
 
   ionViewDidLoad() {
@@ -698,6 +711,9 @@ export class CloseTableCheckoutPage {
     modal.present();
   }
   onChangePaymentMethod() {
+    if(this.payMethod !== PaymentType.TARJETA){
+      this.discounts = [];
+    }
     this.showTip = this.store && (
       (this.store.paymentProvider != PAYMENT_PROVIDER.GEOPAY) ||
       (this.store.paymentProvider == PAYMENT_PROVIDER.GEOPAY && this.selectedCard && this.selectedCard.TipAccepted) ||
@@ -714,6 +730,9 @@ export class CloseTableCheckoutPage {
   selectCreditCard() {
     this.payMethod = PaymentType.TARJETA;
     this.onChangePaymentMethod();
+    this.paymentProvider.getDiscounts(this.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
+      this.discounts = discounts;
+    });
   }
   dismiss() {
     if (!this.tableOpening.confirmationCash || !(this.tableOpening.confirmationCash && !this.tableOpening.cashPaymentConfirmed)) {
