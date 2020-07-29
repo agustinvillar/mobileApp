@@ -47,12 +47,8 @@
         </ion-col>
       </ion-row>
 
-      <div *ngIf="item.options && item.options.length > 0 && hasActiveOptions" margin-bottom>
-        <ion-row>
-          <ion-col><h3>Extras:</h3></ion-col>
-        </ion-row>
-        <ion-row>
-          <div *ngFor="let option of item.options, let i = index">
+      <div *ngIf="item.options && item.options.length > 0 && hasActiveOptions">
+        <ion-row *ngFor="let option of item.options, let i = index" class="option-container">        
           <ion-item *ngIf="option.active || option.active == undefined">
             <ion-label class="options-text">
               <ion-row>
@@ -113,7 +109,6 @@
               </div>
             </ion-label>
           </ion-item>     
-        </div>
         </ion-row>
       </div>
 
