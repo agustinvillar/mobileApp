@@ -428,7 +428,7 @@ export class CloseTableCheckoutPage {
         }
         this.rut = "";
         if (this.store && this.store.culteryPrice && this.store.culteryPrice > 0) {
-          this.culteryPrice = Number(this.store.culteryPrice);
+          this.culteryPrice = Number(this.store.cutlery ? this.store.culteryPrice : 0);
           // this.tableOpening.culteryPricePerHead = this.culteryPrice;
         }
         if (this.tableOpening.confirmationCash) {
