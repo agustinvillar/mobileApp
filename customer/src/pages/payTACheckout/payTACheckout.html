@@ -145,10 +145,12 @@
         <div *ngFor="let item of order.items" padding-left>
           <ion-row>
             <ion-col>{{ item.name}}</ion-col>
-            <ion-col class="align-center">x{{ item.quantity}}</ion-col>
-            <ion-col class="align-end">${{ item.subTotal}}</ion-col>
+            <ion-col class="unset-grow text-price">
+              <span *ngIf="item.quantity>1" class="text-options text-light">(x{{ item.quantity}})</span>
+              ${{ item.subTotal}}
+            </ion-col>
           </ion-row>
-          <ion-row *ngIf="item.options && item.options.length > 0" class="text-small" padding-left>
+          <ion-row *ngIf="item.options && item.options.length > 0" class="text-options" padding-left>
             <ion-col>{{ joinOptions(item.options) }}</ion-col>
           </ion-row>
         </div>
