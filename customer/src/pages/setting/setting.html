@@ -96,7 +96,7 @@
           <ion-col class="data-title">Tus tarjetas</ion-col>
         </ion-row>
         
-        <ion-list *ngIf="this.cards && this.cards.length > 0" class="list-no-border">
+        <ion-list *ngIf="this.cards && this.cards.length > 0" class="list-no-border margin-top">
           <ion-item *ngFor="let card of this.cards">
             <ion-avatar item-start>
               <img [src]="card.PaymentMethod.SecureThumbnail">
@@ -146,7 +146,7 @@
         <ion-row>
           <ion-col class="data-title">Gestionar notificaciones</ion-col>
         </ion-row>
-        <ion-list class="list-no-border margin-top">
+        <ion-list class="list-no-border notifications-list">
           <ion-item>
             <ion-label color="primary">Permitir notificaciones de Menoo</ion-label>
             <ion-toggle *ngIf="user" formControlName="notificationsEnabled"></ion-toggle>
@@ -158,6 +158,17 @@
         </ion-list>
       </div>
 
+      <div class="logout-block">      
+        <div>
+          <ion-row>          
+            <ion-col>
+              <span (tap)="logout()" tappable>
+                <ion-icon name="ios-log-out"></ion-icon> Cerrar sesión
+              </span>
+            </ion-col>
+          </ion-row>
+        </div>
+      </div>
     </div>
   </ion-grid>
 </ion-content>

@@ -6,11 +6,11 @@ import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
 import Swal from 'sweetalert2'
 import { SelectBookingPage } from '../selectBooking/selectBooking';
-import { GeneralProvider } from '../../providers/API/general/general';
 import { SwalProvider } from '../../providers/swal/swal';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
 import { CartProvider } from '../../providers/cart/cart';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
+import { LoginPage } from '../login/login';
 
 @Component({
   selector: 'page-landing',
@@ -25,17 +25,18 @@ export class LandingPage {
   constructor(
     public navCtrl: NavController, public userProvider: UserProvider, public events: Events,
     public bookingProvider: BookingProvider, public menuCtrl: MenuController, public platform: Platform,
-    private generalProvider: GeneralProvider, public modalCtrl: ModalController, private swalProvider: SwalProvider,
-    public cartProvider: CartProvider, public commonCodeProvider: CommonCodeProvider
+    public modalCtrl: ModalController, private swalProvider: SwalProvider, public cartProvider: CartProvider, 
+    public commonCodeProvider: CommonCodeProvider
   ) {
     this.events.subscribe("bookingIsClose", book => {
       this.checkBook();
     })
-    this.userProvider.getCurrent().take(1).subscribe(usu => {
-      this.user = usu;
-      this.blockBook = false;
-    });
-
+    if (this.userProvider.isLoggedIn()) {
+      this.userProvider.getCurrent().take(1).subscribe(usu => {
+        this.user = usu;
+        this.blockBook = false;
+      });
+    }
   }
 
   ionViewDidEnter() {
@@ -162,6 +163,7 @@ export class LandingPage {
   }
 
   joinTable() {
-    this.modalCtrl.create(ModalJoinTablePage).present();
+    this.user = this.userProvider.getCurrentUser();
+    this.user ? this.modalCtrl.create(ModalJoinTablePage).present() : this.navCtrl.push(LoginPage, { loginNeeded: true });
   }
 }

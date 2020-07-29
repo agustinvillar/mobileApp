@@ -1,5 +1,15 @@
 page-login,
 .login {    
+  ion-header {
+    ion-navbar {
+      ion-title {
+        .toolbar-title {
+          color: color($colors, primary);
+        }
+      }
+    }
+  }
+
   ion-content {
     background-color: color($colors, white) !important;
 
@@ -16,6 +26,17 @@ page-login,
               height: 100%;
             }
           }
+        }
+      }
+    }
+
+    .footer-fixed {
+      .link {        
+        margin-top: 1.4rem;
+        margin-bottom: 1.2rem;
+        span {
+          font-family: Isidora;
+          font-size: 1.6rem;
         }
       }
     }

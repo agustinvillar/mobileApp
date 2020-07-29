@@ -1,7 +1,7 @@
-page-filters{
+page-filters {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
-.filters {  
+
   .filter-title {
     margin: 1.4rem 0 0 0.4rem;
     font-size: 1.6rem;
@@ -41,6 +41,15 @@ page-filters{
     }
   }
 
+  .expandable-filter {
+    ion-col {
+      align-self: center;
+      p {
+        margin: 0;
+      }
+    }
+  }
+
   .results-button-container {
     ion-col {
       padding: 0.5rem 0;
@@ -63,28 +72,28 @@ page-filters{
     font-weight: 600;
     font-size: 1.6rem;
   }
-}
-.item-inner {
-  border-bottom: none !important;
-  border-style: unset !important;
-}
-.item-md .radio-md[item-left], .item-md .radio-md[item-start] {
-  margin: 11px 10px 10px 4px;
-}
-.item-md{
-  padding-left: 0px;
-}
-.icon .icon-md .ion-ios-arrow-down, .icon .icon-md .ion-ios-arrow-up{
-  margin-top: 12px;
-  margin-bottom: 12px;
-  float: right;
-}
-.ion-ios-arrow-down:before, .ion-ios-arrow-up:before{
-  margin-top: 12px;
-  margin-bottom: 12px;
-  float: right;
-}
-.arrow-col{
-  text-align: right;
-}
+
+  .item-inner {
+    border-bottom: none !important;
+    border-style: unset !important;
+  }
+  .item-md .radio-md[item-left], .item-md .radio-md[item-start] {
+    margin: 11px 10px 10px 4px;
+  }
+  .item-md{
+    padding-left: 0px;
+  }
+  .icon .icon-md .ion-ios-arrow-down, .icon .icon-md .ion-ios-arrow-up{
+    margin-top: 12px;
+    margin-bottom: 12px;
+    float: right;
+  }
+  .ion-ios-arrow-down:before, .ion-ios-arrow-up:before{
+    margin-top: 12px;
+    margin-bottom: 12px;
+    float: right;
+  }
+  .arrow-col{
+    text-align: right;
+  }
 }

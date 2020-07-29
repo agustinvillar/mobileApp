@@ -99,6 +99,33 @@ export class GeoPayProvider implements IPaymentProvider {
     });
   }
 
+  authorizePayment(sessionToken: string, cardToken: string, amount: number, cardBrand: string,
+    storeId: string, type: number, card: Card, entityId: string, tip?: number, cardCVV?: string,
+    fingerPrint?: string) {
+
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/GeoPay/AuthorizePayment';
+      const options = {
+        headers: new HttpHeaders().append('Authorization', token),
+        params: new HttpParams().append('Content-Type', 'application/json')
+      };
+      const body = {
+        "SessionToken": sessionToken,
+        "CardToken": cardToken,
+        "Amount": amount - (tip ? tip : 0),
+        "CardCVV": cardCVV,
+        "TipAmount": tip,
+        "CardBrand": cardBrand,
+        "StoreId": storeId,
+        "Card": card,
+        "Type": type,
+        "EntityId": entityId,
+        "FingerPrint": fingerPrint
+      };
+      return this.http.post<number>(url, body, options).toPromise();
+    });
+  }
+
   createGeopayAddCardReference() {
     return new Promise<string>((resolve, reject) => {
       this.afs.collection('geopayCards').add({ created: Date.now() }).then(ref => {

@@ -68,10 +68,9 @@ export class TakeAwayOpeningProvider {
       store: {
         id: cart.store.id,
         name: cart.store.name,
-        logoImage:cart.store.logoImage
+        logoImage: cart.store.logoImage
       }
     });
-
     return takeAwayOpening;
   }
 
@@ -85,7 +84,7 @@ export class TakeAwayOpeningProvider {
     return this.afs.createId();
   }
 
-  calculateTotalToPay(TakeAway: TakeAwayOpening, promotionalCode, ) {
+  calculateTotalToPay(TakeAway: TakeAwayOpening, promotionalCode, cutlery?) {
     let totalToPay = 0;
     for (let i = 0; i < TakeAway.orders[0].items.length; i++) {
       totalToPay = totalToPay + TakeAway.orders[0].items[i].total;
@@ -94,6 +93,10 @@ export class TakeAwayOpeningProvider {
       for (let extra of TakeAway.extras) {
         totalToPay += Number(extra.price);
       }
+    }
+    if (cutlery) {
+      totalToPay += Number(cutlery);
+      TakeAway.culteryPrice = Number(cutlery);
     }
     if (promotionalCode) {
       let discountAmmount;

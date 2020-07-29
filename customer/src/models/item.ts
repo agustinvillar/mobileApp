@@ -24,6 +24,7 @@ export class Item {
   isActive: boolean;
   loaded?:boolean;
   softId?: string;
+  recommended?:boolean;
   constructor() {
   }
 }

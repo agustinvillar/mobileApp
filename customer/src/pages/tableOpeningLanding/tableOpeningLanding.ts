@@ -29,6 +29,7 @@ import { Subscription } from 'rxjs';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { ERROR_REDIRECTION_FAILED } from '../../providers/errors';
+import { LandingPage } from '../landing/landing';
 
 
 @Component({
@@ -79,10 +80,9 @@ export class TableOpeningLandingPage {
           let restoExist = res.find(sto => {
             return sto.id == storeId;
           });
-
-          if (restoExist && !restoExist.isEditing) {
+          if (restoExist) {
             this.store = restoExist;
-          }
+          } 
         } catch (err) {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');
         }
@@ -90,16 +90,21 @@ export class TableOpeningLandingPage {
       this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
         try {
           this.tableOpeningFamily = res;
-          this.tableOpened = this.tableProvider.getCurrentTableOpening();
-          if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
-            this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
-            this.events.publish('dismissJoinTable');
-            this.loadingProvider.dismiss();
-            this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
-            if (this.host && this.tableOpeningFamily.newUser) {
-              this.swalProvider.showInfo('¡Nuevo invitado en tu mesa!', 'info');
-              this.tableProvider.updateTableOpeningFamilyNoNewUser();
+          if( this.tableOpeningFamily){
+         
+            this.tableOpened = this.tableProvider.getCurrentTableOpening();
+            if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
+              this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
+              this.events.publish('dismissJoinTable');
+              this.loadingProvider.dismiss();
+              this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
+              if (this.host && this.tableOpeningFamily.newUser) {
+                this.swalProvider.showInfo('¡Nuevo invitado en tu mesa!', 'info');
+                this.tableProvider.updateTableOpeningFamilyNoNewUser();
+              }
             }
+          }else{
+            this.nav.setRoot(LandingPage);
           }
         } catch (err) {
           this.swalProvider.showInfo(ERROR_REDIRECTION_FAILED, 'error');

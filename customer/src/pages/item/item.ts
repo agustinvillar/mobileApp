@@ -20,6 +20,8 @@ import { LoadingProvider } from '../../providers/loading/loading';
   templateUrl: 'item.html'
 })
 export class ItemPage {
+  readonly RECOMMENDED_QUANTITY: number = 5;
+
   item: Item;
   store: Store;
   categoryPicture: any;
@@ -34,6 +36,9 @@ export class ItemPage {
   subscription: Subscription;
   itemSubscription: Subscription;
   bookingSubscription: Subscription;
+  hasImage: boolean;
+  priceTotal: number;
+  recommendedItems: Array<Item> = [];  
 
   constructor(public nav: NavController, public alertController: AlertController, public navParams: NavParams,
     public cartProvider: CartProvider, public platform: Platform,
@@ -41,11 +46,14 @@ export class ItemPage {
     public bookingProvider: BookingProvider, public loadingProvider: LoadingProvider) {
     this.loadingProvider.dismiss();
     this.item = navParams.get('item');
+    
+    this.hasImage = this.itemProvider.hasImage(this.item);
+    this.priceTotal = this.item.price;
     for (let opt of this.item.options) {
       if (opt.active || opt.active == undefined) {
         this.hasActiveOptions = true;
       }
-    }
+    }    
     this.initSelectedOptions();
     this.store = navParams.get('store');
     this.isTakeAway = this.navParams.get('isTakeAway');
@@ -73,6 +81,7 @@ export class ItemPage {
         }
       })
     }
+    this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY, this.item);
   }
 
   checkIfItsEditing(store) {
@@ -114,11 +123,13 @@ export class ItemPage {
     if (this.quantity <= 100) {
       this.quantity++;
     }
+    this.updatePriceTotal();
   }
   substractQuantity() {
     if (this.quantity > 1) {
       this.quantity--;
     }
+    this.updatePriceTotal();
   }
 
   addCart() {
@@ -145,6 +156,7 @@ export class ItemPage {
         return opt.name !== option.name;
       });
     }
+    this.updatePriceTotal();
   }
 
   onlyOneSelectOptions(index: number, option: any, list: ItemVariableDetail[], radioBPos: number) {
@@ -164,16 +176,20 @@ export class ItemPage {
       });
       list[radioBPos].checked = false;
     }
+    this.updatePriceTotal();
   }
 
-  changeSelection(index: number, option: any) {
-    if (option.checked == true) {
-      this.selectedOptions[index].push(option);
-    } else {
-      this.selectedOptions[index] = this.selectedOptions[index].filter(function(opt) {
-        return opt.name !== option.name;
-      });
-    }
+  updatePriceTotal() {
+    this.priceTotal = this.item.price;
+    
+    this.selectedOptions.forEach(options => {
+      if (Array.isArray(options)) {
+        options.forEach(option => {
+          this.priceTotal += +option.price;       
+        });
+      }
+    });
+    this.priceTotal *= this.quantity;
   }
 
   // check si el plato sigue activo
@@ -229,18 +245,33 @@ export class ItemPage {
   checkRequiredOption(option: ItemVariable, index: number) {
     if (this.selectedOptions[index].length == 0 && (option.active == undefined || option.active)) {
       throw ("Debes seleccionar al menos 1 ítem de '" + option.title + "'");
-    }
+    } 
   }
 
   checkMultiSelectOption(option: ItemVariable, index: number) {
     if (!option.optionalSelect && this.selectedOptions[index].length == 0 && (option.active == undefined || option.active)) {
       throw "Debes seleccionar al menos un ítem de '" + option.title + "'";
     }
-    if (this.selectedOptions[index].length < option.selectMinQty && (option.active == undefined || option.active)) {
+    let aux: any = option.selectMinQty;
+    if (option.selectMinQty && aux != '' &&this.selectedOptions[index].length < option.selectMinQty && (option.active==undefined || option.active)) {
       throw "Debes seleccionar al menos " + option.selectMinQty + " ítem/s de '" + option.title + "'";
     }
-    if (this.selectedOptions[index].length > option.selectMaxQty && (option.active == undefined || option.active)) {
+    aux = option.selectMaxQty;
+    if (option.selectMaxQty && aux != '' && this.selectedOptions[index].length > option.selectMaxQty && (option.active==undefined || option.active)) {
+
       throw "No puede seleccionar más de " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
     }
+  }
+
+  viewRecommended(recommended) {
+    this.loadingProvider.present();
+    this.nav.pop();
+    this.nav.push(ItemPage, {
+      item: recommended,
+      store: this.store,
+      isTakeAway: this.isTakeAway,
+      isBooking: this.isBooking,
+      bookingRef: this.bookingRef
+    })
   }
 }

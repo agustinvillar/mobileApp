@@ -63,10 +63,11 @@ page-closeTableCheckout,
   
   .details-div {
     font-size: 1.6rem;
-    .text-small {
-      ion-col {
-        font-size: 1.4rem;
-      }
+    .text-price {   
+      white-space: nowrap;
+    }
+    .text-options {
+      font-size: 1.4rem;      
     }
   }
 
