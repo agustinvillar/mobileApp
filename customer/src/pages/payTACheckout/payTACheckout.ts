@@ -31,6 +31,7 @@ import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
 import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
+import { Discount } from '../../providers/API/model/PaymentForEmail';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -76,6 +77,7 @@ export class PayTACheckoutPage {
   surchargeEnabled: boolean;
   cutleryPriceCharged: any;
   appliedCultery:any;
+  discounts: Discount[];
 
   constructor(public nav: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public takeAwayProvider: TakeAwayOpeningProvider, public cartProvider: CartProvider,
@@ -478,5 +480,19 @@ export class PayTACheckoutPage {
     btn2.addEventListener("click", () => {
       Swal.close();
     });
+  }
+  selectCreditCard(){
+    this.paymentProvider.getDiscounts(this.takeAwayOpening.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
+      this.discounts = discounts;
+    });
+  }
+  totalDiscounts(): number {
+    let totalDiscounts = 0.0
+    if (this.discounts) {
+      for (const discount of this.discounts) {
+        totalDiscounts += discount.Amount;
+      }
+    }
+    return totalDiscounts;
   }
 }
