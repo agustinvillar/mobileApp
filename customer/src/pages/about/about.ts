@@ -23,7 +23,7 @@ import { ItemPage } from '../item/item';
 import { CartPage } from '../cart/cart';
 import { SwalProvider } from '../../providers/swal/swal';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE } from "../../providers/constants";
+import { NOT_SHOW_STORE_BEYOND, CATEGORY_ROUTE, DEFAULT_IMG_PLACEHOLDER, DEFAULT_ITEM_THUMB, DEFAULT_GALLERY_IMG } from "../../providers/constants";
 import { CategoryProvider } from '../../providers/category/category';
 import { Promotions } from '../../models/promotions';
 import { ModalJoinTablePage } from '../modalJoinTable/modalJoinTable';
@@ -41,6 +41,9 @@ declare var google: any;
 export class AboutPage {
   @ViewChild('navbar') navBar: Navbar;
   readonly RECOMMENDED_QUANTITY: number = 5;
+  readonly DEFAULT_IMG_PLACEHOLDER: string = DEFAULT_IMG_PLACEHOLDER;
+  readonly DEFAULT_GALLERY_IMG: string = DEFAULT_GALLERY_IMG;
+  readonly DEFAULT_ITEM_THUMB: string = DEFAULT_ITEM_THUMB;
 
   user: any;
   store: Store;

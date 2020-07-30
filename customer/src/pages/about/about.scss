@@ -3,7 +3,6 @@ page-about {
   -webkit-overflow-scrolling: touch;
   ion-slides {
     height: 35vh;
-    background-image: url(../assets/img/no_gallery_img.svg);
     background-position: center;
     background-repeat: no-repeat;
     background-size: auto;
@@ -151,8 +150,7 @@ page-about {
           p {
             margin: 0;
           }
-          .recommended-img-div {
-            background-image: url('../assets/img/categories/imagen_de_carga.png');
+          .recommended-img-div {            
             background-position: center;
             background-size: cover;
             margin-bottom: 0.4rem;
@@ -191,7 +189,6 @@ page-about {
           
           ion-thumbnail {
             margin: 0 !important;
-            background-image: url('../assets/img/categories/imagen_de_carga.png');
             background-position: center;
             background-size: cover;
             img {              

@@ -19,7 +19,7 @@
         </ion-row>
         <ion-row class="recommended-row" [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''">
           <ion-col *ngFor="let recommended of recommendedItems" (click)="viewItem(recommended)">
-            <div class="recommended-img-div">
+            <div class="recommended-img-div" [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
               <img [src]="recommended.thumbnail" (load)="onImageLoad($event)"/>
             </div>
             <p class="recommended-name">{{ recommended.name }}</p>
@@ -35,14 +35,14 @@
         <div>
           <ion-card *ngFor="let item of category.items" (tap)="viewItem(item)">
             <ion-item>
-              <ion-thumbnail item-start>
+              <ion-thumbnail item-start [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
                 <img 
-                  *ngIf="item.thumbnail == '' || item.thumbnail == 'assets/img/default-thumbnail.jpg'" 
-                  src="{{ !category.fileName || category.fileName == 'assets/img/default-thumbnail.jpg' ? 'assets/img/categories/imagen_de_carga.png' : category.fileName }}"
+                  *ngIf="item.thumbnail == '' || item.thumbnail == DEFAULT_ITEM_THUMB" 
+                  src="{{ !category.fileName || category.fileName == DEFAULT_ITEM_THUMB ? DEFAULT_IMG_PLACEHOLDER : category.fileName }}"
                   class="background-secondary"
                 >
                 <img 
-                  *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" 
+                  *ngIf="item.thumbnail != '' && item.thumbnail != DEFAULT_ITEM_THUMB" 
                   [src]="item.thumbnail"
                   (load)="onImageLoad($event)"
                 >
