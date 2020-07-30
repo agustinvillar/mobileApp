@@ -14,6 +14,7 @@ export class Item {
   guestComment?: string;
   name: string;
   price?: number;
+  priceTA?: number;
   stock?: number;
   soldCount?: number;
   rating?: number;
