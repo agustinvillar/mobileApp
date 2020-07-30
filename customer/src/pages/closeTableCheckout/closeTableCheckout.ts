@@ -110,13 +110,13 @@ export class CloseTableCheckoutPage {
     if (this.moroseDebt) {
       this.tableOpening = this.moroseDebt.tableOp;
       this.totalToPay = this.tableOpening.totalToPay * (1 + (this.moroseDebt.overCharge / 100));
+      if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
+        this.tableOpening.culteryPrice = Number(this.store.culteryPrice);
+        // this.tableOpening.culteryPricePerHead = this.culteryPrice;
+      }
       this.calculateTotalToPay();
       this.dismiss();
       this.debtSwal();
-      let check1 = this.moroseDebt && this.tableOpening.culteryPrice && this.tableOpening.culteryPrice> 0;
-      let check2 = this.totalToPayWithPropina>0 && this.culteryPrice > 0;
-      let check3 = !this.booking || !this.booking.cutleryPriceCharged || this.booking.userId != this.tableOpening.userId;
-      let check = (check1 || check2) && check3;
     } else {
       this.propina = 10;
       this.tableSubscription = this.tableProvider.tableOpeningFamilySubject.subscribe(res => {
@@ -133,7 +133,7 @@ export class CloseTableCheckoutPage {
           this.dismiss();
         }
         this.rut = "";
-        if (this.store && this.store.culteryPrice && this.store.culteryPrice > 0) {
+        if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
           this.culteryPrice = Number(this.store.culteryPrice);
           // this.tableOpening.culteryPricePerHead = this.culteryPrice;
         }
@@ -184,7 +184,6 @@ export class CloseTableCheckoutPage {
         }
       })
     }
-
     this.storeSubscription = this.storeProvider.storesSubject.subscribe(res => {
       let restoExist = res.find(sto => {
         return sto.id == storeId;
