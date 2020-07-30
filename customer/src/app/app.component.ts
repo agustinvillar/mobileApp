@@ -586,7 +586,7 @@ export class MyApp {
           if (tableFamily && openedTable) {
             if (tableFamily.pending && !openedTable.paymentId) {
               this.tableProvider.stopSubscriptionToTableFamily();
-              this.redirectAfterLogin();
+              this.nav.setRoot(HomeSelectorPage);
               this.loadingProvider.dismiss();
               return;
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
@@ -769,7 +769,6 @@ export class MyApp {
       //redirect to previous page to login/register
       let redirectToLanding = true;
       const loginViews = [LoginPage, LoginWithMailPage, RegisterPage];
-
       this.nav.getViews().forEach(view => {
         if (loginViews.indexOf(view.component) !== -1) { 
           this.nav.removeView(view);
@@ -777,7 +776,6 @@ export class MyApp {
           redirectToLanding = false;
         }
       });
-
       if (redirectToLanding) { this.nav.setRoot(LandingPage); }
     } else {
       this.nav.setRoot(HomeSelectorPage);
