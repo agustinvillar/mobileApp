@@ -245,20 +245,6 @@
             </ion-col>
           </ion-row>
 
-          <div *ngIf="this.surchargeEnabled">
-            <ion-row>
-              <ion-col>Costo Menoo</ion-col>
-              <ion-col class="unset-grow">${{ this.surcharge }}</ion-col>
-            </ion-row>
-          </div>
-
-          <div *ngIf="this.discounts">
-            <ion-row *ngFor="let discount of this.discounts">
-              <ion-col>{{discount.Name}}</ion-col>
-              <ion-col class="unset-grow">-${{ discount.Amount }}</ion-col>
-            </ion-row>
-          </div>
-
           <div *ngIf="this.loadingDiscounts" class="content-margin">
             <ion-row padding-left>
               <ion-col class="text-light"> cargando descuentos...<ion-spinner name="crescent" color="primary">
@@ -285,6 +271,20 @@
             <ion-col class="unset-grow">{{ moroseDebt.overCharge }}%</ion-col>
           </ion-row>
         </div>
+
+        <div *ngIf="this.surchargeEnabled">
+          <ion-row>
+            <ion-col>Costo Menoo</ion-col>
+            <ion-col class="unset-grow">${{ this.surcharge }}</ion-col>
+          </ion-row>
+        </div>
+
+        <div *ngIf="this.discounts">
+          <ion-row *ngFor="let discount of this.discounts">
+            <ion-col>{{discount.Name}}</ion-col>
+            <ion-col class="unset-grow">-${{ discount.Amount }}</ion-col>
+          </ion-row>
+        </div>
       </div>
 
       <div *ngIf="bookingDebt" padding-left>
@@ -307,7 +307,7 @@
           <h2>total: $ {{totalToPayWithPropina - this.totalDiscounts()}}</h2>
         </ion-col>
         <ion-col *ngIf="moroseDebt">
-          <h2>total: $ {{totalToPay}}</h2>
+          <h2>total: $ {{totalToPay - this.totalDiscounts() + this.surcharge}}</h2>
         </ion-col>
         <ion-col *ngIf="bookingDebt">
           <h2>total: $ {{totalDebt}}</h2>

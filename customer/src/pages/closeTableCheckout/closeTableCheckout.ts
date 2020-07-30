@@ -88,7 +88,7 @@ export class CloseTableCheckoutPage {
   surcharge: number;
   surchargeEnabled: boolean;
   discounts: Discount[];
-  loadingDiscounts : boolean;
+  loadingDiscounts: boolean;
 
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
@@ -122,8 +122,8 @@ export class CloseTableCheckoutPage {
       this.calculateTotalToPay();
       this.dismiss();
       this.debtSwal();
-      let check1 = this.moroseDebt && this.tableOpening.culteryPrice && this.tableOpening.culteryPrice> 0;
-      let check2 = this.totalToPayWithPropina>0 && this.culteryPrice > 0;
+      let check1 = this.moroseDebt && this.tableOpening.culteryPrice && this.tableOpening.culteryPrice > 0;
+      let check2 = this.totalToPayWithPropina > 0 && this.culteryPrice > 0;
       let check3 = !this.booking || !this.booking.cutleryPriceCharged || this.booking.userId != this.tableOpening.userId;
       let check = (check1 || check2) && check3;
     } else {
@@ -187,7 +187,7 @@ export class CloseTableCheckoutPage {
             let btn2 = document.getElementById("btnGiveOptionsCancel");
             btn2.addEventListener("click", e => {
               this.notificationUserProvider.deleteNotification(noti);
-              this.commonCodeProvider.setTimeOut(function() { Swal.close(); }, 300);
+              this.commonCodeProvider.setTimeOut(function () { Swal.close(); }, 300);
             })
           }
         }
@@ -352,7 +352,7 @@ export class CloseTableCheckoutPage {
     } else {
       this.propinaCalcuada = Number(this.propina.toFixed(2));
     }
-  
+
     this.totalToPayWithPropina = this.totalToPay + this.propinaCalcuada + this.surcharge;
   }
 
@@ -511,14 +511,14 @@ export class CloseTableCheckoutPage {
   payDebt() {
     if (!this.validateCards())
       return false;
-
+    const amount = this.store.paymentProvider == PAYMENT_PROVIDER.MERCADO_PAGO ? this.totalToPay + this.surcharge : this.totalToPay;
     this.loadingProvider.present();
     if (this.checkPaymentMethod() && this.payMethod == Enums.PaymentType.TARJETA) {
       const modal = this.paymentProvider.getPaymentModal({
-        amount: this.totalToPay,
+        amount: amount,
         type: PaymentOrderType.DEUDA,
         entityId: this.user.debt.tableOp.id,
-        store: { id: this.user.debt.tableOp.storeId },
+        store: this.store,
         fingerPrint: this.fingerPrintSessionId,
         card: this.selectedCard
       }, paymentId => {
@@ -718,7 +718,7 @@ export class CloseTableCheckoutPage {
     modal.present();
   }
   onChangePaymentMethod() {
-    if(this.payMethod !== PaymentType.TARJETA){
+    if (this.payMethod !== PaymentType.TARJETA) {
       this.discounts = [];
     }
     this.showTip = this.store && (
@@ -742,7 +742,7 @@ export class CloseTableCheckoutPage {
     this.paymentProvider.getDiscounts(this.totalToPay, this.selectedCard.FirstSixDigits, this.store.id).then(discounts => {
       this.discounts = discounts;
       this.loadingDiscounts = false;
-    }).catch(()=>{
+    }).catch(() => {
       this.loadingDiscounts = false;
     });
   }
