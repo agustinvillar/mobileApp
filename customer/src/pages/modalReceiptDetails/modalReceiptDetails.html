@@ -15,13 +15,13 @@
           <ion-col class="img-col">
             <img src="assets/icon/calendar_swal_icon.svg">
           </ion-col>
-          <ion-col>{{ getDate(datePayment) }}</ion-col>
+          <ion-col>{{ getDate() }}</ion-col>
         </ion-row>
         <ion-row>
           <ion-col class="img-col">
             <img src="assets/icon/clock_swal_icon.svg">
           </ion-col>
-          <ion-col>{{ getTime(datePayment) }}</ion-col>
+          <ion-col>{{ getTime() }}</ion-col>
         </ion-row>
         <ion-row *ngIf="isTableOpening">
           <ion-col>Mesa #{{ opening.tableNumber}}</ion-col>
