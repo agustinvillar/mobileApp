@@ -270,7 +270,9 @@ export class AboutPage {
           }
         }
         this.cartProvider.refreshCart();      
-        this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY);
+        if (this.recommendedItems.length == 0) {
+          this.recommendedItems = this.itemProvider.getRecommended(this.RECOMMENDED_QUANTITY);
+        }
         this.hideLoader();
       })
     )
