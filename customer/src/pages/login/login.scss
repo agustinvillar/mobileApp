@@ -31,6 +31,30 @@ page-login,
     }
 
     .footer-fixed {
+      .login-button {
+        text-transform: none;
+        .button-inner {
+          justify-content: start;
+        }
+        img {
+          width: 2rem;
+        }
+      }      
+      .white-button {
+        color: black;
+        border-color: black;
+        background-color: white;
+      }
+      .facebook-button {
+        color: white;
+        background-color: color($colors, 'facebook-blue');
+        border-color: color($colors, 'facebook-blue');
+      }
+
+      .separator {
+        margin: 0 0.6rem;
+        color: color($colors, 'primary');
+      }
       .link {        
         margin-top: 1.4rem;
         margin-bottom: 1.2rem;

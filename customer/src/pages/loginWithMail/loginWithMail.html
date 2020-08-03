@@ -29,6 +29,11 @@
     <p text-center ion-text color="primary" class="forgot-password" (tap)="forgotPassword()" tappable>
       ¿Olvidaste tu contraseña?
     </p>  
-    <button ion-button block color="primary" (click)="login()">iniciar sesión</button>
+    <button ion-button block color="primary" (click)="login()" margin-bottom [disabled]="disableLogin()">
+      iniciar sesión
+    </button>
+    <button ion-button block color="primary" outline (click)="register()">
+      crear cuenta
+    </button>
   </div>
 </ion-content>
