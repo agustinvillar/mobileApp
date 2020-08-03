@@ -73,15 +73,16 @@ export class TableProvider {
       qrCode: qr,
     });
   }
-  calculateTotalToPay(tableOpening: TableOpening, culteryAlreadyCharged?) {
+  calculateTotalToPay(tableOpening: TableOpening, cutleryPrice?, culteryAlreadyCharged?) {
     let totalToPay = 0;
     for (let i = 0; i < tableOpening.orders.length; i++) {
       if (tableOpening.orders[i].items.length > 0 && this.orderTaken(tableOpening.orders[i])) {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
-    if (tableOpening.culteryPrice && !culteryAlreadyCharged) {
-      totalToPay += Number(tableOpening.culteryPrice);
+    debugger;
+    if (cutleryPrice || tableOpening.culteryPrice && !culteryAlreadyCharged) {
+      totalToPay += Number(cutleryPrice);
     } else {
       tableOpening.culteryPrice = 0;
     }
@@ -107,6 +108,22 @@ export class TableProvider {
     }
     tableOpening.totalToPay = totalToPay;
     return totalToPay;
+  }
+
+  calculateTotalToPayFamilyPayingForAll(family: TableOpeningFamily, cutleryPrice) {
+    let totalToPay = 0;
+    let totalToPayWithPropina = 0;
+    let tosToPay = 0;
+    for (let tableOpening of family.tableOpenings) {
+      if (!tableOpening.closed && !tableOpening.closed && !tableOpening.confirmationCash && !tableOpening.paymentId && !tableOpening.cashPaymentConfirmed) {
+        tosToPay++;
+        totalToPay += this.calculateTotalToPay(tableOpening, cutleryPrice);
+        tableOpening.propina ? totalToPayWithPropina += tableOpening.totalToPayWithPropina : totalToPayWithPropina += tableOpening.totalToPay;
+      }
+    }
+    family.totalToPayWithPropina = totalToPayWithPropina;
+    family.totalToPay = totalToPay;
+    return tosToPay;
   }
 
   calculateTotalToPayFamily(family: TableOpeningFamily) {
@@ -288,6 +305,22 @@ export class TableProvider {
   }
   //TRANSACTIONS
 
+  transactionPayAll(tableOpening, paid) {
+    return firebase.firestore().runTransaction(t => {
+      const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let family = doc.data();
+          family.tableOpenings.forEach(to => {
+            to.paidByOther = to.id != tableOpening.id && paid;
+          });
+          return t.update(documentReference.ref, {
+            tableOpenings: family.tableOpenings,
+          })
+        });
+    });
+  }
+
   transactionConfirmationCash(tableOpening, isPOS?: boolean, booking?) {
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
@@ -297,7 +330,6 @@ export class TableProvider {
           family.tableOpenings = family.tableOpenings.filter(to => {
             return to.id != tableOpening.id;
           });
-        
           let posPay = false;
           if (isPOS) { posPay = true; }
           tableOpening.confirmationCash = true;
@@ -326,7 +358,7 @@ export class TableProvider {
     });
   }
 
-  transactionCloseTableOpening(closed, paymentId, tableOpening) {
+  transactionCloseTableOpening(closed, paymentId, tableOpening, allPaid?) {
     // running the transaction
     return this.generalProvider.getServerIncremental().then(incre => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + this.currentTableFamily.id);
@@ -344,14 +376,19 @@ export class TableProvider {
               tableOpening.totalToPay = this.calculateTotalToPay(tableOpening);
               let changeHost = this.istHost();
               name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un usuario';
+              let message;
+              allPaid ? message = mom.format('HH:mm') + ' ' + name + ' ha pagado por todos.' : message = mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa.';
               this.currentTableFamily.activityLog.push({
                 date: Date.now(),
-                message: mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa.',
+                message: message,
                 type: "paidLeft"
               });
               for (let to of family.tableOpenings) {
-                if (to.userId != tableOpening.userId && !to.closed && changeHost) {
-                  family.hostUserId = to.userId;
+                if (to.userId != tableOpening.userId) {
+                  if (allPaid) {
+                    to.paidByOther = true;
+                    closed = true;
+                  } else if (!to.closed && changeHost) family.hostUserId = to.userId;
                 }
               }
               if (closed) {

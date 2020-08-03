@@ -11,6 +11,7 @@ body {
 .justify-center {
   justify-content: center;
 }
+
 .pull-left {
   float: left;
 }
@@ -28,7 +29,7 @@ body {
 }
 
 .iconHeart {
-    font-size: 2.2em;
+  font-size: 2.2em;
 }
 
 // list style
@@ -37,6 +38,7 @@ body {
   .item:first-child {
     border: none;
   }
+
   .item:last-child {
     border: none;
   }
@@ -61,6 +63,7 @@ body {
   .item-block:first-child {
     border-top: none;
   }
+
   .item-block:last-child {
     border-bottom: none;
   }
@@ -102,28 +105,34 @@ ion-slides[pager] {
 html {
   font-size: 10px; // base font size
 }
+
 ion-navbar {
   font-family: Isidora;
-  .bar-button-menutoggle, 
-  .bar-buttons-ios, 
+
+  .bar-button-menutoggle,
+  .bar-buttons-ios,
   .back-button-ios {
     align-self: flex-start; //for navbars with top-right buttons
   }
+
   .bar-button-ios {
     padding: 0 8px;
   }
-  .back-button-icon-ios, 
+
+  .back-button-icon-ios,
   .ion-ios-arrow-back {
     font-size: 2.8rem;
   }
+
   .back-button-md {
     color: color($colors, primary);
   }
 }
 
-ion-title { 
+ion-title {
   text-align: center;
 }
+
 .toolbar-ios ion-title {
   padding: 0 40px 1px;
 }
@@ -132,11 +141,14 @@ ion-title {
   flex: 1;
   overflow-y: scroll;
 }
+
 .footer-fixed {
-  padding: 0 6vw 2vh 6vw;  
+  padding: 0 6vw 2vh 6vw;
+
   .button {
     font-size: 2rem;
     height: 4.6rem;
+
     img {
       max-width: unset;
     }
@@ -147,21 +159,24 @@ ion-title {
   display: flex;
   flex-direction: column;
 }
-ion-grid {    
+
+ion-grid {
   font-family: Poppins;
   height: auto;
   padding: 0 6.15vw !important;
   flex: 1;
   overflow-y: scroll;
-  
+
   .label {
     color: map-get($colors, black) !important;
   }
+
   .form-list {
     .label {
       font-size: 1.6rem;
       white-space: normal;
     }
+
     input:focus {
       background: color($colors, secondary-light);
     }
@@ -172,56 +187,68 @@ ion-grid {
       border-bottom-color: unset !important;
       box-shadow: unset !important;
     }
+
     .ng-valid {
       border-bottom-color: unset !important;
       box-shadow: unset !important;
     }
+
     .ng-invalid {
       border-bottom-color: unset !important;
       box-shadow: unset !important;
     }
   }
-}  
+}
+
 .toolbar-background {
   background-color: transparent;
 }
+
 .toolbar-title {
   font-size: 1.8rem;
   font-weight: 600;
 }
+
 .back-button {
   z-index: 999;
 }
+
 .main-title {
   font-family: Isidora;
   padding: 0 3.75vw;
   font-size: 2.6rem;
   font-weight: 600;
 }
+
 h1 {
   font-family: Isidora;
   font-size: 2.8rem;
   font-weight: 600;
   margin: 0;
 }
+
 h2 {
   font-family: Isidora;
   font-size: 2rem;
   font-weight: 600;
   margin: 0.8rem 0;
 }
+
 h3 {
   font-family: Isidora;
   font-size: 1.6rem;
   font-weight: 600;
   margin: 0.8rem 0;
 }
+
 p {
   font-size: 1.2rem;
 }
+
 .list-md .item-input:last-child {
   border: none;
 }
+
 .button {
   font-family: Isidora;
   text-transform: lowercase;
@@ -230,9 +257,11 @@ p {
   border-radius: 35px;
   box-shadow: none;
 }
+
 .button-icon {
   margin-right: 2.5vw;
 }
+
 .squared-button {
   border-radius: 6px;
   height: 5.6rem;
@@ -241,8 +270,10 @@ p {
 
   ion-row {
     width: 100%;
+
     ion-col {
       align-self: center;
+
       img {
         max-width: unset;
       }
@@ -260,7 +291,7 @@ textarea {
   background: color($colors, white) !important;
   margin: 0 !important;
   width: 100% !important;
-  height: 16vh;  
+  height: 16vh;
   border-radius: 12px;
   font-size: 1.2rem;
 }
@@ -270,7 +301,7 @@ ion-multi-picker {
   margin-bottom: 8px;
   width: calc(100% - 8px) !important;
   align-self: flex-start;
-  
+
   padding: 1.35vh 2.5vw !important;
   background: color($colors, secondary);
   border-radius: 12px;
@@ -279,6 +310,7 @@ ion-multi-picker {
   .multi-picker-text {
     line-height: inherit;
   }
+
   .multi-picker-placeholder {
     line-height: inherit;
   }
@@ -289,7 +321,7 @@ ion-datetime {
   margin-bottom: 8px;
   width: calc(100% - 8px) !important;
   align-self: flex-start;
-  
+
   padding: 1.35vh 2.5vw !important;
   background: color($colors, secondary);
   border-radius: 12px;
@@ -298,44 +330,50 @@ ion-datetime {
   .datetime-text {
     line-height: inherit;
   }
+
   .datetime-placeholder {
     font-weight: normal;
     color: color($colors, light-dark) !important;
   }
 }
 
-.error-msg{
+.error-msg {
   margin: 0;
-  padding-left: 5vw; 
-  font-size : 1.2rem;
-  color:grey;
+  padding-left: 5vw;
+  font-size: 1.2rem;
+  color: grey;
 }
 
 .radio-md {
   .radio-icon {
     border-color: color($colors, black);
-    height: 2.4rem; 
+    height: 2.4rem;
     width: 2.4rem;
-  }    
+  }
+
   .radio-checked {
     border-color: color($colors, primary);
   }
+
   .radio-inner {
     width: 1.2rem;
     height: 1.2rem;
     top: 4px;
     left: 4px;
   }
-} 
+}
+
 .radio-ios {
   .radio-icon {
     border: solid 2px color($colors, black);
     border-radius: 50%;
-    height: 2.4rem; 
+    height: 2.4rem;
     width: 2.4rem;
-  }    
+  }
+
   .radio-checked {
     border-color: color($colors, primary);
+
     .radio-inner {
       border-radius: 50%;
       width: 1.2rem;
@@ -349,16 +387,19 @@ ion-datetime {
       background-color: color($colors, primary);
     }
   }
-} 
+}
+
 .checkbox-md {
   .checkbox-icon {
     border-color: color($colors, black);
     background-color: inherit;
-    height: 2.4rem; 
+    height: 2.4rem;
     width: 2.4rem;
   }
+
   .checkbox-checked {
     border-color: color($colors, primary);
+
     .checkbox-inner {
       height: 1.5rem;
       width: 0.6rem;
@@ -366,6 +407,7 @@ ion-datetime {
     }
   }
 }
+
 .checkbox-ios {
   .checkbox-icon {
     border-width: 2px;
@@ -373,8 +415,10 @@ ion-datetime {
     border-color: color($colors, black);
     background-color: inherit;
   }
+
   .checkbox-checked {
     border-color: color($colors, primary);
+
     .checkbox-inner {
       height: 14px;
       width: 6px;
@@ -415,26 +459,32 @@ ion-chip {
 }
 
 ion-menu {
-  font-family: Isidora;  
+  font-family: Isidora;
 
   .menu-inner {
-    min-width: 85%;  
+    min-width: 85%;
   }
+
   .content-ios {
     background-color: color($colors, blue);
   }
+
   .content-md {
     background-color: color($colors, blue);
   }
+
   ion-list {
     padding-top: 5%;
   }
+
   .item-ios.activated {
     background-color: color($colors, blue-dark);
   }
+
   .item-md.activated {
     background-color: color($colors, blue-dark);
-  }  
+  }
+
   .item {
     margin-bottom: 1vh;
     padding-left: 14%;
@@ -443,39 +493,48 @@ ion-menu {
 
     .item-inner {
       border-bottom: none !important;
+
       .label {
         color: color($colors, white);
         font-size: inherit;
       }
     }
   }
+
   .icon-box-size {
     width: 12.5vw;
   }
+
   .large-text {
     font-size: 2rem !important;
     font-weight: 600;
   }
+
   .add-margin-bottom {
     margin-bottom: 7vh;
-  }  
+  }
+
   @media (max-width: 320px) {
     .label {
       font-size: 1.6rem !important;
     }
+
     .large-text {
       .label {
         font-size: 2rem !important;
       }
     }
   }
+
   @media (min-height: 670px) {
     .add-margin-bottom {
       margin-bottom: 8vh;
     }
+
     .label {
       font-size: 1.8rem !important;
     }
+
     .large-text {
       .label {
         font-size: 2.2rem !important;
@@ -487,6 +546,7 @@ ion-menu {
 .no-info-container {
   flex: 1;
   padding: 0 10%;
+
   img {
     margin: 1rem;
   }
@@ -495,39 +555,48 @@ ion-menu {
 .cards-container {
   margin: 1.35vh 0 0.67vh;
 
-  ion-card {  
+  ion-card {
     .background-primary {
-      background-color: color($colors, primary);      
+      background-color: color($colors, primary);
     }
+
     .background-caducada {
       background-color: color($colors, 'caducada');
     }
+
     .background-cancelada {
       background-color: color($colors, 'cancelada');
     }
+
     .background-asistida {
       background-color: color($colors, 'asistida');
     }
+
     .background-aceptada {
       background-color: color($colors, 'aceptada');
     }
-    .background-servida{
+
+    .background-servida {
       background-color: color($colors, 'servido');
     }
-    .background-preparando{
+
+    .background-preparando {
       background-color: color($colors, 'preparando')
     }
+
     ion-card-header {
       padding: 0;
-      
+
       ion-item {
         background: inherit;
+
         ion-label {
           text-align: center;
           font-family: Isidora;
           font-weight: 600;
-          color: color($colors, white) !important;          
+          color: color($colors, white) !important;
         }
+
         img {
           width: auto;
         }
@@ -551,23 +620,26 @@ ion-menu {
       }
     }
 
-    .items-description {            
+    .items-description {
       border-bottom: 0.1rem dashed color($colors, 'light-dark');
+
       ion-label {
         margin: 0;
         font-size: 1.4rem;
       }
     }
+
     .summary-row {
       margin: 0.8rem;
-      .item-total{
+
+      .item-total {
         text-align: end;
         font-size: 1.6rem;
         font-weight: 600;
       }
     }
   }
-  
+
   ion-item {
     border-radius: 12px;
     background-color: color($colors, secondary);
@@ -577,38 +649,45 @@ ion-menu {
       white-space: normal;
       font-size: 1.4rem;
       font-weight: 600;
+
       img {
         width: 85%;
       }
     }
+
     ion-thumbnail {
       img {
         border-radius: 15%;
       }
     }
+
     ion-label {
       margin: 1rem 0;
 
       .store-title-container {
         width: 100%;
         font-family: Isidora;
-        
+
         ion-col {
           padding-left: 0;
           white-space: normal;
         }
-        .store-rating-container { 
+
+        .store-rating-container {
           flex-grow: unset;
           white-space: nowrap;
           font-weight: 600;
-          font-size: 1.4rem;          
+          font-size: 1.4rem;
+
           img {
             display: inline;
             width: unset;
             max-width: unset;
           }
+
           ion-chip {
-            background-color: color($colors, primary) !important;          
+            background-color: color($colors, primary) !important;
+
             ion-label {
               margin: 0;
               padding: 0 0.8rem;
@@ -617,6 +696,7 @@ ion-menu {
           }
         }
       }
+
       .store-description {
         font-size: 1.4rem;
 
@@ -624,14 +704,17 @@ ion-menu {
           flex-wrap: nowrap;
           white-space: normal;
         }
+
         ion-col {
           flex: 1;
           padding: 0 0.5rem 0 0;
         }
+
         .img-col {
           flex-grow: unset;
           padding-top: 0.4rem;
           min-width: 1.8rem;
+
           img {
             width: auto;
             max-width: unset;
@@ -640,16 +723,19 @@ ion-menu {
       }
     }
   }
+
   .card-badge-container {
     ion-badge {
       margin: 0 1.7vh 4.9vw;
       border-radius: 12px;
-      font-size: 1.4rem;      
-      font-weight: 500;  
+      font-size: 1.4rem;
+      font-weight: 500;
     }
   }
+
   .card-action-container {
     padding: 0 1.5rem 1rem;
+
     .button {
       width: 100%;
     }
@@ -661,16 +747,19 @@ ion-menu {
     padding-right: 0;
   }
 }
+
 .item-ios {
   .icon-box-size {
     margin-right: 0;
   }
+
   ion-thumbnail {
     img {
       width: 8rem !important;
       height: 8rem !important;
     }
   }
+
   .toggle-ios {
     padding-right: 0;
   }
@@ -678,12 +767,12 @@ ion-menu {
 
 ion-segment {
   flex-grow: unset;
-  
+
   .segment-button {
     height: 100%;
-    border-style: none !important;    
+    border-style: none !important;
     background-color: color($colors, white) !important;
-    
+
     ion-label {
       margin-top: 0 !important;
       text-transform: lowercase;
@@ -694,9 +783,11 @@ ion-segment {
       background-color: color($colors, white);
     }
   }
+
   .segment-activated {
-    border-bottom: solid 2px color($colors, primary) !important;    
-    ion-label {      
+    border-bottom: solid 2px color($colors, primary) !important;
+
+    ion-label {
       margin: 0;
       color: color($colors, primary);
     }
@@ -706,33 +797,37 @@ ion-segment {
 .categories-container {
   margin: 0;
   min-height: fit-content;
-    
+
   .category-button {
     padding: 1.5vh;
     border: 0.07rem solid color($colors, black);
     border-radius: 7px !important;
     background-color: color($colors, secondary-light);
     height: 100%;
-    text-align: center;   
+    text-align: center;
 
     .category-image {
       width: 5.7rem;
-      height: 5.7rem;    
+      height: 5.7rem;
       margin: auto;
       margin-bottom: 1.5vh;
     }
+
     .category-title {
       font-size: 1.2rem;
     }
+
     img {
       width: 100%;
       height: 100%;
     }
   }
+
   .background-primary {
     background-color: color($colors, primary);
     color: white;
   }
+
   .border-primary {
     border: 1px solid color($colors, primary);
   }
@@ -748,9 +843,11 @@ ion-segment {
     ion-col {
       align-self: center;
     }
+
     .icon-col {
       flex-grow: unset;
       text-align: start;
+
       img {
         height: 1.6rem;
         vertical-align: middle;
@@ -761,11 +858,12 @@ ion-segment {
 
 .coupon-button-container {
   margin: 0 -6.15vw;
-  ion-col {
-    padding: 0.5rem 0;      
 
-    .button {   
-      width: 90%;     
+  ion-col {
+    padding: 0.5rem 0;
+
+    .button {
+      width: 90%;
       height: 100%;
       margin: 0.4rem 0;
       border-radius: 1.2rem 0 0 1.2rem;
@@ -776,6 +874,7 @@ ion-segment {
 
       .button-inner {
         flex-direction: column;
+
         .promo-text {
           font-weight: normal;
           color: color($colors, black);
@@ -783,6 +882,7 @@ ion-segment {
         }
       }
     }
+
     .delete-button {
       border-radius: 0;
       width: max-content;
@@ -792,7 +892,35 @@ ion-segment {
   }
 }
 
-.data-form {  
+.payAll-button-container {
+  margin: 0 -6.15vw;
+
+  ion-col {
+    padding: 0.5rem 0;
+
+    .button {
+      width: 90%;
+      height: 100%;
+      margin: 0.4rem 0;
+      border-radius: 1.2rem 0 0 1.2rem;
+      border-right: none;
+      padding: 0.8rem 2rem;
+      text-align: start;
+      font-family: Poppins;
+      background-color: color($colors, primary);
+      color: color($colors, white);
+    }
+
+    .delete-button {
+      border-radius: 0;
+      width: max-content;
+      height: 100%;
+      padding: 0.4rem 2rem;
+    }
+  }
+}
+
+.data-form {
   margin: 0 2rem;
 
   ion-item {
@@ -805,17 +933,19 @@ ion-segment {
       box-shadow: none !important;
     }
   }
+
   .label {
     margin-top: 2rem;
     font-size: 1.4rem;
-    font-weight: 600;    
+    font-weight: 600;
   }
+
   input {
     font-size: 1.4rem;
     color: color($colors, black);
     margin: 0 !important;
     padding: 0;
-    background: none;      
+    background: none;
     border-radius: unset;
   }
 }
@@ -838,7 +968,9 @@ ion-segment {
   ion-backdrop {
     visibility: visible;
   }
+
   .modal-wrapper {
+
     &,
     .ion-page,
     .ion-page .header-modal,
@@ -848,9 +980,9 @@ ion-segment {
       position: relative;
       top: auto;
       left: auto;
-      padding:1px;
+      padding: 1px;
       background: color($colors, white);
-    }    
+    }
 
     z-index: $z-index-overlay-wrapper;
     display: flex;
@@ -868,19 +1000,24 @@ ion-segment {
       display: flex;
       text-align: center;
       padding: 0.8rem;
+
       h1 {
         font-size: 2rem;
       }
+
       .img-col {
         flex-grow: unset;
+
         img {
           max-width: unset;
         }
       }
     }
+
     ion-grid {
       padding-top: 0 !important;
     }
+
     .footer-fixed {
       padding-bottom: 0.8rem;
     }
@@ -889,36 +1026,42 @@ ion-segment {
 
 .swal2-modal {
   border-radius: 12px !important;
+
   .swal-container {
     display: flex;
     flex-direction: column;
     align-items: center;
     font-family: Poppins;
     color: color($colors, black);
-  
+
     .swal-header {
       font-size: 1.6rem;
       font-weight: 600;
       margin-bottom: 1rem;
     }
+
     .swal-header-narrow {
       padding: 0 21vw;
       margin-bottom: 2rem;
     }
+
     .main-content {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;   
+      align-items: flex-start;
       margin: 0 20%;
+
       ion-row {
         width: 100%;
         margin: 1rem 0;
+
         ion-col {
           vertical-align: middle;
-          margin: 0 0.5rem;        
-          font-size: 1.6rem;          
+          margin: 0 0.5rem;
+          font-size: 1.6rem;
         }
       }
+
       p {
         margin-top: 0;
         font-size: 1.4rem;
@@ -930,45 +1073,55 @@ ion-segment {
         word-break: break-all;
       }
     }
+
     .main-content-wide {
       margin: 0 10%;
     }
+
     .main-content-start {
       text-align: start;
       margin: 0;
+
       ion-row {
         display: flex;
+
         ion-col {
           flex: 1;
           margin-left: 0;
         }
+
         .title-end {
           font-weight: 600;
           text-align: end;
         }
       }
     }
+
     .footer {
       width: 75%;
-  
+
       .button {
         width: 100%;
         font-size: 2rem;
         padding: 1rem 0.2rem;
         margin: 0.5rem 0;
       }
+
       .primary-button {
         color: color($colors, white);
         background: color($colors, primary);
       }
+
       .primary-button.activated {
         background: color($colors, primary-dark);
       }
+
       .secondary-button {
         color: color($colors, primary);
         background: color($colors, white);
         border: solid 1px color($colors, primary);
       }
+
       .secondary-button.activated {
         background: color($colors, light);
       }
@@ -976,10 +1129,10 @@ ion-segment {
   }
 
   .swal2-actions {
-    width: 75%; 
+    width: 75%;
     margin: 0;
 
-    button {    
+    button {
       width: 100%;
       font-family: Isidora;
       text-transform: lowercase;
@@ -990,18 +1143,22 @@ ion-segment {
       padding: 1rem 0.2rem !important;
       margin: 0.5rem 0 !important;
     }
+
     .swal2-confirm {
       color: color($colors, white) !important;
       background: color($colors, primary) !important;
     }
+
     .swal2-confirm.activated {
       background: color($colors, primary-dark) !important;
     }
+
     .swal2-cancel {
       color: color($colors, primary) !important;
       background: color($colors, white) !important;
       border: solid 1px color($colors, primary) !important;
     }
+
     .swal2-cancel {
       background: color($colors, light) !important;
     }
@@ -1009,10 +1166,11 @@ ion-segment {
 }
 
 .swal2-container {
-  .swal-auto-width{
+  .swal-auto-width {
     width: auto;
     padding: 2rem;
   }
+
   .swal-bottom {
     position: absolute;
     bottom: 0;
@@ -1029,10 +1187,12 @@ ion-segment {
       z-index: 99;
       color: color($colors, primary);
     }
+
     .main-content-wide {
       width: 100%;
       padding: 0 5%;
       text-align: start;
+
       ion-row {
         margin: 0;
         display: flex;
@@ -1044,9 +1204,11 @@ ion-segment {
           font-size: 2.6rem;
         }
       }
+
       .margin-top {
         margin-top: 2rem;
       }
+
       .margin-bottom {
         margin-bottom: 1rem;
       }
@@ -1061,6 +1223,7 @@ ion-segment {
   .alert-head {
     display: none;
   }
+
   .alert-radio-group {
     border: none;
   }
@@ -1069,13 +1232,16 @@ ion-segment {
 .capitalize {
   text-transform: capitalize;
 }
+
 .underline {
   text-decoration: underline;
 }
+
 .link {
   color: color($colors, primary);
   text-decoration: underline;
 }
+
 .link-lg {
   font-family: Isidora;
   font-size: 1.6rem;
@@ -1083,18 +1249,23 @@ ion-segment {
   color: color($colors, primary);
   text-decoration: underline;
 }
+
 .text-bold {
   font-weight: 600;
 }
+
 .text-light {
   color: color($colors, light-dark);
 }
+
 .text-small {
   font-size: 1.2rem !important;
 }
+
 .unset-grow {
   flex-grow: unset !important;
 }
+
 .nowrap {
   white-space: nowrap;
 }
@@ -1102,15 +1273,19 @@ ion-segment {
 .align-end {
   text-align: end;
 }
+
 .align-center {
   text-align: center;
 }
+
 .flex-stretch {
   flex-grow: 1;
 }
+
 .no-margin {
   margin: 0 !important;
 }
+
 .top-right-button {
   margin-right: -8px;
   padding: 1rem 1.5rem 1.5rem 2.5rem !important;
@@ -1124,9 +1299,9 @@ ion-segment {
 }
 
 @media (max-width: 320px) {
-  ion-grid {    
+  ion-grid {
     padding-top: 0 !important;
-  }  
+  }
 }
 
 .menu-content-reveal {
@@ -1136,13 +1311,13 @@ ion-segment {
 
 // SPLASH SCREEN & LOADER 
 .logo-animation-loader {
-  .loading-wrapper {  
+  .loading-wrapper {
     height: 100%;
     width: 100%;
     background: transparent !important;
-    box-shadow: none;  
+    box-shadow: none;
   }
-  
+
   .loading-content {
     height: 100%;
     width: 100%;
@@ -1154,11 +1329,11 @@ ion-segment {
     height: 100%;
     overflow: hidden;
   }
-  
+
   .viewport {
     position: relative;
   }
-  
+
   .holder {
     display: block;
     width: 50%;
@@ -1171,7 +1346,7 @@ ion-segment {
     -o-transform: translate(-50%, -50%);
     transform: translate(-50%, -50%);
   }
-  
+
   .holder:before {
     content: "";
     display: block;
@@ -1179,7 +1354,7 @@ ion-segment {
     height: 0;
     padding-bottom: 100%;
   }
-  
+
   .logo,
   .logo-scale,
   .letter,
@@ -1192,7 +1367,7 @@ ion-segment {
     left: 0;
     top: 0;
   }
-  
+
   .logo-scale {
     -webkit-transition: -webkit-transform 250ms cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 250ms ease-out 100ms;
     -o-transition: -o-transform 250ms cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 250ms ease-out 100ms;
@@ -1203,29 +1378,29 @@ ion-segment {
     -o-transform: scale(1);
     transform: scale(1);
   }
-  
+
   .logo {
     background-color: color($colors, primary);
     border-radius: 50%;
   }
-  
+
   .letter,
   .tools {
     background: no-repeat center/contain;
   }
-  
+
   .letter {
     background-image: url('../assets/img/letter.svg');
   }
-  
+
   .tools {
     background-image: url('../assets/img/tools.svg');
   }
-  
+
   .animated {
     visibility: hidden;
   }
-  
+
   .letter,
   .tools-holder {
     opacity: 0;
@@ -1233,44 +1408,44 @@ ion-segment {
     -o-transition: opacity 400ms 100ms;
     transition: opacity 400ms 100ms;
   }
-  
+
   .tools-holder {
     opacity: 1;
     -webkit-transition-delay: 300ms;
     -o-transition-delay: 300ms;
     transition-delay: 300ms;
   }
-  
+
   .animate .animated {
     visibility: visible;
   }
-  
+
   .animate .logo {
     -webkit-animation: bounceIn 750ms;
     -o-animation: bounceIn 750ms;
     animation: bounceIn 750ms;
   }
-  
+
   .animate .letter {
     opacity: 1;
     -webkit-animation: turn 1200ms 2400ms;
     -o-animation: turn 1200ms 2400ms;
     animation: turn 1200ms 2400ms;
   }
-  
+
   .animate .tools-holder {
     -webkit-animation: bounceIn 750ms 50ms;
     -o-animation: bounceIn 750ms 50ms;
     animation: bounceIn 750ms 50ms;
   }
-  
+
   .animate .tools {
     opacity: 1;
     -webkit-animation: rotate 1600ms ease-in-out infinite;
     -o-animation: rotate 1600ms ease-in-out infinite;
     animation: rotate 1600ms ease-in-out infinite;
   }
-  
+
   .scale-out .logo-scale {
     opacity: 0;
     -webkit-transform: scale(10);
@@ -1278,7 +1453,7 @@ ion-segment {
     -o-transform: scale(10);
     transform: scale(10);
   }
-  
+
   .scale-out .letter,
   .scale-out .tools-holder {
     opacity: 0;
@@ -1289,8 +1464,9 @@ ion-segment {
     -o-transition-duration: 250ms;
     transition-duration: 250ms;
   }
-  
+
   @keyframes bounceIn {
+
     0%,
     20%,
     40%,
@@ -1299,6 +1475,7 @@ ion-segment {
     100% {
       transition-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
     }
+
     0% {
       opacity: 0;
       -webkit-transform: scale3d(0.3, 0.3, 0.3);
@@ -1306,18 +1483,21 @@ ion-segment {
       -o-transform: scale3d(0.3, 0.3, 0.3);
       transform: scale3d(0.3, 0.3, 0.3);
     }
+
     20% {
       -webkit-transform: scale3d(1.1, 1.1, 1.1);
       -ms-transform: scale3d(1.1, 1.1, 1.1);
       -o-transform: scale3d(1.1, 1.1, 1.1);
       transform: scale3d(1.1, 1.1, 1.1);
     }
+
     40% {
       -webkit-transform: scale3d(0.9, 0.9, 0.9);
       -ms-transform: scale3d(0.9, 0.9, 0.9);
       -o-transform: scale3d(0.9, 0.9, 0.9);
       transform: scale3d(0.9, 0.9, 0.9);
     }
+
     60% {
       opacity: 1;
       -webkit-transform: scale3d(1.03, 1.03, 1.03);
@@ -1325,12 +1505,14 @@ ion-segment {
       -o-transform: scale3d(1.03, 1.03, 1.03);
       transform: scale3d(1.03, 1.03, 1.03);
     }
+
     80% {
       -webkit-transform: scale3d(0.97, 0.97, 0.97);
       -ms-transform: scale3d(0.97, 0.97, 0.97);
       -o-transform: scale3d(0.97, 0.97, 0.97);
       transform: scale3d(0.97, 0.97, 0.97);
     }
+
     100% {
       opacity: 1;
       -webkit-transform: scale3d(1, 1, 1);
@@ -1339,7 +1521,7 @@ ion-segment {
       transform: scale3d(1, 1, 1);
     }
   }
-  
+
   @keyframes turn {
     0% {
       -webkit-transform: rotate(0deg);
@@ -1347,6 +1529,7 @@ ion-segment {
       -o-transform: rotate(0deg);
       transform: rotate(0deg);
     }
+
     10% {
       -webkit-transition-timing-function: cubic-bezier(0.55, 0.06, 0.68, 0.19);
       -moz-transition-timing-function: cubic-bezier(0.55, 0.06, 0.68, 0.19);
@@ -1356,12 +1539,14 @@ ion-segment {
       -o-transform: rotate(18deg);
       transform: rotate(18deg);
     }
+
     35% {
       -webkit-transform: rotate(20deg);
       -ms-transform: rotate(20deg);
       -o-transform: rotate(20deg);
       transform: rotate(20deg);
     }
+
     100% {
       -webkit-transform: rotate(-360deg);
       -ms-transform: rotate(-360deg);
@@ -1369,7 +1554,7 @@ ion-segment {
       transform: rotate(-360deg);
     }
   }
-  
+
   @keyframes rotate {
     0% {
       -webkit-transform: rotate(0deg);
@@ -1377,6 +1562,7 @@ ion-segment {
       -o-transform: rotate(0deg);
       transform: rotate(0deg);
     }
+
     100% {
       -webkit-transform: rotate(360deg);
       -ms-transform: rotate(360deg);
@@ -1385,16 +1571,17 @@ ion-segment {
     }
   }
 }
-  
+
 // handle top padding disappearing in modals
-@media only screen and (max-width: 767px){
-  .ios > .ion-page > ion-header > .toolbar.statusbar-padding:first-child {
+@media only screen and (max-width: 767px) {
+  .ios>.ion-page>ion-header>.toolbar.statusbar-padding:first-child {
     padding-top: calc(20px + 4px);
     padding-top: calc(constant(safe-area-inset-top) + 4px);
     padding-top: calc(env(safe-area-inset-top) + 4px);
     min-height: calc(44px + 20px);
     min-height: calc(44px + constant(safe-area-inset-top));
     min-height: calc(44px + env(safe-area-inset-top));
+
     ion-title {
       padding-top: calc(20px + 4px);
       padding-top: calc(constant(safe-area-inset-top) + 4px);

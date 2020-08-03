@@ -33,6 +33,7 @@ import { CommonCodeProvider } from '../../providers/commonCode/commonCode';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
 import { LandingPage } from '../landing/landing';
+import { ModalPayForAllPage } from '../modal-pay-for-all/modal-pay-for-all';
 
 
 @Component({
@@ -78,11 +79,19 @@ export class CloseTableCheckoutPage {
   storeSubscription: Subscription;
   tableSubscription: Subscription;
   orderSubscription: Subscription;
+  subscribeAllOrders: Subscription;
   showCards: boolean;
   disableBackButton: boolean = false;
   fingerPrintSessionId: string;
   notificationSubscription: Subscription;
   prevOrders: Array<Order>;
+  allOtherOrders: Array<Order>;
+  payingForAll: boolean = false;
+  cutleryPriceTotal?: number = 0;
+  tosToPay: number = 0;
+
+
+
   constructor(public nav: NavController, public navParasm: NavParams, public userProvider: UserProvider,
     public tableProvider: TableProvider, public cartProvider: CartProvider, public toastCtrl: ToastController,
     public modalCtrl: ModalController, public orderProvider: OrderProvider,
@@ -112,7 +121,6 @@ export class CloseTableCheckoutPage {
       this.totalToPay = this.tableOpening.totalToPay * (1 + (this.moroseDebt.overCharge / 100));
       if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
         this.tableOpening.culteryPrice = Number(this.store.culteryPrice);
-        // this.tableOpening.culteryPricePerHead = this.culteryPrice;
       }
       this.calculateTotalToPay();
       this.dismiss();
@@ -145,6 +153,13 @@ export class CloseTableCheckoutPage {
             this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: this.tableOpening });
           }
         }
+      });
+      if (this.subscribeAllOrders) this.subscribeAllOrders.unsubscribe();
+      this.orderProvider.subscribeFamilyOrders(this.tableFamily.id);
+      this.subscribeAllOrders = this.orderProvider.familyOrdersSubject.subscribe(res => {
+        this.orderProvider.getFamilyOrders(this.tableFamily, res);
+        this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(res);
+        this.calculateTotalToPay();
       });
       this.orderSubscription = this.orderProvider.ordersSubject.subscribe(res => {
         this.loading.present();
@@ -446,16 +461,31 @@ export class CloseTableCheckoutPage {
   }
 
   calculateTotalToPay() {
+    this.tosToPay = 0;
+    this.cutleryPriceTotal = 0;
+    this.culteryPrice = 0;
     if (this.tableFamily && (!this.tableFamily.bookingId || (this.tableFamily.bookingId && this.booking))) {
       let nonCanceledOrders = this.tableOpening.orders.filter(ord => {
         return ord.status != Enums.orderStatus.Cancelado;
       }).length
-      if (nonCanceledOrders > 0) {
-        this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening, this.booking && this.booking.cutleryPriceCharged && this.booking.userId == this.tableOpening.userId);
+      debugger;
+      if (this.store && this.store.cutlery && this.store.culteryPrice > 0) {
+        this.culteryPrice = Number(this.store.culteryPrice);
+      }
+      let hasCultery =  this.culteryPrice > 0 && this.booking && this.booking.cutleryPriceCharged && this.booking.userId == this.tableOpening.userId;
+      if (this.payingForAll) {
+        this.tosToPay = this.tableProvider.calculateTotalToPayFamilyPayingForAll(this.tableFamily,  this.culteryPrice);
+        this.totalToPay = this.tableFamily.totalToPay;
+        this.cutleryPriceTotal =  this.culteryPrice * this.tosToPay;
         this.calculateTip();
       } else {
-        this.totalToPay = 0;
-        this.totalToPayWithPropina = 0;
+        if (nonCanceledOrders > 0) {
+          this.totalToPay = this.tableProvider.calculateTotalToPay(this.tableOpening,  this.culteryPrice, hasCultery);
+          this.calculateTip();
+        } else {
+          this.totalToPay = 0;
+          this.totalToPayWithPropina = 0;
+        }
       }
     }
   }
@@ -481,6 +511,27 @@ export class CloseTableCheckoutPage {
         this.platform.registerBackButtonAction(() => {
           this.select.close();
         });
+      });
+    }
+  }
+
+  payForAll() {
+    this.loadingProvider.present();
+    if (!this.payingForAll) {
+      let modal = this.modalCtrl.create(ModalPayForAllPage, { tableOpeningFamily: this.tableFamily, tableOpening: this.tableOpening });
+      modal.onDidDismiss((data) => {
+        if (data) {
+          this.payingForAll = true;
+          this.tableFamily = data.tableFamily;
+          this.calculateTotalToPay();
+        }
+      });
+      modal.present();
+    } else {
+      this.tableProvider.transactionPayAll(this.tableOpening, false).then(res => {
+        this.payingForAll = false;
+        this.loadingProvider.dismiss();
+        this.calculateTotalToPay();
       });
     }
   }
@@ -609,15 +660,20 @@ export class CloseTableCheckoutPage {
     this.loading.dismiss();
   }
 
-  ionViewWillLeave() {
+  ionViewDidLeave() {
     if (this.storeSubscription) this.storeSubscription.unsubscribe(); this.storeSubscription = null;
     if (this.tableSubscription) this.tableSubscription.unsubscribe(); this.tableSubscription = null;
     if (this.orderSubscription) this.orderSubscription.unsubscribe(); this.orderSubscription = null;
+    if (this.subscribeAllOrders) this.subscribeAllOrders.unsubscribe();
+    this.orderProvider.unsubscribeFamilyOrders();
     if (this.notificationSubscription) this.notificationSubscription.unsubscribe(); this.notificationSubscription = null;
     this.hideLoader();
   }
+
   hideLoader() {
-    this.loading.dismiss();
+    if (!this.tableOpening.paidByOther && (!this.tableOpening.confirmationCash || !(this.tableOpening.confirmationCash && !this.tableOpening.cashPaymentConfirmed))) {
+      this.loadingProvider.dismiss()
+    };
   }
 
   deleteCard() {
@@ -713,9 +769,7 @@ export class CloseTableCheckoutPage {
     this.onChangePaymentMethod();
   }
   dismiss() {
-    if (!this.tableOpening.confirmationCash || !(this.tableOpening.confirmationCash && !this.tableOpening.cashPaymentConfirmed)) {
-      this.loadingProvider.dismiss()
-    };
+   this.hideLoader();
   }
 }
 declare var kommunicate: any;

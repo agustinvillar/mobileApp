@@ -12,6 +12,7 @@ import { CartItem } from '../../models/cart-item';
 import { AdminNotificationBadgesProvider } from '../../providers/adminNotificationBadges/adminNotificationBadges';
 import { StoreProvider } from '../store/store';
 import { BehaviorSubject, Subscription } from 'rxjs';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 
 @Injectable()
@@ -19,10 +20,12 @@ export class OrderProvider {
   private userId: string;
   currentOrder: any;
   public ordersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject([]);
+  public familyOrdersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject([]);
   public tableOrders: Array<Order> = [];
   public allOrders: Array<Order> = [];
 
   private orderCollection: AngularFirestoreCollection<Order>;
+  private famOrdersSubscription: Subscription;
 
   constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider,
     public storeProvider: StoreProvider, public adminNotificationBadgesProvider: AdminNotificationBadgesProvider) { }
@@ -51,6 +54,33 @@ export class OrderProvider {
         return { id, ...data };
       });
     });
+  }
+
+  subscribeFamilyOrders(famId) {
+    this.famOrdersSubscription = this.allFamilyOrders(famId).subscribe(res => {
+      this.familyOrdersSubject.next(res);
+    })
+  }
+
+  unsubscribeFamilyOrders() {
+    if (this.famOrdersSubscription) this.famOrdersSubscription.unsubscribe();
+  }
+
+  allFamilyOrders(famId) {
+    return this.afs.collection<Order>('orders',
+      ref => ref.where('tableOpeningFamilyId', '==', famId).orderBy('madeAt', 'desc')).snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as Order;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
+      });
+  }
+
+  filterOtherPeopleOrders(orders) {
+    return orders.filter(o => {
+      return o.userId != this.userId
+    })
   }
 
   addOrderFamily(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, orderType: string, takeAwayHour: string,
@@ -105,7 +135,7 @@ export class OrderProvider {
   // create new order
   add(items: Array<CartItem>, address: string, tableOpeningFamilyId: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
-    incremental, time, storeId, storeName, logoImage,orderNum) {
+    incremental, time, storeId, storeName, logoImage, orderNum) {
     bookingId = bookingId ? bookingId : 0;
     let orderDate;
     let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -124,37 +154,37 @@ export class OrderProvider {
     let orderRef;
     for (let i of items) {
       orderRef = this.afs.collection<Order>('orders').ref.doc();
-        batch.set(orderRef, {
-          userId: this.userId,
-          address: address,
-          tableOpeningFamilyId: tableOpeningFamilyId,
-          tableOpeningId: tableOpeningId,
-          items: [i],
-          takeAwayHour: takeAwayHour,
-          orderType: orderType,
-          bookingId: bookingId,
-          guestComment: guestComment,
-          madeAt: nowStringHours,
-          userName: userName,
-          updatedAt: incremental,
-          orderDate: orderDate,
-          orderNumber: orderNum,
-          status: Enums.orderStatus.Preparando,
-          total: i.total,
-          store: {
-            id: storeId,
-            name: storeName,
-            logoImage:logoImage?logoImage:"",
-          }
-        });
+      batch.set(orderRef, {
+        userId: this.userId,
+        address: address,
+        tableOpeningFamilyId: tableOpeningFamilyId,
+        tableOpeningId: tableOpeningId,
+        items: [i],
+        takeAwayHour: takeAwayHour,
+        orderType: orderType,
+        bookingId: bookingId,
+        guestComment: guestComment,
+        madeAt: nowStringHours,
+        userName: userName,
+        updatedAt: incremental,
+        orderDate: orderDate,
+        orderNumber: orderNum,
+        status: Enums.orderStatus.Preparando,
+        total: i.total,
+        store: {
+          id: storeId,
+          name: storeName,
+          logoImage: logoImage ? logoImage : "",
+        }
+      });
     }
     return batch.commit();
   }
   addOrderTa(id, items: Array<CartItem>, address: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
     isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
-    incremental, time, storeId, storeName,logoImage, orderNum) {
+    incremental, time, storeId, storeName, logoImage, orderNum) {
     bookingId = bookingId ? bookingId : 0;
-    if(!guestComment){
+    if (!guestComment) {
       guestComment = "";
     }
     let orderDate;
@@ -171,7 +201,7 @@ export class OrderProvider {
       status = Enums.orderStatus.Preparando
     }
     if (items && items.length > 0) {
-      this.afs.doc<Order>('orders/'+id).set({
+      this.afs.doc<Order>('orders/' + id).set({
         userId: this.userId,
         address: address,
         tableOpeningId: tableOpeningId,
@@ -189,7 +219,7 @@ export class OrderProvider {
         store: {
           id: storeId,
           name: storeName,
-          logoImage:logoImage?logoImage:""
+          logoImage: logoImage ? logoImage : ""
         },
       });
     } else {
@@ -234,6 +264,14 @@ export class OrderProvider {
       }
     }
     return this.tableOrders;
+  }
+
+  getFamilyOrders(family: TableOpeningFamily, familyOrders) {
+    for (let to of family.tableOpenings) {
+      to.orders = familyOrders.filter(o => {
+        return o.tableOpeningId == to.id;
+      });
+    }
   }
 
   getCurrenOrderList() {
@@ -324,11 +362,11 @@ export class OrderProvider {
     }
   }
 
-  generateId(){
+  generateId() {
     return this.afs.createId();
   }
 
-  deleteOrder(orderId){
+  deleteOrder(orderId) {
     this.afs.doc<Order>('orders/' + orderId).update({
       deleted: true
     })

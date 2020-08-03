@@ -27,4 +27,5 @@ export class TableOpening {
   promotionalCode?:OfferCupon;
   tipAmount?:number;
   tipPercentage?:number;
+  paidByOther?:boolean;
 }

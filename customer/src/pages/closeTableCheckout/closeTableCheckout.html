@@ -154,6 +154,23 @@
             </button>
           </ion-col>
         </ion-row>
+        <ion-row
+          *ngIf="tableFamily && tableFamily.tableOpenings.length > 0 && allOtherOrders && allOtherOrders.length > 0"
+          class="payAll-button-container" text-right margin-bottom>
+          <ion-col class="icon-col">
+            <button ion-button outline class="button-with-icon">
+              <ion-row (tap)="payForAll()" tappable>
+                <ion-col>
+                  <span *ngIf="!payingForAll">Pagar por todos</span>
+                  <span *ngIf="payingForAll">Pagar mí cuenta</span>
+                </ion-col>
+                <ion-col class="icon-col">
+                  <ion-icon name="ios-arrow-forward"></ion-icon>
+                </ion-col>
+              </ion-row>
+            </button>
+          </ion-col>
+        </ion-row>
       </div>
 
       <div margin-bottom [hidden]="true">
@@ -210,22 +227,45 @@
             </ion-col>
           </ion-row>
         </div>
-        <div *ngFor="let order of tableOpening.orders">
-          <div *ngIf="order.status != 'cancelado'">
-            <div *ngFor="let item of order.items">
-              <ion-row>
-                <ion-col>{{ item.name }}</ion-col>
-                <ion-col class="unset-grow text-price">
-                  <span *ngIf="item.quantity>1" class="text-options text-light">(x{{ item.quantity}})</span>
-                  ${{ item.subTotal }}
-                </ion-col>
-              </ion-row>
-              <ion-row *ngIf="item.options && item.options.length > 0" class="text-options" padding-left>
-                <ion-col>{{ joinOptions(item.options) }}</ion-col>
-              </ion-row>
+        <div *ngIf="payingForAll">
+          <div *ngFor="let tableOp of tableFamily.tableOpenings">
+            <div *ngFor="let order of tableOp.orders">
+              <div *ngIf="order.status != 'cancelado'">
+                <div *ngFor="let item of order.items">
+                  <ion-row>
+                    <ion-col>{{ item.name }}</ion-col>
+                    <ion-col class="unset-grow text-price">
+                      <span *ngIf="item.quantity>1" class="text-options text-light">(x{{ item.quantity}})</span>
+                      ${{ item.subTotal }}
+                    </ion-col>
+                  </ion-row>
+                  <ion-row *ngIf="item.options && item.options.length > 0" class="text-options" padding-left>
+                    <ion-col>{{ joinOptions(item.options) }}</ion-col>
+                  </ion-row>
+                </div>
+              </div>
             </div>
           </div>
         </div>
+        <div *ngIf="!payingForAll">
+          <div *ngFor="let order of tableOpening.orders">
+            <div *ngIf="order.status != 'cancelado'">
+              <div *ngFor="let item of order.items">
+                <ion-row>
+                  <ion-col>{{ item.name }}</ion-col>
+                  <ion-col class="unset-grow text-price">
+                    <span *ngIf="item.quantity>1" class="text-options text-light">(x{{ item.quantity}})</span>
+                    ${{ item.subTotal }}
+                  </ion-col>
+                </ion-row>
+                <ion-row *ngIf="item.options && item.options.length > 0" class="text-options" padding-left>
+                  <ion-col>{{ joinOptions(item.options) }}</ion-col>
+                </ion-row>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <ion-row *ngIf="moroseDebt && tableOpening.culteryPrice && tableOpening.culteryPrice> 0">
           <ion-col>Costo por cubiertos</ion-col>
           <ion-col class="align-end" *ngIf="moroseDebt && tableOpening.culteryPrice && tableOpening.culteryPrice> 0">
@@ -235,9 +275,10 @@
         <div *ngIf="!debt">
           <ion-row
             *ngIf="totalToPayWithPropina>0 && culteryPrice > 0 && (!booking || !booking.cutleryPriceCharged || booking.userId != tableOpening.userId )">
-            <ion-col>Costo por cubiertos</ion-col>
+            <ion-col>Costo por cubiertos <span *ngIf="tosToPay && tosToPay>1">x{{tosToPay}}</span></ion-col>
             <ion-col class="unset-grow">
-              ${{ culteryPrice }}
+              <span *ngIf="tosToPay && tosToPay>1">${{ cutleryPriceTotal }}</span>
+              <span *ngIf="!tosToPay || 1>=tosToPay">${{ culteryPrice }}</span>
             </ion-col>
           </ion-row>
 

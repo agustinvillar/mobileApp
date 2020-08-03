@@ -42,6 +42,7 @@ export class LoadingProvider {
   }
 
   dismiss() {
+    debugger;
     if (this.loading) { this.loading.dismiss(); this.loading = null; }
   }
 }

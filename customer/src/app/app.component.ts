@@ -587,17 +587,24 @@ export class MyApp {
             if (tableFamily.pending && !openedTable.paymentId) {
               this.tableProvider.stopSubscriptionToTableFamily();
               this.nav.setRoot(HomeSelectorPage);
+              debugger;
               this.loadingProvider.dismiss();
               return;
+            }else if (openedTable.paidByOther && !openedTable.closed) {
+              this.loadingProvider.present();
+              this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });
             } else if (openedTable.cashPaymentConfirmed || tableFamily.closed || openedTable.closed) {
               if (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTablePage') {
+                debugger;
                 this.loadingProvider.dismiss();
                 this.nav.setRoot(CloseTablePage, { store: store, tableOpening: null, consumption: false })
+                debugger;
                 this.loadingProvider.dismiss();
               }
             } else if (this.tableProvider.getFirstTimeHeard()) {
               if (openedTable.confirmationCash && !openedTable.cashPaymentConfirmed && (!this.navCtrl.getActive() || this.navCtrl.getActive().name !== 'CloseTableCheckoutPage')) {
                 this.nav.setRoot(CloseTableCheckoutPage, { store: store })
+                
                 this.loadingProvider.dismiss();
               } else {
                 this.nav.setRoot(TableOpeningLandingPage, { storeId: tableFamily.storeId });

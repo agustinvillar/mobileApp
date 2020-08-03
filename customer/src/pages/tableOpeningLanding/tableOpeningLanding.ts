@@ -96,7 +96,9 @@ export class TableOpeningLandingPage {
             if (this.tableOpeningFamily && this.tableOpeningFamily != null && this.tableOpened && this.tableOpened != null) {
               this.tableOpened.orders = this.orderProvider.getOrdersForTable(this.tableOpened.id);
               this.events.publish('dismissJoinTable');
-              this.loadingProvider.dismiss();
+              if(!this.tableOpened.paidByOther){
+                this.hideLoader();
+              };
               this.host = this.tableOpeningFamily.hostUserId == this.tableOpened.userId;
               if (this.host && this.tableOpeningFamily.newUser) {
                 this.swalProvider.showInfo('¡Nuevo invitado en tu mesa!', 'info');
@@ -288,11 +290,11 @@ export class TableOpeningLandingPage {
   executeCloseTableTransaction(closed) {
     this.tableProvider.transactionCloseTableOpening(closed, '', this.tableOpened).then(() => {
       this.nav.setRoot(CloseTablePage, { store: this.store, tableOpening: null, consumption: false });
-      this.loadingProvider.dismiss();
+      this.hideLoader();
       this.adminNotificationBadgesProvider.addNotificationTableActivity(this.tableOpeningFamily.storeId);
       this.tableProvider.closedTablePush(this.tableOpened);
     }, err => {
-      this.loadingProvider.dismiss();
+      this.hideLoader();
     });
   }
 
