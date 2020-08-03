@@ -15,7 +15,7 @@ import { UserProvider } from '../../providers/user/user';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { HelpPage } from '../help/help';
 import { EnterCodePage } from '../enterCode/enterCode';
-import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION } from '../../providers/errors';
+import { ERROR_TRANSACTION_TABLE_BUSY, ERROR_INVALID_CODE, ERROR_STORE_ABOUT_TO_CLOSE, ERROR_WRONG_STORE, ERROR_STORE_NOT_INPRODUCTION, ERROR_STORE_IS_EDITING } from '../../providers/errors';
 import { NavParams } from 'ionic-angular/navigation/nav-params';
 import { Bookings } from '../../models/bookings';
 import { BookingProvider } from '../../providers/booking/booking';
@@ -119,7 +119,7 @@ export class ModalJoinTablePage {
   openTable(table, time) {
     this.storeProvider.getStoreById(table.storeId).then(res => {
       let store: any = res;
-      if (store.inProduction) {
+      if (store.inProduction && !store.isEditing) {
         if (this.getIfOpen(store, time)) {
           this.userProvider.updateUserPosition().then(() => {
             let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -148,7 +148,7 @@ export class ModalJoinTablePage {
         }
       } else {
         this.hideLoader();
-        this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error');
+        !store.inProduction?this.swalProvider.showInfo(ERROR_STORE_NOT_INPRODUCTION, 'error'):this.swalProvider.showInfo(ERROR_STORE_IS_EDITING, 'error');
       }
     });
   }

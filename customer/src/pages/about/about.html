@@ -10,6 +10,7 @@
       loop="true" 
       [autoplay]="store.photos && store.photos.length > 1 ? 3000 : false" 
       [pager]="store.photos && store.photos.length > 1"
+      [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_GALLERY_IMG +')' }"
       >
       <ion-slide *ngFor="let photo of store.photos" [ngStyle]="{'background-image': 'url(' + photo + ')'}">
         <ion-row class="slide-header">
@@ -318,6 +319,21 @@
       </div>
 
       <div *ngIf="infoFilter == filters.menu" class="menu-container">
+        <div *ngIf="recommendedItems.length > 0" class="recommended-container">
+          <ion-row>
+            <ion-col><h2>Sugerencias del restaurante:</h2></ion-col>
+          </ion-row>
+          <ion-row class="recommended-row" [ngClass]="recommendedItems.length == 1 ? 'justify-center' : ''">
+            <ion-col *ngFor="let recommended of recommendedItems" (click)="viewItem(recommended)">
+              <div class="recommended-img-div" [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
+                <img [src]="recommended.thumbnail" (load)="onImageLoad($event)"/>
+              </div>
+              <p class="recommended-name">{{ recommended.name }}</p>
+              <p class="recommended-price">${{ recommended.price }}</p>
+            </ion-col>
+          </ion-row>
+        </div>
+
         <div *ngFor="let category of menu" class="category-container">
           <ion-row class="item-title">
             <ion-col>{{ category.name }}</ion-col>
@@ -334,10 +350,17 @@
           <div *ngIf="navigation==2">
             <ion-card *ngFor="let item of category.items" (tap)="viewItem(item)">
               <ion-item>
-                <ion-thumbnail no-margin item-start>
-                  <img *ngIf="item.thumbnail == '' || item.thumbnail == 'assets/img/default-thumbnail.jpg'" src="{{ category.fileName == null || category.fileName == '' || category.fileName == 'assets/img/default-thumbnail.jpg' ? 'assets/img/categories/imagen_de_carga.png' : category.fileName}}">
-                  <img *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" (load)="item.loaded = true" [hidden]="!item.loaded" [src]="item.thumbnail">
-                  <img *ngIf="item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg'" src="{{ 'assets/img/categories/imagen_de_carga.png' }}" [hidden]="item.loaded">
+                <ion-thumbnail no-margin item-start [ngStyle]="{ 'background-image': 'url(../'+ DEFAULT_IMG_PLACEHOLDER +')' }">
+                  <img 
+                    *ngIf="item.thumbnail == '' || item.thumbnail == DEFAULT_ITEM_THUMB" 
+                    src="{{ !category.fileName || category.fileName == DEFAULT_ITEM_THUMB ? DEFAULT_IMG_PLACEHOLDER : category.fileName }}"
+                    class="background-secondary"
+                  >
+                  <img 
+                    *ngIf="item.thumbnail != '' && item.thumbnail != DEFAULT_ITEM_THUMB" 
+                    [src]="item.thumbnail"
+                    (load)="onImageLoad($event)"
+                  >
                 </ion-thumbnail>
                 <ion-label>   
                   <ion-row class="store-title-container">

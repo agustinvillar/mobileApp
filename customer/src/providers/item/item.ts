@@ -1,22 +1,21 @@
 import { Injectable } from '@angular/core';
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import { AngularFirestore } from "angularfire2/firestore";
 import { Item } from "../../models/item";
 import { ItemReview } from "../../models/item-review";
 import firebase from 'firebase';
 import { Subscription, BehaviorSubject } from 'rxjs';
 import { CommonCodeProvider } from '../commonCode/commonCode';
+import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
 
 
 @Injectable()
 export class ItemProvider {
-  private itemCollection: AngularFirestoreCollection<Item>;
   private allItems: Array<Item>;
   private subsToStoreItem: Array<{ subscription: Subscription, storeId: string, subject: BehaviorSubject<Array<Item>> }> = [];
   public subsToAllItemSubject: BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
   items: Array<Item>;
 
   constructor(public afs: AngularFirestore, private commonProvider: CommonCodeProvider) {
-    this.itemCollection = this.afs.collection<Item>('items', ref => ref.where('isActive', '==', true).limit(12));
     this.allSnapshot().subscribe(res => {
       this.allItems = res;
       this.subsToAllItemSubject.next(res);
@@ -170,7 +169,7 @@ export class ItemProvider {
   }
 
   hasImage(item: Item) {
-    return item.thumbnail != '' && item.thumbnail != 'assets/img/default-thumbnail.jpg';
+    return item.thumbnail != '' && item.thumbnail != DEFAULT_ITEM_THUMB;
   }
 
 }

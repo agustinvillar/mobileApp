@@ -40,6 +40,12 @@ page-payTACheckout {
 
   .details-div {
     font-size: 1.6rem;
+    .text-price {   
+      white-space: nowrap;
+    }
+    .text-options {
+      font-size: 1.4rem;      
+    }
   }
 
   .item-ios ion-avatar ion-img,
