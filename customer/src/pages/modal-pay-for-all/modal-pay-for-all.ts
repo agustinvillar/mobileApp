@@ -39,7 +39,6 @@ export class ModalPayForAllPage {
     this.orderProvider.familyOrdersSubject.subscribe(res => {
       this.orderProvider.getFamilyOrders(this.tableOpeningFamily, res);
       this.allOtherOrders = this.orderProvider.filterOtherPeopleOrders(res);
-      this.tableProvider.calculateTotalToPayFamily(this.tableOpeningFamily);
       this.loaded = true;
       this.loadingProvider.dismiss();
     });

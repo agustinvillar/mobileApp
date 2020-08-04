@@ -29,4 +29,6 @@ export class TableOpening {
   tipPercentage?:number;
   paidByOther?:boolean;
   payingForAll?:boolean;
+  culteryPriceAmount?:number;
+  cutleryPriceTotal?:number;
 }

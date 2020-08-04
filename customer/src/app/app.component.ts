@@ -54,6 +54,7 @@ import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { LandingPage } from '../pages/landing/landing';
 import { LoginWithMailPage } from '../pages/loginWithMail/loginWithMail';
 import { RegisterPage } from '../pages/register/register';
+import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
 
 // end import pages
 
@@ -303,9 +304,9 @@ export class MyApp {
                 if (!this.checkMorose) {
                   this.checkMorose = true;
                   if (user.morose) {
-                    this.nav.setRoot(CloseTableCheckoutPage, { morose: user.debt });
+                    this.nav.setRoot(PageDebtCheckoutPage, { morose: user.debt });
                   } else {
-                    this.nav.setRoot(CloseTableCheckoutPage, { bookDebt: user.bookingDebt });
+                    this.nav.setRoot(PageDebtCheckoutPage, { bookDebt: user.bookingDebt });
                   }
                   this.user = user;
                   user.emailVerified = true;

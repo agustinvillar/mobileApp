@@ -136,6 +136,7 @@ import { NetworkProvider } from '../providers/network/network';
 import { Market } from '@ionic-native/market';
 import { PipesModule } from '../pipes/pipes.module';
 import { ModalPayForAllPage } from '../pages/modal-pay-for-all/modal-pay-for-all';
+import { PageDebtCheckoutPage } from '../pages/pageDebtCheckout/pageDebtCheckout';
 
 // AF2 Settings
 //DEPLOY CHANGES
@@ -225,7 +226,8 @@ import { ModalPayForAllPage } from '../pages/modal-pay-for-all/modal-pay-for-all
     PayGeoPayPage,
     GeoPayAddCardPage,
     MercadoPagoAddCardPage,
-    ModalPayForAllPage
+    ModalPayForAllPage,
+    PageDebtCheckoutPage
   ],
   imports: [
     HttpModule,
@@ -325,7 +327,8 @@ import { ModalPayForAllPage } from '../pages/modal-pay-for-all/modal-pay-for-all
     PayGeoPayPage,
     GeoPayAddCardPage,
     MercadoPagoAddCardPage,
-    ModalPayForAllPage
+    ModalPayForAllPage,
+    PageDebtCheckoutPage
   ],
   providers: [
     LocationAccuracy,
