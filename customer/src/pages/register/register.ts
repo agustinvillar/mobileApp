@@ -91,12 +91,13 @@ export class RegisterPage {
     }
     
     this.loadingProvider.present('Cargando...');
-
+    this.userProvider.isRegistering = true;
     this.userProvider.registerDotNet(this.name, this.email, this.password).then(token => {
-      this.userProvider.secondaryApp.auth().signInWithEmailAndPassword(this.email, this.password).then(authData => {
+      this.afAuth.auth.signInWithEmailAndPassword(this.email, this.password).then(authData => {
         this.loadingProvider.dismiss();
-        this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
-        authData.sendEmailVerification();
+        // this.swalProvider.showInfo('Cuenta creada. Revisa tu dirección de correo para validar tu cuenta Menoo', 'success');
+        // authData.sendEmailVerification();
+         this.swalProvider.showInfo('Cuenta registrada exitosamente, por favor inicie sesión', 'success');
         this.userProvider.getUserById(authData.uid).subscribe(user =>{
           this.generalProvider.getServerTime().then(time =>{
             user.id = authData.uid;
@@ -104,12 +105,14 @@ export class RegisterPage {
             this.userProvider.updateFromId(user);
           })
         });
-        this.nav.setRoot(LoginPage);
+        this.nav.push(LoginPage);
       }).catch(error => {
+        this.userProvider.isRegistering = false;
         this.loadingProvider.dismiss();
         this.swalProvider.showInfo(error.error, 'error');
       });
     }).catch(error => {
+      this.userProvider.isRegistering = false;
       this.loadingProvider.dismiss();
       this.swalProvider.showInfo(error.error, 'error');
     });
