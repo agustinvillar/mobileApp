@@ -30,7 +30,7 @@ import { Store, PAYMENT_PROVIDER } from '../../models/store';
 import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
-import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
+import { ERROR_BOOKING_WAS_CANCELED, ERROR_MUST_INDICATE_TIME } from '../../providers/errors';
 
 @Component({
   selector: 'page-payTACheckout',
@@ -323,7 +323,7 @@ export class PayTACheckoutPage {
           }
         } else {
           if(!this.orderHour || this.orderHour == "") 
-            this.errorText = "Debe indicar una hora para retirar el pedido.";
+            this.errorText = ERROR_MUST_INDICATE_TIME;
           this.commonCodeProvider.buttonClickedFalse();
           this.swalProvider.showInfo(this.errorText, 'error');
         }
