@@ -17,7 +17,6 @@ page-item {
     }
   
     .main-img-container {
-      background-image: url('../assets/img/categories/imagen_de_carga.png');
       background-position: center;
       background-size: cover;
       margin: 0 -6.15vw;
@@ -160,13 +159,16 @@ page-item {
             margin: 0;
           }
           .recommended-img-div {
+            background-position: center;
+            background-size: cover;
             margin-bottom: 0.4rem;
             height: 12vh;
-            img {
+            border-radius: 8px;
+            img {              
               height: 100%;
               width: 100%;
-              object-fit: cover;
               border-radius: 8px;
+              object-fit: cover;
             }            
           }
           .recommended-name {

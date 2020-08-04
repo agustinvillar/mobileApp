@@ -30,6 +30,8 @@ import { Payment } from '../../models/payment';
   templateUrl: 'orders.html',
 })
 export class OrdersPage {
+  readonly DEFAULT_STORE_LOGO: string = DEFAULT_STORE_LOGO;
+
   public orders: Array<Order>;
   public filteredOrders: Array<Order>;
   public filteredTakeAwayOrders: Array<Order>;

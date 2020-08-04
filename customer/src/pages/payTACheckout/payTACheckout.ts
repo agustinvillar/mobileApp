@@ -30,7 +30,7 @@ import { Store, PAYMENT_PROVIDER } from '../../models/store';
 import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
-import { ERROR_BOOKING_WAS_CANCELED } from '../../providers/errors';
+import { ERROR_BOOKING_WAS_CANCELED, ERROR_MUST_INDICATE_TIME } from '../../providers/errors';
 import { Discount } from '../../providers/API/model/PaymentForEmail';
 
 @Component({
@@ -64,7 +64,7 @@ export class PayTACheckoutPage {
   showCards: boolean;
   subscription: Subscription;
   bookingSubscription: Subscription;
-  orderHour: string;
+  orderHour: string = "";
   openTime: any;
   closesTime: any;
   errorText: string;
@@ -311,7 +311,7 @@ export class PayTACheckoutPage {
       }
       this.checkTime().then(res => {
         let checkTime = res;
-        if (this.isBooking || (this.orderHour && checkTime)) {
+        if (this.isBooking || (this.orderHour && this.orderHour != "" && checkTime)) {
           this.takeAwayOpening.takeAwayHour = this.orderHour;
           this.takeAwayOpening.userName = this.user.name;
 
@@ -334,6 +334,8 @@ export class PayTACheckoutPage {
             this.payWithCard();
           }
         } else {
+          if(!this.orderHour || this.orderHour == "") 
+            this.errorText = ERROR_MUST_INDICATE_TIME;
           this.commonCodeProvider.buttonClickedFalse();
           this.swalProvider.showInfo(this.errorText, 'error');
         }
