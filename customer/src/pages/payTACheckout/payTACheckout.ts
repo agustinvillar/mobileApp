@@ -376,6 +376,7 @@ export class PayTACheckoutPage {
         this.cards = data.cards;
         this.selectedCard = undefined;
       }
+      this.commonCodeProvider.buttonClickedFalse();
     });
     modal.present();
   }
